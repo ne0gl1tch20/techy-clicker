@@ -24,6 +24,7 @@ async fn main() {
     let mut status = "Tap to begin".to_owned();
     let mut game: Option<Game> = None;
     let mut save_timer = 0.0_f32;
+    let mut click_feedback_timer = 0.0_f32;
     #[cfg(debug_assertions)]
     let mut dev_menu_open = false;
 
@@ -85,6 +86,7 @@ async fn main() {
             }
             Screen::Main => if let Some(active) = &mut game {
                 active.tick(get_frame_time());
+                click_feedback_timer = (click_feedback_timer - get_frame_time()).max(0.0);
                 save_timer += get_frame_time();
                 if save_timer >= 10.0 { save_game(active); save_timer = 0.0; }
                 let (points, per_click, per_second, upgrade_cost, counts, prestige, prestige_cost) = active.snapshot();
@@ -112,6 +114,14 @@ async fn main() {
                 draw_circle(w * 0.5 * ui_scale(), (click_y + 42.0) * ui_scale_y(), 49.0 * ui_scale() * pulse,
                     Color::new(theme.accent.r, theme.accent.g, theme.accent.b, 0.07));
                 draw_button(&theme, left, click_y, content_w, 84.0, "GENERATE TECH POINTS");
+                if click_feedback_timer > 0.0 {
+                    let alpha = (click_feedback_timer / 0.85).clamp(0.0, 1.0);
+                    let lift = (1.0 - alpha) * 22.0;
+                    let feedback = format!("+{}", format_number(per_click));
+                    let width = measure_text(&feedback, theme.font.as_ref(), (20.0 * ui_scale()) as u16, 1.0).width / ui_scale();
+                    draw_text(&theme, &feedback, w * 0.5 - width * 0.5, click_y - 8.0 - lift, 20,
+                        Color::new(theme.success.r, theme.success.g, theme.success.b, alpha));
+                }
                 draw_text(&theme, "TAP TO BUILD YOUR EMPIRE", w * 0.5 - 104.0, click_y + 108.0, 12, theme.muted);
 
                 // Upgrade card.
@@ -186,7 +196,7 @@ async fn main() {
                 let dev_control_clicked = false;
 
                 if is_mouse_button_pressed(MouseButton::Left) && !dev_control_clicked {
-                    if button_hit(left, click_y, content_w, 84.0) { let _ = active.click(); save_game(active); }
+                    if button_hit(left, click_y, content_w, 84.0) { let _ = active.click(); click_feedback_timer = 0.85; save_game(active); }
                     else if button_hit(right - upgrade_button_w - 10.0, upgrade_y + 17.0, upgrade_button_w, 44.0) { let _ = active.buy_upgrade(); save_game(active); }
                     else {
                         let mut handled = false;

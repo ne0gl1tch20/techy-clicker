@@ -26,7 +26,10 @@ async fn main() {
     let mut save_timer = 0.0_f32;
 
     loop {
-        clear_background(theme.background);\n        if let Some(texture) = &theme.background_texture {\n            draw_texture_ex(texture, 0.0, 0.0, WHITE, DrawTextureParams { dest_size: Some(vec2(screen_width(), screen_height())), ..Default::default() });\n        }
+        clear_background(theme.background);
+        if let Some(texture) = &theme.background_texture {
+            draw_texture_ex(texture, 0.0, 0.0, WHITE, DrawTextureParams { dest_size: Some(vec2(screen_width(), screen_height())), ..Default::default() });
+        }
         let cx = screen_width() * 0.5;
         draw_decoration(&theme);
         theme.text("TECHY CLICKER", cx - 122.0, 88.0, 32, theme.text);

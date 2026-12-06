@@ -35,6 +35,16 @@ jobs:
         with:
           packages: platform-tools
 
+      # Cache only the pinned SDK components used by this project.
+      - name: Cache Android SDK and NDK
+        uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/platforms/android-35
+            /usr/local/lib/android/sdk/build-tools/35.0.0
+            /usr/local/lib/android/sdk/ndk/28.2.13676358
+          key: android-sdk-35-build-tools-35.0.0-ndk-28.2.13676358-${{ runner.os }}
+
       - name: Install Android SDK and NDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358"
 
@@ -43,7 +53,22 @@ jobs:
           toolchain: 1.95.0
           targets: aarch64-linux-android
 
+      # Shares Cargo registry, Git checkouts and compiled artifacts across APK workflows.
+      - name: Cache Rust dependencies and build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: android-aarch64-rust-1.95.0
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Cache cargo-quad-apk
+        id: cargo-quad-apk-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/cargo-quad-apk
+          key: cargo-quad-apk-${{ runner.os }}-rust-1.95.0-v1
+
       - name: Install cargo-quad-apk
+        if: steps.cargo-quad-apk-cache.outputs.cache-hit != 'true'
         run: cargo +1.95.0 install --git https://github.com/hoklims/cargo-quad-apk cargo-quad-apk
 
       - name: Build optimized release APK

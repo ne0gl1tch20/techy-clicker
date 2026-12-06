@@ -44,7 +44,7 @@ jobs:
           targets: aarch64-linux-android
 
       - name: Install cargo-quad-apk
-        run: cargo +1.95.0 install --git https://github.com/hoklims/cargo-quad-apk
+        run: cargo +1.95.0 install --git https://github.com/hoklims/cargo-quad-apk cargo-quad-apk
 
       - name: Build optimized release APK
         run: |

@@ -53,6 +53,17 @@ impl Game {
         }
     }
 
+    #[cfg(debug_assertions)]
+    pub fn debug_add_points(&mut self, amount: u64) {
+        let points: u64 = self.state.get("points").unwrap_or(0);
+        let _ = self.state.set("points", points.saturating_add(amount));
+    }
+
+    #[cfg(debug_assertions)]
+    pub fn debug_reset_points(&mut self) {
+        let _ = self.state.set("points", 0_u64);
+    }
+
     pub fn click(&mut self) -> mlua::Result<()> {
         let module: Table = self.lua.globals().get("Game")?;
         let click: mlua::Function = module.get("click")?;

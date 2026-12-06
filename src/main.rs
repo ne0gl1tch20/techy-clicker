@@ -18,7 +18,7 @@ fn window_conf() -> Conf {
 #[macroquad::main(window_conf)]
 async fn main() {
     macroquad::file::set_pc_assets_folder("resources");
-    let theme = Theme::load().await;
+    let mut theme = Theme::load().await;
     let mut screen = Screen::Welcome;
     let mut update_receiver: Option<Receiver<Result<bool, String>>> = None;
     let mut status = "Tap to begin".to_owned();
@@ -55,7 +55,13 @@ async fn main() {
                 if let Some(receiver) = &update_receiver {
                     if let Ok(result) = receiver.try_recv() {
                         match result {
-                            Ok(_) => match macroquad::file::load_file("game.lua").await {
+                            Ok(_) => {
+                                theme = Theme::load().await;
+                                let source_result = match updater::load_resource_bytes("game.lua") {
+                                    Some(source) => Ok(source),
+                                    None => macroquad::file::load_file("game.lua").await,
+                                };
+                                match source_result {
                                 Ok(source) => match Game::load_source(std::str::from_utf8(&source).unwrap_or("")) {
                                     Ok(mut loaded) => {
                                         if let Some(save) = load_save() {
@@ -68,6 +74,7 @@ async fn main() {
                                     Err(error) => { status = format!("Lua error: {error}"); screen = Screen::Error; }
                                 },
                                 Err(error) => { status = format!("Could not load game rules: {error}"); screen = Screen::Error; }
+                                }
                             },
                             Err(error) => { status = error; screen = Screen::Error; }
                         }

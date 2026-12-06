@@ -83,9 +83,9 @@ async fn main() {
                     active_game.tick(get_frame_time());
                     let (points, per_click, per_second, cost) = active_game.snapshot();
                     draw_text("TECH POINTS", center_x - 72.0, 235.0, 22.0, GRAY);
-                    draw_text(&format_number(points), center_x - 85.0, 300.0, 48.0, WHITE);
-                    draw_text(&format!("+{} per tap", per_click), center_x - 60.0, 335.0, 20.0, SKYBLUE);
-                    draw_text(&format!("+{} per second", per_second), center_x - 75.0, 363.0, 18.0, LIGHTGRAY);
+                    draw_text(format_number(points), center_x - 85.0, 300.0, 48.0, WHITE);
+                    draw_text(format!("+{} per tap", per_click), center_x - 60.0, 335.0, 20.0, SKYBLUE);
+                    draw_text(format!("+{} per second", per_second), center_x - 75.0, 363.0, 18.0, LIGHTGRAY);
                     draw_button(center_x - 115.0, 405.0, 230.0, 78.0, "GENERATE");
                     draw_button(center_x - 140.0, 525.0, 280.0, 65.0, &format!("UPGRADE  •  {}", format_number(cost)));
                     draw_text("Rust runs the client. Lua runs the game rules.", center_x - 168.0, 690.0, 16.0, GRAY);
@@ -107,7 +107,6 @@ async fn main() {
                     && button_hit(center_x - 115.0, 500.0, 230.0, 65.0)
                 {
                     screen = Screen::Welcome;
-                    update_receiver = None;
                     status = "Tap to begin".to_owned();
                 }
             }

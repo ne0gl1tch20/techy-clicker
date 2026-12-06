@@ -26,6 +26,7 @@ package_name = "com.jarrlyyy.techyclicker"
 label = "Techy Clicker"
 assets = "resources/"
 min_sdk_version = 23
+android_version = 35
 target_sdk_version = 35
 build_targets = ["aarch64-linux-android"]
 

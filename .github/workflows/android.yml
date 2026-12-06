@@ -1,0 +1,30 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Android APK
+        run: |
+          docker run --rm \
+            -v "$PWD":/root/src \
+            -w /root/src \
+            notfl3/cargo-apk cargo quad-apk build --release
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: techy-clicker-android-apk
+          path: target/android-artifacts/release/apk/*.apk
+          if-no-files-found: error
+          retention-days: 14

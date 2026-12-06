@@ -1,0 +1,39 @@
+name: Publish game resources
+
+on:
+  push:
+    tags:
+      - "resources-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package resource bundle
+        run: |
+          mkdir -p dist
+          cd resources
+          zip -r ../dist/resources.zip .
+          cd ..
+          HASH=$(sha256sum dist/resources.zip | cut -d ' ' -f 1)
+          VERSION="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            VERSION="resources-${GITHUB_SHA::7}"
+          fi
+          printf '{"version":"%s","archive_sha256":"%s"}\n' "$VERSION" "$HASH" > dist/manifest.json
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Publish resource release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.VERSION }}
+          name: Techy Clicker resources ${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          files: |
+            dist/resources.zip
+            dist/manifest.json
+          generate_release_notes: true

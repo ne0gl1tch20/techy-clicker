@@ -1,0 +1,15 @@
+{
+  "font": "fonts/custom.ttf",
+  "colors": {
+    "background": "#080D18",
+    "panel": "#111C30",
+    "panel_edge": "#263D61",
+    "accent": "#6CD7FF",
+    "accent_alt": "#A78BFA",
+    "button": "#194D78",
+    "button_edge": "#6CD7FF",
+    "text": "#F3F7FF",
+    "muted": "#91A4C2",
+    "success": "#6EE7B7"
+  }
+}

@@ -55,11 +55,9 @@ async fn main() {
                             Ok(_) => match macroquad::file::load_file("game.lua").await {
                                 Ok(source) => match Game::load_source(std::str::from_utf8(&source).unwrap_or("")) {
                                     Ok(mut loaded) => {
-                                        if let Ok(bytes) = macroquad::file::load_file("save.json").await {
-                                            if let Ok(mut save) = serde_json::from_slice::<SaveData>(&bytes) {
-                                                let offline = unix_now().saturating_sub(save.last_saved_unix).min(8 * 60 * 60);
-                                                if loaded.restore(&save).is_ok() { loaded.tick(offline as f32); }
-                                            }
+                                        if let Some(save) = load_save() {
+                                            let offline = unix_now().saturating_sub(save.last_saved_unix).min(8 * 60 * 60);
+                                            if loaded.restore(&save).is_ok() { loaded.tick(offline as f32); }
                                         }
                                         game = Some(loaded);
                                         screen = Screen::Main;
@@ -76,7 +74,7 @@ async fn main() {
             Screen::Main => if let Some(active) = &mut game {
                 active.tick(get_frame_time());
                 save_timer += get_frame_time();
-                if save_timer >= 10.0 { save_game(active).await; save_timer = 0.0; }
+                if save_timer >= 10.0 { save_game(active); save_timer = 0.0; }
                 let (points, per_click, per_second, upgrade_cost, counts, prestige, prestige_cost) = active.snapshot();
                 draw_panel(&theme, 24.0, 150.0, screen_width() - 48.0, 175.0);
                 theme.text("TECH POINTS", 48.0, 188.0, 16, theme.muted);
@@ -99,12 +97,12 @@ async fn main() {
                 }
                 draw_button(&theme, 24.0, 690.0, screen_width() - 48.0, 48.0, &format!("PRESTIGE  ·  {}", format_number(prestige_cost)));
                 if is_mouse_button_pressed(MouseButton::Left) {
-                    if button_hit(24.0, 345.0, screen_width() - 48.0, 62.0) { let _ = active.click(); save_game(active).await; }
-                    else if button_hit(24.0, 420.0, screen_width() - 48.0, 54.0) { let _ = active.buy_upgrade(); save_game(active).await; }
+                    if button_hit(24.0, 345.0, screen_width() - 48.0, 62.0) { let _ = active.click(); save_game(active); }
+                    else if button_hit(24.0, 420.0, screen_width() - 48.0, 54.0) { let _ = active.buy_upgrade(); save_game(active); }
                     else {
                         let mut handled = false;
-                        for i in 0..3 { let y = 490.0 + i as f32 * 62.0; if button_hit(screen_width() - 145.0, y + 7.0, 105.0, 40.0) { let _ = active.buy_generator(i + 1); save_game(active).await; handled = true; break; } }
-                        if !handled && button_hit(24.0, 690.0, screen_width() - 48.0, 48.0) { let _ = active.prestige(); save_game(active).await; }
+                        for i in 0..3 { let y = 490.0 + i as f32 * 62.0; if button_hit(screen_width() - 145.0, y + 7.0, 105.0, 40.0) { let _ = active.buy_generator(i + 1); save_game(active); handled = true; break; } }
+                        if !handled && button_hit(24.0, 690.0, screen_width() - 48.0, 48.0) { let _ = active.prestige(); save_game(active); }
                     }
                 }
             },
@@ -120,7 +118,19 @@ async fn main() {
     }
 }
 
-async fn save_game(game: &Game) { let mut save = game.export_save(); save.last_saved_unix = unix_now(); if let Ok(bytes) = serde_json::to_vec(&save) { let _ = macroquad::file::save_file("save.json", &bytes).await; } }
+fn save_game(game: &Game) {
+    let mut save = game.export_save();
+    save.last_saved_unix = unix_now();
+    if let Ok(encoded) = serde_json::to_string(&save) {
+        let mut storage = quad_storage::STORAGE.lock().unwrap();
+        storage.set("save", &encoded);
+    }
+}
+fn load_save() -> Option<SaveData> {
+    let storage = quad_storage::STORAGE.lock().ok()?;
+    let encoded = storage.get("save")?;
+    serde_json::from_str(&encoded).ok()
+}
 fn unix_now() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) }
 fn draw_decoration(t: &Theme) { draw_circle(screen_width()-30.0,145.0,62.0,Color::new(t.accent_alt.r,t.accent_alt.g,t.accent_alt.b,0.08)); draw_circle(18.0,620.0,92.0,Color::new(t.accent.r,t.accent.g,t.accent.b,0.05)); draw_circle_lines(screen_width()-30.0,145.0,62.0,2.0,t.panel_edge); }
 fn draw_panel(t:&Theme,x:f32,y:f32,w:f32,h:f32) { draw_rectangle(x,y,w,h,t.panel); draw_rectangle_lines(x,y,w,h,1.5,t.panel_edge); draw_rectangle(x,y,4.0,h,t.accent); }

@@ -31,7 +31,7 @@ Only redistribute fonts and artwork whose licenses permit bundling.
 
 - Rust + Macroquad: rendering, local save storage, resource updates and Lua host.
 - Lua: clicker rules, generator definitions, upgrades and prestige.
-- GitHub Releases: versioned downloadable resource bundles for desktop.
+- GitHub Releases: versioned downloadable resource bundles for desktop and Android.
 - GitHub Actions: validation, Android APK build and resource publishing.
 
 ## Development
@@ -47,4 +47,4 @@ Create a resource release by pushing a tag such as resources-v0.2.0, or run Publ
 
 ## Android
 
-The Android workflow builds an arm64 APK and uploads it as a workflow artifact. Save data uses local storage. Android currently starts from the resource files packaged in the APK; live resource-pack installation on Android is not enabled yet.
+The Android workflow builds an arm64 APK and uploads it as a workflow artifact. Save data uses local storage. Android starts with a tiny bundled fallback pack, then checks GitHub Releases in the background. Verified updates are extracted into the app-private data directory, so new Lua rules, fonts, themes and textures can be installed without replacing the APK. If GitHub is unavailable, the game keeps using its bundled or previously installed pack.

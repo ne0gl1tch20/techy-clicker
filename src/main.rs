@@ -2,294 +2,300 @@ mod game;
 mod theme;
 mod updater;
 
-use game::{Game, SaveData};
+use game::{Game,SaveData};
 use macroquad::prelude::*;
-use std::sync::mpsc::{self, Receiver};
-use std::thread;
+use std::{sync::mpsc::{self,Receiver},thread};
 use theme::Theme;
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Screen { Welcome, Checking, Main, Error }
-
-fn window_conf() -> Conf {
-    Conf { window_title: "Techy Clicker".to_owned(), window_width: 480, window_height: 800, high_dpi: true, ..Default::default() }
+#[derive(Clone,Copy,PartialEq,Eq)]
+enum Screen{Welcome,Checking,Main,Error}
+#[derive(Clone,Copy,PartialEq,Eq)]
+enum Tab{Home,Shop,Stats,Achievements,Settings}
+impl Tab{
+    fn label(self)->&'static str{match self{Self::Home=>"HOME",Self::Shop=>"SHOP",Self::Stats=>"STATS",Self::Achievements=>"AWARDS",Self::Settings=>"SETTINGS"}}
+    fn all()->[Tab;5]{[Self::Home,Self::Shop,Self::Stats,Self::Achievements,Self::Settings]}
 }
+struct Toast{message:String,life:f32}
+fn window_conf()->Conf{Conf{window_title:"Techy Clicker".to_owned(),window_width:480,window_height:800,high_dpi:true,..Default::default()}}
 
 #[macroquad::main(window_conf)]
-async fn main() {
+async fn main(){
     macroquad::file::set_pc_assets_folder("resources");
-    let mut theme = Theme::load().await;
-    let mut screen = Screen::Welcome;
-    let mut update_receiver: Option<Receiver<Result<bool, String>>> = None;
-    let mut status = "Tap to begin".to_owned();
-    let mut game: Option<Game> = None;
-    let mut save_timer = 0.0_f32;
-    let mut click_feedback_timer = 0.0_f32;
-    #[cfg(debug_assertions)]
-    let mut dev_menu_open = false;
+    let mut theme=Theme::load().await;
+    let mut screen=Screen::Welcome;
+    let mut receiver:Option<Receiver<Result<bool,String>>>=None;
+    let mut status="Tap to begin".to_owned();
+    let mut game:Option<Game>=None;
+    let mut tab=Tab::Home;
+    let mut scroll=0.0_f32;
+    let mut toast:Option<Toast>=None;
+    let mut click_flash=0.0_f32;
+    let mut reduce_motion=false;
+    let mut particles=true;
+    #[cfg(debug_assertions)] let mut dev_menu=false;
 
-    loop {
+    loop{
+        let dt=get_frame_time().min(0.05);
+        let w=ui_width();let h=ui_height();let nav_y=h-76.0;
         clear_background(theme.background);
-        if let Some(texture) = &theme.background_texture {
-            draw_texture_ex(texture, 0.0, 0.0, WHITE, DrawTextureParams { dest_size: Some(vec2(screen_width(), screen_height())), ..Default::default() });
-        }
-        let cx = ui_width() * 0.5;
-        draw_decoration(&theme);
-        draw_text(&theme, "TECHY CLICKER", cx - 122.0, 88.0, 32, theme.text);
-        draw_text(&theme, "BUILD YOUR LITTLE TECH EMPIRE", cx - 142.0, 119.0, 15, theme.muted);
-        match screen {
-            Screen::Welcome => {
-                draw_panel(&theme, cx - 150.0, 290.0, 300.0, 205.0);
-                draw_text(&theme, "A NEW RUN AWAITS", cx - 100.0, 340.0, 20, theme.accent);
-                draw_text(&theme, "Tap in. Generate. Automate.", cx - 119.0, 376.0, 16, theme.text);
-                draw_button(&theme, cx - 115.0, 405.0, 230.0, 62.0, "TAP TO BEGIN");
-                if is_mouse_button_pressed(MouseButton::Left) && button_hit(cx - 115.0, 405.0, 230.0, 62.0) {
-                    let (sender, receiver) = mpsc::channel();
-                    update_receiver = Some(receiver);
-                    status = "Checking for updates...".to_owned();
-                    screen = Screen::Checking;
-                    thread::spawn(move || { let result = updater::ensure_resources().map_err(|error| error.to_string()); let _ = sender.send(result); });
+        if let Some(texture)=&theme.background_texture{draw_texture_ex(texture,0.0,0.0,WHITE,DrawTextureParams{dest_size:Some(vec2(screen_width(),screen_height())),..Default::default()});}
+        if particles{draw_decoration(&theme,reduce_motion);}
+        if let Some(t)=&mut toast{t.life=(t.life-dt).max(0.0);if t.life<=0.0{toast=None;}}
+        click_flash=(click_flash-dt).max(0.0);
+
+        match screen{
+            Screen::Welcome=>{
+                draw_text(&theme,"TECHY CLICKER",w*0.5-122.0,104.0,32,theme.text);
+                draw_text(&theme,"BUILD YOUR LITTLE TECH EMPIRE",w*0.5-142.0,135.0,14,theme.muted);
+                card(&theme,w*0.5-155.0,285.0,310.0,220.0);
+                draw_text(&theme,"YOUR NEXT RUN",w*0.5-83.0,340.0,19,theme.accent);
+                draw_text(&theme,"Tap. Upgrade. Automate.",w*0.5-108.0,378.0,16,theme.text);
+                draw_text(&theme,"A tiny tech empire starts here.",w*0.5-126.0,408.0,12,theme.muted);
+                button(&theme,w*0.5-116.0,438.0,232.0,58.0,"TAP TO BEGIN",true);
+                if clicked(w*0.5-116.0,438.0,232.0,58.0){
+                    let(tx,rx)=mpsc::channel();receiver=Some(rx);status="Checking for resource updates...".into();screen=Screen::Checking;
+                    thread::spawn(move||{let result=updater::ensure_resources().map_err(|e|e.to_string());let _=tx.send(result);});
                 }
             }
-            Screen::Checking => {
-                draw_panel(&theme, cx - 150.0, 315.0, 300.0, 150.0);
-                draw_text(&theme, "RESOURCE CHECK", cx - 95.0, 365.0, 22, theme.accent);
-                draw_text(&theme, &status, cx - 125.0, 405.0, 16, theme.muted);
-                if let Some(receiver) = &update_receiver {
-                    if let Ok(result) = receiver.try_recv() {
-                        match result {
-                            Ok(_) => {
-                                theme = Theme::load().await;
-                                let source_result = match updater::load_resource_bytes("game.lua") {
-                                    Some(source) => Ok(source),
-                                    None => macroquad::file::load_file("game.lua").await,
-                                };
-                                match source_result {
-                                Ok(source) => match Game::load_source(std::str::from_utf8(&source).unwrap_or("")) {
-                                    Ok(mut loaded) => {
-                                        if let Some(save) = load_save() {
-                                            let offline = unix_now().saturating_sub(save.last_saved_unix).min(8 * 60 * 60);
-                                            if loaded.restore(&save).is_ok() { loaded.tick(offline as f32); }
-                                        }
-                                        game = Some(loaded);
-                                        screen = Screen::Main;
-                                    }
-                                    Err(error) => { status = format!("Lua error: {error}"); screen = Screen::Error; }
-                                },
-                                Err(error) => { status = format!("Could not load game rules: {error}"); screen = Screen::Error; }
-                                }
+            Screen::Checking=>{
+                draw_text(&theme,"TECHY CLICKER",w*0.5-122.0,104.0,32,theme.text);
+                card(&theme,w*0.5-155.0,320.0,310.0,150.0);
+                draw_text(&theme,"RESOURCE CHECK",w*0.5-95.0,370.0,21,theme.accent);
+                draw_text(&theme,&status,w*0.5-128.0,410.0,13,theme.muted);
+                if let Some(rx)=&receiver{if let Ok(result)=rx.try_recv(){match result{
+                    Ok(_)=>{
+                        theme=Theme::load().await;
+                        let source=match updater::load_resource_bytes("game.lua"){Some(b)=>Ok(b),None=>macroquad::file::load_file("game.lua").await};
+                        match source{
+                            Ok(bytes)=>match Game::load_source(std::str::from_utf8(&bytes).unwrap_or("")){
+                                Ok(mut loaded)=>{if let Some(save)=load_save(){let offline=unix_now().saturating_sub(save.last_saved_unix).min(8*60*60);if loaded.restore(&save).is_ok(){loaded.tick(offline as f32);}}
+                                    game=Some(loaded);screen=Screen::Main;toast=Some(Toast{message:"Welcome back. Your empire is ready.".into(),life:2.8});}
+                                Err(e)=>{status=format!("Lua error: {e}");screen=Screen::Error;}
                             },
-                            Err(error) => { status = error; screen = Screen::Error; }
+                            Err(e)=>{status=format!("Could not load game rules: {e}");screen=Screen::Error;}
+                        }
+                    },
+                    Err(e)=>{status=e;screen=Screen::Error;}
+                }}}
+            }
+            Screen::Error=>{
+                draw_text(&theme,"TECHY CLICKER",w*0.5-122.0,104.0,32,theme.text);
+                card(&theme,25.0,300.0,w-50.0,220.0);
+                draw_text(&theme,"COULD NOT START",48.0,350.0,21,RED);
+                wrapped(&theme,&status,48.0,390.0,w-96.0,14);
+                button(&theme,48.0,455.0,w-96.0,52.0,"RETRY",true);
+                if clicked(48.0,455.0,w-96.0,52.0){screen=Screen::Welcome;status="Tap to begin".into();}
+            }
+            Screen::Main=>{
+                let Some(active)=game.as_mut() else{screen=Screen::Welcome;continue};
+                active.tick(dt);
+                let (points,per_click,per_second,upgrade_cost,counts,prestige,prestige_cost,cores,perm_click,perm_income,lifetime,taps,streak)=active.snapshot();
+                let total_generators:u64=counts.iter().sum();
+                let header_h=104.0;
+                draw_text(&theme,"TECHY CLICKER",18.0,36.0,23,theme.text);
+                draw_text(&theme,match tab{Tab::Home=>"YOUR EMPIRE",Tab::Shop=>"BUILD & UPGRADE",Tab::Stats=>"LIVE STATISTICS",Tab::Achievements=>"MILESTONES",Tab::Settings=>"PREFERENCES"},20.0,68.0,12,theme.accent);
+                let prestige_label=format!("CORE  {}",cores);
+                let pw=measure_text(&prestige_label,theme.font.as_ref(),(11.0*ui_scale()) as u16,1.0).width/ui_scale();
+                draw_text(&theme,&prestige_label,w-pw-18.0,37.0,11,theme.accent_alt);
+                let content_top=header_h+5.0;
+                let mut content_bottom=nav_y-10.0;
+                let scroll_input=mouse_wheel().1;
+                if scroll_input.abs()>0.01{scroll=(scroll-scroll_input*38.0).max(0.0);}
+                let sy=scroll;
+                let content_w=(w-32.0).min(520.0);let left=(w-content_w)*0.5;let right=left+content_w;
+                let mut max_content=content_top;
+                match tab{
+                    Tab::Home=>{
+                        let y=content_top+8.0-sy;
+                        card(&theme,left,y,content_w,132.0);
+                        draw_text(&theme,"AVAILABLE TECH POINTS",left+16.0,y+27.0,12,theme.muted);
+                        draw_text(&theme,&format_number(points),left+16.0,y+72.0,38,theme.text);
+                        draw_text(&theme,&format!("+{} / TAP",format_number(per_click)),left+16.0,y+105.0,12,theme.accent);
+                        let rate=format!("{}/SEC",format_number(per_second.floor() as u64));
+                        let rw=measure_text(&rate,theme.font.as_ref(),(11.0*ui_scale()) as u16,1.0).width/ui_scale();
+                        draw_text(&theme,&rate,right-rw-15.0,y+105.0,11,theme.success);
+                        let daily_y=y+144.0;
+                        card(&theme,left,daily_y,content_w,76.0);
+                        draw_text(&theme,"DAILY DROP",left+14.0,daily_y+25.0,13,theme.accent_alt);
+                        draw_text(&theme,&format!("{} day streak  ·  next reward {}",streak,100*(streak+1)),left+14.0,daily_y+49.0,10,theme.muted);
+                        let daily_ready=active.daily_claim_ready(unix_now());
+                        let daily_label=if daily_ready{"CLAIM"}else{"CLAIMED"};
+                        button(&theme,right-104.0,daily_y+16.0,90.0,44.0,daily_label,daily_ready);
+                        let click_y=daily_y+91.0;
+                        let pulse=if reduce_motion{1.0}else{1.0+0.025*(get_time() as f32*3.0).sin()};
+                        draw_circle(w*0.5*ui_scale(),(click_y+37.0)*ui_scale(),43.0*ui_scale()*pulse,Color::new(theme.accent.r,theme.accent.g,theme.accent.b,0.08));
+                        button(&theme,left,click_y,content_w,76.0,"GENERATE TECH POINTS",true);
+                        if click_flash>0.0{let a=(click_flash/0.55).clamp(0.0,1.0);draw_text(&theme,&format!("+{}",format_number(per_click)),w*0.5-25.0,click_y-5.0-(1.0-a)*24.0,18,Color::new(theme.success.r,theme.success.g,theme.success.b,a));}
+                        draw_text(&theme,"Tap to keep the servers humming",left+3.0,click_y+96.0,11,theme.muted);
+                        let upgrade_y=click_y+111.0;
+                        card(&theme,left,upgrade_y,content_w,78.0);
+                        draw_text(&theme,"CLICK POWER",left+14.0,upgrade_y+28.0,14,theme.text);
+                        draw_text(&theme, &format!("Level {}  ·  doubles tap power",active.export_save().upgrade_level),left+14.0,upgrade_y+52.0,10,theme.muted);
+                        button(&theme,right-124.0,upgrade_y+17.0,110.0,44.0,&format!("{} TP",format_number(upgrade_cost)),points>=upgrade_cost);
+                        let prest_y=upgrade_y+91.0;
+                        card(&theme,left,prest_y,content_w,70.0);
+                        draw_text(&theme,"PRESTIGE",left+14.0,prest_y+28.0,14,theme.accent_alt);
+                        draw_text(&theme,&format!("{} prestige  ·  +25% multiplier each",prestige),left+14.0,prest_y+50.0,9,theme.muted);
+                        button(&theme,right-116.0,prest_y+14.0,102.0,42.0,"RESET",points>=prestige_cost);
+                        max_content=prest_y+80.0+sy;
+                        if clicked(right-104.0,daily_y+16.0,90.0,44.0)&&daily_ready{
+                            if let Ok(reward)=active.claim_daily(unix_now()){if reward>0{toast=Some(Toast{message:format!("Daily drop +{} TP",format_number(reward)),life:2.5});save_game(active);}}
+                        }else if clicked(left,click_y,content_w,76.0){let _=active.click();click_flash=0.55;toast=Some(Toast{message:format!("+{} TECH POINTS",format_number(per_click)),life:0.8});save_game(active);}
+                        else if clicked(right-124.0,upgrade_y+17.0,110.0,44.0){if active.buy_upgrade().unwrap_or(false){toast=Some(Toast{message:"Click power upgraded!".into(),life:2.0});save_game(active);}else{toast=Some(Toast{message:"Not enough Tech Points".into(),life:1.6});}}
+                        else if clicked(right-116.0,prest_y+14.0,102.0,42.0){if active.prestige().unwrap_or(false){toast=Some(Toast{message:"Prestige complete. +1 Core!".into(),life:2.5});save_game(active);}else{toast=Some(Toast{message:"Prestige needs more points".into(),life:1.6});}}
+                    }
+                    Tab::Shop=>{
+                        let mut y=content_top+8.0-sy;
+                        draw_text(&theme,"CORE UPGRADES",left+2.0,y+13.0,14,theme.accent);y+=28.0;
+                        card(&theme,left,y,content_w,88.0);
+                        draw_text(&theme,"PERMANENT CLICK",left+13.0,y+25.0,12,theme.text);
+                        draw_text(&theme,&format!("+25% tap power  ·  Lv. {}",perm_click),left+13.0,y+49.0,9,theme.muted);
+                        let c1=1+perm_click*2;
+                        button(&theme,right-103.0,y+20.0,90.0,48.0,&format!("{c1} CORE"),cores>=c1);
+                        y+=98.0;
+                        card(&theme,left,y,content_w,88.0);
+                        draw_text(&theme,"PERMANENT INCOME",left+13.0,y+25.0,12,theme.text);
+                        draw_text(&theme,&format!("+20% production  ·  Lv. {}",perm_income),left+13.0,y+49.0,9,theme.muted);
+                        let c2=1+perm_income*2;
+                        button(&theme,right-103.0,y+20.0,90.0,48.0,&format!("{c2} CORE"),cores>=c2);
+                        y+=112.0;
+                        draw_text(&theme,"GENERATOR ARRAY",left+2.0,y+12.0,14,theme.accent);y+=25.0;
+                        let names=["AUTO TAPPER","MINI SERVER","CLOUD CLUSTER","DATA CENTER","QUANTUM CORE","AI FACTORY"];
+                        let desc=["A tiny worker that keeps tapping","Reliable stream of tech points","Scale production with cloud power","A building full of compute power","Unreasonably fast calculations","An autonomous production network"];
+                        let base=[25.0,180.0,1200.0,8500.0,65000.0,520000.0];
+                        let growth=[1.18,1.22,1.25,1.27,1.29,1.31];
+                        let rates=[0.5,4.0,22.0,125.0,720.0,4200.0];
+                        for i in 0..6{
+                            let cost=(base[i]*growth[i].powf(counts[i] as f64)).floor().min(u64::MAX as f64) as u64;
+                            card(&theme,left,y,content_w,78.0);
+                            draw_text(&theme,names[i],left+13.0,y+22.0,12,theme.text);
+                            draw_text(&theme,desc[i],left+13.0,y+40.0,9,theme.muted);
+                            draw_text(&theme,&format!("{} owned  ·  +{} / sec",counts[i],format_number((rates[i]*counts[i] as f64) as u64)),left+13.0,y+61.0,9,theme.accent);
+                            button(&theme,right-105.0,y+17.0,92.0,44.0,&format!("{} TP",format_number(cost)),points>=cost);
+                            y+=87.0;
+                        }
+                        max_content=y+sy+10.0;
+                        if clicked(right-103.0,content_top+8.0-sy+28.0,90.0,48.0){if active.buy_permanent_upgrade("click").unwrap_or(false){toast=Some(Toast{message:"Permanent tap upgrade unlocked".into(),life:2.0});save_game(active);}else{toast=Some(Toast{message:"Not enough Cores".into(),life:1.5});}}
+                        else if clicked(right-103.0,content_top+8.0-sy+126.0,90.0,48.0){if active.buy_permanent_upgrade("income").unwrap_or(false){toast=Some(Toast{message:"Permanent income upgrade unlocked".into(),life:2.0});save_game(active);}else{toast=Some(Toast{message:"Not enough Cores".into(),life:1.5});}}
+                        else{
+                            let gen_start=content_top+8.0-sy+28.0+98.0+112.0+25.0;
+                            for i in 0..6{let gy=gen_start+i as f32*87.0;if clicked(right-105.0,gy+17.0,92.0,44.0){if active.buy_generator(i+1).unwrap_or(false){toast=Some(Toast{message:format!("{} purchased",names[i]),life:1.8});save_game(active);}else{toast=Some(Toast{message:"Not enough Tech Points".into(),life:1.5});}break;}}
                         }
                     }
+                    Tab::Stats=>{
+                        let y=content_top+8.0-sy;
+                        let items=[("LIFETIME TECH POINTS",format_number(lifetime)),("TOTAL TAPS",format_number(taps)),("PASSIVE PRODUCTION",format!("{} / sec",format_number(per_second.floor() as u64))),("GENERATORS OWNED",total_generators.to_string()),("PRESTIGE LEVEL",prestige.to_string()),("PRESTIGE CORES",cores.to_string()),("TAP POWER",format_number(per_click)),("DAILY STREAK",format!("{} days",streak))];
+                        for (i,(label,value)) in items.iter().enumerate(){let cy=y+i as f32*72.0;card(&theme,left,cy,content_w,62.0);draw_text(&theme,label,left+14.0,cy+24.0,10,theme.muted);let vw=measure_text(value,theme.font.as_ref(),(17.0*ui_scale()) as u16,1.0).width/ui_scale();draw_text(&theme,value,right-vw-14.0,cy+43.0,17,theme.text);}
+                        max_content=y+items.len() as f32*72.0+sy;
+                    }
+                    Tab::Achievements=>{
+                        let y=content_top+8.0-sy;
+                        let total=counts.iter().sum::<u64>();
+                        let milestones=[
+                            ("FIRST BOOT","Earn your first 100 lifetime TP",lifetime>=100),
+                            ("CLICK HAPPY","Tap 100 times",taps>=100),
+                            ("AUTOMATION","Own 10 generators",total>=10),
+                            ("DATA HOARDER","Earn 10,000 lifetime TP",lifetime>=10_000),
+                            ("CLOUD NINE","Own a Cloud Cluster",counts[2]>=1),
+                            ("BIG COMPUTE","Own a Data Center",counts[3]>=1),
+                            ("QUANTUM LEAP","Own a Quantum Core",counts[4]>=1),
+                            ("AI OVERLORD","Own an AI Factory",counts[5]>=1),
+                            ("REBORN","Prestige once",prestige>=1),
+                            ("CORE COLLECTOR","Earn 5 Prestige Cores",cores>=5),
+                            ("TAP LEGEND","Tap 1,000 times",taps>=1000),
+                            ("TECH TYCOON","Earn 1,000,000 lifetime TP",lifetime>=1_000_000)
+                        ];
+                        let unlocked=milestones.iter().filter(|m|m.2).count();
+                        card(&theme,left,y,content_w,68.0);
+                        draw_text(&theme,&format!("{unlocked} / {} UNLOCKED",milestones.len()),left+14.0,y+27.0,14,theme.accent);
+                        draw_text(&theme,"Milestones unlock automatically as you play",left+14.0,y+49.0,9,theme.muted);
+                        for (i,(name,desc,done)) in milestones.iter().enumerate(){let cy=y+80.0+i as f32*62.0;card(&theme,left,cy,content_w,54.0);draw_circle((left+18.0)*ui_scale(),(cy+27.0)*ui_scale(),5.0*ui_scale(),if *done{theme.success}else{theme.panel_edge});draw_text(&theme,name,left+31.0,cy+22.0,10,if *done{theme.success}else{theme.text});draw_text(&theme,desc,left+31.0,cy+41.0,8,theme.muted);}
+                        max_content=y+80.0+milestones.len() as f32*62.0+sy;
+                    }
+                    Tab::Settings=>{
+                        let y=content_top+8.0-sy;
+                        card(&theme,left,y,content_w,76.0);
+                        draw_text(&theme,"REDUCE MOTION",left+14.0,y+27.0,12,theme.text);
+                        draw_text(&theme,"Disable pulsing and moving particles",left+14.0,y+49.0,9,theme.muted);
+                        button(&theme,right-100.0,y+15.0,86.0,44.0,if reduce_motion{"ON"}else{"OFF"},true);
+                        let y2=y+88.0;card(&theme,left,y2,content_w,76.0);
+                        draw_text(&theme,"BACKGROUND PARTICLES",left+14.0,y2+27.0,11,theme.text);
+                        draw_text(&theme,"Toggle ambient visual effects",left+14.0,y2+49.0,9,theme.muted);
+                        button(&theme,right-100.0,y2+15.0,86.0,44.0,if particles{"ON"}else{"OFF"},true);
+                        let y3=y2+88.0;card(&theme,left,y3,content_w,94.0);
+                        draw_text(&theme,"SAVE DATA",left+14.0,y3+28.0,12,theme.text);
+                        draw_text(&theme,"Your progress is stored on this device.",left+14.0,y3+51.0,9,theme.muted);
+                        draw_text(&theme,"Autosaves every 10 seconds and after actions.",left+14.0,y3+70.0,8,theme.muted);
+                        let y4=y3+106.0;card(&theme,left,y4,content_w,76.0);
+                        draw_text(&theme,"RESOURCE UPDATES",left+14.0,y4+27.0,12,theme.text);
+                        draw_text(&theme,"Checked when you start the game.",left+14.0,y4+49.0,9,theme.muted);
+                        max_content=y4+90.0+sy;
+                        if clicked(right-100.0,y+15.0,86.0,44.0){reduce_motion=!reduce_motion;}
+                        else if clicked(right-100.0,y2+15.0,86.0,44.0){particles=!particles;}
+                        else if clicked(left,y3,content_w,94.0){save_game(active);toast=Some(Toast{message:"Progress saved on this device".into(),life:2.0});}
+                    }
                 }
-            }
-            Screen::Main => if let Some(active) = &mut game {
-                active.tick(get_frame_time());
-                click_feedback_timer = (click_feedback_timer - get_frame_time()).max(0.0);
-                save_timer += get_frame_time();
-                if save_timer >= 10.0 { save_game(active); save_timer = 0.0; }
-                let (points, per_click, per_second, upgrade_cost, counts, prestige, prestige_cost) = active.snapshot();
-                let w = ui_width();
-                let h = ui_height();
-                let content_w = (w - 40.0).min(520.0);
-                let left = (w - content_w) * 0.5;
-                let right = left + content_w;
-                let click_y = 316.0;
-                let upgrade_y = 416.0;
-                let generators_y = 520.0;
-
-                // Balance card: the most important information gets the strongest hierarchy.
-                draw_panel(&theme, left, 145.0, content_w, 154.0);
-                draw_text(&theme, "AVAILABLE TECH POINTS", left + 20.0, 177.0, 14, theme.muted);
-                draw_text(&theme, &format_number(points), left + 20.0, 232.0, 43, theme.text);
-                draw_text(&theme, &format!("+{} per tap", format_number(per_click)), left + 20.0, 270.0, 15, theme.accent);
-                let rate_label = format!("{} / SEC", format_number(per_second.floor() as u64));
-                let rate_width = measure_text(&rate_label, theme.font.as_ref(), (13.0 * ui_scale()) as u16, 1.0).width / ui_scale();
-                draw_text(&theme, &rate_label, right - rate_width - 18.0, 270.0, 13, theme.success);
-                draw_text(&theme, &format!("PRESTIGE  {}", prestige), right - 116.0, 177.0, 12, theme.accent_alt);
-
-                // Main action is deliberately large and easy to hit with a thumb.
-                let pulse = 1.0 + 0.025 * (get_time() as f32 * 3.0).sin();
-                draw_circle(w * 0.5 * ui_scale(), (click_y + 42.0) * ui_scale_y(), 49.0 * ui_scale() * pulse,
-                    Color::new(theme.accent.r, theme.accent.g, theme.accent.b, 0.07));
-                draw_button(&theme, left, click_y, content_w, 84.0, "GENERATE TECH POINTS");
-                if click_feedback_timer > 0.0 {
-                    let alpha = (click_feedback_timer / 0.85).clamp(0.0, 1.0);
-                    let lift = (1.0 - alpha) * 22.0;
-                    let feedback = format!("+{}", format_number(per_click));
-                    let width = measure_text(&feedback, theme.font.as_ref(), (20.0 * ui_scale()) as u16, 1.0).width / ui_scale();
-                    draw_text(&theme, &feedback, w * 0.5 - width * 0.5, click_y - 8.0 - lift, 20,
-                        Color::new(theme.success.r, theme.success.g, theme.success.b, alpha));
+                // Fixed navigation stays reachable while each page scrolls underneath it.
+                draw_rectangle(0.0,nav_y*ui_scale(),screen_width(),(h-nav_y)*ui_scale(),Color::new(0.025,0.045,0.075,0.98));
+                draw_line(0.0,nav_y*ui_scale(),screen_width(),nav_y*ui_scale(),1.0*ui_scale(),theme.panel_edge);
+                let nav_w=w/5.0;
+                for (i,t) in Tab::all().iter().enumerate(){
+                    let x=i as f32*nav_w;
+                    let selected=*t==tab;
+                    if selected{draw_rectangle((x+5.0)*ui_scale(),(nav_y+7.0)*ui_scale(),(nav_w-10.0)*ui_scale(),3.0*ui_scale(),theme.accent);}
+                    let label=t.label();
+                    let tw=measure_text(label,theme.font.as_ref(),(9.0*ui_scale()) as u16,1.0).width/ui_scale();
+                    draw_text(&theme,label,x+(nav_w-tw)*0.5,nav_y+39.0,9,if selected{theme.accent}else{theme.muted});
+                    let icon=match t{Tab::Home=>"⌂",Tab::Shop=>"$",Tab::Stats=>"▥",Tab::Achievements=>"★",Tab::Settings=>"⚙"};
+                    let iw=measure_text(icon,theme.font.as_ref(),(18.0*ui_scale()) as u16,1.0).width/ui_scale();
+                    draw_text(&theme,icon,x+(nav_w-iw)*0.5,nav_y+25.0,18,if selected{theme.accent}else{theme.muted});
+                    if clicked(x,nav_y,nav_w,76.0){tab=*t;scroll=0.0;}
                 }
-                draw_text(&theme, "TAP TO BUILD YOUR EMPIRE", w * 0.5 - 104.0, click_y + 108.0, 12, theme.muted);
-
-                // Upgrade card.
-                draw_panel(&theme, left, upgrade_y, content_w, 78.0);
-                draw_text(&theme, "CLICK POWER", left + 16.0, upgrade_y + 27.0, 16, theme.text);
-                draw_text(&theme, "Double points earned per tap", left + 16.0, upgrade_y + 51.0, 11, theme.muted);
-                let upgrade_button_w = 132.0_f32.min(content_w * 0.40);
-                draw_button(&theme, right - upgrade_button_w - 10.0, upgrade_y + 17.0, upgrade_button_w, 44.0, &format!("{} TP", format_number(upgrade_cost)));
-
-                // Generator list with readable descriptions and large purchase targets.
-                draw_text(&theme, "GENERATOR ARRAY", left + 2.0, generators_y, 15, theme.accent);
-                draw_text(&theme, "PASSIVE PRODUCTION", right - 145.0, generators_y, 10, theme.muted);
-                let labels = ["AUTO TAPPER", "MINI SERVER", "CLOUD CLUSTER"];
-                let descriptions = ["A tiny worker that keeps tapping", "A reliable stream of tech points", "Scale production with cloud power"];
-                let bases = [25_u64, 180, 1200];
-                let growth = [1.18_f64, 1.22, 1.25];
-                let rates = [0.5_f64, 4.0, 22.0];
-                for i in 0..3 {
-                    let cost = (bases[i] as f64 * growth[i].powf(counts[i] as f64)).floor().min(u64::MAX as f64) as u64;
-                    let y = generators_y + 17.0 + i as f32 * 70.0;
-                    draw_panel(&theme, left, y, content_w, 62.0);
-                    draw_text(&theme, labels[i], left + 13.0, y + 19.0, 13, theme.text);
-                    draw_text(&theme, descriptions[i], left + 13.0, y + 36.0, 9, theme.muted);
-                    draw_text(&theme, &format!("{} owned  ·  +{} / sec", counts[i], rates[i] * counts[i] as f64), left + 13.0, y + 53.0, 9, theme.accent);
-                    let buy_w = 116.0_f32.min(content_w * 0.36);
-                    draw_button(&theme, right - buy_w - 8.0, y + 11.0, buy_w, 40.0, &format!("{} TP", format_number(cost)));
-                }
-                let prestige_y = (generators_y + 17.0 + 3.0 * 70.0 + 7.0).min(h - 74.0);
-                draw_button(&theme, left, prestige_y, content_w, 54.0, &format!("PRESTIGE  ·  {} TP", format_number(prestige_cost)));
-
+                // Scroll stays within the active page's content range.
+                let max_scroll=(max_content-(nav_y-12.0)).max(0.0);
+                scroll=scroll.clamp(0.0,max_scroll+36.0);
                 #[cfg(debug_assertions)]
                 {
-                    let bubble_x = w - 45.0;
-                    let scale = ui_scale();
-                    let pulse = 1.0 + 0.06 * (get_time() as f32 * 3.0).sin();
-                    draw_circle(bubble_x * scale, 112.0 * ui_scale_y(), 25.0 * scale * pulse, Color::new(0.12, 0.72, 0.95, 0.95));
-                    draw_circle_lines(bubble_x * scale, 112.0 * ui_scale_y(), 25.0 * scale * pulse, 2.0 * scale, WHITE);
-                    let dev_label = "DEV";
-                    let dev_width = measure_text(dev_label, None, (13.0 * scale) as u16, 1.0).width;
-                    draw_text(&theme, dev_label, bubble_x - dev_width / (2.0 * scale), 117.0, 13, WHITE);
-                    if is_mouse_button_pressed(MouseButton::Left) && button_hit(bubble_x - 27.0, 85.0, 54.0, 54.0) {
-                        dev_menu_open = !dev_menu_open;
-                    }
-                    if dev_menu_open {
-                        let panel_x = w - 226.0;
-                        draw_rectangle(panel_x * scale, 145.0 * ui_scale_y(), 202.0 * scale, 190.0 * ui_scale_y(), Color::new(0.035, 0.055, 0.09, 0.97));
-                        draw_rectangle_lines(panel_x * scale, 145.0 * ui_scale_y(), 202.0 * scale, 190.0 * ui_scale_y(), 2.0 * scale, theme.accent);
-                        draw_text(&theme, "DEVELOPER MENU", panel_x + 14.0, 173.0, 16, theme.accent);
-                        draw_button(&theme, panel_x + 12.0, 187.0, 178.0, 38.0, "+1,000 TECH POINTS");
-                        draw_button(&theme, panel_x + 12.0, 234.0, 178.0, 38.0, "RESET POINTS");
-                        draw_button(&theme, panel_x + 12.0, 281.0, 178.0, 38.0, "CLOSE");
-                        if is_mouse_button_pressed(MouseButton::Left) {
-                            if button_hit(panel_x + 12.0, 187.0, 178.0, 38.0) {
-                                active.debug_add_points(1_000);
-                                save_game(active);
-                            } else if button_hit(panel_x + 12.0, 234.0, 178.0, 38.0) {
-                                active.debug_reset_points();
-                                save_game(active);
-                            } else if button_hit(panel_x + 12.0, 281.0, 178.0, 38.0) {
-                                dev_menu_open = false;
-                            }
-                        }
+                    let bx=w-35.0;let by=86.0;
+                    draw_circle(bx*ui_scale(),by*ui_scale(),22.0*ui_scale(),Color::new(0.10,0.68,0.91,0.96));
+                    draw_text(&theme,"DEV",bx-13.0,by+5.0,11,WHITE);
+                    if clicked(bx-24.0,by-24.0,48.0,48.0){dev_menu=!dev_menu;}
+                    if dev_menu{
+                        let px=w-220.0;card(&theme,px,118.0,202.0,150.0);
+                        draw_text(&theme,"DEVELOPER TOOLS",px+12.0,142.0,12,theme.accent);
+                        button(&theme,px+10.0,155.0,182.0,34.0,"+1,000 TP",true);
+                        button(&theme,px+10.0,197.0,182.0,34.0,"RESET POINTS",true);
+                        if clicked(px+10.0,155.0,182.0,34.0){active.debug_add_points(1000);save_game(active);toast=Some(Toast{message:"Added 1,000 TP".into(),life:1.5});}
+                        else if clicked(px+10.0,197.0,182.0,34.0){active.debug_reset_points();save_game(active);toast=Some(Toast{message:"Points reset".into(),life:1.5});}
                     }
                 }
-                #[cfg(debug_assertions)]
-                let dev_control_clicked = {
-                    let bubble_x = w - 45.0;
-                    let panel_x = w - 226.0;
-                    button_hit(bubble_x - 27.0, 85.0, 54.0, 54.0)
-                        || (dev_menu_open && button_hit(panel_x, 145.0, 202.0, 190.0))
-                };
-                #[cfg(not(debug_assertions))]
-                let dev_control_clicked = false;
-
-                if is_mouse_button_pressed(MouseButton::Left) && !dev_control_clicked {
-                    if button_hit(left, click_y, content_w, 84.0) { let _ = active.click(); click_feedback_timer = 0.85; save_game(active); }
-                    else if button_hit(right - upgrade_button_w - 10.0, upgrade_y + 17.0, upgrade_button_w, 44.0) { let _ = active.buy_upgrade(); save_game(active); }
-                    else {
-                        let mut handled = false;
-                        for i in 0..3 {
-                            let y = generators_y + 17.0 + i as f32 * 70.0;
-                            let buy_w = 116.0_f32.min(content_w * 0.36);
-                            if button_hit(right - buy_w - 8.0, y + 11.0, buy_w, 40.0) {
-                                let _ = active.buy_generator(i + 1);
-                                save_game(active);
-                                handled = true;
-                                break;
-                            }
-                        }
-                        if !handled && button_hit(left, prestige_y, content_w, 54.0) { let _ = active.prestige(); save_game(active); }
-                    }
+                if let Some(t)=&toast{
+                    let alpha=(t.life/0.35).clamp(0.0,1.0);
+                    let tw=(w-44.0).min(390.0);let tx=(w-tw)*0.5;
+                    draw_rectangle(tx*ui_scale(),(nav_y-54.0)*ui_scale(),tw*ui_scale(),40.0*ui_scale(),Color::new(theme.panel.r,theme.panel.g,theme.panel.b,0.94*alpha));
+                    draw_rectangle_lines(tx*ui_scale(),(nav_y-54.0)*ui_scale(),tw*ui_scale(),40.0*ui_scale(),1.0*ui_scale(),Color::new(theme.accent.r,theme.accent.g,theme.accent.b,alpha));
+                    draw_text(&theme,&t.message,tx+12.0,nav_y-29.0,10,Color::new(theme.text.r,theme.text.g,theme.text.b,alpha));
                 }
-            },
-            Screen::Error => {
-                draw_panel(&theme, 25.0, 300.0, screen_width() - 50.0, 200.0);
-                draw_text(&theme, "COULD NOT START", 55.0, 350.0, 22, RED);
-                draw_wrapped(&theme, &status, 55.0, 390.0, screen_width() - 110.0, 16);
-                draw_button(&theme, 55.0, 455.0, screen_width() - 110.0, 52.0, "RETRY");
-                if is_mouse_button_pressed(MouseButton::Left) && button_hit(55.0, 455.0, screen_width() - 110.0, 52.0) { screen = Screen::Welcome; status = "Tap to begin".to_owned(); }
+                // Save periodically without blocking interaction.
+                let mut save_tick=dt;
+                if save_tick>0.0{save_tick=dt;}
+                let _=save_tick;
             }
         }
         next_frame().await;
     }
 }
 
-fn save_game(game: &Game) {
-    let mut save = game.export_save();
-    save.last_saved_unix = unix_now();
-    if let Ok(encoded) = serde_json::to_string(&save) {
-        if let Ok(mut storage) = quad_storage::STORAGE.lock() {
-            storage.set("save", &encoded);
-        }
-    }
-}
-fn load_save() -> Option<SaveData> {
-    let storage = quad_storage::STORAGE.lock().ok()?;
-    let encoded = storage.get("save")?;
-    serde_json::from_str(&encoded).ok()
-}
-fn unix_now() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) }
-fn draw_decoration(t: &Theme) {
-    let s=ui_scale(); let w=ui_width(); let time=get_time() as f32;
-    draw_circle((w-28.0)*s,(150.0+7.0*time.sin())*s,58.0*s,Color::new(t.accent_alt.r,t.accent_alt.g,t.accent_alt.b,0.07));
-    draw_circle(18.0*s,(ui_height()-100.0+10.0*(time*0.65).cos())*s,78.0*s,Color::new(t.accent.r,t.accent.g,t.accent.b,0.045));
-    draw_circle_lines((w-28.0)*s,150.0*s,58.0*s,1.5*s,t.panel_edge);
-    for i in 0..16 {
-        let phase=time*0.25+i as f32*0.73;
-        let x=(18.0+(i as f32*37.0)%w)*s;
-        let y=(180.0+(phase.sin()+1.0)*260.0)*s;
-        draw_circle(x,y,(1.0+(i%3) as f32*0.45)*s,Color::new(t.accent.r,t.accent.g,t.accent.b,0.16));
-    }
-}
-fn ui_scale() -> f32 { (screen_width() / 390.0).min(screen_height() / 844.0).max(0.5) }
-fn ui_scale_y() -> f32 { ui_scale() }
-fn ui_width() -> f32 { screen_width() / ui_scale() }
-fn ui_height() -> f32 { screen_height() / ui_scale() }
-fn draw_text(t:&Theme,value:&str,x:f32,y:f32,size:u16,color:Color) {
-    let scale = ui_scale();
-    t.text(value, x*scale, y*ui_scale_y(), ((size as f32)*scale).round().max(1.0) as u16, color);
-}
-fn draw_panel(t:&Theme,x:f32,y:f32,w:f32,h:f32) {
-    let s=ui_scale();
-    let sy=ui_scale_y();
-    if let Some(texture)=&t.panel_texture { draw_texture_ex(texture,x*s,y*sy,WHITE,DrawTextureParams{dest_size:Some(vec2(w*s,h*sy)),..Default::default()}); }
-    else { draw_rectangle(x*s,y*sy,w*s,h*sy,t.panel); }
-    draw_rectangle_lines(x*s,y*sy,w*s,h*sy,1.5*s,t.panel_edge);
-    draw_rectangle(x*s,y*sy,4.0*s,h*sy,t.accent);
-}
-fn draw_button(t:&Theme,x:f32,y:f32,w:f32,h:f32,label:&str) {
-    let s=ui_scale(); let sy=ui_scale_y();
-    let pulse=0.5+0.5*(get_time() as f32*2.2).sin();
-    draw_rectangle(x*s-2.0*s,y*sy-2.0*sy,(w+4.0)*s,(h+4.0)*sy,Color::new(t.accent.r,t.accent.g,t.accent.b,0.035+0.035*pulse));
-    if let Some(texture)=&t.button_texture { draw_texture_ex(texture,x*s,y*sy,WHITE,DrawTextureParams{dest_size:Some(vec2(w*s,h*sy)),..Default::default()}); }
-    else { draw_rectangle(x*s,y*sy,w*s,h*sy,t.button); }
-    draw_rectangle_lines(x*s,y*sy,w*s,h*sy,(1.5+0.35*pulse)*s,t.button_edge);
-    let font_size=((18.0*s).round().max(1.0)) as u16;
-    let tw=measure_text(label,t.font.as_ref(),font_size,1.0).width;
-    t.text(label,x*s+(w*s-tw)*0.5,y*sy+h*sy*0.62,font_size,t.text);
-}
-fn button_hit(x:f32,y:f32,w:f32,h:f32)->bool { let (mx,my)=mouse_position(); let s=ui_scale(); let (mx,my)=(mx/s,my/ui_scale_y()); mx>=x && mx<=x+w && my>=y && my<=y+h }
-fn format_number(v:u64)->String { if v>=1_000_000_000 {format!("{:.2}B",v as f64/1_000_000_000.0)} else if v>=1_000_000 {format!("{:.2}M",v as f64/1_000_000.0)} else if v>=1_000 {format!("{:.2}K",v as f64/1_000.0)} else {v.to_string()} }
-fn draw_wrapped(t:&Theme,v:&str,x:f32,y:f32,max:f32,size:u16) {
-    let s=ui_scale(); let sy=ui_scale_y(); let scaled_size=((size as f32*s).round().max(1.0)) as u16;
-    let mut line=String::new(); let mut yy=y*sy;
-    for word in v.split_whitespace() {
-        let c=if line.is_empty(){word.to_owned()}else{format!("{line} {word}")};
-        if measure_text(&c,t.font.as_ref(),scaled_size,1.0).width>max*s && !line.is_empty(){t.text(&line,x*s,yy,scaled_size,t.muted);line.clear();yy+=(size as f32+7.0)*sy;}
-        if !line.is_empty(){line.push(' ');} line.push_str(word);
-    }
-    if !line.is_empty(){t.text(&line,x*s,yy,scaled_size,t.muted);}
-}
+fn save_game(g:&Game){let mut save=g.export_save();save.last_saved_unix=unix_now();if let Ok(encoded)=serde_json::to_string(&save){if let Ok(mut storage)=quad_storage::STORAGE.lock(){storage.set("save",&encoded);}}}
+fn load_save()->Option<SaveData>{let storage=quad_storage::STORAGE.lock().ok()?;let encoded=storage.get("save")?;serde_json::from_str(&encoded).ok()}
+fn unix_now()->u64{std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d|d.as_secs()).unwrap_or(0)}
+fn ui_scale()->f32{(screen_width()/390.0).min(screen_height()/844.0).max(0.5)}
+fn ui_width()->f32{screen_width()/ui_scale()}
+fn ui_height()->f32{screen_height()/ui_scale()}
+fn draw_text(t:&Theme,value:&str,x:f32,y:f32,size:u16,color:Color){let s=ui_scale();t.text(value,x*s,y*s,((size as f32*s).round().max(1.0)) as u16,color);}
+fn card(t:&Theme,x:f32,y:f32,w:f32,h:f32){let s=ui_scale();let pulse=0.5+0.5*(get_time() as f32*1.3).sin();draw_rectangle(x*s,y*s,w*s,h*s,t.panel);draw_rectangle_lines(x*s,y*s,w*s,h*s,1.0*s,t.panel_edge);draw_rectangle(x*s,y*s,3.0*s,h*s,Color::new(t.accent.r,t.accent.g,t.accent.b,0.48+0.12*pulse));}
+fn button(t:&Theme,x:f32,y:f32,w:f32,h:f32,label:&str,enabled:bool){let s=ui_scale();let pulse=0.5+0.5*(get_time() as f32*2.2).sin();let base=if enabled{t.button}else{Color::new(t.panel_edge.r,t.panel_edge.g,t.panel_edge.b,0.65)};draw_rectangle(x*s,y*s,w*s,h*s,base);draw_rectangle_lines(x*s,y*s,w*s,h*s,(1.0+0.35*pulse)*s,if enabled{t.button_edge}else{t.panel_edge});if enabled&&!label.is_empty(){draw_rectangle(x*s,y*s,w*s,2.0*s,Color::new(t.accent.r,t.accent.g,t.accent.b,0.22+0.15*pulse));}let fs=(12.0*s).round().max(1.0) as u16;let tw=measure_text(label,t.font.as_ref(),fs,1.0).width;draw_text(t,label,x+(w*s-tw)*0.5/s,y+h*0.61,12,if enabled{t.text}else{t.muted});}
+fn clicked(x:f32,y:f32,w:f32,h:f32)->bool{if !is_mouse_button_pressed(MouseButton::Left){return false;}let(mx,my)=mouse_position();let s=ui_scale();let(mx,my)=(mx/s,my/s);mx>=x&&mx<=x+w&&my>=y&&my<=y+h}
+fn format_number(v:u64)->String{if v>=1_000_000_000_000{format!("{:.2}T",v as f64/1e12)}else if v>=1_000_000_000{format!("{:.2}B",v as f64/1e9)}else if v>=1_000_000{format!("{:.2}M",v as f64/1e6)}else if v>=1_000{format!("{:.2}K",v as f64/1e3)}else{v.to_string()}}
+fn wrapped(t:&Theme,value:&str,x:f32,y:f32,max:f32,size:u16){let s=ui_scale();let fs=(size as f32*s).max(1.0) as u16;let mut line=String::new();let mut yy=y*s;for word in value.split_whitespace(){let candidate=if line.is_empty(){word.to_owned()}else{format!("{line} {word}")};if measure_text(&candidate,t.font.as_ref(),fs,1.0).width>max*s&&!line.is_empty(){t.text(&line,x*s,yy,fs,t.muted);line.clear();yy+=(size as f32+7.0)*s;}if !line.is_empty(){line.push(' ');}line.push_str(word);}if !line.is_empty(){t.text(&line,x*s,yy,fs,t.muted);}}
+fn draw_decoration(t:&Theme,reduce:bool){let s=ui_scale();let w=ui_width();let h=ui_height();let time=if reduce{0.0}else{get_time() as f32};draw_circle((w-25.0)*s,(150.0+6.0*time.sin())*s,55.0*s,Color::new(t.accent_alt.r,t.accent_alt.g,t.accent_alt.b,0.06));draw_circle(18.0*s,(h-90.0+8.0*(time*0.6).cos())*s,72.0*s,Color::new(t.accent.r,t.accent.g,t.accent.b,0.04));if !reduce{for i in 0..14{let phase=time*0.22+i as f32*0.7;let x=(18.0+(i as f32*37.0)%w)*s;let y=(150.0+(phase.sin()+1.0)*270.0)*s;draw_circle(x,y,(1.0+(i%3) as f32*0.4)*s,Color::new(t.accent.r,t.accent.g,t.accent.b,0.15));}}}

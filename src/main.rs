@@ -34,6 +34,7 @@ async fn main(){
     let mut click_flash=0.0_f32;
     let mut save_timer=0.0_f32;
     let mut sound_enabled=true;
+    let mut haptic_enabled=true;
     let mut pointer_y=0.0_f32;
     let mut dragging=false;
     let mut drag_distance=0.0_f32;
@@ -154,7 +155,7 @@ async fn main(){
                         button(&theme,right-116.0,prest_y+14.0,102.0,42.0,"RESET",points>=prestige_cost);
                         max_content=prest_y+80.0+sy;
                         if clicked(right-104.0,daily_y+16.0,90.0,44.0)&&daily_ready{
-                            if let Ok(reward)=active.claim_daily(unix_now()){if reward>0{toast=Some(Toast{message:format!("Daily drop +{} TP",format_number(reward)),life:2.5});if sound_enabled{if let Some(s)=&click_sound{play_sound_once(s);}}save_game(active);}}
+                            if let Ok(reward)=active.claim_daily(unix_now()){if reward>0{toast=Some(Toast{message:format!("Daily drop +{} TP",format_number(reward)),life:2.5});if sound_enabled{if let Some(s)=&click_sound{play_sound_once(s);}}if haptic_enabled{haptic_tick();}save_game(active);}}
                         }else if clicked(left,click_y,content_w,76.0){let _=active.click();click_flash=0.55;toast=Some(Toast{message:format!("+{} TECH POINTS",format_number(per_click)),life:0.8});if sound_enabled{if let Some(s)=&click_sound{play_sound_once(s);}}save_game(active);}
                         else if clicked(right-124.0,upgrade_y+17.0,110.0,44.0){if active.buy_upgrade().unwrap_or(false){toast=Some(Toast{message:"Click power upgraded!".into(),life:2.0});save_game(active);}else{toast=Some(Toast{message:"Not enough Tech Points".into(),life:1.6});}}
                         else if clicked(right-116.0,prest_y+14.0,102.0,42.0){if active.prestige().unwrap_or(false){toast=Some(Toast{message:"Prestige complete. +1 Core!".into(),life:2.5});save_game(active);}else{toast=Some(Toast{message:"Prestige needs more points".into(),life:1.6});}}
@@ -242,16 +243,21 @@ async fn main(){
                         draw_text(&theme,"Short feedback sound on taps and purchases",left+14.0,y3+49.0,8,theme.muted);
                         button(&theme,right-100.0,y3+15.0,86.0,44.0,if sound_enabled{"ON"}else{"OFF"},true);
                         let y4=y3+88.0;card(&theme,left,y4,content_w,76.0);
-                        draw_text(&theme,"SAVE DATA",left+14.0,y4+27.0,12,theme.text);
-                        draw_text(&theme,"Stored locally. Autosaves every 10 seconds.",left+14.0,y4+49.0,8,theme.muted);
+                        draw_text(&theme,"HAPTIC FEEDBACK",left+14.0,y4+27.0,12,theme.text);
+                        draw_text(&theme,"Short vibration on taps and purchases",left+14.0,y4+49.0,8,theme.muted);
+                        button(&theme,right-100.0,y4+15.0,86.0,44.0,if haptic_enabled{"ON"}else{"OFF"},true);
                         let y5=y4+88.0;card(&theme,left,y5,content_w,76.0);
-                        draw_text(&theme,"RESOURCE UPDATES",left+14.0,y5+27.0,12,theme.text);
-                        draw_text(&theme,"Checked when you start the game.",left+14.0,y5+49.0,9,theme.muted);
-                        max_content=y5+90.0+sy;
+                        draw_text(&theme,"SAVE DATA",left+14.0,y5+27.0,12,theme.text);
+                        draw_text(&theme,"Stored locally. Autosaves every 10 seconds.",left+14.0,y5+49.0,8,theme.muted);
+                        let y6=y5+88.0;card(&theme,left,y6,content_w,76.0);
+                        draw_text(&theme,"RESOURCE UPDATES",left+14.0,y6+27.0,12,theme.text);
+                        draw_text(&theme,"Checked when you start the game.",left+14.0,y6+49.0,9,theme.muted);
+                        max_content=y6+90.0+sy;
                         if clicked(right-100.0,y+15.0,86.0,44.0){reduce_motion=!reduce_motion;}
                         else if clicked(right-100.0,y2+15.0,86.0,44.0){particles=!particles;}
                         else if clicked(right-100.0,y3+15.0,86.0,44.0){sound_enabled=!sound_enabled;}
-                        else if clicked(left,y4,content_w,76.0){save_game(active);toast=Some(Toast{message:"Progress saved on this device".into(),life:2.0});}
+                        else if clicked(right-100.0,y4+15.0,86.0,44.0){haptic_enabled=!haptic_enabled;}
+                        else if clicked(left,y5,content_w,76.0){save_game(active);toast=Some(Toast{message:"Progress saved on this device".into(),life:2.0});}
                     }
                 }
                 // Fixed navigation stays reachable while each page scrolls underneath it.
@@ -307,6 +313,24 @@ async fn main(){
     }
 }
 
+#[cfg(target_os="android")]
+fn haptic_tick(){
+    use jni::{objects::{JObject,JValue},JavaVM};
+    let context=ndk_context::android_context();
+    let vm=unsafe{JavaVM::from_raw(context.vm() as *mut jni::sys::JavaVM)};
+    if let Ok(vm)=vm{
+        if let Ok(mut env)=vm.attach_current_thread(){
+            let activity=unsafe{JObject::from_raw(context.context() as jni::sys::jobject)};
+            if let Ok(name)=env.new_string("vibrator"){
+                if let Ok(service)=env.call_method(&activity,"getSystemService","(Ljava/lang/String;)Landroid/os/Vibrator;",&[JValue::Object(&name)]).and_then(|v|v.l()){
+                    if !service.is_null(){let _=env.call_method(&service,"vibrate","(J)V",&[JValue::Long(18)]);}
+                }
+            }
+        }
+    }
+}
+#[cfg(not(target_os="android"))]
+fn haptic_tick(){}
 fn click_wav()->Vec<u8>{
     let rate=22050_u32;
     let samples=(rate as f32*0.075) as usize;

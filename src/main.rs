@@ -117,7 +117,7 @@ async fn main() {
                     draw_circle_lines(bubble_x * scale, 112.0 * scale, 25.0 * scale * pulse, 2.0 * scale, WHITE);
                     let dev_label = "DEV";
                     let dev_width = measure_text(dev_label, None, (13.0 * scale) as u16, 1.0).width;
-                    draw_text(dev_label, bubble_x * scale - dev_width * 0.5, 117.0 * scale, 13.0 * scale, WHITE);
+                    draw_text(&theme, dev_label, bubble_x - dev_width / (2.0 * scale), 117.0, 13, WHITE);
                     if is_mouse_button_pressed(MouseButton::Left) && button_hit(bubble_x - 27.0, 85.0, 54.0, 54.0) {
                         dev_menu_open = !dev_menu_open;
                     }

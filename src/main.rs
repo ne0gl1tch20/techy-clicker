@@ -109,7 +109,7 @@ async fn main() {
             Screen::Error => {
                 draw_panel(&theme, 25.0, 300.0, screen_width() - 50.0, 200.0);
                 theme.text("COULD NOT START", 55.0, 350.0, 22, RED);
-                draw_wrapped(&theme, &status, 55.0, 390.0, screen_width() - 110.0, 16.0);
+                draw_wrapped(&theme, &status, 55.0, 390.0, screen_width() - 110.0, 16);
                 draw_button(&theme, 55.0, 455.0, screen_width() - 110.0, 52.0, "RETRY");
                 if is_mouse_button_pressed(MouseButton::Left) && button_hit(55.0, 455.0, screen_width() - 110.0, 52.0) { screen = Screen::Welcome; status = "Tap to begin".to_owned(); }
             }

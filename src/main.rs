@@ -111,7 +111,6 @@ async fn main(){
                 let pw=measure_text(&prestige_label,theme.font.as_ref(),(11.0*ui_scale()) as u16,1.0).width/ui_scale();
                 draw_text(&theme,&prestige_label,w-pw-18.0,37.0,11,theme.accent_alt);
                 let content_top=header_h+5.0;
-                let mut content_bottom=nav_y-10.0;
                 if is_mouse_button_pressed(MouseButton::Left){pointer_y=mouse_position().1;drag_distance=0.0;dragging=false;}
                 if is_mouse_button_down(MouseButton::Left){let current_y=mouse_position().1;let delta=current_y-pointer_y;drag_distance+=delta.abs();if drag_distance>10.0{dragging=true;scroll=(scroll-delta/ui_scale()).max(0.0);}pointer_y=current_y;}
                 if is_mouse_button_released(MouseButton::Left){if dragging{IGNORE_RELEASE.store(true,Ordering::Relaxed);}dragging=false;}
@@ -119,7 +118,7 @@ async fn main(){
                 if scroll_input.abs()>0.01{scroll=(scroll-scroll_input*38.0).max(0.0);}
                 let sy=scroll;
                 let content_w=(w-32.0).min(520.0);let left=(w-content_w)*0.5;let right=left+content_w;
-                let mut max_content=content_top;
+                let mut max_content: f32;
                 match tab{
                     Tab::Home=>{
                         let y=content_top+8.0-sy;
@@ -195,7 +194,7 @@ async fn main(){
                         else if clicked(right-103.0,content_top+8.0-sy+146.0,90.0,48.0){if active.buy_permanent_upgrade("income").unwrap_or(false){toast=Some(Toast{message:"Permanent income upgrade unlocked".into(),life:2.0});save_game(active);}else{toast=Some(Toast{message:"Not enough Cores".into(),life:1.5});}}
                         else{
                             let gen_start=content_top+8.0-sy+28.0+98.0+112.0+25.0;
-                            for i in 0..6{let gy=gen_start+i as f32*87.0;if clicked(right-105.0,gy+17.0,92.0,44.0){if active.buy_generator(i+1).unwrap_or(false){toast=Some(Toast{message:format!("{} purchased",names[i]),life:1.8});save_game(active);}else{toast=Some(Toast{message:"Not enough Tech Points".into(),life:1.5});}break;}}
+                            for (i,name) in names.iter().enumerate(){let gy=gen_start+i as f32*87.0;if clicked(right-105.0,gy+17.0,92.0,44.0){if active.buy_generator(i+1).unwrap_or(false){toast=Some(Toast{message:format!("{name} purchased"),life:1.8});save_game(active);}else{toast=Some(Toast{message:"Not enough Tech Points".into(),life:1.5});}break;}}
                         }
                     }
                     Tab::Stats=>{

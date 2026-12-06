@@ -111,18 +111,20 @@ async fn main() {
                 #[cfg(debug_assertions)]
                 {
                     let bubble_x = screen_width() - 62.0;
-                    draw_circle(bubble_x, 112.0, 25.0, Color::new(0.12, 0.72, 0.95, 0.95));
-                    draw_circle_lines(bubble_x, 112.0, 25.0, 2.0, WHITE);
+                    let scale = ui_scale();
+                    let pulse = 1.0 + 0.06 * (get_time() as f32 * 3.0).sin();
+                    draw_circle(bubble_x * scale, 112.0 * scale, 25.0 * scale * pulse, Color::new(0.12, 0.72, 0.95, 0.95));
+                    draw_circle_lines(bubble_x * scale, 112.0 * scale, 25.0 * scale * pulse, 2.0 * scale, WHITE);
                     let dev_label = "DEV";
-                    let dev_width = measure_text(dev_label, None, 13, 1.0).width;
-                    draw_text(dev_label, bubble_x - dev_width * 0.5, 117.0, 13.0, WHITE);
+                    let dev_width = measure_text(dev_label, None, (13.0 * scale) as u16, 1.0).width;
+                    draw_text(dev_label, bubble_x * scale - dev_width * 0.5, 117.0 * scale, 13.0 * scale, WHITE);
                     if is_mouse_button_pressed(MouseButton::Left) && button_hit(bubble_x - 27.0, 85.0, 54.0, 54.0) {
                         dev_menu_open = !dev_menu_open;
                     }
                     if dev_menu_open {
                         let panel_x = ui_width() - 226.0;
-                        draw_rectangle(panel_x, 145.0, 202.0, 190.0, Color::new(0.035, 0.055, 0.09, 0.97));
-                        draw_rectangle_lines(panel_x, 145.0, 202.0, 190.0, 2.0, theme.accent);
+                        draw_rectangle(panel_x * scale, 145.0 * scale, 202.0 * scale, 190.0 * scale, Color::new(0.035, 0.055, 0.09, 0.97));
+                        draw_rectangle_lines(panel_x * scale, 145.0 * scale, 202.0 * scale, 190.0 * scale, 2.0 * scale, theme.accent);
                         draw_text(&theme, "DEVELOPER MENU", panel_x + 14.0, 173.0, 16, theme.accent);
                         draw_button(&theme, panel_x + 12.0, 187.0, 178.0, 38.0, "+1,000 TECH POINTS");
                         draw_button(&theme, panel_x + 12.0, 234.0, 178.0, 38.0, "RESET POINTS");

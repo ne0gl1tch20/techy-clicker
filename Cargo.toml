@@ -1,0 +1,20 @@
+[package]
+name = "techy-clicker-rust"
+version = "0.1.0"
+edition = "2021"
+description = "A Lua-driven incremental clicker game with a Rust client and downloadable resources."
+license = "MIT"
+
+[dependencies]
+macroquad = "0.4"
+mlua = { version = "0.10", features = ["lua54", "vendored"] }
+reqwest = { version = "0.12", features = ["blocking", "json", "rustls-tls"], default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

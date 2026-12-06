@@ -17,6 +17,8 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 dirs = "6"
+jni = "0.21"
+ndk-context = "0.1"
 
 [profile.release]
 lto = true
@@ -38,3 +40,6 @@ build_targets = ["aarch64-linux-android"]
 
 [[package.metadata.android.permission]]
 name = "android.permission.INTERNET"
+
+[[package.metadata.android.permission]]
+name = "android.permission.VIBRATE"

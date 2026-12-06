@@ -1,0 +1,38 @@
+name: Publish game resources
+
+on:
+  push:
+    tags:
+      - "resources-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify resource entry point
+        run: test -s resources/game.lua
+      - name: Package resources and create manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd resources
+          zip -r ../resources.zip .
+          cd ..
+          HASH="$(sha256sum resources.zip | cut -d ' ' -f 1)"
+          VERSION="${GITHUB_REF_NAME#resources-}"
+          if [ "$VERSION" = "$GITHUB_REF_NAME" ]; then VERSION="manual-${GITHUB_SHA::7}"; fi
+          printf '{"version":"%s","archive_sha256":"%s"}\n' "$VERSION" "$HASH" > manifest.json
+      - name: Publish release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Game resources ${{ github.ref_name }}
+          files: |
+            resources.zip
+            manifest.json
+          generate_release_notes: true

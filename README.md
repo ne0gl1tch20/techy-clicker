@@ -17,11 +17,11 @@ A mobile-minded incremental clicker built with a Rust + Macroquad client and Lua
 The downloadable resource pack contains:
 
 - resources/ui/theme.json for palette, font and optional texture paths
-- resources/fonts/ for licensed TTF/OTF fonts
+- resources/fonts/ for licensed TrueType fonts
 - resources/assets/ for PNG/JPG artwork
 - resources/game.lua for game rules
 
-Add a licensed font as resources/fonts/custom.ttf, or change the font path in ui/theme.json. The game falls back to Macroquad's built-in font if the custom font is missing.
+Add a licensed TrueType font as resources/fonts/custom.ttf, or change the font path in ui/theme.json. The game falls back to Macroquad's built-in font if the custom font is missing.
 
 Optional theme keys are background_texture, panel_texture and button_texture. Point them to PNG/JPG files in resources/assets, for example assets/panel.png. These let a resource pack reskin the background, panels and buttons without changing Rust code.
 

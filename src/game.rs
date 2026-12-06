@@ -12,7 +12,8 @@ impl Game {
             .map_err(|error| mlua::Error::external(format!("Could not read {path}: {error}")))?;
         lua.load(&source).set_name("game.lua").exec()?;
         let module: Table = lua.globals().get("Game")?;
-        let state: Table = module.get("new")?.call(())?;
+        let constructor: mlua::Function = module.get("new")?;
+        let state: Table = constructor.call(())?;
         Ok(Self { lua, state })
     }
 

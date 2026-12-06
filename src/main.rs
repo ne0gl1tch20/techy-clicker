@@ -177,9 +177,9 @@ async fn main(){
                         draw_text(&theme,"GENERATOR ARRAY",left+2.0,y+12.0,14,theme.accent);y+=25.0;
                         let names=["AUTO TAPPER","MINI SERVER","CLOUD CLUSTER","DATA CENTER","QUANTUM CORE","AI FACTORY"];
                         let desc=["A tiny worker that keeps tapping","Reliable stream of tech points","Scale production with cloud power","A building full of compute power","Unreasonably fast calculations","An autonomous production network"];
-                        let base=[25.0,180.0,1200.0,8500.0,65000.0,520000.0];
-                        let growth=[1.18,1.22,1.25,1.27,1.29,1.31];
-                        let rates=[0.5,4.0,22.0,125.0,720.0,4200.0];
+                        let base=[25.0_f64,180.0,1200.0,8500.0,65000.0,520000.0];
+                        let growth=[1.18_f64,1.22,1.25,1.27,1.29,1.31];
+                        let rates=[0.5_f64,4.0,22.0,125.0,720.0,4200.0];
                         for i in 0..6{
                             let cost=(base[i]*growth[i].powf(counts[i] as f64)).floor().min(u64::MAX as f64) as u64;
                             card(&theme,left,y,content_w,78.0);

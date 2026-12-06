@@ -141,14 +141,15 @@ async fn main() {
                 let rates = [0.5_f64, 4.0, 22.0];
                 for i in 0..3 {
                     let cost = (bases[i] as f64 * growth[i].powf(counts[i] as f64)).floor().min(u64::MAX as f64) as u64;
-                    let y = generators_y + 17.0 + i as f32 * 66.0;
-                    draw_panel(&theme, left, y, content_w, 58.0);
-                    draw_text(&theme, labels[i], left + 13.0, y + 23.0, 13, theme.text);
-                    draw_text(&theme, &format!("{} owned  ·  +{} / sec", counts[i], rates[i] * counts[i] as f64), left + 13.0, y + 43.0, 10, theme.muted);
+                    let y = generators_y + 17.0 + i as f32 * 70.0;
+                    draw_panel(&theme, left, y, content_w, 62.0);
+                    draw_text(&theme, labels[i], left + 13.0, y + 19.0, 13, theme.text);
+                    draw_text(&theme, descriptions[i], left + 13.0, y + 36.0, 9, theme.muted);
+                    draw_text(&theme, &format!("{} owned  ·  +{} / sec", counts[i], rates[i] * counts[i] as f64), left + 13.0, y + 53.0, 9, theme.accent);
                     let buy_w = 116.0_f32.min(content_w * 0.36);
-                    draw_button(&theme, right - buy_w - 8.0, y + 9.0, buy_w, 40.0, &format!("{} TP", format_number(cost)));
+                    draw_button(&theme, right - buy_w - 8.0, y + 11.0, buy_w, 40.0, &format!("{} TP", format_number(cost)));
                 }
-                let prestige_y = (generators_y + 17.0 + 3.0 * 66.0 + 9.0).min(h - 74.0);
+                let prestige_y = (generators_y + 17.0 + 3.0 * 70.0 + 7.0).min(h - 74.0);
                 draw_button(&theme, left, prestige_y, content_w, 54.0, &format!("PRESTIGE  ·  {} TP", format_number(prestige_cost)));
 
                 #[cfg(debug_assertions)]
@@ -201,9 +202,9 @@ async fn main() {
                     else {
                         let mut handled = false;
                         for i in 0..3 {
-                            let y = generators_y + 17.0 + i as f32 * 66.0;
+                            let y = generators_y + 17.0 + i as f32 * 70.0;
                             let buy_w = 116.0_f32.min(content_w * 0.36);
-                            if button_hit(right - buy_w - 8.0, y + 9.0, buy_w, 40.0) {
+                            if button_hit(right - buy_w - 8.0, y + 11.0, buy_w, 40.0) {
                                 let _ = active.buy_generator(i + 1);
                                 save_game(active);
                                 handled = true;

@@ -118,7 +118,7 @@ async fn main(){
                 if scroll_input.abs()>0.01{scroll=(scroll-scroll_input*38.0).max(0.0);}
                 let sy=scroll;
                 let content_w=(w-32.0).min(520.0);let left=(w-content_w)*0.5;let right=left+content_w;
-                let mut max_content: f32;
+                let max_content: f32;
                 match tab{
                     Tab::Home=>{
                         let y=content_top+8.0-sy;

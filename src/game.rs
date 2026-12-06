@@ -26,6 +26,8 @@ impl Default for SaveData {
     }
 }
 
+pub type GameSnapshot = (u64,u64,f64,u64,[u64;6],u64,u64,u64,u64,u64,u64,u64,u64);
+
 pub struct Game { lua: Lua, state: Table }
 impl Game {
     pub fn load_source(source: &str) -> mlua::Result<Self> {
@@ -81,7 +83,7 @@ impl Game {
     pub fn buy_permanent_upgrade(&mut self,kind:&str)->mlua::Result<bool>{self.function("buy_permanent_upgrade")?.call((&self.state,kind))}
     pub fn claim_daily(&mut self,now:u64)->mlua::Result<u64>{self.function("claim_daily")?.call((&self.state,now))}
     pub fn prestige(&mut self)->mlua::Result<bool>{self.function("prestige")?.call(&self.state)}
-    pub fn snapshot(&self)->(u64,u64,f64,u64,[u64;6],u64,u64,u64,u64,u64,u64,u64,u64){
+    pub fn snapshot(&self)->GameSnapshot{
         let c:Table=self.state.get("generator_counts").expect("generator_counts table");
         (self.state.get("points").unwrap_or(0),self.state.get("per_click").unwrap_or(1),
         self.state.get("per_second").unwrap_or(0.0),self.state.get("upgrade_cost").unwrap_or(10),

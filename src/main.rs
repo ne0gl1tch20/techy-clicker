@@ -88,29 +88,62 @@ async fn main() {
                 save_timer += get_frame_time();
                 if save_timer >= 10.0 { save_game(active); save_timer = 0.0; }
                 let (points, per_click, per_second, upgrade_cost, counts, prestige, prestige_cost) = active.snapshot();
-                draw_panel(&theme, 24.0, 150.0, ui_width() - 48.0, 175.0);
-                draw_text(&theme, "TECH POINTS", 48.0, 188.0, 16, theme.muted);
-                draw_text(&theme, &format_number(points), 48.0, 246.0, 48, theme.text);
-                draw_text(&theme, &format!("+{} / tap", per_click), 48.0, 280.0, 17, theme.accent);
-                draw_text(&theme, &format!("+{} / sec", per_second), 230.0, 280.0, 17, theme.success);
-                draw_text(&theme, &format!("PRESTIGE {}", prestige), 48.0, 307.0, 13, theme.accent_alt);
-                draw_button(&theme, 24.0, 345.0, ui_width() - 48.0, 62.0, "GENERATE TECH POINTS");
-                draw_button(&theme, 24.0, 420.0, ui_width() - 48.0, 54.0, &format!("CLICK UPGRADE  ·  {}", format_number(upgrade_cost)));
+                let w = ui_width();
+                let h = ui_height();
+                let content_w = (w - 40.0).min(520.0);
+                let left = (w - content_w) * 0.5;
+                let right = left + content_w;
+                let click_y = 316.0;
+                let upgrade_y = 416.0;
+                let generators_y = 520.0;
+
+                // Balance card: the most important information gets the strongest hierarchy.
+                draw_panel(&theme, left, 145.0, content_w, 154.0);
+                draw_text(&theme, "AVAILABLE TECH POINTS", left + 20.0, 177.0, 14, theme.muted);
+                draw_text(&theme, &format_number(points), left + 20.0, 232.0, 43, theme.text);
+                draw_text(&theme, &format!("+{} per tap", format_number(per_click)), left + 20.0, 270.0, 15, theme.accent);
+                let rate_label = format!("{} / SEC", format_number(per_second.floor() as u64));
+                let rate_width = measure_text(&rate_label, theme.font.as_ref(), (13.0 * ui_scale()) as u16, 1.0).width / ui_scale();
+                draw_text(&theme, &rate_label, right - rate_width - 18.0, 270.0, 13, theme.success);
+                draw_text(&theme, &format!("PRESTIGE  {}", prestige), right - 116.0, 177.0, 12, theme.accent_alt);
+
+                // Main action is deliberately large and easy to hit with a thumb.
+                let pulse = 1.0 + 0.025 * (get_time() as f32 * 3.0).sin();
+                draw_circle(w * 0.5 * ui_scale(), (click_y + 42.0) * ui_scale_y(), 49.0 * ui_scale() * pulse,
+                    Color::new(theme.accent.r, theme.accent.g, theme.accent.b, 0.07));
+                draw_button(&theme, left, click_y, content_w, 84.0, "GENERATE TECH POINTS");
+                draw_text(&theme, "TAP TO BUILD YOUR EMPIRE", w * 0.5 - 104.0, click_y + 108.0, 12, theme.muted);
+
+                // Upgrade card.
+                draw_panel(&theme, left, upgrade_y, content_w, 78.0);
+                draw_text(&theme, "CLICK POWER", left + 16.0, upgrade_y + 27.0, 16, theme.text);
+                draw_text(&theme, "Double points earned per tap", left + 16.0, upgrade_y + 51.0, 11, theme.muted);
+                let upgrade_button_w = 132.0_f32.min(content_w * 0.40);
+                draw_button(&theme, right - upgrade_button_w - 10.0, upgrade_y + 17.0, upgrade_button_w, 44.0, &format!("{} TP", format_number(upgrade_cost)));
+
+                // Generator list with readable descriptions and large purchase targets.
+                draw_text(&theme, "GENERATOR ARRAY", left + 2.0, generators_y, 15, theme.accent);
+                draw_text(&theme, "PASSIVE PRODUCTION", right - 145.0, generators_y, 10, theme.muted);
                 let labels = ["AUTO TAPPER", "MINI SERVER", "CLOUD CLUSTER"];
+                let descriptions = ["A tiny worker that keeps tapping", "A reliable stream of tech points", "Scale production with cloud power"];
                 let bases = [25_u64, 180, 1200];
                 let growth = [1.18_f64, 1.22, 1.25];
+                let rates = [0.5_f64, 4.0, 22.0];
                 for i in 0..3 {
-                    let cost = (bases[i] as f64 * growth[i].powf(counts[i] as f64)).floor() as u64;
-                    let y = 490.0 + i as f32 * 62.0;
-                    draw_panel(&theme, 24.0, y, ui_width() - 48.0, 54.0);
-                    draw_text(&theme, labels[i], 40.0, y + 22.0, 15, theme.text);
-                    draw_text(&theme, &format!("{} owned", counts[i]), 40.0, y + 42.0, 12, theme.muted);
-                    draw_button(&theme, ui_width() - 145.0, y + 7.0, 105.0, 40.0, &format!("{} TP", format_number(cost)));
+                    let cost = (bases[i] as f64 * growth[i].powf(counts[i] as f64)).floor().min(u64::MAX as f64) as u64;
+                    let y = generators_y + 17.0 + i as f32 * 66.0;
+                    draw_panel(&theme, left, y, content_w, 58.0);
+                    draw_text(&theme, labels[i], left + 13.0, y + 23.0, 13, theme.text);
+                    draw_text(&theme, &format!("{} owned  ·  +{} / sec", counts[i], rates[i] * counts[i] as f64), left + 13.0, y + 43.0, 10, theme.muted);
+                    let buy_w = 116.0_f32.min(content_w * 0.36);
+                    draw_button(&theme, right - buy_w - 8.0, y + 9.0, buy_w, 40.0, &format!("{} TP", format_number(cost)));
                 }
-                draw_button(&theme, 24.0, 690.0, ui_width() - 48.0, 48.0, &format!("PRESTIGE  ·  {}", format_number(prestige_cost)));
+                let prestige_y = (generators_y + 17.0 + 3.0 * 66.0 + 9.0).min(h - 74.0);
+                draw_button(&theme, left, prestige_y, content_w, 54.0, &format!("PRESTIGE  ·  {} TP", format_number(prestige_cost)));
+
                 #[cfg(debug_assertions)]
                 {
-                    let bubble_x = screen_width() - 62.0;
+                    let bubble_x = w - 45.0;
                     let scale = ui_scale();
                     let pulse = 1.0 + 0.06 * (get_time() as f32 * 3.0).sin();
                     draw_circle(bubble_x * scale, 112.0 * ui_scale_y(), 25.0 * scale * pulse, Color::new(0.12, 0.72, 0.95, 0.95));
@@ -122,7 +155,7 @@ async fn main() {
                         dev_menu_open = !dev_menu_open;
                     }
                     if dev_menu_open {
-                        let panel_x = ui_width() - 226.0;
+                        let panel_x = w - 226.0;
                         draw_rectangle(panel_x * scale, 145.0 * ui_scale_y(), 202.0 * scale, 190.0 * ui_scale_y(), Color::new(0.035, 0.055, 0.09, 0.97));
                         draw_rectangle_lines(panel_x * scale, 145.0 * ui_scale_y(), 202.0 * scale, 190.0 * ui_scale_y(), 2.0 * scale, theme.accent);
                         draw_text(&theme, "DEVELOPER MENU", panel_x + 14.0, 173.0, 16, theme.accent);
@@ -144,20 +177,30 @@ async fn main() {
                 }
                 #[cfg(debug_assertions)]
                 let dev_control_clicked = {
-                    let bubble_x = screen_width() - 62.0;
-                    let panel_x = ui_width() - 226.0;
+                    let bubble_x = w - 45.0;
+                    let panel_x = w - 226.0;
                     button_hit(bubble_x - 27.0, 85.0, 54.0, 54.0)
                         || (dev_menu_open && button_hit(panel_x, 145.0, 202.0, 190.0))
                 };
                 #[cfg(not(debug_assertions))]
                 let dev_control_clicked = false;
+
                 if is_mouse_button_pressed(MouseButton::Left) && !dev_control_clicked {
-                    if button_hit(24.0, 345.0, ui_width() - 48.0, 62.0) { let _ = active.click(); save_game(active); }
-                    else if button_hit(24.0, 420.0, ui_width() - 48.0, 54.0) { let _ = active.buy_upgrade(); save_game(active); }
+                    if button_hit(left, click_y, content_w, 84.0) { let _ = active.click(); save_game(active); }
+                    else if button_hit(right - upgrade_button_w - 10.0, upgrade_y + 17.0, upgrade_button_w, 44.0) { let _ = active.buy_upgrade(); save_game(active); }
                     else {
                         let mut handled = false;
-                        for i in 0..3 { let y = 490.0 + i as f32 * 62.0; if button_hit(ui_width() - 145.0, y + 7.0, 105.0, 40.0) { let _ = active.buy_generator(i + 1); save_game(active); handled = true; break; } }
-                        if !handled && button_hit(24.0, 690.0, ui_width() - 48.0, 48.0) { let _ = active.prestige(); save_game(active); }
+                        for i in 0..3 {
+                            let y = generators_y + 17.0 + i as f32 * 66.0;
+                            let buy_w = 116.0_f32.min(content_w * 0.36);
+                            if button_hit(right - buy_w - 8.0, y + 9.0, buy_w, 40.0) {
+                                let _ = active.buy_generator(i + 1);
+                                save_game(active);
+                                handled = true;
+                                break;
+                            }
+                        }
+                        if !handled && button_hit(left, prestige_y, content_w, 54.0) { let _ = active.prestige(); save_game(active); }
                     }
                 }
             },
@@ -188,10 +231,22 @@ fn load_save() -> Option<SaveData> {
     serde_json::from_str(&encoded).ok()
 }
 fn unix_now() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) }
-fn draw_decoration(t: &Theme) { draw_circle(ui_width()-30.0,145.0,62.0,Color::new(t.accent_alt.r,t.accent_alt.g,t.accent_alt.b,0.08)); draw_circle(18.0,620.0,92.0,Color::new(t.accent.r,t.accent.g,t.accent.b,0.05)); draw_circle_lines(ui_width()-30.0,145.0,62.0,2.0,t.panel_edge); }
-fn ui_scale() -> f32 { (screen_width() / 480.0).max(0.75) }
-fn ui_scale_y() -> f32 { (screen_height() / 800.0).max(0.85) }
+fn draw_decoration(t: &Theme) {
+    let s=ui_scale(); let w=ui_width(); let time=get_time() as f32;
+    draw_circle((w-28.0)*s,(150.0+7.0*time.sin())*s,58.0*s,Color::new(t.accent_alt.r,t.accent_alt.g,t.accent_alt.b,0.07));
+    draw_circle(18.0*s,(ui_height()-100.0+10.0*(time*0.65).cos())*s,78.0*s,Color::new(t.accent.r,t.accent.g,t.accent.b,0.045));
+    draw_circle_lines((w-28.0)*s,150.0*s,58.0*s,1.5*s,t.panel_edge);
+    for i in 0..16 {
+        let phase=time*0.25+i as f32*0.73;
+        let x=(18.0+(i as f32*37.0)%w)*s;
+        let y=(180.0+(phase.sin()+1.0)*260.0)*s;
+        draw_circle(x,y,(1.0+(i%3) as f32*0.45)*s,Color::new(t.accent.r,t.accent.g,t.accent.b,0.16));
+    }
+}
+fn ui_scale() -> f32 { (screen_width() / 390.0).min(screen_height() / 844.0).max(0.5) }
+fn ui_scale_y() -> f32 { ui_scale() }
 fn ui_width() -> f32 { screen_width() / ui_scale() }
+fn ui_height() -> f32 { screen_height() / ui_scale() }
 fn draw_text(t:&Theme,value:&str,x:f32,y:f32,size:u16,color:Color) {
     let scale = ui_scale();
     t.text(value, x*scale, y*ui_scale_y(), ((size as f32)*scale).round().max(1.0) as u16, color);

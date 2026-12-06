@@ -26,7 +26,7 @@ async fn main() {
     let mut save_timer = 0.0_f32;
 
     loop {
-        clear_background(theme.background);
+        clear_background(theme.background);\n        if let Some(texture) = &theme.background_texture {\n            draw_texture_ex(texture, 0.0, 0.0, WHITE, DrawTextureParams { dest_size: Some(vec2(screen_width(), screen_height())), ..Default::default() });\n        }
         let cx = screen_width() * 0.5;
         draw_decoration(&theme);
         theme.text("TECHY CLICKER", cx - 122.0, 88.0, 32, theme.text);
@@ -133,8 +133,8 @@ fn load_save() -> Option<SaveData> {
 }
 fn unix_now() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) }
 fn draw_decoration(t: &Theme) { draw_circle(screen_width()-30.0,145.0,62.0,Color::new(t.accent_alt.r,t.accent_alt.g,t.accent_alt.b,0.08)); draw_circle(18.0,620.0,92.0,Color::new(t.accent.r,t.accent.g,t.accent.b,0.05)); draw_circle_lines(screen_width()-30.0,145.0,62.0,2.0,t.panel_edge); }
-fn draw_panel(t:&Theme,x:f32,y:f32,w:f32,h:f32) { draw_rectangle(x,y,w,h,t.panel); draw_rectangle_lines(x,y,w,h,1.5,t.panel_edge); draw_rectangle(x,y,4.0,h,t.accent); }
-fn draw_button(t:&Theme,x:f32,y:f32,w:f32,h:f32,label:&str) { draw_rectangle(x,y,w,h,t.button); draw_rectangle_lines(x,y,w,h,1.5,t.button_edge); let tw=measure_text(label,t.font.as_ref(),18,1.0).width; t.text(label,x+(w-tw)*0.5,y+h*0.62,18,t.text); }
+fn draw_panel(t:&Theme,x:f32,y:f32,w:f32,h:f32) { if let Some(texture)=&t.panel_texture { draw_texture_ex(texture,x,y,WHITE,DrawTextureParams{dest_size:Some(vec2(w,h)),..Default::default()}); } else { draw_rectangle(x,y,w,h,t.panel); } draw_rectangle_lines(x,y,w,h,1.5,t.panel_edge); draw_rectangle(x,y,4.0,h,t.accent); }
+fn draw_button(t:&Theme,x:f32,y:f32,w:f32,h:f32,label:&str) { if let Some(texture)=&t.button_texture { draw_texture_ex(texture,x,y,WHITE,DrawTextureParams{dest_size:Some(vec2(w,h)),..Default::default()}); } else { draw_rectangle(x,y,w,h,t.button); } draw_rectangle_lines(x,y,w,h,1.5,t.button_edge); let tw=measure_text(label,t.font.as_ref(),18,1.0).width; t.text(label,x+(w-tw)*0.5,y+h*0.62,18,t.text); }
 fn button_hit(x:f32,y:f32,w:f32,h:f32)->bool { let (mx,my)=mouse_position(); mx>=x && mx<=x+w && my>=y && my<=y+h }
 fn format_number(v:u64)->String { if v>=1_000_000_000 {format!("{:.2}B",v as f64/1_000_000_000.0)} else if v>=1_000_000 {format!("{:.2}M",v as f64/1_000_000.0)} else if v>=1_000 {format!("{:.2}K",v as f64/1_000.0)} else {v.to_string()} }
 fn draw_wrapped(t:&Theme,v:&str,x:f32,y:f32,max:f32,size:u16) { let mut line=String::new(); let mut yy=y; for word in v.split_whitespace() { let c=if line.is_empty(){word.to_owned()}else{format!("{line} {word}")}; if measure_text(&c,t.font.as_ref(),size,1.0).width>max && !line.is_empty(){t.text(&line,x,yy,size,t.muted);line.clear();yy+=size as f32+7.0;} if !line.is_empty(){line.push(' ');} line.push_str(word);} if !line.is_empty(){t.text(&line,x,yy,size,t.muted);} }

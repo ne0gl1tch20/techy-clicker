@@ -16,11 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build Android APK
-        run: |
-          docker run --rm \\
-            -v "$PWD":/root/src \\
-            -w /root/src \\
-            notfl3/cargo-apk cargo quad-apk build --release
+        run: docker run --rm -v "$PWD:/root/src" -w /root/src notfl3/cargo-apk cargo quad-apk build --release
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

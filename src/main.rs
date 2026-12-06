@@ -113,8 +113,8 @@ async fn main() {
                     let bubble_x = screen_width() - 62.0;
                     let scale = ui_scale();
                     let pulse = 1.0 + 0.06 * (get_time() as f32 * 3.0).sin();
-                    draw_circle(bubble_x * scale, 112.0 * scale, 25.0 * scale * pulse, Color::new(0.12, 0.72, 0.95, 0.95));
-                    draw_circle_lines(bubble_x * scale, 112.0 * scale, 25.0 * scale * pulse, 2.0 * scale, WHITE);
+                    draw_circle(bubble_x * scale, 112.0 * ui_scale_y(), 25.0 * scale * pulse, Color::new(0.12, 0.72, 0.95, 0.95));
+                    draw_circle_lines(bubble_x * scale, 112.0 * ui_scale_y(), 25.0 * scale * pulse, 2.0 * scale, WHITE);
                     let dev_label = "DEV";
                     let dev_width = measure_text(dev_label, None, (13.0 * scale) as u16, 1.0).width;
                     draw_text(&theme, dev_label, bubble_x - dev_width / (2.0 * scale), 117.0, 13, WHITE);
@@ -123,8 +123,8 @@ async fn main() {
                     }
                     if dev_menu_open {
                         let panel_x = ui_width() - 226.0;
-                        draw_rectangle(panel_x * scale, 145.0 * scale, 202.0 * scale, 190.0 * scale, Color::new(0.035, 0.055, 0.09, 0.97));
-                        draw_rectangle_lines(panel_x * scale, 145.0 * scale, 202.0 * scale, 190.0 * scale, 2.0 * scale, theme.accent);
+                        draw_rectangle(panel_x * scale, 145.0 * ui_scale_y(), 202.0 * scale, 190.0 * ui_scale_y(), Color::new(0.035, 0.055, 0.09, 0.97));
+                        draw_rectangle_lines(panel_x * scale, 145.0 * ui_scale_y(), 202.0 * scale, 190.0 * ui_scale_y(), 2.0 * scale, theme.accent);
                         draw_text(&theme, "DEVELOPER MENU", panel_x + 14.0, 173.0, 16, theme.accent);
                         draw_button(&theme, panel_x + 12.0, 187.0, 178.0, 38.0, "+1,000 TECH POINTS");
                         draw_button(&theme, panel_x + 12.0, 234.0, 178.0, 38.0, "RESET POINTS");
@@ -190,37 +190,39 @@ fn load_save() -> Option<SaveData> {
 fn unix_now() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) }
 fn draw_decoration(t: &Theme) { draw_circle(ui_width()-30.0,145.0,62.0,Color::new(t.accent_alt.r,t.accent_alt.g,t.accent_alt.b,0.08)); draw_circle(18.0,620.0,92.0,Color::new(t.accent.r,t.accent.g,t.accent.b,0.05)); draw_circle_lines(ui_width()-30.0,145.0,62.0,2.0,t.panel_edge); }
 fn ui_scale() -> f32 { (screen_width() / 480.0).max(0.75) }
+fn ui_scale_y() -> f32 { (screen_height() / 800.0).max(0.85) }
 fn ui_width() -> f32 { screen_width() / ui_scale() }
 fn draw_text(t:&Theme,value:&str,x:f32,y:f32,size:u16,color:Color) {
     let scale = ui_scale();
-    t.text(value, x*scale, y*scale, ((size as f32)*scale).round().max(1.0) as u16, color);
+    t.text(value, x*scale, y*ui_scale_y(), ((size as f32)*scale).round().max(1.0) as u16, color);
 }
 fn draw_panel(t:&Theme,x:f32,y:f32,w:f32,h:f32) {
     let s=ui_scale();
-    if let Some(texture)=&t.panel_texture { draw_texture_ex(texture,x*s,y*s,WHITE,DrawTextureParams{dest_size:Some(vec2(w*s,h*s)),..Default::default()}); }
-    else { draw_rectangle(x*s,y*s,w*s,h*s,t.panel); }
-    draw_rectangle_lines(x*s,y*s,w*s,h*s,1.5*s,t.panel_edge);
-    draw_rectangle(x*s,y*s,4.0*s,h*s,t.accent);
+    let sy=ui_scale_y();
+    if let Some(texture)=&t.panel_texture { draw_texture_ex(texture,x*s,y*sy,WHITE,DrawTextureParams{dest_size:Some(vec2(w*s,h*sy)),..Default::default()}); }
+    else { draw_rectangle(x*s,y*sy,w*s,h*sy,t.panel); }
+    draw_rectangle_lines(x*s,y*sy,w*s,h*sy,1.5*s,t.panel_edge);
+    draw_rectangle(x*s,y*sy,4.0*s,h*sy,t.accent);
 }
 fn draw_button(t:&Theme,x:f32,y:f32,w:f32,h:f32,label:&str) {
-    let s=ui_scale();
+    let s=ui_scale(); let sy=ui_scale_y();
     let pulse=0.5+0.5*(get_time() as f32*2.2).sin();
-    draw_rectangle(x*s-2.0*s,y*s-2.0*s,(w+4.0)*s,(h+4.0)*s,Color::new(t.accent.r,t.accent.g,t.accent.b,0.035+0.035*pulse));
-    if let Some(texture)=&t.button_texture { draw_texture_ex(texture,x*s,y*s,WHITE,DrawTextureParams{dest_size:Some(vec2(w*s,h*s)),..Default::default()}); }
-    else { draw_rectangle(x*s,y*s,w*s,h*s,t.button); }
-    draw_rectangle_lines(x*s,y*s,w*s,h*s,(1.5+0.35*pulse)*s,t.button_edge);
+    draw_rectangle(x*s-2.0*s,y*sy-2.0*sy,(w+4.0)*s,(h+4.0)*sy,Color::new(t.accent.r,t.accent.g,t.accent.b,0.035+0.035*pulse));
+    if let Some(texture)=&t.button_texture { draw_texture_ex(texture,x*s,y*sy,WHITE,DrawTextureParams{dest_size:Some(vec2(w*s,h*sy)),..Default::default()}); }
+    else { draw_rectangle(x*s,y*sy,w*s,h*sy,t.button); }
+    draw_rectangle_lines(x*s,y*sy,w*s,h*sy,(1.5+0.35*pulse)*s,t.button_edge);
     let font_size=((18.0*s).round().max(1.0)) as u16;
     let tw=measure_text(label,t.font.as_ref(),font_size,1.0).width;
-    t.text(label,x*s+(w*s-tw)*0.5,y*s+h*s*0.62,font_size,t.text);
+    t.text(label,x*s+(w*s-tw)*0.5,y*sy+h*sy*0.62,font_size,t.text);
 }
-fn button_hit(x:f32,y:f32,w:f32,h:f32)->bool { let (mx,my)=mouse_position(); let s=ui_scale(); let (mx,my)=(mx/s,my/s); mx>=x && mx<=x+w && my>=y && my<=y+h }
+fn button_hit(x:f32,y:f32,w:f32,h:f32)->bool { let (mx,my)=mouse_position(); let s=ui_scale(); let (mx,my)=(mx/s,my/ui_scale_y()); mx>=x && mx<=x+w && my>=y && my<=y+h }
 fn format_number(v:u64)->String { if v>=1_000_000_000 {format!("{:.2}B",v as f64/1_000_000_000.0)} else if v>=1_000_000 {format!("{:.2}M",v as f64/1_000_000.0)} else if v>=1_000 {format!("{:.2}K",v as f64/1_000.0)} else {v.to_string()} }
 fn draw_wrapped(t:&Theme,v:&str,x:f32,y:f32,max:f32,size:u16) {
-    let s=ui_scale(); let scaled_size=((size as f32*s).round().max(1.0)) as u16;
-    let mut line=String::new(); let mut yy=y*s;
+    let s=ui_scale(); let sy=ui_scale_y(); let scaled_size=((size as f32*s).round().max(1.0)) as u16;
+    let mut line=String::new(); let mut yy=y*sy;
     for word in v.split_whitespace() {
         let c=if line.is_empty(){word.to_owned()}else{format!("{line} {word}")};
-        if measure_text(&c,t.font.as_ref(),scaled_size,1.0).width>max*s && !line.is_empty(){t.text(&line,x*s,yy,scaled_size,t.muted);line.clear();yy+=(size as f32+7.0)*s;}
+        if measure_text(&c,t.font.as_ref(),scaled_size,1.0).width>max*s && !line.is_empty(){t.text(&line,x*s,yy,scaled_size,t.muted);line.clear();yy+=(size as f32+7.0)*sy;}
         if !line.is_empty(){line.push(' ');} line.push_str(word);
     }
     if !line.is_empty(){t.text(&line,x*s,yy,scaled_size,t.muted);}

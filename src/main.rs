@@ -177,8 +177,9 @@ fn save_game(game: &Game) {
     let mut save = game.export_save();
     save.last_saved_unix = unix_now();
     if let Ok(encoded) = serde_json::to_string(&save) {
-        let mut storage = quad_storage::STORAGE.lock().unwrap();
-        storage.set("save", &encoded);
+        if let Ok(mut storage) = quad_storage::STORAGE.lock() {
+            storage.set("save", &encoded);
+        }
     }
 }
 fn load_save() -> Option<SaveData> {

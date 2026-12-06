@@ -56,12 +56,13 @@ impl Game {
     #[cfg(debug_assertions)]
     pub fn debug_add_points(&mut self, amount: u64) {
         let points: u64 = self.state.get("points").unwrap_or(0);
-        let _ = self.state.set("points", points.saturating_add(amount));
+        let safe_total = points.saturating_add(amount).min(1_000_000_000_000_000);
+        let _ = self.state.set("points", safe_total as i64);
     }
 
     #[cfg(debug_assertions)]
     pub fn debug_reset_points(&mut self) {
-        let _ = self.state.set("points", 0_u64);
+        let _ = self.state.set("points", 0_i64);
     }
 
     pub fn click(&mut self) -> mlua::Result<()> {
@@ -121,6 +122,16 @@ mod tests {
     use super::*;
 
     fn game() -> Game { Game::load_source(include_str!("../resources/game.lua")).unwrap() }
+
+    #[cfg(debug_assertions)]
+    #[test]
+    fn developer_points_are_added_without_integer_overflow() {
+        let mut game = game();
+        game.debug_add_points(1_000);
+        assert_eq!(game.snapshot().0, 1_000);
+        game.debug_reset_points();
+        assert_eq!(game.snapshot().0, 0);
+    }
 
     #[test]
     fn fractional_generator_income_accumulates() {

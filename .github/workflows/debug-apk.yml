@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: debug-apk-main
+  cancel-in-progress: true
+
 jobs:
   debug-apk:
     if: github.ref == 'refs/heads/main'

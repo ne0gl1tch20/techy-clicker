@@ -5,7 +5,7 @@ Game.generators = {
  {name="Cloud Cluster",base_cost=1200,base_rate=22,growth=1.25}
 }
 function Game.new() return {points=0,per_click=1,per_second=0,passive_progress=0,upgrade_cost=10,upgrade_level=0,generator_counts={0,0,0},prestige=0,prestige_cost=1000000,prestige_multiplier=1} end
-function Game.recalculate_rate(s) local rate=0;for i,d in ipairs(Game.generators) do rate=rate+s.generator_counts[i]*d.base_rate end;s.per_second=math.floor(rate*s.prestige_multiplier) end
+function Game.recalculate_rate(s) local rate=0;for i,d in ipairs(Game.generators) do rate=rate+s.generator_counts[i]*d.base_rate end;s.per_second=rate*s.prestige_multiplier end
 function Game.click(s) s.points=s.points+math.floor(s.per_click*s.prestige_multiplier) end
 function Game.tick(s,dt) s.passive_progress=s.passive_progress+s.per_second*dt;local earned=math.floor(s.passive_progress);if earned>0 then s.points=s.points+earned;s.passive_progress=s.passive_progress-earned end end
 function Game.buy_upgrade(s) if s.points<s.upgrade_cost then return false end;s.points=s.points-s.upgrade_cost;s.upgrade_level=s.upgrade_level+1;s.per_click=s.per_click*2;s.upgrade_cost=math.floor(s.upgrade_cost*2.35);return true end

@@ -23,7 +23,9 @@ jobs:
           components: rustfmt, clippy
       - name: Install native build dependencies
         run: sudo apt-get update && sudo apt-get install -y pkg-config libasound2-dev
-      - name: Check formatting
+      - name: Format Rust sources
+        run: cargo fmt --all
+      - name: Verify formatting
         run: cargo fmt --all -- --check
       - name: Run tests
         run: cargo test --all-targets

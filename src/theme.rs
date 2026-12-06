@@ -1,5 +1,6 @@
 use macroquad::prelude::*;
 use serde::Deserialize;
+use crate::updater;
 
 #[derive(Deserialize)]
 struct ThemeFile {
@@ -7,7 +8,6 @@ struct ThemeFile {
     background_texture: Option<String>,
     panel_texture: Option<String>,
     button_texture: Option<String>,
-    colors: ThemeColors,
 }
 #[derive(Deserialize)]
 struct ThemeColors {
@@ -15,6 +15,8 @@ struct ThemeColors {
     accent_alt: String, button: String, button_edge: String, text: String,
     muted: String, success: String,
 }
+#[derive(Deserialize)]
+struct ThemeConfig { #[serde(flatten)] paths: ThemeFile, colors: ThemeColors }
 
 pub struct Theme {
     pub background: Color, pub panel: Color, pub panel_edge: Color,
@@ -46,8 +48,8 @@ impl Default for Theme {
 
 impl Theme {
     pub async fn load() -> Self {
-        let Ok(bytes) = macroquad::file::load_file("ui/theme.json").await else { return Self::default(); };
-        let Ok(config) = serde_json::from_slice::<ThemeFile>(&bytes) else { return Self::default(); };
+        let Some(config_bytes) = read_resource("ui/theme.json").await else { return Self::default(); };
+        let Ok(config) = serde_json::from_slice::<ThemeConfig>(&config_bytes) else { return Self::default(); };
         let mut theme = Self {
             background: parse_color(&config.colors.background),
             panel: parse_color(&config.colors.panel),
@@ -61,17 +63,17 @@ impl Theme {
             success: parse_color(&config.colors.success),
             ..Self::default()
         };
-        if let Some(path) = config.font {
-            if let Ok(bytes) = macroquad::file::load_file(&path).await { theme.font = load_ttf_font_from_bytes(&bytes).ok(); }
+        if let Some(path) = config.paths.font {
+            if let Some(bytes) = read_resource(&path).await { theme.font = load_ttf_font_from_bytes(&bytes).ok(); }
         }
-        if let Some(path) = config.background_texture {
-            theme.background_texture = load_texture(&path).await.ok();
+        if let Some(path) = config.paths.background_texture {
+            theme.background_texture = load_resource_texture(&path).await;
         }
-        if let Some(path) = config.panel_texture {
-            theme.panel_texture = load_texture(&path).await.ok();
+        if let Some(path) = config.paths.panel_texture {
+            theme.panel_texture = load_resource_texture(&path).await;
         }
-        if let Some(path) = config.button_texture {
-            theme.button_texture = load_texture(&path).await.ok();
+        if let Some(path) = config.paths.button_texture {
+            theme.button_texture = load_resource_texture(&path).await;
         }
         theme
     }
@@ -79,6 +81,21 @@ impl Theme {
     pub fn text(&self, value: &str, x: f32, y: f32, size: u16, color: Color) {
         draw_text_ex(value, x, y, TextParams { font: self.font.as_ref(), font_size: size, color, ..Default::default() });
     }
+}
+
+async fn read_resource(path: &str) -> Option<Vec<u8>> {
+    if let Some(bytes) = updater::load_resource_bytes(path) { return Some(bytes); }
+    macroquad::file::load_file(path).await.ok()
+}
+
+async fn load_resource_texture(path: &str) -> Option<Texture2D> {
+    let bytes = read_resource(path).await?;
+    let format = match std::path::Path::new(path).extension()?.to_str()?.to_ascii_lowercase().as_str() {
+        "png" => ImageFormat::Png,
+        "jpg" | "jpeg" => ImageFormat::Jpeg,
+        _ => return None,
+    };
+    Some(Texture2D::from_file_with_format(&bytes, Some(format)))
 }
 
 fn parse_color(value: &str) -> Color {

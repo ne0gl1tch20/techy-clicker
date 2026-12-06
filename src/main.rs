@@ -4,6 +4,7 @@ mod updater;
 
 use game::{Game,SaveData};
 use macroquad::prelude::*;
+use macroquad::audio::{load_sound_from_bytes, play_sound_once};
 use std::{sync::mpsc::{self,Receiver},thread};
 use theme::Theme;
 
@@ -30,6 +31,9 @@ async fn main(){
     let mut scroll=0.0_f32;
     let mut toast:Option<Toast>=None;
     let mut click_flash=0.0_f32;
+    let mut save_timer=0.0_f32;
+    let mut sound_enabled=true;
+    let click_sound=load_sound_from_bytes(&click_wav()).await.ok();
     let mut reduce_motion=false;
     let mut particles=true;
     #[cfg(debug_assertions)] let mut dev_menu=false;
@@ -89,6 +93,8 @@ async fn main(){
             Screen::Main=>{
                 let Some(active)=game.as_mut() else{screen=Screen::Welcome;continue};
                 active.tick(dt);
+                save_timer+=dt;
+                if save_timer>=10.0{save_game(active);save_timer=0.0;}
                 let (points,per_click,per_second,upgrade_cost,counts,prestige,prestige_cost,cores,perm_click,perm_income,lifetime,taps,streak)=active.snapshot();
                 let total_generators:u64=counts.iter().sum();
                 let header_h=104.0;
@@ -139,8 +145,8 @@ async fn main(){
                         button(&theme,right-116.0,prest_y+14.0,102.0,42.0,"RESET",points>=prestige_cost);
                         max_content=prest_y+80.0+sy;
                         if clicked(right-104.0,daily_y+16.0,90.0,44.0)&&daily_ready{
-                            if let Ok(reward)=active.claim_daily(unix_now()){if reward>0{toast=Some(Toast{message:format!("Daily drop +{} TP",format_number(reward)),life:2.5});save_game(active);}}
-                        }else if clicked(left,click_y,content_w,76.0){let _=active.click();click_flash=0.55;toast=Some(Toast{message:format!("+{} TECH POINTS",format_number(per_click)),life:0.8});save_game(active);}
+                            if let Ok(reward)=active.claim_daily(unix_now()){if reward>0{toast=Some(Toast{message:format!("Daily drop +{} TP",format_number(reward)),life:2.5});if sound_enabled{if let Some(s)=&click_sound{play_sound_once(s);}}save_game(active);}}
+                        }else if clicked(left,click_y,content_w,76.0){let _=active.click();click_flash=0.55;toast=Some(Toast{message:format!("+{} TECH POINTS",format_number(per_click)),life:0.8});if sound_enabled{if let Some(s)=&click_sound{play_sound_once(s);}}save_game(active);}
                         else if clicked(right-124.0,upgrade_y+17.0,110.0,44.0){if active.buy_upgrade().unwrap_or(false){toast=Some(Toast{message:"Click power upgraded!".into(),life:2.0});save_game(active);}else{toast=Some(Toast{message:"Not enough Tech Points".into(),life:1.6});}}
                         else if clicked(right-116.0,prest_y+14.0,102.0,42.0){if active.prestige().unwrap_or(false){toast=Some(Toast{message:"Prestige complete. +1 Core!".into(),life:2.5});save_game(active);}else{toast=Some(Toast{message:"Prestige needs more points".into(),life:1.6});}}
                     }
@@ -175,8 +181,8 @@ async fn main(){
                             y+=87.0;
                         }
                         max_content=y+sy+10.0;
-                        if clicked(right-103.0,content_top+8.0-sy+28.0,90.0,48.0){if active.buy_permanent_upgrade("click").unwrap_or(false){toast=Some(Toast{message:"Permanent tap upgrade unlocked".into(),life:2.0});save_game(active);}else{toast=Some(Toast{message:"Not enough Cores".into(),life:1.5});}}
-                        else if clicked(right-103.0,content_top+8.0-sy+126.0,90.0,48.0){if active.buy_permanent_upgrade("income").unwrap_or(false){toast=Some(Toast{message:"Permanent income upgrade unlocked".into(),life:2.0});save_game(active);}else{toast=Some(Toast{message:"Not enough Cores".into(),life:1.5});}}
+                        if clicked(right-103.0,content_top+8.0-sy+48.0,90.0,48.0){if active.buy_permanent_upgrade("click").unwrap_or(false){toast=Some(Toast{message:"Permanent tap upgrade unlocked".into(),life:2.0});save_game(active);}else{toast=Some(Toast{message:"Not enough Cores".into(),life:1.5});}}
+                        else if clicked(right-103.0,content_top+8.0-sy+146.0,90.0,48.0){if active.buy_permanent_upgrade("income").unwrap_or(false){toast=Some(Toast{message:"Permanent income upgrade unlocked".into(),life:2.0});save_game(active);}else{toast=Some(Toast{message:"Not enough Cores".into(),life:1.5});}}
                         else{
                             let gen_start=content_top+8.0-sy+28.0+98.0+112.0+25.0;
                             for i in 0..6{let gy=gen_start+i as f32*87.0;if clicked(right-105.0,gy+17.0,92.0,44.0){if active.buy_generator(i+1).unwrap_or(false){toast=Some(Toast{message:format!("{} purchased",names[i]),life:1.8});save_game(active);}else{toast=Some(Toast{message:"Not enough Tech Points".into(),life:1.5});}break;}}
@@ -222,17 +228,21 @@ async fn main(){
                         draw_text(&theme,"BACKGROUND PARTICLES",left+14.0,y2+27.0,11,theme.text);
                         draw_text(&theme,"Toggle ambient visual effects",left+14.0,y2+49.0,9,theme.muted);
                         button(&theme,right-100.0,y2+15.0,86.0,44.0,if particles{"ON"}else{"OFF"},true);
-                        let y3=y2+88.0;card(&theme,left,y3,content_w,94.0);
-                        draw_text(&theme,"SAVE DATA",left+14.0,y3+28.0,12,theme.text);
-                        draw_text(&theme,"Your progress is stored on this device.",left+14.0,y3+51.0,9,theme.muted);
-                        draw_text(&theme,"Autosaves every 10 seconds and after actions.",left+14.0,y3+70.0,8,theme.muted);
-                        let y4=y3+106.0;card(&theme,left,y4,content_w,76.0);
-                        draw_text(&theme,"RESOURCE UPDATES",left+14.0,y4+27.0,12,theme.text);
-                        draw_text(&theme,"Checked when you start the game.",left+14.0,y4+49.0,9,theme.muted);
-                        max_content=y4+90.0+sy;
+                        let y3=y2+88.0;card(&theme,left,y3,content_w,76.0);
+                        draw_text(&theme,"SOUND EFFECTS",left+14.0,y3+27.0,12,theme.text);
+                        draw_text(&theme,"Short feedback sound on taps and purchases",left+14.0,y3+49.0,8,theme.muted);
+                        button(&theme,right-100.0,y3+15.0,86.0,44.0,if sound_enabled{"ON"}else{"OFF"},true);
+                        let y4=y3+88.0;card(&theme,left,y4,content_w,76.0);
+                        draw_text(&theme,"SAVE DATA",left+14.0,y4+27.0,12,theme.text);
+                        draw_text(&theme,"Stored locally. Autosaves every 10 seconds.",left+14.0,y4+49.0,8,theme.muted);
+                        let y5=y4+88.0;card(&theme,left,y5,content_w,76.0);
+                        draw_text(&theme,"RESOURCE UPDATES",left+14.0,y5+27.0,12,theme.text);
+                        draw_text(&theme,"Checked when you start the game.",left+14.0,y5+49.0,9,theme.muted);
+                        max_content=y5+90.0+sy;
                         if clicked(right-100.0,y+15.0,86.0,44.0){reduce_motion=!reduce_motion;}
                         else if clicked(right-100.0,y2+15.0,86.0,44.0){particles=!particles;}
-                        else if clicked(left,y3,content_w,94.0){save_game(active);toast=Some(Toast{message:"Progress saved on this device".into(),life:2.0});}
+                        else if clicked(right-100.0,y3+15.0,86.0,44.0){sound_enabled=!sound_enabled;}
+                        else if clicked(left,y4,content_w,76.0){save_game(active);toast=Some(Toast{message:"Progress saved on this device".into(),life:2.0});}
                     }
                 }
                 // Fixed navigation stays reachable while each page scrolls underneath it.
@@ -286,6 +296,30 @@ async fn main(){
     }
 }
 
+fn click_wav()->Vec<u8>{
+    let rate=22050_u32;
+    let samples=(rate as f32*0.075) as usize;
+    let mut data=Vec::with_capacity(44+samples*2);
+    data.extend_from_slice(b"RIFF");
+    data.extend_from_slice(&(36+samples as u32*2).to_le_bytes());
+    data.extend_from_slice(b"WAVEfmt ");
+    data.extend_from_slice(&16_u32.to_le_bytes());
+    data.extend_from_slice(&1_u16.to_le_bytes());
+    data.extend_from_slice(&1_u16.to_le_bytes());
+    data.extend_from_slice(&rate.to_le_bytes());
+    data.extend_from_slice(&(rate*2).to_le_bytes());
+    data.extend_from_slice(&2_u16.to_le_bytes());
+    data.extend_from_slice(&16_u16.to_le_bytes());
+    data.extend_from_slice(b"data");
+    data.extend_from_slice(&(samples as u32*2).to_le_bytes());
+    for i in 0..samples{
+        let t=i as f32/rate as f32;
+        let envelope=1.0-i as f32/samples as f32;
+        let sample=((t*880.0*std::f32::consts::TAU).sin()*envelope*0.18*i16::MAX as f32) as i16;
+        data.extend_from_slice(&sample.to_le_bytes());
+    }
+    data
+}
 fn save_game(g:&Game){let mut save=g.export_save();save.last_saved_unix=unix_now();if let Ok(encoded)=serde_json::to_string(&save){if let Ok(mut storage)=quad_storage::STORAGE.lock(){storage.set("save",&encoded);}}}
 fn load_save()->Option<SaveData>{let storage=quad_storage::STORAGE.lock().ok()?;let encoded=storage.get("save")?;serde_json::from_str(&encoded).ok()}
 fn unix_now()->u64{std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d|d.as_secs()).unwrap_or(0)}

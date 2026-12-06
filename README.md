@@ -7,34 +7,34 @@ A mobile-minded incremental clicker built with a Rust + Macroquad client and Lua
 - Tech Points earned by tapping
 - Click upgrades with scaling prices
 - Three generators: Auto Tapper, Mini Server and Cloud Cluster
-- Passive income
+- Fractional passive income
 - Prestige reset with a permanent multiplier
-- Automatic save every 10 seconds and after purchases
+- Automatic local save every 10 seconds and after purchases
 - Up to 8 hours of offline progress
 
 ## Customization
 
-The resource bundle contains:
+The downloadable resource pack contains:
 
-- resources/ui/theme.json for colors and custom font path
+- resources/ui/theme.json for palette, font and optional texture paths
 - resources/fonts/ for licensed TTF/OTF fonts
-- resources/assets/ for PNG/JPG artwork and UI textures
+- resources/assets/ for PNG/JPG artwork
 - resources/game.lua for game rules
 
-Add a font named custom.ttf to resources/fonts, or change the font path in ui/theme.json. If no custom font exists, the built-in font is used. Only redistribute fonts whose licenses allow bundling.
+Add a licensed font as resources/fonts/custom.ttf, or change the font path in ui/theme.json. The game falls back to Macroquad's built-in font if the custom font is missing.
 
-The theme currently controls the palette and font. Artwork folders are packaged and ready for the next UI asset pass.
+Optional theme keys are background_texture, panel_texture and button_texture. Point them to PNG/JPG files in resources/assets, for example assets/panel.png. These let a resource pack reskin the background, panels and buttons without changing Rust code.
+
+Only redistribute fonts and artwork whose licenses permit bundling.
 
 ## Architecture
 
-- Rust + Macroquad: rendering, save system, updater and Lua host.
+- Rust + Macroquad: rendering, local save storage, resource updates and Lua host.
 - Lua: clicker rules, generator definitions, upgrades and prestige.
-- GitHub Releases: versioned downloadable resource bundles.
+- GitHub Releases: versioned downloadable resource bundles for desktop.
 - GitHub Actions: validation, Android APK build and resource publishing.
 
 ## Development
-
-Run:
 
 ```sh
 cargo fmt --all -- --check
@@ -47,6 +47,4 @@ Create a resource release by pushing a tag such as resources-v0.2.0, or run Publ
 
 ## Android
 
-The Android workflow builds an arm64 APK and uploads it as a workflow artifact. The APK can be downloaded from the successful Android APK workflow run.
-
-The first-launch resource downloader still uses the desktop filesystem installer. Android runtime resource installation and persistence need a platform-specific storage pass before claiming the downloaded-resource updater works on-device.
+The Android workflow builds an arm64 APK and uploads it as a workflow artifact. Save data uses local storage. Android currently starts from the resource files packaged in the APK; live resource-pack installation on Android is not enabled yet.

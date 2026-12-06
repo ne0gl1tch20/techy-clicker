@@ -5,7 +5,8 @@ mod updater;
 use game::{Game,SaveData};
 use macroquad::prelude::*;
 use macroquad::audio::{load_sound_from_bytes, play_sound_once};
-use std::{sync::mpsc::{self,Receiver},thread};
+use std::{sync::{atomic::{AtomicBool,Ordering},mpsc::{self,Receiver}},thread};
+static IGNORE_RELEASE:AtomicBool=AtomicBool::new(false);
 use theme::Theme;
 
 #[derive(Clone,Copy,PartialEq,Eq)]
@@ -33,6 +34,10 @@ async fn main(){
     let mut click_flash=0.0_f32;
     let mut save_timer=0.0_f32;
     let mut sound_enabled=true;
+    let mut pointer_y=0.0_f32;
+    let mut dragging=false;
+    let mut drag_distance=0.0_f32;
+    let mut transition_alpha=0.0_f32;
     let click_sound=load_sound_from_bytes(&click_wav()).await.ok();
     let mut reduce_motion=false;
     let mut particles=true;
@@ -46,6 +51,7 @@ async fn main(){
         if particles{draw_decoration(&theme,reduce_motion);}
         if let Some(t)=&mut toast{t.life=(t.life-dt).max(0.0);if t.life<=0.0{toast=None;}}
         click_flash=(click_flash-dt).max(0.0);
+        transition_alpha=(transition_alpha-dt*3.2).max(0.0);
 
         match screen{
             Screen::Welcome=>{
@@ -105,6 +111,9 @@ async fn main(){
                 draw_text(&theme,&prestige_label,w-pw-18.0,37.0,11,theme.accent_alt);
                 let content_top=header_h+5.0;
                 let mut content_bottom=nav_y-10.0;
+                if is_mouse_button_pressed(MouseButton::Left){pointer_y=mouse_position().1;drag_distance=0.0;dragging=false;}
+                if is_mouse_button_down(MouseButton::Left){let current_y=mouse_position().1;let delta=current_y-pointer_y;drag_distance+=delta.abs();if drag_distance>10.0{dragging=true;scroll=(scroll-delta/ui_scale()).max(0.0);}pointer_y=current_y;}
+                if is_mouse_button_released(MouseButton::Left){if dragging{IGNORE_RELEASE.store(true,Ordering::Relaxed);}dragging=false;}
                 let scroll_input=mouse_wheel().1;
                 if scroll_input.abs()>0.01{scroll=(scroll-scroll_input*38.0).max(0.0);}
                 let sy=scroll;
@@ -259,7 +268,7 @@ async fn main(){
                     let icon=match t{Tab::Home=>"⌂",Tab::Shop=>"$",Tab::Stats=>"▥",Tab::Achievements=>"★",Tab::Settings=>"⚙"};
                     let iw=measure_text(icon,theme.font.as_ref(),(18.0*ui_scale()) as u16,1.0).width/ui_scale();
                     draw_text(&theme,icon,x+(nav_w-iw)*0.5,nav_y+25.0,18,if selected{theme.accent}else{theme.muted});
-                    if clicked(x,nav_y,nav_w,76.0){tab=*t;scroll=0.0;}
+                    if clicked(x,nav_y,nav_w,76.0){if tab!=*t{transition_alpha=0.28;}tab=*t;scroll=0.0;}
                 }
                 // Scroll stays within the active page's content range.
                 let max_scroll=(max_content-(nav_y-12.0)).max(0.0);
@@ -292,6 +301,8 @@ async fn main(){
                 let _=save_tick;
             }
         }
+        if transition_alpha>0.0{draw_rectangle(0.0,0.0,screen_width(),screen_height(),Color::new(0.02,0.035,0.06,transition_alpha));}
+        IGNORE_RELEASE.store(false,Ordering::Relaxed);
         next_frame().await;
     }
 }
@@ -329,7 +340,7 @@ fn ui_height()->f32{screen_height()/ui_scale()}
 fn draw_text(t:&Theme,value:&str,x:f32,y:f32,size:u16,color:Color){let s=ui_scale();t.text(value,x*s,y*s,((size as f32*s).round().max(1.0)) as u16,color);}
 fn card(t:&Theme,x:f32,y:f32,w:f32,h:f32){let s=ui_scale();let pulse=0.5+0.5*(get_time() as f32*1.3).sin();draw_rectangle(x*s,y*s,w*s,h*s,t.panel);draw_rectangle_lines(x*s,y*s,w*s,h*s,1.0*s,t.panel_edge);draw_rectangle(x*s,y*s,3.0*s,h*s,Color::new(t.accent.r,t.accent.g,t.accent.b,0.48+0.12*pulse));}
 fn button(t:&Theme,x:f32,y:f32,w:f32,h:f32,label:&str,enabled:bool){let s=ui_scale();let pulse=0.5+0.5*(get_time() as f32*2.2).sin();let base=if enabled{t.button}else{Color::new(t.panel_edge.r,t.panel_edge.g,t.panel_edge.b,0.65)};draw_rectangle(x*s,y*s,w*s,h*s,base);draw_rectangle_lines(x*s,y*s,w*s,h*s,(1.0+0.35*pulse)*s,if enabled{t.button_edge}else{t.panel_edge});if enabled&&!label.is_empty(){draw_rectangle(x*s,y*s,w*s,2.0*s,Color::new(t.accent.r,t.accent.g,t.accent.b,0.22+0.15*pulse));}let fs=(12.0*s).round().max(1.0) as u16;let tw=measure_text(label,t.font.as_ref(),fs,1.0).width;draw_text(t,label,x+(w*s-tw)*0.5/s,y+h*0.61,12,if enabled{t.text}else{t.muted});}
-fn clicked(x:f32,y:f32,w:f32,h:f32)->bool{if !is_mouse_button_pressed(MouseButton::Left){return false;}let(mx,my)=mouse_position();let s=ui_scale();let(mx,my)=(mx/s,my/s);mx>=x&&mx<=x+w&&my>=y&&my<=y+h}
+fn clicked(x:f32,y:f32,w:f32,h:f32)->bool{if !is_mouse_button_released(MouseButton::Left)||IGNORE_RELEASE.load(Ordering::Relaxed){return false;}let(mx,my)=mouse_position();let s=ui_scale();let(mx,my)=(mx/s,my/s);mx>=x&&mx<=x+w&&my>=y&&my<=y+h}
 fn format_number(v:u64)->String{if v>=1_000_000_000_000{format!("{:.2}T",v as f64/1e12)}else if v>=1_000_000_000{format!("{:.2}B",v as f64/1e9)}else if v>=1_000_000{format!("{:.2}M",v as f64/1e6)}else if v>=1_000{format!("{:.2}K",v as f64/1e3)}else{v.to_string()}}
 fn wrapped(t:&Theme,value:&str,x:f32,y:f32,max:f32,size:u16){let s=ui_scale();let fs=(size as f32*s).max(1.0) as u16;let mut line=String::new();let mut yy=y*s;for word in value.split_whitespace(){let candidate=if line.is_empty(){word.to_owned()}else{format!("{line} {word}")};if measure_text(&candidate,t.font.as_ref(),fs,1.0).width>max*s&&!line.is_empty(){t.text(&line,x*s,yy,fs,t.muted);line.clear();yy+=(size as f32+7.0)*s;}if !line.is_empty(){line.push(' ');}line.push_str(word);}if !line.is_empty(){t.text(&line,x*s,yy,fs,t.muted);}}
 fn draw_decoration(t:&Theme,reduce:bool){let s=ui_scale();let w=ui_width();let h=ui_height();let time=if reduce{0.0}else{get_time() as f32};draw_circle((w-25.0)*s,(150.0+6.0*time.sin())*s,55.0*s,Color::new(t.accent_alt.r,t.accent_alt.g,t.accent_alt.b,0.06));draw_circle(18.0*s,(h-90.0+8.0*(time*0.6).cos())*s,72.0*s,Color::new(t.accent.r,t.accent.g,t.accent.b,0.04));if !reduce{for i in 0..14{let phase=time*0.22+i as f32*0.7;let x=(18.0+(i as f32*37.0)%w)*s;let y=(150.0+(phase.sin()+1.0)*270.0)*s;draw_circle(x,y,(1.0+(i%3) as f32*0.4)*s,Color::new(t.accent.r,t.accent.g,t.accent.b,0.15));}}}

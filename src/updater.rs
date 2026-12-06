@@ -3,7 +3,7 @@ use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::{
     fs::{self, File},
-    io::{Cursor, Read, Write},
+    io::{Cursor, Write},
     path::{Path, PathBuf},
     time::Duration,
 };
@@ -29,6 +29,17 @@ struct ResourceManifest {
 }
 
 pub fn ensure_resources() -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
+    match check_and_update() {
+        Ok(updated) => Ok(updated),
+        Err(error) if Path::new("resources/game.lua").is_file() => {
+            eprintln!("Resource update unavailable; using installed resources: {error}");
+            Ok(false)
+        }
+        Err(error) => Err(error),
+    }
+}
+
+fn check_and_update() -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
     let client = Client::builder()
         .user_agent("techy-clicker-rust")
         .timeout(Duration::from_secs(60))
@@ -84,8 +95,12 @@ fn install_archive(bytes: &[u8], version: &str) -> Result<(), Box<dyn std::error
         }
         fs::write(staging.join(".version"), version)?;
         if backup.exists() { fs::remove_dir_all(&backup)?; }
-        if Path::new("resources").exists() { fs::rename("resources", &backup)?; }
-        fs::rename(&staging, "resources")?;
+        let had_resources = Path::new("resources").exists();
+        if had_resources { fs::rename("resources", &backup)?; }
+        if let Err(error) = fs::rename(&staging, "resources") {
+            if had_resources { let _ = fs::rename(&backup, "resources"); }
+            return Err(error.into());
+        }
         if backup.exists() { fs::remove_dir_all(backup)?; }
         Ok(())
     })();
@@ -101,6 +116,6 @@ mod tests {
     #[test]
     fn sha256_is_stable() {
         let digest = format!("{:x}", Sha256::digest(b"techy-clicker"));
-        assert_eq!(digest, "f7d7b2e2e2b4a18f3d4a1f6b6b2e6a7e0c2f7b4f9f2d9d3d4f6a8b0c1d2e3f4a");
+        assert_eq!(digest, "3826de4e14fc28acc4896c8b62c62e23f2739dbf0c847c520886fecbb4c6b2e5");
     }
 }

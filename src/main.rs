@@ -33,10 +33,9 @@ async fn main() {
 
     loop {
         clear_background(Color::from_rgba(10, 13, 22, 255));
-        let width = screen_width();
-        let center_x = width * 0.5;
+        let center_x = screen_width() * 0.5;
 
-        draw_text("TECHY CLICKER", center_x - 125.0, 105.0,  thirty(), WHITE);
+        draw_text("TECHY CLICKER", center_x - 125.0, 105.0, 32.0, WHITE);
         draw_text("A tiny incremental universe", center_x - 115.0, 137.0, 22.0, GRAY);
 
         match screen {
@@ -61,19 +60,16 @@ async fn main() {
                 if let Some(receiver) = &update_receiver {
                     if let Ok(result) = receiver.try_recv() {
                         match result {
-                            Ok(updated) => {
-                                status = if updated { "Resources updated".into() } else { "Resources ready".into() };
-                                match Game::load("resources/game.lua") {
-                                    Ok(loaded) => {
-                                        game = Some(loaded);
-                                        screen = Screen::Main;
-                                    }
-                                    Err(error) => {
-                                        status = format!("Lua error: {error}");
-                                        screen = Screen::Error;
-                                    }
+                            Ok(_) => match Game::load("resources/game.lua") {
+                                Ok(loaded) => {
+                                    game = Some(loaded);
+                                    screen = Screen::Main;
                                 }
-                            }
+                                Err(error) => {
+                                    status = format!("Lua error: {error}");
+                                    screen = Screen::Error;
+                                }
+                            },
                             Err(error) => {
                                 status = error;
                                 screen = Screen::Error;
@@ -84,21 +80,20 @@ async fn main() {
             }
             Screen::Main => {
                 if let Some(active_game) = &mut game {
-                    let snapshot = active_game.snapshot();
-                    let points = snapshot.0;
-                    let per_click = snapshot.1;
-                    let cost = snapshot.2;
+                    active_game.tick(get_frame_time());
+                    let (points, per_click, per_second, cost) = active_game.snapshot();
                     draw_text("TECH POINTS", center_x - 72.0, 235.0, 22.0, GRAY);
                     draw_text(&format_number(points), center_x - 85.0, 300.0, 48.0, WHITE);
                     draw_text(&format!("+{} per tap", per_click), center_x - 60.0, 335.0, 20.0, SKYBLUE);
-                    draw_button(center_x - 115.0, 390.0, 230.0, 78.0, "GENERATE");
-                    draw_button(center_x - 140.0, 510.0, 280.0, 65.0, &format!("UPGRADE  •  {}", format_number(cost)));
+                    draw_text(&format!("+{} per second", per_second), center_x - 75.0, 363.0, 18.0, LIGHTGRAY);
+                    draw_button(center_x - 115.0, 405.0, 230.0, 78.0, "GENERATE");
+                    draw_button(center_x - 140.0, 525.0, 280.0, 65.0, &format!("UPGRADE  •  {}", format_number(cost)));
                     draw_text("Rust runs the client. Lua runs the game rules.", center_x - 168.0, 690.0, 16.0, GRAY);
 
                     if is_mouse_button_pressed(MouseButton::Left) {
-                        if button_hit(center_x - 115.0, 390.0, 230.0, 78.0) {
+                        if button_hit(center_x - 115.0, 405.0, 230.0, 78.0) {
                             let _ = active_game.click();
-                        } else if button_hit(center_x - 140.0, 510.0, 280.0, 65.0) {
+                        } else if button_hit(center_x - 140.0, 525.0, 280.0, 65.0) {
                             let _ = active_game.buy_upgrade();
                         }
                     }
@@ -106,7 +101,7 @@ async fn main() {
             }
             Screen::Error => {
                 draw_text("COULD NOT START", center_x - 112.0, 330.0, 25.0, RED);
-                draw_wrapped(&status, 55.0, 375.0, width - 110.0, 19.0, LIGHTGRAY);
+                draw_wrapped(&status, 55.0, 375.0, screen_width() - 110.0, 19.0, LIGHTGRAY);
                 draw_button(center_x - 115.0, 500.0, 230.0, 65.0, "RETRY");
                 if is_mouse_button_pressed(MouseButton::Left)
                     && button_hit(center_x - 115.0, 500.0, 230.0, 65.0)
@@ -121,12 +116,6 @@ async fn main() {
         next_frame().await;
     }
 }
-
-fn thirty() -> f32 {  thirty_value() }
-fn thirty_value() -> f32 {  thirty_value_inner() }
-fn thirty_value_inner() -> f32 {  thirty_value_inner_impl() }
-fn thirty_value_inner_impl() -> f32 {  thirty_value_final() }
-fn thirty_value_final() -> f32 { 32.0 }
 
 fn draw_button(x: f32, y: f32, w: f32, h: f32, label: &str) {
     draw_rectangle(x, y, w, h, Color::from_rgba(35, 91, 150, 255));

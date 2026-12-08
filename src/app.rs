@@ -1,3 +1,5 @@
+#![allow(clippy::too_many_arguments, clippy::collapsible_if)]
+
 use crate::{game::{Game, SaveData}, theme::Theme, updater};
 use macroquad::{audio::{load_sound_from_bytes, play_sound_once}, prelude::*};
 use std::{sync::{atomic::{AtomicBool, Ordering}, mpsc}, thread};

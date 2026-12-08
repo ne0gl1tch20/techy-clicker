@@ -2,9 +2,10 @@
 
 use crate::{game::{Game, SaveData}, theme::Theme, updater};
 use macroquad::{audio::{load_sound_from_bytes, play_sound_once}, prelude::*};
-use std::{sync::{atomic::{AtomicBool, Ordering}, mpsc}, thread};
+use std::{sync::{atomic::{AtomicBool, AtomicU32, Ordering}, mpsc}, thread};
 
 static TOUCH_DRAGGED: AtomicBool = AtomicBool::new(false);
+static VIEW_BOTTOM: AtomicU32 = AtomicU32::new(0);
 
 const DESIGN_W: f32 = 390.0;
 const NAV_H: f32 = 72.0;
@@ -45,6 +46,7 @@ pub async fn run() {
         let scale = ui_scale();
         let w = screen_width() / scale;
         let h = screen_height() / scale;
+        VIEW_BOTTOM.store(h.to_bits(), Ordering::Relaxed);
         clear_background(app.theme.background);
         app.draw_background(w, h, scale);
         app.update_feedback(dt);
@@ -165,6 +167,7 @@ impl App {
 
     fn draw_main(&mut self,w:f32,h:f32,s:f32,sound:Option<&macroquad::audio::Sound>) {
         let nav_y=h-NAV_H;
+        VIEW_BOTTOM.store(nav_y.to_bits(), Ordering::Relaxed);
         let header_h=92.0;
         text(&self.theme,"TECHY CLICKER",18.0,31.0,21,self.theme.text,s);
         text(&self.theme,self.tab.title(),20.0,57.0,10,self.theme.accent,s);
@@ -185,6 +188,7 @@ impl App {
             Tab::Achievements => self.draw_achievements(left,content_w,top-scroll,nav_y,counts,prestige,cores,lifetime,taps,s),
             Tab::Settings => self.draw_settings(left,right,content_w,top-scroll,nav_y,s),
         }
+        VIEW_BOTTOM.store(h.to_bits(), Ordering::Relaxed);
         self.draw_navigation(w,nav_y,s);
         self.handle_scroll(nav_y,s);
         #[cfg(debug_assertions)] self.draw_dev_menu(w,s);
@@ -436,14 +440,20 @@ fn ui_scale()->f32 {
     (w/DESIGN_W).min(h/650.0).max(0.65)
 }
 fn text(t:&Theme,value:&str,x:f32,y:f32,size:u16,color:Color,s:f32) {
+    let bottom=f32::from_bits(VIEW_BOTTOM.load(Ordering::Relaxed));
+    if bottom>0.0 && y>bottom-6.0 { return; }
     t.text(value,x*s,y*s,((size as f32*s).round().max(1.0)) as u16,color);
 }
 fn card(t:&Theme,x:f32,y:f32,w:f32,h:f32,s:f32) {
+    let bottom=f32::from_bits(VIEW_BOTTOM.load(Ordering::Relaxed));
+    if bottom>0.0 && y+h>bottom { return; }
     draw_rectangle(x*s,y*s,w*s,h*s,t.panel);
     draw_rectangle_lines(x*s,y*s,w*s,h*s,1.0*s,t.panel_edge);
     draw_rectangle(x*s,y*s,3.0*s,h*s,Color::new(t.accent.r,t.accent.g,t.accent.b,0.48));
 }
 fn button(t:&Theme,r:Rect,label:&str,enabled:bool,s:f32) {
+    let bottom=f32::from_bits(VIEW_BOTTOM.load(Ordering::Relaxed));
+    if bottom>0.0 && r.y+r.h>bottom { return; }
     let base=if enabled{t.button}else{Color::new(t.panel_edge.r,t.panel_edge.g,t.panel_edge.b,0.65)};
     draw_rectangle(r.x*s,r.y*s,r.w*s,r.h*s,base);
     draw_rectangle_lines(r.x*s,r.y*s,r.w*s,r.h*s,1.0*s,if enabled{t.button_edge}else{t.panel_edge});

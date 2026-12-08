@@ -1,6 +1,8 @@
 use crate::{game::{Game, SaveData}, theme::Theme, updater};
 use macroquad::{audio::load_sound_from_bytes, prelude::*};
-use std::{sync::mpsc, thread};
+use std::{sync::{atomic::{AtomicBool, Ordering}, mpsc}, thread};
+
+static TOUCH_DRAGGED: AtomicBool = AtomicBool::new(false);
 
 const DESIGN_W: f32 = 390.0;
 const NAV_H: f32 = 72.0;
@@ -116,8 +118,8 @@ impl App {
         card(&self.theme,r.x,r.y,r.w,r.h,s);
         text(&self.theme,"RESOURCE CHECK",r.x+18.0,r.y+42.0,16,self.theme.accent,s);
         text(&self.theme,"Checking your game files...",r.x+18.0,r.y+76.0,11,self.theme.muted,s);
-        if let Some(rx)=&self.status_rx {
-            if let Ok(result)=rx.try_recv() {
+        let pending = self.status_rx.as_ref().and_then(|rx| rx.try_recv().ok());
+        if let Some(result) = pending {
                 match result {
                     Ok(()) => {
                         self.theme = Theme::load().await;
@@ -141,7 +143,6 @@ impl App {
                     }
                     Err(e)=>self.screen=Screen::Error(e),
                 }
-            }
         }
     }
 
@@ -377,12 +378,13 @@ impl App {
         if wheel.abs()>0.01 {self.scroll=(self.scroll-wheel*36.0).max(0.0);}
         for touch in touches() {
             match touch.phase {
-                TouchPhase::Started=>{self.touch_y=Some(touch.position.y/s);self.drag_distance=0.0;}
+                TouchPhase::Started=>{self.touch_y=Some(touch.position.y/s);self.drag_distance=0.0;TOUCH_DRAGGED.store(false,Ordering::Relaxed);}
                 TouchPhase::Moved=>{
                     if let Some(last)=self.touch_y {
                         let current=touch.position.y/s;
                         let delta=last-current;
                         self.drag_distance+=delta.abs();
+                        if self.drag_distance>5.0 {TOUCH_DRAGGED.store(true,Ordering::Relaxed);}
                         if self.drag_distance>5.0 && current < nav && last < nav {
                             self.scroll=(self.scroll+delta).max(0.0);
                         }
@@ -450,6 +452,7 @@ fn tapped(r:Rect,s:f32)->bool {
         let (x,y)=mouse_position();
         if r.contains(vec2(x/s,y/s)){return true;}
     }
+    if TOUCH_DRAGGED.load(Ordering::Relaxed) { return false; }
     touches().iter().any(|t|t.phase==TouchPhase::Ended && r.contains(t.position/s))
 }
 fn visible(r:Rect,nav:f32)->bool {r.y< nav-4.0 && r.y+r.h>88.0}

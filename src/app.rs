@@ -1,5 +1,5 @@
 use crate::{game::{Game, SaveData}, theme::Theme, updater};
-use macroquad::{audio::load_sound_from_bytes, prelude::*};
+use macroquad::{audio::{load_sound_from_bytes, play_sound_once}, prelude::*};
 use std::{sync::{atomic::{AtomicBool, Ordering}, mpsc}, thread};
 
 static TOUCH_DRAGGED: AtomicBool = AtomicBool::new(false);

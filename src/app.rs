@@ -1,5 +1,5 @@
 use crate::{game::{Game, SaveData}, theme::Theme, updater};
-use macroquad::{audio::{load_sound_from_bytes, play_sound_once}, prelude::*};
+use macroquad::{audio::load_sound_from_bytes, prelude::*};
 use std::{sync::mpsc, thread};
 
 const DESIGN_W: f32 = 390.0;
@@ -13,6 +13,7 @@ impl Tab {
     fn title(self) -> &'static str { match self { Self::Home=>"YOUR EMPIRE", Self::Shop=>"BUILD & UPGRADE", Self::Stats=>"LIVE STATISTICS", Self::Achievements=>"MILESTONES", Self::Settings=>"PREFERENCES" } }
 }
 
+#[derive(Clone)]
 enum Screen { Welcome, Checking, Main, Error(String) }
 struct Toast { text: String, remaining: f32 }
 struct App {
@@ -44,10 +45,10 @@ pub async fn run() {
         app.draw_background(w, h, scale);
         app.update_feedback(dt);
 
-        match &app.screen {
+        match app.screen.clone() {
             Screen::Welcome => app.draw_welcome(w, h, scale),
             Screen::Checking => app.draw_checking(w, h, scale).await,
-            Screen::Error(message) => app.draw_error(w, h, scale, message.clone()),
+            Screen::Error(message) => app.draw_error(w, h, scale, message),
             Screen::Main => {
                 if app.game.is_none() { app.screen = Screen::Welcome; }
                 else {
@@ -176,8 +177,8 @@ impl App {
         match self.tab {
             Tab::Home => self.draw_home(left,right,content_w,top-scroll,nav_y,points,per_click,per_second,upgrade_cost,prestige,prestige_cost,streak,s),
             Tab::Shop => self.draw_shop(left,right,content_w,top-scroll,nav_y,points,cores,perm_click,perm_income,counts,s),
-            Tab::Stats => self.draw_stats(left,right,content_w,top-scroll,nav_y,points,per_second,counts,prestige,cores,lifetime,taps,per_click,streak,s),
-            Tab::Achievements => self.draw_achievements(left,right,content_w,top-scroll,nav_y,counts,prestige,cores,lifetime,taps,s),
+            Tab::Stats => self.draw_stats(left,content_w,top-scroll,nav_y,points,per_second,counts,prestige,cores,lifetime,taps,per_click,streak,s),
+            Tab::Achievements => self.draw_achievements(left,content_w,top-scroll,nav_y,counts,prestige,cores,lifetime,taps,s),
             Tab::Settings => self.draw_settings(left,right,content_w,top-scroll,nav_y,s),
         }
         self.draw_navigation(w,nav_y,s);
@@ -190,7 +191,6 @@ impl App {
     }
 
     fn draw_home(&mut self,l:f32,r:f32,cw:f32,mut y:f32,nav:f32,points:u64,per_click:u64,per_second:f64,upgrade_cost:u64,prestige:u64,prestige_cost:u64,streak:u64,s:f32) {
-        let mut max_y=y;
         let g=self.game.as_ref().unwrap();
         let snap=g.export_save();
         self.panel(l,y,cw,126.0,nav,s);
@@ -198,7 +198,7 @@ impl App {
         text(&self.theme,&format_number(points),l+15.0,y+68.0,34,self.theme.text,s);
         text(&self.theme,&format!("+{} / TAP",format_number(per_click)),l+15.0,y+101.0,11,self.theme.accent,s);
         text(&self.theme,&format!("{} / SEC",format_number(per_second.floor().max(0.0) as u64)),r-105.0,y+101.0,10,self.theme.success,s);
-        y+=138.0; max_y=y;
+        y+=138.0;
         self.panel(l,y,cw,68.0,nav,s);
         text(&self.theme,"DAILY DROP",l+14.0,y+25.0,12,self.theme.accent_alt,s);
         text(&self.theme,&format!("{streak} day streak · next reward {}",100*(streak+1)),l+14.0,y+48.0,9,self.theme.muted,s);
@@ -222,7 +222,7 @@ impl App {
             save_game(self.game.as_ref().unwrap());
         }
         if self.click_flash>0.0 { text(&self.theme,&format!("+{}",format_number(per_click)),l+cw*0.5-24.0,y-8.0,15,self.theme.success,s); }
-        y+=82.0; max_y=y;
+        y+=82.0;
         self.panel(l,y,cw,74.0,nav,s);
         text(&self.theme,"CLICK POWER",l+14.0,y+27.0,12,self.theme.text,s);
         text(&self.theme,&format!("Level {} · doubles tap power",snap.upgrade_level),l+14.0,y+50.0,9,self.theme.muted,s);
@@ -240,12 +240,10 @@ impl App {
         if visible(pr,nav)&&tapped(pr,s) {
             if self.game.as_mut().unwrap().prestige().unwrap_or(false){self.toast("Prestige complete. +1 Core!",2.2);save_game(self.game.as_ref().unwrap());}
         }
-        max_y=y+84.0;
-        self.set_scroll_limit(max_y,nav);
+        self.set_scroll_limit(y+84.0,nav);
     }
 
     fn draw_shop(&mut self,l:f32,r:f32,cw:f32,mut y:f32,nav:f32,points:u64,cores:u64,perm_click:u64,perm_income:u64,counts:[u64;6],s:f32) {
-        let mut max_y=y;
         text(&self.theme,"CORE UPGRADES",l+2.0,y+14.0,12,self.theme.accent,s); y+=24.0;
         for (kind,label,desc,level,cost) in [("click","PERMANENT CLICK","+25% tap power",perm_click,1+perm_click*2),("income","PERMANENT INCOME","+20% production",perm_income,1+perm_income*2)] {
             self.panel(l,y,cw,78.0,nav,s);
@@ -256,7 +254,7 @@ impl App {
             if visible(b,nav)&&tapped(b,s) {
                 if self.game.as_mut().unwrap().buy_permanent_upgrade(kind).unwrap_or(false){self.toast("Permanent upgrade unlocked",1.8);save_game(self.game.as_ref().unwrap());}
             }
-            y+=88.0; max_y=y;
+            y+=88.0;
         }
         text(&self.theme,"GENERATOR ARRAY",l+2.0,y+12.0,12,self.theme.accent,s); y+=23.0;
         let names=["AUTO TAPPER","MINI SERVER","CLOUD CLUSTER","DATA CENTER","QUANTUM CORE","AI FACTORY"];
@@ -275,12 +273,12 @@ impl App {
                 if self.game.as_mut().unwrap().buy_generator(i+1).unwrap_or(false){self.toast(&format!("{} purchased",names[i]),1.7);save_game(self.game.as_ref().unwrap());}
                 else{self.toast("Not enough Tech Points",1.4);}
             }
-            y+=85.0; max_y=y;
+            y+=85.0;
         }
-        self.set_scroll_limit(max_y+8.0,nav);
+        self.set_scroll_limit(y+8.0,nav);
     }
 
-    fn draw_stats(&mut self,l:f32,r:f32,cw:f32,mut y:f32,nav:f32,points:u64,rate:f64,counts:[u64;6],prestige:u64,cores:u64,lifetime:u64,taps:u64,click:u64,streak:u64,s:f32) {
+    fn draw_stats(&mut self,l:f32,cw:f32,mut y:f32,nav:f32,points:u64,rate:f64,counts:[u64;6],prestige:u64,cores:u64,lifetime:u64,taps:u64,click:u64,streak:u64,s:f32) {
         let items=[("CURRENT TECH POINTS",format_number(points)),("LIFETIME TECH POINTS",format_number(lifetime)),("TOTAL TAPS",format_number(taps)),("PASSIVE PRODUCTION",format!("{} / sec",format_number(rate.floor().max(0.0) as u64))),("GENERATORS OWNED",counts.iter().sum::<u64>().to_string()),("PRESTIGE LEVEL",prestige.to_string()),("PRESTIGE CORES",cores.to_string()),("TAP POWER",format_number(click)),("DAILY STREAK",format!("{streak} days"))];
         for (label,value) in items {
             self.panel(l,y,cw,60.0,nav,s);
@@ -292,7 +290,7 @@ impl App {
         self.set_scroll_limit(y,nav);
     }
 
-    fn draw_achievements(&mut self,l:f32,r:f32,cw:f32,mut y:f32,nav:f32,counts:[u64;6],prestige:u64,cores:u64,lifetime:u64,taps:u64,s:f32) {
+    fn draw_achievements(&mut self,l:f32,cw:f32,mut y:f32,nav:f32,counts:[u64;6],prestige:u64,cores:u64,lifetime:u64,taps:u64,s:f32) {
         let total=counts.iter().sum::<u64>();
         let milestones=[
             ("FIRST BOOT","Earn 100 lifetime TP",lifetime>=100),("CLICK HAPPY","Tap 100 times",taps>=100),

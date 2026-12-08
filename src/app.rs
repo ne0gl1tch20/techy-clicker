@@ -235,7 +235,7 @@ impl App {
         if visible(up,nav)&&tapped(up,s) {
             if self.game.as_mut().unwrap().buy_upgrade().unwrap_or(false){self.toast("Click power upgraded!",1.8);save_game(self.game.as_ref().unwrap());}
         }
-        y+=86.0; max_y=y;
+        y+=86.0;
         self.panel(l,y,cw,72.0,nav,s);
         text(&self.theme,"PRESTIGE",l+14.0,y+27.0,12,self.theme.accent_alt,s);
         text(&self.theme,&format!("{prestige} prestige · +25% multiplier each"),l+14.0,y+49.0,8,self.theme.muted,s);
@@ -283,6 +283,7 @@ impl App {
     }
 
     fn draw_stats(&mut self,l:f32,cw:f32,mut y:f32,nav:f32,points:u64,rate:f64,counts:[u64;6],prestige:u64,cores:u64,lifetime:u64,taps:u64,click:u64,streak:u64,s:f32) {
+        let r=l+cw;
         let items=[("CURRENT TECH POINTS",format_number(points)),("LIFETIME TECH POINTS",format_number(lifetime)),("TOTAL TAPS",format_number(taps)),("PASSIVE PRODUCTION",format!("{} / sec",format_number(rate.floor().max(0.0) as u64))),("GENERATORS OWNED",counts.iter().sum::<u64>().to_string()),("PRESTIGE LEVEL",prestige.to_string()),("PRESTIGE CORES",cores.to_string()),("TAP POWER",format_number(click)),("DAILY STREAK",format!("{streak} days"))];
         for (label,value) in items {
             self.panel(l,y,cw,60.0,nav,s);
@@ -379,6 +380,7 @@ impl App {
         for touch in touches() {
             match touch.phase {
                 TouchPhase::Started=>{self.touch_y=Some(touch.position.y/s);self.drag_distance=0.0;TOUCH_DRAGGED.store(false,Ordering::Relaxed);}
+                TouchPhase::Stationary=>{},
                 TouchPhase::Moved=>{
                     if let Some(last)=self.touch_y {
                         let current=touch.position.y/s;

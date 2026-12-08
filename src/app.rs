@@ -120,6 +120,7 @@ impl App {
             if let Ok(result)=rx.try_recv() {
                 match result {
                     Ok(()) => {
+                        self.theme = Theme::load().await;
                         let source=match updater::load_resource_bytes("game.lua") {
                             Some(bytes)=>Ok(bytes), None=>macroquad::file::load_file("game.lua").await
                         };
@@ -175,7 +176,7 @@ impl App {
         let top=header_h+4.0;
         let scroll=self.scroll;
         match self.tab {
-            Tab::Home => self.draw_home(left,right,content_w,top-scroll,nav_y,points,per_click,per_second,upgrade_cost,prestige,prestige_cost,streak,s),
+            Tab::Home => self.draw_home(left,right,content_w,top-scroll,nav_y,points,per_click,per_second,upgrade_cost,prestige,prestige_cost,streak,s,sound),
             Tab::Shop => self.draw_shop(left,right,content_w,top-scroll,nav_y,points,cores,perm_click,perm_income,counts,s),
             Tab::Stats => self.draw_stats(left,content_w,top-scroll,nav_y,points,per_second,counts,prestige,cores,lifetime,taps,per_click,streak,s),
             Tab::Achievements => self.draw_achievements(left,content_w,top-scroll,nav_y,counts,prestige,cores,lifetime,taps,s),
@@ -190,7 +191,7 @@ impl App {
         let _=sound;
     }
 
-    fn draw_home(&mut self,l:f32,r:f32,cw:f32,mut y:f32,nav:f32,points:u64,per_click:u64,per_second:f64,upgrade_cost:u64,prestige:u64,prestige_cost:u64,streak:u64,s:f32) {
+    fn draw_home(&mut self,l:f32,r:f32,cw:f32,mut y:f32,nav:f32,points:u64,per_click:u64,per_second:f64,upgrade_cost:u64,prestige:u64,prestige_cost:u64,streak:u64,s:f32,sound:Option<&macroquad::audio::Sound>) {
         let g=self.game.as_ref().unwrap();
         let snap=g.export_save();
         self.panel(l,y,cw,126.0,nav,s);
@@ -208,6 +209,8 @@ impl App {
         if visible(daily,nav) && tapped(daily,s) && ready {
             if let Ok(reward)=self.game.as_mut().unwrap().claim_daily(unix_now()) {
                 self.toast(&format!("Daily drop +{} TP",format_number(reward)),2.4);
+                if self.sound { if let Some(snd)=sound {play_sound_once(snd);} }
+                if self.haptics {haptic_tick();}
                 save_game(self.game.as_ref().unwrap());
             }
         }
@@ -344,7 +347,7 @@ impl App {
     }
 
     fn panel(&self,x:f32,y:f32,w:f32,h:f32,nav:f32,s:f32) {
-        if y+h<92.0 || y>nav { return; }
+        if y<88.0 || y+h>nav { return; }
         card(&self.theme,x,y,w,h,s);
     }
     fn set_scroll_limit(&mut self,content_bottom:f32,nav:f32) {

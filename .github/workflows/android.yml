@@ -38,6 +38,17 @@ jobs:
             notfl3/cargo-apk \
             bash -lc '
               set -euo pipefail
+              # The container image ships an older Cargo that cannot parse
+              # dependencies using the Rust 2024 edition. Upgrade the toolchain.
+              if ! command -v rustup >/dev/null 2>&1; then
+                curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+                source "$HOME/.cargo/env"
+              fi
+              rustup toolchain install stable --profile minimal
+              rustup default stable
+              export PATH="$HOME/.cargo/bin:$PATH"
+              cargo --version
+
               SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/opt/android-sdk-linux}}"
               SDKMANAGER="$(find "$SDK_ROOT" -type f -name sdkmanager -print -quit)"
               if [ -z "$SDKMANAGER" ]; then

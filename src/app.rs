@@ -469,7 +469,7 @@ fn tapped(r:Rect,s:f32)->bool {
     }
     touches().iter().any(|t|t.phase==TouchPhase::Ended && r.contains(t.position/s))
 }
-fn visible(r:Rect,nav:f32)->bool {r.y< nav-4.0 && r.y+r.h>88.0}
+fn visible(r:Rect,nav:f32)->bool {r.y>=88.0 && r.y+r.h<=nav-4.0}
 fn wrapped(t:&Theme,value:&str,x:f32,y:f32,max:f32,size:u16,s:f32) {
     let mut line=String::new();let mut yy=y;
     for word in value.split_whitespace() {

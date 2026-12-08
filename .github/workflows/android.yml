@@ -30,13 +30,25 @@ jobs:
           restore-keys: |
             android-${{ runner.os }}-
 
-      - name: Build Android APK with Macroquad toolchain
+      - name: Install Android SDK platform and build APK
         run: |
           docker run --rm \
             -v "${{ github.workspace }}:/root/src" \
             -w /root/src \
             notfl3/cargo-apk \
-            cargo quad-apk build --release
+            bash -lc '
+              set -euo pipefail
+              SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/opt/android-sdk-linux}}"
+              SDKMANAGER="$(find "$SDK_ROOT" -type f -name sdkmanager -print -quit)"
+              if [ -z "$SDKMANAGER" ]; then
+                echo "Android sdkmanager was not found under $SDK_ROOT"
+                exit 1
+              fi
+              yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
+              yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-35"
+              test -f "$SDK_ROOT/platforms/android-35/android.jar"
+              cargo quad-apk build --release
+            '
 
       - name: Verify APK artifact exists
         run: |

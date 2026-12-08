@@ -450,11 +450,11 @@ fn button(t:&Theme,r:Rect,label:&str,enabled:bool,s:f32) {
     text(t,label,r.x+(r.w-tw)*0.5,r.y+r.h*0.62,11,if enabled{t.text}else{t.muted},s);
 }
 fn tapped(r:Rect,s:f32)->bool {
+    if TOUCH_DRAGGED.load(Ordering::Relaxed) { return false; }
     if is_mouse_button_released(MouseButton::Left) {
         let (x,y)=mouse_position();
         if r.contains(vec2(x/s,y/s)){return true;}
     }
-    if TOUCH_DRAGGED.load(Ordering::Relaxed) { return false; }
     touches().iter().any(|t|t.phase==TouchPhase::Ended && r.contains(t.position/s))
 }
 fn visible(r:Rect,nav:f32)->bool {r.y< nav-4.0 && r.y+r.h>88.0}

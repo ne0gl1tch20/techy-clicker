@@ -1,0 +1,58 @@
+name: Android APK validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - "macroquad/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-apk:
+    name: Build ARM64 Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Cargo build output
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: android-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            android-${{ runner.os }}-
+
+      - name: Build Android APK with Macroquad toolchain
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/root/src" \
+            -w /root/src \
+            notfl3/cargo-apk \
+            cargo quad-apk build --release
+
+      - name: Verify APK artifact exists
+        run: |
+          shopt -s nullglob
+          apks=(target/android-artifacts/release/apk/*.apk)
+          if [ ${#apks[@]} -eq 0 ]; then
+            echo "No APK was produced."
+            find target/android-artifacts -maxdepth 5 -type f -print || true
+            exit 1
+          fi
+          printf 'Built APK: %s\n' "${apks[@]}"
+
+      - name: Upload debug-installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: techy-clicker-android-arm64
+          path: target/android-artifacts/release/apk/*.apk
+          if-no-files-found: error
+          retention-days: 14

@@ -44,8 +44,18 @@ jobs:
                 echo "Android sdkmanager was not found under $SDK_ROOT"
                 exit 1
               fi
+
+              # sdkmanager exits successfully after accepting licenses, but
+              # the yes process can receive SIGPIPE once the prompts finish.
+              set +o pipefail
               yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
-              yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-35"
+              sdk_status=${PIPESTATUS[1]}
+              set -o pipefail
+              if [ "$sdk_status" -ne 0 ]; then
+                exit "$sdk_status"
+              fi
+
+              "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-35"
               test -f "$SDK_ROOT/platforms/android-35/android.jar"
               cargo quad-apk build --release
             '

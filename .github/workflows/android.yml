@@ -71,12 +71,19 @@ jobs:
                 cargo-quad-apk --locked --force
               cargo +1.95.0 quad-apk --help
 
-              SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/opt/android-sdk-linux}}"
-              SDKMANAGER="$(find "$SDK_ROOT" -type f -name sdkmanager -print -quit)"
+              # Locate sdkmanager instead of assuming the image's SDK directory.
+              SDKMANAGER="$(command -v sdkmanager || true)"
               if [ -z "$SDKMANAGER" ]; then
-                echo "::error::Android sdkmanager was not found under $SDK_ROOT"
+                SDKMANAGER="$(find /opt /usr/local -type f -name sdkmanager -print -quit 2>/dev/null || true)"
+              fi
+              if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
+                echo "::error::Android sdkmanager was not found or is not executable"
+                find /opt /usr/local -iname '*sdk*manager*' -print 2>/dev/null || true
                 exit 1
               fi
+              SDK_ROOT="$(cd "$(dirname "$SDKMANAGER")/../../../.." && pwd)"
+              echo "Using Android SDK: $SDK_ROOT"
+              echo "Using sdkmanager: $SDKMANAGER"
 
               # Preserve sdkmanager's exit status while tolerating yes receiving SIGPIPE.
               set +o pipefail
@@ -86,7 +93,10 @@ jobs:
               if [ "$sdk_status" -ne 0 ]; then exit "$sdk_status"; fi
 
               "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-35"
-              test -f "$SDK_ROOT/platforms/android-35/android.jar"
+              test -f "$SDK_ROOT/platforms/android-35/android.jar" || {
+                echo "::error::Android 35 platform installation did not produce android.jar"
+                exit 1
+              }
 
               # Fail early with actionable diagnostics instead of obscure linker errors.
               if [ -z "${NDK_HOME:-}" ] || [ ! -d "$NDK_HOME" ]; then

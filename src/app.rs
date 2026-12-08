@@ -46,7 +46,7 @@ pub async fn run() {
 
         match &app.screen {
             Screen::Welcome => app.draw_welcome(w, h, scale),
-            Screen::Checking => app.draw_checking(w, h, scale),
+            Screen::Checking => app.draw_checking(w, h, scale).await,
             Screen::Error(message) => app.draw_error(w, h, scale, message.clone()),
             Screen::Main => {
                 if app.game.is_none() { app.screen = Screen::Welcome; }
@@ -109,7 +109,7 @@ impl App {
         thread::spawn(move || { let result=updater::ensure_resources().map(|_|()).map_err(|e|e.to_string()); let _=tx.send(result); });
     }
 
-    fn draw_checking(&mut self,w:f32,h:f32,s:f32) {
+    async fn draw_checking(&mut self,w:f32,h:f32,s:f32) {
         text(&self.theme,"TECHY CLICKER",w*0.5-112.0,h*0.25,28,self.theme.text,s);
         let r=Rect::new(20.0,h*0.42,w-40.0,132.0);
         card(&self.theme,r.x,r.y,r.w,r.h,s);
@@ -218,7 +218,6 @@ impl App {
             let _=self.game.as_mut().unwrap().click();
             self.click_flash=0.45;
             self.toast(&format!("+{} TECH POINTS",format_number(per_click)),0.8);
-            if self.sound { if let Some(snd)=None::<&macroquad::audio::Sound>{play_sound_once(snd);} }
             if self.haptics { haptic_tick(); }
             save_game(self.game.as_ref().unwrap());
         }
@@ -383,20 +382,13 @@ impl App {
                         let current=touch.position.y/s;
                         let delta=last-current;
                         self.drag_distance+=delta.abs();
-                        if self.drag_distance>5.0 && current/screen_height().max(1.0)*screen_height() < nav*s {
+                        if self.drag_distance>5.0 && current < nav && last < nav {
                             self.scroll=(self.scroll+delta).max(0.0);
                         }
                         self.touch_y=Some(current);
                     }
                 }
                 TouchPhase::Ended|TouchPhase::Cancelled=>{self.touch_y=None;}
-            }
-        }
-        if is_mouse_button_down(MouseButton::Left) && touches().is_empty() {
-            let (_,my)=mouse_position();
-            if my/s < nav && my/s > 90.0 {
-                let (_,dy)=mouse_delta();
-                if dy.abs()>0.0 {self.scroll=(self.scroll-dy/s).max(0.0);}
             }
         }
     }

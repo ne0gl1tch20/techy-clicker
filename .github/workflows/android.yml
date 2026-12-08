@@ -11,74 +11,119 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: android-apk-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android-apk:
     name: Build ARM64 Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
+    env:
+      CARGO_HOME: ${{ runner.temp }}/cargo-home
+      RUSTUP_HOME: ${{ runner.temp }}/rustup-home
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cache Cargo build output
+      - name: Cache Rust and Cargo build output
         uses: actions/cache@v4
         with:
           path: |
-            ~/.cargo/registry
-            ~/.cargo/git
+            ${{ runner.temp }}/cargo-home
+            ${{ runner.temp }}/rustup-home
             target
-          key: android-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          key: android-${{ runner.os }}-${{ hashFiles('Cargo.toml') }}-rust-1.95
           restore-keys: |
+            android-${{ runner.os }}-${{ hashFiles('Cargo.toml') }}-
             android-${{ runner.os }}-
 
-      - name: Install Android SDK platform and build APK
+      - name: Build and validate Android APK
+        env:
+          CARGO_QUAD_APK_REV: bdb61325ce1aecf09ed8969690f53c86c846c118
         run: |
+          mkdir -p "${CARGO_HOME}" "${RUSTUP_HOME}"
           docker run --rm \
             -v "${{ github.workspace }}:/root/src" \
+            -v "${CARGO_HOME}:/cargo-home" \
+            -v "${RUSTUP_HOME}:/rustup-home" \
             -w /root/src \
-            notfl3/cargo-apk \
+            -e CARGO_HOME=/cargo-home \
+            -e RUSTUP_HOME=/rustup-home \
+            -e CARGO_QUAD_APK_REV="${CARGO_QUAD_APK_REV}" \
+            notfl3/cargo-apk@sha256:6b70dabc44ef283b9533ff5f49ccd246579ee1b4204691bf5ab322c5846dbc0b \
             bash -lc '
               set -euo pipefail
-              # cargo-quad-apk embeds Cargo's internal API, so its version
-              # must match the Rust toolchain. Build the maintained compatible
-              # fork with its pinned Rust/Cargo 1.95 toolchain.
+              export PATH="$CARGO_HOME/bin:$PATH"
+
+              # The tool embeds Cargo internals: keep Rust and Cargo versions aligned.
               if ! command -v rustup >/dev/null 2>&1; then
-                curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
-                source "$HOME/.cargo/env"
+                curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal
               fi
-              export PATH="$HOME/.cargo/bin:$PATH"
               rustup toolchain install 1.95.0 --profile minimal
-              cargo +1.95.0 install --git https://github.com/hoklims/cargo-quad-apk --package cargo-quad-apk --locked
+              rustc +1.95.0 --version
               cargo +1.95.0 --version
+
+              # Pin the exact compatible fork revision and select its package
+              # using Cargo install syntax (crate name is positional, not --package).
+              cargo +1.95.0 install \
+                --git https://github.com/hoklims/cargo-quad-apk \
+                --rev "$CARGO_QUAD_APK_REV" \
+                cargo-quad-apk --locked --force
               cargo +1.95.0 quad-apk --help
 
               SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/opt/android-sdk-linux}}"
               SDKMANAGER="$(find "$SDK_ROOT" -type f -name sdkmanager -print -quit)"
               if [ -z "$SDKMANAGER" ]; then
-                echo "Android sdkmanager was not found under $SDK_ROOT"
+                echo "::error::Android sdkmanager was not found under $SDK_ROOT"
                 exit 1
               fi
 
-              # sdkmanager exits successfully after accepting licenses, but
-              # the yes process can receive SIGPIPE once the prompts finish.
+              # Preserve sdkmanager's exit status while tolerating yes receiving SIGPIPE.
               set +o pipefail
               yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
               sdk_status=${PIPESTATUS[1]}
               set -o pipefail
-              if [ "$sdk_status" -ne 0 ]; then
-                exit "$sdk_status"
-              fi
+              if [ "$sdk_status" -ne 0 ]; then exit "$sdk_status"; fi
 
               "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-35"
               test -f "$SDK_ROOT/platforms/android-35/android.jar"
+
+              # Fail early with actionable diagnostics instead of obscure linker errors.
+              if [ -z "${NDK_HOME:-}" ] || [ ! -d "$NDK_HOME" ]; then
+                echo "::error::NDK_HOME is missing or invalid in the cargo-apk image"
+                exit 1
+              fi
+              command -v javac >/dev/null 2>&1 || { echo "::error::JDK javac is missing"; exit 1; }
+              command -v zip >/dev/null 2>&1 || { echo "::error::zip is missing"; exit 1; }
+              command -v apksigner >/dev/null 2>&1 || { echo "::error::apksigner is missing"; exit 1; }
+
               cargo +1.95.0 quad-apk build --release
+
+              shopt -s nullglob
+              apks=(target/android-artifacts/release/apk/*.apk)
+              if [ "${#apks[@]}" -eq 0 ]; then
+                echo "::error::Build completed without producing an APK"
+                find target/android-artifacts -maxdepth 5 -type f -print || true
+                exit 1
+              fi
+
+              for apk in "${apks[@]}"; do
+                echo "Validating $apk"
+                apksigner verify --verbose "$apk"
+                if ! unzip -l "$apk" | grep -Eq "lib/arm64-v8a/[^ ]+\.so"; then
+                  echo "::error::APK does not contain an ARM64 native library: $apk"
+                  exit 1
+                fi
+              done
             '
 
       - name: Verify APK artifact exists
         run: |
           shopt -s nullglob
           apks=(target/android-artifacts/release/apk/*.apk)
-          if [ ${#apks[@]} -eq 0 ]; then
-            echo "No APK was produced."
+          if [ "${#apks[@]}" -eq 0 ]; then
+            echo "::error::No APK was produced."
             find target/android-artifacts -maxdepth 5 -type f -print || true
             exit 1
           fi

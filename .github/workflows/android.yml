@@ -20,9 +20,6 @@ jobs:
     name: Build ARM64 Android APK
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env:
-      CARGO_HOME: ${{ runner.temp }}/cargo-home
-      RUSTUP_HOME: ${{ runner.temp }}/rustup-home
     steps:
       - uses: actions/checkout@v4
 
@@ -40,6 +37,8 @@ jobs:
 
       - name: Build and validate Android APK
         env:
+          CARGO_HOME: ${{ runner.temp }}/cargo-home
+          RUSTUP_HOME: ${{ runner.temp }}/rustup-home
           CARGO_QUAD_APK_REV: bdb61325ce1aecf09ed8969690f53c86c846c118
         run: |
           mkdir -p "${CARGO_HOME}" "${RUSTUP_HOME}"

@@ -81,7 +81,7 @@ jobs:
                 find /opt /usr/local -iname '*sdk*manager*' -print 2>/dev/null || true
                 exit 1
               fi
-              SDK_ROOT="$(cd "$(dirname "$SDKMANAGER")/../../../.." && pwd)"
+              SDK_ROOT="$(cd "$(dirname "$SDKMANAGER")/../../.." && pwd)"
               echo "Using Android SDK: $SDK_ROOT"
               echo "Using sdkmanager: $SDKMANAGER"
 

@@ -26,3 +26,12 @@
 .more-action{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 0;border:0;border-top:1px solid rgba(255,255,255,.055);background:transparent;color:var(--text)}.more-action-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#203735;color:var(--mint);flex:none}.more-action>span:nth-child(2){display:grid;gap:4px;flex:1}.more-action b{font-size:12px}.more-action small{font-size:10px;color:var(--muted)}.more-chevron{font-size:23px;color:var(--muted)}
 
 .developer-menu{border-color:#47786f;background:linear-gradient(145deg,#192724,#171e23)}.developer-menu h3{color:var(--mint)}.developer-menu .setting-row small{font-family:'SFMono-Regular',Consolas,monospace;font-size:9px;overflow-wrap:anywhere;max-width:220px}.developer-menu .danger-button{border-color:#47786f;background:#203c38;color:var(--mint)}
+
+
+/* Mobile input and viewport polish */
+#app{min-height:100%;min-height:100dvh;padding-top:env(safe-area-inset-top,0px)}
+.tap-hit,.nav-item,.buy-button,.more-action,.text-button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tap-hit{user-select:none;-webkit-user-select:none}
+.tap-hit.is-pressing{transform:scale(.975)}
+.tap-hit:focus-visible,.nav-item:focus-visible,.buy-button:focus-visible,.more-action:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+@media(max-width:380px){.screen{padding-left:13px;padding-right:13px}.generator-card{gap:8px;padding:10px}.generator-icon{width:34px;height:34px}.buy-button{min-width:65px;padding:8px 7px}.stage-wrap{height:190px}}

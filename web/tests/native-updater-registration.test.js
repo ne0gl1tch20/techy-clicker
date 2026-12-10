@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 const androidRoot = resolve(process.env.ANDROID_PROJECT_DIR || 'android');
 const read = path => {
   const fullPath = resolve(androidRoot, path);
-  assert.ok(existsSync(fullPath), `Required Android file is missing: ${path}`);
+  assert.ok(existsSync(fullPath), \`Required Android file is missing: \${path}\`);
   return readFileSync(fullPath, 'utf8');
 };
 
@@ -26,22 +26,22 @@ if (!existsSync(resolve(androidRoot, 'app/src/main'))) {
 
   test('Android manifest launches Capacitor generated MainActivity', () => {
     const manifest = read('app/src/main/AndroidManifest.xml');
-    assert.match(manifest, /android:name="(?:\\.MainActivity|com\\.ne0gl1tch\\.techyclicker\\.MainActivity)"/,
+    assert.match(manifest, /android:name="(?:\.MainActivity|com\.ne0gl1tch\.techyclicker\.MainActivity)"/,
       'Manifest must point to the generated Capacitor MainActivity');
   });
 
   test('Gradle namespace and application ID match the app package', () => {
     const gradle = read('app/build.gradle');
-    assert.match(gradle, /namespace\\s+['"]com\\.ne0gl1tch\\.techyclicker['"]/);
-    assert.match(gradle, /applicationId\\s+['"]com\\.ne0gl1tch\\.techyclicker['"]/);
+    assert.match(gradle, /namespace\s+['"]com\.ne0gl1tch\.techyclicker['"]/);
+    assert.match(gradle, /applicationId\s+['"]com\.ne0gl1tch\.techyclicker['"]/);
   });
 
   test('web runtime imports and checks the Capgo updater bridge', () => {
     const source = readFileSync(resolve(androidRoot, '../src/main.js'), 'utf8');
-    assert.match(source, /import \\{ CapacitorUpdater \\} from '@capgo\\/capacitor-updater'/);
-    assert.match(source, /Capacitor\\.isPluginAvailable\\('CapacitorUpdater'\\)/);
-    assert.match(source, /await CapacitorUpdater\\.notifyAppReady\\(\\)/);
-    assert.match(source, /async function setupNativeUpdates\\(\\)/);
+    assert.match(source, /import \{ CapacitorUpdater \} from '@capgo\/capacitor-updater'/);
+    assert.match(source, /Capacitor\.isPluginAvailable\('CapacitorUpdater'\)/);
+    assert.match(source, /await CapacitorUpdater\.notifyAppReady\(\)/);
+    assert.match(source, /async function setupNativeUpdates\(\)/);
   });
 }
 
@@ -49,9 +49,9 @@ const apkPath = process.env.ANDROID_UPDATER_APK;
 if (apkPath) {
   test('built APK contains Capgo updater native classes', () => {
     const apk = resolve(apkPath);
-    assert.ok(existsSync(apk), `APK does not exist: ${apk}`);
+    assert.ok(existsSync(apk), \`APK does not exist: \${apk}\`);
     const entries = execFileSync('unzip', ['-Z1', apk], { encoding: 'utf8' })
-      .split(/\\r?\\n/).filter(name => /^classes(?:\\d+)?\\.dex$/.test(name));
+      .split(/\r?\n/).filter(name => /^classes(?:\d+)?\.dex$/.test(name));
     assert.ok(entries.length > 0, 'APK must contain compiled DEX files');
     const dexText = entries.map(entry =>
       execFileSync('unzip', ['-p', apk, entry], { encoding: 'latin1', maxBuffer: 64 * 1024 * 1024 })

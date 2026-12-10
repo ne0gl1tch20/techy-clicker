@@ -78,6 +78,7 @@ const encryptedInfo = runCapgo([
 const encryptedPath = encryptedInfo.filename || encryptedInfo.zipPath || encryptedInfo.path || encryptedInfo.filePath || newestZip(sourceZip);
 if (!encryptedPath || !existsSync(resolve(root, encryptedPath))) fail('Could not locate the encrypted OTA archive.');
 if (!encryptedInfo.ivSessionKey) fail('Capgo encrypt JSON did not include ivSessionKey.');
+if (!encryptedInfo.checksum) fail('Capgo encrypt JSON did not include the signed checksum.');
 
 const fileName = 'bundle-' + version + '.zip';
 renameSync(resolve(root, encryptedPath), join(otaDir, fileName));

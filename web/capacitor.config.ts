@@ -10,7 +10,7 @@ const config: CapacitorConfig = {
       appId: 'techy-clicker',
       autoUpdate: false,
       statsUrl: '',
-      appReadyTimeout: 10000,
+      appReadyTimeout: 30000,
       resetWhenUpdate: true
     },
     StatusBar: {

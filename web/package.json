@@ -13,8 +13,7 @@
     "android:sync": "cap sync android",
     "android:debug": "npm run build && cap sync android && cd android && ./gradlew assembleDebug",
     "ota:publish": "node scripts/publish-ota.mjs",
-    "test:android-updater": "node --test tests/native-updater-registration.test.js",
-    "test:android-updater-emulator": "node scripts/android-updater-emulator-smoke.mjs"
+    "test:android-updater": "node --test tests/native-updater-registration.test.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",

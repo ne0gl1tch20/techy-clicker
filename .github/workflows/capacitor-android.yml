@@ -64,6 +64,12 @@ jobs:
         working-directory: web
         run: npx cap sync android
 
+      - name: Verify native updater registration
+        working-directory: web
+        run: |
+          npx cap ls android
+          node --input-type=module -e "import { readFileSync } from 'node:fs'; const p = JSON.parse(readFileSync('android/app/src/main/assets/capacitor.plugins.json', 'utf8')); const updater = p.find(x => x.pkg === '@capgo/capacitor-updater' && x.classpath === 'ee.forgr.capacitor_updater.CapacitorUpdaterPlugin'); if (!updater) { console.error('CapacitorUpdater is missing from the generated Android plugin registry'); process.exit(1); } console.log('Verified CapacitorUpdater native registry entry:', updater);"
+
       - name: Configure persistent debug APK signing
         working-directory: web
         env:

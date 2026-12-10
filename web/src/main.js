@@ -18,6 +18,7 @@ const BUILD_INFO = {
   database: 2
 };
 let webRegistration = null;
+const devLogs = [];
 let saveQueue = Promise.resolve();
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, lastFrame = performance.now(), toastTimer;
 const format = value => {
@@ -123,10 +124,35 @@ function bindActions() {
   });
 }
 function setPage(next) {
-  document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.more-screen,.settings-screen').forEach(node=>node.classList.add('hidden'));
+  if (next === 'developer' && !$('#developer-menu')?.classList.contains('hidden')) renderDeveloperLogs();
+  document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.more-screen,.settings-screen,.developer-screen').forEach(node=>node.classList.add('hidden'));
   $('.'+next+'-screen').classList.remove('hidden');
   document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(next==='settings'?'more':next)));
   $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
+}
+function installDeveloperLogging() {
+  const push = (level, message) => {
+    const entry = { time: new Date().toLocaleTimeString(), level, message: String(message).slice(0, 600) };
+    devLogs.push(entry);
+    if (devLogs.length > 150) devLogs.shift();
+    if (!$('#developer-screen')?.classList.contains('hidden')) renderDeveloperLogs();
+  };
+  for (const level of ['warn', 'error']) {
+    const original = console[level].bind(console);
+    console[level] = (...args) => { push(level, args.map(value => value instanceof Error ? value.stack || value.message : typeof value === 'string' ? value : JSON.stringify(value)).join(' ')); original(...args); };
+  }
+  window.addEventListener('error', event => push('error', event.message + (event.filename ? ' · ' + event.filename.split('/').pop() + ':' + event.lineno : '')));
+  window.addEventListener('unhandledrejection', event => push('error', 'Unhandled promise: ' + (event.reason?.stack || event.reason?.message || String(event.reason))));
+  push('info', 'Developer diagnostics started');
+}
+function renderDeveloperLogs() {
+  const target = $('#dev-log-list');
+  if (!target) return;
+  target.innerHTML = devLogs.length ? devLogs.slice().reverse().map(entry =>
+    '<div class="dev-log-entry ' + entry.level + '"><span>' + entry.time + ' · ' + entry.level.toUpperCase() + '</span><code></code></div>'
+  ).join('') : '<p class="dev-empty">No runtime warnings or errors captured.</p>';
+  const rows = target.querySelectorAll('.dev-log-entry code');
+  devLogs.slice().reverse().forEach((entry, index) => { if (rows[index]) rows[index].textContent = entry.message; });
 }
 function setDeveloperValue(id, value) {
   const node = $('#'+id);
@@ -156,6 +182,7 @@ async function setupWebPlaySync() {
     setDeveloperValue('dev-capacitor-version', BUILD_INFO.capacitor);
     setDeveloperValue('dev-db-version', BUILD_INFO.database);
     await refreshWebCacheStatus();
+    renderDeveloperLogs();
     $('#check-web-update')?.addEventListener('click', async () => {
       if (Capacitor.isNativePlatform()) { toast('Android updates come from a new APK build'); return; }
       if (!webRegistration) { toast('Web update service is not active'); return; }
@@ -176,8 +203,11 @@ async function setupWebPlaySync() {
       if (hadController) { await persist(); location.reload(); }
       else hadController = true;
     });
-    window.addEventListener('focus', () => webRegistration?.update().catch(() => {}));
-    setInterval(() => webRegistration?.update().catch(() => {}), 5 * 60 * 1000);
+    const checkForPublishedBuild = () => { if (navigator.onLine) webRegistration?.update().catch(error => console.warn('Update check failed.', error)); };
+    window.addEventListener('focus', checkForPublishedBuild);
+    window.addEventListener('online', checkForPublishedBuild);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForPublishedBuild(); });
+    setInterval(checkForPublishedBuild, 5 * 60 * 1000);
     webRegistration.addEventListener('updatefound', () => {
       const worker = webRegistration.installing;
       worker?.addEventListener('statechange', () => {
@@ -192,7 +222,7 @@ async function setupWebPlaySync() {
 function setupSettings() {
   for(const [key,id] of [['reducedMotion','reduced-motion'],['particles','particles'],['haptics','haptics'],['compact','compact']]){
     const input=$('#'+id);input.checked=!!settings[key];
-    input.addEventListener('change',async()=>{settings[key]=input.checked;await saveSettings(settings);renderLive();if(key==='reducedMotion'||key==='particles')drawStage();});
+    input.addEventListener('change',async()=>{settings[key]=input.checked;await saveSettings(settings);if(key==='reducedMotion'){tapPulse=0;coreVisual?.scale.set(1);}renderLive();if(key==='reducedMotion'||key==='particles')drawStage();});
   }
   $('#reset-save').addEventListener('click',async()=>{if(!confirm('Reset all local Techy Clicker progress? This cannot be undone.'))return;await resetDatabase();location.reload();});
 }
@@ -202,7 +232,7 @@ async function setupStage() {
   $('#pixi-stage').appendChild(pixi.canvas);pixi.canvas.setAttribute('aria-hidden','true');drawStage();
   pixi.ticker.add(ticker=>{
     if(!settings.reducedMotion&&ringRoot)ringRoot.rotation+=ticker.deltaTime*0.0008;
-    if(coreVisual&&tapPulse>0){
+    if(!settings.reducedMotion&&coreVisual&&tapPulse>0){
       tapPulse=Math.max(0,tapPulse-ticker.deltaMS/180);
       const scale=1-Math.sin((1-tapPulse)*Math.PI)*.075;
       coreVisual.scale.set(scale);
@@ -215,6 +245,9 @@ function drawStage() {
   if(!pixi)return;
   pixi.stage.removeChildren();
   const w=Math.max(1,$('#pixi-stage').clientWidth),h=Math.max(1,$('#pixi-stage').clientHeight),cx=w/2,cy=h/2,radius=Math.min(w,h);
+  // Rebuilding the stage must also cancel any in-flight tap pulse. Otherwise a
+  // settings redraw can apply an old animation fraction to the replacement core.
+  tapPulse=0;
   ringRoot=new Container();ringRoot.position.set(cx,cy);pixi.stage.addChild(ringRoot);
   const ring=new Graphics().circle(0,0,radius*.37).stroke({color:0x3a9d91,width:1.5,alpha:.45});
   const inner=new Graphics().circle(0,0,radius*.29).stroke({color:0x4ed2bf,width:1,alpha:.22});
@@ -223,7 +256,7 @@ function drawStage() {
     const a=i/18*Math.PI*2,r=radius*(.39+(i%3)*.035);
     ringRoot.addChild(new Graphics().circle(Math.cos(a)*r,Math.sin(a)*r,i%4===0?2.5:1.4).fill({color:0x75dfcf,alpha:.48}));
   }
-  coreVisual=new Container();coreVisual.position.set(cx,cy);pixi.stage.addChild(coreVisual);
+  coreVisual=new Container();coreVisual.position.set(cx,cy);coreVisual.scale.set(1);pixi.stage.addChild(coreVisual);
   if(processorTexture){
     const sprite=new Sprite(processorTexture);sprite.anchor.set(.5);sprite.position.set(0,0);sprite.width=100;sprite.height=100;coreVisual.addChild(sprite);
   }else{
@@ -258,6 +291,9 @@ async function boot() {
   document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
   document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.nav)));
   $('#open-settings').addEventListener('click',()=>setPage('settings'));
+  $('#open-developer')?.addEventListener('click',()=>setPage('developer'));
+  $('#clear-dev-logs')?.addEventListener('click',()=>{devLogs.length=0;renderDeveloperLogs();});
+  installDeveloperLogging();
   const tapButton = $('#tap-button');
   tapButton.addEventListener('pointerdown', () => tapButton.classList.add('is-pressing'), { passive: true });
   for (const eventName of ['pointerup', 'pointercancel', 'pointerleave']) {

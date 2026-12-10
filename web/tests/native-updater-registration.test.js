@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 const androidRoot = resolve(process.env.ANDROID_PROJECT_DIR || 'android');
 const readAndroid = path => {
   const fullPath = resolve(androidRoot, path);
-  assert.ok(existsSync(fullPath), `Required Android file is missing: ${path}`);
+  assert.ok(existsSync(fullPath), 'Required Android file is missing: ' + path);
   return readFileSync(fullPath, 'utf8');
 };
 
@@ -15,15 +15,15 @@ const webMain = readFileSync(resolve('src/main.js'), 'utf8');
 const capacitorConfig = readFileSync(resolve('capacitor.config.ts'), 'utf8');
 
 test('Capgo updater is configured for the Capacitor 7 app', () => {
-  assert.match(capacitorConfig, /appId:\s*'com\\.ne0gl1tch\\.techyclicker'/);
+  assert.match(capacitorConfig, /appId:\s*'com\.ne0gl1tch\.techyclicker'/);
   assert.match(capacitorConfig, /CapacitorUpdater:\s*\{/);
-  assert.match(webMain, /import \{ CapacitorUpdater \} from '@capgo\\/capacitor-updater'/);
-  assert.match(webMain, /Capacitor\.isPluginAvailable\('CapacitorUpdater'\)/);
-  assert.match(webMain, /await CapacitorUpdater\.notifyAppReady\(\)/);
+  assert.ok(webMain.includes("import { CapacitorUpdater } from '@capgo/capacitor-updater'"));
+  assert.ok(webMain.includes("Capacitor.isPluginAvailable('CapacitorUpdater')"));
+  assert.ok(webMain.includes('CapacitorUpdater.notifyAppReady()'));
 });
 
 test('native WebView cleanup runs before app initialization', () => {
-  assert.match(webMain, /async function clearStaleNativeServiceWorkers\(\)/);
+  assert.ok(webMain.includes('async function clearStaleNativeServiceWorkers()'));
   assert.ok(
     webMain.indexOf('if (await clearStaleNativeServiceWorkers()) return;') <
     webMain.indexOf('installDeveloperLogging();'),
@@ -60,7 +60,7 @@ const apkPath = process.env.ANDROID_UPDATER_APK;
 if (apkPath) {
   test('built APK contains Capgo updater native classes', () => {
     const apk = resolve(apkPath);
-    assert.ok(existsSync(apk), `APK does not exist: ${apk}`);
+    assert.ok(existsSync(apk), 'APK does not exist: ' + apk);
     const entries = execFileSync('unzip', ['-Z1', apk], { encoding: 'utf8' })
       .split(/\r?\n/).filter(name => /^classes(?:\d+)?\.dex$/.test(name));
     assert.ok(entries.length > 0, 'APK must contain compiled DEX files');

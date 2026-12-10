@@ -20,6 +20,7 @@
     "@capacitor/haptics": "^7.0.2",
     "@capacitor/splash-screen": "^7.0.2",
     "@capacitor/status-bar": "^7.0.2",
+    "@capgo/capacitor-updater": "lts-v7",
     "idb": "^8.0.3",
     "pixi.js": "^8.14.3"
   },

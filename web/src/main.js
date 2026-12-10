@@ -1,5 +1,4 @@
 import { Application, Assets, Container, Graphics, Sprite } from 'pixi.js';
-import { loadVerifiedResources } from './core/resources.js';
 import { GENERATORS, CORE_UPGRADES, ACHIEVEMENTS } from './data/game-data.js';
 import { loadSave, saveGame, loadSettings, saveSettings, resetDatabase } from './core/database.js';
 import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
@@ -7,7 +6,7 @@ import { icon, mountIcons } from './ui/icons.js';
 import './styles.css';
 
 const $ = selector => document.querySelector(selector);
-let state, settings, pixi, processorTexture, lastFrame = performance.now(), toastTimer;
+let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, lastFrame = performance.now(), toastTimer;
 const format = value => {
   const n = Math.max(0, Number(value) || 0);
   if (settings?.compact && n >= 1e9) return (n / 1e9).toFixed(2).replace(/\.00$/, '') + 'B';
@@ -103,7 +102,7 @@ function bindActions() {
   });
 }
 function setPage(next) {
-  document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.settings-screen').forEach(node=>node.classList.add('hidden'));
+  document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.more-screen,.settings-screen').forEach(node=>node.classList.add('hidden'));
   $('.'+next+'-screen').classList.remove('hidden');
   document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===next));
   $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
@@ -119,36 +118,52 @@ async function setupStage() {
   pixi=new Application();
   await pixi.init({backgroundAlpha:0,antialias:true,resolution:Math.min(window.devicePixelRatio||1,2),autoDensity:true,resizeTo:$('#pixi-stage')});
   $('#pixi-stage').appendChild(pixi.canvas);pixi.canvas.setAttribute('aria-hidden','true');drawStage();
-  pixi.ticker.add(()=>{if(!settings.reducedMotion&&ringRoot)ringRoot.rotation+=0.0008;});
+  pixi.ticker.add(ticker=>{
+    if(!settings.reducedMotion&&ringRoot)ringRoot.rotation+=ticker.deltaTime*0.0008;
+    if(coreVisual&&tapPulse>0){
+      tapPulse=Math.max(0,tapPulse-ticker.deltaMS/180);
+      const scale=1-Math.sin((1-tapPulse)*Math.PI)*.075;
+      coreVisual.scale.set(scale);
+      if(tapPulse===0)coreVisual.scale.set(1);
+    }
+  });
 }
 let ringRoot;
 function drawStage() {
   if(!pixi)return;
-  pixi.stage.removeChildren();ringRoot=new Container();pixi.stage.addChild(ringRoot);
-  const w=Math.max(1,$('#pixi-stage').clientWidth),h=Math.max(1,$('#pixi-stage').clientHeight),cx=w/2,cy=h/2;
-  const ring=new Graphics().circle(cx,cy,Math.min(w,h)*.37).stroke({color:0x3a9d91,width:1.5,alpha:.45});
-  const inner=new Graphics().circle(cx,cy,Math.min(w,h)*.29).stroke({color:0x4ed2bf,width:1,alpha:.22});
-  const core=new Graphics().roundRect(cx-47,cy-47,94,94,22).fill({color:0x173a3a}).stroke({color:0x62d7c4,width:2,alpha:.9});
-  core.roundRect(cx-34,cy-34,68,68,15).stroke({color:0x8ce8d9,width:1,alpha:.4});
-  core.moveTo(cx-16,cy).lineTo(cx+16,cy).stroke({color:0x8ce8d9,width:2});
-  core.moveTo(cx,cy-16).lineTo(cx,cy+16).stroke({color:0x8ce8d9,width:2});
-  if(processorTexture){const sprite=new Sprite(processorTexture);sprite.anchor.set(0.5);sprite.position.set(cx,cy);sprite.width=100;sprite.height=100;ringRoot.addChild(ring,inner,sprite);}else{ringRoot.addChild(ring,inner,core);}
+  pixi.stage.removeChildren();
+  const w=Math.max(1,$('#pixi-stage').clientWidth),h=Math.max(1,$('#pixi-stage').clientHeight),cx=w/2,cy=h/2,radius=Math.min(w,h);
+  ringRoot=new Container();ringRoot.position.set(cx,cy);pixi.stage.addChild(ringRoot);
+  const ring=new Graphics().circle(0,0,radius*.37).stroke({color:0x3a9d91,width:1.5,alpha:.45});
+  const inner=new Graphics().circle(0,0,radius*.29).stroke({color:0x4ed2bf,width:1,alpha:.22});
+  ringRoot.addChild(ring,inner);
   if(settings.particles&&!settings.reducedMotion)for(let i=0;i<18;i++){
-    const a=i/18*Math.PI*2,r=Math.min(w,h)*(.39+(i%3)*.035);
-    ringRoot.addChild(new Graphics().circle(cx+Math.cos(a)*r,cy+Math.sin(a)*r,i%4===0?2.5:1.4).fill({color:0x75dfcf,alpha:.48}));
+    const a=i/18*Math.PI*2,r=radius*(.39+(i%3)*.035);
+    ringRoot.addChild(new Graphics().circle(Math.cos(a)*r,Math.sin(a)*r,i%4===0?2.5:1.4).fill({color:0x75dfcf,alpha:.48}));
+  }
+  coreVisual=new Container();coreVisual.position.set(cx,cy);pixi.stage.addChild(coreVisual);
+  if(processorTexture){
+    const sprite=new Sprite(processorTexture);sprite.anchor.set(.5);sprite.position.set(0,0);sprite.width=100;sprite.height=100;coreVisual.addChild(sprite);
+  }else{
+    const core=new Graphics().roundRect(-47,-47,94,94,22).fill({color:0x173a3a}).stroke({color:0x62d7c4,width:2,alpha:.9});
+    core.roundRect(-34,-34,68,68,15).stroke({color:0x8ce8d9,width:1,alpha:.4});
+    core.moveTo(-16,0).lineTo(16,0).stroke({color:0x8ce8d9,width:2});
+    core.moveTo(0,-16).lineTo(0,16).stroke({color:0x8ce8d9,width:2});
+    coreVisual.addChild(core);
   }
 }
 async function doTap() {
   const before=new Set(state.achievements||[]),earned=click(state);
   const unlocked=(state.achievements||[]).filter(id=>!before.has(id));
   render();persist();
+  tapPulse=1;
   const button=$('#tap-button');button.classList.remove('pressed');void button.offsetWidth;button.classList.add('pressed');
   if(settings.haptics){try{const {Haptics}=await import('@capacitor/haptics');await Haptics.impact({style:'LIGHT'});}catch{}}
   toast(unlocked.length?unlocked.map(id=>ACHIEVEMENTS.find(a=>a.id===id)?.name).join(' · '):'+'+format(earned)+' TP');
 }
 async function boot() {
   mountIcons();settings=await loadSettings();state=await loadSave();state.version=2;
-  try{const pack=await loadVerifiedResources();if(pack?.['processor-core'])processorTexture=await Assets.load(pack['processor-core']);}catch(error){console.warn('Verified resource pack unavailable; using vector fallback.',error);}
+  try{const assetUrl=new URL(`${import.meta.env.BASE_URL}resources/processor-core.svg`,document.baseURI).href;processorTexture=await Assets.load(assetUrl);}catch(error){console.warn('Bundled processor art unavailable; using vector fallback.',error);}
   state.generatorCounts=Array.from({length:GENERATORS.length},(_,i)=>Math.max(0,Number(state.generatorCounts?.[i])||0));
   state.achievements=Array.isArray(state.achievements)?state.achievements:[];
   state.permanentDiscountLevel=Number(state.permanentDiscountLevel)||0;
@@ -160,7 +175,7 @@ async function boot() {
   await setupStage();render();bindActions();setupSettings();
   document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
   document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.nav)));
-  $('#settings-shortcut').addEventListener('click',()=>setPage('settings'));
+  $('#open-settings').addEventListener('click',()=>setPage('settings'));
   $('#tap-button').addEventListener('click',doTap);
   setInterval(()=>{const now=performance.now(),before=(state.achievements||[]).length;tick(state,Math.min((now-lastFrame)/1000,1));lastFrame=now;if((state.achievements||[]).length!==before){render();persist();}else renderLive();},250);
   setInterval(persist,10000);

@@ -230,12 +230,7 @@ async function checkNativeUpdate(showFeedback = false) {
 }
 async function setupNativeUpdates() {
   if (!Capacitor.isNativePlatform()) return;
-  // Read by the CI Android-emulator smoke test through WebView DevTools.
-  window.__TECHY_CLICKER_UPDATER_STATUS = {
-    native: true,
-    registered: Capacitor.isPluginAvailable('CapacitorUpdater')
-  };
-  if (!window.__TECHY_CLICKER_UPDATER_STATUS.registered) {
+  if (!Capacitor.isPluginAvailable('CapacitorUpdater')) {
     console.warn('Native OTA is disabled for this launch because CapacitorUpdater is not registered.');
     return;
   }

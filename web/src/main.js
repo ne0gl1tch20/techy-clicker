@@ -198,7 +198,7 @@ async function checkNativeUpdate(showFeedback = false) {
     }
     if (nativeUpdateQueuedVersion === manifest.version) return false;
     const current = await CapacitorUpdater.current();
-    const activeVersion = current?.version || 'builtin';
+    const activeVersion = current?.bundle?.version || 'builtin';
     if (activeVersion !== 'builtin' && compareVersions(manifest.version, activeVersion) <= 0) {
       if (showFeedback) toast('You already have the latest app bundle');
       return false;
@@ -237,7 +237,7 @@ async function refreshWebCacheStatus() {
   if (Capacitor.isNativePlatform()) {
     try {
       const bundle = await CapacitorUpdater.current();
-      node.textContent = `Android · ${bundle?.version || 'built-in'}`;
+      node.textContent = `Android · ${bundle?.bundle?.version || 'built-in'}`;
     } catch { node.textContent = 'Android · updater unavailable'; }
     return;
   }

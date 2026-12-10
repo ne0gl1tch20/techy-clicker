@@ -138,6 +138,21 @@ jobs:
           ANDROID_UPDATER_APK: android/app/build/outputs/apk/debug/app-debug.apk
         run: npm run test:android-updater
 
+      - name: Live CapacitorUpdater bridge test on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            adb install -r web/android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am force-stop com.ne0gl1tch.techyclicker
+            adb shell monkey -p com.ne0gl1tch.techyclicker 1
+            cd web
+            npm run test:android-updater-emulator
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:

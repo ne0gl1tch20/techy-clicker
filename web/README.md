@@ -48,3 +48,12 @@ The APK build has passed in CI. Physical-device testing and a signed release bui
 
 ## Save behavior
 Saves currently live in IndexedDB per browser/app installation. Shared game assets do not mean shared player saves; cross-device Web Play save synchronization needs a separate sync service or explicit export/import.
+
+
+## Web Play publishing and cache updates
+
+The Web Play site is built and published to GitHub Pages by `.github/workflows/web-play-publish.yml`. Every push to `main` or `capacitor/pixijs-foundation` that changes `web/**` runs the game tests and production build first. GitHub Pages deployment only runs after that validation job succeeds. Pull requests run validation without publishing.
+
+The publish workflow stamps a unique build ID into `public/build-meta.json` and `public/sw.js`. The service worker checks for a new deployment when Web Play opens, when its tab regains focus, and periodically while it remains open. It fetches the latest HTML, caches versioned assets, removes old app caches after activation, and reloads an already-open game after an update takes control. Game saves remain local in IndexedDB and are not uploaded by this publishing process.
+
+Settings includes a Developer menu only in debug builds. It reports the app/build version, build channel and ID, commit, build date, PixiJS and Capacitor versions, database schema and Web cache status. The Android debug workflow stamps its own debug build metadata into the APK.

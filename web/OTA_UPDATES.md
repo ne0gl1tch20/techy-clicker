@@ -54,19 +54,16 @@ Capgo creates two files:
 - .capgo_key_v2: private signing key. Keep this only on your device. Never upload it, paste it into chat, or commit it.
 - .capgo_key_v2.pub: public key. This is safe to include in the app.
 
-Save the public key into the Capacitor config, then sync and build a new APK:
+Save the public key into the Capacitor config, then sync the Android project:
 
 ~~~sh
 npx @capgo/cli@latest key save --key ./.capgo_key_v2.pub
 npm run build
 npx cap add android
 npx cap sync android
-cd android
-./gradlew assembleDebug
-cd ..
 ~~~
 
-If the Android project already exists locally, skip npx cap add android and run npx cap sync android. The first APK containing the public key is required before encrypted OTA updates can work. Commit the updated capacitor.config.ts, package.json and any lockfile changes, then push them to GitHub and install the new APK.
+If the Android project already exists locally, skip npx cap add android and run npx cap sync android. Do not install a locally assembled APK signed with a temporary debug key. Commit the updated capacitor.config.ts, package.json and any lockfile changes, then push them to GitHub. The Android Actions workflow will build the APK using the persistent JKS keystore from the four repository secrets. Install that APK artifact. It is the first APK containing the OTA public key and the stable Android signing identity.
 
 ## Publish a web update
 

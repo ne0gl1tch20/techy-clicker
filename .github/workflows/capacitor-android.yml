@@ -50,6 +50,11 @@ jobs:
 
       - name: Build web game
         working-directory: web
+        env:
+          VITE_BUILD_CHANNEL: debug
+          VITE_BUILD_ID: debug-${{ github.run_number }}
+          VITE_COMMIT_SHA: ${{ github.sha }}
+          VITE_BUILD_DATE: ${{ github.run_started_at }}
         run: npm run build
 
       - name: Generate Android project

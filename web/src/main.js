@@ -139,7 +139,7 @@ function installDeveloperLogging() {
   };
   for (const level of ['warn', 'error']) {
     const original = console[level].bind(console);
-    console[level] = (...args) => { push(level, args.map(value => value instanceof Error ? value.stack || value.message : typeof value === 'string' ? value : JSON.stringify(value)).join(' ')); original(...args); };
+    console[level] = (...args) => { push(level, args.map(value => value instanceof Error ? value.stack || value.message : typeof value === 'string' ? value : (() => { try { return JSON.stringify(value); } catch { return String(value); } })()).join(' ')); original(...args); };
   }
   window.addEventListener('error', event => push('error', event.message + (event.filename ? ' · ' + event.filename.split('/').pop() + ':' + event.lineno : '')));
   window.addEventListener('unhandledrejection', event => push('error', 'Unhandled promise: ' + (event.reason?.stack || event.reason?.message || String(event.reason))));
@@ -148,6 +148,8 @@ function installDeveloperLogging() {
 function renderDeveloperLogs() {
   const target = $('#dev-log-list');
   if (!target) return;
+  const count = $('#dev-log-count');
+  if (count) count.textContent = devLogs.length ? '· ' + devLogs.length : '· 0';
   target.innerHTML = devLogs.length ? devLogs.slice().reverse().map(entry =>
     '<div class="dev-log-entry ' + entry.level + '"><span>' + entry.time + ' · ' + entry.level.toUpperCase() + '</span><code></code></div>'
   ).join('') : '<p class="dev-empty">No runtime warnings or errors captured.</p>';
@@ -172,6 +174,7 @@ async function refreshWebCacheStatus() {
 async function setupWebPlaySync() {
   const debug = BUILD_INFO.channel === 'debug' || import.meta.env.DEV;
   $('#developer-menu')?.classList.toggle('hidden', !debug);
+  $('#open-developer')?.classList.toggle('hidden', !debug);
   if (debug) {
     setDeveloperValue('dev-app-version', BUILD_INFO.app);
     setDeveloperValue('dev-build-channel', BUILD_INFO.channel);

@@ -75,6 +75,10 @@ jobs:
 
       - name: Assemble debug APK
         working-directory: web/android
+        env:
+          TECHY_CLICKER_DEBUG_STORE_PASSWORD: ${{ secrets.TECHY_CLICKER_DEBUG_STORE_PASSWORD }}
+          TECHY_CLICKER_DEBUG_KEY_ALIAS: ${{ secrets.TECHY_CLICKER_DEBUG_KEY_ALIAS }}
+          TECHY_CLICKER_DEBUG_KEY_PASSWORD: ${{ secrets.TECHY_CLICKER_DEBUG_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace assembleDebug

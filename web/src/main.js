@@ -1,5 +1,6 @@
 import { Application, Assets, Container, Graphics, Sprite } from 'pixi.js';
 import { Capacitor } from '@capacitor/core';
+import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import { GENERATORS, CORE_UPGRADES, ACHIEVEMENTS } from './data/game-data.js';
 import { loadSave, saveGame, loadSettings, saveSettings, resetDatabase } from './core/database.js';
 import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
@@ -18,6 +19,8 @@ const BUILD_INFO = {
   database: 2
 };
 let webRegistration = null;
+let nativeUpdateCheck = null;
+let nativeUpdateQueuedVersion = '';
 const devLogs = [];
 let saveQueue = Promise.resolve();
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, lastFrame = performance.now(), toastTimer;
@@ -160,10 +163,85 @@ function setDeveloperValue(id, value) {
   const node = $('#'+id);
   if (node) node.textContent = String(value ?? 'Unavailable');
 }
+
+function compareVersions(left, right) {
+  const a = String(left || '0.0.0').split(/[.+-]/).slice(0, 3).map(Number);
+  const b = String(right || '0.0.0').split(/[.+-]/).slice(0, 3).map(Number);
+  for (let i = 0; i < 3; i++) {
+    const delta = (a[i] || 0) - (b[i] || 0);
+    if (delta) return Math.sign(delta);
+  }
+  return 0;
+}
+async function checkNativeUpdate(showFeedback = false) {
+  if (!Capacitor.isNativePlatform()) return false;
+  if (!navigator.onLine) {
+    if (showFeedback) toast('Connect to the internet to check updates');
+    return false;
+  }
+  if (nativeUpdateCheck) return nativeUpdateCheck;
+  nativeUpdateCheck = (async () => {
+    const manifestUrl = new URL(`${import.meta.env.BASE_URL}ota/manifest.json`, document.baseURI);
+    const response = await fetch(manifestUrl, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`Update manifest returned HTTP ${response.status}`);
+    const manifest = await response.json();
+    if (manifest.enabled !== true) {
+      if (showFeedback) toast('No Android update is published');
+      return false;
+    }
+    if (!manifest.version || !manifest.url || !manifest.checksum || !manifest.sessionKey) {
+      throw new Error('Update manifest is incomplete');
+    }
+    if (nativeUpdateQueuedVersion === manifest.version) return false;
+    const current = await CapacitorUpdater.current();
+    const activeVersion = current?.version || 'builtin';
+    if (activeVersion !== 'builtin' && compareVersions(manifest.version, activeVersion) <= 0) {
+      if (showFeedback) toast('You already have the latest app bundle');
+      return false;
+    }
+    const downloaded = await CapacitorUpdater.download({
+      url: manifest.url,
+      version: manifest.version,
+      checksum: manifest.checksum,
+      sessionKey: manifest.sessionKey
+    });
+    await CapacitorUpdater.next({ id: downloaded.id });
+    nativeUpdateQueuedVersion = manifest.version;
+    await refreshWebCacheStatus();
+    if (showFeedback) toast('Update downloaded. Close and reopen the app to apply.');
+    return true;
+  })().catch(error => {
+    console.warn('Android live update check failed.', error);
+    if (showFeedback) toast('Update check failed. Your current game is safe.');
+    return false;
+  }).finally(() => { nativeUpdateCheck = null; });
+  return nativeUpdateCheck;
+}
+async function setupNativeUpdates() {
+  if (!Capacitor.isNativePlatform()) return;
+  try {
+    await CapacitorUpdater.notifyAppReady();
+  } catch (error) {
+    console.warn('Could not confirm the current app bundle is ready.', error);
+  }
+  const check = () => { if (navigator.onLine) checkNativeUpdate(false); };
+  await checkNativeUpdate(false);
+  window.addEventListener('focus', check);
+  window.addEventListener('online', check);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  setInterval(check, 10 * 60 * 1000);
+}
+
 async function refreshWebCacheStatus() {
   const node = $('#dev-cache-status');
   if (!node) return;
-  if (Capacitor.isNativePlatform()) { node.textContent = 'Bundled in Android APK'; return; }
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const bundle = await CapacitorUpdater.current();
+      node.textContent = `Android · ${bundle?.version || 'built-in'}`;
+    } catch { node.textContent = 'Android · updater unavailable'; }
+    return;
+  }
   if (!('serviceWorker' in navigator)) { node.textContent = 'Service worker unsupported'; return; }
   try {
     const names = await caches.keys();
@@ -187,7 +265,7 @@ async function setupWebPlaySync() {
     await refreshWebCacheStatus();
     renderDeveloperLogs();
     $('#check-web-update')?.addEventListener('click', async () => {
-      if (Capacitor.isNativePlatform()) { toast('Android updates come from a new APK build'); return; }
+      if (Capacitor.isNativePlatform()) { await checkNativeUpdate(true); return; }
       if (!webRegistration) { toast('Web update service is not active'); return; }
       try { await webRegistration.update(); await refreshWebCacheStatus(); toast('Checked GitHub Pages for updates'); }
       catch { toast('Could not check for a web update'); }
@@ -304,6 +382,7 @@ async function boot() {
     tapButton.addEventListener(eventName, () => tapButton.classList.remove('is-pressing'), { passive: true });
   }
   tapButton.addEventListener('click', doTap);
+  await setupNativeUpdates();
   setInterval(()=>{const now=performance.now(),before=(state.achievements||[]).length;tick(state,Math.min((now-lastFrame)/1000,1));lastFrame=now;if((state.achievements||[]).length!==before){render();persist();}else renderLive();},250);
   setInterval(persist,10000);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();else lastFrame=performance.now();});

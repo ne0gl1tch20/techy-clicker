@@ -18,6 +18,7 @@ const BUILD_INFO = {
   database: 2
 };
 let webRegistration = null;
+let saveQueue = Promise.resolve();
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, lastFrame = performance.now(), toastTimer;
 const format = value => {
   const n = Math.max(0, Number(value) || 0);
@@ -31,8 +32,16 @@ const toast = message => {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('visible'), 2100);
 };
 async function persist() {
-  try { $('#save-status').textContent = 'SAVING'; await saveGame(state); $('#save-status').textContent = 'SAVED'; }
-  catch { $('#save-status').textContent = 'SAVE ERROR'; toast('Could not save locally'); }
+  const snapshot = structuredClone(state);
+  $('#save-status').textContent = 'SAVING';
+  saveQueue = saveQueue.catch(() => {}).then(() => saveGame(snapshot));
+  try {
+    await saveQueue;
+    $('#save-status').textContent = 'SAVED';
+  } catch {
+    $('#save-status').textContent = 'SAVE ERROR';
+    toast('Could not save locally');
+  }
 }
 function renderGenerators(target, limit = Infinity) {
   target.innerHTML = GENERATORS.slice(0, limit).map((item, index) => {
@@ -249,10 +258,16 @@ async function boot() {
   document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
   document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.nav)));
   $('#open-settings').addEventListener('click',()=>setPage('settings'));
-  $('#tap-button').addEventListener('click',doTap);
+  const tapButton = $('#tap-button');
+  tapButton.addEventListener('pointerdown', () => tapButton.classList.add('is-pressing'), { passive: true });
+  for (const eventName of ['pointerup', 'pointercancel', 'pointerleave']) {
+    tapButton.addEventListener(eventName, () => tapButton.classList.remove('is-pressing'), { passive: true });
+  }
+  tapButton.addEventListener('click', doTap);
   setInterval(()=>{const now=performance.now(),before=(state.achievements||[]).length;tick(state,Math.min((now-lastFrame)/1000,1));lastFrame=now;if((state.achievements||[]).length!==before){render();persist();}else renderLive();},250);
   setInterval(persist,10000);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();else lastFrame=performance.now();});
+  window.addEventListener('pageshow',()=>{lastFrame=performance.now();});
   window.addEventListener('resize',drawStage);window.addEventListener('pagehide',persist);
 }
 boot().catch(error=>{console.error(error);toast('Could not start local game engine');});

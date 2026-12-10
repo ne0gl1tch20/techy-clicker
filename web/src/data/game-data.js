@@ -1,0 +1,35 @@
+export const GENERATORS = [
+  { id: 'auto-tapper', name: 'Auto Tapper', description: 'A tiny worker that keeps tapping.', baseCost: 25, baseRate: 0.5, growth: 1.18, icon: 'mouse' },
+  { id: 'mini-server', name: 'Mini Server', description: 'A reliable stream of tech points.', baseCost: 180, baseRate: 4, growth: 1.22, icon: 'server' },
+  { id: 'cloud-cluster', name: 'Cloud Cluster', description: 'Scale production with cloud power.', baseCost: 1200, baseRate: 22, growth: 1.25, icon: 'cloud' },
+  { id: 'data-center', name: 'Data Center', description: 'A whole building of compute power.', baseCost: 8500, baseRate: 125, growth: 1.27, icon: 'database' },
+  { id: 'quantum-core', name: 'Quantum Core', description: 'Unreasonably fast calculations.', baseCost: 65000, baseRate: 720, growth: 1.29, icon: 'atom' },
+  { id: 'ai-factory', name: 'AI Factory', description: 'An autonomous point-production network.', baseCost: 520000, baseRate: 4200, growth: 1.31, icon: 'brain' }
+];
+
+export const CORE_UPGRADES = [
+  { id: 'core-tap', name: 'Neural Link', description: '+25% manual tap power per level.', maxLevel: 10, baseCost: 1, costGrowth: 2, effect: 'tap' },
+  { id: 'core-income', name: 'Power Routing', description: '+20% passive production per level.', maxLevel: 10, baseCost: 1, costGrowth: 2, effect: 'income' },
+  { id: 'core-efficiency', name: 'Efficient Compute', description: 'Reduce generator costs by 3% per level.', maxLevel: 10, baseCost: 2, costGrowth: 2, effect: 'discount' }
+];
+
+export const ACHIEVEMENTS = [
+  { id: 'first-tap', name: 'Hello, System', description: 'Generate your first Tech Point.', reward: 10, test: s => s.totalClicks >= 1 },
+  { id: 'hundred-taps', name: 'Dedicated Operator', description: 'Tap 100 times.', reward: 100, test: s => s.totalClicks >= 100 },
+  { id: 'first-machine', name: 'Automation Online', description: 'Buy your first generator.', reward: 50, test: s => s.generatorCounts.some(n => n > 0) },
+  { id: 'ten-machines', name: 'Small Data Center', description: 'Own 10 generators in total.', reward: 250, test: s => s.generatorCounts.reduce((a, n) => a + n, 0) >= 10 },
+  { id: 'ten-thousand', name: 'Five Digits', description: 'Earn 10,000 lifetime Tech Points.', reward: 500, test: s => s.lifetimePoints >= 10000 },
+  { id: 'first-prestige', name: 'Beyond the Reset', description: 'Prestige for the first time.', reward: 1000, test: s => s.prestige >= 1 },
+  { id: 'core-investor', name: 'Permanent Upgrade', description: 'Purchase a Core upgrade.', reward: 300, test: s => s.permanentClickLevel + s.permanentIncomeLevel + s.permanentDiscountLevel > 0 }
+];
+
+export const DEFAULT_SAVE = {
+  version: 2, points: 0, perClick: 1, perSecond: 0, passiveProgress: 0,
+  upgradeCost: 10, upgradeLevel: 0, generatorCounts: [0, 0, 0, 0, 0, 0],
+  prestige: 0, prestigeCost: 1000000, prestigeMultiplier: 1, cores: 0,
+  permanentClickLevel: 0, permanentIncomeLevel: 0, permanentDiscountLevel: 0,
+  lifetimePoints: 0, totalClicks: 0, lastDailyClaim: 0, dailyStreak: 0,
+  achievements: [], lastSeen: Date.now()
+};
+
+export const DEFAULT_SETTINGS = { reducedMotion: false, particles: true, haptics: true, compact: true };

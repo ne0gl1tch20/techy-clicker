@@ -1,0 +1,313 @@
+import { Application, Assets, Container, Graphics, Sprite } from 'pixi.js';
+import { Capacitor } from '@capacitor/core';
+import { GENERATORS, CORE_UPGRADES, ACHIEVEMENTS } from './data/game-data.js';
+import { loadSave, saveGame, loadSettings, saveSettings, resetDatabase } from './core/database.js';
+import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
+import { icon, mountIcons } from './ui/icons.js';
+import './styles.css';
+
+const $ = selector => document.querySelector(selector);
+const BUILD_INFO = {
+  app: '0.2.0',
+  channel: import.meta.env.VITE_BUILD_CHANNEL || (import.meta.env.DEV ? 'debug' : 'web'),
+  id: import.meta.env.VITE_BUILD_ID || 'local',
+  commit: import.meta.env.VITE_COMMIT_SHA || 'local',
+  date: import.meta.env.VITE_BUILD_DATE || 'local build',
+  pixi: '8.14.3',
+  capacitor: '7.4.3',
+  database: 2
+};
+let webRegistration = null;
+const devLogs = [];
+let saveQueue = Promise.resolve();
+let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, lastFrame = performance.now(), toastTimer;
+const format = value => {
+  const n = Math.max(0, Number(value) || 0);
+  if (settings?.compact && n >= 1e9) return (n / 1e9).toFixed(2).replace(/\.00$/, '') + 'B';
+  if (settings?.compact && n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.00$/, '') + 'M';
+  if (settings?.compact && n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+  return Math.floor(n).toLocaleString();
+};
+const toast = message => {
+  const node = $('#toast'); node.textContent = message; node.classList.add('visible');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('visible'), 2100);
+};
+async function persist() {
+  const snapshot = structuredClone(state);
+  $('#save-status').textContent = 'SAVING';
+  saveQueue = saveQueue.catch(() => {}).then(() => saveGame(snapshot));
+  try {
+    await saveQueue;
+    $('#save-status').textContent = 'SAVED';
+  } catch {
+    $('#save-status').textContent = 'SAVE ERROR';
+    toast('Could not save locally');
+  }
+}
+function renderGenerators(target, limit = Infinity) {
+  target.innerHTML = GENERATORS.slice(0, limit).map((item, index) => {
+    const owned = state.generatorCounts[index] || 0, cost = generatorCost(index, owned, state);
+    return '<article class="generator-card"><div class="generator-icon">'+icon(item.icon,22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · +'+format(item.baseRate*state.prestigeMultiplier)+'/SEC</span></div><button class="buy-button" data-buy="'+index+'" '+(state.points<cost?'disabled':'')+'><b>'+format(cost)+'</b><small>BUY</small></button></article>';
+  }).join('');
+}
+function renderCoreUpgrades() {
+  $('#core-balance').textContent = state.cores+' CORES';
+  $('#core-upgrades').innerHTML = CORE_UPGRADES.map(item => {
+    const key = item.effect==='tap'?'permanentClickLevel':item.effect==='income'?'permanentIncomeLevel':'permanentDiscountLevel';
+    const level = state[key] || 0, cost = coreUpgradeCost(item,level), maxed = level>=item.maxLevel;
+    return '<article class="generator-card"><div class="generator-icon">'+icon(item.effect==='tap'?'cpu':item.effect==='income'?'server':'database',22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>LEVEL · '+level+' / '+item.maxLevel+'</span></div><button class="buy-button" data-core="'+item.id+'" '+(maxed||state.cores<cost?'disabled':'')+'><b>'+(maxed?'MAX':cost+' CORE')+'</b><small>'+(maxed?'DONE':'UPGRADE')+'</small></button></article>';
+  }).join('');
+}
+function renderAchievements() {
+  const unlocked = new Set(state.achievements || []);
+  $('#achievement-count').textContent = unlocked.size+' / '+ACHIEVEMENTS.length;
+  $('#achievement-list').innerHTML = ACHIEVEMENTS.map(item => '<article class="achievement-row '+(unlocked.has(item.id)?'unlocked':'')+'"><span class="achievement-mark">'+(unlocked.has(item.id)?'✓':'·')+'</span><div><strong>'+item.name+'</strong><small>'+item.description+'</small></div><span class="achievement-reward">+'+format(item.reward)+' TP</span></article>').join('');
+}
+function render() {
+  renderLive();
+  renderGenerators($('#home-generators'),3);
+  renderGenerators($('#shop-generators'));
+  $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(state.points<state.upgradeCost?'disabled':'')+'><b>'+format(state.upgradeCost)+'</b><small>UPGRADE</small></button>';
+  $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Reset current production for one Core and a permanent +25% multiplier.</p></div><button class="buy-button" id="prestige" '+(state.points<state.prestigeCost?'disabled':'')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
+  renderCoreUpgrades();
+  $('#stats-grid').innerHTML = [['Lifetime points',format(state.lifetimePoints)],['Total taps',format(state.totalClicks)],['Points / second',format(state.perSecond)],['Generators',state.generatorCounts.reduce((a,b)=>a+b,0)],['Prestige',state.prestige],['Cores',state.cores],['Tap upgrades',state.upgradeLevel],['Achievements',(state.achievements||[]).length]].map(([k,v])=>'<div class="stat-card"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
+  const canClaim = !state.lastDailyClaim || Date.now()-state.lastDailyClaim>=86400000;
+  $('#daily-card').innerHTML = '<div><span class="kicker">DAILY SUPPLY DROP</span><h3>Day '+Math.min(7,state.dailyStreak+1)+' reward</h3><p>Claim '+format(100*Math.min(7,state.dailyStreak+1))+' Tech Points. Your streak resets after 48 hours away.</p></div><button class="buy-button" id="daily-claim" '+(!canClaim?'disabled':'')+'><b>'+(canClaim?'CLAIM':'WAIT')+'</b><small>DAILY</small></button>';
+  renderAchievements();
+}
+function renderLive() {
+  $('#points').textContent = format(state.points); $('#rate').textContent = format(state.perSecond);
+  $('#per-tap').textContent = '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25));
+  $('#lifetime').textContent = format(state.lifetimePoints); $('#taps').textContent = format(state.totalClicks);
+  document.querySelectorAll('[data-buy]').forEach(button => { const i=Number(button.dataset.buy); button.disabled=state.points<generatorCost(i,state.generatorCounts[i]||0,state); });
+  const tap=$('#buy-tap'); if(tap) tap.disabled=state.points<state.upgradeCost;
+  const prestigeButton=$('#prestige'); if(prestigeButton) prestigeButton.disabled=state.points<state.prestigeCost;
+  document.querySelectorAll('[data-core]').forEach(button => {
+    const item=CORE_UPGRADES.find(x=>x.id===button.dataset.core);
+    const key=item.effect==='tap'?'permanentClickLevel':item.effect==='income'?'permanentIncomeLevel':'permanentDiscountLevel';
+    button.disabled=(state[key]||0)>=item.maxLevel||state.cores<coreUpgradeCost(item,state[key]||0);
+  });
+  const daily=$('#daily-claim'); if(daily) daily.disabled=!!state.lastDailyClaim&&Date.now()-state.lastDailyClaim<86400000;
+}
+function bindActions() {
+  document.addEventListener('click', event => {
+    const buy = event.target.closest('[data-buy]');
+    if (buy) {
+      if (buyGenerator(state, Number(buy.dataset.buy))) { render(); persist(); }
+      else toast('Not enough Tech Points');
+      return;
+    }
+    const core = event.target.closest('[data-core]');
+    if (core) {
+      if (buyCoreUpgrade(state, core.dataset.core)) { render(); persist(); toast('Permanent upgrade installed'); }
+      else toast('Not enough Cores');
+      return;
+    }
+    if (event.target.closest('#buy-tap')) {
+      if (buyTapUpgrade(state)) { render(); persist(); } else toast('Not enough Tech Points');
+      return;
+    }
+    if (event.target.closest('#prestige')) {
+      if (prestige(state)) { render(); persist(); toast('Prestige complete · +1 Core'); }
+      else toast('You need 1,000,000 Tech Points');
+      return;
+    }
+    if (event.target.closest('#daily-claim')) {
+      const now = Date.now();
+      if (state.lastDailyClaim && now - state.lastDailyClaim < 86400000) return;
+      if (state.lastDailyClaim && now - state.lastDailyClaim > 172800000) state.dailyStreak = 0;
+      state.dailyStreak = Math.min(7, state.dailyStreak + 1);
+      const reward = 100 * state.dailyStreak;
+      state.points += reward; state.lifetimePoints += reward; state.lastDailyClaim = now;
+      render(); persist(); toast('+' + format(reward) + ' Tech Points claimed');
+    }
+  });
+}
+function setPage(next) {
+  if (next === 'developer' && !$('#developer-menu')?.classList.contains('hidden')) renderDeveloperLogs();
+  document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.more-screen,.settings-screen,.developer-screen').forEach(node=>node.classList.add('hidden'));
+  $('.'+next+'-screen').classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(next==='settings'?'more':next)));
+  $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
+}
+function installDeveloperLogging() {
+  const push = (level, message) => {
+    const entry = { time: new Date().toLocaleTimeString(), level, message: String(message).slice(0, 600) };
+    devLogs.push(entry);
+    if (devLogs.length > 150) devLogs.shift();
+    if (!$('#developer-screen')?.classList.contains('hidden')) renderDeveloperLogs();
+  };
+  for (const level of ['warn', 'error']) {
+    const original = console[level].bind(console);
+    console[level] = (...args) => { push(level, args.map(value => value instanceof Error ? value.stack || value.message : typeof value === 'string' ? value : (() => { try { return JSON.stringify(value); } catch { return String(value); } })()).join(' ')); original(...args); };
+  }
+  window.addEventListener('error', event => push('error', event.message + (event.filename ? ' · ' + event.filename.split('/').pop() + ':' + event.lineno : '')));
+  window.addEventListener('unhandledrejection', event => push('error', 'Unhandled promise: ' + (event.reason?.stack || event.reason?.message || String(event.reason))));
+  push('info', 'Developer diagnostics started');
+}
+function renderDeveloperLogs() {
+  const target = $('#dev-log-list');
+  if (!target) return;
+  const count = $('#dev-log-count');
+  if (count) count.textContent = devLogs.length ? '· ' + devLogs.length : '· 0';
+  target.innerHTML = devLogs.length ? devLogs.slice().reverse().map(entry =>
+    '<div class="dev-log-entry ' + entry.level + '"><span>' + entry.time + ' · ' + entry.level.toUpperCase() + '</span><code></code></div>'
+  ).join('') : '<p class="dev-empty">No runtime warnings or errors captured.</p>';
+  const rows = target.querySelectorAll('.dev-log-entry code');
+  devLogs.slice().reverse().forEach((entry, index) => { if (rows[index]) rows[index].textContent = entry.message; });
+}
+function setDeveloperValue(id, value) {
+  const node = $('#'+id);
+  if (node) node.textContent = String(value ?? 'Unavailable');
+}
+async function refreshWebCacheStatus() {
+  const node = $('#dev-cache-status');
+  if (!node) return;
+  if (Capacitor.isNativePlatform()) { node.textContent = 'Bundled in Android APK'; return; }
+  if (!('serviceWorker' in navigator)) { node.textContent = 'Service worker unsupported'; return; }
+  try {
+    const names = await caches.keys();
+    const active = names.filter(name => name.startsWith('techy-clicker-')).sort().at(-1);
+    node.textContent = active || 'Not cached yet';
+  } catch { node.textContent = 'Cache unavailable'; }
+}
+async function setupWebPlaySync() {
+  const debug = BUILD_INFO.channel === 'debug' || import.meta.env.DEV;
+  $('#developer-menu')?.classList.toggle('hidden', !debug);
+  $('#open-developer')?.classList.toggle('hidden', !debug);
+  if (debug) {
+    setDeveloperValue('dev-app-version', BUILD_INFO.app);
+    setDeveloperValue('dev-build-channel', BUILD_INFO.channel);
+    setDeveloperValue('dev-build-id', BUILD_INFO.id);
+    setDeveloperValue('dev-commit', BUILD_INFO.commit.slice(0, 12));
+    setDeveloperValue('dev-build-date', BUILD_INFO.date);
+    setDeveloperValue('dev-pixi-version', BUILD_INFO.pixi);
+    setDeveloperValue('dev-capacitor-version', BUILD_INFO.capacitor);
+    setDeveloperValue('dev-db-version', BUILD_INFO.database);
+    await refreshWebCacheStatus();
+    renderDeveloperLogs();
+    $('#check-web-update')?.addEventListener('click', async () => {
+      if (Capacitor.isNativePlatform()) { toast('Android updates come from a new APK build'); return; }
+      if (!webRegistration) { toast('Web update service is not active'); return; }
+      try { await webRegistration.update(); await refreshWebCacheStatus(); toast('Checked GitHub Pages for updates'); }
+      catch { toast('Could not check for a web update'); }
+    });
+  }
+  if (Capacitor.isNativePlatform() || import.meta.env.DEV || !('serviceWorker' in navigator)) {
+    await refreshWebCacheStatus();
+    return;
+  }
+  try {
+    let hadController = Boolean(navigator.serviceWorker.controller);
+    webRegistration = await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL });
+    await webRegistration.update();
+    await refreshWebCacheStatus();
+    navigator.serviceWorker.addEventListener('controllerchange', async () => {
+      if (hadController) { await persist(); location.reload(); }
+      else hadController = true;
+    });
+    const checkForPublishedBuild = () => { if (navigator.onLine) webRegistration?.update().catch(error => console.warn('Update check failed.', error)); };
+    window.addEventListener('focus', checkForPublishedBuild);
+    window.addEventListener('online', checkForPublishedBuild);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForPublishedBuild(); });
+    setInterval(checkForPublishedBuild, 5 * 60 * 1000);
+    webRegistration.addEventListener('updatefound', () => {
+      const worker = webRegistration.installing;
+      worker?.addEventListener('statechange', () => {
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) toast('Game update ready. Refreshing…');
+      });
+    });
+  } catch (error) {
+    console.warn('Web Play update service unavailable.', error);
+    await refreshWebCacheStatus();
+  }
+}
+function setupSettings() {
+  for(const [key,id] of [['reducedMotion','reduced-motion'],['particles','particles'],['haptics','haptics'],['compact','compact']]){
+    const input=$('#'+id);input.checked=!!settings[key];
+    if(key==='reducedMotion')document.documentElement.classList.toggle('reduced-motion',!!settings.reducedMotion);
+    input.addEventListener('change',async()=>{settings[key]=input.checked;await saveSettings(settings);if(key==='reducedMotion'){document.documentElement.classList.toggle('reduced-motion',!!settings.reducedMotion);tapPulse=0;coreVisual?.scale.set(1);}renderLive();if(key==='reducedMotion'||key==='particles')drawStage();});
+  }
+  $('#reset-save').addEventListener('click',async()=>{if(!confirm('Reset all local Techy Clicker progress? This cannot be undone.'))return;await resetDatabase();location.reload();});
+}
+async function setupStage() {
+  pixi=new Application();
+  await pixi.init({backgroundAlpha:0,antialias:true,resolution:Math.min(window.devicePixelRatio||1,2),autoDensity:true,resizeTo:$('#pixi-stage')});
+  $('#pixi-stage').appendChild(pixi.canvas);pixi.canvas.setAttribute('aria-hidden','true');drawStage();
+  pixi.ticker.add(ticker=>{
+    if(!settings.reducedMotion&&ringRoot)ringRoot.rotation+=ticker.deltaTime*0.0008;
+    if(!settings.reducedMotion&&coreVisual&&tapPulse>0){
+      tapPulse=Math.max(0,tapPulse-ticker.deltaMS/180);
+      const scale=1-Math.sin((1-tapPulse)*Math.PI)*.075;
+      coreVisual.scale.set(scale);
+      if(tapPulse===0)coreVisual.scale.set(1);
+    }
+  });
+}
+let ringRoot;
+function drawStage() {
+  if(!pixi)return;
+  pixi.stage.removeChildren();
+  const w=Math.max(1,$('#pixi-stage').clientWidth),h=Math.max(1,$('#pixi-stage').clientHeight),cx=w/2,cy=h/2,radius=Math.min(w,h);
+  // Rebuilding the stage must also cancel any in-flight tap pulse. Otherwise a
+  // settings redraw can apply an old animation fraction to the replacement core.
+  tapPulse=0;
+  ringRoot=new Container();ringRoot.position.set(cx,cy);pixi.stage.addChild(ringRoot);
+  const ring=new Graphics().circle(0,0,radius*.37).stroke({color:0x3a9d91,width:1.5,alpha:.45});
+  const inner=new Graphics().circle(0,0,radius*.29).stroke({color:0x4ed2bf,width:1,alpha:.22});
+  ringRoot.addChild(ring,inner);
+  if(settings.particles&&!settings.reducedMotion)for(let i=0;i<18;i++){
+    const a=i/18*Math.PI*2,r=radius*(.39+(i%3)*.035);
+    ringRoot.addChild(new Graphics().circle(Math.cos(a)*r,Math.sin(a)*r,i%4===0?2.5:1.4).fill({color:0x75dfcf,alpha:.48}));
+  }
+  coreVisual=new Container();coreVisual.position.set(cx,cy);coreVisual.scale.set(1);pixi.stage.addChild(coreVisual);
+  if(processorTexture){
+    const sprite=new Sprite(processorTexture);sprite.anchor.set(.5);sprite.position.set(0,0);sprite.width=100;sprite.height=100;coreVisual.addChild(sprite);
+  }else{
+    const core=new Graphics().roundRect(-47,-47,94,94,22).fill({color:0x173a3a}).stroke({color:0x62d7c4,width:2,alpha:.9});
+    core.roundRect(-34,-34,68,68,15).stroke({color:0x8ce8d9,width:1,alpha:.4});
+    core.moveTo(-16,0).lineTo(16,0).stroke({color:0x8ce8d9,width:2});
+    core.moveTo(0,-16).lineTo(0,16).stroke({color:0x8ce8d9,width:2});
+    coreVisual.addChild(core);
+  }
+}
+async function doTap() {
+  const before=new Set(state.achievements||[]),earned=click(state);
+  const unlocked=(state.achievements||[]).filter(id=>!before.has(id));
+  render();persist();
+  tapPulse=settings.reducedMotion?0:1;
+  const button=$('#tap-button');button.classList.remove('pressed');void button.offsetWidth;button.classList.add('pressed');
+  if(settings.haptics){try{const {Haptics}=await import('@capacitor/haptics');await Haptics.impact({style:'LIGHT'});}catch{}}
+  toast(unlocked.length?unlocked.map(id=>ACHIEVEMENTS.find(a=>a.id===id)?.name).join(' · '):'+'+format(earned)+' TP');
+}
+async function boot() {
+  installDeveloperLogging();
+  mountIcons();settings=await loadSettings();state=await loadSave();state.version=2;
+  try{const assetUrl=new URL(`${import.meta.env.BASE_URL}resources/processor-core.svg`,document.baseURI).href;processorTexture=await Assets.load(assetUrl);}catch(error){console.warn('Bundled processor art unavailable; using vector fallback.',error);}
+  state.generatorCounts=Array.from({length:GENERATORS.length},(_,i)=>Math.max(0,Number(state.generatorCounts?.[i])||0));
+  state.achievements=Array.isArray(state.achievements)?state.achievements:[];
+  state.permanentDiscountLevel=Number(state.permanentDiscountLevel)||0;
+  state.permanentClickLevel=Number(state.permanentClickLevel)||0;
+  state.permanentIncomeLevel=Number(state.permanentIncomeLevel)||0;
+  recalculateRate(state);
+  const offline=applyOfflineProgress(state);
+  if(offline.earned>0)toast('Welcome back · +'+format(offline.earned)+' offline TP');
+  await setupStage();render();bindActions();setupSettings();await setupWebPlaySync();
+  document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
+  document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.nav)));
+  $('#open-settings').addEventListener('click',()=>setPage('settings'));
+  $('#open-developer')?.addEventListener('click',()=>setPage('developer'));
+  $('#clear-dev-logs')?.addEventListener('click',()=>{devLogs.length=0;renderDeveloperLogs();});
+  const tapButton = $('#tap-button');
+  tapButton.addEventListener('pointerdown', () => tapButton.classList.add('is-pressing'), { passive: true });
+  for (const eventName of ['pointerup', 'pointercancel', 'pointerleave']) {
+    tapButton.addEventListener(eventName, () => tapButton.classList.remove('is-pressing'), { passive: true });
+  }
+  tapButton.addEventListener('click', doTap);
+  setInterval(()=>{const now=performance.now(),before=(state.achievements||[]).length;tick(state,Math.min((now-lastFrame)/1000,1));lastFrame=now;if((state.achievements||[]).length!==before){render();persist();}else renderLive();},250);
+  setInterval(persist,10000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();else lastFrame=performance.now();});
+  window.addEventListener('pageshow',()=>{lastFrame=performance.now();});
+  window.addEventListener('resize',drawStage);window.addEventListener('pagehide',persist);
+}
+boot().catch(error=>{console.error(error);toast('Could not start local game engine');});

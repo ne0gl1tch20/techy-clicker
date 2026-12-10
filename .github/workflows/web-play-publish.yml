@@ -1,0 +1,97 @@
+name: Web Play publish
+
+on:
+  push:
+    branches: [main, capacitor/pixijs-foundation]
+    paths:
+      - 'web/**'
+      - '.github/workflows/web-play-publish.yml'
+  pull_request:
+    paths:
+      - 'web/**'
+      - '.github/workflows/web-play-publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-play-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-build:
+    name: Test and build Web Play
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run game tests
+        run: npm test
+
+      - name: Stamp Web Play build metadata
+        env:
+          BUILD_SHA: ${{ github.sha }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          BUILD_ID="web-${BUILD_NUMBER}-${BUILD_SHA:0:7}"
+          BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          printf '{"appVersion":"0.2.0","buildId":"%s","channel":"web","commit":"%s","builtAt":"%s"}\n' "$BUILD_ID" "$BUILD_SHA" "$BUILD_DATE" > public/build-meta.json
+          sed -i "s/__BUILD_ID__/$BUILD_ID/" public/sw.js
+
+      - name: Build production web game
+        env:
+          VITE_BUILD_CHANNEL: web
+          VITE_BUILD_ID: web-${{ github.run_number }}
+          VITE_COMMIT_SHA: ${{ github.sha }}
+        run: VITE_BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')" npm run build
+
+      - name: Upload Web Play site
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-play-site
+          path: web/dist
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish GitHub Pages
+    if: github.event_name != 'pull_request'
+    needs: validate-and-build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Download checked Web Play build
+        uses: actions/download-artifact@v4
+        with:
+          name: web-play-site
+          path: site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy Web Play
+        id: deployment
+        uses: actions/deploy-pages@v4

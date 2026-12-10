@@ -4,7 +4,41 @@ Techy Clicker uses Capgo's Capacitor 7 updater to replace the HTML, CSS and Java
 
 The updater downloads only when a newer manifest version is published. Capgo verifies the encrypted bundle using the public key embedded in the APK and checks the signed checksum before it can be activated. The update is queued and becomes active after the app is closed and opened again. The bundled app remains available offline.
 
-## One-time setup in Termux
+## One-time APK signing setup in Termux
+
+This is separate from the OTA bundle key below. The APK keystore keeps the Android package signature identical across GitHub Actions builds, so a new APK can install over the previous Techy Clicker APK. Do not reuse a keystore belonging to a different app.
+
+Generate a permanent JKS keystore. Keytool will prompt for the passwords and certificate details. Press Enter at the key-password prompt to reuse the keystore password:
+
+~~~sh
+keytool -genkeypair -v \
+  -keystore "$HOME/techy-clicker-debug.jks" \
+  -storetype JKS \
+  -keyalg RSA -keysize 4096 -validity 10000 \
+  -alias techy-clicker-debug
+~~~
+
+Convert it to Base64 for GitHub Actions:
+
+~~~sh
+base64 "$HOME/techy-clicker-debug.jks" | tr -d '\n' > "$HOME/techy-clicker-debug.jks.b64"
+cat "$HOME/techy-clicker-debug.jks.b64"
+~~~
+
+In GitHub, open **Settings → Secrets and variables → Actions → New repository secret** and add these four secrets:
+
+| Secret name | Value |
+|---|---|
+| TECHY_CLICKER_DEBUG_KEYSTORE_BASE64 | Entire contents of the .b64 file |
+| TECHY_CLICKER_DEBUG_STORE_PASSWORD | Keystore password |
+| TECHY_CLICKER_DEBUG_KEY_ALIAS | techy-clicker-debug |
+| TECHY_CLICKER_DEBUG_KEY_PASSWORD | Key password (same as store password if you pressed Enter) |
+
+Keep the JKS and passwords private. Never commit the keystore or paste its contents into chat. The Android workflow reads these secrets, places the keystore only in the temporary runner and signs every debug APK with the same identity.
+
+**Important first install:** if the APK currently installed was signed with a temporary GitHub runner debug key, Android will reject an APK signed with this new keystore as an update. You must uninstall that old build once, then install the first APK produced after all four secrets are configured. Uninstalling removes that app's local save data, so preserve anything important before doing this. After the first stable-signed install, future APKs signed with this same keystore can update it normally.
+
+## One-time OTA bundle key setup in Termux
 
 Run these commands from the repository. Node.js, Git and the Android build tools are assumed to be installed already.
 

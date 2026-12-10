@@ -57,3 +57,8 @@ The Web Play site is built and published to GitHub Pages by `.github/workflows/w
 The publish workflow stamps a unique build ID into `public/build-meta.json` and `public/sw.js`. The service worker checks for a new deployment when Web Play opens, when its tab regains focus, and periodically while it remains open. It fetches the latest HTML, caches versioned assets, removes old app caches after activation, and reloads an already-open game after an update takes control. Game saves remain local in IndexedDB and are not uploaded by this publishing process.
 
 Settings includes a Developer menu only in debug builds. It reports the app/build version, build channel and ID, commit, build date, PixiJS and Capacitor versions, database schema and Web cache status. The Android debug workflow stamps its own debug build metadata into the APK.
+
+
+### One-time GitHub Pages setup
+
+The repository owner must enable Pages once because the workflow token cannot create the Pages site without repository administration access. Open repository Settings → Pages → Build and deployment, then set Source to **GitHub Actions**. After that, successful pushes publish automatically.

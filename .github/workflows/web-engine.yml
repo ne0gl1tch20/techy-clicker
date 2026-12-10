@@ -20,5 +20,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
+      - name: Check update tooling syntax
+        run: node --check scripts/publish-ota.mjs && node --check scripts/configure-debug-signing.mjs
       - run: npm test
       - run: npm run build

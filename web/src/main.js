@@ -181,7 +181,7 @@ async function checkNativeUpdate(showFeedback = false) {
   }
   if (nativeUpdateCheck) return nativeUpdateCheck;
   nativeUpdateCheck = (async () => {
-    const manifestUrl = new URL(`${import.meta.env.BASE_URL}ota/manifest.json`, document.baseURI);
+    const manifestUrl = 'https://ne0gl1tch20.github.io/techy-clicker/ota/manifest.json';
     const response = await fetch(manifestUrl, { cache: 'no-store' });
     if (!response.ok) throw new Error(`Update manifest returned HTTP ${response.status}`);
     const manifest = await response.json();

@@ -175,6 +175,11 @@ function compareVersions(left, right) {
 }
 async function checkNativeUpdate(showFeedback = false) {
   if (!Capacitor.isNativePlatform()) return false;
+  if (!Capacitor.isPluginAvailable('CapacitorUpdater')) {
+    console.warn('CapacitorUpdater native plugin is unavailable. Native OTA checks are paused until the Android bridge registers it.');
+    if (showFeedback) toast('Native updater is unavailable in this APK');
+    return false;
+  }
   if (!navigator.onLine) {
     if (showFeedback) toast('Connect to the internet to check updates');
     return false;
@@ -225,6 +230,10 @@ async function checkNativeUpdate(showFeedback = false) {
 }
 async function setupNativeUpdates() {
   if (!Capacitor.isNativePlatform()) return;
+  if (!Capacitor.isPluginAvailable('CapacitorUpdater')) {
+    console.warn('Native OTA is disabled for this launch because CapacitorUpdater is not registered.');
+    return;
+  }
   const check = () => { if (navigator.onLine) checkNativeUpdate(false); };
   await checkNativeUpdate(false);
   window.addEventListener('focus', check);
@@ -237,6 +246,10 @@ async function refreshWebCacheStatus() {
   const node = $('#dev-cache-status');
   if (!node) return;
   if (Capacitor.isNativePlatform()) {
+    if (!Capacitor.isPluginAvailable('CapacitorUpdater')) {
+      node.textContent = 'Android · native updater not registered';
+      return;
+    }
     try {
       const bundle = await CapacitorUpdater.current();
       node.textContent = `Android · ${bundle?.bundle?.version || 'built-in'}`;
@@ -359,7 +372,23 @@ async function doTap() {
   if(settings.haptics){try{const {Haptics}=await import('@capacitor/haptics');await Haptics.impact({style:'LIGHT'});}catch{}}
   toast(unlocked.length?unlocked.map(id=>ACHIEVEMENTS.find(a=>a.id===id)?.name).join(' · '):'+'+format(earned)+' TP');
 }
+async function clearStaleNativeServiceWorkers() {
+  if (!Capacitor.isNativePlatform() || !('serviceWorker' in navigator)) return false;
+  try {
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    if (!registrations.length) return false;
+    await Promise.all(registrations.map(registration => registration.unregister()));
+    console.warn(`Removed ${registrations.length} stale service worker registration(s) from the native WebView. Reloading without service-worker control.`);
+    location.reload();
+    return true;
+  } catch (error) {
+    console.warn('Could not inspect or clear native service-worker registrations.', error);
+    return false;
+  }
+}
+
 async function boot() {
+  if (await clearStaleNativeServiceWorkers()) return;
   installDeveloperLogging();
   mountIcons();settings=await loadSettings();state=await loadSave();state.version=2;
   try{const assetUrl=new URL(`${import.meta.env.BASE_URL}resources/processor-core.svg`,document.baseURI).href;processorTexture=await Assets.load(assetUrl);}catch(error){console.warn('Bundled processor art unavailable; using vector fallback.',error);}
@@ -371,7 +400,7 @@ async function boot() {
   recalculateRate(state);
   const offline=applyOfflineProgress(state);
   if(offline.earned>0)toast('Welcome back · +'+format(offline.earned)+' offline TP');
-  if (Capacitor.isNativePlatform()) {
+  if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('CapacitorUpdater')) {
     try { await CapacitorUpdater.notifyAppReady(); }
     catch (error) { console.warn('Could not confirm the current app bundle is ready.', error); }
   }

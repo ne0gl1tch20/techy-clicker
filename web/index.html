@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+    <meta name="theme-color" content="#101418" />
+    <meta name="description" content="An offline-first technology-themed incremental game." />
+    <title>Techy Clicker</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">T</span><div><strong>TECHY CLICKER</strong><small>INCREMENTAL SYSTEMS</small></div></div>
+        <button class="icon-button" id="settings-shortcut" aria-label="Open settings" data-icon="settings"></button>
+      </header>
+      <main id="screen" class="screen" aria-live="polite">
+        <section class="home-screen">
+          <div class="eyebrow"><span class="live-dot"></span> LOCAL SESSION <span id="save-status">SAVED</span></div>
+          <div class="balance-card">
+            <div><span class="muted-label">TECH POINTS</span><h1 id="points">0</h1><p><span id="rate">0</span> / SEC</p></div>
+            <div class="balance-chip" data-icon="cpu"></div>
+          </div>
+          <div class="stage-wrap"><div id="pixi-stage" aria-label="Tap the central processor to earn Tech Points"></div><button id="tap-button" class="tap-hit" aria-label="Generate Tech Points"><span class="tap-hint">TAP TO GENERATE</span></button></div>
+          <div class="quick-stats"><div><span>PER TAP</span><strong id="per-tap">+1</strong></div><div><span>ALL-TIME</span><strong id="lifetime">0</strong></div><div><span>TOTAL TAPS</span><strong id="taps">0</strong></div></div>
+          <div class="section-heading"><div><span class="kicker">PRODUCTION</span><h2>Your systems</h2></div><button class="text-button" data-nav="shop">VIEW ALL</button></div>
+          <div id="home-generators" class="generator-list"></div>
+        </section>
+        <section class="shop-screen hidden"><div class="page-heading"><span class="kicker">EXPANSION</span><h1>Build your network</h1><p>Each system adds permanent passive production until your next prestige.</p></div><div id="shop-generators" class="generator-list"></div><div class="upgrade-card" id="tap-upgrade"></div><div class="upgrade-card" id="prestige-card"></div></section>
+        <section class="stats-screen hidden"><div class="page-heading"><span class="kicker">TELEMETRY</span><h1>Statistics</h1></div><div id="stats-grid" class="stats-grid"></div><div class="upgrade-card" id="daily-card"></div></section>
+        <section class="settings-screen hidden"><div class="page-heading"><span class="kicker">PREFERENCES</span><h1>Settings</h1><p>Make the game feel right on your device.</p></div><div class="settings-group"><h3>GAMEPLAY</h3><label class="setting-row"><span><b>Reduced motion</b><small>Limit ambient movement and transitions</small></span><input type="checkbox" id="reduced-motion"></label><label class="setting-row"><span><b>Particles</b><small>Show visual effects on the game stage</small></span><input type="checkbox" id="particles" checked></label><label class="setting-row"><span><b>Haptic feedback</b><small>Use vibration on supported devices</small></span><input type="checkbox" id="haptics" checked></label><label class="setting-row"><span><b>Compact numbers</b><small>Display 1.2K instead of 1,200</small></span><input type="checkbox" id="compact" checked></label></div><div class="settings-group"><h3>DATA & SYSTEM</h3><div class="setting-row"><span><b>Local database</b><small>Save data stays on this device</small></span><span class="status-pill">INDEXEDDB</span></div><div class="setting-row"><span><b>Autosave</b><small>Every 10 seconds and after purchases</small></span><span class="status-pill">ON</span></div><div class="setting-row"><span><b>Engine</b><small>PixiJS + Capacitor hybrid</small></span><span class="status-pill">WEB</span></div><button class="danger-button" id="reset-save">RESET LOCAL SAVE</button></div><div class="version-line">TECHY CLICKER · WEB ENGINE 0.1.0</div></section>
+      </main>
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="home"><span data-icon="house"></span><small>Home</small></button>
+        <button class="nav-item" data-page="shop"><span data-icon="store"></span><small>Shop</small></button>
+        <button class="nav-item" data-page="stats"><span data-icon="chart"></span><small>Stats</small></button>
+        <button class="nav-item" data-page="settings"><span data-icon="sliders"></span><small>Settings</small></button>
+      </nav>
+      <div id="toast" class="toast" role="status"></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

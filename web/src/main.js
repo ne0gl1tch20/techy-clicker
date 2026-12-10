@@ -369,11 +369,11 @@ async function boot() {
   recalculateRate(state);
   const offline=applyOfflineProgress(state);
   if(offline.earned>0)toast('Welcome back · +'+format(offline.earned)+' offline TP');
-  await setupStage();render();bindActions();setupSettings();
   if (Capacitor.isNativePlatform()) {
     try { await CapacitorUpdater.notifyAppReady(); }
     catch (error) { console.warn('Could not confirm the current app bundle is ready.', error); }
   }
+  await setupStage();render();bindActions();setupSettings();
   await setupWebPlaySync();
   document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
   document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.nav)));

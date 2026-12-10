@@ -60,7 +60,7 @@ const zipInfo = runCapgo([
   'bundle', 'zip', appId, '--path', 'dist', '--bundle', version,
   '--name', plainName, '--json', '--key-v2'
 ]);
-const plainPath = zipInfo.zipPath || zipInfo.path || zipInfo.filePath || plainName;
+const plainPath = zipInfo.filename || zipInfo.zipPath || zipInfo.path || zipInfo.filePath || plainName;
 if (!zipInfo.checksum) fail('Capgo zip JSON did not include checksum.');
 if (!existsSync(resolve(root, plainPath))) {
   const created = zipFiles().filter(name => !before.has(name));
@@ -75,7 +75,7 @@ if (!sourceZip || !existsSync(resolve(root, sourceZip))) fail('Could not locate 
 const encryptedInfo = runCapgo([
   'bundle', 'encrypt', sourceZip, zipInfo.checksum, '--json', '--key', privateKey
 ]);
-const encryptedPath = encryptedInfo.zipPath || encryptedInfo.path || encryptedInfo.filePath || newestZip(sourceZip);
+const encryptedPath = encryptedInfo.filename || encryptedInfo.zipPath || encryptedInfo.path || encryptedInfo.filePath || newestZip(sourceZip);
 if (!encryptedPath || !existsSync(resolve(root, encryptedPath))) fail('Could not locate the encrypted OTA archive.');
 if (!encryptedInfo.ivSessionKey) fail('Capgo encrypt JSON did not include ivSessionKey.');
 
@@ -86,12 +86,12 @@ const manifest = {
   enabled: true,
   version,
   url: pagesBase + fileName,
-  checksum: zipInfo.checksum,
+  checksum: encryptedInfo.checksum,
   sessionKey: encryptedInfo.ivSessionKey,
   builtAt: new Date().toISOString()
 };
 writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
-const oldBundles = readdirSync(otaDir).filter(name => /^bundle-\d+\.\d+\.\d+\.zip$/.test(name)).sort().reverse();
+const oldBundles = readdirSync(otaDir).filter(name => /^bundle-\d+\.\d+\.\d+\.zip$/.test(name)).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
 for (const old of oldBundles.slice(2)) rmSync(join(otaDir, old));
 console.log('');
 console.log('Signed Android OTA bundle ' + version + ' is ready.');

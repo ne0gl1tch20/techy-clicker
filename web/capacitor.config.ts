@@ -6,6 +6,13 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   bundledWebRuntime: false,
   plugins: {
+    CapacitorUpdater: {
+      appId: 'techy-clicker',
+      autoUpdate: false,
+      statsUrl: '',
+      appReadyTimeout: 10000,
+      resetWhenUpdate: true
+    },
     StatusBar: {
       overlaysWebView: false,
       style: 'DARK',

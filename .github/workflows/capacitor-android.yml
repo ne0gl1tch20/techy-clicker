@@ -64,6 +64,15 @@ jobs:
         working-directory: web
         run: npx cap sync android
 
+      - name: Configure persistent debug APK signing
+        working-directory: web
+        env:
+          TECHY_CLICKER_DEBUG_KEYSTORE_BASE64: ${{ secrets.TECHY_CLICKER_DEBUG_KEYSTORE_BASE64 }}
+          TECHY_CLICKER_DEBUG_STORE_PASSWORD: ${{ secrets.TECHY_CLICKER_DEBUG_STORE_PASSWORD }}
+          TECHY_CLICKER_DEBUG_KEY_ALIAS: ${{ secrets.TECHY_CLICKER_DEBUG_KEY_ALIAS }}
+          TECHY_CLICKER_DEBUG_KEY_PASSWORD: ${{ secrets.TECHY_CLICKER_DEBUG_KEY_PASSWORD }}
+        run: node scripts/configure-debug-signing.mjs
+
       - name: Assemble debug APK
         working-directory: web/android
         run: |

@@ -81,13 +81,13 @@ async function setupStage() {
   $('#pixi-stage').appendChild(pixi.canvas);
   pixi.canvas.setAttribute('aria-hidden','true');
   drawStage();
-  pixi.ticker.add(() => { if (!settings.reducedMotion) stageRoot.rotation += 0.0008; });
+  pixi.ticker.add(() => { if (!settings.reducedMotion) ringRoot.rotation += 0.0008; });
 }
-let stageRoot;
+let stageRoot, ringRoot;
 function drawStage() {
   if (!pixi) return;
   pixi.stage.removeChildren();
-  stageRoot = new Container(); pixi.stage.addChild(stageRoot);
+  stageRoot = new Container(); ringRoot = new Container(); stageRoot.addChild(ringRoot); pixi.stage.addChild(stageRoot);
   const w = Math.max(1, $('#pixi-stage').clientWidth), h = Math.max(1, $('#pixi-stage').clientHeight);
   const cx = w/2, cy = h/2;
   const ring = new Graphics().circle(cx,cy,Math.min(w,h)*.37).stroke({color:0x3a9d91,width:1.5,alpha:.45});
@@ -96,12 +96,12 @@ function drawStage() {
   core.roundRect(cx-34,cy-34,68,68,15).stroke({color:0x8ce8d9,width:1,alpha:.4});
   core.moveTo(cx-16,cy).lineTo(cx+16,cy).stroke({color:0x8ce8d9,width:2});
   core.moveTo(cx,cy-16).lineTo(cx,cy+16).stroke({color:0x8ce8d9,width:2});
-  stageRoot.addChild(ring,inner,core);
+  ringRoot.addChild(ring,inner); stageRoot.addChild(core);
   if (settings.particles && !settings.reducedMotion) {
     for (let i=0;i<18;i++) {
       const a = i/18*Math.PI*2, r = Math.min(w,h)*(.39 + (i%3)*.035);
       const dot = new Graphics().circle(cx+Math.cos(a)*r,cy+Math.sin(a)*r, i%4===0?2.5:1.4).fill({color:0x75dfcf,alpha:.48});
-      stageRoot.addChild(dot);
+      ringRoot.addChild(dot);
     }
   }
 }

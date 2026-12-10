@@ -225,7 +225,8 @@ async function setupWebPlaySync() {
 function setupSettings() {
   for(const [key,id] of [['reducedMotion','reduced-motion'],['particles','particles'],['haptics','haptics'],['compact','compact']]){
     const input=$('#'+id);input.checked=!!settings[key];
-    input.addEventListener('change',async()=>{settings[key]=input.checked;await saveSettings(settings);if(key==='reducedMotion'){tapPulse=0;coreVisual?.scale.set(1);}renderLive();if(key==='reducedMotion'||key==='particles')drawStage();});
+    if(key==='reducedMotion')document.documentElement.classList.toggle('reduced-motion',!!settings.reducedMotion);
+    input.addEventListener('change',async()=>{settings[key]=input.checked;await saveSettings(settings);if(key==='reducedMotion'){document.documentElement.classList.toggle('reduced-motion',!!settings.reducedMotion);tapPulse=0;coreVisual?.scale.set(1);}renderLive();if(key==='reducedMotion'||key==='particles')drawStage();});
   }
   $('#reset-save').addEventListener('click',async()=>{if(!confirm('Reset all local Techy Clicker progress? This cannot be undone.'))return;await resetDatabase();location.reload();});
 }
@@ -274,12 +275,13 @@ async function doTap() {
   const before=new Set(state.achievements||[]),earned=click(state);
   const unlocked=(state.achievements||[]).filter(id=>!before.has(id));
   render();persist();
-  tapPulse=1;
+  tapPulse=settings.reducedMotion?0:1;
   const button=$('#tap-button');button.classList.remove('pressed');void button.offsetWidth;button.classList.add('pressed');
   if(settings.haptics){try{const {Haptics}=await import('@capacitor/haptics');await Haptics.impact({style:'LIGHT'});}catch{}}
   toast(unlocked.length?unlocked.map(id=>ACHIEVEMENTS.find(a=>a.id===id)?.name).join(' · '):'+'+format(earned)+' TP');
 }
 async function boot() {
+  installDeveloperLogging();
   mountIcons();settings=await loadSettings();state=await loadSave();state.version=2;
   try{const assetUrl=new URL(`${import.meta.env.BASE_URL}resources/processor-core.svg`,document.baseURI).href;processorTexture=await Assets.load(assetUrl);}catch(error){console.warn('Bundled processor art unavailable; using vector fallback.',error);}
   state.generatorCounts=Array.from({length:GENERATORS.length},(_,i)=>Math.max(0,Number(state.generatorCounts?.[i])||0));
@@ -296,7 +298,6 @@ async function boot() {
   $('#open-settings').addEventListener('click',()=>setPage('settings'));
   $('#open-developer')?.addEventListener('click',()=>setPage('developer'));
   $('#clear-dev-logs')?.addEventListener('click',()=>{devLogs.length=0;renderDeveloperLogs();});
-  installDeveloperLogging();
   const tapButton = $('#tap-button');
   tapButton.addEventListener('pointerdown', () => tapButton.classList.add('is-pressing'), { passive: true });
   for (const eventName of ['pointerup', 'pointercancel', 'pointerleave']) {

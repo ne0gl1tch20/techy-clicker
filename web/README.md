@@ -62,3 +62,10 @@ Settings includes a Developer menu only in debug builds. It reports the app/buil
 ### One-time GitHub Pages setup
 
 The repository owner must enable Pages once because the workflow token cannot create the Pages site without repository administration access. Open repository Settings → Pages → Build and deployment, then set Source to **GitHub Actions**. After that, successful pushes publish automatically.
+
+
+## Android live updates
+
+Android uses `@capgo/capacitor-updater` (Capacitor 7 LTS) to replace only the WebView bundle. It does not update native Java/Kotlin code, Capacitor plugins, permissions or the APK itself. The updater checks `public/ota/manifest.json`, downloads the encrypted bundle, verifies its RSA-authenticated checksum and queues it for the next app restart. If no OTA bundle is published, the app keeps running its built-in bundle.
+
+See [OTA_UPDATES.md](OTA_UPDATES.md) for key generation, Termux publishing and troubleshooting.

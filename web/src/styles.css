@@ -35,3 +35,14 @@
 .tap-hit.is-pressing{transform:scale(.975)}
 .tap-hit:focus-visible,.nav-item:focus-visible,.buy-button:focus-visible,.more-action:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 @media(max-width:380px){.screen{padding-left:13px;padding-right:13px}.generator-card{gap:8px;padding:10px}.generator-icon{width:34px;height:34px}.buy-button{min-width:65px;padding:8px 7px}.stage-wrap{height:190px}}
+
+/* Developer diagnostics */
+.dev-log-list{display:grid;gap:8px;max-height:420px;overflow:auto;padding:2px 0}
+.dev-log-entry{display:grid;gap:5px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#11181c;min-width:0}
+.dev-log-entry>span{font:9px 'DM Mono',monospace;color:var(--muted)}
+.dev-log-entry code{font:10px/1.5 'SFMono-Regular',Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#d5e3df}
+.dev-log-entry.error{border-color:#754b47}.dev-log-entry.error>span{color:var(--danger)}
+.dev-log-entry.warn{border-color:#74633e}.dev-log-entry.warn>span{color:#d8bd7b}
+.dev-empty{font-size:11px;color:var(--muted);margin:8px 0}
+#tap-button.is-pressing{transform:scale(.975)}
+@media(prefers-reduced-motion:reduce){.tap-hit.pressed{animation:none}}

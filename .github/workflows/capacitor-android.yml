@@ -54,8 +54,7 @@ jobs:
           VITE_BUILD_CHANNEL: debug
           VITE_BUILD_ID: debug-${{ github.run_number }}
           VITE_COMMIT_SHA: ${{ github.sha }}
-          VITE_BUILD_DATE: ${{ github.run_started_at }}
-        run: npm run build
+        run: VITE_BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')" npm run build
 
       - name: Generate Android project
         working-directory: web

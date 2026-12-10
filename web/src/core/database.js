@@ -1,8 +1,9 @@
 import { openDB } from 'idb';
-import { DEFAULT_SAVE, DEFAULT_SETTINGS } from '../data/game-data.js';
+import { DEFAULT_SAVE, DEFAULT_SETTINGS, GENERATORS } from '../data/game-data.js';
 
 const DB_NAME = 'techy-clicker-local';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
+const GENERATORS_COUNT = GENERATORS.length;
 let database;
 
 export async function db() {
@@ -19,7 +20,14 @@ export async function db() {
 export async function loadSave() {
   const database = await db();
   const saved = await database.get('state', 'current');
-  return { ...structuredClone(DEFAULT_SAVE), ...(saved || {}) };
+  const merged = { ...structuredClone(DEFAULT_SAVE), ...(saved || {}) };
+  merged.version = DEFAULT_SAVE.version;
+  merged.generatorCounts = Array.from({ length: GENERATORS_COUNT }, (_, i) => Math.max(0, Number(merged.generatorCounts?.[i]) || 0));
+  merged.achievements = Array.isArray(merged.achievements) ? merged.achievements : [];
+  merged.permanentClickLevel = Math.max(0, Number(merged.permanentClickLevel) || 0);
+  merged.permanentIncomeLevel = Math.max(0, Number(merged.permanentIncomeLevel) || 0);
+  merged.permanentDiscountLevel = Math.max(0, Number(merged.permanentDiscountLevel) || 0);
+  return merged;
 }
 export async function saveGame(state) {
   const database = await db();

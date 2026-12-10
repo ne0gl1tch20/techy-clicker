@@ -1,133 +1,170 @@
-import { Application, Container, Graphics } from 'pixi.js';
-import { GENERATORS } from './data/game-data.js';
+import { Application, Assets, Container, Graphics, Sprite } from 'pixi.js';
+import { loadVerifiedResources } from './core/resources.js';
+import { GENERATORS, CORE_UPGRADES, ACHIEVEMENTS } from './data/game-data.js';
 import { loadSave, saveGame, loadSettings, saveSettings, resetDatabase } from './core/database.js';
-import { click, tick, buyGenerator, buyTapUpgrade, prestige, applyOfflineProgress, generatorCost, recalculateRate } from './core/economy.js';
+import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import './styles.css';
 
 const $ = selector => document.querySelector(selector);
-let state, settings, pixi, lastFrame = performance.now(), saveTimer, toastTimer;
-let page = 'home';
+let state, settings, pixi, processorTexture, lastFrame = performance.now(), toastTimer;
 const format = value => {
   const n = Math.max(0, Number(value) || 0);
+  if (settings?.compact && n >= 1e9) return (n / 1e9).toFixed(2).replace(/\.00$/, '') + 'B';
   if (settings?.compact && n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.00$/, '') + 'M';
   if (settings?.compact && n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
   return Math.floor(n).toLocaleString();
 };
 const toast = message => {
   const node = $('#toast'); node.textContent = message; node.classList.add('visible');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('visible'), 1900);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('visible'), 2100);
 };
 async function persist() {
-  try { await saveGame(state); $('#save-status').textContent = 'SAVED'; }
+  try { $('#save-status').textContent = 'SAVING'; await saveGame(state); $('#save-status').textContent = 'SAVED'; }
   catch { $('#save-status').textContent = 'SAVE ERROR'; toast('Could not save locally'); }
 }
 function renderGenerators(target, limit = Infinity) {
   target.innerHTML = GENERATORS.slice(0, limit).map((item, index) => {
-    const owned = state.generatorCounts[index] || 0;
-    const cost = generatorCost(index, owned);
-    return '<article class="generator-card"><div class="generator-icon">'+icon(item.icon, 22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · +'+format(item.baseRate * state.prestigeMultiplier)+'/SEC</span></div><button class="buy-button" data-buy="'+index+'" '+(state.points < cost ? 'disabled' : '')+'><b>'+format(cost)+'</b><small>BUY</small></button></article>';
+    const owned = state.generatorCounts[index] || 0, cost = generatorCost(index, owned, state);
+    return '<article class="generator-card"><div class="generator-icon">'+icon(item.icon,22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · +'+format(item.baseRate*state.prestigeMultiplier)+'/SEC</span></div><button class="buy-button" data-buy="'+index+'" '+(state.points<cost?'disabled':'')+'><b>'+format(cost)+'</b><small>BUY</small></button></article>';
   }).join('');
 }
+function renderCoreUpgrades() {
+  $('#core-balance').textContent = state.cores+' CORES';
+  $('#core-upgrades').innerHTML = CORE_UPGRADES.map(item => {
+    const key = item.effect==='tap'?'permanentClickLevel':item.effect==='income'?'permanentIncomeLevel':'permanentDiscountLevel';
+    const level = state[key] || 0, cost = coreUpgradeCost(item,level), maxed = level>=item.maxLevel;
+    return '<article class="generator-card"><div class="generator-icon">'+icon(item.effect==='tap'?'cpu':item.effect==='income'?'server':'database',22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>LEVEL · '+level+' / '+item.maxLevel+'</span></div><button class="buy-button" data-core="'+item.id+'" '+(maxed||state.cores<cost?'disabled':'')+'><b>'+(maxed?'MAX':cost+' CORE')+'</b><small>'+(maxed?'DONE':'UPGRADE')+'</small></button></article>';
+  }).join('');
+}
+function renderAchievements() {
+  const unlocked = new Set(state.achievements || []);
+  $('#achievement-count').textContent = unlocked.size+' / '+ACHIEVEMENTS.length;
+  $('#achievement-list').innerHTML = ACHIEVEMENTS.map(item => '<article class="achievement-row '+(unlocked.has(item.id)?'unlocked':'')+'"><span class="achievement-mark">'+(unlocked.has(item.id)?'✓':'·')+'</span><div><strong>'+item.name+'</strong><small>'+item.description+'</small></div><span class="achievement-reward">+'+format(item.reward)+' TP</span></article>').join('');
+}
 function render() {
-  $('#points').textContent = format(state.points);
-  $('#rate').textContent = format(state.perSecond);
-  $('#per-tap').textContent = '+' + format(state.perClick * state.prestigeMultiplier * (1 + state.permanentClickLevel * .25));
-  $('#lifetime').textContent = format(state.lifetimePoints);
-  $('#taps').textContent = format(state.totalClicks);
-  renderGenerators($('#home-generators'), 3);
+  renderLive();
+  renderGenerators($('#home-generators'),3);
   renderGenerators($('#shop-generators'));
-  $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(state.points < state.upgradeCost ? 'disabled' : '')+'><b>'+format(state.upgradeCost)+'</b><small>UPGRADE</small></button>';
-  $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Reset current production for one Core and a permanent +25% multiplier.</p></div><button class="buy-button" id="prestige" '+(state.points < state.prestigeCost ? 'disabled' : '')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
-  $('#stats-grid').innerHTML = [['Lifetime points',format(state.lifetimePoints)],['Total taps',format(state.totalClicks)],['Points / second',format(state.perSecond)],['Generators',state.generatorCounts.reduce((a,b)=>a+b,0)],['Prestige',state.prestige],['Cores',state.cores],['Tap upgrades',state.upgradeLevel],['Daily streak',state.dailyStreak]].map(([k,v])=>'<div class="stat-card"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
-  const canClaim = !state.lastDailyClaim || Date.now() - state.lastDailyClaim >= 86400000;
-  $('#daily-card').innerHTML = '<div><span class="kicker">DAILY SUPPLY DROP</span><h3>Day '+Math.min(7,state.dailyStreak+1)+' reward</h3><p>Claim '+format(100 * Math.min(7,state.dailyStreak+1))+' Tech Points. Your streak resets after 48 hours away.</p></div><button class="buy-button" id="daily-claim" '+(!canClaim?'disabled':'')+'><b>'+ (canClaim?'CLAIM':'WAIT') +'</b><small>DAILY</small></button>';
-  document.querySelectorAll('[data-buy]').forEach(button => button.addEventListener('click', () => {
-    if (buyGenerator(state, Number(button.dataset.buy))) { render(); persist(); }
-    else toast('Not enough Tech Points');
-  }));
-  $('#buy-tap').addEventListener('click', () => { if (buyTapUpgrade(state)) { render(); persist(); } else toast('Not enough Tech Points'); });
-  $('#prestige').addEventListener('click', () => { if (prestige(state)) { render(); persist(); toast('Prestige complete · +1 Core'); } else toast('You need 1,000,000 Tech Points'); });
-  $('#daily-claim').addEventListener('click', () => {
-    const now = Date.now();
-    if (state.lastDailyClaim && now - state.lastDailyClaim < 86400000) return;
-    if (state.lastDailyClaim && now - state.lastDailyClaim > 172800000) state.dailyStreak = 0;
-    state.dailyStreak = Math.min(7, state.dailyStreak + 1);
-    const reward = 100 * state.dailyStreak;
-    state.points += reward; state.lifetimePoints += reward; state.lastDailyClaim = now;
-    render(); persist(); toast('+' + format(reward) + ' Tech Points claimed');
+  $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(state.points<state.upgradeCost?'disabled':'')+'><b>'+format(state.upgradeCost)+'</b><small>UPGRADE</small></button>';
+  $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Reset current production for one Core and a permanent +25% multiplier.</p></div><button class="buy-button" id="prestige" '+(state.points<state.prestigeCost?'disabled':'')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
+  renderCoreUpgrades();
+  $('#stats-grid').innerHTML = [['Lifetime points',format(state.lifetimePoints)],['Total taps',format(state.totalClicks)],['Points / second',format(state.perSecond)],['Generators',state.generatorCounts.reduce((a,b)=>a+b,0)],['Prestige',state.prestige],['Cores',state.cores],['Tap upgrades',state.upgradeLevel],['Achievements',(state.achievements||[]).length]].map(([k,v])=>'<div class="stat-card"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
+  const canClaim = !state.lastDailyClaim || Date.now()-state.lastDailyClaim>=86400000;
+  $('#daily-card').innerHTML = '<div><span class="kicker">DAILY SUPPLY DROP</span><h3>Day '+Math.min(7,state.dailyStreak+1)+' reward</h3><p>Claim '+format(100*Math.min(7,state.dailyStreak+1))+' Tech Points. Your streak resets after 48 hours away.</p></div><button class="buy-button" id="daily-claim" '+(!canClaim?'disabled':'')+'><b>'+(canClaim?'CLAIM':'WAIT')+'</b><small>DAILY</small></button>';
+  renderAchievements();
+}
+function renderLive() {
+  $('#points').textContent = format(state.points); $('#rate').textContent = format(state.perSecond);
+  $('#per-tap').textContent = '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25));
+  $('#lifetime').textContent = format(state.lifetimePoints); $('#taps').textContent = format(state.totalClicks);
+  document.querySelectorAll('[data-buy]').forEach(button => { const i=Number(button.dataset.buy); button.disabled=state.points<generatorCost(i,state.generatorCounts[i]||0,state); });
+  const tap=$('#buy-tap'); if(tap) tap.disabled=state.points<state.upgradeCost;
+  const prestigeButton=$('#prestige'); if(prestigeButton) prestigeButton.disabled=state.points<state.prestigeCost;
+  document.querySelectorAll('[data-core]').forEach(button => {
+    const item=CORE_UPGRADES.find(x=>x.id===button.dataset.core);
+    const key=item.effect==='tap'?'permanentClickLevel':item.effect==='income'?'permanentIncomeLevel':'permanentDiscountLevel';
+    button.disabled=(state[key]||0)>=item.maxLevel||state.cores<coreUpgradeCost(item,state[key]||0);
+  });
+  const daily=$('#daily-claim'); if(daily) daily.disabled=!!state.lastDailyClaim&&Date.now()-state.lastDailyClaim<86400000;
+}
+function bindActions() {
+  document.addEventListener('click', event => {
+    const buy = event.target.closest('[data-buy]');
+    if (buy) {
+      if (buyGenerator(state, Number(buy.dataset.buy))) { render(); persist(); }
+      else toast('Not enough Tech Points');
+      return;
+    }
+    const core = event.target.closest('[data-core]');
+    if (core) {
+      if (buyCoreUpgrade(state, core.dataset.core)) { render(); persist(); toast('Permanent upgrade installed'); }
+      else toast('Not enough Cores');
+      return;
+    }
+    if (event.target.closest('#buy-tap')) {
+      if (buyTapUpgrade(state)) { render(); persist(); } else toast('Not enough Tech Points');
+      return;
+    }
+    if (event.target.closest('#prestige')) {
+      if (prestige(state)) { render(); persist(); toast('Prestige complete · +1 Core'); }
+      else toast('You need 1,000,000 Tech Points');
+      return;
+    }
+    if (event.target.closest('#daily-claim')) {
+      const now = Date.now();
+      if (state.lastDailyClaim && now - state.lastDailyClaim < 86400000) return;
+      if (state.lastDailyClaim && now - state.lastDailyClaim > 172800000) state.dailyStreak = 0;
+      state.dailyStreak = Math.min(7, state.dailyStreak + 1);
+      const reward = 100 * state.dailyStreak;
+      state.points += reward; state.lifetimePoints += reward; state.lastDailyClaim = now;
+      render(); persist(); toast('+' + format(reward) + ' Tech Points claimed');
+    }
   });
 }
 function setPage(next) {
-  page = next;
-  document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.settings-screen').forEach(node => node.classList.add('hidden'));
+  document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.settings-screen').forEach(node=>node.classList.add('hidden'));
   $('.'+next+'-screen').classList.remove('hidden');
-  document.querySelectorAll('.nav-item').forEach(node => node.classList.toggle('active', node.dataset.page === next));
-  $('#screen').scrollTo({ top: 0, behavior: settings.reducedMotion ? 'instant' : 'smooth' });
+  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===next));
+  $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
 }
 function setupSettings() {
-  for (const [key,id] of [['reducedMotion','reduced-motion'],['particles','particles'],['haptics','haptics'],['compact','compact']]) {
-    const input = $('#'+id); input.checked = !!settings[key];
-    input.addEventListener('change', async () => { settings[key] = input.checked; await saveSettings(settings); render(); if (key === 'reducedMotion' || key === 'particles') drawStage(); });
+  for(const [key,id] of [['reducedMotion','reduced-motion'],['particles','particles'],['haptics','haptics'],['compact','compact']]){
+    const input=$('#'+id);input.checked=!!settings[key];
+    input.addEventListener('change',async()=>{settings[key]=input.checked;await saveSettings(settings);renderLive();if(key==='reducedMotion'||key==='particles')drawStage();});
   }
-  $('#reset-save').addEventListener('click', async () => {
-    if (!confirm('Reset all local Techy Clicker progress? This cannot be undone.')) return;
-    await resetDatabase(); location.reload();
-  });
+  $('#reset-save').addEventListener('click',async()=>{if(!confirm('Reset all local Techy Clicker progress? This cannot be undone.'))return;await resetDatabase();location.reload();});
 }
 async function setupStage() {
-  pixi = new Application();
-  await pixi.init({ backgroundAlpha: 0, antialias: true, resolution: Math.min(window.devicePixelRatio || 1, 2), autoDensity: true, resizeTo: $('#pixi-stage') });
-  $('#pixi-stage').appendChild(pixi.canvas);
-  pixi.canvas.setAttribute('aria-hidden','true');
-  drawStage();
-  pixi.ticker.add(() => { if (!settings.reducedMotion) ringRoot.rotation += 0.0008; });
+  pixi=new Application();
+  await pixi.init({backgroundAlpha:0,antialias:true,resolution:Math.min(window.devicePixelRatio||1,2),autoDensity:true,resizeTo:$('#pixi-stage')});
+  $('#pixi-stage').appendChild(pixi.canvas);pixi.canvas.setAttribute('aria-hidden','true');drawStage();
+  pixi.ticker.add(()=>{if(!settings.reducedMotion&&ringRoot)ringRoot.rotation+=0.0008;});
 }
-let stageRoot, ringRoot;
+let ringRoot;
 function drawStage() {
-  if (!pixi) return;
-  pixi.stage.removeChildren();
-  stageRoot = new Container(); ringRoot = new Container(); stageRoot.addChild(ringRoot); pixi.stage.addChild(stageRoot);
-  const w = Math.max(1, $('#pixi-stage').clientWidth), h = Math.max(1, $('#pixi-stage').clientHeight);
-  const cx = w/2, cy = h/2;
-  const ring = new Graphics().circle(cx,cy,Math.min(w,h)*.37).stroke({color:0x3a9d91,width:1.5,alpha:.45});
-  const inner = new Graphics().circle(cx,cy,Math.min(w,h)*.29).stroke({color:0x4ed2bf,width:1,alpha:.22});
-  const core = new Graphics().roundRect(cx-47,cy-47,94,94,22).fill({color:0x173a3a}).stroke({color:0x62d7c4,width:2,alpha:.9});
+  if(!pixi)return;
+  pixi.stage.removeChildren();ringRoot=new Container();pixi.stage.addChild(ringRoot);
+  const w=Math.max(1,$('#pixi-stage').clientWidth),h=Math.max(1,$('#pixi-stage').clientHeight),cx=w/2,cy=h/2;
+  const ring=new Graphics().circle(cx,cy,Math.min(w,h)*.37).stroke({color:0x3a9d91,width:1.5,alpha:.45});
+  const inner=new Graphics().circle(cx,cy,Math.min(w,h)*.29).stroke({color:0x4ed2bf,width:1,alpha:.22});
+  const core=new Graphics().roundRect(cx-47,cy-47,94,94,22).fill({color:0x173a3a}).stroke({color:0x62d7c4,width:2,alpha:.9});
   core.roundRect(cx-34,cy-34,68,68,15).stroke({color:0x8ce8d9,width:1,alpha:.4});
   core.moveTo(cx-16,cy).lineTo(cx+16,cy).stroke({color:0x8ce8d9,width:2});
   core.moveTo(cx,cy-16).lineTo(cx,cy+16).stroke({color:0x8ce8d9,width:2});
-  ringRoot.addChild(ring,inner); stageRoot.addChild(core);
-  if (settings.particles && !settings.reducedMotion) {
-    for (let i=0;i<18;i++) {
-      const a = i/18*Math.PI*2, r = Math.min(w,h)*(.39 + (i%3)*.035);
-      const dot = new Graphics().circle(cx+Math.cos(a)*r,cy+Math.sin(a)*r, i%4===0?2.5:1.4).fill({color:0x75dfcf,alpha:.48});
-      ringRoot.addChild(dot);
-    }
+  if(processorTexture){const sprite=new Sprite(processorTexture);sprite.anchor.set(0.5);sprite.position.set(cx,cy);sprite.width=100;sprite.height=100;ringRoot.addChild(ring,inner,sprite);}else{ringRoot.addChild(ring,inner,core);}
+  if(settings.particles&&!settings.reducedMotion)for(let i=0;i<18;i++){
+    const a=i/18*Math.PI*2,r=Math.min(w,h)*(.39+(i%3)*.035);
+    ringRoot.addChild(new Graphics().circle(cx+Math.cos(a)*r,cy+Math.sin(a)*r,i%4===0?2.5:1.4).fill({color:0x75dfcf,alpha:.48}));
   }
 }
 async function doTap() {
-  const earned = click(state); render(); persist();
-  const button = $('#tap-button'); button.classList.remove('pressed'); void button.offsetWidth; button.classList.add('pressed');
-  if (settings.haptics) { try { const { Haptics } = await import('@capacitor/haptics'); await Haptics.impact({ style: 'LIGHT' }); } catch {} }
-  toast('+'+format(earned)+' TP');
+  const before=new Set(state.achievements||[]),earned=click(state);
+  const unlocked=(state.achievements||[]).filter(id=>!before.has(id));
+  render();persist();
+  const button=$('#tap-button');button.classList.remove('pressed');void button.offsetWidth;button.classList.add('pressed');
+  if(settings.haptics){try{const {Haptics}=await import('@capacitor/haptics');await Haptics.impact({style:'LIGHT'});}catch{}}
+  toast(unlocked.length?unlocked.map(id=>ACHIEVEMENTS.find(a=>a.id===id)?.name).join(' · '):'+'+format(earned)+' TP');
 }
 async function boot() {
-  mountIcons();
-  settings = await loadSettings();
-  state = await loadSave();
+  mountIcons();settings=await loadSettings();state=await loadSave();state.version=2;
+  try{const pack=await loadVerifiedResources();if(pack?.['processor-core'])processorTexture=await Assets.load(pack['processor-core']);}catch(error){console.warn('Verified resource pack unavailable; using vector fallback.',error);}
+  state.generatorCounts=Array.from({length:GENERATORS.length},(_,i)=>Math.max(0,Number(state.generatorCounts?.[i])||0));
+  state.achievements=Array.isArray(state.achievements)?state.achievements:[];
+  state.permanentDiscountLevel=Number(state.permanentDiscountLevel)||0;
+  state.permanentClickLevel=Number(state.permanentClickLevel)||0;
+  state.permanentIncomeLevel=Number(state.permanentIncomeLevel)||0;
   recalculateRate(state);
-  const offline = applyOfflineProgress(state);
-  if (offline.earned > 0) toast('Welcome back · +'+format(offline.earned)+' offline TP');
-  await setupStage();
-  render(); setupSettings();
-  document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => setPage(button.dataset.page)));
-  document.querySelectorAll('[data-nav]').forEach(button => button.addEventListener('click', () => setPage(button.dataset.nav)));
-  $('#settings-shortcut').addEventListener('click', () => setPage('settings'));
-  $('#tap-button').addEventListener('click', doTap);
-  setInterval(() => { const now = performance.now(); tick(state,Math.min((now-lastFrame)/1000,1)); lastFrame=now; render(); }, 250);
-  saveTimer = setInterval(persist,10000);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); else { lastFrame=performance.now(); } });
-  window.addEventListener('resize', () => drawStage());
-  window.addEventListener('pagehide', () => { persist(); });
+  const offline=applyOfflineProgress(state);
+  if(offline.earned>0)toast('Welcome back · +'+format(offline.earned)+' offline TP');
+  await setupStage();render();bindActions();setupSettings();
+  document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
+  document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.nav)));
+  $('#settings-shortcut').addEventListener('click',()=>setPage('settings'));
+  $('#tap-button').addEventListener('click',doTap);
+  setInterval(()=>{const now=performance.now(),before=(state.achievements||[]).length;tick(state,Math.min((now-lastFrame)/1000,1));lastFrame=now;if((state.achievements||[]).length!==before){render();persist();}else renderLive();},250);
+  setInterval(persist,10000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();else lastFrame=performance.now();});
+  window.addEventListener('resize',drawStage);window.addEventListener('pagehide',persist);
 }
-boot().catch(error => { console.error(error); toast('Could not start local game engine'); });
+boot().catch(error=>{console.error(error);toast('Could not start local game engine');});

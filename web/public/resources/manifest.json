@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "packId": "techy-core",
+  "version": 1,
+  "assets": [
+    {"id":"processor-core","path":"processor-core.svg","mime":"image/svg+xml","sha256":"98949082c1e333c3def973855c7941d40523af7553a7aba28e17fcf47d1e2555"},
+    {"id":"signal-orbit","path":"signal-orbit.svg","mime":"image/svg+xml","sha256":"652bd679c22329e6ce713f1119b50dedbdffc8a3ccea68980f929bdfff10a30f"}
+  ]
+}

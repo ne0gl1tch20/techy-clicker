@@ -116,7 +116,7 @@ function bindActions() {
 function setPage(next) {
   document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.more-screen,.settings-screen').forEach(node=>node.classList.add('hidden'));
   $('.'+next+'-screen').classList.remove('hidden');
-  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===next));
+  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(next==='settings'?'more':next)));
   $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
 }
 function setDeveloperValue(id, value) {
@@ -159,13 +159,16 @@ async function setupWebPlaySync() {
     return;
   }
   try {
-    const hadController = Boolean(navigator.serviceWorker.controller);
+    let hadController = Boolean(navigator.serviceWorker.controller);
     webRegistration = await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL });
     await webRegistration.update();
     await refreshWebCacheStatus();
     navigator.serviceWorker.addEventListener('controllerchange', async () => {
       if (hadController) { await persist(); location.reload(); }
+      else hadController = true;
     });
+    window.addEventListener('focus', () => webRegistration?.update().catch(() => {}));
+    setInterval(() => webRegistration?.update().catch(() => {}), 5 * 60 * 1000);
     webRegistration.addEventListener('updatefound', () => {
       const worker = webRegistration.installing;
       worker?.addEventListener('statechange', () => {

@@ -1,4 +1,5 @@
 import { Application, Assets, Container, Graphics, Sprite } from 'pixi.js';
+import { Capacitor } from '@capacitor/core';
 import { GENERATORS, CORE_UPGRADES, ACHIEVEMENTS } from './data/game-data.js';
 import { loadSave, saveGame, loadSettings, saveSettings, resetDatabase } from './core/database.js';
 import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
@@ -6,6 +7,17 @@ import { icon, mountIcons } from './ui/icons.js';
 import './styles.css';
 
 const $ = selector => document.querySelector(selector);
+const BUILD_INFO = {
+  app: '0.2.0',
+  channel: import.meta.env.VITE_BUILD_CHANNEL || (import.meta.env.DEV ? 'debug' : 'web'),
+  id: import.meta.env.VITE_BUILD_ID || 'local',
+  commit: import.meta.env.VITE_COMMIT_SHA || 'local',
+  date: import.meta.env.VITE_BUILD_DATE || 'local build',
+  pixi: '8.14.3',
+  capacitor: '7.4.3',
+  database: 2
+};
+let webRegistration = null;
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, lastFrame = performance.now(), toastTimer;
 const format = value => {
   const n = Math.max(0, Number(value) || 0);
@@ -107,6 +119,64 @@ function setPage(next) {
   document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===next));
   $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
 }
+function setDeveloperValue(id, value) {
+  const node = $('#'+id);
+  if (node) node.textContent = String(value ?? 'Unavailable');
+}
+async function refreshWebCacheStatus() {
+  const node = $('#dev-cache-status');
+  if (!node) return;
+  if (Capacitor.isNativePlatform()) { node.textContent = 'Bundled in Android APK'; return; }
+  if (!('serviceWorker' in navigator)) { node.textContent = 'Service worker unsupported'; return; }
+  try {
+    const names = await caches.keys();
+    const active = names.filter(name => name.startsWith('techy-clicker-')).sort().at(-1);
+    node.textContent = active || 'Not cached yet';
+  } catch { node.textContent = 'Cache unavailable'; }
+}
+async function setupWebPlaySync() {
+  const debug = BUILD_INFO.channel === 'debug' || import.meta.env.DEV;
+  $('#developer-menu')?.classList.toggle('hidden', !debug);
+  if (debug) {
+    setDeveloperValue('dev-app-version', BUILD_INFO.app);
+    setDeveloperValue('dev-build-channel', BUILD_INFO.channel);
+    setDeveloperValue('dev-build-id', BUILD_INFO.id);
+    setDeveloperValue('dev-commit', BUILD_INFO.commit.slice(0, 12));
+    setDeveloperValue('dev-build-date', BUILD_INFO.date);
+    setDeveloperValue('dev-pixi-version', BUILD_INFO.pixi);
+    setDeveloperValue('dev-capacitor-version', BUILD_INFO.capacitor);
+    setDeveloperValue('dev-db-version', BUILD_INFO.database);
+    await refreshWebCacheStatus();
+    $('#check-web-update')?.addEventListener('click', async () => {
+      if (Capacitor.isNativePlatform()) { toast('Android updates come from a new APK build'); return; }
+      if (!webRegistration) { toast('Web update service is not active'); return; }
+      try { await webRegistration.update(); await refreshWebCacheStatus(); toast('Checked GitHub Pages for updates'); }
+      catch { toast('Could not check for a web update'); }
+    });
+  }
+  if (Capacitor.isNativePlatform() || import.meta.env.DEV || !('serviceWorker' in navigator)) {
+    await refreshWebCacheStatus();
+    return;
+  }
+  try {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    webRegistration = await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL });
+    await webRegistration.update();
+    await refreshWebCacheStatus();
+    navigator.serviceWorker.addEventListener('controllerchange', async () => {
+      if (hadController) { await persist(); location.reload(); }
+    });
+    webRegistration.addEventListener('updatefound', () => {
+      const worker = webRegistration.installing;
+      worker?.addEventListener('statechange', () => {
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) toast('Game update ready. Refreshing…');
+      });
+    });
+  } catch (error) {
+    console.warn('Web Play update service unavailable.', error);
+    await refreshWebCacheStatus();
+  }
+}
 function setupSettings() {
   for(const [key,id] of [['reducedMotion','reduced-motion'],['particles','particles'],['haptics','haptics'],['compact','compact']]){
     const input=$('#'+id);input.checked=!!settings[key];
@@ -172,7 +242,7 @@ async function boot() {
   recalculateRate(state);
   const offline=applyOfflineProgress(state);
   if(offline.earned>0)toast('Welcome back · +'+format(offline.earned)+' offline TP');
-  await setupStage();render();bindActions();setupSettings();
+  await setupStage();render();bindActions();setupSettings();await setupWebPlaySync();
   document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
   document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.nav)));
   $('#open-settings').addEventListener('click',()=>setPage('settings'));

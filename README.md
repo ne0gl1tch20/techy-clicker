@@ -18,8 +18,11 @@ A mobile-first incremental clicker built with **Capacitor + PixiJS**. The same g
 - **IndexedDB** stores local game progress and settings.
 - **GitHub Pages** hosts the browser build.
 - **GitHub Actions** tests and builds the web engine, publishes checked Web Play builds and creates Android debug APKs.
+- **Capacitor Updater** downloads authenticated Android HTML/CSS/JavaScript bundles from GitHub Pages. Native plugin changes still require a new APK.
 
-The app is offline-first. Browser builds check GitHub Pages for updates when the app starts, regains focus or reconnects to the internet. Updated web assets are cached for offline use. Android builds use bundled assets and receive updates through a new APK build.
+The app is offline-first. Browser builds check GitHub Pages for updates when the app starts, regains focus or reconnects to the internet. Android builds check a signed OTA manifest on startup, focus and reconnect, download an encrypted bundle, verify its signed checksum and queue it for the next app restart. The bundled app remains available offline. Native plugin, permission or Android code changes still require a new APK.
+
+See [web/OTA_UPDATES.md](web/OTA_UPDATES.md) for the one-time Termux key setup and publishing tutorial. The RSA private key stays on your device; only the public key is included in the native app.
 
 ## Development
 

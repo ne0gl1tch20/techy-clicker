@@ -192,6 +192,10 @@ async function checkNativeUpdate(showFeedback = false) {
     if (!manifest.version || !manifest.url || !manifest.checksum || !manifest.sessionKey) {
       throw new Error('Update manifest is incomplete');
     }
+    const bundleUrl = new URL(manifest.url);
+    if (bundleUrl.protocol !== 'https:' || bundleUrl.hostname !== 'ne0gl1tch20.github.io' || !bundleUrl.pathname.startsWith('/techy-clicker/ota/')) {
+      throw new Error('Update bundle URL is outside the trusted GitHub Pages location');
+    }
     if (nativeUpdateQueuedVersion === manifest.version) return false;
     const current = await CapacitorUpdater.current();
     const activeVersion = current?.version || 'builtin';
@@ -219,11 +223,6 @@ async function checkNativeUpdate(showFeedback = false) {
 }
 async function setupNativeUpdates() {
   if (!Capacitor.isNativePlatform()) return;
-  try {
-    await CapacitorUpdater.notifyAppReady();
-  } catch (error) {
-    console.warn('Could not confirm the current app bundle is ready.', error);
-  }
   const check = () => { if (navigator.onLine) checkNativeUpdate(false); };
   await checkNativeUpdate(false);
   window.addEventListener('focus', check);
@@ -370,7 +369,12 @@ async function boot() {
   recalculateRate(state);
   const offline=applyOfflineProgress(state);
   if(offline.earned>0)toast('Welcome back · +'+format(offline.earned)+' offline TP');
-  await setupStage();render();bindActions();setupSettings();await setupWebPlaySync();
+  await setupStage();render();bindActions();setupSettings();
+  if (Capacitor.isNativePlatform()) {
+    try { await CapacitorUpdater.notifyAppReady(); }
+    catch (error) { console.warn('Could not confirm the current app bundle is ready.', error); }
+  }
+  await setupWebPlaySync();
   document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
   document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.nav)));
   $('#open-settings').addEventListener('click',()=>setPage('settings'));

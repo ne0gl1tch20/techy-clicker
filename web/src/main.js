@@ -231,7 +231,11 @@ async function checkNativeUpdate(showFeedback = false) {
 async function setupNativeUpdates() {
   if (!Capacitor.isNativePlatform()) return;
   if (!Capacitor.isPluginAvailable('CapacitorUpdater')) {
-    console.warn('Native OTA is disabled for this launch because CapacitorUpdater is not registered.');
+    const nativePluginHeaders = (window.Capacitor?.PluginHeaders || []).map(plugin => plugin.name);
+    console.warn(
+      'Native OTA is disabled for this launch because CapacitorUpdater is not registered.',
+      { platform: Capacitor.getPlatform(), nativePluginHeaders }
+    );
     return;
   }
   const check = () => { if (navigator.onLine) checkNativeUpdate(false); };
@@ -376,13 +380,22 @@ async function clearStaleNativeServiceWorkers() {
   if (!Capacitor.isNativePlatform() || !('serviceWorker' in navigator)) return false;
   try {
     const registrations = await navigator.serviceWorker.getRegistrations();
-    if (!registrations.length) return false;
+    const hasController = Boolean(navigator.serviceWorker.controller);
+    const cacheNames = await caches.keys();
+    const appCaches = cacheNames.filter(name => name.startsWith('techy-clicker-'));
+    if (!registrations.length && !hasController && !appCaches.length) return false;
+
     await Promise.all(registrations.map(registration => registration.unregister()));
-    console.warn(`Removed ${registrations.length} stale service worker registration(s) from the native WebView. Reloading without service-worker control.`);
+    await Promise.all(appCaches.map(name => caches.delete(name)));
+
+    console.warn(
+      'Removed stale web service-worker state from the native WebView. ' +
+      `registrations=${registrations.length}, controller=${hasController}, caches=${appCaches.length}. Reloading before native plugin initialization.`
+    );
     location.reload();
     return true;
   } catch (error) {
-    console.warn('Could not inspect or clear native service-worker registrations.', error);
+    console.error('Native service-worker cleanup failed; plugin bridge injection may remain blocked.', error);
     return false;
   }
 }

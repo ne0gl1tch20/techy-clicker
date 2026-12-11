@@ -1,9 +1,20 @@
 package com.ne0gl1tch.techyclicker;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.OpenableColumns;
 import com.getcapacitor.BridgeActivity;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.UUID;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
     private static final String UPDATE_PREFS = "TechyClickerBundleUpdates";
@@ -11,12 +22,89 @@ public class MainActivity extends BridgeActivity {
     private static final String PREVIOUS_VERSION = "previousVersion";
     private static final String ACTIVE_VERSION = "activeVersion";
     private static final String ATTEMPTS = "installAttempts";
+    private static final String SHARE_PREFS = "TechyClickerSharedAudio";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         recoverInterruptedUpdate();
         registerPlugin(BundleUpdaterPlugin.class);
+        registerPlugin(SharedAudioPlugin.class);
         super.onCreate(savedInstanceState);
+        handleAudioShare(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleAudioShare(intent);
+    }
+
+    private void handleAudioShare(Intent intent) {
+        if (intent == null) return;
+        String action = intent.getAction();
+        if (!Intent.ACTION_SEND.equals(action) && !Intent.ACTION_SEND_MULTIPLE.equals(action)) return;
+        String type = intent.getType();
+        if (type == null || !type.startsWith("audio/")) return;
+        ArrayList<Uri> uris = new ArrayList<>();
+        if (Intent.ACTION_SEND.equals(action)) {
+            Uri uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (uri != null) uris.add(uri);
+        } else {
+            ArrayList<Uri> shared = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+            if (shared != null) uris.addAll(shared);
+        }
+        if (uris.isEmpty()) return;
+        JSONArray pending;
+        SharedPreferences prefs = getSharedPreferences(SHARE_PREFS, Context.MODE_PRIVATE);
+        try { pending = new JSONArray(prefs.getString("pending", "[]")); }
+        catch (Exception error) { pending = new JSONArray(); }
+        for (Uri uri : uris) {
+            try {
+                JSONObject item = copySharedAudio(uri, type);
+                if (item != null) pending.put(item);
+            } catch (Exception error) {
+                android.util.Log.w("TechyClicker", "Could not import shared audio URI", error);
+            }
+        }
+        prefs.edit().putString("pending", pending.toString()).apply();
+    }
+
+    private JSONObject copySharedAudio(Uri uri, String mime) throws Exception {
+        String name = "shared-audio-" + UUID.randomUUID();
+        try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int column = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (column >= 0) {
+                    String supplied = cursor.getString(column);
+                    if (supplied != null && !supplied.trim().isEmpty()) name = supplied.replaceAll("[\\\\/:*?\"<>|]", "_");
+                }
+            }
+        }
+        File directory = new File(getFilesDir(), "shared-audio");
+        if (!directory.exists() && !directory.mkdirs()) throw new IllegalStateException("Cannot create private audio folder.");
+        String extension = "";
+        int dot = name.lastIndexOf('.');
+        if (dot >= 0) extension = name.substring(dot);
+        File target = new File(directory, UUID.randomUUID() + extension);
+        long copied = 0;
+        try (InputStream input = getContentResolver().openInputStream(uri);
+             FileOutputStream output = new FileOutputStream(target)) {
+            if (input == null) throw new IllegalStateException("Shared audio file could not be opened.");
+            byte[] buffer = new byte[32768];
+            int count;
+            while ((count = input.read(buffer)) != -1) {
+                copied += count;
+                if (copied > 250L * 1024L * 1024L) throw new IllegalStateException("Shared audio file exceeds 250 MB.");
+                output.write(buffer, 0, count);
+            }
+        }
+        JSONObject item = new JSONObject();
+        item.put("path", target.getAbsolutePath());
+        item.put("name", name);
+        item.put("mime", mime);
+        item.put("size", copied);
+        return item;
     }
 
     private void recoverInterruptedUpdate() {

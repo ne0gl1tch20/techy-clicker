@@ -128,9 +128,9 @@ function bindActions() {
 }
 function setPage(next) {
   if (next === 'developer' && !$('#developer-menu')?.classList.contains('hidden')) renderDeveloperLogs();
-  document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.more-screen,.settings-screen,.developer-screen').forEach(node=>node.classList.add('hidden'));
+  document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen').forEach(node=>node.classList.add('hidden'));
   $('.'+next+'-screen').classList.remove('hidden');
-  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(next==='settings'?'more':next)));
+  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses'].includes(next)?'more':next)));
   $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
   // Recalculate Pixi only after Home is visible. Hidden screens report a 0x0 stage.
   if (next === 'home') requestAnimationFrame(() => {
@@ -274,6 +274,40 @@ async function setupNativeUpdates() {
   }
   // A low-frequency background safety check for long-running sessions.
   setInterval(() => check(), 10 * 60 * 1000);
+}
+
+
+async function refreshAboutVersions(){
+  const app=$('#about-app-version'),resource=$('#about-resource-version'),channel=$('#about-channel');
+  if(app)app.textContent='v'+BUILD_INFO.app;
+  if(channel)channel.textContent=Capacitor.isNativePlatform()?'ANDROID':'WEB';
+  if(resource){
+    if(Capacitor.isNativePlatform()&&Capacitor.isPluginAvailable('BundleUpdater')){
+      try{const status=await BundleUpdater.getStatus();resource.textContent=status.version&&status.version!=='builtin'?'v'+status.version:'Bundled with app';}
+      catch{resource.textContent='Unavailable';}
+    }else resource.textContent='Managed by browser cache';
+  }
+}
+async function checkApkUpdate(){
+  const output=$('#apk-update-status'),button=$('#check-apk-update'),download=$('#apk-download');
+  if(!output||button.disabled)return;
+  download?.classList.add('hidden');button.disabled=true;button.classList.add('is-checking');button.textContent='CHECKING…';output.textContent='Checking the app release channel…';
+  try{
+    if(!Capacitor.isNativePlatform()||!Capacitor.isPluginAvailable('BundleUpdater'))throw new Error('App updates are available only in the installed Android app.');
+    const info=await BundleUpdater.getAppInfo();
+    const channel=info.channel==='debug'?'debug':'stable';
+    const response=await fetch('https://api.github.com/repos/ne0gl1tch20/techy-clicker/releases/tags/'+channel+'-latest',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
+    if(response.status===404){output.textContent='No app release is published for the '+channel+' channel yet.';return;}
+    if(!response.ok)throw new Error('Release check returned HTTP '+response.status);
+    const release=await response.json();
+    const asset=(release.assets||[]).find(item=>/^techy-clicker-android-v\d+\.\d+\.\d+\.apk$/.test(item.name));
+    if(!asset){output.textContent='No compatible Android app package is attached to the '+channel+' release yet.';return;}
+    const match=asset.name.match(/v(\d+\.\d+\.\d+)\.apk$/),latest=match?.[1]||'';
+    if(compareVersions(latest,BUILD_INFO.app)<=0){output.textContent='You have the latest app version · v'+BUILD_INFO.app;return;}
+    output.textContent='App update available · v'+latest+' (installed v'+BUILD_INFO.app+').';
+    download.href=asset.browser_download_url;download.textContent='DOWNLOAD v'+latest;download.classList.remove('hidden');
+  }catch(error){output.textContent='Could not check app updates · '+(error.message||String(error));console.warn('App update check failed.',error);}
+  finally{button.disabled=false;button.classList.remove('is-checking');button.textContent='CHECK FOR APP UPDATES';}
 }
 
 async function refreshWebCacheStatus() {
@@ -511,6 +545,16 @@ async function boot() {
   document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
   document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.nav)));
   $('#open-settings').addEventListener('click',()=>setPage('settings'));
+  $('#open-about')?.addEventListener('click',async()=>{setPage('about');await refreshAboutVersions();});
+  $('#open-licenses')?.addEventListener('click',()=>setPage('licenses'));
+  $('#check-apk-update')?.addEventListener('click',checkApkUpdate);
+  $('#check-resource-update')?.addEventListener('click',async()=>{
+    const output=$('#resource-update-status'),button=$('#check-resource-update');
+    if(button.disabled)return;
+    button.disabled=true;button.classList.add('is-checking');button.textContent='CHECKING…';
+    try{await checkBundleUpdate(true,message=>{output.textContent=message;});await refreshAboutVersions();}
+    finally{button.disabled=false;button.classList.remove('is-checking');button.textContent='CHECK FOR RESOURCE UPDATES';}
+  });
   $('#open-developer')?.addEventListener('click',()=>setPage('developer'));
   $('#clear-dev-logs')?.addEventListener('click',()=>{devLogs.length=0;renderDeveloperLogs();});
   const tapButton = $('#tap-button');

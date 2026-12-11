@@ -8,6 +8,22 @@
     <title>Techy Clicker</title>
   </head>
   <body>
+    <div id="startup-cover" class="startup-cover" role="status" aria-live="polite">
+      <div class="startup-mark">T</div><div class="startup-title">TECHY CLICKER</div>
+      <div class="startup-spinner"></div><p id="startup-status">Preparing your game…</p>
+    </div>
+    <section id="resource-update-dialog" class="resource-update-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="resource-update-title" aria-hidden="true">
+      <div class="resource-update-card">
+        <span class="kicker">GAME UPDATE</span><h2 id="resource-update-title">Update available</h2>
+        <p id="resource-update-detail">A new game update is ready.</p>
+        <div id="resource-update-progress-wrap" class="resource-update-progress-wrap hidden">
+          <div class="resource-update-progress-head"><strong id="resource-update-progress-label">DOWNLOADING</strong><span>LIVE</span></div>
+          <div id="resource-update-progress" class="resource-update-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="resource-update-fill"></span></div>
+        </div>
+        <p id="resource-update-detail-line" class="resource-update-detail-line">Ready to download</p>
+        <div class="resource-update-actions"><button id="resource-update-download" class="buy-button">DOWNLOAD UPDATE</button><button id="resource-update-later" class="text-button">NOT NOW</button><button id="resource-update-close" class="text-button hidden">CLOSE</button></div>
+      </div>
+    </section>
     <div id="app">
       <header class="topbar">
         <div class="brand"><span class="brand-mark">T</span><div><strong>TECHY CLICKER</strong><small>INCREMENTAL SYSTEMS</small></div></div>

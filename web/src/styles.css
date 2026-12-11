@@ -318,3 +318,8 @@ button:focus-visible, input:focus-visible {
 .launcher-banners button,.launcher-slots button{flex:1;font:10px 'DM Mono',monospace}.launcher-id-note{margin:17px 0}.launcher-start{width:100%;min-height:49px;font-weight:800;letter-spacing:.6px}
 .launcher-debug{margin-top:18px;padding:12px;border:1px solid rgba(116,216,198,.2);border-radius:12px;background:#090e12}.launcher-debug-heading{display:flex;justify-content:space-between;margin-bottom:8px;font:10px 'DM Mono',monospace;color:var(--mint)}.launcher-debug #launcher-live-logs{max-height:130px;overflow:auto;font:10px/1.7 'DM Mono',monospace;color:#a9c0c9}.launcher-log-line{overflow-wrap:anywhere}
 @media(max-height:760px){.launcher-card{padding:18px}.launcher-brand{margin-bottom:14px}.launcher-choice-group{margin-top:12px}}
+
+.resource-update-debug{margin-top:14px;padding:11px;border:1px solid rgba(116,216,198,.2);border-radius:10px;background:#090e12;text-align:left}
+.resource-update-debug-title{display:flex;justify-content:space-between;margin-bottom:7px;font:10px 'DM Mono',monospace;color:var(--mint)}
+.resource-update-debug-title span{color:var(--muted)}
+#resource-update-debug-logs{max-height:112px;overflow:auto;font:9px/1.7 'DM Mono',monospace;color:#a9c0c9;overflow-wrap:anywhere}

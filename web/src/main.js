@@ -364,7 +364,7 @@ function setDeveloperValue(id, value) {
   if (node) node.textContent = String(value ?? 'Unavailable');
 }
 
-async function checkBundleUpdate(showFeedback = false, onProgress = () => {}) {
+async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, autoAccept = false) {
   const progress = message => { try { onProgress(message); } catch {} };
   if (!Capacitor.isNativePlatform()) { progress('Native updater is not available in this browser.'); return false; }
   progress('Checking connection…');
@@ -408,7 +408,8 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}) {
       if (showFeedback) toast('You already have the latest game build');
       return false;
     }
-    const accepted = await showResourceUpdateDialog(manifest, progress);
+    const accepted = autoAccept ? true : await showResourceUpdateDialog(manifest, progress);
+    if (autoAccept) progress('Initial setup confirmed · starting required resource download…');
     if (!accepted) {
       progress('Update available · v' + manifest.version);
       return false;
@@ -571,7 +572,7 @@ function closeResourceUpdateDialog() {
   $('#resource-update-close')?.classList.add('hidden');
   $('#resource-update-progress-wrap')?.classList.add('hidden');
 }
-async function setupNativeUpdates() {
+async function setupNativeUpdates(initialDownloadConfirmed = false) {
   if (!Capacitor.isNativePlatform()) { hideStartupCover(); return; }
   if (!Capacitor.isPluginAvailable('BundleUpdater')) {
     hideStartupCover();
@@ -595,7 +596,7 @@ async function setupNativeUpdates() {
   };
 
   // Check on every cold app launch while the startup cover is visible.
-  await checkBundleUpdate(false, message => { setStartupStatus(message); emitLauncherLog('UPDATE', message); });
+  await checkBundleUpdate(false, message => { setStartupStatus(message); emitLauncherLog('UPDATE', message); }, initialDownloadConfirmed);
   hideStartupCover();
   // Check again when the app returns from the launcher or another app.
   window.addEventListener('focus', () => check());
@@ -870,7 +871,7 @@ async function clearStaleNativeServiceWorkers() {
 
 async function boot() {
   if (await clearStaleNativeServiceWorkers()) return;
-  await runFirstLaunchSetup();
+  const firstLaunchConfirmed = await runFirstLaunchSetup();
   setupResourceDebugLogs();
   installDeveloperLogging();
   mountIcons();settings=await loadSettings();state=await loadSave();state.version=4;
@@ -923,7 +924,7 @@ async function boot() {
     try { await BundleUpdater.markReady(); }
     catch (error) { console.warn('Could not confirm the current web bundle is ready.', error); }
   }
-  await setupNativeUpdates();
+  await setupNativeUpdates(firstLaunchConfirmed);
   setInterval(()=>{const now=performance.now(),before=(state.achievements||[]).length;tick(state,Math.min((now-lastFrame)/1000,1));lastFrame=now;if((state.achievements||[]).length!==before){render();persist();}else renderLive();},250);
   setInterval(persist,10000);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();else lastFrame=performance.now();});

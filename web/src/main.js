@@ -1,5 +1,6 @@
 import { Application, Assets, Container, Graphics, Sprite } from 'pixi.js';
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { App } from '@capacitor/app';
 const BundleUpdater = registerPlugin('BundleUpdater');
 import { GENERATORS, CORE_UPGRADES, ACHIEVEMENTS } from './data/game-data.js';
 import { loadSave, saveGame, loadSettings, saveSettings, resetDatabase } from './core/database.js';
@@ -246,12 +247,33 @@ async function setupNativeUpdates() {
   }
   try { await BundleUpdater.markReady(); }
   catch (error) { console.warn('Could not confirm the active web bundle.', error); }
-  const check = () => { if (navigator.onLine) checkBundleUpdate(false); };
-  await checkBundleUpdate(false);
-  window.addEventListener('focus', check);
-  window.addEventListener('online', check);
+
+  // Coalesce focus, visibility and Android resume events into one request.
+  // This prevents a single app-resume from launching several competing downloads.
+  let activeCheck = null;
+  let lastCheckAt = 0;
+  const check = ({ force = false } = {}) => {
+    if (!navigator.onLine) return Promise.resolve(false);
+    if (activeCheck) return activeCheck;
+    if (!force && Date.now() - lastCheckAt < 15000) return Promise.resolve(false);
+    lastCheckAt = Date.now();
+    activeCheck = checkBundleUpdate(false).finally(() => { activeCheck = null; });
+    return activeCheck;
+  };
+
+  // Check on every cold app launch.
+  await check({ force: true });
+  // Check again when the app returns from the launcher or another app.
+  window.addEventListener('focus', () => check());
+  window.addEventListener('online', () => check());
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-  setInterval(check, 10 * 60 * 1000);
+  try {
+    await App.addListener('appStateChange', ({ isActive }) => { if (isActive) check(); });
+  } catch (error) {
+    console.warn('Native app-resume update listener unavailable; using WebView focus events.', error);
+  }
+  // A low-frequency background safety check for long-running sessions.
+  setInterval(() => check(), 10 * 60 * 1000);
 }
 
 async function refreshWebCacheStatus() {
@@ -310,43 +332,24 @@ async function setupWebPlaySync() {
         console.warn('OTA manifest test failed.', error);
       }
     });
-    const runVisibleUpdateCheck = async (button, output, native = true) => {
-      if (!button || button.disabled) return;
+    $('#ota-test-install')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      const output = $('#ota-test-status');
+      if (button.disabled) return;
       const originalLabel = button.textContent;
       button.disabled = true;
       button.classList.add('is-checking');
       button.setAttribute('aria-busy', 'true');
       button.textContent = 'CHECKING…';
-      if (output) output.textContent = 'Starting update check…';
       try {
-        if (native) {
-          await checkBundleUpdate(true, message => { if (output) output.textContent = message; });
-        } else if (!webRegistration) {
-          if (output) output.textContent = 'Web update service is not active.';
-          toast('Web update service is not active');
-        } else {
-          if (output) output.textContent = 'Checking GitHub Pages for a new web build…';
-          await webRegistration.update();
-          await refreshWebCacheStatus();
-          if (output) output.textContent = 'Check complete · browser update status refreshed.';
-          toast('Checked GitHub Pages for updates');
-        }
-        if (native) await refreshWebCacheStatus();
-      } catch (error) {
-        if (output) output.textContent = 'Check failed · ' + (error.message || String(error));
-        console.warn('Update check failed.', error);
+        await checkBundleUpdate(true, message => { output.textContent = message; });
+        await refreshWebCacheStatus();
       } finally {
         button.disabled = false;
         button.classList.remove('is-checking');
         button.removeAttribute('aria-busy');
         button.textContent = originalLabel;
       }
-    };
-    $('#ota-test-install')?.addEventListener('click', event => {
-      runVisibleUpdateCheck(event.currentTarget, $('#ota-test-status'), true);
-    });
-    $('#check-web-update')?.addEventListener('click', event => {
-      runVisibleUpdateCheck(event.currentTarget, $('#update-check-status'), Capacitor.isNativePlatform());
     });
   }
   if (Capacitor.isNativePlatform() || import.meta.env.DEV || !('serviceWorker' in navigator)) {

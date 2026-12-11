@@ -122,6 +122,16 @@ test('Android APK build uses the bootstrap entrypoint instead of the full game e
 });
 
 
+test('main entrypoint imports registerPlugin before registering BundleUpdater', () => {
+  assert.match(main, /import \{ Capacitor, registerPlugin \} from ['"]@capacitor\/core['"]/);
+  assert.match(main, /const BundleUpdater = registerPlugin\('BundleUpdater'\)/);
+});
+
+test('native profile restore has a timeout so first-time setup cannot hang', () => {
+  assert.match(launcher, /Promise\.race\(\[/);
+  assert.match(launcher, /setTimeout\(\(\) => resolve\(null\), 1500\)/);
+});
+
 test('main HTML profile is persisted natively and restored before game setup', async () => {
   const native = await readFile(new URL('../native/android/SharedAudioPlugin.java', import.meta.url), 'utf8');
   assert.match(launcher, /await restoreNativeLauncherProfile\(\)/);

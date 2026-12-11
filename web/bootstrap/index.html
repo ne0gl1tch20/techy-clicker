@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101418">
+  <title>Techy Clicker Launcher</title>
+</head>
+<body>
+  <main class="launcher-shell">
+    <header class="brand"><span class="brand-mark">T</span><div><b>TECHY CLICKER</b><small>GAME LAUNCHER</small></div></header>
+    <section id="profile-step" class="panel">
+      <span class="eyebrow">FIRST-TIME SETUP</span>
+      <h1>Create your player profile</h1>
+      <p class="muted">Your profile and account ID stay on this device. Choose a save slot before the game resources are installed.</p>
+      <label>DISPLAY NAME<input id="display-name" maxlength="24" placeholder="Your player name" autocomplete="nickname"></label>
+      <div id="profile-preview" class="preview" data-banner="aurora"><span id="preview-avatar">◈</span><b id="preview-name">New Player</b><small id="account-id"></small></div>
+      <div class="choice"><b>AVATAR</b><div id="avatars"><button class="selected" data-avatar="◈">◈</button><button data-avatar="✦">✦</button><button data-avatar="⬡">⬡</button><button data-avatar="⚡">⚡</button></div></div>
+      <div class="choice"><b>PROFILE BANNER</b><div id="banners"><button class="selected" data-banner="aurora">AURORA</button><button data-banner="nebula">NEBULA</button><button data-banner="circuit">CIRCUIT</button></div></div>
+      <div class="choice"><b>SAVE SLOT</b><div id="slots"><button class="selected" data-slot="slot-1">SLOT 1</button><button data-slot="slot-2">SLOT 2</button><button data-slot="slot-3">SLOT 3</button></div></div>
+      <button id="start-download" class="primary">START DOWNLOAD</button>
+    </section>
+    <section id="download-step" class="panel hidden">
+      <span class="eyebrow">RESOURCE INSTALLATION</span><h1 id="download-title">Preparing your game</h1>
+      <p id="download-message" class="muted">Your profile is saved. Game resources will be downloaded and verified before launch.</p>
+      <div class="progress"><span id="progress-fill"></span></div><div id="progress-label">Waiting for confirmation</div>
+      <button id="retry-download" class="primary">START DOWNLOAD</button>
+      <button id="edit-profile" class="secondary">EDIT PROFILE</button>
+    </section>
+    <button id="import-blocked" class="secondary import-blocked">IMPORT BACKGROUND MUSIC</button>
+    <section id="debug-panel" class="panel hidden"><div class="debug-head"><b>LIVE BOOT LOGS</b><span>DEBUG</span></div><pre id="logs"></pre><div class="debug-actions"><button id="copy-logs">COPY LOGS</button><button id="export-logs">EXPORT LOGS</button></div></section>
+    <section id="error-panel" class="panel hidden"><b class="error-title">DOWNLOAD NOT COMPLETED</b><p id="error-message" class="muted"></p><button id="error-retry" class="primary">RETRY DOWNLOAD</button></section>
+  </main>
+  <dialog id="music-blocked-dialog"><h2>Background Music</h2><b>Import unavailable</b><p>Background music importing is unavailable during the initial setup. Please wait until the game has finished downloading and installing its required resources.</p><form method="dialog"><button class="primary">OK</button></form></dialog>
+  <script type="module" src="./bootstrap.js"></script>
+</body>
+</html>

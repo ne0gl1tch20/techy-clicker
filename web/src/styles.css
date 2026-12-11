@@ -239,3 +239,13 @@ button:focus-visible, input:focus-visible {
 .resource-update-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
 .resource-update-actions .buy-button{flex:1;min-height:44px}
 .resource-update-actions .text-button{padding:12px}
+
+
+/* Clear update states and animated download/install indicator */
+.resource-update-progress-head{align-items:center}
+.resource-update-live{display:inline-flex;align-items:center;gap:7px;color:var(--mint);font-weight:700}
+.resource-update-spinner{width:13px;height:13px;display:inline-block;border:2px solid rgba(139,230,210,.28);border-top-color:var(--mint);border-right-color:var(--mint);border-radius:50%;animation:update-spin .68s linear infinite}
+.resource-update-fill.is-indeterminate{width:34%!important;animation:update-progress-sweep 1.15s ease-in-out infinite alternate}
+@keyframes update-progress-sweep{from{transform:translateX(0)}to{transform:translateX(195%)}}
+.resource-update-progress-head strong{letter-spacing:.7px}
+@media(prefers-reduced-motion:reduce){.resource-update-spinner{animation-duration:1.8s}.resource-update-fill.is-indeterminate{animation:none;width:35%!important}}

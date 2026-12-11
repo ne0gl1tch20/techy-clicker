@@ -2,7 +2,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import {
   listSaveSlots, createSaveSlot, renameSaveSlot, setActiveSaveSlot,
   duplicateSaveSlot, deleteSaveSlot, exportSaveSlot, importSaveSlot,
-  getActiveSaveSlotId, db, getMusicTracks, saveMusicTrack, deleteMusicTrack
+  getActiveSaveSlotId, db, getMusicTracks, saveMusicTrack, deleteMusicTrack, getMusicPlaylists, saveMusicPlaylist, deleteMusicPlaylist
 } from './database.js';
 
 const SharedAudio = registerPlugin('SharedAudio');
@@ -19,6 +19,11 @@ let musicVolume = 0.65;
 let sfxVolume = 0.8;
 let fadeTimer = null;
 let backgroundMute = true;
+let playlists = [];
+let activePlaylistId = null;
+let focusListener = null;
+let resumeAfterFocus = false;
+let focusReady = false;
 let setupDone = false;
 
 function safeText(value) { return String(value ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -35,10 +40,143 @@ function fadeTo(target, duration = 450) {
   }, 25);
 }
 function activeTrack() { return tracks.find(track => track.id === activeTrackId) || null; }
+function activePlaylist() { return playlists.find(item => item.id === activePlaylistId) || playlists[0] || null; }
+function playlistTracks() {
+  const playlist = activePlaylist();
+  const ids = playlist?.trackIds || [];
+  return ids.map(id => tracks.find(track => track.id === id)).filter(Boolean);
+}
+async function ensurePlaylists() {
+  playlists = await getMusicPlaylists();
+  if (!playlists.length) {
+    const id = 'playlist-' + crypto.randomUUID();
+    playlists = [{ id, name: 'My Playlist', trackIds: tracks.map(track => track.id), createdAt: Date.now(), updatedAt: Date.now() }];
+    await saveMusicPlaylist(playlists[0]);
+  } else {
+    const known = new Set(tracks.map(track => track.id));
+    for (const playlist of playlists) {
+      playlist.trackIds = (playlist.trackIds || []).filter(id => known.has(id));
+      await saveMusicPlaylist(playlist);
+    }
+  }
+  activePlaylistId = playlists.some(item => item.id === activePlaylistId) ? activePlaylistId : playlists[0].id;
+}
+async function addTracksToActivePlaylist(ids) {
+  const playlist = activePlaylist();
+  if (!playlist) return;
+  const existing = new Set(playlist.trackIds || []);
+  for (const id of ids) if (!existing.has(id)) playlist.trackIds.push(id);
+  playlist.updatedAt = Date.now();
+  await saveMusicPlaylist(playlist);
+}
+function parseEmbeddedTags(buffer, fileName = '') {
+  const bytes = new Uint8Array(buffer), view = new DataView(buffer);
+  const decoder = new TextDecoder('utf-8');
+  const result = {};
+  const clean = value => String(value || '').replace(/\\0/g, '').trim();
+  const readText = (start, end) => clean(decoder.decode(bytes.slice(start, end)));
+  // ID3v2 tags (MP3)
+  if (bytes.length > 10 && String.fromCharCode(...bytes.slice(0,3)) === 'ID3') {
+    const size = ((bytes[6]&127)<<21)|((bytes[7]&127)<<14)|((bytes[8]&127)<<7)|(bytes[9]&127);
+    let offset = 10, limit = Math.min(bytes.length, 10 + size);
+    while (offset + 10 <= limit) {
+      const id = String.fromCharCode(...bytes.slice(offset, offset+4));
+      const length = view.getUint32(offset+4);
+      if (!id.trim() || length <= 0 || offset + 10 + length > limit) break;
+      const data = bytes.slice(offset+10, offset+10+length);
+      if (id === 'TIT2' || id === 'TPE1' || id === 'TALB') {
+        const encoding = data[0], body = data.slice(1);
+        let text;
+        try { text = encoding === 0 || encoding === 3 ? new TextDecoder(encoding === 0 ? 'iso-8859-1' : 'utf-8').decode(body) : new TextDecoder('utf-16').decode(body); } catch { text = ''; }
+        result[id === 'TIT2' ? 'title' : id === 'TPE1' ? 'artist' : 'album'] = clean(text);
+      }
+      offset += 10 + length;
+    }
+  }
+  // FLAC Vorbis comments
+  if (bytes.length > 8 && String.fromCharCode(...bytes.slice(0,4)) === 'fLaC') {
+    let offset = 4;
+    while (offset + 4 <= bytes.length) {
+      const header = bytes[offset], length = ((bytes[offset+1]<<16)|(bytes[offset+2]<<8)|bytes[offset+3]);
+      const type = header & 127, start = offset + 4, end = Math.min(bytes.length, start + length);
+      if (type === 4 && start + 8 < end) {
+        let p = start, vendor = view.getUint32(p,true); p += 4 + vendor;
+        const count = view.getUint32(p,true); p += 4;
+        for (let n=0; n<count && p+4<=end; n++) {
+          const size = view.getUint32(p,true); p += 4;
+          const pair = readText(p, Math.min(end,p+size)); p += size;
+          const split = pair.indexOf('=');
+          if (split > 0) { const key=pair.slice(0,split).toLowerCase(), value=pair.slice(split+1); if(['title','artist','album'].includes(key))result[key]=value; }
+        }
+        break;
+      }
+      offset = end;
+      if (header & 128) break;
+    }
+  }
+  // WAV INFO tags
+  if (bytes.length > 44 && String.fromCharCode(...bytes.slice(0,4)) === 'RIFF') {
+    for (let p=12; p+8<bytes.length;) {
+      const id=String.fromCharCode(...bytes.slice(p,p+4)), size=view.getUint32(p+4,true), start=p+8, end=Math.min(bytes.length,start+size);
+      if (id==='LIST' && readText(start,start+4)==='INFO') {
+        for(let q=start+4;q+8<end;){const key=String.fromCharCode(...bytes.slice(q,q+4)),len=view.getUint32(q+4,true),val=readText(q+8,Math.min(end,q+8+len));if(key==='INAM')result.title=val;if(key==='IART')result.artist=val;q+=8+len+(len%2);}
+      }
+      p=start+size+(size%2);
+    }
+  }
+  // OGG Vorbis comments
+  if (bytes.length > 32) {
+    const raw = readText(0, Math.min(bytes.length, 1024*1024));
+    for (const key of ['TITLE','ARTIST','ALBUM']) {
+      const match = raw.match(new RegExp(key+'=([^\\0\\n\\r]+)','i'));
+      if (match && !result[key.toLowerCase()]) result[key.toLowerCase()] = match[1];
+    }
+  }
+  // MP4/M4A metadata atoms: decode the common ©nam, ©ART and ©alb data fields.
+  if (bytes.length > 16 && String.fromCharCode(...bytes.slice(4,8)) === 'ftyp') {
+    const raw = readText(0, bytes.length);
+    for (const [atom,key] of [['©nam','title'],['©ART','artist'],['©alb','album']]) {
+      const index = raw.indexOf(atom);
+      if (index >= 0) { const marker = raw.indexOf('data', index); if(marker>=0 && marker+16<raw.length) result[key]=clean(raw.slice(marker+16,marker+512).split('\\0')[0]); }
+    }
+  }
+  const base = String(fileName).replace(/\\.[^.]+$/,'');
+  return { title: clean(result.title) || base, artist: clean(result.artist), album: clean(result.album) };
+}
+async function readTrackMetadata(file) {
+  try { return parseEmbeddedTags(await file.arrayBuffer(), file.name); }
+  catch { return { title: String(file.name || 'Untitled').replace(/\\.[^.]+$/,''), artist: '', album: '' }; }
+}
+async function setupAudioFocus() {
+  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) return;
+  try {
+    focusListener = await SharedAudio.addListener('audioFocusChanged', event => {
+      if (event.change === 'duck') { if (!audio.paused) audio.volume = Math.min(audio.volume, musicVolume * 0.22); }
+      else if (event.change === 'transient-loss' || event.change === 'loss') {
+        resumeAfterFocus = !audio.paused;
+        if (resumeAfterFocus) { fadeTo(0, 120); setTimeout(() => audio.pause(), 140); }
+        if (event.change === 'loss') resumeAfterFocus = false;
+      } else if (event.change === 'gain') {
+        if (resumeAfterFocus) { resumeAfterFocus = false; audio.play().then(() => fadeTo(musicVolume, 350)).catch(() => {}); }
+        else if (!audio.paused) fadeTo(musicVolume, 250);
+      }
+    });
+  } catch {}
+}
+async function requestMusicFocus() {
+  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) return true;
+  try { const result = await SharedAudio.requestAudioFocus(); focusReady = !!result.granted; return focusReady; }
+  catch { return true; }
+}
+async function releaseMusicFocus() {
+  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) return;
+  try { await SharedAudio.abandonAudioFocus(); } catch {}
+}
+
 function renderTracks() {
   const list = $('#music-track-list');
   if (!list) return;
-  list.innerHTML = tracks.map((track, index) => `<div class="music-track ${track.id === activeTrackId ? 'is-active' : ''}" data-track="${safeText(track.id)}"><button class="music-track-play" data-play-track="${safeText(track.id)}" aria-label="Play ${safeText(track.name)}">${track.id === activeTrackId && !audio.paused ? 'Ⅱ' : '▶'}</button><span class="music-track-meta"><b>${safeText(track.name)}</b><small>${safeText(track.type || 'Audio')} · ${track.duration ? Math.floor(track.duration / 60) + ':' + String(Math.floor(track.duration % 60)).padStart(2,'0') : 'Duration unknown'}</small></span><button class="music-track-up" data-move-up="${safeText(track.id)}" ${index===0?'disabled':''}>↑</button><button class="music-track-down" data-move-down="${safeText(track.id)}" ${index===tracks.length-1?'disabled':''}>↓</button><button data-remove-track="${safeText(track.id)}" aria-label="Remove track">×</button></div>`).join('') || '<p class="about-description">Your playlist is empty. Import a local audio file to begin.</p>';
+  const visibleTracks = playlistTracks();\n  list.innerHTML = visibleTracks.map((track, index) => `<div class="music-track ${track.id === activeTrackId ? 'is-active' : ''}" data-track="${safeText(track.id)}"><button class="music-track-play" data-play-track="${safeText(track.id)}" aria-label="Play ${safeText(track.name)}">${track.id === activeTrackId && !audio.paused ? 'Ⅱ' : '▶'}</button><span class="music-track-meta"><b>${safeText(track.title || track.name)}</b><small>${safeText(track.artist || track.type || 'Audio')}${track.album ? ' · '+safeText(track.album) : ''} · ${track.duration ? Math.floor(track.duration / 60) + ':' + String(Math.floor(track.duration % 60)).padStart(2,'0') : 'Duration unknown'}</small></span><button class="music-track-up" data-move-up="${safeText(track.id)}" ${index===0?'disabled':''}>↑</button><button class="music-track-down" data-move-down="${safeText(track.id)}" ${index===tracks.length-1?'disabled':''}>↓</button><button data-remove-track="${safeText(track.id)}" aria-label="Remove track">×</button></div>`).join('') || '<p class="about-description">Your playlist is empty. Import a local audio file to begin.</p>';
   const current = activeTrack();
   $('#music-now-playing').textContent = current ? current.name : 'Nothing playing';
   $('#music-repeat').textContent = 'REPEAT · ' + repeatMode.toUpperCase();
@@ -71,7 +209,7 @@ async function playTrack(id, resume = false) {
   const track = tracks.find(item => item.id === id);
   if (!track) return;
   const previous = activeTrack();
-  if (previous?.id === id && !audio.paused) { audio.pause(); renderTracks(); saveMusicPrefs(); return; }
+  if (previous?.id === id && !audio.paused) { audio.pause(); await releaseMusicFocus(); renderTracks(); saveMusicPrefs(); return; }
   fadeTo(0, 160);
   setTimeout(() => {
     if (audio.src.startsWith('blob:')) URL.revokeObjectURL(audio.src);
@@ -92,7 +230,7 @@ function nextTrack() {
   const index = tracks.findIndex(track => track.id === activeTrackId);
   const next = shuffle ? tracks[Math.floor(Math.random() * tracks.length)] : tracks[(index + 1) % tracks.length];
   if (repeatMode === 'one' && !shuffle) { audio.currentTime = 0; audio.play(); return; }
-  if (index === tracks.length - 1 && repeatMode === 'off' && !shuffle) { audio.pause(); return; }
+  if (index === queue.length - 1 && repeatMode === 'off' && !shuffle) { audio.pause(); return; }
   playTrack(next.id);
 }
 function downloadText(name, content) {
@@ -155,7 +293,7 @@ export async function setupExtraManagers({ persist, setPage }) {
   $('#open-save-slots')?.addEventListener('click',async()=>{await renderSaveSlots();setPage('slots');});
   $('#open-music-studio')?.addEventListener('click',()=>setPage('music'));
   bindSlotActions(persist,()=>location.reload());
-  $('#music-import')?.addEventListener('change',async event=>{
+  $('#music-playlist-create')?.addEventListener('click', async()=>{const name=prompt('Name your playlist:','New Playlist');if(!name?.trim())return;const item={id:'playlist-'+crypto.randomUUID(),name:name.trim().slice(0,40),trackIds:[],createdAt:Date.now(),updatedAt:Date.now()};playlists.push(item);await saveMusicPlaylist(item);activePlaylistId=item.id;renderTracks();saveMusicPrefs();});\n  $('#music-playlist-select')?.addEventListener('change',event=>{activePlaylistId=event.target.value;const first=playlistTracks()[0];if(first&&!playlistTracks().some(t=>t.id===activeTrackId))playTrack(first.id);renderTracks();saveMusicPrefs();});\n  $('#music-playlist-rename')?.addEventListener('click',async()=>{const item=activePlaylist();if(!item)return;const name=prompt('Rename playlist:',item.name);if(name?.trim()){item.name=name.trim().slice(0,40);item.updatedAt=Date.now();await saveMusicPlaylist(item);renderTracks();}});\n  $('#music-playlist-delete')?.addEventListener('click',async()=>{if(playlists.length<=1){alert('At least one playlist must remain.');return;}const item=activePlaylist();if(!item||!confirm('Delete playlist “'+item.name+'”? Tracks remain in your library.'))return;await deleteMusicPlaylist(item.id);playlists=playlists.filter(p=>p.id!==item.id);activePlaylistId=playlists[0].id;renderTracks();saveMusicPrefs();});\n  $('#music-import')?.addEventListener('change',async event=>{
     const files=Array.from(event.target.files||[]);
     for(const file of files){
       if(!SUPPORTED.test(file.name)){alert('Unsupported audio file: '+file.name);continue;}
@@ -174,7 +312,7 @@ export async function setupExtraManagers({ persist, setPage }) {
     if(b.dataset.playTrack)await playTrack(b.dataset.playTrack);
     if(b.dataset.removeTrack){if(confirm('Remove this track from your library?')){await deleteMusicTrack(b.dataset.removeTrack);if(activeTrackId===b.dataset.removeTrack){audio.pause();activeTrackId=null;}await refreshTracks();saveMusicPrefs();}}
     const move=b.dataset.moveUp||b.dataset.moveDown;
-    if(move){const i=tracks.findIndex(t=>t.id===move),j=i+(b.dataset.moveUp?-1:1);if(j>=0&&j<tracks.length){[tracks[i].order,tracks[j].order]=[tracks[j].order,tracks[i].order];await saveMusicTrack(tracks[i]);await saveMusicTrack(tracks[j]);await refreshTracks();}}
+    if(move){const queue=playlistTracks(),i=queue.findIndex(t=>t.id===move),j=i+(b.dataset.moveUp?-1:1),playlist=activePlaylist();if(playlist&&j>=0&&j<queue.length){[playlist.trackIds[i],playlist.trackIds[j]]=[playlist.trackIds[j],playlist.trackIds[i]];playlist.updatedAt=Date.now();await saveMusicPlaylist(playlist);renderTracks();}}
   });
   $('#music-play')?.addEventListener('click',()=>activeTrackId?playTrack(activeTrackId):tracks[0]&&playTrack(tracks[0].id));
   $('#music-next')?.addEventListener('click',nextTrack);
@@ -183,7 +321,7 @@ export async function setupExtraManagers({ persist, setPage }) {
   $('#music-volume')?.addEventListener('input',event=>{musicVolume=Number(event.target.value)/100;if(!audio.paused)audio.volume=musicVolume;saveMusicPrefs();});
   $('#sfx-volume')?.addEventListener('input',event=>{sfxVolume=Number(event.target.value)/100;saveMusicPrefs();});
   $('#music-background-mute')?.addEventListener('change',event=>{backgroundMute=event.target.checked;saveMusicPrefs();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){saveMusicPrefs();if(backgroundMute)fadeTo(0,250);}else if(!audio.paused)fadeTo(musicVolume,500);});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){saveMusicPrefs();if(backgroundMute){fadeTo(0,250);setTimeout(()=>{if(backgroundMute&&!document.hidden){return;}if(backgroundMute)audio.pause();},280);}}else if(!audio.paused)fadeTo(musicVolume,500);});
   window.addEventListener('pagehide',saveMusicPrefs);
   const musicImport=$('#music-import');
   if(musicImport){musicImport.disabled=false;musicImport.title='Import after first launch setup is complete';}

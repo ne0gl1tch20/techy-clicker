@@ -218,7 +218,8 @@ async function applySaveEditor() {
     toast('Save data updated');
   } catch(error) { if(status)status.textContent='Not applied · '+(error.message||String(error)); }
 }
-\nfunction renderDeveloperLogs() {
+
+function renderDeveloperLogs() {
   const target = $('#dev-log-list');
   if (!target) return;
   const count = $('#dev-log-count');

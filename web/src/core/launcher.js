@@ -2,6 +2,7 @@ import { setActiveSaveSlot } from './database.js';
 import { registerPlugin } from '@capacitor/core';
 
 const SharedAudio = registerPlugin('SharedAudio');
+const BundleUpdater = registerPlugin('BundleUpdater');
 
 const STORAGE_KEY = 'techy-clicker-launcher-v1';
 
@@ -69,6 +70,20 @@ export async function runFirstLaunchSetup() {
   const debugPanel = $('#launcher-debug-panel');
   const debug = debugEnabled();
   debugPanel?.classList.toggle('hidden', !debug);
+  const resourceStatus = $('#launcher-resource-status');
+  try {
+    const bundle = await BundleUpdater.getStatus();
+    const version = bundle?.version && bundle.version !== 'builtin' ? bundle.version : null;
+    if (resourceStatus) resourceStatus.textContent = version
+      ? '✓ GAME RESOURCES DOWNLOADED & VERIFIED · v' + version
+      : '✓ GAME RESOURCES READY · bundled with this app';
+    log('RESOURCE', version
+      ? 'Downloaded game resources are installed and verified · v' + version
+      : 'Game resources are available from the app bundle');
+  } catch (error) {
+    if (resourceStatus) resourceStatus.textContent = 'Game resources are loaded. Complete your profile to continue.';
+    log('WARN', 'Could not read installed resource status: ' + (error.message || String(error)));
+  }
   let selectedAvatar = '◈';
   let selectedBanner = 'aurora';
   let selectedSlot = 'slot-1';

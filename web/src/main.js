@@ -994,6 +994,9 @@ async function clearStaleNativeServiceWorkers() {
 async function boot() {
   if (await clearStaleNativeServiceWorkers()) return;
   const firstLaunchConfirmed = await runFirstLaunchSetup();
+  // The bootstrap has already installed the complete HTML bundle. Once profile setup is done,
+  // reveal the game immediately instead of leaving the startup cover over a slow engine init.
+  hideStartupCover();
   const launcherProfile = getLauncherProfile();
   if (launcherProfile?.activeSlotId) await setActiveSaveSlot(launcherProfile.activeSlotId);
   setupResourceDebugLogs();
@@ -1065,4 +1068,4 @@ async function boot() {
   window.addEventListener('pageshow',()=>{lastFrame=performance.now();});
   window.addEventListener('resize',drawStage);window.addEventListener('pagehide',persist);
 }
-boot().catch(error=>{console.error(error);toast('Could not start local game engine');});
+boot().catch(error=>{console.error(error);hideStartupCover();toast('Could not start local game engine');});

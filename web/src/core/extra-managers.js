@@ -23,6 +23,7 @@ let playlists = [];
 let activePlaylistId = null;
 let focusListener = null;
 let resumeAfterFocus = false;
+let resumeAfterBackground = false;
 let focusReady = false;
 let setupDone = false;
 
@@ -73,7 +74,7 @@ function parseEmbeddedTags(buffer, fileName = '') {
   const bytes = new Uint8Array(buffer), view = new DataView(buffer);
   const decoder = new TextDecoder('utf-8');
   const result = {};
-  const clean = value => String(value || '').replace(/\\0/g, '').trim();
+  const clean = value => String(value || '').replace(/\0/g, '').trim();
   const readText = (start, end) => clean(decoder.decode(bytes.slice(start, end)));
   // ID3v2 tags (MP3)
   if (bytes.length > 10 && String.fromCharCode(...bytes.slice(0,3)) === 'ID3') {
@@ -134,10 +135,20 @@ function parseEmbeddedTags(buffer, fileName = '') {
   }
   // MP4/M4A metadata atoms: decode the common ©nam, ©ART and ©alb data fields.
   if (bytes.length > 16 && String.fromCharCode(...bytes.slice(4,8)) === 'ftyp') {
-    const raw = readText(0, bytes.length);
-    for (const [atom,key] of [['©nam','title'],['©ART','artist'],['©alb','album']]) {
-      const index = raw.indexOf(atom);
-      if (index >= 0) { const marker = raw.indexOf('data', index); if(marker>=0 && marker+16<raw.length) result[key]=clean(raw.slice(marker+16,marker+512).split('\\0')[0]); }
+    const atomBytes = { title:[0xA9,0x6e,0x61,0x6d], artist:[0xA9,0x41,0x52,0x54], album:[0xA9,0x61,0x6c,0x62] };
+    for (const [key, signature] of Object.entries(atomBytes)) {
+      for (let i=0; i<=bytes.length-4; i++) {
+        if (signature.every((value,index)=>bytes[i+index]===value)) {
+          for (let p=i+4; p<=Math.min(bytes.length-16,i+4096); p++) {
+            if (bytes[p]===100 && bytes[p+1]===97 && bytes[p+2]===116 && bytes[p+3]===97) {
+              const start=p+16, end=Math.min(bytes.length,start+2048);
+              result[key]=clean(decoder.decode(bytes.slice(start,end)).split(String.fromCharCode(0))[0]);
+              break;
+            }
+          }
+          break;
+        }
+      }
     }
   }
   const base = String(fileName).replace(/\\.[^.]+$/,'');
@@ -230,13 +241,13 @@ async function playTrack(id, resume = false) {
     };
   }, 170);
 }
-function nextTrack() {
+async function nextTrack() {
   if (!tracks.length) return;
   const queue = playlistTracks(); if (!queue.length) return;
   const index = queue.findIndex(track => track.id === activeTrackId);
   const next = shuffle ? queue[Math.floor(Math.random() * queue.length)] : queue[(index + 1 + queue.length) % queue.length];
   if (repeatMode === 'one' && !shuffle) { audio.currentTime = 0; audio.play(); return; }
-  if (index === queue.length - 1 && repeatMode === 'off' && !shuffle) { audio.pause(); return; }
+  if (index === queue.length - 1 && repeatMode === 'off' && !shuffle) { audio.pause(); await releaseMusicFocus(); return; }
   playTrack(next.id);
 }
 function downloadText(name, content) {
@@ -324,7 +335,7 @@ export async function setupExtraManagers({ persist, setPage }) {
   $('#music-track-list')?.addEventListener('click',async event=>{
     const b=event.target.closest('button');if(!b)return;
     if(b.dataset.playTrack)await playTrack(b.dataset.playTrack);
-    if(b.dataset.removeTrack){if(confirm('Remove this track from your library?')){await deleteMusicTrack(b.dataset.removeTrack);if(activeTrackId===b.dataset.removeTrack){audio.pause();activeTrackId=null;}await refreshTracks();saveMusicPrefs();}}
+    if(b.dataset.removeTrack){if(confirm('Remove this track from your library?')){await deleteMusicTrack(b.dataset.removeTrack);if(activeTrackId===b.dataset.removeTrack){audio.pause();activeTrackId=null;await releaseMusicFocus();}for(const playlist of playlists){playlist.trackIds=(playlist.trackIds||[]).filter(id=>id!==b.dataset.removeTrack);await saveMusicPlaylist(playlist);}await refreshTracks();saveMusicPrefs();}}
     const move=b.dataset.moveUp||b.dataset.moveDown;
     if(move){const queue=playlistTracks(),i=queue.findIndex(t=>t.id===move),j=i+(b.dataset.moveUp?-1:1),playlist=activePlaylist();if(playlist&&j>=0&&j<queue.length){[playlist.trackIds[i],playlist.trackIds[j]]=[playlist.trackIds[j],playlist.trackIds[i]];playlist.updatedAt=Date.now();await saveMusicPlaylist(playlist);renderTracks();}}
   });

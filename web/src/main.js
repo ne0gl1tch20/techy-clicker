@@ -854,7 +854,12 @@ function applySeasonalExperience() {
   layer.classList.toggle('hidden',theme==='none');
   if(theme==='none')return;
   const symbols={winter:['❄','❅','✧'],halloween:['🦇','✦','☾'],summer:['☀','✧','✦'],newyear:['✦','✧','🎆'],spring:['✿','❀','✧'],autumn:['🍂','🍁','✧']}[theme]||['✧'];
-  for(let i=0;i<22;i++){const p=document.createElement('span');p.className='seasonal-particle';p.textContent=symbols[i%symbols.length];p.style.left=(i*37%100)+'%';p.style.animationDelay=(-((i*1.7)%16))+'s';p.style.animationDuration=(10+i%9)+'s';p.style.fontSize=(11+i%13)+'px';layer.append(p);}
+  // Keep the ambient layer deliberately small: transform/opacity-only animation
+  // avoids per-particle filters and limits compositing work on mobile GPUs.
+  const particleCount=theme==='winter'?7:5;
+  const fragment=document.createDocumentFragment();
+  for(let i=0;i<particleCount;i++){const p=document.createElement('span');p.className='seasonal-particle';p.textContent=symbols[i%symbols.length];p.style.left=(i*83%100)+'%';p.style.animationDelay=(-((i*3.7)%24))+'s';p.style.animationDuration=(20+i%5*3)+'s';p.style.fontSize=(12+i%3*3)+'px';fragment.append(p);}
+  layer.append(fragment);
 }
 function renderEventsPage() {
   const view=getEventView(state), disabled=$('#events-disabled-card'), seasonal=$('#seasonal-event-card'), beta=$('#beta-event-card');

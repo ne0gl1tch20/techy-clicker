@@ -26,7 +26,7 @@ test('Native installer validates HTTPS host, SHA-256 and archive paths', () => {
   assert.match(java, /getCanonicalPath/);
   assert.match(java, /MAX_ARCHIVE_BYTES/);
   assert.match(java, /index\.html/);
-  assert.match(java, /setServerBasePath/);
+  assert.match(java, /setServerBasePath/);\n  assert.match(java, /SHA-256/);
 });
 
 test('Generated Android installer copies native plugin before Capacitor sync', () => {

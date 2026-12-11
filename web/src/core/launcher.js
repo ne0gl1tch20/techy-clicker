@@ -45,7 +45,13 @@ async function restoreNativeLauncherProfile() {
 export async function runFirstLaunchSetup() {
   await restoreNativeLauncherProfile();
   const overlay = $('#first-launch');
-  if (!overlay || isInitialSetupComplete()) return false;
+  if (!overlay) return false;
+  if (isInitialSetupComplete()) {
+    overlay.classList.add('is-hidden');
+    overlay.setAttribute('aria-hidden', 'true');
+    log('PROFILE', 'Existing player profile restored; skipping first-time setup');
+    return false;
+  }
   const form = $('#launcher-profile-form');
   const nameInput = $('#launcher-display-name');
   const idLabel = $('#launcher-account-id');

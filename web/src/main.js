@@ -282,7 +282,7 @@ async function refreshAboutVersions(){
   if(app)app.textContent='v'+BUILD_INFO.app;
   if(channel)channel.textContent=Capacitor.isNativePlatform()?'ANDROID':'WEB';
   if(Capacitor.isNativePlatform()&&Capacitor.isPluginAvailable('BundleUpdater')){
-    try{const info=await BundleUpdater.getAppInfo();if(app)app.textContent='v'+info.versionName;if(channel)channel.textContent=info.channel.toUpperCase();}
+    try{const info=await BundleUpdater.getAppInfo();if(app)app.textContent='v'+info.versionName;if(channel)channel.textContent=info.channel==='debug'?'PREVIEW':'STABLE';}
     catch{if(app)app.textContent='v'+BUILD_INFO.app+' · reported by build';}
   }
   if(resource){
@@ -553,6 +553,7 @@ async function boot() {
   $('#open-about')?.addEventListener('click',async()=>{setPage('about');await refreshAboutVersions();});
   $('#open-licenses')?.addEventListener('click',()=>setPage('licenses'));
   $('#check-apk-update')?.addEventListener('click',checkApkUpdate);
+  $('#apk-download')?.addEventListener('click',event=>{event.preventDefault();window.open(event.currentTarget.href,'_system');});
   $('#check-resource-update')?.addEventListener('click',async()=>{
     const output=$('#resource-update-status'),button=$('#check-resource-update');
     if(button.disabled)return;

@@ -71,17 +71,50 @@ public class BundleUpdaterPlugin extends Plugin {
                     try (InputStream in = new BufferedInputStream(connection.getInputStream());
                          FileOutputStream out = new FileOutputStream(archive)) {
                         byte[] buffer = new byte[32768]; int count; long total = 0;
+                        long expectedBytes = declared > 0 ? declared : -1;
+                        long startedAt = android.os.SystemClock.elapsedRealtime();
+                        long lastEventAt = startedAt;
                         while ((count = in.read(buffer)) != -1) {
                             total += count;
                             if (total > MAX_ARCHIVE_BYTES) throw new IllegalStateException("Bundle archive exceeded the size limit.");
                             out.write(buffer, 0, count);
+                            long now = android.os.SystemClock.elapsedRealtime();
+                            if (now - lastEventAt >= 120 || (expectedBytes > 0 && total >= expectedBytes)) {
+                                double speed = total / Math.max(0.001, (now - startedAt) / 1000.0);
+                                JSObject update = new JSObject();
+                                update.put("phase", "downloading");
+                                update.put("downloadedBytes", total);
+                                update.put("totalBytes", expectedBytes);
+                                update.put("bytesPerSecond", speed);
+                                update.put("percent", expectedBytes > 0 ? Math.min(100, total * 100.0 / expectedBytes) : -1);
+                                notifyListeners("downloadProgress", update);
+                                lastEventAt = now;
+                            }
                         }
+                        JSObject complete = new JSObject();
+                        complete.put("phase", "verifying");
+                        complete.put("downloadedBytes", total);
+                        complete.put("totalBytes", expectedBytes);
+                        complete.put("percent", 100);
+                        notifyListeners("downloadProgress", complete);
                     }
                 } finally { connection.disconnect(); }
 
+                JSObject verifying = new JSObject();
+                verifying.put("phase", "verifying");
+                verifying.put("downloadedBytes", archive.length());
+                verifying.put("totalBytes", archive.length());
+                verifying.put("percent", 100);
+                notifyListeners("downloadProgress", verifying);
                 String actual = sha256(archive);
                 if (!actual.equalsIgnoreCase(expected)) throw new SecurityException("SHA-256 checksum mismatch. Update was not installed.");
 
+                JSObject installing = new JSObject();
+                installing.put("phase", "installing");
+                installing.put("downloadedBytes", archive.length());
+                installing.put("totalBytes", archive.length());
+                installing.put("percent", 100);
+                notifyListeners("downloadProgress", installing);
                 staging = new File(root, "staging-" + version);
                 deleteTree(staging);
                 if (!staging.mkdirs()) throw new IllegalStateException("Cannot create staging directory.");

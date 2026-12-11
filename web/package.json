@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build",\n    "build:bootstrap": "vite build bootstrap --outDir ../dist --emptyOutDir",
+    "build": "vite build",
+    "build:bootstrap": "vite build bootstrap --outDir ../dist --emptyOutDir",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test",
     "cap:sync": "cap sync",

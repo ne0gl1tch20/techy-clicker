@@ -201,3 +201,10 @@ button:focus-visible, input:focus-visible {
 @media (prefers-reduced-motion:reduce) {
   .generator-card, .upgrade-card, .stat-card, .achievement-row, .nav-item { transition: none; }
 }
+
+/* HTML-layer tap rewards */
+.stage-wrap{overflow:visible}
+.tap-feedback-layer{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:visible}
+.tap-feedback{position:absolute;left:50%;top:calc(50% - 54px);color:#a5f3df;font:700 13px 'DM Mono',monospace;letter-spacing:.25px;white-space:nowrap;text-shadow:0 2px 12px rgba(70,230,190,.48),0 2px 3px rgba(0,0,0,.8);animation:tap-feedback-float .82s cubic-bezier(.18,.72,.28,1) forwards;will-change:transform,opacity}
+@keyframes tap-feedback-float{0%{opacity:0;transform:translate3d(calc(-50% + var(--drift)),12px,0) scale(.82)}16%{opacity:1;transform:translate3d(calc(-50% + var(--drift)),0,0) scale(1.08)}100%{opacity:0;transform:translate3d(calc(-50% + var(--drift)), -54px,0) scale(.96)}}
+@media(prefers-reduced-motion:reduce){.tap-feedback{animation:none;display:none}}

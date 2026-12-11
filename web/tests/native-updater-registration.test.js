@@ -19,6 +19,8 @@ test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
   assert.doesNotMatch(config, /CapacitorUpdater|publicKey/);
   assert.match(webMain, /registerPlugin\('BundleUpdater'\)/);
   assert.match(webMain, /BundleUpdater\.install/);
+  assert.match(webMain, /Update installed\\. Restarting the game/);
+  assert.match(webMain, /location\\.reload\\(\\)/);
 });
 
 test('Native installer validates HTTPS host, SHA-256 and archive paths', () => {

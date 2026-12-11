@@ -182,9 +182,20 @@ function dailyInfo() {
 function renderDailyPopup(force = false) {
   const info=dailyInfo(), modal=$('#daily-reward-modal');
   if(!modal)return;
-  $('#daily-reward-day').textContent='DAY '+info.day;
   $('#daily-reward-amount').textContent='+'+format(info.reward);
-  $('#daily-reward-streak').textContent=info.day+' / 7 DAY STREAK';
+  $('#daily-reward-streak').textContent='Day '+info.day+' streak';
+  const schedule=$('#daily-reward-schedule');
+  if(schedule){
+    schedule.replaceChildren();
+    for(let day=1;day<=7;day++){
+      const item=document.createElement('div');
+      item.className='daily-reward-day'+(day===7?' daily-reward-day-gift':'')+(day===info.day?' is-current':'');
+      const label=document.createElement('span'); label.textContent='DAY '+day;
+      const amount=document.createElement('strong'); amount.textContent=(day===7?'✦ ':'+')+format(day*100);
+      const currency=document.createElement('small'); currency.textContent='TECH POINTS';
+      item.append(label,amount,currency); schedule.append(item);
+    }
+  }
   modal.classList.toggle('hidden',info.claimed && !force);
   modal.setAttribute('aria-hidden',String(info.claimed && !force));
 }

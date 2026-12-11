@@ -11,18 +11,34 @@
     <section id="first-launch" class="first-launch" role="dialog" aria-modal="true" aria-labelledby="launcher-title">
       <div class="launcher-card">
         <div class="launcher-brand"><span class="startup-mark">T</span><span class="startup-title">TECHY CLICKER</span></div>
-        <span class="kicker">FIRST-TIME SETUP</span>
-        <h1 id="launcher-title">Create your player profile</h1>
-        <p class="launcher-intro">Your game resources have been downloaded and verified. Create your player identity and choose a save slot to enter the game.</p>
+        <div class="launcher-progress"><span class="kicker">FIRST-TIME SETUP</span><strong id="launcher-step-label">STEP 1 OF 3</strong></div>
         <p class="launcher-id-note" id="launcher-resource-status" role="status">Checking installed game resources…</p>
         <form id="launcher-profile-form">
-          <label class="launcher-field">DISPLAY NAME<input id="launcher-display-name" maxlength="24" placeholder="Your player name" required autocomplete="nickname"></label>
-          <div class="launcher-preview" id="launcher-preview" data-banner="aurora"><span id="launcher-preview-avatar">◈</span><strong id="launcher-preview-name">New Player</strong><small id="launcher-account-id"></small></div>
-          <div class="launcher-choice-group"><span class="kicker">AVATAR</span><div class="launcher-choices"><button type="button" data-avatar="◈" class="selected">◈</button><button type="button" data-avatar="✦">✦</button><button type="button" data-avatar="⬡">⬡</button><button type="button" data-avatar="⚡">⚡</button></div></div>
-          <div class="launcher-choice-group"><span class="kicker">PROFILE BANNER</span><div class="launcher-choices launcher-banners"><button type="button" data-banner="aurora" class="selected">AURORA</button><button type="button" data-banner="nebula">NEBULA</button><button type="button" data-banner="circuit">CIRCUIT</button></div></div>
-          <div class="launcher-choice-group"><span class="kicker">SAVE SLOT</span><div class="launcher-choices launcher-slots"><button type="button" data-slot="slot-1" class="selected">SLOT 1</button><button type="button" data-slot="slot-2">SLOT 2</button><button type="button" data-slot="slot-3">SLOT 3</button></div></div>
-          <p class="launcher-id-note">Your account ID is generated locally and stays on this device.</p>
-          <button class="buy-button launcher-start" type="submit">CREATE PROFILE &amp; CONTINUE</button>
+          <section class="launcher-step" data-launcher-step="1">
+            <h1 id="launcher-title">Choose your profile</h1>
+            <p class="launcher-intro">Create your player identity. You can manage save slots separately in the next step.</p>
+            <label class="launcher-field">DISPLAY NAME<input id="launcher-display-name" maxlength="24" placeholder="Your player name" required autocomplete="nickname"></label>
+            <div class="launcher-preview" id="launcher-preview" data-banner="aurora"><span id="launcher-preview-avatar">◈</span><strong id="launcher-preview-name">New Player</strong><small id="launcher-account-id"></small></div>
+            <div class="launcher-choice-group"><span class="kicker">AVATAR</span><div class="launcher-choices"><button type="button" data-avatar="◈" class="selected">◈</button><button type="button" data-avatar="✦">✦</button><button type="button" data-avatar="⬡">⬡</button><button type="button" data-avatar="⚡">⚡</button></div></div>
+            <div class="launcher-choice-group"><span class="kicker">PROFILE BANNER</span><div class="launcher-choices launcher-banners"><button type="button" data-banner="aurora" class="selected">AURORA</button><button type="button" data-banner="nebula">NEBULA</button><button type="button" data-banner="circuit">CIRCUIT</button></div></div>
+            <p class="launcher-id-note">Your account ID is generated locally and stays on this device.</p>
+            <button class="buy-button launcher-start" id="launcher-next-profile" type="button">CONTINUE TO SAVE SLOTS</button>
+          </section>
+          <section class="launcher-step hidden" data-launcher-step="2">
+            <h1>Choose a save slot</h1>
+            <p class="launcher-intro">Create a new slot to begin. You can make as many save slots as you need.</p>
+            <div id="launcher-slot-empty" class="launcher-slot-empty"><strong>No save slots yet</strong><span>Create your first save slot to continue.</span></div>
+            <div id="launcher-slot-list" class="save-slot-list launcher-slot-list"></div>
+            <div class="launcher-slot-tools"><button type="button" class="buy-button" id="launcher-slot-create">＋ CREATE SAVE SLOT</button><button type="button" class="text-button" id="launcher-slot-import">IMPORT TO SELECTED</button></div>
+            <input id="launcher-slot-import-file" type="file" accept=".json,application/json" hidden>
+            <div class="launcher-step-actions"><button type="button" class="text-button" id="launcher-back-profile">BACK</button><button type="button" class="buy-button launcher-start" id="launcher-next-slots">CONTINUE</button></div>
+          </section>
+          <section class="launcher-step hidden" data-launcher-step="3">
+            <h1>Ready to play?</h1>
+            <p class="launcher-intro">Your player profile and save slot are ready. Start your Techy Clicker session.</p>
+            <div class="launcher-final-card"><span id="launcher-final-avatar">◈</span><div><strong id="launcher-final-profile-name">Player</strong><small id="launcher-final-slot-name">Save Slot</small></div></div>
+            <div class="launcher-step-actions"><button type="button" class="text-button" id="launcher-back-slots">BACK TO SAVE SLOTS</button><button class="buy-button launcher-start" type="submit">START!!!</button></div>
+          </section>
         </form>
         <section id="launcher-debug-panel" class="launcher-debug hidden"><div class="launcher-debug-heading"><b>LIVE BOOT LOGS</b><span>DEBUG</span></div><div id="launcher-live-logs" aria-live="polite"></div></section>
       </div>

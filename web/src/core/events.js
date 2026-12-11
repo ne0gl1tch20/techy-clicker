@@ -23,12 +23,26 @@ function readJson(key, fallback) {
 }
 
 export function getEventConfig() {
-  return readJson(CONFIG_KEY, { enabled: false, seasonalEvent: 'auto', effectsEnabled: true });
+  const stored = readJson(CONFIG_KEY, { version: 2, enabled: true, seasonalEvent: 'auto', effectsEnabled: true });
+  // Version 1 used an off-by-default flag. Migrate existing installs once so
+  // the new event experience is enabled by default without overriding later choices.
+  if (Number(stored.version) < 2) {
+    stored.version = 2;
+    stored.enabled = true;
+    try { localStorage.setItem(CONFIG_KEY, JSON.stringify(stored)); } catch {}
+  }
+  return {
+    version: 2,
+    enabled: typeof stored.enabled === 'boolean' ? stored.enabled : true,
+    seasonalEvent: stored.seasonalEvent || 'auto',
+    effectsEnabled: typeof stored.effectsEnabled === 'boolean' ? stored.effectsEnabled : true
+  };
 }
 
 export function saveEventConfig(changes) {
   const current = getEventConfig();
   const next = {
+    version: 2,
     enabled: typeof changes.enabled === 'boolean' ? changes.enabled : current.enabled,
     seasonalEvent: (Object.hasOwn(SEASONAL_EVENTS, changes.seasonalEvent) || changes.seasonalEvent === 'none' || changes.seasonalEvent === 'auto') ? changes.seasonalEvent : current.seasonalEvent,
     effectsEnabled: typeof changes.effectsEnabled === 'boolean' ? changes.effectsEnabled : current.effectsEnabled

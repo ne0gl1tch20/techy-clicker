@@ -89,8 +89,10 @@ export async function runFirstLaunchSetup() {
   };
   window.addEventListener('launcher-log', appendLog);
   const resourceStatus = $('#launcher-resource-status');
-  // Resource diagnostics must never block profile setup. Some Android bridge
-  // calls can stall while the WebView is restoring an installed bundle.
+  // The bootstrap only opens this page after the game bundle was downloaded,
+  // hash-verified and installed. Show that confirmed state immediately.
+  // The native status query below is diagnostic only and may never resolve.
+  if (resourceStatus) resourceStatus.textContent = '✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE';
   Promise.resolve()
     .then(() => BundleUpdater.getStatus())
     .then(bundle => {

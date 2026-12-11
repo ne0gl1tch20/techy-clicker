@@ -483,8 +483,8 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       });
       const timeoutRequest = new Promise((_, reject) => {
         installTimeout = setTimeout(() => reject(new Error(
-          'The update server did not respond within 25 seconds. Check your connection and try again.'
-        )), 25000);
+          'The update server did not respond within 60 seconds. Check your connection and try again.'
+        )), 60000);
       });
       await Promise.race([installRequest, timeoutRequest]);
     } finally {

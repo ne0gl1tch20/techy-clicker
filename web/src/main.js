@@ -230,6 +230,10 @@ async function checkNativeUpdate(showFeedback = false) {
 }
 async function setupNativeUpdates() {
   if (!Capacitor.isNativePlatform()) return;
+  console.info('OTA_RUNTIME_SMOKE: CapacitorUpdater registered', {
+    platform: Capacitor.getPlatform(),
+    pluginHeaders: (window.Capacitor?.PluginHeaders || []).map(plugin => plugin.name)
+  });
   if (!Capacitor.isPluginAvailable('CapacitorUpdater')) {
     const nativePluginHeaders = (window.Capacitor?.PluginHeaders || []).map(plugin => plugin.name);
     console.warn(

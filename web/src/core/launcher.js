@@ -1,4 +1,4 @@
-import { setActiveSaveSlot } from './database.js';
+import { setActiveSaveSlot, listSaveSlots, createSaveSlot, renameSaveSlot, duplicateSaveSlot, deleteSaveSlot, exportSaveSlot, importSaveSlot } from './database.js';
 import { registerPlugin } from '@capacitor/core';
 
 const SharedAudio = registerPlugin('SharedAudio');
@@ -70,6 +70,7 @@ export async function runFirstLaunchSetup() {
     log('PROFILE', 'Existing player profile restored; skipping first-time setup');
     return false;
   }
+
   const form = $('#launcher-profile-form');
   const nameInput = $('#launcher-display-name');
   const idLabel = $('#launcher-account-id');
@@ -79,12 +80,9 @@ export async function runFirstLaunchSetup() {
   debugPanel?.classList.toggle('hidden', !debug);
   let selectedAvatar = '◈';
   let selectedBanner = 'aurora';
-  let selectedSlot = 'slot-1';
-  let id = accountId();
+  let selectedSlot = null;
+  const id = accountId();
   idLabel.textContent = id;
-  const previewName = $('#launcher-preview-name');
-  const previewAvatar = $('#launcher-preview-avatar');
-  nameInput.addEventListener('input', () => { previewName.textContent = nameInput.value.trim() || 'New Player'; });
 
   const appendLog = event => {
     if (!debug || !logs) return;
@@ -96,28 +94,28 @@ export async function runFirstLaunchSetup() {
   };
   window.addEventListener('launcher-log', appendLog);
   const resourceStatus = $('#launcher-resource-status');
-  // The bootstrap only opens this page after the game bundle was downloaded,
-  // hash-verified and installed. Show that confirmed state immediately.
-  // The native status query below is diagnostic only and may never resolve.
   if (resourceStatus) resourceStatus.textContent = '✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE';
-  Promise.resolve()
-    .then(() => BundleUpdater.getStatus())
-    .then(bundle => {
-      const version = bundle?.version && bundle.version !== 'builtin' ? bundle.version : null;
-      if (resourceStatus) resourceStatus.textContent = version
-        ? '✓ GAME RESOURCES DOWNLOADED & VERIFIED · v' + version
-        : '✓ GAME RESOURCES READY · bundled with this app';
-      log('RESOURCE', version
-        ? 'Downloaded game resources are installed and verified · v' + version
-        : 'Game resources are available from the app bundle');
-    })
-    .catch(error => {
-      if (resourceStatus) resourceStatus.textContent = 'Game resources are loaded. Complete your profile to continue.';
-      log('WARN', 'Could not read installed resource status: ' + (error.message || String(error)));
-    });
-  log('BOOT', 'Main game launcher initialized');
-  log('PROFILE', 'Waiting for player profile and save-slot setup');
+  Promise.resolve().then(() => BundleUpdater.getStatus()).then(bundle => {
+    const version = bundle?.version && bundle.version !== 'builtin' ? bundle.version : null;
+    if (resourceStatus) resourceStatus.textContent = version
+      ? '✓ GAME RESOURCES DOWNLOADED & VERIFIED · v' + version
+      : '✓ GAME RESOURCES READY · BUNDLED WITH THIS APP';
+    log('RESOURCE', version ? 'Downloaded game resources are installed and verified · v' + version : 'Game resources are available from the app bundle');
+  }).catch(error => {
+    if (resourceStatus) resourceStatus.textContent = 'Game resources are loaded. Complete your profile to continue.';
+    log('WARN', 'Could not read installed resource status: ' + (error.message || String(error)));
+  });
 
+  const steps = [...form.querySelectorAll('[data-launcher-step]')];
+  const stepLabel = $('#launcher-step-label');
+  const showStep = number => {
+    steps.forEach(step => step.classList.toggle('hidden', Number(step.dataset.launcherStep) !== number));
+    if (stepLabel) stepLabel.textContent = 'STEP ' + number + ' OF 3';
+    overlay.dataset.step = String(number);
+  };
+  const previewName = $('#launcher-preview-name');
+  const previewAvatar = $('#launcher-preview-avatar');
+  nameInput.addEventListener('input', () => { previewName.textContent = nameInput.value.trim() || 'New Player'; });
   form.querySelectorAll('[data-avatar]').forEach(button => button.addEventListener('click', () => {
     form.querySelectorAll('[data-avatar]').forEach(item => item.classList.toggle('selected', item === button));
     selectedAvatar = button.dataset.avatar;
@@ -128,34 +126,131 @@ export async function runFirstLaunchSetup() {
     selectedBanner = button.dataset.banner;
     $('#launcher-preview').dataset.banner = selectedBanner;
   }));
-  form.querySelectorAll('[data-slot]').forEach(button => button.addEventListener('click', () => {
-    form.querySelectorAll('[data-slot]').forEach(item => item.classList.toggle('selected', item === button));
-    selectedSlot = button.dataset.slot;
-  }));
+
+  const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const slotList = $('#launcher-slot-list');
+  const slotEmpty = $('#launcher-slot-empty');
+  const slotCreate = $('#launcher-slot-create');
+  const slotImport = $('#launcher-slot-import');
+  const importFile = $('#launcher-slot-import-file');
+  const refreshSlots = async () => {
+    const slots = await listSaveSlots({ createDefault: false });
+    if (!slotList) return slots;
+    slotEmpty?.classList.toggle('hidden', slots.length !== 0);
+    slotList.innerHTML = slots.map(slot => {
+      const active = slot.id === selectedSlot;
+      return '<article class="save-slot-card launcher-slot-card ' + (active ? 'is-active' : '') + '">' +
+        '<div class="save-slot-heading"><div><b>' + escapeHtml(slot.name) + '</b><small>' + (active ? 'SELECTED FOR NEW PROFILE' : 'LOCAL SAVE SLOT') + ' · ' + (slot.lastPlayed ? 'Last played ' + escapeHtml(new Date(slot.lastPlayed).toLocaleDateString()) : 'Not played yet') + '</small></div><strong>' + Math.floor(slot.points).toLocaleString() + ' TP</strong></div>' +
+        '<div class="save-slot-actions"><button type="button" data-launcher-slot-select="' + escapeHtml(slot.id) + '" ' + (active ? 'disabled' : '') + '>' + (active ? 'SELECTED' : 'SELECT') + '</button><button type="button" data-launcher-slot-rename="' + escapeHtml(slot.id) + '">RENAME</button><button type="button" data-launcher-slot-duplicate="' + escapeHtml(slot.id) + '">DUPLICATE</button><button type="button" data-launcher-slot-export="' + escapeHtml(slot.id) + '">EXPORT</button><button type="button" data-launcher-slot-import="' + escapeHtml(slot.id) + '">IMPORT</button><button type="button" data-launcher-slot-delete="' + escapeHtml(slot.id) + '" ' + (active || slots.length === 1 ? 'disabled' : '') + '>DELETE</button></div></article>';
+    }).join('');
+    return slots;
+  };
+
+  slotCreate?.addEventListener('click', async () => {
+    const name = prompt('Name your new save slot:', 'New Slot');
+    if (name === null) return;
+    try {
+      selectedSlot = await createSaveSlot(name);
+      await refreshSlots();
+      log('SAVE', 'Created save slot: ' + name.trim());
+    } catch (error) { alert(error.message); }
+  });
+  slotList?.addEventListener('click', async event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const id = Object.entries(button.dataset).find(([key]) => key.startsWith('launcherSlot'))?.[1];
+    if (!id) return;
+    try {
+      if (button.dataset.launcherSlotSelect) selectedSlot = id;
+      else if (button.dataset.launcherSlotRename) {
+        const slots = await listSaveSlots({ createDefault: false });
+        const current = slots.find(slot => slot.id === id);
+        const name = prompt('Rename save slot:', current?.name || 'Save Slot');
+        if (name !== null) await renameSaveSlot(id, name);
+      } else if (button.dataset.launcherSlotDuplicate) {
+        const name = prompt('Name for the copied save slot:', 'Backup copy');
+        if (name !== null) selectedSlot = await duplicateSaveSlot(id, name);
+      } else if (button.dataset.launcherSlotDelete) {
+        if (confirm('Delete this save slot permanently?')) await deleteSaveSlot(id);
+      } else if (button.dataset.launcherSlotExport) {
+        const url = URL.createObjectURL(new Blob([await exportSaveSlot(id)], { type: 'application/json' }));
+        const link = document.createElement('a'); link.href = url; link.download = 'techy-clicker-' + id + '.json'; link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } else if (button.dataset.launcherSlotImport) {
+        if (importFile) { importFile.dataset.targetSlot = id; importFile.click(); }
+      }
+      await refreshSlots();
+    } catch (error) { alert(error.message); }
+  });
+  importFile?.addEventListener('change', async event => {
+    const file = event.target.files?.[0], id = event.target.dataset.targetSlot;
+    if (!file || !id) return;
+    try { await importSaveSlot(id, await file.text()); selectedSlot = id; await refreshSlots(); alert('Save imported.'); }
+    catch (error) { alert('Import failed: ' + error.message); }
+    finally { event.target.value = ''; }
+  });
+  slotImport?.addEventListener('click', () => {
+    if (!selectedSlot || !importFile) return;
+    importFile.dataset.targetSlot = selectedSlot;
+    importFile.click();
+  });
+
+  $('#launcher-next-profile')?.addEventListener('click', async () => {
+    if (!nameInput.value.trim()) { nameInput.focus(); return; }
+    showStep(2);
+    try { await refreshSlots(); }
+    catch (error) { log('ERROR', 'Could not load save slots: ' + error.message); }
+  });
+  $('#launcher-back-profile')?.addEventListener('click', () => showStep(1));
+  $('#launcher-next-slots')?.addEventListener('click', async () => {
+    const slots = await listSaveSlots({ createDefault: false });
+    if (!slots.length) {
+      slotEmpty?.classList.remove('hidden');
+      slotEmpty?.classList.add('launcher-slot-empty-attention');
+      slotCreate?.focus();
+      return;
+    }
+    if (!selectedSlot || !slots.some(slot => slot.id === selectedSlot)) selectedSlot = slots[0].id;
+    $('#launcher-final-profile-name').textContent = nameInput.value.trim();
+    $('#launcher-final-slot-name').textContent = slots.find(slot => slot.id === selectedSlot)?.name || 'Save Slot';
+    $('#launcher-final-avatar').textContent = selectedAvatar;
+    showStep(3);
+  });
+  $('#launcher-back-slots')?.addEventListener('click', () => showStep(2));
+
+  log('BOOT', 'Main game launcher initialized');
+  log('PROFILE', 'Waiting for player profile, save slot and start confirmation');
+  showStep(1);
 
   await new Promise(resolve => {
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      const displayName = nameInput.value.trim();
-      if (!displayName) { nameInput.focus(); return; }
+      if (!nameInput.value.trim()) { showStep(1); nameInput.focus(); return; }
+      const slots = await listSaveSlots({ createDefault: false });
+      if (!selectedSlot || !slots.some(slot => slot.id === selectedSlot)) {
+        showStep(2);
+        slotEmpty?.classList.add('launcher-slot-empty-attention');
+        return;
+      }
+      try { await setActiveSaveSlot(selectedSlot); }
+      catch (error) { log('ERROR', 'Could not activate selected save slot: ' + error.message); alert('Could not select this save slot: ' + error.message); return; }
       const profile = {
         schemaVersion: 1,
         accountId: id,
-        displayName,
+        displayName: nameInput.value.trim().slice(0, 24),
         avatar: selectedAvatar,
         banner: selectedBanner,
         activeSlotId: selectedSlot,
-        slots: [{ id: 'slot-1', name: 'Slot 1' }, { id: 'slot-2', name: 'Slot 2' }, { id: 'slot-3', name: 'Slot 3' }],
+        slots: slots.map(slot => ({ id: slot.id, name: slot.name })),
         setupComplete: true,
         createdAt: Date.now()
       };
-      try { await setActiveSaveSlot(selectedSlot); }
-      catch (error) { log('ERROR', 'Could not initialize save slot: ' + error.message); return; }
       const serialized = JSON.stringify(profile);
       localStorage.setItem(STORAGE_KEY, serialized);
-      try { await SharedAudio.setLauncherProfile({ value: serialized }); } catch (error) { log('WARN', 'Native profile backup unavailable: ' + (error.message || String(error))); }
+      try { await SharedAudio.setLauncherProfile({ value: serialized }); }
+      catch (error) { log('WARN', 'Native profile backup unavailable: ' + (error.message || String(error))); }
       localStorage.setItem('techy-clicker-suppress-daily-popup-once', 'true');
-      log('PROFILE', 'Profile setup completed: ' + displayName);
+      log('PROFILE', 'Profile setup completed: ' + profile.displayName);
       log('SAVE', 'Selected save slot: ' + selectedSlot);
       overlay.classList.add('is-hidden');
       overlay.setAttribute('aria-hidden', 'true');
@@ -165,7 +260,6 @@ export async function runFirstLaunchSetup() {
   });
   return true;
 }
-
 export function emitLauncherLog(level, message) {
   log(level, message);
 }

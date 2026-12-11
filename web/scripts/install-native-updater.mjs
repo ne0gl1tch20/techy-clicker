@@ -20,7 +20,7 @@ if (existsSync(gradle)) {
   let build = readFileSync(gradle, 'utf8');
   const versionCode = Math.max(1, Number(process.env.GITHUB_RUN_NUMBER) || 1);
   build = build.replace(/versionCode\s+\d+/, 'versionCode ' + versionCode);
-  build = build.replace(/versionName\\s+['"][^'"]+['"]/, 'versionName "' + packageJson.version + '"');
+  build = build.replace(/versionName\s+['"][^'"]+['"]/, 'versionName "' + packageJson.version + '"');
   writeFileSync(gradle, build);
 }
 console.log('Installed custom BundleUpdater Capacitor plugin and MainActivity registration.');

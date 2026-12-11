@@ -61,6 +61,11 @@ public class BundleUpdaterPlugin extends Plugin {
                 try {
                     int status = connection.getResponseCode();
                     if (status != 200) throw new IllegalStateException("Bundle download returned HTTP " + status);
+                    URL finalUrl = connection.getURL();
+                    if (!"https".equalsIgnoreCase(finalUrl.getProtocol()) ||
+                        !"ne0gl1tch20.github.io".equalsIgnoreCase(finalUrl.getHost())) {
+                        throw new SecurityException("Bundle redirect left the approved HTTPS host.");
+                    }
                     long declared = connection.getContentLengthLong();
                     if (declared > MAX_ARCHIVE_BYTES) throw new IllegalStateException("Bundle archive is too large.");
                     try (InputStream in = new BufferedInputStream(connection.getInputStream());
@@ -88,7 +93,7 @@ public class BundleUpdaterPlugin extends Plugin {
                 deleteTree(target);
                 if (!staging.renameTo(target)) throw new IllegalStateException("Could not activate staged web bundle.");
 
-                String previousPath = getBridge().getServerBasePath();
+                String previousPath = "public".equals(getBridge().getServerBasePath()) ? "builtin" : getBridge().getServerBasePath();
                 SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
                 prefs.edit().putString(PREVIOUS_PATH, previousPath)
                     .putString(PREVIOUS_VERSION, prefs.getString(ACTIVE, "builtin"))
@@ -119,8 +124,14 @@ public class BundleUpdaterPlugin extends Plugin {
                 if (previous != null) {
                     prefs.edit().putString(ACTIVE, prefs.getString(PREVIOUS_VERSION, "builtin"))
                         .remove(PREVIOUS_PATH).remove(PREVIOUS_VERSION).remove("installAttempts").commit();
-                    persistServerPath(previous);
-                    getBridge().setServerBasePath(previous);
+                    if ("builtin".equals(previous)) {
+                        getContext().getSharedPreferences(com.getcapacitor.plugin.WebView.WEBVIEW_PREFS_NAME, Context.MODE_PRIVATE)
+                            .edit().remove(com.getcapacitor.plugin.WebView.CAP_SERVER_PATH).apply();
+                        getBridge().setServerAssetPath("public");
+                    } else {
+                        persistServerPath(previous);
+                        getBridge().setServerBasePath(previous);
+                    }
                     JSObject result = new JSObject();
                     result.put("rolledBack", true);
                     call.resolve(result);

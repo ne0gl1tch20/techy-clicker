@@ -140,6 +140,9 @@ export async function setupExtraManagers({ persist, setPage }) {
   sfxVolume=Number.isFinite(prefs.sfxVolume)?prefs.sfxVolume:.8;
   backgroundMute=prefs.backgroundMute!==false;
   await refreshTracks();
+  await importPendingSharedAudio();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) importPendingSharedAudio(); });
+  window.addEventListener('focus', importPendingSharedAudio);
   if(activeTrackId && tracks.some(t=>t.id===activeTrackId)) {
     const position=Number(prefs.position)||0;
     await playTrack(activeTrackId,true);

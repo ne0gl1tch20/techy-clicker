@@ -67,7 +67,7 @@ test('Android build packages a bootstrap-only shell that downloads the game bund
   const bootstrap = await readFile(new URL('../bootstrap/bootstrap.js', import.meta.url), 'utf8');
   const bootstrapHtml = await readFile(new URL('../bootstrap/index.html', import.meta.url), 'utf8');
   const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(packageJson.scripts['build:bootstrap'], 'vite build bootstrap --outDir ../dist --emptyOutDir');
+  assert.equal(packageJson.scripts['build:bootstrap'], 'vite build bootstrap --config vite.config.js --outDir ../dist --emptyOutDir');
   assert.match(bootstrap, /BundleUpdater\.install/);
   assert.match(bootstrap, /manifest\.sha256/);
   assert.match(bootstrap, /START DOWNLOAD|start-download/);

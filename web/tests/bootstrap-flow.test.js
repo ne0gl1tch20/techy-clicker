@@ -23,7 +23,9 @@ test('main HTML owns profile, account ID and save-slot setup after bundle instal
   assert.match(mainLauncher, /runFirstLaunchSetup/);
   assert.match(mainLauncher, /launcher-display-name/);
   assert.match(mainLauncher, /launcher-account-id/);
-  assert.match(mainLauncher, /data-slot/);
+  assert.match(mainLauncher, /launcher-slot-list/);
+  assert.match(mainLauncher, /launcher-slot-create/);
+  assert.match(mainLauncher, /data-launcher-slot-select/);
   assert.match(mainLauncher, /setActiveSaveSlot\(selectedSlot\)/);
 });
 

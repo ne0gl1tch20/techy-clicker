@@ -28,6 +28,9 @@ let webRegistration = null;
 const devLogs = [];
 let saveQueue = Promise.resolve();
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, lastFrame = performance.now(), toastTimer;
+let tpCounterAnimating = false;
+let tpCounterAnimationFrame = 0;
+let tpCounterValue = null;
 const format = value => {
   const n = Math.max(0, Number(value) || 0);
   if (settings?.compact && n >= 1e9) return (n / 1e9).toFixed(2).replace(/\.00$/, '') + 'B';
@@ -35,6 +38,35 @@ const format = value => {
   if (settings?.compact && n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
   return Math.floor(n).toLocaleString();
 };
+function animateTPCount(target, previousValue) {
+  const node = $('#points');
+  if (!node) return;
+  const start = tpCounterValue == null ? previousValue : tpCounterValue;
+  const end = Number(target) || 0;
+  cancelAnimationFrame(tpCounterAnimationFrame);
+  if (settings.reducedMotion || !Number.isFinite(start) || end <= start) {
+    tpCounterAnimating = false;
+    tpCounterValue = end;
+    node.textContent = format(end);
+    return;
+  }
+  tpCounterAnimating = true;
+  const started = performance.now();
+  const duration = 460;
+  const step = now => {
+    const progress = Math.min(1, (now - started) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    tpCounterValue = start + (end - start) * eased;
+    node.textContent = format(tpCounterValue);
+    if (progress < 1) tpCounterAnimationFrame = requestAnimationFrame(step);
+    else {
+      tpCounterValue = end;
+      node.textContent = format(end);
+      tpCounterAnimating = false;
+    }
+  };
+  tpCounterAnimationFrame = requestAnimationFrame(step);
+}
 function animateGemsToWallet(amount, sourceRect = null) {
   if (!amount) return;
   const wallet = $('#gem-wallet');
@@ -157,7 +189,7 @@ function render() {
   renderAchievements();
 }
 function renderLive() {
-  $('#points').textContent = format(state.points); $('#rate').textContent = format(state.perSecond);
+  if (!tpCounterAnimating) $('#points').textContent = format(state.points); $('#rate').textContent = format(state.perSecond);
   const gemBalance=$('#gems'); if(gemBalance)gemBalance.textContent=format(state.gems||0);
   const shopGemBalance=$('#gem-shop-balance'); if(shopGemBalance)shopGemBalance.textContent=format(state.gems||0);
   $('#per-tap').textContent = '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25));
@@ -954,12 +986,14 @@ function setupProfileEditor() {
 }
 function setupSettings() {
   setupProfileEditor();
-  for(const [key,id] of [['reducedMotion','reduced-motion'],['particles','particles'],['haptics','haptics'],['compact','compact']]){
+  document.documentElement.classList.toggle('amoled-mode', !!settings.amoled);
+  for(const [key,id] of [['reducedMotion','reduced-motion'],['particles','particles'],['haptics','haptics'],['compact','compact'],['amoled','amoled']]){
     const input=$('#'+id);input.checked=!!settings[key];
     if(key==='reducedMotion')document.documentElement.classList.toggle('reduced-motion',!!settings.reducedMotion);
     input.addEventListener('change',async()=>{
       settings[key]=input.checked;
       await saveSettings(settings);
+      if(key==='amoled') document.documentElement.classList.toggle('amoled-mode', !!settings.amoled);
       if(key==='reducedMotion'){
         document.documentElement.classList.toggle('reduced-motion',!!settings.reducedMotion);
         tapPulse=0;
@@ -1020,17 +1054,6 @@ function drawStage() {
     coreVisual.addChild(core);
   }
 }
-function showTapFeedback(amount) {
-  if (settings.reducedMotion) return;
-  const layer = $('#tap-feedback-layer');
-  if (!layer) return;
-  const node = document.createElement('span');
-  node.className = 'tap-feedback';
-  node.textContent = '+' + format(amount) + ' TP';
-  node.style.setProperty('--drift', (Math.random() * 44 - 22).toFixed(0) + 'px');
-  layer.appendChild(node);
-  node.addEventListener('animationend', () => node.remove(), { once: true });
-}
 let tapSfxContext;
 function playTapSfx() {
   let volume = 0.8;
@@ -1054,14 +1077,16 @@ function playTapSfx() {
 }
 async function doTap() {
   playTapSfx();
-  const before=new Set(state.achievements||[]),earned=click(state);
+  const previousPoints = Number(state.points) || 0;
+  const before=new Set(state.achievements||[]);
+  click(state);
   const unlocked=(state.achievements||[]).filter(id=>!before.has(id));
   render();persist();
+  animateTPCount(state.points, previousPoints);
   tapPulse=settings.reducedMotion?0:1;
-  showTapFeedback(earned);
   const button=$('#tap-button');button.classList.remove('pressed');void button.offsetWidth;button.classList.add('pressed');
   if(settings.haptics){try{const {Haptics}=await import('@capacitor/haptics');await Haptics.impact({style:'LIGHT'});}catch{}}
-  toast(unlocked.length?unlocked.map(id=>ACHIEVEMENTS.find(a=>a.id===id)?.name).join(' · '):'+'+format(earned)+' TP');
+  if(unlocked.length) toast(unlocked.map(id=>ACHIEVEMENTS.find(a=>a.id===id)?.name).join(' · '));
 }
 async function clearStaleNativeServiceWorkers() {
   if (!Capacitor.isNativePlatform() || !('serviceWorker' in navigator)) return false;

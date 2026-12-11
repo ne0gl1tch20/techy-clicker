@@ -5,11 +5,21 @@ on:
     branches:
       - main
     paths:
-      - "web/**"
+      - "web/native/android/**"
+      - "web/capacitor.config.*"
+      - "web/package.json"
+      - "web/package-lock.json"
+      - "web/scripts/install-native-updater.mjs"
+      - "web/scripts/configure-debug-signing.mjs"
       - ".github/workflows/capacitor-android.yml"
   pull_request:
     paths:
-      - "web/**"
+      - "web/native/android/**"
+      - "web/capacitor.config.*"
+      - "web/package.json"
+      - "web/package-lock.json"
+      - "web/scripts/install-native-updater.mjs"
+      - "web/scripts/configure-debug-signing.mjs"
       - ".github/workflows/capacitor-android.yml"
   workflow_dispatch:
 

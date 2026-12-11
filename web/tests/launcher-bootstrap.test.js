@@ -260,6 +260,6 @@ test('More menu actions use distinct icons from each other and the main navigati
   assert.equal(moreIcons.length, 7);
   assert.equal(new Set(moreIcons).size, moreIcons.length);
   assert.ok(moreIcons.every(name => !navIcons.includes(name)));
-  for (const name of moreIcons) assert.match(icons, new RegExp("'" + name + "':|\\\\"?" + name + "\\\"?:"));
+  for (const name of moreIcons) assert.ok(icons.includes("'" + name + "':") || icons.includes(name + ":"));
   for (const name of ['calendar-days','folder-archive','audio-lines','info','terminal','scale']) assert.ok(icons.includes(name));
 });

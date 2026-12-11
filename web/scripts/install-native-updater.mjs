@@ -11,7 +11,7 @@ const manifest = join(app, 'AndroidManifest.xml');
 let xml = readFileSync(manifest, 'utf8');
 if (!xml.includes('android.permission.INTERNET')) {
   xml = xml.replace('<manifest', '<manifest');
-  xml = xml.replace(/(<application[\\s>])/, '    <uses-permission android:name="android.permission.INTERNET" />\\n$1');
+  xml = xml.replace(/(<application[\s>])/, '    <uses-permission android:name="android.permission.INTERNET" />\n$1');
   writeFileSync(manifest, xml);
 }
 console.log('Installed custom BundleUpdater Capacitor plugin and MainActivity registration.');

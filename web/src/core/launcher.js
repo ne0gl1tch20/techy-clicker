@@ -89,19 +89,23 @@ export async function runFirstLaunchSetup() {
   };
   window.addEventListener('launcher-log', appendLog);
   const resourceStatus = $('#launcher-resource-status');
-  try {
-    const bundle = await BundleUpdater.getStatus();
-    const version = bundle?.version && bundle.version !== 'builtin' ? bundle.version : null;
-    if (resourceStatus) resourceStatus.textContent = version
-      ? '✓ GAME RESOURCES DOWNLOADED & VERIFIED · v' + version
-      : '✓ GAME RESOURCES READY · bundled with this app';
-    log('RESOURCE', version
-      ? 'Downloaded game resources are installed and verified · v' + version
-      : 'Game resources are available from the app bundle');
-  } catch (error) {
-    if (resourceStatus) resourceStatus.textContent = 'Game resources are loaded. Complete your profile to continue.';
-    log('WARN', 'Could not read installed resource status: ' + (error.message || String(error)));
-  }
+  // Resource diagnostics must never block profile setup. Some Android bridge
+  // calls can stall while the WebView is restoring an installed bundle.
+  Promise.resolve()
+    .then(() => BundleUpdater.getStatus())
+    .then(bundle => {
+      const version = bundle?.version && bundle.version !== 'builtin' ? bundle.version : null;
+      if (resourceStatus) resourceStatus.textContent = version
+        ? '✓ GAME RESOURCES DOWNLOADED & VERIFIED · v' + version
+        : '✓ GAME RESOURCES READY · bundled with this app';
+      log('RESOURCE', version
+        ? 'Downloaded game resources are installed and verified · v' + version
+        : 'Game resources are available from the app bundle');
+    })
+    .catch(error => {
+      if (resourceStatus) resourceStatus.textContent = 'Game resources are loaded. Complete your profile to continue.';
+      log('WARN', 'Could not read installed resource status: ' + (error.message || String(error)));
+    });
   log('BOOT', 'Main game launcher initialized');
   log('PROFILE', 'Waiting for player profile and save-slot setup');
 

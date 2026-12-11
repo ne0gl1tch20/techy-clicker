@@ -8,11 +8,81 @@ import com.getcapacitor.PluginMethod;
 import java.io.File;
 import org.json.JSONObject;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import android.media.AudioManager;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.os.Build;
 import org.json.JSONArray;
 
 @CapacitorPlugin(name = "SharedAudio")
 public class SharedAudioPlugin extends Plugin {
     private static final String PREFS = "TechyClickerSharedAudio";
+    private AudioManager audioManager;
+    private AudioFocusRequest audioFocusRequest;
+    private AudioManager.OnAudioFocusChangeListener audioFocusListener;
+    private boolean hasAudioFocus = false;
+
+
+    @PluginMethod
+    public void requestAudioFocus(PluginCall call) {
+        try {
+            if (audioManager == null) {
+                audioManager = (AudioManager) getContext().getSystemService(getContext().AUDIO_SERVICE);
+                audioFocusListener = change -> {
+                    JSObject event = new JSObject();
+                    String state;
+                    if (change == AudioManager.AUDIOFOCUS_GAIN) state = "gain";
+                    else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) state = "duck";
+                    else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) state = "transient-loss";
+                    else if (change == AudioManager.AUDIOFOCUS_LOSS) state = "loss";
+                    else state = "unknown";
+                    event.put("change", state);
+                    notifyListeners("audioFocusChanged", event);
+                    if (change == AudioManager.AUDIOFOCUS_LOSS) hasAudioFocus = false;
+                };
+            }
+            int result;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                if (audioFocusRequest == null) {
+                    AudioAttributes attributes = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build();
+                    audioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                        .setAudioAttributes(attributes)
+                        .setOnAudioFocusChangeListener(audioFocusListener)
+                        .setWillPauseWhenDucked(false)
+                        .build();
+                }
+                result = audioManager.requestAudioFocus(audioFocusRequest);
+            } else {
+                result = audioManager.requestAudioFocus(audioFocusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
+            }
+            hasAudioFocus = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+            JSObject response = new JSObject();
+            response.put("granted", hasAudioFocus);
+            call.resolve(response);
+        } catch (Exception error) {
+            call.reject("Could not request Android audio focus.", error);
+        }
+    }
+
+    @PluginMethod
+    public void abandonAudioFocus(PluginCall call) {
+        try {
+            if (audioManager != null && audioFocusListener != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && audioFocusRequest != null) {
+                    audioManager.abandonAudioFocusRequest(audioFocusRequest);
+                } else {
+                    audioManager.abandonAudioFocus(audioFocusListener);
+                }
+            }
+            hasAudioFocus = false;
+            call.resolve();
+        } catch (Exception error) {
+            call.reject("Could not release Android audio focus.", error);
+        }
+    }
 
     @PluginMethod
     public void getPendingFiles(PluginCall call) {

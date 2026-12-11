@@ -801,7 +801,8 @@ async function boot() {
   });
   $('#open-developer')?.addEventListener('click',()=>setPage('developer'));
   $('#dev-save-refresh')?.addEventListener('click',()=>renderSaveEditor());
-  $('#dev-save-apply')?.addEventListener('click',applySaveEditor);\n  $('#dev-command-run')?.addEventListener('click',()=>{runDevCommand($('#dev-command-input')?.value||'');});\n  $('#dev-command-input')?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();runDevCommand(event.currentTarget.value);}});
+  $('#dev-save-apply')?.addEventListener('click',applySaveEditor);
+  $('#dev-command-run')?.addEventListener('click',()=>{runDevCommand($('#dev-command-input')?.value||'');});\n  $('#dev-command-input')?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();runDevCommand(event.currentTarget.value);}});
   $('#clear-dev-logs')?.addEventListener('click',()=>{devLogs.length=0;renderDeveloperLogs();});
   const tapButton = $('#tap-button');
   tapButton.addEventListener('pointerdown', () => tapButton.classList.add('is-pressing'), { passive: true });

@@ -7,6 +7,8 @@ import { resolve } from 'node:path';
 const source = path => readFileSync(resolve(path), 'utf8');
 const java = source('native/android/BundleUpdaterPlugin.java');
 const mainActivity = source('native/android/MainActivity.java');
+const sharedAudio = source('native/android/SharedAudioPlugin.java');
+const nativeInstaller = source('scripts/install-native-updater.mjs');
 const webMain = source('src/main.js');
 const config = source('capacitor.config.ts');
 const packageJson = JSON.parse(source('package.json'));
@@ -14,6 +16,12 @@ const packageJson = JSON.parse(source('package.json'));
 test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
   assert.match(mainActivity, /registerPlugin\(BundleUpdaterPlugin\.class\)/);
   assert.match(mainActivity, /recoverInterruptedUpdate/);
+  assert.match(mainActivity, /Intent.ACTION_SEND_MULTIPLE/);
+  assert.match(mainActivity, /copySharedAudio/);
+  assert.match(mainActivity, /registerPlugin\(SharedAudioPlugin\.class\)/);
+  assert.match(sharedAudio, /@CapacitorPlugin\(name = "SharedAudio"\)/);
+  assert.match(nativeInstaller, /android.intent.action.SEND_MULTIPLE/);
+  assert.match(nativeInstaller, /SharedAudioPlugin.java/);
   assert.match(java, /@CapacitorPlugin\(name = "BundleUpdater"\)/);
   assert.match(java, /public void getAppInfo\(PluginCall call\)/);
   assert.match(java, /ApplicationInfo\.FLAG_DEBUGGABLE/);
@@ -65,5 +73,7 @@ if (apkPath) {
     })).join('');
     assert.ok(text.includes('com/ne0gl1tch/techyclicker/BundleUpdaterPlugin'),
       'Custom BundleUpdaterPlugin class is missing from APK DEX');
+    assert.ok(text.includes('com/ne0gl1tch/techyclicker/SharedAudioPlugin'),
+      'Custom SharedAudioPlugin class is missing from APK DEX');
   });
 }

@@ -58,6 +58,13 @@ jobs:
           VITE_COMMIT_SHA: ${{ github.sha }}
         run: VITE_BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')" npm run build
 
+      - name: Publish checksum web bundle
+        if: github.event_name != 'pull_request'
+        run: |
+          npm run bundle:publish
+          mkdir -p dist/updates
+          cp -a public/updates/. dist/updates/
+
       - name: Upload Web Play site
         uses: actions/upload-artifact@v4
         with:

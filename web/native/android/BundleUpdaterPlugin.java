@@ -74,13 +74,14 @@ public class BundleUpdaterPlugin extends Plugin {
                         long expectedBytes = declared > 0 ? declared : -1;
                         long startedAt = android.os.SystemClock.elapsedRealtime();
                         long lastEventAt = startedAt;
+                        long lastEventBytes = 0;
                         while ((count = in.read(buffer)) != -1) {
                             total += count;
                             if (total > MAX_ARCHIVE_BYTES) throw new IllegalStateException("Bundle archive exceeded the size limit.");
                             out.write(buffer, 0, count);
                             long now = android.os.SystemClock.elapsedRealtime();
                             if (now - lastEventAt >= 120 || (expectedBytes > 0 && total >= expectedBytes)) {
-                                double speed = total / Math.max(0.001, (now - startedAt) / 1000.0);
+                                double speed = (total - lastEventBytes) / Math.max(0.001, (now - lastEventAt) / 1000.0);
                                 JSObject update = new JSObject();
                                 update.put("phase", "downloading");
                                 update.put("downloadedBytes", total);
@@ -89,6 +90,7 @@ public class BundleUpdaterPlugin extends Plugin {
                                 update.put("percent", expectedBytes > 0 ? Math.min(100, total * 100.0 / expectedBytes) : -1);
                                 notifyListeners("downloadProgress", update);
                                 lastEventAt = now;
+                                lastEventBytes = total;
                             }
                         }
                         JSObject complete = new JSObject();

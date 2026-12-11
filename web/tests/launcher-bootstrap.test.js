@@ -60,3 +60,21 @@ test('imports and resets create recoverable save backups', async () => {
   assert.match(database, /before-reset/);
   assert.match(database, /export async function listSaveBackups/);
 });
+
+
+test('Android build packages a bootstrap-only shell that downloads the game bundle', async () => {
+  const bootstrap = await readFile(new URL('../bootstrap/bootstrap.js', import.meta.url), 'utf8');
+  const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(packageJson.scripts['build:bootstrap'], 'vite build bootstrap --outDir ../dist --emptyOutDir');
+  assert.match(bootstrap, /BundleUpdater\.install/);
+  assert.match(bootstrap, /manifest\.sha256/);
+  assert.match(bootstrap, /START DOWNLOAD|start-download/);
+  assert.match(bootstrap, /techy-clicker-launcher-v1/);
+  assert.match(bootstrap, /Background music importing is unavailable during the initial setup/);
+  assert.doesNotMatch(bootstrap, /from ['"]pixi\.js['"]/);
+});
+
+test('bootstrap is built before Android Capacitor assets are generated', async () => {
+  const workflow = await readFile(new URL('../../.github/workflows/capacitor-android.yml', import.meta.url), 'utf8');
+  assert.ok(workflow.indexOf('npm run build:bootstrap') < workflow.indexOf('npx cap add android'));
+});

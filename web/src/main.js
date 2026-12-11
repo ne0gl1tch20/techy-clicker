@@ -816,8 +816,18 @@ async function setupWebPlaySync() {
     if(effectsToggle)effectsToggle.checked=eventConfig.effectsEnabled;
     setDeveloperValue('dev-app-version', BUILD_INFO.app);
     setDeveloperValue('dev-build-channel', BUILD_INFO.channel);
+    let stampedBuildMeta = null;
+    try {
+      const metadataUrl = new URL(`${import.meta.env.BASE_URL}build-meta.json`, document.baseURI);
+      const metadataResponse = await fetch(metadataUrl, { cache: 'no-store', headers: { Accept: 'application/json' } });
+      if (metadataResponse.ok) stampedBuildMeta = await metadataResponse.json();
+    } catch (error) {
+      console.warn('Stamped build metadata could not be loaded in the developer menu.', error);
+    }
     setDeveloperValue('dev-build-id', BUILD_INFO.id);
-    setDeveloperValue('dev-commit', BUILD_INFO.commit.slice(0, 12));
+    setDeveloperValue('dev-build-number', stampedBuildMeta?.buildNumber ?? 'Unavailable');
+    const displayedCommit = stampedBuildMeta?.commit || BUILD_INFO.commit;
+    setDeveloperValue('dev-commit', displayedCommit === 'local' ? 'local' : String(displayedCommit).slice(0, 12));
     setDeveloperValue('dev-build-date', BUILD_INFO.date);
     setDeveloperValue('dev-pixi-version', BUILD_INFO.pixi);
     setDeveloperValue('dev-capacitor-version', BUILD_INFO.capacitor);

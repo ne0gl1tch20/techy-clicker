@@ -1054,6 +1054,17 @@ function drawStage() {
     coreVisual.addChild(core);
   }
 }
+function showTapFeedback(amount) {
+  if (settings.reducedMotion || !amount) return;
+  const layer = $('#tap-feedback-layer');
+  if (!layer) return;
+  const node = document.createElement('span');
+  node.className = 'tap-feedback';
+  node.textContent = '+' + format(amount) + ' TP';
+  node.style.setProperty('--drift', (Math.random() * 44 - 22).toFixed(0) + 'px');
+  layer.appendChild(node);
+  node.addEventListener('animationend', () => node.remove(), { once: true });
+}
 let tapSfxContext;
 function playTapSfx() {
   let volume = 0.8;
@@ -1078,11 +1089,11 @@ function playTapSfx() {
 async function doTap() {
   playTapSfx();
   const previousPoints = Number(state.points) || 0;
-  const before=new Set(state.achievements||[]);
-  click(state);
+  const before=new Set(state.achievements||[]), earned=click(state);
   const unlocked=(state.achievements||[]).filter(id=>!before.has(id));
   render();persist();
   animateTPCount(state.points, previousPoints);
+  showTapFeedback(earned);
   tapPulse=settings.reducedMotion?0:1;
   const button=$('#tap-button');button.classList.remove('pressed');void button.offsetWidth;button.classList.add('pressed');
   if(settings.haptics){try{const {Haptics}=await import('@capacitor/haptics');await Haptics.impact({style:'LIGHT'});}catch{}}

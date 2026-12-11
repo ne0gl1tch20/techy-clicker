@@ -17,6 +17,11 @@ test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
   assert.match(java, /@CapacitorPlugin\(name = "BundleUpdater"\)/);
   assert.match(java, /public void getAppInfo\(PluginCall call\)/);
   assert.match(java, /ApplicationInfo\.FLAG_DEBUGGABLE/);
+  assert.match(java, /notifyListeners\("downloadProgress"/);
+  assert.match(java, /bytesPerSecond/);
+  assert.match(webMain, /BundleUpdater\.addListener\('downloadProgress'/);
+  assert.match(webMain, /resource-update-progress/);
+  assert.match(webMain, /startup-cover/);
   assert.equal(Object.keys(packageJson.dependencies || {}).some(name => name.includes('capgo')), false);
   assert.doesNotMatch(config, /CapacitorUpdater|publicKey/);
   assert.match(webMain, /registerPlugin\('BundleUpdater'\)/);

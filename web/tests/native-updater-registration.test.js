@@ -26,7 +26,7 @@ test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
   assert.doesNotMatch(config, /CapacitorUpdater|publicKey/);
   assert.match(webMain, /registerPlugin\('BundleUpdater'\)/);
   assert.match(webMain, /BundleUpdater\.install/);
-  assert.match(webMain, /Update installed\. Restarting the game/);
+  assert.match(webMain, /Update installed · restarting the game/);
   assert.match(webMain, /location\.reload\(\)/);
   assert.match(webMain, /releases\/tags\/\x27\+channel\+\x27-latest/);
   assert.match(webMain, /techy-clicker-android-v/);

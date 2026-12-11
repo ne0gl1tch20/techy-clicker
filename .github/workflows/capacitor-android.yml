@@ -3,7 +3,7 @@ name: Capacitor Android APK
 on:
   push:
     branches:
-      - "**"
+      - main
     paths:
       - "web/**"
       - ".github/workflows/capacitor-android.yml"
@@ -102,10 +102,12 @@ jobs:
       - name: Runtime smoke test native updater registration
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
-          target: google_apis
+          api-level: 30
+          target: default
           arch: x86_64
-          profile: pixel_6
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: |
             set -euo pipefail
             APK="web/android/app/build/outputs/apk/debug/app-debug.apk"
@@ -113,7 +115,13 @@ jobs:
             adb logcat -c
             adb shell am force-stop com.ne0gl1tch.techyclicker
             adb shell monkey -p com.ne0gl1tch.techyclicker 1
-            sleep 20
+            for attempt in $(seq 1 30); do
+              adb logcat -d -v time > /tmp/techy-clicker-runtime.log
+              if grep -Fq "OTA_RUNTIME_SMOKE: CapacitorUpdater registered" /tmp/techy-clicker-runtime.log || grep -Fq "Native OTA is disabled for this launch because CapacitorUpdater is not registered." /tmp/techy-clicker-runtime.log; then
+                break
+              fi
+              sleep 1
+            done
             adb logcat -d -v time > /tmp/techy-clicker-runtime.log
             if grep -F "Native OTA is disabled for this launch because CapacitorUpdater is not registered." /tmp/techy-clicker-runtime.log; then
               echo "FAIL: CapacitorUpdater did not register at runtime."

@@ -195,3 +195,13 @@ test('first-launch setup is a viewport-contained three-step profile, slot and st
   assert.match(styles, /\.first-launch\{[^}]*overflow:hidden/);
   assert.match(styles, /\.launcher-slot-list\{[^}]*overflow-y:auto/);
 });
+
+
+test('first-launch setup has no live boot log panel and remains vertically scrollable', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const setup = html.slice(html.indexOf('id="first-launch"'), html.indexOf('id="startup-cover"'));
+  assert.doesNotMatch(setup, /launcher-debug-panel|launcher-live-logs|LIVE BOOT LOGS/);
+  assert.match(styles, /\.first-launch\\{[^}]*overflow-y:auto/);
+  assert.match(styles, /\.launcher-card\\{[^}]*max-height:none/);
+});

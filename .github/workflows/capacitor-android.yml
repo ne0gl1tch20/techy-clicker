@@ -99,6 +99,33 @@ jobs:
           ANDROID_UPDATER_APK: android/app/build/outputs/apk/debug/app-debug.apk
         run: npm run test:android-updater
 
+      - name: Runtime smoke test native updater registration
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            set -euo pipefail
+            APK="web/android/app/build/outputs/apk/debug/app-debug.apk"
+            adb install -r "$APK"
+            adb logcat -c
+            adb shell am force-stop com.ne0gl1tch.techyclicker
+            adb shell monkey -p com.ne0gl1tch.techyclicker 1
+            sleep 20
+            adb logcat -d -v time > /tmp/techy-clicker-runtime.log
+            if grep -F "Native OTA is disabled for this launch because CapacitorUpdater is not registered." /tmp/techy-clicker-runtime.log; then
+              echo "FAIL: CapacitorUpdater did not register at runtime."
+              exit 1
+            fi
+            if ! grep -F "OTA_RUNTIME_SMOKE: CapacitorUpdater registered" /tmp/techy-clicker-runtime.log; then
+              echo "FAIL: app never confirmed native updater registration. Recent app logs:"
+              grep -iE "Capacitor|Capgo|Updater|AndroidRuntime|FATAL EXCEPTION" /tmp/techy-clicker-runtime.log | tail -n 120 || true
+              exit 1
+            fi
+            echo "PASS: CapacitorUpdater registered in the running Android app."
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:

@@ -285,11 +285,12 @@ test('every Android APK and downloadable resource bundle embeds commit and build
   const apkWorkflow = await readFile(new URL('../../.github/workflows/capacitor-android.yml', import.meta.url), 'utf8');
   const webWorkflow = await readFile(new URL('../../.github/workflows/web-play-publish.yml', import.meta.url), 'utf8');
   const publisher = await readFile(new URL('../scripts/publish-web-bundle.mjs', import.meta.url), 'utf8');
-  assert.match(apkWorkflow, /"buildNumber":\$\{?BUILD_NUMBER\}?/);
+  const nativeInstaller = await readFile(new URL('../scripts/install-native-updater.mjs', import.meta.url), 'utf8');
+  assert.match(apkWorkflow, /"buildNumber":%s/);
   assert.match(apkWorkflow, /"commit":"%s"/);
   assert.match(apkWorkflow, /COMMIT_SHA:\s*\$\{\{ github\.sha \}\}/);
   assert.match(apkWorkflow, /dist\/build-meta\.json/);
-  assert.match(apkWorkflow, /versionCode/);
+  assert.match(nativeInstaller, /versionCode\s*\+\s*versionCode/);
   assert.match(apkWorkflow, /build-\$\{BUILD_NUMBER\}-\$\{SHORT_SHA\}/);
   assert.match(apkWorkflow, /Build number: \$\{BUILD_NUMBER\}\. Commit: \$\{COMMIT_SHA\}/);
   assert.ok(apkWorkflow.indexOf('dist/build-meta.json') < apkWorkflow.indexOf('npx cap sync android'));

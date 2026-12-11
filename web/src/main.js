@@ -271,10 +271,32 @@ function updateResourceProgress(phase, percent, detail) {
   const status = $('#resource-update-detail-line');
   const fill = $('#resource-update-fill');
   const bar = $('#resource-update-progress');
-  if (label) label.textContent = phase === 'installing' ? 'INSTALLING' : phase === 'verifying' ? 'VERIFYING' : phase === 'installed' ? 'COMPLETE' : 'DOWNLOADING';
+  const live = $('#resource-update-live');
+  const spinner = $('#resource-update-spinner');
+  const labels = {
+    waiting: 'UPDATE AVAILABLE',
+    downloading: 'DOWNLOADING',
+    verifying: 'VERIFYING FILES',
+    installing: 'INSTALLING',
+    installed: 'COMPLETE',
+    failed: 'UPDATE FAILED'
+  };
+  if (label) label.textContent = labels[phase] || 'CHECKING UPDATE';
+  const busy = ['downloading', 'verifying', 'installing'].includes(phase);
+  live?.classList.toggle('hidden', !busy);
+  spinner?.classList.toggle('hidden', !busy);
   if (status) status.textContent = detail;
-  if (fill) fill.style.width = (Number.isFinite(percent) && percent >= 0 ? Math.max(0, Math.min(100, percent)) : 0) + '%';
-  if (bar) bar.setAttribute('aria-valuenow', String(Math.max(0, Math.min(100, Number(percent) || 0))));
+  const known = Number.isFinite(percent) && percent >= 0;
+  if (fill) {
+    fill.style.width = (known ? Math.max(0, Math.min(100, percent)) : 0) + '%';
+    fill.classList.toggle('is-indeterminate', busy && !known);
+  }
+  if (bar) {
+    if (known) bar.setAttribute('aria-valuenow', String(Math.max(0, Math.min(100, percent))));
+    else bar.removeAttribute('aria-valuenow');
+    bar.setAttribute('aria-busy', String(busy));
+  }
+  $('#resource-update-progress-wrap')?.classList.toggle('hidden', phase === 'waiting');
 }
 function showResourceUpdateDialog(manifest, progress) {
   return new Promise(resolve => {
@@ -288,6 +310,10 @@ function showResourceUpdateDialog(manifest, progress) {
     const size = Number(manifest.size || manifest.archiveSize);
     detail.textContent = 'A new game update is available.' + (size > 0 ? ' Download size: ' + (size / 1048576).toFixed(2) + ' MB.' : '');
     updateResourceProgress('waiting', 0, 'Ready to download');
+    download.disabled = false; later.disabled = false;
+    download.textContent = 'DOWNLOAD UPDATE';
+    download.classList.remove('hidden');
+    later.classList.remove('hidden');
     dialog.classList.remove('hidden');
     dialog.setAttribute('aria-hidden', 'false');
     const finish = accepted => {
@@ -299,7 +325,7 @@ function showResourceUpdateDialog(manifest, progress) {
     const accept = () => {
       download.disabled = true; later.disabled = true;
       download.classList.add('hidden'); later.classList.add('hidden');
-      $('#resource-update-progress-wrap')?.classList.remove('hidden');
+      updateResourceProgress('downloading', -1, 'Starting download…');
       progress('Downloading update v' + manifest.version + '…');
       finish(true);
     };

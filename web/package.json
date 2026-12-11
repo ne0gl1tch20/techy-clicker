@@ -12,7 +12,6 @@
     "android:add": "cap add android",
     "android:sync": "cap sync android",
     "android:debug": "npm run build && cap sync android && cd android && ./gradlew assembleDebug",
-    "ota:publish": "node scripts/publish-ota.mjs",
     "test:android-updater": "node --test tests/native-updater-registration.test.js",
     "bundle:publish": "node scripts/publish-web-bundle.mjs"
   },

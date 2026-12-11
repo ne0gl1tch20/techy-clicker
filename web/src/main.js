@@ -470,7 +470,21 @@ function compareVersions(left, right) {
   }
   return 0;
 }
-function setupResourceDebugLogs() {\n  const panel = $('#resource-update-debug');\n  if (!panel || !isLauncherDebugEnabled()) return;\n  panel.classList.remove('hidden');\n  const output = $('#resource-update-debug-logs');\n  window.addEventListener('launcher-log', event => {\n    if (!output) return;\n    const line = document.createElement('div');\n    const entry = event.detail || {};\n    line.textContent = '[' + (entry.time || new Date().toLocaleTimeString()) + '] ' + (entry.level || 'INFO') + ' ' + (entry.message || '');\n    output.append(line); output.scrollTop = output.scrollHeight;\n    while (output.children.length > 80) output.firstElementChild.remove();\n  });\n}\nfunction setStartupStatus(message) {
+function setupResourceDebugLogs() {
+  const panel = $('#resource-update-debug');
+  if (!panel || !isLauncherDebugEnabled()) return;
+  panel.classList.remove('hidden');
+  const output = $('#resource-update-debug-logs');
+  window.addEventListener('launcher-log', event => {
+    if (!output) return;
+    const line = document.createElement('div');
+    const entry = event.detail || {};
+    line.textContent = '[' + (entry.time || new Date().toLocaleTimeString()) + '] ' + (entry.level || 'INFO') + ' ' + (entry.message || '');
+    output.append(line); output.scrollTop = output.scrollHeight;
+    while (output.children.length > 80) output.firstElementChild.remove();
+  });
+}
+function setStartupStatus(message) {
   const node = $('#startup-status');
   if (node) node.textContent = message;
 }

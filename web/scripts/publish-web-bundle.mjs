@@ -7,6 +7,10 @@ const root = process.cwd();
 const dist = resolve(root, 'dist');
 const outDir = resolve(root, 'public/updates');
 const version = process.env.UPDATE_VERSION || JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
+const buildNumber = Number(process.env.BUILD_NUMBER || process.env.GITHUB_RUN_NUMBER || 0);
+const commit = String(process.env.COMMIT_SHA || process.env.GITHUB_SHA || '').trim();
+if (!Number.isSafeInteger(buildNumber) || buildNumber < 1) throw new Error('BUILD_NUMBER must be a positive integer.');
+if (!/^[a-f0-9]{40}$/i.test(commit)) throw new Error('COMMIT_SHA must be a full 40-character Git commit SHA.');
 if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(version)) throw new Error('UPDATE_VERSION must be semver.');
 if (!existsSync(join(dist, 'index.html'))) throw new Error('Run npm run build first.');
 mkdirSync(outDir, { recursive: true });
@@ -14,6 +18,12 @@ const archiveName = 'techy-clicker-' + version + '.zip';
 const archive = join(outDir, archiveName);
 if (existsSync(archive)) rmSync(archive);
 execFileSync('zip', ['-qr', archive, '.'], { cwd: dist });
+const buildMetaPath = join(dist, 'build-meta.json');
+if (!existsSync(buildMetaPath)) throw new Error('The built resource bundle is missing build-meta.json.');
+const buildMeta = JSON.parse(readFileSync(buildMetaPath, 'utf8'));
+if (Number(buildMeta.buildNumber) !== buildNumber || String(buildMeta.commit || '').toLowerCase() !== commit.toLowerCase()) {
+  throw new Error('Resource build metadata does not match this workflow run.');
+}
 const sizeBytes = statSync(archive).size;
 const hash = createHash('sha256').update(readFileSync(archive)).digest('hex');
 const manifest = {

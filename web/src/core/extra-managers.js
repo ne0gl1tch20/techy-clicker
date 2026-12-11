@@ -2,7 +2,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import {
   listSaveSlots, createSaveSlot, renameSaveSlot, setActiveSaveSlot,
   duplicateSaveSlot, deleteSaveSlot, deleteAllSaveSlots, exportSaveSlot, importSaveSlot,
-  getActiveSaveSlotId, db, getMusicTracks, saveMusicTrack, deleteMusicTrack, getMusicPlaylists, saveMusicPlaylist, deleteMusicPlaylist
+  getActiveSaveSlotId, db, resetDatabase, getMusicTracks, saveMusicTrack, deleteMusicTrack, getMusicPlaylists, saveMusicPlaylist, deleteMusicPlaylist
 } from './database.js';
 
 const SharedAudio = registerPlugin('SharedAudio');
@@ -294,6 +294,35 @@ async function nextTrack() {
   }
   if (next) playTrack(next.id);
 }
+function confirmInApp({ title, message, acceptLabel = 'CONFIRM' }) {
+  const dialog = $('#confirm-action-dialog');
+  if (!dialog) return Promise.resolve(false);
+  $('#confirm-action-title').textContent = title;
+  $('#confirm-action-message').textContent = message;
+  const accept = $('#confirm-action-accept'), cancel = $('#confirm-action-cancel');
+  accept.textContent = acceptLabel;
+  dialog.classList.remove('hidden');
+  dialog.setAttribute('aria-hidden', 'false');
+  return new Promise(resolve => {
+    const finish = value => {
+      dialog.classList.add('hidden');
+      dialog.setAttribute('aria-hidden', 'true');
+      accept.removeEventListener('click', onAccept);
+      cancel.removeEventListener('click', onCancel);
+      dialog.removeEventListener('click', onBackdrop);
+      document.removeEventListener('keydown', onKey);
+      resolve(value);
+    };
+    const onAccept = () => finish(true), onCancel = () => finish(false);
+    const onBackdrop = event => { if (event.target === dialog) finish(false); };
+    const onKey = event => { if (event.key === 'Escape') finish(false); };
+    accept.addEventListener('click', onAccept);
+    cancel.addEventListener('click', onCancel);
+    dialog.addEventListener('click', onBackdrop);
+    document.addEventListener('keydown', onKey);
+    accept.focus();
+  });
+}
 function downloadText(name, content) {
   const url = URL.createObjectURL(new Blob([content], {type:'application/json'}));
   const link = document.createElement('a'); link.href = url; link.download = name; link.click();
@@ -305,6 +334,32 @@ async function renderSaveSlots() {
   target.innerHTML = slots.map(slot => `<article class="save-slot-card ${slot.id===active?'is-active':''}"><div class="save-slot-heading"><div><b>${safeText(slot.name)}</b><small>${slot.id===active?'ACTIVE SLOT':'LOCAL SAVE SLOT'} · ${slot.lastPlayed ? 'Last played '+new Date(slot.lastPlayed).toLocaleString() : 'Not played yet'}</small></div><strong>${Math.floor(slot.points).toLocaleString()} TP</strong></div><div class="save-slot-actions"><button data-slot-switch="${safeText(slot.id)}" ${slot.id===active?'disabled':''}>SWITCH</button><button data-slot-rename="${safeText(slot.id)}">RENAME</button><button data-slot-duplicate="${safeText(slot.id)}">DUPLICATE</button><button data-slot-export="${safeText(slot.id)}">EXPORT</button><button data-slot-import="${safeText(slot.id)}">IMPORT</button><button data-slot-delete="${safeText(slot.id)}" ${slot.id===active||slots.length===1?'disabled':''}>DELETE</button></div></article>`).join('');
 }
 function bindSlotActions(persist, reload) {
+  $('#reset-save')?.addEventListener('click', async () => {
+    const confirmed = await confirmInApp({
+      title: 'Reset local save?',
+      message: 'This clears progress in the active save slot only. Other slots, settings, music and your player profile stay untouched. A backup is saved first.',
+      acceptLabel: 'RESET ACTIVE SLOT'
+    });
+    if (!confirmed) return;
+    const button = $('#reset-save');
+    button.disabled = true;
+    try { await persist(); await resetDatabase(); location.reload(); }
+    catch (error) { button.disabled = false; alert('Could not reset this save: ' + error.message); }
+  });
+  $('#full-app-reset')?.addEventListener('click', async () => {
+    const confirmed = await confirmInApp({
+      title: 'Reset everything?',
+      message: 'Android requires app data to be cleared from system settings. The next screen opens Techy Clicker App info. Choose Storage, then Clear data. This removes all saves, profile details, music, settings and downloaded game resources.',
+      acceptLabel: 'OPEN APP INFO'
+    });
+    if (!confirmed) return;
+    if (!Capacitor.isNativePlatform()) {
+      alert('On Android, open your device Settings → Apps → Techy Clicker → Storage → Clear data.');
+      return;
+    }
+    try { await SharedAudio.openAppInfo(); }
+    catch (error) { alert('Could not open Android App info: ' + error.message); }
+  });
   $('#save-slot-delete-all')?.addEventListener('click', async () => {
     if (!confirm('Delete every save slot and all game progress? This cannot be undone. A fresh empty Slot 1 will be created.')) return;
     try { await persist(); await deleteAllSaveSlots(); location.reload(); }

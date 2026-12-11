@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_SAVE, CORE_UPGRADES, ACHIEVEMENTS } from '../src/data/game-data.js';
-import { buyGenerator, buyTapUpgrade, buyCoreUpgrade, click, generatorCost, prestige, recalculateRate, tick, applyOfflineProgress, evaluateAchievements } from '../src/core/economy.js';
+import { buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, click, generatorCost, prestige, recalculateRate, tick, applyOfflineProgress, evaluateAchievements } from '../src/core/economy.js';
+import { GEM_SHOP_ITEMS } from '../src/data/game-data.js';
 const fresh = () => structuredClone(DEFAULT_SAVE);
 
 test('manual tap increments points, lifetime and tap count and grants first-tap reward', () => {
@@ -34,6 +35,27 @@ test('Core upgrades spend Cores, improve stats and persist through prestige', ()
   assert.equal(click(state), 1); assert.equal(state.points, 311);
   state.points = 1_000_000; assert.equal(prestige(state), true);
   assert.equal(state.permanentClickLevel, 1);
+});
+test('Gem shop purchases deduct Gems, persist upgrade levels and improve tap power', () => {
+  const state=fresh(); state.gems=25;
+  assert.equal(gemShopCost(GEM_SHOP_ITEMS[0],0),25);
+  assert.equal(buyGemShopItem(state,'overclock-chip'),true);
+  assert.equal(state.gems,0); assert.equal(state.gemUpgrades.tap,1);
+  assert.equal(click(state),12);
+});
+test('Gem shop rejects unknown, unaffordable and max-level purchases', () => {
+  const state=fresh(); assert.equal(buyGemShopItem(state,'missing-item'),false);
+  assert.equal(buyGemShopItem(state,'quantum-relay'),false);
+  state.gems=10000; state.gemUpgrades={tap:5};
+  assert.equal(buyGemShopItem(state,'overclock-chip'),false);
+});
+test('Gem shop production and discount upgrades affect generators', () => {
+  const state=fresh(); state.gems=1000; state.generatorCounts[0]=1;
+  assert.equal(buyGemShopItem(state,'quantum-relay'),true);
+  assert.ok(Math.abs(state.perSecond-0.54)<1e-9);
+  state.gems=1000; const original=generatorCost(0,0,{...state,gemUpgrades:{}});
+  assert.equal(buyGemShopItem(state,'market-lens'),true);
+  assert.ok(generatorCost(0,0,state)<original);
 });
 test('Core upgrade max level and insufficient currency are rejected', () => {
   const state = fresh(); assert.equal(buyCoreUpgrade(state, 'core-income'), false);

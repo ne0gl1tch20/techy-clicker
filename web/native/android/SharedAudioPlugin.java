@@ -7,6 +7,7 @@ import com.getcapacitor.PluginMethod;
 import java.io.File;
 import org.json.JSONObject;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import android.content.SharedPreferences;
 import android.media.AudioManager;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;

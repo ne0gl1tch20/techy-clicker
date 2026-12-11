@@ -194,7 +194,8 @@ async function checkBundleUpdate(showFeedback = false) {
       throw new Error('Update archive is outside the trusted GitHub Pages location.');
     }
     const status = await BundleUpdater.getStatus();
-    if (compareVersions(manifest.version, status.version) <= 0) {
+    const activeVersion = status.version === 'builtin' ? BUILD_INFO.app : status.version;
+    if (compareVersions(manifest.version, activeVersion) <= 0) {
       if (showFeedback) toast('You already have the latest game build');
       return false;
     }
@@ -400,8 +401,8 @@ async function boot() {
   const offline=applyOfflineProgress(state);
   if(offline.earned>0)toast('Welcome back · +'+format(offline.earned)+' offline TP');
   if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')) {
-    try { await BundleUpdater.markReady(); }
-    catch (error) { console.warn('Could not confirm the current web bundle is ready.', error); }
+    try { await BundleUpdater.prepareLaunch(); }
+    catch (error) { console.warn('Could not inspect pending bundle activation.', error); }
   }
   await setupStage();render();bindActions();setupSettings();
   await setupWebPlaySync();
@@ -416,6 +417,10 @@ async function boot() {
     tapButton.addEventListener(eventName, () => tapButton.classList.remove('is-pressing'), { passive: true });
   }
   tapButton.addEventListener('click', doTap);
+  if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')) {
+    try { await BundleUpdater.markReady(); }
+    catch (error) { console.warn('Could not confirm the current web bundle is ready.', error); }
+  }
   await setupNativeUpdates();
   setInterval(()=>{const now=performance.now(),before=(state.achievements||[]).length;tick(state,Math.min((now-lastFrame)/1000,1));lastFrame=now;if((state.achievements||[]).length!==before){render();persist();}else renderLive();},250);
   setInterval(persist,10000);

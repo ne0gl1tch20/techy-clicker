@@ -24,7 +24,7 @@ export const ACHIEVEMENTS = [
 ];
 
 export const DEFAULT_SAVE = {
-  version: 2, points: 0, perClick: 1, perSecond: 0, passiveProgress: 0,
+  version: 3, points: 0, gems: 0, perClick: 1, perSecond: 0, passiveProgress: 0,
   upgradeCost: 10, upgradeLevel: 0, generatorCounts: [0, 0, 0, 0, 0, 0],
   prestige: 0, prestigeCost: 1000000, prestigeMultiplier: 1, cores: 0,
   permanentClickLevel: 0, permanentIncomeLevel: 0, permanentDiscountLevel: 0,

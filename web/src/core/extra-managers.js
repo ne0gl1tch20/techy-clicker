@@ -44,7 +44,8 @@ function renderTracks() {
   $('#music-repeat').textContent = 'REPEAT · ' + repeatMode.toUpperCase();
   $('#music-shuffle').classList.toggle('selected', shuffle);
 }
-async function refreshTracks() { tracks = (await getMusicTracks()).sort((a,b)=>(a.order||0)-(b.order||0)); renderTracks(); }\nasync function importPendingSharedAudio() {
+async function refreshTracks() { tracks = (await getMusicTracks()).sort((a,b)=>(a.order||0)-(b.order||0)); renderTracks(); }
+async function importPendingSharedAudio() {
   try {
     const result = await SharedAudio.getPendingFiles();
     const pending = result.files || [];

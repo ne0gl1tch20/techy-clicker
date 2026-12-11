@@ -8,6 +8,9 @@ import java.io.File;
 import org.json.JSONObject;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import android.content.SharedPreferences;
+import android.content.Intent;
+import android.net.Uri;
+import android.provider.Settings;
 import android.media.AudioManager;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
@@ -101,6 +104,21 @@ public class SharedAudioPlugin extends Plugin {
         }
         getContext().getSharedPreferences(PREFS, 0).edit().putString("launcherProfile", value).apply();
         call.resolve();
+    }
+
+    @PluginMethod
+    public void openAppInfo(PluginCall call) {
+        try {
+            Intent intent = new Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + getContext().getPackageName())
+            );
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+            call.resolve();
+        } catch (Exception error) {
+            call.reject("Could not open Android App info.", error);
+        }
     }
 
     @PluginMethod

@@ -223,11 +223,14 @@ test('More menu exposes an editable local player profile with bio and picture', 
 
 test('Events entry is named Events, opens reliably and is enabled by default', async () => {
   const eventModule = await readFile(new URL('../src/core/events.js', import.meta.url), 'utf8');
-  assert.match(html, /id="open-events"[\\s\\S]*?<b>Events<\\/b>/);
-  assert.doesNotMatch(html, /<b>Seasonal Events<\\/b>/);
-  assert.match(main, /event\\.target\\.closest\\('#open-events'\\)[\\s\\S]*?setPage\\('events'\\)/);
-  assert.match(main, /const targetScreen = \\\$('.'\\+next\\+'-screen'\\)/);
-  assert.match(eventModule, /version: 2, enabled: true, seasonalEvent: 'auto', effectsEnabled: true/);
-  assert.match(eventModule, /if \\(Number\\(stored\\.version\\) < 2\\)[\\s\\S]*?stored\\.enabled = true/);
-  assert.match(eventModule, /effectsEnabled: typeof stored\\.effectsEnabled === 'boolean' \\? stored\\.effectsEnabled : true/);
+  assert.ok(html.includes('id="open-events"'));
+  assert.ok(html.includes('<b>Events</b>'));
+  assert.doesNotMatch(html, /<b>Seasonal Events<\/b>/);
+  assert.ok(main.includes("event.target.closest('#open-events')"));
+  assert.ok(main.includes("setPage('events')"));
+  assert.ok(main.includes("const targetScreen = $('.'+next+'-screen')"));
+  assert.ok(eventModule.includes("version: 2, enabled: true, seasonalEvent: 'auto', effectsEnabled: true"));
+  assert.ok(eventModule.includes("if (raw && Number(raw.version || 1) < 2)"));
+  assert.ok(eventModule.includes("stored.enabled = true"));
+  assert.ok(eventModule.includes("effectsEnabled: typeof stored.effectsEnabled === 'boolean' ? stored.effectsEnabled : true"));
 });

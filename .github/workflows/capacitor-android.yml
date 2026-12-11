@@ -60,6 +60,10 @@ jobs:
         working-directory: web
         run: npx cap add android
 
+      - name: Install custom native bundle updater
+        working-directory: web
+        run: node scripts/install-native-updater.mjs
+
       - name: Sync Capacitor assets and plugins
         working-directory: web
         run: npx cap sync android
@@ -93,13 +97,13 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace assembleDebug
 
-      - name: Verify updater packaging without an emulator
+      - name: Verify custom updater packaging without an emulator
         working-directory: web
         env:
           ANDROID_UPDATER_APK: android/app/build/outputs/apk/debug/app-debug.apk
         run: |
           npm run test:android-updater
-          echo "PASS: updater registry, native classes, and packaged configuration verified."
+          echo "PASS: custom bundle updater classes and app package verified."
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

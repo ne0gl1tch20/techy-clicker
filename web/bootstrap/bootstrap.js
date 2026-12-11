@@ -9,10 +9,10 @@ let debug = new URLSearchParams(location.search).get('debug') === '1' || localSt
 let profile = null, avatar='◈', banner='aurora', slot='slot-1';
 const log=(level,message)=>{const row={time:new Date().toLocaleTimeString(),level,message:String(message)};logs.push(row);if(logs.length>250)logs.shift();if(debug){$('#debug-panel').classList.remove('hidden');$('#logs').textContent=logs.map(x=>'['+x.time+'] '+x.level+' '+x.message).join('\n');$('#logs').scrollTop=$('#logs').scrollHeight;}};
 const id=()=> 'TC-'+crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase();
-function showError(error){$('#error-panel').classList.remove('hidden');$('#error-message').textContent=error.message||String(error);$('#download-message').textContent='The launcher is still available. Your profile is safe. Check your connection and retry.';log('ERROR',error.message||String(error));}
+function showError(error){$('#download-step').classList.remove('hidden');$('#profile-step').classList.add('hidden');$('#error-panel').classList.remove('hidden');$('#error-message').textContent=error.message||String(error);$('#download-title').textContent='Download paused';$('#download-message').textContent='Your profile is safe. The game has not launched because its resources are incomplete. Check your connection and retry.';$('#progress-label').textContent='Download failed · use RETRY DOWNLOAD to try again';$('#retry-download').textContent='RETRY DOWNLOAD';log('ERROR',error.message||String(error));}
 function setupProfile(){
   try{profile=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')}catch{}
-  if(profile?.setupComplete){$('#profile-step').classList.add('hidden');$('#download-step').classList.remove('hidden');$('#download-title').textContent='Welcome back';$('#download-message').textContent='Your profile is saved. Resume downloading the game resources.';}
+  if(profile?.setupComplete){$('#profile-step').classList.add('hidden');$('#download-step').classList.remove('hidden');$('#download-title').textContent='Welcome back';$('#download-message').textContent='Your profile is saved. Resume downloading the game resources.';$('#retry-download').textContent='RESUME DOWNLOAD';}
   const accountId=profile?.accountId||id();
   avatar=profile?.avatar||avatar; banner=profile?.banner||banner; slot=profile?.activeSlotId||slot;
   $('#account-id').textContent=accountId;
@@ -27,10 +27,10 @@ function setupProfile(){
   $('#avatars').addEventListener('click',e=>{const b=e.target.closest('[data-avatar]');if(!b)return;avatar=b.dataset.avatar;document.querySelectorAll('[data-avatar]').forEach(x=>x.classList.toggle('selected',x===b));$('#preview-avatar').textContent=avatar;});
   $('#banners').addEventListener('click',e=>{const b=e.target.closest('[data-banner]');if(!b)return;banner=b.dataset.banner;document.querySelectorAll('[data-banner]').forEach(x=>x.classList.toggle('selected',x===b));$('#profile-preview').dataset.banner=banner;});
   $('#slots').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(!b)return;slot=b.dataset.slot;document.querySelectorAll('[data-slot]').forEach(x=>x.classList.toggle('selected',x===b));});
-  $('#start-download').addEventListener('click',()=>{const name=$('#display-name').value.trim();if(!name){$('#display-name').focus();return;}profile={schemaVersion:1,accountId,displayName:name,avatar,banner,activeSlotId:slot,setupComplete:true,createdAt:Date.now()};localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));$('#profile-step').classList.add('hidden');$('#download-step').classList.remove('hidden');log('PROFILE','Saved local profile '+name+' · '+accountId);log('SAVE','Selected '+slot);log('CONFIRM','Player confirmed START DOWNLOAD');downloadResources();});
+  $('#start-download').addEventListener('click',()=>{const name=$('#display-name').value.trim();if(!name){$('#display-name').focus();return;}profile={schemaVersion:1,accountId,displayName:name,avatar,banner,activeSlotId:slot,setupComplete:true,createdAt:Date.now()};localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));localStorage.setItem('techy-clicker-suppress-daily-popup-once','true');$('#profile-step').classList.add('hidden');$('#download-step').classList.remove('hidden');log('PROFILE','Saved local profile '+name+' · '+accountId);log('SAVE','Selected '+slot);log('CONFIRM','Player confirmed START DOWNLOAD');downloadResources();});
 }
 async function downloadResources(){
-  $('#error-panel').classList.add('hidden');$('#retry-download').disabled=true;$('#download-title').textContent='Downloading game resources';$('#download-message').textContent='Keep the app open while the game files are downloaded and verified.';$('#progress-label').textContent='Checking update manifest…';
+  $('#error-panel').classList.add('hidden');$('#retry-download').disabled=true;$('#error-retry').disabled=true;$('#retry-download').textContent='DOWNLOADING…';$('#download-title').textContent='Downloading game resources';$('#download-message').textContent='Keep the app open while the game files are downloaded and verified.';$('#progress-label').textContent='Checking update manifest…';
   try{
     if(!navigator.onLine)throw new Error('No internet connection. Connect and retry the download.');
     if(!Capacitor.isNativePlatform())throw new Error('The native downloader is unavailable in this preview.');
@@ -48,7 +48,7 @@ async function downloadResources(){
     finally{await listener.remove();}
     $('#progress-fill').style.width='100%';$('#progress-label').textContent='Installed · launching game…';log('SUCCESS','Resource bundle installed; restarting into game');setTimeout(()=>location.reload(),500);
   }catch(error){showError(error);}
-  finally{$('#retry-download').disabled=false;}
+  finally{$('#retry-download').disabled=false;$('#error-retry').disabled=false;if(!$('#error-panel').classList.contains('hidden'))$('#retry-download').textContent='RETRY DOWNLOAD';}
 }
 $('#retry-download').addEventListener('click',downloadResources);
 $('#error-retry').addEventListener('click',downloadResources);

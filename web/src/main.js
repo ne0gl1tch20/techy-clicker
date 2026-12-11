@@ -364,6 +364,18 @@ function setDeveloperValue(id, value) {
   if (node) node.textContent = String(value ?? 'Unavailable');
 }
 
+function showResourceDownloadProgressDialog(manifest) {
+  const dialog = $('#resource-update-dialog');
+  if (!dialog) return;
+  $('#resource-update-title').textContent = 'Preparing Techy Clicker';
+  $('#resource-update-detail').textContent = 'Your setup is confirmed. Required game resources are downloading.';
+  $('#resource-update-download')?.classList.add('hidden');
+  $('#resource-update-later')?.classList.add('hidden');
+  $('#resource-update-close')?.classList.add('hidden');
+  updateResourceProgress('connecting', -1, 'Connecting to resource server…');
+  dialog.classList.remove('hidden');
+  dialog.setAttribute('aria-hidden', 'false');
+}
 async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, autoAccept = false) {
   const progress = message => { try { onProgress(message); } catch {} };
   if (!Capacitor.isNativePlatform()) { progress('Native updater is not available in this browser.'); return false; }
@@ -409,7 +421,7 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       return false;
     }
     const accepted = autoAccept ? true : await showResourceUpdateDialog(manifest, progress);
-    if (autoAccept) progress('Initial setup confirmed · starting required resource download…');
+    if (autoAccept) {\n      showResourceDownloadProgressDialog(manifest);\n      progress('Initial setup confirmed · starting required resource download…');\n    }
     if (!accepted) {
       progress('Update available · v' + manifest.version);
       return false;

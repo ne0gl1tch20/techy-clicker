@@ -12,6 +12,7 @@ on:
       - "web/scripts/install-native-updater.mjs"
       - "web/scripts/configure-debug-signing.mjs"
       - "web/index.html"
+      - "web/bootstrap/**"
       - "web/src/**"
       - "web/tests/**"
       - ".github/workflows/capacitor-android.yml"

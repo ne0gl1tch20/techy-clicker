@@ -59,8 +59,8 @@ test('music library persists named playlists and uses Android audio focus', () =
 test('audio mixer volume controls stack title, description and full-width slider', () => {
   const html = source('index.html');
   const styles = source('src/styles.css');
-  assert.match(html, /class="setting-row music-range-setting"[\\s\\S]*?Background music volume[\\s\\S]*?Music playback level[\\s\\S]*?id="music-volume"/);
-  assert.match(html, /class="setting-row music-range-setting"[\\s\\S]*?Sound effects volume[\\s\\S]*?Reserved mixer level[\\s\\S]*?id="sfx-volume"/);
+  assert.ok(html.includes('class="setting-row music-range-setting"><span><b>Background music volume</b><small>Music playback level</small></span><input id="music-volume"'));
+  assert.ok(html.includes('class="setting-row music-range-setting"><span><b>Sound effects volume</b><small>Reserved mixer level for game effects</small></span><input id="sfx-volume"'));
   assert.match(styles, /\\.music-range-setting\\{display:grid;grid-template-columns:minmax\\(0,1fr\\)/);
-  assert.match(styles, /\\.music-range-setting input\\[type="range"\\]\\{[\\s\\S]*?width:100%/);
+  assert.match(styles, /\\.music-range-setting input\\[type="range"\\]\\{[^}]*width:100%/);
 });

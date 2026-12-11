@@ -74,9 +74,10 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Deploy only from trusted branch pushes or manual runs. Pull-request builds stay validation-only.
   publish:
     name: Publish GitHub Pages
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     needs: validate-and-build
     runs-on: ubuntu-latest
     permissions:

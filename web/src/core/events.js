@@ -1,0 +1,108 @@
+const CONFIG_KEY = 'techy-clicker-events-config-v1';
+const META_KEY = 'techy-clicker-events-meta-v1';
+
+export const SEASONAL_EVENTS = {
+  winter: { id: 'winter', name: 'Winter Festival', subtitle: 'Frost, falling snow and a little seasonal sparkle.', dates: 'December to February', icon: '❄️', theme: 'winter' },
+  halloween: { id: 'halloween', name: 'Halloween Haunt', subtitle: 'A spooky atmosphere with bats and eerie lights.', dates: 'October', icon: '🎃', theme: 'halloween' },
+  summer: { id: 'summer', name: 'Summer Splash', subtitle: 'Sunny colors, warm skies and bright particles.', dates: 'June to August', icon: '☀️', theme: 'summer' },
+  newyear: { id: 'newyear', name: 'Happy New Year', subtitle: 'A fresh year with a sky full of celebratory sparks.', dates: 'December 26 to January 5', icon: '🎆', theme: 'newyear' },
+  spring: { id: 'spring', name: 'Spring Bloom', subtitle: 'Soft blossoms and fresh seasonal colors.', dates: 'March to May', icon: '🌸', theme: 'spring' },
+  autumn: { id: 'autumn', name: 'Autumn Harvest', subtitle: 'Warm amber tones and drifting leaves.', dates: 'September', icon: '🍂', theme: 'autumn' }
+};
+
+const BETA_TASKS = [
+  { id: 'beta-play', title: 'Stay and explore', description: 'Play for 5 minutes while the game is open.', target: 300, reward: 25, metric: 'playSeconds' },
+  { id: 'beta-taps', title: 'Stress-test the tap core', description: 'Tap the core 100 times.', target: 100, reward: 40, metric: 'totalClicks' },
+  { id: 'beta-build', title: 'Build a tiny tech empire', description: 'Own 10 generators in total.', target: 10, reward: 60, metric: 'generators' },
+  { id: 'beta-lifetime', title: 'Push the production limits', description: 'Reach 25,000 lifetime Tech Points.', target: 25000, reward: 100, metric: 'lifetimePoints' }
+];
+
+function readJson(key, fallback) {
+  try { return { ...fallback, ...(JSON.parse(localStorage.getItem(key) || 'null') || {}) }; }
+  catch { return { ...fallback }; }
+}
+
+export function getEventConfig() {
+  return readJson(CONFIG_KEY, { enabled: false, seasonalEvent: 'auto', effectsEnabled: true });
+}
+
+export function saveEventConfig(changes) {
+  const current = getEventConfig();
+  const next = {
+    enabled: typeof changes.enabled === 'boolean' ? changes.enabled : current.enabled,
+    seasonalEvent: SEASONAL_EVENTS[changes.seasonalEvent] || changes.seasonalEvent === 'none' || changes.seasonalEvent === 'auto' ? changes.seasonalEvent : current.seasonalEvent,
+    effectsEnabled: typeof changes.effectsEnabled === 'boolean' ? changes.effectsEnabled : current.effectsEnabled
+  };
+  localStorage.setItem(CONFIG_KEY, JSON.stringify(next));
+  return next;
+}
+
+export function getAutomaticSeason(now = new Date()) {
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
+  if ((month === 12 && day >= 26) || (month === 1 && day <= 5)) return 'newyear';
+  if (month === 10) return 'halloween';
+  if (month === 6 || month === 7 || month === 8) return 'summer';
+  if (month === 12 || month === 1 || month === 2) return 'winter';
+  if (month >= 3 && month <= 5) return 'spring';
+  return 'autumn';
+}
+
+export function getSeasonalEvent(config = getEventConfig(), now = new Date()) {
+  if (!config.enabled || config.seasonalEvent === 'none') return null;
+  const id = config.seasonalEvent === 'auto' ? getAutomaticSeason(now) : config.seasonalEvent;
+  return SEASONAL_EVENTS[id] || null;
+}
+
+function readMeta() {
+  return readJson(META_KEY, { playSeconds: 0, claimed: [] });
+}
+
+function writeMeta(meta) {
+  localStorage.setItem(META_KEY, JSON.stringify(meta));
+}
+
+export function recordEventPlaytime(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return;
+  const meta = readMeta();
+  meta.playSeconds = Math.min(100000000, Math.max(0, Number(meta.playSeconds) || 0) + seconds);
+  writeMeta(meta);
+}
+
+export function getEventView(state, now = new Date()) {
+  const config = getEventConfig();
+  const seasonal = getSeasonalEvent(config, now);
+  const meta = readMeta();
+  const generators = (state?.generatorCounts || []).reduce((sum, count) => sum + Math.max(0, Number(count) || 0), 0);
+  const metrics = {
+    playSeconds: meta.playSeconds,
+    totalClicks: Math.max(0, Number(state?.totalClicks) || 0),
+    generators,
+    lifetimePoints: Math.max(0, Number(state?.lifetimePoints) || 0)
+  };
+  const tasks = BETA_TASKS.map(task => {
+    const progress = Math.min(task.target, metrics[task.metric]);
+    const claimed = meta.claimed.includes(task.id);
+    return { ...task, progress, claimed, complete: progress >= task.target, percent: Math.min(100, Math.floor(progress / task.target * 100)) };
+  });
+  return { enabled: config.enabled, effectsEnabled: config.effectsEnabled, seasonal, tasks, betaRewardTotal: tasks.reduce((sum, task) => sum + task.reward, 0), claimedCount: tasks.filter(task => task.claimed).length };
+}
+
+export function claimBetaReward(state, taskId) {
+  const view = getEventView(state);
+  if (!view.enabled) return { ok: false, message: 'Events are currently disabled.' };
+  const task = view.tasks.find(item => item.id === taskId);
+  if (!task) return { ok: false, message: 'That beta task does not exist.' };
+  if (task.claimed) return { ok: false, message: 'This reward has already been claimed.' };
+  if (!task.complete) return { ok: false, message: 'Complete the task before claiming its reward.' };
+  const meta = readMeta();
+  if (meta.claimed.includes(taskId)) return { ok: false, message: 'This reward has already been claimed.' };
+  meta.claimed.push(taskId);
+  writeMeta(meta);
+  state.gems = Math.max(0, Number(state.gems) || 0) + task.reward;
+  return { ok: true, reward: task.reward, message: 'Beta reward claimed: +' + task.reward + ' Gems.' };
+}
+
+export function resetBetaProgress() {
+  writeMeta({ playSeconds: 0, claimed: [] });
+}

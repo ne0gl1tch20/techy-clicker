@@ -50,7 +50,7 @@
 .reduced-motion .tap-hit.pressed{animation:none!important}
 
 
-/* Temporary OTA test card */
+/* Developer-only OTA diagnostics card */
 .ota-test-card{margin:0 0 16px;padding:15px;background:linear-gradient(145deg,#1b302d,#171e23);border:1px solid #47786f;border-radius:15px;display:grid;gap:8px}
 .ota-test-heading{display:flex;align-items:center;justify-content:space-between}
 .ota-test-card>strong{font-size:14px}
@@ -90,12 +90,6 @@ button.is-checking::before {
   animation: update-spin .7s linear infinite;
 }
 @keyframes update-spin { to { transform: rotate(360deg); } }
-.update-check-status {
-  min-height: 34px; margin: 8px 0 0; padding: 9px 10px;
-  border: 1px solid var(--line); border-radius: 9px; background: #11181c;
-  color: #b8d8d0; font: 10px/1.5 'DM Mono', monospace;
-  overflow-wrap: anywhere;
-}
 @media (prefers-reduced-motion: reduce) {
   button { transition-duration: .01ms; }
   button.is-checking::before { animation-duration: 1.8s; }

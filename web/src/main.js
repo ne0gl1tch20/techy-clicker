@@ -452,6 +452,7 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}) {
   } catch (error) {
     const message = error.message || String(error);
     updateResourceProgress('failed', 0, 'Download did not finish · ' + message);
+    $('#resource-update-later')?.classList.add('hidden');
     $('#resource-update-close')?.classList.remove('hidden');
     progress('Update check failed · ' + message);
     console.warn('Android bundle update failed.', error);
@@ -520,6 +521,7 @@ function showResourceUpdateDialog(manifest, progress) {
     const size = Number(manifest.size || manifest.archiveSize);
     detail.textContent = 'A new game update is available.' + (size > 0 ? ' Download size: ' + (size / 1048576).toFixed(2) + ' MB.' : '');
     updateResourceProgress('waiting', 0, 'Ready to download');
+    $('#resource-update-close')?.classList.add('hidden');
     download.disabled = false; later.disabled = false;
     download.textContent = 'DOWNLOAD UPDATE';
     download.classList.remove('hidden');
@@ -551,6 +553,7 @@ function closeResourceUpdateDialog() {
   const download = $('#resource-update-download'), later = $('#resource-update-later');
   if (download) { download.disabled = false; download.classList.remove('hidden'); }
   if (later) { later.disabled = false; later.classList.remove('hidden'); }
+  $('#resource-update-close')?.classList.add('hidden');
   $('#resource-update-progress-wrap')?.classList.add('hidden');
 }
 async function setupNativeUpdates() {

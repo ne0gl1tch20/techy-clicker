@@ -61,6 +61,6 @@ test('audio mixer volume controls stack title, description and full-width slider
   const styles = source('src/styles.css');
   assert.ok(html.includes('class="setting-row music-range-setting"><span><b>Background music volume</b><small>Music playback level</small></span><input id="music-volume"'));
   assert.ok(html.includes('class="setting-row music-range-setting"><span><b>Sound effects volume</b><small>Reserved mixer level for game effects</small></span><input id="sfx-volume"'));
-  assert.match(styles, /\\.music-range-setting\\{display:grid;grid-template-columns:minmax\\(0,1fr\\)/);
-  assert.match(styles, /\\.music-range-setting input\\[type="range"\\]\\{[^}]*width:100%/);
+  assert.ok(styles.includes('.music-range-setting{display:grid;grid-template-columns:minmax(0,1fr)'));
+  assert.ok(styles.includes('.music-range-setting input[type="range"]{appearance:auto;-webkit-appearance:slider-horizontal;width:100%'));
 });

@@ -1,4 +1,4 @@
-import { registerPlugin } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 const BundleUpdater = registerPlugin('BundleUpdater');
 const $ = selector => document.querySelector(selector);
 const PROFILE_KEY = 'techy-clicker-launcher-v1';
@@ -23,13 +23,13 @@ async function downloadResources(){
   $('#error-panel').classList.add('hidden');$('#retry-download').disabled=true;$('#download-title').textContent='Downloading game resources';$('#download-message').textContent='Keep the app open while the game files are downloaded and verified.';$('#progress-label').textContent='Checking update manifest…';
   try{
     if(!navigator.onLine)throw new Error('No internet connection. Connect and retry the download.');
-    if(!window.Capacitor?.isNativePlatform?.() && !location.protocol.startsWith('http'))throw new Error('The native downloader is unavailable in this preview.');
+    if(!Capacitor.isNativePlatform())throw new Error('The native downloader is unavailable in this preview.');
     const response=await fetch('https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json',{cache:'no-store',headers:{Accept:'application/json'}});
     if(!response.ok)throw new Error('Update manifest returned HTTP '+response.status);
     const manifest=await response.json();
     if(manifest.enabled!==true||!manifest.version||!manifest.url||! /^[a-f0-9]{64}$/i.test(manifest.sha256||''))throw new Error('No valid game resource bundle is published yet.');
     const url=new URL(manifest.url);if(url.protocol!=='https:'||url.hostname!=='ne0gl1tch20.github.io'||!url.pathname.startsWith('/techy-clicker/updates/'))throw new Error('The resource URL is not trusted.');
-    if(!window.Capacitor?.isNativePlatform?.()||!window.Capacitor?.isPluginAvailable?.('BundleUpdater'))throw new Error('The native resource installer is not available in this build.');
+    if(!Capacitor.isNativePlatform()||!Capacitor.isPluginAvailable('BundleUpdater'))throw new Error('The native resource installer is not available in this build.');
     const status=await BundleUpdater.getStatus();
     if(status.version&&status.version!=='builtin'){ $('#progress-label').textContent='Resources already installed · opening game…';location.reload();return; }
     log('MANIFEST','Found resource bundle v'+manifest.version);
@@ -50,4 +50,4 @@ try{const info=await BundleUpdater.getAppInfo();debug=debug||info.channel==='deb
 if(debug)$('#debug-panel').classList.remove('hidden');
 log('BOOT','Minimal Android launcher initialized');
 setupProfile();
-if(profile?.setupComplete){log('PROFILE','Loaded saved profile '+profile.displayName);$('#retry-download').addEventListener('click',downloadResources,{once:true});}
+if(profile?.setupComplete){log('PROFILE','Loaded saved profile '+profile.displayName);}

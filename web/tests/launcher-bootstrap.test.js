@@ -203,5 +203,5 @@ test('first-launch setup has no live boot log panel and remains vertically scrol
   const setup = html.slice(html.indexOf('id="first-launch"'), html.indexOf('id="startup-cover"'));
   assert.doesNotMatch(setup, /launcher-debug-panel|launcher-live-logs|LIVE BOOT LOGS/);
   assert.match(styles, /\.first-launch\{[^}]*overflow-y:auto/);
-  assert.match(styles, /\.launcher-card\\{[^}]*max-height:none/);
+  assert.match(styles, /\.launcher-card\{[^}]*max-height:none/);
 });

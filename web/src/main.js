@@ -844,7 +844,7 @@ function applySeasonalExperience() {
   const config=getEventConfig(), view=getEventView(state), theme=config.enabled&&config.effectsEnabled?view.seasonal?.theme||'none':'none';
   document.body.dataset.season=theme;
   const stage=$('.stage-wrap'), layer=$('#seasonal-effects');
-  stage?.setAttribute('data-season',config.enabled?view.seasonal?.theme||'none':'none');
+  stage?.setAttribute('data-season',theme);
   if(!layer)return;
   layer.replaceChildren();
   layer.classList.toggle('hidden',theme==='none');
@@ -1161,14 +1161,14 @@ async function boot() {
     tapButton.addEventListener('click', doTap);
   }
 
-  let eventPlaytimeRemainder=0;
+  let eventPlaytimeRemainder=0, lastEventRender=0;
   setInterval(() => {
     const now = performance.now(), before = (state.achievements || []).length;
     const delta=Math.min((now-lastFrame)/1000,1);
     tick(state,delta);
     if(!document.hidden&&getEventConfig().enabled){eventPlaytimeRemainder+=delta;if(eventPlaytimeRemainder>=1){const seconds=Math.floor(eventPlaytimeRemainder);recordEventPlaytime(seconds);eventPlaytimeRemainder-=seconds;}}
     lastFrame=now;
-    if(!$('.events-screen')?.classList.contains('hidden'))renderEventsPage();
+    if(!$('.events-screen')?.classList.contains('hidden')&&Date.now()-lastEventRender>=1000){renderEventsPage();lastEventRender=Date.now();}
     if ((state.achievements || []).length !== before) { render(); persist(); }
     else renderLive();
   }, 250);

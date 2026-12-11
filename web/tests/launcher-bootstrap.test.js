@@ -22,6 +22,10 @@ test('game boot waits for the first-launch confirmation', () => {
   assert.match(launcher, /localStorage\.setItem\(STORAGE_KEY/);
 });
 
+test('restored profiles explicitly hide the main HTML first-launch overlay', () => {
+  assert.match(launcher, /if \(isInitialSetupComplete\(\)\) \{[\s\S]*?overlay\.classList\.add\('is-hidden'\)[\s\S]*?overlay\.setAttribute\('aria-hidden', 'true'\)/);
+});
+
 test('launcher creates a stable local account identifier and supports debug logs', () => {
   assert.match(launcher, /crypto\.randomUUID/);
   assert.match(launcher, /techy-clicker-debug/);

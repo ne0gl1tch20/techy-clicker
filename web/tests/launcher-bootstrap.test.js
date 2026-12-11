@@ -63,7 +63,8 @@ test('imports and resets create recoverable save backups', async () => {
 
 
 test('Android build packages a bootstrap-only shell that downloads the game bundle', async () => {
-  const bootstrap = await readFile(new URL('../bootstrap/bootstrap.js', import.meta.url), 'utf8');\n  const bootstrapHtml = await readFile(new URL('../bootstrap/index.html', import.meta.url), 'utf8');
+  const bootstrap = await readFile(new URL('../bootstrap/bootstrap.js', import.meta.url), 'utf8');
+  const bootstrapHtml = await readFile(new URL('../bootstrap/index.html', import.meta.url), 'utf8');
   const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   assert.equal(packageJson.scripts['build:bootstrap'], 'vite build bootstrap --outDir ../dist --emptyOutDir');
   assert.match(bootstrap, /BundleUpdater\.install/);

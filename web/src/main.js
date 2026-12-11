@@ -3,6 +3,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 const BundleUpdater = registerPlugin('BundleUpdater');
 import { GENERATORS, CORE_UPGRADES, ACHIEVEMENTS } from './data/game-data.js';
+import { DAILY_GEM_REWARDS, dailyGemReward } from './core/daily-rewards.js';
 import { loadSave, saveGame, loadSettings, saveSettings, resetDatabase } from './core/database.js';
 import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
@@ -92,14 +93,15 @@ function render() {
   $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(state.points<state.upgradeCost?'disabled':'')+'><b>'+format(state.upgradeCost)+'</b><small>UPGRADE</small></button>';
   $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Reset current production for one Core and a permanent +25% multiplier.</p></div><button class="buy-button" id="prestige" '+(state.points<state.prestigeCost?'disabled':'')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
   renderCoreUpgrades();
-  $('#stats-grid').innerHTML = [['Lifetime points',format(state.lifetimePoints)],['Total taps',format(state.totalClicks)],['Points / second',format(state.perSecond)],['Generators',state.generatorCounts.reduce((a,b)=>a+b,0)],['Prestige',state.prestige],['Cores',state.cores],['Tap upgrades',state.upgradeLevel],['Achievements',(state.achievements||[]).length]].map(([k,v])=>'<div class="stat-card"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
+  $('#stats-grid').innerHTML = [['Lifetime points',format(state.lifetimePoints)],['Total taps',format(state.totalClicks)],['Points / second',format(state.perSecond)],['Generators',state.generatorCounts.reduce((a,b)=>a+b,0)],['Prestige',state.prestige],['Cores',state.cores],['Gems',format(state.gems||0)],['Tap upgrades',state.upgradeLevel],['Achievements',(state.achievements||[]).length]].map(([k,v])=>'<div class="stat-card"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
   renderProductionBreakdown();
   const info=dailyInfo();
-  $('#daily-card').innerHTML = '<div><span class="kicker">DAILY SUPPLY DROP</span><h3>Day '+info.day+' reward</h3><p>'+(info.claimed?'Come back tomorrow for your next reward.':'Claim '+format(info.reward)+' Tech Points. Miss a full day and your streak restarts.')+'</p></div><button class="buy-button" id="daily-claim" '+(info.claimed?'disabled':'')+'><b>'+(info.claimed?'CLAIMED':'CLAIM')+'</b><small>DAILY</small></button>';
+  $('#daily-card').innerHTML = '<div><span class="kicker">DAILY GEM DROP</span><h3>Day '+info.day+' reward</h3><p>'+(info.claimed?'Come back tomorrow for your next reward.':'Claim '+format(info.reward)+' Gems. Miss a full day and your streak restarts.')+'</p></div><button class="buy-button" id="daily-claim" '+(info.claimed?'disabled':'')+'><b>'+(info.claimed?'CLAIMED':'CLAIM')+'</b><small>DAILY</small></button>';
   renderAchievements();
 }
 function renderLive() {
   $('#points').textContent = format(state.points); $('#rate').textContent = format(state.perSecond);
+  const gemBalance=$('#gems'); if(gemBalance)gemBalance.textContent=format(state.gems||0);
   $('#per-tap').textContent = '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25));
   $('#lifetime').textContent = format(state.lifetimePoints); $('#taps').textContent = format(state.totalClicks);
   document.querySelectorAll('[data-buy]').forEach(button => { const i=Number(button.dataset.buy); button.disabled=state.points<generatorCost(i,state.generatorCounts[i]||0,state); });
@@ -177,12 +179,14 @@ function dailyInfo() {
   const gap=last?Math.round((date(today)-date(last))/86400000):Infinity;
   const streak=!last||gap>1?0:Number(state.dailyStreak)||0;
   const day=Math.min(7,streak+1);
-  return {today,last,gap,day,reward:day*100,claimed:last===today};
+  return {today,last,gap,day,reward:dailyGemReward(day),claimed:last===today};
 }
 function renderDailyPopup(force = false) {
   const info=dailyInfo(), modal=$('#daily-reward-modal');
   if(!modal)return;
   $('#daily-reward-amount').textContent='+'+format(info.reward);
+  const currency=$('#daily-reward-currency'); if(currency)currency.textContent='GEMS';
+  const title=$('#daily-reward-title'); if(title)title.textContent='Daily Gem Reward';
   $('#daily-reward-streak').textContent='Day '+info.day+' streak';
   const schedule=$('#daily-reward-schedule');
   if(schedule){
@@ -191,8 +195,8 @@ function renderDailyPopup(force = false) {
       const item=document.createElement('div');
       item.className='daily-reward-day'+(day===7?' daily-reward-day-gift':'')+(day===info.day?' is-current':'');
       const label=document.createElement('span'); label.textContent='DAY '+day;
-      const amount=document.createElement('strong'); amount.textContent=(day===7?'✦ ':'+')+format(day*100);
-      const currency=document.createElement('small'); currency.textContent='TECH POINTS';
+      const amount=document.createElement('strong'); amount.textContent=(day===7?'✦ ':'+')+format(DAILY_GEM_REWARDS[day-1]);
+      const currency=document.createElement('small'); currency.textContent='GEMS';
       item.append(label,amount,currency); schedule.append(item);
     }
   }
@@ -202,10 +206,10 @@ function renderDailyPopup(force = false) {
 async function claimDailyReward() {
   const info=dailyInfo(); if(info.claimed)return;
   state.dailyStreak=info.gap>1?1:Math.min(7,(Number(state.dailyStreak)||0)+1);
-  const reward=state.dailyStreak*100;
-  state.points+=reward; state.lifetimePoints+=reward;
+  const reward=dailyGemReward(state.dailyStreak);
+  state.gems=Math.max(0,Number(state.gems)||0)+reward;
   state.lastDailyClaim=Date.now(); state.lastDailyDay=info.today;
-  render(); renderDailyPopup(); await persist(); toast('+'+format(reward)+' Tech Points claimed');
+  render(); renderDailyPopup(); await persist(); toast('+'+format(reward)+' Gems claimed');
 }
 function runDevCommand(raw) {
   const [command='', ...args] = raw.trim().split(/\s+/);
@@ -214,11 +218,28 @@ function runDevCommand(raw) {
   const report = message => { if(output) output.textContent = message; };
   if (!name) { report('Type a command. Try help.'); return; }
   if (name === 'help') {
-    report('Commands: money <amount> · daily · daily reset · help');
+    report('Commands: money <amount> · give gems <amount> · take gems <amount> · gems · daily · daily reset · help');
     return;
   }
+  if (name === 'gems') {
+    if(args.length){report('Usage: gems');return;}
+    report('Gem balance: '+format(state.gems||0)+'.');
+    return;
+  }
+  if ((name === 'give' && args[0]?.toLowerCase()==='gems') || name === 'gems+') {
+    const amount = Number(args[name==='give'?1:0]);
+    if ((name==='give'?args.length!==2:args.length!==1) || !Number.isFinite(amount) || amount<=0 || amount>1e12) { report('Usage: give gems <positive amount>'); return; }
+    const value=Math.floor(amount); state.gems=(Number(state.gems)||0)+value; render(); persist();
+    report('Added '+format(value)+' Gems. Balance: '+format(state.gems)+'.'); toast('+'+format(value)+' Gems'); return;
+  }
+  if (name === 'take' && args[0]?.toLowerCase()==='gems') {
+    const amount=Number(args[1]);
+    if(args.length!==2||!Number.isFinite(amount)||amount<=0||amount>1e12){report('Usage: take gems <positive amount>');return;}
+    const value=Math.floor(amount); if((Number(state.gems)||0)<value){report('Not enough Gems. Balance: '+format(state.gems||0)+'.');return;}
+    state.gems-=value; render(); persist(); report('Removed '+format(value)+' Gems. Balance: '+format(state.gems)+'.'); toast('-'+format(value)+' Gems'); return;
+  }
   if (name === 'money' || name === 'give' || name === 'points') {
-    const amount = args.length ? Number(args[0]) : 1000;
+    const amount = name==='give' ? Number(args[0]) : (args.length ? Number(args[0]) : 1000);
     if (args.length > 1 || !Number.isFinite(amount) || amount <= 0 || amount > 1e15) {
       report('Usage: money <positive amount up to 1e15>');
       return;
@@ -260,13 +281,14 @@ async function applySaveEditor() {
     const bad=new Set(['__proto__','prototype','constructor']);
     const scan=v=>{if(!v||typeof v!=='object')return;for(const k of Object.keys(v)){if(bad.has(k))throw new Error('Unsafe property: '+k);scan(v[k]);}};
     scan(parsed);
-    const numeric=['points','perClick','perSecond','passiveProgress','upgradeCost','upgradeLevel','prestige','prestigeCost','prestigeMultiplier','cores','permanentClickLevel','permanentIncomeLevel','permanentDiscountLevel','lifetimePoints','totalClicks','lastDailyClaim','dailyStreak'];
+    const numeric=['points','gems','perClick','perSecond','passiveProgress','upgradeCost','upgradeLevel','prestige','prestigeCost','prestigeMultiplier','cores','permanentClickLevel','permanentIncomeLevel','permanentDiscountLevel','lifetimePoints','totalClicks','lastDailyClaim','dailyStreak'];
     for(const key of numeric)if(parsed[key]!==undefined&&(!Number.isFinite(Number(parsed[key]))||Number(parsed[key])<0))throw new Error(key+' must be a non-negative number.');
     if(parsed.generatorCounts!==undefined&&(!Array.isArray(parsed.generatorCounts)||parsed.generatorCounts.length>GENERATORS.length||parsed.generatorCounts.some(v=>!Number.isFinite(Number(v))||Number(v)<0)))throw new Error('Invalid generatorCounts array.');
     if(parsed.achievements!==undefined&&(!Array.isArray(parsed.achievements)||parsed.achievements.some(v=>typeof v!=='string')))throw new Error('Invalid achievements array.');
     const next={...state,...parsed,version:2};
     next.generatorCounts=Array.from({length:GENERATORS.length},(_,i)=>Math.floor(Number(next.generatorCounts?.[i])||0));
     for(const key of numeric)next[key]=Math.max(0,Number(next[key])||0);
+    next.gems=Math.floor(next.gems||0);
     next.achievements=Array.isArray(next.achievements)?next.achievements:[];
     recalculateRate(next); state=next; await persist(); render(); renderSaveEditor();
     if(status)status.textContent='JSON applied and saved locally.';
@@ -785,6 +807,8 @@ async function boot() {
   state.generatorCounts=Array.from({length:GENERATORS.length},(_,i)=>Math.max(0,Number(state.generatorCounts?.[i])||0));
   state.achievements=Array.isArray(state.achievements)?state.achievements:[];
   state.permanentDiscountLevel=Number(state.permanentDiscountLevel)||0;
+  state.gems=Math.max(0,Math.floor(Number(state.gems)||0));
+  state.version=3;
   state.permanentClickLevel=Number(state.permanentClickLevel)||0;
   state.permanentIncomeLevel=Number(state.permanentIncomeLevel)||0;
   recalculateRate(state);

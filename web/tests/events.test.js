@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   getAutomaticSeason, getEventConfig, getEventView, saveEventConfig,
-  recordEventPlaytime, claimBetaReward
+  recordEventPlaytime, claimBetaReward, getSeasonalProductionMultiplier
 } from '../src/core/events.js';
 
 function installStorage() {
@@ -59,4 +59,13 @@ test('beta playtime only advances through recorded visible play seconds', () => 
   const task = getEventView({}).tasks.find(item => item.id === 'beta-play');
   assert.equal(task.progress, 120);
   assert.equal(task.percent, 40);
+});
+
+test('active seasonal events grant a 10 percent passive production bonus', () => {
+  installStorage();
+  assert.equal(getSeasonalProductionMultiplier(), 1);
+  saveEventConfig({ enabled: true, seasonalEvent: 'winter' });
+  assert.equal(getSeasonalProductionMultiplier(), 1.1);
+  saveEventConfig({ seasonalEvent: 'none' });
+  assert.equal(getSeasonalProductionMultiplier(), 1);
 });

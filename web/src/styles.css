@@ -400,3 +400,23 @@ button:focus-visible, input:focus-visible {
 body[data-season=winter]{--mint:#a7e7ee}body[data-season=halloween]{--mint:#f0a15a}body[data-season=summer]{--mint:#f6d16d}
 body[data-season=newyear]{--mint:#c9a8ff}body[data-season=spring]{--mint:#a9e4a6}body[data-season=autumn]{--mint:#e6a36c}
 @media(prefers-reduced-motion:reduce){.seasonal-particle{animation:none;opacity:.18;top:10vh}}
+
+/* Stronger in-game seasonal identity: tinted atmosphere, animated orbit and particles. */
+.seasonal-effects:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,var(--season-glow,transparent),transparent 68%);opacity:.24}
+.stage-wrap[data-season]:not([data-season=none]):after{content:"";position:absolute;width:208px;height:208px;border:1px dashed color-mix(in srgb,var(--mint),transparent 28%);border-radius:50%;opacity:.42;pointer-events:none;animation:season-orbit 38s linear infinite}
+.stage-wrap[data-season=halloween]:after{border-style:dotted;border-width:2px}
+.stage-wrap[data-season=newyear]:after{border-style:double;border-width:3px}
+@keyframes season-orbit{to{transform:rotate(360deg)}}
+body[data-season=winter]{--season-glow:rgba(107,207,244,.4)}
+body[data-season=halloween]{--season-glow:rgba(239,112,47,.4)}
+body[data-season=summer]{--season-glow:rgba(255,203,79,.38)}
+body[data-season=newyear]{--season-glow:rgba(173,127,255,.42)}
+body[data-season=spring]{--season-glow:rgba(115,220,148,.36)}
+body[data-season=autumn]{--season-glow:rgba(223,132,63,.38)}
+body[data-season=winter] #pixi-stage canvas{filter:saturate(.85) hue-rotate(12deg)}
+body[data-season=halloween] #pixi-stage canvas{filter:saturate(1.3) hue-rotate(18deg)}
+body[data-season=summer] #pixi-stage canvas{filter:saturate(1.25) sepia(.12)}
+body[data-season=newyear] #pixi-stage canvas{filter:saturate(1.2) hue-rotate(32deg)}
+body[data-season=spring] #pixi-stage canvas{filter:saturate(1.15) hue-rotate(-12deg)}
+body[data-season=autumn] #pixi-stage canvas{filter:saturate(1.2) sepia(.18)}
+@media(prefers-reduced-motion:reduce){.stage-wrap[data-season]:not([data-season=none]):after{animation:none}}

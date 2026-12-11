@@ -288,7 +288,7 @@ button:focus-visible, input:focus-visible {
 
 
 /* Gems wallet */
-.gem-wallet{display:flex;align-items:center;gap:11px;margin-top:10px;padding:12px 15px;border:1px solid rgba(91,174,225,.25);border-radius:14px;background:linear-gradient(110deg,rgba(27,54,69,.92),rgba(22,31,39,.96));box-shadow:inset 0 1px rgba(255,255,255,.035)}.gem-wallet-icon{width:35px;height:35px;display:grid;place-items:center;flex:none;border:1px solid rgba(117,205,255,.35);border-radius:11px;background:rgba(56,139,185,.17);color:#79d2ff;font-size:24px}.gem-wallet>div:nth-child(2){display:grid;gap:3px;flex:1}.gem-wallet span{font:9px 'DM Mono',monospace;letter-spacing:1px;color:#9ab8c7}.gem-wallet strong{font:700 19px 'DM Mono',monospace;color:#79d2ff;font-variant-numeric:tabular-nums}.gem-wallet>small{font:8px 'DM Mono',monospace;letter-spacing:.5px;color:#7893a1;text-align:right}
+.gem-wallet{display:flex;align-items:center;gap:7px;flex:none;margin:0;padding:6px 10px;border:1px solid rgba(91,174,225,.25);border-radius:12px;background:linear-gradient(110deg,rgba(27,54,69,.92),rgba(22,31,39,.96));box-shadow:inset 0 1px rgba(255,255,255,.035);min-width:0}.gem-wallet-icon{width:23px;height:23px;display:block;flex:none;filter:drop-shadow(0 1px 4px rgba(85,184,245,.28))}.gem-wallet strong{font:700 14px 'DM Mono',monospace;color:#9bdfff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .daily-reward-currency{display:block;margin:-5px 0 10px;color:#79d2ff;font:900 9px 'DM Mono',monospace;letter-spacing:.16em}
 
 

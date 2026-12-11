@@ -421,11 +421,23 @@ function drawStage() {
     coreVisual.addChild(core);
   }
 }
+function showTapFeedback(amount) {
+  if (settings.reducedMotion) return;
+  const layer = $('#tap-feedback-layer');
+  if (!layer) return;
+  const node = document.createElement('span');
+  node.className = 'tap-feedback';
+  node.textContent = '+' + format(amount) + ' TP';
+  node.style.setProperty('--drift', (Math.random() * 44 - 22).toFixed(0) + 'px');
+  layer.appendChild(node);
+  node.addEventListener('animationend', () => node.remove(), { once: true });
+}
 async function doTap() {
   const before=new Set(state.achievements||[]),earned=click(state);
   const unlocked=(state.achievements||[]).filter(id=>!before.has(id));
   render();persist();
   tapPulse=settings.reducedMotion?0:1;
+  showTapFeedback(earned);
   const button=$('#tap-button');button.classList.remove('pressed');void button.offsetWidth;button.classList.add('pressed');
   if(settings.haptics){try{const {Haptics}=await import('@capacitor/haptics');await Haptics.impact({style:'LIGHT'});}catch{}}
   toast(unlocked.length?unlocked.map(id=>ACHIEVEMENTS.find(a=>a.id===id)?.name).join(' · '):'+'+format(earned)+' TP');

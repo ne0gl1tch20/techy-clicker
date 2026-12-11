@@ -1,4 +1,10 @@
 const paths = {
+  'calendar-days':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01"/>',
+  'folder-archive':'<path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 9h18M9 13h6m-5 0v4h4v-4"/>',
+  'audio-lines':'<path d="M2 10v4m4-7v10m4-13v16m4-12v8m4-11v14m4-10v6"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-8h.01"/>',
+  terminal:'<path d="m4 17 6-5-6-5m8 10h8"/>',
+  scale:'<path d="M12 3v18m-7 0h14M5 7h14M5 7l-3 7h6L5 7Zm14 0-3 7h6l-3-7Z"/>',
   'music-note':'<path d="M9 18V5l12-2v13M9 18a3 2 0 1 1-3-3 3 2 0 0 1 3 3Zm12-2a3 2 0 1 1-3-3 3 2 0 0 1 3 3Z"/>',
   play:'<path d="m8 5 12 7-12 7V5Z"/>',
   pause:'<path d="M8 5h3v14H8zM15 5h3v14h-3z"/>',

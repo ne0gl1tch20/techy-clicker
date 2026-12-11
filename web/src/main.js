@@ -4,7 +4,7 @@ import { App } from '@capacitor/app';
 const BundleUpdater = registerPlugin('BundleUpdater');
 import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
 import { DAILY_GEM_REWARDS, dailyGemReward } from './core/daily-rewards.js';
-import { loadSave, saveGame, loadSettings, saveSettings, resetDatabase } from './core/database.js';
+import { loadSave, saveGame, loadSettings, saveSettings, resetDatabase } from './core/database.js';\nimport { runFirstLaunchSetup, emitLauncherLog } from './core/launcher.js';
 import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import './styles.css';
@@ -580,7 +580,7 @@ async function setupNativeUpdates() {
   };
 
   // Check on every cold app launch while the startup cover is visible.
-  await checkBundleUpdate(false, message => setStartupStatus(message));
+  await checkBundleUpdate(false, message => { setStartupStatus(message); emitLauncherLog('UPDATE', message); });
   hideStartupCover();
   // Check again when the app returns from the launcher or another app.
   window.addEventListener('focus', () => check());

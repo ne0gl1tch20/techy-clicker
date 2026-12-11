@@ -250,7 +250,7 @@ function renderDailyPopup(force = false) {
   modal.classList.toggle('hidden',info.claimed && !force);
   modal.setAttribute('aria-hidden',String(info.claimed && !force));
 }
-async async function claimDailyReward(source = null) {
+async function claimDailyReward(source = null) {
   const info=dailyInfo(); if(info.claimed)return;
   const sourceRect=source?.getBoundingClientRect?.() || null;
   state.dailyStreak=info.gap>1?1:Math.min(7,(Number(state.dailyStreak)||0)+1);

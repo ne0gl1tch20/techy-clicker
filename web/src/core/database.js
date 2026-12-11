@@ -87,6 +87,15 @@ export async function deleteSaveSlot(id) {
   await database.delete('slots', id);
 }
 
+export async function deleteAllSaveSlots() {
+  const database = await db();
+  const tx = database.transaction(['slots', 'events', 'appMeta'], 'readwrite');
+  tx.objectStore('slots').clear(); tx.objectStore('events').clear();
+  tx.objectStore('slots').put({ ...structuredClone(DEFAULT_SAVE), slotName: 'Slot 1', createdAt: Date.now(), lastSeen: Date.now() }, 'slot-1');
+  tx.objectStore('appMeta').put('slot-1', 'activeSlotId');
+  await tx.done;
+}
+
 export async function exportSaveSlot(id) {
   const database = await db();
   const save = await database.get('slots', id);

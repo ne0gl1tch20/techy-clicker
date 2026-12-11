@@ -14,10 +14,12 @@ test('first-launch bootstrap is bundled before the game interface', () => {
   assert.match(html, /data-banner="aurora"/);
   assert.match(html, /data-slot="slot-1"/);
   assert.match(html, />CREATE PROFILE &amp; CONTINUE</);
+  assert.doesNotMatch(html, /\\\\n/);
 });
 
 test('game boot releases the startup cover after first profile setup without a second initial download', () => {
   assert.match(main, /await runFirstLaunchSetup\(\)/);
+  assert.match(main, /const firstLaunchConfirmed = await runFirstLaunchSetup\(\);[\\s\\S]*?hideStartupCover\(\);/);
   assert.match(main, /if \(initialDownloadConfirmed\)[\s\S]*?hideStartupCover\(\)/);
   assert.match(main, /Do not run a second auto-accept update check during profile creation/);
   assert.match(html, /id="launcher-resource-status"/);

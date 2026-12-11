@@ -55,3 +55,12 @@ test('music library persists named playlists and uses Android audio focus', () =
   assert.match(native, /requestAudioFocus/);
   assert.match(native, /abandonAudioFocus/);
 });
+
+test('audio mixer volume controls stack title, description and full-width slider', () => {
+  const html = source('index.html');
+  const styles = source('src/styles.css');
+  assert.match(html, /class="setting-row music-range-setting"[\\s\\S]*?Background music volume[\\s\\S]*?Music playback level[\\s\\S]*?id="music-volume"/);
+  assert.match(html, /class="setting-row music-range-setting"[\\s\\S]*?Sound effects volume[\\s\\S]*?Reserved mixer level[\\s\\S]*?id="sfx-volume"/);
+  assert.match(styles, /\\.music-range-setting\\{display:grid;grid-template-columns:minmax\\(0,1fr\\)/);
+  assert.match(styles, /\\.music-range-setting input\\[type="range"\\]\\{[\\s\\S]*?width:100%/);
+});

@@ -92,7 +92,8 @@ public class BundleUpdaterPlugin extends Plugin {
                 SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
                 prefs.edit().putString(PREVIOUS_PATH, previousPath)
                     .putString(PREVIOUS_VERSION, prefs.getString(ACTIVE, "builtin"))
-                    .putString(ACTIVE, version).commit();
+                    .putString(ACTIVE, version).putInt("installAttempts", 0).commit();
+                persistServerPath(target.getAbsolutePath());
                 getBridge().setServerBasePath(target.getAbsolutePath());
 
                 JSObject result = new JSObject();
@@ -109,9 +110,30 @@ public class BundleUpdaterPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void prepareLaunch(PluginCall call) {
+        SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (prefs.contains(PREVIOUS_PATH)) {
+            int attempts = prefs.getInt("installAttempts", 0) + 1;
+            if (attempts >= 2) {
+                String previous = prefs.getString(PREVIOUS_PATH, null);
+                if (previous != null) {
+                    prefs.edit().putString(ACTIVE, prefs.getString(PREVIOUS_VERSION, "builtin"))
+                        .remove(PREVIOUS_PATH).remove(PREVIOUS_VERSION).remove("installAttempts").commit();
+                    persistServerPath(previous);
+                    getBridge().setServerBasePath(previous);
+                    call.resolve(new JSObject().put("rolledBack", true));
+                    return;
+                }
+            }
+            prefs.edit().putInt("installAttempts", attempts).commit();
+        }
+        call.resolve(new JSObject().put("rolledBack", false));
+    }
+
+    @PluginMethod
     public void markReady(PluginCall call) {
         SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        prefs.edit().remove(PREVIOUS_PATH).remove(PREVIOUS_VERSION).commit();
+        prefs.edit().remove(PREVIOUS_PATH).remove(PREVIOUS_VERSION).remove("installAttempts").commit();
         JSObject result = new JSObject();
         result.put("version", prefs.getString(ACTIVE, "builtin"));
         call.resolve(result);
@@ -125,6 +147,11 @@ public class BundleUpdaterPlugin extends Plugin {
         result.put("serverPath", getBridge().getServerBasePath());
         result.put("rollbackAvailable", prefs.contains(PREVIOUS_PATH));
         call.resolve(result);
+    }
+
+    private void persistServerPath(String path) {
+        getContext().getSharedPreferences(com.getcapacitor.plugin.WebView.WEBVIEW_PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(com.getcapacitor.plugin.WebView.CAP_SERVER_PATH, path).apply();
     }
 
     private static String sha256(File file) throws Exception {

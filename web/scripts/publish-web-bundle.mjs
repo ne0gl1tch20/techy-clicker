@@ -29,6 +29,8 @@ const hash = createHash('sha256').update(readFileSync(archive)).digest('hex');
 const manifest = {
   enabled: true,
   version,
+  buildNumber,
+  commit,
   url: 'https://ne0gl1tch20.github.io/techy-clicker/updates/' + archiveName,
   sizeBytes,
   sha256: hash,

@@ -219,3 +219,23 @@ button:focus-visible, input:focus-visible {
 .license-row b{font-size:12px}
 .license-row small{font-size:10px;line-height:1.4;color:var(--muted)}
 .license-row a{flex:none;color:var(--mint);font:9px 'DM Mono',monospace;text-decoration:none}
+
+/* Startup update gate and real download progress */
+.startup-cover{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#101418;color:var(--text);transition:opacity .24s ease,visibility .24s ease}
+.startup-cover.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.startup-mark{width:58px;height:58px;display:grid;place-items:center;border:1px solid #4a9e91;border-radius:17px;color:var(--mint);font-size:30px;font-weight:800;box-shadow:0 0 35px rgba(116,216,198,.12)}
+.startup-title{font:700 12px 'DM Mono',monospace;letter-spacing:2px}
+.startup-spinner{width:22px;height:22px;border:2px solid #31433f;border-top-color:var(--mint);border-radius:50%;animation:update-spin .8s linear infinite}
+.startup-cover p{max-width:80%;color:var(--muted);font:10px 'DM Mono',monospace;text-align:center}
+.resource-update-backdrop{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:22px;background:rgba(3,8,10,.78);backdrop-filter:blur(12px)}
+.resource-update-card{width:min(100%,390px);padding:22px;border:1px solid #38564f;border-radius:20px;background:linear-gradient(145deg,#1b2929,#151c21);box-shadow:0 24px 80px #0009}
+.resource-update-card h2{margin:8px 0;font-size:23px}
+.resource-update-card>p{color:var(--muted);font-size:12px;line-height:1.6}
+.resource-update-progress-wrap{margin:20px 0 10px}
+.resource-update-progress-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:9px;font:10px 'DM Mono',monospace;color:var(--mint)}
+.resource-update-progress{height:9px;overflow:hidden;border-radius:20px;background:#29363a;border:1px solid #3a4a4d}
+.resource-update-progress span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#4d9d8e,#8be6d2);transition:width .12s linear}
+.resource-update-detail-line{min-height:30px;overflow-wrap:anywhere;font:10px/1.5 'DM Mono',monospace!important;color:#b8d8d0!important}
+.resource-update-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+.resource-update-actions .buy-button{flex:1;min-height:44px}
+.resource-update-actions .text-button{padding:12px}

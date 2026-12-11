@@ -13,7 +13,8 @@
     "android:sync": "cap sync android",
     "android:debug": "npm run build && cap sync android && cd android && ./gradlew assembleDebug",
     "ota:publish": "node scripts/publish-ota.mjs",
-    "test:android-updater": "node --test tests/native-updater-registration.test.js"
+    "test:android-updater": "node --test tests/native-updater-registration.test.js",
+    "bundle:publish": "node scripts/publish-web-bundle.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
@@ -22,7 +23,6 @@
     "@capacitor/haptics": "^7.0.2",
     "@capacitor/splash-screen": "^7.0.2",
     "@capacitor/status-bar": "^7.0.2",
-    "@capgo/capacitor-updater": "lts-v7",
     "idb": "^8.0.3",
     "pixi.js": "^8.14.3"
   },

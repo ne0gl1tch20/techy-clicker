@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'techy-clicker-launcher-v1';
+import { setActiveSaveSlot } from './database.js';\n\nconst STORAGE_KEY = 'techy-clicker-launcher-v1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const debugEnabled = () => new URLSearchParams(location.search).get('debug') === '1' ||

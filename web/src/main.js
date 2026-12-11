@@ -612,8 +612,55 @@ async function setupNativeUpdates(initialDownloadConfirmed = false) {
   try { await withStartupTimeout(BundleUpdater.markReady(), 5000, 'Native updater readiness check timed out.'); }
   catch (error) { console.warn('Could not confirm the active web bundle; continuing startup.', error); }
 
-  // Coalesce focus, visibility and Android resume events into one request.
-  // This prevents a single app-resume from launching several competing downloads.
+  // The bootstrap already downloaded, verified and installed the first bundle.
+  // Do not run a second auto-accept update check during profile creation.
+  if (initialDownloadConfirmed) {
+    try {
+      const status = await withStartupTimeout(BundleUpdater.getStatus(), 5000, 'Installed resource status check timed out.');
+      const version = status.version && status.version !== 'builtin' ? status.version : 'installed';
+      setStartupStatus('Game resources installed · v' + version);
+      emitLauncherLog('RESOURCE', 'Downloaded game bundle verified and installed · v' + version);
+    } catch (error) {
+      setStartupStatus('Game resources installed · finishing setup');
+      emitLauncherLog('WARN', 'Could not read installed resource version: ' + (error.message || String(error)));
+    }
+    hideStartupCover();
+  } else {
+    // Coalesce focus, visibility and Android resume events into one request.
+    let activeCheck = null;
+    let lastCheckAt = 0;
+    const check = ({ force = false } = {}) => {
+      if (!navigator.onLine) return Promise.resolve(false);
+      if (activeCheck) return activeCheck;
+      if (!force && Date.now() - lastCheckAt < 15000) return Promise.resolve(false);
+      lastCheckAt = Date.now();
+      activeCheck = checkBundleUpdate(false).finally(() => { activeCheck = null; });
+      return activeCheck;
+    };
+
+    try {
+      const startupCheck = checkBundleUpdate(false, message => { setStartupStatus(message); emitLauncherLog('UPDATE', message); });
+      await withStartupTimeout(startupCheck, 12000, 'Update check timed out. Opening your installed game.');
+    } catch (error) {
+      console.warn('Startup update check did not complete; continuing with the installed game.', error);
+      emitLauncherLog('WARN', 'Startup update check timed out or failed; continuing with installed resources.');
+    } finally {
+      hideStartupCover();
+    }
+
+    window.addEventListener('focus', () => check());
+    window.addEventListener('online', () => check());
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    try {
+      await App.addListener('appStateChange', ({ isActive }) => { if (isActive) check(); });
+    } catch (error) {
+      console.warn('Native app-resume update listener unavailable; using WebView focus events.', error);
+    }
+    setInterval(() => check(), 10 * 60 * 1000);
+    return;
+  }
+
+  // Future updates remain available after first-time setup has completed.
   let activeCheck = null;
   let lastCheckAt = 0;
   const check = ({ force = false } = {}) => {
@@ -624,23 +671,6 @@ async function setupNativeUpdates(initialDownloadConfirmed = false) {
     activeCheck = checkBundleUpdate(false).finally(() => { activeCheck = null; });
     return activeCheck;
   };
-
-  // Check on every cold app launch while the startup cover is visible.
-  try {
-    const startupCheck = checkBundleUpdate(false, message => { setStartupStatus(message); emitLauncherLog('UPDATE', message); }, initialDownloadConfirmed);
-    if (initialDownloadConfirmed) {
-      // First-time setup must finish installing its required resources before launch.
-      await startupCheck;
-    } else {
-      await withStartupTimeout(startupCheck, 12000, 'Update check timed out. Opening your installed game.');
-    }
-  } catch (error) {
-    console.warn('Startup update check did not complete; continuing with the installed game.', error);
-    emitLauncherLog('WARN', 'Startup update check timed out or failed; continuing with installed resources.');
-  } finally {
-    if (!initialDownloadConfirmed) hideStartupCover();
-  }
-  // Check again when the app returns from the launcher or another app.
   window.addEventListener('focus', () => check());
   window.addEventListener('online', () => check());
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
@@ -649,10 +679,8 @@ async function setupNativeUpdates(initialDownloadConfirmed = false) {
   } catch (error) {
     console.warn('Native app-resume update listener unavailable; using WebView focus events.', error);
   }
-  // A low-frequency background safety check for long-running sessions.
   setInterval(() => check(), 10 * 60 * 1000);
 }
-
 
 async function refreshAboutVersions(){
   const app=$('#about-app-version'),resource=$('#about-resource-version'),channel=$('#about-channel');

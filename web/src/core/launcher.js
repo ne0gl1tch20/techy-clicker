@@ -68,7 +68,7 @@ export async function runFirstLaunchSetup() {
   }));
 
   await new Promise(resolve => {
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
       event.preventDefault();
       const displayName = nameInput.value.trim();
       if (!displayName) { nameInput.focus(); return; }

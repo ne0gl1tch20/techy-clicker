@@ -31,6 +31,10 @@ export async function db() {
   return database;
 }
 
+export async function closeDatabase() {
+  if (database) { database.close(); database = undefined; }
+}
+
 export async function listSaveSlots() {
   const database = await db();
   const keys = await database.getAllKeys('slots');

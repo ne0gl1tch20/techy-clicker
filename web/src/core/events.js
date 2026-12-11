@@ -23,10 +23,12 @@ function readJson(key, fallback) {
 }
 
 export function getEventConfig() {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(CONFIG_KEY) || 'null'); } catch {}
   const stored = readJson(CONFIG_KEY, { version: 2, enabled: true, seasonalEvent: 'auto', effectsEnabled: true });
   // Version 1 used an off-by-default flag. Migrate existing installs once so
   // the new event experience is enabled by default without overriding later choices.
-  if (Number(stored.version) < 2) {
+  if (raw && Number(raw.version || 1) < 2) {
     stored.version = 2;
     stored.enabled = true;
     try { localStorage.setItem(CONFIG_KEY, JSON.stringify(stored)); } catch {}

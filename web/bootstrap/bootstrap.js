@@ -1,4 +1,5 @@
-import { Capacitor, registerPlugin } from '@capacitor/core';\nconst SharedAudio = registerPlugin('SharedAudio');
+import { Capacitor, registerPlugin } from '@capacitor/core';
+const SharedAudio = registerPlugin('SharedAudio');
 const BundleUpdater = registerPlugin('BundleUpdater');
 const $ = selector => document.querySelector(selector);
 const PROFILE_KEY = 'techy-clicker-launcher-v1';

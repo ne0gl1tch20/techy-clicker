@@ -70,6 +70,18 @@ test('save slot and music studio screens are reachable from More', async () => {
   assert.match(extra, /music-background-mute/);
 });
 
+test('save slots support Base64 text export and import', async () => {
+  const extra = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
+  assert.match(extra, /function encodeSaveAsBase64\(text\)/);
+  assert.match(extra, /new TextEncoder\(\)\.encode\(text\)/);
+  assert.match(extra, /function decodeSaveFromBase64\(value\)/);
+  assert.match(extra, /new TextDecoder\('utf-8', \{ fatal: true \}\)/);
+  assert.match(extra, /data-slot-export-text/);
+  assert.match(extra, /data-slot-import-text/);
+  assert.match(extra, /navigator\.clipboard\.writeText\(encoded\)/);
+  assert.match(extra, /importSaveSlot\(id, decodeSaveFromBase64\(pasted\)\)/);
+});
+
 test('imports and resets create recoverable save backups', async () => {
   const database = await readFile(new URL('../src/core/database.js', import.meta.url), 'utf8');
   assert.match(database, /createObjectStore\('backups'/);

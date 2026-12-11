@@ -7,7 +7,7 @@ import { DAILY_GEM_REWARDS, dailyGemReward } from './core/daily-rewards.js';
 import { loadSave, saveGame, loadSettings, saveSettings, setActiveSaveSlot } from './core/database.js';
 import { runFirstLaunchSetup, getLauncherProfile, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
-import { getEventConfig, saveEventConfig, getEventView, claimBetaReward, recordEventPlaytime } from './core/events.js';
+import { getEventConfig, saveEventConfig, getEventView, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
 import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import './styles.css';
@@ -1165,7 +1165,7 @@ async function boot() {
   setInterval(() => {
     const now = performance.now(), before = (state.achievements || []).length;
     const delta=Math.min((now-lastFrame)/1000,1);
-    tick(state,delta);
+    tick(state,delta*getSeasonalProductionMultiplier());
     if(!document.hidden&&getEventConfig().enabled){eventPlaytimeRemainder+=delta;if(eventPlaytimeRemainder>=1){const seconds=Math.floor(eventPlaytimeRemainder);recordEventPlaytime(seconds);eventPlaytimeRemainder-=seconds;}}
     lastFrame=now;
     if(!$('.events-screen')?.classList.contains('hidden')&&Date.now()-lastEventRender>=1000){renderEventsPage();lastEventRender=Date.now();}

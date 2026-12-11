@@ -158,12 +158,18 @@ test('save reset actions live in Save Slots and use an in-app confirmation dialo
   const settings = html.slice(html.indexOf('<section class="settings-screen'), html.indexOf('<section class="about-screen'));
   assert.match(html, /id="reset-save"/);
   assert.match(html, /id="full-app-reset"/);
-  assert.match(html, /id="confirm-action-dialog"/);
   assert.doesNotMatch(settings, /id="reset-save"/);
-  assert.match(extra, /confirmInApp/);
+  assert.match(extra, /confirm\('Reset the active save slot\?/);
+  assert.match(extra, /confirm\('Reset everything\?/);
   assert.match(extra, /await resetDatabase\(\)/);
   assert.match(extra, /SharedAudio\.openAppInfo\(\)/);
   assert.match(native, /Settings\.ACTION_APPLICATION_DETAILS_SETTINGS/);
   assert.match(native, /package:\" \+ getContext\(\)\.getPackageName\(\)/);
   assert.doesNotMatch(main, /full-app-reset|confirm\('FULL APP RESET/);
+});
+
+test('OTA manifest timeouts are recoverable and do not emit AbortError stacks', () => {
+  assert.match(main, /controller\.abort\(\), 20000/);
+  assert.match(main, /error\?\.name === 'AbortError'/);
+  assert.match(main, /installed game remains available/);
 });

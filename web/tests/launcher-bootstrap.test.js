@@ -234,3 +234,17 @@ test('Events entry is named Events, opens reliably and is enabled by default', a
   assert.ok(eventModule.includes("stored.enabled = true"));
   assert.ok(eventModule.includes("effectsEnabled: typeof stored.effectsEnabled === 'boolean' ? stored.effectsEnabled : true"));
 });
+
+
+test('seasonal particles stay lightweight and My Profile leads the More menu', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const profileIndex = html.indexOf('id="open-profile"');
+  const eventsIndex = html.indexOf('id="open-events"');
+  assert.ok(profileIndex >= 0 && eventsIndex >= 0 && profileIndex < eventsIndex);
+  assert.match(main, /const particleCount=theme==='winter'\?7:5/);
+  assert.match(main, /document\.createDocumentFragment\(\)/);
+  assert.match(styles, /\.seasonal-effects\{[^}]*contain:strict/);
+  assert.match(styles, /\.seasonal-particle\{[^}]*animation:seasonal-fall 22s linear infinite/);
+  assert.doesNotMatch(styles, /\.seasonal-particle\{[^}]*filter:/);
+});

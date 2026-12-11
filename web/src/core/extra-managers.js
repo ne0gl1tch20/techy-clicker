@@ -70,7 +70,7 @@ async function addTracksToActivePlaylist(ids) {
   playlist.updatedAt = Date.now();
   await saveMusicPlaylist(playlist);
 }
-function parseEmbeddedTags(buffer, fileName = '') {
+export function parseEmbeddedTags(buffer, fileName = '') {
   const bytes = new Uint8Array(buffer), view = new DataView(buffer);
   const decoder = new TextDecoder('utf-8');
   const result = {};

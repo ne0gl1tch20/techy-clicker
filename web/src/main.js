@@ -163,18 +163,23 @@ function setDeveloperValue(id, value) {
   if (node) node.textContent = String(value ?? 'Unavailable');
 }
 
-async function checkBundleUpdate(showFeedback = false) {
-  if (!Capacitor.isNativePlatform()) return false;
+async function checkBundleUpdate(showFeedback = false, onProgress = () => {}) {
+  const progress = message => { try { onProgress(message); } catch {} };
+  if (!Capacitor.isNativePlatform()) { progress('Native updater is not available in this browser.'); return false; }
+  progress('Checking connection…');
   if (!Capacitor.isPluginAvailable('BundleUpdater')) {
+    progress('Updater unavailable in this installed APK.');
     console.warn('Custom BundleUpdater native plugin is unavailable.');
     if (showFeedback) toast('Built-in updater is unavailable in this APK');
     return false;
   }
   if (!navigator.onLine) {
+    progress('No internet connection. Reconnect and try again.');
     if (showFeedback) toast('Connect to the internet to check updates');
     return false;
   }
   try {
+    progress('Checking GitHub Pages for the latest build…');
     const response = await fetch('https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json', {
       cache: 'no-store',
       headers: { Accept: 'application/json' }
@@ -182,6 +187,7 @@ async function checkBundleUpdate(showFeedback = false) {
     if (!response.ok) throw new Error('Update manifest returned HTTP ' + response.status);
     const manifest = await response.json();
     if (manifest.enabled !== true) {
+      progress('No update is currently published.');
       if (showFeedback) toast('No update is currently published');
       return false;
     }
@@ -193,13 +199,17 @@ async function checkBundleUpdate(showFeedback = false) {
         !bundleUrl.pathname.startsWith('/techy-clicker/updates/')) {
       throw new Error('Update archive is outside the trusted GitHub Pages location.');
     }
+    progress('Comparing installed version with published version…');
     const status = await BundleUpdater.getStatus();
     const activeVersion = compareVersions(status.version, BUILD_INFO.app) > 0 ? status.version : BUILD_INFO.app;
     if (compareVersions(manifest.version, activeVersion) <= 0) {
+      progress('You already have the latest build · v' + activeVersion);
       if (showFeedback) toast('You already have the latest game build');
       return false;
     }
+    progress('Update found · downloading and verifying v' + manifest.version + '…');
     await BundleUpdater.install({ url: manifest.url, version: manifest.version, sha256: manifest.sha256 });
+    progress('Update installed · restarting the game…');
     if (showFeedback) toast('Update installed. Restarting the game…');
     // The native plugin switches Capacitor's server path, but the current WebView
     // keeps the old document alive. Reload only after install() confirms activation.
@@ -207,6 +217,7 @@ async function checkBundleUpdate(showFeedback = false) {
     location.reload();
     return true;
   } catch (error) {
+    progress('Update check failed · ' + (error.message || String(error)));
     console.warn('Android bundle update failed.', error);
     if (showFeedback) toast('Update failed. Your current game is safe.');
     return false;
@@ -259,7 +270,9 @@ async function refreshWebCacheStatus() {
   } catch { node.textContent = 'Cache unavailable'; }
 }
 async function setupWebPlaySync() {
-  const debug = BUILD_INFO.channel === 'debug' || import.meta.env.DEV;
+  // Native Android builds keep developer tools available across OTA bundles,
+  // even when the shared web bundle was stamped with the production 'web' channel.
+  const debug = Capacitor.isNativePlatform() || BUILD_INFO.channel === 'debug' || import.meta.env.DEV;
   $('#developer-menu')?.classList.toggle('hidden', !debug);
   $('#ota-test-card')?.classList.toggle('hidden', !debug);
   $('#open-developer')?.classList.toggle('hidden', !debug);
@@ -291,17 +304,43 @@ async function setupWebPlaySync() {
         console.warn('OTA manifest test failed.', error);
       }
     });
-    $('#ota-test-install')?.addEventListener('click', async () => {
-      $('#ota-test-status').textContent = 'Checking update…';
-      await checkBundleUpdate(true);
-      await refreshWebCacheStatus();
-      $('#ota-test-status').textContent = 'Update check finished · see developer logs for details';
+    const runVisibleUpdateCheck = async (button, output, native = true) => {
+      if (!button || button.disabled) return;
+      const originalLabel = button.textContent;
+      button.disabled = true;
+      button.classList.add('is-checking');
+      button.setAttribute('aria-busy', 'true');
+      button.textContent = 'CHECKING…';
+      if (output) output.textContent = 'Starting update check…';
+      try {
+        if (native) {
+          await checkBundleUpdate(true, message => { if (output) output.textContent = message; });
+        } else if (!webRegistration) {
+          if (output) output.textContent = 'Web update service is not active.';
+          toast('Web update service is not active');
+        } else {
+          if (output) output.textContent = 'Checking GitHub Pages for a new web build…';
+          await webRegistration.update();
+          await refreshWebCacheStatus();
+          if (output) output.textContent = 'Check complete · browser update status refreshed.';
+          toast('Checked GitHub Pages for updates');
+        }
+        if (native) await refreshWebCacheStatus();
+      } catch (error) {
+        if (output) output.textContent = 'Check failed · ' + (error.message || String(error));
+        console.warn('Update check failed.', error);
+      } finally {
+        button.disabled = false;
+        button.classList.remove('is-checking');
+        button.removeAttribute('aria-busy');
+        button.textContent = originalLabel;
+      }
+    };
+    $('#ota-test-install')?.addEventListener('click', event => {
+      runVisibleUpdateCheck(event.currentTarget, $('#ota-test-status'), true);
     });
-    $('#check-web-update')?.addEventListener('click', async () => {
-      if (Capacitor.isNativePlatform()) { await checkBundleUpdate(true); await refreshWebCacheStatus(); return; }
-      if (!webRegistration) { toast('Web update service is not active'); return; }
-      try { await webRegistration.update(); await refreshWebCacheStatus(); toast('Checked GitHub Pages for updates'); }
-      catch { toast('Could not check for a web update'); }
+    $('#check-web-update')?.addEventListener('click', event => {
+      runVisibleUpdateCheck(event.currentTarget, $('#update-check-status'), Capacitor.isNativePlatform());
     });
   }
   if (Capacitor.isNativePlatform() || import.meta.env.DEV || !('serviceWorker' in navigator)) {

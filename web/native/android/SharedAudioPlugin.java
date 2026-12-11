@@ -1,6 +1,5 @@
 package com.ne0gl1tch.techyclicker;
 
-import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -105,13 +104,19 @@ public class SharedAudioPlugin extends Plugin {
 
     @PluginMethod
     public void getPendingFiles(PluginCall call) {
-        String raw = getContext().getSharedPreferences(PREFS, 0).getString("pending", "[]");
+        SharedPreferences prefs = getContext().getSharedPreferences(PREFS, 0);
+        String raw = prefs.getString("pending", "[]");
         try {
+            JSONArray files = new JSONArray(raw);
             JSObject result = new JSObject();
-            result.put("files", new JSArray(new JSONArray(raw)));
+            result.put("files", files);
             call.resolve(result);
         } catch (Exception error) {
-            call.reject("Could not read shared audio files.", error);
+            android.util.Log.w("TechyClicker", "Pending shared-audio list was invalid; resetting it.", error);
+            prefs.edit().putString("pending", "[]").apply();
+            JSObject result = new JSObject();
+            result.put("files", new JSONArray());
+            call.resolve(result);
         }
     }
 

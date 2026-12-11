@@ -1,10 +1,11 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
-const SharedAudio = registerPlugin('SharedAudio');
 import {
   listSaveSlots, createSaveSlot, renameSaveSlot, setActiveSaveSlot,
   duplicateSaveSlot, deleteSaveSlot, exportSaveSlot, importSaveSlot,
   getActiveSaveSlotId, db, getMusicTracks, saveMusicTrack, deleteMusicTrack
 } from './database.js';
+
+const SharedAudio = registerPlugin('SharedAudio');
 
 const $ = (s, root = document) => root.querySelector(s);
 const MUSIC_KEY = 'techy-clicker-music-v1';
@@ -53,7 +54,7 @@ async function refreshTracks() { tracks = (await getMusicTracks()).sort((a,b)=>(
       const response = await fetch(Capacitor.convertFileSrc(item.path));
       if (!response.ok) throw new Error('Could not read shared audio file ' + item.name);
       const blob = await response.blob();
-      const track = { id: 'music-' + crypto.randomUUID(), name: String(item.name).replace(/\\.[^.]+$/, ''), type: item.mime || blob.type || 'Audio', size: blob.size, blob, order: tracks.length, addedAt: Date.now(), duration: 0 };
+      const track = { id: 'music-' + crypto.randomUUID(), name: String(item.name).replace(/\.[^.]+$/, ''), type: item.mime || blob.type || 'Audio', size: blob.size, blob, order: tracks.length, addedAt: Date.now(), duration: 0 };
       await saveMusicTrack(track);
       const probe = new Audio(URL.createObjectURL(blob));
       probe.addEventListener('loadedmetadata', async () => { track.duration = probe.duration; await saveMusicTrack(track); URL.revokeObjectURL(probe.src); await refreshTracks(); }, { once: true });

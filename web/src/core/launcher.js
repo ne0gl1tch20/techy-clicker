@@ -49,7 +49,7 @@ async function restoreNativeLauncherProfile() {
       const profile = JSON.parse(stored.value);
       if (profile?.setupComplete && profile.accountId) localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
     }
-  } catch (error) { log('WARN', 'Native launcher profile restore unavailable: ' + (error.message || String(error))); }
+  } catch (error) { log('WARN', 'Native profile restore unavailable: ' + (error.message || String(error))); }
 }
 
 export async function runFirstLaunchSetup() {
@@ -87,8 +87,8 @@ export async function runFirstLaunchSetup() {
     logs.scrollTop = logs.scrollHeight;
   };
   window.addEventListener('launcher-log', appendLog);
-  log('BOOT', 'Bundled launcher initialized');
-  log('PROFILE', 'Waiting for local profile setup');
+  log('BOOT', 'Main game launcher initialized');
+  log('PROFILE', 'Waiting for player profile and save-slot setup');
 
   form.querySelectorAll('[data-avatar]').forEach(button => button.addEventListener('click', () => {
     form.querySelectorAll('[data-avatar]').forEach(item => item.classList.toggle('selected', item === button));
@@ -125,11 +125,10 @@ export async function runFirstLaunchSetup() {
       catch (error) { log('ERROR', 'Could not initialize save slot: ' + error.message); return; }
       const serialized = JSON.stringify(profile);
       localStorage.setItem(STORAGE_KEY, serialized);
-      try { await SharedAudio.setLauncherProfile({ value: serialized }); } catch (error) { log('WARN', 'Native launcher profile backup unavailable: ' + (error.message || String(error))); }
+      try { await SharedAudio.setLauncherProfile({ value: serialized }); } catch (error) { log('WARN', 'Native profile backup unavailable: ' + (error.message || String(error))); }
       localStorage.setItem('techy-clicker-suppress-daily-popup-once', 'true');
-      log('PROFILE', 'Profile saved: ' + displayName);
+      log('PROFILE', 'Profile setup completed: ' + displayName);
       log('SAVE', 'Selected save slot: ' + selectedSlot);
-      log('DOWNLOAD', 'Player confirmed START DOWNLOAD');
       overlay.classList.add('is-hidden');
       overlay.setAttribute('aria-hidden', 'true');
       window.removeEventListener('launcher-log', appendLog);

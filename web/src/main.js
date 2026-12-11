@@ -257,6 +257,7 @@ async function refreshWebCacheStatus() {
 async function setupWebPlaySync() {
   const debug = BUILD_INFO.channel === 'debug' || import.meta.env.DEV;
   $('#developer-menu')?.classList.toggle('hidden', !debug);
+  $('#ota-test-card')?.classList.toggle('hidden', !debug);
   $('#open-developer')?.classList.toggle('hidden', !debug);
   if (debug) {
     setDeveloperValue('dev-app-version', BUILD_INFO.app);
@@ -269,6 +270,29 @@ async function setupWebPlaySync() {
     setDeveloperValue('dev-db-version', BUILD_INFO.database);
     await refreshWebCacheStatus();
     renderDeveloperLogs();
+    $('#ota-test-manifest')?.addEventListener('click', async () => {
+      const output = $('#ota-test-status');
+      output.textContent = 'Requesting manifest…';
+      try {
+        const response = await fetch('https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json', {
+          cache: 'no-store',
+          headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const manifest = await response.json();
+        output.textContent = 'HTTP 200 · v' + (manifest.version || 'unknown') + ' · ' + (manifest.enabled === true ? 'enabled' : 'disabled');
+        toast('Manifest connection successful');
+      } catch (error) {
+        output.textContent = 'FAILED · ' + (error.message || String(error));
+        console.warn('OTA manifest test failed.', error);
+      }
+    });
+    $('#ota-test-install')?.addEventListener('click', async () => {
+      $('#ota-test-status').textContent = 'Checking update…';
+      await checkBundleUpdate(true);
+      await refreshWebCacheStatus();
+      $('#ota-test-status').textContent = 'Update check finished · see developer logs for details';
+    });
     $('#check-web-update')?.addEventListener('click', async () => {
       if (Capacitor.isNativePlatform()) { await checkBundleUpdate(true); await refreshWebCacheStatus(); return; }
       if (!webRegistration) { toast('Web update service is not active'); return; }

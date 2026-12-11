@@ -7,7 +7,7 @@ const root = process.cwd();
 const dist = resolve(root, 'dist');
 const outDir = resolve(root, 'public/updates');
 const version = process.env.UPDATE_VERSION || JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
-if (!/^\\d+\\.\\d+\\.\\d+$/.test(version)) throw new Error('UPDATE_VERSION must be semver.');
+if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(version)) throw new Error('UPDATE_VERSION must be semver.');
 if (!existsSync(join(dist, 'index.html'))) throw new Error('Run npm run build first.');
 mkdirSync(outDir, { recursive: true });
 const archiveName = 'techy-clicker-' + version + '.zip';
@@ -23,7 +23,7 @@ const manifest = {
   algorithm: 'SHA-256',
   builtAt: new Date().toISOString()
 };
-writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\\n');
+writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 console.log('Unsigned web bundle created:', archive);
 console.log('SHA-256:', hash);
 console.log('Manifest:', join(outDir, 'manifest.json'));

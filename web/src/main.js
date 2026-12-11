@@ -400,10 +400,6 @@ async function boot() {
   recalculateRate(state);
   const offline=applyOfflineProgress(state);
   if(offline.earned>0)toast('Welcome back · +'+format(offline.earned)+' offline TP');
-  if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')) {
-    try { await BundleUpdater.prepareLaunch(); }
-    catch (error) { console.warn('Could not inspect pending bundle activation.', error); }
-  }
   await setupStage();render();bindActions();setupSettings();
   await setupWebPlaySync();
   document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));

@@ -23,8 +23,14 @@ export const ACHIEVEMENTS = [
   { id: 'core-investor', name: 'Permanent Upgrade', description: 'Purchase a Core upgrade.', reward: 300, test: s => s.permanentClickLevel + s.permanentIncomeLevel + s.permanentDiscountLevel > 0 }
 ];
 
+export const GEM_SHOP_ITEMS = [
+  { id: 'overclock-chip', name: 'Overclock Chip', description: '+10% manual tap power per level.', effect: 'tap', icon: 'cpu', maxLevel: 5, costs: [25, 50, 100, 180, 300] },
+  { id: 'quantum-relay', name: 'Quantum Relay', description: '+8% generator production per level.', effect: 'income', icon: 'zap', maxLevel: 5, costs: [40, 80, 150, 270, 450] },
+  { id: 'market-lens', name: 'Market Lens', description: '-5% generator prices per level.', effect: 'discount', icon: 'scan-search', maxLevel: 5, costs: [35, 70, 130, 230, 380] }
+];
+
 export const DEFAULT_SAVE = {
-  version: 3, points: 0, gems: 0, perClick: 1, perSecond: 0, passiveProgress: 0,
+  version: 4, points: 0, gems: 0, gemUpgrades: {}, perClick: 1, perSecond: 0, passiveProgress: 0,
   upgradeCost: 10, upgradeLevel: 0, generatorCounts: [0, 0, 0, 0, 0, 0],
   prestige: 0, prestigeCost: 1000000, prestigeMultiplier: 1, cores: 0,
   permanentClickLevel: 0, permanentIncomeLevel: 0, permanentDiscountLevel: 0,

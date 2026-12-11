@@ -25,6 +25,7 @@ let focusListener = null;
 let resumeAfterFocus = false;
 let resumeAfterBackground = false;
 let focusReady = false;
+let focusPauseTimer = null;
 let shuffleOrder = [];
 let setupDone = false;
 
@@ -175,9 +176,10 @@ async function setupAudioFocus() {
       if (event.change === 'duck') { if (!audio.paused) audio.volume = Math.min(audio.volume, musicVolume * 0.22); }
       else if (event.change === 'transient-loss' || event.change === 'loss') {
         resumeAfterFocus = !audio.paused;
-        if (resumeAfterFocus) { fadeTo(0, 120); setTimeout(() => audio.pause(), 140); }
+        if (resumeAfterFocus) { clearTimeout(focusPauseTimer); fadeTo(0, 120); focusPauseTimer = setTimeout(() => audio.pause(), 140); }
         if (event.change === 'loss') resumeAfterFocus = false;
       } else if (event.change === 'gain') {
+        clearTimeout(focusPauseTimer);
         if (resumeAfterFocus) { resumeAfterFocus = false; audio.play().then(() => fadeTo(musicVolume, 350)).catch(() => {}); }
         else if (!audio.paused) fadeTo(musicVolume, 250);
       }
@@ -187,7 +189,7 @@ async function setupAudioFocus() {
 async function requestMusicFocus() {
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) return true;
   try { const result = await SharedAudio.requestAudioFocus(); focusReady = !!result.granted; return focusReady; }
-  catch { return true; }
+  catch { return false; }
 }
 async function releaseMusicFocus() {
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) return;
@@ -236,7 +238,11 @@ async function playTrack(id, resume = false) {
   if (!track) return;
   if (!(await requestMusicFocus())) { alert('Android audio focus is currently unavailable.'); return; }
   const previous = activeTrack();
-  if (previous?.id === id && !audio.paused) { audio.pause(); await releaseMusicFocus(); renderTracks(); saveMusicPrefs(); return; }
+  if (previous?.id === id && audio.src) {
+    if (!audio.paused) { audio.pause(); await releaseMusicFocus(); }
+    else { await audio.play(); fadeTo(musicVolume, 350); }
+    renderTracks(); saveMusicPrefs(); return;
+  }
   fadeTo(0, 160);
   setTimeout(() => {
     if (audio.src.startsWith('blob:')) URL.revokeObjectURL(audio.src);
@@ -341,7 +347,7 @@ export async function setupExtraManagers({ persist, setPage }) {
   $('#open-music-studio')?.addEventListener('click',()=>setPage('music'));
   bindSlotActions(persist,()=>location.reload());
   $('#music-playlist-create')?.addEventListener('click', async()=>{const name=prompt('Name your playlist:','New Playlist');if(!name?.trim())return;const item={id:'playlist-'+crypto.randomUUID(),name:name.trim().slice(0,40),trackIds:[],createdAt:Date.now(),updatedAt:Date.now()};playlists.push(item);await saveMusicPlaylist(item);activePlaylistId=item.id;renderTracks();saveMusicPrefs();});
-  $('#music-playlist-select')?.addEventListener('change',event=>{activePlaylistId=event.target.value;const first=playlistTracks()[0];if(first&&!playlistTracks().some(t=>t.id===activeTrackId))playTrack(first.id);renderTracks();saveMusicPrefs();});
+  $('#music-playlist-select')?.addEventListener('change',async event=>{activePlaylistId=event.target.value;const queue=playlistTracks();if(queue.length&&!queue.some(t=>t.id===activeTrackId))await playTrack(queue[0].id);else if(!queue.length&&activeTrackId){audio.pause();activeTrackId=null;await releaseMusicFocus();}renderTracks();saveMusicPrefs();});
   $('#music-playlist-rename')?.addEventListener('click',async()=>{const item=activePlaylist();if(!item)return;const name=prompt('Rename playlist:',item.name);if(name?.trim()){item.name=name.trim().slice(0,40);item.updatedAt=Date.now();await saveMusicPlaylist(item);renderTracks();}});
   $('#music-playlist-delete')?.addEventListener('click',async()=>{if(playlists.length<=1){alert('At least one playlist must remain.');return;}const item=activePlaylist();if(!item||!confirm('Delete playlist “'+item.name+'”? Tracks remain in your library.'))return;await deleteMusicPlaylist(item.id);playlists=playlists.filter(p=>p.id!==item.id);activePlaylistId=playlists[0].id;renderTracks();saveMusicPrefs();});
   $('#music-import')?.addEventListener('change',async event=>{

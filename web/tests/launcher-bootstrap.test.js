@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+const launcher = await readFile(new URL('../src/core/launcher.js', import.meta.url), 'utf8');
+
+test('first-launch bootstrap is bundled before the game interface', () => {
+  assert.ok(html.indexOf('id="first-launch"') < html.indexOf('id="app"'));
+  assert.match(html, /id="launcher-profile-form"/);
+  assert.match(html, /id="launcher-display-name"/);
+  assert.match(html, /data-banner="aurora"/);
+  assert.match(html, /data-slot="slot-1"/);
+  assert.match(html, />START DOWNLOAD</);
+});
+
+test('game boot waits for the first-launch confirmation', () => {
+  assert.match(main, /await runFirstLaunchSetup\(\)/);
+  assert.match(launcher, /setupComplete: true/);
+  assert.match(launcher, /localStorage\.setItem\(STORAGE_KEY/);
+});
+
+test('launcher creates a stable local account identifier and supports debug logs', () => {
+  assert.match(launcher, /crypto\.randomUUID/);
+  assert.match(launcher, /techy-clicker-debug/);
+  assert.match(launcher, /launcher-log/);
+});

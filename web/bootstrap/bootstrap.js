@@ -96,7 +96,6 @@ async function prepareDownload() {
     $('#connection-status').textContent = error.message || String(error);
     button.disabled = false;
     button.textContent = 'RETRY CHECK';
-    button.onclick = prepareDownload;
     log('ERROR', error.message || String(error));
   }
 }
@@ -139,20 +138,23 @@ async function downloadResources() {
       };
       const [title, detail] = labels[phase] || ['Working', phase];
       $('#progress-label').textContent = detail;
-      if (statusRows.has(phase)) {
-        const row = statusRows.get(phase);
-        row.classList.remove('active');
-        row.classList.add('done');
-        row.querySelector('.status-mark').textContent = '✓';
+      for (const [key, row] of statusRows) {
+        if (key !== phase && row.classList.contains('active')) {
+          row.classList.remove('active');
+          row.classList.add('done');
+          row.querySelector('.status-mark').textContent = '✓';
+        }
       }
-      if (!statusRows.has(phase) || phase === 'downloading') {
-        const row = addStatus(title, detail, phase === 'downloading' ? 'active' : 'done');
-        if (phase !== 'downloading') statusRows.set(phase, row);
+      let row = statusRows.get(phase);
+      if (!row) {
+        row = addStatus(title, detail, phase === 'connecting' || phase === 'downloading' ? 'active' : 'done');
+        statusRows.set(phase, row);
       } else {
-        const row = statusRows.get(phase);
+        row.classList.toggle('active', phase === 'connecting' || phase === 'downloading');
+        row.classList.toggle('done', phase !== 'connecting' && phase !== 'downloading');
+        row.querySelector('.status-mark').textContent = phase === 'connecting' || phase === 'downloading' ? '◌' : '✓';
         row.querySelector('small').textContent = detail;
       }
-      if (phase === 'downloading') statusRows.set('downloading', $('#status-steps').lastElementChild);
       log(phase.toUpperCase(), detail + (event.bytesPerSecond > 0 ? ' · ' + formatBytes(event.bytesPerSecond) + '/s' : ''));
     });
     await BundleUpdater.install({ url: manifest.url, version: manifest.version, sha256: manifest.sha256 });
@@ -173,7 +175,6 @@ async function downloadResources() {
 }
 $('#confirm-download').addEventListener('click', () => {
   if (!manifest) { prepareDownload(); return; }
-  $('#confirm-download').onclick = null;
   downloadResources();
 });
 $('#error-retry').addEventListener('click', downloadResources);

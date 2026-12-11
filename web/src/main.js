@@ -139,7 +139,10 @@ function bindActions() {
   });
 }
 function setPage(next) {
-  if (next === 'developer' && !$('#developer-menu')?.classList.contains('hidden')) renderDeveloperLogs();
+  if (next === 'developer' && !$('#developer-menu')?.classList.contains('hidden')) {
+    renderDeveloperLogs();
+    renderSaveEditor();
+  }
   document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen').forEach(node=>node.classList.add('hidden'));
   $('.'+next+'-screen').classList.remove('hidden');
   document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses'].includes(next)?'more':next)));
@@ -756,6 +759,8 @@ async function boot() {
     finally{button.disabled=false;button.classList.remove('is-checking');button.textContent='CHECK FOR RESOURCE UPDATES';}
   });
   $('#open-developer')?.addEventListener('click',()=>setPage('developer'));
+  $('#dev-save-refresh')?.addEventListener('click',()=>renderSaveEditor());
+  $('#dev-save-apply')?.addEventListener('click',applySaveEditor);
   $('#clear-dev-logs')?.addEventListener('click',()=>{devLogs.length=0;renderDeveloperLogs();});
   const tapButton = $('#tap-button');
   tapButton.addEventListener('pointerdown', () => tapButton.classList.add('is-pressing'), { passive: true });

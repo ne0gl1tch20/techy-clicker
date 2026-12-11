@@ -205,3 +205,17 @@ test('first-launch setup has no live boot log panel and remains vertically scrol
   assert.match(styles, /\.first-launch\{[^}]*overflow-y:auto/);
   assert.match(styles, /\.launcher-card\{[^}]*max-height:none/);
 });
+
+
+test('More menu exposes an editable local player profile with bio and picture', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  assert.match(html, /id="open-profile"/);
+  assert.match(html, /class="profile-screen hidden"/);
+  assert.match(html, /id="profile-bio"/);
+  assert.match(html, /id="profile-picture-input"/);
+  assert.match(main, /profilePicture: photo\?\.dataset\.removed === 'true'/);
+  assert.match(launcher, /bio: String\(changes\.bio/);
+  assert.match(launcher, /profilePicture: typeof changes\.profilePicture/);
+  assert.match(styles, /\.profile-preview-card/);
+});

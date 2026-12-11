@@ -4,7 +4,7 @@ const STORAGE_KEY = 'techy-clicker-launcher-v1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const debugEnabled = () => new URLSearchParams(location.search).get('debug') === '1' ||
-  localStorage.getItem('techy-clicker-debug') === 'true';
+  localStorage.getItem('techy-clicker-debug') === 'true' || import.meta.env.VITE_BUILD_CHANNEL === 'debug' || import.meta.env.DEV;
 
 function log(level, message) {
   const entry = { time: new Date().toLocaleTimeString(), level, message };

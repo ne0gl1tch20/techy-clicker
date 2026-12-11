@@ -25,10 +25,11 @@ test('season calendar selects the expected seasonal event', () => {
   assert.equal(getAutomaticSeason(new Date(2026, 8, 10)), 'autumn');
 });
 
-test('events are off by default and can be enabled with a manual seasonal override', () => {
+test('events and effects are on by default and support manual seasonal overrides', () => {
   installStorage();
-  assert.equal(getEventConfig().enabled, false);
-  assert.equal(getEventView({}).enabled, false);
+  assert.equal(getEventConfig().enabled, true);
+  assert.equal(getEventConfig().effectsEnabled, true);
+  assert.equal(getEventView({}).enabled, true);
   const config = saveEventConfig({ enabled: true, seasonalEvent: 'halloween' });
   assert.equal(config.enabled, true);
   assert.equal(getEventView({}).seasonal.id, 'halloween');
@@ -63,9 +64,21 @@ test('beta playtime only advances through recorded visible play seconds', () => 
 
 test('active seasonal events grant a 10 percent passive production bonus', () => {
   installStorage();
-  assert.equal(getSeasonalProductionMultiplier(), 1);
+  assert.equal(getSeasonalProductionMultiplier(), 1.1);
   saveEventConfig({ enabled: true, seasonalEvent: 'winter' });
   assert.equal(getSeasonalProductionMultiplier(), 1.1);
   saveEventConfig({ seasonalEvent: 'none' });
   assert.equal(getSeasonalProductionMultiplier(), 1);
+});
+
+
+test('legacy event settings migrate from default-off to default-on once', () => {
+  const values = installStorage();
+  values.set('techy-clicker-events-config-v1', JSON.stringify({ enabled: false, seasonalEvent: 'auto', effectsEnabled: true }));
+  const config = getEventConfig();
+  assert.equal(config.enabled, true);
+  assert.equal(config.version, 2);
+  assert.equal(JSON.parse(values.get('techy-clicker-events-config-v1')).version, 2);
+  saveEventConfig({ enabled: false });
+  assert.equal(getEventConfig().enabled, false);
 });

@@ -26,3 +26,16 @@ test('launcher creates a stable local account identifier and supports debug logs
   assert.match(launcher, /techy-clicker-debug/);
   assert.match(launcher, /launcher-log/);
 });
+
+test('save slots use isolated IndexedDB records and preserve the legacy save', async () => {
+  const database = await readFile(new URL('../src/core/database.js', import.meta.url), 'utf8');
+  assert.match(database, /const DB_VERSION = 3/);
+  assert.match(database, /createObjectStore\('slots'\)/);
+  assert.match(database, /createObjectStore\('appMeta'\)/);
+  assert.match(database, /export async function setActiveSaveSlot/);
+  assert.match(database, /export async function duplicateSaveSlot/);
+  assert.match(database, /export async function exportSaveSlot/);
+  assert.match(database, /export async function importSaveSlot/);
+  assert.match(database, /get\('state', 'current'\)/);
+  assert.match(launcher, /await setActiveSaveSlot\(selectedSlot\)/);
+});

@@ -194,7 +194,7 @@ async function checkBundleUpdate(showFeedback = false) {
       throw new Error('Update archive is outside the trusted GitHub Pages location.');
     }
     const status = await BundleUpdater.getStatus();
-    const activeVersion = status.version === 'builtin' ? BUILD_INFO.app : status.version;
+    const activeVersion = compareVersions(status.version, BUILD_INFO.app) > 0 ? status.version : BUILD_INFO.app;
     if (compareVersions(manifest.version, activeVersion) <= 0) {
       if (showFeedback) toast('You already have the latest game build');
       return false;

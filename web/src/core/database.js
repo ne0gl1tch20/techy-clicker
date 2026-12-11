@@ -2,24 +2,109 @@ import { openDB } from 'idb';
 import { DEFAULT_SAVE, DEFAULT_SETTINGS, GENERATORS } from '../data/game-data.js';
 
 const DB_NAME = 'techy-clicker-local';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 const GENERATORS_COUNT = GENERATORS.length;
 let database;
 
 export async function db() {
   if (!database) database = openDB(DB_NAME, DB_VERSION, {
-    upgrade(database) {
+    upgrade(database, oldVersion, _newVersion, transaction) {
       if (!database.objectStoreNames.contains('state')) database.createObjectStore('state');
       if (!database.objectStoreNames.contains('settings')) database.createObjectStore('settings');
       if (!database.objectStoreNames.contains('events')) database.createObjectStore('events', { keyPath: 'id', autoIncrement: true });
+      if (!database.objectStoreNames.contains('slots')) database.createObjectStore('slots');
+      if (!database.objectStoreNames.contains('appMeta')) database.createObjectStore('appMeta');
+      const meta = transaction.objectStore('appMeta');
+      meta.put('slot-1', 'activeSlotId');
+      if (oldVersion < 3) {
+        const legacy = transaction.objectStore('state').get('current');
+        legacy.onsuccess = () => {
+          if (legacy.result) transaction.objectStore('slots').put(legacy.result, 'slot-1');
+        };
+      }
     }
   });
   return database;
 }
 
+export async function listSaveSlots() {
+  const database = await db();
+  const keys = await database.getAllKeys('slots');
+  const activeSlotId = await database.get('appMeta', 'activeSlotId') || 'slot-1';
+  const slots = [];
+  for (const id of keys) {
+    const save = await database.get('slots', id);
+    slots.push({ id, name: save?.slotName || (id === 'slot-1' ? 'Slot 1' : id), lastPlayed: save?.lastSeen || null, points: Number(save?.points) || 0, active: id === activeSlotId });
+  }
+  if (!slots.length) {
+    await createSaveSlot('Slot 1', 'slot-1');
+    return listSaveSlots();
+  }
+  return slots;
+}
+
+export async function createSaveSlot(name = 'New Slot', id = 'slot-' + crypto.randomUUID()) {
+  const database = await db();
+  if (await database.get('slots', id)) throw new Error('That save slot already exists.');
+  await database.put('slots', { ...structuredClone(DEFAULT_SAVE), slotName: String(name).trim() || 'New Slot', createdAt: Date.now(), lastSeen: Date.now() }, id);
+  return id;
+}
+
+export async function renameSaveSlot(id, name) {
+  const database = await db();
+  const save = await database.get('slots', id);
+  if (!save) throw new Error('Save slot not found.');
+  save.slotName = String(name).trim().slice(0, 32) || save.slotName;
+  await database.put('slots', save, id);
+}
+
+export async function setActiveSaveSlot(id) {
+  const database = await db();
+  if (!(await database.get('slots', id))) await createSaveSlot(id === 'slot-1' ? 'Slot 1' : id === 'slot-2' ? 'Slot 2' : id === 'slot-3' ? 'Slot 3' : 'New Slot', id);
+  await database.put('appMeta', id, 'activeSlotId');
+  return id;
+}
+
+export async function duplicateSaveSlot(id, name) {
+  const database = await db();
+  const save = await database.get('slots', id);
+  if (!save) throw new Error('Save slot not found.');
+  const duplicateId = 'slot-' + crypto.randomUUID();
+  await database.put('slots', { ...structuredClone(save), slotName: String(name).trim() || 'Copy of ' + (save.slotName || 'Slot'), createdAt: Date.now() }, duplicateId);
+  return duplicateId;
+}
+
+export async function deleteSaveSlot(id) {
+  const database = await db();
+  const keys = await database.getAllKeys('slots');
+  if (keys.length <= 1) throw new Error('At least one save slot must remain.');
+  const active = await database.get('appMeta', 'activeSlotId') || 'slot-1';
+  if (id === active) throw new Error('Switch to another slot before deleting this one.');
+  await database.delete('slots', id);
+}
+
+export async function exportSaveSlot(id) {
+  const database = await db();
+  const save = await database.get('slots', id);
+  if (!save) throw new Error('Save slot not found.');
+  return JSON.stringify({ format: 'techy-clicker-save', schemaVersion: 1, exportedAt: new Date().toISOString(), save }, null, 2);
+}
+
+export async function importSaveSlot(id, json) {
+  const parsed = JSON.parse(json);
+  const save = parsed?.format === 'techy-clicker-save' ? parsed.save : parsed;
+  if (!save || typeof save !== 'object' || !Array.isArray(save.generatorCounts) || !Number.isFinite(Number(save.points))) {
+    throw new Error('This file is not a valid Techy Clicker save.');
+  }
+  const database = await db();
+  const current = await database.get('slots', id);
+  await database.put('slots', { ...structuredClone(DEFAULT_SAVE), ...save, slotName: current?.slotName || save.slotName || 'Imported Slot' }, id);
+}
+
 export async function loadSave() {
   const database = await db();
-  const saved = await database.get('state', 'current');
+  const activeSlotId = await database.get('appMeta', 'activeSlotId') || 'slot-1';
+  const saved = await database.get('slots', activeSlotId) || await database.get('state', 'current');
   const merged = { ...structuredClone(DEFAULT_SAVE), ...(saved || {}) };
   merged.version = DEFAULT_SAVE.version;
   merged.generatorCounts = Array.from({ length: GENERATORS_COUNT }, (_, i) => Math.max(0, Number(merged.generatorCounts?.[i]) || 0));
@@ -27,11 +112,14 @@ export async function loadSave() {
   merged.permanentClickLevel = Math.max(0, Number(merged.permanentClickLevel) || 0);
   merged.permanentIncomeLevel = Math.max(0, Number(merged.permanentIncomeLevel) || 0);
   merged.permanentDiscountLevel = Math.max(0, Number(merged.permanentDiscountLevel) || 0);
+  if (!(await database.get('slots', activeSlotId))) await database.put('slots', merged, activeSlotId);
   return merged;
 }
+
 export async function saveGame(state) {
   const database = await db();
-  await database.put('state', { ...state, lastSeen: Date.now() }, 'current');
+  const activeSlotId = await database.get('appMeta', 'activeSlotId') || 'slot-1';
+  await database.put('slots', { ...state, lastSeen: Date.now() }, activeSlotId);
 }
 export async function loadSettings() {
   const database = await db();
@@ -43,6 +131,7 @@ export async function saveSettings(settings) {
 }
 export async function resetDatabase() {
   const database = await db();
-  const tx = database.transaction(['state', 'events'], 'readwrite');
-  await Promise.all([tx.objectStore('state').clear(), tx.objectStore('events').clear(), tx.done]);
+  const activeSlotId = await database.get('appMeta', 'activeSlotId') || 'slot-1';
+  const tx = database.transaction(['slots', 'events'], 'readwrite');
+  await Promise.all([tx.objectStore('slots').put(structuredClone(DEFAULT_SAVE), activeSlotId), tx.objectStore('events').clear(), tx.done]);
 }

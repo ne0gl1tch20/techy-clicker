@@ -420,3 +420,6 @@ body[data-season=newyear] #pixi-stage canvas{filter:saturate(1.2) hue-rotate(32d
 body[data-season=spring] #pixi-stage canvas{filter:saturate(1.15) hue-rotate(-12deg)}
 body[data-season=autumn] #pixi-stage canvas{filter:saturate(1.2) sepia(.18)}
 @media(prefers-reduced-motion:reduce){.stage-wrap[data-season]:not([data-season=none]):after{animation:none}}
+
+html.reduced-motion .seasonal-particle,html.reduced-motion .stage-wrap[data-season]:not([data-season=none]):after{animation:none;}
+html.reduced-motion .seasonal-particle{opacity:.16;top:10vh}

@@ -8,6 +8,24 @@
     <title>Techy Clicker</title>
   </head>
   <body>
+    <section id="first-launch" class="first-launch" role="dialog" aria-modal="true" aria-labelledby="launcher-title">
+      <div class="launcher-card">
+        <div class="launcher-brand"><span class="startup-mark">T</span><span class="startup-title">TECHY CLICKER</span></div>
+        <span class="kicker">FIRST-TIME SETUP</span>
+        <h1 id="launcher-title">Create your player profile</h1>
+        <p class="launcher-intro">Set up your identity and choose a save slot before downloading game resources.</p>
+        <form id="launcher-profile-form">
+          <label class="launcher-field">DISPLAY NAME<input id="launcher-display-name" maxlength="24" placeholder="Your player name" required autocomplete="nickname"></label>
+          <div class="launcher-preview" id="launcher-preview" data-banner="aurora"><span id="launcher-preview-avatar">◈</span><strong id="launcher-preview-name">New Player</strong><small id="launcher-account-id"></small></div>
+          <div class="launcher-choice-group"><span class="kicker">AVATAR</span><div class="launcher-choices"><button type="button" data-avatar="◈" class="selected">◈</button><button type="button" data-avatar="✦">✦</button><button type="button" data-avatar="⬡">⬡</button><button type="button" data-avatar="⚡">⚡</button></div></div>
+          <div class="launcher-choice-group"><span class="kicker">PROFILE BANNER</span><div class="launcher-choices launcher-banners"><button type="button" data-banner="aurora" class="selected">AURORA</button><button type="button" data-banner="nebula">NEBULA</button><button type="button" data-banner="circuit">CIRCUIT</button></div></div>
+          <div class="launcher-choice-group"><span class="kicker">SAVE SLOT</span><div class="launcher-choices launcher-slots"><button type="button" data-slot="slot-1" class="selected">SLOT 1</button><button type="button" data-slot="slot-2">SLOT 2</button><button type="button" data-slot="slot-3">SLOT 3</button></div></div>
+          <p class="launcher-id-note">Your account ID is generated locally and stays on this device.</p>
+          <button class="buy-button launcher-start" type="submit">START DOWNLOAD</button>
+        </form>
+        <section id="launcher-debug-panel" class="launcher-debug hidden"><div class="launcher-debug-heading"><b>LIVE BOOT LOGS</b><span>DEBUG</span></div><div id="launcher-live-logs" aria-live="polite"></div></section>
+      </div>
+    </section>
     <div id="startup-cover" class="startup-cover" role="status" aria-live="polite">
       <div class="startup-mark">T</div><div class="startup-title">TECHY CLICKER</div>
       <div class="startup-spinner"></div><p id="startup-status">Preparing your game…</p>

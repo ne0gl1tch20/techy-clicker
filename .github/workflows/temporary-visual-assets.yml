@@ -1,0 +1,47 @@
+name: Temporary visual asset pack
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'resources/ui/**'
+      - '.github/workflows/temporary-visual-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  package-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Render PNG assets from SVG sources
+        run: |
+          python -m pip install --disable-pip-version-check cairosvg
+          mkdir -p resources/assets
+          python - <<'PY'
+          import cairosvg
+          from pathlib import Path
+          for source in sorted(Path("resources/ui").glob("*.svg")):
+              target = Path("resources/assets") / (source.stem + ".png")
+              cairosvg.svg2png(url=str(source), write_to=str(target), output_width=512, output_height=512)
+              print(f"Generated {target}")
+          PY
+      - name: Build downloadable ZIP
+        run: |
+          cat > resources/ASSET_PACK_README.txt <<'EOF'
+          TECHY CLICKER VISUAL ASSETS
+          Original SVG source files are in ui/.
+          Rendered 512x512 PNG files are in assets/.
+          Sound is intentionally excluded because the game generates audio through its HTML/Web Audio system.
+          EOF
+          cd resources
+          zip -r ../techy-clicker-visual-assets.zip ui assets ASSET_PACK_README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: techy-clicker-png-svg-assets
+          path: techy-clicker-visual-assets.zip
+          if-no-files-found: error
+          retention-days: 3

@@ -421,7 +421,10 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       return false;
     }
     const accepted = autoAccept ? true : await showResourceUpdateDialog(manifest, progress);
-    if (autoAccept) {\n      showResourceDownloadProgressDialog(manifest);\n      progress('Initial setup confirmed · starting required resource download…');\n    }
+    if (autoAccept) {
+      showResourceDownloadProgressDialog(manifest);
+      progress('Initial setup confirmed · starting required resource download…');
+    }
     if (!accepted) {
       progress('Update available · v' + manifest.version);
       return false;

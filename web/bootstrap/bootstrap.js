@@ -12,7 +12,7 @@ const id=()=> 'TC-'+crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCa
 function showError(error){$('#error-panel').classList.remove('hidden');$('#error-message').textContent=error.message||String(error);$('#download-message').textContent='The launcher is still available. Your profile is safe. Check your connection and retry.';log('ERROR',error.message||String(error));}
 function setupProfile(){
   try{profile=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')}catch{}
-  if(profile?.setupComplete){$('#profile-step').classList.add('hidden');$('#download-step').classList.remove('hidden');$('#download-title').textContent='Welcome back';$('#download-message').textContent='Your profile is saved. Resume downloading the game resources.';return;}
+  if(profile?.setupComplete){$('#profile-step').classList.add('hidden');$('#download-step').classList.remove('hidden');$('#download-title').textContent='Welcome back';$('#download-message').textContent='Your profile is saved. Resume downloading the game resources.';}
   const accountId=profile?.accountId||id();
   avatar=profile?.avatar||avatar; banner=profile?.banner||banner; slot=profile?.activeSlotId||slot;
   $('#account-id').textContent=accountId;

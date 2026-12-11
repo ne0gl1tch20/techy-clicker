@@ -309,7 +309,7 @@ function encodeSaveAsBase64(text) {
   return btoa(binary);
 }
 function decodeSaveFromBase64(value) {
-  const normalized = String(value || '').replace(/^data:.*?,/, '').replace(/\\s+/g, '');
+  const normalized = String(value || '').replace(/^data:.*?,/, '').replace(/\s+/g, '');
   if (!normalized || !/^[A-Za-z0-9+/]*={0,2}$/.test(normalized) || normalized.length % 4 !== 0) {
     throw new Error('Paste a valid Base64 save string.');
   }

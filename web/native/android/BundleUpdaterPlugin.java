@@ -1,0 +1,176 @@
+package com.ne0gl1tch.techyclicker;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.security.MessageDigest;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+
+@CapacitorPlugin(name = "BundleUpdater")
+public class BundleUpdaterPlugin extends Plugin {
+    private static final String PREFS = "TechyClickerBundleUpdates";
+    private static final String ACTIVE = "activeVersion";
+    private static final String PREVIOUS_PATH = "previousServerPath";
+    private static final String PREVIOUS_VERSION = "previousVersion";
+    private static final long MAX_ARCHIVE_BYTES = 80L * 1024L * 1024L;
+    private static final ExecutorService IO = Executors.newSingleThreadExecutor();
+
+    @PluginMethod
+    public void install(PluginCall call) {
+        String url = call.getString("url");
+        String version = call.getString("version");
+        String expected = call.getString("sha256");
+        if (url == null || version == null || expected == null ||
+            !version.matches("[0-9]+\\.[0-9]+\\.[0-9]+") ||
+            !expected.matches("(?i)[a-f0-9]{64}")) {
+            call.reject("Update manifest fields are invalid.");
+            return;
+        }
+        IO.execute(() -> {
+            File staging = null;
+            try {
+                URL parsed = new URL(url);
+                if (!"https".equalsIgnoreCase(parsed.getProtocol()) ||
+                    !"ne0gl1tch20.github.io".equalsIgnoreCase(parsed.getHost()) ||
+                    !parsed.getPath().startsWith("/techy-clicker/updates/")) {
+                    throw new IllegalArgumentException("Update URL is not an approved HTTPS GitHub Pages URL.");
+                }
+                File root = new File(getContext().getFilesDir(), "web-bundles");
+                if (!root.exists() && !root.mkdirs()) throw new IllegalStateException("Cannot create bundle directory.");
+                File archive = new File(root, "download-" + version + ".zip");
+                HttpURLConnection connection = (HttpURLConnection) parsed.openConnection();
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(30000);
+                connection.setInstanceFollowRedirects(true);
+                connection.setRequestProperty("Accept", "application/zip");
+                try {
+                    int status = connection.getResponseCode();
+                    if (status != 200) throw new IllegalStateException("Bundle download returned HTTP " + status);
+                    long declared = connection.getContentLengthLong();
+                    if (declared > MAX_ARCHIVE_BYTES) throw new IllegalStateException("Bundle archive is too large.");
+                    try (InputStream in = new BufferedInputStream(connection.getInputStream());
+                         FileOutputStream out = new FileOutputStream(archive)) {
+                        byte[] buffer = new byte[32768]; int count; long total = 0;
+                        while ((count = in.read(buffer)) != -1) {
+                            total += count;
+                            if (total > MAX_ARCHIVE_BYTES) throw new IllegalStateException("Bundle archive exceeded the size limit.");
+                            out.write(buffer, 0, count);
+                        }
+                    }
+                } finally { connection.disconnect(); }
+
+                String actual = sha256(archive);
+                if (!actual.equalsIgnoreCase(expected)) throw new SecurityException("SHA-256 checksum mismatch. Update was not installed.");
+
+                staging = new File(root, "staging-" + version);
+                deleteTree(staging);
+                if (!staging.mkdirs()) throw new IllegalStateException("Cannot create staging directory.");
+                unzipSafely(archive, staging);
+                File index = new File(staging, "index.html");
+                if (!index.isFile()) throw new IllegalStateException("Update archive does not contain root index.html.");
+
+                File target = new File(root, version);
+                deleteTree(target);
+                if (!staging.renameTo(target)) throw new IllegalStateException("Could not activate staged web bundle.");
+
+                String previousPath = getBridge().getServerBasePath();
+                SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+                prefs.edit().putString(PREVIOUS_PATH, previousPath)
+                    .putString(PREVIOUS_VERSION, prefs.getString(ACTIVE, "builtin"))
+                    .putString(ACTIVE, version).commit();
+                getBridge().setServerBasePath(target.getAbsolutePath());
+
+                JSObject result = new JSObject();
+                result.put("version", version);
+                result.put("path", target.getAbsolutePath());
+                result.put("sha256", actual);
+                call.resolve(result);
+                archive.delete();
+            } catch (Exception error) {
+                if (staging != null) deleteTree(staging);
+                call.reject("Update installation failed: " + error.getMessage(), error);
+            }
+        });
+    }
+
+    @PluginMethod
+    public void markReady(PluginCall call) {
+        SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        prefs.edit().remove(PREVIOUS_PATH).remove(PREVIOUS_VERSION).commit();
+        JSObject result = new JSObject();
+        result.put("version", prefs.getString(ACTIVE, "builtin"));
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void getStatus(PluginCall call) {
+        SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        JSObject result = new JSObject();
+        result.put("version", prefs.getString(ACTIVE, "builtin"));
+        result.put("serverPath", getBridge().getServerBasePath());
+        result.put("rollbackAvailable", prefs.contains(PREVIOUS_PATH));
+        call.resolve(result);
+    }
+
+    private static String sha256(File file) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        try (InputStream input = new FileInputStream(file)) {
+            byte[] buffer = new byte[32768]; int count;
+            while ((count = input.read(buffer)) != -1) digest.update(buffer, 0, count);
+        }
+        StringBuilder hex = new StringBuilder();
+        for (byte value : digest.digest()) hex.append(String.format(Locale.US, "%02x", value & 0xff));
+        return hex.toString();
+    }
+
+    private static void unzipSafely(File archive, File destination) throws Exception {
+        String root = destination.getCanonicalPath() + File.separator;
+        try (ZipInputStream zip = new ZipInputStream(new FileInputStream(archive))) {
+            ZipEntry entry; byte[] buffer = new byte[32768]; long total = 0;
+            while ((entry = zip.getNextEntry()) != null) {
+                File output = new File(destination, entry.getName());
+                String canonical = output.getCanonicalPath();
+                if (!canonical.startsWith(root)) throw new SecurityException("Archive contains an unsafe path.");
+                if (entry.isDirectory()) {
+                    if (!output.mkdirs() && !output.isDirectory()) throw new IllegalStateException("Cannot create bundle folder.");
+                } else {
+                    File parent = output.getParentFile();
+                    if (parent != null && !parent.mkdirs() && !parent.isDirectory()) throw new IllegalStateException("Cannot create bundle folder.");
+                    try (FileOutputStream out = new FileOutputStream(output)) {
+                        int count;
+                        while ((count = zip.read(buffer)) != -1) {
+                            total += count;
+                            if (total > 160L * 1024L * 1024L) throw new IllegalStateException("Extracted bundle is too large.");
+                            out.write(buffer, 0, count);
+                        }
+                    }
+                }
+                zip.closeEntry();
+            }
+        }
+    }
+
+    private static void deleteTree(File file) {
+        if (file == null || !file.exists()) return;
+        if (file.isDirectory()) {
+            File[] children = file.listFiles();
+            if (children != null) for (File child : children) deleteTree(child);
+        }
+        file.delete();
+    }
+}

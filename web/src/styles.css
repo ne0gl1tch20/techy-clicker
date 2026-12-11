@@ -388,9 +388,9 @@ button:focus-visible, input:focus-visible {
 .beta-task-progress{height:6px;margin:10px 0;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
 .beta-task-progress span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#57bda6,#9ce6ca)}
 .beta-task-bottom{align-items:center}.beta-task-bottom small{color:var(--muted);font:9px 'DM Mono',monospace}.beta-task-bottom .buy-button{min-height:34px;padding:8px 10px;font-size:9px}
-.seasonal-effects{position:fixed;inset:0;z-index:4;overflow:hidden;pointer-events:none}
-.seasonal-particle{position:absolute;top:-8vh;opacity:.62;filter:drop-shadow(0 0 7px var(--mint));animation:seasonal-fall 14s linear infinite}
-@keyframes seasonal-fall{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}12%{opacity:.65}85%{opacity:.4}100%{transform:translate3d(28px,112vh,0) rotate(300deg);opacity:0}}
+.seasonal-effects{position:fixed;inset:0;z-index:4;overflow:hidden;pointer-events:none;contain:strict;isolation:isolate}
+.seasonal-particle{position:absolute;top:-8vh;opacity:.48;animation:seasonal-fall 22s linear infinite;backface-visibility:hidden}
+@keyframes seasonal-fall{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}15%{opacity:.48}85%{opacity:.32}100%{transform:translate3d(18px,112vh,0) rotate(180deg);opacity:0}}
 .stage-wrap[data-season=winter]:before{background:radial-gradient(circle,#a9eaff 0%,rgba(80,169,205,.24) 48%,transparent 72%)}
 .stage-wrap[data-season=halloween]:before{background:radial-gradient(circle,#a75b2b 0%,rgba(140,62,29,.25) 48%,transparent 72%)}
 .stage-wrap[data-season=summer]:before{background:radial-gradient(circle,#f5cf68 0%,rgba(229,160,58,.22) 48%,transparent 72%)}
@@ -423,3 +423,6 @@ body[data-season=autumn] #pixi-stage canvas{filter:saturate(1.2) sepia(.18)}
 
 html.reduced-motion .seasonal-particle,html.reduced-motion .stage-wrap[data-season]:not([data-season=none]):after{animation:none;}
 html.reduced-motion .seasonal-particle{opacity:.16;top:10vh}
+
+/* Ambient event visuals should yield immediately when the app is backgrounded. */
+body.app-backgrounded .seasonal-particle,body.app-backgrounded .stage-wrap[data-season]:after{animation-play-state:paused}

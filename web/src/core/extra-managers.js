@@ -207,6 +207,8 @@ function renderTracks() {
   $('#music-now-playing').textContent = current ? [current.title || current.name, current.artist].filter(Boolean).join(' · ') : 'Nothing playing';
   const selector = $('#music-playlist-select');
   if (selector) { selector.innerHTML = playlists.map(item => '<option value="'+safeText(item.id)+'">'+safeText(item.name)+'</option>').join(''); selector.value = activePlaylistId || ''; }
+  const librarySelect = $('#music-library-track');
+  if (librarySelect) { const assigned = new Set(activePlaylist()?.trackIds || []); const available = tracks.filter(track => !assigned.has(track.id)); librarySelect.innerHTML = available.length ? '<option value="">ADD AN IMPORTED TRACK…</option>' + available.map(track => '<option value="'+safeText(track.id)+'">'+safeText(track.title || track.name)+(track.artist ? ' · '+safeText(track.artist) : '')+'</option>').join('') : '<option value="">All imported tracks are in this playlist</option>'; }
   $('#music-repeat').textContent = 'REPEAT · ' + repeatMode.toUpperCase();
   $('#music-shuffle').classList.toggle('selected', shuffle);
 }
@@ -348,6 +350,7 @@ export async function setupExtraManagers({ persist, setPage }) {
   $('#open-save-slots')?.addEventListener('click',async()=>{await renderSaveSlots();setPage('slots');});
   $('#open-music-studio')?.addEventListener('click',()=>setPage('music'));
   bindSlotActions(persist,()=>location.reload());
+  $('#music-add-library-track')?.addEventListener('click',async()=>{const id=$('#music-library-track')?.value;if(!id)return;await addTracksToActivePlaylist([id]);renderTracks();saveMusicPrefs();});
   $('#music-playlist-create')?.addEventListener('click', async()=>{const name=prompt('Name your playlist:','New Playlist');if(!name?.trim())return;const item={id:'playlist-'+crypto.randomUUID(),name:name.trim().slice(0,40),trackIds:[],createdAt:Date.now(),updatedAt:Date.now()};playlists.push(item);await saveMusicPlaylist(item);activePlaylistId=item.id;if(activeTrackId){audio.pause();activeTrackId=null;await releaseMusicFocus();}renderTracks();saveMusicPrefs();});
   $('#music-playlist-select')?.addEventListener('change',async event=>{activePlaylistId=event.target.value;const queue=playlistTracks();if(queue.length&&!queue.some(t=>t.id===activeTrackId))await playTrack(queue[0].id);else if(!queue.length&&activeTrackId){audio.pause();activeTrackId=null;await releaseMusicFocus();}renderTracks();saveMusicPrefs();});
   $('#music-playlist-rename')?.addEventListener('click',async()=>{const item=activePlaylist();if(!item)return;const name=prompt('Rename playlist:',item.name);if(name?.trim()){item.name=name.trim().slice(0,40);item.updatedAt=Date.now();await saveMusicPlaylist(item);renderTracks();}});

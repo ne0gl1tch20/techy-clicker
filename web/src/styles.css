@@ -285,3 +285,8 @@ button:focus-visible, input:focus-visible {
 @keyframes dailyRewardPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:360px){.daily-reward-card{padding-right:16px;padding-left:16px}.daily-reward-art{width:66px;height:66px}.daily-reward-schedule{gap:5px}.daily-reward-day{padding:8px 2px}}
 @media(prefers-reduced-motion:reduce){.daily-reward-card{animation:none}}
+
+
+/* Gems wallet */
+.gem-wallet{display:flex;align-items:center;gap:11px;margin-top:10px;padding:12px 15px;border:1px solid rgba(91,174,225,.25);border-radius:14px;background:linear-gradient(110deg,rgba(27,54,69,.92),rgba(22,31,39,.96));box-shadow:inset 0 1px rgba(255,255,255,.035)}.gem-wallet-icon{width:35px;height:35px;display:grid;place-items:center;flex:none;border:1px solid rgba(117,205,255,.35);border-radius:11px;background:rgba(56,139,185,.17);color:#79d2ff;font-size:24px}.gem-wallet>div:nth-child(2){display:grid;gap:3px;flex:1}.gem-wallet span{font:9px 'DM Mono',monospace;letter-spacing:1px;color:#9ab8c7}.gem-wallet strong{font:700 19px 'DM Mono',monospace;color:#79d2ff;font-variant-numeric:tabular-nums}.gem-wallet>small{font:8px 'DM Mono',monospace;letter-spacing:.5px;color:#7893a1;text-align:right}
+.daily-reward-currency{display:block;margin:-5px 0 10px;color:#79d2ff;font:900 9px 'DM Mono',monospace;letter-spacing:.16em}

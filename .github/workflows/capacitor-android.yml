@@ -46,6 +46,18 @@ jobs:
           VITE_COMMIT_SHA: ${{ github.sha }}
         run: VITE_APP_VERSION="$(node -p "require('./package.json').version")" VITE_BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')" npm run build:bootstrap
 
+      - name: Embed APK build metadata
+        working-directory: web
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          APP_VERSION="$(node -p "require('./package.json').version")"
+          BUILD_ID="android-${BUILD_NUMBER}-${COMMIT_SHA:0:7}"
+          BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          printf '{"appVersion":"%s","buildId":"%s","buildNumber":%s,"channel":"debug","commit":"%s","builtAt":"%s"}\\n' "$APP_VERSION" "$BUILD_ID" "$BUILD_NUMBER" "$COMMIT_SHA" "$BUILD_DATE" > dist/build-meta.json
+          node -e "const m=require('./dist/build-meta.json'); if (!m.commit || !m.buildNumber) process.exit(1); console.log('APK metadata:', m.commit, 'build', m.buildNumber)"
+      
       - name: Verify bootstrap-only Android web payload
         working-directory: web
         run: |
@@ -102,16 +114,20 @@ jobs:
         working-directory: web
         env:
           GH_TOKEN: ${{ github.token }}
+          BUILD_NUMBER: ${{ github.run_number }}
+          COMMIT_SHA: ${{ github.sha }}
         run: |
           VERSION="$(node -p "require('./package.json').version")"
+          SHORT_SHA="${COMMIT_SHA:0:7}"
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
-          RELEASE_APK="techy-clicker-android-v${VERSION}.apk"
+          RELEASE_APK="techy-clicker-android-v${VERSION}-build-${BUILD_NUMBER}-${SHORT_SHA}.apk"
           cp "$APK" "$RELEASE_APK"
+          NOTES="Debug channel APK for app version v${VERSION}. Build number: ${BUILD_NUMBER}. Commit: ${COMMIT_SHA}."
           if gh release view debug-latest >/dev/null 2>&1; then
-            gh release edit debug-latest --title "Techy Clicker Debug · latest" --notes "Debug channel APK for app version v${VERSION}."
+            gh release edit debug-latest --title "Techy Clicker Debug · latest" --notes "$NOTES"
             gh release upload debug-latest "$RELEASE_APK" --clobber
           else
-            gh release create debug-latest "$RELEASE_APK" --title "Techy Clicker Debug · latest" --notes "Debug channel APK for app version v${VERSION}." --prerelease --target "$GITHUB_SHA"
+            gh release create debug-latest "$RELEASE_APK" --title "Techy Clicker Debug · latest" --notes "$NOTES" --prerelease --target "$GITHUB_SHA"
           fi
 
       - name: Upload debug APK

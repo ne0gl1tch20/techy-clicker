@@ -338,3 +338,5 @@ button:focus-visible, input:focus-visible {
 @media(max-width:380px){.music-playlist-tools{grid-template-columns:1fr 1fr 1fr}.music-playlist-tools select{grid-column:1/-1}.music-playlist-tools button{min-height:36px}}
 
 .music-library-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin-top:11px}.music-library-add select{min-width:0;width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);color:var(--text);font:10px 'DM Mono',monospace}.music-library-add button{padding:9px 12px;font-size:9px}
+
+.music-range-setting{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;justify-content:initial;gap:10px;min-height:0;padding:14px 0}.music-range-setting>span:first-child{display:grid;gap:5px}.music-range-setting input[type="range"]{appearance:auto;-webkit-appearance:slider-horizontal;width:100%;height:24px;margin:0;padding:0;position:static;flex:none;accent-color:var(--mint);background:transparent;border-radius:0}.music-range-setting input[type="range"]:before{content:none}

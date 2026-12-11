@@ -1,16 +1,18 @@
-import { DEFAULT_SAVE, GENERATORS, CORE_UPGRADES, ACHIEVEMENTS } from '../data/game-data.js';
+import { DEFAULT_SAVE, GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from '../data/game-data.js';
 
 export const cloneState = state => structuredClone(state);
 export const generatorCost = (index, owned, state = null) => {
   const item = GENERATORS[index];
   if (!item) return Infinity;
-  const discount = state ? Math.max(0.7, 1 - (state.permanentDiscountLevel || 0) * 0.03) : 1;
+  const coreDiscount = state ? Math.max(0.7, 1 - (state.permanentDiscountLevel || 0) * 0.03) : 1;
+  const gemDiscount = state ? Math.max(0.75, 1 - (state.gemUpgrades?.discount || 0) * 0.05) : 1;
+  const discount = Math.max(0.5, coreDiscount * gemDiscount);
   return Math.max(1, Math.floor(item.baseCost * (item.growth ** Math.max(0, owned)) * discount));
 };
 export const coreUpgradeCost = (upgrade, level) => Math.floor(upgrade.baseCost * (upgrade.costGrowth ** Math.max(0, level)));
 export const recalculateRate = state => {
   const base = GENERATORS.reduce((sum, item, index) => sum + (state.generatorCounts[index] || 0) * item.baseRate, 0);
-  state.perSecond = base * state.prestigeMultiplier * (1 + (state.permanentIncomeLevel || 0) * 0.2);
+  state.perSecond = base * state.prestigeMultiplier * (1 + (state.permanentIncomeLevel || 0) * 0.2) * (1 + (state.gemUpgrades?.income || 0) * 0.08);
   return state.perSecond;
 };
 export function evaluateAchievements(state) {
@@ -27,7 +29,7 @@ export function evaluateAchievements(state) {
   return unlocked;
 }
 export function click(state) {
-  const earned = Math.max(1, Math.floor(state.perClick * state.prestigeMultiplier * (1 + (state.permanentClickLevel || 0) * 0.25)));
+  const earned = Math.max(1, Math.floor(state.perClick * state.prestigeMultiplier * (1 + (state.permanentClickLevel || 0) * 0.25) * (1 + (state.gemUpgrades?.tap || 0) * 0.1)));
   state.points += earned; state.lifetimePoints += earned; state.totalClicks += 1;
   evaluateAchievements(state);
   return earned;
@@ -53,6 +55,24 @@ export function buyTapUpgrade(state) {
   if (state.points < state.upgradeCost) return false;
   state.points -= state.upgradeCost; state.upgradeLevel += 1; state.perClick *= 2;
   state.upgradeCost = Math.floor(state.upgradeCost * 2.35); return true;
+}
+export function gemShopCost(item, level = 0) {
+  if (!item || !Array.isArray(item.costs)) return Infinity;
+  return item.costs[Math.max(0, Math.floor(level))] ?? Infinity;
+}
+export function buyGemShopItem(state, id) {
+  const item = GEM_SHOP_ITEMS.find(entry => entry.id === id);
+  if (!item) return false;
+  state.gemUpgrades ||= {};
+  const level = Math.max(0, Math.floor(Number(state.gemUpgrades[item.effect]) || 0));
+  if (level >= item.maxLevel) return false;
+  const cost = gemShopCost(item, level);
+  const gems = Math.max(0, Math.floor(Number(state.gems) || 0));
+  if (gems < cost) return false;
+  state.gems = gems - cost;
+  state.gemUpgrades[item.effect] = level + 1;
+  if (item.effect === 'income') recalculateRate(state);
+  return true;
 }
 export function buyCoreUpgrade(state, id) {
   const upgrade = CORE_UPGRADES.find(item => item.id === id);

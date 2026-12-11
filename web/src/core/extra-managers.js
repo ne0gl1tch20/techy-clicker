@@ -133,7 +133,7 @@ export async function setupExtraManagers({ persist, setPage }) {
   if (setupDone) return; setupDone = true;
   const database = await db();
   if (!database.objectStoreNames.contains('musicTracks')) return;
-  audio = new Audio(); audio.preload = 'metadata'; audio.loop = false;
+  audio = new Audio(); audio.preload = 'metadata'; audio.loop = false;\n  audio.addEventListener('error', () => alert('This audio file could not be played. It may be damaged or use an unsupported codec.'));
   let prefs = {}; try { prefs = JSON.parse(localStorage.getItem(MUSIC_KEY) || '{}'); } catch {}
   activeTrackId=prefs.activeTrackId||null; repeatMode=prefs.repeatMode||'all'; shuffle=!!prefs.shuffle;
   musicVolume=Number.isFinite(prefs.musicVolume)?prefs.musicVolume:.65;
@@ -162,7 +162,7 @@ export async function setupExtraManagers({ persist, setPage }) {
       const track={id,name:file.name.replace(/\.[^.]+$/,''),type:file.type||file.name.split('.').pop().toUpperCase(),size:file.size,blob:file,order:tracks.length,addedAt:Date.now(),duration:0};
       await saveMusicTrack(track);
       const probe=new Audio(URL.createObjectURL(file));
-      probe.addEventListener('loadedmetadata',async()=>{track.duration=probe.duration;await saveMusicTrack(track);URL.revokeObjectURL(probe.src);await refreshTracks();},{once:true});
+      probe.addEventListener('loadedmetadata',async()=>{track.duration=probe.duration;await saveMusicTrack(track);URL.revokeObjectURL(probe.src);await refreshTracks();},{once:true});\n      probe.addEventListener('error',async()=>{await deleteMusicTrack(id);URL.revokeObjectURL(probe.src);await refreshTracks();alert('This file could not be decoded as supported audio.');},{once:true});
     }
     await refreshTracks(); event.target.value='';
   });

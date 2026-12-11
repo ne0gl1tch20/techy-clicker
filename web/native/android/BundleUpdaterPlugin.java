@@ -163,7 +163,8 @@ public class BundleUpdaterPlugin extends Plugin {
             result.put("versionName", info.versionName == null ? "unknown" : info.versionName);
             result.put("versionCode", android.os.Build.VERSION.SDK_INT >= 28
                 ? info.getLongVersionCode() : info.versionCode);
-            result.put("channel", BuildConfig.DEBUG ? "debug" : "stable");
+            boolean isDebug = (getContext().getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+            result.put("channel", isDebug ? "debug" : "stable");
             call.resolve(result);
         } catch (Exception error) {
             call.reject("Could not read installed app information.", error);

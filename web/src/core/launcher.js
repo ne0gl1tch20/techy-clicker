@@ -91,6 +91,8 @@ export async function runFirstLaunchSetup() {
         setupComplete: true,
         createdAt: Date.now()
       };
+      try { await setActiveSaveSlot(selectedSlot); }
+      catch (error) { log('ERROR', 'Could not initialize save slot: ' + error.message); return; }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
       log('PROFILE', 'Profile saved: ' + displayName);
       log('SAVE', 'Selected save slot: ' + selectedSlot);

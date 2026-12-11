@@ -17,7 +17,7 @@ export async function db() {
       if (!database.objectStoreNames.contains('backups')) database.createObjectStore('backups', { keyPath: 'id', autoIncrement: true });
       if (!database.objectStoreNames.contains('musicTracks')) database.createObjectStore('musicTracks', { keyPath: 'id' });
       const meta = transaction.objectStore('appMeta');
-      meta.put('slot-1', 'activeSlotId');
+      const activeSlot = meta.get('activeSlotId');\n      activeSlot.onsuccess = () => { if (!activeSlot.result) meta.put('slot-1', 'activeSlotId'); };
       if (oldVersion < 3) {
         const legacy = transaction.objectStore('state').get('current');
         legacy.onsuccess = () => {

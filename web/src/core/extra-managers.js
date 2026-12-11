@@ -41,7 +41,28 @@ function renderTracks() {
   $('#music-repeat').textContent = 'REPEAT · ' + repeatMode.toUpperCase();
   $('#music-shuffle').classList.toggle('selected', shuffle);
 }
-async function refreshTracks() { tracks = (await getMusicTracks()).sort((a,b)=>(a.order||0)-(b.order||0)); renderTracks(); }
+async function refreshTracks() { tracks = (await getMusicTracks()).sort((a,b)=>(a.order||0)-(b.order||0)); renderTracks(); }\nasync function importPendingSharedAudio() {
+  try {
+    const result = await SharedAudio.getPendingFiles();
+    const pending = result.files || [];
+    if (!pending.length) return;
+    for (const item of pending) {
+      if (!SUPPORTED.test(item.name || '')) continue;
+      const response = await fetch(Capacitor.convertFileSrc(item.path));
+      if (!response.ok) throw new Error('Could not read shared audio file ' + item.name);
+      const blob = await response.blob();
+      const track = { id: 'music-' + crypto.randomUUID(), name: String(item.name).replace(/\\.[^.]+$/, ''), type: item.mime || blob.type || 'Audio', size: blob.size, blob, order: tracks.length, addedAt: Date.now(), duration: 0 };
+      await saveMusicTrack(track);
+      const probe = new Audio(URL.createObjectURL(blob));
+      probe.addEventListener('loadedmetadata', async () => { track.duration = probe.duration; await saveMusicTrack(track); URL.revokeObjectURL(probe.src); await refreshTracks(); }, { once: true });
+    }
+    await SharedAudio.clearPendingFiles();
+    await refreshTracks();
+  } catch (error) {
+    console.warn('Shared audio import could not finish.', error);
+  }
+}
+
 async function playTrack(id, resume = false) {
   const track = tracks.find(item => item.id === id);
   if (!track) return;

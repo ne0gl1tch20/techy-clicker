@@ -224,6 +224,7 @@ async function importPendingSharedAudio() {
 async function playTrack(id, resume = false) {
   const track = tracks.find(item => item.id === id);
   if (!track) return;
+  if (!(await requestMusicFocus())) { alert('Android audio focus is currently unavailable.'); return; }
   const previous = activeTrack();
   if (previous?.id === id && !audio.paused) { audio.pause(); await releaseMusicFocus(); renderTracks(); saveMusicPrefs(); return; }
   fadeTo(0, 160);
@@ -245,10 +246,10 @@ async function nextTrack() {
   if (!tracks.length) return;
   const queue = playlistTracks(); if (!queue.length) return;
   const index = queue.findIndex(track => track.id === activeTrackId);
-  const next = shuffle ? queue[Math.floor(Math.random() * queue.length)] : queue[(index + 1 + queue.length) % queue.length];
-  if (repeatMode === 'one' && !shuffle) { audio.currentTime = 0; audio.play(); return; }
+  if (repeatMode === 'one') { audio.currentTime = 0; audio.play(); return; }
   if (index === queue.length - 1 && repeatMode === 'off' && !shuffle) { audio.pause(); await releaseMusicFocus(); return; }
-  playTrack(next.id);
+  const next = shuffle ? queue.filter(track => track.id !== activeTrackId)[Math.floor(Math.random() * Math.max(1, queue.length - 1))] : queue[index < 0 ? 0 : (index + 1) % queue.length];
+  if (next) playTrack(next.id);
 }
 function downloadText(name, content) {
   const url = URL.createObjectURL(new Blob([content], {type:'application/json'}));
@@ -346,7 +347,7 @@ export async function setupExtraManagers({ persist, setPage }) {
   $('#music-volume')?.addEventListener('input',event=>{musicVolume=Number(event.target.value)/100;if(!audio.paused)audio.volume=musicVolume;saveMusicPrefs();});
   $('#sfx-volume')?.addEventListener('input',event=>{sfxVolume=Number(event.target.value)/100;saveMusicPrefs();});
   $('#music-background-mute')?.addEventListener('change',event=>{backgroundMute=event.target.checked;saveMusicPrefs();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){saveMusicPrefs();if(backgroundMute){fadeTo(0,250);setTimeout(()=>{if(backgroundMute&&!document.hidden){return;}if(backgroundMute)audio.pause();},280);}}else if(!audio.paused)fadeTo(musicVolume,500);});
+  document.addEventListener('visibilitychange',async()=>{if(document.hidden){saveMusicPrefs();if(backgroundMute&&!audio.paused){resumeAfterBackground=true;fadeTo(0,250);setTimeout(async()=>{if(backgroundMute&&document.hidden){audio.pause();await releaseMusicFocus();}},280);}}else if(resumeAfterBackground){resumeAfterBackground=false;if(await requestMusicFocus()){audio.play().then(()=>fadeTo(musicVolume,400)).catch(()=>{});}}else if(!audio.paused)fadeTo(musicVolume,500);});
   window.addEventListener('pagehide',saveMusicPrefs);
   const musicImport=$('#music-import');
   if(musicImport){musicImport.disabled=false;musicImport.title='Import after first launch setup is complete';}

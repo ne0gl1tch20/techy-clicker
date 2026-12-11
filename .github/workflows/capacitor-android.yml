@@ -74,6 +74,15 @@ jobs:
           VITE_COMMIT_SHA: ${{ github.sha }}
         run: VITE_APP_VERSION="$(node -p "require('./package.json').version")" VITE_BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')" npm run build:bootstrap
 
+      - name: Verify bootstrap-only Android web payload
+        working-directory: web
+        run: |
+          test -f dist/index.html
+          ! grep -q 'src/main.js' dist/index.html
+          ! grep -R -q 'pixi.js' dist
+          ! grep -R -q 'DAILY GEM DROP' dist
+          echo "PASS: Android web assets contain the launcher bootstrap, not the game engine."
+
       - name: Generate Android project
         working-directory: web
         run: npx cap add android

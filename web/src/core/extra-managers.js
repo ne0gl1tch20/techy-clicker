@@ -294,35 +294,6 @@ async function nextTrack() {
   }
   if (next) playTrack(next.id);
 }
-function confirmInApp({ title, message, acceptLabel = 'CONFIRM' }) {
-  const dialog = $('#confirm-action-dialog');
-  if (!dialog) return Promise.resolve(false);
-  $('#confirm-action-title').textContent = title;
-  $('#confirm-action-message').textContent = message;
-  const accept = $('#confirm-action-accept'), cancel = $('#confirm-action-cancel');
-  accept.textContent = acceptLabel;
-  dialog.classList.remove('hidden');
-  dialog.setAttribute('aria-hidden', 'false');
-  return new Promise(resolve => {
-    const finish = value => {
-      dialog.classList.add('hidden');
-      dialog.setAttribute('aria-hidden', 'true');
-      accept.removeEventListener('click', onAccept);
-      cancel.removeEventListener('click', onCancel);
-      dialog.removeEventListener('click', onBackdrop);
-      document.removeEventListener('keydown', onKey);
-      resolve(value);
-    };
-    const onAccept = () => finish(true), onCancel = () => finish(false);
-    const onBackdrop = event => { if (event.target === dialog) finish(false); };
-    const onKey = event => { if (event.key === 'Escape') finish(false); };
-    accept.addEventListener('click', onAccept);
-    cancel.addEventListener('click', onCancel);
-    dialog.addEventListener('click', onBackdrop);
-    document.addEventListener('keydown', onKey);
-    accept.focus();
-  });
-}
 function downloadText(name, content) {
   const url = URL.createObjectURL(new Blob([content], {type:'application/json'}));
   const link = document.createElement('a'); link.href = url; link.download = name; link.click();
@@ -335,11 +306,7 @@ async function renderSaveSlots() {
 }
 function bindSlotActions(persist, reload) {
   $('#reset-save')?.addEventListener('click', async () => {
-    const confirmed = await confirmInApp({
-      title: 'Reset local save?',
-      message: 'This clears progress in the active save slot only. Other slots, settings, music and your player profile stay untouched. A backup is saved first.',
-      acceptLabel: 'RESET ACTIVE SLOT'
-    });
+    const confirmed = confirm('Reset the active save slot? This clears its progress only. Other slots, settings, music and your player profile stay untouched. A backup is saved first.');
     if (!confirmed) return;
     const button = $('#reset-save');
     button.disabled = true;
@@ -347,11 +314,7 @@ function bindSlotActions(persist, reload) {
     catch (error) { button.disabled = false; alert('Could not reset this save: ' + error.message); }
   });
   $('#full-app-reset')?.addEventListener('click', async () => {
-    const confirmed = await confirmInApp({
-      title: 'Reset everything?',
-      message: 'Android requires app data to be cleared from system settings. The next screen opens Techy Clicker App info. Choose Storage, then Clear data. This removes all saves, profile details, music, settings and downloaded game resources.',
-      acceptLabel: 'OPEN APP INFO'
-    });
+    const confirmed = confirm('Reset everything? Android will open Techy Clicker App info. Choose Storage, then Clear data. This removes all saves, profile details, music, settings and downloaded game resources. Continue?');
     if (!confirmed) return;
     if (!Capacitor.isNativePlatform()) {
       alert('On Android, open your device Settings → Apps → Techy Clicker → Storage → Clear data.');

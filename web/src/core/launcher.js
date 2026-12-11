@@ -1,0 +1,100 @@
+const STORAGE_KEY = 'techy-clicker-launcher-v1';
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const debugEnabled = () => new URLSearchParams(location.search).get('debug') === '1' ||
+  localStorage.getItem('techy-clicker-debug') === 'true';
+
+function log(level, message) {
+  const entry = { time: new Date().toLocaleTimeString(), level, message };
+  window.dispatchEvent(new CustomEvent('launcher-log', { detail: entry }));
+  if (level === 'ERROR') console.error('[LAUNCHER]', message);
+  else console.info('[LAUNCHER]', message);
+}
+
+function accountId() {
+  if (crypto.randomUUID) return 'TC-' + crypto.randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase();
+  return 'TC-' + Array.from(crypto.getRandomValues(new Uint8Array(6)), value => value.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+export function getLauncherProfile() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); }
+  catch { return null; }
+}
+
+export function isInitialSetupComplete() {
+  return Boolean(getLauncherProfile()?.setupComplete);
+}
+
+export async function runFirstLaunchSetup() {
+  const overlay = $('#first-launch');
+  if (!overlay || isInitialSetupComplete()) return;
+  const form = $('#launcher-profile-form');
+  const nameInput = $('#launcher-display-name');
+  const idLabel = $('#launcher-account-id');
+  const logs = $('#launcher-live-logs');
+  const debugPanel = $('#launcher-debug-panel');
+  const debug = debugEnabled();
+  debugPanel?.classList.toggle('hidden', !debug);
+  let selectedAvatar = '◈';
+  let selectedBanner = 'aurora';
+  let selectedSlot = 'slot-1';
+  let id = accountId();
+  idLabel.textContent = id;
+
+  const appendLog = event => {
+    if (!debug || !logs) return;
+    const line = document.createElement('div');
+    line.className = 'launcher-log-line';
+    line.textContent = '[' + event.time + '] ' + event.level + ' ' + event.message;
+    logs.append(line);
+    logs.scrollTop = logs.scrollHeight;
+  };
+  window.addEventListener('launcher-log', appendLog);
+  log('BOOT', 'Bundled launcher initialized');
+  log('PROFILE', 'Waiting for local profile setup');
+
+  form.querySelectorAll('[data-avatar]').forEach(button => button.addEventListener('click', () => {
+    form.querySelectorAll('[data-avatar]').forEach(item => item.classList.toggle('selected', item === button));
+    selectedAvatar = button.dataset.avatar;
+  }));
+  form.querySelectorAll('[data-banner]').forEach(button => button.addEventListener('click', () => {
+    form.querySelectorAll('[data-banner]').forEach(item => item.classList.toggle('selected', item === button));
+    selectedBanner = button.dataset.banner;
+    $('#launcher-preview').dataset.banner = selectedBanner;
+  }));
+  form.querySelectorAll('[data-slot]').forEach(button => button.addEventListener('click', () => {
+    form.querySelectorAll('[data-slot]').forEach(item => item.classList.toggle('selected', item === button));
+    selectedSlot = button.dataset.slot;
+  }));
+
+  await new Promise(resolve => {
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const displayName = nameInput.value.trim();
+      if (!displayName) { nameInput.focus(); return; }
+      const profile = {
+        schemaVersion: 1,
+        accountId: id,
+        displayName,
+        avatar: selectedAvatar,
+        banner: selectedBanner,
+        activeSlotId: selectedSlot,
+        slots: [{ id: 'slot-1', name: 'Slot 1' }, { id: 'slot-2', name: 'Slot 2' }, { id: 'slot-3', name: 'Slot 3' }],
+        setupComplete: true,
+        createdAt: Date.now()
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+      log('PROFILE', 'Profile saved: ' + displayName);
+      log('SAVE', 'Selected save slot: ' + selectedSlot);
+      log('DOWNLOAD', 'Player confirmed START DOWNLOAD');
+      overlay.classList.add('is-hidden');
+      overlay.setAttribute('aria-hidden', 'true');
+      window.removeEventListener('launcher-log', appendLog);
+      resolve();
+    }, { once: true });
+  });
+}
+
+export function emitLauncherLog(level, message) {
+  log(level, message);
+}

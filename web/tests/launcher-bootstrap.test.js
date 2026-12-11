@@ -72,7 +72,8 @@ test('Android build packages a bootstrap-only shell that downloads the game bund
   assert.match(bootstrap, /manifest\.sha256/);
   assert.match(bootstrap, /START DOWNLOAD|start-download/);
   assert.match(bootstrap, /techy-clicker-launcher-v1/);
-  assert.match(bootstrapHtml, /Background music importing is unavailable during the initial setup/);
+  assert.doesNotMatch(bootstrapHtml, /IMPORT BACKGROUND MUSIC|music-blocked-dialog/);
+  assert.doesNotMatch(bootstrap, /getPendingFiles|music-blocked-dialog|import-blocked/);
   assert.doesNotMatch(bootstrap, /from ['"]pixi\.js['"]/);
 });
 
@@ -103,4 +104,16 @@ test('Android APK build uses the bootstrap entrypoint instead of the full game e
   assert.match(workflow, /npm run build:bootstrap/);
   assert.doesNotMatch(workflow, /npm run build\s*$/m);
   assert.match(packageJson.scripts['android:debug'], /build:bootstrap/);
+});
+
+
+test('bootstrap profile is persisted natively and restored before game setup', async () => {
+  const native = await readFile(new URL('../native/android/SharedAudioPlugin.java', import.meta.url), 'utf8');
+  assert.match(bootstrap, /SharedAudio\.setLauncherProfile\(\{value:serialized\}\)/);
+  assert.match(bootstrap, /SharedAudio\.getLauncherProfile\(\)/);
+  assert.match(launcher, /await restoreNativeLauncherProfile\(\)/);
+  assert.match(launcher, /SharedAudio\.getLauncherProfile\(\)/);
+  assert.match(launcher, /localStorage\.setItem\(STORAGE_KEY, JSON\.stringify\(profile\)\)/);
+  assert.match(native, /putString\("launcherProfile"/);
+  assert.match(native, /getString\("launcherProfile"/);
 });

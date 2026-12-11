@@ -59,6 +59,8 @@ test('save slot and music studio screens are reachable from More', async () => {
   assert.match(html, /id="save-slot-list"/);
   assert.match(html, /id="open-music-studio"/);
   assert.match(html, /id="music-import"/);
+  for (const id of ['music-track-title', 'music-track-artist', 'music-current-time', 'music-duration', 'music-seek']) assert.match(html, new RegExp('id="' + id + '"'));
+  assert.match(extra, /if \(currentTime\) currentTime\.textContent/);
   assert.match(extra, /exportSaveSlot/);
   assert.match(extra, /importSaveSlot/);
   assert.match(extra, /SUPPORTED/);

@@ -299,10 +299,32 @@ function downloadText(name, content) {
   const link = document.createElement('a'); link.href = url; link.download = name; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+function encodeSaveAsBase64(text) {
+  const bytes = new TextEncoder().encode(text);
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  return btoa(binary);
+}
+function decodeSaveFromBase64(value) {
+  const normalized = String(value || '').replace(/^data:.*?,/, '').replace(/\\s+/g, '');
+  if (!normalized || !/^[A-Za-z0-9+/]*={0,2}$/.test(normalized) || normalized.length % 4 !== 0) {
+    throw new Error('Paste a valid Base64 save string.');
+  }
+  let binary;
+  try { binary = atob(normalized); }
+  catch { throw new Error('The Base64 text is invalid.'); }
+  const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+  catch { throw new Error('The Base64 text does not contain valid UTF-8 save data.'); }
+}
+
 async function renderSaveSlots() {
   const slots = await listSaveSlots(), active = await getActiveSaveSlotId(), target = $('#save-slot-list');
   if (!target) return;
-  target.innerHTML = slots.map(slot => `<article class="save-slot-card ${slot.id===active?'is-active':''}"><div class="save-slot-heading"><div><b>${safeText(slot.name)}</b><small>${slot.id===active?'ACTIVE SLOT':'LOCAL SAVE SLOT'} · ${slot.lastPlayed ? 'Last played '+new Date(slot.lastPlayed).toLocaleString() : 'Not played yet'}</small></div><strong>${Math.floor(slot.points).toLocaleString()} TP</strong></div><div class="save-slot-actions"><button data-slot-switch="${safeText(slot.id)}" ${slot.id===active?'disabled':''}>SWITCH</button><button data-slot-rename="${safeText(slot.id)}">RENAME</button><button data-slot-duplicate="${safeText(slot.id)}">DUPLICATE</button><button data-slot-export="${safeText(slot.id)}">EXPORT</button><button data-slot-import="${safeText(slot.id)}">IMPORT</button><button data-slot-delete="${safeText(slot.id)}" ${slot.id===active||slots.length===1?'disabled':''}>DELETE</button></div></article>`).join('');
+  target.innerHTML = slots.map(slot => `<article class="save-slot-card ${slot.id===active?'is-active':''}"><div class="save-slot-heading"><div><b>${safeText(slot.name)}</b><small>${slot.id===active?'ACTIVE SLOT':'LOCAL SAVE SLOT'} · ${slot.lastPlayed ? 'Last played '+new Date(slot.lastPlayed).toLocaleString() : 'Not played yet'}</small></div><strong>${Math.floor(slot.points).toLocaleString()} TP</strong></div><div class="save-slot-actions"><button data-slot-switch="${safeText(slot.id)}" ${slot.id===active?'disabled':''}>SWITCH</button><button data-slot-rename="${safeText(slot.id)}">RENAME</button><button data-slot-duplicate="${safeText(slot.id)}">DUPLICATE</button><button data-slot-export="${safeText(slot.id)}">EXPORT FILE</button><button data-slot-import="${safeText(slot.id)}">IMPORT FILE</button><button data-slot-export-text="${safeText(slot.id)}">EXPORT TEXT</button><button data-slot-import-text="${safeText(slot.id)}">IMPORT TEXT</button><button data-slot-delete="${safeText(slot.id)}" ${slot.id===active||slots.length===1?'disabled':''}>DELETE</button></div></article>`).join('');
 }
 function bindSlotActions(persist, reload) {
   $('#reset-save')?.addEventListener('click', async () => {
@@ -342,6 +364,22 @@ function bindSlotActions(persist, reload) {
       else if (button.dataset.slotDelete) { if(confirm('Delete this save slot permanently?')){await deleteSaveSlot(id);await renderSaveSlots();} }
       else if (button.dataset.slotExport) { downloadText('techy-clicker-'+id+'.json',await exportSaveSlot(id)); }
       else if (button.dataset.slotImport) { const input=$('#save-slot-import-file'); input.dataset.targetSlot=id; input.click(); }
+      else if (button.dataset.slotExportText) {
+        const encoded = encodeSaveAsBase64(await exportSaveSlot(id));
+        try {
+          await navigator.clipboard.writeText(encoded);
+          alert('Base64 save text copied to clipboard.');
+        } catch {
+          prompt('Copy this Base64 save text:', encoded);
+        }
+      }
+      else if (button.dataset.slotImportText) {
+        const pasted = prompt('Paste the Base64 save text to import into this slot:');
+        if (pasted === null) return;
+        await importSaveSlot(id, decodeSaveFromBase64(pasted));
+        await renderSaveSlots();
+        alert('Save imported from Base64 text. A backup of the previous slot was kept.');
+      }
     } catch(error) { alert(error.message); }
   });
   $('#save-slot-import-file')?.addEventListener('change', async event => {

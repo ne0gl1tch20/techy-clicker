@@ -37,11 +37,11 @@ test('Core upgrades spend Cores, improve stats and persist through prestige', ()
   assert.equal(state.permanentClickLevel, 1);
 });
 test('Gem shop purchases deduct Gems, persist upgrade levels and improve tap power', () => {
-  const state=fresh(); state.gems=25;
+  const state=fresh(); state.gems=25; state.perClick=10;
   assert.equal(gemShopCost(GEM_SHOP_ITEMS[0],0),25);
   assert.equal(buyGemShopItem(state,'overclock-chip'),true);
   assert.equal(state.gems,0); assert.equal(state.gemUpgrades.tap,1);
-  assert.equal(click(state),12);
+  assert.equal(click(state),11); assert.equal(state.points,21);
 });
 test('Gem shop rejects unknown, unaffordable and max-level purchases', () => {
   const state=fresh(); assert.equal(buyGemShopItem(state,'missing-item'),false);

@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: capacitor-android-${{ github.ref }}
@@ -99,6 +99,21 @@ jobs:
           npm run test:android-updater
           echo "PASS: custom bundle updater classes and app package verified."
 
+      - name: Publish debug app release
+        working-directory: web
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          RELEASE_APK="techy-clicker-android-v${VERSION}.apk"
+          cp "$APK" "$RELEASE_APK"
+          if gh release view debug-latest >/dev/null 2>&1; then
+            gh release edit debug-latest --title "Techy Clicker Debug · latest" --notes "Debug channel APK for app version v${VERSION}."
+            gh release upload debug-latest "$RELEASE_APK" --clobber
+          else
+            gh release create debug-latest "$RELEASE_APK" --title "Techy Clicker Debug · latest" --notes "Debug channel APK for app version v${VERSION}." --prerelease --target "$GITHUB_SHA"
+          fi
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:

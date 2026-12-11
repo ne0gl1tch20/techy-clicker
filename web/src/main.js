@@ -4,7 +4,7 @@ import { App } from '@capacitor/app';
 const BundleUpdater = registerPlugin('BundleUpdater');
 import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
 import { DAILY_GEM_REWARDS, dailyGemReward } from './core/daily-rewards.js';
-import { loadSave, saveGame, loadSettings, saveSettings, resetDatabase } from './core/database.js';\nimport { runFirstLaunchSetup, emitLauncherLog } from './core/launcher.js';
+import { loadSave, saveGame, loadSettings, saveSettings, resetDatabase } from './core/database.js';\nimport { runFirstLaunchSetup, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
 import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import './styles.css';
@@ -469,7 +469,7 @@ function compareVersions(left, right) {
   }
   return 0;
 }
-function setStartupStatus(message) {
+function setupResourceDebugLogs() {\n  const panel = $('#resource-update-debug');\n  if (!panel || !isLauncherDebugEnabled()) return;\n  panel.classList.remove('hidden');\n  const output = $('#resource-update-debug-logs');\n  window.addEventListener('launcher-log', event => {\n    if (!output) return;\n    const line = document.createElement('div');\n    const entry = event.detail || {};\n    line.textContent = '[' + (entry.time || new Date().toLocaleTimeString()) + '] ' + (entry.level || 'INFO') + ' ' + (entry.message || '');\n    output.append(line); output.scrollTop = output.scrollHeight;\n    while (output.children.length > 80) output.firstElementChild.remove();\n  });\n}\nfunction setStartupStatus(message) {
   const node = $('#startup-status');
   if (node) node.textContent = message;
 }

@@ -49,7 +49,7 @@ jobs:
           BUILD_ID="web-${BUILD_NUMBER}-${BUILD_SHA:0:7}"
           BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
           APP_VERSION="$(node -p "(()=>{const [major,minor,patch]=require('./package.json').version.split('.').map(Number);return [major,minor,patch+Number(process.env.BUILD_NUMBER)].join('.')})()")"
-          printf '{"appVersion":"%s","buildId":"%s","channel":"web","commit":"%s","builtAt":"%s"}\n' "$APP_VERSION" "$BUILD_ID" "$BUILD_SHA" "$BUILD_DATE" > public/build-meta.json
+          printf '{"appVersion":"%s","buildId":"%s","buildNumber":%s,"channel":"web","commit":"%s","builtAt":"%s"}\n' "$APP_VERSION" "$BUILD_ID" "$BUILD_NUMBER" "$BUILD_SHA" "$BUILD_DATE" > public/build-meta.json
           sed -i "s/__BUILD_ID__/$BUILD_ID/" public/sw.js
 
       - name: Build production web game
@@ -66,6 +66,7 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           BUILD_NUMBER: ${{ github.run_number }}
+          COMMIT_SHA: ${{ github.sha }}
         run: |
           UPDATE_VERSION="$(node -p "(()=>{const [major,minor,patch]=require('./package.json').version.split('.').map(Number);return [major,minor,patch+Number(process.env.BUILD_NUMBER)].join('.')})()")"
           UPDATE_VERSION="$UPDATE_VERSION" npm run bundle:publish

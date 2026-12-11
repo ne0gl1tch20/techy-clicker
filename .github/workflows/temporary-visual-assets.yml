@@ -3,11 +3,11 @@ on:
   push:
     branches: [main]
     paths:
-      - 'resources/ui/**'
+      - 'web/public/resources/ui/**'
       - '.github/workflows/temporary-visual-assets.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   actions: write
 jobs:
   package-assets:
@@ -17,25 +17,37 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Render PNG assets from SVG sources
+      - name: Render PNG assets for the game
         run: |
           python -m pip install --disable-pip-version-check cairosvg
-          mkdir -p resources/assets
+          mkdir -p web/public/resources/assets resources/assets
           python - <<'PY'
           import cairosvg
           from pathlib import Path
-          for source in sorted(Path("resources/ui").glob("*.svg")):
-              target = Path("resources/assets") / (source.stem + ".png")
+          for source in sorted(Path("web/public/resources/ui").glob("*.svg")):
+              target = Path("web/public/resources/assets") / (source.stem + ".png")
               cairosvg.svg2png(url=str(source), write_to=str(target), output_width=512, output_height=512)
               print(f"Generated {target}")
           PY
+          cp web/public/resources/assets/*.png resources/assets/
+      - name: Commit generated PNG files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/public/resources/assets/*.png
+          if ! git diff --cached --quiet; then
+            git commit -m "Generate PNG game artwork from SVG sources"
+            git push
+          fi
       - name: Build downloadable ZIP
         run: |
+          mkdir -p resources/ui
+          cp web/public/resources/ui/*.svg resources/ui/
           cat > resources/ASSET_PACK_README.txt <<'EOF'
           TECHY CLICKER VISUAL ASSETS
-          Original SVG source files are in ui/.
-          Rendered 512x512 PNG files are in assets/.
-          Sound is intentionally excluded because the game generates audio through its HTML/Web Audio system.
+          SVG source files: ui/
+          Rendered 512x512 PNG files: assets/
+          The game uses HTML/Web Audio for sound, so no audio files are included.
           EOF
           cd resources
           zip -r ../techy-clicker-visual-assets.zip ui assets ASSET_PACK_README.txt

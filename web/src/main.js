@@ -870,6 +870,8 @@ async function clearStaleNativeServiceWorkers() {
 
 async function boot() {
   if (await clearStaleNativeServiceWorkers()) return;
+  await runFirstLaunchSetup();
+  setupResourceDebugLogs();
   installDeveloperLogging();
   mountIcons();settings=await loadSettings();state=await loadSave();state.version=4;
   try{const assetUrl=new URL(`${import.meta.env.BASE_URL}resources/processor-core.svg`,document.baseURI).href;processorTexture=await Assets.load(assetUrl);}catch(error){console.warn('Bundled processor art unavailable; using vector fallback.',error);}

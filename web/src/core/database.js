@@ -2,7 +2,7 @@ import { openDB } from 'idb';
 import { DEFAULT_SAVE, DEFAULT_SETTINGS, GENERATORS } from '../data/game-data.js';
 
 const DB_NAME = 'techy-clicker-local';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const GENERATORS_COUNT = GENERATORS.length;
 let database;
 
@@ -14,6 +14,8 @@ export async function db() {
       if (!database.objectStoreNames.contains('events')) database.createObjectStore('events', { keyPath: 'id', autoIncrement: true });
       if (!database.objectStoreNames.contains('slots')) database.createObjectStore('slots');
       if (!database.objectStoreNames.contains('appMeta')) database.createObjectStore('appMeta');
+      if (!database.objectStoreNames.contains('backups')) database.createObjectStore('backups', { keyPath: 'id', autoIncrement: true });
+      if (!database.objectStoreNames.contains('musicTracks')) database.createObjectStore('musicTracks', { keyPath: 'id' });
       const meta = transaction.objectStore('appMeta');
       meta.put('slot-1', 'activeSlotId');
       if (oldVersion < 3) {
@@ -98,7 +100,10 @@ export async function importSaveSlot(id, json) {
   }
   const database = await db();
   const current = await database.get('slots', id);
-  await database.put('slots', { ...structuredClone(DEFAULT_SAVE), ...save, slotName: current?.slotName || save.slotName || 'Imported Slot' }, id);
+  if (current) await database.add('backups', { slotId: id, reason: 'before-import', createdAt: Date.now(), save: structuredClone(current) });
+  const tx = database.transaction('slots', 'readwrite');
+  tx.store.put({ ...structuredClone(DEFAULT_SAVE), ...save, slotName: current?.slotName || save.slotName || 'Imported Slot' }, id);
+  await tx.done;
 }
 
 export async function loadSave() {
@@ -132,6 +137,37 @@ export async function saveSettings(settings) {
 export async function resetDatabase() {
   const database = await db();
   const activeSlotId = await database.get('appMeta', 'activeSlotId') || 'slot-1';
+  const current = await database.get('slots', activeSlotId);
+  if (current) await database.add('backups', { slotId: activeSlotId, reason: 'before-reset', createdAt: Date.now(), save: structuredClone(current) });
   const tx = database.transaction(['slots', 'events'], 'readwrite');
-  await Promise.all([tx.objectStore('slots').put(structuredClone(DEFAULT_SAVE), activeSlotId), tx.objectStore('events').clear(), tx.done]);
+  tx.objectStore('slots').put({ ...structuredClone(DEFAULT_SAVE), slotName: current?.slotName || 'Slot 1', createdAt: current?.createdAt || Date.now() }, activeSlotId);
+  tx.objectStore('events').clear();
+  await tx.done;
+}
+
+
+export async function getActiveSaveSlotId() {
+  const database = await db();
+  return await database.get('appMeta', 'activeSlotId') || 'slot-1';
+}
+
+export async function listSaveBackups(slotId = null) {
+  const database = await db();
+  const backups = await database.getAll('backups');
+  return backups.filter(item => !slotId || item.slotId === slotId).sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function getMusicTracks() {
+  const database = await db();
+  return database.getAll('musicTracks');
+}
+
+export async function saveMusicTrack(track) {
+  const database = await db();
+  await database.put('musicTracks', track);
+}
+
+export async function deleteMusicTrack(id) {
+  const database = await db();
+  await database.delete('musicTracks', id);
 }

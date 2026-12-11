@@ -305,7 +305,7 @@ async function renderSaveSlots() {
 function bindSlotActions(persist, reload) {
   $('#save-slot-delete-all')?.addEventListener('click', async () => {
     if (!confirm('Delete every save slot and all game progress? This cannot be undone. A fresh empty Slot 1 will be created.')) return;
-    try { await persist(); await deleteAllSaveSlots(); await renderSaveSlots(); alert('All save slots were deleted. A fresh Slot 1 is ready.'); }
+    try { await persist(); await deleteAllSaveSlots(); location.reload(); }
     catch (error) { alert('Could not delete all saves: ' + error.message); }
   });
   $('#save-slot-create')?.addEventListener('click', async () => {

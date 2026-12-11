@@ -2,10 +2,11 @@ import { Application, Assets, Container, Graphics, Sprite } from 'pixi.js';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 const BundleUpdater = registerPlugin('BundleUpdater');
+const SharedAudio = registerPlugin('SharedAudio');
 import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
 import { DAILY_GEM_REWARDS, dailyGemReward } from './core/daily-rewards.js';
 import { loadSave, saveGame, loadSettings, saveSettings, resetDatabase, setActiveSaveSlot } from './core/database.js';
-import { runFirstLaunchSetup, getLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
+import { runFirstLaunchSetup, getLauncherProfile, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
 import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
@@ -194,7 +195,7 @@ function setPage(next) {
     renderDeveloperLogs();
     renderSaveEditor();
   }
-  document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen').forEach(node=>node.classList.add('hidden'));
+  document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.profile-screen').forEach(node=>node.classList.add('hidden'));
   $('.'+next+'-screen').classList.remove('hidden');
   document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses'].includes(next)?'more':next)));
   $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
@@ -773,7 +774,24 @@ async function setupWebPlaySync() {
     await refreshWebCacheStatus();
   }
 }
+
+function renderProfileEditor() {
+  const profile = getLauncherProfile(); if (!profile) return;
+  const name = $('#profile-display-name'), avatar = $('#profile-preview-avatar'), previewName = $('#profile-preview-name'), id = $('#profile-account-id'), preview = $('#profile-preview');
+  if (!name || !avatar || !previewName || !id || !preview) return;
+  name.value = profile.displayName || ''; avatar.textContent = profile.avatar || '◈'; previewName.textContent = profile.displayName || 'Player'; id.textContent = profile.accountId || ''; preview.dataset.banner = profile.banner || 'aurora';
+  document.querySelectorAll('[data-profile-avatar]').forEach(button => button.classList.toggle('selected', button.dataset.profileAvatar === (profile.avatar || '◈')));
+  document.querySelectorAll('[data-profile-banner]').forEach(button => button.classList.toggle('selected', button.dataset.profileBanner === (profile.banner || 'aurora')));
+}
+function setupProfileEditor() {
+  $('#profile-display-name')?.addEventListener('input', event => { $('#profile-preview-name').textContent = event.target.value.trim() || 'Player'; });
+  document.querySelectorAll('[data-profile-avatar]').forEach(button => button.addEventListener('click', () => { document.querySelectorAll('[data-profile-avatar]').forEach(item => item.classList.toggle('selected', item === button)); $('#profile-preview-avatar').textContent = button.dataset.profileAvatar; }));
+  document.querySelectorAll('[data-profile-banner]').forEach(button => button.addEventListener('click', () => { document.querySelectorAll('[data-profile-banner]').forEach(item => item.classList.toggle('selected', item === button)); $('#profile-preview').dataset.banner = button.dataset.profileBanner; }));
+  $('#profile-edit-form')?.addEventListener('submit', async event => { event.preventDefault(); const profile = getLauncherProfile(); try { await updateLauncherProfile({ displayName: $('#profile-display-name').value, avatar: document.querySelector('[data-profile-avatar].selected')?.dataset.profileAvatar || profile?.avatar, banner: document.querySelector('[data-profile-banner].selected')?.dataset.profileBanner || profile?.banner }); toast('Profile updated'); renderProfileEditor(); } catch (error) { alert(error.message); } });
+  renderProfileEditor();
+}
 function setupSettings() {
+  setupProfileEditor();
   for(const [key,id] of [['reducedMotion','reduced-motion'],['particles','particles'],['haptics','haptics'],['compact','compact']]){
     const input=$('#'+id);input.checked=!!settings[key];
     if(key==='reducedMotion')document.documentElement.classList.toggle('reduced-motion',!!settings.reducedMotion);
@@ -793,7 +811,19 @@ function setupSettings() {
       if((key==='reducedMotion'||key==='particles')&&!$('.home-screen')?.classList.contains('hidden')) drawStage();
     });
   }
-  $('#reset-save').addEventListener('click',async()=>{if(!confirm('Reset all local Techy Clicker progress? This cannot be undone.'))return;await resetDatabase();location.reload();});
+  $('#full-app-reset')?.addEventListener('click', async () => {
+    if (!confirm('FULL APP RESET\n\nThis permanently deletes every save slot, imported music, playlists, settings and your player profile. The app will restart at first-time setup. Continue?')) return;
+    const button = $('#full-app-reset'); button.disabled = true; button.textContent = 'RESETTING…';
+    try {
+      try { await saveQueue; } catch {}
+      try { await SharedAudio.setLauncherProfile({ value: JSON.stringify({ setupComplete: false }) }); } catch (error) { console.warn('Native profile reset could not sync.', error); }
+      try { localStorage.clear(); } catch {}
+      try { sessionStorage.clear(); } catch {}
+      try { const names = await caches.keys(); await Promise.all(names.map(name => caches.delete(name))); } catch {}
+      try { indexedDB.deleteDatabase('techy-clicker-local'); } catch {}
+      location.reload();
+    } catch (error) { button.disabled = false; button.textContent = 'FULL APP RESET'; alert('Reset could not finish: ' + error.message); }
+  });
 }
 async function setupStage() {
   pixi=new Application();
@@ -947,6 +977,7 @@ async function boot() {
   await setupExtraManagers({ persist, setPage });
   $('#open-about')?.addEventListener('click',async()=>{setPage('about');await refreshAboutVersions();});
   $('#open-licenses')?.addEventListener('click',()=>setPage('licenses'));
+  $('#open-profile')?.addEventListener('click',()=>{renderProfileEditor();setPage('profile');});
   $('#check-apk-update')?.addEventListener('click',checkApkUpdate);
   $('#resource-update-close')?.addEventListener('click',closeResourceUpdateDialog);
   $('#apk-download')?.addEventListener('click',event=>{event.preventDefault();window.open(event.currentTarget.href,'_system');});

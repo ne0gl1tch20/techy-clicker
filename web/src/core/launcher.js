@@ -1,4 +1,7 @@
 import { setActiveSaveSlot } from './database.js';
+import { registerPlugin } from '@capacitor/core';
+
+const SharedAudio = registerPlugin('SharedAudio');
 
 const STORAGE_KEY = 'techy-clicker-launcher-v1';
 
@@ -29,7 +32,18 @@ export function isInitialSetupComplete() {
   return Boolean(getLauncherProfile()?.setupComplete);
 }
 
+async function restoreNativeLauncherProfile() {
+  try {
+    const stored = await SharedAudio.getLauncherProfile();
+    if (stored?.value) {
+      const profile = JSON.parse(stored.value);
+      if (profile?.setupComplete && profile.accountId) localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+    }
+  } catch (error) { log('WARN', 'Native launcher profile restore unavailable: ' + (error.message || String(error))); }
+}
+
 export async function runFirstLaunchSetup() {
+  await restoreNativeLauncherProfile();
   const overlay = $('#first-launch');
   if (!overlay || isInitialSetupComplete()) return false;
   const form = $('#launcher-profile-form');
@@ -93,7 +107,9 @@ export async function runFirstLaunchSetup() {
       };
       try { await setActiveSaveSlot(selectedSlot); }
       catch (error) { log('ERROR', 'Could not initialize save slot: ' + error.message); return; }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+      const serialized = JSON.stringify(profile);
+      localStorage.setItem(STORAGE_KEY, serialized);
+      try { await SharedAudio.setLauncherProfile({ value: serialized }); } catch (error) { log('WARN', 'Native launcher profile backup unavailable: ' + (error.message || String(error))); }
       localStorage.setItem('techy-clicker-suppress-daily-popup-once', 'true');
       log('PROFILE', 'Profile saved: ' + displayName);
       log('SAVE', 'Selected save slot: ' + selectedSlot);

@@ -93,12 +93,6 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace assembleDebug
 
-      - name: Verify updater classes are packaged in the APK
-        working-directory: web
-        env:
-          ANDROID_UPDATER_APK: android/app/build/outputs/apk/debug/app-debug.apk
-        run: npm run test:android-updater
-
       - name: Verify updater packaging without an emulator
         working-directory: web
         env:

@@ -426,3 +426,14 @@ html.reduced-motion .seasonal-particle{opacity:.16;top:10vh}
 
 /* Ambient event visuals should yield immediately when the app is backgrounded. */
 body.app-backgrounded .seasonal-particle,body.app-backgrounded .stage-wrap[data-season]:after{animation-play-state:paused}
+
+/* AMOLED theme: true-black canvas with restrained green accents. */
+html.amoled-mode{--bg:#000000;--panel:#050505;--panel-2:#090909;--line:#202020;--text:#f2f5f3;--muted:#929a95;--mint:#4ade80;--mint-dim:#14532d;--danger:#f28b82}
+html.amoled-mode,html.amoled-mode body,html.amoled-mode #app{background:#000}
+html.amoled-mode .topbar,html.amoled-mode .bottom-nav{background:#000}
+html.amoled-mode .quick-stats,html.amoled-mode .settings-group,html.amoled-mode .balance-card,html.amoled-mode .generator-card,html.amoled-mode .upgrade-card,html.amoled-mode .event-empty-card,html.amoled-mode .seasonal-event-card,html.amoled-mode .beta-event-card,html.amoled-mode .save-slot-card{background:#050505}
+html.amoled-mode .nav-item.active,html.amoled-mode .balance-chip,html.amoled-mode .status-pill{background:#071b0e;color:var(--mint)}
+html.amoled-mode .setting-row input[type=checkbox]{accent-color:var(--mint)}
+html.amoled-mode input[type=range]{accent-color:var(--mint)!important}
+html.amoled-mode .stage-wrap:before{background:radial-gradient(circle,#082012 0%,rgba(8,32,18,.22) 48%,transparent 72%)}
+html.amoled-mode .tap-hint{color:#9cebb5}

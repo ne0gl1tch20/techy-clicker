@@ -29,7 +29,7 @@ test('launcher creates a stable local account identifier and supports debug logs
 
 test('save slots use isolated IndexedDB records and preserve the legacy save', async () => {
   const database = await readFile(new URL('../src/core/database.js', import.meta.url), 'utf8');
-  assert.match(database, /const DB_VERSION = 4/);
+  assert.match(database, /const DB_VERSION = 5/);
   assert.match(database, /createObjectStore\('slots'\)/);
   assert.match(database, /createObjectStore\('appMeta'\)/);
   assert.match(database, /export async function setActiveSaveSlot/);

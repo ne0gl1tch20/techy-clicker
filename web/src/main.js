@@ -395,7 +395,7 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
   try {
     progress('Checking GitHub Pages for the latest build…');
     const controller = new AbortController();
-    const manifestTimeout = setTimeout(() => controller.abort(), 10000);
+    const manifestTimeout = setTimeout(() => controller.abort(), 20000);
     let response;
     try {
       response = await fetch('https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json', {
@@ -474,12 +474,16 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
     location.reload();
     return true;
   } catch (error) {
-    const message = error.message || String(error);
-    updateResourceProgress('failed', 0, 'Download did not finish · ' + message);
+    const wasCancelled = error?.name === 'AbortError';
+    const message = wasCancelled
+      ? 'The update manifest request timed out or was cancelled. Your installed game is unchanged.'
+      : (error.message || String(error));
+    updateResourceProgress('failed', 0, wasCancelled ? 'Update check timed out · your installed game is safe.' : 'Download did not finish · ' + message);
     $('#resource-update-later')?.classList.add('hidden');
     $('#resource-update-close')?.classList.remove('hidden');
     progress('Update check failed · ' + message);
-    console.warn('Android bundle update failed.', error);
+    if (wasCancelled) console.warn('Android bundle update check timed out or was cancelled; the installed game remains available.');
+    else console.warn('Android bundle update failed.', error);
     if (showFeedback) toast('Update failed. Your current game is safe.');
     return false;
   }

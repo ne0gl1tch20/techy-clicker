@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import {
   listSaveSlots, createSaveSlot, renameSaveSlot, setActiveSaveSlot,
-  duplicateSaveSlot, deleteSaveSlot, exportSaveSlot, importSaveSlot,
+  duplicateSaveSlot, deleteSaveSlot, deleteAllSaveSlots, exportSaveSlot, importSaveSlot,
   getActiveSaveSlotId, db, getMusicTracks, saveMusicTrack, deleteMusicTrack, getMusicPlaylists, saveMusicPlaylist, deleteMusicPlaylist
 } from './database.js';
 
@@ -205,7 +205,10 @@ function renderTracks() {
   const visibleTracks = playlistTracks();
   list.innerHTML = visibleTracks.map((track, index) => `<div class="music-track ${track.id === activeTrackId ? 'is-active' : ''}" data-track="${safeText(track.id)}"><button class="music-track-play" data-play-track="${safeText(track.id)}" aria-label="Play ${safeText(track.name)}">${track.id === activeTrackId && !audio.paused ? 'Ⅱ' : '▶'}</button><span class="music-track-meta"><b>${safeText(track.title || track.name)}</b><small>${safeText(track.artist || track.type || 'Audio')}${track.album ? ' · '+safeText(track.album) : ''} · ${track.duration ? Math.floor(track.duration / 60) + ':' + String(Math.floor(track.duration % 60)).padStart(2,'0') : 'Duration unknown'}</small></span><button class="music-track-up" data-move-up="${safeText(track.id)}" ${index===0?'disabled':''}>↑</button><button class="music-track-down" data-move-down="${safeText(track.id)}" ${index===visibleTracks.length-1?'disabled':''}>↓</button><button data-remove-track="${safeText(track.id)}" aria-label="Remove track">×</button></div>`).join('') || '<p class="about-description">Your playlist is empty. Import a local audio file to begin.</p>';
   const current = activeTrack();
-  $('#music-now-playing').textContent = current ? [current.title || current.name, current.artist].filter(Boolean).join(' · ') : 'Nothing playing';
+  $('#music-track-title').textContent = current ? (current.title || current.name) : 'Nothing playing';
+  $('#music-track-artist').textContent = current ? (current.artist || current.album || current.type || 'Local audio') : 'Choose a track from your playlist';
+  const playIcon = $('#music-play [data-icon]'); if (playIcon) playIcon.dataset.icon = current && !audio.paused ? 'pause' : 'play';
+  $('#music-play')?.setAttribute('aria-label', current && !audio.paused ? 'Pause' : 'Play');
   const selector = $('#music-playlist-select');
   if (selector) { selector.innerHTML = playlists.map(item => '<option value="'+safeText(item.id)+'">'+safeText(item.name)+'</option>').join(''); selector.value = activePlaylistId || ''; }
   const librarySelect = $('#music-library-track');
@@ -300,6 +303,11 @@ async function renderSaveSlots() {
   target.innerHTML = slots.map(slot => `<article class="save-slot-card ${slot.id===active?'is-active':''}"><div class="save-slot-heading"><div><b>${safeText(slot.name)}</b><small>${slot.id===active?'ACTIVE SLOT':'LOCAL SAVE SLOT'} · ${slot.lastPlayed ? 'Last played '+new Date(slot.lastPlayed).toLocaleString() : 'Not played yet'}</small></div><strong>${Math.floor(slot.points).toLocaleString()} TP</strong></div><div class="save-slot-actions"><button data-slot-switch="${safeText(slot.id)}" ${slot.id===active?'disabled':''}>SWITCH</button><button data-slot-rename="${safeText(slot.id)}">RENAME</button><button data-slot-duplicate="${safeText(slot.id)}">DUPLICATE</button><button data-slot-export="${safeText(slot.id)}">EXPORT</button><button data-slot-import="${safeText(slot.id)}">IMPORT</button><button data-slot-delete="${safeText(slot.id)}" ${slot.id===active||slots.length===1?'disabled':''}>DELETE</button></div></article>`).join('');
 }
 function bindSlotActions(persist, reload) {
+  $('#save-slot-delete-all')?.addEventListener('click', async () => {
+    if (!confirm('Delete every save slot and all game progress? This cannot be undone. A fresh empty Slot 1 will be created.')) return;
+    try { await persist(); await deleteAllSaveSlots(); await renderSaveSlots(); alert('All save slots were deleted. A fresh Slot 1 is ready.'); }
+    catch (error) { alert('Could not delete all saves: ' + error.message); }
+  });
   $('#save-slot-create')?.addEventListener('click', async () => {
     const name = prompt('Name your new save slot:', 'New Slot'); if (name === null) return;
     try { await createSaveSlot(name); await renderSaveSlots(); } catch (error) { alert(error.message); }
@@ -347,9 +355,17 @@ export async function setupExtraManagers({ persist, setPage }) {
     audio.addEventListener('loadedmetadata',()=>{audio.currentTime=Math.min(position,audio.duration||position);},{once:true});
   }
   audio.addEventListener('ended',nextTrack);
-  audio.addEventListener('timeupdate',()=>{const duration=audio.duration||0;$('#music-time').textContent=duration?Math.floor(audio.currentTime/60)+':'+String(Math.floor(audio.currentTime%60)).padStart(2,'0')+' / '+Math.floor(duration/60)+':'+String(Math.floor(duration%60)).padStart(2,'0'):'--:--';});
+  const clock = value => Number.isFinite(value) ? Math.floor(value / 60) + ':' + String(Math.floor(value % 60)).padStart(2, '0') : '0:00';
+  const updateSeek = () => { const duration = audio.duration || 0, seek = $('#music-seek'); $('#music-current-time').textContent = clock(audio.currentTime); $('#music-duration').textContent = clock(duration); if (seek && duration && !seek.matches(':active')) seek.value = String(Math.round(audio.currentTime / duration * 1000)); if (seek) seek.disabled = !duration; };
+  audio.addEventListener('loadedmetadata', updateSeek);
+  audio.addEventListener('durationchange', updateSeek);
+  audio.addEventListener('timeupdate', updateSeek);
+  audio.addEventListener('play', renderTracks);
+  audio.addEventListener('pause', renderTracks);
+  $('#music-seek')?.addEventListener('input', event => { if (audio.duration) { audio.currentTime = audio.duration * Number(event.target.value) / 1000; updateSeek(); } });
   $('#open-save-slots')?.addEventListener('click',async()=>{await renderSaveSlots();setPage('slots');});
   $('#open-music-studio')?.addEventListener('click',()=>setPage('music'));
+  $('#open-profile')?.addEventListener('click',()=>setPage('profile'));
   bindSlotActions(persist,()=>location.reload());
   $('#music-add-library-track')?.addEventListener('click',async()=>{const id=$('#music-library-track')?.value;if(!id)return;await addTracksToActivePlaylist([id]);renderTracks();saveMusicPrefs();});
   $('#music-playlist-create')?.addEventListener('click', async()=>{const name=prompt('Name your playlist:','New Playlist');if(!name?.trim())return;const item={id:'playlist-'+crypto.randomUUID(),name:name.trim().slice(0,40),trackIds:[],createdAt:Date.now(),updatedAt:Date.now()};playlists.push(item);await saveMusicPlaylist(item);activePlaylistId=item.id;if(activeTrackId){audio.pause();activeTrackId=null;await releaseMusicFocus();}renderTracks();saveMusicPrefs();});
@@ -381,6 +397,7 @@ export async function setupExtraManagers({ persist, setPage }) {
   });
   $('#music-play')?.addEventListener('click',()=>activeTrackId?playTrack(activeTrackId):tracks[0]&&playTrack(tracks[0].id));
   $('#music-next')?.addEventListener('click',nextTrack);
+  $('#music-previous')?.addEventListener('click', async () => { if (!activeTrackId) return; if (audio.currentTime > 3) { audio.currentTime = 0; saveMusicPrefs(); return; } const queue = playlistTracks(), index = queue.findIndex(track => track.id === activeTrackId); const previous = queue[(index - 1 + queue.length) % queue.length]; if (previous) await playTrack(previous.id); });
   $('#music-repeat')?.addEventListener('click',()=>{repeatMode=repeatMode==='all'?'one':repeatMode==='one'?'off':'all';renderTracks();saveMusicPrefs();});
   $('#music-shuffle')?.addEventListener('click',()=>{shuffle=!shuffle;renderTracks();saveMusicPrefs();});
   $('#music-volume')?.addEventListener('input',event=>{musicVolume=Number(event.target.value)/100;if(!audio.paused)audio.volume=audioDucked?musicVolume*0.22:musicVolume;saveMusicPrefs();});

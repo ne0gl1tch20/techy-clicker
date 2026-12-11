@@ -994,29 +994,47 @@ async function clearStaleNativeServiceWorkers() {
 async function boot() {
   if (await clearStaleNativeServiceWorkers()) return;
   const firstLaunchConfirmed = await runFirstLaunchSetup();
-  // The bootstrap has already installed the complete HTML bundle. Once profile setup is done,
-  // reveal the game immediately instead of leaving the startup cover over a slow engine init.
+  // The bootstrap has already installed the complete HTML bundle.
   hideStartupCover();
-  const launcherProfile = getLauncherProfile();
-  if (launcherProfile?.activeSlotId) await setActiveSaveSlot(launcherProfile.activeSlotId);
+
   setupResourceDebugLogs();
   installDeveloperLogging();
-  mountIcons();settings=await loadSettings();state=await loadSave();state.version=4;
-  try{const assetUrl=new URL(`${import.meta.env.BASE_URL}resources/processor-core.svg`,document.baseURI).href;processorTexture=await Assets.load(assetUrl);}catch(error){console.warn('Bundled processor art unavailable; using vector fallback.',error);}
-  state.generatorCounts=Array.from({length:GENERATORS.length},(_,i)=>Math.max(0,Number(state.generatorCounts?.[i])||0));
-  state.achievements=Array.isArray(state.achievements)?state.achievements:[];
-  state.permanentDiscountLevel=Number(state.permanentDiscountLevel)||0;
-  state.gems=Math.max(0,Math.floor(Number(state.gems)||0));
-  state.gemUpgrades={tap:0,income:0,discount:0,...(state.gemUpgrades||{})};
-  for(const key of ['tap','income','discount'])state.gemUpgrades[key]=Math.max(0,Math.min(5,Math.floor(Number(state.gemUpgrades[key])||0)));
-  state.version=4;
-  state.permanentClickLevel=Number(state.permanentClickLevel)||0;
-  state.permanentIncomeLevel=Number(state.permanentIncomeLevel)||0;
+  mountIcons();
+  settings = await loadSettings();
+  state = await loadSave();
+  state.version = 4;
+
+  const launcherProfile = getLauncherProfile();
+  if (launcherProfile?.activeSlotId) {
+    try { await setActiveSaveSlot(launcherProfile.activeSlotId); }
+    catch (error) { console.error('Could not activate the selected save slot; continuing with the current save.', error); }
+  }
+
+  try {
+    const assetUrl = new URL(`${import.meta.env.BASE_URL}resources/processor-core.svg`, document.baseURI).href;
+    processorTexture = await Assets.load(assetUrl);
+  } catch (error) {
+    console.warn('Bundled processor art unavailable; using vector fallback.', error);
+  }
+
+  state.generatorCounts = Array.from({ length: GENERATORS.length }, (_, i) => Math.max(0, Number(state.generatorCounts?.[i]) || 0));
+  state.achievements = Array.isArray(state.achievements) ? state.achievements : [];
+  state.permanentDiscountLevel = Number(state.permanentDiscountLevel) || 0;
+  state.gems = Math.max(0, Math.floor(Number(state.gems) || 0));
+  state.gemUpgrades = { tap: 0, income: 0, discount: 0, ...(state.gemUpgrades || {}) };
+  for (const key of ['tap', 'income', 'discount']) state.gemUpgrades[key] = Math.max(0, Math.min(5, Math.floor(Number(state.gemUpgrades[key]) || 0)));
+  state.permanentClickLevel = Number(state.permanentClickLevel) || 0;
+  state.permanentIncomeLevel = Number(state.permanentIncomeLevel) || 0;
   recalculateRate(state);
-  const offline=applyOfflineProgress(state);
-  if(offline.earned>0)toast('Welcome back · +'+format(offline.earned)+' offline TP');
-  await setupStage();render();bindActions();setupSettings();
-  await setupWebPlaySync();
+  const offline = applyOfflineProgress(state);
+  if (offline.earned > 0) toast('Welcome back · +' + format(offline.earned) + ' offline TP');
+
+  // Render and bind the core game immediately. Optional storage, audio, update and
+  // Web Play services must never prevent navigation or the developer menu from working.
+  render();
+  bindActions();
+  setupSettings();
+
   const suppressFirstDailyPopup = firstLaunchConfirmed || localStorage.getItem('techy-clicker-suppress-daily-popup-once') === 'true';
   if (suppressFirstDailyPopup) {
     localStorage.removeItem('techy-clicker-suppress-daily-popup-once');
@@ -1026,46 +1044,82 @@ async function boot() {
   } else {
     renderDailyPopup();
   }
-  $('#daily-reward-claim')?.addEventListener('click',event=>claimDailyReward(event.currentTarget));
-  $('#daily-reward-later')?.addEventListener('click',()=>{const modal=$('#daily-reward-modal');modal?.classList.add('hidden');modal?.setAttribute('aria-hidden','true');});
-  document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
-  document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.nav)));
-  $('#open-settings').addEventListener('click',()=>setPage('settings'));
-  await setupExtraManagers({ persist, setPage });
-  $('#open-about')?.addEventListener('click',async()=>{setPage('about');await refreshAboutVersions();});
-  $('#open-licenses')?.addEventListener('click',()=>setPage('licenses'));
-  $('#open-profile')?.addEventListener('click',()=>{renderProfileEditor();setPage('profile');});
-  $('#check-apk-update')?.addEventListener('click',checkApkUpdate);
-  $('#resource-update-close')?.addEventListener('click',closeResourceUpdateDialog);
-  $('#apk-download')?.addEventListener('click',event=>{event.preventDefault();window.open(event.currentTarget.href,'_system');});
-  $('#check-resource-update')?.addEventListener('click',async()=>{
-    const output=$('#resource-update-status'),button=$('#check-resource-update');
-    if(button.disabled)return;
-    button.disabled=true;button.classList.add('is-checking');button.textContent='CHECKING…';
-    try{await checkBundleUpdate(true,message=>{output.textContent=message;});await refreshAboutVersions();}
-    finally{button.disabled=false;button.classList.remove('is-checking');button.textContent='CHECK FOR RESOURCE UPDATES';}
+  $('#daily-reward-claim')?.addEventListener('click', event => claimDailyReward(event.currentTarget));
+  $('#daily-reward-later')?.addEventListener('click', () => {
+    const modal = $('#daily-reward-modal');
+    modal?.classList.add('hidden');
+    modal?.setAttribute('aria-hidden', 'true');
   });
-  $('#open-developer')?.addEventListener('click',()=>setPage('developer'));
-  $('#dev-save-refresh')?.addEventListener('click',()=>renderSaveEditor());
-  $('#dev-save-apply')?.addEventListener('click',applySaveEditor);
-  $('#dev-command-run')?.addEventListener('click',()=>{runDevCommand($('#dev-command-input')?.value||'');});
-  $('#dev-command-input')?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();runDevCommand(event.currentTarget.value);}});
-  $('#clear-dev-logs')?.addEventListener('click',()=>{devLogs.length=0;renderDeveloperLogs();});
+  document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => setPage(button.dataset.page)));
+  document.querySelectorAll('[data-nav]').forEach(button => button.addEventListener('click', () => setPage(button.dataset.nav)));
+  $('#open-settings')?.addEventListener('click', () => setPage('settings'));
+  $('#open-about')?.addEventListener('click', async () => { setPage('about'); await refreshAboutVersions(); });
+  $('#open-licenses')?.addEventListener('click', () => setPage('licenses'));
+  $('#open-profile')?.addEventListener('click', () => { renderProfileEditor(); setPage('profile'); });
+  $('#check-apk-update')?.addEventListener('click', checkApkUpdate);
+  $('#resource-update-close')?.addEventListener('click', closeResourceUpdateDialog);
+  $('#apk-download')?.addEventListener('click', event => { event.preventDefault(); window.open(event.currentTarget.href, '_system'); });
+  $('#check-resource-update')?.addEventListener('click', async () => {
+    const output = $('#resource-update-status'), button = $('#check-resource-update');
+    if (!button || button.disabled) return;
+    button.disabled = true; button.classList.add('is-checking'); button.textContent = 'CHECKING…';
+    try { await checkBundleUpdate(true, message => { output.textContent = message; }); await refreshAboutVersions(); }
+    finally { button.disabled = false; button.classList.remove('is-checking'); button.textContent = 'CHECK FOR RESOURCE UPDATES'; }
+  });
+  $('#open-developer')?.addEventListener('click', () => setPage('developer'));
+  $('#dev-save-refresh')?.addEventListener('click', () => renderSaveEditor());
+  $('#dev-save-apply')?.addEventListener('click', applySaveEditor);
+  $('#dev-command-run')?.addEventListener('click', () => { runDevCommand($('#dev-command-input')?.value || ''); });
+  $('#dev-command-input')?.addEventListener('keydown', event => {
+    if (event.key === 'Enter') { event.preventDefault(); runDevCommand(event.currentTarget.value); }
+  });
+  $('#clear-dev-logs')?.addEventListener('click', () => { devLogs.length = 0; renderDeveloperLogs(); });
+
   const tapButton = $('#tap-button');
-  tapButton.addEventListener('pointerdown', () => tapButton.classList.add('is-pressing'), { passive: true });
-  for (const eventName of ['pointerup', 'pointercancel', 'pointerleave']) {
-    tapButton.addEventListener(eventName, () => tapButton.classList.remove('is-pressing'), { passive: true });
+  if (tapButton) {
+    tapButton.addEventListener('pointerdown', () => tapButton.classList.add('is-pressing'), { passive: true });
+    for (const eventName of ['pointerup', 'pointercancel', 'pointerleave']) {
+      tapButton.addEventListener(eventName, () => tapButton.classList.remove('is-pressing'), { passive: true });
+    }
+    tapButton.addEventListener('click', doTap);
   }
-  tapButton.addEventListener('click', doTap);
-  if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')) {
-    try { await BundleUpdater.markReady(); }
-    catch (error) { console.warn('Could not confirm the current web bundle is ready.', error); }
-  }
-  await setupNativeUpdates(firstLaunchConfirmed);
-  setInterval(()=>{const now=performance.now(),before=(state.achievements||[]).length;tick(state,Math.min((now-lastFrame)/1000,1));lastFrame=now;if((state.achievements||[]).length!==before){render();persist();}else renderLive();},250);
-  setInterval(persist,10000);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();else lastFrame=performance.now();});
-  window.addEventListener('pageshow',()=>{lastFrame=performance.now();});
-  window.addEventListener('resize',drawStage);window.addEventListener('pagehide',persist);
+
+  setInterval(() => {
+    const now = performance.now(), before = (state.achievements || []).length;
+    tick(state, Math.min((now - lastFrame) / 1000, 1));
+    lastFrame = now;
+    if ((state.achievements || []).length !== before) { render(); persist(); }
+    else renderLive();
+  }, 250);
+  setInterval(persist, 10000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); else lastFrame = performance.now(); });
+  window.addEventListener('pageshow', () => { lastFrame = performance.now(); });
+  window.addEventListener('resize', drawStage);
+  window.addEventListener('pagehide', persist);
+
+  // Each subsystem is isolated: a failed Pixi init, database helper, audio plugin,
+  // updater or Web Play cache must not cancel the other systems or core controls.
+  setupStage().catch(error => {
+    console.error('Pixi stage initialization failed; game controls remain available.', error);
+    emitLauncherLog('ERROR', 'Graphics initialization failed: ' + (error.message || String(error)));
+  });
+  setupWebPlaySync().catch(error => {
+    console.warn('Web Play sync initialization failed.', error);
+    emitLauncherLog('WARN', 'Web Play sync unavailable: ' + (error.message || String(error)));
+  });
+  setupExtraManagers({ persist, setPage }).catch(error => {
+    console.error('Optional save-slot and music services failed to initialize.', error);
+    emitLauncherLog('ERROR', 'Save-slot/music services failed: ' + (error.message || String(error)));
+  });
+  (async () => {
+    if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')) {
+      try { await BundleUpdater.markReady(); }
+      catch (error) { console.warn('Could not confirm the current web bundle is ready.', error); }
+    }
+    await setupNativeUpdates(firstLaunchConfirmed);
+  })().catch(error => {
+    console.warn('Native update service initialization failed.', error);
+    emitLauncherLog('WARN', 'Native update service unavailable: ' + (error.message || String(error)));
+  });
 }
 boot().catch(error=>{console.error(error);hideStartupCover();toast('Could not start local game engine');});

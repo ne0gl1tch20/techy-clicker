@@ -208,3 +208,14 @@ button:focus-visible, input:focus-visible {
 .reduced-motion .tap-feedback-layer,
 .reduced-motion .tap-feedback{display:none!important;animation:none!important;will-change:auto!important}
 .reduced-motion .tap-hit.pressed{animation:none!important}
+
+/* About, updates and source licenses */
+.about-description{margin:0 0 12px;color:var(--muted);font-size:11px;line-height:1.6}
+.about-status{margin:0 0 10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#11181c;color:#b8d8d0;font:10px/1.5 'DM Mono',monospace;overflow-wrap:anywhere}
+.about-wide-button{width:100%;min-height:42px}
+.about-download{display:block;margin-top:9px;padding:12px;text-align:center;border:1px solid #47786f;border-radius:10px;background:#203c38;color:var(--mint);font:10px 'DM Mono',monospace;text-decoration:none;letter-spacing:.7px}
+.license-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;border-top:1px solid rgba(255,255,255,.055)}
+.license-row>span{display:grid;gap:4px;min-width:0}
+.license-row b{font-size:12px}
+.license-row small{font-size:10px;line-height:1.4;color:var(--muted)}
+.license-row a{flex:none;color:var(--mint);font:9px 'DM Mono',monospace;text-decoration:none}

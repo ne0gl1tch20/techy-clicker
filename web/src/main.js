@@ -527,7 +527,9 @@ async function refreshWebCacheStatus() {
 async function setupWebPlaySync() {
   // Native Android builds keep developer tools available across OTA bundles,
   // even when the shared web bundle was stamped with the production 'web' channel.
-  let nativeDebug=false;\n  if(Capacitor.isNativePlatform()&&Capacitor.isPluginAvailable('BundleUpdater')){try{nativeDebug=(await BundleUpdater.getAppInfo()).channel==='debug';}catch{}}\n  const debug=nativeDebug||(!Capacitor.isNativePlatform()&&(BUILD_INFO.channel==='debug'||import.meta.env.DEV));
+  let nativeDebug=false;
+  if(Capacitor.isNativePlatform()&&Capacitor.isPluginAvailable('BundleUpdater')){try{nativeDebug=(await BundleUpdater.getAppInfo()).channel==='debug';}catch{}}
+  const debug=nativeDebug||(!Capacitor.isNativePlatform()&&(BUILD_INFO.channel==='debug'||import.meta.env.DEV));
   $('#developer-menu')?.classList.toggle('hidden', !debug);
   $('#ota-test-card')?.classList.toggle('hidden', !debug);
   $('#open-developer')?.classList.toggle('hidden', !debug);
@@ -734,7 +736,10 @@ async function boot() {
   const offline=applyOfflineProgress(state);
   if(offline.earned>0)toast('Welcome back · +'+format(offline.earned)+' offline TP');
   await setupStage();render();bindActions();setupSettings();
-  await setupWebPlaySync();\n  renderDailyPopup();\n  $('#daily-reward-claim')?.addEventListener('click',claimDailyReward);\n  $('#daily-reward-later')?.addEventListener('click',()=>{const modal=$('#daily-reward-modal');modal?.classList.add('hidden');modal?.setAttribute('aria-hidden','true');});
+  await setupWebPlaySync();
+  renderDailyPopup();
+  $('#daily-reward-claim')?.addEventListener('click',claimDailyReward);
+  $('#daily-reward-later')?.addEventListener('click',()=>{const modal=$('#daily-reward-modal');modal?.classList.add('hidden');modal?.setAttribute('aria-hidden','true');});
   document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
   document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.nav)));
   $('#open-settings').addEventListener('click',()=>setPage('settings'));

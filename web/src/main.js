@@ -930,7 +930,15 @@ async function boot() {
   if(offline.earned>0)toast('Welcome back · +'+format(offline.earned)+' offline TP');
   await setupStage();render();bindActions();setupSettings();
   await setupWebPlaySync();
-  renderDailyPopup();
+  const suppressFirstDailyPopup = firstLaunchConfirmed || localStorage.getItem('techy-clicker-suppress-daily-popup-once') === 'true';
+  if (suppressFirstDailyPopup) {
+    localStorage.removeItem('techy-clicker-suppress-daily-popup-once');
+    const dailyModal = $('#daily-reward-modal');
+    dailyModal?.classList.add('hidden');
+    dailyModal?.setAttribute('aria-hidden', 'true');
+  } else {
+    renderDailyPopup();
+  }
   $('#daily-reward-claim')?.addEventListener('click',event=>claimDailyReward(event.currentTarget));
   $('#daily-reward-later')?.addEventListener('click',()=>{const modal=$('#daily-reward-modal');modal?.classList.add('hidden');modal?.setAttribute('aria-hidden','true');});
   document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));

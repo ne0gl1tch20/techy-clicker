@@ -234,9 +234,21 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}) {
       updateResourceProgress(detail.phase, percent, line);
       progress(line);
     });
+    let installTimeout;
     try {
-      await BundleUpdater.install({ url: manifest.url, version: manifest.version, sha256: manifest.sha256 });
+      const installRequest = BundleUpdater.install({
+        url: manifest.url,
+        version: manifest.version,
+        sha256: manifest.sha256
+      });
+      const timeoutRequest = new Promise((_, reject) => {
+        installTimeout = setTimeout(() => reject(new Error(
+          'The update server did not respond within 25 seconds. Check your connection and try again.'
+        )), 25000);
+      });
+      await Promise.race([installRequest, timeoutRequest]);
     } finally {
+      clearTimeout(installTimeout);
       await listener.remove();
     }
     updateResourceProgress('installed', 100, 'Installed · restarting the game…');

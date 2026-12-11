@@ -1,3 +1,5 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
+const SharedAudio = registerPlugin('SharedAudio');
 import {
   listSaveSlots, createSaveSlot, renameSaveSlot, setActiveSaveSlot,
   duplicateSaveSlot, deleteSaveSlot, exportSaveSlot, importSaveSlot,

@@ -74,8 +74,12 @@ test('Android build packages a bootstrap-only shell that downloads the game bund
   assert.equal(packageJson.scripts['build:bootstrap'], 'vite build bootstrap --config vite.config.js --outDir ../dist --emptyOutDir');
   assert.match(bootstrap, /BundleUpdater\.install/);
   assert.match(bootstrap, /manifest\.sha256/);
-  assert.match(bootstrap, /START DOWNLOAD|start-download/);
-  assert.match(bootstrap, /techy-clicker-launcher-v1/);
+  assert.match(bootstrap, /CONFIRM AND DOWNLOAD/);
+  assert.match(bootstrap, /manifest\.sizeBytes/);
+  assert.match(bootstrap, /downloadProgress/);
+  assert.doesNotMatch(bootstrap, /SharedAudio|techy-clicker-launcher-v1|activeSlotId|setupComplete/);
+  assert.match(bootstrapHtml, /id="estimated-size"/);
+  assert.match(bootstrapHtml, /id="status-steps"/);
   assert.doesNotMatch(bootstrapHtml, /IMPORT BACKGROUND MUSIC|music-blocked-dialog/);
   assert.doesNotMatch(bootstrap, /getPendingFiles|music-blocked-dialog|import-blocked/);
   assert.doesNotMatch(bootstrap, /from ['"]pixi\.js['"]/);
@@ -89,14 +93,13 @@ test('bootstrap is built before Android Capacitor assets are generated', async (
 
 test('profile creation defers the daily reward popup until a later game launch', () => {
   assert.match(launcher, /techy-clicker-suppress-daily-popup-once/);
-  assert.match(bootstrap, /techy-clicker-suppress-daily-popup-once/);
   assert.match(main, /firstLaunchConfirmed \|\| localStorage\.getItem\('techy-clicker-suppress-daily-popup-once'\) === 'true'/);
   assert.match(main, /localStorage\.removeItem\('techy-clicker-suppress-daily-popup-once'\)/);
 });
 
 test('failed first resource downloads remain in the launcher and expose retry', () => {
   assert.match(bootstrap, /function showError\(error\)[\s\S]*?download-step[\s\S]*?Download paused/);
-  assert.match(bootstrap, /RETRY DOWNLOAD/);
+  assert.match(bootstrap, /RETRY/);
   assert.match(bootstrap, /\$\('#error-retry'\)\.addEventListener\('click',downloadResources\)/);
   assert.match(bootstrap, /catch\(error\)\{showError\(error\);\}/);
   assert.doesNotMatch(bootstrap, /catch\(error\)\{[^}]*location\.href/);
@@ -111,10 +114,8 @@ test('Android APK build uses the bootstrap entrypoint instead of the full game e
 });
 
 
-test('bootstrap profile is persisted natively and restored before game setup', async () => {
+test('main HTML profile is persisted natively and restored before game setup', async () => {
   const native = await readFile(new URL('../native/android/SharedAudioPlugin.java', import.meta.url), 'utf8');
-  assert.match(bootstrap, /SharedAudio\.setLauncherProfile\(\{value:serialized\}\)/);
-  assert.match(bootstrap, /SharedAudio\.getLauncherProfile\(\)/);
   assert.match(launcher, /await restoreNativeLauncherProfile\(\)/);
   assert.match(launcher, /SharedAudio\.getLauncherProfile\(\)/);
   assert.match(launcher, /localStorage\.setItem\(STORAGE_KEY, JSON\.stringify\(profile\)\)/);

@@ -2,10 +2,10 @@ import { Application, Assets, Container, Graphics, Sprite } from 'pixi.js';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 const BundleUpdater = registerPlugin('BundleUpdater');
-import { GENERATORS, CORE_UPGRADES, ACHIEVEMENTS } from './data/game-data.js';
+import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
 import { DAILY_GEM_REWARDS, dailyGemReward } from './core/daily-rewards.js';
 import { loadSave, saveGame, loadSettings, saveSettings, resetDatabase } from './core/database.js';
-import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
+import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import './styles.css';
 
@@ -32,6 +32,35 @@ const format = value => {
   if (settings?.compact && n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
   return Math.floor(n).toLocaleString();
 };
+function animateGemsToWallet(amount, sourceRect = null) {
+  if (!amount) return;
+  const wallet = $('#gem-wallet');
+  const shopBalance = $('#gem-shop-balance');
+  const visible = node => { if(!node)return false; const r=node.getBoundingClientRect(); return r.width>0&&r.height>0; };
+  const target = visible(wallet) ? wallet : visible(shopBalance) ? shopBalance : null;
+  if (!target) return;
+  const end = target.getBoundingClientRect();
+  const start = sourceRect || { left: end.left, top: end.top, width: end.width, height: end.height };
+  const sx = start.left + start.width / 2, sy = start.top + start.height / 2;
+  const ex = end.left + end.width / 2, ey = end.top + end.height / 2;
+  target.classList.remove('gem-wallet-receiving');
+  void target.offsetWidth;
+  target.classList.add('gem-wallet-receiving');
+  if (settings?.reducedMotion || typeof document.createElement('span').animate !== 'function') return;
+  const count = Math.min(8, Math.max(3, Math.ceil(Math.log10(Number(amount) + 1) * 2)));
+  for (let i=0;i<count;i++) {
+    const gem=document.createElement('span'); gem.className='gem-flight'; gem.textContent='◆';
+    gem.style.left=sx+'px'; gem.style.top=sy+'px'; document.body.appendChild(gem);
+    const spread=(i-(count-1)/2)*7;
+    const dx=ex-sx+spread, dy=ey-sy+spread*.35;
+    const animation=gem.animate([
+      { transform:'translate(-50%,-50%) scale(.65) rotate(0deg)', opacity:0 },
+      { transform:'translate(calc(-50% + '+(dx*.35)+'px),calc(-50% + '+(dy*.35)+'px)) scale(1.15) rotate(90deg)', opacity:1, offset:.28 },
+      { transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(.25) rotate(240deg)', opacity:0 }
+    ],{duration:620+i*35,delay:i*38,easing:'cubic-bezier(.2,.75,.25,1)',fill:'forwards'});
+    animation.finished.catch(()=>{}).finally(()=>gem.remove());
+  }
+}
 const toast = message => {
   const node = $('#toast'); node.textContent = message; node.classList.add('visible');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('visible'), 2100);
@@ -53,6 +82,15 @@ function renderGenerators(target, limit = Infinity) {
     const owned = state.generatorCounts[index] || 0, cost = generatorCost(index, owned, state);
     return '<article class="generator-card"><div class="generator-icon">'+icon(item.icon,22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · +'+format(item.baseRate*state.prestigeMultiplier)+'/SEC</span></div><button class="buy-button" data-buy="'+index+'" '+(state.points<cost?'disabled':'')+'><b>'+format(cost)+'</b><small>BUY</small></button></article>';
   }).join('');
+}
+function renderGemShop() {
+  const target=$('#gem-shop-items'); if(!target)return;
+  target.innerHTML=GEM_SHOP_ITEMS.map(item=>{
+    const level=Math.max(0,Math.floor(Number(state.gemUpgrades?.[item.effect])||0));
+    const maxed=level>=item.maxLevel, cost=gemShopCost(item,level);
+    return '<article class="generator-card gem-shop-card"><div class="generator-icon gem-shop-icon">'+icon(item.icon,22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>LEVEL · '+level+' / '+item.maxLevel+'</span></div><button class="buy-button gem-buy-button" data-gem-buy="'+item.id+'" '+(maxed||(state.gems||0)<cost?'disabled':'')+'><b>'+(maxed?'MAX':format(cost)+' ◆')+'</b><small>'+(maxed?'OWNED':'BUY')+'</small></button></article>';
+  }).join('');
+  const balance=$('#gem-shop-balance'); if(balance)balance.textContent=format(state.gems||0);
 }
 function renderCoreUpgrades() {
   $('#core-balance').textContent = state.cores+' CORES';
@@ -90,6 +128,7 @@ function render() {
   renderLive();
   renderGenerators($('#home-generators'),3);
   renderGenerators($('#shop-generators'));
+  renderGemShop();
   $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(state.points<state.upgradeCost?'disabled':'')+'><b>'+format(state.upgradeCost)+'</b><small>UPGRADE</small></button>';
   $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Reset current production for one Core and a permanent +25% multiplier.</p></div><button class="buy-button" id="prestige" '+(state.points<state.prestigeCost?'disabled':'')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
   renderCoreUpgrades();
@@ -102,9 +141,11 @@ function render() {
 function renderLive() {
   $('#points').textContent = format(state.points); $('#rate').textContent = format(state.perSecond);
   const gemBalance=$('#gems'); if(gemBalance)gemBalance.textContent=format(state.gems||0);
+  const shopGemBalance=$('#gem-shop-balance'); if(shopGemBalance)shopGemBalance.textContent=format(state.gems||0);
   $('#per-tap').textContent = '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25));
   $('#lifetime').textContent = format(state.lifetimePoints); $('#taps').textContent = format(state.totalClicks);
   document.querySelectorAll('[data-buy]').forEach(button => { const i=Number(button.dataset.buy); button.disabled=state.points<generatorCost(i,state.generatorCounts[i]||0,state); });
+  document.querySelectorAll('[data-gem-buy]').forEach(button=>{const item=GEM_SHOP_ITEMS.find(x=>x.id===button.dataset.gemBuy);const level=Number(state.gemUpgrades?.[item?.effect])||0;button.disabled=!item||level>=item.maxLevel||(state.gems||0)<gemShopCost(item,level);});
   const tap=$('#buy-tap'); if(tap) tap.disabled=state.points<state.upgradeCost;
   const prestigeButton=$('#prestige'); if(prestigeButton) prestigeButton.disabled=state.points<state.prestigeCost;
   document.querySelectorAll('[data-core]').forEach(button => {
@@ -116,6 +157,12 @@ function renderLive() {
 }
 function bindActions() {
   document.addEventListener('click', event => {
+    const gemBuy=event.target.closest('[data-gem-buy]');
+    if(gemBuy){
+      if(buyGemShopItem(state,gemBuy.dataset.gemBuy)){render();persist();toast('Gem upgrade purchased');}
+      else toast('Not enough Gems or upgrade already maxed');
+      return;
+    }
     const buy = event.target.closest('[data-buy]');
     if (buy) {
       if (buyGenerator(state, Number(buy.dataset.buy))) { render(); persist(); }
@@ -137,7 +184,7 @@ function bindActions() {
       else toast('You need 1,000,000 Tech Points');
       return;
     }
-    if (event.target.closest('#daily-claim')) { claimDailyReward(); return; }
+    if (event.target.closest('#daily-claim')) { claimDailyReward(event.target.closest('#daily-claim')); return; }
   });
 }
 function setPage(next) {
@@ -203,13 +250,14 @@ function renderDailyPopup(force = false) {
   modal.classList.toggle('hidden',info.claimed && !force);
   modal.setAttribute('aria-hidden',String(info.claimed && !force));
 }
-async function claimDailyReward() {
+async async function claimDailyReward(source = null) {
   const info=dailyInfo(); if(info.claimed)return;
+  const sourceRect=source?.getBoundingClientRect?.() || null;
   state.dailyStreak=info.gap>1?1:Math.min(7,(Number(state.dailyStreak)||0)+1);
   const reward=dailyGemReward(state.dailyStreak);
   state.gems=Math.max(0,Number(state.gems)||0)+reward;
   state.lastDailyClaim=Date.now(); state.lastDailyDay=info.today;
-  render(); renderDailyPopup(); await persist(); toast('+'+format(reward)+' Gems claimed');
+  render(); animateGemsToWallet(reward,sourceRect); renderDailyPopup(); await persist(); toast('+'+format(reward)+' Gems claimed');
 }
 function runDevCommand(raw) {
   const [command='', ...args] = raw.trim().split(/\s+/);
@@ -229,7 +277,7 @@ function runDevCommand(raw) {
   if ((name === 'give' && args[0]?.toLowerCase()==='gems') || name === 'gems+') {
     const amount = Number(args[name==='give'?1:0]);
     if ((name==='give'?args.length!==2:args.length!==1) || !Number.isFinite(amount) || amount<=0 || amount>1e12) { report('Usage: give gems <positive amount>'); return; }
-    const value=Math.floor(amount); state.gems=(Number(state.gems)||0)+value; render(); persist();
+    const value=Math.floor(amount), sourceRect=$('#dev-command-input')?.getBoundingClientRect?.()||null; state.gems=(Number(state.gems)||0)+value; render(); animateGemsToWallet(value,sourceRect); persist();
     report('Added '+format(value)+' Gems. Balance: '+format(state.gems)+'.'); toast('+'+format(value)+' Gems'); return;
   }
   if (name === 'take' && args[0]?.toLowerCase()==='gems') {
@@ -285,10 +333,13 @@ async function applySaveEditor() {
     for(const key of numeric)if(parsed[key]!==undefined&&(!Number.isFinite(Number(parsed[key]))||Number(parsed[key])<0))throw new Error(key+' must be a non-negative number.');
     if(parsed.generatorCounts!==undefined&&(!Array.isArray(parsed.generatorCounts)||parsed.generatorCounts.length>GENERATORS.length||parsed.generatorCounts.some(v=>!Number.isFinite(Number(v))||Number(v)<0)))throw new Error('Invalid generatorCounts array.');
     if(parsed.achievements!==undefined&&(!Array.isArray(parsed.achievements)||parsed.achievements.some(v=>typeof v!=='string')))throw new Error('Invalid achievements array.');
-    const next={...state,...parsed,version:2};
+    if(parsed.gemUpgrades!==undefined&&(!parsed.gemUpgrades||typeof parsed.gemUpgrades!=='object'||Array.isArray(parsed.gemUpgrades)||Object.entries(parsed.gemUpgrades).some(([k,v])=>!['tap','income','discount'].includes(k)||!Number.isInteger(Number(v))||Number(v)<0||Number(v)>5)))throw new Error('gemUpgrades must contain valid tap, income and discount levels from 0 to 5.');
+    const next={...state,...parsed,version:4};
     next.generatorCounts=Array.from({length:GENERATORS.length},(_,i)=>Math.floor(Number(next.generatorCounts?.[i])||0));
     for(const key of numeric)next[key]=Math.max(0,Number(next[key])||0);
     next.gems=Math.floor(next.gems||0);
+    next.gemUpgrades={tap:0,income:0,discount:0,...(next.gemUpgrades||{})};
+    for(const key of ['tap','income','discount'])next.gemUpgrades[key]=Math.max(0,Math.min(5,Math.floor(Number(next.gemUpgrades[key])||0)));
     next.achievements=Array.isArray(next.achievements)?next.achievements:[];
     recalculateRate(next); state=next; await persist(); render(); renderSaveEditor();
     if(status)status.textContent='JSON applied and saved locally.';
@@ -802,13 +853,15 @@ async function clearStaleNativeServiceWorkers() {
 async function boot() {
   if (await clearStaleNativeServiceWorkers()) return;
   installDeveloperLogging();
-  mountIcons();settings=await loadSettings();state=await loadSave();state.version=2;
+  mountIcons();settings=await loadSettings();state=await loadSave();state.version=4;
   try{const assetUrl=new URL(`${import.meta.env.BASE_URL}resources/processor-core.svg`,document.baseURI).href;processorTexture=await Assets.load(assetUrl);}catch(error){console.warn('Bundled processor art unavailable; using vector fallback.',error);}
   state.generatorCounts=Array.from({length:GENERATORS.length},(_,i)=>Math.max(0,Number(state.generatorCounts?.[i])||0));
   state.achievements=Array.isArray(state.achievements)?state.achievements:[];
   state.permanentDiscountLevel=Number(state.permanentDiscountLevel)||0;
   state.gems=Math.max(0,Math.floor(Number(state.gems)||0));
-  state.version=3;
+  state.gemUpgrades={tap:0,income:0,discount:0,...(state.gemUpgrades||{})};
+  for(const key of ['tap','income','discount'])state.gemUpgrades[key]=Math.max(0,Math.min(5,Math.floor(Number(state.gemUpgrades[key])||0)));
+  state.version=4;
   state.permanentClickLevel=Number(state.permanentClickLevel)||0;
   state.permanentIncomeLevel=Number(state.permanentIncomeLevel)||0;
   recalculateRate(state);
@@ -817,7 +870,7 @@ async function boot() {
   await setupStage();render();bindActions();setupSettings();
   await setupWebPlaySync();
   renderDailyPopup();
-  $('#daily-reward-claim')?.addEventListener('click',claimDailyReward);
+  $('#daily-reward-claim')?.addEventListener('click',event=>claimDailyReward(event.currentTarget));
   $('#daily-reward-later')?.addEventListener('click',()=>{const modal=$('#daily-reward-modal');modal?.classList.add('hidden');modal?.setAttribute('aria-hidden','true');});
   document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
   document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.nav)));

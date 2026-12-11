@@ -131,6 +131,12 @@ function setPage(next) {
   $('.'+next+'-screen').classList.remove('hidden');
   document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(next==='settings'?'more':next)));
   $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
+  // Recalculate Pixi only after Home is visible. Hidden screens report a 0x0 stage.
+  if (next === 'home') requestAnimationFrame(() => {
+    drawStage();
+    if (settings.reducedMotion) pixi?.ticker.stop();
+    else pixi?.ticker.start();
+  });
 }
 function installDeveloperLogging() {
   const push = (level, message) => {
@@ -376,7 +382,21 @@ function setupSettings() {
   for(const [key,id] of [['reducedMotion','reduced-motion'],['particles','particles'],['haptics','haptics'],['compact','compact']]){
     const input=$('#'+id);input.checked=!!settings[key];
     if(key==='reducedMotion')document.documentElement.classList.toggle('reduced-motion',!!settings.reducedMotion);
-    input.addEventListener('change',async()=>{settings[key]=input.checked;await saveSettings(settings);if(key==='reducedMotion'){document.documentElement.classList.toggle('reduced-motion',!!settings.reducedMotion);tapPulse=0;coreVisual?.scale.set(1);}renderLive();if(key==='reducedMotion'||key==='particles')drawStage();});
+    input.addEventListener('change',async()=>{
+      settings[key]=input.checked;
+      await saveSettings(settings);
+      if(key==='reducedMotion'){
+        document.documentElement.classList.toggle('reduced-motion',!!settings.reducedMotion);
+        tapPulse=0;
+        coreVisual?.scale.set(1);
+        $('#tap-feedback-layer')?.replaceChildren();
+        if(settings.reducedMotion) pixi?.ticker.stop();
+        else pixi?.ticker.start();
+      }
+      renderLive();
+      // Never rebuild Pixi while its parent screen is display:none.
+      if((key==='reducedMotion'||key==='particles')&&!$('.home-screen')?.classList.contains('hidden')) drawStage();
+    });
   }
   $('#reset-save').addEventListener('click',async()=>{if(!confirm('Reset all local Techy Clicker progress? This cannot be undone.'))return;await resetDatabase();location.reload();});
 }
@@ -393,12 +413,16 @@ async function setupStage() {
       if(tapPulse===0)coreVisual.scale.set(1);
     }
   });
+  if(settings.reducedMotion)pixi.ticker.stop();
 }
 let ringRoot;
 function drawStage() {
   if(!pixi)return;
   pixi.stage.removeChildren();
-  const w=Math.max(1,$('#pixi-stage').clientWidth),h=Math.max(1,$('#pixi-stage').clientHeight),cx=w/2,cy=h/2,radius=Math.min(w,h);
+  const w=$('#pixi-stage').clientWidth,h=$('#pixi-stage').clientHeight;
+  // A hidden Home screen reports 0x0. Keep the previous valid scene until visible.
+  if(w<2||h<2)return;
+  const cx=w/2,cy=h/2,radius=Math.min(w,h);
   // Rebuilding the stage must also cancel any in-flight tap pulse. Otherwise a
   // settings redraw can apply an old animation fraction to the replacement core.
   tapPulse=0;

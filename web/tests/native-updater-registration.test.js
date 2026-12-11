@@ -13,6 +13,7 @@ const packageJson = JSON.parse(source('package.json'));
 
 test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
   assert.match(mainActivity, /registerPlugin\(BundleUpdaterPlugin\.class\)/);
+  assert.match(mainActivity, /recoverInterruptedUpdate/);
   assert.match(java, /@CapacitorPlugin\(name = "BundleUpdater"\)/);
   assert.equal(Object.keys(packageJson.dependencies || {}).some(name => name.includes('capgo')), false);
   assert.doesNotMatch(config, /CapacitorUpdater|publicKey/);
@@ -26,7 +27,8 @@ test('Native installer validates HTTPS host, SHA-256 and archive paths', () => {
   assert.match(java, /getCanonicalPath/);
   assert.match(java, /MAX_ARCHIVE_BYTES/);
   assert.match(java, /index\.html/);
-  assert.match(java, /setServerBasePath/);\n  assert.match(java, /SHA-256/);
+  assert.match(java, /setServerBasePath/);
+  assert.match(java, /SHA-256/);
 });
 
 test('Generated Android installer copies native plugin before Capacitor sync', () => {

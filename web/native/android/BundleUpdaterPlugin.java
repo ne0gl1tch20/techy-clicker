@@ -57,8 +57,16 @@ public class BundleUpdaterPlugin extends Plugin {
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(30000);
                 connection.setInstanceFollowRedirects(true);
+                connection.setUseCaches(false);
+                connection.setRequestMethod("GET");
                 connection.setRequestProperty("Accept", "application/zip");
                 try {
+                    JSObject connecting = new JSObject();
+                    connecting.put("phase", "connecting");
+                    connecting.put("downloadedBytes", 0);
+                    connecting.put("totalBytes", -1);
+                    connecting.put("percent", -1);
+                    notifyListeners("downloadProgress", connecting);
                     int status = connection.getResponseCode();
                     if (status != 200) throw new IllegalStateException("Bundle download returned HTTP " + status);
                     URL finalUrl = connection.getURL();

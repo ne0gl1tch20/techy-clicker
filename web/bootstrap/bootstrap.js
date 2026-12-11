@@ -1,63 +1,195 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
-const SharedAudio = registerPlugin('SharedAudio');
+
 const BundleUpdater = registerPlugin('BundleUpdater');
 const $ = selector => document.querySelector(selector);
-const PROFILE_KEY = 'techy-clicker-launcher-v1';
 const DEBUG_KEY = 'techy-clicker-debug';
+const MANIFEST_URL = 'https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json';
 const logs = [];
 let debug = new URLSearchParams(location.search).get('debug') === '1' || localStorage.getItem(DEBUG_KEY) === 'true';
-let profile = null, avatar='◈', banner='aurora', slot='slot-1';
-const log=(level,message)=>{const row={time:new Date().toLocaleTimeString(),level,message:String(message)};logs.push(row);if(logs.length>250)logs.shift();if(debug){$('#debug-panel').classList.remove('hidden');$('#logs').textContent=logs.map(x=>'['+x.time+'] '+x.level+' '+x.message).join('\n');$('#logs').scrollTop=$('#logs').scrollHeight;}};
-const id=()=> 'TC-'+crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase();
-function showError(error){$('#download-step').classList.remove('hidden');$('#profile-step').classList.add('hidden');$('#error-panel').classList.remove('hidden');$('#error-message').textContent=error.message||String(error);$('#download-title').textContent='Download paused';$('#download-message').textContent='Your profile is safe. The game has not launched because its resources are incomplete. Check your connection and retry.';$('#progress-label').textContent='Download failed · use RETRY DOWNLOAD to try again';$('#retry-download').textContent='RETRY DOWNLOAD';log('ERROR',error.message||String(error));}
-async function setupProfile(){
-  try{const stored=await SharedAudio.getLauncherProfile();if(stored.value){profile=JSON.parse(stored.value);localStorage.setItem(PROFILE_KEY,stored.value);}}catch{}
-  if(!profile){try{profile=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')}catch{}}
-  if(profile?.setupComplete){$('#profile-step').classList.add('hidden');$('#download-step').classList.remove('hidden');$('#download-title').textContent='Welcome back';$('#download-message').textContent='Your profile is saved. Resume downloading the game resources.';$('#retry-download').textContent='RESUME DOWNLOAD';}
-  const accountId=profile?.accountId||id();
-  avatar=profile?.avatar||avatar; banner=profile?.banner||banner; slot=profile?.activeSlotId||slot;
-  $('#account-id').textContent=accountId;
-  $('#display-name').value=profile?.displayName||'';
-  $('#preview-name').textContent=profile?.displayName||'New Player';
-  $('#preview-avatar').textContent=avatar;
-  $('#profile-preview').dataset.banner=banner;
-  document.querySelectorAll('[data-avatar]').forEach(x=>x.classList.toggle('selected',x.dataset.avatar===avatar));
-  document.querySelectorAll('[data-banner]').forEach(x=>x.classList.toggle('selected',x.dataset.banner===banner));
-  document.querySelectorAll('[data-slot]').forEach(x=>x.classList.toggle('selected',x.dataset.slot===slot));
-  $('#display-name').addEventListener('input',e=>$('#preview-name').textContent=e.target.value.trim()||'New Player');
-  $('#avatars').addEventListener('click',e=>{const b=e.target.closest('[data-avatar]');if(!b)return;avatar=b.dataset.avatar;document.querySelectorAll('[data-avatar]').forEach(x=>x.classList.toggle('selected',x===b));$('#preview-avatar').textContent=avatar;});
-  $('#banners').addEventListener('click',e=>{const b=e.target.closest('[data-banner]');if(!b)return;banner=b.dataset.banner;document.querySelectorAll('[data-banner]').forEach(x=>x.classList.toggle('selected',x===b));$('#profile-preview').dataset.banner=banner;});
-  $('#slots').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(!b)return;slot=b.dataset.slot;document.querySelectorAll('[data-slot]').forEach(x=>x.classList.toggle('selected',x===b));});
-  $('#start-download').addEventListener('click',async()=>{const name=$('#display-name').value.trim();if(!name){$('#display-name').focus();return;}profile={schemaVersion:1,accountId,displayName:name,avatar,banner,activeSlotId:slot,setupComplete:true,createdAt:Date.now()};const serialized=JSON.stringify(profile);localStorage.setItem(PROFILE_KEY,serialized);try{await SharedAudio.setLauncherProfile({value:serialized});}catch(error){log('WARN','Native profile backup unavailable: '+(error.message||String(error)));}localStorage.setItem('techy-clicker-suppress-daily-popup-once','true');$('#profile-step').classList.add('hidden');$('#download-step').classList.remove('hidden');log('PROFILE','Saved local profile '+name+' · '+accountId);log('SAVE','Selected '+slot);log('CONFIRM','Player confirmed START DOWNLOAD');downloadResources();});
+let manifest = null;
+
+const formatBytes = bytes => {
+  const value = Math.max(0, Number(bytes) || 0);
+  if (value < 1048576) return (value / 1024).toFixed(0) + ' KB';
+  return (value / 1048576).toFixed(2) + ' MB';
+};
+const log = (level, message) => {
+  const row = { time: new Date().toLocaleTimeString(), level, message: String(message) };
+  logs.push(row);
+  if (logs.length > 300) logs.shift();
+  if (debug) {
+    $('#debug-panel').classList.remove('hidden');
+    $('#logs').textContent = logs.map(x => '[' + x.time + '] ' + x.level + ' ' + x.message).join('\n');
+    $('#logs').scrollTop = $('#logs').scrollHeight;
+  }
+};
+function addStatus(label, detail, state = 'done') {
+  const row = document.createElement('div');
+  row.className = 'status-step ' + state;
+  const mark = document.createElement('span');
+  mark.className = 'status-mark';
+  mark.textContent = state === 'active' ? '◌' : state === 'error' ? '!' : '✓';
+  const copy = document.createElement('div');
+  const title = document.createElement('b');
+  title.textContent = label;
+  const description = document.createElement('small');
+  description.textContent = detail;
+  copy.append(title, description);
+  row.append(mark, copy);
+  $('#status-steps').append(row);
+  return row;
 }
-async function downloadResources(){
-  $('#error-panel').classList.add('hidden');$('#retry-download').disabled=true;$('#error-retry').disabled=true;$('#retry-download').textContent='DOWNLOADING…';$('#download-title').textContent='Downloading game resources';$('#download-message').textContent='Keep the app open while the game files are downloaded and verified.';$('#progress-label').textContent='Checking update manifest…';
-  try{
-    if(!navigator.onLine)throw new Error('No internet connection. Connect and retry the download.');
-    if(!Capacitor.isNativePlatform())throw new Error('The native downloader is unavailable in this preview.');
-    const response=await fetch('https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json',{cache:'no-store',headers:{Accept:'application/json'}});
-    if(!response.ok)throw new Error('Update manifest returned HTTP '+response.status);
-    const manifest=await response.json();
-    if(manifest.enabled!==true||!manifest.version||!manifest.url||! /^[a-f0-9]{64}$/i.test(manifest.sha256||''))throw new Error('No valid game resource bundle is published yet.');
-    const url=new URL(manifest.url);if(url.protocol!=='https:'||url.hostname!=='ne0gl1tch20.github.io'||!url.pathname.startsWith('/techy-clicker/updates/'))throw new Error('The resource URL is not trusted.');
-    if(!Capacitor.isNativePlatform()||!Capacitor.isPluginAvailable('BundleUpdater'))throw new Error('The native resource installer is not available in this build.');
-    const status=await BundleUpdater.getStatus();
-    if(status.version&&status.version!=='builtin'&&status.serverPath&&status.serverPath!=='public'){ $('#progress-label').textContent='Resources already installed · opening game…';location.reload();return; }
-    log('MANIFEST','Found resource bundle v'+manifest.version);
-    const listener=await BundleUpdater.addListener('downloadProgress',event=>{const pct=Number(event.percent);const fill=$('#progress-fill');if(pct>=0){fill.style.width=Math.min(100,pct)+'%';}const mb=n=>(Number(n||0)/1048576).toFixed(1)+' MB';const line=event.phase==='downloading'?(pct>=0?Math.round(pct)+'% · ':'')+mb(event.downloadedBytes)+(event.totalBytes>0?' / '+mb(event.totalBytes):' downloaded'):event.phase==='verifying'?'Verifying SHA-256 checksum…':event.phase==='installing'?'Installing game resources…':'Connecting to resource server…';$('#progress-label').textContent=line;log(event.phase?.toUpperCase()||'DOWNLOAD',line);});
-    try{await BundleUpdater.install({url:manifest.url,version:manifest.version,sha256:manifest.sha256});}
-    finally{await listener.remove();}
-    $('#progress-fill').style.width='100%';$('#progress-label').textContent='Installed · launching game…';log('SUCCESS','Resource bundle installed; restarting into game');setTimeout(()=>location.reload(),500);
-  }catch(error){showError(error);}
-  finally{$('#retry-download').disabled=false;$('#error-retry').disabled=false;if(!$('#error-panel').classList.contains('hidden'))$('#retry-download').textContent='RETRY DOWNLOAD';}
+function showError(error) {
+  $('#error-panel').classList.remove('hidden');
+  $('#error-message').textContent = error?.message || String(error);
+  $('#download-title').textContent = 'Download paused';
+  $('#download-message').textContent = 'The game was not launched because its files were not fully installed. Your next attempt can safely retry the download.';
+  $('#progress-label').textContent = 'Installation stopped';
+  log('ERROR', error?.message || String(error));
 }
-$('#retry-download').addEventListener('click',downloadResources);
-$('#error-retry').addEventListener('click',downloadResources);
-$('#edit-profile').addEventListener('click',()=>{$('#download-step').classList.add('hidden');$('#profile-step').classList.remove('hidden');});
-$('#copy-logs').addEventListener('click',()=>navigator.clipboard?.writeText(logs.map(x=>'['+x.time+'] '+x.level+' '+x.message).join('\n')));
-$('#export-logs').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([logs.map(x=>'['+x.time+'] '+x.level+' '+x.message).join('\n')],{type:'text/plain'}));a.download='techy-clicker-launcher.log';a.click();URL.revokeObjectURL(a.href);});
-try{const info=await BundleUpdater.getAppInfo();debug=debug||info.channel==='debug';if(info.channel==='debug')localStorage.setItem(DEBUG_KEY,'true');}catch{}
-if(debug)$('#debug-panel').classList.remove('hidden');
-log('BOOT','Minimal Android launcher initialized');
-await setupProfile();
-if(profile?.setupComplete){log('PROFILE','Loaded saved profile '+profile.displayName);}
+function showProgress() {
+  $('#confirm-step').classList.add('hidden');
+  $('#download-step').classList.remove('hidden');
+  $('#error-panel').classList.add('hidden');
+}
+async function loadManifest() {
+  if (!navigator.onLine) throw new Error('No internet connection. Connect to Wi-Fi or mobile data and retry.');
+  const response = await fetch(MANIFEST_URL, { cache: 'no-store', headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new Error('Update manifest returned HTTP ' + response.status);
+  const data = await response.json();
+  if (data.enabled !== true || !data.version || !data.url || !/^[a-f0-9]{64}$/i.test(data.sha256 || '')) {
+    throw new Error('The published game bundle is not ready or its manifest is invalid.');
+  }
+  const url = new URL(data.url);
+  if (url.protocol !== 'https:' || url.hostname !== 'ne0gl1tch20.github.io' || !url.pathname.startsWith('/techy-clicker/updates/')) {
+    throw new Error('The game resource URL is not trusted.');
+  }
+  return data;
+}
+async function prepareDownload() {
+  const button = $('#confirm-download');
+  button.disabled = true;
+  button.textContent = 'CHECKING DOWNLOAD';
+  $('#connection-status').textContent = 'Checking the latest game bundle…';
+  try {
+    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
+      throw new Error('The native game installer is unavailable in this build.');
+    }
+    const status = await BundleUpdater.getStatus();
+    if (status.version && status.version !== 'builtin' && status.serverPath && status.serverPath !== 'public') {
+      log('BOOT', 'A game bundle is already installed; opening it.');
+      $('#connection-status').textContent = 'Game already installed. Opening…';
+      location.reload();
+      return;
+    }
+    manifest = await loadManifest();
+    const bytes = Number(manifest.sizeBytes || manifest.size || manifest.archiveSize) || 0;
+    $('#estimated-size').textContent = bytes ? formatBytes(bytes) : 'Size unavailable';
+    $('#estimate-detail').textContent = 'Game bundle v' + manifest.version + ' · size may vary slightly';
+    $('#connection-status').textContent = 'Ready. Confirm to download and install the game.';
+    button.disabled = false;
+    button.textContent = 'CONFIRM AND DOWNLOAD';
+    log('MANIFEST', 'Bundle v' + manifest.version + ' · estimated ' + (bytes ? formatBytes(bytes) : 'unknown size'));
+  } catch (error) {
+    $('#estimated-size').textContent = 'Unavailable';
+    $('#estimate-detail').textContent = 'Could not check the game bundle';
+    $('#connection-status').textContent = error.message || String(error);
+    button.disabled = false;
+    button.textContent = 'RETRY CHECK';
+    button.onclick = prepareDownload;
+    log('ERROR', error.message || String(error));
+  }
+}
+async function downloadResources() {
+  if (!manifest) { await prepareDownload(); return; }
+  showProgress();
+  $('#error-panel').classList.add('hidden');
+  $('#download-title').textContent = 'Downloading game';
+  $('#download-message').textContent = 'Your game files are being downloaded, verified and installed. Keep Techy Clicker open.';
+  $('#status-steps').replaceChildren();
+  $('#progress-fill').style.width = '0%';
+  $('#progress-percent').textContent = '0%';
+  $('#progress-label').textContent = 'Starting download…';
+  $('#downloaded-size').textContent = '0 MB';
+  $('#total-size').textContent = formatBytes(manifest.sizeBytes || manifest.size || manifest.archiveSize);
+  $('#download-speed').textContent = '—';
+  $('#confirm-download').disabled = true;
+  const statusRows = new Map();
+  let listener;
+  try {
+    addStatus('Manifest checked', 'Bundle v' + manifest.version + ' · SHA-256 available');
+    statusRows.set('connecting', addStatus('Connecting', 'Contacting the game resource server', 'active'));
+    listener = await BundleUpdater.addListener('downloadProgress', event => {
+      const phase = event.phase || 'downloading';
+      const percent = Number(event.percent);
+      const downloaded = Number(event.downloadedBytes) || 0;
+      const total = Number(event.totalBytes) || Number(manifest.sizeBytes || manifest.size || 0);
+      if (percent >= 0) {
+        $('#progress-fill').style.width = Math.min(100, percent) + '%';
+        $('#progress-percent').textContent = Math.round(percent) + '%';
+      }
+      $('#downloaded-size').textContent = formatBytes(downloaded);
+      if (total > 0) $('#total-size').textContent = formatBytes(total);
+      $('#download-speed').textContent = event.bytesPerSecond > 0 ? formatBytes(event.bytesPerSecond) + '/s' : '—';
+      const labels = {
+        connecting: ['Connecting', 'Connected to the resource server'],
+        downloading: ['Downloading', formatBytes(downloaded) + (total > 0 ? ' of ' + formatBytes(total) : ' downloaded')],
+        verifying: ['Verifying', 'Checking the SHA-256 checksum'],
+        installing: ['Installing', 'Extracting and activating game resources']
+      };
+      const [title, detail] = labels[phase] || ['Working', phase];
+      $('#progress-label').textContent = detail;
+      if (statusRows.has(phase)) {
+        const row = statusRows.get(phase);
+        row.classList.remove('active');
+        row.classList.add('done');
+        row.querySelector('.status-mark').textContent = '✓';
+      }
+      if (!statusRows.has(phase) || phase === 'downloading') {
+        const row = addStatus(title, detail, phase === 'downloading' ? 'active' : 'done');
+        if (phase !== 'downloading') statusRows.set(phase, row);
+      } else {
+        const row = statusRows.get(phase);
+        row.querySelector('small').textContent = detail;
+      }
+      if (phase === 'downloading') statusRows.set('downloading', $('#status-steps').lastElementChild);
+      log(phase.toUpperCase(), detail + (event.bytesPerSecond > 0 ? ' · ' + formatBytes(event.bytesPerSecond) + '/s' : ''));
+    });
+    await BundleUpdater.install({ url: manifest.url, version: manifest.version, sha256: manifest.sha256 });
+    $('#progress-fill').style.width = '100%';
+    $('#progress-percent').textContent = '100%';
+    $('#progress-label').textContent = 'Installed successfully';
+    addStatus('Ready to play', 'Launching the full game. Profile setup happens inside the game.', 'done');
+    $('#download-title').textContent = 'Game installed';
+    $('#download-message').textContent = 'Opening the full game. You will create your player profile and choose a save slot next.';
+    log('SUCCESS', 'Game bundle installed; handing off to main HTML');
+    setTimeout(() => location.reload(), 650);
+  } catch (error) {
+    showError(error);
+  } finally {
+    try { await listener?.remove(); } catch {}
+    $('#confirm-download').disabled = false;
+  }
+}
+$('#confirm-download').addEventListener('click', () => {
+  if (!manifest) { prepareDownload(); return; }
+  $('#confirm-download').onclick = null;
+  downloadResources();
+});
+$('#error-retry').addEventListener('click', downloadResources);
+$('#copy-logs').addEventListener('click', () => navigator.clipboard?.writeText(logs.map(x => '[' + x.time + '] ' + x.level + ' ' + x.message).join('\n')));
+$('#export-logs').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([logs.map(x => '[' + x.time + '] ' + x.level + ' ' + x.message).join('\n')], { type: 'text/plain' }));
+  a.download = 'techy-clicker-bootstrap.log';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+try {
+  const info = await BundleUpdater.getAppInfo();
+  debug = debug || info.channel === 'debug';
+  if (info.channel === 'debug') localStorage.setItem(DEBUG_KEY, 'true');
+} catch {}
+if (debug) $('#debug-panel').classList.remove('hidden');
+log('BOOT', 'Minimal download-only bootstrap initialized');
+await prepareDownload();

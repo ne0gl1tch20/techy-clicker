@@ -35,7 +35,7 @@ export async function closeDatabase() {
   if (database) { database.close(); database = undefined; }
 }
 
-export async function listSaveSlots() {
+export async function listSaveSlots({ createDefault = true } = {}) {
   const database = await db();
   const keys = await database.getAllKeys('slots');
   const activeSlotId = await database.get('appMeta', 'activeSlotId') || 'slot-1';
@@ -44,9 +44,9 @@ export async function listSaveSlots() {
     const save = await database.get('slots', id);
     slots.push({ id, name: save?.slotName || (id === 'slot-1' ? 'Slot 1' : id), lastPlayed: save?.lastSeen || null, points: Number(save?.points) || 0, active: id === activeSlotId });
   }
-  if (!slots.length) {
+  if (!slots.length && createDefault) {
     await createSaveSlot('Slot 1', 'slot-1');
-    return listSaveSlots();
+    return listSaveSlots({ createDefault });
   }
   return slots;
 }

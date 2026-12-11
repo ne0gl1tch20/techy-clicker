@@ -1,4 +1,6 @@
-import { setActiveSaveSlot } from './database.js';\n\nconst STORAGE_KEY = 'techy-clicker-launcher-v1';
+import { setActiveSaveSlot } from './database.js';
+
+const STORAGE_KEY = 'techy-clicker-launcher-v1';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const debugEnabled = () => new URLSearchParams(location.search).get('debug') === '1' ||
@@ -21,7 +23,9 @@ export function getLauncherProfile() {
   catch { return null; }
 }
 
-export function isLauncherDebugEnabled() { return debugEnabled(); }\n\nexport function isInitialSetupComplete() {
+export function isLauncherDebugEnabled() { return debugEnabled(); }
+
+export function isInitialSetupComplete() {
   return Boolean(getLauncherProfile()?.setupComplete);
 }
 
@@ -39,7 +43,10 @@ export async function runFirstLaunchSetup() {
   let selectedBanner = 'aurora';
   let selectedSlot = 'slot-1';
   let id = accountId();
-  idLabel.textContent = id;\n  const previewName = $('#launcher-preview-name');\n  const previewAvatar = $('#launcher-preview-avatar');\n  nameInput.addEventListener('input', () => { previewName.textContent = nameInput.value.trim() || 'New Player'; });
+  idLabel.textContent = id;
+  const previewName = $('#launcher-preview-name');
+  const previewAvatar = $('#launcher-preview-avatar');
+  nameInput.addEventListener('input', () => { previewName.textContent = nameInput.value.trim() || 'New Player'; });
 
   const appendLog = event => {
     if (!debug || !logs) return;
@@ -55,7 +62,8 @@ export async function runFirstLaunchSetup() {
 
   form.querySelectorAll('[data-avatar]').forEach(button => button.addEventListener('click', () => {
     form.querySelectorAll('[data-avatar]').forEach(item => item.classList.toggle('selected', item === button));
-    selectedAvatar = button.dataset.avatar;\n    previewAvatar.textContent = selectedAvatar;
+    selectedAvatar = button.dataset.avatar;
+    previewAvatar.textContent = selectedAvatar;
   }));
   form.querySelectorAll('[data-banner]').forEach(button => button.addEventListener('click', () => {
     form.querySelectorAll('[data-banner]').forEach(item => item.classList.toggle('selected', item === button));

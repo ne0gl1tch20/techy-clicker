@@ -248,3 +248,18 @@ test('seasonal particles stay lightweight and My Profile leads the More menu', a
   assert.match(styles, /\.seasonal-particle\{[^}]*animation:seasonal-fall 22s linear infinite/);
   assert.doesNotMatch(styles, /\.seasonal-particle\{[^}]*filter:/);
 });
+
+
+test('More menu actions use distinct icons from each other and the main navigation', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const icons = await readFile(new URL('../src/ui/icons.js', import.meta.url), 'utf8');
+  const more = html.match(/<section class="more-screen hidden">([\\s\\S]*?)<\\/section>/)?.[1] || '';
+  const moreIcons = [...more.matchAll(/class="more-action-icon" data-icon="([^"]+)"/g)].map(match => match[1]);
+  const nav = html.match(/<nav class="bottom-nav"[\\s\\S]*?<\\/nav>/)?.[0] || '';
+  const navIcons = [...nav.matchAll(/data-icon="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(moreIcons.length, 7);
+  assert.equal(new Set(moreIcons).size, moreIcons.length);
+  assert.ok(moreIcons.every(name => !navIcons.includes(name)));
+  for (const name of moreIcons) assert.match(icons, new RegExp("'" + name + "':|\\\\"?" + name + "\\\"?:"));
+  for (const name of ['calendar-days','folder-archive','audio-lines','info','terminal','scale']) assert.ok(icons.includes(name));
+});

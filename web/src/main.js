@@ -5,7 +5,7 @@ const BundleUpdater = registerPlugin('BundleUpdater');
 const SharedAudio = registerPlugin('SharedAudio');
 import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
 import { DAILY_GEM_REWARDS, dailyGemReward } from './core/daily-rewards.js';
-import { loadSave, saveGame, loadSettings, saveSettings, resetDatabase, setActiveSaveSlot } from './core/database.js';
+import { loadSave, saveGame, loadSettings, saveSettings, resetDatabase, setActiveSaveSlot, closeDatabase } from './core/database.js';
 import { runFirstLaunchSetup, getLauncherProfile, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
 import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
@@ -820,6 +820,7 @@ function setupSettings() {
       try { localStorage.clear(); } catch {}
       try { sessionStorage.clear(); } catch {}
       try { const names = await caches.keys(); await Promise.all(names.map(name => caches.delete(name))); } catch {}
+      try { await closeDatabase(); } catch {}
       try { indexedDB.deleteDatabase('techy-clicker-local'); } catch {}
       location.reload();
     } catch (error) { button.disabled = false; button.textContent = 'FULL APP RESET'; alert('Reset could not finish: ' + error.message); }

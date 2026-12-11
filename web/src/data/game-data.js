@@ -38,4 +38,4 @@ export const DEFAULT_SAVE = {
   achievements: [], lastSeen: Date.now()
 };
 
-export const DEFAULT_SETTINGS = { reducedMotion: false, particles: true, haptics: true, compact: true };
+export const DEFAULT_SETTINGS = { reducedMotion: false, particles: true, haptics: true, compact: true, amoled: false };

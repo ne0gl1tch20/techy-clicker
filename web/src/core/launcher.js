@@ -21,7 +21,7 @@ export function getLauncherProfile() {
   catch { return null; }
 }
 
-export function isInitialSetupComplete() {
+export function isLauncherDebugEnabled() { return debugEnabled(); }\n\nexport function isInitialSetupComplete() {
   return Boolean(getLauncherProfile()?.setupComplete);
 }
 

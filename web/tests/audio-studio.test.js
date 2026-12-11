@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { parseEmbeddedTags } from '../src/core/extra-managers.js';
+
+const source = path => readFileSync(resolve(path), 'utf8');
+
+function id3Frame(id, value) {
+  const text = new TextEncoder().encode(value);
+  const payload = new Uint8Array(text.length + 1);
+  payload[0] = 3;
+  payload.set(text, 1);
+  const frame = new Uint8Array(10 + payload.length);
+  for (let i = 0; i < 4; i++) frame[i] = id.charCodeAt(i);
+  new DataView(frame.buffer).setUint32(4, payload.length);
+  frame.set(payload, 10);
+  return frame;
+}
+
+test('reads embedded ID3 title and artist tags from MP3 files', () => {
+  const frames = [id3Frame('TIT2', 'Night Drive'), id3Frame('TPE1', 'Example Artist'), id3Frame('TALB', 'After Hours')];
+  const size = frames.reduce((sum, frame) => sum + frame.length, 0);
+  const bytes = new Uint8Array(10 + size);
+  bytes.set([0x49, 0x44, 0x33, 3, 0, 0, (size >> 21) & 127, (size >> 14) & 127, (size >> 7) & 127, size & 127]);
+  let offset = 10;
+  for (const frame of frames) { bytes.set(frame, offset); offset += frame.length; }
+  assert.deepEqual(parseEmbeddedTags(bytes.buffer, 'fallback.mp3'), {
+    title: 'Night Drive', artist: 'Example Artist', album: 'After Hours'
+  });
+});
+
+test('falls back to the file name when embedded title metadata is absent', () => {
+  const result = parseEmbeddedTags(new Uint8Array(16).buffer, 'ambient-loop.ogg');
+  assert.equal(result.title, 'ambient-loop');
+  assert.equal(result.artist, '');
+});
+
+test('music library persists named playlists and uses Android audio focus', () => {
+  const database = source('src/core/database.js');
+  const manager = source('src/core/extra-managers.js');
+  const native = source('native/android/SharedAudioPlugin.java');
+  assert.match(database, /DB_VERSION = 5/);
+  assert.match(database, /musicPlaylists/);
+  assert.match(manager, /getMusicPlaylists/);
+  assert.match(manager, /music-playlist-create/);
+  assert.match(manager, /activePlaylistId/);
+  assert.match(manager, /requestAudioFocus/);
+  assert.match(manager, /audioFocusChanged/);
+  assert.match(manager, /resumeAfterFocus/);
+  assert.match(manager, /resumeAfterBackground/);
+  assert.match(native, /AudioManager\.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK/);
+  assert.match(native, /requestAudioFocus/);
+  assert.match(native, /abandonAudioFocus/);
+});

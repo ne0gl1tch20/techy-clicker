@@ -130,6 +130,9 @@ function renderGenerators(target, limit = Infinity) {
     const visual = art
       ? '<picture class="generator-art"><source type="image/svg+xml" srcset="'+vector+'"><img src="'+raster+'" alt="" loading="lazy" decoding="async"></picture>'
       : icon(item.icon,22);
+    if (target.id === 'home-generators') {
+      return '<article class="generator-card home-generator-card"><div class="generator-icon home-generator-icon">'+visual+'</div><div class="generator-copy home-generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' <i>·</i> +'+format(item.baseRate*state.prestigeMultiplier)+'/SEC</span></div><button class="buy-button home-generator-buy" data-buy="'+index+'" aria-label="Buy '+item.name+' for '+format(cost)+' Tech Points" '+(state.points<cost?'disabled':'')+'><b>'+icon('tech-points',14)+format(cost)+'</b><small>BUY</small></button></article>';
+    }
     return '<article class="generator-card"><div class="generator-icon">'+visual+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · +'+format(item.baseRate*state.prestigeMultiplier)+'/SEC</span></div><button class="buy-button" data-buy="'+index+'" '+(state.points<cost?'disabled':'')+'><b>'+format(cost)+'</b><small>BUY</small></button></article>';
   }).join('');
 }

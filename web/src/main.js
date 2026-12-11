@@ -226,7 +226,8 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}) {
       const mb = value => (value / 1048576).toFixed(2) + ' MB';
       const percent = Number(detail.percent);
       const pct = percent >= 0 ? Math.round(percent) + '%' : 'Downloading';
-      const line = detail.phase === 'downloading'
+      const line = detail.phase === 'connecting' ? 'Connecting to update server…'
+        : detail.phase === 'downloading'
         ? pct + ' · ' + mb(downloaded) + (total > 0 ? ' / ' + mb(total) : ' downloaded') + ' · ' + (speed / 1048576).toFixed(2) + ' MB/s'
         : detail.phase === 'verifying' ? 'Download complete · Verifying files…'
         : 'Installing update…';
@@ -244,7 +245,10 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}) {
     location.reload();
     return true;
   } catch (error) {
-    progress('Update check failed · ' + (error.message || String(error)));
+    const message = error.message || String(error);
+    updateResourceProgress('failed', 0, 'Download did not finish · ' + message);
+    $('#resource-update-close')?.classList.remove('hidden');
+    progress('Update check failed · ' + message);
     console.warn('Android bundle update failed.', error);
     if (showFeedback) toast('Update failed. Your current game is safe.');
     return false;
@@ -275,6 +279,7 @@ function updateResourceProgress(phase, percent, detail) {
   const spinner = $('#resource-update-spinner');
   const labels = {
     waiting: 'UPDATE AVAILABLE',
+    connecting: 'CONNECTING',
     downloading: 'DOWNLOADING',
     verifying: 'VERIFYING FILES',
     installing: 'INSTALLING',
@@ -282,7 +287,7 @@ function updateResourceProgress(phase, percent, detail) {
     failed: 'UPDATE FAILED'
   };
   if (label) label.textContent = labels[phase] || 'CHECKING UPDATE';
-  const busy = ['downloading', 'verifying', 'installing'].includes(phase);
+  const busy = ['connecting', 'downloading', 'verifying', 'installing'].includes(phase);
   live?.classList.toggle('hidden', !busy);
   spinner?.classList.toggle('hidden', !busy);
   if (status) status.textContent = detail;
@@ -325,8 +330,8 @@ function showResourceUpdateDialog(manifest, progress) {
     const accept = () => {
       download.disabled = true; later.disabled = true;
       download.classList.add('hidden'); later.classList.add('hidden');
-      updateResourceProgress('downloading', -1, 'Starting download…');
-      progress('Downloading update v' + manifest.version + '…');
+      updateResourceProgress('connecting', -1, 'Connecting to update server…');
+      progress('Connecting to download server for v' + manifest.version + '…');
       finish(true);
     };
     const decline = () => finish(false);

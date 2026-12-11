@@ -2,7 +2,7 @@ name: Web Play publish
 
 on:
   push:
-    branches: [main, capacitor/pixijs-foundation]
+    branches: [main, capacitor/pixijs-foundation, feature/android-ota-signed-updates]
     paths:
       - 'web/**'
       - '.github/workflows/web-play-publish.yml'

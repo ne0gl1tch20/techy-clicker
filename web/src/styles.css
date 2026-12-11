@@ -336,3 +336,5 @@ button:focus-visible, input:focus-visible {
 .music-playlist-tools button{padding:8px 9px;font-size:8px}
 .music-track-meta small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:380px){.music-playlist-tools{grid-template-columns:1fr 1fr 1fr}.music-playlist-tools select{grid-column:1/-1}.music-playlist-tools button{min-height:36px}}
+
+.music-library-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin-top:11px}.music-library-add select{min-width:0;width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);color:var(--text);font:10px 'DM Mono',monospace}.music-library-add button{padding:9px 12px;font-size:9px}

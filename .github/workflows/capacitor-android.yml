@@ -79,6 +79,12 @@ jobs:
         working-directory: web
         run: npx cap sync android
 
+      - name: Verify APK metadata was copied into native assets
+        working-directory: web
+        run: |
+          test -f android/app/src/main/assets/public/build-meta.json
+          node -e "const m=require('./android/app/src/main/assets/public/build-meta.json'); if (!m.commit || !m.buildNumber) process.exit(1); console.log('PASS: APK assets include commit', m.commit, 'and build', m.buildNumber)"
+
       - name: Run custom bundle updater tests
         working-directory: web
         run: npm run test:android-updater

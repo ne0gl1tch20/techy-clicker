@@ -1,34 +1,6 @@
 name: Capacitor Android APK
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "web/native/android/**"
-      - "web/capacitor.config.*"
-      - "web/package.json"
-      - "web/package-lock.json"
-      - "web/index.html"
-      - "web/bootstrap/**"
-      - "web/src/**"
-      - "web/tests/**"
-      - "web/scripts/install-native-updater.mjs"
-      - "web/scripts/configure-debug-signing.mjs"
-      - "web/index.html"
-      - "web/bootstrap/**"
-      - "web/src/**"
-      - "web/tests/**"
-      - ".github/workflows/capacitor-android.yml"
-  pull_request:
-    paths:
-      - "web/native/android/**"
-      - "web/capacitor.config.*"
-      - "web/package.json"
-      - "web/package-lock.json"
-      - "web/scripts/install-native-updater.mjs"
-      - "web/scripts/configure-debug-signing.mjs"
-      - ".github/workflows/capacitor-android.yml"
   workflow_dispatch:
 
 permissions:
@@ -141,6 +113,7 @@ jobs:
           else
             gh release create debug-latest "$RELEASE_APK" --title "Techy Clicker Debug · latest" --notes "Debug channel APK for app version v${VERSION}." --prerelease --target "$GITHUB_SHA"
           fi
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:

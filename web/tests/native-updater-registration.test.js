@@ -69,5 +69,17 @@ if (apkPath) {
     ).join('');
     assert.ok(dexText.includes('ee/forgr/capacitor_updater/CapacitorUpdaterPlugin'),
       'Capgo CapacitorUpdaterPlugin was not found in compiled DEX');
+
+    const packagedRegistry = execFileSync('unzip', ['-p', apk, 'assets/capacitor.plugins.json'], { encoding: 'utf8' });
+    const plugins = JSON.parse(packagedRegistry);
+    assert.equal(plugins.filter(plugin =>
+      plugin.pkg === '@capgo/capacitor-updater' &&
+      plugin.classpath === 'ee.forgr.capacitor_updater.CapacitorUpdaterPlugin'
+    ).length, 1, 'Packaged APK registry must contain exactly one Capgo updater entry');
+
+    const packagedConfig = JSON.parse(execFileSync('unzip', ['-p', apk, 'assets/capacitor.config.json'], { encoding: 'utf8' }));
+    assert.equal(packagedConfig.appId, 'com.ne0gl1tch.techyclicker');
+    assert.equal(packagedConfig.plugins?.CapacitorUpdater?.appId, 'techy-clicker',
+      'Packaged Capacitor config must include the updater app ID');
   });
 }

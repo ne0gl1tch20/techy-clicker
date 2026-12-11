@@ -1,6 +1,6 @@
 import { Application, Assets, Container, Graphics, Sprite } from 'pixi.js';
-import { Capacitor } from '@capacitor/core';
-import { CapacitorUpdater } from '@capgo/capacitor-updater';
+import { Capacitor, registerPlugin } from '@capacitor/core';
+const BundleUpdater = registerPlugin('BundleUpdater');
 import { GENERATORS, CORE_UPGRADES, ACHIEVEMENTS } from './data/game-data.js';
 import { loadSave, saveGame, loadSettings, saveSettings, resetDatabase } from './core/database.js';
 import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
@@ -19,8 +19,7 @@ const BUILD_INFO = {
   database: 2
 };
 let webRegistration = null;
-let nativeUpdateCheck = null;
-let nativeUpdateQueuedVersion = '';
+
 const devLogs = [];
 let saveQueue = Promise.resolve();
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, lastFrame = performance.now(), toastTimer;
@@ -164,6 +163,50 @@ function setDeveloperValue(id, value) {
   if (node) node.textContent = String(value ?? 'Unavailable');
 }
 
+async function checkBundleUpdate(showFeedback = false) {
+  if (!Capacitor.isNativePlatform()) return false;
+  if (!Capacitor.isPluginAvailable('BundleUpdater')) {
+    console.warn('Custom BundleUpdater native plugin is unavailable.');
+    if (showFeedback) toast('Built-in updater is unavailable in this APK');
+    return false;
+  }
+  if (!navigator.onLine) {
+    if (showFeedback) toast('Connect to the internet to check updates');
+    return false;
+  }
+  try {
+    const response = await fetch('https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json', {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    });
+    if (!response.ok) throw new Error('Update manifest returned HTTP ' + response.status);
+    const manifest = await response.json();
+    if (manifest.enabled !== true) {
+      if (showFeedback) toast('No update is currently published');
+      return false;
+    }
+    if (!manifest.version || !manifest.url || !/^[a-f0-9]{64}$/i.test(manifest.sha256 || '')) {
+      throw new Error('Update manifest is missing version, URL or SHA-256 checksum.');
+    }
+    const bundleUrl = new URL(manifest.url);
+    if (bundleUrl.protocol !== 'https:' || bundleUrl.hostname !== 'ne0gl1tch20.github.io' ||
+        !bundleUrl.pathname.startsWith('/techy-clicker/updates/')) {
+      throw new Error('Update archive is outside the trusted GitHub Pages location.');
+    }
+    const status = await BundleUpdater.getStatus();
+    if (compareVersions(manifest.version, status.version) <= 0) {
+      if (showFeedback) toast('You already have the latest game build');
+      return false;
+    }
+    await BundleUpdater.install({ url: manifest.url, version: manifest.version, sha256: manifest.sha256 });
+    if (showFeedback) toast('Update installed. Reloading the game…');
+    return true;
+  } catch (error) {
+    console.warn('Android bundle update failed.', error);
+    if (showFeedback) toast('Update failed. Your current game is safe.');
+    return false;
+  }
+}
 function compareVersions(left, right) {
   const a = String(left || '0.0.0').split(/[.+-]/).slice(0, 3).map(Number);
   const b = String(right || '0.0.0').split(/[.+-]/).slice(0, 3).map(Number);
@@ -173,77 +216,16 @@ function compareVersions(left, right) {
   }
   return 0;
 }
-async function checkNativeUpdate(showFeedback = false) {
-  if (!Capacitor.isNativePlatform()) return false;
-  if (!Capacitor.isPluginAvailable('CapacitorUpdater')) {
-    console.warn('CapacitorUpdater native plugin is unavailable. Native OTA checks are paused until the Android bridge registers it.');
-    if (showFeedback) toast('Native updater is unavailable in this APK');
-    return false;
-  }
-  if (!navigator.onLine) {
-    if (showFeedback) toast('Connect to the internet to check updates');
-    return false;
-  }
-  if (nativeUpdateCheck) return nativeUpdateCheck;
-  nativeUpdateCheck = (async () => {
-    const manifestUrl = 'https://ne0gl1tch20.github.io/techy-clicker/ota/manifest.json';
-    const response = await fetch(manifestUrl, { cache: 'no-store' });
-    if (!response.ok) throw new Error(`Update manifest returned HTTP ${response.status}`);
-    const manifest = await response.json();
-    if (manifest.enabled !== true) {
-      if (showFeedback) toast('No Android update is published');
-      return false;
-    }
-    if (!manifest.version || !manifest.url || !manifest.checksum || !manifest.sessionKey) {
-      throw new Error('Update manifest is incomplete');
-    }
-    const bundleUrl = new URL(manifest.url);
-    if (bundleUrl.protocol !== 'https:' || bundleUrl.hostname !== 'ne0gl1tch20.github.io' || !bundleUrl.pathname.startsWith('/techy-clicker/ota/')) {
-      throw new Error('Update bundle URL is outside the trusted GitHub Pages location');
-    }
-    if (nativeUpdateQueuedVersion === manifest.version) return false;
-    const current = await CapacitorUpdater.current();
-    const activeVersion = current?.bundle?.version && current.bundle.version !== 'builtin'
-      ? current.bundle.version
-      : (await CapacitorUpdater.getBuiltinVersion())?.version || BUILD_INFO.app;
-    if (compareVersions(manifest.version, activeVersion) <= 0) {
-      if (showFeedback) toast('You already have the latest app bundle');
-      return false;
-    }
-    const downloaded = await CapacitorUpdater.download({
-      url: manifest.url,
-      version: manifest.version,
-      checksum: manifest.checksum,
-      sessionKey: manifest.sessionKey
-    });
-    await CapacitorUpdater.next({ id: downloaded.id });
-    nativeUpdateQueuedVersion = manifest.version;
-    await refreshWebCacheStatus();
-    if (showFeedback) toast('Update downloaded. Close and reopen the app to apply.');
-    return true;
-  })().catch(error => {
-    console.warn('Android live update check failed.', error);
-    if (showFeedback) toast('Update check failed. Your current game is safe.');
-    return false;
-  }).finally(() => { nativeUpdateCheck = null; });
-  return nativeUpdateCheck;
-}
 async function setupNativeUpdates() {
   if (!Capacitor.isNativePlatform()) return;
-  if (!Capacitor.isPluginAvailable('CapacitorUpdater')) {
-    const nativePluginHeaders = (window.Capacitor?.PluginHeaders || []).map(plugin => plugin.name);
-    console.warn(
-      'Native OTA is disabled for this launch because CapacitorUpdater is not registered.',
-      { platform: Capacitor.getPlatform(), nativePluginHeaders }
-    );
+  if (!Capacitor.isPluginAvailable('BundleUpdater')) {
+    console.warn('Custom BundleUpdater plugin is not registered in this Android build.');
     return;
   }
-  console.info('OTA_RUNTIME_SMOKE: CapacitorUpdater registered', {
-    platform: Capacitor.getPlatform(),
-    pluginHeaders: (window.Capacitor?.PluginHeaders || []).map(plugin => plugin.name)
-  });
-  const check = () => { if (navigator.onLine) checkNativeUpdate(false); };
-  await checkNativeUpdate(false);
+  try { await BundleUpdater.markReady(); }
+  catch (error) { console.warn('Could not confirm the active web bundle.', error); }
+  const check = () => { if (navigator.onLine) checkBundleUpdate(false); };
+  await checkBundleUpdate(false);
   window.addEventListener('focus', check);
   window.addEventListener('online', check);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
@@ -254,14 +236,14 @@ async function refreshWebCacheStatus() {
   const node = $('#dev-cache-status');
   if (!node) return;
   if (Capacitor.isNativePlatform()) {
-    if (!Capacitor.isPluginAvailable('CapacitorUpdater')) {
-      node.textContent = 'Android · native updater not registered';
+    if (!Capacitor.isPluginAvailable('BundleUpdater')) {
+      node.textContent = 'Android · custom updater not registered';
       return;
     }
     try {
-      const bundle = await CapacitorUpdater.current();
-      node.textContent = `Android · ${bundle?.bundle?.version || 'built-in'}`;
-    } catch { node.textContent = 'Android · updater unavailable'; }
+      const status = await BundleUpdater.getStatus();
+      node.textContent = 'Android · ' + (status.version || 'bundled') + (status.rollbackAvailable ? ' · rollback available' : '');
+    } catch { node.textContent = 'Android · bundle status unavailable'; }
     return;
   }
   if (!('serviceWorker' in navigator)) { node.textContent = 'Service worker unsupported'; return; }
@@ -287,7 +269,7 @@ async function setupWebPlaySync() {
     await refreshWebCacheStatus();
     renderDeveloperLogs();
     $('#check-web-update')?.addEventListener('click', async () => {
-      if (Capacitor.isNativePlatform()) { await checkNativeUpdate(true); return; }
+      if (Capacitor.isNativePlatform()) { await checkBundleUpdate(true); await refreshWebCacheStatus(); return; }
       if (!webRegistration) { toast('Web update service is not active'); return; }
       try { await webRegistration.update(); await refreshWebCacheStatus(); toast('Checked GitHub Pages for updates'); }
       catch { toast('Could not check for a web update'); }
@@ -417,9 +399,9 @@ async function boot() {
   recalculateRate(state);
   const offline=applyOfflineProgress(state);
   if(offline.earned>0)toast('Welcome back · +'+format(offline.earned)+' offline TP');
-  if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('CapacitorUpdater')) {
-    try { await CapacitorUpdater.notifyAppReady(); }
-    catch (error) { console.warn('Could not confirm the current app bundle is ready.', error); }
+  if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')) {
+    try { await BundleUpdater.markReady(); }
+    catch (error) { console.warn('Could not confirm the current web bundle is ready.', error); }
   }
   await setupStage();render();bindActions();setupSettings();
   await setupWebPlaySync();

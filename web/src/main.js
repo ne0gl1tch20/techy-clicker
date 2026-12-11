@@ -9,7 +9,7 @@ import './styles.css';
 
 const $ = selector => document.querySelector(selector);
 const BUILD_INFO = {
-  app: '0.2.0',
+  app: import.meta.env.VITE_APP_VERSION || '0.2.0',
   channel: import.meta.env.VITE_BUILD_CHANNEL || (import.meta.env.DEV ? 'debug' : 'web'),
   id: import.meta.env.VITE_BUILD_ID || 'local',
   commit: import.meta.env.VITE_COMMIT_SHA || 'local',

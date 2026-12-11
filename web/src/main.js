@@ -80,10 +80,25 @@ async function persist() {
     toast('Could not save locally');
   }
 }
+const GENERATOR_ART = {
+  'auto-tapper': 'satellite',
+  'mini-server': 'storage-module',
+  'cloud-cluster': 'satellite',
+  'data-center': 'storage-module',
+  'quantum-core': 'reactor',
+  'ai-factory': 'solar-array'
+};
 function renderGenerators(target, limit = Infinity) {
   target.innerHTML = GENERATORS.slice(0, limit).map((item, index) => {
     const owned = state.generatorCounts[index] || 0, cost = generatorCost(index, owned, state);
-    return '<article class="generator-card"><div class="generator-icon">'+icon(item.icon,22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · +'+format(item.baseRate*state.prestigeMultiplier)+'/SEC</span></div><button class="buy-button" data-buy="'+index+'" '+(state.points<cost?'disabled':'')+'><b>'+format(cost)+'</b><small>BUY</small></button></article>';
+    const art = GENERATOR_ART[item.id];
+    const base = import.meta.env.BASE_URL;
+    const vector = base + 'resources/ui/' + art + '.svg';
+    const raster = base + 'resources/assets/' + art + '.png';
+    const visual = art
+      ? '<picture class="generator-art"><source type="image/svg+xml" srcset="'+vector+'"><img src="'+raster+'" alt="" loading="lazy" decoding="async"></picture>'
+      : icon(item.icon,22);
+    return '<article class="generator-card"><div class="generator-icon">'+visual+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · +'+format(item.baseRate*state.prestigeMultiplier)+'/SEC</span></div><button class="buy-button" data-buy="'+index+'" '+(state.points<cost?'disabled':'')+'><b>'+format(cost)+'</b><small>BUY</small></button></article>';
   }).join('');
 }
 function renderGemShop() {

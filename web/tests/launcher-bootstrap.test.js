@@ -129,3 +129,14 @@ test('main HTML profile is persisted natively and restored before game setup', a
   assert.match(native, /putString\("launcherProfile"/);
   assert.match(native, /getString\("launcherProfile"/);
 });
+
+test('core game controls initialize before optional services and graphics', () => {
+  const boot = main.slice(main.indexOf('async function boot()'), main.indexOf('\nboot().catch'));
+  assert.ok(boot.indexOf('bindActions();') < boot.indexOf('setupExtraManagers({ persist, setPage })'));
+  assert.ok(boot.indexOf("$('#open-developer')") < boot.indexOf('setupExtraManagers({ persist, setPage })'));
+  assert.match(boot, /setupStage\(\)\.catch/);
+  assert.match(boot, /setupWebPlaySync\(\)\.catch/);
+  assert.match(boot, /setupExtraManagers\(\{ persist, setPage \}\)\.catch/);
+  assert.doesNotMatch(boot, /await setupStage\(\)|await setupWebPlaySync\(\)|await setupExtraManagers\(/);
+  assert.match(boot, /setInterval\(\(\) => \{/);
+});

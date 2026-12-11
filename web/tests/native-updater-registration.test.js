@@ -23,6 +23,9 @@ test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
   assert.match(sharedAudio, /AudioFocusRequest\.Builder/);
   assert.match(sharedAudio, /requestAudioFocus\(PluginCall call\)/);
   assert.match(sharedAudio, /abandonAudioFocus\(PluginCall call\)/);
+  assert.match(sharedAudio, /getLauncherProfile\(PluginCall call\)/);
+  assert.match(sharedAudio, /setLauncherProfile\(PluginCall call\)/);
+  assert.match(sharedAudio, /putString\("launcherProfile"/);
   assert.match(sharedAudio, /notifyListeners\("audioFocusChanged"/);
   assert.match(sharedAudio, /AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK/);
   assert.match(nativeInstaller, /android.intent.action.SEND_MULTIPLE/);

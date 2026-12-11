@@ -25,6 +25,7 @@ let focusListener = null;
 let resumeAfterFocus = false;
 let resumeAfterBackground = false;
 let focusReady = false;
+let shuffleOrder = [];
 let setupDone = false;
 
 function safeText(value) { return String(value ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -134,7 +135,7 @@ export function parseEmbeddedTags(buffer, fileName = '') {
     }
   }
   // MP4/M4A metadata atoms: decode the common ©nam, ©ART and ©alb data fields.
-  if (bytes.length > 16 && String.fromCharCode(...bytes.slice(4,8)) === 'ftyp') {
+  if (bytes.length > 16 && (String.fromCharCode(...bytes.slice(4,8)) === 'ftyp' || /\.m4a$/i.test(fileName))) {
     const atomBytes = { title:[0xA9,0x6e,0x61,0x6d], artist:[0xA9,0x41,0x52,0x54], album:[0xA9,0x61,0x6c,0x62] };
     for (const [key, signature] of Object.entries(atomBytes)) {
       for (let i=0; i<=bytes.length-4; i++) {
@@ -151,12 +152,21 @@ export function parseEmbeddedTags(buffer, fileName = '') {
       }
     }
   }
-  const base = String(fileName).replace(/\\.[^.]+$/,'');
+  const base = String(fileName).replace(/\.[^.]+$/, '');
   return { title: clean(result.title) || base, artist: clean(result.artist), album: clean(result.album) };
 }
 async function readTrackMetadata(file) {
-  try { return parseEmbeddedTags(await file.arrayBuffer(), file.name); }
-  catch { return { title: String(file.name || 'Untitled').replace(/\\.[^.]+$/,''), artist: '', album: '' }; }
+  const fallback = { title: String(file.name || 'Untitled').replace(/\.[^.]+$/, ''), artist: '', album: '' };
+  try {
+    const head = await file.slice(0, Math.min(file.size, 2 * 1024 * 1024)).arrayBuffer();
+    let metadata = parseEmbeddedTags(head, file.name);
+    if ((!metadata.artist || metadata.title === fallback.title) && file.size > 2 * 1024 * 1024) {
+      const tail = await file.slice(Math.max(0, file.size - 2 * 1024 * 1024)).arrayBuffer();
+      const tailMetadata = parseEmbeddedTags(tail, file.name);
+      metadata = { title: metadata.title !== fallback.title ? metadata.title : tailMetadata.title, artist: metadata.artist || tailMetadata.artist, album: metadata.album || tailMetadata.album };
+    }
+    return metadata;
+  } catch { return fallback; }
 }
 async function setupAudioFocus() {
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) return;
@@ -243,12 +253,29 @@ async function playTrack(id, resume = false) {
   }, 170);
 }
 async function nextTrack() {
-  if (!tracks.length) return;
-  const queue = playlistTracks(); if (!queue.length) return;
-  const index = queue.findIndex(track => track.id === activeTrackId);
+  const queue = playlistTracks();
+  if (!queue.length) { audio.pause(); await releaseMusicFocus(); return; }
   if (repeatMode === 'one') { audio.currentTime = 0; audio.play(); return; }
-  if (index === queue.length - 1 && repeatMode === 'off' && !shuffle) { audio.pause(); await releaseMusicFocus(); return; }
-  const next = shuffle ? queue.filter(track => track.id !== activeTrackId)[Math.floor(Math.random() * Math.max(1, queue.length - 1))] : queue[index < 0 ? 0 : (index + 1) % queue.length];
+  let next = null;
+  if (shuffle) {
+    const ids = queue.map(track => track.id);
+    if (shuffleOrder.length !== ids.length || ids.some(id => !shuffleOrder.includes(id))) {
+      shuffleOrder = [...ids].sort(() => Math.random() - 0.5);
+    }
+    const currentIndex = shuffleOrder.indexOf(activeTrackId);
+    if (currentIndex >= shuffleOrder.length - 1) {
+      if (repeatMode === 'off') { audio.pause(); await releaseMusicFocus(); return; }
+      shuffleOrder = [...ids].filter(id => id !== activeTrackId).sort(() => Math.random() - 0.5);
+      if (!shuffleOrder.length) shuffleOrder = ids;
+      next = queue.find(track => track.id === shuffleOrder[0]);
+    } else {
+      next = queue.find(track => track.id === shuffleOrder[currentIndex < 0 ? 0 : currentIndex + 1]);
+    }
+  } else {
+    const index = queue.findIndex(track => track.id === activeTrackId);
+    if (index === queue.length - 1 && repeatMode === 'off') { audio.pause(); await releaseMusicFocus(); return; }
+    next = queue[index < 0 ? 0 : (index + 1) % queue.length];
+  }
   if (next) playTrack(next.id);
 }
 function downloadText(name, content) {

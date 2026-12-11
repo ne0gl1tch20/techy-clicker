@@ -121,13 +121,17 @@ public class BundleUpdaterPlugin extends Plugin {
                         .remove(PREVIOUS_PATH).remove(PREVIOUS_VERSION).remove("installAttempts").commit();
                     persistServerPath(previous);
                     getBridge().setServerBasePath(previous);
-                    call.resolve(new JSObject().put("rolledBack", true));
+                    JSObject result = new JSObject();
+                    result.put("rolledBack", true);
+                    call.resolve(result);
                     return;
                 }
             }
             prefs.edit().putInt("installAttempts", attempts).commit();
         }
-        call.resolve(new JSObject().put("rolledBack", false));
+        JSObject result = new JSObject();
+        result.put("rolledBack", false);
+        call.resolve(result);
     }
 
     @PluginMethod

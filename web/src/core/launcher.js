@@ -94,6 +94,7 @@ export async function runFirstLaunchSetup() {
       try { await setActiveSaveSlot(selectedSlot); }
       catch (error) { log('ERROR', 'Could not initialize save slot: ' + error.message); return; }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+      localStorage.setItem('techy-clicker-suppress-daily-popup-once', 'true');
       log('PROFILE', 'Profile saved: ' + displayName);
       log('SAVE', 'Selected save slot: ' + selectedSlot);
       log('DOWNLOAD', 'Player confirmed START DOWNLOAD');

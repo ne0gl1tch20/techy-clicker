@@ -85,6 +85,25 @@ public class SharedAudioPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void getLauncherProfile(PluginCall call) {
+        String value = getContext().getSharedPreferences(PREFS, 0).getString("launcherProfile", null);
+        JSObject result = new JSObject();
+        if (value != null) result.put("value", value);
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void setLauncherProfile(PluginCall call) {
+        String value = call.getString("value");
+        if (value == null || value.isEmpty()) {
+            call.reject("Launcher profile value is required.");
+            return;
+        }
+        getContext().getSharedPreferences(PREFS, 0).edit().putString("launcherProfile", value).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
     public void getPendingFiles(PluginCall call) {
         String raw = getContext().getSharedPreferences(PREFS, 0).getString("pending", "[]");
         try {

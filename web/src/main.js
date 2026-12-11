@@ -20,7 +20,7 @@ const BUILD_INFO = {
   date: import.meta.env.VITE_BUILD_DATE || 'local build',
   pixi: '8.14.3',
   capacitor: '7.4.3',
-  database: 2
+  database: 4
 };
 let webRegistration = null;
 
@@ -851,7 +851,29 @@ function showTapFeedback(amount) {
   layer.appendChild(node);
   node.addEventListener('animationend', () => node.remove(), { once: true });
 }
+let tapSfxContext;
+function playTapSfx() {
+  let volume = 0.8;
+  try { const prefs = JSON.parse(localStorage.getItem('techy-clicker-music-v1') || '{}'); if (Number.isFinite(prefs.sfxVolume)) volume = prefs.sfxVolume; } catch {}
+  if (volume <= 0) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  try {
+    tapSfxContext ||= new AudioContextClass();
+    if (tapSfxContext.state === 'suspended') tapSfxContext.resume();
+    const oscillator = tapSfxContext.createOscillator();
+    const gain = tapSfxContext.createGain();
+    const now = tapSfxContext.currentTime;
+    oscillator.type = 'sine'; oscillator.frequency.setValueAtTime(680, now);
+    oscillator.frequency.exponentialRampToValueAtTime(260, now + 0.055);
+    gain.gain.setValueAtTime(0.035 * volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+    oscillator.connect(gain); gain.connect(tapSfxContext.destination);
+    oscillator.start(now); oscillator.stop(now + 0.07);
+  } catch {}
+}
 async function doTap() {
+  playTapSfx();
   const before=new Set(state.achievements||[]),earned=click(state);
   const unlocked=(state.achievements||[]).filter(id=>!before.has(id));
   render();persist();
@@ -888,6 +910,8 @@ async function clearStaleNativeServiceWorkers() {
 async function boot() {
   if (await clearStaleNativeServiceWorkers()) return;
   const firstLaunchConfirmed = await runFirstLaunchSetup();
+  const launcherProfile = getLauncherProfile();
+  if (launcherProfile?.activeSlotId) await setActiveSaveSlot(launcherProfile.activeSlotId);
   setupResourceDebugLogs();
   installDeveloperLogging();
   mountIcons();settings=await loadSettings();state=await loadSave();state.version=4;

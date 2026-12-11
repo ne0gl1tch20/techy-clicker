@@ -160,6 +160,8 @@ function renderLive() {
 }
 function bindActions() {
   document.addEventListener('click', event => {
+    const eventsButton = event.target.closest('#open-events');
+    if (eventsButton) { event.preventDefault(); setPage('events'); return; }
     const betaClaim=event.target.closest('[data-claim-beta]');
     if(betaClaim){const result=claimBetaReward(state,betaClaim.dataset.claimBeta);if(result.ok){render();persist();renderEventsPage();toast(result.message);}else toast(result.message);return;}
     const gemBuy=event.target.closest('[data-gem-buy]');
@@ -198,8 +200,10 @@ function setPage(next) {
     renderDeveloperLogs();
     renderSaveEditor();
   }
+  const targetScreen = $('.'+next+'-screen');
+  if (!targetScreen) { console.warn('Unknown game screen:', next); return; }
   document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.profile-screen').forEach(node=>node.classList.add('hidden'));
-  $('.'+next+'-screen').classList.remove('hidden');
+  targetScreen.classList.remove('hidden');
   document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses'].includes(next)?'more':next)));
   $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
   // Recalculate Pixi only after Home is visible. Hidden screens report a 0x0 stage.
@@ -1129,7 +1133,6 @@ async function boot() {
   $('#open-about')?.addEventListener('click', async () => { setPage('about'); await refreshAboutVersions(); });
   $('#open-licenses')?.addEventListener('click', () => setPage('licenses'));
   $('#open-profile')?.addEventListener('click', () => { renderProfileEditor(); setPage('profile'); });
-  $('#open-events')?.addEventListener('click', () => setPage('events'));
   $('#events-enabled')?.addEventListener('change', event => { saveEventConfig({ enabled: event.target.checked }); applySeasonalExperience(); renderEventsPage(); });
   $('#seasonal-event-select')?.addEventListener('change', event => { saveEventConfig({ seasonalEvent: event.target.value }); applySeasonalExperience(); renderEventsPage(); });
   $('#seasonal-effects-enabled')?.addEventListener('change', event => { saveEventConfig({ effectsEnabled: event.target.checked }); applySeasonalExperience(); });

@@ -10,8 +10,10 @@
     "test": "node --test",
     "cap:sync": "cap sync",
     "android:add": "cap add android",
-    "android:sync": "cap sync android",
-    "android:debug": "npm run build && cap sync android && cd android && ./gradlew assembleDebug"
+    "android:sync": "node scripts/install-native-updater.mjs && cap sync android",
+    "android:debug": "npm run build && node scripts/install-native-updater.mjs && cap sync android && cd android && ./gradlew assembleDebug",
+    "test:android-updater": "node --test tests/native-updater-registration.test.js",
+    "bundle:publish": "node scripts/publish-web-bundle.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",

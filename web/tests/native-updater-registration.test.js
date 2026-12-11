@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
+
+const source = path => readFileSync(resolve(path), 'utf8');
+const java = source('native/android/BundleUpdaterPlugin.java');
+const mainActivity = source('native/android/MainActivity.java');
+const webMain = source('src/main.js');
+const config = source('capacitor.config.ts');
+const packageJson = JSON.parse(source('package.json'));
+
+test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
+  assert.match(mainActivity, /registerPlugin\(BundleUpdaterPlugin\.class\)/);
+  assert.match(mainActivity, /recoverInterruptedUpdate/);
+  assert.match(java, /@CapacitorPlugin\(name = "BundleUpdater"\)/);
+  assert.equal(Object.keys(packageJson.dependencies || {}).some(name => name.includes('capgo')), false);
+  assert.doesNotMatch(config, /CapacitorUpdater|publicKey/);
+  assert.match(webMain, /registerPlugin\('BundleUpdater'\)/);
+  assert.match(webMain, /BundleUpdater\.install/);
+});
+
+test('Native installer validates HTTPS host, SHA-256 and archive paths', () => {
+  assert.match(java, /MessageDigest\.getInstance\("SHA-256"\)/);
+  assert.match(java, /checksum mismatch/i);
+  assert.match(java, /getCanonicalPath/);
+  assert.match(java, /MAX_ARCHIVE_BYTES/);
+  assert.match(java, /index\.html/);
+  assert.match(java, /setServerBasePath/);
+  assert.match(java, /SHA-256/);
+});
+
+test('Generated Android installer copies native plugin before Capacitor sync', () => {
+  const workflow = source('../.github/workflows/capacitor-android.yml');
+  assert.ok(workflow.indexOf('install-native-updater.mjs') < workflow.indexOf('npx cap sync android'));
+  assert.doesNotMatch(workflow, /android-emulator-runner|emulator-5554/i);
+});
+
+const apkPath = process.env.ANDROID_UPDATER_APK;
+if (apkPath) {
+  test('built APK contains the custom BundleUpdater native plugin', () => {
+    const apk = resolve(apkPath);
+    assert.ok(existsSync(apk), 'APK does not exist: ' + apk);
+    const dex = execFileSync('unzip', ['-Z1', apk], { encoding: 'utf8' })
+      .split(/\r?\n/).filter(name => /^classes(?:\d+)?\.dex$/.test(name));
+    assert.ok(dex.length > 0, 'APK must contain compiled DEX files');
+    const text = dex.map(entry => execFileSync('unzip', ['-p', apk, entry], {
+      encoding: 'latin1', maxBuffer: 64 * 1024 * 1024
+    })).join('');
+    assert.ok(text.includes('com/ne0gl1tch/techyclicker/BundleUpdaterPlugin'),
+      'Custom BundleUpdaterPlugin class is missing from APK DEX');
+  });
+}

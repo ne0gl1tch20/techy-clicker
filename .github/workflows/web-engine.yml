@@ -20,5 +20,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
+      - name: Check update tooling syntax
+        run: node --check scripts/publish-web-bundle.mjs && node --check scripts/install-native-updater.mjs && node --check scripts/configure-debug-signing.mjs
       - run: npm test
       - run: npm run build

@@ -62,3 +62,23 @@ Settings includes a Developer menu only in debug builds. It reports the app/buil
 ### One-time GitHub Pages setup
 
 The repository owner must enable Pages once because the workflow token cannot create the Pages site without repository administration access. Open repository Settings → Pages → Build and deployment, then set Source to **GitHub Actions**. After that, successful pushes publish automatically.
+
+
+## Android live updates
+
+Android uses a small custom Capacitor native plugin named `BundleUpdater`. It checks the GitHub Pages manifest at `/updates/manifest.json`, downloads a versioned ZIP, verifies its SHA-256 checksum, safely extracts it into app-private storage and switches Capacitor's supported local WebView server base path to the new folder. The previous bundle path is retained until the updated game completes startup. If startup does not confirm readiness after a retry, the native plugin restores the previous bundle.
+
+This is an unsigned update channel. SHA-256 detects corruption or a mismatched archive; it is not a publisher signature. The manifest and archive are fetched over HTTPS from this repository's GitHub Pages site. This changes web assets only. Native Java/Kotlin code, Capacitor plugins, permissions and APK signing changes still require a new APK.
+
+To publish a web-only update, increment the `version` in `package.json`, then run:
+
+```sh
+npm test
+npm run build
+npm run bundle:publish
+git add package.json public/updates
+git commit -m "Publish web bundle update"
+git push
+```
+
+The Web Play workflow also publishes the generated manifest and ZIP to GitHub Pages after the production build passes. The Android app checks on launch, when it returns to the foreground, when connectivity returns and every ten minutes while open. The installed bundle is kept locally for offline play.

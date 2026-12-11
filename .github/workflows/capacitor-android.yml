@@ -3,7 +3,7 @@ name: Capacitor Android APK
 on:
   push:
     branches:
-      - "**"
+      - main
     paths:
       - "web/**"
       - ".github/workflows/capacitor-android.yml"
@@ -54,21 +54,50 @@ jobs:
           VITE_BUILD_CHANNEL: debug
           VITE_BUILD_ID: debug-${{ github.run_number }}
           VITE_COMMIT_SHA: ${{ github.sha }}
-        run: VITE_BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')" npm run build
+        run: VITE_APP_VERSION="$(node -p "require('./package.json').version")" VITE_BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')" npm run build
 
       - name: Generate Android project
         working-directory: web
         run: npx cap add android
 
+      - name: Install custom native bundle updater
+        working-directory: web
+        run: node scripts/install-native-updater.mjs
+
       - name: Sync Capacitor assets and plugins
         working-directory: web
         run: npx cap sync android
 
+      - name: Run custom bundle updater tests
+        working-directory: web
+        run: npm run test:android-updater
+
+      - name: Configure persistent debug APK signing
+        working-directory: web
+        env:
+          TECHY_CLICKER_DEBUG_KEYSTORE_BASE64: ${{ secrets.TECHY_CLICKER_DEBUG_KEYSTORE_BASE64 }}
+          TECHY_CLICKER_DEBUG_STORE_PASSWORD: ${{ secrets.TECHY_CLICKER_DEBUG_STORE_PASSWORD }}
+          TECHY_CLICKER_DEBUG_KEY_ALIAS: ${{ secrets.TECHY_CLICKER_DEBUG_KEY_ALIAS }}
+          TECHY_CLICKER_DEBUG_KEY_PASSWORD: ${{ secrets.TECHY_CLICKER_DEBUG_KEY_PASSWORD }}
+        run: node scripts/configure-debug-signing.mjs
+
       - name: Assemble debug APK
         working-directory: web/android
+        env:
+          TECHY_CLICKER_DEBUG_STORE_PASSWORD: ${{ secrets.TECHY_CLICKER_DEBUG_STORE_PASSWORD }}
+          TECHY_CLICKER_DEBUG_KEY_ALIAS: ${{ secrets.TECHY_CLICKER_DEBUG_KEY_ALIAS }}
+          TECHY_CLICKER_DEBUG_KEY_PASSWORD: ${{ secrets.TECHY_CLICKER_DEBUG_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Verify custom updater packaging without an emulator
+        working-directory: web
+        env:
+          ANDROID_UPDATER_APK: android/app/build/outputs/apk/debug/app-debug.apk
+        run: |
+          npm run test:android-updater
+          echo "PASS: custom bundle updater classes and app package verified."
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

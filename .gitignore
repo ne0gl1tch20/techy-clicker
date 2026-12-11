@@ -1,0 +1,11 @@
+# JavaScript dependencies and build output
+node_modules/
+web/node_modules/
+web/dist/
+web/android/
+
+# Capgo OTA private signing key (never commit)
+web/.capgo_key_v2
+
+# Local generated bundle archives
+web/*.zip

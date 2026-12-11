@@ -66,6 +66,25 @@ function renderAchievements() {
   $('#achievement-count').textContent = unlocked.size+' / '+ACHIEVEMENTS.length;
   $('#achievement-list').innerHTML = ACHIEVEMENTS.map(item => '<article class="achievement-row '+(unlocked.has(item.id)?'unlocked':'')+'"><span class="achievement-mark">'+(unlocked.has(item.id)?'✓':'·')+'</span><div><strong>'+item.name+'</strong><small>'+item.description+'</small></div><span class="achievement-reward">+'+format(item.reward)+' TP</span></article>').join('');
 }
+function renderProductionBreakdown() {
+  const target = $('#production-breakdown');
+  if (!target) return;
+  const multiplier = state.prestigeMultiplier * (1 + (state.permanentIncomeLevel || 0) * 0.2);
+  const rows = GENERATORS.map((item, index) => ({
+    name: item.name,
+    rate: (state.generatorCounts[index] || 0) * item.baseRate * multiplier,
+    owned: state.generatorCounts[index] || 0
+  })).filter(item => item.owned > 0).sort((a, b) => b.rate - a.rate);
+  const total = rows.reduce((sum, item) => sum + item.rate, 0);
+  if (!rows.length || total <= 0) {
+    target.innerHTML = '<p class="breakdown-empty">No production yet. Buy a generator to see where your Tech Points come from.</p>';
+    return;
+  }
+  target.innerHTML = rows.map(item => {
+    const share = Math.max(0, Math.min(100, item.rate / total * 100));
+    return '<article class="production-row"><div class="production-row-head"><strong>' + item.name + '</strong><span>+' + format(item.rate) + ' / SEC</span></div><div class="production-track"><span style="width:' + share.toFixed(2) + '%"></span></div><small>' + item.owned + ' owned · ' + share.toFixed(1) + '% of production</small></article>';
+  }).join('');
+}
 function render() {
   renderLive();
   renderGenerators($('#home-generators'),3);
@@ -74,6 +93,7 @@ function render() {
   $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Reset current production for one Core and a permanent +25% multiplier.</p></div><button class="buy-button" id="prestige" '+(state.points<state.prestigeCost?'disabled':'')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
   renderCoreUpgrades();
   $('#stats-grid').innerHTML = [['Lifetime points',format(state.lifetimePoints)],['Total taps',format(state.totalClicks)],['Points / second',format(state.perSecond)],['Generators',state.generatorCounts.reduce((a,b)=>a+b,0)],['Prestige',state.prestige],['Cores',state.cores],['Tap upgrades',state.upgradeLevel],['Achievements',(state.achievements||[]).length]].map(([k,v])=>'<div class="stat-card"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
+  renderProductionBreakdown();
   const canClaim = !state.lastDailyClaim || Date.now()-state.lastDailyClaim>=86400000;
   $('#daily-card').innerHTML = '<div><span class="kicker">DAILY SUPPLY DROP</span><h3>Day '+Math.min(7,state.dailyStreak+1)+' reward</h3><p>Claim '+format(100*Math.min(7,state.dailyStreak+1))+' Tech Points. Your streak resets after 48 hours away.</p></div><button class="buy-button" id="daily-claim" '+(!canClaim?'disabled':'')+'><b>'+(canClaim?'CLAIM':'WAIT')+'</b><small>DAILY</small></button>';
   renderAchievements();

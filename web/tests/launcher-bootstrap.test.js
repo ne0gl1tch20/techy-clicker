@@ -279,3 +279,26 @@ test('More menu actions use distinct icons from each other and the main navigati
   for (const name of moreIcons) assert.ok(icons.includes("'" + name + "':") || icons.includes(name + ":"));
   for (const name of ['calendar-days','folder-archive','audio-lines','info','terminal','scale']) assert.ok(icons.includes(name));
 });
+
+
+test('every Android APK and downloadable resource bundle embeds commit and build-number metadata', async () => {
+  const apkWorkflow = await readFile(new URL('../../.github/workflows/capacitor-android.yml', import.meta.url), 'utf8');
+  const webWorkflow = await readFile(new URL('../../.github/workflows/web-play-publish.yml', import.meta.url), 'utf8');
+  const publisher = await readFile(new URL('../scripts/publish-web-bundle.mjs', import.meta.url), 'utf8');
+  assert.match(apkWorkflow, /"buildNumber":\$\{?BUILD_NUMBER\}?/);
+  assert.match(apkWorkflow, /"commit":"%s"/);
+  assert.match(apkWorkflow, /COMMIT_SHA:\s*\$\{\{ github\.sha \}\}/);
+  assert.match(apkWorkflow, /dist\/build-meta\.json/);
+  assert.match(apkWorkflow, /versionCode/);
+  assert.match(apkWorkflow, /build-\$\{BUILD_NUMBER\}-\$\{SHORT_SHA\}/);
+  assert.match(apkWorkflow, /Build number: \$\{BUILD_NUMBER\}\. Commit: \$\{COMMIT_SHA\}/);
+  assert.ok(apkWorkflow.indexOf('dist/build-meta.json') < apkWorkflow.indexOf('npx cap sync android'));
+  assert.match(webWorkflow, /"buildNumber":%s/);
+  assert.match(webWorkflow, /"commit":"%s"/);
+  assert.match(webWorkflow, /COMMIT_SHA:\s*\$\{\{ github\.sha \}\}/);
+  assert.match(publisher, /buildMetaPath/);
+  assert.match(publisher, /buildMeta\.buildNumber/);
+  assert.match(publisher, /buildMeta\.commit/);
+  assert.match(publisher, /  buildNumber,/);
+  assert.match(publisher, /  commit,/);
+});

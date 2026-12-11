@@ -28,7 +28,7 @@ public class BundleUpdaterPlugin extends Plugin {
     private static final String PREVIOUS_PATH = "previousServerPath";
     private static final String PREVIOUS_VERSION = "previousVersion";
     private static final long MAX_ARCHIVE_BYTES = 80L * 1024L * 1024L;
-    private static final ExecutorService IO = Executors.newSingleThreadExecutor();
+    private static final ExecutorService IO = Executors.newCachedThreadPool();
 
     @PluginMethod
     public void install(PluginCall call) {
@@ -54,8 +54,8 @@ public class BundleUpdaterPlugin extends Plugin {
                 if (!root.exists() && !root.mkdirs()) throw new IllegalStateException("Cannot create bundle directory.");
                 File archive = new File(root, "download-" + version + ".zip");
                 HttpURLConnection connection = (HttpURLConnection) parsed.openConnection();
-                connection.setConnectTimeout(15000);
-                connection.setReadTimeout(30000);
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(20000);
                 connection.setInstanceFollowRedirects(true);
                 connection.setUseCaches(false);
                 connection.setRequestMethod("GET");

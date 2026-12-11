@@ -395,10 +395,16 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
   }
   try {
     progress('Checking GitHub Pages for the latest build…');
-    const response = await fetch('https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json', {
-      cache: 'no-store',
-      headers: { Accept: 'application/json' }
-    });
+    const controller = new AbortController();
+    const manifestTimeout = setTimeout(() => controller.abort(), 10000);
+    let response;
+    try {
+      response = await fetch('https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json', {
+        cache: 'no-store',
+        headers: { Accept: 'application/json' },
+        signal: controller.signal
+      });
+    } finally { clearTimeout(manifestTimeout); }
     if (!response.ok) throw new Error('Update manifest returned HTTP ' + response.status);
     const manifest = await response.json();
     if (manifest.enabled !== true) {
@@ -415,7 +421,7 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       throw new Error('Update archive is outside the trusted GitHub Pages location.');
     }
     progress('Comparing installed version with published version…');
-    const status = await BundleUpdater.getStatus();
+    const status = await withStartupTimeout(BundleUpdater.getStatus(), 5000, 'The native updater did not respond. The current game will continue to load.');
     const activeVersion = compareVersions(status.version, BUILD_INFO.app) > 0 ? status.version : BUILD_INFO.app;
     if (compareVersions(manifest.version, activeVersion) <= 0) {
       progress('You already have the latest build · v' + activeVersion);
@@ -507,6 +513,13 @@ function setStartupStatus(message) {
   if (node) node.textContent = message;
 }
 function hideStartupCover() { $('#startup-cover')?.classList.add('is-hidden'); }
+function withStartupTimeout(promise, milliseconds, message) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), milliseconds); })
+  ]).finally(() => clearTimeout(timer));
+}
 function updateResourceProgress(phase, percent, detail) {
   const dialog = $('#resource-update-dialog');
   if (!dialog) return;
@@ -596,8 +609,8 @@ async function setupNativeUpdates(initialDownloadConfirmed = false) {
     console.warn('Custom BundleUpdater plugin is not registered in this Android build.');
     return;
   }
-  try { await BundleUpdater.markReady(); }
-  catch (error) { console.warn('Could not confirm the active web bundle.', error); }
+  try { await withStartupTimeout(BundleUpdater.markReady(), 5000, 'Native updater readiness check timed out.'); }
+  catch (error) { console.warn('Could not confirm the active web bundle; continuing startup.', error); }
 
   // Coalesce focus, visibility and Android resume events into one request.
   // This prevents a single app-resume from launching several competing downloads.
@@ -613,8 +626,20 @@ async function setupNativeUpdates(initialDownloadConfirmed = false) {
   };
 
   // Check on every cold app launch while the startup cover is visible.
-  await checkBundleUpdate(false, message => { setStartupStatus(message); emitLauncherLog('UPDATE', message); }, initialDownloadConfirmed);
-  hideStartupCover();
+  try {
+    const startupCheck = checkBundleUpdate(false, message => { setStartupStatus(message); emitLauncherLog('UPDATE', message); }, initialDownloadConfirmed);
+    if (initialDownloadConfirmed) {
+      // First-time setup must finish installing its required resources before launch.
+      await startupCheck;
+    } else {
+      await withStartupTimeout(startupCheck, 12000, 'Update check timed out. Opening your installed game.');
+    }
+  } catch (error) {
+    console.warn('Startup update check did not complete; continuing with the installed game.', error);
+    emitLauncherLog('WARN', 'Startup update check timed out or failed; continuing with installed resources.');
+  } finally {
+    if (!initialDownloadConfirmed) hideStartupCover();
+  }
   // Check again when the app returns from the launcher or another app.
   window.addEventListener('focus', () => check());
   window.addEventListener('online', () => check());

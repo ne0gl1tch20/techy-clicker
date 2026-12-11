@@ -50,4 +50,5 @@ try{const info=await BundleUpdater.getAppInfo();debug=debug||info.channel==='deb
 if(debug)$('#debug-panel').classList.remove('hidden');
 log('BOOT','Minimal Android launcher initialized');
 setupProfile();
+try { const shared = await SharedAudio.getPendingFiles(); if ((shared.files || []).length) { log('IMPORT', 'Shared audio import is blocked until resource installation completes'); $('#music-blocked-dialog').showModal(); } } catch {}
 if(profile?.setupComplete){log('PROFILE','Loaded saved profile '+profile.displayName);}

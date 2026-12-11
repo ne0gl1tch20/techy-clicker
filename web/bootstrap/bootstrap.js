@@ -41,7 +41,7 @@ async function downloadResources(){
     const url=new URL(manifest.url);if(url.protocol!=='https:'||url.hostname!=='ne0gl1tch20.github.io'||!url.pathname.startsWith('/techy-clicker/updates/'))throw new Error('The resource URL is not trusted.');
     if(!Capacitor.isNativePlatform()||!Capacitor.isPluginAvailable('BundleUpdater'))throw new Error('The native resource installer is not available in this build.');
     const status=await BundleUpdater.getStatus();
-    if(status.version&&status.version!=='builtin'){ $('#progress-label').textContent='Resources already installed · opening game…';location.reload();return; }
+    if(status.version&&status.version!=='builtin'&&status.serverPath&&status.serverPath!=='public'){ $('#progress-label').textContent='Resources already installed · opening game…';location.reload();return; }
     log('MANIFEST','Found resource bundle v'+manifest.version);
     const listener=await BundleUpdater.addListener('downloadProgress',event=>{const pct=Number(event.percent);const fill=$('#progress-fill');if(pct>=0){fill.style.width=Math.min(100,pct)+'%';}const mb=n=>(Number(n||0)/1048576).toFixed(1)+' MB';const line=event.phase==='downloading'?(pct>=0?Math.round(pct)+'% · ':'')+mb(event.downloadedBytes)+(event.totalBytes>0?' / '+mb(event.totalBytes):' downloaded'):event.phase==='verifying'?'Verifying SHA-256 checksum…':event.phase==='installing'?'Installing game resources…':'Connecting to resource server…';$('#progress-label').textContent=line;log(event.phase?.toUpperCase()||'DOWNLOAD',line);});
     try{await BundleUpdater.install({url:manifest.url,version:manifest.version,sha256:manifest.sha256});}
@@ -56,7 +56,7 @@ $('#edit-profile').addEventListener('click',()=>{$('#download-step').classList.a
 $('#import-blocked').addEventListener('click',()=>$('#music-blocked-dialog').showModal());
 $('#copy-logs').addEventListener('click',()=>navigator.clipboard?.writeText(logs.map(x=>'['+x.time+'] '+x.level+' '+x.message).join('\n')));
 $('#export-logs').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([logs.map(x=>'['+x.time+'] '+x.level+' '+x.message).join('\n')],{type:'text/plain'}));a.download='techy-clicker-launcher.log';a.click();URL.revokeObjectURL(a.href);});
-try{const info=await BundleUpdater.getAppInfo();debug=debug||info.channel==='debug';}catch{}
+try{const info=await BundleUpdater.getAppInfo();debug=debug||info.channel==='debug';if(info.channel==='debug')localStorage.setItem(DEBUG_KEY,'true');}catch{}
 if(debug)$('#debug-panel').classList.remove('hidden');
 log('BOOT','Minimal Android launcher initialized');
 setupProfile();

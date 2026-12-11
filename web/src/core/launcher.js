@@ -31,7 +31,7 @@ export function isInitialSetupComplete() {
 
 export async function runFirstLaunchSetup() {
   const overlay = $('#first-launch');
-  if (!overlay || isInitialSetupComplete()) return;
+  if (!overlay || isInitialSetupComplete()) return false;
   const form = $('#launcher-profile-form');
   const nameInput = $('#launcher-display-name');
   const idLabel = $('#launcher-account-id');
@@ -103,6 +103,7 @@ export async function runFirstLaunchSetup() {
       resolve();
     }, { once: true });
   });
+  return true;
 }
 
 export function emitLauncherLog(level, message) {

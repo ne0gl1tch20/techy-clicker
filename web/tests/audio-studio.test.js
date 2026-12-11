@@ -44,6 +44,8 @@ test('music library persists named playlists and uses Android audio focus', () =
   assert.match(database, /musicPlaylists/);
   assert.match(manager, /getMusicPlaylists/);
   assert.match(manager, /music-playlist-create/);
+  assert.match(manager, /music-add-library-track/);
+  assert.match(manager, /music-library-track/);
   assert.match(manager, /activePlaylistId/);
   assert.match(manager, /requestAudioFocus/);
   assert.match(manager, /audioFocusChanged/);

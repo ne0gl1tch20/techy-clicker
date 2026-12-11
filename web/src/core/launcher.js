@@ -26,6 +26,16 @@ export function getLauncherProfile() {
   catch { return null; }
 }
 
+export async function updateLauncherProfile(changes) {
+  const current = getLauncherProfile();
+  if (!current?.setupComplete || !current.accountId) throw new Error('Player profile is not available.');
+  const next = { ...current, displayName: String(changes.displayName || current.displayName).trim().slice(0, 24) || current.displayName, avatar: changes.avatar || current.avatar, banner: changes.banner || current.banner, updatedAt: Date.now() };
+  const serialized = JSON.stringify(next);
+  localStorage.setItem(STORAGE_KEY, serialized);
+  try { await SharedAudio.setLauncherProfile({ value: serialized }); } catch (error) { log('WARN', 'Native profile sync unavailable: ' + (error.message || String(error))); }
+  return next;
+}
+
 export function isLauncherDebugEnabled() { return debugEnabled(); }
 
 export function isInitialSetupComplete() {

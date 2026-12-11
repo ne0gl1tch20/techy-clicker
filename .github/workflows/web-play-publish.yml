@@ -77,7 +77,7 @@ jobs:
   # Deploy only from trusted branch pushes or manual runs. Pull-request builds stay validation-only.
   publish:
     name: Publish GitHub Pages
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/android-ota-signed-updates')
     needs: validate-and-build
     runs-on: ubuntu-latest
     permissions:

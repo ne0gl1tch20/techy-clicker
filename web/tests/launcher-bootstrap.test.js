@@ -100,8 +100,8 @@ test('profile creation defers the daily reward popup until a later game launch',
 test('failed first resource downloads remain in the launcher and expose retry', () => {
   assert.match(bootstrap, /function showError\(error\)[\s\S]*?error-panel[\s\S]*?Download paused/);
   assert.match(bootstrap, /RETRY/);
-  assert.match(bootstrap, /\$\('#error-retry'\)\.addEventListener\('click',downloadResources\)/);
-  assert.match(bootstrap, /catch\(error\)\{showError\(error\);\}/);
+  assert.match(bootstrap, /\$\('#error-retry'\)\.addEventListener\('click',\s*downloadResources\)/);
+  assert.match(bootstrap, /catch\s*\(error\)\s*\{\s*showError\(error\);\s*\}/);
   assert.doesNotMatch(bootstrap, /catch\(error\)\{[^}]*location\.href/);
 });
 

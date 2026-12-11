@@ -12,8 +12,12 @@ test('first-launch bootstrap is bundled before the game interface', () => {
   assert.match(html, /id="launcher-profile-form"/);
   assert.match(html, /id="launcher-display-name"/);
   assert.match(html, /data-banner="aurora"/);
-  assert.match(html, /data-slot="slot-1"/);
-  assert.match(html, />CREATE PROFILE &amp; CONTINUE</);
+  assert.match(html, /data-launcher-step="1"/);
+  assert.match(html, /data-launcher-step="2"/);
+  assert.match(html, /data-launcher-step="3"/);
+  assert.match(html, />START!!!</);
+  assert.match(html, /id="launcher-slot-create"/);
+  assert.doesNotMatch(html.slice(html.indexOf('id="first-launch"'), html.indexOf('id="startup-cover"')), /id="full-app-reset"|id="reset-save"|data-nav="more"/);
   assert.doesNotMatch(html, /\\n/);
 });
 
@@ -172,4 +176,22 @@ test('OTA manifest timeouts are recoverable and do not emit AbortError stacks', 
   assert.match(main, /controller\.abort\(\), 20000/);
   assert.match(main, /error\?\.name === 'AbortError'/);
   assert.match(main, /installed game remains available/);
+});
+
+
+test('first-launch setup is a viewport-contained three-step profile, slot and start flow', async () => {
+  const database = await readFile(new URL('../src/core/database.js', import.meta.url), 'utf8');
+  const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  assert.match(launcher, /showStep\(1\)/);
+  assert.match(launcher, /showStep\(2\)/);
+  assert.match(launcher, /showStep\(3\)/);
+  assert.match(launcher, /listSaveSlots\(\{ createDefault: false \}\)/);
+  assert.match(launcher, /createSaveSlot\(name\)/);
+  assert.match(launcher, /duplicateSaveSlot\(id, name\)/);
+  assert.match(launcher, /exportSaveSlot\(id\)/);
+  assert.match(launcher, /importSaveSlot\(id, await file\.text\(\)\)/);
+  assert.match(launcher, /setActiveSaveSlot\(selectedSlot\)/);
+  assert.match(database, /listSaveSlots\(\{ createDefault = true \} = \{\}\)/);
+  assert.match(styles, /\.first-launch\{[^}]*overflow:hidden/);
+  assert.match(styles, /\.launcher-slot-list\{[^}]*overflow-y:auto/);
 });

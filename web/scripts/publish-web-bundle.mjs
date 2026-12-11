@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 
@@ -14,16 +14,19 @@ const archiveName = 'techy-clicker-' + version + '.zip';
 const archive = join(outDir, archiveName);
 if (existsSync(archive)) rmSync(archive);
 execFileSync('zip', ['-qr', archive, '.'], { cwd: dist });
+const sizeBytes = statSync(archive).size;
 const hash = createHash('sha256').update(readFileSync(archive)).digest('hex');
 const manifest = {
   enabled: true,
   version,
   url: 'https://ne0gl1tch20.github.io/techy-clicker/updates/' + archiveName,
+  sizeBytes,
   sha256: hash,
   algorithm: 'SHA-256',
   builtAt: new Date().toISOString()
 };
 writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 console.log('Unsigned web bundle created:', archive);
+console.log('Archive size:', sizeBytes, 'bytes');
 console.log('SHA-256:', hash);
 console.log('Manifest:', join(outDir, 'manifest.json'));

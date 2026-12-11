@@ -190,12 +190,13 @@ async function setupAudioFocus() {
 }
 async function requestMusicFocus() {
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) return true;
-  try { const result = await SharedAudio.requestAudioFocus(); focusReady = !!result.granted; return focusReady; }
+  try { const result = await SharedAudio.requestAudioFocus(); focusReady = !!result.granted; if (focusReady) audioDucked = false; return focusReady; }
   catch { return false; }
 }
 async function releaseMusicFocus() {
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) return;
   try { await SharedAudio.abandonAudioFocus(); } catch {}
+  audioDucked = false;
 }
 
 function renderTracks() {

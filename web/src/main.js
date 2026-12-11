@@ -197,7 +197,7 @@ async function claimDailyReward() {
   render(); renderDailyPopup(); await persist(); toast('+'+format(reward)+' Tech Points claimed');
 }
 function runDevCommand(raw) {
-  const [command='', ...args] = raw.trim().split(/\\s+/);
+  const [command='', ...args] = raw.trim().split(/\s+/);
   const name = command.toLowerCase();
   const output = $('#dev-command-output');
   const report = message => { if(output) output.textContent = message; };

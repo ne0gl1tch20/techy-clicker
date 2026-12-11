@@ -1181,7 +1181,10 @@ async function boot() {
     else renderLive();
   }, 250);
   setInterval(persist, 10000);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); else lastFrame = performance.now(); });
+  document.addEventListener('visibilitychange', () => {
+    document.body.classList.toggle('app-backgrounded', document.hidden);
+    if (document.hidden) persist(); else lastFrame = performance.now();
+  });
   window.addEventListener('pageshow', () => { lastFrame = performance.now(); });
   window.addEventListener('resize', drawStage);
   window.addEventListener('pagehide', persist);

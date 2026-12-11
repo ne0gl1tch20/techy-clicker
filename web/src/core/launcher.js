@@ -74,25 +74,12 @@ export async function runFirstLaunchSetup() {
   const form = $('#launcher-profile-form');
   const nameInput = $('#launcher-display-name');
   const idLabel = $('#launcher-account-id');
-  const logs = $('#launcher-live-logs');
-  const debugPanel = $('#launcher-debug-panel');
-  const debug = debugEnabled();
-  debugPanel?.classList.toggle('hidden', !debug);
   let selectedAvatar = '◈';
   let selectedBanner = 'aurora';
   let selectedSlot = null;
   const id = accountId();
   idLabel.textContent = id;
 
-  const appendLog = event => {
-    if (!debug || !logs) return;
-    const line = document.createElement('div');
-    line.className = 'launcher-log-line';
-    line.textContent = '[' + event.time + '] ' + event.level + ' ' + event.message;
-    logs.append(line);
-    logs.scrollTop = logs.scrollHeight;
-  };
-  window.addEventListener('launcher-log', appendLog);
   const resourceStatus = $('#launcher-resource-status');
   if (resourceStatus) resourceStatus.textContent = '✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE';
   Promise.resolve().then(() => BundleUpdater.getStatus()).then(bundle => {
@@ -254,7 +241,6 @@ export async function runFirstLaunchSetup() {
       log('SAVE', 'Selected save slot: ' + selectedSlot);
       overlay.classList.add('is-hidden');
       overlay.setAttribute('aria-hidden', 'true');
-      window.removeEventListener('launcher-log', appendLog);
       resolve();
     }, { once: true });
   });

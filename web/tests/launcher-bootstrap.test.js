@@ -253,9 +253,13 @@ test('seasonal particles stay lightweight and My Profile leads the More menu', a
 test('More menu actions use distinct icons from each other and the main navigation', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const icons = await readFile(new URL('../src/ui/icons.js', import.meta.url), 'utf8');
-  const more = html.match(/<section class="more-screen hidden">([\\s\\S]*?)<\\/section>/)?.[1] || '';
+  const moreStart = html.indexOf('<section class="more-screen hidden">');
+  const moreEnd = html.indexOf('</section>', moreStart);
+  const more = html.slice(moreStart, moreEnd);
   const moreIcons = [...more.matchAll(/class="more-action-icon" data-icon="([^"]+)"/g)].map(match => match[1]);
-  const nav = html.match(/<nav class="bottom-nav"[\\s\\S]*?<\\/nav>/)?.[0] || '';
+  const navStart = html.indexOf('<nav class="bottom-nav"');
+  const navEnd = html.indexOf('</nav>', navStart);
+  const nav = html.slice(navStart, navEnd);
   const navIcons = [...nav.matchAll(/data-icon="([^"]+)"/g)].map(match => match[1]);
   assert.equal(moreIcons.length, 7);
   assert.equal(new Set(moreIcons).size, moreIcons.length);

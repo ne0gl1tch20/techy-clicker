@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  getAutomaticSeason, getEventConfig, getEventView, saveEventConfig,
+  recordEventPlaytime, claimBetaReward
+} from '../src/core/events.js';
+
+function installStorage() {
+  const values = new Map();
+  globalThis.localStorage = {
+    getItem: key => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: key => values.delete(key),
+    clear: () => values.clear()
+  };
+  return values;
+}
+
+test('season calendar selects the expected seasonal event', () => {
+  assert.equal(getAutomaticSeason(new Date(2026, 0, 2)), 'newyear');
+  assert.equal(getAutomaticSeason(new Date(2026, 1, 12)), 'winter');
+  assert.equal(getAutomaticSeason(new Date(2026, 9, 20)), 'halloween');
+  assert.equal(getAutomaticSeason(new Date(2026, 6, 10)), 'summer');
+  assert.equal(getAutomaticSeason(new Date(2026, 3, 10)), 'spring');
+  assert.equal(getAutomaticSeason(new Date(2026, 8, 10)), 'autumn');
+});
+
+test('events are off by default and can be enabled with a manual seasonal override', () => {
+  installStorage();
+  assert.equal(getEventConfig().enabled, false);
+  assert.equal(getEventView({}).enabled, false);
+  const config = saveEventConfig({ enabled: true, seasonalEvent: 'halloween' });
+  assert.equal(config.enabled, true);
+  assert.equal(getEventView({}).seasonal.id, 'halloween');
+  saveEventConfig({ seasonalEvent: 'none' });
+  assert.equal(getEventView({}).seasonal, null);
+});
+
+test('beta milestones use real game metrics and award Gems exactly once', () => {
+  installStorage();
+  saveEventConfig({ enabled: true });
+  const state = { gems: 3, totalClicks: 100, lifetimePoints: 0, generatorCounts: [] };
+  const before = getEventView(state);
+  assert.equal(before.tasks.find(task => task.id === 'beta-taps').complete, true);
+  assert.equal(before.tasks.find(task => task.id === 'beta-lifetime').complete, false);
+  assert.equal(claimBetaReward(state, 'beta-lifetime').ok, false);
+  const reward = claimBetaReward(state, 'beta-taps');
+  assert.equal(reward.ok, true);
+  assert.equal(reward.reward, 40);
+  assert.equal(state.gems, 43);
+  assert.equal(claimBetaReward(state, 'beta-taps').ok, false);
+  assert.equal(getEventView(state).claimedCount, 1);
+});
+
+test('beta playtime only advances through recorded visible play seconds', () => {
+  installStorage();
+  saveEventConfig({ enabled: true });
+  recordEventPlaytime(120);
+  const task = getEventView({}).tasks.find(item => item.id === 'beta-play');
+  assert.equal(task.progress, 120);
+  assert.equal(task.percent, 40);
+});

@@ -2,7 +2,7 @@ import { openDB } from 'idb';
 import { DEFAULT_SAVE, DEFAULT_SETTINGS, GENERATORS } from '../data/game-data.js';
 
 const DB_NAME = 'techy-clicker-local';
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 const GENERATORS_COUNT = GENERATORS.length;
 let database;
 
@@ -16,6 +16,7 @@ export async function db() {
       if (!database.objectStoreNames.contains('appMeta')) database.createObjectStore('appMeta');
       if (!database.objectStoreNames.contains('backups')) database.createObjectStore('backups', { keyPath: 'id', autoIncrement: true });
       if (!database.objectStoreNames.contains('musicTracks')) database.createObjectStore('musicTracks', { keyPath: 'id' });
+      if (!database.objectStoreNames.contains('musicPlaylists')) database.createObjectStore('musicPlaylists', { keyPath: 'id' });
       const meta = transaction.objectStore('appMeta');
       const activeSlot = meta.get('activeSlotId');
       activeSlot.onsuccess = () => { if (!activeSlot.result) meta.put('slot-1', 'activeSlotId'); };
@@ -171,4 +172,20 @@ export async function saveMusicTrack(track) {
 export async function deleteMusicTrack(id) {
   const database = await db();
   await database.delete('musicTracks', id);
+}
+
+
+export async function getMusicPlaylists() {
+  const database = await db();
+  return database.getAll('musicPlaylists');
+}
+
+export async function saveMusicPlaylist(playlist) {
+  const database = await db();
+  await database.put('musicPlaylists', playlist);
+}
+
+export async function deleteMusicPlaylist(id) {
+  const database = await db();
+  await database.delete('musicPlaylists', id);
 }

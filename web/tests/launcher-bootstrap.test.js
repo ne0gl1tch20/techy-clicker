@@ -29,7 +29,7 @@ test('launcher creates a stable local account identifier and supports debug logs
 
 test('save slots use isolated IndexedDB records and preserve the legacy save', async () => {
   const database = await readFile(new URL('../src/core/database.js', import.meta.url), 'utf8');
-  assert.match(database, /const DB_VERSION = 3/);
+  assert.match(database, /const DB_VERSION = 4/);
   assert.match(database, /createObjectStore\('slots'\)/);
   assert.match(database, /createObjectStore\('appMeta'\)/);
   assert.match(database, /export async function setActiveSaveSlot/);
@@ -38,4 +38,25 @@ test('save slots use isolated IndexedDB records and preserve the legacy save', a
   assert.match(database, /export async function importSaveSlot/);
   assert.match(database, /get\('state', 'current'\)/);
   assert.match(launcher, /await setActiveSaveSlot\(selectedSlot\)/);
+});
+
+
+test('save slot and music studio screens are reachable from More', async () => {
+  const extra = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
+  assert.match(html, /id="open-save-slots"/);
+  assert.match(html, /id="save-slot-list"/);
+  assert.match(html, /id="open-music-studio"/);
+  assert.match(html, /id="music-import"/);
+  assert.match(extra, /exportSaveSlot/);
+  assert.match(extra, /importSaveSlot/);
+  assert.match(extra, /SUPPORTED/);
+  assert.match(extra, /music-background-mute/);
+});
+
+test('imports and resets create recoverable save backups', async () => {
+  const database = await readFile(new URL('../src/core/database.js', import.meta.url), 'utf8');
+  assert.match(database, /createObjectStore\('backups'/);
+  assert.match(database, /before-import/);
+  assert.match(database, /before-reset/);
+  assert.match(database, /export async function listSaveBackups/);
 });

@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const launcher = await readFile(new URL('../src/core/launcher.js', import.meta.url), 'utf8');
+const bootstrap = await readFile(new URL('../bootstrap/bootstrap.js', import.meta.url), 'utf8');
 
 test('first-launch bootstrap is bundled before the game interface', () => {
   assert.ok(html.indexOf('id="first-launch"') < html.indexOf('id="app"'));
@@ -78,4 +79,28 @@ test('Android build packages a bootstrap-only shell that downloads the game bund
 test('bootstrap is built before Android Capacitor assets are generated', async () => {
   const workflow = await readFile(new URL('../../.github/workflows/capacitor-android.yml', import.meta.url), 'utf8');
   assert.ok(workflow.indexOf('npm run build:bootstrap') < workflow.indexOf('npx cap add android'));
+});
+
+
+test('profile creation defers the daily reward popup until a later game launch', () => {
+  assert.match(launcher, /techy-clicker-suppress-daily-popup-once/);
+  assert.match(bootstrap, /techy-clicker-suppress-daily-popup-once/);
+  assert.match(main, /firstLaunchConfirmed \|\| localStorage\.getItem\('techy-clicker-suppress-daily-popup-once'\) === 'true'/);
+  assert.match(main, /localStorage\.removeItem\('techy-clicker-suppress-daily-popup-once'\)/);
+});
+
+test('failed first resource downloads remain in the launcher and expose retry', () => {
+  assert.match(bootstrap, /function showError\(error\)[\s\S]*?download-step[\s\S]*?Download paused/);
+  assert.match(bootstrap, /RETRY DOWNLOAD/);
+  assert.match(bootstrap, /\$\('#error-retry'\)\.addEventListener\('click',downloadResources\)/);
+  assert.match(bootstrap, /catch\(error\)\{showError\(error\);\}/);
+  assert.doesNotMatch(bootstrap, /catch\(error\)\{[^}]*location\.href/);
+});
+
+test('Android APK build uses the bootstrap entrypoint instead of the full game entrypoint', async () => {
+  const workflow = await readFile(new URL('../../.github/workflows/capacitor-android.yml', import.meta.url), 'utf8');
+  const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.match(workflow, /npm run build:bootstrap/);
+  assert.doesNotMatch(workflow, /npm run build\s*$/m);
+  assert.match(packageJson.scripts['android:debug'], /build:bootstrap/);
 });

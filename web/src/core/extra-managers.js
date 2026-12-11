@@ -207,7 +207,7 @@ function renderTracks() {
   const current = activeTrack();
   $('#music-track-title').textContent = current ? (current.title || current.name) : 'Nothing playing';
   $('#music-track-artist').textContent = current ? (current.artist || current.album || current.type || 'Local audio') : 'Choose a track from your playlist';
-  const playIcon = $('#music-play [data-icon]'); if (playIcon) playIcon.dataset.icon = current && !audio.paused ? 'pause' : 'play';
+  const playIcon = $('#music-play [data-icon]'); if (playIcon) { playIcon.removeAttribute('data-icon'); playIcon.textContent = current && !audio.paused ? 'Ⅱ' : '▶'; }
   $('#music-play')?.setAttribute('aria-label', current && !audio.paused ? 'Pause' : 'Play');
   const selector = $('#music-playlist-select');
   if (selector) { selector.innerHTML = playlists.map(item => '<option value="'+safeText(item.id)+'">'+safeText(item.name)+'</option>').join(''); selector.value = activePlaylistId || ''; }
@@ -365,7 +365,6 @@ export async function setupExtraManagers({ persist, setPage }) {
   $('#music-seek')?.addEventListener('input', event => { if (audio.duration) { audio.currentTime = audio.duration * Number(event.target.value) / 1000; updateSeek(); } });
   $('#open-save-slots')?.addEventListener('click',async()=>{await renderSaveSlots();setPage('slots');});
   $('#open-music-studio')?.addEventListener('click',()=>setPage('music'));
-  $('#open-profile')?.addEventListener('click',()=>setPage('profile'));
   bindSlotActions(persist,()=>location.reload());
   $('#music-add-library-track')?.addEventListener('click',async()=>{const id=$('#music-library-track')?.value;if(!id)return;await addTracksToActivePlaylist([id]);renderTracks();saveMusicPrefs();});
   $('#music-playlist-create')?.addEventListener('click', async()=>{const name=prompt('Name your playlist:','New Playlist');if(!name?.trim())return;const item={id:'playlist-'+crypto.randomUUID(),name:name.trim().slice(0,40),trackIds:[],createdAt:Date.now(),updatedAt:Date.now()};playlists.push(item);await saveMusicPlaylist(item);activePlaylistId=item.id;if(activeTrackId){audio.pause();activeTrackId=null;await releaseMusicFocus();}renderTracks();saveMusicPrefs();});

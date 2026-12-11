@@ -94,8 +94,8 @@ function render() {
   renderCoreUpgrades();
   $('#stats-grid').innerHTML = [['Lifetime points',format(state.lifetimePoints)],['Total taps',format(state.totalClicks)],['Points / second',format(state.perSecond)],['Generators',state.generatorCounts.reduce((a,b)=>a+b,0)],['Prestige',state.prestige],['Cores',state.cores],['Tap upgrades',state.upgradeLevel],['Achievements',(state.achievements||[]).length]].map(([k,v])=>'<div class="stat-card"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
   renderProductionBreakdown();
-  const canClaim = !state.lastDailyClaim || Date.now()-state.lastDailyClaim>=86400000;
-  $('#daily-card').innerHTML = '<div><span class="kicker">DAILY SUPPLY DROP</span><h3>Day '+Math.min(7,state.dailyStreak+1)+' reward</h3><p>Claim '+format(100*Math.min(7,state.dailyStreak+1))+' Tech Points. Your streak resets after 48 hours away.</p></div><button class="buy-button" id="daily-claim" '+(!canClaim?'disabled':'')+'><b>'+(canClaim?'CLAIM':'WAIT')+'</b><small>DAILY</small></button>';
+  const info=dailyInfo();
+  $('#daily-card').innerHTML = '<div><span class="kicker">DAILY SUPPLY DROP</span><h3>Day '+info.day+' reward</h3><p>'+(info.claimed?'Come back tomorrow for your next reward.':'Claim '+format(info.reward)+' Tech Points. Miss a full day and your streak restarts.')+'</p></div><button class="buy-button" id="daily-claim" '+(info.claimed?'disabled':'')+'><b>'+(info.claimed?'CLAIMED':'CLAIM')+'</b><small>DAILY</small></button>';
   renderAchievements();
 }
 function renderLive() {
@@ -135,15 +135,7 @@ function bindActions() {
       else toast('You need 1,000,000 Tech Points');
       return;
     }
-    if (event.target.closest('#daily-claim')) {
-      const now = Date.now();
-      if (state.lastDailyClaim && now - state.lastDailyClaim < 86400000) return;
-      if (state.lastDailyClaim && now - state.lastDailyClaim > 172800000) state.dailyStreak = 0;
-      state.dailyStreak = Math.min(7, state.dailyStreak + 1);
-      const reward = 100 * state.dailyStreak;
-      state.points += reward; state.lifetimePoints += reward; state.lastDailyClaim = now;
-      render(); persist(); toast('+' + format(reward) + ' Tech Points claimed');
-    }
+    if (event.target.closest('#daily-claim')) { claimDailyReward(); return; }
   });
 }
 function setPage(next) {
@@ -174,7 +166,59 @@ function installDeveloperLogging() {
   window.addEventListener('unhandledrejection', event => push('error', 'Unhandled promise: ' + (event.reason?.stack || event.reason?.message || String(event.reason))));
   push('info', 'Developer diagnostics started');
 }
-function renderDeveloperLogs() {
+
+function dailyDateKey(ts=Date.now()) { const d=new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dailyInfo() {
+  const today=dailyDateKey(), last=state.lastDailyDay||(state.lastDailyClaim?dailyDateKey(state.lastDailyClaim):'');
+  const date=k=>{const [y,mo,d]=k.split('-').map(Number);return Date.UTC(y,mo-1,d);};
+  const gap=last?Math.round((date(today)-date(last))/86400000):Infinity;
+  const streak=!last||gap>1?0:Number(state.dailyStreak)||0;
+  const day=Math.min(7,streak+1);
+  return {today,last,gap,day,reward:day*100,claimed:last===today};
+}
+function renderDailyPopup() {
+  const info=dailyInfo(), modal=$('#daily-reward-modal');
+  if(!modal)return;
+  $('#daily-reward-day').textContent='DAY '+info.day;
+  $('#daily-reward-amount').textContent='+'+format(info.reward);
+  $('#daily-reward-streak').textContent=info.day+' / 7 DAY STREAK';
+  modal.classList.toggle('hidden',info.claimed);
+  modal.setAttribute('aria-hidden',String(info.claimed));
+}
+async function claimDailyReward() {
+  const info=dailyInfo(); if(info.claimed)return;
+  state.dailyStreak=info.gap>1?1:Math.min(7,(Number(state.dailyStreak)||0)+1);
+  const reward=state.dailyStreak*100;
+  state.points+=reward; state.lifetimePoints+=reward;
+  state.lastDailyClaim=Date.now(); state.lastDailyDay=info.today;
+  render(); renderDailyPopup(); await persist(); toast('+'+format(reward)+' Tech Points claimed');
+}
+function renderSaveEditor() {
+  const field=$('#dev-save-json'); if(field)field.value=JSON.stringify(state,null,2);
+  const status=$('#dev-save-status'); if(status)status.textContent='Local save · '+Object.keys(state).length+' fields';
+}
+async function applySaveEditor() {
+  const status=$('#dev-save-status');
+  try {
+    const parsed=JSON.parse($('#dev-save-json').value);
+    if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('Save must be a JSON object.');
+    const bad=new Set(['__proto__','prototype','constructor']);
+    const scan=v=>{if(!v||typeof v!=='object')return;for(const k of Object.keys(v)){if(bad.has(k))throw new Error('Unsafe property: '+k);scan(v[k]);}};
+    scan(parsed);
+    const numeric=['points','perClick','perSecond','passiveProgress','upgradeCost','upgradeLevel','prestige','prestigeCost','prestigeMultiplier','cores','permanentClickLevel','permanentIncomeLevel','permanentDiscountLevel','lifetimePoints','totalClicks','lastDailyClaim','dailyStreak'];
+    for(const key of numeric)if(parsed[key]!==undefined&&(!Number.isFinite(Number(parsed[key]))||Number(parsed[key])<0))throw new Error(key+' must be a non-negative number.');
+    if(parsed.generatorCounts!==undefined&&(!Array.isArray(parsed.generatorCounts)||parsed.generatorCounts.length>GENERATORS.length||parsed.generatorCounts.some(v=>!Number.isFinite(Number(v))||Number(v)<0)))throw new Error('Invalid generatorCounts array.');
+    if(parsed.achievements!==undefined&&(!Array.isArray(parsed.achievements)||parsed.achievements.some(v=>typeof v!=='string')))throw new Error('Invalid achievements array.');
+    const next={...state,...parsed,version:2};
+    next.generatorCounts=Array.from({length:GENERATORS.length},(_,i)=>Math.floor(Number(next.generatorCounts?.[i])||0));
+    for(const key of numeric)next[key]=Math.max(0,Number(next[key])||0);
+    next.achievements=Array.isArray(next.achievements)?next.achievements:[];
+    recalculateRate(next); state=next; await persist(); render(); renderSaveEditor();
+    if(status)status.textContent='JSON applied and saved locally.';
+    toast('Save data updated');
+  } catch(error) { if(status)status.textContent='Not applied · '+(error.message||String(error)); }
+}
+\nfunction renderDeveloperLogs() {
   const target = $('#dev-log-list');
   if (!target) return;
   const count = $('#dev-log-count');
@@ -482,7 +526,7 @@ async function refreshWebCacheStatus() {
 async function setupWebPlaySync() {
   // Native Android builds keep developer tools available across OTA bundles,
   // even when the shared web bundle was stamped with the production 'web' channel.
-  const debug = Capacitor.isNativePlatform() || BUILD_INFO.channel === 'debug' || import.meta.env.DEV;
+  let nativeDebug=false;\n  if(Capacitor.isNativePlatform()&&Capacitor.isPluginAvailable('BundleUpdater')){try{nativeDebug=(await BundleUpdater.getAppInfo()).channel==='debug';}catch{}}\n  const debug=nativeDebug||(!Capacitor.isNativePlatform()&&(BUILD_INFO.channel==='debug'||import.meta.env.DEV));
   $('#developer-menu')?.classList.toggle('hidden', !debug);
   $('#ota-test-card')?.classList.toggle('hidden', !debug);
   $('#open-developer')?.classList.toggle('hidden', !debug);
@@ -689,7 +733,7 @@ async function boot() {
   const offline=applyOfflineProgress(state);
   if(offline.earned>0)toast('Welcome back · +'+format(offline.earned)+' offline TP');
   await setupStage();render();bindActions();setupSettings();
-  await setupWebPlaySync();
+  await setupWebPlaySync();\n  renderDailyPopup();\n  $('#daily-reward-claim')?.addEventListener('click',claimDailyReward);\n  $('#daily-reward-later')?.addEventListener('click',()=>{const modal=$('#daily-reward-modal');modal?.classList.add('hidden');modal?.setAttribute('aria-hidden','true');});
   document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
   document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.nav)));
   $('#open-settings').addEventListener('click',()=>setPage('settings'));

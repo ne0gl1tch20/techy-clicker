@@ -305,15 +305,15 @@ button:focus-visible, input:focus-visible {
 
 
 /* Bundled first-launch profile and download confirmation */
-.first-launch{position:fixed;inset:0;z-index:1200;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:12px;background:radial-gradient(ellipse at 50% 0%,rgba(58,111,129,.2),transparent 55%),#0c1116;color:var(--text);transition:opacity .22s ease,visibility .22s ease}
+.first-launch{position:fixed;inset:0;z-index:1200;overflow-y:auto;overflow-x:hidden;display:flex;align-items:flex-start;justify-content:center;padding:12px;background:radial-gradient(ellipse at 50% 0%,rgba(58,111,129,.2),transparent 55%),#0c1116;color:var(--text);transition:opacity .22s ease,visibility .22s ease}
 .first-launch.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-.launcher-card{width:min(100%,520px);height:min(100%,760px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;overflow:hidden;padding:clamp(14px,3.5vw,24px);border:1px solid rgba(137,187,204,.17);border-radius:24px;background:linear-gradient(155deg,#172129,#10161b 65%);box-shadow:0 24px 90px rgba(0,0,0,.48)}
+.launcher-card{width:min(100%,520px);min-height:min(620px,calc(100dvh - 24px));height:auto;max-height:none;margin:auto 0;display:flex;flex-direction:column;overflow:visible;padding:clamp(14px,3.5vw,24px);border:1px solid rgba(137,187,204,.17);border-radius:24px;background:linear-gradient(155deg,#172129,#10161b 65%);box-shadow:0 24px 90px rgba(0,0,0,.48)}
 .launcher-brand{display:flex;align-items:center;gap:11px;margin-bottom:clamp(8px,2vh,18px);flex:none}.launcher-brand .startup-mark{width:34px;height:34px;border-radius:11px;font-size:19px}.launcher-brand .startup-title{font-size:11px}
 .launcher-progress{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}.launcher-progress>strong{font:10px 'DM Mono',monospace;color:var(--mint);letter-spacing:.8px}
 .launcher-card h1{margin:7px 0;font-size:clamp(23px,6vw,32px);letter-spacing:-1.2px}.launcher-intro,.launcher-id-note{color:var(--muted);font-size:12px;line-height:1.45;margin:6px 0 10px}
 #launcher-resource-status{font-size:10px;margin:5px 0 9px;flex:none}
 #launcher-profile-form{min-height:0;flex:1;display:flex;flex-direction:column}
-.launcher-step{min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden}.launcher-step.hidden{display:none}
+.launcher-step{min-height:0;flex:1;display:flex;flex-direction:column;overflow:visible}.launcher-step.hidden{display:none}
 .launcher-field{display:grid;gap:7px;margin:10px 0;color:var(--muted);font:10px 'DM Mono',monospace;letter-spacing:1px;flex:none}.launcher-field input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#0c1217;color:var(--text);font:15px system-ui,sans-serif;outline:none}.launcher-field input:focus{border-color:var(--mint)}
 .launcher-preview{min-height:68px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:10px 15px;border-radius:14px;background:linear-gradient(110deg,#286b70,#243e66);border:1px solid rgba(255,255,255,.12);flex:none}
 .launcher-preview[data-banner="nebula"]{background:linear-gradient(110deg,#5a397b,#203d69)}.launcher-preview[data-banner="circuit"]{background:linear-gradient(110deg,#254d43,#263a50)}
@@ -326,8 +326,7 @@ button:focus-visible, input:focus-visible {
 .launcher-slot-tools{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;flex:none}.launcher-slot-tools .buy-button{min-height:42px;font-size:10px}.launcher-slot-tools .text-button{font-size:9px}
 .launcher-step-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex:none}.launcher-step-actions .launcher-start{width:auto;min-width:48%;padding:0 14px}
 .launcher-final-card{display:flex;align-items:center;gap:13px;padding:18px;border:1px solid var(--line);border-radius:15px;background:var(--panel);margin:12px 0}.launcher-final-card>span{width:48px;height:48px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#286b70,#243e66);font-size:25px}.launcher-final-card>div{display:grid;gap:5px}.launcher-final-card strong{font-size:16px}.launcher-final-card small{font:10px 'DM Mono',monospace;color:var(--mint)}
-.launcher-debug{margin-top:8px;padding:8px;border:1px solid rgba(116,216,198,.2);border-radius:12px;background:#090e12;flex:none}.launcher-debug-heading{display:flex;justify-content:space-between;margin-bottom:5px;font:9px 'DM Mono',monospace;color:var(--mint)}.launcher-debug #launcher-live-logs{max-height:55px;overflow:auto;font:9px/1.5 'DM Mono',monospace;color:#a9c0c9}.launcher-log-line{overflow-wrap:anywhere}
-@media(max-height:680px){.launcher-card{padding:11px}.launcher-brand{margin-bottom:6px}.launcher-brand .startup-mark{width:29px;height:29px}.launcher-card h1{font-size:22px;margin:4px 0}.launcher-intro{font-size:11px;margin:3px 0 6px}.launcher-choice-group{margin-top:6px}.launcher-choices button{min-height:34px}.launcher-preview{min-height:56px}.launcher-id-note{margin:5px 0}.launcher-debug{display:none}}
+@media(max-height:680px){.launcher-card{padding:11px}.launcher-brand{margin-bottom:6px}.launcher-brand .startup-mark{width:29px;height:29px}.launcher-card h1{font-size:22px;margin:4px 0}.launcher-intro{font-size:11px;margin:3px 0 6px}.launcher-choice-group{margin-top:6px}.launcher-choices button{min-height:34px}.launcher-preview{min-height:56px}.launcher-id-note{margin:5px 0}}
 
 .resource-update-debug{margin-top:14px;padding:11px;border:1px solid rgba(116,216,198,.2);border-radius:10px;background:#090e12;text-align:left}
 .resource-update-debug-title{display:flex;justify-content:space-between;margin-bottom:7px;font:10px 'DM Mono',monospace;color:var(--mint)}

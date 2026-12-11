@@ -30,7 +30,7 @@ export function saveEventConfig(changes) {
   const current = getEventConfig();
   const next = {
     enabled: typeof changes.enabled === 'boolean' ? changes.enabled : current.enabled,
-    seasonalEvent: SEASONAL_EVENTS[changes.seasonalEvent] || changes.seasonalEvent === 'none' || changes.seasonalEvent === 'auto' ? changes.seasonalEvent : current.seasonalEvent,
+    seasonalEvent: (Object.hasOwn(SEASONAL_EVENTS, changes.seasonalEvent) || changes.seasonalEvent === 'none' || changes.seasonalEvent === 'auto') ? changes.seasonalEvent : current.seasonalEvent,
     effectsEnabled: typeof changes.effectsEnabled === 'boolean' ? changes.effectsEnabled : current.effectsEnabled
   };
   localStorage.setItem(CONFIG_KEY, JSON.stringify(next));
@@ -51,7 +51,11 @@ export function getAutomaticSeason(now = new Date()) {
 export function getSeasonalEvent(config = getEventConfig(), now = new Date()) {
   if (!config.enabled || config.seasonalEvent === 'none') return null;
   const id = config.seasonalEvent === 'auto' ? getAutomaticSeason(now) : config.seasonalEvent;
-  return SEASONAL_EVENTS[id] || null;
+  return Object.hasOwn(SEASONAL_EVENTS, id) ? SEASONAL_EVENTS[id] : null;
+}
+
+export function getSeasonalProductionMultiplier(config = getEventConfig(), now = new Date()) {
+  return getSeasonalEvent(config, now) ? 1.1 : 1;
 }
 
 function readMeta() {

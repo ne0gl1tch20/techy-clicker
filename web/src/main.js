@@ -281,6 +281,10 @@ async function refreshAboutVersions(){
   const app=$('#about-app-version'),resource=$('#about-resource-version'),channel=$('#about-channel');
   if(app)app.textContent='v'+BUILD_INFO.app;
   if(channel)channel.textContent=Capacitor.isNativePlatform()?'ANDROID':'WEB';
+  if(Capacitor.isNativePlatform()&&Capacitor.isPluginAvailable('BundleUpdater')){
+    try{const info=await BundleUpdater.getAppInfo();if(app)app.textContent='v'+info.versionName;if(channel)channel.textContent=info.channel.toUpperCase();}
+    catch{if(app)app.textContent='v'+BUILD_INFO.app+' · reported by build';}
+  }
   if(resource){
     if(Capacitor.isNativePlatform()&&Capacitor.isPluginAvailable('BundleUpdater')){
       try{const status=await BundleUpdater.getStatus();resource.textContent=status.version&&status.version!=='builtin'?'v'+status.version:'Bundled with app';}
@@ -303,8 +307,9 @@ async function checkApkUpdate(){
     const asset=(release.assets||[]).find(item=>/^techy-clicker-android-v\d+\.\d+\.\d+\.apk$/.test(item.name));
     if(!asset){output.textContent='No compatible Android app package is attached to the '+channel+' release yet.';return;}
     const match=asset.name.match(/v(\d+\.\d+\.\d+)\.apk$/),latest=match?.[1]||'';
-    if(compareVersions(latest,BUILD_INFO.app)<=0){output.textContent='You have the latest app version · v'+BUILD_INFO.app;return;}
-    output.textContent='App update available · v'+latest+' (installed v'+BUILD_INFO.app+').';
+    const installedVersion=info.versionName||BUILD_INFO.app;
+    if(compareVersions(latest,installedVersion)<=0){output.textContent='You have the latest app version · v'+installedVersion;return;}
+    output.textContent='App update available · v'+latest+' (installed v'+installedVersion+').';
     download.href=asset.browser_download_url;download.textContent='DOWNLOAD v'+latest;download.classList.remove('hidden');
   }catch(error){output.textContent='Could not check app updates · '+(error.message||String(error));console.warn('App update check failed.',error);}
   finally{button.disabled=false;button.classList.remove('is-checking');button.textContent='CHECK FOR APP UPDATES';}

@@ -15,12 +15,17 @@ test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
   assert.match(mainActivity, /registerPlugin\(BundleUpdaterPlugin\.class\)/);
   assert.match(mainActivity, /recoverInterruptedUpdate/);
   assert.match(java, /@CapacitorPlugin\(name = "BundleUpdater"\)/);
+  assert.match(java, /public void getAppInfo\(PluginCall call\)/);
+  assert.match(java, /BuildConfig.DEBUG \? "debug" : "stable"/);
   assert.equal(Object.keys(packageJson.dependencies || {}).some(name => name.includes('capgo')), false);
   assert.doesNotMatch(config, /CapacitorUpdater|publicKey/);
   assert.match(webMain, /registerPlugin\('BundleUpdater'\)/);
   assert.match(webMain, /BundleUpdater\.install/);
   assert.match(webMain, /Update installed\. Restarting the game/);
   assert.match(webMain, /location\.reload\(\)/);
+  assert.match(webMain, /releases\/tags\/\x27\+channel\+\x27-latest/);
+  assert.match(webMain, /techy-clicker-android-v/);
+  assert.match(webMain, /check-resource-update/);
 });
 
 test('Native installer validates HTTPS host, SHA-256 and archive paths', () => {

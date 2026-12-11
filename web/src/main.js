@@ -6,6 +6,7 @@ import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/
 import { DAILY_GEM_REWARDS, dailyGemReward } from './core/daily-rewards.js';
 import { loadSave, saveGame, loadSettings, saveSettings, resetDatabase } from './core/database.js';
 import { runFirstLaunchSetup, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
+import { setupExtraManagers } from './core/extra-managers.js';
 import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import './styles.css';
@@ -193,7 +194,7 @@ function setPage(next) {
     renderDeveloperLogs();
     renderSaveEditor();
   }
-  document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen').forEach(node=>node.classList.add('hidden'));
+  document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen').forEach(node=>node.classList.add('hidden'));
   $('.'+next+'-screen').classList.remove('hidden');
   document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses'].includes(next)?'more':next)));
   $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
@@ -911,6 +912,7 @@ async function boot() {
   document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
   document.querySelectorAll('[data-nav]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.nav)));
   $('#open-settings').addEventListener('click',()=>setPage('settings'));
+  await setupExtraManagers({ persist, setPage });
   $('#open-about')?.addEventListener('click',async()=>{setPage('about');await refreshAboutVersions();});
   $('#open-licenses')?.addEventListener('click',()=>setPage('licenses'));
   $('#check-apk-update')?.addEventListener('click',checkApkUpdate);

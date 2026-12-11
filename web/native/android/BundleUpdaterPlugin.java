@@ -155,6 +155,22 @@ public class BundleUpdaterPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void getAppInfo(PluginCall call) {
+        try {
+            android.content.pm.PackageInfo info = getContext().getPackageManager()
+                .getPackageInfo(getContext().getPackageName(), 0);
+            JSObject result = new JSObject();
+            result.put("versionName", info.versionName == null ? "unknown" : info.versionName);
+            result.put("versionCode", android.os.Build.VERSION.SDK_INT >= 28
+                ? info.getLongVersionCode() : info.versionCode);
+            result.put("channel", BuildConfig.DEBUG ? "debug" : "stable");
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject("Could not read installed app information.", error);
+        }
+    }
+
+    @PluginMethod
     public void getStatus(PluginCall call) {
         SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         JSObject result = new JSObject();

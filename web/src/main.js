@@ -214,13 +214,33 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}) {
       if (showFeedback) toast('You already have the latest game build');
       return false;
     }
-    progress('Update found · downloading and verifying v' + manifest.version + '…');
-    await BundleUpdater.install({ url: manifest.url, version: manifest.version, sha256: manifest.sha256 });
+    const accepted = await showResourceUpdateDialog(manifest, progress);
+    if (!accepted) {
+      progress('Update available · v' + manifest.version);
+      return false;
+    }
+    const listener = await BundleUpdater.addListener('downloadProgress', detail => {
+      const downloaded = Number(detail.downloadedBytes) || 0;
+      const total = Number(detail.totalBytes) || 0;
+      const speed = Number(detail.bytesPerSecond) || 0;
+      const mb = value => (value / 1048576).toFixed(2) + ' MB';
+      const percent = Number(detail.percent);
+      const pct = percent >= 0 ? Math.round(percent) + '%' : 'Downloading';
+      const line = detail.phase === 'downloading'
+        ? pct + ' · ' + mb(downloaded) + (total > 0 ? ' / ' + mb(total) : ' downloaded') + ' · ' + (speed / 1048576).toFixed(2) + ' MB/s'
+        : detail.phase === 'verifying' ? 'Download complete · Verifying files…'
+        : 'Installing update…';
+      updateResourceProgress(detail.phase, percent, line);
+      progress(line);
+    });
+    try {
+      await BundleUpdater.install({ url: manifest.url, version: manifest.version, sha256: manifest.sha256 });
+    } finally {
+      await listener.remove();
+    }
+    updateResourceProgress('installed', 100, 'Installed · restarting the game…');
     progress('Update installed · restarting the game…');
-    if (showFeedback) toast('Update installed. Restarting the game…');
-    // The native plugin switches Capacitor's server path, but the current WebView
-    // keeps the old document alive. Reload only after install() confirms activation.
-    await new Promise(resolve => setTimeout(resolve, 300));
+    await new Promise(resolve => setTimeout(resolve, 450));
     location.reload();
     return true;
   } catch (error) {
@@ -239,9 +259,68 @@ function compareVersions(left, right) {
   }
   return 0;
 }
+function setStartupStatus(message) {
+  const node = $('#startup-status');
+  if (node) node.textContent = message;
+}
+function hideStartupCover() { $('#startup-cover')?.classList.add('is-hidden'); }
+function updateResourceProgress(phase, percent, detail) {
+  const dialog = $('#resource-update-dialog');
+  if (!dialog) return;
+  const label = $('#resource-update-progress-label');
+  const status = $('#resource-update-detail-line');
+  const fill = $('#resource-update-fill');
+  const bar = $('#resource-update-progress');
+  if (label) label.textContent = phase === 'installing' ? 'INSTALLING' : phase === 'verifying' ? 'VERIFYING' : phase === 'installed' ? 'COMPLETE' : 'DOWNLOADING';
+  if (status) status.textContent = detail;
+  if (fill) fill.style.width = (Number.isFinite(percent) && percent >= 0 ? Math.max(0, Math.min(100, percent)) : 0) + '%';
+  if (bar) bar.setAttribute('aria-valuenow', String(Math.max(0, Math.min(100, Number(percent) || 0))));
+}
+function showResourceUpdateDialog(manifest, progress) {
+  return new Promise(resolve => {
+    const dialog = $('#resource-update-dialog');
+    const title = $('#resource-update-title');
+    const detail = $('#resource-update-detail');
+    const download = $('#resource-update-download');
+    const later = $('#resource-update-later');
+    if (!dialog || !download || !later) { resolve(false); return; }
+    title.textContent = 'Version ' + manifest.version + ' is ready';
+    const size = Number(manifest.size || manifest.archiveSize);
+    detail.textContent = 'A new game update is available.' + (size > 0 ? ' Download size: ' + (size / 1048576).toFixed(2) + ' MB.' : '');
+    updateResourceProgress('waiting', 0, 'Ready to download');
+    dialog.classList.remove('hidden');
+    dialog.setAttribute('aria-hidden', 'false');
+    const finish = accepted => {
+      download.removeEventListener('click', accept);
+      later.removeEventListener('click', decline);
+      if (!accepted) { dialog.classList.add('hidden'); dialog.setAttribute('aria-hidden', 'true'); }
+      resolve(accepted);
+    };
+    const accept = () => {
+      download.disabled = true; later.disabled = true;
+      download.classList.add('hidden'); later.classList.add('hidden');
+      $('#resource-update-progress-wrap')?.classList.remove('hidden');
+      progress('Downloading update v' + manifest.version + '…');
+      finish(true);
+    };
+    const decline = () => finish(false);
+    download.addEventListener('click', accept, { once: true });
+    later.addEventListener('click', decline, { once: true });
+  });
+}
+function closeResourceUpdateDialog() {
+  const dialog = $('#resource-update-dialog');
+  if (!dialog) return;
+  dialog.classList.add('hidden'); dialog.setAttribute('aria-hidden', 'true');
+  const download = $('#resource-update-download'), later = $('#resource-update-later');
+  if (download) { download.disabled = false; download.classList.remove('hidden'); }
+  if (later) { later.disabled = false; later.classList.remove('hidden'); }
+  $('#resource-update-progress-wrap')?.classList.add('hidden');
+}
 async function setupNativeUpdates() {
-  if (!Capacitor.isNativePlatform()) return;
+  if (!Capacitor.isNativePlatform()) { hideStartupCover(); return; }
   if (!Capacitor.isPluginAvailable('BundleUpdater')) {
+    hideStartupCover();
     console.warn('Custom BundleUpdater plugin is not registered in this Android build.');
     return;
   }
@@ -261,8 +340,9 @@ async function setupNativeUpdates() {
     return activeCheck;
   };
 
-  // Check on every cold app launch.
-  await check({ force: true });
+  // Check on every cold app launch while the startup cover is visible.
+  await checkBundleUpdate(false, message => setStartupStatus(message));
+  hideStartupCover();
   // Check again when the app returns from the launcher or another app.
   window.addEventListener('focus', () => check());
   window.addEventListener('online', () => check());
@@ -553,6 +633,7 @@ async function boot() {
   $('#open-about')?.addEventListener('click',async()=>{setPage('about');await refreshAboutVersions();});
   $('#open-licenses')?.addEventListener('click',()=>setPage('licenses'));
   $('#check-apk-update')?.addEventListener('click',checkApkUpdate);
+  $('#resource-update-close')?.addEventListener('click',closeResourceUpdateDialog);
   $('#apk-download')?.addEventListener('click',event=>{event.preventDefault();window.open(event.currentTarget.href,'_system');});
   $('#check-resource-update')?.addEventListener('click',async()=>{
     const output=$('#resource-update-status'),button=$('#check-resource-update');

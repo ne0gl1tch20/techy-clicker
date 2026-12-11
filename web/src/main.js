@@ -179,14 +179,14 @@ function dailyInfo() {
   const day=Math.min(7,streak+1);
   return {today,last,gap,day,reward:day*100,claimed:last===today};
 }
-function renderDailyPopup() {
+function renderDailyPopup(force = false) {
   const info=dailyInfo(), modal=$('#daily-reward-modal');
   if(!modal)return;
   $('#daily-reward-day').textContent='DAY '+info.day;
   $('#daily-reward-amount').textContent='+'+format(info.reward);
   $('#daily-reward-streak').textContent=info.day+' / 7 DAY STREAK';
-  modal.classList.toggle('hidden',info.claimed);
-  modal.setAttribute('aria-hidden',String(info.claimed));
+  modal.classList.toggle('hidden',info.claimed && !force);
+  modal.setAttribute('aria-hidden',String(info.claimed && !force));
 }
 async function claimDailyReward() {
   const info=dailyInfo(); if(info.claimed)return;
@@ -195,6 +195,47 @@ async function claimDailyReward() {
   state.points+=reward; state.lifetimePoints+=reward;
   state.lastDailyClaim=Date.now(); state.lastDailyDay=info.today;
   render(); renderDailyPopup(); await persist(); toast('+'+format(reward)+' Tech Points claimed');
+}
+function runDevCommand(raw) {
+  const [command='', ...args] = raw.trim().split(/\\s+/);
+  const name = command.toLowerCase();
+  const output = $('#dev-command-output');
+  const report = message => { if(output) output.textContent = message; };
+  if (!name) { report('Type a command. Try help.'); return; }
+  if (name === 'help') {
+    report('Commands: money <amount> · daily · daily reset · help');
+    return;
+  }
+  if (name === 'money' || name === 'give' || name === 'points') {
+    const amount = args.length ? Number(args[0]) : 1000;
+    if (args.length > 1 || !Number.isFinite(amount) || amount <= 0 || amount > 1e15) {
+      report('Usage: money <positive amount up to 1e15>');
+      return;
+    }
+    const value = Math.floor(amount);
+    state.points += value;
+    state.lifetimePoints += value;
+    render(); persist();
+    report('Added ' + format(value) + ' Tech Points. Balance: ' + format(state.points) + '.');
+    toast('+' + format(value) + ' Tech Points');
+    return;
+  }
+  if (name === 'daily') {
+    if (args.length === 1 && args[0].toLowerCase() === 'reset') {
+      state.lastDailyClaim = 0;
+      state.lastDailyDay = '';
+      state.dailyStreak = 0;
+      persist();
+      renderDailyPopup();
+      report('Daily reward state reset. Day 1 popup is ready.');
+      return;
+    }
+    if (args.length) { report('Usage: daily or daily reset'); return; }
+    renderDailyPopup(true);
+    report('Daily reward popup opened in preview mode. No reward was claimed.');
+    return;
+  }
+  report('Unknown command. Type help for available commands.');
 }
 function renderSaveEditor() {
   const field=$('#dev-save-json'); if(field)field.value=JSON.stringify(state,null,2);
@@ -760,7 +801,7 @@ async function boot() {
   });
   $('#open-developer')?.addEventListener('click',()=>setPage('developer'));
   $('#dev-save-refresh')?.addEventListener('click',()=>renderSaveEditor());
-  $('#dev-save-apply')?.addEventListener('click',applySaveEditor);
+  $('#dev-save-apply')?.addEventListener('click',applySaveEditor);\n  $('#dev-command-run')?.addEventListener('click',()=>{runDevCommand($('#dev-command-input')?.value||'');});\n  $('#dev-command-input')?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();runDevCommand(event.currentTarget.value);}});
   $('#clear-dev-logs')?.addEventListener('click',()=>{devLogs.length=0;renderDeveloperLogs();});
   const tapButton = $('#tap-button');
   tapButton.addEventListener('pointerdown', () => tapButton.classList.add('is-pressing'), { passive: true });

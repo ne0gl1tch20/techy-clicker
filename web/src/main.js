@@ -200,7 +200,11 @@ async function checkBundleUpdate(showFeedback = false) {
       return false;
     }
     await BundleUpdater.install({ url: manifest.url, version: manifest.version, sha256: manifest.sha256 });
-    if (showFeedback) toast('Update installed. Reloading the game…');
+    if (showFeedback) toast('Update installed. Restarting the game…');
+    // The native plugin switches Capacitor's server path, but the current WebView
+    // keeps the old document alive. Reload only after install() confirms activation.
+    await new Promise(resolve => setTimeout(resolve, 300));
+    location.reload();
     return true;
   } catch (error) {
     console.warn('Android bundle update failed.', error);

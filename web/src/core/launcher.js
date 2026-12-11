@@ -45,10 +45,17 @@ export function isInitialSetupComplete() {
 
 async function restoreNativeLauncherProfile() {
   try {
-    const stored = await SharedAudio.getLauncherProfile();
+    // Native bridge calls can remain pending if the WebView bridge is stale.
+    // Profile setup must still initialize from localStorage and remain usable.
+    const stored = await Promise.race([
+      SharedAudio.getLauncherProfile(),
+      new Promise(resolve => setTimeout(() => resolve(null), 1500))
+    ]);
     if (stored?.value) {
       const profile = JSON.parse(stored.value);
       if (profile?.setupComplete && profile.accountId) localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+    } else {
+      log('WARN', 'Native profile restore timed out or returned no profile; continuing with local profile data');
     }
   } catch (error) { log('WARN', 'Native profile restore unavailable: ' + (error.message || String(error))); }
 }

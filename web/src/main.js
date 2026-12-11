@@ -7,6 +7,7 @@ import { DAILY_GEM_REWARDS, dailyGemReward } from './core/daily-rewards.js';
 import { loadSave, saveGame, loadSettings, saveSettings, setActiveSaveSlot } from './core/database.js';
 import { runFirstLaunchSetup, getLauncherProfile, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
+import { getEventConfig, saveEventConfig, getEventView, claimBetaReward, recordEventPlaytime } from './core/events.js';
 import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import './styles.css';
@@ -159,6 +160,8 @@ function renderLive() {
 }
 function bindActions() {
   document.addEventListener('click', event => {
+    const betaClaim=event.target.closest('[data-claim-beta]');
+    if(betaClaim){const result=claimBetaReward(state,betaClaim.dataset.claimBeta);if(result.ok){render();persist();renderEventsPage();toast(result.message);}else toast(result.message);return;}
     const gemBuy=event.target.closest('[data-gem-buy]');
     if(gemBuy){
       if(buyGemShopItem(state,gemBuy.dataset.gemBuy)){render();persist();toast('Gem upgrade purchased');}
@@ -190,11 +193,12 @@ function bindActions() {
   });
 }
 function setPage(next) {
+  if (next === 'events') renderEventsPage();
   if (next === 'developer' && !$('#developer-menu')?.classList.contains('hidden')) {
     renderDeveloperLogs();
     renderSaveEditor();
   }
-  document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.profile-screen').forEach(node=>node.classList.add('hidden'));
+  document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.profile-screen').forEach(node=>node.classList.add('hidden'));
   $('.'+next+'-screen').classList.remove('hidden');
   document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses'].includes(next)?'more':next)));
   $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
@@ -754,6 +758,11 @@ async function setupWebPlaySync() {
   $('#ota-test-card')?.classList.toggle('hidden', !debug);
   $('#open-developer')?.classList.toggle('hidden', !debug);
   if (debug) {
+    const eventConfig=getEventConfig();
+    const eventToggle=$('#events-enabled'), seasonSelect=$('#seasonal-event-select'), effectsToggle=$('#seasonal-effects-enabled');
+    if(eventToggle)eventToggle.checked=eventConfig.enabled;
+    if(seasonSelect)seasonSelect.value=eventConfig.seasonalEvent;
+    if(effectsToggle)effectsToggle.checked=eventConfig.effectsEnabled;
     setDeveloperValue('dev-app-version', BUILD_INFO.app);
     setDeveloperValue('dev-build-channel', BUILD_INFO.channel);
     setDeveloperValue('dev-build-id', BUILD_INFO.id);
@@ -829,6 +838,29 @@ async function setupWebPlaySync() {
     console.warn('Web Play update service unavailable.', error);
     await refreshWebCacheStatus();
   }
+}
+
+function applySeasonalExperience() {
+  const config=getEventConfig(), view=getEventView(state), theme=config.enabled&&config.effectsEnabled?view.seasonal?.theme||'none':'none';
+  document.body.dataset.season=theme;
+  const stage=$('.stage-wrap'), layer=$('#seasonal-effects');
+  stage?.setAttribute('data-season',config.enabled?view.seasonal?.theme||'none':'none');
+  if(!layer)return;
+  layer.replaceChildren();
+  layer.classList.toggle('hidden',theme==='none');
+  if(theme==='none')return;
+  const symbols={winter:['❄','❅','✧'],halloween:['🦇','✦','☾'],summer:['☀','✧','✦'],newyear:['✦','✧','🎆'],spring:['✿','❀','✧'],autumn:['🍂','🍁','✧']}[theme]||['✧'];
+  for(let i=0;i<22;i++){const p=document.createElement('span');p.className='seasonal-particle';p.textContent=symbols[i%symbols.length];p.style.left=(i*37%100)+'%';p.style.animationDelay=(-((i*1.7)%16))+'s';p.style.animationDuration=(10+i%9)+'s';p.style.fontSize=(11+i%13)+'px';layer.append(p);}
+}
+function renderEventsPage() {
+  const view=getEventView(state), disabled=$('#events-disabled-card'), seasonal=$('#seasonal-event-card'), beta=$('#beta-event-card');
+  disabled?.classList.toggle('hidden',view.enabled);seasonal?.classList.toggle('hidden',!view.enabled||!view.seasonal);beta?.classList.toggle('hidden',!view.enabled);
+  if(!view.enabled)return;
+  if(view.seasonal){$('#seasonal-event-icon').textContent=view.seasonal.icon;$('#seasonal-event-name').textContent=view.seasonal.name;$('#seasonal-event-dates').textContent=view.seasonal.dates;$('#seasonal-event-description').textContent=view.seasonal.subtitle;}
+  const claimed=view.tasks.filter(task=>task.claimed).reduce((sum,task)=>sum+task.reward,0);
+  $('#beta-event-summary').textContent=view.claimedCount+' / '+view.tasks.length+' rewards claimed · '+(view.betaRewardTotal-claimed)+' Gems remaining';
+  const list=$('#beta-task-list');if(!list)return;
+  list.innerHTML=view.tasks.map(task=>'<article class="beta-task"><div class="beta-task-top"><div><strong>'+task.title+'</strong><p>'+task.description+'</p></div><span class="beta-task-reward">+'+task.reward+' ◆</span></div><div class="beta-task-progress"><span style="width:'+task.percent+'%"></span></div><div class="beta-task-bottom"><small>'+(task.metric==='playSeconds'?Math.floor(task.progress/60)+' / 5 min':Math.floor(task.progress).toLocaleString()+' / '+task.target.toLocaleString())+'</small><button class="buy-button" data-claim-beta="'+task.id+'" '+(!task.complete||task.claimed?'disabled':'')+'>'+(task.claimed?'CLAIMED':task.complete?'CLAIM REWARD':'IN PROGRESS')+'</button></div></article>').join('');
 }
 
 function renderProfileEditor() {
@@ -1039,6 +1071,7 @@ async function boot() {
 
   setupResourceDebugLogs();
   installDeveloperLogging();
+  applySeasonalExperience();
   mountIcons();
   settings = await loadSettings();
   state = await loadSave();
@@ -1096,6 +1129,10 @@ async function boot() {
   $('#open-about')?.addEventListener('click', async () => { setPage('about'); await refreshAboutVersions(); });
   $('#open-licenses')?.addEventListener('click', () => setPage('licenses'));
   $('#open-profile')?.addEventListener('click', () => { renderProfileEditor(); setPage('profile'); });
+  $('#open-events')?.addEventListener('click', () => setPage('events'));
+  $('#events-enabled')?.addEventListener('change', event => { saveEventConfig({ enabled: event.target.checked }); applySeasonalExperience(); renderEventsPage(); });
+  $('#seasonal-event-select')?.addEventListener('change', event => { saveEventConfig({ seasonalEvent: event.target.value }); applySeasonalExperience(); renderEventsPage(); });
+  $('#seasonal-effects-enabled')?.addEventListener('change', event => { saveEventConfig({ effectsEnabled: event.target.checked }); applySeasonalExperience(); });
   $('#check-apk-update')?.addEventListener('click', checkApkUpdate);
   $('#resource-update-close')?.addEventListener('click', closeResourceUpdateDialog);
   $('#apk-download')?.addEventListener('click', event => { event.preventDefault(); window.open(event.currentTarget.href, '_system'); });
@@ -1124,10 +1161,14 @@ async function boot() {
     tapButton.addEventListener('click', doTap);
   }
 
+  let eventPlaytimeRemainder=0;
   setInterval(() => {
     const now = performance.now(), before = (state.achievements || []).length;
-    tick(state, Math.min((now - lastFrame) / 1000, 1));
-    lastFrame = now;
+    const delta=Math.min((now-lastFrame)/1000,1);
+    tick(state,delta);
+    if(!document.hidden&&getEventConfig().enabled){eventPlaytimeRemainder+=delta;if(eventPlaytimeRemainder>=1){const seconds=Math.floor(eventPlaytimeRemainder);recordEventPlaytime(seconds);eventPlaytimeRemainder-=seconds;}}
+    lastFrame=now;
+    if(!$('.events-screen')?.classList.contains('hidden'))renderEventsPage();
     if ((state.achievements || []).length !== before) { render(); persist(); }
     else renderLive();
   }, 250);

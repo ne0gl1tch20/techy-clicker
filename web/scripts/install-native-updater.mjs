@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 const root = process.cwd();
@@ -13,5 +13,14 @@ if (!xml.includes('android.permission.INTERNET')) {
   xml = xml.replace('<manifest', '<manifest');
   xml = xml.replace(/(<application[\s>])/, '    <uses-permission android:name="android.permission.INTERNET" />\n$1');
   writeFileSync(manifest, xml);
+}
+const packageJson = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
+const gradle = join(root, 'android/app/build.gradle');
+if (existsSync(gradle)) {
+  let build = readFileSync(gradle, 'utf8');
+  const versionCode = Math.max(1, Number(process.env.GITHUB_RUN_NUMBER) || 1);
+  build = build.replace(/versionCode\\s+\\d+/, 'versionCode ' + versionCode);
+  build = build.replace(/versionName\\s+['"][^'"]+['"]/, 'versionName "' + packageJson.version + '"');
+  writeFileSync(gradle, build);
 }
 console.log('Installed custom BundleUpdater Capacitor plugin and MainActivity registration.');

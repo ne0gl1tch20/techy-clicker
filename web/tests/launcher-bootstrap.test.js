@@ -22,7 +22,7 @@ test('game boot releases the startup cover after first profile setup without a s
   assert.match(main, /Do not run a second auto-accept update check during profile creation/);
   assert.match(html, /id="launcher-resource-status"/);
   assert.match(launcher, /BundleUpdater\.getStatus\(\)/);
-  assert.match(launcher, /GAME RESOURCES DOWNLOADED &amp; VERIFIED/);
+  assert.match(launcher, /GAME RESOURCES DOWNLOADED & VERIFIED/);
   assert.match(launcher, /setupComplete: true/);
   assert.match(launcher, /localStorage\.setItem\(STORAGE_KEY/);
 });

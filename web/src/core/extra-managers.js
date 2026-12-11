@@ -28,7 +28,7 @@ let setupDone = false;
 
 function safeText(value) { return String(value ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function saveMusicPrefs() {
-  localStorage.setItem(MUSIC_KEY, JSON.stringify({ activeTrackId, repeatMode, shuffle, musicVolume, sfxVolume, backgroundMute, position: audio?.currentTime || 0 }));
+  localStorage.setItem(MUSIC_KEY, JSON.stringify({ activeTrackId, activePlaylistId, repeatMode, shuffle, musicVolume, sfxVolume, backgroundMute, position: audio?.currentTime || 0 }));
 }
 function fadeTo(target, duration = 450) {
   clearInterval(fadeTimer);
@@ -176,9 +176,11 @@ async function releaseMusicFocus() {
 function renderTracks() {
   const list = $('#music-track-list');
   if (!list) return;
-  const visibleTracks = playlistTracks();\n  list.innerHTML = visibleTracks.map((track, index) => `<div class="music-track ${track.id === activeTrackId ? 'is-active' : ''}" data-track="${safeText(track.id)}"><button class="music-track-play" data-play-track="${safeText(track.id)}" aria-label="Play ${safeText(track.name)}">${track.id === activeTrackId && !audio.paused ? 'Ⅱ' : '▶'}</button><span class="music-track-meta"><b>${safeText(track.title || track.name)}</b><small>${safeText(track.artist || track.type || 'Audio')}${track.album ? ' · '+safeText(track.album) : ''} · ${track.duration ? Math.floor(track.duration / 60) + ':' + String(Math.floor(track.duration % 60)).padStart(2,'0') : 'Duration unknown'}</small></span><button class="music-track-up" data-move-up="${safeText(track.id)}" ${index===0?'disabled':''}>↑</button><button class="music-track-down" data-move-down="${safeText(track.id)}" ${index===tracks.length-1?'disabled':''}>↓</button><button data-remove-track="${safeText(track.id)}" aria-label="Remove track">×</button></div>`).join('') || '<p class="about-description">Your playlist is empty. Import a local audio file to begin.</p>';
+  const visibleTracks = playlistTracks();\n  list.innerHTML = visibleTracks.map((track, index) => `<div class="music-track ${track.id === activeTrackId ? 'is-active' : ''}" data-track="${safeText(track.id)}"><button class="music-track-play" data-play-track="${safeText(track.id)}" aria-label="Play ${safeText(track.name)}">${track.id === activeTrackId && !audio.paused ? 'Ⅱ' : '▶'}</button><span class="music-track-meta"><b>${safeText(track.title || track.name)}</b><small>${safeText(track.artist || track.type || 'Audio')}${track.album ? ' · '+safeText(track.album) : ''} · ${track.duration ? Math.floor(track.duration / 60) + ':' + String(Math.floor(track.duration % 60)).padStart(2,'0') : 'Duration unknown'}</small></span><button class="music-track-up" data-move-up="${safeText(track.id)}" ${index===0?'disabled':''}>↑</button><button class="music-track-down" data-move-down="${safeText(track.id)}" ${index===visibleTracks.length-1?'disabled':''}>↓</button><button data-remove-track="${safeText(track.id)}" aria-label="Remove track">×</button></div>`).join('') || '<p class="about-description">Your playlist is empty. Import a local audio file to begin.</p>';
   const current = activeTrack();
-  $('#music-now-playing').textContent = current ? current.name : 'Nothing playing';
+  $('#music-now-playing').textContent = current ? [current.title || current.name, current.artist].filter(Boolean).join(' · ') : 'Nothing playing';
+  const selector = $('#music-playlist-select');
+  if (selector) { selector.innerHTML = playlists.map(item => '<option value="'+safeText(item.id)+'">'+safeText(item.name)+'</option>').join(''); selector.value = activePlaylistId || ''; }
   $('#music-repeat').textContent = 'REPEAT · ' + repeatMode.toUpperCase();
   $('#music-shuffle').classList.toggle('selected', shuffle);
 }
@@ -193,8 +195,10 @@ async function importPendingSharedAudio() {
       const response = await fetch(Capacitor.convertFileSrc(item.path));
       if (!response.ok) throw new Error('Could not read shared audio file ' + item.name);
       const blob = await response.blob();
-      const track = { id: 'music-' + crypto.randomUUID(), name: String(item.name).replace(/\.[^.]+$/, ''), type: item.mime || blob.type || 'Audio', size: blob.size, blob, order: tracks.length, addedAt: Date.now(), duration: 0 };
+      const metadata = await readTrackMetadata(new File([blob], item.name, { type: item.mime || blob.type }));
+      const track = { id: 'music-' + crypto.randomUUID(), name: String(item.name).replace(/\.[^.]+$/, ''), title: metadata.title, artist: metadata.artist, album: metadata.album, type: item.mime || blob.type || 'Audio', size: blob.size, blob, order: tracks.length, addedAt: Date.now(), duration: 0 };
       await saveMusicTrack(track);
+      await addTracksToActivePlaylist([track.id]);
       const probe = new Audio(URL.createObjectURL(blob));
       probe.addEventListener('loadedmetadata', async () => { track.duration = probe.duration; await saveMusicTrack(track); URL.revokeObjectURL(probe.src); await refreshTracks(); }, { once: true });
     }
@@ -227,8 +231,9 @@ async function playTrack(id, resume = false) {
 }
 function nextTrack() {
   if (!tracks.length) return;
-  const index = tracks.findIndex(track => track.id === activeTrackId);
-  const next = shuffle ? tracks[Math.floor(Math.random() * tracks.length)] : tracks[(index + 1) % tracks.length];
+  const queue = playlistTracks(); if (!queue.length) return;
+  const index = queue.findIndex(track => track.id === activeTrackId);
+  const next = shuffle ? queue[Math.floor(Math.random() * queue.length)] : queue[(index + 1 + queue.length) % queue.length];
   if (repeatMode === 'one' && !shuffle) { audio.currentTime = 0; audio.play(); return; }
   if (index === queue.length - 1 && repeatMode === 'off' && !shuffle) { audio.pause(); return; }
   playTrack(next.id);
@@ -275,11 +280,13 @@ export async function setupExtraManagers({ persist, setPage }) {
   audio = new Audio(); audio.preload = 'metadata'; audio.loop = false;
   audio.addEventListener('error', () => alert('This audio file could not be played. It may be damaged or use an unsupported codec.'));
   let prefs = {}; try { prefs = JSON.parse(localStorage.getItem(MUSIC_KEY) || '{}'); } catch {}
-  activeTrackId=prefs.activeTrackId||null; repeatMode=prefs.repeatMode||'all'; shuffle=!!prefs.shuffle;
+  activeTrackId=prefs.activeTrackId||null; activePlaylistId=prefs.activePlaylistId||null; repeatMode=prefs.repeatMode||'all'; shuffle=!!prefs.shuffle;
   musicVolume=Number.isFinite(prefs.musicVolume)?prefs.musicVolume:.65;
   sfxVolume=Number.isFinite(prefs.sfxVolume)?prefs.sfxVolume:.8;
   backgroundMute=prefs.backgroundMute!==false;
   await refreshTracks();
+  await ensurePlaylists();
+  await setupAudioFocus();
   await importPendingSharedAudio();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) importPendingSharedAudio(); });
   window.addEventListener('focus', importPendingSharedAudio);
@@ -293,14 +300,20 @@ export async function setupExtraManagers({ persist, setPage }) {
   $('#open-save-slots')?.addEventListener('click',async()=>{await renderSaveSlots();setPage('slots');});
   $('#open-music-studio')?.addEventListener('click',()=>setPage('music'));
   bindSlotActions(persist,()=>location.reload());
-  $('#music-playlist-create')?.addEventListener('click', async()=>{const name=prompt('Name your playlist:','New Playlist');if(!name?.trim())return;const item={id:'playlist-'+crypto.randomUUID(),name:name.trim().slice(0,40),trackIds:[],createdAt:Date.now(),updatedAt:Date.now()};playlists.push(item);await saveMusicPlaylist(item);activePlaylistId=item.id;renderTracks();saveMusicPrefs();});\n  $('#music-playlist-select')?.addEventListener('change',event=>{activePlaylistId=event.target.value;const first=playlistTracks()[0];if(first&&!playlistTracks().some(t=>t.id===activeTrackId))playTrack(first.id);renderTracks();saveMusicPrefs();});\n  $('#music-playlist-rename')?.addEventListener('click',async()=>{const item=activePlaylist();if(!item)return;const name=prompt('Rename playlist:',item.name);if(name?.trim()){item.name=name.trim().slice(0,40);item.updatedAt=Date.now();await saveMusicPlaylist(item);renderTracks();}});\n  $('#music-playlist-delete')?.addEventListener('click',async()=>{if(playlists.length<=1){alert('At least one playlist must remain.');return;}const item=activePlaylist();if(!item||!confirm('Delete playlist “'+item.name+'”? Tracks remain in your library.'))return;await deleteMusicPlaylist(item.id);playlists=playlists.filter(p=>p.id!==item.id);activePlaylistId=playlists[0].id;renderTracks();saveMusicPrefs();});\n  $('#music-import')?.addEventListener('change',async event=>{
+  $('#music-playlist-create')?.addEventListener('click', async()=>{const name=prompt('Name your playlist:','New Playlist');if(!name?.trim())return;const item={id:'playlist-'+crypto.randomUUID(),name:name.trim().slice(0,40),trackIds:[],createdAt:Date.now(),updatedAt:Date.now()};playlists.push(item);await saveMusicPlaylist(item);activePlaylistId=item.id;renderTracks();saveMusicPrefs();});\n  $('#music-playlist-select')?.addEventListener('change',event=>{activePlaylistId=event.target.value;const first=playlistTracks()[0];if(first&&!playlistTracks().some(t=>t.id===activeTrackId))playTrack(first.id);renderTracks();saveMusicPrefs();});\n  $('#music-playlist-rename')?.addEventListener('click',async()=>{const item=activePlaylist();if(!item)return;const name=prompt('Rename playlist:',item.name);if(name?.trim()){item.name=name.trim().slice(0,40);item.updatedAt=Date.now();await saveMusicPlaylist(item);renderTracks();}});\n  $('#music-playlist-delete')?.addEventListener('click',async()=>{if(playlists.length<=1){alert('At least one playlist must remain.');return;}const item=activePlaylist();if(!item||!confirm('Delete playlist “'+item.name+'”? Tracks remain in your library.'))return;await deleteMusicPlaylist(item.id);playlists=playlists.filter(p=>p.id!==item.id);activePlaylistId=playlists[0].id;renderTracks();saveMusicPrefs();});\n  $('#music-playlist-create')?.addEventListener('click', async()=>{const name=prompt('Name your playlist:','New Playlist');if(!name?.trim())return;const item={id:'playlist-'+crypto.randomUUID(),name:name.trim().slice(0,40),trackIds:[],createdAt:Date.now(),updatedAt:Date.now()};playlists.push(item);await saveMusicPlaylist(item);activePlaylistId=item.id;renderTracks();saveMusicPrefs();});
+  $('#music-playlist-select')?.addEventListener('change',event=>{activePlaylistId=event.target.value;const queue=playlistTracks();if(queue.length&&!queue.some(t=>t.id===activeTrackId))playTrack(queue[0].id);renderTracks();saveMusicPrefs();});
+  $('#music-playlist-rename')?.addEventListener('click',async()=>{const item=activePlaylist();if(!item)return;const name=prompt('Rename playlist:',item.name);if(name?.trim()){item.name=name.trim().slice(0,40);item.updatedAt=Date.now();await saveMusicPlaylist(item);renderTracks();}});
+  $('#music-playlist-delete')?.addEventListener('click',async()=>{if(playlists.length<=1){alert('At least one playlist must remain.');return;}const item=activePlaylist();if(!item||!confirm('Delete playlist "'+item.name+'"? Tracks remain in your library.'))return;await deleteMusicPlaylist(item.id);playlists=playlists.filter(p=>p.id!==item.id);activePlaylistId=playlists[0].id;renderTracks();saveMusicPrefs();});
+  $('#music-import')?.addEventListener('change',async event=>{
     const files=Array.from(event.target.files||[]);
     for(const file of files){
       if(!SUPPORTED.test(file.name)){alert('Unsupported audio file: '+file.name);continue;}
       if(file.size>250*1024*1024){alert('File is larger than the 250 MB import limit.');continue;}
       const id='music-'+crypto.randomUUID();
-      const track={id,name:file.name.replace(/\.[^.]+$/,''),type:file.type||file.name.split('.').pop().toUpperCase(),size:file.size,blob:file,order:tracks.length,addedAt:Date.now(),duration:0};
+      const metadata=await readTrackMetadata(file);
+      const track={id,name:file.name.replace(/\.[^.]+$/,''),title:metadata.title,artist:metadata.artist,album:metadata.album,type:file.type||file.name.split('.').pop().toUpperCase(),size:file.size,blob:file,order:tracks.length,addedAt:Date.now(),duration:0};
       await saveMusicTrack(track);
+      await addTracksToActivePlaylist([id]);
       const probe=new Audio(URL.createObjectURL(file));
       probe.addEventListener('loadedmetadata',async()=>{track.duration=probe.duration;await saveMusicTrack(track);URL.revokeObjectURL(probe.src);await refreshTracks();},{once:true});
       probe.addEventListener('error',async()=>{await deleteMusicTrack(id);URL.revokeObjectURL(probe.src);await refreshTracks();alert('This file could not be decoded as supported audio.');},{once:true});

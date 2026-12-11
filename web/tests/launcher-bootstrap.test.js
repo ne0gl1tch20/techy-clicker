@@ -192,7 +192,7 @@ test('first-launch setup is a viewport-contained three-step profile, slot and st
   assert.match(launcher, /importSaveSlot\(id, await file\.text\(\)\)/);
   assert.match(launcher, /setActiveSaveSlot\(selectedSlot\)/);
   assert.match(database, /listSaveSlots\(\{ createDefault = true \} = \{\}\)/);
-  assert.match(styles, /\.first-launch\{[^}]*overflow:hidden/);
+  assert.match(styles, /\.first-launch\{[^}]*overflow-y:auto/);
   assert.match(styles, /\.launcher-slot-list\{[^}]*overflow-y:auto/);
 });
 
@@ -202,6 +202,6 @@ test('first-launch setup has no live boot log panel and remains vertically scrol
   const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
   const setup = html.slice(html.indexOf('id="first-launch"'), html.indexOf('id="startup-cover"'));
   assert.doesNotMatch(setup, /launcher-debug-panel|launcher-live-logs|LIVE BOOT LOGS/);
-  assert.match(styles, /\.first-launch\\{[^}]*overflow-y:auto/);
+  assert.match(styles, /\.first-launch\{[^}]*overflow-y:auto/);
   assert.match(styles, /\.launcher-card\\{[^}]*max-height:none/);
 });

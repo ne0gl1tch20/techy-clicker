@@ -290,7 +290,8 @@ test('every Android APK and downloadable resource bundle embeds commit and build
   assert.match(apkWorkflow, /"commit":"%s"/);
   assert.match(apkWorkflow, /COMMIT_SHA:\s*\$\{\{ github\.sha \}\}/);
   assert.match(apkWorkflow, /dist\/build-meta\.json/);
-  assert.match(nativeInstaller, /versionCode\\s+\\d+/);\n  assert.match(nativeInstaller, /process\\.env\\.GITHUB_RUN_NUMBER/);
+  assert.match(nativeInstaller, /versionCode\s+\d+/);
+  assert.match(nativeInstaller, /process\.env\.GITHUB_RUN_NUMBER/);
   assert.match(apkWorkflow, /build-\$\{BUILD_NUMBER\}-\$\{SHORT_SHA\}/);
   assert.match(apkWorkflow, /Build number: \$\{BUILD_NUMBER\}\. Commit: \$\{COMMIT_SHA\}/);
   assert.ok(apkWorkflow.indexOf('dist/build-meta.json') < apkWorkflow.indexOf('npx cap sync android'));

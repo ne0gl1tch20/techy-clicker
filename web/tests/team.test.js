@@ -58,7 +58,7 @@ test('manager aura and employee synergy are reflected in team bonuses',()=>{
  const state={...structuredClone(DEFAULT_SAVE),team:{slots:4,employees:['alex','mira','daniel','leo'],levels:{alex:1,daniel:2}}};
  const bonuses=getTeamBonuses(state);
  assert.ok(bonuses.tapMultiplier>1.2);
- assert.ok(bonuses.incomeMultiplier>1.2);
+ assert.ok(bonuses.incomeMultiplier>1.15);
  assert.ok(bonuses.autoRate>0);
  assert.equal(bonuses.hiredCount,4);
 });

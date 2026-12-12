@@ -57,7 +57,7 @@
   "Audio playback continues while navigating game screens. Background playback is muted by default when the app is minimized.": "Die Audiowiedergabe läuft beim Wechseln der Spielbildschirme weiter. Im minimierten Zustand ist die Wiedergabe standardmäßig stummgeschaltet.",
   "AURORA": "AURORA",
   "Auto Tapper": "Auto-Tipper",
-  "Automatic (device language)": "Automatisch (Gerätesprache)",
+  "Automatic (device language)": "Standard",
   "Automatic by calendar": "Automatisch nach Kalender",
   "Automatic production +8%": "Automatische Produktion +8 %",
   "Automation": "Automatisierung",

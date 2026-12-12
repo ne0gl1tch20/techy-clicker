@@ -71,7 +71,7 @@ jobs:
           COMMIT_SHA: ${{ github.sha }}
         run: |
           UPDATE_VERSION="1.0.${BUILD_NUMBER}"
-          UPDATE_VERSION="1.0.${BUILD_NUMBER}"
+          UPDATE_VERSION="$UPDATE_VERSION" npm run bundle:publish
           mkdir -p dist/updates
           cp -a public/updates/. dist/updates/
 

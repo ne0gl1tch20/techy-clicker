@@ -747,5 +747,15 @@
   "1,600 Gems": "1,600 Gems",
   "Wishes": "Wishes",
   "Total Wishes": "Total Wishes",
-  "Characters collected": "Characters collected"
+  "Characters collected": "Characters collected",
+  "Rotate circuit tiles to connect the source to the target.": "دوّر بلاطات الدائرة لتوصيل المصدر بالهدف.",
+  "Connect every tile in the power path before moves run out.": "صِل كل بلاطة في مسار الطاقة قبل نفاد الحركات.",
+  "Route each material to the matching production bin.": "وجّه كل مادة إلى صندوق الإنتاج المطابق.",
+  "Read the incoming material and choose the matching lane.": "اقرأ المادة القادمة واختر المسار المطابق.",
+  "Repeat the signal pattern, including its rule changes.": "كرّر نمط الإشارات، بما في ذلك تغييرات القواعد.",
+  "Watch the pattern first. Some stages reverse or skip a marked signal.": "راقب النمط أولاً. بعض المراحل تعكس الترتيب أو تتخطى إشارة محددة.",
+  "Sort data tiles using the active rule.": "افرز بلاطات البيانات وفق القاعدة النشطة.",
+  "Classify each tile correctly. Accuracy matters more than speed.": "صنّف كل بلاطة بشكل صحيح. الدقة أهم من السرعة.",
+  "Collect every energy core and reach the exit.": "اجمع كل نوى الطاقة ثم أصل إلى المخرج.",
+  "Plan a route. You have a limited number of moves.": "خطط لمسارك. لديك عدد محدود من الحركات."
 }

@@ -57,5 +57,5 @@ test('bootstrap receives an independent production build and is included in the 
   assert.match(engineWorkflow, /npm run build:bootstrap:check/);
   assert.match(publishWorkflow, /npm run build:bootstrap:check/);
   assert.match(publishWorkflow, /mkdir -p dist\/bootstrap/);
-  assert.match(publishWorkflow, /cp -a \.\.\/dist-bootstrap\/\. dist\/bootstrap\//);
+  assert.match(publishWorkflow, /cp -a dist-bootstrap\/\. dist\/bootstrap\//);
 });

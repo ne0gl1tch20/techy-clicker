@@ -1,7 +1,7 @@
 export const SAVE_RANK_DAILY_CAPS = Object.freeze({
   tap: 10, activeTime: 5, generatorPurchase: 15, tapUpgrade: 10,
   gemUpgrade: 10, coreUpgrade: 20, teamAction: 15, minigame: 15,
-  dailyReward: 2, eventReward: 15
+  dailyReward: 2, eventReward: 15, wish: 10
 });
 
 export function saveRankThreshold(rank) {

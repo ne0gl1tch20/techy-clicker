@@ -103,5 +103,6 @@
   "COPY LOGS": "КОПИРОВАТЬ ЖУРНАЛ",
   "EXPORT LOGS": "ЭКСПОРТ ЖУРНАЛА",
   "DOWNLOAD NOT COMPLETED": "ЗАГРУЗКА НЕ ЗАВЕРШЕНА",
-  "RETRY": "ПОВТОРИТЬ"
+  "RETRY": "ПОВТОРИТЬ",
+  "Calculating…": "Вычисление…"
 }

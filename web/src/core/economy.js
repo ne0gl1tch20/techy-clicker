@@ -1,4 +1,5 @@
 import { DEFAULT_SAVE, GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from '../data/game-data.js';
+import { getTeamBonuses, normalizeTeamState } from './team.js';
 
 export const cloneState = state => structuredClone(state);
 export const generatorCost = (index, owned, state = null) => {
@@ -6,13 +7,18 @@ export const generatorCost = (index, owned, state = null) => {
   if (!item) return Infinity;
   const coreDiscount = state ? Math.max(0.7, 1 - (state.permanentDiscountLevel || 0) * 0.03) : 1;
   const gemDiscount = state ? Math.max(0.75, 1 - (state.gemUpgrades?.discount || 0) * 0.05) : 1;
-  const discount = Math.max(0.5, coreDiscount * gemDiscount);
+  const teamDiscount = state ? getTeamBonuses(state).discountMultiplier : 1;
+  const discount = Math.max(0.5, coreDiscount * gemDiscount * teamDiscount);
   return Math.max(1, Math.floor(item.baseCost * (item.growth ** Math.max(0, owned)) * discount));
 };
 export const coreUpgradeCost = (upgrade, level) => Math.floor(upgrade.baseCost * (upgrade.costGrowth ** Math.max(0, level)));
 export const recalculateRate = state => {
   const base = GENERATORS.reduce((sum, item, index) => sum + (state.generatorCounts[index] || 0) * item.baseRate, 0);
-  state.perSecond = base * state.prestigeMultiplier * (1 + (state.permanentIncomeLevel || 0) * 0.2) * (1 + (state.gemUpgrades?.income || 0) * 0.08);
+  const team = getTeamBonuses(state);
+  const core = 1 + (state.permanentIncomeLevel || 0) * 0.2;
+  const gems = 1 + (state.gemUpgrades?.income || 0) * 0.08;
+  const tapValue = Math.max(1, state.perClick || 1) * state.prestigeMultiplier * (1 + (state.permanentClickLevel || 0) * 0.25) * (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier;
+  state.perSecond = (base * state.prestigeMultiplier * core * gems * team.incomeMultiplier) + (team.autoRate * tapValue);
   return state.perSecond;
 };
 export function evaluateAchievements(state) {
@@ -29,7 +35,8 @@ export function evaluateAchievements(state) {
   return unlocked;
 }
 export function click(state) {
-  const earned = Math.max(1, Math.floor(state.perClick * state.prestigeMultiplier * (1 + (state.permanentClickLevel || 0) * 0.25) * (1 + (state.gemUpgrades?.tap || 0) * 0.1)));
+  const team = getTeamBonuses(state);
+  const earned = Math.max(1, Math.floor(state.perClick * state.prestigeMultiplier * (1 + (state.permanentClickLevel || 0) * 0.25) * (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier));
   state.points += earned; state.lifetimePoints += earned; state.totalClicks += 1;
   evaluateAchievements(state);
   return earned;
@@ -90,6 +97,8 @@ export function prestige(state) {
   state.prestige += 1; state.cores += 1; state.prestigeMultiplier = 1 + state.prestige * 0.25;
   state.points = 0; state.perClick = 1; state.upgradeCost = 10; state.upgradeLevel = 0;
   state.generatorCounts = [0, 0, 0, 0, 0, 0]; state.passiveProgress = 0;
+  // Team roster, hiring slots, employee levels and permanent perks deliberately survive prestige.
+  normalizeTeamState(state);
   recalculateRate(state); evaluateAchievements(state); return true;
 }
 export function applyOfflineProgress(state, now = Date.now()) {

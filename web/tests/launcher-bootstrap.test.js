@@ -321,18 +321,29 @@ test('every Android APK and downloadable resource bundle embeds commit and build
 });
 
 
-test('downloaded resource cleanup preserves save data and exits only after native cleanup succeeds', async () => {
+test('downloaded resource cleanup deletes OTA bundles, preserves saves, closes Android and restores bootstrap routing', async () => {
   const native = await readFile(new URL('../native/android/BundleUpdaterPlugin.java', import.meta.url), 'utf8');
+  const activity = await readFile(new URL('../native/android/MainActivity.java', import.meta.url), 'utf8');
   const database = await readFile(new URL('../src/core/database.js', import.meta.url), 'utf8');
   const settings = html.slice(html.indexOf('<section class="settings-screen'), html.indexOf('<section class="about-screen'));
+  const cleanup = native.slice(native.indexOf('public void clearResources'), native.indexOf('private static String sha256'));
+  const prepare = bootstrap.slice(bootstrap.indexOf('async function prepareDownload'), bootstrap.indexOf('async function downloadResources'));
   assert.match(settings, /id="delete-game-resources"/);
   assert.match(settings, /Save slots and player data stay untouched/);
-  assert.match(main, /window\.confirm\([\s\S]*?Delete downloaded game resources/);
-  assert.match(main, /await BundleUpdater\.clearResources\(\);[\s\S]*?await App\.exitApp\(\)/);
-  assert.match(native, /new File\(getContext\(\)\.getFilesDir\(\), "web-bundles"\)/);
-  assert.match(native, /remove\(ACTIVE\)[\s\S]*?remove\(PREVIOUS_PATH\)[\s\S]*?remove\(PREVIOUS_VERSION\)/);
-  assert.match(native, /CAP_SERVER_PATH\)\.commit\(\)/);
-  assert.match(native, /saveDataPreserved/);
+  assert.match(main, /await BundleUpdater\.clearResources\(\)/);
+  assert.doesNotMatch(main.slice(main.indexOf('async function deleteDownloadedResources'), main.indexOf('function setupSettings')), /resetDatabase|deleteDatabase|App\.exitApp/);
+  assert.match(cleanup, /new File\(getContext\(\)\.getFilesDir\(\), "web-bundles"\)/);
+  assert.match(cleanup, /deleteTreeStrict\(root\)/);
+  assert.match(cleanup, /if \(!updaterReset\)/);
+  assert.match(cleanup, /if \(!webViewReset\)/);
+  assert.match(cleanup, /remove\(ACTIVE\)[\s\S]*?remove\(PREVIOUS_PATH\)[\s\S]*?remove\(PREVIOUS_VERSION\)/);
+  assert.match(cleanup, /remove\(com\.getcapacitor\.plugin\.WebView\.CAP_SERVER_PATH\)\.commit\(\)/);
+  assert.match(cleanup, /finishAndRemoveTask\(\)/);
+  assert.match(cleanup, /nextLaunch", "bootstrap"/);
+  assert.match(prepare, /status\.version && status\.version !== 'builtin'[\s\S]*?location\.reload\(\)/);
+  assert.match(prepare, /manifest = await loadManifest\(\)/);
+  assert.match(activity, /recoverInterruptedUpdate\(\)/);
   assert.match(database, /createObjectStore\('slots'\)/);
-  assert.doesNotMatch(native.slice(native.indexOf('public void clearResources'), native.indexOf('private void persistServerPath')), /deleteDatabase|delete\(.*indexed|launcherProfile|TechyClickerSharedAudio/);
+  assert.match(database, /createObjectStore\('appMeta'\)/);
+  assert.doesNotMatch(cleanup, /deleteDatabase|IndexedDB|launcherProfile|TechyClickerSharedAudio/);
 });

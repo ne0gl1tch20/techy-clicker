@@ -595,5 +595,13 @@
   "Delete this save slot permanently?": "¿Eliminar esta ranura de guardado permanentemente?",
   "Save imported.": "Partida importada.",
   "Import failed: {error}": "Error al importar: {error}",
-  "Could not select this save slot: {error}": "No se pudo seleccionar esta ranura: {error}"
+  "Could not select this save slot: {error}": "No se pudo seleccionar esta ranura: {error}",
+  "Audio": "Audio",
+  "Duration unknown": "Duración desconocida",
+  "Your playlist is empty. Import a local audio file to begin.": "Tu lista está vacía. Importa un archivo de audio local para comenzar.",
+  "Local audio": "Audio local",
+  "Pause": "Pausar",
+  "ADD AN IMPORTED TRACK…": "AÑADIR UNA PISTA IMPORTADA…",
+  "All imported tracks are in this playlist": "Todas las pistas importadas están en esta lista",
+  "Android audio focus is currently unavailable.": "El enfoque de audio de Android no está disponible actualmente."
 }

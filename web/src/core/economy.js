@@ -21,6 +21,25 @@ export const recalculateRate = state => {
   state.perSecond = (base * state.prestigeMultiplier * core * gems * team.incomeMultiplier) + (team.autoRate * tapValue);
   return state.perSecond;
 };
+export function getProductionBreakdown(state) {
+  const team = getTeamBonuses(state);
+  const core = 1 + (state.permanentIncomeLevel || 0) * 0.2;
+  const gems = 1 + (state.gemUpgrades?.income || 0) * 0.08;
+  const generatorMultiplier = state.prestigeMultiplier * core * gems * team.incomeMultiplier;
+  const rows = GENERATORS.map((item, index) => ({
+    id: item.id,
+    name: item.name,
+    rate: (state.generatorCounts[index] || 0) * item.baseRate * generatorMultiplier,
+    owned: state.generatorCounts[index] || 0
+  })).filter(item => item.owned > 0);
+  const tapValue = Math.max(1, state.perClick || 1) * state.prestigeMultiplier *
+    (1 + (state.permanentClickLevel || 0) * 0.25) *
+    (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier;
+  const automationRate = team.autoRate * tapValue;
+  if (automationRate > 0) rows.push({ id: 'team-automation', name: 'Team automation', rate: automationRate, owned: 1 });
+  return rows.sort((a, b) => b.rate - a.rate);
+}
+
 export function evaluateAchievements(state) {
   state.achievements ||= [];
   const unlocked = [];

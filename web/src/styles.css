@@ -700,3 +700,21 @@ body[data-season=autumn] .seasonal-effects:after{content:"";position:absolute;in
 @keyframes miniSignal { from{transform:scale(1)} to{transform:scale(1.025)} }
 @keyframes miniGemFloat { from{transform:translateY(0) rotate(-7deg)} to{transform:translateY(-7px) rotate(7deg)} }
 @media (prefers-reduced-motion:reduce) { .mini-game-card,.mini-tile,.mini-memory-tile,.mini-reaction-button,.mini-result-gem { animation:none!important; transition:none!important; } }
+
+
+/* Markdown changelog */
+.changelog-content{max-width:560px;margin:0 auto 28px;color:var(--text);font-size:12px;line-height:1.75;overflow-wrap:anywhere}
+.changelog-content h1{font-size:21px;letter-spacing:-.7px;margin:26px 0 10px}
+.changelog-content h2{font-size:17px;letter-spacing:-.45px;margin:25px 0 9px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.changelog-content h3{font-size:13px;color:var(--mint);margin:20px 0 7px}
+.changelog-content p{color:#b5c3c1;margin:8px 0}
+.changelog-content strong{color:var(--text);font-weight:700}
+.changelog-content ul,.changelog-content ol{padding-left:21px;margin:8px 0 15px;color:#b5c3c1}
+.changelog-content li{padding:2px 0 2px 3px}
+.changelog-content li::marker{color:var(--mint)}
+.changelog-content code{font:10px 'SFMono-Regular',Consolas,monospace;color:#b6e9dc;background:#202d30;padding:2px 5px;border-radius:5px}
+.changelog-content pre{overflow:auto;padding:12px;background:#10171b;border:1px solid var(--line);border-radius:10px}
+.changelog-content pre code{padding:0;background:none}
+.changelog-content a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.changelog-content blockquote{margin:12px 0;padding:8px 13px;border-left:2px solid var(--mint);background:var(--panel);border-radius:0 9px 9px 0}
+.changelog-content hr{border:0;border-top:1px solid var(--line);margin:19px 0}

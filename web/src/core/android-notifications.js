@@ -85,6 +85,7 @@ export async function syncAndroidNotifications(notifications, { enabled, quietHo
     if (start === end || (start < end ? minute >= start && minute < end : minute >= start || minute < end)) {
       const pendingDuringQuiet = await LocalNotifications.getPending();
       if (pendingDuringQuiet.notifications.length) await LocalNotifications.cancel({ notifications: pendingDuringQuiet.notifications.map(item => ({ id: item.id })) });
+      writeScheduledIds({});
       return { ok: true, scheduled: 0, reason: 'quiet-hours' };
     }
   }

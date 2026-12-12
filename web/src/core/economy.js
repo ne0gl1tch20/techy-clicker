@@ -1,5 +1,6 @@
 import { DEFAULT_SAVE, GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from '../data/game-data.js';
 import { getTeamBonuses, normalizeTeamState } from './team.js';
+import { awardSaveRankExp, getPrestigeSaveRankExp } from './progression.js';
 
 export const cloneState = state => structuredClone(state);
 export const generatorCost = (index, owned, state = null) => {
@@ -90,12 +91,18 @@ export function click(state) {
   const team = getTeamBonuses(state);
   const earned = Math.max(1, Math.floor(state.perClick * state.prestigeMultiplier * (1 + (state.permanentClickLevel || 0) * 0.25) * (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier));
   state.points += earned; state.lifetimePoints += earned; state.totalClicks += 1;
+  const rank = state.saveRank || (state.saveRank = {});
+  rank.tapProgress = (Number(rank.tapProgress) || 0) + 1;
+  if (rank.tapProgress >= 25) { rank.tapProgress -= 25; awardSaveRankExp(state, 'tap', { amount: 1 }); }
   evaluateAchievements(state);
   return earned;
 }
 export function tick(state, seconds) {
   const safeSeconds = Math.max(0, Math.min(Number(seconds) || 0, 60));
   state.passiveProgress += state.perSecond * safeSeconds;
+  const rank = state.saveRank || (state.saveRank = {});
+  rank.activeSeconds = (Number(rank.activeSeconds) || 0) + safeSeconds;
+  while (rank.activeSeconds >= 300) { rank.activeSeconds -= 300; awardSaveRankExp(state, 'activeTime', { amount: 1 }); }
   const earned = Math.floor(state.passiveProgress);
   if (earned > 0) {
     state.points += earned; state.lifetimePoints += earned; state.passiveProgress -= earned;
@@ -108,7 +115,7 @@ export function buyGenerator(state, index) {
   const cost = generatorCost(index, state.generatorCounts[index] || 0, state);
   if (state.points < cost) return false;
   state.points -= cost; state.generatorCounts[index] = (state.generatorCounts[index] || 0) + 1;
-  recalculateRate(state); evaluateAchievements(state); return true;
+  recalculateRate(state); awardSaveRankExp(state, 'generatorPurchase', { amount: 3 }); evaluateAchievements(state); return true;
 }
 export function buyTapUpgrade(state) {
   if (state.points < state.upgradeCost) return false;
@@ -131,6 +138,7 @@ export function buyGemShopItem(state, id) {
   state.gems = gems - cost;
   state.gemUpgrades[item.effect] = level + 1;
   if (item.effect === 'income') recalculateRate(state);
+  awardSaveRankExp(state, 'gemUpgrade', { amount: 2 });
   return true;
 }
 export function buyCoreUpgrade(state, id) {
@@ -142,11 +150,13 @@ export function buyCoreUpgrade(state, id) {
   const cost = coreUpgradeCost(upgrade, level);
   if (state.cores < cost) return false;
   state.cores -= cost; state[key] = level + 1;
-  recalculateRate(state); evaluateAchievements(state); return true;
+  recalculateRate(state); awardSaveRankExp(state, 'coreUpgrade', { amount: 5 }); evaluateAchievements(state); return true;
 }
-export function prestige(state) {
+export function prestige(state, now = Date.now()) {
   if (state.points < state.prestigeCost) return false;
-  state.prestige += 1; state.cores += 1; state.prestigeMultiplier = 1 + state.prestige * 0.25;
+  const nextPrestige = (Number(state.prestige) || 0) + 1;
+  awardSaveRankExp(state, 'prestige', { amount: getPrestigeSaveRankExp(state), uniqueKey: 'prestige:' + nextPrestige, bypassDailyCap: true, now });
+  state.prestige = nextPrestige; state.cores += 1; state.prestigeMultiplier = 1 + state.prestige * 0.25;
   state.points = 0; state.perClick = 1; state.upgradeCost = 10; state.upgradeLevel = 0;
   state.generatorCounts = [0, 0, 0, 0, 0, 0]; state.passiveProgress = 0;
   // Team roster, hiring slots, employee levels and permanent perks deliberately survive prestige.

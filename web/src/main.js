@@ -502,7 +502,12 @@ function renderWishes() {
   const pity4=$('#wishes-pity-four');if(pity4)pity4.textContent=String(Math.max(0,FOUR_STAR_PITY-collection.wish.pity4));
   const total=$('#wishes-total');if(total)total.textContent=format(collection.wish.totalWishes);
   const results=$('#wish-results');
-  if(results && !results.dataset.hasResults)results.innerHTML='<p class="team-footnote">'+t('Your wish results will appear here.')+'</p>';
+  if(results){
+    if(collection.lastResults.length){
+      results.dataset.hasResults='true';
+      results.innerHTML='<div class="wish-result-heading"><strong>'+t('Wish results')+'</strong><small>'+format(collection.lastResults.length)+' '+t('recent results')+'</small></div><div class="wish-result-grid">'+collection.lastResults.map(entry=>{const character=CHARACTERS.find(item=>item.id===entry.characterId);return '<article class="wish-result rarity-'+entry.rarity+'"><span>'+character.portrait+'</span><strong>'+t(character.name)+'</strong><small>'+entry.rarity+'★ · '+(entry.duplicate?'+'+entry.fragments+' '+t('Fragments'):t('New character'))+'</small></article>';}).join('')+'</div>';
+    }else{results.dataset.hasResults='';results.innerHTML='<p class="team-footnote">'+t('Your wish results will appear here.')+'</p>';}
+  }
   const list=$('#character-collection');
   if(list)list.innerHTML=CHARACTERS.map(item=>{
     const owned=collection.characters[item.id],active=collection.activeCharacterId===item.id;
@@ -631,7 +636,6 @@ function bindActions() {
       const result=performWishes(state,count);
       if(result.ok){
         evaluateAchievements(state);
-        const output=$('#wish-results');if(output){output.dataset.hasResults='true';output.innerHTML='<div class="wish-result-heading"><strong>'+t('Wish results')+'</strong><small>'+format(result.cost)+' '+t('Gems spent')+'</small></div><div class="wish-result-grid">'+result.results.map(item=>'<article class="wish-result rarity-'+item.character.rarity+'"><span>'+item.character.portrait+'</span><strong>'+t(item.character.name)+'</strong><small>'+item.character.rarity+'★ · '+(item.duplicate?'+'+item.fragments+' '+t('Fragments'):t('New character'))+'</small></article>').join('')+'</div>';}
         render();persist();renderWishes();toast('Wish complete · '+format(result.rankAward.awarded)+' '+t('Save Rank EXP')+' earned');
       }else toast(t('Not enough Gems for this Wish.'));
       return;

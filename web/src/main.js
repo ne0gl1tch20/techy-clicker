@@ -252,6 +252,7 @@ function renderAttentionIndicators() {
     node.dataset.attention = visible ? 'true' : 'false';
   };
   setIndicator(document.querySelector('.nav-item[data-page="more"]'), moreNeedsAttention, 'More, achievements need attention');
+  setIndicator($('#open-achievements'), moreNeedsAttention, 'Achievements, reward ready to claim');
   setIndicator($('#open-events'), unreadEvents, 'Events, new content unread');
   setIndicator($('#open-notifications'), unreadNotifications > 0, 'Notifications, unread items');
 }
@@ -475,7 +476,6 @@ function renderAchievements() {
     return '<section class="achievement-category"><div class="section-heading"><div><span class="kicker">CATEGORY</span><h2>'+category+'</h2></div><span class="status-pill">'+entries.filter(item => states[item.id]?.status === 'claimed').length+' / '+entries.length+'</span></div>'+entries.map(item => {
       const status = states[item.id]?.status || 'locked';
       const ready = status === 'claimable', claimed = status === 'claimed';
-      const progress = claimed || ready ? 1 : 0;
       return '<article class="achievement-row '+(ready?'claimable':claimed?'unlocked':'')+'"><span class="achievement-mark">'+(claimed?'✓':ready?'!':'·')+'</span><div><strong>'+item.name+'</strong><small>'+item.description+'</small><small class="achievement-state">'+(claimed?'CLAIMED':ready?'REWARD READY':'IN PROGRESS')+'</small></div><div class="achievement-reward"><span>+'+format(item.gems)+' ◆</span><small>+'+format(item.saveRankExp)+' SR EXP</small>'+(ready?'<button class="buy-button achievement-claim" data-claim-achievement="'+item.id+'">CLAIM</button>':'')+'</div></article>';
     }).join('')+'</section>';
   }).join('');

@@ -65,7 +65,7 @@ test('Core Keeper remains solvable at the highest supported stage',()=>{
 
 
 test('factory flow cannot award a successful completion with incorrect routes',()=>{
-  let run=createArcadeRun('factory-flow',1,3);
+  let run=createArcadeRun('factory-flow',8,3);
   const wrong=run.queue[0]==='A'?'B':'A';
   run=applyArcadeAction(run,{type:'route',choice:wrong}).run;
   while(run.status==='playing')run=applyArcadeAction(run,{type:'route',choice:run.queue[run.index]}).run;

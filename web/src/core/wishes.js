@@ -17,7 +17,7 @@ export const CHARACTERS = Object.freeze([
   { id:'astra', name:'Astra', rarity:5, role:'Automation', description:'A stellar engine that adds automatic tapping.', perk:'auto', bonus:0.12, portrait:'✧' },
   { id:'sol', name:'Sol', rarity:5, role:'Production', description:'A radiant core that greatly improves passive production.', perk:'income', bonus:0.15, portrait:'☼' }
 ]);
-export const STARTER_CHARACTER_IDS = Object.freeze(['bitling','nova','echo']);
+export const STARTER_CHARACTER_IDS = Object.freeze(['nova','echo','orbit']);
 
 export function normalizeCollection(value = {}) {
   const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -36,6 +36,7 @@ export function normalizeCollection(value = {}) {
     characters,
     activeCharacterId: CHARACTERS.some(item => item.id === source.activeCharacterId && characters[item.id]) ? source.activeCharacterId : null,
     starterPackClaimed: source.starterPackClaimed === true,
+    lastResults: Array.isArray(source.lastResults) ? source.lastResults.filter(item => item && CHARACTERS.some(character => character.id === item.characterId)).slice(-10).map(item => ({ characterId:item.characterId, rarity:Math.max(3,Math.min(5,Math.floor(Number(item.rarity)||3))), duplicate:item.duplicate===true, fragments:Math.max(0,Math.floor(Number(item.fragments)||0)) })) : [],
     wish: {
       pity5: Math.max(0, Math.min(FIVE_STAR_PITY - 1, Math.floor(Number(source.wish?.pity5) || 0))),
       pity4: Math.max(0, Math.min(FOUR_STAR_PITY - 1, Math.floor(Number(source.wish?.pity4) || 0))),
@@ -86,6 +87,7 @@ export function performWishes(state, count = 1, options = {}) {
     collection.wish.totalWishes++;
     results.push({ character, duplicate, fragments });
   }
+  collection.lastResults = results.map(item => ({ characterId:item.character.id, rarity:item.character.rarity, duplicate:item.duplicate, fragments:item.fragments }));
   state.gems = Math.max(0, Math.floor(Number(state.gems) || 0)) - cost;
   state.collection = collection;
   const rankAward = awardSaveRankExp(state, 'wish', { amount });

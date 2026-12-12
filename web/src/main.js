@@ -473,10 +473,10 @@ function renderAchievements() {
   const groups = [...new Set(ACHIEVEMENTS.map(item => item.category || 'Progression'))];
   $('#achievement-list').innerHTML = groups.map(category => {
     const entries = ACHIEVEMENTS.filter(item => (item.category || 'Progression') === category);
-    return '<section class="achievement-category"><div class="section-heading"><div><span class="kicker">CATEGORY</span><h2>'+category+'</h2></div><span class="status-pill">'+entries.filter(item => states[item.id]?.status === 'claimed').length+' / '+entries.length+'</span></div>'+entries.map(item => {
+    return '<section class="achievement-category"><div class="section-heading"><div><span class="kicker">'+t('CATEGORY')+'</span><h2>'+t(category)+'</h2></div><span class="status-pill">'+entries.filter(item => states[item.id]?.status === 'claimed').length+' / '+entries.length+'</span></div>'+entries.map(item => {
       const status = states[item.id]?.status || 'locked';
       const ready = status === 'claimable', claimed = status === 'claimed';
-      return '<article class="achievement-row '+(ready?'claimable':claimed?'unlocked':'')+'"><span class="achievement-mark">'+(claimed?'✓':ready?'!':'·')+'</span><div><strong>'+item.name+'</strong><small>'+item.description+'</small><small class="achievement-state">'+(claimed?'CLAIMED':ready?'REWARD READY':'IN PROGRESS')+'</small></div><div class="achievement-reward"><span>+'+format(item.gems)+' ◆</span><small>+'+format(item.saveRankExp)+' SR EXP</small>'+(ready?'<button class="buy-button achievement-claim" data-claim-achievement="'+item.id+'">CLAIM</button>':'')+'</div></article>';
+      return '<article class="achievement-row '+(ready?'claimable':claimed?'unlocked':'')+'"><span class="achievement-mark">'+(claimed?'✓':ready?'!':'·')+'</span><div><strong>'+item.name+'</strong><small>'+item.description+'</small><small class="achievement-state">'+(claimed?t('CLAIMED'):ready?t('REWARD READY'):t('IN PROGRESS'))+'</small></div><div class="achievement-reward"><span>+'+format(item.gems)+' ◆</span><small>+'+format(item.saveRankExp)+' '+t('SR EXP')+'</small>'+(ready?'<button class="buy-button achievement-claim" data-claim-achievement="'+item.id+'">'+t('Claim')+'</button>':'')+'</div></article>';
     }).join('')+'</section>';
   }).join('');
 }

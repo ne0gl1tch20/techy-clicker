@@ -4,6 +4,12 @@
 
 ## 0.3.0 · Team, seasons and expanded progression
 
+### Localization
+- Added JSON locale packs for 23 languages: English, Filipino, Spanish, French, German, Brazilian Portuguese, Japanese, Korean, Simplified and Traditional Chinese, Indonesian, Thai, Vietnamese, Russian, Arabic, Hindi, Turkish, Italian, Dutch, Polish, Ukrainian, Bengali and Malay.
+- Added a language selector to Settings with automatic device-language detection and a saved per-device preference.
+- Added a reusable localization runtime that translates static and dynamically rendered interface text from JSON dictionaries, keeps English as a safe fallback and applies right-to-left layout for Arabic.
+- Kept localization offline; no translation service or network request is required at runtime.
+
 ### Company and team progression
 - Added a persistent employee system with six recruitable specialists, individual roles and perks.
 - Added employee promotion and levels, expandable hiring capacity up to eight slots, and team bonuses that feed into production.

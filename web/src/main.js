@@ -495,14 +495,14 @@ function renderSaveRank() {
   const total=$('#save-rank-lifetime');if(total)total.textContent=format(rankState.lifetimeExp||0);
   const worlds=$('#open-worlds');if(worlds)worlds.classList.toggle('hidden',rank<10);
   const unlocks=$('#save-rank-unlocks');
-  if(unlocks)unlocks.innerHTML='<article class="world-card '+(rank>=10?'world-unlocked':'world-locked')+'"><strong>SR 10 · Worlds + Candy World</strong><small>'+(rank>=10?'UNLOCKED':'Reach Save Rank 10 to unlock')+'</small></article><article class="world-card '+(rank>=20?'world-unlocked':'world-locked')+'"><strong>SR 20 · Cosmic World</strong><small>'+(rank>=20?'UNLOCKED':'Reach Save Rank 20 to unlock')+'</small></article>';
+  if(unlocks)unlocks.innerHTML='<article class="world-card '+(rank>=10?'world-unlocked':'world-locked')+'"><strong>SR 10 · Worlds + Candy World</strong><small>'+(rank>=10?t('UNLOCKED'):'Reach Save Rank 10 to unlock')+'</small></article><article class="world-card '+(rank>=20?'world-unlocked':'world-locked')+'"><strong>SR 20 · Cosmic World</strong><small>'+(rank>=20?t('UNLOCKED'):'Reach Save Rank 20 to unlock')+'</small></article>';
 }
 function renderWorlds() {
   const rank=Math.max(1,Number(state?.saveRank?.rank)||1);
   const target=$('#worlds-list');if(!target)return;
   target.innerHTML=[{id:'candy',name:'Candy World',rank:10,description:'A bright world of sweets, colorful production and new discoveries.'},{id:'cosmic',name:'Cosmic World',rank:20,description:'A distant cosmic frontier waiting beyond the stars.'}].map(world=>{
     const unlocked=rank>=world.rank;
-    return '<article class="world-card '+(unlocked?'world-unlocked':'world-locked')+'"><div><span class="kicker">'+(unlocked?'WORLD AVAILABLE':'LOCKED · SR '+world.rank)+'</span><h2>'+world.name+'</h2><p>'+world.description+'</p></div><span class="world-state">'+(unlocked?'UNLOCKED':'SR '+world.rank)+'</span></article>';
+    return '<article class="world-card '+(unlocked?'world-unlocked':'world-locked')+'"><div><span class="kicker">'+(unlocked?t('WORLD AVAILABLE'):t('LOCKED')+' · SR '+world.rank)+'</span><h2>'+world.name+'</h2><p>'+world.description+'</p></div><span class="world-state">'+(unlocked?t('UNLOCKED'):'SR '+world.rank)+'</span></article>';
   }).join('');
 }
 function renderProductionBreakdown() {
@@ -621,8 +621,8 @@ function bindActions() {
       const exp = getPrestigeSaveRankExp(state);
       $('#prestige-confirm-requirement').textContent = format(state.points)+' / '+format(state.prestigeCost)+' Tech Points';
       $('#prestige-confirm-reward').textContent = '+'+format(exp)+' Save Rank EXP and +1 Core';
-      $('#prestige-confirm-retain').textContent = 'Kept: Gems, Cores, permanent upgrades, team, Save Rank and all Save Rank EXP.';
-      $('#prestige-confirm-reset').textContent = 'Reset: current Tech Points, tap upgrade level, generators and fractional passive production.';
+      $('#prestige-confirm-retain').textContent = t('Kept: Gems, Cores, permanent upgrades, team, Save Rank and all Save Rank EXP.');
+      $('#prestige-confirm-reset').textContent = t('Reset: current Tech Points, tap upgrade level, generators and fractional passive production.');
       const modal=$('#prestige-confirm-modal');modal.classList.remove('hidden');modal.setAttribute('aria-hidden','false');
       return;
     }

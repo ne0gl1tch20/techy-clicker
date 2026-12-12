@@ -516,6 +516,40 @@ function renderWishes() {
     return '<article class="character-card rarity-'+item.rarity+' '+(owned?'is-owned':'is-locked')+'"><div class="character-card-top"><span class="character-portrait">'+item.portrait+'</span><div><span class="kicker">'+t('RARITY')+' '+item.rarity+'★</span><strong>'+t(item.name)+'</strong><small>'+t(item.role)+'</small></div><span class="character-level">'+(owned?'LV '+(level+1):t('NOT OWNED'))+'</span></div><p>'+t(item.description)+'</p><div class="character-perk">'+t(item.perk)+' · +'+Math.round(item.bonus*(1+level*.1)*100)+'%</div>'+(owned?'<small>'+format(fragments)+' / 50 '+t('FRAGMENTS')+'</small><div class="character-actions"><button class="text-button" data-active-character="'+item.id+'" '+(active?'disabled':'')+'>'+(active?t('ACTIVE'):t('SET ACTIVE'))+'</button><button class="text-button" data-upgrade-character="'+item.id+'" '+(level>=10||fragments<50?'disabled':'')+'>'+t('UPGRADE')+'</button></div>':'<small>'+t('Collect through Wishes or the Starter Character Pack.')+'</small>')+'</article>';
   }).join('');
 }
+let lastObservedSaveRank = null;
+const pendingSaveRankReveals = [];
+let activeSaveRankReveal = false;
+function enqueueSaveRankReveals(currentRank) {
+  const rank = Math.max(1, Math.floor(Number(currentRank) || 1));
+  if (lastObservedSaveRank === null) { lastObservedSaveRank = rank; return; }
+  if (rank <= lastObservedSaveRank) return;
+  for (let next = lastObservedSaveRank + 1; next <= rank; next++) pendingSaveRankReveals.push(next);
+  lastObservedSaveRank = rank;
+  showNextSaveRankReveal();
+}
+function showNextSaveRankReveal() {
+  if (activeSaveRankReveal || !pendingSaveRankReveals.length) return;
+  const rank = pendingSaveRankReveals.shift();
+  activeSaveRankReveal = true;
+  let modal = $('#save-rank-up-modal');
+  if (!modal) {
+    document.body.insertAdjacentHTML('beforeend', '<div id="save-rank-up-modal" class="rank-up-backdrop" role="dialog" aria-modal="true" aria-labelledby="rank-up-title" aria-hidden="true"><section class="rank-up-card"><span class="kicker">PROGRESSION UNLOCKED</span><div class="rank-up-emblem">SR</div><h2 id="rank-up-title">SAVE RANK UP</h2><strong id="rank-up-value"></strong><p id="rank-up-description">Your progress carries forward. Keep building your network.</p><button type="button" class="buy-button" id="rank-up-continue"><b>CONTINUE</b></button><small class="rank-up-queue" id="rank-up-queue"></small></section></div>');
+    modal = $('#save-rank-up-modal');
+    $('#rank-up-continue').addEventListener('click', () => {
+      modal.classList.add('hidden'); modal.setAttribute('aria-hidden','true'); activeSaveRankReveal = false;
+      showNextSaveRankReveal();
+    });
+  }
+  $('#rank-up-value').textContent = 'SAVE RANK ' + rank;
+  $('#rank-up-description').textContent = rank === 10 ? 'Worlds and Candy World are now unlocked.' : rank === 20 ? 'Cosmic World is now unlocked.' : 'Your Save Rank increased. EXP overflow is preserved.';
+  $('#rank-up-queue').textContent = pendingSaveRankReveals.length ? '+' + pendingSaveRankReveals.length + ' more rank-up' + (pendingSaveRankReveals.length === 1 ? '' : 's') + ' queued' : '';
+  modal.classList.remove('hidden'); modal.setAttribute('aria-hidden','false');
+  if (!settings?.reducedMotion) {
+    const card = modal.querySelector('.rank-up-card');
+    card.classList.remove('rank-up-enter'); void card.offsetWidth; card.classList.add('rank-up-enter');
+  }
+}
+
 function renderSaveRank() {
   const rankState=state?.saveRank||{rank:1,exp:0,lifetimeExp:0};
   const rank=Math.max(1,Number(rankState.rank)||1), threshold=saveRankThreshold(rank);
@@ -1752,6 +1786,7 @@ async function boot() {
   setupNotificationPreferences();
   initI18n(settings.language || 'auto');
   state = await loadSave();
+  lastObservedSaveRank = Math.max(1, Number(state.saveRank?.rank) || 1);
   state.version = 5;
   syncContextualNotifications();
   renderAttentionIndicators();

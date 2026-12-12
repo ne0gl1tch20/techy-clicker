@@ -12,6 +12,7 @@ import { EMPLOYEES, normalizeTeamState, getTeamBonuses, hireEmployee, expandTeam
 import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames } from './core/minigames.js';
+import { getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences } from './core/notifications.js';
 import { parseMarkdown } from './core/markdown.js';
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
 import CHANGELOG from './content/CHANGELOG.md?raw';
@@ -220,6 +221,116 @@ function renderTeam() {
   const expand=$('#team-expand'), cost=nextSlotCost(state);
   if(expand){expand.disabled=!Number.isFinite(cost)||state.points<cost;$('#team-expand-cost').textContent=Number.isFinite(cost)?format(cost)+' TP':'MAX';$('#team-slot-description').textContent=team.slots>=8?'Maximum hiring capacity reached.':'Unlock a permanent hiring slot ('+team.slots+' / 8).';}
 }
+function getVisibleEventContent() {
+  const view = getEventView(state);
+  if (!view.enabled) return [];
+  const items = [];
+  if (view.seasonal) items.push({
+    id: 'seasonal-' + view.seasonal.id,
+    contentVersion: [view.seasonal.name, view.seasonal.subtitle, view.seasonal.dates].join('|')
+  });
+  items.push({ id: 'beta-program', contentVersion: 'beta-program-v1' });
+  return items;
+}
+function renderAttentionIndicators() {
+  const moreNeedsAttention = Object.values(state?.achievementStates || {}).some(item => item?.status === 'claimable');
+  const unreadEvents = hasUnreadEventContent(state, getVisibleEventContent());
+  const unreadNotifications = getNotifications(state, { includeRead: false }).length;
+  const setIndicator = (node, visible, label) => {
+    if (!node) return;
+    let badge = node.querySelector('.attention-indicator');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'attention-indicator hidden';
+      badge.setAttribute('aria-hidden', 'true');
+      badge.textContent = '!';
+      node.append(badge);
+    }
+    badge.classList.toggle('hidden', !visible);
+    node.setAttribute('aria-label', visible ? label : node.getAttribute('aria-label') || label);
+    node.dataset.attention = visible ? 'true' : 'false';
+  };
+  setIndicator(document.querySelector('.nav-item[data-page="more"]'), moreNeedsAttention, 'More, achievements need attention');
+  setIndicator($('#open-events'), unreadEvents, 'Events, new content unread');
+  setIndicator($('#open-notifications'), unreadNotifications > 0, 'Notifications, unread items');
+}
+function renderNotificationCenter() {
+  const list = $('#notification-list');
+  const count = $('#notification-unread-count');
+  if (!list) return;
+  const all = getNotifications(state);
+  const unread = all.filter(item => !item.readAt).length;
+  if (count) count.textContent = unread + ' unread';
+  list.replaceChildren();
+  if (!all.length) {
+    const empty = document.createElement('p');
+    empty.className = 'notification-empty';
+    empty.textContent = 'You are all caught up. Useful reminders and game updates will appear here.';
+    list.append(empty);
+    return;
+  }
+  for (const item of all) {
+    const card = document.createElement('article');
+    card.className = 'notification-card' + (item.readAt ? ' is-read' : ' is-unread');
+    const heading = document.createElement('div');
+    heading.className = 'notification-card-heading';
+    const title = document.createElement('strong');
+    title.textContent = item.title;
+    const type = document.createElement('span');
+    type.textContent = item.type;
+    heading.append(title, type);
+    const body = document.createElement('p');
+    body.textContent = item.body;
+    const actions = document.createElement('div');
+    actions.className = 'notification-card-actions';
+    if (!item.readAt) {
+      const read = document.createElement('button');
+      read.className = 'text-button';
+      read.dataset.notificationRead = item.id;
+      read.textContent = 'MARK READ';
+      actions.append(read);
+    }
+    const snooze = document.createElement('button');
+    snooze.className = 'text-button';
+    snooze.dataset.notificationSnooze = item.id;
+    snooze.textContent = 'SNOOZE 1 HOUR';
+    const dismiss = document.createElement('button');
+    dismiss.className = 'text-button';
+    dismiss.dataset.notificationDismiss = item.id;
+    dismiss.textContent = 'DISMISS';
+    actions.append(snooze, dismiss);
+    card.append(heading, body, actions);
+    list.append(card);
+  }
+}
+function setupNotificationPreferences() {
+  settings.notificationPreferences = normalizeNotificationPreferences(settings.notificationPreferences);
+  const prefs = settings.notificationPreferences;
+  const controls = {
+    'notifications-enabled': 'enabled',
+    'notifications-reminders': 'reminders',
+    'notifications-nudges': 'nudges'
+  };
+  for (const [id, key] of Object.entries(controls)) {
+    const input = $('#' + id);
+    if (!input) continue;
+    input.checked = prefs[key];
+    input.addEventListener('change', async () => {
+      prefs[key] = input.checked;
+      settings.notificationPreferences = normalizeNotificationPreferences(prefs);
+      await saveSettings(settings);
+    });
+  }
+  const quiet = $('#notifications-quiet-hours');
+  if (quiet) {
+    quiet.checked = prefs.quietHours.enabled;
+    quiet.addEventListener('change', async () => {
+      prefs.quietHours.enabled = quiet.checked;
+      settings.notificationPreferences = normalizeNotificationPreferences(prefs);
+      await saveSettings(settings);
+    });
+  }
+}
 function renderAchievements() {
   const unlocked = new Set(state.achievements || []);
   $('#achievement-count').textContent = unlocked.size+' / '+ACHIEVEMENTS.length;
@@ -254,6 +365,7 @@ function render() {
   const info=dailyInfo();
   $('#daily-card').innerHTML = '<div><span class="kicker">DAILY GEM DROP</span><h3>Day '+info.day+' reward</h3><p>'+(info.claimed?'Come back tomorrow for your next reward.':'Claim '+format(info.reward)+' Gems. Miss a full day and your streak restarts.')+'</p></div><button class="buy-button" id="daily-claim" '+(info.claimed?'disabled':'')+'><b>'+(info.claimed?'CLAIMED':'CLAIM')+'</b><small>DAILY</small></button>';
   renderAchievements();
+  renderAttentionIndicators();
 }
 function renderLive() {
   if (!tpCounterAnimating) $('#points').textContent = format(state.points);
@@ -276,6 +388,12 @@ function renderLive() {
 }
 function bindActions() {
   document.addEventListener('click', event => {
+    const notificationRead = event.target.closest('[data-notification-read]');
+    if (notificationRead) { markNotificationRead(state, notificationRead.dataset.notificationRead); persist(); renderNotificationCenter(); renderAttentionIndicators(); return; }
+    const notificationDismiss = event.target.closest('[data-notification-dismiss]');
+    if (notificationDismiss) { dismissNotification(state, notificationDismiss.dataset.notificationDismiss); persist(); renderNotificationCenter(); renderAttentionIndicators(); return; }
+    const notificationSnooze = event.target.closest('[data-notification-snooze]');
+    if (notificationSnooze) { snoozeNotification(state, notificationSnooze.dataset.notificationSnooze, 60 * 60 * 1000); persist(); renderNotificationCenter(); renderAttentionIndicators(); return; }
     const eventsButton = event.target.closest('#open-events');
     if (eventsButton) { event.preventDefault(); setPage('events'); return; }
     const betaClaim=event.target.closest('[data-claim-beta]');
@@ -347,6 +465,7 @@ function setPage(next, options = {}) {
     minigamesController.destroy(); minigamesController = null;
   }
   if (next === 'events') renderEventsPage();
+  if (next === 'notifications') renderNotificationCenter();
   if (next === 'changelog') renderChangelog();
   if (next === 'team') renderTeam();
   if (next === 'developer' && !$('#developer-menu')?.classList.contains('hidden')) {
@@ -355,9 +474,9 @@ function setPage(next, options = {}) {
   }
   const targetScreen = $('.'+next+'-screen');
   if (!targetScreen) { console.warn('Unknown game screen:', next); return; }
-  document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node=>node.classList.add('hidden'));
+  document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node=>node.classList.add('hidden'));
   targetScreen.classList.remove('hidden');
-  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses','stats','events','profile','slots','music','developer','minigames','changelog'].includes(next)?'more':next)));
+  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses','stats','events','profile','slots','music','developer','minigames','changelog','notifications'].includes(next)?'more':next)));
   $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
   // Recalculate Pixi only after Home is visible. Hidden screens report a 0x0 stage.
   if (next === 'home') requestAnimationFrame(() => {
@@ -1080,12 +1199,15 @@ function applySeasonalExperience() {
 function renderEventsPage() {
   const view=getEventView(state), disabled=$('#events-disabled-card'), seasonal=$('#seasonal-event-card'), beta=$('#beta-event-card');
   disabled?.classList.toggle('hidden',view.enabled);seasonal?.classList.toggle('hidden',!view.enabled||!view.seasonal);beta?.classList.toggle('hidden',!view.enabled);
-  if(!view.enabled)return;
+  if(!view.enabled){ renderAttentionIndicators(); return; }
   if(view.seasonal){$('#seasonal-event-icon').textContent=view.seasonal.icon;$('#seasonal-event-name').textContent=view.seasonal.name;$('#seasonal-event-dates').textContent=view.seasonal.dates;$('#seasonal-event-description').textContent=view.seasonal.subtitle;}
   const claimed=view.tasks.filter(task=>task.claimed).reduce((sum,task)=>sum+task.reward,0);
   setLocalizedText($('#beta-event-summary'), '{claimed} / {total} rewards claimed · {remaining} Gems remaining', { claimed: view.claimedCount, total: view.tasks.length, remaining: view.betaRewardTotal-claimed });
   const list=$('#beta-task-list');if(!list)return;
   list.innerHTML=view.tasks.map(task=>'<article class="beta-task"><div class="beta-task-top"><div><strong>'+task.title+'</strong><p>'+task.description+'</p></div><span class="beta-task-reward">+'+task.reward+' ◆</span></div><div class="beta-task-progress"><span style="width:'+task.percent+'%"></span></div><div class="beta-task-bottom"><small>'+(task.metric==='playSeconds'?Math.floor(task.progress/60)+' / 5 min':Math.floor(task.progress).toLocaleString()+' / '+task.target.toLocaleString())+'</small><button class="buy-button" data-claim-beta="'+task.id+'" '+(!task.complete||task.claimed?'disabled':'')+'>'+(task.claimed?'CLAIMED':task.complete?'CLAIM REWARD':'IN PROGRESS')+'</button></div></article>').join('');
+  for (const item of getVisibleEventContent()) markEventContentRead(state, item.id, item.contentVersion);
+  persist();
+  renderAttentionIndicators();
 }
 
 function renderProfileEditor() {
@@ -1335,9 +1457,11 @@ async function boot() {
   applySeasonalExperience();
   mountIcons();
   settings = await loadSettings();
+  setupNotificationPreferences();
   initI18n(settings.language || 'auto');
   state = await loadSave();
   state.version = 5;
+  renderAttentionIndicators();
 
   const launcherProfile = getLauncherProfile();
   if (launcherProfile?.activeSlotId) {

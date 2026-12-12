@@ -312,7 +312,10 @@ function syncContextualNotifications() {
 async function syncAndroidNotificationDelivery() {
   if (!state || !settings) return;
   const preferences = normalizeNotificationPreferences(settings.notificationPreferences);
-  if (!preferences.androidEnabled) return;
+  if (!preferences.androidEnabled || !preferences.enabled) {
+    if (supportsAndroidNotifications()) await syncAndroidNotifications([], { enabled: false });
+    return;
+  }
   const permission = await getAndroidNotificationPermission();
   if (permission.display !== 'granted') {
     preferences.androidEnabled = false;
@@ -323,10 +326,10 @@ async function syncAndroidNotificationDelivery() {
     toast('Android notification permission is unavailable. The in-game inbox remains active.');
     return;
   }
-  await syncAndroidNotifications(getNotifications(state, { includeRead: false }), {
-    enabled: true,
-    quietHours: preferences.quietHours
-  });
+  const eligible = getNotifications(state, { includeRead: false }).filter(item =>
+    (item.type !== 'reminder' || preferences.reminders) && (item.type !== 'nudge' || preferences.nudges)
+  );
+  await syncAndroidNotifications(eligible, { enabled: true, quietHours: preferences.quietHours });
 }
 function renderNotificationCenter() {
   const list = $('#notification-list');
@@ -400,6 +403,7 @@ function setupNotificationPreferences() {
       prefs[key] = input.checked;
       settings.notificationPreferences = normalizeNotificationPreferences(prefs);
       await saveSettings(settings);
+      void syncAndroidNotificationDelivery();
     });
   }
   const quiet = $('#notifications-quiet-hours');
@@ -409,6 +413,7 @@ function setupNotificationPreferences() {
       prefs.quietHours.enabled = quiet.checked;
       settings.notificationPreferences = normalizeNotificationPreferences(prefs);
       await saveSettings(settings);
+      void syncAndroidNotificationDelivery();
     });
   }
   const android = $('#notifications-android');

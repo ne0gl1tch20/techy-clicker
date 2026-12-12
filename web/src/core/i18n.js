@@ -4,6 +4,7 @@ const sourceText = new WeakMap();
 const renderedText = new WeakMap();
 const sourceAttributes = new WeakMap();
 const renderedAttributes = new WeakMap();
+let nativeDialogsPatched = false;
 let activeLanguage = 'en';
 let observer;
 
@@ -38,7 +39,8 @@ function translateTextNode(node) {
 }
 function translateElement(element) {
   if (!(element instanceof Element) || element.closest('[data-i18n-skip]')) return;
-  const attrs = ['placeholder','aria-label','title'];
+  const attrs = ['placeholder','aria-label','aria-description','aria-valuetext','title','alt','data-tooltip','data-placeholder'];
+  if (element instanceof HTMLInputElement && ['button','submit','reset'].includes(element.type)) attrs.push('value');
   let originals = sourceAttributes.get(element);
   let rendered = renderedAttributes.get(element);
   if (!originals) { originals = {}; sourceAttributes.set(element, originals); }
@@ -95,6 +97,15 @@ export function initI18n(language = 'en') {
     test.className = 'about-description';
     test.textContent = t('test');
     devMenu.append(test);
+  }
+  if (!nativeDialogsPatched) {
+    const nativeAlert = window.alert.bind(window);
+    const nativeConfirm = window.confirm.bind(window);
+    const nativePrompt = window.prompt.bind(window);
+    window.alert = message => nativeAlert(t(String(message ?? '')));
+    window.confirm = message => nativeConfirm(t(String(message ?? '')));
+    window.prompt = (message, value = '') => nativePrompt(t(String(message ?? '')), value);
+    nativeDialogsPatched = true;
   }
   if (observer) observer.disconnect();
   observer = new MutationObserver(records => {

@@ -351,6 +351,71 @@ Automated and manual validation must cover:
 - Every minigame's localization keys exist across all supported locales, with no clipped or unreadable layouts.
 - The combined production JavaScript output remains within the global 500 KB limit.
 
+
+## 11. Anti-Cheat & Progression Integrity System
+
+Add a lightweight anti-cheat system that protects progression, save data, currencies, rewards, achievements, wishes, prestige, and minigame results. It should make casual manipulation and accidental exploit paths harder while keeping the game offline-first and avoiding intrusive device access.
+
+### Security model and limitations
+
+- Treat all values stored on the client as potentially editable. Client-side checks can detect inconsistencies and deter casual tampering, but cannot make an offline browser game cheat-proof.
+- Do not claim that checksums, obfuscation, hidden variables, or client-side secrets provide server-grade security.
+- Keep ordinary gameplay fully usable offline. Do not require an account, telemetry, or a permanent network connection just to play.
+- If a trusted backend is introduced in the future, use it for authoritative validation of high-value competitive or shared rewards. Never silently make core offline progression depend on an unavailable server.
+
+### Centralized reward and economy validation
+
+- Route all currency changes and reward grants through centralized game services. UI components and minigames must request rewards through these services rather than directly editing balances.
+- Validate that costs are affordable, amounts are finite and non-negative, reward types are recognized, and resulting balances stay within documented safe numeric limits.
+- Reject duplicate, replayed, malformed, or out-of-order reward claims. Give each reward event a unique identifier and record whether it has already been applied.
+- Validate achievement claims, Wish x1/x10 costs, duplicate conversion, character upgrades, Starter Character Pack claims, prestige rewards, Save Rank unlocks, and minigame rewards through the same integrity boundary.
+- Use integer or otherwise deterministic representations for currencies and costs where practical. Guard against NaN, infinity, negative balances, overflow, and unsafe floating-point accumulation.
+- Apply transactions atomically: either the cost and reward are both committed, or neither is. A reload or interruption must not leave a partially completed purchase or duplicate grant.
+
+### Gameplay and minigame validation
+
+- Validate minigame result structure, run identifiers, allowed score ranges, stage progression, elapsed time, and whether the run reached a legitimate completion state before granting rewards.
+- Prevent instant-exit farming, repeated result submissions, forged completion events, duplicate callbacks, timer rollback, and replaying a previously claimed result.
+- Use reasonable per-game limits and sanity checks rather than rigid timing thresholds that punish fast players, accessibility settings, lag, or different device performance.
+- Keep test and developer simulations isolated from production save data and real rewards. Developer commands must not provide a path to grant production currency accidentally.
+- Validate achievement progress against trusted in-game events and prevent direct UI actions from marking achievements complete.
+
+### Save integrity and recovery
+
+- Version save data and validate its schema, types, ranges, required fields, and cross-field consistency when loading.
+- Detect suspicious or impossible state combinations, such as negative currencies, unknown character IDs, impossible upgrade levels, invalid prestige transitions, or reward records that do not match the corresponding transaction history.
+- Keep a bounded transaction/reward ledger for important economy events so duplicate grants and inconsistent saves can be identified and recovered from.
+- Use checksums or integrity fingerprints only to detect accidental corruption or unsophisticated edits. A checksum stored beside a client-side save can also be recalculated by an attacker.
+- On invalid data, preserve a backup where possible and offer a clear recovery path. Do not automatically wipe a player's save or permanently ban them based only on a local integrity warning.
+- Make migrations idempotent and test interrupted writes, duplicate events, reloads, offline sessions, and older save versions.
+
+### Time and offline progression safeguards
+
+- Validate elapsed-time inputs and cap offline progression using the game's documented offline-production rules.
+- Detect clock rollback, implausible time jumps, and repeated use of the same offline interval. Handle these cases conservatively and explain any capped offline reward.
+- Do not rely solely on the device clock for competitive rewards or anything that requires trusted time.
+- Keep local time checks from blocking normal play. When the clock cannot be trusted, prefer a safe offline-production cap over deleting progress.
+
+### Diagnostics and player experience
+
+- Add developer-only integrity diagnostics showing which validation rule failed, the affected subsystem, and a reproducible test case. Never expose sensitive implementation details as a player-facing cheat guide.
+- Provide clear, non-accusatory recovery messages for corrupted or inconsistent saves. Distinguish detected corruption from suspected tampering.
+- Do not collect personal files, inspect unrelated apps, fingerprint the device, or use invasive monitoring.
+- Do not punish players for using accessibility options, reduced motion, legitimate offline play, supported save migration, or ordinary device changes.
+
+### Anti-cheat acceptance criteria
+
+- All currency, purchase, reward, achievement, wish, prestige, and minigame reward mutations pass through centralized validation.
+- Invalid, duplicate, replayed, negative, non-finite, and out-of-range transactions are rejected without partially changing the save.
+- Replaying a reward event never grants the reward twice, including after reload or app interruption.
+- Minigame rewards require a structurally valid completed run and cannot be claimed through a forged or repeated result event.
+- Save loading detects malformed schemas and impossible progression states, preserves recoverable backups, and never silently wipes valid player progress.
+- Offline play and legitimate offline production continue to work without a network connection.
+- Clock changes and implausible elapsed-time values are handled conservatively without unfairly penalizing normal players.
+- Developer test tools use isolated test data and cannot accidentally grant real rewards.
+- Tests cover tampered balances, invalid character and upgrade IDs, duplicate claims, replayed transactions, interrupted purchases, corrupted saves, clock rollback, and minigame result forgery.
+- Documentation clearly states the limits of client-side anti-cheat and does not promise tamper-proof local saves.
+
 ---
 
 **Implementation note:** This is a combined feature proposal, not authorization to silently change game balance or replace existing systems. Final formulas, character roster, banner schedule, rarity odds, pack contents, rank thresholds, and exact unlock order should be settled during implementation planning and testing.

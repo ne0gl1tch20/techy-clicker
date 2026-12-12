@@ -57,7 +57,7 @@
   "Audio playback continues while navigating game screens. Background playback is muted by default when the app is minimized.": "Відтворення аудіо триває під час переходу між екранами гри. Після згортання застосунку фоновий звук типово вимикається.",
   "AURORA": "АВРОРА",
   "Auto Tapper": "Автоматичний натискач",
-  "Automatic (device language)": "Автоматично (мова пристрою)",
+  "Automatic (device language)": "За замовчуванням",
   "Automatic by calendar": "Автоматично за календарем",
   "Automatic production +8%": "Автоматичне виробництво +8%",
   "Automation": "Автоматизація",

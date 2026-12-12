@@ -527,7 +527,7 @@ function render() {
   renderGenerators($('#shop-generators'));
   renderGemShop();
   $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(state.points<state.upgradeCost?'disabled':'')+'><b>'+format(state.upgradeCost)+'</b><small>UPGRADE</small></button>';
-  $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Reset current production for one Core and a permanent +25% multiplier.</p></div><button class="buy-button" id="prestige" '+(state.points<state.prestigeCost?'disabled':'')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
+  $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Requirement '+format(state.points)+' / '+format(state.prestigeCost)+' TP · Gain +'+format(getPrestigeSaveRankExp(state))+' Save Rank EXP and +1 Core.</p></div><button class="buy-button" id="prestige" '+(state.points<state.prestigeCost?'disabled':'')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
   renderCoreUpgrades();
   renderTeam();
   renderSaveRank();
@@ -547,6 +547,7 @@ function renderLive() {
   animateChangedText($('#per-tap'), '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25)*(1+(state.gemUpgrades?.tap||0)*.1)*getTeamBonuses(state).tapMultiplier));
   animateChangedText($('#lifetime'), format(state.lifetimePoints));
   animateChangedText($('#taps'), format(state.totalClicks));
+  renderSaveRank();
   document.querySelectorAll('[data-buy]').forEach(button => { const i=Number(button.dataset.buy); button.disabled=state.points<generatorCost(i,state.generatorCounts[i]||0,state); });
   document.querySelectorAll('[data-gem-buy]').forEach(button=>{const item=GEM_SHOP_ITEMS.find(x=>x.id===button.dataset.gemBuy);const level=Number(state.gemUpgrades?.[item?.effect])||0;button.disabled=!item||level>=item.maxLevel||(state.gems||0)<gemShopCost(item,level);});
   const tap=$('#buy-tap'); if(tap) tap.disabled=state.points<state.upgradeCost;
@@ -579,7 +580,7 @@ function bindActions() {
       const result = claimAchievementReward(state, achievementClaim.dataset.claimAchievement);
       if (result.ok) {
         render(); persist(); animateGemsToWallet(result.rewards.gems);
-        toast('Achievement claimed · +'+result.rewards.gems+' Gems · +'+result.rewards.saveRankExp+' SR EXP');
+        toast('Achievement claimed · +'+result.rewards.gems+' Gems · +'+result.rewards.saveRankExp+' SR EXP'+(result.rankUps?.length?' · SR '+state.saveRank.rank:''));
       } else toast('This achievement reward is no longer available.');
       return;
     }
@@ -630,7 +631,8 @@ function bindActions() {
     }
     if (event.target.closest('#prestige-confirm-accept')) {
       const modal=$('#prestige-confirm-modal');modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');
-      if (prestige(state)) { render(); persist(); animatePurchase('#prestige-card'); toast('Prestige complete · +1 Core · Save Rank EXP added'); }
+      const previousRank=state.saveRank.rank;
+      if (prestige(state)) { render(); persist(); animatePurchase('#prestige-card'); toast(state.saveRank.rank>previousRank?'Prestige complete · Save Rank increased to SR '+state.saveRank.rank:'Prestige complete · +1 Core · Save Rank EXP added'); }
       else toast('Prestige requirement is no longer met');
       return;
     }

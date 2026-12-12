@@ -58,7 +58,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     game = null;
     root.innerHTML = `
       <div class="page-heading"><button class="text-button" data-mini-menu>‹ ARCADE</button><span class="kicker">SESSION COMPLETE</span><h1>Run complete</h1><p>${esc(name)} · Final score: ${score}</p></div>
-      <div class="mini-result-card"><span class="mini-result-gem">✦</span><small>GEMS EARNED</small><strong>+${reward}</strong><p>${active}s active playtime · ${score} points</p><span class="mini-result-caption">${reward ? 'Reward added to your Gem wallet.' : 'Play a little longer or score higher to earn Gems.'}</span></div>
+      <div class="mini-result-card"><span class="mini-result-gem">✦</span><small>GEMS EARNED</small><strong>+${reward}</strong><p>${active}s active playtime · ${score} points</p><span class="mini-result-caption">${testMode ? 'Test mode: no rewards or player records are changed.' : reward ? 'Reward added to your Gem wallet.' : 'Play a little longer or score higher to earn Gems.'}</span></div>
       <button class="buy-button mini-again" data-mini-menu>BACK TO ARCADE</button>`;
     onResult?.({ game: gameId, name, score, activeSeconds: active, stage: gameStage, successful, testMode });
     if (reward > 0 && successful && !testMode) onReward?.(reward, { score, activeSeconds: active, game: name });
@@ -149,7 +149,7 @@ export function createMinigameDevSuite({ onLaunch = () => {}, onClose = () => {}
   overlay.setAttribute('role','dialog');
   overlay.setAttribute('aria-modal','true');
   overlay.setAttribute('aria-label','Arcade developer test suite');
-  overlay.innerHTML='<section class="animation-lab minigame-dev-suite"><header><div><span class="kicker">ISOLATED DEVELOPER TOOLS</span><h2>Arcade test suite</h2><p>Quick-launch any game and stage. Test runs never grant Gems or modify player records.</p></div><button type="button" class="text-button" data-dev-close>CLOSE</button></header><label>Stage <input type="number" min="1" max="20" value="1" data-dev-stage></label><div class="mini-game-list" data-dev-games></div><div class="mini-result-card" data-dev-simulation><small>SIMULATION CONTROLS</small><strong>Ready</strong><p>Simulations are display-only and never touch a save.</p><div class="ota-test-actions"><button class="buy-button" data-sim="success">SIMULATE SUCCESS</button><button class="buy-button" data-sim="failure">SIMULATE FAILURE</button><button class="buy-button" data-sim="interrupt">SIMULATE INTERRUPTION</button><button class="buy-button" data-sim="replay">REPLAY RESULT</button></div></div></section>';
+  overlay.innerHTML='<section class="animation-lab minigame-dev-suite"><header><div><span class="kicker">ISOLATED DEVELOPER TOOLS</span><h2>Arcade test suite</h2><p>Quick-launch any game and stage. Test runs never grant Gems or modify player records.</p></div><button type="button" class="text-button" data-dev-close>CLOSE</button></header><label>Stage <input type="number" min="1" max="20" value="1" data-dev-stage></label><div class="mini-game-list" data-dev-games></div><div class="mini-result-card" data-dev-simulation><small>SIMULATION CONTROLS</small><strong>Ready</strong><p>Simulations are display-only and never touch a save.</p><div class="ota-test-actions"><button class="buy-button" data-sim="success">SIMULATE SUCCESS</button><button class="buy-button" data-sim="failure">SIMULATE FAILURE</button><button class="buy-button" data-sim="interrupt">SIMULATE INTERRUPTION</button><button class="buy-button" data-sim="replay">REPLAY RESULT</button><button class="danger-button" data-sim="reset">RESET TEST RECORDS</button></div></div></section>';
   const list=overlay.querySelector('[data-dev-games]');
   for(const game of GAMES){
     const button=document.createElement('button');
@@ -171,7 +171,7 @@ export function createMinigameDevSuite({ onLaunch = () => {}, onClose = () => {}
   });
   simulation.addEventListener('click',event=>{
     const action=event.target.closest('[data-sim]')?.dataset.sim;if(!action)return;
-    showSimulation(({success:'Success result preview',failure:'Failure result preview',interrupt:'Interrupted session recovery preview',replay:'Replayed result preview'})[action]);
+    if(action==='reset'){showSimulation('Test-only records reset');return;}\n    showSimulation(({success:'Success result preview',failure:'Failure result preview',interrupt:'Interrupted session recovery preview',replay:'Replayed result preview'})[action]);
   });
   const close=()=>{overlay.remove();document.removeEventListener('keydown',onKey);onClose();};
   const onKey=event=>{if(event.key==='Escape')close();};

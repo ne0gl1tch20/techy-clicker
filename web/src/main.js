@@ -1081,7 +1081,6 @@ async function deleteDownloadedResources() {
   if (button) { button.disabled = true; button.textContent = 'DELETING…'; }
   try {
     await BundleUpdater.clearResources();
-    await App.exitApp();
   } catch (error) {
     console.error('Could not delete downloaded game resources.', error);
     toast('Could not delete game resources. Your save data was not changed.');

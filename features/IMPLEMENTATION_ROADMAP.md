@@ -7,13 +7,13 @@
 
 ## Current implementation status
 
-- **Batch 0:** Save schema v5 migration and notification inbox foundation implemented.
+- **Batch 0:** Save schema v6 migration and notification inbox foundation implemented.
 - **Batch 0.5:** Capacitor Local Notifications integration and Android permission flow implemented; physical device/emulator validation remains outstanding.
 - **Batch 1:** More navigation, Achievements-card and Events-card attention indicators implemented with persisted state.
 - **Batch 2:** Achievement claims implemented with categories, measurable progress, explicit dual-reward claims and duplicate-claim protection.
-- **Batch 3:** Central Save Rank EXP service, rank thresholds, overflow, action-based EXP awards with daily caps, Prestige EXP and confirmation, addsr, and SR10/SR20 world unlock presentation implemented and validated in the web build.
+- **Batch 3:** Central Save Rank EXP service, rank thresholds, overflow, action-based EXP awards with daily caps, Prestige EXP and confirmation, addsr, and SR10/SR20 world unlock presentation implemented.\n- **Batch 4 (in progress):** Grouped Statistics dashboard; Wish Shop engine with published rarity rates, 10-pull 4★ guarantee, 50-pull 5★ hard pity, Gem costs, duplicate fragments, character upgrades, one-time 4★ Starter Character Pack, one active character perk, Save Rank EXP awards, Wish achievements and persisted recent results. Web validation is in progress.
 
-Validated web engine and Web Play commit: `4f82ea755574ca483fda950d403a061a32ad088b` (tests, production build and download-only bootstrap all passed). Native Android notification delivery still needs device/emulator validation.
+Last fully validated web engine and Web Play commit before Batch 4: `4f82ea755574ca483fda950d403a061a32ad088b` (tests, production build and download-only bootstrap all passed). Batch 4 validation is pending. Native Android notification delivery still needs device/emulator validation.
 
 This roadmap turns the approved proposal into reviewable implementation batches. The source proposal remains authoritative for feature behavior and acceptance criteria.
 
@@ -21,8 +21,8 @@ This roadmap turns the approved proposal into reviewable implementation batches.
 
 - Runtime: Vite, JavaScript ES modules, PixiJS 8 and Capacitor 7.
 - Persistence: IndexedDB in `web/src/core/database.js`, with save slots stored separately and normalized from `DEFAULT_SAVE`.
-- Save schema: `DEFAULT_SAVE` currently has schema version 5; IndexedDB database version is 5.
-- Achievements: `web/src/data/game-data.js` currently defines seven achievements. Achievements now track locked, in-progress, claimable and claimed states with per-achievement Gems + Save Rank EXP rewards. Legacy completed IDs migrate as already claimed to prevent duplicate rewards.
+- Save schema: `DEFAULT_SAVE` currently has schema version 6; IndexedDB database version is 5.
+- Achievements: `web/src/data/game-data.js` currently defines ten achievements. Achievements now track locked, in-progress, claimable and claimed states with per-achievement Gems + Save Rank EXP rewards. Legacy completed IDs migrate as already claimed to prevent duplicate rewards.
 - Events: `web/src/core/events.js` already contains seasonal events and beta milestones. Its event metadata currently lives in localStorage under a global key, separate from per-slot IndexedDB saves.
 - Navigation: the bottom navigation currently has Home, Shop, Team and More. Events is currently a destination inside More, not a bottom-navigation tab. The unread-event indicator therefore belongs on the Events destination card in More unless the navigation design is explicitly expanded later.
 - Arcade: `web/src/core/minigames.js` currently contains five minigames.

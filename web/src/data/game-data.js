@@ -35,7 +35,9 @@ export const DEFAULT_SAVE = {
   prestige: 0, prestigeCost: 1000000, prestigeMultiplier: 1, cores: 0,
   permanentClickLevel: 0, permanentIncomeLevel: 0, permanentDiscountLevel: 0,
   lifetimePoints: 0, totalClicks: 0, lastDailyClaim: 0, dailyStreak: 0,
-  achievements: [], achievementStates: {}, saveRank: { rank: 1, exp: 0, lifetimeExp: 0 },\n  eventReadState: {}, notifications: [], notificationHistory: [],\n  team: { slots: 2, employees: [], levels: {} }, lastSeen: Date.now()
+  achievements: [], achievementStates: {}, saveRank: { rank: 1, exp: 0, lifetimeExp: 0 },
+  eventReadState: {}, notifications: [], notificationHistory: [],
+  team: { slots: 2, employees: [], levels: {} }, lastSeen: Date.now()
 };
 
 export const DEFAULT_SETTINGS = { reducedMotion: false, particles: true, haptics: true, compact: true, amoled: false, language: 'auto', notificationPreferences: { enabled: true, reminders: true, nudges: true, quietHours: { enabled: false, start: '22:00', end: '08:00' }, maxPerDay: 3 } };

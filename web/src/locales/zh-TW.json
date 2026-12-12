@@ -747,5 +747,15 @@
   "1,600 Gems": "1,600 Gems",
   "Wishes": "Wishes",
   "Total Wishes": "Total Wishes",
-  "Characters collected": "Characters collected"
+  "Characters collected": "Characters collected",
+  "Rotate circuit tiles to connect the source to the target.": "旋轉電路方塊，將起點與目標連接起來。",
+  "Connect every tile in the power path before moves run out.": "在步數耗盡前，連接電力路徑上的所有方塊。",
+  "Route each material to the matching production bin.": "將每種材料送入對應的生產箱。",
+  "Read the incoming material and choose the matching lane.": "查看送入的材料並選擇對應的通道。",
+  "Repeat the signal pattern, including its rule changes.": "重複訊號序列，包括規則變化。",
+  "Watch the pattern first. Some stages reverse or skip a marked signal.": "先觀察序列。部分關卡會反轉順序或略過帶有標記的訊號。",
+  "Sort data tiles using the active rule.": "依照目前規則整理資料方塊。",
+  "Classify each tile correctly. Accuracy matters more than speed.": "正確分類每個方塊。準確度比速度更重要。",
+  "Collect every energy core and reach the exit.": "收集所有能量核心並抵達出口。",
+  "Plan a route. You have a limited number of moves.": "規劃路線。你的移動次數有限。"
 }

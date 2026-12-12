@@ -103,5 +103,6 @@
   "COPY LOGS": "SAO CHÉP NHẬT KÝ",
   "EXPORT LOGS": "XUẤT NHẬT KÝ",
   "DOWNLOAD NOT COMPLETED": "TẢI XUỐNG CHƯA HOÀN TẤT",
-  "RETRY": "THỬ LẠI"
+  "RETRY": "THỬ LẠI",
+  "Calculating…": "Đang tính toán…"
 }

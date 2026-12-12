@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { DEFAULT_SAVE, CORE_UPGRADES, ACHIEVEMENTS } from '../src/data/game-data.js';
 import { buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, click, generatorCost, prestige, recalculateRate, getProductionBreakdown, tick, applyOfflineProgress, evaluateAchievements, claimAchievementReward, getAchievementProgress } from '../src/core/economy.js';
 import { GEM_SHOP_ITEMS } from '../src/data/game-data.js';
+import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp, normalizeSaveRank } from '../src/core/progression.js';
 const fresh = () => structuredClone(DEFAULT_SAVE);
 
 test('manual tap increments points, lifetime and tap count without auto-claiming achievements', () => {
@@ -119,4 +120,38 @@ test('achievement progress is clamped and reflects each milestone target', () =>
   state.totalClicks = 250;
   const complete = getAchievementProgress(ACHIEVEMENTS.find(item => item.id === 'hundred-taps'), state);
   assert.deepEqual(complete, { current: 100, target: 100, ratio: 1 });
+});
+
+
+test('Save Rank EXP uses thresholds, carries overflow and preserves lifetime totals', () => {
+  const state = fresh();
+  const result = awardSaveRankExp(state, 'developer', { amount: 250, bypassDailyCap: true, now: 1000 });
+  assert.equal(result.ok, true);
+  assert.equal(state.saveRank.rank, 2);
+  assert.equal(state.saveRank.exp, 150);
+  assert.equal(state.saveRank.lifetimeExp, 250);
+  assert.equal(saveRankThreshold(2), 150);
+});
+
+test('Save Rank daily caps and unique award keys prevent easy repetition', () => {
+  const state = fresh(), now = new Date(2026, 11, 12, 12).getTime();
+  for (let i=0;i<15;i++) awardSaveRankExp(state, 'generatorPurchase', { amount: 3, now });
+  assert.equal(state.saveRank.dailyAwards.totals.generatorPurchase, 15);
+  assert.equal(awardSaveRankExp(state, 'generatorPurchase', { amount: 3, now }).reason, 'daily-cap');
+  assert.equal(awardSaveRankExp(state, 'achievement', { amount: 10, uniqueKey: 'achievement:first', bypassDailyCap: true, now }).ok, true);
+  assert.equal(awardSaveRankExp(state, 'achievement', { amount: 10, uniqueKey: 'achievement:first', bypassDailyCap: true, now }).reason, 'duplicate');
+});
+
+test('Save Rank normalization preserves bounded action progress and safe ledgers', () => {
+  assert.deepEqual(normalizeSaveRank({ rank: 0, exp: -5, lifetimeExp: 20, tapProgress: 27, activeSeconds: 700, awardKeys: ['a','a',4] }), {
+    rank: 1, exp: 0, lifetimeExp: 20, tapProgress: 2, activeSeconds: 100,
+    dailyAwards: { day: '', totals: {} }, awardKeys: ['a']
+  });
+});
+
+test('Prestige Save Rank reward scales with completed prestiges', () => {
+  const state = fresh();
+  assert.equal(getPrestigeSaveRankExp(state), 50);
+  state.prestige = 2;
+  assert.equal(getPrestigeSaveRankExp(state), 100);
 });

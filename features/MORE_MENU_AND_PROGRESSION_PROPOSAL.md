@@ -19,6 +19,14 @@ Expand the More menu into a home for secondary progression systems. Proposed des
 
 Locked destinations should communicate their unlock requirement instead of appearing broken or inaccessible.
 
+### Claimable-reward indicators in More
+
+- When a destination inside More contains something the player can actively claim, show a small, clearly visible **red circular (!) indicator** on that destination's card.
+- Show the indicator on the Achievements card whenever at least one achievement reward is ready to claim. It must appear immediately when a new achievement becomes claimable and clear when all achievement rewards have been claimed.
+- Apply the same indicator pattern to other More cards only when that destination actually has a claimable reward or equivalent player action waiting. Do not show it for ordinary progress, locked content, unclaimed-but-incomplete milestones, or informational updates.
+- Keep the indicator visible and consistent across navigation, reloads, and save-slot changes. Its state must be derived from the selected save's persisted claim status, not a temporary UI flag.
+- Make the indicator accessible with a descriptive label such as "Reward ready to claim"; do not rely on red color alone. Respect small-screen layouts and avoid covering card titles or controls.
+
 ## 2. Wishes & Character Collection
 
 Add a Wishes system that lets players spend Gems to obtain collectible characters. The long-term collection target is **100+ characters**, with **3-star, 4-star, and 5-star** rarities.
@@ -93,14 +101,22 @@ Each achievement should show:
 - Title and description.
 - Category.
 - Current progress and target.
-- Reward and reward type.
-- Locked, in-progress, completed, and claimed states.
+- The exact reward amounts, including Save Rank EXP and Gems.
+- Locked, in-progress, **claimable**, and claimed states.
+- A clear **Claim** button when its requirements are complete.
 
-If rewards are claimable, provide a clear claim action and feedback. Prevent duplicate claims and ensure reward grants are saved reliably.
+Unlocking/completing an achievement makes its reward claimable; it does not automatically grant the reward. The player must open Achievements and tap **Claim** to receive both the displayed Save Rank EXP and Gems. Make the claim action obvious and provide clear success feedback showing the amounts received. A completed achievement must remain visibly claimable until the player claims it.
 
-### Rewards
+### Rewards and claiming
 
-Gems should be a meaningful achievement reward, connecting the achievement system to Wishes. Other reward types may be added if supported by the game's economy. Clearly show rewards before completion and claiming.
+- Every claimable achievement reward must include both **Save Rank EXP** and **Gems**. Exact amounts can vary by achievement and should be tuned during balancing.
+- Display both reward amounts before the player claims, so the player knows exactly what will be granted.
+- On Claim, grant the Save Rank EXP through the centralized Save Rank EXP progression service and grant Gems through the centralized economy/reward service.
+- Treat the two grants as one atomic claim: either both rewards and the claimed state are saved, or none are. Never grant one reward without the other.
+- Require an explicit player tap on Claim. Do not auto-claim when an achievement unlocks, when the Achievements screen opens, or when the player reloads.
+- Prevent duplicate claims across repeated taps, navigation, reloads, save migration, and interrupted transactions. Each achievement reward can be claimed only once per save.
+- After a successful claim, update the achievement state, More-menu red (!) indicator, Save Rank EXP progress, and Gem balance immediately.
+- Gems connect achievement rewards to Wishes. Save Rank EXP contributes toward Save Rank thresholds and rank-based unlocks; it does not directly increase Save Rank unless the next EXP threshold is reached.
 
 ## 4. Stats UI Redesign
 
@@ -222,7 +238,12 @@ Before considering the feature set complete:
 - Wish odds and any guarantee/pity rules match the displayed rules.
 - Duplicate conversion and character upgrades are consistent and save correctly.
 - Character and employee/team bonuses combine according to documented rules.
-- Achievement progress updates from the correct gameplay events and rewards cannot be claimed more than once.
+- Achievement progress updates from the correct gameplay events; completed achievements become claimable but do not auto-grant rewards.
+- Every claimable achievement clearly displays its Save Rank EXP and Gem rewards and requires the player to tap Claim.
+- A successful claim grants both rewards atomically, updates the saved claimed state, and refreshes the More-menu red (!) indicator.
+- The Achievements card shows the red circular (!) indicator whenever at least one achievement reward is claimable and clears it only when all such rewards have been claimed.
+- Other More cards show the same indicator only when they contain a real, actionable claim waiting.
+- Duplicate taps, repeated navigation, reloads, and interrupted claims cannot duplicate either reward or leave a partial claim.
 - Stats values match the underlying save data and clearly distinguish current, lifetime, and best records.
 - Prestige requirements become harder according to the tuned progression curve.
 - Prestige resets only the intended data and preserves Save Rank, permanent perks, and unlocked features.

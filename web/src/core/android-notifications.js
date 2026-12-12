@@ -82,7 +82,11 @@ export async function syncAndroidNotifications(notifications, { enabled, quietHo
     const [eh, em] = String(quietHours.end || '08:00').split(':').map(Number);
     const minute = current.getHours() * 60 + current.getMinutes();
     const start = sh * 60 + sm, end = eh * 60 + em;
-    if (start === end || (start < end ? minute >= start && minute < end : minute >= start || minute < end)) return { ok: true, scheduled: 0, reason: 'quiet-hours' };
+    if (start === end || (start < end ? minute >= start && minute < end : minute >= start || minute < end)) {
+      const pendingDuringQuiet = await LocalNotifications.getPending();
+      if (pendingDuringQuiet.notifications.length) await LocalNotifications.cancel({ notifications: pendingDuringQuiet.notifications.map(item => ({ id: item.id })) });
+      return { ok: true, scheduled: 0, reason: 'quiet-hours' };
+    }
   }
   const pendingResult = await LocalNotifications.getPending();
   const pending = pendingResult.notifications || [];
@@ -123,6 +127,7 @@ export async function disableAndroidNotifications() {
   } catch (error) {
     console.warn('Could not cancel pending Android notifications.', error);
   }
+  writeScheduledIds({});
 }
 
 export function addAndroidNotificationActionListener(callback) {

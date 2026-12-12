@@ -747,5 +747,15 @@
   "1,600 Gems": "1,600 Gems",
   "Wishes": "Wishes",
   "Total Wishes": "Total Wishes",
-  "Characters collected": "Characters collected"
+  "Characters collected": "Characters collected",
+  "Rotate circuit tiles to connect the source to the target.": "หมุนแผ่นวงจรเพื่อเชื่อมต่อจุดเริ่มต้นกับเป้าหมาย",
+  "Connect every tile in the power path before moves run out.": "เชื่อมต่อแผ่นวงจรทุกชิ้นในเส้นทางพลังงานก่อนที่จำนวนครั้งจะหมด",
+  "Route each material to the matching production bin.": "ส่งวัสดุแต่ละชนิดไปยังถังผลิตที่ตรงกัน",
+  "Read the incoming material and choose the matching lane.": "ดูวัสดุที่เข้ามาแล้วเลือกช่องทางที่ถูกต้อง",
+  "Repeat the signal pattern, including its rule changes.": "ทำรูปแบบสัญญาณซ้ำ รวมถึงการเปลี่ยนกฎ",
+  "Watch the pattern first. Some stages reverse or skip a marked signal.": "ดูลำดับก่อน บางด่านจะกลับลำดับหรือข้ามสัญญาณที่ทำเครื่องหมายไว้",
+  "Sort data tiles using the active rule.": "จัดเรียงไทล์ข้อมูลตามกฎที่ใช้อยู่",
+  "Classify each tile correctly. Accuracy matters more than speed.": "จัดประเภทไทล์แต่ละชิ้นให้ถูกต้อง ความแม่นยำสำคัญกว่าความเร็ว",
+  "Collect every energy core and reach the exit.": "เก็บแกนพลังงานทั้งหมดแล้วไปยังทางออก",
+  "Plan a route. You have a limited number of moves.": "วางแผนเส้นทาง คุณมีจำนวนก้าวจำกัด"
 }

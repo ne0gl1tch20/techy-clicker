@@ -84,7 +84,7 @@ export function claimAchievementReward(state, achievementId, now = Date.now()) {
   if (!rankAward.ok) return { ok: false, reason: rankAward.reason };
   state.gems = Math.max(0, Math.floor(Number(state.gems) || 0)) + gems;
   state.achievementStates[achievementId] = { ...current, status: 'claimed', claimedAt: now, reward: { gems, saveRankExp: exp } };
-  return { ok: true, achievement, rewards: { gems, saveRankExp: exp } };
+  return { ok: true, achievement, rewards: { gems, saveRankExp: exp }, rankUps: rankAward.rankUps };
 }
 export function click(state) {
   const team = getTeamBonuses(state);

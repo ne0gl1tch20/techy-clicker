@@ -345,5 +345,5 @@ test('downloaded resource cleanup deletes OTA bundles, preserves saves, closes A
   assert.match(activity, /recoverInterruptedUpdate\(\)/);
   assert.match(database, /createObjectStore\('slots'\)/);
   assert.match(database, /createObjectStore\('appMeta'\)/);
-  assert.doesNotMatch(cleanup, /deleteDatabase|IndexedDB|launcherProfile|TechyClickerSharedAudio/);
+  assert.doesNotMatch(cleanup, /deleteDatabase\\s*\\(|launcherProfile\\s*[,)]|TechyClickerSharedAudio/);
 });

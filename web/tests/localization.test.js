@@ -34,7 +34,7 @@ test('all 23 locale packs are valid and expose metadata with English fallback fo
     assert.equal(typeof locale.test, 'string', file + ': test string');
     assert.ok(locale.test.trim().length > 0, file + ': test string is empty');
     for (const key of contentKeys) {
-      if (!Object.hasOwn(locale, key)) continue;
+      assert.ok(Object.hasOwn(locale, key), file + ': missing dictionary key ' + key);
       assert.equal(typeof locale[key], 'string', file + ': non-string ' + key);
       assert.ok(locale[key].trim().length > 0, file + ': empty ' + key);
     }
@@ -112,4 +112,19 @@ test('every static main-screen interface phrase has an English source entry', ()
     if (intentional.has(phrase)) continue;
     assert.ok(Object.hasOwn(english, phrase), 'English source dictionary missing visible interface phrase: ' + phrase);
   }
+});
+
+
+test('the complete English interface dictionary is present in every locale, with untranslated fallback tracked explicitly', async () => {
+  const keys = Object.keys(english).filter(key => !['locale_code','locale_language','locale_native_name','test'].includes(key));
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
+    for (const key of keys) {
+      assert.ok(Object.hasOwn(locale, key), file + ': missing interface key ' + key);
+      assert.equal(typeof locale[key], 'string', file + ': invalid interface value ' + key);
+      assert.ok(locale[key].trim(), file + ': empty interface value ' + key);
+    }
+  }
+  assert.match(i18n, /fallback = code === 'en' \? \[\] : keys\.filter/);
+  assert.match(i18n, /translated = keys\.length - missing\.length - fallback\.length/);
 });

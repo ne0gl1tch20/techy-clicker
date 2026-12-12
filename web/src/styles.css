@@ -739,3 +739,8 @@ body[data-season=autumn] .seasonal-effects:after{content:"";position:absolute;in
 .changelog-content blockquote{margin:12px 0;padding:3px 12px;border-left:3px solid var(--accent,#68d9c5)}
 .changelog-content hr{border:0;border-top:1px solid var(--border-color,rgba(120,160,155,.18));margin:20px 0}
 .changelog-history-link{margin:14px 2px}
+
+.changelog-content table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:12px}
+.changelog-content th,.changelog-content td{padding:9px 7px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border-color,rgba(120,160,155,.18))}
+.changelog-content th{color:var(--accent,#68d9c5);font-weight:700}
+.changelog-content td{color:var(--muted,#a0b0ad);line-height:1.5}

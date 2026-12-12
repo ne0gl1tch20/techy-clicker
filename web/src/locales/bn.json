@@ -747,5 +747,15 @@
   "1,600 Gems": "1,600 Gems",
   "Wishes": "Wishes",
   "Total Wishes": "Total Wishes",
-  "Characters collected": "Characters collected"
+  "Characters collected": "Characters collected",
+  "Rotate circuit tiles to connect the source to the target.": "উৎসের সঙ্গে লক্ষ্য যুক্ত করতে সার্কিট টাইল ঘোরান।",
+  "Connect every tile in the power path before moves run out.": "চাল শেষ হওয়ার আগে বিদ্যুৎপথের প্রতিটি টাইল যুক্ত করুন।",
+  "Route each material to the matching production bin.": "প্রতিটি উপাদান সঠিক উৎপাদন বাক্সে পাঠান।",
+  "Read the incoming material and choose the matching lane.": "আসা উপাদানটি দেখে সঠিক লেন বেছে নিন।",
+  "Repeat the signal pattern, including its rule changes.": "নিয়মের পরিবর্তনসহ সংকেতের ধারা পুনরাবৃত্তি করুন।",
+  "Watch the pattern first. Some stages reverse or skip a marked signal.": "আগে ধারাটি দেখুন। কিছু ধাপে ক্রম উল্টে যায় বা চিহ্নিত সংকেত বাদ দিতে হয়।",
+  "Sort data tiles using the active rule.": "সক্রিয় নিয়ম অনুযায়ী ডেটা টাইল সাজান।",
+  "Classify each tile correctly. Accuracy matters more than speed.": "প্রতিটি টাইল সঠিকভাবে শ্রেণিবদ্ধ করুন। গতির চেয়ে নির্ভুলতা গুরুত্বপূর্ণ।",
+  "Collect every energy core and reach the exit.": "সব শক্তির কোর সংগ্রহ করে প্রস্থানপথে পৌঁছান।",
+  "Plan a route. You have a limited number of moves.": "পথ পরিকল্পনা করুন। আপনার চালের সংখ্যা সীমিত।"
 }

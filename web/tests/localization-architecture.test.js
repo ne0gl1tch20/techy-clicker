@@ -4,9 +4,9 @@ import { readFile, readdir } from 'node:fs/promises';
 
 const root = new URL('../src/locales/', import.meta.url);
 const english = JSON.parse(await readFile(new URL('en.json', root), 'utf8'));
-const i18nRuntime = await readFile(new URL('../core/i18n.js', import.meta.url), 'utf8');
-const launcherRuntime = await readFile(new URL('../core/launcher.js', import.meta.url), 'utf8');
-const musicRuntime = await readFile(new URL('../core/extra-managers.js', import.meta.url), 'utf8');
+const i18nRuntime = await readFile(new URL('../src/core/i18n.js', import.meta.url), 'utf8');
+const launcherRuntime = await readFile(new URL('../src/core/launcher.js', import.meta.url), 'utf8');
+const musicRuntime = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
 const localeFiles = (await readdir(root)).filter(file => file.endsWith('.json'));
 const meta = new Set(['locale_code','locale_language','locale_native_name','test']);
 const normalize = value => String(value ?? '')

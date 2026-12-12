@@ -103,5 +103,6 @@
   "COPY LOGS": "คัดลอกบันทึก",
   "EXPORT LOGS": "ส่งออกบันทึก",
   "DOWNLOAD NOT COMPLETED": "ดาวน์โหลดไม่เสร็จสมบูรณ์",
-  "RETRY": "ลองอีกครั้ง"
+  "RETRY": "ลองอีกครั้ง",
+  "Calculating…": "กำลังคำนวณ…"
 }

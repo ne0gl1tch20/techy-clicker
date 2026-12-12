@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_SAVE, CORE_UPGRADES, ACHIEVEMENTS } from '../src/data/game-data.js';
-import { buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, click, generatorCost, prestige, recalculateRate, getProductionBreakdown, tick, applyOfflineProgress, evaluateAchievements, claimAchievementReward } from '../src/core/economy.js';
+import { buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, click, generatorCost, prestige, recalculateRate, getProductionBreakdown, tick, applyOfflineProgress, evaluateAchievements, claimAchievementReward, getAchievementProgress } from '../src/core/economy.js';
 import { GEM_SHOP_ITEMS } from '../src/data/game-data.js';
 const fresh = () => structuredClone(DEFAULT_SAVE);
 
@@ -109,4 +109,14 @@ test('rate recalculation applies prestige and permanent income bonuses', () => {
 test('configured progression identifiers are unique', () => {
   assert.equal(new Set(ACHIEVEMENTS.map(a => a.id)).size, ACHIEVEMENTS.length);
   assert.equal(new Set(CORE_UPGRADES.map(a => a.id)).size, CORE_UPGRADES.length);
+});
+
+
+test('achievement progress is clamped and reflects each milestone target', () => {
+  const state = fresh(); state.totalClicks = 42;
+  const taps = getAchievementProgress(ACHIEVEMENTS.find(item => item.id === 'hundred-taps'), state);
+  assert.deepEqual(taps, { current: 42, target: 100, ratio: 0.42 });
+  state.totalClicks = 250;
+  const complete = getAchievementProgress(ACHIEVEMENTS.find(item => item.id === 'hundred-taps'), state);
+  assert.deepEqual(complete, { current: 100, target: 100, ratio: 1 });
 });

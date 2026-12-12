@@ -21,7 +21,7 @@ execFileSync('zip', ['-qr', archive, '.'], { cwd: dist });
 const buildMetaPath = join(dist, 'build-meta.json');
 if (!existsSync(buildMetaPath)) throw new Error('The built resource bundle is missing build-meta.json.');
 const buildMeta = JSON.parse(readFileSync(buildMetaPath, 'utf8'));
-if (Number(buildMeta.buildNumber) !== buildNumber || String(buildMeta.commit || '').toLowerCase() !== commit.toLowerCase()) {
+if (Number(buildMeta.buildNumber) !== buildNumber || String(buildMeta.commit || '').toLowerCase() !== commit.toLowerCase() || String(buildMeta.resourceVersion || '') !== version) {
   throw new Error('Resource build metadata does not match this workflow run.');
 }
 const sizeBytes = statSync(archive).size;

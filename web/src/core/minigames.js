@@ -140,3 +140,42 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
   if(testLaunch?.id)init(testLaunch.id,testLaunch.stage);
   return { destroy(){clearTimers();game=null;root.replaceChildren();} };
 }
+
+
+export function createMinigameDevSuite({ onLaunch = () => {}, onClose = () => {} } = {}) {
+  const overlay=document.createElement('div');
+  overlay.className='animation-lab-backdrop minigame-dev-backdrop';
+  overlay.setAttribute('role','dialog');
+  overlay.setAttribute('aria-modal','true');
+  overlay.setAttribute('aria-label','Arcade developer test suite');
+  overlay.innerHTML='<section class="animation-lab minigame-dev-suite"><header><div><span class="kicker">ISOLATED DEVELOPER TOOLS</span><h2>Arcade test suite</h2><p>Quick-launch any game and stage. Test runs never grant Gems or modify player records.</p></div><button type="button" class="text-button" data-dev-close>CLOSE</button></header><label>Stage <input type="number" min="1" max="20" value="1" data-dev-stage></label><div class="mini-game-list" data-dev-games></div><div class="mini-result-card" data-dev-simulation><small>SIMULATION CONTROLS</small><strong>Ready</strong><p>Simulations are display-only and never touch a save.</p><div class="ota-test-actions"><button class="buy-button" data-sim="success">SIMULATE SUCCESS</button><button class="buy-button" data-sim="failure">SIMULATE FAILURE</button><button class="buy-button" data-sim="interrupt">SIMULATE INTERRUPTION</button><button class="buy-button" data-sim="replay">REPLAY RESULT</button></div></div></section>';
+  const list=overlay.querySelector('[data-dev-games]');
+  for(const game of GAMES){
+    const button=document.createElement('button');
+    button.type='button';button.className='mini-game-card';button.dataset.devLaunch=game.id;
+    const icon=document.createElement('span');icon.className='mini-game-icon';icon.textContent=game.icon;
+    const copy=document.createElement('span');copy.className='mini-game-copy';
+    const title=document.createElement('b');title.textContent=game.name;
+    const desc=document.createElement('small');desc.textContent=game.description;
+    copy.append(title,desc);button.append(icon,copy);list.append(button);
+  }
+  let lastSimulation='Ready';
+  const simulation=overlay.querySelector('[data-dev-simulation]');
+  const showSimulation=value=>{lastSimulation=value;simulation.querySelector('strong').textContent=value;simulation.querySelector('p').textContent='Display-only simulation · no save changes · no reward transactions.';};
+  list.addEventListener('click',event=>{
+    const button=event.target.closest('[data-dev-launch]');if(!button)return;
+    const stage=Math.max(1,Math.min(20,Math.floor(Number(overlay.querySelector('[data-dev-stage]').value)||1)));
+    overlay.remove();document.removeEventListener('keydown',onKey);onClose();
+    onLaunch({id:button.dataset.devLaunch,stage});
+  });
+  simulation.addEventListener('click',event=>{
+    const action=event.target.closest('[data-sim]')?.dataset.sim;if(!action)return;
+    showSimulation(({success:'Success result preview',failure:'Failure result preview',interrupt:'Interrupted session recovery preview',replay:'Replayed result preview'})[action]);
+  });
+  const close=()=>{overlay.remove();document.removeEventListener('keydown',onKey);onClose();};
+  const onKey=event=>{if(event.key==='Escape')close();};
+  overlay.querySelector('[data-dev-close]').addEventListener('click',close);
+  overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
+  document.addEventListener('keydown',onKey);
+  return overlay;
+}

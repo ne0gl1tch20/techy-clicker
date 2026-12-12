@@ -603,5 +603,6 @@
   "Pause": "Pausa",
   "ADD AN IMPORTED TRACK…": "AGGIUNGI UNA TRACCIA IMPORTATA…",
   "All imported tracks are in this playlist": "Tutte le tracce importate sono in questa playlist",
-  "Android audio focus is currently unavailable.": "Il focus audio di Android non è attualmente disponibile."
+  "Android audio focus is currently unavailable.": "Il focus audio di Android non è attualmente disponibile.",
+  "Default": "Predefinito"
 }

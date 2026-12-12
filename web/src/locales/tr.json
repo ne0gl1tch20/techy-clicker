@@ -104,5 +104,20 @@
   "EXPORT LOGS": "KAYITLARI DIŞA AKTAR",
   "DOWNLOAD NOT COMPLETED": "İNDİRME TAMAMLANMADI",
   "RETRY": "YENİDEN DENE",
-  "Calculating…": "Hesaplanıyor…"
+  "Calculating…": "Hesaplanıyor…",
+  "FIRST-TIME SETUP": "İLK KURULUM",
+  "Choose your profile": "Profilinizi seçin",
+  "Create your player identity. You can manage save slots separately in the next step.": "Oyuncu kimliğinizi oluşturun. Kayıt yuvalarını sonraki adımda ayrı ayrı yönetebilirsiniz.",
+  "DISPLAY NAME": "GÖRÜNEN AD",
+  "Your account ID is generated locally and stays on this device.": "Hesap kimliğiniz yerel olarak oluşturulur ve bu cihazda kalır.",
+  "CONTINUE TO SAVE SLOTS": "KAYIT YUVALARINA DEVAM ET",
+  "Choose a save slot": "Bir kayıt yuvası seçin",
+  "Create a new slot to begin. You can make as many save slots as you need.": "Başlamak için yeni bir yuva oluşturun. İhtiyacınız kadar kayıt yuvası oluşturabilirsiniz.",
+  "No save slots yet": "Henüz kayıt yuvası yok",
+  "Create your first save slot to continue.": "Devam etmek için ilk kayıt yuvanızı oluşturun.",
+  "IMPORT TO SELECTED": "SEÇİLENE İÇE AKTAR",
+  "Ready to play?": "Oynamaya hazır mısınız?",
+  "Your player profile and save slot are ready. Start your Techy Clicker session.": "Oyuncu profiliniz ve kayıt yuvanız hazır. Techy Clicker oturumunuzu başlatın.",
+  "BACK TO SAVE SLOTS": "KAYIT YUVALARINA DÖN",
+  "START!!!": "BAŞLA!!!"
 }

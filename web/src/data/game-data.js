@@ -38,4 +38,4 @@ export const DEFAULT_SAVE = {
   achievements: [], team: { slots: 2, employees: [], levels: {} }, lastSeen: Date.now()
 };
 
-export const DEFAULT_SETTINGS = { reducedMotion: false, particles: true, haptics: true, compact: true, amoled: false };
+export const DEFAULT_SETTINGS = { reducedMotion: false, particles: true, haptics: true, compact: true, amoled: false, language: 'auto' };

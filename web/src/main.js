@@ -11,7 +11,7 @@ import { getEventConfig, saveEventConfig, getEventView, claimBetaReward, recordE
 import { EMPLOYEES, normalizeTeamState, getTeamBonuses, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
 import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate, claimAchievementReward, getAchievementProgress, evaluateAchievements } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
-import { mountMinigames } from './core/minigames.js';
+import { mountMinigames, createMinigameDevSuite, ARCADE_GAME_IDS } from './core/minigames.js';
 import { addNotification, getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences } from './core/notifications.js';
 import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications, syncAndroidNotifications, addAndroidNotificationActionListener } from './core/android-notifications.js';
 import { parseMarkdown } from './core/markdown.js';
@@ -43,6 +43,7 @@ let saveQueue = Promise.resolve();
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, lastFrame = performance.now(), toastTimer;
 let currentPage = 'home';
 let minigamesController = null;
+let minigameDevLaunch = null;
 let backNavigationReady = false;
 let tpCounterAnimating = false;
 let tpCounterAnimationFrame = 0;
@@ -773,6 +774,19 @@ function setPage(next, options = {}) {
     minigamesController?.destroy();
     minigamesController = mountMinigames($('#minigames-root'), {
       reducedMotion: !!settings.reducedMotion,
+      testMode: Boolean(minigameDevLaunch),
+      testLaunch: minigameDevLaunch,
+      onResult: details => {
+        if (details.testMode) return;
+        state.minigameRecords = state.minigameRecords && typeof state.minigameRecords === 'object' ? state.minigameRecords : {};
+        const record = state.minigameRecords[details.game] || { bestScore: 0, runs: 0, completedStages: [] };
+        record.runs = Math.max(0, Number(record.runs) || 0) + 1;
+        record.bestScore = Math.max(Number(record.bestScore) || 0, Number(details.score) || 0);
+        if (details.successful && !record.completedStages.includes(details.stage)) record.completedStages.push(details.stage);
+        record.completedStages.sort((a,b)=>a-b);
+        state.minigameRecords[details.game] = record;
+        persist();
+      },
       onReward: (amount, details) => {
         state.gems = Math.max(0, Math.floor(Number(state.gems) || 0)) + amount;
         const rankAward = awardSaveRankExp(state, 'minigame', { amount: 3 });
@@ -780,6 +794,7 @@ function setPage(next, options = {}) {
         toast('+' + amount + ' Gems · ' + details.game);
       }
     });
+    minigameDevLaunch = null;
   } else if (minigamesController) {
     minigamesController.destroy(); minigamesController = null;
   }
@@ -901,7 +916,7 @@ function runDevCommand(raw) {
   const report = message => { if(output) output.textContent = message; };
   if (!name) { report('Type a command. Try help.'); return; }
   if (name === 'help') {
-    report('Commands: money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · gems · daily · daily reset · testanimation · help');
+    report('Commands: money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · gems · daily · daily reset · testanimation · testminigames · testminigame <id> [stage] · help');
     return;
   }
   if (name === 'addsr') {
@@ -917,7 +932,32 @@ function runDevCommand(raw) {
     if(result.rankUps.length) toast('Save Rank increased to SR '+state.saveRank.rank);
     return;
   }
-  if (name === 'testanimation') {\n    if (args.length) { report('Usage: testanimation'); return; }\n    document.querySelector('.animation-lab-backdrop [data-lab-close]')?.click();\n    document.body.append(createAnimationLab({ reducedMotion: Boolean(settings?.reducedMotion) }));\n    report('Animation catalogue opened. Previews do not change save data or grant rewards.');\n    return;\n  }\n  if (name === 'gems') {
+  if (name === 'testanimation') {\n    if (args.length) { report('Usage: testanimation'); return; }\n    document.querySelector('.animation-lab-backdrop [data-lab-close]')?.click();\n    document.body.append(createAnimationLab({ reducedMotion: Boolean(settings?.reducedMotion) }));\n    report('Animation catalogue opened. Previews do not change save data or grant rewards.');\n    return;\n  }\n  if (name === 'testminigames' || name === 'testminigame') {
+    if (name === 'testminigame' && args.length) {
+      const id = args[0].toLowerCase();
+      const stage = args.length > 1 ? Number(args[1]) : 1;
+      if (args.length > 2 || !ARCADE_GAME_IDS.includes(id) || !Number.isInteger(stage) || stage < 1 || stage > 20) {
+        report('Usage: testminigame <game-id> [stage 1-20]. Use testminigames to browse all ten games.');
+        return;
+      }
+      minigameDevLaunch = { id, stage };
+      setPage('minigames');
+      report('Launching isolated test run: ' + id + ' · stage ' + stage + '. No rewards or player records will be changed.');
+      return;
+    }
+    if (args.length) { report('Usage: testminigames'); return; }
+    document.body.append(createMinigameDevSuite({
+      onLaunch: launch => {
+        minigameDevLaunch = launch;
+        setPage('minigames');
+        const output = $('#dev-command-output');
+        if (output) output.textContent = 'Test launch ready: ' + launch.id + ' · stage ' + launch.stage + '. Rewards and player records are disabled.';
+      }
+    }));
+    report('Arcade developer suite opened. All ten games have isolated quick-launch controls.');
+    return;
+  }
+  if (name === 'gems') {
     if(args.length){report('Usage: gems');return;}
     report('Gem balance: '+format(state.gems||0)+'.');
     return;

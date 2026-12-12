@@ -46,3 +46,16 @@ test('bootstrap launcher shares the main game design tokens and responsive inter
   assert.match(bootstrapStyles, /@media\(max-width:360px\)/);
   assert.match(bootstrapHtml, /viewport-fit=cover/);
 });
+
+
+test('bootstrap receives an independent production build and is included in the published Web Play site', async () => {
+  const pkg = JSON.parse(read('../package.json'));
+  const engineWorkflow = read('../../.github/workflows/web-engine.yml');
+  const publishWorkflow = read('../../.github/workflows/web-play-publish.yml');
+  assert.match(pkg.scripts['build:bootstrap:check'], /vite build bootstrap/);
+  assert.match(pkg.scripts['build:bootstrap:check'], /dist-bootstrap/);
+  assert.match(engineWorkflow, /npm run build:bootstrap:check/);
+  assert.match(publishWorkflow, /npm run build:bootstrap:check/);
+  assert.match(publishWorkflow, /mkdir -p dist\/bootstrap/);
+  assert.match(publishWorkflow, /cp -a \.\.\/dist-bootstrap\/\. dist\/bootstrap\//);
+});

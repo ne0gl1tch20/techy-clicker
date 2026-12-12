@@ -24,3 +24,5 @@ jobs:
         run: node --check scripts/publish-web-bundle.mjs && node --check scripts/install-native-updater.mjs && node --check scripts/configure-debug-signing.mjs
       - run: npm test
       - run: npm run build
+      - name: Build download-only bootstrap
+        run: npm run build:bootstrap:check

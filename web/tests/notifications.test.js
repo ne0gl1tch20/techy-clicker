@@ -49,7 +49,7 @@ test('event content remains unread until its current content version is acknowle
 test('legacy achievement IDs are not re-awarded during schema migration', async () => {
   const { normalizeSaveData } = await import('../src/core/database.js');
   const migrated = normalizeSaveData({ version: 4, achievements: ['first-tap', 'first-machine'] });
-  assert.equal(migrated.version, 5);
+  assert.equal(migrated.version, 6);
   assert.equal(migrated.achievementStates['first-tap'].status, 'claimed');
   assert.equal(migrated.achievementStates['first-tap'].legacy, true);
   assert.equal(migrated.saveRank.rank, 1);

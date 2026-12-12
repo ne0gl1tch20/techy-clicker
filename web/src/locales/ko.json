@@ -79,5 +79,9 @@
   "Polish": "Polish",
   "Ukrainian": "Ukrainian",
   "Bengali": "Bengali",
-  "Malay": "Malay"
+  "Malay": "Malay",
+  "locale_code": "ko-KR",
+  "locale_language": "Korean",
+  "locale_native_name": "한국어",
+  "test": "이것은 테스트 언어입니다."
 }

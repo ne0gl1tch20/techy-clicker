@@ -747,5 +747,15 @@
   "1,600 Gems": "1,600 Gems",
   "Wishes": "Wishes",
   "Total Wishes": "Total Wishes",
-  "Characters collected": "Characters collected"
+  "Characters collected": "Characters collected",
+  "Rotate circuit tiles to connect the source to the target.": "Kaynağı hedefe bağlamak için devre parçalarını döndür.",
+  "Connect every tile in the power path before moves run out.": "Hamlelerin bitmeden güç yolundaki tüm parçaları bağla.",
+  "Route each material to the matching production bin.": "Her malzemeyi eşleşen üretim kutusuna yönlendir.",
+  "Read the incoming material and choose the matching lane.": "Gelen malzemeyi kontrol et ve doğru hattı seç.",
+  "Repeat the signal pattern, including its rule changes.": "Kural değişiklikleri de dahil olmak üzere sinyal dizisini tekrarla.",
+  "Watch the pattern first. Some stages reverse or skip a marked signal.": "Önce deseni izle. Bazı aşamalar sırayı tersine çevirir veya işaretli sinyali atlar.",
+  "Sort data tiles using the active rule.": "Veri taşlarını etkin kurala göre sırala.",
+  "Classify each tile correctly. Accuracy matters more than speed.": "Her taşı doğru sınıflandır. Doğruluk hızdan daha önemlidir.",
+  "Collect every energy core and reach the exit.": "Tüm enerji çekirdeklerini topla ve çıkışa ulaş.",
+  "Plan a route. You have a limited number of moves.": "Rotanı planla. Hamle sayın sınırlı."
 }

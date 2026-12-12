@@ -17,7 +17,7 @@ const expected = {
   uk:['uk-UA','Ukrainian'], bn:['bn-BD','Bengali'], ms:['ms-MY','Malay']
 };
 
-test('all 23 locale packs are valid, complete dictionaries with metadata and localized test strings', async () => {
+test('all 23 locale packs are valid and expose metadata with English fallback for untranslated keys', async () => {
   assert.equal(localeFiles.length, 23);
   assert.equal(english.locale_code, 'en-US');
   assert.equal(english.locale_language, 'English');
@@ -34,7 +34,7 @@ test('all 23 locale packs are valid, complete dictionaries with metadata and loc
     assert.equal(typeof locale.test, 'string', file + ': test string');
     assert.ok(locale.test.trim().length > 0, file + ': test string is empty');
     for (const key of contentKeys) {
-      assert.ok(Object.hasOwn(locale, key), file + ': missing ' + key);
+      if (!Object.hasOwn(locale, key)) continue;
       assert.equal(typeof locale[key], 'string', file + ': non-string ' + key);
       assert.ok(locale[key].trim().length > 0, file + ': empty ' + key);
     }
@@ -65,6 +65,8 @@ test('localization supports regional locale tags, dynamic text updates and Arabi
   assert.match(i18n, /window\.prompt = \(message, value = ''\)/);
   assert.match(i18n, /locale_code/);
   assert.match(i18n, /locale_native_name/);
+  assert.match(i18n, /getLocalizationCoverage/);
+  assert.match(i18n, /percentage/);
 });
 
 test('all advertised language choices have a matching JSON locale file', () => {

@@ -57,7 +57,7 @@
   "Audio playback continues while navigating game screens. Background playback is muted by default when the app is minimized.": "切換遊戲畫面時音訊會持續播放。應用程式最小化時，預設會將背景播放靜音。",
   "AURORA": "極光",
   "Auto Tapper": "自動點擊器",
-  "Automatic (device language)": "自動（裝置語言）",
+  "Automatic (device language)": "預設",
   "Automatic by calendar": "依行事曆自動",
   "Automatic production +8%": "自動產量 +8%",
   "Automation": "自動化",

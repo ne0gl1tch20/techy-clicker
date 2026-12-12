@@ -5,14 +5,14 @@ import { buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCos
 import { GEM_SHOP_ITEMS } from '../src/data/game-data.js';
 const fresh = () => structuredClone(DEFAULT_SAVE);
 
-test('manual tap increments points, lifetime and tap count and grants first-tap reward', () => {
+test('manual tap increments points, lifetime and tap count without auto-claiming achievements', () => {
   const state = fresh(); assert.equal(click(state), 1);
-  assert.equal(state.points, 11); assert.equal(state.lifetimePoints, 11); assert.equal(state.totalClicks, 1);
+  assert.equal(state.points, 1); assert.equal(state.lifetimePoints, 1); assert.equal(state.totalClicks, 1);
 });
-test('generator purchase uses geometric cost, adds production and grants its milestone once', () => {
+test('generator purchase uses geometric cost and adds production without auto-granting achievement rewards', () => {
   const state = fresh(); state.points = 25;
   assert.equal(generatorCost(0, 0, state), 25); assert.equal(buyGenerator(state, 0), true);
-  assert.equal(state.points, 50); assert.equal(state.generatorCounts[0], 1); assert.equal(state.perSecond, 1);
+  assert.equal(state.points, 0); assert.equal(state.generatorCounts[0], 1); assert.equal(state.achievementStates['first-machine'].status, 'claimable'); assert.equal(state.perSecond, 1);
 });
 test('passive income preserves fractional progress', () => {
   const state = fresh(); state.perSecond = 2.5;
@@ -22,17 +22,17 @@ test('tap upgrade doubles tap strength and scales its next cost', () => {
   const state = fresh(); state.points = 10;
   assert.equal(buyTapUpgrade(state), true); assert.equal(state.perClick, 2); assert.equal(state.upgradeCost, 23);
 });
-test('prestige resets run progress but retains lifetime and awards milestone rewards', () => {
+test('prestige resets run progress and retains lifetime without auto-granting milestone rewards', () => {
   const state = fresh(); state.points = 1_000_000; state.lifetimePoints = 1_500_000;
-  assert.equal(prestige(state), true); assert.equal(state.points, 1500); assert.equal(state.prestige, 1);
-  assert.equal(state.cores, 1); assert.equal(state.lifetimePoints, 1_501_500);
+  assert.equal(prestige(state), true); assert.equal(state.points, 0); assert.equal(state.prestige, 1);
+  assert.equal(state.cores, 1); assert.equal(state.lifetimePoints, 1_500_000); assert.equal(state.achievementStates['first-prestige'].status, 'claimable');
   assert.equal(state.prestigeMultiplier, 1.25);
 });
 test('Core upgrades spend Cores, improve stats and persist through prestige', () => {
   const state = fresh(); state.cores = 3;
   assert.equal(buyCoreUpgrade(state, 'core-tap'), true);
   assert.equal(state.cores, 2); assert.equal(state.permanentClickLevel, 1);
-  assert.equal(click(state), 1); assert.equal(state.points, 311);
+  assert.equal(click(state), 1); assert.equal(state.points, 1);
   state.points = 1_000_000; assert.equal(prestige(state), true);
   assert.equal(state.permanentClickLevel, 1);
 });
@@ -41,7 +41,7 @@ test('Gem shop purchases deduct Gems, persist upgrade levels and improve tap pow
   assert.equal(gemShopCost(GEM_SHOP_ITEMS[0],0),25);
   assert.equal(buyGemShopItem(state,'overclock-chip'),true);
   assert.equal(state.gems,0); assert.equal(state.gemUpgrades.tap,1);
-  assert.equal(click(state),11); assert.equal(state.points,21);
+  assert.equal(click(state),11); assert.equal(state.points,11);
 });
 test('Gem shop rejects unknown, unaffordable and max-level purchases', () => {
   const state=fresh(); assert.equal(buyGemShopItem(state,'missing-item'),false);

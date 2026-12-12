@@ -104,5 +104,20 @@
   "EXPORT LOGS": "EKSPOR LOG",
   "DOWNLOAD NOT COMPLETED": "UNDUHAN BELUM SELESAI",
   "RETRY": "COBA LAGI",
-  "Calculating…": "Menghitung…"
+  "Calculating…": "Menghitung…",
+  "FIRST-TIME SETUP": "PENYIAPAN AWAL",
+  "Choose your profile": "Pilih profil Anda",
+  "Create your player identity. You can manage save slots separately in the next step.": "Buat identitas pemain Anda. Anda dapat mengelola slot penyimpanan secara terpisah pada langkah berikutnya.",
+  "DISPLAY NAME": "NAMA TAMPILAN",
+  "Your account ID is generated locally and stays on this device.": "ID akun dibuat secara lokal dan tetap tersimpan di perangkat ini.",
+  "CONTINUE TO SAVE SLOTS": "LANJUT KE SLOT SIMPANAN",
+  "Choose a save slot": "Pilih slot simpanan",
+  "Create a new slot to begin. You can make as many save slots as you need.": "Buat slot baru untuk memulai. Anda dapat membuat slot sebanyak yang dibutuhkan.",
+  "No save slots yet": "Belum ada slot simpanan",
+  "Create your first save slot to continue.": "Buat slot simpanan pertama untuk melanjutkan.",
+  "IMPORT TO SELECTED": "IMPOR KE PILIHAN",
+  "Ready to play?": "Siap bermain?",
+  "Your player profile and save slot are ready. Start your Techy Clicker session.": "Profil pemain dan slot simpanan Anda sudah siap. Mulai sesi Techy Clicker Anda.",
+  "BACK TO SAVE SLOTS": "KEMBALI KE SLOT SIMPANAN",
+  "START!!!": "MULAI!!!"
 }

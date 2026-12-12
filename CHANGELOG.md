@@ -5,6 +5,7 @@
 ## 0.3.0 · Team, seasons and expanded progression
 
 ### Localization and bootstrap consistency
+- Extended all 23 JSON locale packs with translations for core gameplay labels and home/shop/team navigation, including Tech Points, tapping, quick access, network growth and team entry points.
 - Expanded all 23 locale packs with translations for the complete first-launch profile and save-slot setup, including profile identity, save-slot creation/import and the final start step.
 - Added an isolated production build for the download-only bootstrap and included it at `/bootstrap/` in the published Web Play site without overwriting the main game's build output.
 - Added CI coverage for the bootstrap build and deployment packaging so its HTML, shared JSON locale packs and assets are checked with the main resource release.

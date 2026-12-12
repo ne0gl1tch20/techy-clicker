@@ -603,5 +603,6 @@
   "Pause": "Tạm dừng",
   "ADD AN IMPORTED TRACK…": "THÊM BẢN NHẠC ĐÃ NHẬP…",
   "All imported tracks are in this playlist": "Tất cả bản nhạc đã nhập đều có trong danh sách này",
-  "Android audio focus is currently unavailable.": "Hiện không thể sử dụng quyền ưu tiên âm thanh Android."
+  "Android audio focus is currently unavailable.": "Hiện không thể sử dụng quyền ưu tiên âm thanh Android.",
+  "Default": "Mặc định"
 }

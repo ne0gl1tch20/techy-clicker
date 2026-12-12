@@ -603,5 +603,6 @@
   "Pause": "Пауза",
   "ADD AN IMPORTED TRACK…": "ДОБАВИТЬ ИМПОРТИРОВАННЫЙ ТРЕК…",
   "All imported tracks are in this playlist": "Все импортированные треки находятся в этом плейлисте",
-  "Android audio focus is currently unavailable.": "Фокус аудио Android сейчас недоступен."
+  "Android audio focus is currently unavailable.": "Фокус аудио Android сейчас недоступен.",
+  "Default": "По умолчанию"
 }

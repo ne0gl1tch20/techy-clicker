@@ -1,3 +1,5 @@
+import { awardSaveRankExp } from './progression.js';
+
 export const WISH_COST = 160;
 export const WISH_TEN_COST = WISH_COST * 10;
 export const WISH_RATES = Object.freeze({ 5: 0.02, 4: 0.13, 3: 0.85 });
@@ -86,7 +88,8 @@ export function performWishes(state, count = 1, options = {}) {
   }
   state.gems = Math.max(0, Math.floor(Number(state.gems) || 0)) - cost;
   state.collection = collection;
-  return { ok:true, cost, results, remainingGems:state.gems, pity: { ...collection.wish } };
+  const rankAward = awardSaveRankExp(state, 'wish', { amount });
+  return { ok:true, cost, results, remainingGems:state.gems, pity: { ...collection.wish }, rankAward };
 }
 
 export function claimStarterCharacter(state, characterId) {

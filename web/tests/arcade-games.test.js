@@ -38,7 +38,7 @@ test('data sort records correct and incorrect decisions and ends at queue bounda
 
 test('core keeper rejects walls and completes only after collecting every core',()=>{
   let run=createArcadeRun('core-keeper',1,1);
-  const blocked=applyArcadeAction(run,{type:'move',direction:'down'});
+  const blocked=applyArcadeAction({...run,position:[0,1]},{type:'move',direction:'down'});
   assert.equal(blocked.ok,false);
   for(let i=0;i<4;i++)run=applyArcadeAction(run,{type:'move',direction:'right'}).run;
   for(let i=0;i<4;i++)run=applyArcadeAction(run,{type:'move',direction:'down'}).run;

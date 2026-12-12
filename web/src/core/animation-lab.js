@@ -46,7 +46,9 @@ export function createAnimationLab({ reducedMotion = false, onClose = () => {} }
   const categories = [...new Set(ANIMATION_CATALOG.map(item => item.category))];
   for (const value of categories) { const option=document.createElement('option'); option.value=value; option.textContent=value; category.append(option); }
   let selected = ANIMATION_CATALOG[0].id;
-  let replayToken = 0;\n  let activeAnimation = null;\n  let paused = false;
+  let replayToken = 0;
+  let activeAnimation = null;
+  let paused = false;
   const renderList = () => {
     list.replaceChildren();
     for (const item of ANIMATION_CATALOG.filter(entry => category.value === 'all' || entry.category === category.value)) {
@@ -59,20 +61,29 @@ export function createAnimationLab({ reducedMotion = false, onClose = () => {} }
   const preview = () => {
     const item=getAnimationPreview(selected,{reducedMotion:overlay.querySelector('[data-lab-reduced]').checked});
     if(!item)return;
-    const token=++replayToken;\n    activeAnimation?.cancel(); activeAnimation=null; paused=false;\n    overlay.querySelector('[data-lab-pause]').textContent='PAUSE';
+    const token=++replayToken;
+    activeAnimation?.cancel(); activeAnimation=null; paused=false;
+    overlay.querySelector('[data-lab-pause]').textContent='PAUSE';
     demo.className='animation-lab-demo '+item.className+(item.reducedMotion?' is-reduced':'');
     demo.replaceChildren();
     const symbol=document.createElement('span'); symbol.className='animation-lab-symbol'; symbol.textContent=item.reducedMotion?'■':'✦';
     const title=document.createElement('strong'); title.textContent=item.title;
     const note=document.createElement('small'); note.textContent=item.reducedMotion?'Reduced-motion preview':'Preview animation';
     demo.append(symbol,title,note); description.textContent=item.description;
-    if(!item.reducedMotion && typeof demo.animate==='function'){\n      activeAnimation=demo.animate([{opacity:.55,transform:'translateY(12px) scale(.94)'},{opacity:1,transform:'translateY(0) scale(1.04)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:item.durationMs,iterations:1,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});\n      activeAnimation.playbackRate=Number(overlay.querySelector('[data-lab-speed]').value)||1;\n      activeAnimation.onfinish=()=>{if(token===replayToken)activeAnimation=null;};\n    }
+    if(!item.reducedMotion && typeof demo.animate==='function'){
+      activeAnimation=demo.animate([{opacity:.55,transform:'translateY(12px) scale(.94)'},{opacity:1,transform:'translateY(0) scale(1.04)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:item.durationMs,iterations:1,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
+      activeAnimation.playbackRate=Number(overlay.querySelector('[data-lab-speed]').value)||1;
+      activeAnimation.onfinish=()=>{if(token===replayToken)activeAnimation=null;};
+    }
   };
   const close = () => { replayToken++; activeAnimation?.cancel(); activeAnimation=null; overlay.remove(); document.removeEventListener('keydown', onKey); onClose(); };
   const onKey = event => { if(event.key==='Escape')close(); };
   category.addEventListener('change',renderList);
   list.addEventListener('click',event=>{const button=event.target.closest('[data-animation-id]');if(!button)return;selected=button.dataset.animationId;renderList();preview();});
-  overlay.querySelector('[data-lab-replay]').addEventListener('click',preview);\n  overlay.querySelector('[data-lab-pause]').addEventListener('click',()=>{if(!activeAnimation)return;if(paused){activeAnimation.play();paused=false;overlay.querySelector('[data-lab-pause]').textContent='PAUSE';}else{activeAnimation.pause();paused=true;overlay.querySelector('[data-lab-pause]').textContent='RESUME';}});\n  overlay.querySelector('[data-lab-speed]').addEventListener('change',event=>{if(activeAnimation)activeAnimation.playbackRate=Number(event.target.value)||1;});\n  overlay.querySelector('[data-lab-step]').addEventListener('click',()=>{if(!activeAnimation)return;activeAnimation.pause();paused=true;activeAnimation.currentTime=Math.min(Number(activeAnimation.effect?.getTiming().duration)||720,(Number(activeAnimation.currentTime)||0)+90);overlay.querySelector('[data-lab-pause]').textContent='RESUME';});
+  overlay.querySelector('[data-lab-replay]').addEventListener('click',preview);
+  overlay.querySelector('[data-lab-pause]').addEventListener('click',()=>{if(!activeAnimation)return;if(paused){activeAnimation.play();paused=false;overlay.querySelector('[data-lab-pause]').textContent='PAUSE';}else{activeAnimation.pause();paused=true;overlay.querySelector('[data-lab-pause]').textContent='RESUME';}});
+  overlay.querySelector('[data-lab-speed]').addEventListener('change',event=>{if(activeAnimation)activeAnimation.playbackRate=Number(event.target.value)||1;});
+  overlay.querySelector('[data-lab-step]').addEventListener('click',()=>{if(!activeAnimation)return;activeAnimation.pause();paused=true;activeAnimation.currentTime=Math.min(Number(activeAnimation.effect?.getTiming().duration)||720,(Number(activeAnimation.currentTime)||0)+90);overlay.querySelector('[data-lab-pause]').textContent='RESUME';});
   overlay.querySelector('[data-lab-reduced]').addEventListener('change',preview);
   overlay.querySelector('[data-lab-close]').addEventListener('click',close);
   overlay.addEventListener('click',event=>{if(event.target===overlay)close();});

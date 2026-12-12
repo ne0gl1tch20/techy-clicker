@@ -57,7 +57,7 @@ export function setLanguage(language) {
     const device = (navigator.languages?.[0] || navigator.language || 'en').replace('_','-');
     const exact = Object.keys(dictionaries).find(code => code.toLowerCase() === device.toLowerCase());
     const base = device.split('-')[0].toLowerCase();
-    activeLanguage = exact || (dictionaries[base] ? base : base === 'pt' && dictionaries['pt-BR'] ? 'pt-BR' : 'en');
+    activeLanguage = exact || (base === 'zh' ? (device.toLowerCase().includes('tw') || device.toLowerCase().includes('hk') ? 'zh-TW' : 'zh-CN') : dictionaries[base] ? base : base === 'pt' && dictionaries['pt-BR'] ? 'pt-BR' : 'en');
   } else {
     activeLanguage = dictionaries[language] ? language : 'en';
   }

@@ -453,17 +453,29 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
   try {
     progress('Checking GitHub Pages for the latest build…');
     const controller = new AbortController();
-    const manifestTimeout = setTimeout(() => controller.abort(), 20000);
-    let response;
+    let manifestTimeout;
+    let manifest;
     try {
-      response = await fetch('https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json', {
-        cache: 'no-store',
-        headers: { Accept: 'application/json' },
-        signal: controller.signal
+      const request = (async () => {
+        const response = await fetch('https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json', {
+          cache: 'no-store',
+          headers: { Accept: 'application/json' },
+          signal: controller.signal
+        });
+        if (!response.ok) throw new Error('Update manifest returned HTTP ' + response.status);
+        return await response.json();
+      })();
+      const timeout = new Promise((_, reject) => {
+        manifestTimeout = setTimeout(() => {
+          controller.abort();
+          reject(new Error('Manifest request or JSON parsing timed out after 8 seconds. The installed game remains available.'));
+        }, 8000);
       });
+      manifest = await Promise.race([request, timeout]);
+    } catch (error) {
+      if (error?.name === 'AbortError') throw new Error('Manifest request was interrupted or timed out. The installed game remains available.');
+      throw error;
     } finally { clearTimeout(manifestTimeout); }
-    if (!response.ok) throw new Error('Update manifest returned HTTP ' + response.status);
-    const manifest = await response.json();
     if (manifest.enabled !== true) {
       progress('No update is currently published.');
       if (showFeedback) toast('No update is currently published');
@@ -478,7 +490,7 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       throw new Error('Update archive is outside the trusted GitHub Pages location.');
     }
     progress('Comparing installed version with published version…');
-    const status = await withStartupTimeout(BundleUpdater.getStatus(), 5000, 'The native updater did not respond. The current game will continue to load.');
+    const status = await withStartupTimeout(BundleUpdater.getStatus(), 4000, 'Native updater status check timed out. The installed game remains available.');
     const activeVersion = compareVersions(status.version, BUILD_INFO.app) > 0 ? status.version : BUILD_INFO.app;
     if (compareVersions(manifest.version, activeVersion) <= 0) {
       progress('You already have the latest build · v' + activeVersion);

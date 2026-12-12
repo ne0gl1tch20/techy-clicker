@@ -150,6 +150,21 @@ Save Rank should progressively unlock additional perks and features, including d
 
 Locked features should show their Save Rank requirement and a concise explanation. Unlocks must be persistent and should not disappear when a normal prestige reset occurs.
 
+### Save Slot Level-Up Presentation
+
+Whenever an individual save slot levels up, present a dedicated level-up animation for that slot. Use the polished reward-reveal feel of Genshin Impact as a broad presentation reference, while keeping the game's own visual identity.
+
+The presentation should:
+
+- Clearly identify which save slot leveled up and show its new level.
+- Animate the level-up reveal with readable motion, effects, and reward/perk presentation.
+- Show every perk or benefit unlocked or improved by that level, including a concise description of its effect.
+- Make the level-up feel rewarding without hiding important information behind effects.
+- Provide a clear **Tap to close** instruction and allow the player to dismiss the presentation by tapping.
+- Trigger once for each qualifying slot level-up, including when multiple slots level up from the same action. Queue or group multiple presentations in a clear, non-overlapping way.
+- Avoid granting the same perk or reward twice if the animation is replayed, interrupted, or dismissed.
+- Respect reduced-motion/accessibility settings where supported, and ensure the underlying level-up and rewards are saved independently of the animation.
+
 ### Save integrity
 
 - Persist Save Rank, prestige history/progress, permanent perks, and permanent feature unlocks.
@@ -172,6 +187,7 @@ Cover all supported locales for:
 - Achievement categories, titles, descriptions, progress formats, rewards, claim states, and notifications.
 - Stats sections, metric names, units, empty states, and labels distinguishing current, lifetime, and best values.
 - Prestige requirements, Save Rank, rank-up feedback, reset warnings, perk names/descriptions, and feature unlock messages.
+- Localize all save-slot level-up presentation text, including the level-up title, perk names/descriptions, and **Tap to close** instruction.
 
 Requirements:
 
@@ -198,6 +214,10 @@ Before considering the feature set complete:
 - Prestige requirements become harder according to the tuned progression curve.
 - Prestige resets only the intended data and preserves Save Rank, permanent perks, and unlocked features.
 - Save migrations and interrupted/repeated actions do not corrupt progression.
+- Each save slot level-up triggers the correct animated presentation and displays the correct new level and unlocked/improved perks.
+- Multiple slot level-ups are presented without overlapping or losing rewards; dismissing the animation never repeats or removes a grant.
+- The **Tap to close** interaction works reliably, including on touch devices, and the level-up remains correctly saved after dismissal or reload.
+- The developer command includes an animation-testing option or test suite that can trigger and replay save-slot level-up animations on demand, inspect relevant animation states, and verify perk/reward presentation and dismissal behavior without requiring normal gameplay progression.
 - All supported locales pass key-parity checks and relevant UI validation.
 - Mobile layouts remain readable across the new screens and result states.
 

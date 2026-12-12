@@ -24,12 +24,15 @@
 - Arcade cards show saved best score and completed-stage count.
 - Improved Gem Rush spawn fairness, Reaction Strike false-start feedback and Memory Grid timer cleanup.
 - Added automated tests for new game rules, completion validation, stage bounds, save-record normalization and puzzle solvability.
+- Tightened Factory Flow and Data Sort accuracy: mistake limits now end runs and an inaccurate final score cannot validate as a successful completion.
+- Signal Sequence now skips one explicitly marked signal instead of silently accepting only half of the pattern; reverse-order stages validate against the actual expected input sequence.
+- Localized the five new Arcade game descriptions and hints in all 22 non-English locale dictionaries.
 
 ### Remaining work
 
 - Deepen later-stage mechanics: Circuit Connect blockers/branches and efficiency goals; Factory Flow bottlenecks and routing limits; Signal Sequence marked skip rules and visual/audio modes; Data Sort secondary rules/special tiles; Core Keeper hazards, switches and bonus routes.
 - Improve all five legacy games further, including input edge cases, fair timing and scoring consistency.
-- Add localized tutorials, controls, stage labels, result copy and accessibility labels across all 23 locales.
+- Finish the remaining localization backlog: current real-translation coverage has improved to approximately 80.8–83.8%, but the 90% release gate still blocks the production build. Arcade descriptions and hints are now localized across all 23 dictionaries; tutorials, controls, stage labels, result copy and accessibility labels still need translation.
 - Add per-game rank medals and clearer stage progression feedback.
 - Validate touch, mouse, keyboard, reduced motion, muted audio, background/resume and small-screen layouts on Android and desktop.
 - Verify result idempotency and interrupted-run behavior end to end on device.
@@ -37,4 +40,4 @@
 
 ## Validation snapshot
 
-At commit `60ef6c08a5e624f012287400ac2fbbac8f89403b`, the functional test suite reports 135 passing tests and one failing localization-coverage gate. The non-English locales remain around 80.5–83.6%, below the required 90%. Production build and Web Play publishing are skipped by that gate. This is not a successful release build.
+The latest available validation run on the Arcade accuracy/localization changes reports 137 passing tests and two failures: one new test fixture used a stage with a one-mistake limit, and the existing localization gate remains below 90% (approximately 80.8–83.8%). The fixture has been corrected. Production build and Web Play publishing remain blocked until the localization gate passes. This is not a successful release build.

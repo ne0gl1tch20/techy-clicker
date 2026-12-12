@@ -33,7 +33,7 @@ export function normalizeNotificationState(value) {
 export function normalizeNotificationPreferences(value = {}) {
   const source = value && typeof value === 'object' ? value : {};
   const quiet = source.quietHours && typeof source.quietHours === 'object' ? source.quietHours : {};
-  const validTime = value => /^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(value || ''));
+  const validTime = value => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(value || ''));
   return {
     enabled: source.enabled !== false,
     reminders: source.reminders !== false,

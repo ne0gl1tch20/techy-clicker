@@ -3,6 +3,7 @@ import { DEFAULT_SAVE, DEFAULT_SETTINGS, GENERATORS } from '../data/game-data.js
 import { normalizeNotificationState } from './notifications.js';
 import { normalizeSaveRank } from './progression.js';
 import { normalizeCollection } from './wishes.js';
+import { normalizePendingSaveRankReveals } from './save-rank-reveals.js';
 
 const DB_NAME = 'techy-clicker-local';
 const DB_VERSION = 5;
@@ -145,6 +146,7 @@ export function normalizeSaveData(saved) {
     }
   }
   merged.saveRank = normalizeSaveRank(merged.saveRank);
+  merged.pendingSaveRankReveals = normalizePendingSaveRankReveals(merged.pendingSaveRankReveals);
   merged.collection = normalizeCollection(merged.collection);
   merged.eventReadState = merged.eventReadState && typeof merged.eventReadState === 'object' && !Array.isArray(merged.eventReadState)
     ? { ...merged.eventReadState } : {};

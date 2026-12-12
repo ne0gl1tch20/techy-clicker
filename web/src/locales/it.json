@@ -57,7 +57,7 @@
   "Audio playback continues while navigating game screens. Background playback is muted by default when the app is minimized.": "La riproduzione audio continua mentre navighi tra le schermate del gioco. Per impostazione predefinita, l'audio in background viene disattivato quando l'app è ridotta a icona.",
   "AURORA": "AURORA",
   "Auto Tapper": "Tocco automatico",
-  "Automatic (device language)": "Automatico (lingua del dispositivo)",
+  "Automatic (device language)": "Predefinito",
   "Automatic by calendar": "Automatico in base al calendario",
   "Automatic production +8%": "Produzione automatica +8%",
   "Automation": "Automazione",

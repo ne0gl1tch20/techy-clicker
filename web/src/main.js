@@ -52,6 +52,12 @@ const format = value => {
   if (!Number.isFinite(n)) return '∞';
   return Math.floor(n).toLocaleString();
 };
+const formatRate = value => {
+  const n = Math.max(0, Number(value) || 0);
+  if (settings?.compact && n >= 1e3) return format(n);
+  if (!Number.isFinite(n)) return '∞';
+  return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+};
 function animateTPCount(target, previousValue) {
   const node = $('#points');
   if (!node) return;
@@ -166,9 +172,9 @@ function renderGenerators(target, limit = Infinity) {
       ? '<picture class="generator-art"><source type="image/svg+xml" srcset="'+vector+'"><img src="'+raster+'" alt="" loading="lazy" decoding="async"></picture>'
       : icon(item.icon,22);
     if (target.id === 'home-generators') {
-      return '<article class="generator-card home-generator-card"><div class="home-generator-top"><div class="generator-icon home-generator-icon">'+visual+'</div><span class="home-generator-tag">GENERATOR</span></div><div class="generator-copy home-generator-copy"><strong>'+item.name+'</strong><span class="home-generator-stats"><span>Owned '+owned+'</span><span>+'+format(item.baseRate*state.prestigeMultiplier)+'/s</span></span></div><button class="buy-button home-generator-buy" data-buy="'+index+'" aria-label="Buy '+item.name+' for '+format(cost)+' Tech Points" '+(state.points<cost?'disabled':'')+'><b>'+icon('tech-points',14)+format(cost)+'</b><small>BUY</small></button></article>';
+      return '<article class="generator-card home-generator-card"><div class="home-generator-top"><div class="generator-icon home-generator-icon">'+visual+'</div><span class="home-generator-tag">GENERATOR</span></div><div class="generator-copy home-generator-copy"><strong>'+item.name+'</strong><span class="home-generator-stats"><span>Owned '+owned+'</span><span>+'+formatRate(item.baseRate*state.prestigeMultiplier)+'/s</span></span></div><button class="buy-button home-generator-buy" data-buy="'+index+'" aria-label="Buy '+item.name+' for '+format(cost)+' Tech Points" '+(state.points<cost?'disabled':'')+'><b>'+icon('tech-points',14)+format(cost)+'</b><small>BUY</small></button></article>';
     }
-    return '<article class="generator-card"><div class="generator-icon">'+visual+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · +'+format(item.baseRate*state.prestigeMultiplier)+'/SEC</span></div><button class="buy-button" data-buy="'+index+'" '+(state.points<cost?'disabled':'')+'><b>'+format(cost)+'</b><small>BUY</small></button></article>';
+    return '<article class="generator-card"><div class="generator-icon">'+visual+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · +'+formatRate(item.baseRate*state.prestigeMultiplier)+'/SEC</span></div><button class="buy-button" data-buy="'+index+'" '+(state.points<cost?'disabled':'')+'><b>'+format(cost)+'</b><small>BUY</small></button></article>';
   }).join('');
 }
 function renderGemShop() {
@@ -224,7 +230,7 @@ function renderProductionBreakdown() {
   target.innerHTML = rows.map(item => {
     const share = Math.max(0, Math.min(100, item.rate / total * 100));
     const owned = item.id === 'team-automation' ? 'Automated taps' : item.owned + ' owned';
-    return '<article class="production-row"><div class="production-row-head"><strong>' + item.name + '</strong><span>+' + format(item.rate) + ' / SEC</span></div><div class="production-track"><span style="width:' + share.toFixed(2) + '%"></span></div><small>' + owned + ' · ' + share.toFixed(1) + '% of production</small></article>';
+    return '<article class="production-row"><div class="production-row-head"><strong>' + item.name + '</strong><span>+' + formatRate(item.rate) + ' / SEC</span></div><div class="production-track"><span style="width:' + share.toFixed(2) + '%"></span></div><small>' + owned + ' · ' + share.toFixed(1) + '% of production</small></article>';
   }).join('');
 }
 function render() {
@@ -244,7 +250,7 @@ function render() {
 }
 function renderLive() {
   if (!tpCounterAnimating) $('#points').textContent = format(state.points);
-  animateChangedText($('#rate'), format(state.perSecond));
+  animateChangedText($('#rate'), formatRate(state.perSecond));
   animateChangedText($('#gems'), format(state.gems||0));
   animateChangedText($('#gem-shop-balance'), format(state.gems||0));
   animateChangedText($('#per-tap'), '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25)*(1+(state.gemUpgrades?.tap||0)*.1)*getTeamBonuses(state).tapMultiplier));

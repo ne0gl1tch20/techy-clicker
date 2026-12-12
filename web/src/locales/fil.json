@@ -595,5 +595,13 @@
   "Delete this save slot permanently?": "Permanenteng burahin ang save slot na ito?",
   "Save imported.": "Na-import ang save.",
   "Import failed: {error}": "Hindi na-import: {error}",
-  "Could not select this save slot: {error}": "Hindi mapili ang save slot na ito: {error}"
+  "Could not select this save slot: {error}": "Hindi mapili ang save slot na ito: {error}",
+  "Audio": "Audio",
+  "Duration unknown": "Hindi alam ang tagal",
+  "Your playlist is empty. Import a local audio file to begin.": "Walang laman ang playlist mo. Mag-import ng lokal na audio file para magsimula.",
+  "Local audio": "Lokal na audio",
+  "Pause": "I-pause",
+  "ADD AN IMPORTED TRACK…": "MAGDAGDAG NG NA-IMPORT NA TRACK…",
+  "All imported tracks are in this playlist": "Nasa playlist na ito ang lahat ng na-import na track",
+  "Android audio focus is currently unavailable.": "Hindi available ngayon ang Android audio focus."
 }

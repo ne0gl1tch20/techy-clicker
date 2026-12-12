@@ -104,5 +104,20 @@
   "EXPORT LOGS": "匯出記錄",
   "DOWNLOAD NOT COMPLETED": "下載未完成",
   "RETRY": "重試",
-  "Calculating…": "正在計算…"
+  "Calculating…": "正在計算…",
+  "FIRST-TIME SETUP": "首次設定",
+  "Choose your profile": "選擇你的玩家檔案",
+  "Create your player identity. You can manage save slots separately in the next step.": "建立你的玩家身分。你可以在下一步個別管理存檔欄位。",
+  "DISPLAY NAME": "顯示名稱",
+  "Your account ID is generated locally and stays on this device.": "你的帳戶 ID 會在本機產生，並僅保留在此裝置上。",
+  "CONTINUE TO SAVE SLOTS": "繼續選擇存檔欄位",
+  "Choose a save slot": "選擇存檔欄位",
+  "Create a new slot to begin. You can make as many save slots as you need.": "建立新的存檔欄位即可開始。你可以依需求建立任意數量的欄位。",
+  "No save slots yet": "目前沒有存檔欄位",
+  "Create your first save slot to continue.": "建立第一個存檔欄位以繼續。",
+  "IMPORT TO SELECTED": "匯入至所選欄位",
+  "Ready to play?": "準備好開始遊戲了嗎？",
+  "Your player profile and save slot are ready. Start your Techy Clicker session.": "玩家檔案和存檔欄位已準備就緒。開始你的 Techy Clicker 遊戲吧。",
+  "BACK TO SAVE SLOTS": "返回存檔欄位",
+  "START!!!": "開始！！！"
 }

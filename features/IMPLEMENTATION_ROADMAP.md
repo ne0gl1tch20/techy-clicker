@@ -12,7 +12,8 @@
 - **Batch 1:** More navigation, Achievements-card and Events-card attention indicators implemented with persisted state.
 - **Batch 2:** Achievement claims implemented with categories, measurable progress, explicit dual-reward claims and duplicate-claim protection.
 - **Batch 3:** Central Save Rank EXP service, rank thresholds, overflow, action-based EXP awards with daily caps, Prestige EXP and confirmation, addsr, and SR10/SR20 world unlock presentation implemented.
-- **Batch 4:** Grouped Statistics dashboard and Wish Shop/character collection implementation are present. Translation coverage remains a release gate: the last observed run measured 80.5–83.6% against the required 90%; the latest workflow for the current branch commit is being checked.\n- **Batch 5 (in progress):** Added a deterministic, isolated animation preview catalogue with 20 entries across progression, rewards, collection, gameplay, navigation, system, minigame, event and state categories. Added `testanimation` developer command, category filtering, replay, reduced-motion preview and automated catalogue/isolation tests. The preview UI explicitly does not mutate saves or issue rewards. Save-slot level-up reward presentation and full cross-device animation validation remain outstanding.
+- **Batch 4:** Grouped Statistics dashboard and Wish Shop/character collection implementation are present. Translation coverage remains a release gate: the last observed run measured 80.5–83.6% against the required 90%; the latest workflow for the current branch commit is being checked.
+- **Batch 5 (in progress):** Added a deterministic, isolated animation preview catalogue with 20 entries across nine categories and the `testanimation` developer command. Added category filtering, replay, reduced-motion preview and catalogue/isolation tests. Added a real queued Save Rank level-up reveal with SR10/SR20 unlock messaging, persisted pending reveals per save, sequential Continue handling and reduced-motion support. Remaining: add focused automated tests for the live reveal queue, validate interruptions on-device and complete the wider animation suite.
 
 Last fully validated web engine and Web Play commit before Batch 4: `4f82ea755574ca483fda950d403a061a32ad088b` (tests, production build and download-only bootstrap all passed). Batch 4 build validation remains pending until locale coverage is restored to 90%. Native Android notification delivery still needs device/emulator validation.
 
@@ -37,7 +38,8 @@ This roadmap turns the approved proposal into reviewable implementation batches.
 - Define a versioned, idempotent save migration for achievement claim states and Save Rank EXP.
 - Keep existing completed achievement IDs recognized. Do not silently grant new rewards during migration or let legacy rewards be claimed twice.
 - Decide which notification state is per-save and which is app-wide before implementing badges.
-- Establish the in-game notification center foundation, including deduplication, delivery caps, quiet hours, snooze/dismiss controls and event content read versions.\n- Keep reminders and engagement nudges optional, truthful and non-coercive.
+- Establish the in-game notification center foundation, including deduplication, delivery caps, quiet hours, snooze/dismiss controls and event content read versions.
+- Keep reminders and engagement nudges optional, truthful and non-coercive.
 - Add native Android notification delivery as a separate opt-in layer using Capacitor Local Notifications. Handle Android 13+ runtime permission only after explicit player intent, pre-permission explanation, denial/revocation, channel preferences, cold-start notification taps, cancellation, deduplication and inbox fallback.
 - Keep in-game inbox preferences separate from OS notification permission and verify notification behavior on Android devices/emulators.
 - Add focused unit tests for migration and state normalization.

@@ -436,13 +436,13 @@ function setupNotificationPreferences() {
           return;
         }
         prefs.androidEnabled = true;
-        void syncAndroidNotificationDelivery();
       } else {
         prefs.androidEnabled = false;
         await disableAndroidNotifications();
       }
       settings.notificationPreferences = normalizeNotificationPreferences(prefs);
       await saveSettings(settings);
+      void syncAndroidNotificationDelivery();
     });
     if (supported) {
       App.addListener('appStateChange', async ({ isActive }) => {

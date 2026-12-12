@@ -57,7 +57,7 @@
   "Audio playback continues while navigating game screens. Background playback is muted by default when the app is minimized.": "Oyun ekranları arasında gezinirken ses çalmaya devam eder. Uygulama küçültüldüğünde arka plan sesi varsayılan olarak kapatılır.",
   "AURORA": "KUTUP IŞIKLARI",
   "Auto Tapper": "Otomatik Dokunucu",
-  "Automatic (device language)": "Otomatik (cihaz dili)",
+  "Automatic (device language)": "Varsayılan",
   "Automatic by calendar": "Takvime göre otomatik",
   "Automatic production +8%": "Otomatik üretim +%8",
   "Automation": "Otomasyon",

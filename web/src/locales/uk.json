@@ -603,5 +603,6 @@
   "Pause": "Пауза",
   "ADD AN IMPORTED TRACK…": "ДОДАТИ ІМПОРТОВАНИЙ ТРЕК…",
   "All imported tracks are in this playlist": "Усі імпортовані треки є в цьому списку відтворення",
-  "Android audio focus is currently unavailable.": "Фокус аудіо Android наразі недоступний."
+  "Android audio focus is currently unavailable.": "Фокус аудіо Android наразі недоступний.",
+  "Default": "За замовчуванням"
 }

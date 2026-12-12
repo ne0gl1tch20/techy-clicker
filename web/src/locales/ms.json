@@ -79,5 +79,9 @@
   "Polish": "Polish",
   "Ukrainian": "Ukrainian",
   "Bengali": "Bengali",
-  "Malay": "Malay"
+  "Malay": "Malay",
+  "locale_code": "ms-MY",
+  "locale_language": "Malay",
+  "locale_native_name": "Bahasa Melayu",
+  "test": "Ini ialah bahasa ujian."
 }

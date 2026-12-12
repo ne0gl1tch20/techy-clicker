@@ -15,7 +15,7 @@ export function mountMinigames(root, { onReward, reducedMotion = false } = {}) {
   const menu = () => {
     clearTimers(); game = null;
     root.innerHTML = `
-      <div class="page-heading"><button class="text-button" data-mini-back>‹ BACK TO MORE</button><span class="kicker">ARCADE · GEM REWARDS</span><h1>Minigames</h1><p>Five quick challenges. Play actively, chase a high score and earn Gems.</p></div>
+      <div class="page-heading"><button class="text-button" data-mini-back data-nav="more">‹ BACK TO MORE</button><span class="kicker">ARCADE · GEM REWARDS</span><h1>Minigames</h1><p>Five quick challenges. Play actively, chase a high score and earn Gems.</p></div>
       <div class="mini-reward-note"><b>✦ Earn Gems by playing</b><span>Rewards use active playtime and score. Each completed run pays once, with a per-run cap.</span></div>
       <div class="mini-game-list">${GAMES.map((g,i)=>`<button class="mini-game-card" data-mini-start="${g.id}"><span class="mini-game-icon">${g.icon}</span><span class="mini-game-copy"><b>${g.name}</b><small>${g.description}</small><em>${g.hint}</em></span><span class="mini-game-arrow">›</span></button>`).join('')}</div>`;
   };

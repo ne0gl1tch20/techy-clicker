@@ -79,5 +79,9 @@
   "Polish": "Polish",
   "Ukrainian": "Ukrainian",
   "Bengali": "Bengali",
-  "Malay": "Malay"
+  "Malay": "Malay",
+  "locale_code": "bn-BD",
+  "locale_language": "Bengali",
+  "locale_native_name": "বাংলা",
+  "test": "এটি পরীক্ষার ভাষা।"
 }

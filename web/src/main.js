@@ -1177,8 +1177,8 @@ function setupSettings() {
   setupProfileEditor();
   const languageSelect = $('#language-select');
   if (languageSelect) {
-    languageSelect.innerHTML = '<option value="auto">Automatic (device language)</option>' +
-      getLanguages().map(({ code, name }) => '<option value="' + code + '">' + name + '</option>').join('');
+    languageSelect.innerHTML = '<option value="auto">' + t('Automatic (device language)') + '</option>' +
+      getLanguages().map(({ code, nativeName }) => '<option value="' + code + '">' + nativeName + '</option>').join('');
     languageSelect.value = settings.language || 'auto';
     languageSelect.addEventListener('change', async () => {
       settings.language = languageSelect.value;

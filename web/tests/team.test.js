@@ -24,7 +24,7 @@ test('slot expansion and employee leveling spend points and persist',()=>{
  assert.equal(state.team.slots,3);
 });
 test('team perks affect clicking and passive production',()=>{
- const state={...structuredClone(DEFAULT_SAVE),points:10000};
+ const state={...structuredClone(DEFAULT_SAVE),points:10000,perClick:10};
  hireEmployee(state,'alex'); hireEmployee(state,'mira');
  const before=click(structuredClone(DEFAULT_SAVE));
  const after=click(state);

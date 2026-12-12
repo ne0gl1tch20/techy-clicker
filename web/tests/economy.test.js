@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_SAVE, CORE_UPGRADES, ACHIEVEMENTS } from '../src/data/game-data.js';
-import { buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, click, generatorCost, prestige, recalculateRate, getProductionBreakdown, tick, applyOfflineProgress, evaluateAchievements } from '../src/core/economy.js';
+import { buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, click, generatorCost, prestige, recalculateRate, getProductionBreakdown, tick, applyOfflineProgress, evaluateAchievements, claimAchievementReward } from '../src/core/economy.js';
 import { GEM_SHOP_ITEMS } from '../src/data/game-data.js';
 const fresh = () => structuredClone(DEFAULT_SAVE);
 
@@ -66,10 +66,37 @@ test('generator discount is bounded and applied to prices', () => {
   const state = fresh(); state.permanentDiscountLevel = 10;
   assert.equal(generatorCost(0, 0, state), 17);
 });
-test('achievement rewards unlock once and cannot be farmed', () => {
+test('achievements become claimable without automatically granting rewards', () => {
   const state = fresh(); state.totalClicks = 1;
-  assert.equal(evaluateAchievements(state).some(a => a.id === 'first-tap'), true);
-  const points = state.points; assert.equal(evaluateAchievements(state).length, 0); assert.equal(state.points, points);
+  const unlocked = evaluateAchievements(state, 1234);
+  assert.equal(unlocked.some(a => a.id === 'first-tap'), true);
+  assert.equal(state.achievementStates['first-tap'].status, 'claimable');
+  assert.equal(state.gems, 0);
+  assert.equal(state.saveRank.exp, 0);
+  assert.equal(evaluateAchievements(state).length, 0);
+});
+
+test('achievement claim grants Gems and Save Rank EXP together exactly once', () => {
+  const state = fresh(); state.totalClicks = 1; evaluateAchievements(state, 100);
+  const result = claimAchievementReward(state, 'first-tap', 200);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.rewards, { gems: 5, saveRankExp: 10 });
+  assert.equal(state.gems, 5);
+  assert.equal(state.saveRank.exp, 10);
+  assert.equal(state.saveRank.lifetimeExp, 10);
+  assert.equal(state.achievementStates['first-tap'].status, 'claimed');
+  assert.equal(state.achievementStates['first-tap'].claimedAt, 200);
+  assert.equal(claimAchievementReward(state, 'first-tap').reason, 'not-claimable');
+  assert.equal(state.gems, 5);
+  assert.equal(state.saveRank.exp, 10);
+});
+
+test('achievement claim rejects unknown, incomplete and malformed rewards without mutation', () => {
+  const state = fresh();
+  assert.equal(claimAchievementReward(state, 'missing').reason, 'unknown-achievement');
+  assert.equal(claimAchievementReward(state, 'first-tap').reason, 'not-claimable');
+  assert.equal(state.gems, 0);
+  assert.equal(state.saveRank.exp, 0);
 });
 test('offline earnings are capped at eight hours', () => {
   const state = fresh(); state.perSecond = 1; state.lastSeen = 1;

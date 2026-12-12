@@ -184,10 +184,21 @@ test('save reset actions live in Save Slots and use an in-app confirmation dialo
   assert.doesNotMatch(main, /full-app-reset|confirm\('FULL APP RESET/);
 });
 
-test('OTA manifest timeouts are recoverable and do not emit AbortError stacks', () => {
-  assert.match(main, /controller\.abort\(\), 20000/);
+test('OTA manifest timeouts cover response body parsing and abort stalled requests', () => {
+  assert.match(main, /controller\.abort\(\)/);
+  assert.match(main, /Manifest request or JSON parsing timed out after 8 seconds/);
+  assert.match(main, /await response\.json\(\)/);
   assert.match(main, /error\?\.name === 'AbortError'/);
   assert.match(main, /installed game remains available/);
+  assert.match(main, /Native updater status check timed out/);
+});
+
+test('first-launch bootstrap bounds native status and the complete manifest request', () => {
+  assert.match(bootstrap, /withTimeout\(BundleUpdater\.getStatus\(\), 5000, 'Native updater status check'\)/);
+  assert.match(bootstrap, /Manifest request or JSON parsing timed out after 12 seconds/);
+  assert.match(bootstrap, /await response\.json\(\)/);
+  assert.match(bootstrap, /controller\.abort\(\)/);
+  assert.match(bootstrap, /button\.textContent = 'RETRY CHECK'/);
 });
 
 

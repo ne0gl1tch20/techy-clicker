@@ -13,7 +13,7 @@ import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCo
 import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames } from './core/minigames.js';
 import { parseMarkdown } from './core/markdown.js';
-import { getLanguages, initI18n, setLanguage } from './core/i18n.js';
+import { getLanguage, getLanguages, initI18n, setLanguage } from './core/i18n.js';
 import CHANGELOG from './content/CHANGELOG.md?raw';
 import './styles.css';
 
@@ -57,13 +57,13 @@ const format = value => {
     return scaled.toFixed(digits).replace(/\.0+$|(?<=\.[0-9]*)0+$/, '').replace(/\.$/, '') + suffix;
   }
   if (!Number.isFinite(n)) return '∞';
-  return Math.floor(n).toLocaleString();
+  return Math.floor(n).toLocaleString(getLanguage());
 };
 const formatRate = value => {
   const n = Math.max(0, Number(value) || 0);
   if (settings?.compact && n >= 1e3) return format(n);
   if (!Number.isFinite(n)) return '∞';
-  return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  return n.toLocaleString(getLanguage(), { maximumFractionDigits: 2 });
 };
 function animateTPCount(target, previousValue) {
   const node = $('#points');

@@ -288,11 +288,11 @@ test('More menu actions use distinct icons from each other and the main navigati
   const navEnd = html.indexOf('</nav>', navStart);
   const nav = html.slice(navStart, navEnd);
   const navIcons = [...nav.matchAll(/data-icon="([^"]+)"/g)].map(match => match[1]);
-  assert.equal(moreIcons.length, 9);
+  assert.equal(moreIcons.length, 10);
   assert.equal(new Set(moreIcons).size, moreIcons.length);
   assert.ok(moreIcons.every(name => !navIcons.includes(name)));
   for (const name of moreIcons) assert.ok(icons.includes("'" + name + "':") || icons.includes(name + ":"));
-  for (const name of ['chart','calendar-days','folder-archive','audio-lines','info','terminal','scale','brain']) assert.ok(icons.includes(name));
+  for (const name of ['chart','calendar-days','folder-archive','audio-lines','info','terminal','scale','brain','history']) assert.ok(icons.includes(name));
 });
 
 
@@ -386,4 +386,18 @@ test('home Tech Point balance reserves flexible space and prevents long-number o
   const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
   assert.match(styles, /\.balance-card>div:first-child\{min-width:0;flex:1\}/);
   assert.match(styles, /\.balance-card h1\{[^}]*white-space:nowrap[^}]*overflow:hidden[^}]*text-overflow:ellipsis/);
+});
+
+
+test('More menu opens a rendered Markdown changelog', async () => {
+  const changelog = await readFile(new URL('../src/content/CHANGELOG.md', import.meta.url), 'utf8');
+  const parser = await readFile(new URL('../src/core/markdown.js', import.meta.url), 'utf8');
+  assert.match(html, /id="open-changelog" data-nav="changelog"/);
+  assert.match(html, /class="changelog-screen hidden"/);
+  assert.match(main, /if \(next === 'changelog'\) renderChangelog\(\)/);
+  assert.match(main, /\.changelog-screen/);
+  assert.match(main, /CHANGELOG from '.\/content\/CHANGELOG\.md\?raw'/);
+  assert.match(parser, /export function parseMarkdown/);
+  assert.match(changelog, /545 commits/);
+  assert.match(changelog, /Rust-only/);
 });

@@ -119,14 +119,17 @@ Only display metrics that can be calculated reliably from saved data. Label life
 
 ## 5. Prestige & Save Rank Progression
 
-Expand Prestige into a long-term progression system. **Prestiging increases the save's Save Rank.** Save Rank represents the player's accumulated progression through repeated prestige cycles.
+Expand Prestige into a long-term progression system that contributes to Save Rank experience without directly increasing Save Rank. **Save Rank is advanced only when the player earns enough Save Rank EXP to cross the next rank threshold.** Prestige is one meaningful source of that EXP, not an instant rank-up action.
 
-Prestige should become progressively harder as Save Rank rises. Early ranks should introduce the system at a reasonable pace; middle ranks should require stronger economies and more developed systems; high ranks should demand substantial sustained progression. Avoid a flat, trivial repeat loop.
+Save Rank EXP is earned through the player's ongoing gameplay. Both major and minor legitimate actions contribute EXP, with rewards scaled to the action's significance so that meaningful milestones are more valuable than routine repetition. The exact action list, EXP values, anti-farming limits, and rank thresholds should be tuned through playtesting. Examples may include tapping, collecting production, purchasing upgrades, improving generators or teams, completing achievements, finishing minigames, making Wishes, and completing a Prestige. Repeated low-value actions must not become an effortless EXP exploit.
+
+Prestige should award an appropriate amount of Save Rank EXP based on its requirements and accomplishment. It must not directly set, increment, or skip the Save Rank. Once the accumulated EXP reaches the next threshold, the normal Save Rank progression system performs the rank-up and evaluates rank-based unlocks.
 
 ### Requirements and feedback
 
 - Show the next Prestige requirement and the player's current progress.
 - Explain what will reset and what will be retained before confirmation.
+- Show the Save Rank EXP awarded by Prestige before confirmation, with a clear explanation that Prestige contributes EXP but does not directly increase Save Rank.
 - Scale requirements progressively, with a curve that can be balanced through playtesting.
 - Avoid finalizing exact rank thresholds or costs until tested against real progression data.
 - Make the next goal understandable rather than hiding requirements behind unexplained numbers.
@@ -174,8 +177,11 @@ The presentation should:
 
 ### Save integrity
 
-- Persist Save Rank, prestige history/progress, permanent perks, and permanent feature unlocks.
-- Clearly separate resettable run data from permanent save progression.
+- Persist Save Rank, current and lifetime Save Rank EXP, rank thresholds/progress, prestige history, permanent perks, and permanent feature unlocks.
+- Clearly separate resettable run data from permanent save progression and Save Rank EXP.
+- Award Save Rank EXP for eligible major and minor gameplay actions through a centralized progression service. Define per-action values or formulas, sensible caps/cooldowns where needed, and anti-repetition safeguards.
+- Recalculate rank progress after each valid EXP award. Trigger a Save Rank increase only when the accumulated EXP reaches the next threshold; handle overflow EXP consistently.
+- Prestige grants its configured Save Rank EXP reward through the same service and never directly increments or assigns Save Rank.
 - Ensure prestige cannot be triggered twice from stale UI or duplicate actions.
 - Preserve permanent unlocks and perks through normal resets.
 - Add safe save migration for existing players.
@@ -229,6 +235,9 @@ Before considering the feature set complete:
 - Include controls for pausing, resuming, restarting, stepping through or slowing animations, adjusting supported parameters, and testing reduced-motion behavior. Provide deterministic test scenarios where timing or randomness would otherwise make results difficult to reproduce.
 - Validate animation timing, sequencing, interruption and cleanup, repeated triggering, overlapping effects, input responsiveness, visual layering, clipping, performance, and behavior across supported screen sizes and device classes. Confirm that animations do not block essential controls, corrupt game state, duplicate rewards, or leave stale timers/effects after dismissal or navigation.
 - The command must clearly identify unavailable or not-yet-implemented animation tests rather than silently treating them as passed. Test runs must use isolated test data and must never alter real player saves or grant real rewards.
+- Save Rank EXP is awarded for eligible major and minor gameplay actions, with action-appropriate values and anti-repetition safeguards.
+- Prestige awards Save Rank EXP through the centralized progression service but never directly increases Save Rank.
+- Save Rank changes only when accumulated EXP reaches the next configured threshold, and overflow EXP is handled consistently.
 - The developer command must also include focused save-slot level-up tests that trigger and replay the correct slot's level-up presentation on demand, inspect its animation states, verify the new level and unlocked/improved perks, and confirm the **Tap to close** behavior without requiring normal gameplay progression.
 - All supported locales pass key-parity checks and relevant UI validation.
 - Mobile layouts remain readable across the new screens and result states.
@@ -427,16 +436,17 @@ Both the **bootstrap HTML updater** and the **main game HTML updater** must veri
 - Manifest authenticity is verified using a trusted signature where supported; the design does not mistake an unsigned, attacker-controlled hash list for trusted verification.
 - Update application is atomic and recoverable after interruption, and tests prove that unverified resources are never activated.
 
-### Developer Save Rank command
+### Developer Save Rank EXP command
 
 Add a developer-only command:
 
-- `addsr <amount>`: Add the specified positive whole-number amount to the Save Rank of the currently selected developer test save. For example, `addsr 10` increases that test save's Save Rank by 10.
-- Validate the argument, reject zero, negative, fractional, malformed, and out-of-range amounts, and enforce the game's documented Save Rank cap if one exists.
-- Recalculate and apply all rank-based unlocks immediately after the change. This must allow developers to test the SR10 Worlds/Candy World unlock and the SR20 Cosmic World unlock without grinding through normal progression.
-- Show the previous rank, amount added, resulting rank, and newly unlocked features in the developer output.
+- `addsr <amount>`: Add the specified positive whole-number amount of **Save Rank EXP**, not Save Rank levels, to the currently selected developer test save. For example, `addsr 1000` adds 1,000 Save Rank EXP.
+- Validate the argument, rejecting zero, negative, fractional, malformed, and out-of-range amounts.
+- Route the test award through the same Save Rank EXP service used by normal gameplay and Prestige. Recalculate progress and perform a rank-up only if the resulting EXP reaches the next threshold.
+- Show the previous EXP, amount added, resulting EXP, current rank, progress toward the next rank, and any newly unlocked features in developer output.
+- This must allow developers to test the SR10 Worlds/Candy World unlock and SR20 Cosmic World unlock by adding enough EXP to cross those thresholds, without directly setting a rank.
 - Restrict the command to developer builds and isolated test saves. It must never modify a real player save, grant unrelated currency/rewards, or bypass normal save validation.
-- Log the test-only rank adjustment so it is visible in developer diagnostics.
+- Log the test-only EXP adjustment so it is visible in developer diagnostics.
 
 ### Diagnostics and player experience
 
@@ -455,8 +465,9 @@ Add a developer-only command:
 - Offline play and legitimate offline production continue to work without a network connection.
 - Clock changes and implausible elapsed-time values are handled conservatively without unfairly penalizing normal players.
 - Developer test tools use isolated test data and cannot accidentally grant real rewards.
-- The `addsr <amount>` command accepts only valid positive whole-number increments, updates only the selected developer test save, and recalculates rank unlocks correctly.
-- Test `addsr` across the SR10 and SR20 thresholds, including jumps over both thresholds, repeated use, invalid arguments, rank caps, and reloads. Confirm that Worlds and Candy World unlock at SR10 and Cosmic World unlocks at SR20 without modifying production saves.
+- The `addsr <amount>` command accepts only valid positive whole-number Save Rank EXP increments, updates only the selected developer test save, and recalculates rank progress correctly. It must never directly set or increment Save Rank.
+- Test Save Rank EXP awards from major actions, minor actions, and Prestige, including repeated-action farming safeguards and interrupted/reloaded progression.
+- Test `addsr` across the SR10 and SR20 EXP thresholds, including jumps over both thresholds, repeated use, invalid arguments, and reloads. Confirm that Worlds and Candy World unlock at SR10 and Cosmic World unlocks at SR20 only after the required EXP thresholds are reached, without modifying production saves.
 - Tests cover tampered balances, invalid character and upgrade IDs, duplicate claims, replayed transactions, interrupted purchases, corrupted saves, clock rollback, and minigame result forgery.
 - Documentation clearly states the limits of client-side anti-cheat and does not promise tamper-proof local saves.
 

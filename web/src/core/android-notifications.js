@@ -124,3 +124,8 @@ export async function disableAndroidNotifications() {
     console.warn('Could not cancel pending Android notifications.', error);
   }
 }
+
+export function addAndroidNotificationActionListener(callback) {
+  if (!supportsAndroidNotifications() || typeof callback !== 'function') return null;
+  return LocalNotifications.addListener('localNotificationActionPerformed', event => callback(event?.notification?.extra || {}));
+}

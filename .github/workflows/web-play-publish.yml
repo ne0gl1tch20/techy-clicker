@@ -63,6 +63,9 @@ jobs:
           APP_VERSION="$(node -p "require('./package.json').version")"
           RESOURCE_VERSION="1.0.${BUILD_NUMBER}"
           VITE_BUILD_ID="web-${BUILD_NUMBER}-${VITE_COMMIT_SHA:0:7}" VITE_APP_VERSION="$APP_VERSION" VITE_RESOURCE_VERSION="$RESOURCE_VERSION" VITE_BUILD_NUMBER="${BUILD_NUMBER}" VITE_BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')" npm run build
+          npm run build:bootstrap:check
+          mkdir -p dist/bootstrap
+          cp -a ../dist-bootstrap/. dist/bootstrap/
 
       - name: Publish checksum web bundle
         if: github.event_name != 'pull_request'

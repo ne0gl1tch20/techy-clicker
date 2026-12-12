@@ -74,7 +74,7 @@ export function addNotification(save, input, { preferences = {}, now = Date.now(
   if (!canDeliverNotification(save, type, preferences, now)) return { ok: false, reason: 'suppressed' };
   const notifications = normalizeNotificationState(save.notifications);
   const dedupeKey = typeof input.dedupeKey === 'string' ? input.dedupeKey.slice(0, 120) : null;
-  if (dedupeKey && notifications.some(item => item.dedupeKey === dedupeKey && !item.dismissedAt)) {
+  if (dedupeKey && notifications.some(item => item.dedupeKey === dedupeKey)) {
     return { ok: false, reason: 'duplicate' };
   }
   const notification = {

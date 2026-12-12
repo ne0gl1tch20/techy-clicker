@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.",
   "CONFIRM PRESTIGE": "CONFIRM PRESTIGE",
   "EXP to SR {rank}": "EXP to SR {rank}",
-  "CANCEL": "CANCEL"
+  "CANCEL": "CANCEL",
+  "SR {rank}": "SR {rank}",
+  "{current} / {target} EXP": "{current} / {target} EXP"
 }

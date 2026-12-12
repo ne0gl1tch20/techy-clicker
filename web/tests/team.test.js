@@ -47,6 +47,7 @@ test('prestige retains employees, slots and levels',()=>{
  assert.deepEqual(state.team,team);
  assert.equal(state.points,0); // Achievement rewards now require an explicit claim.
  assert.equal(state.achievementStates['first-prestige'].status,'claimable');
+ assert.equal(state.saveRank.lifetimeExp,50);
 });
 
 test('team capacity is capped and all six employee identities remain unique',()=>{

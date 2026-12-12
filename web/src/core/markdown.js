@@ -53,7 +53,9 @@ export function parseMarkdown(markdown) {
     inCode = false;
   };
 
-  for (const line of lines) {
+  const cells = row => row.trim().replace(/^\\|/, '').replace(/\\|$/, '').split('|').map(cell => cell.trim());
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+    const line = lines[lineIndex];
     if (inCode) {
       if (/^\s*```/.test(line)) flushCode();
       else codeLines.push(line);
@@ -62,6 +64,21 @@ export function parseMarkdown(markdown) {
     const fence = line.match(/^\s*```/);
     if (fence) { flushParagraph(); flushList(); inCode = true; continue; }
 
+    const tableRule = lines[lineIndex + 1] || '';
+    if (line.includes('|') && /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(tableRule)) {
+      flushParagraph(); flushList();
+      const headers = cells(line);
+      const rows = [];
+      lineIndex++;
+      while (lineIndex + 1 < lines.length && lines[lineIndex + 1].includes('|') && lines[lineIndex + 1].trim()) {
+        lineIndex++;
+        rows.push(cells(lines[lineIndex]));
+      }
+      const head = '<thead><tr>' + headers.map(cell => '<th>' + renderInline(cell) + '</th>').join('') + '</tr></thead>';
+      const body = '<tbody>' + rows.map(row => '<tr>' + headers.map((_, index) => '<td>' + renderInline(row[index] || '') + '</td>').join('') + '</tr>').join('') + '</tbody>';
+      output.push('<table>' + head + body + '</table>');
+      continue;
+    }
     const heading = line.match(/^(#{1,6})\s+(.+?)\s*#*$/);
     if (heading) {
       flushParagraph(); flushList();

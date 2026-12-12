@@ -104,5 +104,20 @@
   "EXPORT LOGS": "PROTOKOLLE EXPORTIEREN",
   "DOWNLOAD NOT COMPLETED": "DOWNLOAD NICHT ABGESCHLOSSEN",
   "RETRY": "ERNEUT VERSUCHEN",
-  "Calculating…": "Berechnung…"
+  "Calculating…": "Berechnung…",
+  "FIRST-TIME SETUP": "ERSTEINRICHTUNG",
+  "Choose your profile": "Wähle dein Profil",
+  "Create your player identity. You can manage save slots separately in the next step.": "Erstelle deine Spieleridentität. Deine Speicherplätze kannst du im nächsten Schritt separat verwalten.",
+  "DISPLAY NAME": "ANZEIGENAME",
+  "Your account ID is generated locally and stays on this device.": "Deine Konto-ID wird lokal erstellt und bleibt auf diesem Gerät.",
+  "CONTINUE TO SAVE SLOTS": "WEITER ZU DEN SPEICHERPLÄTZEN",
+  "Choose a save slot": "Wähle einen Speicherplatz",
+  "Create a new slot to begin. You can make as many save slots as you need.": "Erstelle zum Start einen neuen Speicherplatz. Du kannst beliebig viele anlegen.",
+  "No save slots yet": "Noch keine Speicherplätze",
+  "Create your first save slot to continue.": "Erstelle deinen ersten Speicherplatz, um fortzufahren.",
+  "IMPORT TO SELECTED": "IN AUSGEWÄHLTEN IMPORTIEREN",
+  "Ready to play?": "Bereit zum Spielen?",
+  "Your player profile and save slot are ready. Start your Techy Clicker session.": "Dein Spielerprofil und Speicherplatz sind bereit. Starte deine Techy-Clicker-Sitzung.",
+  "BACK TO SAVE SLOTS": "ZURÜCK ZU DEN SPEICHERPLÄTZEN",
+  "START!!!": "START!!!"
 }

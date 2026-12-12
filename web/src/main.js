@@ -9,7 +9,7 @@ import { runFirstLaunchSetup, getLauncherProfile, updateLauncherProfile, emitLau
 import { setupExtraManagers } from './core/extra-managers.js';
 import { getEventConfig, saveEventConfig, getEventView, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
 import { EMPLOYEES, normalizeTeamState, getTeamBonuses, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
-import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate, claimAchievementReward, getAchievementProgress } from './core/economy.js';
+import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate, claimAchievementReward, getAchievementProgress, evaluateAchievements } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames } from './core/minigames.js';
 import { addNotification, getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences } from './core/notifications.js';
@@ -542,6 +542,7 @@ function renderStatsDashboard() {
     {title:'PRODUCTION',items:[[t('Current production'),formatRate(state.perSecond)+' TP/s'],[t('Generators owned'),format(totalGenerators)],[t('Current run'),format(state.points)+' TP']]},
     {title:'CLICKING',items:[[t('Total taps'),format(state.totalClicks||0)],[t('Tap power'),format(state.perClick||1)+' TP'],[t('Tap upgrades'),format(state.upgradeLevel||0)]]},
     {title:'UPGRADES & TEAM',items:[[t('Core upgrades'),format((state.permanentClickLevel||0)+(state.permanentIncomeLevel||0)+(state.permanentDiscountLevel||0))],[t('Employees'),format(state.team?.employees?.length||0)]]},
+    {title:'WISHES',items:[[t('Total Wishes'),format(state.collection?.wish?.totalWishes||0)],[t('Characters collected'),format(Object.keys(state.collection?.characters||{}).length)]]},
     {title:'MILESTONES',items:[[t('Achievements completed'),format(completed)],[t('Achievements claimed'),format(claimed)],[t('Save Rank'), 'SR '+format(state.saveRank?.rank||1)]]}
   ];
   const target=$('#stats-grid');if(!target)return;
@@ -629,6 +630,7 @@ function bindActions() {
       if(!window.confirm(t('Spend {cost} Gems on {count} Wish(es)?',{cost:format(cost),count})))return;
       const result=performWishes(state,count);
       if(result.ok){
+        evaluateAchievements(state);
         const output=$('#wish-results');if(output){output.dataset.hasResults='true';output.innerHTML='<div class="wish-result-heading"><strong>'+t('Wish results')+'</strong><small>'+format(result.cost)+' '+t('Gems spent')+'</small></div><div class="wish-result-grid">'+result.results.map(item=>'<article class="wish-result rarity-'+item.character.rarity+'"><span>'+item.character.portrait+'</span><strong>'+t(item.character.name)+'</strong><small>'+item.character.rarity+'★ · '+(item.duplicate?'+'+item.fragments+' '+t('Fragments'):t('New character'))+'</small></article>').join('')+'</div>';}
         render();persist();renderWishes();toast('Wish complete · '+format(result.rankAward.awarded)+' '+t('Save Rank EXP')+' earned');
       }else toast(t('Not enough Gems for this Wish.'));

@@ -25,10 +25,22 @@ This roadmap turns the approved proposal into reviewable implementation batches.
 - Map save mutation paths, event metadata, navigation rendering and current test coverage.
 - Define a versioned, idempotent save migration for achievement claim states and Save Rank EXP.
 - Keep existing completed achievement IDs recognized. Do not silently grant new rewards during migration or let legacy rewards be claimed twice.
-- Decide which notification state is per-save and which is app-wide before implementing badges.\n- Establish the in-game notification center foundation, including deduplication, delivery caps, quiet hours, snooze/dismiss controls and event content read versions.\n- Keep reminders and engagement nudges optional, truthful and non-coercive; native OS notifications require explicit permission in a later batch.
+- Decide which notification state is per-save and which is app-wide before implementing badges.\n- Establish the in-game notification center foundation, including deduplication, delivery caps, quiet hours, snooze/dismiss controls and event content read versions.\n- Keep reminders and engagement nudges optional, truthful and non-coercive.
+- Add native Android notification delivery as a separate opt-in layer using Capacitor Local Notifications. Handle Android 13+ runtime permission only after explicit player intent, pre-permission explanation, denial/revocation, channel preferences, cold-start notification taps, cancellation, deduplication and inbox fallback.
+- Keep in-game inbox preferences separate from OS notification permission and verify notification behavior on Android devices/emulators.
 - Add focused unit tests for migration and state normalization.
 
 **Exit gate:** old saves and imported saves normalize without losing progress; migrations are repeatable and tested.
+
+### Batch 0.5: Native Android notification delivery
+- Add the Capacitor Local Notifications plugin compatible with Capacitor 7 and update the package lockfile.
+- Add a distinct Android-notifications setting; do not conflate it with the in-game inbox toggle.
+- Request Android 13+ notification permission only after explicit opt-in and a short explanation. Handle denied, permanently denied and revoked states without nagging.
+- Add Android notification channels, persistent schedule reconciliation, cancellation of stale notices, per-save isolation and cold-start/deep-link handling.
+- Keep the in-game inbox fully functional without OS permission or native delivery.
+- Test API 32 and below, API 33+, permission changes, quiet hours, daily caps, deduplication, timezone changes, save switching and notification taps.
+
+**Exit gate:** system delivery is opt-in, permission-safe and state-consistent; inbox behavior remains independent.
 
 ### Batch 1: Attention indicators
 - Add a red circular (!) indicator to the More bottom-navigation item while any achievement reward is claimable.

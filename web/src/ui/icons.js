@@ -1,4 +1,5 @@
 const paths = {
+  'history':'<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/>',
   'calendar-days':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01"/>',
   'folder-archive':'<path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 9h18M9 13h6m-5 0v4h4v-4"/>',
   'audio-lines':'<path d="M2 10v4m4-7v10m4-13v16m4-12v8m4-11v14m4-10v6"/>',

@@ -1,4 +1,7 @@
 {
+  "locale_code": "en-US",
+  "locale_language": "English",
+  "test": "This is the test locale.",
   "Settings": "Settings",
   "Make the game feel right on your device.": "Make the game feel right on your device.",
   "LANGUAGE": "LANGUAGE",

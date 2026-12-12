@@ -515,6 +515,32 @@ Add a developer-only command:
 - Respect reduced motion, localization, accessibility labels and small-screen layouts. Do not rely on sound, vibration or color alone.
 - Tests cover deduplication, daily limits, quiet hours across midnight, opt-outs, snoozing, dismissal, content updates, save-slot isolation and action revalidation.
 
+### Native Android notification delivery and permission handling
+
+The in-game notification center and Android system notifications are separate delivery surfaces. The in-game inbox must remain fully functional when OS notification permission is denied, unavailable, or revoked. Native delivery is optional and must never be required for core gameplay.
+
+- Integrate Capacitor Local Notifications for Android delivery. Keep the plugin version compatible with the repository's Capacitor major version and commit the matching lockfile changes.
+- On Android 13 (API 33) and newer, request the runtime `POST_NOTIFICATIONS` permission only after the player explicitly enables Android notifications and receives a concise explanation of what will be sent. Do not request permission at first launch or merely because in-game notifications are enabled.
+- Provide a separate setting for Android notifications, distinct from the in-game inbox, reminders, and engagement-suggestion preferences. Explain that Android controls the final system permission.
+- If permission is denied, do not repeatedly prompt or block gameplay. Keep notices in the in-game inbox and provide a settings shortcut where appropriate. If permission is later revoked in Android settings, detect the change when the app resumes and stop scheduling native notifications until permission is restored.
+- Use clearly named Android notification channels, at minimum for rewards/achievements, Events and optional reminders. Respect per-category preferences, quiet hours, snooze, dismissals, daily caps and deduplication before scheduling.
+- Schedule only actionable, state-backed notices. Revalidate the underlying state when a notification is tapped; route to the relevant screen and never auto-claim a reward. Cancel stale scheduled notices when the player handles the item, changes saves, disables a category, or enters quiet hours.
+- Keep notification identity and scheduling isolated by save slot. Avoid duplicate notifications across reloads, app restarts, rescheduling and timezone changes. Persist enough schedule metadata to reconcile pending notifications safely.
+- Tapping a system notification must bring the app to the foreground and navigate to the relevant destination when possible. Handle cold starts and app-resume delivery without losing the action.
+- Do not expose sensitive save data in lock-screen notification text. Keep titles and previews concise and truthful.
+- Respect Android notification permission state, channel-level user settings, Do Not Disturb behavior and app-wide notification preferences. The app must not attempt to override OS controls.
+- Add tests for permission granted/denied/revoked, Android versions before and after API 33, scheduling and cancellation, duplicate prevention, quiet hours, timezone changes, save-slot switching, cold-start taps, stale actions and inbox fallback. Validate on an Android device or emulator as well as through automated tests.
+
+**Android notification acceptance criteria**
+
+- Native notifications are opt-in and requested only after an explicit player action with an explanatory pre-permission prompt.
+- Android 13+ runtime permission is handled correctly; older supported Android versions do not receive an unnecessary runtime permission request.
+- Denied or revoked permission never disables the in-game inbox or blocks gameplay, and the app does not repeatedly nag the player.
+- System notifications obey the same delivery rules as the in-game system and are cancelled or reconciled when their underlying state changes.
+- Tapping a notification opens the correct screen, including after a cold start, and never grants a reward automatically.
+- The player can independently control in-game notifications and Android system delivery.
+
+
 ---
 
 **Implementation note:** This is a combined feature proposal, not authorization to silently change game balance or replace existing systems. Final formulas, character roster, banner schedule, rarity odds, pack contents, rank thresholds, and exact unlock order should be settled during implementation planning and testing.

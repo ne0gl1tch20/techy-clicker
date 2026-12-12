@@ -603,5 +603,6 @@
   "Pause": "หยุดชั่วคราว",
   "ADD AN IMPORTED TRACK…": "เพิ่มแทร็กที่นำเข้า…",
   "All imported tracks are in this playlist": "แทร็กที่นำเข้าทั้งหมดอยู่ในเพลย์ลิสต์นี้",
-  "Android audio focus is currently unavailable.": "ขณะนี้ไม่สามารถใช้ Android audio focus ได้"
+  "Android audio focus is currently unavailable.": "ขณะนี้ไม่สามารถใช้ Android audio focus ได้",
+  "Default": "ค่าเริ่มต้น"
 }

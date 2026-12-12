@@ -79,5 +79,9 @@
   "Polish": "Polish",
   "Ukrainian": "Ukrainian",
   "Bengali": "Bengali",
-  "Malay": "Malay"
+  "Malay": "Malay",
+  "locale_code": "nl-NL",
+  "locale_language": "Dutch",
+  "locale_native_name": "Nederlands",
+  "test": "Dit is de testtaal."
 }

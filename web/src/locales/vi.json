@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "Hạng Lưu chỉ tăng khi đạt ngưỡng EXP tiếp theo. Prestige không trực tiếp đặt hạng của bạn.",
   "CONFIRM PRESTIGE": "XÁC NHẬN PRESTIGE",
   "EXP to SR {rank}": "EXP đến SR {rank}",
-  "CANCEL": "HỦY"
+  "CANCEL": "HỦY",
+  "SR {rank}": "Hạng {rank}",
+  "{current} / {target} EXP": "{current} / {target} EXP"
 }

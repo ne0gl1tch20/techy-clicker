@@ -604,5 +604,20 @@
   "ADD AN IMPORTED TRACK…": "가져온 트랙 추가…",
   "All imported tracks are in this playlist": "가져온 모든 트랙이 이 재생목록에 있습니다",
   "Android audio focus is currently unavailable.": "현재 Android 오디오 포커스를 사용할 수 없습니다.",
-  "Default": "기본값"
+  "Default": "기본값",
+  "Notifications": "Notifications",
+  "Reminders, rewards and game updates": "Reminders, rewards and game updates",
+  "IN-GAME INBOX": "IN-GAME INBOX",
+  "Useful reminders, rewards and event updates. You control what appears here.": "Useful reminders, rewards and event updates. You control what appears here.",
+  "0 unread": "0 unread",
+  "You are all caught up.": "You are all caught up.",
+  "NOTIFICATIONS": "NOTIFICATIONS",
+  "In-game notifications": "In-game notifications",
+  "Show useful updates in your notification inbox.": "Show useful updates in your notification inbox.",
+  "Reminders": "Reminders",
+  "Occasional reminders about available rewards and unfinished actions.": "Occasional reminders about available rewards and unfinished actions.",
+  "Engagement suggestions": "Engagement suggestions",
+  "Optional suggestions for upgrades and activities. No fake urgency.": "Optional suggestions for upgrades and activities. No fake urgency.",
+  "Quiet hours": "Quiet hours",
+  "Suppress reminders during your configured quiet period.": "Suppress reminders during your configured quiet period."
 }

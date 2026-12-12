@@ -217,3 +217,14 @@ test('collection normalization rejects unknown characters and invalid active sel
  assert.deepEqual(normalized.characters,{nova:{copies:2,level:10,fragments:0}});
  assert.equal(normalized.activeCharacterId,null);assert.equal(normalized.wish.pity5,49);assert.equal(normalized.wish.pity4,0);
 });
+
+
+test('Wish results persist in the save and Starter Pack choices are all four-star', () => {
+ const state=fresh();state.gems=500;
+ const result=performWishes(state,1,{rng:()=>0.99});
+ assert.equal(result.ok,true);
+ assert.equal(normalizeCollection(state.collection).lastResults.length,1);
+ assert.equal(CHARACTERS.find(item=>item.id==='nova').rarity,4);
+ assert.equal(CHARACTERS.find(item=>item.id==='echo').rarity,4);
+ assert.equal(CHARACTERS.find(item=>item.id==='orbit').rarity,4);
+});

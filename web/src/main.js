@@ -469,7 +469,7 @@ function renderAchievements() {
   const unlocked = ACHIEVEMENTS.filter(item => ['claimable','claimed'].includes(states[item.id]?.status)).length;
   const claimable = ACHIEVEMENTS.filter(item => states[item.id]?.status === 'claimable').length;
   const count = $('#achievement-count');
-  if (count) count.textContent = unlocked+' / '+ACHIEVEMENTS.length+' · '+claimable+' READY';
+  if (count) count.textContent = unlocked+' / '+ACHIEVEMENTS.length+' · '+claimable+' '+t('READY');
   const groups = [...new Set(ACHIEVEMENTS.map(item => item.category || 'Progression'))];
   $('#achievement-list').innerHTML = groups.map(category => {
     const entries = ACHIEVEMENTS.filter(item => (item.category || 'Progression') === category);

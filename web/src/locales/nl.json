@@ -104,5 +104,20 @@
   "EXPORT LOGS": "LOGS EXPORTEREN",
   "DOWNLOAD NOT COMPLETED": "DOWNLOAD NIET VOLTOOID",
   "RETRY": "OPNIEUW PROBEREN",
-  "Calculating…": "Berekenen…"
+  "Calculating…": "Berekenen…",
+  "FIRST-TIME SETUP": "EERSTE INSTELLING",
+  "Choose your profile": "Kies je profiel",
+  "Create your player identity. You can manage save slots separately in the next step.": "Maak je spelersidentiteit aan. In de volgende stap kun je opslagvakken afzonderlijk beheren.",
+  "DISPLAY NAME": "WEERGAVENAAM",
+  "Your account ID is generated locally and stays on this device.": "Je account-ID wordt lokaal aangemaakt en blijft op dit apparaat.",
+  "CONTINUE TO SAVE SLOTS": "DOORGAAN NAAR OPSLAGVAKKEN",
+  "Choose a save slot": "Kies een opslagvak",
+  "Create a new slot to begin. You can make as many save slots as you need.": "Maak een nieuw vak om te beginnen. Je kunt zoveel opslagvakken maken als je nodig hebt.",
+  "No save slots yet": "Nog geen opslagvakken",
+  "Create your first save slot to continue.": "Maak je eerste opslagvak om door te gaan.",
+  "IMPORT TO SELECTED": "IMPORTEREN NAAR GESELECTEERD",
+  "Ready to play?": "Klaar om te spelen?",
+  "Your player profile and save slot are ready. Start your Techy Clicker session.": "Je spelersprofiel en opslagvak zijn klaar. Start je Techy Clicker-sessie.",
+  "BACK TO SAVE SLOTS": "TERUG NAAR OPSLAGVAKKEN",
+  "START!!!": "START!!!"
 }

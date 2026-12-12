@@ -16,6 +16,7 @@ test('locale packs are valid JSON and English provides a complete source diction
   for (const file of localeFiles) {
     const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
     assert.ok(locale && typeof locale === 'object' && !Array.isArray(locale), file);
+    for (const key of Object.keys(english)) assert.ok(key in locale, file + ': ' + key);
   }
 });
 

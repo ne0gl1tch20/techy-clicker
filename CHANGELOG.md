@@ -1,5 +1,9 @@
 # Techy Clicker changelog
 
+## Localization audit accuracy
+- Localization coverage now distinguishes genuinely translated entries from strings that silently fall back to English.
+- Coverage diagnostics report missing keys and English-identical fallback entries separately, preventing incomplete locale packs from appearing fully translated.
+
 **History reviewed:** 545 commits on main. The changelog scope begins at the Capacitor + PixiJS foundation commit (483e088330) and excludes Rust-only implementation and build commits. Related implementation commits, tests and follow-up fixes are grouped by feature so the player-facing changes are readable.
 
 ## 0.3.0 · Team, seasons and expanded progression

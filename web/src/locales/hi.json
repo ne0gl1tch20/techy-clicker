@@ -103,5 +103,6 @@
   "COPY LOGS": "लॉग कॉपी करें",
   "EXPORT LOGS": "लॉग निर्यात करें",
   "DOWNLOAD NOT COMPLETED": "डाउनलोड पूरा नहीं हुआ",
-  "RETRY": "फिर कोशिश करें"
+  "RETRY": "फिर कोशिश करें",
+  "Calculating…": "गणना हो रही है…"
 }

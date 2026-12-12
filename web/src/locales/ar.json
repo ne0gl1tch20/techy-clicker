@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "ترتفع رتبة الحفظ فقط عند بلوغ عتبة الخبرة التالية. الهيبة لا تحدد رتبتك مباشرة.",
   "CONFIRM PRESTIGE": "تأكيد الهيبة",
   "EXP to SR {rank}": "الخبرة حتى SR {rank}",
-  "CANCEL": "إلغاء"
+  "CANCEL": "إلغاء",
+  "SR {rank}": "الرتبة {rank}",
+  "{current} / {target} EXP": "{current} / {target} نقطة خبرة"
 }

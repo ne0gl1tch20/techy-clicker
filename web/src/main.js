@@ -12,7 +12,7 @@ import { EMPLOYEES, normalizeTeamState, getTeamBonuses, hireEmployee, expandTeam
 import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames } from './core/minigames.js';
-import { getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences } from './core/notifications.js';
+import { addNotification, getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences } from './core/notifications.js';
 import { parseMarkdown } from './core/markdown.js';
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
 import CHANGELOG from './content/CHANGELOG.md?raw';
@@ -247,7 +247,7 @@ function renderAttentionIndicators() {
       node.append(badge);
     }
     badge.classList.toggle('hidden', !visible);
-    node.setAttribute('aria-label', visible ? label : node.getAttribute('aria-label') || label);
+    node.setAttribute('aria-label', visible ? label : label.replace(/, .*/, ''));
     node.dataset.attention = visible ? 'true' : 'false';
   };
   setIndicator(document.querySelector('.nav-item[data-page="more"]'), moreNeedsAttention, 'More, achievements need attention');
@@ -337,7 +337,14 @@ function renderNotificationCenter() {
     body.textContent = item.body;
     const actions = document.createElement('div');
     actions.className = 'notification-card-actions';
-    if (item.action?.page && ['home','shop','team','more','events','minigames','achievements'].includes(item.action.page)) {\n      const open = document.createElement('button');\n      open.className = 'text-button';\n      open.dataset.notificationOpen = item.id;\n      open.textContent = 'OPEN';\n      actions.append(open);\n    }\n    if (!item.readAt) {
+    if (item.action?.page && ['home','shop','team','more','events','minigames','achievements'].includes(item.action.page)) {
+      const open = document.createElement('button');
+      open.className = 'text-button';
+      open.dataset.notificationOpen = item.id;
+      open.textContent = 'OPEN';
+      actions.append(open);
+    }
+    if (!item.readAt) {
       const read = document.createElement('button');
       read.className = 'text-button';
       read.dataset.notificationRead = item.id;
@@ -443,7 +450,13 @@ function renderLive() {
 }
 function bindActions() {
   document.addEventListener('click', event => {
-    const notificationOpen = event.target.closest('[data-notification-open]');\n    if (notificationOpen) {\n      const item = getNotifications(state).find(entry => entry.id === notificationOpen.dataset.notificationOpen);\n      if (item) { markNotificationRead(state, item.id); persist(); const page = ['home','shop','team','more','events','minigames'].includes(item.action?.page) ? item.action.page : 'more'; setPage(page); renderAttentionIndicators(); }\n      return;\n    }\n    const notificationRead = event.target.closest('[data-notification-read]');
+    const notificationOpen = event.target.closest('[data-notification-open]');
+    if (notificationOpen) {
+      const item = getNotifications(state).find(entry => entry.id === notificationOpen.dataset.notificationOpen);
+      if (item) { markNotificationRead(state, item.id); persist(); const page = ['home','shop','team','more','events','minigames'].includes(item.action?.page) ? item.action.page : 'more'; setPage(page); renderAttentionIndicators(); }
+      return;
+    }
+    const notificationRead = event.target.closest('[data-notification-read]');
     if (notificationRead) { markNotificationRead(state, notificationRead.dataset.notificationRead); persist(); renderNotificationCenter(); renderAttentionIndicators(); return; }
     const notificationDismiss = event.target.closest('[data-notification-dismiss]');
     if (notificationDismiss) { dismissNotification(state, notificationDismiss.dataset.notificationDismiss); persist(); renderNotificationCenter(); renderAttentionIndicators(); return; }
@@ -1337,7 +1350,9 @@ async function deleteDownloadedResources() {
     return;
   }
   const confirmed = window.confirm(
-    'Delete downloaded game resources?\n\nOnly installed game files will be removed. Your save slots, player profile and settings will stay safe. Techy Clicker will close, and the game will download its resources again the next time you open it.'
+    'Delete downloaded game resources?
+
+Only installed game files will be removed. Your save slots, player profile and settings will stay safe. Techy Clicker will close, and the game will download its resources again the next time you open it.'
   );
   if (!confirmed) return;
   if (button) { button.disabled = true; button.textContent = 'DELETING…'; }

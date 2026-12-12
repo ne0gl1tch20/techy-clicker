@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  addNotification, canDeliverNotification, dismissNotification, getNotifications,
+  hasUnreadEventContent, markEventContentRead, normalizeNotificationPreferences,
+  snoozeNotification, markNotificationRead
+} from '../src/core/notifications.js';
+
+const fresh = () => ({ notifications: [], notificationHistory: [], eventReadState: {} });
+
+test('notification preferences normalize safely and support quiet hours', () => {
+  assert.deepEqual(normalizeNotificationPreferences({ maxPerDay: 99, quietHours: { enabled: true, start: 'bad' } }), {
+    enabled: true, reminders: true, nudges: true,
+    quietHours: { enabled: true, start: '22:00', end: '08:00' }, maxPerDay: 10
+  });
+  assert.equal(canDeliverNotification(fresh(), 'reminder', { quietHours: { enabled: true, start: '00:00', end: '23:59' } }, new Date(2026, 0, 1, 12).getTime()), false);
+});
+
+test('notifications can be created, listed, read, dismissed and snoozed', () => {
+  const save = fresh(), now = 1000000;
+  const created = addNotification(save, { type: 'reminder', title: 'Daily reward', body: 'A reward is ready.', dedupeKey: 'daily:1' }, { now });
+  assert.equal(created.ok, true);
+  assert.equal(getNotifications(save, { includeRead: false, now }).length, 1);
+  assert.equal(markNotificationRead(save, created.notification.id, now + 1), true);
+  assert.equal(getNotifications(save, { includeRead: false, now }).length, 0);
+  assert.equal(snoozeNotification(save, created.notification.id, 60000, now), true);
+  assert.equal(getNotifications(save, { now }).length, 0);
+  assert.equal(dismissNotification(save, created.notification.id, now + 2), true);
+  assert.equal(getNotifications(save, { now: now + 70000 }).length, 0);
+});
+
+test('duplicate reminders and daily frequency caps are enforced', () => {
+  const save = fresh(), now = 2000000, prefs = { maxPerDay: 1 };
+  assert.equal(addNotification(save, { type: 'nudge', title: 'Try a run', body: 'Play a quick round.', dedupeKey: 'arcade' }, { preferences: prefs, now }).ok, true);
+  assert.equal(addNotification(save, { type: 'nudge', title: 'Try a run', body: 'Play a quick round.', dedupeKey: 'arcade' }, { preferences: prefs, now: now + 1 }).reason, 'suppressed');
+  assert.equal(canDeliverNotification(save, 'reminder', prefs, now + 2), false);
+});
+
+test('event content remains unread until its current content version is acknowledged', () => {
+  const save = fresh(), event = { id: 'winter-2026', contentVersion: '2' };
+  assert.equal(hasUnreadEventContent(save, [event]), true);
+  markEventContentRead(save, event.id, event.contentVersion, 1234);
+  assert.equal(hasUnreadEventContent(save, [event]), false);
+  assert.equal(hasUnreadEventContent(save, [{ ...event, contentVersion: '3' }]), true);
+});
+
+test('legacy achievement IDs are not re-awarded during schema migration', async () => {
+  const { normalizeSaveData } = await import('../src/core/database.js');
+  const migrated = normalizeSaveData({ version: 4, achievements: ['first-tap', 'first-machine'] });
+  assert.equal(migrated.version, 5);
+  assert.equal(migrated.achievementStates['first-tap'].status, 'claimed');
+  assert.equal(migrated.achievementStates['first-tap'].legacy, true);
+  assert.deepEqual(migrated.saveRank, { rank: 1, exp: 0, lifetimeExp: 0 });
+  assert.deepEqual(migrated.eventReadState, {});
+});
+
+test('save migration is idempotent and preserves gameplay progress', async () => {
+  const { normalizeSaveData } = await import('../src/core/database.js');
+  const old = { version: 4, points: 12345, gems: 12, totalClicks: 42, generatorCounts: [2, 1] };
+  const once = normalizeSaveData(old), twice = normalizeSaveData(once);
+  assert.equal(twice.points, 12345);
+  assert.equal(twice.gems, 12);
+  assert.equal(twice.totalClicks, 42);
+  assert.deepEqual(twice.generatorCounts.slice(0, 2), [2, 1]);
+  assert.deepEqual(twice.saveRank, once.saveRank);
+  assert.deepEqual(twice.achievementStates, once.achievementStates);
+});

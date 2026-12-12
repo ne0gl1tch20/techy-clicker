@@ -319,3 +319,20 @@ test('every Android APK and downloadable resource bundle embeds commit and build
   assert.match(publisher, /  buildNumber,/);
   assert.match(publisher, /  commit,/);
 });
+
+
+test('downloaded resource cleanup preserves save data and exits only after native cleanup succeeds', async () => {
+  const native = await readFile(new URL('../native/android/BundleUpdaterPlugin.java', import.meta.url), 'utf8');
+  const database = await readFile(new URL('../src/core/database.js', import.meta.url), 'utf8');
+  const settings = html.slice(html.indexOf('<section class="settings-screen'), html.indexOf('<section class="about-screen'));
+  assert.match(settings, /id="delete-game-resources"/);
+  assert.match(settings, /Save slots and player data stay untouched/);
+  assert.match(main, /window\.confirm\([\s\S]*?Delete downloaded game resources/);
+  assert.match(main, /await BundleUpdater\.clearResources\(\);[\s\S]*?await App\.exitApp\(\)/);
+  assert.match(native, /new File\(getContext\(\)\.getFilesDir\(\), "web-bundles"\)/);
+  assert.match(native, /remove\(ACTIVE\)[\s\S]*?remove\(PREVIOUS_PATH\)[\s\S]*?remove\(PREVIOUS_VERSION\)/);
+  assert.match(native, /CAP_SERVER_PATH\)\.commit\(\)/);
+  assert.match(native, /saveDataPreserved/);
+  assert.match(database, /createObjectStore\('slots'\)/);
+  assert.doesNotMatch(native.slice(native.indexOf('public void clearResources'), native.indexOf('private void persistServerPath')), /deleteDatabase|delete\(.*indexed|launcherProfile|TechyClickerSharedAudio/);
+});

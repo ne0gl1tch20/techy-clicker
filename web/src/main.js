@@ -29,6 +29,8 @@ let webRegistration = null;
 const devLogs = [];
 let saveQueue = Promise.resolve();
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, lastFrame = performance.now(), toastTimer;
+let currentPage = 'home';
+let backNavigationReady = false;
 let tpCounterAnimating = false;
 let tpCounterAnimationFrame = 0;
 let tpCounterValue = null;
@@ -292,7 +294,15 @@ function bindActions() {
     if (event.target.closest('#daily-claim')) { claimDailyReward(event.target.closest('#daily-claim')); return; }
   });
 }
-function setPage(next) {
+function setPage(next, options = {}) {
+  const { fromHistory = false, replaceHistory = false } = options;
+  if (next === currentPage && !replaceHistory) return;
+  if (!fromHistory && backNavigationReady) {
+    const pageState = { ...(history.state || {}), techyClickerPage: next };
+    if (replaceHistory) history.replaceState(pageState, '', location.href);
+    else history.pushState(pageState, '', location.href);
+  }
+  currentPage = next;
   if (next === 'events') renderEventsPage();
   if (next === 'team') renderTeam();
   if (next === 'developer' && !$('#developer-menu')?.classList.contains('hidden')) {
@@ -312,6 +322,35 @@ function setPage(next) {
     else pixi?.ticker.start();
   });
 }
+function setupAndroidBackNavigation() {
+  if (!Capacitor.isNativePlatform() || backNavigationReady) return;
+  backNavigationReady = true;
+  history.replaceState({ ...(history.state || {}), techyClickerPage: currentPage }, '', location.href);
+
+  window.addEventListener('popstate', event => {
+    const target = event.state?.techyClickerPage || 'home';
+    if (target !== currentPage) setPage(target, { fromHistory: true });
+  });
+
+  App.addListener('backButton', async () => {
+    if (currentPage !== 'home') {
+      if (history.state?.techyClickerPage === currentPage && history.length > 1) {
+        history.back();
+      } else {
+        setPage('home', { fromHistory: true });
+        history.replaceState({ ...(history.state || {}), techyClickerPage: 'home' }, '', location.href);
+      }
+      return;
+    }
+
+    const shouldExit = window.confirm('Do you want to exit?');
+    if (shouldExit) {
+      try { await App.exitApp(); }
+      catch (error) { console.warn('Could not close the app from the back button.', error); }
+    }
+  }).catch(error => console.warn('Android back-button listener could not be registered.', error));
+}
+
 function installDeveloperLogging() {
   const push = (level, message) => {
     const entry = { time: new Date().toLocaleTimeString(), level, message: String(message).slice(0, 600) };
@@ -1273,6 +1312,7 @@ async function boot() {
   render();
   bindActions();
   setupSettings();
+  setupAndroidBackNavigation();
 
   const suppressFirstDailyPopup = firstLaunchConfirmed || localStorage.getItem('techy-clicker-suppress-daily-popup-once') === 'true';
   if (suppressFirstDailyPopup) {

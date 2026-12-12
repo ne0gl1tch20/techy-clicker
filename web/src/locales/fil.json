@@ -104,5 +104,20 @@
   "EXPORT LOGS": "I-EXPORT ANG MGA LOG",
   "DOWNLOAD NOT COMPLETED": "HINDI NATAPOS ANG DOWNLOAD",
   "RETRY": "SUBUKAN MULI",
-  "Calculating…": "Kinakalkula…"
+  "Calculating…": "Kinakalkula…",
+  "FIRST-TIME SETUP": "UNANG PAG-SETUP",
+  "Choose your profile": "Pumili ng iyong profile",
+  "Create your player identity. You can manage save slots separately in the next step.": "Gumawa ng pagkakakilanlan ng manlalaro. Maaari mong pamahalaan nang hiwalay ang mga save slot sa susunod na hakbang.",
+  "DISPLAY NAME": "PANGALAN SA DISPLAY",
+  "Your account ID is generated locally and stays on this device.": "Awtomatikong ginagawa ang account ID mo sa device na ito at dito lamang ito mananatili.",
+  "CONTINUE TO SAVE SLOTS": "MAGPATULOY SA MGA SAVE SLOT",
+  "Choose a save slot": "Pumili ng save slot",
+  "Create a new slot to begin. You can make as many save slots as you need.": "Gumawa ng bagong slot para magsimula. Maaari kang gumawa ng maraming save slot hangga't kailangan mo.",
+  "No save slots yet": "Wala pang save slot",
+  "Create your first save slot to continue.": "Gumawa ng unang save slot upang magpatuloy.",
+  "IMPORT TO SELECTED": "I-IMPORT SA NAPILI",
+  "Ready to play?": "Handa ka na bang maglaro?",
+  "Your player profile and save slot are ready. Start your Techy Clicker session.": "Handa na ang profile at save slot mo. Simulan ang iyong Techy Clicker session.",
+  "BACK TO SAVE SLOTS": "BUMALIK SA MGA SAVE SLOT",
+  "START!!!": "SIMULAN!!!"
 }

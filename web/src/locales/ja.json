@@ -603,5 +603,6 @@
   "Pause": "一時停止",
   "ADD AN IMPORTED TRACK…": "インポート済みのトラックを追加…",
   "All imported tracks are in this playlist": "インポート済みのトラックはすべてこのプレイリストにあります",
-  "Android audio focus is currently unavailable.": "現在、Androidのオーディオフォーカスを利用できません。"
+  "Android audio focus is currently unavailable.": "現在、Androidのオーディオフォーカスを利用できません。",
+  "Default": "デフォルト"
 }

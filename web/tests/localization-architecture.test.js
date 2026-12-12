@@ -48,6 +48,28 @@ test('runtime localization preserves original templates across language changes'
   assert.match(i18nRuntime, /document\.documentElement\.dir/);
 });
 
+test('new Arcade descriptions and hints are translated in every supported locale', async () => {
+  const arcadeKeys = [
+    'Rotate circuit tiles to connect the source to the target.',
+    'Connect every tile in the power path before moves run out.',
+    'Route each material to the matching production bin.',
+    'Read the incoming material and choose the matching lane.',
+    'Repeat the signal pattern, including its rule changes.',
+    'Watch the pattern first. Some stages reverse or skip a marked signal.',
+    'Sort data tiles using the active rule.',
+    'Classify each tile correctly. Accuracy matters more than speed.',
+    'Collect every energy core and reach the exit.',
+    'Plan a route. You have a limited number of moves.'
+  ];
+  for (const file of localeFiles.filter(file => file !== 'en.json')) {
+    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
+    for (const key of arcadeKeys) {
+      assert.ok(locale[key] && normalize(locale[key]) !== normalize(english[key]),
+        file + ': Arcade string is missing a real translation: ' + key);
+    }
+  }
+});
+
 test('translation placeholders match the English source exactly', async () => {
   const keys = Object.keys(english).filter(key => !meta.has(key));
   for (const file of localeFiles) {

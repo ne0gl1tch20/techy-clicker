@@ -12,7 +12,7 @@ export function normalizeTeamState(state) {
   const employees = Array.isArray(team.employees) ? [...new Set(team.employees.filter(id => EMPLOYEES.some(item => item.id === id)))] : [];
   const levels = {};
   for (const id of employees) levels[id] = Math.max(0, Math.min(20, Math.floor(Number(team.levels?.[id]) || 0)));
-  state.team = { slots: Math.max(2, Math.min(MAX_TEAM_SLOTS, Math.floor(Number(team.slots) || 2), Math.max(2, employees.length))), employees, levels };
+  state.team = { slots: Math.max(2, Math.min(MAX_TEAM_SLOTS, Math.max(Math.floor(Number(team.slots) || 2), employees.length))), employees, levels };
   return state.team;
 }
 export function getTeamBonuses(state) {

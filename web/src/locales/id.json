@@ -79,5 +79,9 @@
   "Polish": "Polish",
   "Ukrainian": "Ukrainian",
   "Bengali": "Bengali",
-  "Malay": "Malay"
+  "Malay": "Malay",
+  "locale_code": "id-ID",
+  "locale_language": "Indonesian",
+  "locale_native_name": "Bahasa Indonesia",
+  "test": "Ini adalah bahasa uji."
 }

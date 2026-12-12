@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "Tataas lang ang Save Rank kapag naabot ang susunod na EXP threshold. Hindi direktang nagtatakda ng rank ang Prestige.",
   "CONFIRM PRESTIGE": "KUMPIRMAHIN ANG PRESTIGE",
   "EXP to SR {rank}": "EXP bago SR {rank}",
-  "CANCEL": "KANCEL"
+  "CANCEL": "KANCEL",
+  "SR {rank}": "Ranggo {rank}",
+  "{current} / {target} EXP": "{current} / {target} EXP"
 }

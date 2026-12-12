@@ -349,3 +349,16 @@ test('downloaded resource cleanup deletes OTA bundles, preserves saves, closes A
   assert.equal(cleanup.includes('launcherProfile'), false);
   assert.equal(cleanup.includes('TechyClickerSharedAudio'), false);
 });
+
+
+test('Android back navigates between in-game screens and confirms before exiting Home', () => {
+  assert.match(main, /let currentPage = 'home'/);
+  assert.match(main, /function setupAndroidBackNavigation\(\)/);
+  assert.match(main, /App\.addListener\('backButton'/);
+  assert.match(main, /history\.pushState\(pageState/);
+  assert.match(main, /window\.addEventListener\('popstate'/);
+  assert.match(main, /setPage\(target, \{ fromHistory: true \}\)/);
+  assert.match(main, /window\.confirm\('Do you want to exit\?'\)/);
+  assert.match(main, /await App\.exitApp\(\)/);
+  assert.match(main, /setupAndroidBackNavigation\(\)/);
+});

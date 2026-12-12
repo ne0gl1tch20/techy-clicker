@@ -1,6 +1,7 @@
 {
-  "appVersion": "0.2.0",
+  "appVersion": "0.3.0",
   "buildId": "local",
+  "buildNumber": 0,
   "channel": "local",
   "commit": "local",
   "builtAt": "local"

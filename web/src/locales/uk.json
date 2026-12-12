@@ -79,5 +79,9 @@
   "Polish": "Polish",
   "Ukrainian": "Ukrainian",
   "Bengali": "Bengali",
-  "Malay": "Malay"
+  "Malay": "Malay",
+  "locale_code": "uk-UA",
+  "locale_language": "Ukrainian",
+  "locale_native_name": "Українська",
+  "test": "Це тестова мова."
 }

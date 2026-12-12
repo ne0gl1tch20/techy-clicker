@@ -15,6 +15,7 @@ import { mountMinigames } from './core/minigames.js';
 import { addNotification, getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences } from './core/notifications.js';
 import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications, syncAndroidNotifications, addAndroidNotificationActionListener } from './core/android-notifications.js';
 import { parseMarkdown } from './core/markdown.js';
+import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp } from './core/progression.js';
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
 import CHANGELOG from './content/CHANGELOG.md?raw';
 import './styles.css';
@@ -482,6 +483,28 @@ function renderAchievements() {
     }).join('')+'</section>';
   }).join('');
 }
+function renderSaveRank() {
+  const rankState=state?.saveRank||{rank:1,exp:0,lifetimeExp:0};
+  const rank=Math.max(1,Number(rankState.rank)||1), threshold=saveRankThreshold(rank);
+  const exp=Math.max(0,Number(rankState.exp)||0), percent=Math.min(100,exp/threshold*100);
+  const level=$('#save-rank-level'),progress=$('#save-rank-progress-fill'),expLabel=$('#save-rank-exp'),next=$('#save-rank-next');
+  if(level)level.textContent='SR '+rank;
+  if(progress)progress.style.width=percent.toFixed(2)+'%';
+  if(expLabel)expLabel.textContent=format(exp)+' / '+format(threshold)+' EXP';
+  if(next)next.textContent=format(Math.max(0,threshold-exp))+' EXP to SR '+(rank+1);
+  const total=$('#save-rank-lifetime');if(total)total.textContent=format(rankState.lifetimeExp||0);
+  const worlds=$('#open-worlds');if(worlds)worlds.classList.toggle('hidden',rank<10);
+  const unlocks=$('#save-rank-unlocks');
+  if(unlocks)unlocks.innerHTML='<article class="world-card '+(rank>=10?'world-unlocked':'world-locked')+'"><strong>SR 10 · Worlds + Candy World</strong><small>'+(rank>=10?'UNLOCKED':'Reach Save Rank 10 to unlock')+'</small></article><article class="world-card '+(rank>=20?'world-unlocked':'world-locked')+'"><strong>SR 20 · Cosmic World</strong><small>'+(rank>=20?'UNLOCKED':'Reach Save Rank 20 to unlock')+'</small></article>';
+}
+function renderWorlds() {
+  const rank=Math.max(1,Number(state?.saveRank?.rank)||1);
+  const target=$('#worlds-list');if(!target)return;
+  target.innerHTML=[{id:'candy',name:'Candy World',rank:10,description:'A bright world of sweets, colorful production and new discoveries.'},{id:'cosmic',name:'Cosmic World',rank:20,description:'A distant cosmic frontier waiting beyond the stars.'}].map(world=>{
+    const unlocked=rank>=world.rank;
+    return '<article class="world-card '+(unlocked?'world-unlocked':'world-locked')+'"><div><span class="kicker">'+(unlocked?'WORLD AVAILABLE':'LOCKED · SR '+world.rank)+'</span><h2>'+world.name+'</h2><p>'+world.description+'</p></div><span class="world-state">'+(unlocked?'UNLOCKED':'SR '+world.rank)+'</span></article>';
+  }).join('');
+}
 function renderProductionBreakdown() {
   const target = $('#production-breakdown');
   if (!target) return;
@@ -499,6 +522,7 @@ function renderProductionBreakdown() {
 }
 function render() {
   renderLive();
+  renderSaveRank();
   renderGenerators($('#home-generators'),3);
   renderGenerators($('#shop-generators'));
   renderGemShop();
@@ -506,6 +530,7 @@ function render() {
   $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Reset current production for one Core and a permanent +25% multiplier.</p></div><button class="buy-button" id="prestige" '+(state.points<state.prestigeCost?'disabled':'')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
   renderCoreUpgrades();
   renderTeam();
+  renderSaveRank();
   $('#stats-grid').innerHTML = [['Lifetime points',format(state.lifetimePoints)],['Total taps',format(state.totalClicks)],['Points / second',format(state.perSecond)],['Generators',state.generatorCounts.reduce((a,b)=>a+b,0)],['Prestige',state.prestige],['Cores',state.cores],['Gems',format(state.gems||0)],['Tap upgrades',state.upgradeLevel],['Achievements',(state.achievements||[]).length]].map(([k,v])=>'<div class="stat-card"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
   renderProductionBreakdown();
   const info=dailyInfo();
@@ -559,12 +584,12 @@ function bindActions() {
       return;
     }
     const betaClaim=event.target.closest('[data-claim-beta]');
-    if(betaClaim){const result=claimBetaReward(state,betaClaim.dataset.claimBeta);if(result.ok){render();persist();renderEventsPage();toast(result.message);}else toast(result.message);return;}
+    if(betaClaim){const result=claimBetaReward(state,betaClaim.dataset.claimBeta);if(result.ok){awardSaveRankExp(state,'eventReward',{amount:3});render();persist();renderEventsPage();toast(result.message);}else toast(result.message);return;}
     const hireButton=event.target.closest('[data-hire-employee]');
-    if(hireButton){const result=hireEmployee(state,hireButton.dataset.hireEmployee);if(result.ok){recalculateRate(state);render();persist();animatePurchase('[data-hire-employee="'+hireButton.dataset.hireEmployee+'"]');toast(result.message);}else toast(result.message);return;}
+    if(hireButton){const result=hireEmployee(state,hireButton.dataset.hireEmployee);if(result.ok){awardSaveRankExp(state,'teamAction',{amount:3});recalculateRate(state);render();persist();animatePurchase('[data-hire-employee="'+hireButton.dataset.hireEmployee+'"]');toast(result.message);}else toast(result.message);return;}
     const levelButton=event.target.closest('[data-level-employee]');
-    if(levelButton){const result=upgradeEmployee(state,levelButton.dataset.levelEmployee);if(result.ok){recalculateRate(state);render();persist();animatePurchase('[data-level-employee="'+levelButton.dataset.levelEmployee+'"]');toast(result.message);}else toast(result.message);return;}
-    if(event.target.closest('#team-expand')){const result=expandTeam(state);if(result.ok){render();persist();animatePurchase('#team-expand');toast(result.message);}else toast(result.message);return;}
+    if(levelButton){const result=upgradeEmployee(state,levelButton.dataset.levelEmployee);if(result.ok){awardSaveRankExp(state,'teamAction',{amount:2});recalculateRate(state);render();persist();animatePurchase('[data-level-employee="'+levelButton.dataset.levelEmployee+'"]');toast(result.message);}else toast(result.message);return;}
+    if(event.target.closest('#team-expand')){const result=expandTeam(state);if(result.ok){awardSaveRankExp(state,'teamAction',{amount:3});render();persist();animatePurchase('#team-expand');toast(result.message);}else toast(result.message);return;}
     const gemBuy=event.target.closest('[data-gem-buy]');
     if(gemBuy){
       const gemId = gemBuy.dataset.gemBuy;
@@ -591,8 +616,22 @@ function bindActions() {
       return;
     }
     if (event.target.closest('#prestige')) {
-      if (prestige(state)) { render(); persist(); animatePurchase('#prestige-card'); toast('Prestige complete · +1 Core'); }
-      else toast('You need 1,000,000 Tech Points');
+      if (state.points < state.prestigeCost) { toast('You need '+format(state.prestigeCost)+' Tech Points'); return; }
+      const exp = getPrestigeSaveRankExp(state);
+      $('#prestige-confirm-requirement').textContent = format(state.points)+' / '+format(state.prestigeCost)+' Tech Points';
+      $('#prestige-confirm-reward').textContent = '+'+format(exp)+' Save Rank EXP and +1 Core';
+      $('#prestige-confirm-retain').textContent = 'Kept: Gems, Cores, permanent upgrades, team, Save Rank and all Save Rank EXP.';
+      $('#prestige-confirm-reset').textContent = 'Reset: current Tech Points, tap upgrade level, generators and fractional passive production.';
+      const modal=$('#prestige-confirm-modal');modal.classList.remove('hidden');modal.setAttribute('aria-hidden','false');
+      return;
+    }
+    if (event.target.closest('#prestige-confirm-cancel')) {
+      const modal=$('#prestige-confirm-modal');modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');return;
+    }
+    if (event.target.closest('#prestige-confirm-accept')) {
+      const modal=$('#prestige-confirm-modal');modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');
+      if (prestige(state)) { render(); persist(); animatePurchase('#prestige-card'); toast('Prestige complete · +1 Core · Save Rank EXP added'); }
+      else toast('Prestige requirement is no longer met');
       return;
     }
     if (event.target.closest('#daily-claim')) { claimDailyReward(event.target.closest('#daily-claim')); return; }
@@ -619,6 +658,7 @@ function setPage(next, options = {}) {
       reducedMotion: !!settings.reducedMotion,
       onReward: (amount, details) => {
         state.gems = Math.max(0, Math.floor(Number(state.gems) || 0)) + amount;
+        const rankAward = awardSaveRankExp(state, 'minigame', { amount: 3 });
         render(); persist(); animateGemsToWallet(amount);
         toast('+' + amount + ' Gems · ' + details.game);
       }
@@ -629,6 +669,8 @@ function setPage(next, options = {}) {
   if (next === 'events') renderEventsPage();
   if (next === 'notifications') renderNotificationCenter();
   if (next === 'achievements') renderAchievements();
+  if (next === 'save-rank') renderSaveRank();
+  if (next === 'worlds') renderWorlds();
   if (next === 'changelog') renderChangelog();
   if (next === 'team') renderTeam();
   if (next === 'developer' && !$('#developer-menu')?.classList.contains('hidden')) {
@@ -637,9 +679,9 @@ function setPage(next, options = {}) {
   }
   const targetScreen = $('.'+next+'-screen');
   if (!targetScreen) { console.warn('Unknown game screen:', next); return; }
-  document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.achievements-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node=>node.classList.add('hidden'));
+  document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.achievements-screen,.save-rank-screen,.worlds-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node=>node.classList.add('hidden'));
   targetScreen.classList.remove('hidden');
-  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses','stats','achievements','events','profile','slots','music','developer','minigames','changelog','notifications'].includes(next)?'more':next)));
+  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses','stats','achievements','save-rank','worlds','events','profile','slots','music','developer','minigames','changelog','notifications'].includes(next)?'more':next)));
   $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
   // Recalculate Pixi only after Home is visible. Hidden screens report a 0x0 stage.
   if (next === 'home') requestAnimationFrame(() => {
@@ -730,6 +772,7 @@ async function claimDailyReward(source = null) {
   state.dailyStreak=info.gap>1?1:Math.min(7,(Number(state.dailyStreak)||0)+1);
   const reward=dailyGemReward(state.dailyStreak);
   state.gems=Math.max(0,Number(state.gems)||0)+reward;
+  awardSaveRankExp(state,'dailyReward',{amount:2});
   state.lastDailyClaim=Date.now(); state.lastDailyDay=info.today;
   render(); animateGemsToWallet(reward,sourceRect); renderDailyPopup(); await persist(); toast('+'+format(reward)+' Gems claimed');
 }
@@ -740,7 +783,20 @@ function runDevCommand(raw) {
   const report = message => { if(output) output.textContent = message; };
   if (!name) { report('Type a command. Try help.'); return; }
   if (name === 'help') {
-    report('Commands: money <amount> · give gems <amount> · take gems <amount> · gems · daily · daily reset · help');
+    report('Commands: money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · gems · daily · daily reset · help');
+    return;
+  }
+  if (name === 'addsr') {
+    const amount = Number(args[0]);
+    if (args.length !== 1 || !Number.isFinite(amount) || amount <= 0 || amount > 1e9) {
+      report('Usage: addsr <positive Save Rank EXP amount up to 1e9>');
+      return;
+    }
+    const result = awardSaveRankExp(state, 'developer', { amount: Math.floor(amount), bypassDailyCap: true });
+    if (!result.ok) { report('Save Rank EXP could not be added.'); return; }
+    render(); persist();
+    report('Added '+format(result.awarded)+' Save Rank EXP. SR '+state.saveRank.rank+' · '+format(state.saveRank.exp)+' / '+format(saveRankThreshold(state.saveRank.rank))+' EXP'+(result.rankUps.length?' · Rank up: '+result.rankUps.join(', '):'')+'.');
+    if(result.rankUps.length) toast('Save Rank increased to SR '+state.saveRank.rank);
     return;
   }
   if (name === 'gems') {

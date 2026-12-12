@@ -16,6 +16,7 @@ import { addNotification, getNotifications, hasUnreadEventContent, markEventCont
 import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications, syncAndroidNotifications, addAndroidNotificationActionListener } from './core/android-notifications.js';
 import { parseMarkdown } from './core/markdown.js';
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp } from './core/progression.js';
+import { CHARACTERS, STARTER_CHARACTER_IDS, WISH_COST, WISH_TEN_COST, WISH_RATES, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection } from './core/wishes.js';
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
 import CHANGELOG from './content/CHANGELOG.md?raw';
 import './styles.css';
@@ -204,7 +205,18 @@ function renderCoreUpgrades() {
     return '<article class="generator-card"><div class="generator-icon">'+icon(item.effect==='tap'?'cpu':item.effect==='income'?'server':'database',22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>LEVEL · '+level+' / '+item.maxLevel+'</span></div><button class="buy-button" data-core="'+item.id+'" '+(maxed||state.cores<cost?'disabled':'')+'><b>'+(maxed?'MAX':cost+' CORE')+'</b><small>'+(maxed?'DONE':'UPGRADE')+'</small></button></article>';
   }).join('');
 }
+function renderStarterPack() {
+  const target=$('#starter-character-pack');if(!target)return;
+  const collection=normalizeCollection(state.collection);
+  if(collection.starterPackClaimed){
+    const active=CHARACTERS.find(item=>item.id===collection.activeCharacterId);
+    target.innerHTML='<div class="starter-pack-card"><div><span class="kicker">'+t('STARTER CHARACTER PACK')+'</span><strong>'+t('Starter selection claimed')+'</strong><small>'+(active?t(active.name)+' · '+t(active.role):t('Choose an active character in Wishes'))+'</small></div><span class="status-pill">CLAIMED</span></div>';
+    return;
+  }
+  target.innerHTML='<div class="starter-pack-card"><div><span class="kicker">'+t('STARTER CHARACTER PACK')+'</span><strong>'+t('Choose one character to begin your collection.')+'</strong><small>'+t('This pack is free and can only be claimed once per save.')+'</small></div><div class="starter-pack-options">'+STARTER_CHARACTER_IDS.map(id=>{const item=CHARACTERS.find(character=>character.id===id);return '<button class="starter-choice" data-starter-character="'+id+'"><b>'+item.portrait+' '+t(item.name)+'</b><small>'+t(item.role)+' · '+t('4-star starter selection')+'</small></button>';}).join('')+'</div></div>';
+}
 function renderTeam() {
+  renderStarterPack();
   const team=normalizeTeamState(state), bonuses=getTeamBonuses(state);
   const capacity=$('#team-capacity'), power=$('#team-power'), count=$('#team-roster-count');
   if(capacity)capacity.textContent=team.employees.length+' / '+team.slots;
@@ -363,7 +375,7 @@ function renderNotificationCenter() {
     body.textContent = item.body;
     const actions = document.createElement('div');
     actions.className = 'notification-card-actions';
-    if (item.action?.page && ['home','shop','team','more','events','minigames','achievements'].includes(item.action.page)) {
+    if (item.action?.page && ['home','shop','team','more','events','minigames','achievements','wishes'].includes(item.action.page)) {
       const open = document.createElement('button');
       open.className = 'text-button';
       open.dataset.notificationOpen = item.id;
@@ -483,6 +495,21 @@ function renderAchievements() {
     }).join('')+'</section>';
   }).join('');
 }
+function renderWishes() {
+  const collection=normalizeCollection(state.collection);
+  const balance=$('#wishes-balance');if(balance)balance.textContent=format(state.gems||0);
+  const pity5=$('#wishes-pity-five');if(pity5)pity5.textContent=String(Math.max(0,FIVE_STAR_PITY-collection.wish.pity5));
+  const pity4=$('#wishes-pity-four');if(pity4)pity4.textContent=String(Math.max(0,FOUR_STAR_PITY-collection.wish.pity4));
+  const total=$('#wishes-total');if(total)total.textContent=format(collection.wish.totalWishes);
+  const results=$('#wish-results');
+  if(results && !results.dataset.hasResults)results.innerHTML='<p class="team-footnote">'+t('Your wish results will appear here.')+'</p>';
+  const list=$('#character-collection');
+  if(list)list.innerHTML=CHARACTERS.map(item=>{
+    const owned=collection.characters[item.id],active=collection.activeCharacterId===item.id;
+    const level=owned?.level||0,fragments=owned?.fragments||0;
+    return '<article class="character-card rarity-'+item.rarity+' '+(owned?'is-owned':'is-locked')+'"><div class="character-card-top"><span class="character-portrait">'+item.portrait+'</span><div><span class="kicker">'+t('RARITY')+' '+item.rarity+'★</span><strong>'+t(item.name)+'</strong><small>'+t(item.role)+'</small></div><span class="character-level">'+(owned?'LV '+(level+1):t('NOT OWNED'))+'</span></div><p>'+t(item.description)+'</p><div class="character-perk">'+t(item.perk)+' · +'+Math.round(item.bonus*(1+level*.1)*100)+'%</div>'+(owned?'<small>'+format(fragments)+' / 50 '+t('FRAGMENTS')+'</small><div class="character-actions"><button class="text-button" data-active-character="'+item.id+'" '+(active?'disabled':'')+'>'+(active?t('ACTIVE'):t('SET ACTIVE'))+'</button><button class="text-button" data-upgrade-character="'+item.id+'" '+(level>=10||fragments<50?'disabled':'')+'>'+t('UPGRADE')+'</button></div>':'<small>'+t('Collect through Wishes or the Starter Character Pack.')+'</small>')+'</article>';
+  }).join('');
+}
 function renderSaveRank() {
   const rankState=state?.saveRank||{rank:1,exp:0,lifetimeExp:0};
   const rank=Math.max(1,Number(rankState.rank)||1), threshold=saveRankThreshold(rank);
@@ -590,6 +617,27 @@ function bindActions() {
     if (notificationSnooze) { snoozeNotification(state, notificationSnooze.dataset.notificationSnooze, 60 * 60 * 1000); persist(); void syncAndroidNotificationDelivery(); renderNotificationCenter(); renderAttentionIndicators(); return; }
     const eventsButton = event.target.closest('#open-events');
     if (eventsButton) { event.preventDefault(); setPage('events'); return; }
+    const starterChoice=event.target.closest('[data-starter-character]');
+    if(starterChoice){
+      const result=claimStarterCharacter(state,starterChoice.dataset.starterCharacter);
+      if(result.ok){setActiveCharacter(state,result.character.id);recalculateRate(state);render();persist();toast(t('Starter character added to your team'));}else toast(t('Starter pack has already been claimed.'));
+      return;
+    }
+    const wishButton=event.target.closest('[data-wish-count]');
+    if(wishButton){
+      const count=Number(wishButton.dataset.wishCount),cost=count===10?WISH_TEN_COST:WISH_COST;
+      if(!window.confirm(t('Spend {cost} Gems on {count} Wish(es)?',{cost:format(cost),count})))return;
+      const result=performWishes(state,count);
+      if(result.ok){
+        const output=$('#wish-results');if(output){output.dataset.hasResults='true';output.innerHTML='<div class="wish-result-heading"><strong>'+t('Wish results')+'</strong><small>'+format(result.cost)+' '+t('Gems spent')+'</small></div><div class="wish-result-grid">'+result.results.map(item=>'<article class="wish-result rarity-'+item.character.rarity+'"><span>'+item.character.portrait+'</span><strong>'+t(item.character.name)+'</strong><small>'+item.character.rarity+'★ · '+(item.duplicate?'+'+item.fragments+' '+t('Fragments'):t('New character'))+'</small></article>').join('')+'</div>';}
+        render();persist();renderWishes();animateGemsToWallet(-result.cost);toast('+'+result.rankAward.awarded+' '+t('Save Rank EXP'));
+      }else toast(t('Not enough Gems for this Wish.'));
+      return;
+    }
+    const activeCharacter=event.target.closest('[data-active-character]');
+    if(activeCharacter){if(setActiveCharacter(state,activeCharacter.dataset.activeCharacter)){recalculateRate(state);render();persist();renderWishes();toast(t('Active character updated'));}return;}
+    const characterUpgrade=event.target.closest('[data-upgrade-character]');
+    if(characterUpgrade){const result=upgradeCharacter(state,characterUpgrade.dataset.upgradeCharacter);if(result.ok){recalculateRate(state);render();persist();renderWishes();toast(t('Character upgraded'));}else toast(t('Not enough fragments'));return;}
     const achievementClaim = event.target.closest('[data-claim-achievement]');
     if (achievementClaim) {
       const result = claimAchievementReward(state, achievementClaim.dataset.claimAchievement);
@@ -688,6 +736,7 @@ function setPage(next, options = {}) {
   if (next === 'achievements') renderAchievements();
   if (next === 'save-rank') renderSaveRank();
   if (next === 'worlds') renderWorlds();
+  if (next === 'wishes') renderWishes();
   if (next === 'changelog') renderChangelog();
   if (next === 'team') renderTeam();
   if (next === 'developer' && !$('#developer-menu')?.classList.contains('hidden')) {
@@ -696,9 +745,9 @@ function setPage(next, options = {}) {
   }
   const targetScreen = $('.'+next+'-screen');
   if (!targetScreen) { console.warn('Unknown game screen:', next); return; }
-  document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.achievements-screen,.save-rank-screen,.worlds-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node=>node.classList.add('hidden'));
+  document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.achievements-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node=>node.classList.add('hidden'));
   targetScreen.classList.remove('hidden');
-  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses','stats','achievements','save-rank','worlds','events','profile','slots','music','developer','minigames','changelog','notifications'].includes(next)?'more':next)));
+  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses','stats','achievements','save-rank','worlds','wishes','events','profile','slots','music','developer','minigames','changelog','notifications'].includes(next)?'more':next)));
   $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
   // Recalculate Pixi only after Home is visible. Hidden screens report a 0x0 stage.
   if (next === 'home') requestAnimationFrame(() => {

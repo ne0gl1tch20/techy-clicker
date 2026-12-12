@@ -19,3 +19,10 @@ test('escapes raw HTML and rejects unsafe link protocols', () => {
   assert.doesNotMatch(html, /<img/);
   assert.doesNotMatch(html, /href="javascript:/);
 });
+
+test('renders Markdown tables as semantic HTML tables', () => {
+  const html = parseMarkdown('| Name | Rule |\n| --- | --- |\n| Version | SemVer |\n| Build | CI number |');
+  assert.match(html, /<table>[\s\S]*<thead>[\s\S]*<th>Name<\/th>/);
+  assert.match(html, /<td>Version<\/td>/);
+  assert.match(html, /<td>CI number<\/td>/);
+});

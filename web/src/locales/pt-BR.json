@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "O nível do salvamento só aumenta ao atingir o próximo limite de EXP. O Prestígio não define o nível diretamente.",
   "CONFIRM PRESTIGE": "CONFIRMAR PRESTÍGIO",
   "EXP to SR {rank}": "EXP até SR {rank}",
-  "CANCEL": "CANCELAR"
+  "CANCEL": "CANCELAR",
+  "SR {rank}": "Nível {rank}",
+  "{current} / {target} EXP": "{current} / {target} EXP"
 }

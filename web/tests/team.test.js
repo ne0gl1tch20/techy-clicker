@@ -45,7 +45,8 @@ test('prestige retains employees, slots and levels',()=>{
  const team=structuredClone(state.team);
  assert.equal(prestige(state),true);
  assert.deepEqual(state.team,team);
- assert.equal(state.points,1000); // First-prestige achievement reward is granted after the reset.
+ assert.equal(state.points,0); // Achievement rewards now require an explicit claim.
+ assert.equal(state.achievementStates['first-prestige'].status,'claimable');
 });
 
 test('team capacity is capped and all six employee identities remain unique',()=>{

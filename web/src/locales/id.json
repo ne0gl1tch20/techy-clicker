@@ -747,5 +747,15 @@
   "1,600 Gems": "1,600 Gems",
   "Wishes": "Wishes",
   "Total Wishes": "Total Wishes",
-  "Characters collected": "Characters collected"
+  "Characters collected": "Characters collected",
+  "Rotate circuit tiles to connect the source to the target.": "Putar ubin sirkuit untuk menghubungkan sumber ke target.",
+  "Connect every tile in the power path before moves run out.": "Hubungkan semua ubin pada jalur daya sebelum langkah habis.",
+  "Route each material to the matching production bin.": "Arahkan setiap bahan ke wadah produksi yang sesuai.",
+  "Read the incoming material and choose the matching lane.": "Periksa bahan yang masuk lalu pilih jalur yang cocok.",
+  "Repeat the signal pattern, including its rule changes.": "Ulangi urutan sinyal, termasuk perubahan aturannya.",
+  "Watch the pattern first. Some stages reverse or skip a marked signal.": "Amati polanya terlebih dahulu. Beberapa tahap membalik urutan atau melewati sinyal bertanda.",
+  "Sort data tiles using the active rule.": "Urutkan ubin data sesuai aturan yang aktif.",
+  "Classify each tile correctly. Accuracy matters more than speed.": "Kelompokkan setiap ubin dengan benar. Ketepatan lebih penting daripada kecepatan.",
+  "Collect every energy core and reach the exit.": "Kumpulkan semua inti energi lalu capai pintu keluar.",
+  "Plan a route. You have a limited number of moves.": "Rencanakan rute. Jumlah langkahmu terbatas."
 }

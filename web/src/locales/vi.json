@@ -104,5 +104,20 @@
   "EXPORT LOGS": "XUẤT NHẬT KÝ",
   "DOWNLOAD NOT COMPLETED": "TẢI XUỐNG CHƯA HOÀN TẤT",
   "RETRY": "THỬ LẠI",
-  "Calculating…": "Đang tính toán…"
+  "Calculating…": "Đang tính toán…",
+  "FIRST-TIME SETUP": "THIẾT LẬP BAN ĐẦU",
+  "Choose your profile": "Chọn hồ sơ của bạn",
+  "Create your player identity. You can manage save slots separately in the next step.": "Tạo danh tính người chơi. Bạn có thể quản lý các ô lưu riêng ở bước tiếp theo.",
+  "DISPLAY NAME": "TÊN HIỂN THỊ",
+  "Your account ID is generated locally and stays on this device.": "ID tài khoản được tạo cục bộ và chỉ lưu trên thiết bị này.",
+  "CONTINUE TO SAVE SLOTS": "TIẾP TỤC ĐẾN Ô LƯU",
+  "Choose a save slot": "Chọn một ô lưu",
+  "Create a new slot to begin. You can make as many save slots as you need.": "Tạo ô mới để bắt đầu. Bạn có thể tạo bao nhiêu ô lưu tùy ý.",
+  "No save slots yet": "Chưa có ô lưu nào",
+  "Create your first save slot to continue.": "Tạo ô lưu đầu tiên để tiếp tục.",
+  "IMPORT TO SELECTED": "NHẬP VÀO Ô ĐÃ CHỌN",
+  "Ready to play?": "Sẵn sàng chơi chưa?",
+  "Your player profile and save slot are ready. Start your Techy Clicker session.": "Hồ sơ người chơi và ô lưu đã sẵn sàng. Bắt đầu phiên Techy Clicker của bạn.",
+  "BACK TO SAVE SLOTS": "QUAY LẠI CÁC Ô LƯU",
+  "START!!!": "BẮT ĐẦU!!!"
 }

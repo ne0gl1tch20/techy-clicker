@@ -22,3 +22,17 @@ test('lower or unchanged ranks never create new reveals', () => {
   assert.deepEqual(enqueueSaveRankReveals([4], 6, 5), [4]);
   assert.deepEqual(enqueueSaveRankReveals([4], 6, 6), [4]);
 });
+
+test('pending rank-up reveals survive save normalization and interruption', async () => {
+  const { normalizeSaveData } = await import('../src/core/database.js');
+  const saved = normalizeSaveData({ pendingSaveRankReveals: [5, 4, 5, '6', 1, -2, 'bad', 2.5] });
+  assert.deepEqual(saved.pendingSaveRankReveals, [2, 4, 5, 6]);
+
+  const restored = normalizeSaveData(saved);
+  assert.deepEqual(restored.pendingSaveRankReveals, [2, 4, 5, 6]);
+
+  const consumed = consumeNextSaveRankReveal(restored.pendingSaveRankReveals);
+  restored.pendingSaveRankReveals = consumed.remaining;
+  assert.equal(consumed.rank, 2);
+  assert.deepEqual(normalizeSaveData(restored).pendingSaveRankReveals, [4, 5, 6]);
+});

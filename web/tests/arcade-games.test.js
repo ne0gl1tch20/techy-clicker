@@ -19,11 +19,7 @@ test('signal sequence requires the watch phase to finish before input',()=>{
   let run=createArcadeRun('signal-sequence',1,4);
   assert.equal(applyArcadeAction(run,{type:'signal-input',value:run.sequence[0]}).ok,false);
   run=startSignalInput(run);
-  const required=run.skip?Math.ceil(run.sequence.length/2):run.sequence.length;
-  for(let i=0;i<required;i++){
-    const index=run.reverse?run.sequence.length-1-i:i;
-    run=applyArcadeAction(run,{type:'signal-input',value:run.sequence[index]}).run;
-  }
+  for(const value of run.inputSequence) run=applyArcadeAction(run,{type:'signal-input',value}).run;
   assert.equal(run.status,'complete');
   assert.equal(validateArcadeCompletion(run),true);
 });
@@ -65,4 +61,36 @@ test('Core Keeper remains solvable at the highest supported stage',()=>{
   for(let i=0;i<4;i++)run=applyArcadeAction(run,{type:'move',direction:'down'}).run;
   assert.equal(run.status,'complete');
   assert.equal(validateArcadeCompletion(run),true);
+});
+
+
+test('factory flow cannot award a successful completion with incorrect routes',()=>{
+  let run=createArcadeRun('factory-flow',1,3);
+  const wrong=run.queue[0]==='A'?'B':'A';
+  run=applyArcadeAction(run,{type:'route',choice:wrong}).run;
+  while(run.status==='playing')run=applyArcadeAction(run,{type:'route',choice:run.queue[run.index]}).run;
+  assert.equal(run.status,'complete');
+  assert.equal(validateArcadeCompletion(run),false);
+});
+
+test('data sort fails after its mistake limit and cannot validate inaccurate results',()=>{
+  let run=createArcadeRun('data-sort',1,12);
+  for(let i=0;i<run.mistakeLimit;i++){
+    const tile=run.tiles[run.index];
+    run=applyArcadeAction(run,{type:'sort',choice:tile.value%2===0?'ODD':'EVEN'}).run;
+  }
+  assert.equal(run.status,'failed');
+  assert.equal(validateArcadeCompletion(run),false);
+});
+
+test('signal skip rule omits one marked signal rather than accepting only half the pattern',()=>{
+  let run=createArcadeRun('signal-sequence',4,21);
+  assert.equal(run.skip,true);
+  assert.equal(run.inputSequence.length,run.sequence.length-1);
+  run=startSignalInput(run);
+  for(const value of run.inputSequence)run=applyArcadeAction(run,{type:'signal-input',value}).run;
+  assert.equal(run.status,'complete');
+  assert.equal(validateArcadeCompletion(run),true);
+  const forged={...run,actions:[...run.actions.slice(0,-1),99]};
+  assert.equal(validateArcadeCompletion(forged),false);
 });

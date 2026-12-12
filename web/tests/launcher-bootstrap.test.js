@@ -367,6 +367,16 @@ test('Tech Point compact formatting covers every supported magnitude and disable
   assert.match(main, /\[1e12, 'T'\]/);
   assert.match(main, /\[1e15, 'Qa'\]/);
   assert.match(main, /\[1e18, 'Qi'\]/);
+  assert.match(main, /\[1e36, 'Ud'\]/);
+  assert.match(main, /\[1e39, 'Dd'\]/);
+  assert.match(main, /\[1e42, 'Td'\]/);
+  assert.match(main, /\[1e45, 'Qad'\]/);
+  assert.match(main, /\[1e48, 'Qid'\]/);
+  assert.match(main, /\[1e51, 'Sxd'\]/);
+  assert.match(main, /\[1e54, 'Spd'\]/);
+  assert.match(main, /\[1e57, 'Ocd'\]/);
+  assert.match(main, /\[1e60, 'Nod'\]/);
+  assert.match(main, /\[1e63, 'Vgn'\]/);
   assert.match(main, /NUMBER_SUFFIXES\.find/);
   assert.match(main, /settings\?\.compact && n >= 1e3/);
   assert.match(main, /if \(!tpCounterAnimating\) \$\('#points'\)\.textContent = format\(state\.points\)/);

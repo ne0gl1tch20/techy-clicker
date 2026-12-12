@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "セーブランクは次のEXP必要量に達したときだけ上昇します。プレステージでランクが直接設定されることはありません。",
   "CONFIRM PRESTIGE": "プレステージを確定",
   "EXP to SR {rank}": "SR {rank} までのEXP",
-  "CANCEL": "キャンセル"
+  "CANCEL": "キャンセル",
+  "SR {rank}": "SR {rank}",
+  "{current} / {target} EXP": "{current} / {target} EXP"
 }

@@ -5,6 +5,8 @@
 ## 0.3.0 · Team, seasons and expanded progression
 
 ### Localization
+- Added consistent locale metadata to all 23 JSON packs: regional `locale_code`, English `locale_language`, native-language display name (`locale_native_name`) and a localized `test` string for the Dev menu.
+- Expanded localization tests to validate every locale's metadata, non-empty test string, dictionary key parity, value types and advertised language inventory.
 - Added locale metadata fields (`locale_code`, `locale_language`) and a locale test string; English identifies itself as `en-US` / `English` and exposes `This is the test locale.` in Dev Settings.
 - Improved regional locale-tag resolution and fixed translation of text nodes that are reused by dynamic game screens.
 - Added JSON locale packs for 23 languages: English, Filipino, Spanish, French, German, Brazilian Portuguese, Japanese, Korean, Simplified and Traditional Chinese, Indonesian, Thai, Vietnamese, Russian, Arabic, Hindi, Turkish, Italian, Dutch, Polish, Ukrainian, Bengali and Malay.

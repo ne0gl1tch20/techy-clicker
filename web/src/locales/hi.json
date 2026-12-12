@@ -104,5 +104,20 @@
   "EXPORT LOGS": "लॉग निर्यात करें",
   "DOWNLOAD NOT COMPLETED": "डाउनलोड पूरा नहीं हुआ",
   "RETRY": "फिर कोशिश करें",
-  "Calculating…": "गणना हो रही है…"
+  "Calculating…": "गणना हो रही है…",
+  "FIRST-TIME SETUP": "पहली बार सेटअप",
+  "Choose your profile": "अपनी प्रोफ़ाइल चुनें",
+  "Create your player identity. You can manage save slots separately in the next step.": "अपनी खिलाड़ी पहचान बनाएँ। अगले चरण में आप सेव स्लॉट अलग से प्रबंधित कर सकते हैं।",
+  "DISPLAY NAME": "डिस्प्ले नाम",
+  "Your account ID is generated locally and stays on this device.": "आपकी अकाउंट ID इसी डिवाइस पर स्थानीय रूप से बनती है और यहीं रहती है।",
+  "CONTINUE TO SAVE SLOTS": "सेव स्लॉट पर जाएँ",
+  "Choose a save slot": "सेव स्लॉट चुनें",
+  "Create a new slot to begin. You can make as many save slots as you need.": "शुरू करने के लिए नया स्लॉट बनाएँ। आप अपनी ज़रूरत के अनुसार कई स्लॉट बना सकते हैं।",
+  "No save slots yet": "अभी कोई सेव स्लॉट नहीं है",
+  "Create your first save slot to continue.": "जारी रखने के लिए अपना पहला सेव स्लॉट बनाएँ।",
+  "IMPORT TO SELECTED": "चुने गए स्लॉट में इंपोर्ट करें",
+  "Ready to play?": "क्या आप खेलने के लिए तैयार हैं?",
+  "Your player profile and save slot are ready. Start your Techy Clicker session.": "आपकी खिलाड़ी प्रोफ़ाइल और सेव स्लॉट तैयार हैं। अपना Techy Clicker सत्र शुरू करें।",
+  "BACK TO SAVE SLOTS": "सेव स्लॉट पर वापस जाएँ",
+  "START!!!": "शुरू करें!!!"
 }

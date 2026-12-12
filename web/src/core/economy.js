@@ -78,12 +78,11 @@ export function claimAchievementReward(state, achievementId, now = Date.now()) {
   const gems = Math.max(0, Math.floor(Number(achievement.gems) || 0));
   const exp = Math.max(0, Math.floor(Number(achievement.saveRankExp) || 0));
   if (gems <= 0 || exp <= 0) return { ok: false, reason: 'invalid-reward' };
-  const nextGems = Math.max(0, Math.floor(Number(state.gems) || 0)) + gems;
-  const rank = state.saveRank && typeof state.saveRank === 'object' ? state.saveRank : { rank: 1, exp: 0, lifetimeExp: 0 };
-  const nextExp = Math.max(0, Math.floor(Number(rank.exp) || 0)) + exp;
-  const nextLifetimeExp = Math.max(0, Math.floor(Number(rank.lifetimeExp) || 0)) + exp;
-  state.gems = nextGems;
-  state.saveRank = { rank: Math.max(1, Math.floor(Number(rank.rank) || 1)), exp: nextExp, lifetimeExp: nextLifetimeExp };
+  const rankAward = awardSaveRankExp(state, 'achievement', {
+    amount: exp, uniqueKey: 'achievement:' + achievementId, bypassDailyCap: true, now
+  });
+  if (!rankAward.ok) return { ok: false, reason: rankAward.reason };
+  state.gems = Math.max(0, Math.floor(Number(state.gems) || 0)) + gems;
   state.achievementStates[achievementId] = { ...current, status: 'claimed', claimedAt: now, reward: { gems, saveRankExp: exp } };
   return { ok: true, achievement, rewards: { gems, saveRankExp: exp } };
 }
@@ -100,9 +99,12 @@ export function click(state) {
 export function tick(state, seconds) {
   const safeSeconds = Math.max(0, Math.min(Number(seconds) || 0, 60));
   state.passiveProgress += state.perSecond * safeSeconds;
-  const rank = state.saveRank || (state.saveRank = {});
-  rank.activeSeconds = (Number(rank.activeSeconds) || 0) + safeSeconds;
-  while (rank.activeSeconds >= 300) { rank.activeSeconds -= 300; awardSaveRankExp(state, 'activeTime', { amount: 1 }); }
+  state.saveRank ||= {};
+  state.saveRank.activeSeconds = (Number(state.saveRank.activeSeconds) || 0) + safeSeconds;
+  while (state.saveRank.activeSeconds >= 300) {
+    state.saveRank.activeSeconds -= 300;
+    awardSaveRankExp(state, 'activeTime', { amount: 1 });
+  }
   const earned = Math.floor(state.passiveProgress);
   if (earned > 0) {
     state.points += earned; state.lifetimePoints += earned; state.passiveProgress -= earned;

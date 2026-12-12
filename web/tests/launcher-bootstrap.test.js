@@ -259,13 +259,13 @@ test('Events entry is named Events, opens reliably and is enabled by default', a
 });
 
 
-test('seasonal particles stay lightweight and My Profile leads the More menu', async () => {
+test('seasonal effects stay lightweight and My Profile leads the More menu', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
   const profileIndex = html.indexOf('id="open-profile"');
   const eventsIndex = html.indexOf('id="open-events"');
   assert.ok(profileIndex >= 0 && eventsIndex >= 0 && profileIndex < eventsIndex);
-  assert.match(main, /const particleCount=theme==='winter'\?7:5/);
+  assert.match(main, /const particleCount=theme==='newyear'\?8:theme==='halloween'\?6:5/);
   assert.match(main, /document\.createDocumentFragment\(\)/);
   assert.match(styles, /\.seasonal-effects\{[^}]*contain:strict/);
   assert.match(styles, /\.seasonal-particle\{[^}]*animation:seasonal-fall 22s linear infinite/);
@@ -284,11 +284,11 @@ test('More menu actions use distinct icons from each other and the main navigati
   const navEnd = html.indexOf('</nav>', navStart);
   const nav = html.slice(navStart, navEnd);
   const navIcons = [...nav.matchAll(/data-icon="([^"]+)"/g)].map(match => match[1]);
-  assert.equal(moreIcons.length, 7);
+  assert.equal(moreIcons.length, 8);
   assert.equal(new Set(moreIcons).size, moreIcons.length);
   assert.ok(moreIcons.every(name => !navIcons.includes(name)));
   for (const name of moreIcons) assert.ok(icons.includes("'" + name + "':") || icons.includes(name + ":"));
-  for (const name of ['calendar-days','folder-archive','audio-lines','info','terminal','scale']) assert.ok(icons.includes(name));
+  for (const name of ['chart','calendar-days','folder-archive','audio-lines','info','terminal','scale']) assert.ok(icons.includes(name));
 });
 
 

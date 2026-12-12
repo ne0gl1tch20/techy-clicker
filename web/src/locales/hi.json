@@ -79,5 +79,9 @@
   "Polish": "Polish",
   "Ukrainian": "Ukrainian",
   "Bengali": "Bengali",
-  "Malay": "Malay"
+  "Malay": "Malay",
+  "locale_code": "hi-IN",
+  "locale_language": "Hindi",
+  "locale_native_name": "हिन्दी",
+  "test": "यह परीक्षण भाषा है।"
 }

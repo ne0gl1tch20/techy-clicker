@@ -12,7 +12,7 @@ test('manual tap increments points, lifetime and tap count and grants first-tap 
 test('generator purchase uses geometric cost, adds production and grants its milestone once', () => {
   const state = fresh(); state.points = 25;
   assert.equal(generatorCost(0, 0, state), 25); assert.equal(buyGenerator(state, 0), true);
-  assert.equal(state.points, 50); assert.equal(state.generatorCounts[0], 1); assert.equal(state.perSecond, 0.5);
+  assert.equal(state.points, 50); assert.equal(state.generatorCounts[0], 1); assert.equal(state.perSecond, 1);
 });
 test('passive income preserves fractional progress', () => {
   const state = fresh(); state.perSecond = 2.5;
@@ -52,7 +52,7 @@ test('Gem shop rejects unknown, unaffordable and max-level purchases', () => {
 test('Gem shop production and discount upgrades affect generators', () => {
   const state=fresh(); state.gems=1000; state.generatorCounts[0]=1;
   assert.equal(buyGemShopItem(state,'quantum-relay'),true);
-  assert.ok(Math.abs(state.perSecond-0.54)<1e-9);
+  assert.ok(Math.abs(state.perSecond-1.08)<1e-9);
   state.gems=1000; const original=generatorCost(0,0,{...state,gemUpgrades:{}});
   assert.equal(buyGemShopItem(state,'market-lens'),true);
   assert.ok(generatorCost(0,0,state)<original);

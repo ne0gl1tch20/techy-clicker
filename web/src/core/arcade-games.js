@@ -8,7 +8,6 @@ export const NEW_ARCADE_GAMES = [
 
 const clampStage = value => Math.max(1, Math.min(20, Math.floor(Number(value) || 1)));
 const rotate = (ports, turns) => ports.map(port => (port + turns) % 4);
-const same = (a,b) => a.length===b.length && a.every(x=>b.includes(x));
 const DIRECTIONS = { up:[-1,0], right:[0,1], down:[1,0], left:[0,-1] };
 
 export function createArcadeRun(id, stage=1, seed=1) {
@@ -20,16 +19,20 @@ export function createArcadeRun(id, stage=1, seed=1) {
   if (id==='factory-flow') {
     const types=['A','B','C'];
     const queue=Array.from({length:Math.min(8,4+Math.ceil(level/2))},(_,i)=>types[(i+level)%types.length]);
-    return {id,stage:level,status:'playing',score:0,moves:0,index:0,queue,actions:[]};
+    return {id,stage:level,status:'playing',score:0,moves:0,index:0,queue,mistakes:0,mistakeLimit:Math.min(4,1+Math.floor(level/7)),actions:[]};
   }
   if (id==='signal-sequence') {
     const length=Math.min(12,3+level);
     const sequence=Array.from({length},()=>rng(4));
-    return {id,stage:level,status:'playing',score:0,moves:0,sequence,reverse:level%3===0,skip:level%4===0,actions:[],phase:'watch'};
+    const reverse=level%3===0, skip=level%4===0;
+    const skipIndex=skip?Math.floor(level/4)%sequence.length:-1;
+    const inputSequence=sequence.filter((_,index)=>index!==skipIndex);
+    if(reverse)inputSequence.reverse();
+    return {id,stage:level,status:'playing',score:0,moves:0,sequence,reverse,skip,skipIndex,inputSequence,actions:[],phase:'watch'};
   }
   if (id==='data-sort') {
     const tiles=Array.from({length:Math.min(12,5+level)},()=>({value:1+rng(99),kind:rng(2)===0?'EVEN':'ODD'}));
-    return {id,stage:level,status:'playing',score:0,moves:0,tiles,index:0,actions:[],rule:'Sort by parity'};
+    return {id,stage:level,status:'playing',score:0,moves:0,tiles,index:0,mistakes:0,mistakeLimit:3,actions:[],rule:'Sort by parity'};
   }
   if (id==='core-keeper') {
     return {id,stage:level,status:'playing',score:0,moves:0,position:[0,0],cores:[[0,2],[2,4]],exit:[4,4],walls:[[1,1],[1,3],[2,1],[3,1],[3,3]],movesLeft:Math.max(8,12-Math.floor(level/2)),actions:[]};
@@ -61,26 +64,26 @@ export function applyArcadeAction(run, action) {
     const choice=String(action.choice||'').toUpperCase();
     if(!['A','B','C'].includes(choice)||next.index>=next.queue.length)return {ok:false,run};
     const correct=choice===next.queue[next.index]; next.moves++; next.index++;
-    if(correct)next.score+=20; else next.score=Math.max(0,next.score-8);
+    if(correct)next.score+=20; else { next.mistakes++; next.score=Math.max(0,next.score-8); }
     next.actions.push({choice,correct});
-    if(next.index===next.queue.length)next.status='complete';
+    if(next.mistakes>=next.mistakeLimit)next.status='failed';
+    else if(next.index===next.queue.length)next.status='complete';
   } else if(next.id==='signal-sequence' && action.type==='signal-input') {
     if(next.phase!=='input')return {ok:false,run};
-    const value=Number(action.value), expected=next.sequence[next.actions.length];
+    const value=Number(action.value);
     if(!Number.isInteger(value)||value<0||value>3)return {ok:false,run};
-    const expectedIndex=next.reverse?next.sequence.length-1-next.actions.length:next.actions.length;
-    const target=next.sequence[expectedIndex];
+    const target=next.inputSequence[next.actions.length];
     if(value!==target){next.status='failed';next.moves++;return {ok:true,run:next};}
     next.actions.push(value);next.moves++;next.score+=10;
-    const required=next.skip?Math.ceil(next.sequence.length/2):next.sequence.length;
-    if(next.actions.length>=required)next.status='complete';
+    if(next.actions.length>=next.inputSequence.length)next.status='complete';
   } else if(next.id==='data-sort' && action.type==='sort') {
     if(next.index>=next.tiles.length)return {ok:false,run};
     const choice=String(action.choice||'').toUpperCase();
     if(!['EVEN','ODD'].includes(choice))return {ok:false,run};
     const tile=next.tiles[next.index], correct=(tile.value%2===0?'EVEN':'ODD')===choice;
-    next.score+=correct?15:-5;next.moves++;next.index++;next.actions.push({choice,correct});
-    if(next.index===next.tiles.length)next.status='complete';
+    next.score+=correct?15:-5;next.moves++;next.index++;if(!correct)next.mistakes++;next.actions.push({choice,correct});
+    if(next.mistakes>=next.mistakeLimit)next.status='failed';
+    else if(next.index===next.tiles.length)next.status='complete';
   } else if(next.id==='core-keeper' && action.type==='move') {
     const delta=DIRECTIONS[action.direction];if(!delta||next.movesLeft<=0)return {ok:false,run};
     const row=next.position[0]+delta[0],col=next.position[1]+delta[1];
@@ -104,9 +107,9 @@ export function startSignalInput(run) {
 export function validateArcadeCompletion(run) {
   if(!run||run.status!=='complete'||!Number.isFinite(run.score)||run.score<0||!Number.isInteger(run.moves)||run.moves<1)return false;
   if(run.id==='circuit-connect')return arcadeCircuitSolved(run);
-  if(run.id==='factory-flow')return run.index===run.queue.length&&run.actions.length===run.queue.length;
-  if(run.id==='signal-sequence')return run.actions.length>0;
-  if(run.id==='data-sort')return run.index===run.tiles.length&&run.actions.length===run.tiles.length;
+  if(run.id==='factory-flow')return run.index===run.queue.length&&run.actions.length===run.queue.length&&run.actions.every(action=>action.correct);
+  if(run.id==='signal-sequence')return Array.isArray(run.inputSequence)&&run.actions.length===run.inputSequence.length&&run.actions.every((value,index)=>value===run.inputSequence[index]);
+  if(run.id==='data-sort')return run.index===run.tiles.length&&run.actions.length===run.tiles.length&&run.actions.every(action=>action.correct);
   if(run.id==='core-keeper')return run.cores.length===0&&run.position[0]===run.exit[0]&&run.position[1]===run.exit[1];
   return false;
 }

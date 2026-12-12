@@ -488,9 +488,9 @@ function renderSaveRank() {
   const rank=Math.max(1,Number(rankState.rank)||1), threshold=saveRankThreshold(rank);
   const exp=Math.max(0,Number(rankState.exp)||0), percent=Math.min(100,exp/threshold*100);
   const level=$('#save-rank-level'),progress=$('#save-rank-progress-fill'),expLabel=$('#save-rank-exp'),next=$('#save-rank-next');
-  if(level)level.textContent='SR '+rank;
+  if(level)level.textContent=t('SR {rank}',{rank});
   if(progress)progress.style.width=percent.toFixed(2)+'%';
-  if(expLabel)expLabel.textContent=format(exp)+' / '+format(threshold)+' EXP';
+  if(expLabel)expLabel.textContent=t('{current} / {target} EXP',{current:format(exp),target:format(threshold)});
   if(next)next.textContent=format(Math.max(0,threshold-exp))+' '+t('EXP to SR {rank}',{rank:rank+1});
   const total=$('#save-rank-lifetime');if(total)total.textContent=format(rankState.lifetimeExp||0);
   const worlds=$('#open-worlds');if(worlds)worlds.classList.toggle('hidden',rank<10);

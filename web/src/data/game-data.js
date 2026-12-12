@@ -14,13 +14,13 @@ export const CORE_UPGRADES = [
 ];
 
 export const ACHIEVEMENTS = [
-  { id: 'first-tap', name: 'Hello, System', description: 'Generate your first Tech Point.', reward: 10, test: s => s.totalClicks >= 1 },
-  { id: 'hundred-taps', name: 'Dedicated Operator', description: 'Tap 100 times.', reward: 100, test: s => s.totalClicks >= 100 },
-  { id: 'first-machine', name: 'Automation Online', description: 'Buy your first generator.', reward: 50, test: s => s.generatorCounts.some(n => n > 0) },
-  { id: 'ten-machines', name: 'Small Data Center', description: 'Own 10 generators in total.', reward: 250, test: s => s.generatorCounts.reduce((a, n) => a + n, 0) >= 10 },
-  { id: 'ten-thousand', name: 'Five Digits', description: 'Earn 10,000 lifetime Tech Points.', reward: 500, test: s => s.lifetimePoints >= 10000 },
-  { id: 'first-prestige', name: 'Beyond the Reset', description: 'Prestige for the first time.', reward: 1000, test: s => s.prestige >= 1 },
-  { id: 'core-investor', name: 'Permanent Upgrade', description: 'Purchase a Core upgrade.', reward: 300, test: s => s.permanentClickLevel + s.permanentIncomeLevel + s.permanentDiscountLevel > 0 }
+  { id: 'first-tap', name: 'Hello, System', description: 'Generate your first Tech Point.', category: 'Clicking', gems: 5, saveRankExp: 10, test: s => s.totalClicks >= 1 },
+  { id: 'hundred-taps', name: 'Dedicated Operator', description: 'Tap 100 times.', category: 'Clicking', gems: 10, saveRankExp: 25, test: s => s.totalClicks >= 100 },
+  { id: 'first-machine', name: 'Automation Online', description: 'Buy your first generator.', category: 'Production', gems: 8, saveRankExp: 20, test: s => s.generatorCounts.some(n => n > 0) },
+  { id: 'ten-machines', name: 'Small Data Center', description: 'Own 10 generators in total.', category: 'Production', gems: 20, saveRankExp: 50, test: s => s.generatorCounts.reduce((a, n) => a + n, 0) >= 10 },
+  { id: 'ten-thousand', name: 'Five Digits', description: 'Earn 10,000 lifetime Tech Points.', category: 'Earnings', gems: 30, saveRankExp: 75, test: s => s.lifetimePoints >= 10000 },
+  { id: 'first-prestige', name: 'Beyond the Reset', description: 'Prestige for the first time.', category: 'Progression', gems: 50, saveRankExp: 100, test: s => s.prestige >= 1 },
+  { id: 'core-investor', name: 'Permanent Upgrade', description: 'Purchase a Core upgrade.', category: 'Upgrades', gems: 15, saveRankExp: 40, test: s => s.permanentClickLevel + s.permanentIncomeLevel + s.permanentDiscountLevel > 0 }
 ];
 
 export const GEM_SHOP_ITEMS = [

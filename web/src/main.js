@@ -505,6 +505,21 @@ function renderWorlds() {
     return '<article class="world-card '+(unlocked?'world-unlocked':'world-locked')+'"><div><span class="kicker">'+(unlocked?t('WORLD AVAILABLE'):t('LOCKED')+' · SR '+world.rank)+'</span><h2>'+t(world.name)+'</h2><p>'+t(world.description)+'</p></div><span class="world-state">'+(unlocked?t('UNLOCKED'):'SR '+world.rank)+'</span></article>';
   }).join('');
 }
+function renderStatsDashboard() {
+  const totalGenerators=(state.generatorCounts||[]).reduce((sum,count)=>sum+(Number(count)||0),0);
+  const achievementStates=Object.values(state.achievementStates||{});
+  const completed=achievementStates.filter(item=>['claimable','claimed'].includes(item?.status)).length;
+  const claimed=achievementStates.filter(item=>item?.status==='claimed').length;
+  const groups=[
+    {title:'OVERVIEW',items:[[t('Lifetime Tech Points'),format(state.lifetimePoints)],[t('Current Gems'),format(state.gems||0)],[t('Prestiges'),format(state.prestige||0)],[t('Cores'),format(state.cores||0)]]},
+    {title:'PRODUCTION',items:[[t('Current production'),formatRate(state.perSecond)+' TP/s'],[t('Generators owned'),format(totalGenerators)],[t('Current run'),format(state.points)+' TP']]},
+    {title:'CLICKING',items:[[t('Total taps'),format(state.totalClicks||0)],[t('Tap power'),format(state.perClick||1)+' TP'],[t('Tap upgrades'),format(state.upgradeLevel||0)]]},
+    {title:'UPGRADES & TEAM',items:[[t('Core upgrades'),format((state.permanentClickLevel||0)+(state.permanentIncomeLevel||0)+(state.permanentDiscountLevel||0))],[t('Employees'),format(state.team?.employees?.length||0)]]},
+    {title:'MILESTONES',items:[[t('Achievements completed'),format(completed)],[t('Achievements claimed'),format(claimed)],[t('Save Rank'), 'SR '+format(state.saveRank?.rank||1)]]}
+  ];
+  const target=$('#stats-grid');if(!target)return;
+  target.innerHTML=groups.map(group=>'<section class="stats-group"><div class="section-heading"><div><span class="kicker">'+t(group.title)+'</span></div></div><div class="stats-grid-inner">'+group.items.map(([label,value])=>'<article class="stat-card"><span>'+label+'</span><strong>'+value+'</strong></article>').join('')+'</div></section>').join('')+'<p class="team-footnote">'+t('No lifetime Gem total is recorded for this save.')+'</p>';
+}
 function renderProductionBreakdown() {
   const target = $('#production-breakdown');
   if (!target) return;
@@ -531,7 +546,7 @@ function render() {
   renderCoreUpgrades();
   renderTeam();
   renderSaveRank();
-  $('#stats-grid').innerHTML = [['Lifetime points',format(state.lifetimePoints)],['Total taps',format(state.totalClicks)],['Points / second',format(state.perSecond)],['Generators',state.generatorCounts.reduce((a,b)=>a+b,0)],['Prestige',state.prestige],['Cores',state.cores],['Gems',format(state.gems||0)],['Tap upgrades',state.upgradeLevel],['Achievements',(state.achievements||[]).length]].map(([k,v])=>'<div class="stat-card"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
+  renderStatsDashboard();
   renderProductionBreakdown();
   const info=dailyInfo();
   $('#daily-card').innerHTML = '<div><span class="kicker">DAILY GEM DROP</span><h3>Day '+info.day+' reward</h3><p>'+(info.claimed?'Come back tomorrow for your next reward.':'Claim '+format(info.reward)+' Gems. Miss a full day and your streak restarts.')+'</p></div><button class="buy-button" id="daily-claim" '+(info.claimed?'disabled':'')+'><b>'+(info.claimed?'CLAIMED':'CLAIM')+'</b><small>DAILY</small></button>';

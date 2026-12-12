@@ -9,7 +9,7 @@ import { runFirstLaunchSetup, getLauncherProfile, updateLauncherProfile, emitLau
 import { setupExtraManagers } from './core/extra-managers.js';
 import { getEventConfig, saveEventConfig, getEventView, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
 import { EMPLOYEES, normalizeTeamState, getTeamBonuses, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
-import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
+import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import './styles.css';
 
@@ -202,20 +202,16 @@ function renderAchievements() {
 function renderProductionBreakdown() {
   const target = $('#production-breakdown');
   if (!target) return;
-  const multiplier = state.prestigeMultiplier * (1 + (state.permanentIncomeLevel || 0) * 0.2);
-  const rows = GENERATORS.map((item, index) => ({
-    name: item.name,
-    rate: (state.generatorCounts[index] || 0) * item.baseRate * multiplier,
-    owned: state.generatorCounts[index] || 0
-  })).filter(item => item.owned > 0).sort((a, b) => b.rate - a.rate);
+  const rows = getProductionBreakdown(state);
   const total = rows.reduce((sum, item) => sum + item.rate, 0);
   if (!rows.length || total <= 0) {
-    target.innerHTML = '<p class="breakdown-empty">No production yet. Buy a generator to see where your Tech Points come from.</p>';
+    target.innerHTML = '<p class="breakdown-empty">No production yet. Buy a generator or hire an automation specialist to see where your Tech Points come from.</p>';
     return;
   }
   target.innerHTML = rows.map(item => {
     const share = Math.max(0, Math.min(100, item.rate / total * 100));
-    return '<article class="production-row"><div class="production-row-head"><strong>' + item.name + '</strong><span>+' + format(item.rate) + ' / SEC</span></div><div class="production-track"><span style="width:' + share.toFixed(2) + '%"></span></div><small>' + item.owned + ' owned · ' + share.toFixed(1) + '% of production</small></article>';
+    const owned = item.id === 'team-automation' ? 'Automated taps' : item.owned + ' owned';
+    return '<article class="production-row"><div class="production-row-head"><strong>' + item.name + '</strong><span>+' + format(item.rate) + ' / SEC</span></div><div class="production-track"><span style="width:' + share.toFixed(2) + '%"></span></div><small>' + owned + ' · ' + share.toFixed(1) + '% of production</small></article>';
   }).join('');
 }
 function render() {

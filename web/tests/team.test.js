@@ -1,12 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_SAVE } from '../src/data/game-data.js';
+import { normalizeTeamSave } from '../src/core/database.js';
 import { getTeamBonuses, normalizeTeamState, hireEmployee, expandTeam, upgradeEmployee } from '../src/core/team.js';
 import { prestige, recalculateRate, click } from '../src/core/economy.js';
 
 test('legacy saves receive a safe empty team with two slots',()=>{
  const state=structuredClone(DEFAULT_SAVE); delete state.team;
  assert.deepEqual(normalizeTeamState(state),{slots:2,employees:[],levels:{}});
+});
+test('database migration preserves expanded empty hiring slots',()=>{
+ assert.deepEqual(normalizeTeamSave({slots:5,employees:[],levels:{}}),{slots:5,employees:[],levels:{}});
+ assert.equal(normalizeTeamSave({slots:3,employees:['alex','mira','zoe','leo'],levels:{}}).slots,4);
+ assert.equal(normalizeTeamSave({slots:99,employees:[],levels:{}}).slots,8);
 });
 test('hiring respects capacity and deducts the listed price',()=>{
  const state={...structuredClone(DEFAULT_SAVE),points:2000};

@@ -25,7 +25,7 @@ This roadmap turns the approved proposal into reviewable implementation batches.
 - Map save mutation paths, event metadata, navigation rendering and current test coverage.
 - Define a versioned, idempotent save migration for achievement claim states and Save Rank EXP.
 - Keep existing completed achievement IDs recognized. Do not silently grant new rewards during migration or let legacy rewards be claimed twice.
-- Decide which notification state is per-save and which is app-wide before implementing badges.
+- Decide which notification state is per-save and which is app-wide before implementing badges.\n- Establish the in-game notification center foundation, including deduplication, delivery caps, quiet hours, snooze/dismiss controls and event content read versions.\n- Keep reminders and engagement nudges optional, truthful and non-coercive; native OS notifications require explicit permission in a later batch.
 - Add focused unit tests for migration and state normalization.
 
 **Exit gate:** old saves and imported saves normalize without losing progress; migrations are repeatable and tested.

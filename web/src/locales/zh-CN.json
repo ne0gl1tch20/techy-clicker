@@ -79,5 +79,9 @@
   "Polish": "Polish",
   "Ukrainian": "Ukrainian",
   "Bengali": "Bengali",
-  "Malay": "Malay"
+  "Malay": "Malay",
+  "locale_code": "zh-CN",
+  "locale_language": "Chinese (Simplified)",
+  "locale_native_name": "简体中文",
+  "test": "这是测试语言。"
 }

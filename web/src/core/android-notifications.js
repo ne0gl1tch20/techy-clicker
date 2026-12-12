@@ -1,6 +1,10 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
+const SCHEDULED_KEY = 'techy-clicker-native-notification-ids-v1';
+const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const DELIVERY_DELAY_MS = 30 * 60 * 1000;
+
 export function supportsAndroidNotifications() {
   return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 }
@@ -31,6 +35,82 @@ export async function enableAndroidNotifications() {
   } catch (error) {
     return { ok: false, reason: 'unavailable', error };
   }
+}
+
+function readScheduledIds() {
+  try {
+    const value = JSON.parse(localStorage.getItem(SCHEDULED_KEY) || '{}');
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  } catch { return {}; }
+}
+
+function writeScheduledIds(value) {
+  try {
+    const entries = Object.entries(value).slice(-200);
+    localStorage.setItem(SCHEDULED_KEY, JSON.stringify(Object.fromEntries(entries)));
+  } catch {}
+}
+
+function numericId(value) {
+  let hash = 2166136261;
+  for (const char of String(value)) {
+    hash ^= char.charCodeAt(0);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0) % 2147483646 + 1;
+}
+
+function channelFor(type) {
+  if (type === 'achievement' || type === 'reward') return 'rewards';
+  if (type === 'event') return 'events';
+  return 'reminders';
+}
+
+export async function syncAndroidNotifications(notifications, { enabled, quietHours } = {}) {
+  if (!supportsAndroidNotifications()) return { ok: false, reason: 'unsupported' };
+  if (!enabled) {
+    await disableAndroidNotifications();
+    return { ok: true, scheduled: 0 };
+  }
+  const permission = await getAndroidNotificationPermission();
+  if (permission.display !== 'granted') return { ok: false, reason: permission.display };
+  const now = Date.now();
+  const quiet = quietHours && typeof quietHours === 'object' && quietHours.enabled === true;
+  const current = new Date(now);
+  if (quiet) {
+    const [sh, sm] = String(quietHours.start || '22:00').split(':').map(Number);
+    const [eh, em] = String(quietHours.end || '08:00').split(':').map(Number);
+    const minute = current.getHours() * 60 + current.getMinutes();
+    const start = sh * 60 + sm, end = eh * 60 + em;
+    if (start === end || (start < end ? minute >= start && minute < end : minute >= start || minute < end)) return { ok: true, scheduled: 0, reason: 'quiet-hours' };
+  }
+  const pendingResult = await LocalNotifications.getPending();
+  const pending = pendingResult.notifications || [];
+  const scheduled = readScheduledIds();
+  const active = new Set((notifications || []).filter(item => item && !item.readAt && !item.dismissedAt && (!item.snoozedUntil || item.snoozedUntil <= now)).map(item => String(item.id)));
+  const stale = pending.filter(item => !active.has(String(item.extra?.notificationId || '')));
+  if (stale.length) await LocalNotifications.cancel({ notifications: stale.map(item => ({ id: item.id })) });
+  let count = 0;
+  for (const item of notifications || []) {
+    if (!item || item.readAt || item.dismissedAt || (item.snoozedUntil && item.snoozedUntil > now)) continue;
+    const id = String(item.id);
+    if (scheduled[id]) continue;
+    const createdAt = Number(item.createdAt);
+    if (!Number.isFinite(createdAt) || now - createdAt > MAX_AGE_MS || createdAt > now + 60_000) continue;
+    const at = new Date(Math.max(now + 60_000, createdAt + DELIVERY_DELAY_MS));
+    await LocalNotifications.schedule({ notifications: [{
+      id: numericId(id),
+      title: String(item.title || 'Techy Clicker').slice(0, 100),
+      body: String(item.body || '').slice(0, 180),
+      schedule: { at },
+      channelId: channelFor(item.type),
+      extra: { notificationId: id, actionPage: item.action?.page || '' }
+    }] });
+    scheduled[id] = numericId(id);
+    count++;
+  }
+  writeScheduledIds(scheduled);
+  return { ok: true, scheduled: count };
 }
 
 export async function disableAndroidNotifications() {

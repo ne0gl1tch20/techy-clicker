@@ -103,5 +103,6 @@
   "COPY LOGS": "复制日志",
   "EXPORT LOGS": "导出日志",
   "DOWNLOAD NOT COMPLETED": "下载未完成",
-  "RETRY": "重试"
+  "RETRY": "重试",
+  "Calculating…": "正在计算…"
 }

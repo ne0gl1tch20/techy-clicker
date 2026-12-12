@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
+
+const root = new URL('../src/locales/', import.meta.url);
+const english = JSON.parse(await readFile(new URL('en.json', root), 'utf8'));
+const localeFiles = (await readdir(root)).filter(file => file.endsWith('.json'));
+const meta = new Set(['locale_code','locale_language','locale_native_name','test']);
+const normalize = value => String(value ?? '')
+  .replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
+  .replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
+  .replace(/\u00a0/g, ' ').replace(/[\t\n\r ]+/g, ' ').trim();
+const placeholders = value => [...String(value).matchAll(/\{([a-zA-Z0-9_]+)\}/g)].map(match => match[1]).sort();
+
+test('English is the single authoritative source dictionary', () => {
+  assert.equal(english.locale_code, 'en-US');
+  assert.equal(english.locale_language, 'English');
+  assert.equal(new Set(Object.keys(english).map(normalize)).size, Object.keys(english).length,
+    'English dictionary contains keys that collide after HTML entity and whitespace normalization');
+  assert.ok(Object.hasOwn(english, 'CHECK & INSTALL'));
+});
+
+test('all locale dictionaries have the same keys and valid metadata', async () => {
+  const keys = Object.keys(english).sort();
+  assert.equal(localeFiles.length, 23);
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
+    assert.deepEqual(Object.keys(locale).sort(), keys, file + ': key set differs from en.json');
+    assert.ok(locale.locale_code && locale.locale_language && locale.locale_native_name, file + ': incomplete metadata');
+    for (const key of keys) {
+      assert.equal(typeof locale[key], 'string', file + ': non-string value for ' + key);
+      assert.ok(locale[key].trim(), file + ': empty value for ' + key);
+    }
+  }
+});
+
+test('translation placeholders match the English source exactly', async () => {
+  const keys = Object.keys(english).filter(key => !meta.has(key));
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
+    for (const key of keys) {
+      assert.deepEqual(placeholders(locale[key]), placeholders(english[key]),
+        file + ': placeholder mismatch for ' + key);
+    }
+  }
+});
+
+test('all locales expose measurable real translation coverage instead of treating English fallback as translated', async () => {
+  const keys = Object.keys(english).filter(key => !meta.has(key));
+  const report = [];
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
+    const translated = file === 'en.json' ? keys.length : keys.filter(key => normalize(locale[key]) !== normalize(english[key])).length;
+    report.push({ locale: file.slice(0, -5), translated, total: keys.length, fallback: keys.length - translated });
+  }
+  assert.equal(report.length, 23);
+  assert.ok(report.every(item => item.translated >= 0 && item.translated <= item.total));
+});

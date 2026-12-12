@@ -29,7 +29,6 @@ function normalizeSource(value) {
 }
 function matchTemplate(value, source) {
   const pieces = source.split(/\{([a-zA-Z0-9_]+)\}/g);
-  const names = [];
   const values = {};
   let cursor = 0;
   for (let index = 0; index < pieces.length; index++) {
@@ -40,7 +39,6 @@ function matchTemplate(value, source) {
       continue;
     }
     const name = pieces[index];
-    names.push(name);
     const nextLiteral = pieces[index + 1] || '';
     const end = nextLiteral ? value.indexOf(nextLiteral, cursor) : value.length;
     if (end < cursor) return null;
@@ -52,17 +50,7 @@ function matchTemplate(value, source) {
 function templateEntries() {
   return Object.keys(dictionary('en')).filter(key => /\{[a-zA-Z0-9_]+\}/.test(key));
 }
-function dictionary(language = activeLanguage) {'); }
-function templateEntries() {
-  return Object.keys(dictionary('en')).filter(key => /\\{[a-zA-Z0-9_]+\\}/.test(key)).map(source => {
-    const names = [];
-    const pieces = source.split(/\\{([a-zA-Z0-9_]+)\\}/g);
-    let pattern = '^';
-    for (let index = 0; index < pieces.length; index++) {
-      if (index % 2 === 0) pattern += escapeRegExp(pieces[index]);
-      else { names.push(pieces[index]); pattern += '(.+?)'; }
-    }
-    return { source, names, regex: new RegExp(pattern + '
+function dictionary(language = activeLanguage) {
   return dictionaries[language] || dictionaries.en || {};
 }
 function interpolate(template, values) {

@@ -34,7 +34,7 @@ test('team perks affect clicking and passive production',()=>{
  assert.ok(state.perSecond>0);
 });
 test('prestige retains employees, slots and levels',()=>{
- const state={...structuredClone(DEFAULT_SAVE),points:1000000};
+ const state={...structuredClone(DEFAULT_SAVE),points:1100000};
  hireEmployee(state,'alex'); expandTeam(state); upgradeEmployee(state,'alex');
  const team=structuredClone(state.team);
  assert.equal(prestige(state),true);

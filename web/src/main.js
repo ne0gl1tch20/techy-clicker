@@ -491,11 +491,11 @@ function renderSaveRank() {
   if(level)level.textContent='SR '+rank;
   if(progress)progress.style.width=percent.toFixed(2)+'%';
   if(expLabel)expLabel.textContent=format(exp)+' / '+format(threshold)+' EXP';
-  if(next)next.textContent=t('EXP to SR {rank}',{rank:rank+1})+' · '+format(Math.max(0,threshold-exp));
+  if(next)next.textContent=format(Math.max(0,threshold-exp))+' '+t('EXP to SR {rank}',{rank:rank+1});
   const total=$('#save-rank-lifetime');if(total)total.textContent=format(rankState.lifetimeExp||0);
   const worlds=$('#open-worlds');if(worlds)worlds.classList.toggle('hidden',rank<10);
   const unlocks=$('#save-rank-unlocks');
-  if(unlocks)unlocks.innerHTML='<article class="world-card '+(rank>=10?'world-unlocked':'world-locked')+'"><strong>SR 10 · Worlds + Candy World</strong><small>'+(rank>=10?t('UNLOCKED'):t('Reach Save Rank 10 to unlock'))+'</small></article><article class="world-card '+(rank>=20?'world-unlocked':'world-locked')+'"><strong>SR 20 · Cosmic World</strong><small>'+(rank>=20?t('UNLOCKED'):t('Reach Save Rank 20 to unlock'))+'</small></article>';
+  if(unlocks)unlocks.innerHTML='<article class="world-card '+(rank>=10?'world-unlocked':'world-locked')+'"><strong>'+t('SR 10 · Worlds + Candy World')+'</strong><small>'+(rank>=10?t('UNLOCKED'):t('Reach Save Rank 10 to unlock'))+'</small></article><article class="world-card '+(rank>=20?'world-unlocked':'world-locked')+'"><strong>'+t('SR 20 · Cosmic World')+'</strong><small>'+(rank>=20?t('UNLOCKED'):t('Reach Save Rank 20 to unlock'))+'</small></article>';
 }
 function renderWorlds() {
   const rank=Math.max(1,Number(state?.saveRank?.rank)||1);

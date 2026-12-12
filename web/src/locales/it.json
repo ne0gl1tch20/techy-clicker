@@ -104,5 +104,20 @@
   "EXPORT LOGS": "ESPORTA REGISTRI",
   "DOWNLOAD NOT COMPLETED": "DOWNLOAD NON COMPLETATO",
   "RETRY": "RIPROVA",
-  "Calculating…": "Calcolo…"
+  "Calculating…": "Calcolo…",
+  "FIRST-TIME SETUP": "CONFIGURAZIONE INIZIALE",
+  "Choose your profile": "Scegli il tuo profilo",
+  "Create your player identity. You can manage save slots separately in the next step.": "Crea la tua identità di giocatore. Potrai gestire separatamente gli slot di salvataggio nel passaggio successivo.",
+  "DISPLAY NAME": "NOME VISUALIZZATO",
+  "Your account ID is generated locally and stays on this device.": "Il tuo ID account viene generato localmente e resta su questo dispositivo.",
+  "CONTINUE TO SAVE SLOTS": "CONTINUA AGLI SLOT DI SALVATAGGIO",
+  "Choose a save slot": "Scegli uno slot di salvataggio",
+  "Create a new slot to begin. You can make as many save slots as you need.": "Crea un nuovo slot per iniziare. Puoi crearne quanti ne servono.",
+  "No save slots yet": "Nessuno slot di salvataggio",
+  "Create your first save slot to continue.": "Crea il tuo primo slot per continuare.",
+  "IMPORT TO SELECTED": "IMPORTA NELLO SLOT SELEZIONATO",
+  "Ready to play?": "Pronto a giocare?",
+  "Your player profile and save slot are ready. Start your Techy Clicker session.": "Il tuo profilo e lo slot di salvataggio sono pronti. Avvia la sessione di Techy Clicker.",
+  "BACK TO SAVE SLOTS": "TORNA AGLI SLOT DI SALVATAGGIO",
+  "START!!!": "INIZIA!!!"
 }

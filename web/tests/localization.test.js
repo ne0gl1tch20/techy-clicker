@@ -67,6 +67,9 @@ test('localization supports regional locale tags, dynamic text updates and Arabi
   assert.match(i18n, /locale_native_name/);
   assert.match(i18n, /getLocalizationCoverage/);
   assert.match(i18n, /percentage/);
+  assert.match(i18n, /const fallback = code === 'en' \? \[\] : keys\.filter/);
+  assert.match(i18n, /translated = keys\.length - missing\.length - fallback\.length/);
+  assert.match(i18n, /fallback,/);
 });
 
 test('all advertised language choices have a matching JSON locale file', () => {

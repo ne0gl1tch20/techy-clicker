@@ -619,5 +619,7 @@
   "Engagement suggestions": "Engagement suggestions",
   "Optional suggestions for upgrades and activities. No fake urgency.": "Optional suggestions for upgrades and activities. No fake urgency.",
   "Quiet hours": "Quiet hours",
-  "Suppress reminders during your configured quiet period.": "Suppress reminders during your configured quiet period."
+  "Suppress reminders during your configured quiet period.": "Suppress reminders during your configured quiet period.",
+  "Android notifications": "Android notifications",
+  "Optional system notifications outside the game. Requires Android permission; the in-game inbox works without it.": "Optional system notifications outside the game. Requires Android permission; the in-game inbox works without it."
 }

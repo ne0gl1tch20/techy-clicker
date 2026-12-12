@@ -595,5 +595,13 @@
   "Delete this save slot permanently?": "Supprimer définitivement cet emplacement de sauvegarde ?",
   "Save imported.": "Sauvegarde importée.",
   "Import failed: {error}": "Échec de l’importation : {error}",
-  "Could not select this save slot: {error}": "Impossible de sélectionner cet emplacement : {error}"
+  "Could not select this save slot: {error}": "Impossible de sélectionner cet emplacement : {error}",
+  "Audio": "Audio",
+  "Duration unknown": "Durée inconnue",
+  "Your playlist is empty. Import a local audio file to begin.": "Votre liste de lecture est vide. Importez un fichier audio local pour commencer.",
+  "Local audio": "Audio local",
+  "Pause": "Pause",
+  "ADD AN IMPORTED TRACK…": "AJOUTER UN MORCEAU IMPORTÉ…",
+  "All imported tracks are in this playlist": "Tous les morceaux importés sont dans cette liste",
+  "Android audio focus is currently unavailable.": "La gestion du focus audio Android est actuellement indisponible."
 }

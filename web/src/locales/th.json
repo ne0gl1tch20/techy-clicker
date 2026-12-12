@@ -57,7 +57,7 @@
   "Audio playback continues while navigating game screens. Background playback is muted by default when the app is minimized.": "เสียงยังเล่นต่อเมื่อเปลี่ยนหน้าจอเกม เมื่อย่อแอป เสียงเบื้องหลังจะถูกปิดไว้เป็นค่าเริ่มต้น",
   "AURORA": "ออโรรา",
   "Auto Tapper": "ตัวแตะอัตโนมัติ",
-  "Automatic (device language)": "อัตโนมัติ (ภาษาของอุปกรณ์)",
+  "Automatic (device language)": "ค่าเริ่มต้น",
   "Automatic by calendar": "อัตโนมัติตามปฏิทิน",
   "Automatic production +8%": "การผลิตอัตโนมัติ +8%",
   "Automation": "ระบบอัตโนมัติ",

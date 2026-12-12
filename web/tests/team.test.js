@@ -47,3 +47,24 @@ test('prestige retains employees, slots and levels',()=>{
  assert.deepEqual(state.team,team);
  assert.equal(state.points,1000); // First-prestige achievement reward is granted after the reset.
 });
+
+test('team capacity is capped and all six employee identities remain unique',()=>{
+ const full=normalizeTeamSave({slots:99,employees:['alex','mira','daniel','zoe','leo','ivy'],levels:{}});
+ assert.equal(full.slots,8);
+ assert.equal(new Set(full.employees).size,6);
+ assert.equal(hireEmployee({...structuredClone(DEFAULT_SAVE),points:999999},'unknown').ok,false);
+});
+test('manager aura and employee synergy are reflected in team bonuses',()=>{
+ const state={...structuredClone(DEFAULT_SAVE),team:{slots:4,employees:['alex','mira','daniel','leo'],levels:{alex:1,daniel:2}}};
+ const bonuses=getTeamBonuses(state);
+ assert.ok(bonuses.tapMultiplier>1.2);
+ assert.ok(bonuses.incomeMultiplier>1.2);
+ assert.ok(bonuses.autoRate>0);
+ assert.equal(bonuses.hiredCount,4);
+});
+test('employee upgrades stop at level twenty and reject unaffordable promotions',()=>{
+ const state={...structuredClone(DEFAULT_SAVE),points:1000000,team:{slots:2,employees:['alex'],levels:{alex:20}}};
+ assert.equal(upgradeEmployee(state,'alex').ok,false);
+ state.team.levels.alex=0; state.points=0;
+ assert.equal(upgradeEmployee(state,'alex').ok,false);
+});

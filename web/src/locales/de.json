@@ -595,5 +595,13 @@
   "Delete this save slot permanently?": "Diesen Speicherplatz dauerhaft löschen?",
   "Save imported.": "Spielstand importiert.",
   "Import failed: {error}": "Import fehlgeschlagen: {error}",
-  "Could not select this save slot: {error}": "Dieser Speicherplatz konnte nicht ausgewählt werden: {error}"
+  "Could not select this save slot: {error}": "Dieser Speicherplatz konnte nicht ausgewählt werden: {error}",
+  "Audio": "Audio",
+  "Duration unknown": "Dauer unbekannt",
+  "Your playlist is empty. Import a local audio file to begin.": "Deine Playlist ist leer. Importiere eine lokale Audiodatei, um zu beginnen.",
+  "Local audio": "Lokale Audiodatei",
+  "Pause": "Pausieren",
+  "ADD AN IMPORTED TRACK…": "IMPORTIERTEN TITEL HINZUFÜGEN…",
+  "All imported tracks are in this playlist": "Alle importierten Titel befinden sich in dieser Playlist",
+  "Android audio focus is currently unavailable.": "Android-Audiofokus ist derzeit nicht verfügbar."
 }

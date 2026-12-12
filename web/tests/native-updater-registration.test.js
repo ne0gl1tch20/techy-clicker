@@ -85,3 +85,12 @@ if (apkPath) {
       'Custom SharedAudioPlugin class is missing from APK DEX');
   });
 }
+
+
+test('resource cleanup implementation is packaged with explicit bootstrap reset and Activity close', () => {
+  assert.match(java, /public void clearResources\(PluginCall call\)/);
+  assert.match(java, /deleteTreeStrict\(root\)/);
+  assert.match(java, /finishAndRemoveTask\(\)/);
+  assert.match(java, /CAP_SERVER_PATH\)\.commit\(\)/);
+  assert.match(webMain, /await BundleUpdater\.clearResources\(\)/);
+});

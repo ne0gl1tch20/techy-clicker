@@ -40,18 +40,44 @@ export function getProductionBreakdown(state) {
   return rows.sort((a, b) => b.rate - a.rate);
 }
 
-export function evaluateAchievements(state) {
+export function evaluateAchievements(state, now = Date.now()) {
   state.achievements ||= [];
+  state.achievementStates ||= {};
   const unlocked = [];
   for (const achievement of ACHIEVEMENTS) {
-    if (!state.achievements.includes(achievement.id) && achievement.test(state)) {
+    const current = state.achievementStates[achievement.id];
+    if (current?.status === 'claimed' || current?.status === 'claimable' || state.achievements.includes(achievement.id)) continue;
+    if (achievement.test(state)) {
+      state.achievementStates[achievement.id] = { status: 'claimable', completedAt: now, claimedAt: null };
       state.achievements.push(achievement.id);
-      state.points += achievement.reward;
-      state.lifetimePoints += achievement.reward;
       unlocked.push(achievement);
     }
   }
   return unlocked;
+}
+
+/**
+ * Claims both achievement rewards as one in-memory save mutation. The caller
+ * persists the resulting save object in one IndexedDB put, so the rewards and
+ * claimed marker cannot be split across separate writes.
+ */
+export function claimAchievementReward(state, achievementId, now = Date.now()) {
+  const achievement = ACHIEVEMENTS.find(item => item.id === achievementId);
+  if (!achievement) return { ok: false, reason: 'unknown-achievement' };
+  state.achievementStates ||= {};
+  const current = state.achievementStates[achievementId];
+  if (current?.status !== 'claimable') return { ok: false, reason: 'not-claimable' };
+  const gems = Math.max(0, Math.floor(Number(achievement.gems) || 0));
+  const exp = Math.max(0, Math.floor(Number(achievement.saveRankExp) || 0));
+  if (gems <= 0 || exp <= 0) return { ok: false, reason: 'invalid-reward' };
+  const nextGems = Math.max(0, Math.floor(Number(state.gems) || 0)) + gems;
+  const rank = state.saveRank && typeof state.saveRank === 'object' ? state.saveRank : { rank: 1, exp: 0, lifetimeExp: 0 };
+  const nextExp = Math.max(0, Math.floor(Number(rank.exp) || 0)) + exp;
+  const nextLifetimeExp = Math.max(0, Math.floor(Number(rank.lifetimeExp) || 0)) + exp;
+  state.gems = nextGems;
+  state.saveRank = { rank: Math.max(1, Math.floor(Number(rank.rank) || 1)), exp: nextExp, lifetimeExp: nextLifetimeExp };
+  state.achievementStates[achievementId] = { ...current, status: 'claimed', claimedAt: now, reward: { gems, saveRankExp: exp } };
+  return { ok: true, achievement, rewards: { gems, saveRankExp: exp } };
 }
 export function click(state) {
   const team = getTeamBonuses(state);

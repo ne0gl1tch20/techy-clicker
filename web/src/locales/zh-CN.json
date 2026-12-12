@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "只有达到下一个 EXP 门槛，存档等级才会提升。声望不会直接设置等级。",
   "CONFIRM PRESTIGE": "确认声望",
   "EXP to SR {rank}": "距离 SR {rank} 还需 EXP",
-  "CANCEL": "取消"
+  "CANCEL": "取消",
+  "SR {rank}": "等级 {rank}",
+  "{current} / {target} EXP": "{current} / {target} EXP"
 }

@@ -1337,7 +1337,7 @@ async function boot() {
   settings = await loadSettings();
   initI18n(settings.language || 'auto');
   state = await loadSave();
-  state.version = 4;
+  state.version = 5;
 
   const launcherProfile = getLauncherProfile();
   if (launcherProfile?.activeSlotId) {

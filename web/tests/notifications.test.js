@@ -52,7 +52,10 @@ test('legacy achievement IDs are not re-awarded during schema migration', async 
   assert.equal(migrated.version, 5);
   assert.equal(migrated.achievementStates['first-tap'].status, 'claimed');
   assert.equal(migrated.achievementStates['first-tap'].legacy, true);
-  assert.deepEqual(migrated.saveRank, { rank: 1, exp: 0, lifetimeExp: 0 });
+  assert.equal(migrated.saveRank.rank, 1);
+  assert.equal(migrated.saveRank.exp, 0);
+  assert.equal(migrated.saveRank.lifetimeExp, 0);
+  assert.deepEqual(migrated.saveRank.dailyAwards, { day: '', totals: {} });
   assert.deepEqual(migrated.eventReadState, {});
 });
 

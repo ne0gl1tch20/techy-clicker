@@ -621,5 +621,18 @@
   "Quiet hours": "Quiet hours",
   "Suppress reminders during your configured quiet period.": "Suppress reminders during your configured quiet period.",
   "Android notifications": "Android notifications",
-  "Optional system notifications outside the game. Requires Android permission; the in-game inbox works without it.": "Optional system notifications outside the game. Requires Android permission; the in-game inbox works without it."
+  "Optional system notifications outside the game. Requires Android permission; the in-game inbox works without it.": "Optional system notifications outside the game. Requires Android permission; the in-game inbox works without it.",
+  "CATEGORY": "CATEGORY",
+  "CLAIMED": "CLAIMED",
+  "REWARD READY": "REWARD READY",
+  "IN PROGRESS": "IN PROGRESS",
+  "SR EXP": "SR EXP",
+  "READY": "READY",
+  "Clicking": "Clicking",
+  "Earnings": "Earnings",
+  "Progression": "Progression",
+  "Upgrades": "Upgrades",
+  "Complete milestones, then claim both rewards when you are ready.": "Complete milestones, then claim both rewards when you are ready.",
+  "Track milestones and claim Gems + Save Rank EXP": "Track milestones and claim Gems + Save Rank EXP",
+  "Achievements, reward ready to claim": "Achievements, reward ready to claim"
 }

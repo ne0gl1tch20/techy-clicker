@@ -521,15 +521,21 @@ const pendingSaveRankReveals = [];
 let activeSaveRankReveal = false;
 function enqueueSaveRankReveals(currentRank) {
   const rank = Math.max(1, Math.floor(Number(currentRank) || 1));
-  if (lastObservedSaveRank === null) { lastObservedSaveRank = rank; return; }
-  if (rank <= lastObservedSaveRank) return;
-  for (let next = lastObservedSaveRank + 1; next <= rank; next++) pendingSaveRankReveals.push(next);
-  lastObservedSaveRank = rank;
+  if (lastObservedSaveRank === null) lastObservedSaveRank = rank;
+  if (rank > lastObservedSaveRank) {
+    const queued = Array.isArray(state.pendingSaveRankReveals) ? state.pendingSaveRankReveals : [];
+    for (let next = lastObservedSaveRank + 1; next <= rank; next++) queued.push(next);
+    state.pendingSaveRankReveals = [...new Set(queued)].sort((a,b)=>a-b);
+    lastObservedSaveRank = rank;
+    void persist();
+  }
   showNextSaveRankReveal();
 }
 function showNextSaveRankReveal() {
-  if (activeSaveRankReveal || !pendingSaveRankReveals.length) return;
-  const rank = pendingSaveRankReveals.shift();
+  if (activeSaveRankReveal) return;
+  const queued = Array.isArray(state?.pendingSaveRankReveals) ? state.pendingSaveRankReveals : [];
+  if (!queued.length) return;
+  const rank = queued[0];
   activeSaveRankReveal = true;
   let modal = $('#save-rank-up-modal');
   if (!modal) {
@@ -537,12 +543,14 @@ function showNextSaveRankReveal() {
     modal = $('#save-rank-up-modal');
     $('#rank-up-continue').addEventListener('click', () => {
       modal.classList.add('hidden'); modal.setAttribute('aria-hidden','true'); activeSaveRankReveal = false;
+      state.pendingSaveRankReveals = (state.pendingSaveRankReveals || []).slice(1);
+      void persist();
       showNextSaveRankReveal();
     });
   }
   $('#rank-up-value').textContent = 'SAVE RANK ' + rank;
   $('#rank-up-description').textContent = rank === 10 ? 'Worlds and Candy World are now unlocked.' : rank === 20 ? 'Cosmic World is now unlocked.' : 'Your Save Rank increased. EXP overflow is preserved.';
-  $('#rank-up-queue').textContent = pendingSaveRankReveals.length ? '+' + pendingSaveRankReveals.length + ' more rank-up' + (pendingSaveRankReveals.length === 1 ? '' : 's') + ' queued' : '';
+  $('#rank-up-queue').textContent = queued.length > 1 ? '+' + (queued.length - 1) + ' more rank-up' + (queued.length === 2 ? '' : 's') + ' queued' : '';
   modal.classList.remove('hidden'); modal.setAttribute('aria-hidden','false');
   if (!settings?.reducedMotion) {
     const card = modal.querySelector('.rank-up-card');

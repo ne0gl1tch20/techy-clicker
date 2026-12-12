@@ -517,8 +517,8 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       const timeout = new Promise((_, reject) => {
         manifestTimeout = setTimeout(() => {
           controller.abort();
-          reject(new Error('Manifest request or JSON parsing timed out after 8 seconds. The installed game remains available.'));
-        }, 8000);
+          reject(new Error('Manifest request or JSON parsing timed out after 32 seconds. The installed game remains available.'));
+        }, 32000);
       });
       manifest = await Promise.race([request, timeout]);
     } catch (error) {

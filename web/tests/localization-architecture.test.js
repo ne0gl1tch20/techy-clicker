@@ -4,6 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 
 const root = new URL('../src/locales/', import.meta.url);
 const english = JSON.parse(await readFile(new URL('en.json', root), 'utf8'));
+const i18nRuntime = await readFile(new URL('../core/i18n.js', import.meta.url), 'utf8');
 const localeFiles = (await readdir(root)).filter(file => file.endsWith('.json'));
 const meta = new Set(['locale_code','locale_language','locale_native_name','test']);
 const normalize = value => String(value ?? '')
@@ -32,6 +33,17 @@ test('all locale dictionaries have the same keys and valid metadata', async () =
       assert.ok(locale[key].trim(), file + ': empty value for ' + key);
     }
   }
+});
+
+
+test('runtime localization preserves original templates across language changes', () => {
+  assert.match(i18nRuntime, /export function setLocalizedText/);
+  assert.match(i18nRuntime, /localizedElements\.set/);
+  assert.match(i18nRuntime, /function matchTemplate/);
+  assert.match(i18nRuntime, /templateEntries\(\)/);
+  assert.match(i18nRuntime, /normalizeSource/);
+  assert.match(i18nRuntime, /\[data-i18n\]/);
+  assert.match(i18nRuntime, /document\.documentElement\.dir/);
 });
 
 test('translation placeholders match the English source exactly', async () => {

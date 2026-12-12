@@ -40,4 +40,4 @@
 
 ## Validation snapshot
 
-The latest available validation run on the Arcade accuracy/localization changes reports 137 passing tests and two failures: one new test fixture used a stage with a one-mistake limit, and the existing localization gate remains below 90% (approximately 80.8–83.8%). The fixture has been corrected. Production build and Web Play publishing remain blocked until the localization gate passes. This is not a successful release build.
+Validation on commit `891075e369f7e0d66acd8b0541f892cc2e1dad95`: 138 of 139 tests pass. The only failing test is the existing 90% real-translation coverage gate; after localizing the five new Arcade games' descriptions and hints in all 22 non-English dictionaries, coverage is approximately 80.8–83.8%. Production build and Web Play publishing remain blocked until the remaining localization backlog is completed. This is not a successful release build.

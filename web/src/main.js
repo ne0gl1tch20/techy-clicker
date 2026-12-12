@@ -321,6 +321,7 @@ async function syncAndroidNotificationDelivery() {
     preferences.androidEnabled = false;
     settings.notificationPreferences = normalizeNotificationPreferences(preferences);
     await saveSettings(settings);
+    await disableAndroidNotifications();
     const control = $('#notifications-android');
     if (control) control.checked = false;
     toast('Android notification permission is unavailable. The in-game inbox remains active.');

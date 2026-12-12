@@ -872,7 +872,7 @@ function runDevCommand(raw) {
     if(result.rankUps.length) toast('Save Rank increased to SR '+state.saveRank.rank);
     return;
   }
-  if (name === 'testanimation') {\n    if (args.length) { report('Usage: testanimation'); return; }\n    document.querySelector('.animation-lab-backdrop')?.remove();\n    document.body.append(createAnimationLab({ reducedMotion: Boolean(settings?.reducedMotion) }));\n    report('Animation catalogue opened. Previews do not change save data or grant rewards.');\n    return;\n  }\n  if (name === 'gems') {
+  if (name === 'testanimation') {\n    if (args.length) { report('Usage: testanimation'); return; }\n    document.querySelector('.animation-lab-backdrop [data-lab-close]')?.click();\n    document.body.append(createAnimationLab({ reducedMotion: Boolean(settings?.reducedMotion) }));\n    report('Animation catalogue opened. Previews do not change save data or grant rewards.');\n    return;\n  }\n  if (name === 'gems') {
     if(args.length){report('Usage: gems');return;}
     report('Gem balance: '+format(state.gems||0)+'.');
     return;

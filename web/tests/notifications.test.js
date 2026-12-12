@@ -10,9 +10,11 @@ const fresh = () => ({ notifications: [], notificationHistory: [], eventReadStat
 
 test('notification preferences normalize safely and support quiet hours', () => {
   assert.deepEqual(normalizeNotificationPreferences({ maxPerDay: 99, quietHours: { enabled: true, start: 'bad' } }), {
-    enabled: true, reminders: true, nudges: true,
+    enabled: true, reminders: true, nudges: true, androidEnabled: false,
     quietHours: { enabled: true, start: '22:00', end: '08:00' }, maxPerDay: 10
   });
+  assert.equal(normalizeNotificationPreferences({ androidEnabled: true }).androidEnabled, true);
+  assert.equal(normalizeNotificationPreferences({ androidEnabled: 'yes' }).androidEnabled, false);
   assert.equal(canDeliverNotification(fresh(), 'reminder', { quietHours: { enabled: true, start: '00:00', end: '23:59' } }, new Date(2026, 0, 1, 12).getTime()), false);
 });
 

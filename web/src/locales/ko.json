@@ -603,5 +603,6 @@
   "Pause": "일시정지",
   "ADD AN IMPORTED TRACK…": "가져온 트랙 추가…",
   "All imported tracks are in this playlist": "가져온 모든 트랙이 이 재생목록에 있습니다",
-  "Android audio focus is currently unavailable.": "현재 Android 오디오 포커스를 사용할 수 없습니다."
+  "Android audio focus is currently unavailable.": "현재 Android 오디오 포커스를 사용할 수 없습니다.",
+  "Default": "기본값"
 }

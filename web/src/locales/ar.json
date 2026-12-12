@@ -103,5 +103,6 @@
   "COPY LOGS": "نسخ السجلات",
   "EXPORT LOGS": "تصدير السجلات",
   "DOWNLOAD NOT COMPLETED": "لم يكتمل التنزيل",
-  "RETRY": "إعادة المحاولة"
+  "RETRY": "إعادة المحاولة",
+  "Calculating…": "جارٍ الحساب…"
 }

@@ -117,7 +117,7 @@ async function prepareDownload() {
     manifest = await loadManifest();
     const bytes = Number(manifest.sizeBytes || manifest.size || manifest.archiveSize) || 0;
     $('#estimated-size').textContent = bytes ? formatBytes(bytes) : 'Size unavailable';
-    $('#estimate-detail').textContent = 'Game bundle v' + manifest.version + ' · size may vary slightly';
+    $('#estimate-detail').textContent = t('Game bundle v{version} · size may vary slightly', { version: manifest.version });
     $('#connection-status').textContent = 'Ready. Confirm to download and install the game.';
     button.disabled = false;
     button.textContent = 'CONFIRM AND DOWNLOAD';
@@ -135,8 +135,8 @@ async function downloadResources() {
   if (!manifest) { await prepareDownload(); return; }
   showProgress();
   $('#error-panel').classList.add('hidden');
-  $('#download-title').textContent = 'Downloading game';
-  $('#download-message').textContent = 'Your game files are being downloaded, verified and installed. Keep Techy Clicker open.';
+  $('#download-title').textContent = t('Downloading game');
+  $('#download-message').textContent = t('Your game files are being downloaded, verified and installed. Keep Techy Clicker open.');
   $('#status-steps').replaceChildren();
   $('#progress-fill').style.width = '0%';
   $('#progress-percent').textContent = '0%';

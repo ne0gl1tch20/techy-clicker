@@ -647,3 +647,56 @@ body[data-season=spring] .seasonal-effects:after{content:"";position:absolute;in
 body[data-season=autumn] .seasonal-effects:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(238,157,79,.06),transparent 70%);animation:autumn-breeze 9s ease-in-out infinite alternate}
 @keyframes autumn-breeze{to{transform:translateX(3%)}}
 @media(prefers-reduced-motion:reduce){.seasonal-firework,.seasonal-effects:after{animation:none!important;opacity:.12!important}}
+
+
+/* Arcade minigames */
+.minigames-screen { padding-bottom: 30px; }
+.mini-reward-note,.mini-result-card { display:flex; flex-direction:column; gap:7px; padding:18px; margin:16px 0; border:1px solid var(--border-color,rgba(120,160,155,.2)); border-radius:18px; background:linear-gradient(135deg,rgba(65,190,166,.12),rgba(65,190,166,.035)); }
+.mini-reward-note b { color:var(--accent,#68d9c5); font-size:14px; }
+.mini-reward-note span,.mini-result-caption { color:var(--muted,#91a4a0); font-size:12px; line-height:1.5; }
+.mini-game-list { display:grid; gap:11px; margin-top:14px; }
+.mini-game-card { display:flex; align-items:center; gap:14px; width:100%; padding:16px; text-align:left; color:inherit; background:var(--card-bg,rgba(255,255,255,.035)); border:1px solid var(--border-color,rgba(120,160,155,.18)); border-radius:17px; cursor:pointer; transition:transform .18s ease,border-color .18s ease,background .18s ease; }
+.mini-game-card:active { transform:scale(.985); border-color:var(--accent,#68d9c5); }
+.mini-game-icon { display:grid; place-items:center; flex:0 0 48px; width:48px; height:48px; border-radius:14px; background:rgba(79,204,180,.12); color:var(--accent,#68d9c5); font-size:25px; }
+.mini-game-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; }
+.mini-game-copy b { font-size:14px; }
+.mini-game-copy small,.mini-game-copy em { color:var(--muted,#91a4a0); font-size:11px; line-height:1.4; font-style:normal; }
+.mini-game-copy em { color:var(--accent,#68d9c5); opacity:.8; }
+.mini-game-arrow { font-size:25px; color:var(--muted,#91a4a0); }
+.mini-hud { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:18px 0 12px; }
+.mini-hud>div { display:flex; flex-direction:column; gap:4px; padding:12px; border:1px solid var(--border-color,rgba(120,160,155,.18)); border-radius:13px; background:var(--card-bg,rgba(255,255,255,.035)); }
+.mini-hud small { color:var(--muted,#91a4a0); font-size:9px; letter-spacing:.12em; }
+.mini-hud strong { font-size:20px; font-variant-numeric:tabular-nums; }
+.mini-arena { min-height:245px; display:flex; flex-direction:column; justify-content:center; gap:16px; padding:18px; border:1px solid var(--border-color,rgba(120,160,155,.2)); border-radius:20px; background:radial-gradient(ellipse at 50% 0%,rgba(74,191,169,.12),transparent 65%),var(--card-bg,rgba(255,255,255,.025)); overflow:hidden; }
+.mini-instruction,.mini-memory-status,.mini-lane-status { text-align:center; color:var(--muted,#91a4a0); font-size:13px; }
+.mini-choice-grid,.mini-memory-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; max-width:340px; width:100%; margin:auto; }
+.mini-tile,.mini-memory-tile { aspect-ratio:1; min-height:58px; border:1px solid rgba(100,210,190,.22); border-radius:13px; color:var(--accent,#68d9c5); background:rgba(73,176,157,.09); font-size:25px; cursor:pointer; transition:background .15s,transform .15s,box-shadow .15s; }
+.mini-tile:active,.mini-memory-tile:active { transform:scale(.94); }
+.mini-tile.is-correct { background:rgba(63,211,156,.3); }
+.mini-tile.is-wrong { background:rgba(245,91,105,.28); }
+.mini-equation { text-align:center; font-size:clamp(30px,8vw,44px); font-weight:750; letter-spacing:.03em; }
+.mini-answer-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.mini-answer,.mini-lane-controls button { min-height:52px; border:1px solid rgba(100,210,190,.25); border-radius:13px; color:inherit; background:rgba(73,176,157,.1); font-size:18px; font-weight:700; cursor:pointer; }
+.mini-reaction-state { min-height:52px; display:grid; place-items:center; text-align:center; font-size:20px; font-weight:700; }
+.mini-reaction-button { min-height:88px; border:1px solid rgba(100,210,190,.35); border-radius:18px; background:rgba(73,176,157,.15); color:var(--accent,#68d9c5); font-size:22px; font-weight:800; letter-spacing:.1em; cursor:pointer; }
+.mini-reaction-button:not(:disabled) { animation:miniSignal .45s ease-in-out infinite alternate; background:rgba(64,210,157,.25); }
+.mini-reaction-button:disabled { opacity:.45; }
+.mini-memory-tile { background:rgba(73,176,157,.08); }
+.mini-memory-tile.is-lit { background:rgba(105,225,203,.65); box-shadow:0 0 22px rgba(105,225,203,.35); }
+.mini-lanes { position:relative; height:170px; margin:0 2px; border:1px solid rgba(100,210,190,.2); border-radius:12px; background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 1px),rgba(100,210,190,.13) calc(20% - 1px) 20%); overflow:hidden; }
+.mini-falling-crystal { position:absolute; left:10%; top:0; transform:translate(-50%,-50%); color:#80e9d5; font-size:25px; filter:drop-shadow(0 0 8px rgba(92,226,202,.8)); }
+.mini-lane-controls { display:grid; grid-template-columns:repeat(5,1fr); gap:7px; }
+.mini-lane-controls button { min-height:45px; font-size:14px; }
+.mini-hint { color:var(--muted,#91a4a0); font-size:12px; text-align:center; line-height:1.5; }
+.mini-quit { align-self:center; margin:14px auto 0; }
+.mini-result-card { align-items:center; text-align:center; padding:30px 18px; }
+.mini-result-gem { color:#7de5d0; font-size:35px; animation:miniGemFloat 1.5s ease-in-out infinite alternate; }
+.mini-result-card small { color:var(--muted,#91a4a0); font-size:10px; letter-spacing:.16em; }
+.mini-result-card strong { color:var(--accent,#68d9c5); font-size:52px; line-height:1.1; }
+.mini-result-card p { margin:0; color:var(--muted,#91a4a0); font-size:12px; }
+.mini-again { width:100%; min-height:50px; }
+.source-code-link { text-decoration:none; }
+.source-code-link:hover { border-color:var(--accent,#68d9c5); }
+@keyframes miniSignal { from{transform:scale(1)} to{transform:scale(1.025)} }
+@keyframes miniGemFloat { from{transform:translateY(0) rotate(-7deg)} to{transform:translateY(-7px) rotate(7deg)} }
+@media (prefers-reduced-motion:reduce) { .mini-game-card,.mini-tile,.mini-memory-tile,.mini-reaction-button,.mini-result-gem { animation:none!important; transition:none!important; } }

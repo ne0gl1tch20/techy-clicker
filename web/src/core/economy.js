@@ -40,6 +40,13 @@ export function getProductionBreakdown(state) {
   return rows.sort((a, b) => b.rate - a.rate);
 }
 
+export function getAchievementProgress(achievement, state) {
+  const raw = typeof achievement?.progress === 'function' ? achievement.progress(state) : { current: 0, target: 1 };
+  const target = Math.max(1, Number(raw?.target) || 1);
+  const current = Math.max(0, Number(raw?.current) || 0);
+  return { current: Math.min(current, target), target, ratio: Math.min(1, current / target) };
+}
+
 export function evaluateAchievements(state, now = Date.now()) {
   state.achievements ||= [];
   state.achievementStates ||= {};

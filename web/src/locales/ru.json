@@ -104,5 +104,20 @@
   "EXPORT LOGS": "ЭКСПОРТ ЖУРНАЛА",
   "DOWNLOAD NOT COMPLETED": "ЗАГРУЗКА НЕ ЗАВЕРШЕНА",
   "RETRY": "ПОВТОРИТЬ",
-  "Calculating…": "Вычисление…"
+  "Calculating…": "Вычисление…",
+  "FIRST-TIME SETUP": "ПЕРВОНАЧАЛЬНАЯ НАСТРОЙКА",
+  "Choose your profile": "Выберите профиль",
+  "Create your player identity. You can manage save slots separately in the next step.": "Создайте профиль игрока. На следующем шаге вы сможете отдельно управлять слотами сохранения.",
+  "DISPLAY NAME": "ИМЯ ДЛЯ ОТОБРАЖЕНИЯ",
+  "Your account ID is generated locally and stays on this device.": "ID аккаунта создаётся локально и хранится только на этом устройстве.",
+  "CONTINUE TO SAVE SLOTS": "ПЕРЕЙТИ К СЛОТАМ СОХРАНЕНИЯ",
+  "Choose a save slot": "Выберите слот сохранения",
+  "Create a new slot to begin. You can make as many save slots as you need.": "Создайте новый слот, чтобы начать. Вы можете создать столько слотов, сколько нужно.",
+  "No save slots yet": "Слотов сохранения пока нет",
+  "Create your first save slot to continue.": "Создайте первый слот сохранения, чтобы продолжить.",
+  "IMPORT TO SELECTED": "ИМПОРТИРОВАТЬ В ВЫБРАННЫЙ",
+  "Ready to play?": "Готовы играть?",
+  "Your player profile and save slot are ready. Start your Techy Clicker session.": "Профиль игрока и слот сохранения готовы. Начните игру в Techy Clicker.",
+  "BACK TO SAVE SLOTS": "НАЗАД К СЛОТАМ СОХРАНЕНИЯ",
+  "START!!!": "НАЧАТЬ!!!"
 }

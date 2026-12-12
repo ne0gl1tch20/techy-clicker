@@ -57,6 +57,12 @@ test('localization supports regional locale tags, dynamic text updates and Arabi
   assert.match(i18n, /renderedText/);
   assert.match(i18n, /translateTree\(node\)/);
   assert.match(i18n, /document\.documentElement\.dir/);
+  assert.match(i18n, /aria-description/);
+  assert.match(i18n, /aria-valuetext/);
+  assert.match(i18n, /nativeDialogsPatched/);
+  assert.match(i18n, /window\.alert = message => nativeAlert/);
+  assert.match(i18n, /window\.confirm = message => nativeConfirm/);
+  assert.match(i18n, /window\.prompt = \(message, value = ''\)/);
   assert.match(i18n, /locale_code/);
   assert.match(i18n, /locale_native_name/);
 });
@@ -77,7 +83,6 @@ test('bootstrap is connected to the shared JSON localization system and all loca
     assert.ok(Object.hasOwn(english, phrase), 'English dictionary missing bootstrap phrase: ' + phrase);
   }
   const bootstrapKeys = ["FIRST-TIME SETUP","Choose your profile","Create your player identity. You can manage save slots separately in the next step.","DISPLAY NAME","Your account ID is generated locally and stays on this device.","CONTINUE TO SAVE SLOTS","Choose a save slot","Create a new slot to begin. You can make as many save slots as you need.","No save slots yet","Create your first save slot to continue.","IMPORT TO SELECTED","Ready to play?","Your player profile and save slot are ready. Start your Techy Clicker session.","BACK TO SAVE SLOTS","START!!!","GAME LAUNCHER","FIRST-TIME DOWNLOAD","Get your game ready","The launcher is small. The full game is downloaded now, then you can create your player profile and choose a save slot inside the game.","ESTIMATED DOWNLOAD","Checking the latest game bundle","CHECKING DOWNLOAD","Connecting to the resource server…","GAME INSTALLATION","Preparing your game","Keep the app open while the game is downloaded and verified.","Waiting to start","DOWNLOADED","TOTAL","SPEED","LIVE BOOT LOGS","COPY LOGS","EXPORT LOGS","DOWNLOAD NOT COMPLETED","RETRY","Calculating…"];
-  const unusedBootstrapKeys = ["GAME LAUNCHER","FIRST-TIME DOWNLOAD","Get your game ready","The launcher is small. The full game is downloaded now, then you can create your player profile and choose a save slot inside the game.","ESTIMATED DOWNLOAD","Checking the latest game bundle","CHECKING DOWNLOAD","Connecting to the resource server…","GAME INSTALLATION","Preparing your game","Keep the app open while the game is downloaded and verified.","Waiting to start","DOWNLOADED","TOTAL","SPEED","LIVE BOOT LOGS","COPY LOGS","EXPORT LOGS","DOWNLOAD NOT COMPLETED","RETRY"];
   const mainUiKeys = ["TECH POINTS","TAP TO GENERATE","PER TAP","ALL-TIME","TOTAL TAPS","Quick access","Build your network","Grow production, then reset for Cores and permanent upgrades.","Gem store","Tech Point generators","Your Team","Manage your game and preferences."];
   for (const file of localeFiles) {
     const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));

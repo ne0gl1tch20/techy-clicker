@@ -13,6 +13,7 @@ import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCo
 import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames } from './core/minigames.js';
 import { parseMarkdown } from './core/markdown.js';
+import { getLanguages, initI18n, setLanguage } from './core/i18n.js';
 import CHANGELOG from './content/CHANGELOG.md?raw';
 import './styles.css';
 
@@ -1174,6 +1175,17 @@ async function deleteDownloadedResources() {
 
 function setupSettings() {
   setupProfileEditor();
+  const languageSelect = $('#language-select');
+  if (languageSelect) {
+    languageSelect.innerHTML = '<option value="auto">Automatic (device language)</option>' +
+      getLanguages().map(({ code, name }) => '<option value="' + code + '">' + name + '</option>').join('');
+    languageSelect.value = settings.language || 'auto';
+    languageSelect.addEventListener('change', async () => {
+      settings.language = languageSelect.value;
+      setLanguage(settings.language);
+      await saveSettings(settings);
+    });
+  }
   $('#delete-game-resources')?.addEventListener('click', deleteDownloadedResources);
   document.documentElement.classList.toggle('amoled-mode', !!settings.amoled);
   for(const [key,id] of [['reducedMotion','reduced-motion'],['particles','particles'],['haptics','haptics'],['compact','compact'],['amoled','amoled']]){
@@ -1323,6 +1335,7 @@ async function boot() {
   applySeasonalExperience();
   mountIcons();
   settings = await loadSettings();
+  initI18n(settings.language || 'auto');
   state = await loadSave();
   state.version = 4;
 

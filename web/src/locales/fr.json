@@ -747,5 +747,15 @@
   "1,600 Gems": "1,600 Gems",
   "Wishes": "Wishes",
   "Total Wishes": "Total Wishes",
-  "Characters collected": "Characters collected"
+  "Characters collected": "Characters collected",
+  "Rotate circuit tiles to connect the source to the target.": "Fais pivoter les tuiles du circuit pour relier la source à la cible.",
+  "Connect every tile in the power path before moves run out.": "Relie toutes les tuiles du circuit avant d'épuiser tes déplacements.",
+  "Route each material to the matching production bin.": "Achemine chaque matériau vers le bac de production correspondant.",
+  "Read the incoming material and choose the matching lane.": "Observe le matériau entrant et choisis la voie correspondante.",
+  "Repeat the signal pattern, including its rule changes.": "Reproduis la séquence de signaux, y compris ses changements de règles.",
+  "Watch the pattern first. Some stages reverse or skip a marked signal.": "Observe d'abord le motif. Certains niveaux inversent l'ordre ou ignorent un signal marqué.",
+  "Sort data tiles using the active rule.": "Trie les tuiles de données selon la règle active.",
+  "Classify each tile correctly. Accuracy matters more than speed.": "Classe correctement chaque tuile. La précision compte plus que la vitesse.",
+  "Collect every energy core and reach the exit.": "Récupère tous les noyaux d'énergie et atteins la sortie.",
+  "Plan a route. You have a limited number of moves.": "Planifie ton trajet. Le nombre de déplacements est limité."
 }

@@ -27,7 +27,32 @@ function normalizeSource(value) {
     .replace(/[\t\n\r ]+/g, ' ')
     .trim();
 }
-function escapeRegExp(value) { return value.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\function dictionary(language = activeLanguage) {'); }
+function matchTemplate(value, source) {
+  const pieces = source.split(/\{([a-zA-Z0-9_]+)\}/g);
+  const names = [];
+  const values = {};
+  let cursor = 0;
+  for (let index = 0; index < pieces.length; index++) {
+    if (index % 2 === 0) {
+      const literal = pieces[index];
+      if (!value.startsWith(literal, cursor)) return null;
+      cursor += literal.length;
+      continue;
+    }
+    const name = pieces[index];
+    names.push(name);
+    const nextLiteral = pieces[index + 1] || '';
+    const end = nextLiteral ? value.indexOf(nextLiteral, cursor) : value.length;
+    if (end < cursor) return null;
+    values[name] = value.slice(cursor, end);
+    cursor = end;
+  }
+  return cursor === value.length ? values : null;
+}
+function templateEntries() {
+  return Object.keys(dictionary('en')).filter(key => /\{[a-zA-Z0-9_]+\}/.test(key));
+}
+function dictionary(language = activeLanguage) {'); }
 function templateEntries() {
   return Object.keys(dictionary('en')).filter(key => /\\{[a-zA-Z0-9_]+\\}/.test(key)).map(source => {
     const names = [];
@@ -55,10 +80,10 @@ export function t(source, values = {}) {
   let templateValues = values;
   if (typeof translated !== 'string') {
     for (const template of templateEntries()) {
-      const match = key.match(template.regex);
+      const match = matchTemplate(key, template);
       if (!match) continue;
-      translated = locale[template.source] ?? english[template.source];
-      templateValues = { ...values, ...Object.fromEntries(template.names.map((name, index) => [name, match[index + 1]])) };
+      translated = locale[template] ?? english[template];
+      templateValues = { ...values, ...match };
       break;
     }
   }

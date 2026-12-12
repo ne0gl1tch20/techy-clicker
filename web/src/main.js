@@ -12,6 +12,8 @@ import { EMPLOYEES, normalizeTeamState, getTeamBonuses, hireEmployee, expandTeam
 import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames } from './core/minigames.js';
+import { parseMarkdown } from './core/markdown.js';
+import CHANGELOG from './content/CHANGELOG.md?raw';
 import './styles.css';
 
 const $ = selector => document.querySelector(selector);
@@ -313,6 +315,12 @@ function bindActions() {
     if (event.target.closest('#daily-claim')) { claimDailyReward(event.target.closest('#daily-claim')); return; }
   });
 }
+function renderChangelog() {
+  const target = $('#changelog-content');
+  if (!target || target.dataset.rendered === 'true') return;
+  target.innerHTML = parseMarkdown(CHANGELOG);
+  target.dataset.rendered = 'true';
+}
 function setPage(next, options = {}) {
   const { fromHistory = false, replaceHistory = false } = options;
   if (next === currentPage && !replaceHistory) return;
@@ -336,6 +344,7 @@ function setPage(next, options = {}) {
     minigamesController.destroy(); minigamesController = null;
   }
   if (next === 'events') renderEventsPage();
+  if (next === 'changelog') renderChangelog();
   if (next === 'team') renderTeam();
   if (next === 'developer' && !$('#developer-menu')?.classList.contains('hidden')) {
     renderDeveloperLogs();
@@ -343,9 +352,9 @@ function setPage(next, options = {}) {
   }
   const targetScreen = $('.'+next+'-screen');
   if (!targetScreen) { console.warn('Unknown game screen:', next); return; }
-  document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.profile-screen,.minigames-screen').forEach(node=>node.classList.add('hidden'));
+  document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node=>node.classList.add('hidden'));
   targetScreen.classList.remove('hidden');
-  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses','stats','events','profile','slots','music','developer','minigames'].includes(next)?'more':next)));
+  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses','stats','events','profile','slots','music','developer','minigames','changelog'].includes(next)?'more':next)));
   $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
   // Recalculate Pixi only after Home is visible. Hidden screens report a 0x0 stage.
   if (next === 'home') requestAnimationFrame(() => {

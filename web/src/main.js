@@ -18,6 +18,7 @@ import { parseMarkdown } from './core/markdown.js';
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp } from './core/progression.js';
 import { CHARACTERS, STARTER_CHARACTER_IDS, WISH_COST, WISH_TEN_COST, WISH_RATES, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection } from './core/wishes.js';
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
+import { createAnimationLab } from './core/animation-lab.js';
 import CHANGELOG from './content/CHANGELOG.md?raw';
 import './styles.css';
 
@@ -855,7 +856,7 @@ function runDevCommand(raw) {
   const report = message => { if(output) output.textContent = message; };
   if (!name) { report('Type a command. Try help.'); return; }
   if (name === 'help') {
-    report('Commands: money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · gems · daily · daily reset · help');
+    report('Commands: money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · gems · daily · daily reset · testanimation · help');
     return;
   }
   if (name === 'addsr') {
@@ -871,7 +872,7 @@ function runDevCommand(raw) {
     if(result.rankUps.length) toast('Save Rank increased to SR '+state.saveRank.rank);
     return;
   }
-  if (name === 'gems') {
+  if (name === 'testanimation') {\n    if (args.length) { report('Usage: testanimation'); return; }\n    document.querySelector('.animation-lab-backdrop')?.remove();\n    document.body.append(createAnimationLab({ reducedMotion: Boolean(settings?.reducedMotion) }));\n    report('Animation catalogue opened. Previews do not change save data or grant rewards.');\n    return;\n  }\n  if (name === 'gems') {
     if(args.length){report('Usage: gems');return;}
     report('Gem balance: '+format(state.gems||0)+'.');
     return;

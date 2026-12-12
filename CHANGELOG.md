@@ -5,6 +5,8 @@
 ## 0.3.0 · Team, seasons and expanded progression
 
 ### Localization and bootstrap consistency
+- Added an isolated production build for the download-only bootstrap and included it at `/bootstrap/` in the published Web Play site without overwriting the main game's build output.
+- Added CI coverage for the bootstrap build and deployment packaging so its HTML, shared JSON locale packs and assets are checked with the main resource release.
 - Added 20 translated bootstrap interface phrases to all 23 JSON locale packs, including first-download guidance, download status, progress labels and retry actions.
 - Connected the download-only bootstrap to the same JSON localization runtime and device-language detection used by the main game; added regression checks for static bootstrap copy and locale-pack coverage.
 - Completed Vietnamese locale metadata (`vi-VN`, `Vietnamese`, `Tiếng Việt`) and its localized test sentence so locale validation covers all 23 packs.

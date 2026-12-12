@@ -122,7 +122,7 @@ export function buyGenerator(state, index) {
 export function buyTapUpgrade(state) {
   if (state.points < state.upgradeCost) return false;
   state.points -= state.upgradeCost; state.upgradeLevel += 1; state.perClick *= 2;
-  state.upgradeCost = Math.floor(state.upgradeCost * 2.35); return true;
+  state.upgradeCost = Math.floor(state.upgradeCost * 2.35); awardSaveRankExp(state, 'tapUpgrade', { amount: 2 }); return true;
 }
 export function gemShopCost(item, level = 0) {
   if (!item || !Array.isArray(item.costs)) return Infinity;

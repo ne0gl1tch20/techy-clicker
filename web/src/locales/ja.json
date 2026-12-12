@@ -103,5 +103,6 @@
   "COPY LOGS": "ログをコピー",
   "EXPORT LOGS": "ログをエクスポート",
   "DOWNLOAD NOT COMPLETED": "ダウンロード未完了",
-  "RETRY": "再試行"
+  "RETRY": "再試行",
+  "Calculating…": "計算中…"
 }

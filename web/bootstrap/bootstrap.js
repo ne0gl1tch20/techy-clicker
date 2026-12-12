@@ -1,4 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { initI18n } from '../src/core/i18n.js';
+
+initI18n('auto');
 
 const BundleUpdater = registerPlugin('BundleUpdater');
 const $ = selector => document.querySelector(selector);

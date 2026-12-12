@@ -1,85 +1,109 @@
 # Techy Clicker changelog
 
-**Project history:** December 6–12, 2026  
-**Reviewed:** 545 commits, from the initial commit through the current `main` revision. Repeated implementation, test and fix commits are consolidated below. Rust-only implementation work is intentionally excluded.
+This changelog covers the Capacitor + PixiJS game from its web-engine foundation onward. The earlier Rust/Lua implementation and its build history are intentionally excluded. Related implementation commits, tests and follow-up fixes are grouped by feature so the player-facing changes are readable.
 
-## 0.3.0 · Major web game update
+## 0.3.0 · Team, seasons and expanded progression
 
-### Core gameplay and economy
-- Built the technology-themed incremental game around Tech Points (TP), manual tapping and passive production.
-- Added six production generators, escalating purchase costs, tap-strength upgrades, prestige resets and permanent Core progression.
-- Added offline progress, fractional idle production, automatic saving and persistent local game state.
-- Added compact number formatting from K through Vgn and corrected fractional production-rate display.
-- Added a production breakdown that shows the actual sources of TP generation, including employee and Gem bonuses.
-- Set the Auto Tapper base production to **1 TP per second**.
+### Company and team progression
+- Added a persistent employee system with six recruitable specialists, individual roles and perks.
+- Added employee promotion and levels, expandable hiring capacity up to eight slots, and team bonuses that feed into production.
+- Team members, levels and unlocked hiring slots persist through Prestige and save migrations.
+- Added employee roster cards, candidate hiring controls, team capacity and team-power summaries.
+- Added a live production breakdown that attributes Tech Point generation to generators and team automation.
 
-### Gems and rewards
-- Added Gems as a persistent second currency with a wallet visible throughout the game.
-- Added a seven-day daily Gem reward streak and a reward calendar.
-- Added the Gem Store with permanent tap, income and discount upgrades.
-- Added animated Gem collection and wallet feedback.
-- Added five arcade minigames: **Gem Rush**, **Number Sprint**, **Reaction Strike**, **Memory Grid** and **Crystal Breaker**.
-- Minigame rewards scale with active playtime and score, are granted once per completed session and are capped at 25 Gems per run.
+### Seasonal events
+- Added a dedicated Events page, seasonal event configuration and developer controls.
+- Added six distinct seasonal themes with unique visual treatments, stage glows and ambient effects.
+- Added seasonal passive-production bonuses and visible bonus details.
+- Added beta-testing milestones with claim-once Gem rewards.
+- Added reduced-motion support, mobile-GPU optimizations and background-tab pausing for seasonal effects.
+- Improved event navigation, settings migration and event-state refresh behavior.
 
-### Team progression
-- Added a persistent employee roster with recruitment, promotion levels and individual perks.
-- Added hiring-capacity expansion and save normalization for unlocked slots.
-- Added team bonuses to tapping and production, with employee contributions shown in the production breakdown.
-- Team progression survives prestige resets.
+### Economy and interface
+- Expanded progression with generator quick access on Home, compact generator cards and production summaries.
+- Added animated value changes, purchase feedback, tap feedback and a persistent animated Gems wallet.
+- Added a Gem Store with permanent upgrades and saved upgrade levels.
+- Added a seven-day daily Gems reward schedule and reward presentation.
+- Added compact number formatting for very large Tech Point balances, including suffixes through Vgn, plus accurate fractional production-rate display.
+- Set Auto Tapper base production to **1 Tech Point per second** and corrected related economy tests.
+- Added a true-black AMOLED appearance option and persisted its preference.
+- Added dedicated Tech Point artwork, original SVG game artwork and generated PNG artwork for game resources.
+- Refined More menu ordering, icons, mobile layouts and seasonal visual performance.
 
-### Events and seasonal systems
-- Added the Events screen, calendar-based seasonal themes and developer event controls.
-- Added seasonal stage lighting, orbit effects, particles and themed visual treatments.
-- Added seasonal passive-production bonuses and a Beta Testing reward track.
-- Made seasonal effects default on, respect the reduced-motion preference and pause while the app is backgrounded.
-- Reduced particle rendering cost for mobile devices.
+## 0.2.x · Launcher, saves, music and live updates
 
-### Player identity, saves and music
-- Added a three-step first-launch flow: create a profile, choose a save slot and start playing.
-- Added editable player names, bios, avatars, banners and profile pictures.
-- Added multiple isolated save slots, slot switching, duplication, import/export and recoverable backups.
-- Added Base64 text save import and export.
-- Added a background Music Studio with local audio import, embedded MP3 metadata, playlists, seeking, repeat, shuffle and mixer controls.
-- Added native audio focus handling and background playback preferences.
+### First-launch experience and resource delivery
+- Introduced a small bootstrap-only Android launcher, separate from the downloaded game engine.
+- Added a guided first-launch flow for player profile, save-slot selection and final start confirmation.
+- Added explicit resource-download confirmation, live progress, download speed and clearer connection, retry and failure states.
+- Added resource verification and startup handoff so the game starts after the selected profile and save slot are ready.
+- Kept startup responsive when optional services, profile restoration or update checks are slow or unavailable.
+- Added timeout and retry handling for stalled OTA manifest and bundle downloads.
+- Added automatic update checks on launch, app resume, focus and network reconnection.
+- Added versioned Web Play caching and GitHub Pages publishing for browser builds.
+- Added checksum-verified Android web-bundle updates, activation/reload handling and rollback-aware updater state.
+- Kept native plugin, permission and Android code changes on the APK-build path while HTML, CSS and JavaScript game changes can ship as web resources.
+- Added app/resource update controls and version reporting in About.
 
-### Interface and presentation
-- Built a responsive, touch-first interface for mobile and desktop-sized screens.
-- Added Home quick-access generator cards and a reorganized More hub.
-- Added original generator artwork in SVG and PNG formats, plus a PixiJS processor stage.
-- Added animated TP counters, floating tap rewards, purchase feedback, Gem-flight effects and seasonal animations.
-- Added AMOLED mode, compact numbers, haptics, particles and reduced-motion settings.
-- Improved safe-area handling, scrolling, screen transitions, button feedback and small-screen layouts.
+### Player identity and save management
+- Added persistent player profiles with editable display names, bios, avatars and profile pictures.
+- Added save-slot creation, selection, switching, deletion, backup and restore.
+- Added isolated IndexedDB save slots with migration from legacy save data and active-slot restoration.
+- Added atomic save backups and safer local save persistence.
+- Added native Android confirmation dialogs for destructive reset actions.
+- Added a downloaded-resource cleanup action that removes downloaded game bundles while preserving player saves and launcher data, resets the app to the bootstrap path and closes the Android app.
+- Added Android Back navigation between in-game screens and an exit confirmation on Home.
 
-### Android app and resource delivery
-- Established the Capacitor Android app runtime with PixiJS as the web game renderer.
-- Added a lightweight bootstrap screen that checks, downloads and installs the game bundle before launch.
-- Added checksum-verified resource bundles, manifest size metadata, download progress, retry states and bounded update checks.
-- Added automatic resource update checks on launch and app resume, plus WebView reload after bundle activation.
-- Added native profile persistence and native audio integration.
-- Added Android back navigation between game screens and an exit confirmation on Home.
-- Added a resource-cleanup action that removes downloaded game bundles while preserving save slots, profile and settings, then closes the app and routes the next launch through bootstrap.
+### Background Music Studio
+- Added a local music library with imported tracks, metadata display and named playlists.
+- Added playlist selection, track seeking, playback controls, mixer sliders and volume settings.
+- Added embedded audio-tag parsing, repeat-aware shuffle queues and reuse of library tracks across playlists.
+- Added Android audio-share intents and import into private app storage.
+- Added background playback, Android audio-focus handling, pause/resume recovery and interruption-race handling.
+- Improved missing-control handling, corrupt-file behavior, metadata reads and audio event wiring.
 
-### Developer tools and release pipeline
-- Added a debug-only developer menu with build metadata, runtime logs, OTA diagnostics, a command line and a JSON save editor.
-- Added debug commands for testing TP, Gems and daily rewards.
-- Added build number, commit SHA, build channel and build-date metadata to Android and Web Play artifacts.
-- Added GitHub Actions workflows for Android debug APKs, the one-time release APK and GitHub Pages Web Play publishing.
-- Added APK artifact cleanup so older generated APKs do not clutter the latest workflow release.
-- Added CI dependency caching, workflow scoping and non-emulator web-engine validation.
+### Developer and app tooling
+- Added a developer menu with runtime diagnostics, logs, command controls and a raw JSON save editor.
+- Added build metadata to Web Play resources and Android APKs, including app version, build number, channel, build ID, commit SHA and build timestamp.
+- Added persistent debug APK signing so subsequent debug builds can install as updates.
+- Split Android debug APK builds from one-time release builds and made the debug workflow manual-only.
+- Added workflow caching, build validation, packaging checks and cleanup of older APKs created by the workflow while preserving externally uploaded release assets.
+- Added About and source-license screens, including a direct link to the project source.
+- Added mobile safe-area, touch interaction, responsive layout and reduced-motion improvements.
 
-### Reliability and regression coverage
-- Added automated tests for the economy, daily rewards, teams, events, launcher/bootstrap flow, audio studio and native updater registration.
-- Hardened startup so optional graphics, storage, audio and update services cannot block core game controls.
-- Fixed updater timeouts, resource cleanup edge cases, save migration, navigation regressions, number overflow and mobile rendering issues.
-- Added regression checks for Android back behavior, resource deletion and save preservation, build metadata, menu navigation and arcade interactions.
+## Core game foundation
 
-## Project foundation
+### Incremental gameplay
+- Built the current mobile-first incremental game on Capacitor and PixiJS for Android and browser play.
+- Added manual tapping, Tech Points, six generator tiers, idle production and offline progress.
+- Added tap-strength upgrades, Prestige, Cores and permanent Core upgrades.
+- Added achievements, lifetime statistics, production-rate tracking and local autosave.
+- Added an animated PixiJS processor stage, generator artwork, tap feedback and responsive game navigation.
+- Added optional Android haptics and configurable sound, visual effects and reduced-motion behavior.
+- Added an offline-first local data model backed by IndexedDB.
 
-- Started as an incremental-game experiment, then moved the active game to a web-first Capacitor + PixiJS architecture.
-- Kept the game offline-first: saves and imported music are local, while the Android bootstrap can fetch verified game resources.
-- Added project documentation for resource updates, asset hosting, save slots, music and the 0.3.0 update.
-- Added an About page with third-party license information and a direct GitHub source-code link.
+### Build, delivery and quality
+- Added Web Play build, test and GitHub Pages publishing workflows.
+- Added Capacitor Android debug APK build automation and a separate release workflow.
+- Added automated economy, launcher, save, team, event, music and native-updater regression tests.
+- Added non-emulator checks for Android updater registration, APK metadata and bootstrap-only packaging.
+- Added asset hosting and resource-pack documentation, plus the app's runtime and build-tool license references.
 
-## Scope note
+## Version and build identity
 
-This changelog describes the active web game, Android/Capacitor app, shared resources, tests and release tooling. Rust-only source changes and the archived legacy Rust implementation are not included.
+These identifiers describe different things and must never be substituted for one another:
+
+| Identifier | Meaning | Rule |
+| --- | --- | --- |
+| **App version** | Public product release, such as 0.3.0 | Semantic Versioning. Patch for fixes, minor for backward-compatible features, major for breaking changes. Stored in web/package.json. |
+| **Build number** | A single CI build sequence number | Use the GitHub Actions run_number. It increases independently of the app version and is never appended to the version string. |
+| **Commit SHA** | Exact source revision used to build | Store the full 40-character github.sha. It is immutable and identifies the source, not the build. |
+| **Build ID** | Human-readable unique build label | Combine channel, build number and short SHA, for example web-123-a1b2c3d or android-124-a1b2c3d. |
+| **Resource version** | Version of the downloadable HTML/CSS/JS game bundle | Track independently from the installed Android APK version. |
+
+A release changes the app version only when the product release changes. Every CI run gets its own build number and commit SHA, even when the app version stays the same. A Web Play update does not imply that a new Android APK was built.
+
+## Source history
+
+- [Complete commit history on main](https://github.com/ne0gl1tch20/techy-clicker/commits/main)
+- [Capacitor + PixiJS foundation commit](https://github.com/ne0gl1tch20/techy-clicker/commit/483e088330)

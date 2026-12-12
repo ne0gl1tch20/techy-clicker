@@ -104,5 +104,20 @@
   "EXPORT LOGS": "로그 내보내기",
   "DOWNLOAD NOT COMPLETED": "다운로드 미완료",
   "RETRY": "다시 시도",
-  "Calculating…": "계산 중…"
+  "Calculating…": "계산 중…",
+  "FIRST-TIME SETUP": "최초 설정",
+  "Choose your profile": "프로필 선택",
+  "Create your player identity. You can manage save slots separately in the next step.": "플레이어 정보를 만드세요. 다음 단계에서 저장 슬롯을 별도로 관리할 수 있습니다.",
+  "DISPLAY NAME": "표시 이름",
+  "Your account ID is generated locally and stays on this device.": "계정 ID는 이 기기에서 로컬로 생성되며 이 기기에만 저장됩니다.",
+  "CONTINUE TO SAVE SLOTS": "저장 슬롯으로 계속",
+  "Choose a save slot": "저장 슬롯 선택",
+  "Create a new slot to begin. You can make as many save slots as you need.": "새 슬롯을 만들어 시작하세요. 필요한 만큼 저장 슬롯을 만들 수 있습니다.",
+  "No save slots yet": "저장 슬롯이 없습니다",
+  "Create your first save slot to continue.": "계속하려면 첫 저장 슬롯을 만드세요.",
+  "IMPORT TO SELECTED": "선택한 슬롯으로 가져오기",
+  "Ready to play?": "플레이할 준비가 되었나요?",
+  "Your player profile and save slot are ready. Start your Techy Clicker session.": "플레이어 프로필과 저장 슬롯이 준비되었습니다. Techy Clicker를 시작하세요.",
+  "BACK TO SAVE SLOTS": "저장 슬롯으로 돌아가기",
+  "START!!!": "시작!!!"
 }

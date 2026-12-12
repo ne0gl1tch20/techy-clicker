@@ -523,11 +523,12 @@ let activeSaveRankReveal = false;
 function enqueueSaveRankReveals(currentRank) {
   const rank = Math.max(1, Math.floor(Number(currentRank) || 1));
   if (lastObservedSaveRank === null) lastObservedSaveRank = rank;
-  const queued = buildSaveRankRevealQueue(state.pendingSaveRankReveals, lastObservedSaveRank, rank);
-  if (queued.length !== normalizePendingSaveRankReveals(state.pendingSaveRankReveals).length) {
-    state.pendingSaveRankReveals = queued;
+  if (rank > lastObservedSaveRank) {
+    state.pendingSaveRankReveals = buildSaveRankRevealQueue(state.pendingSaveRankReveals, lastObservedSaveRank, rank);
     lastObservedSaveRank = rank;
     void persist();
+  } else {
+    state.pendingSaveRankReveals = normalizePendingSaveRankReveals(state.pendingSaveRankReveals);
   }
   showNextSaveRankReveal();
 }

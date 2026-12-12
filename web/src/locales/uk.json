@@ -104,5 +104,20 @@
   "EXPORT LOGS": "ЕКСПОРТУВАТИ ЖУРНАЛ",
   "DOWNLOAD NOT COMPLETED": "ЗАВАНТАЖЕННЯ НЕ ЗАВЕРШЕНО",
   "RETRY": "ПОВТОРИТИ",
-  "Calculating…": "Обчислення…"
+  "Calculating…": "Обчислення…",
+  "FIRST-TIME SETUP": "ПЕРШЕ НАЛАШТУВАННЯ",
+  "Choose your profile": "Виберіть профіль",
+  "Create your player identity. You can manage save slots separately in the next step.": "Створіть особистість гравця. На наступному кроці ви зможете окремо керувати слотами збереження.",
+  "DISPLAY NAME": "ІМ’Я ДЛЯ ВІДОБРАЖЕННЯ",
+  "Your account ID is generated locally and stays on this device.": "Ідентифікатор облікового запису створюється локально та зберігається на цьому пристрої.",
+  "CONTINUE TO SAVE SLOTS": "ПЕРЕЙТИ ДО СЛОТІВ ЗБЕРЕЖЕННЯ",
+  "Choose a save slot": "Виберіть слот збереження",
+  "Create a new slot to begin. You can make as many save slots as you need.": "Створіть новий слот, щоб почати. Ви можете створити стільки слотів, скільки потрібно.",
+  "No save slots yet": "Слотів збереження ще немає",
+  "Create your first save slot to continue.": "Створіть перший слот збереження, щоб продовжити.",
+  "IMPORT TO SELECTED": "ІМПОРТУВАТИ ДО ВИБРАНОГО",
+  "Ready to play?": "Готові грати?",
+  "Your player profile and save slot are ready. Start your Techy Clicker session.": "Ваш профіль гравця та слот збереження готові. Почніть гру в Techy Clicker.",
+  "BACK TO SAVE SLOTS": "НАЗАД ДО СЛОТІВ ЗБЕРЕЖЕННЯ",
+  "START!!!": "ПОЧАТИ!!!"
 }

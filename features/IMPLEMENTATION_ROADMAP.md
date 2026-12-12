@@ -11,7 +11,8 @@
 - **Batch 0.5:** Capacitor Local Notifications integration and Android permission flow implemented; physical device/emulator validation remains outstanding.
 - **Batch 1:** More navigation, Achievements-card and Events-card attention indicators implemented with persisted state.
 - **Batch 2:** Achievement claims implemented with categories, measurable progress, explicit dual-reward claims and duplicate-claim protection.
-- **Batch 3:** Central Save Rank EXP service, rank thresholds, overflow, action-based EXP awards with daily caps, Prestige EXP and confirmation, addsr, and SR10/SR20 world unlock presentation implemented.\n- **Batch 4 (in progress):** Grouped Statistics dashboard; Wish Shop engine with published rarity rates, 10-pull 4★ guarantee, 50-pull 5★ hard pity, Gem costs, duplicate fragments, character upgrades, one-time 4★ Starter Character Pack, one active character perk, Save Rank EXP awards, Wish achievements and persisted recent results. Web validation is in progress.
+- **Batch 3:** Central Save Rank EXP service, rank thresholds, overflow, action-based EXP awards with daily caps, Prestige EXP and confirmation, addsr, and SR10/SR20 world unlock presentation implemented.
+- **Batch 4 (in progress):** Grouped Statistics dashboard; Wish Shop engine with published rarity rates, 10-pull 4★ guarantee, 50-pull 5★ hard pity, Gem costs, duplicate fragments, character upgrades, one-time 4★ Starter Character Pack, one active character perk, Save Rank EXP awards, Wish achievements and persisted recent results. Web validation is in progress.
 
 Last fully validated web engine and Web Play commit before Batch 4: `4f82ea755574ca483fda950d403a061a32ad088b` (tests, production build and download-only bootstrap all passed). Batch 4 validation is pending. Native Android notification delivery still needs device/emulator validation.
 
@@ -35,7 +36,8 @@ This roadmap turns the approved proposal into reviewable implementation batches.
 - Map save mutation paths, event metadata, navigation rendering and current test coverage.
 - Define a versioned, idempotent save migration for achievement claim states and Save Rank EXP.
 - Keep existing completed achievement IDs recognized. Do not silently grant new rewards during migration or let legacy rewards be claimed twice.
-- Decide which notification state is per-save and which is app-wide before implementing badges.\n- Establish the in-game notification center foundation, including deduplication, delivery caps, quiet hours, snooze/dismiss controls and event content read versions.\n- Keep reminders and engagement nudges optional, truthful and non-coercive.
+- Decide which notification state is per-save and which is app-wide before implementing badges.
+- Establish the in-game notification center foundation, including deduplication, delivery caps, quiet hours, snooze/dismiss controls and event content read versions.\n- Keep reminders and engagement nudges optional, truthful and non-coercive.
 - Add native Android notification delivery as a separate opt-in layer using Capacitor Local Notifications. Handle Android 13+ runtime permission only after explicit player intent, pre-permission explanation, denial/revocation, channel preferences, cold-start notification taps, cancellation, deduplication and inbox fallback.
 - Keep in-game inbox preferences separate from OS notification permission and verify notification behavior on Android devices/emulators.
 - Add focused unit tests for migration and state normalization.

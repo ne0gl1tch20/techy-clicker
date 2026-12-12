@@ -1,0 +1,82 @@
+export const ANIMATION_CATALOG = [
+  { id:'slot-level-up', category:'Progression', title:'Save-slot level-up', description:'A queued level reveal with perk details.', className:'preview-level-up' },
+  { id:'save-rank-up', category:'Progression', title:'Save Rank reveal', description:'Rank badge and progress celebration.', className:'preview-rank-up' },
+  { id:'prestige', category:'Progression', title:'Prestige reset', description:'Reset confirmation and permanent reward reveal.', className:'preview-prestige' },
+  { id:'achievement', category:'Rewards', title:'Achievement unlock', description:'Milestone unlock and claim-ready state.', className:'preview-achievement' },
+  { id:'reward-claim', category:'Rewards', title:'Reward claim', description:'Gem and Save Rank EXP reward feedback.', className:'preview-reward' },
+  { id:'wish-pull', category:'Collection', title:'Wish result', description:'Character rarity and result reveal.', className:'preview-wish' },
+  { id:'character-equip', category:'Collection', title:'Character equip', description:'Active character selection feedback.', className:'preview-equip' },
+  { id:'tap-feedback', category:'Gameplay', title:'Tap feedback', description:'Tap response and floating Tech Points.', className:'preview-tap' },
+  { id:'currency', category:'Gameplay', title:'Currency gain', description:'Wallet receive feedback.', className:'preview-currency' },
+  { id:'purchase', category:'Gameplay', title:'Purchase success', description:'Upgrade and purchase confirmation.', className:'preview-purchase' },
+  { id:'generator', category:'Gameplay', title:'Generator pulse', description:'Production stage activity.', className:'preview-generator' },
+  { id:'screen-transition', category:'Navigation', title:'Screen transition', description:'Page arrival and exit motion.', className:'preview-screen' },
+  { id:'menu-panel', category:'Navigation', title:'Menu panel', description:'Panel open, close and focus behavior.', className:'preview-panel' },
+  { id:'notification', category:'System', title:'Notification arrival', description:'Inbox arrival and unread indicator.', className:'preview-notification' },
+  { id:'loading', category:'System', title:'Loading progress', description:'Determinate and indeterminate progress.', className:'preview-loading' },
+  { id:'minigame-win', category:'Minigames', title:'Minigame success', description:'Round completion and score feedback.', className:'preview-minigame-win' },
+  { id:'minigame-fail', category:'Minigames', title:'Minigame failure', description:'Failure feedback without reward mutation.', className:'preview-minigame-fail' },
+  { id:'event', category:'Events', title:'Seasonal event', description:'Event decoration and reward preview.', className:'preview-event' },
+  { id:'empty-state', category:'States', title:'Empty state', description:'First-use and no-content presentation.', className:'preview-empty' },
+  { id:'error-state', category:'States', title:'Error state', description:'Recoverable error feedback.', className:'preview-error' }
+];
+
+export function getAnimationPreview(id, { reducedMotion = false } = {}) {
+  const item = ANIMATION_CATALOG.find(entry => entry.id === id);
+  if (!item) return null;
+  return { ...item, reducedMotion: Boolean(reducedMotion), durationMs: reducedMotion ? 0 : 720, testOnly: true };
+}
+
+export function createAnimationLab({ reducedMotion = false, onClose = () => {} } = {}) {
+  const overlay = document.createElement('div');
+  overlay.className = 'animation-lab-backdrop';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', 'Animation test catalogue');
+  overlay.innerHTML = `
+    <section class="animation-lab">
+      <header><div><span class="kicker">DEVELOPER PREVIEW</span><h2>Animation catalogue</h2><p>Isolated previews only. No save data, rewards or timers are changed.</p></div><button type="button" class="text-button" data-lab-close aria-label="Close animation catalogue">CLOSE</button></header>
+      <div class="animation-lab-controls"><label>Category <select data-lab-category><option value="all">All categories</option></select></label><label class="animation-lab-motion"><input type="checkbox" data-lab-reduced ${reducedMotion ? 'checked' : ''}> Reduced motion</label><button type="button" class="text-button" data-lab-replay>REPLAY</button></div>
+      <div class="animation-lab-layout"><nav class="animation-lab-list" aria-label="Animation previews"></nav><div class="animation-lab-stage" aria-live="polite"><span class="kicker">PREVIEW STAGE</span><div class="animation-lab-demo" data-lab-demo><strong>Select an animation</strong><small>Choose a preview from the catalogue.</small></div><p data-lab-description></p><small class="animation-lab-safety">Preview mode · gameplay state is untouched</small></div></div>
+    </section>`;
+  const list = overlay.querySelector('.animation-lab-list');
+  const demo = overlay.querySelector('[data-lab-demo]');
+  const description = overlay.querySelector('[data-lab-description]');
+  const category = overlay.querySelector('[data-lab-category]');
+  const categories = [...new Set(ANIMATION_CATALOG.map(item => item.category))];
+  for (const value of categories) { const option=document.createElement('option'); option.value=value; option.textContent=value; category.append(option); }
+  let selected = ANIMATION_CATALOG[0].id;
+  let replayToken = 0;
+  const renderList = () => {
+    list.replaceChildren();
+    for (const item of ANIMATION_CATALOG.filter(entry => category.value === 'all' || entry.category === category.value)) {
+      const button=document.createElement('button'); button.type='button'; button.className='animation-lab-item'+(item.id===selected?' is-selected':''); button.dataset.animationId=item.id;
+      const title=document.createElement('strong'); title.textContent=item.title;
+      const meta=document.createElement('small'); meta.textContent=item.category;
+      button.append(title,meta); list.append(button);
+    }
+  };
+  const preview = () => {
+    const item=getAnimationPreview(selected,{reducedMotion:overlay.querySelector('[data-lab-reduced]').checked});
+    if(!item)return;
+    const token=++replayToken;
+    demo.className='animation-lab-demo '+item.className+(item.reducedMotion?' is-reduced':'');
+    demo.replaceChildren();
+    const symbol=document.createElement('span'); symbol.className='animation-lab-symbol'; symbol.textContent=item.reducedMotion?'■':'✦';
+    const title=document.createElement('strong'); title.textContent=item.title;
+    const note=document.createElement('small'); note.textContent=item.reducedMotion?'Reduced-motion preview':'Preview animation';
+    demo.append(symbol,title,note); description.textContent=item.description;
+    if(!item.reducedMotion){demo.classList.add('is-playing'); demo.addEventListener('animationend',()=>{if(token===replayToken)demo.classList.remove('is-playing')},{once:true});}
+  };
+  const close = () => { replayToken++; overlay.remove(); document.removeEventListener('keydown', onKey); onClose(); };
+  const onKey = event => { if(event.key==='Escape')close(); };
+  category.addEventListener('change',renderList);
+  list.addEventListener('click',event=>{const button=event.target.closest('[data-animation-id]');if(!button)return;selected=button.dataset.animationId;renderList();preview();});
+  overlay.querySelector('[data-lab-replay]').addEventListener('click',preview);
+  overlay.querySelector('[data-lab-reduced]').addEventListener('change',preview);
+  overlay.querySelector('[data-lab-close]').addEventListener('click',close);
+  overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
+  document.addEventListener('keydown',onKey);
+  renderList(); preview();
+  return overlay;
+}

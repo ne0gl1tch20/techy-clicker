@@ -57,7 +57,7 @@
   "Audio playback continues while navigating game screens. Background playback is muted by default when the app is minimized.": "게임 화면을 이동하는 동안에도 오디오가 계속 재생됩니다. 앱을 최소화하면 기본적으로 백그라운드 재생이 음소거됩니다.",
   "AURORA": "오로라",
   "Auto Tapper": "자동 탭 도구",
-  "Automatic (device language)": "자동(기기 언어)",
+  "Automatic (device language)": "기본값",
   "Automatic by calendar": "달력에 따라 자동",
   "Automatic production +8%": "자동 생산량 +8%",
   "Automation": "자동화",

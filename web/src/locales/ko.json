@@ -668,5 +668,19 @@
   "EXP to SR {rank}": "SR {rank}까지 EXP",
   "CANCEL": "취소",
   "SR {rank}": "SR {rank}",
-  "{current} / {target} EXP": "{current} / {target} EXP"
+  "{current} / {target} EXP": "{current} / {target} EXP",
+  "OVERVIEW": "Overview",
+  "CLICKING": "Clicking",
+  "UPGRADES & TEAM": "Upgrades & Team",
+  "Lifetime Tech Points": "Lifetime Tech Points",
+  "Current Gems": "Current Gems",
+  "Current production": "Current production",
+  "Generators owned": "Generators owned",
+  "Total taps": "Total taps",
+  "Employees": "Employees",
+  "Prestiges": "Prestiges",
+  "Achievements completed": "Achievements completed",
+  "Achievements claimed": "Achievements claimed",
+  "Current run": "Current run",
+  "No lifetime Gem total is recorded for this save.": "No lifetime Gem total is recorded for this save."
 }

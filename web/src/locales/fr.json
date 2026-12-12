@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "Le rang de sauvegarde augmente uniquement lorsque le prochain seuil d’EXP est atteint. Le prestige ne définit pas directement le rang.",
   "CONFIRM PRESTIGE": "CONFIRMER LE PRESTIGE",
   "EXP to SR {rank}": "EXP avant SR {rank}",
-  "CANCEL": "ANNULER"
+  "CANCEL": "ANNULER",
+  "SR {rank}": "Rang {rank}",
+  "{current} / {target} EXP": "{current} / {target} EXP"
 }

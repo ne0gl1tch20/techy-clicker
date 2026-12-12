@@ -7,6 +7,7 @@ const GAMES = [
   { id: 'crystal-breaker', name: 'Crystal Breaker', icon: '◇', description: 'Track the falling crystal and catch its lane.', hint: 'The crystal accelerates as your score rises.' },
   ...NEW_ARCADE_GAMES
 ];
+export const ARCADE_GAME_IDS = GAMES.map(game => game.id);
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 const random = max => Math.floor(Math.random() * max);
 const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

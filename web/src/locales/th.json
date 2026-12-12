@@ -104,5 +104,20 @@
   "EXPORT LOGS": "ส่งออกบันทึก",
   "DOWNLOAD NOT COMPLETED": "ดาวน์โหลดไม่เสร็จสมบูรณ์",
   "RETRY": "ลองอีกครั้ง",
-  "Calculating…": "กำลังคำนวณ…"
+  "Calculating…": "กำลังคำนวณ…",
+  "FIRST-TIME SETUP": "ตั้งค่าครั้งแรก",
+  "Choose your profile": "เลือกโปรไฟล์ของคุณ",
+  "Create your player identity. You can manage save slots separately in the next step.": "สร้างตัวตนผู้เล่น คุณสามารถจัดการช่องบันทึกแยกต่างหากได้ในขั้นตอนถัดไป",
+  "DISPLAY NAME": "ชื่อที่แสดง",
+  "Your account ID is generated locally and stays on this device.": "รหัสบัญชีจะสร้างขึ้นในเครื่องและอยู่บนอุปกรณ์นี้เท่านั้น",
+  "CONTINUE TO SAVE SLOTS": "ไปยังช่องบันทึก",
+  "Choose a save slot": "เลือกช่องบันทึก",
+  "Create a new slot to begin. You can make as many save slots as you need.": "สร้างช่องใหม่เพื่อเริ่มเล่น คุณสามารถสร้างช่องบันทึกได้ตามต้องการ",
+  "No save slots yet": "ยังไม่มีช่องบันทึก",
+  "Create your first save slot to continue.": "สร้างช่องบันทึกแรกเพื่อดำเนินการต่อ",
+  "IMPORT TO SELECTED": "นำเข้าไปยังช่องที่เลือก",
+  "Ready to play?": "พร้อมเล่นหรือยัง?",
+  "Your player profile and save slot are ready. Start your Techy Clicker session.": "โปรไฟล์ผู้เล่นและช่องบันทึกพร้อมแล้ว เริ่มเล่น Techy Clicker ได้เลย",
+  "BACK TO SAVE SLOTS": "กลับไปยังช่องบันทึก",
+  "START!!!": "เริ่ม!!!"
 }

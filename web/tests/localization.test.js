@@ -8,17 +8,36 @@ const i18n = await readFile(new URL('../src/core/i18n.js', import.meta.url), 'ut
 const defaults = await readFile(new URL('../src/data/game-data.js', import.meta.url), 'utf8');
 const localeFiles = (await readdir(new URL('../src/locales/', import.meta.url))).filter(name => name.endsWith('.json'));
 const english = JSON.parse(await readFile(new URL('../src/locales/en.json', import.meta.url), 'utf8'));
+const expected = {
+  en:['en-US','English'], fil:['fil-PH','Filipino'], es:['es-ES','Spanish'], fr:['fr-FR','French'],
+  de:['de-DE','German'], 'pt-BR':['pt-BR','Portuguese (Brazil)'], ja:['ja-JP','Japanese'], ko:['ko-KR','Korean'],
+  'zh-CN':['zh-CN','Chinese (Simplified)'], 'zh-TW':['zh-TW','Chinese (Traditional)'], id:['id-ID','Indonesian'],
+  th:['th-TH','Thai'], vi:['vi-VN','Vietnamese'], ru:['ru-RU','Russian'], ar:['ar','Arabic'], hi:['hi-IN','Hindi'],
+  tr:['tr-TR','Turkish'], it:['it-IT','Italian'], nl:['nl-NL','Dutch'], pl:['pl-PL','Polish'],
+  uk:['uk-UA','Ukrainian'], bn:['bn-BD','Bengali'], ms:['ms-MY','Malay']
+};
 
-test('locale packs are valid JSON and English defines the locale metadata and test string', async () => {
+test('all 23 locale packs are valid, complete dictionaries with metadata and localized test strings', async () => {
   assert.equal(localeFiles.length, 23);
   assert.equal(english.locale_code, 'en-US');
   assert.equal(english.locale_language, 'English');
+  assert.equal(english.locale_native_name, 'English');
   assert.equal(english.test, 'This is the test locale.');
-  assert.ok(Object.keys(english).length >= 50);
+  const contentKeys = Object.keys(english).filter(key => !['locale_code','locale_language','locale_native_name','test'].includes(key));
   for (const file of localeFiles) {
+    const code = file.slice(0, -5);
     const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
     assert.ok(locale && typeof locale === 'object' && !Array.isArray(locale), file);
-    for (const key of Object.keys(english).filter(key => !['locale_code','locale_language','locale_native_name','test'].includes(key))) assert.ok(key in locale, file + ': ' + key);
+    assert.deepEqual([locale.locale_code, locale.locale_language], expected[code], file + ': metadata');
+    assert.equal(typeof locale.locale_native_name, 'string', file + ': native name');
+    assert.ok(locale.locale_native_name.trim().length > 0, file + ': native name is empty');
+    assert.equal(typeof locale.test, 'string', file + ': test string');
+    assert.ok(locale.test.trim().length > 0, file + ': test string is empty');
+    for (const key of contentKeys) {
+      assert.ok(Object.hasOwn(locale, key), file + ': missing ' + key);
+      assert.equal(typeof locale[key], 'string', file + ': non-string ' + key);
+      assert.ok(locale[key].trim().length > 0, file + ': empty ' + key);
+    }
   }
 });
 
@@ -38,11 +57,10 @@ test('localization supports regional locale tags, dynamic text updates and Arabi
   assert.match(i18n, /renderedText/);
   assert.match(i18n, /translateTree\(node\)/);
   assert.match(i18n, /document\.documentElement\.dir/);
-  assert.match(i18n, /test/);
+  assert.match(i18n, /locale_code/);
+  assert.match(i18n, /locale_native_name/);
 });
 
 test('all advertised language choices have a matching JSON locale file', () => {
-  const advertised = ['en','fil','es','fr','de','pt-BR','ja','ko','zh-CN','zh-TW','id','th','vi','ru','ar','hi','tr','it','nl','pl','uk','bn','ms'];
-  const available = new Set(localeFiles.map(file => file.replace('.json','')));
-  for (const code of advertised) assert.ok(available.has(code), code);
+  assert.deepEqual(new Set(localeFiles.map(file => file.replace('.json',''))), new Set(Object.keys(expected)));
 });

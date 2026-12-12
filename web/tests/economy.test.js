@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { DEFAULT_SAVE, CORE_UPGRADES, ACHIEVEMENTS } from '../src/data/game-data.js';
 import { buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, click, generatorCost, prestige, recalculateRate, getProductionBreakdown, tick, applyOfflineProgress, evaluateAchievements, claimAchievementReward, getAchievementProgress } from '../src/core/economy.js';
 import { GEM_SHOP_ITEMS } from '../src/data/game-data.js';
+import { CHARACTERS, performWishes, claimStarterCharacter, upgradeCharacter, normalizeCollection, WISH_COST, WISH_TEN_COST } from '../src/core/wishes.js';
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp, normalizeSaveRank } from '../src/core/progression.js';
 const fresh = () => structuredClone(DEFAULT_SAVE);
 
@@ -166,4 +167,53 @@ test('taps and active play award small capped Save Rank EXP increments', () => {
   assert.equal(state.saveRank.dailyAwards.totals.tap, 10);
   for (let i=0;i<5;i++) tick(state, 60);
   assert.equal(state.saveRank.dailyAwards.totals.activeTime, 1);
+});
+
+
+test('Wish x1 and x10 charge the exact Gem cost and return the requested count', () => {
+ const one=fresh();one.gems=500;
+ const result=performWishes(one,1,{rng:()=>0.99});
+ assert.equal(result.ok,true);assert.equal(result.cost,WISH_COST);assert.equal(result.results.length,1);assert.equal(one.gems,340);
+ const ten=fresh();ten.gems=2000;
+ const tenResult=performWishes(ten,10,{rng:()=>0.99});
+ assert.equal(tenResult.ok,true);assert.equal(tenResult.cost,WISH_TEN_COST);assert.equal(tenResult.results.length,10);assert.equal(ten.gems,400);
+ assert.ok(tenResult.results.some(item=>item.character.rarity>=4));
+});
+
+test('Wish pity guarantees a five-star at the configured hard limit', () => {
+ const state=fresh();state.gems=10000;
+ state.collection={...normalizeCollection(),wish:{pity5:49,pity4:0,totalWishes:49}};
+ const result=performWishes(state,1,{rng:()=>0.99});
+ assert.equal(result.results[0].character.rarity,5);assert.equal(state.collection.wish.pity5,0);
+});
+
+test('Wish x10 includes a four-star-or-higher result at the ten-pull boundary', () => {
+ const state=fresh();state.gems=2000;
+ const result=performWishes(state,10,{rng:()=>0.99});
+ assert.equal(result.results[9].character.rarity,4);
+});
+
+test('duplicate characters convert to rarity-based fragments and upgrades consume fragments', () => {
+ const state=fresh();state.gems=1000;
+ state.collection={...normalizeCollection(),characters:{bitling:{copies:1,level:0,fragments:45}}};
+ const result=performWishes(state,1,{rng:()=>0.99});
+ assert.equal(result.results[0].duplicate,true);
+ assert.equal(result.results[0].fragments,5);
+ assert.equal(state.collection.characters.bitling.fragments,50);
+ const upgrade=upgradeCharacter(state,'bitling');
+ assert.equal(upgrade.ok,true);assert.equal(state.collection.characters.bitling.level,1);assert.equal(state.collection.characters.bitling.fragments,0);
+});
+
+test('Starter Character Pack is one-time and only grants a valid starter selection', () => {
+ const state=fresh();
+ assert.equal(claimStarterCharacter(state,'astra').ok,false);
+ assert.equal(claimStarterCharacter(state,'nova').ok,true);
+ assert.equal(state.collection.activeCharacterId,'nova');
+ assert.equal(claimStarterCharacter(state,'echo').reason,'already-claimed');
+});
+
+test('collection normalization rejects unknown characters and invalid active selections', () => {
+ const normalized=normalizeCollection({characters:{unknown:{copies:100},nova:{copies:2,level:99,fragments:-1}},activeCharacterId:'unknown',wish:{pity5:100,pity4:-3,totalWishes:8}});
+ assert.deepEqual(normalized.characters,{nova:{copies:2,level:10,fragments:0}});
+ assert.equal(normalized.activeCharacterId,null);assert.equal(normalized.wish.pity5,49);assert.equal(normalized.wish.pity4,0);
 });

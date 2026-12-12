@@ -79,5 +79,9 @@
   "Polish": "Polish",
   "Ukrainian": "Ukrainian",
   "Bengali": "Bengali",
-  "Malay": "Malay"
+  "Malay": "Malay",
+  "locale_code": "vi-VN",
+  "locale_language": "Vietnamese",
+  "locale_native_name": "Tiếng Việt",
+  "test": "Đây là ngôn ngữ thử nghiệm."
 }

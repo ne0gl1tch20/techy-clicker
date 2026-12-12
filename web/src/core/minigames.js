@@ -10,6 +10,9 @@ const random = max => Math.floor(Math.random() * max);
 const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 export function mountMinigames(root, { onReward, reducedMotion = false } = {}) {
+  const previousRoot = root;
+  root = previousRoot.cloneNode(false);
+  previousRoot.replaceWith(root);
   let game = null, timer = null, animation = null, roundTimer = null;
   const clearTimers = () => { clearInterval(timer); clearInterval(animation); clearTimeout(roundTimer); timer = animation = roundTimer = null; };
   const menu = () => {

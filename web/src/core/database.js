@@ -129,6 +129,10 @@ export async function loadSave() {
   merged.version = DEFAULT_SAVE.version;
   merged.generatorCounts = Array.from({ length: GENERATORS_COUNT }, (_, i) => Math.max(0, Number(merged.generatorCounts?.[i]) || 0));
   merged.achievements = Array.isArray(merged.achievements) ? merged.achievements : [];
+  merged.team = merged.team && typeof merged.team === 'object' ? merged.team : { slots: 2, employees: [], levels: {} };
+  merged.team.employees = Array.isArray(merged.team.employees) ? merged.team.employees : [];
+  merged.team.levels = merged.team.levels && typeof merged.team.levels === 'object' ? merged.team.levels : {};
+  merged.team.slots = Math.max(2, Math.min(8, Math.floor(Number(merged.team.slots) || 2), Math.max(2, merged.team.employees.length)));
   merged.permanentClickLevel = Math.max(0, Number(merged.permanentClickLevel) || 0);
   merged.permanentIncomeLevel = Math.max(0, Number(merged.permanentIncomeLevel) || 0);
   merged.permanentDiscountLevel = Math.max(0, Number(merged.permanentDiscountLevel) || 0);

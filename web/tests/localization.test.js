@@ -39,7 +39,7 @@ test('localization supports device-language detection, dynamic screens and right
 });
 
 test('all advertised language choices have a matching JSON locale file', () => {
-  const advertised = [...i18n.matchAll(/\b(?:'pt-BR'|'zh-CN'|'zh-TW'|'en'|'fil'|'es'|'fr'|'de'|'ja'|'ko'|'id'|'th'|'vi'|'ru'|'ar'|'hi'|'tr'|'it'|'nl'|'pl'|'uk'|'bn'|'ms')\s*:/g)].map(match => match[0].split(':')[0].replaceAll("'",''));
+  const advertised = ['en','fil','es','fr','de','pt-BR','ja','ko','zh-CN','zh-TW','id','th','vi','ru','ar','hi','tr','it','nl','pl','uk','bn','ms'];
   const available = new Set(localeFiles.map(file => file.replace('.json','')));
   for (const code of new Set(advertised)) assert.ok(available.has(code), code);
 });

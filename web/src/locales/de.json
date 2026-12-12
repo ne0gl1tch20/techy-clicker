@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "Der Speicherrang steigt nur, wenn du die nächste EXP-Schwelle erreichst. Prestige setzt deinen Rang nicht direkt.",
   "CONFIRM PRESTIGE": "PRESTIGE BESTÄTIGEN",
   "EXP to SR {rank}": "EXP bis SR {rank}",
-  "CANCEL": "ABBRECHEN"
+  "CANCEL": "ABBRECHEN",
+  "SR {rank}": "Rang {rank}",
+  "{current} / {target} EXP": "{current} / {target} EXP"
 }

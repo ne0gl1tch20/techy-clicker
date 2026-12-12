@@ -372,7 +372,7 @@ test('Tech Point compact formatting covers every supported magnitude and disable
   assert.match(main, /if \(!tpCounterAnimating\) \$\('#points'\)\.textContent = format\(state\.points\)/);
 });
 
-test('home Tech Point balance reserves flexible space and prevents long-number overflow', () => {
+test('home Tech Point balance reserves flexible space and prevents long-number overflow', async () => {
   const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
   assert.match(styles, /\.balance-card>div:first-child\{min-width:0;flex:1\}/);
   assert.match(styles, /\.balance-card h1\{[^}]*white-space:nowrap[^}]*overflow:hidden[^}]*text-overflow:ellipsis/);

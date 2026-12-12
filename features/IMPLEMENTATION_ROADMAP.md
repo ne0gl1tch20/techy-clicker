@@ -3,7 +3,15 @@
 **Source proposal:** [More Menu & Long-Term Progression Proposal](./MORE_MENU_AND_PROGRESSION_PROPOSAL.md)  
 **Tracking issue:** [#6](https://github.com/ne0gl1tch20/techy-clicker/issues/6)  
 **Implementation branch:** `feature/proposal-implementation`  
-**Base commit:** `7622e68b07baad5e9c86091a6e39114954329eeb`\n\n## Current implementation status\n\n- **Batch 0:** Save schema v5 migration and notification inbox foundation implemented.\n- **Batch 0.5:** Capacitor Local Notifications integration and Android permission flow implemented; physical device/emulator validation remains outstanding.\n- **Batch 1:** More navigation, Achievements-card and Events-card attention indicators implemented with persisted state.\n- **Batch 2:** Achievement claim flow underway. Achievement completion now becomes claimable, and explicit claims grant Gems + Save Rank EXP through one save mutation. Dedicated Achievements destination, categorized claim UI, measurable progress meters and claim feedback are in place.\n- Latest confirmed web engine validation and Web Play publish both passed on `3580f7d3fa0d07f645de411098450652ca039ec7`. Validation for the latest achievement-progress commit is running.
+**Base commit:** `7622e68b07baad5e9c86091a6e39114954329eeb`
+
+## Current implementation status
+
+- **Batch 0:** Save schema v5 migration and notification inbox foundation implemented.
+- **Batch 0.5:** Capacitor Local Notifications integration and Android permission flow implemented; physical device/emulator validation remains outstanding.
+- **Batch 1:** More navigation, Achievements-card and Events-card attention indicators implemented with persisted state.
+- **Batch 2:** Achievement claims implemented with categories, measurable progress, explicit dual-reward claims and duplicate-claim protection.
+- **Batch 3:** Central Save Rank EXP service, rank thresholds, overflow, action-based EXP awards with daily caps, Prestige EXP and confirmation, addsr, and SR10/SR20 world unlock presentation implemented; validation is pending.
 
 This roadmap turns the approved proposal into reviewable implementation batches. The source proposal remains authoritative for feature behavior and acceptance criteria.
 
@@ -12,7 +20,7 @@ This roadmap turns the approved proposal into reviewable implementation batches.
 - Runtime: Vite, JavaScript ES modules, PixiJS 8 and Capacitor 7.
 - Persistence: IndexedDB in `web/src/core/database.js`, with save slots stored separately and normalized from `DEFAULT_SAVE`.
 - Save schema: `DEFAULT_SAVE` currently has schema version 4; IndexedDB database version is 5.
-- Achievements: `web/src/data/game-data.js` currently defines seven achievements. The current state stores completed achievement IDs and the current UI displays their TP reward as an already-unlocked milestone. This must be migrated carefully because the proposal changes rewards to manually claimed Gems + Save Rank EXP.
+- Achievements: `web/src/data/game-data.js` currently defines seven achievements. Achievements now track locked, in-progress, claimable and claimed states with per-achievement Gems + Save Rank EXP rewards. Legacy completed IDs migrate as already claimed to prevent duplicate rewards.
 - Events: `web/src/core/events.js` already contains seasonal events and beta milestones. Its event metadata currently lives in localStorage under a global key, separate from per-slot IndexedDB saves.
 - Navigation: the bottom navigation currently has Home, Shop, Team and More. Events is currently a destination inside More, not a bottom-navigation tab. The unread-event indicator therefore belongs on the Events destination card in More unless the navigation design is explicitly expanded later.
 - Arcade: `web/src/core/minigames.js` currently contains five minigames.

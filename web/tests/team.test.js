@@ -25,7 +25,7 @@ test('slot expansion and employee leveling spend points and persist',()=>{
 });
 test('team perks affect clicking and passive production',()=>{
  const state={...structuredClone(DEFAULT_SAVE),points:10000,perClick:10};
- hireEmployee(state,'alex'); hireEmployee(state,'mira');
+ hireEmployee(state,'alex'); hireEmployee(state,'mira'); state.generatorCounts[0]=1;
  const before=click(structuredClone(DEFAULT_SAVE));
  const after=click(state);
  assert.ok(after>before);
@@ -39,5 +39,5 @@ test('prestige retains employees, slots and levels',()=>{
  const team=structuredClone(state.team);
  assert.equal(prestige(state),true);
  assert.deepEqual(state.team,team);
- assert.equal(state.points,0);
+ assert.equal(state.points,1000); // First-prestige achievement reward is granted after the reset.
 });

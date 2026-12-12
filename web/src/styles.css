@@ -544,3 +544,69 @@ html.amoled-mode .tap-hint{color:#9cebb5}
   #home-generators .home-generator-copy .home-generator-stats { font-size: 6px; }
   #home-generators .home-generator-buy b { font-size: 7px; }
 }
+
+
+/* Responsive micro-interactions and live-value feedback */
+:root { --ui-motion-fast: 150ms; --ui-motion: 280ms; }
+button, .generator-card, .upgrade-card, .stat-card, .achievement-row, .nav-item,
+.settings-group, .balance-card, .quick-stats, .text-button {
+  transition: transform var(--ui-motion-fast) ease, border-color var(--ui-motion) ease,
+    background-color var(--ui-motion) ease, box-shadow var(--ui-motion) ease,
+    color var(--ui-motion) ease, opacity var(--ui-motion) ease;
+}
+button:not(:disabled):active { transform: scale(.965); }
+button:not(:disabled):hover { filter: brightness(1.12); }
+.buy-button:not(:disabled):hover {
+  border-color: var(--mint);
+  box-shadow: 0 0 18px rgba(116,216,198,.13), inset 0 0 12px rgba(116,216,198,.06);
+  transform: translateY(-1px);
+}
+.generator-card:hover, .upgrade-card:hover, .stat-card:hover {
+  border-color: rgba(116,216,198,.38);
+}
+.nav-item:active { transform: translateY(2px) scale(.96); }
+.screen:not(.hidden) { animation: screen-arrive 300ms cubic-bezier(.2,.75,.25,1) both; }
+.generator-card, .upgrade-card, .stat-card, .achievement-row {
+  animation: card-arrive 360ms cubic-bezier(.2,.75,.25,1) both;
+}
+.generator-card:nth-child(2), .stat-card:nth-child(2), .achievement-row:nth-child(2) { animation-delay: 35ms; }
+.generator-card:nth-child(3), .stat-card:nth-child(3), .achievement-row:nth-child(3) { animation-delay: 65ms; }
+.generator-card:nth-child(4), .stat-card:nth-child(4), .achievement-row:nth-child(4) { animation-delay: 90ms; }
+@keyframes screen-arrive {
+  from { opacity: .55; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes card-arrive {
+  from { opacity: .55; transform: translateY(9px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes text-value-change {
+  0% { opacity: .55; transform: translateY(4px); color: var(--mint); }
+  65% { opacity: 1; transform: translateY(-1px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.text-value-change { display: inline-block; animation: text-value-change 260ms cubic-bezier(.2,.75,.25,1); }
+@keyframes purchase-success {
+  0% { transform: scale(1); border-color: var(--line); box-shadow: 0 0 0 rgba(116,216,198,0); }
+  35% { transform: scale(1.025); border-color: var(--mint); box-shadow: 0 0 25px rgba(116,216,198,.28), inset 0 0 18px rgba(116,216,198,.08); }
+  100% { transform: scale(1); border-color: var(--line); box-shadow: 0 0 0 rgba(116,216,198,0); }
+}
+.purchase-success { animation: purchase-success 520ms cubic-bezier(.2,.8,.2,1); }
+.buy-button:not(:disabled) { position: relative; overflow: hidden; }
+.buy-button:not(:disabled):active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255,255,255,.2), transparent 68%);
+  animation: buy-ripple 420ms ease-out;
+  pointer-events: none;
+}
+@keyframes buy-ripple {
+  from { opacity: .8; transform: scale(.2); }
+  to { opacity: 0; transform: scale(1.8); }
+}
+html.reduced-motion *, html.reduced-motion *::before, html.reduced-motion *::after {
+  animation-duration: .01ms !important;
+  transition-duration: .01ms !important;
+  scroll-behavior: auto !important;
+}

@@ -51,3 +51,18 @@ test('invalid actions and forged completion states are rejected',()=>{
   assert.equal(applyArcadeAction(run,{type:'route',choice:'Z'}).ok,false);
   assert.equal(validateArcadeCompletion({...run,status:'complete',score:999,moves:1}),false);
 });
+
+test('circuit connect can be solved within its move budget',()=>{
+  let run=createArcadeRun('circuit-connect',1,5);
+  for(let i=0;i<4&&run.status==='playing';i++)run=applyArcadeAction(run,{type:'rotate',index:1}).run;
+  assert.equal(run.status,'complete');
+  assert.equal(validateArcadeCompletion(run),true);
+});
+
+test('Core Keeper remains solvable at the highest supported stage',()=>{
+  let run=createArcadeRun('core-keeper',20,9);
+  for(let i=0;i<4;i++)run=applyArcadeAction(run,{type:'move',direction:'right'}).run;
+  for(let i=0;i<4;i++)run=applyArcadeAction(run,{type:'move',direction:'down'}).run;
+  assert.equal(run.status,'complete');
+  assert.equal(validateArcadeCompletion(run),true);
+});

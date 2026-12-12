@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "Kayıt Rütbesi yalnızca sonraki EXP eşiğine ulaşıldığında artar. Prestij rütbeni doğrudan belirlemez.",
   "CONFIRM PRESTIGE": "PRESTİJİ ONAYLA",
   "EXP to SR {rank}": "SR {rank} için EXP",
-  "CANCEL": "İPTAL"
+  "CANCEL": "İPTAL",
+  "SR {rank}": "Rütbe {rank}",
+  "{current} / {target} EXP": "{current} / {target} EXP"
 }

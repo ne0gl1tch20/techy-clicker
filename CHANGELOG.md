@@ -1,6 +1,6 @@
 # Techy Clicker changelog
 
-This changelog covers the Capacitor + PixiJS game from its web-engine foundation onward. The earlier Rust/Lua implementation and its build history are intentionally excluded. Related implementation commits, tests and follow-up fixes are grouped by feature so the player-facing changes are readable.
+**History reviewed:** 545 commits on main. The changelog scope begins at the Capacitor + PixiJS foundation commit (483e088330) and excludes Rust-only implementation and build commits. Related implementation commits, tests and follow-up fixes are grouped by feature so the player-facing changes are readable.
 
 ## 0.3.0 · Team, seasons and expanded progression
 
@@ -99,7 +99,7 @@ These identifiers describe different things and must never be substituted for on
 | **Build number** | A single CI build sequence number | Use the GitHub Actions run_number. It increases independently of the app version and is never appended to the version string. |
 | **Commit SHA** | Exact source revision used to build | Store the full 40-character github.sha. It is immutable and identifies the source, not the build. |
 | **Build ID** | Human-readable unique build label | Combine channel, build number and short SHA, for example web-123-a1b2c3d or android-124-a1b2c3d. |
-| **Resource version** | Version of the downloadable HTML/CSS/JS game bundle | Track independently from the installed Android APK version. |
+| **Resource version** | Version of the downloadable HTML/CSS/JS game bundle | A separate resource-only SemVer sequence (currently 1.0.BUILD_NUMBER), independent from app version. |
 
 A release changes the app version only when the product release changes. Every CI run gets its own build number and commit SHA, even when the app version stays the same. A Web Play update does not imply that a new Android APK was built.
 

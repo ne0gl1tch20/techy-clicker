@@ -603,5 +603,6 @@
   "Pause": "暂停",
   "ADD AN IMPORTED TRACK…": "添加已导入的曲目…",
   "All imported tracks are in this playlist": "所有已导入曲目都在此播放列表中",
-  "Android audio focus is currently unavailable.": "当前无法使用 Android 音频焦点。"
+  "Android audio focus is currently unavailable.": "当前无法使用 Android 音频焦点。",
+  "Default": "默认"
 }

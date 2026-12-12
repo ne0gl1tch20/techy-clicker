@@ -776,6 +776,7 @@ function setPage(next, options = {}) {
       reducedMotion: !!settings.reducedMotion,
       testMode: Boolean(minigameDevLaunch),
       testLaunch: minigameDevLaunch,
+      records: state.minigameRecords || {},
       onResult: details => {
         if (details.testMode) return;
         state.minigameRecords = state.minigameRecords && typeof state.minigameRecords === 'object' ? state.minigameRecords : {};

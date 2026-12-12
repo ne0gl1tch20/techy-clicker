@@ -35,7 +35,7 @@ export const DEFAULT_SAVE = {
   prestige: 0, prestigeCost: 1000000, prestigeMultiplier: 1, cores: 0,
   permanentClickLevel: 0, permanentIncomeLevel: 0, permanentDiscountLevel: 0,
   lifetimePoints: 0, totalClicks: 0, lastDailyClaim: 0, dailyStreak: 0,
-  achievements: [], lastSeen: Date.now()
+  achievements: [], team: { slots: 2, employees: [], levels: {} }, lastSeen: Date.now()
 };
 
 export const DEFAULT_SETTINGS = { reducedMotion: false, particles: true, haptics: true, compact: true, amoled: false };

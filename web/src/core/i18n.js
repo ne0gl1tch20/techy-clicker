@@ -80,6 +80,13 @@ export function setLanguage(language) {
   return activeLanguage;
 }
 export function getLanguage() { return activeLanguage; }
+export function getLocalizationCoverage(language = activeLanguage) {
+  const code = resolveLanguage(language);
+  const locale = dictionaries[code] || {};
+  const keys = Object.keys(dictionaries.en || {}).filter(key => !['locale_code','locale_language','locale_native_name','test'].includes(key));
+  const missing = keys.filter(key => typeof locale[key] !== 'string' || !locale[key].trim());
+  return { language: code, translated: keys.length - missing.length, total: keys.length, percentage: keys.length ? Math.round((keys.length - missing.length) / keys.length * 100) : 100, missing };
+}
 export function getLanguages() {
   return Object.entries(dictionaries).map(([fileCode, locale]) => ({
     code: fileCode,

@@ -595,5 +595,13 @@
   "Delete this save slot permanently?": "このセーブスロットを完全に削除しますか？",
   "Save imported.": "セーブデータをインポートしました。",
   "Import failed: {error}": "インポート失敗: {error}",
-  "Could not select this save slot: {error}": "このセーブスロットを選択できませんでした: {error}"
+  "Could not select this save slot: {error}": "このセーブスロットを選択できませんでした: {error}",
+  "Audio": "オーディオ",
+  "Duration unknown": "再生時間不明",
+  "Your playlist is empty. Import a local audio file to begin.": "プレイリストは空です。ローカルの音声ファイルをインポートして始めましょう。",
+  "Local audio": "ローカル音声",
+  "Pause": "一時停止",
+  "ADD AN IMPORTED TRACK…": "インポート済みのトラックを追加…",
+  "All imported tracks are in this playlist": "インポート済みのトラックはすべてこのプレイリストにあります",
+  "Android audio focus is currently unavailable.": "現在、Androidのオーディオフォーカスを利用できません。"
 }

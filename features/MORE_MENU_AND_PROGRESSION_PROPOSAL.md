@@ -146,7 +146,14 @@ Perks should have clear descriptions, costs or unlock conditions, levels, and pr
 
 ### Save Rank feature unlocks
 
-Save Rank should progressively unlock additional perks and features, including destinations or systems in More. Potential unlock areas include Achievements, Wishes, Prestige Perks, and future advanced progression systems. The exact unlock order and rank thresholds remain to be designed.
+Save Rank should progressively unlock additional perks, destinations, and worlds. The first two world milestones are defined:
+
+- **Save Rank 10:** Unlock the **Worlds** destination in the More menu and unlock access to **Candy World**. The Worlds menu should become visible at this rank and clearly show the worlds currently available.
+- **Save Rank 20:** Unlock **Cosmic World** in the Worlds menu.
+
+World access is a permanent Save Rank unlock and must remain available after normal prestige resets. The Worlds menu should show locked future worlds with their required Save Rank, while keeping their destinations inaccessible until unlocked. World-specific content, progression, and resource boundaries should be defined in their own implementation plans.
+
+Save Rank may also progressively unlock additional perks and systems such as Achievements, Wishes, Prestige Perks, and future advanced progression features. Their exact unlock order and thresholds remain to be designed.
 
 Locked features should show their Save Rank requirement and a concise explanation. Unlocks must be persistent and should not disappear when a normal prestige reset occurs.
 
@@ -420,6 +427,17 @@ Both the **bootstrap HTML updater** and the **main game HTML updater** must veri
 - Manifest authenticity is verified using a trusted signature where supported; the design does not mistake an unsigned, attacker-controlled hash list for trusted verification.
 - Update application is atomic and recoverable after interruption, and tests prove that unverified resources are never activated.
 
+### Developer Save Rank command
+
+Add a developer-only command:
+
+- `addsr <amount>`: Add the specified positive whole-number amount to the Save Rank of the currently selected developer test save. For example, `addsr 10` increases that test save's Save Rank by 10.
+- Validate the argument, reject zero, negative, fractional, malformed, and out-of-range amounts, and enforce the game's documented Save Rank cap if one exists.
+- Recalculate and apply all rank-based unlocks immediately after the change. This must allow developers to test the SR10 Worlds/Candy World unlock and the SR20 Cosmic World unlock without grinding through normal progression.
+- Show the previous rank, amount added, resulting rank, and newly unlocked features in the developer output.
+- Restrict the command to developer builds and isolated test saves. It must never modify a real player save, grant unrelated currency/rewards, or bypass normal save validation.
+- Log the test-only rank adjustment so it is visible in developer diagnostics.
+
 ### Diagnostics and player experience
 
 - Add developer-only integrity diagnostics showing which validation rule failed, the affected subsystem, and a reproducible test case. Never expose sensitive implementation details as a player-facing cheat guide.
@@ -437,6 +455,8 @@ Both the **bootstrap HTML updater** and the **main game HTML updater** must veri
 - Offline play and legitimate offline production continue to work without a network connection.
 - Clock changes and implausible elapsed-time values are handled conservatively without unfairly penalizing normal players.
 - Developer test tools use isolated test data and cannot accidentally grant real rewards.
+- The `addsr <amount>` command accepts only valid positive whole-number increments, updates only the selected developer test save, and recalculates rank unlocks correctly.
+- Test `addsr` across the SR10 and SR20 thresholds, including jumps over both thresholds, repeated use, invalid arguments, rank caps, and reloads. Confirm that Worlds and Candy World unlock at SR10 and Cosmic World unlocks at SR20 without modifying production saves.
 - Tests cover tampered balances, invalid character and upgrade IDs, duplicate claims, replayed transactions, interrupted purchases, corrupted saves, clock rollback, and minigame result forgery.
 - Documentation clearly states the limits of client-side anti-cheat and does not promise tamper-proof local saves.
 

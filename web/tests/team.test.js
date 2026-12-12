@@ -4,6 +4,7 @@ import { DEFAULT_SAVE } from '../src/data/game-data.js';
 import { normalizeTeamSave } from '../src/core/database.js';
 import { getTeamBonuses, normalizeTeamState, hireEmployee, expandTeam, upgradeEmployee } from '../src/core/team.js';
 import { prestige, recalculateRate, click } from '../src/core/economy.js';
+import { claimStarterCharacter, setActiveCharacter } from '../src/core/wishes.js';
 
 test('legacy saves receive a safe empty team with two slots',()=>{
  const state=structuredClone(DEFAULT_SAVE); delete state.team;

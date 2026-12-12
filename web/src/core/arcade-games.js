@@ -1,0 +1,112 @@
+export const NEW_ARCADE_GAMES = [
+  { id:'circuit-connect', name:'Circuit Connect', icon:'⌘', description:'Rotate circuit tiles to connect the source to the target.', hint:'Connect every tile in the power path before moves run out.' },
+  { id:'factory-flow', name:'Factory Flow', icon:'⚙', description:'Route each material to the matching production bin.', hint:'Read the incoming material and choose the matching lane.' },
+  { id:'signal-sequence', name:'Signal Sequence', icon:'◉', description:'Repeat the signal pattern, including its rule changes.', hint:'Watch the pattern first. Some stages reverse or skip a marked signal.' },
+  { id:'data-sort', name:'Data Sort', icon:'▤', description:'Sort data tiles using the active rule.', hint:'Classify each tile correctly. Accuracy matters more than speed.' },
+  { id:'core-keeper', name:'Core Keeper', icon:'◇', description:'Collect every energy core and reach the exit.', hint:'Plan a route. You have a limited number of moves.' }
+];
+
+const clampStage = value => Math.max(1, Math.min(20, Math.floor(Number(value) || 1)));
+const rotate = (ports, turns) => ports.map(port => (port + turns) % 4);
+const same = (a,b) => a.length===b.length && a.every(x=>b.includes(x));
+const DIRECTIONS = { up:[-1,0], right:[0,1], down:[1,0], left:[0,-1] };
+
+export function createArcadeRun(id, stage=1, seed=1) {
+  const level=clampStage(stage), rng=makeRng(seed);
+  if (id==='circuit-connect') {
+    const tiles=[0,1,2].map((index)=>({ports:[1,3],turns:index===1?1+rng(3):0,locked:index!==1}));
+    return {id,stage:level,status:'playing',score:0,moves:0,movesLeft:Math.max(3,6-Math.floor(level/3)),tiles,source:0,target:2,actions:[]};
+  }
+  if (id==='factory-flow') {
+    const types=['A','B','C'];
+    const queue=Array.from({length:Math.min(8,4+Math.ceil(level/2))},(_,i)=>types[(i+level)%types.length]);
+    return {id,stage:level,status:'playing',score:0,moves:0,index:0,queue,actions:[]};
+  }
+  if (id==='signal-sequence') {
+    const length=Math.min(12,3+level);
+    const sequence=Array.from({length},()=>rng(4));
+    return {id,stage:level,status:'playing',score:0,moves:0,sequence,reverse:level%3===0,skip:level%4===0,actions:[],phase:'watch'};
+  }
+  if (id==='data-sort') {
+    const tiles=Array.from({length:Math.min(12,5+level)},()=>({value:1+rng(99),kind:rng(2)===0?'EVEN':'ODD'}));
+    return {id,stage:level,status:'playing',score:0,moves:0,tiles,index:0,actions:[],rule:'Sort by parity'};
+  }
+  if (id==='core-keeper') {
+    return {id,stage:level,status:'playing',score:0,moves:0,position:[0,0],cores:[[0,2],[2,4]],exit:[4,4],walls:[[1,1],[1,3],[2,1],[3,1],[3,3]],movesLeft:Math.max(8,12-Math.floor(level/2)),actions:[]};
+  }
+  return null;
+}
+
+function makeRng(seed) {
+  let value=(Number(seed)>>>0)||1;
+  return max=>{ value=(value*1664525+1013904223)>>>0; return value%max; };
+}
+
+export function arcadeCircuitSolved(run) {
+  if (!run || run.id!=='circuit-connect') return false;
+  const ports=run.tiles.map(tile=>rotate(tile.ports,tile.turns));
+  return ports[0].includes(1) && ports[1].includes(3) && ports[1].includes(1) && ports[2].includes(3);
+}
+
+export function applyArcadeAction(run, action) {
+  if (!run || run.status!=='playing' || !action || typeof action.type!=='string') return {ok:false,run};
+  const next=structuredClone(run);
+  if (next.id==='circuit-connect' && action.type==='rotate') {
+    const index=Number(action.index);
+    if (!Number.isInteger(index)||index<0||index>=next.tiles.length||next.tiles[index].locked||next.movesLeft<=0) return {ok:false,run};
+    next.tiles[index].turns=(next.tiles[index].turns+1)%4; next.moves++; next.movesLeft--;
+    if(arcadeCircuitSolved(next)){next.status='complete';next.score=100+next.movesLeft*10;}
+    else if(next.movesLeft===0){next.status='failed';}
+  } else if(next.id==='factory-flow' && action.type==='route') {
+    const choice=String(action.choice||'').toUpperCase();
+    if(!['A','B','C'].includes(choice)||next.index>=next.queue.length)return {ok:false,run};
+    const correct=choice===next.queue[next.index]; next.moves++; next.index++;
+    if(correct)next.score+=20; else next.score=Math.max(0,next.score-8);
+    next.actions.push({choice,correct});
+    if(next.index===next.queue.length)next.status='complete';
+  } else if(next.id==='signal-sequence' && action.type==='signal-input') {
+    if(next.phase!=='input')return {ok:false,run};
+    const value=Number(action.value), expected=next.sequence[next.actions.length];
+    if(!Number.isInteger(value)||value<0||value>3)return {ok:false,run};
+    const expectedIndex=next.reverse?next.sequence.length-1-next.actions.length:next.actions.length;
+    const target=next.sequence[expectedIndex];
+    if(value!==target){next.status='failed';next.moves++;return {ok:true,run:next};}
+    next.actions.push(value);next.moves++;next.score+=10;
+    const required=next.skip?Math.ceil(next.sequence.length/2):next.sequence.length;
+    if(next.actions.length>=required)next.status='complete';
+  } else if(next.id==='data-sort' && action.type==='sort') {
+    if(next.index>=next.tiles.length)return {ok:false,run};
+    const choice=String(action.choice||'').toUpperCase();
+    if(!['EVEN','ODD'].includes(choice))return {ok:false,run};
+    const tile=next.tiles[next.index], correct=(tile.value%2===0?'EVEN':'ODD')===choice;
+    next.score+=correct?15:-5;next.moves++;next.index++;next.actions.push({choice,correct});
+    if(next.index===next.tiles.length)next.status='complete';
+  } else if(next.id==='core-keeper' && action.type==='move') {
+    const delta=DIRECTIONS[action.direction];if(!delta||next.movesLeft<=0)return {ok:false,run};
+    const row=next.position[0]+delta[0],col=next.position[1]+delta[1];
+    if(row<0||row>4||col<0||col>4||next.walls.some(([r,c])=>r===row&&c===col))return {ok:false,run};
+    next.position=[row,col];next.moves++;next.movesLeft--;
+    const coreIndex=next.cores.findIndex(([r,c])=>r===row&&c===col);
+    if(coreIndex>=0){next.cores.splice(coreIndex,1);next.score+=30;}
+    if(row===next.exit[0]&&col===next.exit[1])next.status=next.cores.length===0?'complete':'failed';
+    else if(next.movesLeft===0)next.status='failed';
+  } else return {ok:false,run};
+  next.actions=next.actions||[];
+  if(next.actions.length===0 && action.type!=='signal-input')next.actions.push(action);
+  return {ok:true,run:next};
+}
+
+export function startSignalInput(run) {
+  if(!run||run.id!=='signal-sequence'||run.status!=='playing'||run.phase!=='watch')return run;
+  return {...run,phase:'input'};
+}
+
+export function validateArcadeCompletion(run) {
+  if(!run||run.status!=='complete'||!Number.isFinite(run.score)||run.score<0||!Number.isInteger(run.moves)||run.moves<1)return false;
+  if(run.id==='circuit-connect')return arcadeCircuitSolved(run);
+  if(run.id==='factory-flow')return run.index===run.queue.length&&run.actions.length===run.queue.length;
+  if(run.id==='signal-sequence')return run.actions.length>0;
+  if(run.id==='data-sort')return run.index===run.tiles.length&&run.actions.length===run.tiles.length;
+  if(run.id==='core-keeper')return run.cores.length===0&&run.position[0]===run.exit[0]&&run.position[1]===run.exit[1];
+  return false;
+}

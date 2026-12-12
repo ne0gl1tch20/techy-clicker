@@ -288,11 +288,11 @@ test('More menu actions use distinct icons from each other and the main navigati
   const navEnd = html.indexOf('</nav>', navStart);
   const nav = html.slice(navStart, navEnd);
   const navIcons = [...nav.matchAll(/data-icon="([^"]+)"/g)].map(match => match[1]);
-  assert.equal(moreIcons.length, 8);
+  assert.equal(moreIcons.length, 9);
   assert.equal(new Set(moreIcons).size, moreIcons.length);
   assert.ok(moreIcons.every(name => !navIcons.includes(name)));
   for (const name of moreIcons) assert.ok(icons.includes("'" + name + "':") || icons.includes(name + ":"));
-  for (const name of ['chart','calendar-days','folder-archive','audio-lines','info','terminal','scale']) assert.ok(icons.includes(name));
+  for (const name of ['chart','calendar-days','folder-archive','audio-lines','info','terminal','scale','brain']) assert.ok(icons.includes(name));
 });
 
 

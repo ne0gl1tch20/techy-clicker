@@ -57,7 +57,7 @@
   "Audio playback continues while navigating game screens. Background playback is muted by default when the app is minimized.": "Nagpapatuloy ang audio habang lumilipat sa mga screen ng laro. Naka-mute bilang default ang background playback kapag naka-minimize ang app.",
   "AURORA": "AURORA",
   "Auto Tapper": "Awtomatikong Tagatap",
-  "Automatic (device language)": "Awtomatiko (wika ng device)",
+  "Automatic (device language)": "Default",
   "Automatic by calendar": "Awtomatiko ayon sa kalendaryo",
   "Automatic production +8%": "Awtomatikong produksyon +8%",
   "Automation": "Automasyon",

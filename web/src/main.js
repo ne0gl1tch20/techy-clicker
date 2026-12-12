@@ -34,11 +34,20 @@ let backNavigationReady = false;
 let tpCounterAnimating = false;
 let tpCounterAnimationFrame = 0;
 let tpCounterValue = null;
+const NUMBER_SUFFIXES = [
+  [1e33, 'Dc'], [1e30, 'No'], [1e27, 'Oc'], [1e24, 'Sp'],
+  [1e21, 'Sx'], [1e18, 'Qi'], [1e15, 'Qa'], [1e12, 'T'],
+  [1e9, 'B'], [1e6, 'M'], [1e3, 'K']
+];
 const format = value => {
   const n = Math.max(0, Number(value) || 0);
-  if (settings?.compact && n >= 1e9) return (n / 1e9).toFixed(2).replace(/\.00$/, '') + 'B';
-  if (settings?.compact && n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.00$/, '') + 'M';
-  if (settings?.compact && n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+  if (settings?.compact && n >= 1e3) {
+    const [threshold, suffix] = NUMBER_SUFFIXES.find(([limit]) => n >= limit) || [1, ''];
+    const scaled = n / threshold;
+    const digits = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
+    return scaled.toFixed(digits).replace(/\.0+$|(?<=\.[0-9]*)0+$/, '').replace(/\.$/, '') + suffix;
+  }
+  if (!Number.isFinite(n)) return '∞';
   return Math.floor(n).toLocaleString();
 };
 function animateTPCount(target, previousValue) {

@@ -79,5 +79,9 @@
   "Polish": "Polish",
   "Ukrainian": "Ukrainian",
   "Bengali": "Bengali",
-  "Malay": "Malay"
+  "Malay": "Malay",
+  "locale_code": "tr-TR",
+  "locale_language": "Turkish",
+  "locale_native_name": "Türkçe",
+  "test": "Bu test dilidir."
 }

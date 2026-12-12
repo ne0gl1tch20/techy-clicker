@@ -1,6 +1,7 @@
 import { openDB } from 'idb';
 import { DEFAULT_SAVE, DEFAULT_SETTINGS, GENERATORS } from '../data/game-data.js';
 import { normalizeNotificationState } from './notifications.js';
+import { normalizeSaveRank } from './progression.js';
 
 const DB_NAME = 'techy-clicker-local';
 const DB_VERSION = 5;
@@ -142,13 +143,7 @@ export function normalizeSaveData(saved) {
       merged.achievementStates[id] = { status: 'claimed', completedAt: null, claimedAt: null, legacy: true };
     }
   }
-  merged.saveRank = merged.saveRank && typeof merged.saveRank === 'object' && !Array.isArray(merged.saveRank)
-    ? merged.saveRank : {};
-  merged.saveRank = {
-    rank: Math.max(1, Math.floor(Number(merged.saveRank.rank) || 1)),
-    exp: Math.max(0, Math.floor(Number(merged.saveRank.exp) || 0)),
-    lifetimeExp: Math.max(0, Math.floor(Number(merged.saveRank.lifetimeExp) || 0))
-  };
+  merged.saveRank = normalizeSaveRank(merged.saveRank);
   merged.eventReadState = merged.eventReadState && typeof merged.eventReadState === 'object' && !Array.isArray(merged.eventReadState)
     ? { ...merged.eventReadState } : {};
   merged.notifications = normalizeNotificationState(merged.notifications);

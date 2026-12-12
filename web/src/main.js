@@ -932,7 +932,14 @@ function runDevCommand(raw) {
     if(result.rankUps.length) toast('Save Rank increased to SR '+state.saveRank.rank);
     return;
   }
-  if (name === 'testanimation') {\n    if (args.length) { report('Usage: testanimation'); return; }\n    document.querySelector('.animation-lab-backdrop [data-lab-close]')?.click();\n    document.body.append(createAnimationLab({ reducedMotion: Boolean(settings?.reducedMotion) }));\n    report('Animation catalogue opened. Previews do not change save data or grant rewards.');\n    return;\n  }\n  if (name === 'testminigames' || name === 'testminigame') {
+  if (name === 'testanimation') {
+    if (args.length) { report('Usage: testanimation'); return; }
+    document.querySelector('.animation-lab-backdrop [data-lab-close]')?.click();
+    document.body.append(createAnimationLab({ reducedMotion: Boolean(settings?.reducedMotion) }));
+    report('Animation catalogue opened. Previews do not change save data or grant rewards.');
+    return;
+  }
+  if (name === 'testminigames' || name === 'testminigame') {
     if (name === 'testminigame' && args.length) {
       const id = args[0].toLowerCase();
       const stage = args.length > 1 ? Number(args[1]) : 1;
@@ -1659,7 +1666,9 @@ async function deleteDownloadedResources() {
     return;
   }
   const confirmed = window.confirm(
-    'Delete downloaded game resources?\n\nOnly installed game files will be removed. Your save slots, player profile and settings will stay safe. Techy Clicker will close, and the game will download its resources again the next time you open it.'
+    'Delete downloaded game resources?
+
+Only installed game files will be removed. Your save slots, player profile and settings will stay safe. Techy Clicker will close, and the game will download its resources again the next time you open it.'
   );
   if (!confirmed) return;
   if (button) { button.disabled = true; button.textContent = 'DELETING…'; }

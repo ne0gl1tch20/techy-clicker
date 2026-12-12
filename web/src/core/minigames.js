@@ -1,24 +1,27 @@
+import { NEW_ARCADE_GAMES, createArcadeRun, applyArcadeAction, startSignalInput } from './arcade-games.js';
 const GAMES = [
   { id: 'gem-rush', name: 'Gem Rush', icon: '💎', description: 'Grab the gems. Avoid the unstable shards.', hint: 'Build a streak for bonus points.' },
   { id: 'number-sprint', name: 'Number Sprint', icon: '∑', description: 'Solve quick equations before the clock runs out.', hint: 'Correct answers build a combo. Wrong answers cost time.' },
   { id: 'reaction-strike', name: 'Reaction Strike', icon: '⚡', description: 'Wait for the signal, then strike fast.', hint: 'Early taps are false starts. Five rounds.' },
   { id: 'memory-grid', name: 'Memory Grid', icon: '▦', description: 'Memorize the sequence and repeat it.', hint: 'Each successful round adds another tile.' },
-  { id: 'crystal-breaker', name: 'Crystal Breaker', icon: '◇', description: 'Track the falling crystal and catch its lane.', hint: 'The crystal accelerates as your score rises.' }
+  { id: 'crystal-breaker', name: 'Crystal Breaker', icon: '◇', description: 'Track the falling crystal and catch its lane.', hint: 'The crystal accelerates as your score rises.' },
+  ...NEW_ARCADE_GAMES
 ];
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 const random = max => Math.floor(Math.random() * max);
 const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-export function mountMinigames(root, { onReward, reducedMotion = false } = {}) {
+export function mountMinigames(root, { onReward, onResult, reducedMotion = false, testMode = false, testLaunch = null } = {}) {
   const previousRoot = root;
   root = previousRoot.cloneNode(false);
   previousRoot.replaceWith(root);
   let game = null, timer = null, animation = null, roundTimer = null;
+  let gameSuccess = true, gameId = '', gameStage = 1;
   const clearTimers = () => { clearInterval(timer); clearInterval(animation); clearTimeout(roundTimer); timer = animation = roundTimer = null; };
   const menu = () => {
     clearTimers(); game = null;
     root.innerHTML = `
-      <div class="page-heading"><button class="text-button" data-mini-back data-nav="more">‹ BACK TO MORE</button><span class="kicker">ARCADE · GEM REWARDS</span><h1>Minigames</h1><p>Five quick challenges. Play actively, chase a high score and earn Gems.</p></div>
+      <div class="page-heading"><button class="text-button" data-mini-back data-nav="more">‹ BACK TO MORE</button><span class="kicker">ARCADE · GEM REWARDS</span><h1>Minigames</h1><p>Ten quick challenges. Play actively, chase a high score and earn Gems.</p></div>
       <div class="mini-reward-note"><b>✦ Earn Gems by playing</b><span>Rewards use active playtime and score. Each completed run pays once, with a per-run cap.</span></div>
       <div class="mini-game-list">${GAMES.map((g,i)=>`<button class="mini-game-card" data-mini-start="${g.id}"><span class="mini-game-icon">${g.icon}</span><span class="mini-game-copy"><b>${g.name}</b><small>${g.description}</small><em>${g.hint}</em></span><span class="mini-game-arrow">›</span></button>`).join('')}</div>`;
   };
@@ -49,19 +52,21 @@ export function mountMinigames(root, { onReward, reducedMotion = false } = {}) {
   const award = () => {
     clearTimers();
     const active = Math.min(300, Math.floor(game.activeSeconds || 0));
-    const reward = clamp(Math.floor(active / 20) + Math.floor(game.score / 80), 0, 25);
-    const score = game.score, name = game.name;
+    const reward = gameSuccess === false || testMode ? 0 : clamp(Math.floor(active / 20) + Math.floor(game.score / 80), 0, 25);
+    const score = game.score, name = game.name, successful = gameSuccess !== false;
     game = null;
     root.innerHTML = `
       <div class="page-heading"><button class="text-button" data-mini-menu>‹ ARCADE</button><span class="kicker">SESSION COMPLETE</span><h1>Run complete</h1><p>${esc(name)} · Final score: ${score}</p></div>
       <div class="mini-result-card"><span class="mini-result-gem">✦</span><small>GEMS EARNED</small><strong>+${reward}</strong><p>${active}s active playtime · ${score} points</p><span class="mini-result-caption">${reward ? 'Reward added to your Gem wallet.' : 'Play a little longer or score higher to earn Gems.'}</span></div>
       <button class="buy-button mini-again" data-mini-menu>BACK TO ARCADE</button>`;
-    if (reward > 0) onReward?.(reward, { score, activeSeconds: active, game: name });
+    onResult?.({ game: gameId, name, score, activeSeconds: active, stage: gameStage, successful, testMode });
+    if (reward > 0 && successful && !testMode) onReward?.(reward, { score, activeSeconds: active, game: name });
   };
   function finish() { if (!game || game.finished) return; game.finished = true; award(); }
-  const init = (id) => {
+  const init = (id, stage = 1) => {
     clearTimers();
     const def = GAMES.find(g=>g.id===id); if (!def) return;
+    gameId=id; gameStage=Math.max(1,Math.min(20,Math.floor(Number(stage)||1))); gameSuccess=true;
     game = { id, name:def.name, score:0, streak:0, bestStreak:0, finished:false, activeSeconds:0, remaining:45 };
     if (id==='gem-rush') {
       shell(def, '<div class="mini-instruction">Tap gems. Skip unstable shards.</div><div class="mini-choice-grid" id="gem-rush-grid"></div>');
@@ -93,8 +98,37 @@ export function mountMinigames(root, { onReward, reducedMotion = false } = {}) {
       const drop=()=>{if(!game||game.finished)return;game.fall+=game.speed;const crystal=root.querySelector('#mini-falling-crystal');crystal.style.left=(game.lane*20+10)+'%';crystal.style.top=game.fall+'%';if(game.fall>=85){game.score=Math.max(0,game.score-5);game.streak=0;game.fall=0;game.lane=random(5);game.speed=Math.min(3.8,1+game.score/160);hud();}};
       animation=setInterval(drop,70);
       controls.addEventListener('click',e=>{const b=e.target.closest('[data-lane]');if(!b)return;activity();const lane=Number(b.dataset.lane);if(lane===game.lane&&game.fall>45){game.score+=15+Math.min(25,game.streak*2);game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);game.fall=0;game.lane=random(5);game.speed=Math.min(3.8,1+game.score/160);root.querySelector('#mini-lane-status').textContent='Crystal caught!';}else{game.score=Math.max(0,game.score-3);game.streak=0;root.querySelector('#mini-lane-status').textContent='Missed. Track the falling crystal.';}hud();});
+    } else if(id==='circuit-connect') {
+      game.engine=createArcadeRun(id,gameStage,gameStage*17+3);
+      shell(def,'<div class="mini-instruction">Rotate the middle circuit until the source reaches the target.</div><div class="arcade-circuit" id="arcade-circuit"></div><p class="mini-lane-status" id="arcade-status"></p>');
+      const draw=()=>{const board=root.querySelector('#arcade-circuit');board.innerHTML=game.engine.tiles.map((tile,i)=>{const glyph=['─','╲','│','╱'][tile.turns];return '<button class="arcade-circuit-tile" data-circuit="'+i+'" '+(tile.locked?'disabled':'')+' aria-label="Rotate circuit tile">'+(i===0?'SOURCE ':i===2?'TARGET ':'')+glyph+'</button>';}).join('');root.querySelector('#arcade-status').textContent='Moves left: '+game.engine.movesLeft;};
+      draw();root.querySelector('#arcade-circuit').addEventListener('click',event=>{const b=event.target.closest('[data-circuit]');if(!b||!game||game.finished)return;activity();const result=applyArcadeAction(game.engine,{type:'rotate',index:Number(b.dataset.circuit)});if(!result.ok)return;game.engine=result.run;draw();if(game.engine.status==='complete'){game.score=game.engine.score;finish();}else if(game.engine.status==='failed'){gameSuccess=false;finish();}});
+    } else if(id==='factory-flow') {
+      game.engine=createArcadeRun(id,gameStage,gameStage*19+7);
+      shell(def,'<div class="mini-instruction">Route the incoming material to its matching bin.</div><div class="mini-equation" id="factory-item"></div><div class="mini-answer-grid" id="factory-routes"><button data-route="A">BIN A</button><button data-route="B">BIN B</button><button data-route="C">BIN C</button></div><p class="mini-lane-status" id="factory-progress"></p>');
+      const draw=()=>{root.querySelector('#factory-item').textContent='MATERIAL '+(game.engine.queue[game.engine.index]||'✓');root.querySelector('#factory-progress').textContent=game.engine.index+' / '+game.engine.queue.length+' routed';};
+      draw();root.querySelector('#factory-routes').addEventListener('click',event=>{const b=event.target.closest('[data-route]');if(!b||!game||game.finished)return;activity();const result=applyArcadeAction(game.engine,{type:'route',choice:b.dataset.route});if(!result.ok)return;game.engine=result.run;draw();if(game.engine.status==='complete'){game.score=game.engine.score;finish();}});
+    } else if(id==='signal-sequence') {
+      game.engine=createArcadeRun(id,gameStage,gameStage*23+5);
+      shell(def,'<div class="mini-instruction" id="signal-instruction">Memorize the signals.</div><div class="mini-equation" id="signal-pattern"></div><div class="mini-answer-grid" id="signal-input"><button data-signal="0">●</button><button data-signal="1">◆</button><button data-signal="2">▲</button><button data-signal="3">■</button></div>');
+      const symbols=['●','◆','▲','■'];root.querySelector('#signal-pattern').textContent=game.engine.sequence.map(n=>symbols[n]).join('  ')+(game.engine.reverse?' · REVERSE':'')+(game.engine.skip?' · HALF SEQUENCE':'');
+      root.querySelector('#signal-input').classList.add('is-disabled');
+      roundTimer=setTimeout(()=>{if(!game||game.finished)return;game.engine=startSignalInput(game.engine);root.querySelector('#signal-pattern').textContent='';root.querySelector('#signal-input').classList.remove('is-disabled');root.querySelector('#signal-instruction').textContent='Repeat the pattern.';},reducedMotion?900:2200);
+      root.querySelector('#signal-input').addEventListener('click',event=>{const b=event.target.closest('[data-signal]');if(!b||!game||game.finished)return;activity();const result=applyArcadeAction(game.engine,{type:'signal-input',value:Number(b.dataset.signal)});if(!result.ok)return;game.engine=result.run;if(game.engine.status==='complete'){game.score=game.engine.score;finish();}else if(game.engine.status==='failed'){gameSuccess=false;finish();}});
+      game.remaining=null;
+    } else if(id==='data-sort') {
+      game.engine=createArcadeRun(id,gameStage,gameStage*29+11);
+      shell(def,'<div class="mini-instruction">Sort the tile by parity.</div><div class="mini-equation" id="sort-value"></div><div class="mini-answer-grid" id="sort-actions"><button data-sort="EVEN">EVEN</button><button data-sort="ODD">ODD</button></div><p class="mini-lane-status" id="sort-progress"></p>');
+      const draw=()=>{const tile=game.engine.tiles[game.engine.index];root.querySelector('#sort-value').textContent=tile?String(tile.value):'✓';root.querySelector('#sort-progress').textContent=game.engine.index+' / '+game.engine.tiles.length+' sorted';};
+      draw();root.querySelector('#sort-actions').addEventListener('click',event=>{const b=event.target.closest('[data-sort]');if(!b||!game||game.finished)return;activity();const result=applyArcadeAction(game.engine,{type:'sort',choice:b.dataset.sort});if(!result.ok)return;game.engine=result.run;draw();if(game.engine.status==='complete'){game.score=game.engine.score;finish();}});
+    } else if(id==='core-keeper') {
+      game.engine=createArcadeRun(id,gameStage,gameStage*31+13);
+      shell(def,'<div class="mini-instruction">Collect both cores, then reach the exit.</div><div class="core-keeper-grid" id="core-keeper-grid"></div><div class="mini-lane-controls core-keeper-controls"><button data-move="up">↑</button><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div><p class="mini-lane-status" id="core-keeper-status"></p>');
+      const draw=()=>{const e=game.engine;root.querySelector('#core-keeper-grid').innerHTML=Array.from({length:25},(_,i)=>{const r=Math.floor(i/5),c=i%5,here=e.position[0]===r&&e.position[1]===c,wall=e.walls.some(([x,y])=>x===r&&y===c),core=e.cores.some(([x,y])=>x===r&&y===c),exit=e.exit[0]===r&&e.exit[1]===c;return '<span class="core-cell '+(wall?'is-wall ':'')+(here?'is-player ':'')+(core?'is-core ':'')+(exit?'is-exit':'')+'">'+(here?'●':wall?'▪':core?'✦':exit?'⌂':'')+'</span>';}).join('');root.querySelector('#core-keeper-status').textContent='Moves left: '+e.movesLeft+' · Cores: '+e.cores.length;};
+      draw();root.querySelector('.core-keeper-controls').addEventListener('click',event=>{const b=event.target.closest('[data-move]');if(!b||!game||game.finished)return;activity();const result=applyArcadeAction(game.engine,{type:'move',direction:b.dataset.move});if(!result.ok)return;game.engine=result.run;draw();if(game.engine.status==='complete'){game.score=game.engine.score;finish();}else if(game.engine.status==='failed'){gameSuccess=false;finish();}});
+      game.remaining=null;
     }
-    if(id!=='reaction-strike')startClock(45);
+    if(id!=='reaction-strike'&&id!=='signal-sequence'&&id!=='core-keeper')startClock(45);
     else { game.activeSeconds=0;game.startedAt=Date.now(); game.lastAction=Date.now(); timer=setInterval(()=>{if(!game||document.hidden)return;if(Date.now()-game.lastAction<=18000)game.activeSeconds=Math.min(300,game.activeSeconds+1);},1000); }
   };
   root.addEventListener('click',e=>{
@@ -103,5 +137,6 @@ export function mountMinigames(root, { onReward, reducedMotion = false } = {}) {
     const start=e.target.closest('[data-mini-start]');if(start)init(start.dataset.miniStart);
   });
   menu();
+  if(testLaunch?.id)init(testLaunch.id,testLaunch.stage);
   return { destroy(){clearTimers();game=null;root.replaceChildren();} };
 }

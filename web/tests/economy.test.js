@@ -127,9 +127,10 @@ test('Save Rank EXP uses thresholds, carries overflow and preserves lifetime tot
   const state = fresh();
   const result = awardSaveRankExp(state, 'developer', { amount: 250, bypassDailyCap: true, now: 1000 });
   assert.equal(result.ok, true);
-  assert.equal(state.saveRank.rank, 2);
-  assert.equal(state.saveRank.exp, 150);
+  assert.equal(state.saveRank.rank, 3);
+  assert.equal(state.saveRank.exp, 0);
   assert.equal(state.saveRank.lifetimeExp, 250);
+  assert.deepEqual(result.rankUps, [2, 3]);
   assert.equal(saveRankThreshold(2), 150);
 });
 

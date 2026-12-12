@@ -13,7 +13,6 @@ import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCo
 import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames } from './core/minigames.js';
 import { parseMarkdown } from './core/markdown.js';
-import changelogMarkdown from '../../CHANGELOG.md?raw';
 import { parseMarkdown } from './core/markdown.js';
 import CHANGELOG from './content/CHANGELOG.md?raw';
 import './styles.css';

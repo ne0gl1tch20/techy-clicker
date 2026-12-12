@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "다음 EXP 기준치에 도달해야 세이브 랭크가 상승합니다. 프레스티지는 랭크를 직접 설정하지 않습니다.",
   "CONFIRM PRESTIGE": "프레스티지 확정",
   "EXP to SR {rank}": "SR {rank}까지 EXP",
-  "CANCEL": "취소"
+  "CANCEL": "취소",
+  "SR {rank}": "SR {rank}",
+  "{current} / {target} EXP": "{current} / {target} EXP"
 }

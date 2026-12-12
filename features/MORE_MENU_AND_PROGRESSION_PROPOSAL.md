@@ -396,6 +396,30 @@ Add a lightweight anti-cheat system that protects progression, save data, curren
 - Do not rely solely on the device clock for competitive rewards or anything that requires trusted time.
 - Keep local time checks from blocking normal play. When the clock cannot be trusted, prefer a safe offline-production cap over deleting progress.
 
+
+### Resource updater integrity verification
+
+Both the **bootstrap HTML updater** and the **main game HTML updater** must verify resource integrity on every update. This is a required part of the anti-cheat and update-security boundary, not an optional diagnostic.
+
+- Before an update is applied, verify every downloaded resource file against its expected cryptographic hash (prefer SHA-256) from the update manifest. Verify all files in the update payload, not just the manifest, archive, or entry HTML.
+- The expected hashes must come from a trusted, versioned release manifest. Protect the manifest itself with a verifiable signature where the release pipeline supports it; a hash supplied alongside an untrusted file is not sufficient proof of authenticity.
+- Perform verification on every update attempt, including re-downloads, retries, partial updates, and updates that replace only selected files. Never assume a previously verified cached file is still valid without checking it against the current manifest.
+- Verify files before extracting, activating, executing, or replacing the currently working resources. Reject mismatched, missing, truncated, unexpected, or otherwise invalid files.
+- Apply updates atomically. Keep the last known-good resource set until the complete new set has passed integrity checks, and roll back cleanly if activation or installation fails.
+- Validate manifest schema, version, file paths, file sizes, and allowed resource locations. Reject path traversal, duplicate paths, unexpected files, and unsafe extraction targets.
+- Bootstrap and main HTML must follow the same verification rules and trusted-manifest format. Neither updater may skip checks, trust the other updater's result blindly, or provide an insecure fallback when verification fails.
+- Show a clear update failure message and preserve the working installation when integrity verification fails. Do not silently launch partially verified resources.
+- Keep verification compatible with offline-first operation: normal gameplay remains available from the last known-good installed resources when an update cannot be downloaded or verified.
+- Add automated tests using valid files, modified bytes, wrong hashes, missing files, truncated downloads, malformed manifests, duplicate paths, path traversal attempts, interrupted downloads, and failed activation. Confirm that both updater entry points reject the same invalid payloads.
+
+**Updater integrity acceptance criteria**
+
+- Every resource file downloaded during every update is checked against its expected cryptographic digest before use.
+- Both bootstrap and main HTML updater flows enforce the same checks on every update, retry, and partial-update path.
+- A single altered or missing resource causes the update to be rejected without replacing the last known-good installation.
+- Manifest authenticity is verified using a trusted signature where supported; the design does not mistake an unsigned, attacker-controlled hash list for trusted verification.
+- Update application is atomic and recoverable after interruption, and tests prove that unverified resources are never activated.
+
 ### Diagnostics and player experience
 
 - Add developer-only integrity diagnostics showing which validation rule failed, the affected subsystem, and a reproducible test case. Never expose sensitive implementation details as a player-facing cheat guide.

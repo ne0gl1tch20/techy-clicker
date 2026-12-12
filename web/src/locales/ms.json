@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "Pangkat Simpanan hanya meningkat apabila ambang EXP seterusnya dicapai. Prestige tidak menetapkan pangkat secara langsung.",
   "CONFIRM PRESTIGE": "SAHKAN PRESTIGE",
   "EXP to SR {rank}": "EXP ke SR {rank}",
-  "CANCEL": "BATAL"
+  "CANCEL": "BATAL",
+  "SR {rank}": "Pangkat {rank}",
+  "{current} / {target} EXP": "{current} / {target} EXP"
 }

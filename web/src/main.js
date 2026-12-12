@@ -1068,8 +1068,30 @@ function setupProfileEditor() {
   });
   renderProfileEditor();
 }
+async function deleteDownloadedResources() {
+  const button = $('#delete-game-resources');
+  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
+    toast('Resource cleanup is available in the Android app.');
+    return;
+  }
+  const confirmed = window.confirm(
+    'Delete downloaded game resources?\n\nOnly installed game files will be removed. Your save slots, player profile and settings will stay safe. Techy Clicker will close, and the game will download its resources again the next time you open it.'
+  );
+  if (!confirmed) return;
+  if (button) { button.disabled = true; button.textContent = 'DELETING…'; }
+  try {
+    await BundleUpdater.clearResources();
+    await App.exitApp();
+  } catch (error) {
+    console.error('Could not delete downloaded game resources.', error);
+    toast('Could not delete game resources. Your save data was not changed.');
+    if (button) { button.disabled = false; button.textContent = 'DELETE RESOURCES'; }
+  }
+}
+
 function setupSettings() {
   setupProfileEditor();
+  $('#delete-game-resources')?.addEventListener('click', deleteDownloadedResources);
   document.documentElement.classList.toggle('amoled-mode', !!settings.amoled);
   for(const [key,id] of [['reducedMotion','reduced-motion'],['particles','particles'],['haptics','haptics'],['compact','compact'],['amoled','amoled']]){
     const input=$('#'+id);input.checked=!!settings[key];

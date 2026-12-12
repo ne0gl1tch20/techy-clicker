@@ -70,3 +70,12 @@ test('employee upgrades stop at level twenty and reject unaffordable promotions'
  state.team.levels.alex=0; state.points=0;
  assert.equal(upgradeEmployee(state,'alex').ok,false);
 });
+
+
+test('one active collected character adds its defined bonus to team bonuses', () => {
+ const state=structuredClone(DEFAULT_SAVE);
+ assert.equal(claimStarterCharacter(state,'nova').ok,true);
+ assert.equal(setActiveCharacter(state,'nova'),true);
+ assert.ok(Math.abs(getTeamBonuses(state).tapMultiplier-1.08)<1e-9);
+ assert.equal(setActiveCharacter(state,'astra'),false);
+});

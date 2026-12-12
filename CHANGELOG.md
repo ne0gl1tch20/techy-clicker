@@ -4,6 +4,12 @@
 
 ## 0.3.0 · Team, seasons and expanded progression
 
+### Localization and bootstrap consistency
+- Fixed Thai locale metadata and added its native display name and localized locale-test sentence, restoring the 23-locale metadata validation.
+- Aligned the download-only bootstrap launcher with the main game's shared color, typography, brand-mark, panel, border and focus tokens while retaining its compact responsive download flow.
+- Added regression coverage to keep bootstrap styling synchronized with the main HTML application's design tokens and mobile behavior.
+
+
 ### Localization
 - Added consistent locale metadata to all 23 JSON packs: regional `locale_code`, English `locale_language`, native-language display name (`locale_native_name`) and a localized `test` string for the Dev menu.
 - Expanded localization tests to validate every locale's metadata, non-empty test string, dictionary key parity, value types and advertised language inventory.

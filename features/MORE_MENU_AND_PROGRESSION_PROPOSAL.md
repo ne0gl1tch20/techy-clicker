@@ -213,6 +213,55 @@ Before considering the feature set complete:
 8. Unlock more perks and features in More.
 9. Continue toward higher Save Ranks and future collection releases.
 
+
+## 9. JavaScript Size & Modular Code Architecture
+
+Keep the main JavaScript entry bundle below **500 KB** as the game grows. The game is also intended to be split into focused modules, so new progression systems must not turn the main entry file into a monolithic bundle.
+
+### Main bundle budget
+
+- The built main JavaScript entry bundle must remain **strictly below 500 KB** (uncompressed file size).
+- Treat 500 KB as a hard upper limit, not a target to fill.
+- Measure the actual production build output rather than estimating from source-file sizes.
+- Include a build or CI validation that reports the main bundle size and fails if it reaches or exceeds the limit.
+- Track bundle-size changes when adding major systems so regressions are caught early.
+
+### Module splitting
+
+Organize code into focused, maintainable modules with clear responsibilities. Potential boundaries include:
+
+- Core game state, save/load, economy, and shared utilities.
+- More menu and navigation.
+- Team, employees, and character collection.
+- Wishes, banners, and pull-result presentation.
+- Achievements and reward claiming.
+- Stats and historical metrics.
+- Prestige, Save Rank, and permanent perks.
+- Localization and formatting.
+- UI components and screen-specific presentation.
+
+Use dynamic imports or code-splitting where appropriate so screens and systems that are not immediately needed do not have to be included in the initial entry bundle. Shared logic should live in deliberate common modules rather than being copied into each feature.
+
+### Architecture and reliability requirements
+
+- Keep the main entry point small and focused on startup, initialization, and wiring modules together.
+- Give each feature module a clear interface and avoid circular dependencies.
+- Keep authoritative game rules, state changes, and save operations in shared game services rather than duplicating them across UI screens.
+- Load feature modules only when needed where practical, while keeping essential startup and gameplay responsive.
+- Provide visible loading and recoverable error states for asynchronously loaded screens or modules.
+- Ensure module splitting does not break navigation, offline operation, save migration, localization, or existing gameplay.
+- Avoid splitting code into tiny files without meaningful boundaries; modularity should improve maintainability, not create unnecessary complexity.
+
+### Acceptance criteria
+
+- The production main JavaScript entry bundle is below 500 KB.
+- Automated build validation checks and enforces the size limit.
+- Major progression systems are separated into focused modules or chunks.
+- Shared state and game logic remain consistent across modules.
+- Lazy-loaded features work on supported mobile and desktop browsers.
+- A module-loading failure does not corrupt saves or silently lose player progress.
+- Existing gameplay, offline behavior, and Capacitor packaging continue to work after code splitting.
+
 ---
 
 **Implementation note:** This is a combined feature proposal, not authorization to silently change game balance or replace existing systems. Final formulas, character roster, banner schedule, rarity odds, pack contents, rank thresholds, and exact unlock order should be settled during implementation planning and testing.

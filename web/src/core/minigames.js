@@ -12,7 +12,7 @@ const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 const random = max => Math.floor(Math.random() * max);
 const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-export function mountMinigames(root, { onReward, onResult, reducedMotion = false, testMode = false, testLaunch = null } = {}) {
+export function mountMinigames(root, { onReward, onResult, reducedMotion = false, testMode = false, testLaunch = null, records = {} } = {}) {
   const previousRoot = root;
   root = previousRoot.cloneNode(false);
   previousRoot.replaceWith(root);
@@ -24,11 +24,11 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     root.innerHTML = `
       <div class="page-heading"><button class="text-button" data-mini-back data-nav="more">‹ BACK TO MORE</button><span class="kicker">ARCADE · GEM REWARDS</span><h1>Minigames</h1><p>Ten quick challenges. Play actively, chase a high score and earn Gems.</p></div>
       <div class="mini-reward-note"><b>✦ Earn Gems by playing</b><span>Rewards use active playtime and score. Each completed run pays once, with a per-run cap.</span></div>
-      <div class="mini-game-list">${GAMES.map((g,i)=>`<button class="mini-game-card" data-mini-start="${g.id}"><span class="mini-game-icon">${g.icon}</span><span class="mini-game-copy"><b>${g.name}</b><small>${g.description}</small><em>${g.hint}</em></span><span class="mini-game-arrow">›</span></button>`).join('')}</div>`;
+      <div class="mini-game-list">${GAMES.map((g,i)=>`<button class="mini-game-card" data-mini-start="${g.id}"><span class="mini-game-icon">${g.icon}</span><span class="mini-game-copy"><b>${g.name}</b><small>${g.description}</small><em>${g.hint}</em><small class="mini-game-record">BEST ${Number(records[g.id]?.bestScore)||0} · ${records[g.id]?.completedStages?.length||0} STAGES</small></span><span class="mini-game-arrow">›</span></button>`).join('')}</div>`;
   };
   const shell = (g, body, sub='') => {
     root.innerHTML = `
-      <div class="page-heading"><button class="text-button" data-mini-menu>‹ ARCADE</button><span class="kicker">MINIGAME SESSION</span><h1>${g.icon} ${g.name}</h1><p>${g.description}</p></div>
+      <div class="page-heading"><button class="text-button" data-mini-menu>‹ ARCADE</button><span class="kicker">MINIGAME SESSION · STAGE ${gameStage}</span><h1>${g.icon} ${g.name}</h1><p>${g.description}</p></div>
       <div class="mini-hud"><div><small>SCORE</small><strong id="mini-score">0</strong></div><div><small>TIME</small><strong id="mini-time">45s</strong></div><div><small>BEST STREAK</small><strong id="mini-streak">0</strong></div></div>
       <div class="mini-arena" id="mini-arena">${body}</div><p class="mini-hint" id="mini-hint">${sub || g.hint}</p>
       <button class="text-button mini-quit" data-mini-menu>END SESSION</button>`;

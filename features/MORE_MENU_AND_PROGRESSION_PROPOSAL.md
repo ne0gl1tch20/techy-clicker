@@ -1,0 +1,218 @@
+# More Menu & Long-Term Progression Proposal
+
+**Status:** Proposal only  
+**Target branch:** `main`  
+**Scope:** More menu, Wishes, character collection, Achievements, Stats redesign, Prestige, Save Rank, localization
+
+This document records the proposed feature direction. It is not an implementation specification with finalized balance values. Exact costs, unlock ranks, reward amounts, odds, and progression curves should be tuned during design and testing.
+
+## 1. More Menu
+
+Expand the More menu into a home for secondary progression systems. Proposed destinations:
+
+- **Team:** Manage the player's active team, recruitable characters, team slots, and team-related upgrades.
+- **Wishes:** Spend Gems to obtain collectible characters.
+- **Achievements:** Track categorized milestones and claim their rewards.
+- **Stats:** View gameplay statistics in a redesigned dedicated interface.
+- **Prestige / Prestige Perks:** Show permanent prestige progression and unlocked bonuses when the system becomes available.
+- Additional systems may appear as the player's Save Rank increases.
+
+Locked destinations should communicate their unlock requirement instead of appearing broken or inaccessible.
+
+## 2. Wishes & Character Collection
+
+Add a Wishes system that lets players spend Gems to obtain collectible characters. The long-term collection target is **100+ characters**, with **3-star, 4-star, and 5-star** rarities.
+
+### Wish actions
+
+Provide two convenience options:
+
+- **Wish x1:** Perform one pull.
+- **Wish x10:** Perform ten pulls in one action and present the results together.
+
+Display the total Gem cost clearly before the player confirms a pull. Both actions should use the same published rarity rules. Any multi-pull guarantee, pity counter, or featured-banner rule must be explicitly documented in the UI and configured transparently.
+
+### Character data and collection
+
+Each character should have:
+
+- Name, portrait, rarity, description, and collection status.
+- A distinct gameplay ability or perk.
+- Clear details describing how the ability affects gameplay.
+- Upgrade or progression information, where applicable.
+
+Character perks can affect systems such as tap power, passive production, generator efficiency, Gem earnings, automation, or team bonuses. Higher-rarity characters may have more specialized or multi-system abilities, but rarity must not make ordinary progression impossible without them.
+
+### Duplicate handling
+
+Duplicate characters should provide a useful progression outcome, such as character fragments or upgrade materials. Explain the conversion and upgrade requirements before a pull is made. Avoid duplicate rewards that become useless after a character is fully upgraded.
+
+### Team integration
+
+Collected characters should be usable in the Team system so players can build a lineup around complementary perks.
+
+Keep the existing employee/team mechanics compatible. The character collection should extend the current system rather than silently replace existing employees, saves, or team progression. Define how character slots, employee slots, and their bonuses interact before implementation to prevent stacking exploits or confusing overlap.
+
+### Starter Character Pack
+
+Add a **Starter Character Pack** entry inside Team. It should introduce the character system and provide a clearly explained starter selection or pack. Its contents, acquisition method, and whether it is claimable once per save must be defined before implementation.
+
+### Collection completion
+
+When a player has collected every character currently available, show a collection-completed state and a shortcut to the Wish Shop from Team. New character releases should reopen collection progress naturally. Do not imply that a permanently complete collection is possible while new characters are being added.
+
+### Fairness and transparency
+
+- Show wish costs and odds before spending Gems.
+- Explain any pity, guarantee, featured-character, and duplicate-conversion rules.
+- Make Gem earning available through gameplay, including achievement rewards.
+- Keep character collection optional for core progression.
+- Balance character perks so they add strategy without becoming mandatory power gates.
+
+## 3. Achievements as an Independent Feature
+
+Move Achievements out of Stats and give them their own destination in More. Stats should focus on measurements and gameplay records; Achievements should own milestone definitions, progress, completion, and rewards.
+
+### Achievement categories
+
+Use meaningful categories rather than a generic undifferentiated list. Initial categories can include:
+
+- **Progression:** Reach milestones, advance through the game, and unlock systems.
+- **Earnings:** Earn Tech Points and Gems. Include specific Gem-earning achievements.
+- **Clicking:** Reach total tap counts and tap-power milestones.
+- **Production:** Generate Tech Points through passive production.
+- **Upgrades:** Purchase generators and improve upgrade levels.
+- **Team:** Recruit employees, develop the team, and activate team bonuses.
+- **Wishes:** Make wishes and collect characters across rarities.
+- **Challenges:** Complete special or limited objectives, where supported.
+
+### Achievement presentation
+
+Each achievement should show:
+
+- Title and description.
+- Category.
+- Current progress and target.
+- Reward and reward type.
+- Locked, in-progress, completed, and claimed states.
+
+If rewards are claimable, provide a clear claim action and feedback. Prevent duplicate claims and ensure reward grants are saved reliably.
+
+### Rewards
+
+Gems should be a meaningful achievement reward, connecting the achievement system to Wishes. Other reward types may be added if supported by the game's economy. Clearly show rewards before completion and claiming.
+
+## 4. Stats UI Redesign
+
+Redesign Stats as a dedicated, readable dashboard. Removing Achievements from the existing page should not be the only change.
+
+Suggested sections:
+
+- **Overview:** Total Tech Points earned, total Gems earned, playtime, and broad progression records.
+- **Production:** Current and best production rates, passive earnings, and relevant production totals.
+- **Clicking:** Total taps, tap power, and clicking records.
+- **Upgrades:** Generators purchased, upgrade levels, and relevant spending totals.
+- **Team:** Employees recruited and team-related records or bonuses.
+- **Wishes:** Total wishes, characters collected, and collection/rarity breakdowns.
+
+Only display metrics that can be calculated reliably from saved data. Label lifetime totals, current values, and best-ever values distinctly. Handle saves created before the redesign without displaying fabricated or misleading historical statistics.
+
+## 5. Prestige & Save Rank Progression
+
+Expand Prestige into a long-term progression system. **Prestiging increases the save's Save Rank.** Save Rank represents the player's accumulated progression through repeated prestige cycles.
+
+Prestige should become progressively harder as Save Rank rises. Early ranks should introduce the system at a reasonable pace; middle ranks should require stronger economies and more developed systems; high ranks should demand substantial sustained progression. Avoid a flat, trivial repeat loop.
+
+### Requirements and feedback
+
+- Show the next Prestige requirement and the player's current progress.
+- Explain what will reset and what will be retained before confirmation.
+- Scale requirements progressively, with a curve that can be balanced through playtesting.
+- Avoid finalizing exact rank thresholds or costs until tested against real progression data.
+- Make the next goal understandable rather than hiding requirements behind unexplained numbers.
+
+### Permanent Prestige perks
+
+Prestige should grant access to permanent perks that persist through the appropriate normal reset. Potential perk areas include:
+
+- Tap power.
+- Passive production.
+- Generator efficiency or costs.
+- Gem earning.
+- Character or team bonuses.
+- Other carefully balanced progression multipliers.
+
+Perks should have clear descriptions, costs or unlock conditions, levels, and previews of their effects. Define stacking rules to prevent unintended multiplicative exploits.
+
+### Save Rank feature unlocks
+
+Save Rank should progressively unlock additional perks and features, including destinations or systems in More. Potential unlock areas include Achievements, Wishes, Prestige Perks, and future advanced progression systems. The exact unlock order and rank thresholds remain to be designed.
+
+Locked features should show their Save Rank requirement and a concise explanation. Unlocks must be persistent and should not disappear when a normal prestige reset occurs.
+
+### Save integrity
+
+- Persist Save Rank, prestige history/progress, permanent perks, and permanent feature unlocks.
+- Clearly separate resettable run data from permanent save progression.
+- Ensure prestige cannot be triggered twice from stale UI or duplicate actions.
+- Preserve permanent unlocks and perks through normal resets.
+- Add safe save migration for existing players.
+- Test reset boundaries, offline progression, reloads, and interrupted saves.
+
+## 6. Localization Is Required
+
+Localization is part of the feature work, not a later polish task. Every new player-facing string must use the existing localization system.
+
+Cover all supported locales for:
+
+- More menu entries and locked/unlocked states.
+- Wishes, Wish x1 and Wish x10, costs, banners, results, rarities, odds, pity/guarantee explanations, and duplicate conversion.
+- Character names and descriptions where they are intended to be localized, plus all ability and perk descriptions.
+- Starter Character Pack content and instructions.
+- Achievement categories, titles, descriptions, progress formats, rewards, claim states, and notifications.
+- Stats sections, metric names, units, empty states, and labels distinguishing current, lifetime, and best values.
+- Prestige requirements, Save Rank, rank-up feedback, reset warnings, perk names/descriptions, and feature unlock messages.
+
+Requirements:
+
+1. Do not hardcode player-facing strings in UI components or game logic.
+2. Add and maintain the appropriate translation keys in every supported locale.
+3. Follow existing terminology and formatting conventions for each locale.
+4. Use locale-aware number formatting for large values, costs, percentages, and progress.
+5. Check for missing keys, untranslated fallback text, truncation, and layout overflow.
+6. Update localization parity/audit checks and relevant automated tests.
+7. Validate long strings and mobile layouts, not just English screenshots.
+
+## 7. Testing & Acceptance Criteria
+
+Before considering the feature set complete:
+
+- Existing saves load without losing employees, Gems, upgrades, or other progress.
+- More menu entries correctly reflect unlock state and navigation.
+- Wish x1 and x10 spend the correct amount and grant the correct number of results.
+- Wish odds and any guarantee/pity rules match the displayed rules.
+- Duplicate conversion and character upgrades are consistent and save correctly.
+- Character and employee/team bonuses combine according to documented rules.
+- Achievement progress updates from the correct gameplay events and rewards cannot be claimed more than once.
+- Stats values match the underlying save data and clearly distinguish current, lifetime, and best records.
+- Prestige requirements become harder according to the tuned progression curve.
+- Prestige resets only the intended data and preserves Save Rank, permanent perks, and unlocked features.
+- Save migrations and interrupted/repeated actions do not corrupt progression.
+- All supported locales pass key-parity checks and relevant UI validation.
+- Mobile layouts remain readable across the new screens and result states.
+
+## 8. Suggested Player Progression Loop
+
+1. Play and earn Tech Points and Gems.
+2. Improve generators, upgrades, and the team.
+3. Complete categorized achievements and claim rewards.
+4. Spend Gems on Wishes and expand the character collection.
+5. Build a team using complementary employee and character perks.
+6. Meet the increasingly demanding Prestige requirements.
+7. Prestige to increase Save Rank and earn permanent progression.
+8. Unlock more perks and features in More.
+9. Continue toward higher Save Ranks and future collection releases.
+
+---
+
+**Implementation note:** This is a combined feature proposal, not authorization to silently change game balance or replace existing systems. Final formulas, character roster, banner schedule, rarity odds, pack contents, rank thresholds, and exact unlock order should be settled during implementation planning and testing.

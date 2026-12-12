@@ -57,7 +57,7 @@ jobs:
           BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
           printf '{"appVersion":"%s","buildId":"%s","buildNumber":%s,"channel":"debug","commit":"%s","builtAt":"%s"}\n' "$APP_VERSION" "$BUILD_ID" "$BUILD_NUMBER" "$COMMIT_SHA" "$BUILD_DATE" > dist/build-meta.json
           node -e "const m=require('./dist/build-meta.json'); if (!m.commit || !m.buildNumber) process.exit(1); console.log('APK metadata:', m.commit, 'build', m.buildNumber)"
-      
+
       - name: Verify bootstrap-only Android web payload
         working-directory: web
         run: |
@@ -130,6 +130,17 @@ jobs:
           cp "$APK" "$RELEASE_APK"
           NOTES="Debug channel APK for app version v${VERSION}. Build number: ${BUILD_NUMBER}. Commit: ${COMMIT_SHA}."
           if gh release view debug-latest >/dev/null 2>&1; then
+            # Only remove APKs created by this workflow. Leave manually uploaded
+            # or externally supplied APK assets untouched.
+            gh release view debug-latest --json assets --jq '.assets[].name' |
+              while IFS= read -r asset; do
+                case "$asset" in
+                  techy-clicker-android-v*-build-*.apk)
+                    echo "Removing previous workflow APK: $asset"
+                    gh release delete-asset debug-latest "$asset" --yes
+                    ;;
+                esac
+              done
             gh release edit debug-latest --title "Techy Clicker Debug · latest" --notes "$NOTES"
             gh release upload debug-latest "$RELEASE_APK" --clobber
           else

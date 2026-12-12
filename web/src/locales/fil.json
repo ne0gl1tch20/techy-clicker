@@ -603,5 +603,6 @@
   "Pause": "I-pause",
   "ADD AN IMPORTED TRACK…": "MAGDAGDAG NG NA-IMPORT NA TRACK…",
   "All imported tracks are in this playlist": "Nasa playlist na ito ang lahat ng na-import na track",
-  "Android audio focus is currently unavailable.": "Hindi available ngayon ang Android audio focus."
+  "Android audio focus is currently unavailable.": "Hindi available ngayon ang Android audio focus.",
+  "Default": "Default"
 }

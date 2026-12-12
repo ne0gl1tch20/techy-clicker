@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "পরবর্তী EXP সীমা পূরণ হলেই সেভ র‍্যাঙ্ক বাড়ে। প্রেস্টিজ সরাসরি র‍্যাঙ্ক নির্ধারণ করে না।",
   "CONFIRM PRESTIGE": "প্রেস্টিজ নিশ্চিত করুন",
   "EXP to SR {rank}": "SR {rank} পর্যন্ত EXP",
-  "CANCEL": "বাতিল"
+  "CANCEL": "বাতিল",
+  "SR {rank}": "র‍্যাঙ্ক {rank}",
+  "{current} / {target} EXP": "{current} / {target} EXP"
 }

@@ -104,8 +104,8 @@ test('bootstrap is connected to the shared JSON localization system and all loca
 
 
 test('every static main-screen interface phrase has an English source entry', () => {
-  const visible = [...html.replace(/<script[\\s\\S]*?<\\/script>/gi, ' ').replace(/<style[\\s\\S]*?<\\/style>/gi, ' ').matchAll(/>([^<>]+)</g)]
-    .map(match => match[1].replace(/\\s+/g, ' ').trim())
+  const visible = [...html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').matchAll(/>([^<>]+)</g)]
+    .map(match => match[1].replace(/\s+/g, ' ').trim())
     .filter(value => value.length > 1 && /[A-Za-z]/.test(value));
   const intentional = new Set(['Techy Clicker','TECHY CLICKER','INCREMENTAL SYSTEMS','STEP 1 OF 3','New Player','AVATAR','PROFILE BANNER','AURORA','NEBULA','CIRCUIT','＋ CREATE SAVE SLOT','BACK','CONTINUE','Player','Save Slot','/ SEC','0 CORES','0 HIRED','RECRUITMENT','LIVE','DEBUG','GEMS','INDEXEDDB','ON','NATIVE / WEB','APP','CI BUILD','GIT','RESOURCES','CHANNEL','Git commit','Build date','Save schema','Checking…','BETA','Home','Shop','Team']);
   for (const phrase of new Set(visible)) {

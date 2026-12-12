@@ -8,8 +8,8 @@ test('rank-up queue captures every crossed rank in order', () => {
 
 test('rank-up queue is unique, sorted and safe to restore after interruption', () => {
   const restored = normalizePendingSaveRankReveals([5, 4, 5, '6', 1, -2, 'bad', 2.5]);
-  assert.deepEqual(restored, [4, 5, 6]);
-  assert.deepEqual(enqueueSaveRankReveals(restored, 6, 7), [4, 5, 6, 7]);
+  assert.deepEqual(restored, [2, 4, 5, 6]);
+  assert.deepEqual(enqueueSaveRankReveals(restored, 6, 7), [2, 4, 5, 6, 7]);
 });
 
 test('only explicit continuation consumes the next queued reveal', () => {

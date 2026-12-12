@@ -57,7 +57,7 @@
   "Audio playback continues while navigating game screens. Background playback is muted by default when the app is minimized.": "La lecture audio continue pendant la navigation dans le jeu. Par défaut, le son est coupé lorsque l’application est réduite.",
   "AURORA": "AURORA",
   "Auto Tapper": "Tapoteur automatique",
-  "Automatic (device language)": "Automatique (langue de l’appareil)",
+  "Automatic (device language)": "Par défaut",
   "Automatic by calendar": "Automatique selon le calendrier",
   "Automatic production +8%": "Production automatique +8 %",
   "Automation": "Automatisation",

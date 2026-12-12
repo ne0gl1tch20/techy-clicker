@@ -50,7 +50,7 @@ jobs:
           BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
           APP_VERSION="$(node -p "require('./package.json').version")"
           RESOURCE_VERSION="1.0.${BUILD_NUMBER}"
-          printf '{"appVersion":"%s","resourceVersion":"%s","buildId":"%s","buildNumber":%s,"channel":"web","commit":"%s","builtAt":"%s"}\\n' "$APP_VERSION" "$RESOURCE_VERSION" "$BUILD_ID" "$BUILD_NUMBER" "$BUILD_SHA" "$BUILD_DATE" > public/build-meta.json
+          printf '{"appVersion":"%s","resourceVersion":"%s","buildId":"%s","buildNumber":%s,"channel":"web","commit":"%s","builtAt":"%s"}\n' "$APP_VERSION" "$RESOURCE_VERSION" "$BUILD_ID" "$BUILD_NUMBER" "$BUILD_SHA" "$BUILD_DATE" > public/build-meta.json
           sed -i "s/__BUILD_ID__/$BUILD_ID/" public/sw.js
 
       - name: Build production web game

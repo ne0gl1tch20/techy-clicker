@@ -1,5 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { initI18n } from '../src/core/i18n.js';
+import { initI18n, t } from '../src/core/i18n.js';
 
 initI18n('auto');
 

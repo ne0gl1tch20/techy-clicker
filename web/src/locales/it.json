@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "Il grado salvataggio aumenta solo al raggiungimento della soglia EXP successiva. Il Prestigio non imposta direttamente il grado.",
   "CONFIRM PRESTIGE": "CONFERMA PRESTIGIO",
   "EXP to SR {rank}": "EXP per SR {rank}",
-  "CANCEL": "ANNULLA"
+  "CANCEL": "ANNULLA",
+  "SR {rank}": "Grado {rank}",
+  "{current} / {target} EXP": "{current} / {target} EXP"
 }

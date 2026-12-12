@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { parseEmbeddedTags } from '../src/core/extra-managers.js';
+import { parseEmbeddedTags } from '../src/core/audio-metadata.js';
 
 const source = path => readFileSync(resolve(path), 'utf8');
 

@@ -286,6 +286,66 @@ Use dynamic imports or code-splitting where appropriate so screens and systems t
 - A module-loading failure does not corrupt saves or silently lose player progress.
 - Existing gameplay, offline behavior, and Capacitor packaging continue to work after code splitting.
 
+
+## 10. Minigames Expansion & Quality Overhaul
+
+Expand the Arcade from its current five minigames to **ten total minigames** by adding five new games. The goal is more variety and meaningful mastery, not complicated controls: each game should be easy to understand within seconds, while offering layered decisions, escalating challenges, score goals, and room to improve with practice.
+
+### Existing minigames to improve
+
+Preserve and substantially improve all five existing games rather than replacing them:
+
+1. **Gem Rush:** Improve spawn patterns, gem/shard readability, streak strategy, difficulty pacing, hit feedback, and fair recovery from unlucky patterns.
+2. **Number Sprint:** Improve equation variety, difficulty progression, answer generation, combo decisions, clear feedback, and accessibility of the timer. Avoid ambiguous or duplicate answer choices.
+3. **Reaction Strike:** Improve signal timing variety, false-start feedback, reaction-time accuracy, round pacing, and consistency across devices. Make the signal unmistakable and prevent accidental input from being counted as a valid strike.
+4. **Memory Grid:** Improve sequence presentation, input feedback, difficulty progression, sequence variety, and timing controls. Ensure the player can clearly distinguish the watch phase from the input phase.
+5. **Crystal Breaker:** Improve lane readability, crystal tracking, speed progression, catch windows, hit feedback, and fairness. Make the falling crystal position and catch timing consistent across screen sizes and frame rates.
+
+### Five new minigames
+
+Add these five distinct games, bringing the total to ten:
+
+1. **Circuit Connect:** Rotate or select simple circuit pieces to connect a power source to a target before a move limit or timer expires. Later stages introduce blockers, branching paths, and optional efficiency goals. Keep each board compact and readable on mobile.
+2. **Factory Flow:** Route incoming materials through a small production line by choosing or switching conveyor paths. Deliver the requested items in the right order while avoiding bottlenecks. Later stages add more item types and limited routing changes.
+3. **Signal Sequence:** Repeat a sequence of lights, tones, or symbols, with occasional rule changes such as reversing the order or skipping a marked signal. Start with short patterns and add complexity gradually. Provide a visual-only mode so audio is never required.
+4. **Data Sort:** Sort incoming data tiles into the correct categories using a small set of clear rules. As levels advance, introduce a second rule or special tiles, rewarding quick and accurate decisions rather than random tapping.
+5. **Core Keeper:** Navigate a compact grid, collect energy cores, and reach the exit while managing a limited number of moves. Introduce simple hazards, switches, and optional bonus routes over later stages. Every puzzle must have a solvable path.
+
+Each minigame needs a concise tutorial, clear controls, a short first session, progressively harder stages, score/rank feedback, and a replay option. Exact stage counts, scoring, and reward tuning should be decided through playtesting.
+
+### Shared quality requirements for all ten games
+
+- Give every game a distinct identity and core mechanic. Avoid reskins that only change colors or icons.
+- Keep the basic rules simple, but add depth through planning, timing, pattern recognition, route choices, combos, optional objectives, or mastery goals.
+- Use gradual, measurable difficulty curves. Do not rely on unfair randomness, unavoidable failures, or sudden unexplained difficulty spikes.
+- Make touch targets comfortable on phones and support mouse, keyboard, and touch where appropriate.
+- Keep controls responsive and consistent. Prevent double input, accidental clicks, stale timers, and interactions after a run has ended.
+- Provide immediate visual feedback for correct actions, mistakes, combos, stage changes, and completion. Use sound and haptics only as optional enhancements.
+- Respect reduced-motion and sound settings. Every audio cue must have a visual equivalent.
+- Pause or safely handle interruptions, backgrounding, app suspension, and returning to the game. Do not let hidden tabs drain timers or create unfair losses.
+- Explain scoring, streaks, time limits, and reward rules before a run. Show results, personal bests, and meaningful performance feedback afterward.
+- Keep minigames optional and ensure their rewards do not become mandatory gates for the main clicker progression.
+- Prevent reward farming through repeated instant exits, duplicate completion events, timer manipulation, or replaying the same result. Grant each run's reward at most once and validate the result before saving it.
+- Save appropriate records such as personal bests, completed stages, and achievements reliably per save slot. Clearly define which records are per-slot and which are shared app settings.
+- Keep the Arcade easy to browse with game descriptions, difficulty indicators, best scores, and clear locked/unlocked states if future unlocks are introduced.
+- Localize all tutorials, rules, controls, results, accessibility labels, and error messages in every supported locale.
+
+### Minigame testing and developer tools
+
+Extend the developer command with a dedicated minigame test suite and quick-launch controls for all ten games. Developers should be able to start a specific game, jump to selected stages or difficulty levels, simulate success/failure and interruptions, replay result screens, and reset test records without affecting real player saves or granting real Gems.
+
+Automated and manual validation must cover:
+
+- All ten games launch, play, finish, and return to the Arcade without broken navigation.
+- Every game has a complete tutorial, readable controls, a fair difficulty curve, and a reliable end state.
+- Touch, mouse, and keyboard inputs work where supported, including rapid input and repeated taps.
+- Timers and animations remain correct across different frame rates, device sizes, backgrounding, and app resume.
+- Reduced-motion and muted-audio modes remain fully playable.
+- Scores, personal bests, per-slot records, and rewards are calculated and persisted correctly.
+- Duplicate events, interrupted sessions, rapid exits, and repeated result actions cannot duplicate rewards or corrupt records.
+- Every minigame's localization keys exist across all supported locales, with no clipped or unreadable layouts.
+- The combined production JavaScript output remains within the global 500 KB limit.
+
 ---
 
 **Implementation note:** This is a combined feature proposal, not authorization to silently change game balance or replace existing systems. Final formulas, character roster, banner schedule, rarity odds, pack contents, rank thresholds, and exact unlock order should be settled during implementation planning and testing.

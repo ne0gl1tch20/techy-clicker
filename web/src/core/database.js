@@ -2,6 +2,7 @@ import { openDB } from 'idb';
 import { DEFAULT_SAVE, DEFAULT_SETTINGS, GENERATORS } from '../data/game-data.js';
 import { normalizeNotificationState } from './notifications.js';
 import { normalizeSaveRank } from './progression.js';
+import { normalizeCollection } from './wishes.js';
 
 const DB_NAME = 'techy-clicker-local';
 const DB_VERSION = 5;
@@ -123,7 +124,7 @@ export async function importSaveSlot(id, json) {
   await tx.done;
 }
 
-export const CURRENT_SAVE_VERSION = 5;
+export const CURRENT_SAVE_VERSION = 6;
 
 /**
  * Idempotent save migration. Legacy achievement IDs were rewarded with Tech
@@ -144,6 +145,7 @@ export function normalizeSaveData(saved) {
     }
   }
   merged.saveRank = normalizeSaveRank(merged.saveRank);
+  merged.collection = normalizeCollection(merged.collection);
   merged.eventReadState = merged.eventReadState && typeof merged.eventReadState === 'object' && !Array.isArray(merged.eventReadState)
     ? { ...merged.eventReadState } : {};
   merged.notifications = normalizeNotificationState(merged.notifications);

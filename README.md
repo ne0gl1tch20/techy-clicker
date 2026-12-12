@@ -8,8 +8,17 @@ A mobile-first incremental clicker built with **Capacitor + PixiJS**. The same g
 - Upgrade tap power and unlock permanent Core upgrades.
 - Prestige for Cores and permanent progression bonuses.
 - Claim daily rewards and unlock milestones.
-- Track lifetime production, taps, generators and progression.
+- Track lifetime production, taps, generators, employee contributions and progression.
+- Recruit six specialists, promote employees, expand the team to eight slots and keep the entire team through Prestige.
+- Celebrate six distinct seasonal events with unique visual effects, including New Year fireworks.
+- View a live production breakdown that includes generator output and team automation.
 - Automatic local saves and up to 8 hours of offline progress.
+
+## Major update 0.3.0
+
+This update introduces the employee management system, permanent team progression, seasonal celebrations and a more complete production breakdown. Expanded hiring slots, employee levels and hires survive Prestige and are retained when saves are loaded. Statistics now live under More while Team has a dedicated primary navigation tab.
+
+The browser edition is the primary release target for this update. No new APK is required because this release changes the web game only.
 
 ## App architecture
 

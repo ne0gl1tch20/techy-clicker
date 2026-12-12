@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "แรงก์เซฟจะเพิ่มเมื่อถึงเกณฑ์ EXP ถัดไปเท่านั้น เพรสทีจไม่ได้กำหนดแรงก์โดยตรง",
   "CONFIRM PRESTIGE": "ยืนยันเพรสทีจ",
   "EXP to SR {rank}": "EXP ถึง SR {rank}",
-  "CANCEL": "ยกเลิก"
+  "CANCEL": "ยกเลิก",
+  "SR {rank}": "แรงก์ {rank}",
+  "{current} / {target} EXP": "{current} / {target} EXP"
 }

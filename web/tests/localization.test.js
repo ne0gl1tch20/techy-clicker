@@ -64,3 +64,24 @@ test('localization supports regional locale tags, dynamic text updates and Arabi
 test('all advertised language choices have a matching JSON locale file', () => {
   assert.deepEqual(localeFiles.map(file => file.replace('.json','')).sort(), Object.keys(expected).sort());
 });
+
+
+test('bootstrap is connected to the shared JSON localization system and all locale packs cover its visible interface', async () => {
+  const bootstrapHtml = await readFile(new URL('../bootstrap/index.html', import.meta.url), 'utf8');
+  const bootstrapJs = await readFile(new URL('../bootstrap/bootstrap.js', import.meta.url), 'utf8');
+  assert.match(bootstrapJs, /initI18n\('auto'\)/);
+  assert.match(bootstrapJs, /\.\.\/src\/core\/i18n\.js/);
+  const visible = [...bootstrapHtml.matchAll(/>([^<>]+)</g)].map(match => match[1].trim()).filter(value => value.length > 2 && /[A-Za-z]/.test(value));
+  for (const phrase of visible) {
+    if (phrase === 'Techy Clicker Launcher' || phrase === 'TECHY CLICKER' || phrase === 'DEBUG' || phrase === '0 MB' || phrase === '0%' || phrase === '—') continue;
+    assert.ok(Object.hasOwn(english, phrase), 'English dictionary missing bootstrap phrase: ' + phrase);
+  }
+  const bootstrapKeys = ["GAME LAUNCHER","FIRST-TIME DOWNLOAD","Get your game ready","The launcher is small. The full game is downloaded now, then you can create your player profile and choose a save slot inside the game.","ESTIMATED DOWNLOAD","Checking the latest game bundle","CHECKING DOWNLOAD","Connecting to the resource server…","GAME INSTALLATION","Preparing your game","Keep the app open while the game is downloaded and verified.","Waiting to start","DOWNLOADED","TOTAL","SPEED","LIVE BOOT LOGS","COPY LOGS","EXPORT LOGS","DOWNLOAD NOT COMPLETED","RETRY"];
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
+    for (const key of bootstrapKeys) {
+      assert.equal(typeof locale[key], 'string', file + ': missing bootstrap translation ' + key);
+      assert.ok(locale[key].trim(), file + ': empty bootstrap translation ' + key);
+    }
+  }
+});

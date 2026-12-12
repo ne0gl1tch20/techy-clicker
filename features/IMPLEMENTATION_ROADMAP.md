@@ -1,0 +1,99 @@
+# Proposal Implementation Roadmap
+
+**Source proposal:** [More Menu & Long-Term Progression Proposal](./MORE_MENU_AND_PROGRESSION_PROPOSAL.md)  
+**Tracking issue:** [#6](https://github.com/ne0gl1tch20/techy-clicker/issues/6)  
+**Implementation branch:** `feature/proposal-implementation`  
+**Base commit:** `7622e68b07baad5e9c86091a6e39114954329eeb`
+
+This roadmap turns the approved proposal into reviewable implementation batches. The source proposal remains authoritative for feature behavior and acceptance criteria.
+
+## Repository baseline inspected
+
+- Runtime: Vite, JavaScript ES modules, PixiJS 8 and Capacitor 7.
+- Persistence: IndexedDB in `web/src/core/database.js`, with save slots stored separately and normalized from `DEFAULT_SAVE`.
+- Save schema: `DEFAULT_SAVE` currently has schema version 4; IndexedDB database version is 5.
+- Achievements: `web/src/data/game-data.js` currently defines seven achievements. The current state stores completed achievement IDs and the current UI displays their TP reward as an already-unlocked milestone. This must be migrated carefully because the proposal changes rewards to manually claimed Gems + Save Rank EXP.
+- Events: `web/src/core/events.js` already contains seasonal events and beta milestones. Its event metadata currently lives in localStorage under a global key, separate from per-slot IndexedDB saves.
+- Navigation: the bottom navigation currently has Home, Shop, Team and More. Events is currently a destination inside More, not a bottom-navigation tab. The unread-event indicator therefore belongs on the Events destination card in More unless the navigation design is explicitly expanded later.
+- Arcade: `web/src/core/minigames.js` currently contains five minigames.
+- Localization: 23 JSON locale packs with parity tests.
+- Existing tests use Node's built-in test runner via `npm test`.
+
+## Implementation order and gates
+
+### Batch 0: Architecture and migration foundation
+- Map save mutation paths, event metadata, navigation rendering and current test coverage.
+- Define a versioned, idempotent save migration for achievement claim states and Save Rank EXP.
+- Keep existing completed achievement IDs recognized. Do not silently grant new rewards during migration or let legacy rewards be claimed twice.
+- Decide which notification state is per-save and which is app-wide before implementing badges.
+- Add focused unit tests for migration and state normalization.
+
+**Exit gate:** old saves and imported saves normalize without losing progress; migrations are repeatable and tested.
+
+### Batch 1: Attention indicators
+- Add a red circular (!) indicator to the More bottom-navigation item while any achievement reward is claimable.
+- Add a red circular (!) indicator to the Events destination card in More while newly published event content remains unread.
+- Persist event read state by event/content identifier. Opening the Events list alone must not clear unread details; reading/acknowledging the actual event content does.
+- Keep indicators correct after navigation, reload, app restart and save-slot switching.
+- Add accessible labels and locale keys in all 23 packs.
+
+**Exit gate:** indicator state is derived from persisted state and automated tests cover claimable/unread transitions.
+
+### Batch 2: Achievement claims and reward services
+- Introduce centralized, atomic reward transactions for Gems and Save Rank EXP.
+- Convert achievement completion into a claimable state; require explicit Claim.
+- Show exact rewards and prevent duplicate claims after rapid taps, reloads or interrupted saves.
+- Add categories, progress and claim feedback.
+
+**Exit gate:** each claim grants both rewards once or grants neither.
+
+### Batch 3: Save Rank EXP and Prestige
+- Add centralized EXP awards for validated gameplay actions and Prestige.
+- Rank up only when EXP thresholds are reached; preserve overflow.
+- Add isolated developer command `addsr <amount>`.
+- Unlock Worlds/Candy World at SR10 and Cosmic World at SR20.
+
+**Exit gate:** thresholds, reset boundaries, repeated-action safeguards and old-save migration pass tests.
+
+### Batch 4: More progression systems
+- Add Wishes and character collection with transparent odds and duplicate conversion.
+- Integrate character abilities with the existing employee/team model.
+- Redesign Stats with reliable current/lifetime/best metrics.
+
+**Exit gate:** economy transactions, collection persistence and team bonus stacking are tested.
+
+### Batch 5: Animation and developer tools
+- Add save-slot level-up reward presentation.
+- Build the full-game `testanimation` catalogue and isolated minigame test controls.
+
+**Exit gate:** interruptions, reduced motion, repeated triggers and test-save isolation pass.
+
+### Batch 6: Arcade expansion
+- Improve all five existing minigames.
+- Add Circuit Connect, Factory Flow, Signal Sequence, Data Sort and Core Keeper.
+
+**Exit gate:** ten games have tutorials, fair difficulty, reliable input/results, localization and anti-farming checks.
+
+### Batch 7: Integrity and updater security
+- Centralize validation for economy, claims, wishes, prestige and minigame rewards.
+- Verify every downloaded resource file in both bootstrap and main HTML update paths.
+- Keep offline play and last-known-good resources available.
+
+**Exit gate:** malformed, modified, duplicate and interrupted transactions/updates are rejected safely.
+
+### Batch 8: Release validation
+- Run all unit and integration tests.
+- Validate all 23 locales and mobile layouts.
+- Enforce combined uncompressed production JavaScript below 500 KB.
+- Build Web Play and Android debug artifacts and inspect workflow results.
+
+**Exit gate:** release workflows complete successfully and the tested commit matches the proposed release.
+
+## Working rules
+
+- Implement one batch at a time in small commits on the implementation branch.
+- Do not change `main` directly during feature development.
+- Do not replace existing systems without preserving their save data and behavior.
+- Do not claim a test, build, workflow or security property passed unless its result was observed.
+- Client-side anti-cheat is a deterrent and consistency layer, not tamper-proof security.
+- Keep all core gameplay offline-first.

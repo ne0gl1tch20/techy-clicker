@@ -215,7 +215,7 @@ function renderTracks() {
   const selector = $('#music-playlist-select');
   if (selector) { selector.innerHTML = playlists.map(item => '<option value="'+safeText(item.id)+'">'+safeText(item.name)+'</option>').join(''); selector.value = activePlaylistId || ''; }
   const librarySelect = $('#music-library-track');
-  if (librarySelect) { const assigned = new Set(activePlaylist()?.trackIds || []); const available = tracks.filter(track => !assigned.has(track.id)); librarySelect.innerHTML = available.length ? '<option value="">' + t('ADD AN IMPORTED TRACK…') + '</option>' + available.map(track => '<option value="'+safeText(track.id)+'">'+safeText(track.title || track.name)+(track.artist ? ' · '+safeText(track.artist) : '')+'</option>').join('') : '<option value="">${t('All imported tracks are in this playlist')}</option>'; }
+  if (librarySelect) { const assigned = new Set(activePlaylist()?.trackIds || []); const available = tracks.filter(track => !assigned.has(track.id)); librarySelect.innerHTML = available.length ? '<option value="">' + t('ADD AN IMPORTED TRACK…') + '</option>' + available.map(track => '<option value="'+safeText(track.id)+'">'+safeText(track.title || track.name)+(track.artist ? ' · '+safeText(track.artist) : '')+'</option>').join('') : '<option value="">' + t('All imported tracks are in this playlist') + '</option>'; }
   const repeat = $('#music-repeat'); if (repeat) repeat.textContent = 'REPEAT · ' + repeatMode.toUpperCase();
   $('#music-shuffle')?.classList.toggle('selected', shuffle);
 }

@@ -13,7 +13,7 @@ test('manual tap increments points, lifetime and tap count without auto-claiming
 test('generator purchase uses geometric cost and adds production without auto-granting achievement rewards', () => {
   const state = fresh(); state.points = 25;
   assert.equal(generatorCost(0, 0, state), 25); assert.equal(buyGenerator(state, 0), true);
-  assert.equal(state.points, 0); assert.equal(state.generatorCounts[0], 1); assert.equal(state.achievementStates['first-machine'].status, 'claimable'); assert.equal(state.perSecond, 1);
+  assert.equal(state.points, 0); assert.equal(state.generatorCounts[0], 1); assert.equal(state.achievementStates['first-machine'].status, 'claimable'); assert.equal(state.perSecond, 1); assert.equal(state.saveRank.exp, 3);
 });
 test('passive income preserves fractional progress', () => {
   const state = fresh(); state.perSecond = 2.5;
@@ -21,12 +21,12 @@ test('passive income preserves fractional progress', () => {
 });
 test('tap upgrade doubles tap strength and scales its next cost', () => {
   const state = fresh(); state.points = 10;
-  assert.equal(buyTapUpgrade(state), true); assert.equal(state.perClick, 2); assert.equal(state.upgradeCost, 23);
+  assert.equal(buyTapUpgrade(state), true); assert.equal(state.perClick, 2); assert.equal(state.upgradeCost, 23); assert.equal(state.saveRank.exp, 2);
 });
 test('prestige resets run progress and retains lifetime without auto-granting milestone rewards', () => {
   const state = fresh(); state.points = 1_000_000; state.lifetimePoints = 1_500_000;
   assert.equal(prestige(state), true); assert.equal(state.points, 0); assert.equal(state.prestige, 1);
-  assert.equal(state.cores, 1); assert.equal(state.lifetimePoints, 1_500_000); assert.equal(state.achievementStates['first-prestige'].status, 'claimable');
+  assert.equal(state.cores, 1); assert.equal(state.lifetimePoints, 1_500_000); assert.equal(state.achievementStates['first-prestige'].status, 'claimable'); assert.equal(state.saveRank.lifetimeExp, 50); assert.equal(state.saveRank.rank, 1);
   assert.equal(state.prestigeMultiplier, 1.25);
 });
 test('Core upgrades spend Cores, improve stats and persist through prestige', () => {
@@ -155,4 +155,15 @@ test('Prestige Save Rank reward scales with completed prestiges', () => {
   assert.equal(getPrestigeSaveRankExp(state), 50);
   state.prestige = 2;
   assert.equal(getPrestigeSaveRankExp(state), 100);
+});
+
+
+test('taps and active play award small capped Save Rank EXP increments', () => {
+  const state = fresh();
+  for (let i=0;i<25;i++) click(state);
+  assert.equal(state.saveRank.exp, 1);
+  for (let i=0;i<25*11;i++) click(state);
+  assert.equal(state.saveRank.dailyAwards.totals.tap, 10);
+  for (let i=0;i<5;i++) tick(state, 60);
+  assert.equal(state.saveRank.dailyAwards.totals.activeTime, 1);
 });

@@ -254,6 +254,60 @@ function renderAttentionIndicators() {
   setIndicator($('#open-events'), unreadEvents, 'Events, new content unread');
   setIndicator($('#open-notifications'), unreadNotifications > 0, 'Notifications, unread items');
 }
+function syncContextualNotifications() {
+  if (!state || !settings) return;
+  const preferences = normalizeNotificationPreferences(settings.notificationPreferences);
+  const info = dailyInfo();
+  let changed = false;
+  if (!info.claimed) {
+    changed = addNotification(state, {
+      type: 'reminder',
+      title: 'Daily Gem reward available',
+      body: 'Your daily Gem reward is ready whenever you want to claim it.',
+      dedupeKey: 'daily-reward:' + info.today,
+      priority: 'normal',
+      action: { page: 'home' }
+    }, { preferences }).ok || changed;
+  }
+  const eventView = getEventView(state);
+  if (eventView.enabled) {
+    for (const task of eventView.tasks.filter(item => item.complete && !item.claimed)) {
+      changed = addNotification(state, {
+        type: 'event',
+        title: 'Event reward ready',
+        body: task.title + ' is complete. Open Events to review and claim its Gem reward.',
+        dedupeKey: 'beta-reward:' + task.id,
+        priority: 'high',
+        action: { page: 'events' }
+      }, { preferences }).ok || changed;
+    }
+  }
+  for (const [id, achievement] of Object.entries(state.achievementStates || {})) {
+    if (achievement?.status !== 'claimable') continue;
+    changed = addNotification(state, {
+      type: 'achievement',
+      title: 'Achievement reward ready',
+      body: 'An achievement reward is waiting. Review it when you are ready.',
+      dedupeKey: 'achievement-reward:' + id,
+      priority: 'high',
+      action: { page: 'achievements' }
+    }, { preferences }).ok || changed;
+  }
+  if (preferences.nudges) {
+    const affordableGenerator = GENERATORS.some((_, index) => state.points >= generatorCost(index, state.generatorCounts[index] || 0, state));
+    if (affordableGenerator) {
+      changed = addNotification(state, {
+        type: 'nudge',
+        title: 'Your production can grow',
+        body: 'You have enough Tech Points for at least one generator. Check the Shop whenever you feel like expanding.',
+        dedupeKey: 'shop-suggestion:' + info.today,
+        priority: 'low',
+        action: { page: 'shop' }
+      }, { preferences }).ok || changed;
+    }
+  }
+  if (changed) persist();
+}
 function renderNotificationCenter() {
   const list = $('#notification-list');
   const count = $('#notification-unread-count');
@@ -283,7 +337,7 @@ function renderNotificationCenter() {
     body.textContent = item.body;
     const actions = document.createElement('div');
     actions.className = 'notification-card-actions';
-    if (!item.readAt) {
+    if (item.action?.page && ['home','shop','team','more','events','minigames','achievements'].includes(item.action.page)) {\n      const open = document.createElement('button');\n      open.className = 'text-button';\n      open.dataset.notificationOpen = item.id;\n      open.textContent = 'OPEN';\n      actions.append(open);\n    }\n    if (!item.readAt) {
       const read = document.createElement('button');
       read.className = 'text-button';
       read.dataset.notificationRead = item.id;
@@ -365,6 +419,7 @@ function render() {
   const info=dailyInfo();
   $('#daily-card').innerHTML = '<div><span class="kicker">DAILY GEM DROP</span><h3>Day '+info.day+' reward</h3><p>'+(info.claimed?'Come back tomorrow for your next reward.':'Claim '+format(info.reward)+' Gems. Miss a full day and your streak restarts.')+'</p></div><button class="buy-button" id="daily-claim" '+(info.claimed?'disabled':'')+'><b>'+(info.claimed?'CLAIMED':'CLAIM')+'</b><small>DAILY</small></button>';
   renderAchievements();
+  syncContextualNotifications();
   renderAttentionIndicators();
 }
 function renderLive() {
@@ -388,7 +443,7 @@ function renderLive() {
 }
 function bindActions() {
   document.addEventListener('click', event => {
-    const notificationRead = event.target.closest('[data-notification-read]');
+    const notificationOpen = event.target.closest('[data-notification-open]');\n    if (notificationOpen) {\n      const item = getNotifications(state).find(entry => entry.id === notificationOpen.dataset.notificationOpen);\n      if (item) { markNotificationRead(state, item.id); persist(); const page = ['home','shop','team','more','events','minigames'].includes(item.action?.page) ? item.action.page : 'more'; setPage(page); renderAttentionIndicators(); }\n      return;\n    }\n    const notificationRead = event.target.closest('[data-notification-read]');
     if (notificationRead) { markNotificationRead(state, notificationRead.dataset.notificationRead); persist(); renderNotificationCenter(); renderAttentionIndicators(); return; }
     const notificationDismiss = event.target.closest('[data-notification-dismiss]');
     if (notificationDismiss) { dismissNotification(state, notificationDismiss.dataset.notificationDismiss); persist(); renderNotificationCenter(); renderAttentionIndicators(); return; }
@@ -1461,6 +1516,7 @@ async function boot() {
   initI18n(settings.language || 'auto');
   state = await loadSave();
   state.version = 5;
+  syncContextualNotifications();
   renderAttentionIndicators();
 
   const launcherProfile = getLauncherProfile();

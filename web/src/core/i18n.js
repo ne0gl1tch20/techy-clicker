@@ -4,10 +4,8 @@ const sourceText = new WeakMap();
 const renderedText = new WeakMap();
 const sourceAttributes = new WeakMap();
 const renderedAttributes = new WeakMap();
-let nativeDialogsPatched = false;
-let activeLanguage = 'en';
-let observer;
-
+const META_KEYS = new Set(['locale_code','locale_language','locale_native_name','test']);
+const ATTRIBUTES = ['placeholder','aria-label','aria-description','aria-valuetext','title','alt','data-tooltip','data-placeholder'];
 const languageNames = {
   en:'English', fil:'Filipino', es:'Spanish', fr:'French', de:'German',
   'pt-BR':'Portuguese (Brazil)', ja:'Japanese', ko:'Korean', 'zh-CN':'Chinese (Simplified)',
@@ -16,39 +14,69 @@ const languageNames = {
   nl:'Dutch', pl:'Polish', uk:'Ukrainian', bn:'Bengali', ms:'Malay'
 };
 const localeTags = { en:'en-US', fil:'fil-PH', es:'es-ES', fr:'fr-FR', de:'de-DE', 'pt-BR':'pt-BR', ja:'ja-JP', ko:'ko-KR', 'zh-CN':'zh-CN', 'zh-TW':'zh-TW', id:'id-ID', th:'th-TH', vi:'vi-VN', ru:'ru-RU', ar:'ar', hi:'hi-IN', tr:'tr-TR', it:'it-IT', nl:'nl-NL', pl:'pl-PL', uk:'uk-UA', bn:'bn-BD', ms:'ms-MY' };
+let activeLanguage = 'en';
+let observer;
+let nativeDialogsPatched = false;
 
-function dictionary() { return dictionaries[activeLanguage] || dictionaries.en || {}; }
+function normalizeSource(value) {
+  return String(value ?? '')
+    .replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
+    .replace(/\u00a0/g, ' ')
+    .replace(/[\t\n\r ]+/g, ' ')
+    .trim();
+}
+function dictionary(language = activeLanguage) {
+  return dictionaries[language] || dictionaries.en || {};
+}
+function interpolate(template, values) {
+  return String(template).replace(/\{([a-zA-Z0-9_]+)\}/g, (match, key) =>
+    Object.hasOwn(values, key) ? String(values[key]) : match
+  );
+}
+
+/** Translate an authoritative English source string. Use {name}-style placeholders for runtime values. */
 export function t(source, values = {}) {
-  let result = dictionary()[source] ?? dictionaries.en?.[source] ?? source;
-  for (const [key, value] of Object.entries(values)) result = result.replaceAll('{'+key+'}', String(value));
-  return result;
+  const key = normalizeSource(source);
+  const locale = dictionary();
+  const english = dictionary('en');
+  const translated = locale[key];
+  const result = typeof translated === 'string' && translated.trim()
+    ? translated
+    : (typeof english[key] === 'string' ? english[key] : key);
+  return interpolate(result, values);
+}
+
+function getOriginalText(node) {
+  const current = node.nodeValue;
+  return current === renderedText.get(node) ? sourceText.get(node) : current;
 }
 function translateTextNode(node) {
   if (!node.parentElement || node.parentElement.closest('script,style,code,pre,[data-i18n-skip]')) return;
-  const current = node.nodeValue;
-  const original = current === renderedText.get(node) ? sourceText.get(node) : current;
+  const original = getOriginalText(node);
   if (original == null) return;
   sourceText.set(node, original);
-  const leading = original.match(/^\\s*/)?.[0] || '';
-  const trailing = original.match(/\\s*$/)?.[0] || '';
-  const key = original.trim();
+  const leading = original.match(/^\s*/)?.[0] || '';
+  const trailing = original.match(/\s*$/)?.[0] || '';
+  const key = normalizeSource(original);
   if (!key) return;
   const next = leading + t(key) + trailing;
   renderedText.set(node, next);
-  if (current !== next) node.nodeValue = next;
+  if (node.nodeValue !== next) node.nodeValue = next;
 }
 function translateElement(element) {
   if (!(element instanceof Element) || element.closest('[data-i18n-skip]')) return;
-  const attrs = ['placeholder','aria-label','aria-description','aria-valuetext','title','alt','data-tooltip','data-placeholder'];
+  const attrs = [...ATTRIBUTES];
   if (element instanceof HTMLInputElement && ['button','submit','reset'].includes(element.type)) attrs.push('value');
   let originals = sourceAttributes.get(element);
   let rendered = renderedAttributes.get(element);
-  if (!originals) { originals = {}; sourceAttributes.set(element, originals); }
-  if (!rendered) { rendered = {}; renderedAttributes.set(element, rendered); }
+  if (!originals) { originals = Object.create(null); sourceAttributes.set(element, originals); }
+  if (!rendered) { rendered = Object.create(null); renderedAttributes.set(element, rendered); }
   for (const attr of attrs) {
     if (!element.hasAttribute(attr)) continue;
     const current = element.getAttribute(attr);
     const original = current === rendered[attr] ? originals[attr] : current;
+    if (original == null) continue;
     originals[attr] = original;
     const translated = t(original);
     rendered[attr] = translated;
@@ -64,10 +92,16 @@ export function translateTree(root = document) {
 }
 function resolveLanguage(language) {
   if (language === 'auto') {
-    const device = (navigator.languages?.[0] || navigator.language || 'en').replace('_','-');
-    const exact = Object.keys(dictionaries).find(code => (localeTags[code] || code).toLowerCase() === device.toLowerCase() || code.toLowerCase() === device.toLowerCase());
+    const device = (navigator.languages?.[0] || navigator.language || 'en').replaceAll('_','-');
+    const exact = Object.keys(dictionaries).find(code =>
+      (localeTags[code] || code).toLowerCase() === device.toLowerCase() || code.toLowerCase() === device.toLowerCase()
+    );
     const base = device.split('-')[0].toLowerCase();
-    return exact || (base === 'zh' ? (device.toLowerCase().includes('tw') || device.toLowerCase().includes('hk') ? 'zh-TW' : 'zh-CN') : dictionaries[base] ? base : base === 'pt' && dictionaries['pt-BR'] ? 'pt-BR' : 'en');
+    return exact || (base === 'zh'
+      ? (/(tw|hk|hant)/i.test(device) ? 'zh-TW' : 'zh-CN')
+      : dictionaries[base] ? base
+      : base === 'pt' && dictionaries['pt-BR'] ? 'pt-BR'
+      : 'en');
   }
   if (language === 'en-US') return 'en';
   return dictionaries[language] ? language : 'en';
@@ -80,29 +114,30 @@ export function setLanguage(language) {
   return activeLanguage;
 }
 export function getLanguage() { return activeLanguage; }
+
+/** Coverage counts real translations separately from missing and English-fallback entries. */
 export function getLocalizationCoverage(language = activeLanguage) {
   const code = resolveLanguage(language);
-  const locale = dictionaries[code] || {};
-  const english = dictionaries.en || {};
-  const keys = Object.keys(english).filter(key => !['locale_code','locale_language','locale_native_name','test'].includes(key));
+  const locale = dictionary(code);
+  const english = dictionary('en');
+  const keys = Object.keys(english).filter(key => !META_KEYS.has(key));
   const missing = keys.filter(key => typeof locale[key] !== 'string' || !locale[key].trim());
-  const fallback = code === 'en' ? [] : keys.filter(key => !missing.includes(key) && locale[key] === english[key]);
+  const fallback = code === 'en' ? [] : keys.filter(key =>
+    !missing.includes(key) && normalizeSource(locale[key]) === normalizeSource(english[key])
+  );
   const translated = keys.length - missing.length - fallback.length;
   return {
-    language: code,
-    translated,
-    total: keys.length,
+    language: code, translated, total: keys.length,
     percentage: keys.length ? Math.round(translated / keys.length * 100) : 100,
-    missing,
-    fallback
+    missing, fallback
   };
 }
 export function getLanguages() {
-  return Object.entries(dictionaries).map(([fileCode, locale]) => ({
-    code: fileCode,
-    localeCode: locale.locale_code || localeTags[fileCode] || fileCode,
-    name: locale.locale_language || languageNames[fileCode] || fileCode,
-    nativeName: locale.locale_native_name || locale.locale_language || languageNames[fileCode] || fileCode
+  return Object.entries(dictionaries).map(([code, locale]) => ({
+    code,
+    localeCode: locale.locale_code || localeTags[code] || code,
+    name: locale.locale_language || languageNames[code] || code,
+    nativeName: locale.locale_native_name || locale.locale_language || languageNames[code] || code
   }));
 }
 export function initI18n(language = 'en') {
@@ -124,16 +159,19 @@ export function initI18n(language = 'en') {
     window.prompt = (message, value = '') => nativePrompt(t(String(message ?? '')), value);
     nativeDialogsPatched = true;
   }
-  if (observer) observer.disconnect();
+  observer?.disconnect();
   observer = new MutationObserver(records => {
     for (const record of records) {
       if (record.type === 'characterData') translateTextNode(record.target);
+      if (record.type === 'attributes') translateElement(record.target);
       for (const node of record.addedNodes || []) {
         if (node.nodeType === Node.TEXT_NODE) translateTextNode(node);
         else if (node.nodeType === Node.ELEMENT_NODE) translateTree(node);
       }
-      if (record.type === 'attributes') translateElement(record.target);
     }
   });
-  observer.observe(document.body, { subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['placeholder','aria-label','title'] });
+  observer.observe(document.body, {
+    subtree: true, childList: true, characterData: true, attributes: true,
+    attributeFilter: [...ATTRIBUTES, 'value']
+  });
 }

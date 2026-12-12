@@ -1,0 +1,104 @@
+const GAMES = [
+  { id: 'gem-rush', name: 'Gem Rush', icon: '💎', description: 'Grab the gems. Avoid the unstable shards.', hint: 'Build a streak for bonus points.' },
+  { id: 'number-sprint', name: 'Number Sprint', icon: '∑', description: 'Solve quick equations before the clock runs out.', hint: 'Correct answers build a combo. Wrong answers cost time.' },
+  { id: 'reaction-strike', name: 'Reaction Strike', icon: '⚡', description: 'Wait for the signal, then strike fast.', hint: 'Early taps are false starts. Five rounds.' },
+  { id: 'memory-grid', name: 'Memory Grid', icon: '▦', description: 'Memorize the sequence and repeat it.', hint: 'Each successful round adds another tile.' },
+  { id: 'crystal-breaker', name: 'Crystal Breaker', icon: '◇', description: 'Track the falling crystal and catch its lane.', hint: 'The crystal accelerates as your score rises.' }
+];
+const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+const random = max => Math.floor(Math.random() * max);
+const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+export function mountMinigames(root, { onReward, reducedMotion = false } = {}) {
+  let game = null, timer = null, animation = null, roundTimer = null;
+  const clearTimers = () => { clearInterval(timer); clearInterval(animation); clearTimeout(roundTimer); timer = animation = roundTimer = null; };
+  const menu = () => {
+    clearTimers(); game = null;
+    root.innerHTML = `
+      <div class="page-heading"><button class="text-button" data-mini-back>‹ BACK TO MORE</button><span class="kicker">ARCADE · GEM REWARDS</span><h1>Minigames</h1><p>Five quick challenges. Play actively, chase a high score and earn Gems.</p></div>
+      <div class="mini-reward-note"><b>✦ Earn Gems by playing</b><span>Rewards use active playtime and score. Each completed run pays once, with a per-run cap.</span></div>
+      <div class="mini-game-list">${GAMES.map((g,i)=>`<button class="mini-game-card" data-mini-start="${g.id}"><span class="mini-game-icon">${g.icon}</span><span class="mini-game-copy"><b>${g.name}</b><small>${g.description}</small><em>${g.hint}</em></span><span class="mini-game-arrow">›</span></button>`).join('')}</div>`;
+  };
+  const shell = (g, body, sub='') => {
+    root.innerHTML = `
+      <div class="page-heading"><button class="text-button" data-mini-menu>‹ ARCADE</button><span class="kicker">MINIGAME SESSION</span><h1>${g.icon} ${g.name}</h1><p>${g.description}</p></div>
+      <div class="mini-hud"><div><small>SCORE</small><strong id="mini-score">0</strong></div><div><small>TIME</small><strong id="mini-time">45s</strong></div><div><small>BEST STREAK</small><strong id="mini-streak">0</strong></div></div>
+      <div class="mini-arena" id="mini-arena">${body}</div><p class="mini-hint" id="mini-hint">${sub || g.hint}</p>
+      <button class="text-button mini-quit" data-mini-menu>END SESSION</button>`;
+  };
+  const hud = () => {
+    const score = root.querySelector('#mini-score'), time = root.querySelector('#mini-time'), streak = root.querySelector('#mini-streak');
+    if (score) score.textContent = game.score;
+    if (time) time.textContent = game.remaining == null ? 'GO!' : Math.ceil(game.remaining) + 's';
+    if (streak) streak.textContent = game.bestStreak || 0;
+  };
+  const startClock = (seconds=45) => {
+    game.startedAt = Date.now(); game.remaining = seconds; game.activeSeconds = 0; game.lastAction = Date.now();
+    hud();
+    timer = setInterval(() => {
+      if (!game || document.hidden) return;
+      const now = Date.now();
+      if (now - game.lastAction <= 18000) game.activeSeconds = Math.min(300, game.activeSeconds + 1);
+      if (game.remaining != null) { game.remaining -= 1; hud(); if (game.remaining <= 0) finish(); }
+    }, 1000);
+  };
+  const activity = () => { if (game) game.lastAction = Date.now(); };
+  const award = () => {
+    clearTimers();
+    const active = Math.min(300, Math.floor(game.activeSeconds || 0));
+    const reward = clamp(Math.floor(active / 20) + Math.floor(game.score / 80), 0, 25);
+    const score = game.score, name = game.name;
+    game = null;
+    root.innerHTML = `
+      <div class="page-heading"><button class="text-button" data-mini-menu>‹ ARCADE</button><span class="kicker">SESSION COMPLETE</span><h1>Run complete</h1><p>${esc(name)} · Final score: ${score}</p></div>
+      <div class="mini-result-card"><span class="mini-result-gem">✦</span><small>GEMS EARNED</small><strong>+${reward}</strong><p>${active}s active playtime · ${score} points</p><span class="mini-result-caption">${reward ? 'Reward added to your Gem wallet.' : 'Play a little longer or score higher to earn Gems.'}</span></div>
+      <button class="buy-button mini-again" data-mini-menu>BACK TO ARCADE</button>`;
+    if (reward > 0) onReward?.(reward, { score, activeSeconds: active, game: name });
+  };
+  function finish() { if (!game || game.finished) return; game.finished = true; award(); }
+  const init = (id) => {
+    clearTimers();
+    const def = GAMES.find(g=>g.id===id); if (!def) return;
+    game = { id, name:def.name, score:0, streak:0, bestStreak:0, finished:false, activeSeconds:0, remaining:45 };
+    if (id==='gem-rush') {
+      shell(def, '<div class="mini-instruction">Tap gems. Skip unstable shards.</div><div class="mini-choice-grid" id="gem-rush-grid"></div>');
+      const grid=root.querySelector('#gem-rush-grid');
+      const next=()=>{ grid.innerHTML=Array.from({length:9},(_,i)=>{const trap=Math.random()<.24;return `<button class="mini-tile" data-gem-tile="${trap?'trap':'gem'}" aria-label="${trap?'Unstable shard':'Gem'}">${trap?'✕':'✦'}</button>`;}).join(''); };
+      next(); grid.addEventListener('click',e=>{const b=e.target.closest('[data-gem-tile]');if(!b||game.finished)return;activity();if(b.dataset.gemTile==='gem'){game.score+=10+Math.min(20,game.streak*2);game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);b.classList.add('is-correct');}else{game.score=Math.max(0,game.score-8);game.streak=0;b.classList.add('is-wrong');}hud();next();});
+    } else if(id==='number-sprint') {
+      shell(def, '<div class="mini-equation" id="mini-equation"></div><div class="mini-answer-grid" id="mini-answers"></div>');
+      const question=()=>{const level=1+Math.floor(game.score/50),a=1+random(9*level),b=1+random(9*level),op=random(3),answer=op===0?a+b:op===1?a*b:a-b;game.answer=answer;root.querySelector('#mini-equation').textContent=`${a} ${op===0?'+':op===1?'×':'−'} ${b} = ?`;const opts=new Set([answer]);while(opts.size<4)opts.add(answer+random(15)-7);root.querySelector('#mini-answers').innerHTML=[...opts].sort(()=>Math.random()-.5).map(n=>`<button class="mini-answer" data-answer="${n}">${n}</button>`).join('');};
+      question();root.querySelector('#mini-answers').addEventListener('click',e=>{const b=e.target.closest('[data-answer]');if(!b)return;activity();if(Number(b.dataset.answer)===game.answer){game.score+=10+Math.min(20,game.streak*2);game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);}else{game.streak=0;game.remaining=Math.max(0,game.remaining-3);}hud();question();});
+    } else if(id==='reaction-strike') {
+      shell(def, '<div class="mini-reaction-state" id="mini-reaction-state">Wait for the signal…</div><button class="mini-reaction-button" id="mini-reaction" disabled>WAIT</button>');
+      game.round=0;game.waiting=false;game.signalAt=0;
+      const next=()=>{game.round++;game.waiting=false;const b=root.querySelector('#mini-reaction');b.disabled=true;b.textContent='WAIT';root.querySelector('#mini-reaction-state').textContent=`Round ${game.round} of 5 · Stay ready`;roundTimer=setTimeout(()=>{if(!game||game.finished)return;game.waiting=true;game.signalAt=performance.now();b.disabled=false;b.textContent='STRIKE!';root.querySelector('#mini-reaction-state').textContent='NOW!';},900+random(2400));};
+      root.querySelector('#mini-reaction').addEventListener('click',()=>{if(!game||game.finished)return;activity();if(!game.waiting){game.score=Math.max(0,game.score-10);game.streak=0;root.querySelector('#mini-reaction-state').textContent='False start!';clearTimeout(roundTimer);roundTimer=setTimeout(next,700);return;}const ms=performance.now()-game.signalAt;game.score+=Math.max(5,Math.round(100-ms/8));game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);game.waiting=false;hud();if(game.round>=5){finish();return;}root.querySelector('#mini-reaction-state').textContent=Math.round(ms)+' ms';roundTimer=setTimeout(next,700);});
+      next(); game.remaining=null;
+    } else if(id==='memory-grid') {
+      shell(def, '<div class="mini-memory-status" id="mini-memory-status">Watch the sequence</div><div class="mini-memory-grid" id="mini-memory-grid"></div>');
+      game.sequence=[];game.inputIndex=0;game.showing=false;const grid=root.querySelector('#mini-memory-grid');
+      grid.innerHTML=Array.from({length:9},(_,i)=>`<button class="mini-memory-tile" data-memory="${i}" aria-label="Tile ${i+1}"></button>`).join('');
+      const flash=()=>{game.showing=true;game.inputIndex=0;root.querySelector('#mini-memory-status').textContent='Memorize…';let i=0;const step=()=>{if(!game||game.finished)return;grid.querySelectorAll('button').forEach(x=>x.classList.remove('is-lit'));if(i>=game.sequence.length){game.showing=false;root.querySelector('#mini-memory-status').textContent='Your turn';return;}const tile=grid.querySelector('[data-memory="'+game.sequence[i]+'"]');tile.classList.add('is-lit');i++;roundTimer=setTimeout(step, reducedMotion?650:430);};step();};
+      const next=()=>{game.sequence.push(random(9));flash();};next();
+      grid.addEventListener('click',e=>{const b=e.target.closest('[data-memory]');if(!b||game.showing)return;activity();const n=Number(b.dataset.memory);if(n===game.sequence[game.inputIndex]){b.classList.add('is-lit');setTimeout(()=>b.classList.remove('is-lit'),180);game.inputIndex++;if(game.inputIndex===game.sequence.length){game.score+=game.sequence.length*12;game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);hud();roundTimer=setTimeout(next,450);}}else{game.streak=0;game.score=Math.max(0,game.score-5);hud();game.sequence=[];roundTimer=setTimeout(next,650);}});
+    } else if(id==='crystal-breaker') {
+      shell(def, '<div class="mini-lane-status" id="mini-lane-status">Catch the falling crystal</div><div class="mini-lanes" id="mini-lanes"></div><div class="mini-lane-controls" id="mini-lane-controls"></div>');
+      game.lane=random(5);game.fall=0;game.speed=1;const lanes=root.querySelector('#mini-lanes'),controls=root.querySelector('#mini-lane-controls');
+      lanes.innerHTML='<div class="mini-falling-crystal" id="mini-falling-crystal">✦</div>';
+      controls.innerHTML=Array.from({length:5},(_,i)=>`<button data-lane="${i}">${i+1}</button>`).join('');
+      const drop=()=>{if(!game||game.finished)return;game.fall+=game.speed;const crystal=root.querySelector('#mini-falling-crystal');crystal.style.left=(game.lane*20+10)+'%';crystal.style.top=game.fall+'%';if(game.fall>=85){game.score=Math.max(0,game.score-5);game.streak=0;game.fall=0;game.lane=random(5);game.speed=Math.min(3.8,1+game.score/160);hud();}};
+      animation=setInterval(drop,70);
+      controls.addEventListener('click',e=>{const b=e.target.closest('[data-lane]');if(!b)return;activity();const lane=Number(b.dataset.lane);if(lane===game.lane&&game.fall>45){game.score+=15+Math.min(25,game.streak*2);game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);game.fall=0;game.lane=random(5);game.speed=Math.min(3.8,1+game.score/160);root.querySelector('#mini-lane-status').textContent='Crystal caught!';}else{game.score=Math.max(0,game.score-3);game.streak=0;root.querySelector('#mini-lane-status').textContent='Missed. Track the falling crystal.';}hud();});
+    }
+    if(id!=='reaction-strike')startClock(45);
+    else { game.activeSeconds=0;game.startedAt=Date.now(); game.lastAction=Date.now(); timer=setInterval(()=>{if(!game||document.hidden)return;if(Date.now()-game.lastAction<=18000)game.activeSeconds=Math.min(300,game.activeSeconds+1);},1000); }
+  };
+  root.addEventListener('click',e=>{
+    if(e.target.closest('[data-mini-back]')){clearTimers();game=null;return;}
+    if(e.target.closest('[data-mini-menu]')){menu();return;}
+    const start=e.target.closest('[data-mini-start]');if(start)init(start.dataset.miniStart);
+  });
+  menu();
+  return { destroy(){clearTimers();game=null;root.replaceChildren();} };
+}

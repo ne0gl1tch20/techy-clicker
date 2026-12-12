@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "Ранг сохранения повышается только после достижения следующего порога опыта. Престиж не задаёт ранг напрямую.",
   "CONFIRM PRESTIGE": "ПОДТВЕРДИТЬ ПРЕСТИЖ",
   "EXP to SR {rank}": "Опыта до SR {rank}",
-  "CANCEL": "ОТМЕНА"
+  "CANCEL": "ОТМЕНА",
+  "SR {rank}": "Ранг {rank}",
+  "{current} / {target} EXP": "{current} / {target} опыта"
 }

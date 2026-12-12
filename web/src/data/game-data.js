@@ -13,14 +13,19 @@ export const CORE_UPGRADES = [
   { id: 'core-efficiency', name: 'Efficient Compute', description: 'Reduce generator costs by 3% per level.', maxLevel: 10, baseCost: 2, costGrowth: 2, effect: 'discount' }
 ];
 
+const CHARACTERS_FOR_ACHIEVEMENT_5STAR = ['astra','sol'];
+
 export const ACHIEVEMENTS = [
-  { id: 'first-tap', name: 'Hello, System', description: 'Generate your first Tech Point.', reward: 10, test: s => s.totalClicks >= 1 },
-  { id: 'hundred-taps', name: 'Dedicated Operator', description: 'Tap 100 times.', reward: 100, test: s => s.totalClicks >= 100 },
-  { id: 'first-machine', name: 'Automation Online', description: 'Buy your first generator.', reward: 50, test: s => s.generatorCounts.some(n => n > 0) },
-  { id: 'ten-machines', name: 'Small Data Center', description: 'Own 10 generators in total.', reward: 250, test: s => s.generatorCounts.reduce((a, n) => a + n, 0) >= 10 },
-  { id: 'ten-thousand', name: 'Five Digits', description: 'Earn 10,000 lifetime Tech Points.', reward: 500, test: s => s.lifetimePoints >= 10000 },
-  { id: 'first-prestige', name: 'Beyond the Reset', description: 'Prestige for the first time.', reward: 1000, test: s => s.prestige >= 1 },
-  { id: 'core-investor', name: 'Permanent Upgrade', description: 'Purchase a Core upgrade.', reward: 300, test: s => s.permanentClickLevel + s.permanentIncomeLevel + s.permanentDiscountLevel > 0 }
+  { id: 'first-tap', name: 'Hello, System', description: 'Generate your first Tech Point.', category: 'Clicking', gems: 5, saveRankExp: 10, progress: s => ({ current: Math.min(1, s.totalClicks || 0), target: 1 }), test: s => s.totalClicks >= 1 },
+  { id: 'hundred-taps', name: 'Dedicated Operator', description: 'Tap 100 times.', category: 'Clicking', gems: 10, saveRankExp: 25, progress: s => ({ current: s.totalClicks || 0, target: 100 }), test: s => s.totalClicks >= 100 },
+  { id: 'first-machine', name: 'Automation Online', description: 'Buy your first generator.', category: 'Production', gems: 8, saveRankExp: 20, progress: s => ({ current: s.generatorCounts.some(n => n > 0) ? 1 : 0, target: 1 }), test: s => s.generatorCounts.some(n => n > 0) },
+  { id: 'ten-machines', name: 'Small Data Center', description: 'Own 10 generators in total.', category: 'Production', gems: 20, saveRankExp: 50, progress: s => ({ current: s.generatorCounts.reduce((a, n) => a + n, 0), target: 10 }), test: s => s.generatorCounts.reduce((a, n) => a + n, 0) >= 10 },
+  { id: 'ten-thousand', name: 'Five Digits', description: 'Earn 10,000 lifetime Tech Points.', category: 'Earnings', gems: 30, saveRankExp: 75, progress: s => ({ current: s.lifetimePoints || 0, target: 10000 }), test: s => s.lifetimePoints >= 10000 },
+  { id: 'first-prestige', name: 'Beyond the Reset', description: 'Prestige for the first time.', category: 'Progression', gems: 50, saveRankExp: 100, progress: s => ({ current: Math.min(1, s.prestige || 0), target: 1 }), test: s => s.prestige >= 1 },
+  { id: 'core-investor', name: 'Permanent Upgrade', description: 'Purchase a Core upgrade.', category: 'Upgrades', gems: 15, saveRankExp: 40, progress: s => ({ current: Math.min(1, s.permanentClickLevel + s.permanentIncomeLevel + s.permanentDiscountLevel), target: 1 }), test: s => s.permanentClickLevel + s.permanentIncomeLevel + s.permanentDiscountLevel > 0 },
+  { id: 'first-wish', name: 'First Signal', description: 'Make your first Wish.', category: 'Wishes', gems: 10, saveRankExp: 25, progress: s => ({ current: Math.min(1, s.collection?.wish?.totalWishes || 0), target: 1 }), test: s => (s.collection?.wish?.totalWishes || 0) >= 1 },
+  { id: 'ten-wishes', name: 'Constellation Search', description: 'Make 10 Wishes.', category: 'Wishes', gems: 20, saveRankExp: 50, progress: s => ({ current: s.collection?.wish?.totalWishes || 0, target: 10 }), test: s => (s.collection?.wish?.totalWishes || 0) >= 10 },
+  { id: 'first-five-star', name: 'Brightest Signal', description: 'Collect a 5-star character.', category: 'Wishes', gems: 35, saveRankExp: 90, progress: s => ({ current: Object.entries(s.collection?.characters || {}).some(([id, entry]) => CHARACTERS_FOR_ACHIEVEMENT_5STAR.includes(id) && entry?.copies > 0) ? 1 : 0, target: 1 }), test: s => Object.entries(s.collection?.characters || {}).some(([id, entry]) => CHARACTERS_FOR_ACHIEVEMENT_5STAR.includes(id) && entry?.copies > 0) }
 ];
 
 export const GEM_SHOP_ITEMS = [
@@ -30,12 +35,15 @@ export const GEM_SHOP_ITEMS = [
 ];
 
 export const DEFAULT_SAVE = {
-  version: 4, points: 0, gems: 0, gemUpgrades: {}, perClick: 1, perSecond: 0, passiveProgress: 0,
+  version: 6, points: 0, gems: 0, gemUpgrades: {}, perClick: 1, perSecond: 0, passiveProgress: 0,
   upgradeCost: 10, upgradeLevel: 0, generatorCounts: [0, 0, 0, 0, 0, 0],
   prestige: 0, prestigeCost: 1000000, prestigeMultiplier: 1, cores: 0,
   permanentClickLevel: 0, permanentIncomeLevel: 0, permanentDiscountLevel: 0,
   lifetimePoints: 0, totalClicks: 0, lastDailyClaim: 0, dailyStreak: 0,
-  achievements: [], team: { slots: 2, employees: [], levels: {} }, lastSeen: Date.now()
+  achievements: [], achievementStates: {}, pendingSaveRankReveals: [], minigameRecords: {}, saveRank: { rank: 1, exp: 0, lifetimeExp: 0, tapProgress: 0, activeSeconds: 0, dailyAwards: { day: '', totals: {} }, awardKeys: [] },
+  collection: { characters: {}, activeCharacterId: null, starterPackClaimed: false, wish: { pity5: 0, pity4: 0, totalWishes: 0 } },
+  eventReadState: {}, notifications: [], notificationHistory: [],
+  team: { slots: 2, employees: [], levels: {} }, lastSeen: Date.now()
 };
 
-export const DEFAULT_SETTINGS = { reducedMotion: false, particles: true, haptics: true, compact: true, amoled: false, language: 'auto' };
+export const DEFAULT_SETTINGS = { reducedMotion: false, particles: true, haptics: true, compact: true, amoled: false, language: 'auto', notificationPreferences: { enabled: true, reminders: true, nudges: true, quietHours: { enabled: false, start: '22:00', end: '08:00' }, maxPerDay: 3 } };

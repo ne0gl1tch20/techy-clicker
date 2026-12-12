@@ -1,5 +1,9 @@
 import { openDB } from 'idb';
 import { DEFAULT_SAVE, DEFAULT_SETTINGS, GENERATORS } from '../data/game-data.js';
+import { normalizeNotificationState } from './notifications.js';
+import { normalizeSaveRank } from './progression.js';
+import { normalizeCollection } from './wishes.js';
+import { normalizePendingSaveRankReveals } from './save-rank-reveals.js';
 
 const DB_NAME = 'techy-clicker-local';
 const DB_VERSION = 5;
@@ -78,7 +82,7 @@ export async function duplicateSaveSlot(id, name) {
   const save = await database.get('slots', id);
   if (!save) throw new Error('Save slot not found.');
   const duplicateId = 'slot-' + crypto.randomUUID();
-  await database.put('slots', { ...structuredClone(save), slotName: String(name).trim() || 'Copy of ' + (save.slotName || 'Slot'), createdAt: Date.now() }, duplicateId);
+  await database.put('slots', { ...normalizeSaveData(save), slotName: String(name).trim() || 'Copy of ' + (save.slotName || 'Slot'), createdAt: Date.now() }, duplicateId);
   return duplicateId;
 }
 
@@ -121,6 +125,44 @@ export async function importSaveSlot(id, json) {
   await tx.done;
 }
 
+export const CURRENT_SAVE_VERSION = 6;
+
+/**
+ * Idempotent save migration. Legacy achievement IDs were rewarded with Tech
+ * Points immediately, so they are marked as legacy-claimed to prevent a second
+ * reward when the new manual claim flow is introduced.
+ */
+export function normalizeSaveData(saved) {
+  const source = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  const merged = { ...structuredClone(DEFAULT_SAVE), ...structuredClone(source) };
+  merged.version = CURRENT_SAVE_VERSION;
+  merged.generatorCounts = Array.from({ length: GENERATORS_COUNT }, (_, i) => Math.max(0, Number(merged.generatorCounts?.[i]) || 0));
+  merged.achievements = Array.isArray(merged.achievements) ? [...new Set(merged.achievements.filter(id => typeof id === 'string'))] : [];
+  merged.achievementStates = merged.achievementStates && typeof merged.achievementStates === 'object' && !Array.isArray(merged.achievementStates)
+    ? { ...merged.achievementStates } : {};
+  for (const id of merged.achievements) {
+    if (!merged.achievementStates[id]) {
+      merged.achievementStates[id] = { status: 'claimed', completedAt: null, claimedAt: null, legacy: true };
+    }
+  }
+  merged.saveRank = normalizeSaveRank(merged.saveRank);
+  merged.pendingSaveRankReveals = normalizePendingSaveRankReveals(merged.pendingSaveRankReveals);
+  merged.minigameRecords = normalizeMinigameRecords(merged.minigameRecords);
+  merged.collection = normalizeCollection(merged.collection);
+  merged.eventReadState = merged.eventReadState && typeof merged.eventReadState === 'object' && !Array.isArray(merged.eventReadState)
+    ? { ...merged.eventReadState } : {};
+  merged.notifications = normalizeNotificationState(merged.notifications);
+  merged.notificationHistory = Array.isArray(merged.notificationHistory)
+    ? merged.notificationHistory.filter(item => item && Number.isFinite(Number(item.createdAt))).slice(-100)
+    : [];
+  merged.team = normalizeTeamSave(merged.team);
+  merged.permanentClickLevel = Math.max(0, Number(merged.permanentClickLevel) || 0);
+  merged.permanentIncomeLevel = Math.max(0, Number(merged.permanentIncomeLevel) || 0);
+  merged.permanentDiscountLevel = Math.max(0, Number(merged.permanentDiscountLevel) || 0);
+  merged.gems = Math.max(0, Math.floor(Number(merged.gems) || 0));
+  return merged;
+}
+
 export function normalizeTeamSave(team) {
   const source = team && typeof team === 'object' ? team : {};
   const employees = Array.isArray(source.employees) ? [...new Set(source.employees.filter(id => typeof id === 'string'))] : [];
@@ -137,15 +179,10 @@ export async function loadSave() {
   const database = await db();
   const activeSlotId = await database.get('appMeta', 'activeSlotId') || 'slot-1';
   const saved = await database.get('slots', activeSlotId) || await database.get('state', 'current');
-  const merged = { ...structuredClone(DEFAULT_SAVE), ...(saved || {}) };
-  merged.version = DEFAULT_SAVE.version;
-  merged.generatorCounts = Array.from({ length: GENERATORS_COUNT }, (_, i) => Math.max(0, Number(merged.generatorCounts?.[i]) || 0));
-  merged.achievements = Array.isArray(merged.achievements) ? merged.achievements : [];
-  merged.team = normalizeTeamSave(merged.team);
-  merged.permanentClickLevel = Math.max(0, Number(merged.permanentClickLevel) || 0);
-  merged.permanentIncomeLevel = Math.max(0, Number(merged.permanentIncomeLevel) || 0);
-  merged.permanentDiscountLevel = Math.max(0, Number(merged.permanentDiscountLevel) || 0);
-  if (!(await database.get('slots', activeSlotId))) await database.put('slots', merged, activeSlotId);
+  const merged = normalizeSaveData(saved);
+  if (!saved || Number(saved.version) < CURRENT_SAVE_VERSION || JSON.stringify(saved) !== JSON.stringify(merged)) {
+    await database.put('slots', merged, activeSlotId);
+  }
   return merged;
 }
 
@@ -214,4 +251,18 @@ export async function saveMusicPlaylist(playlist) {
 export async function deleteMusicPlaylist(id) {
   const database = await db();
   await database.delete('musicPlaylists', id);
+}
+
+export function normalizeMinigameRecords(records) {
+  if (!records || typeof records !== 'object' || Array.isArray(records)) return {};
+  const normalized = {};
+  for (const [id, value] of Object.entries(records).slice(0, 10)) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    normalized[id] = {
+      bestScore: Math.max(0, Math.floor(Number(value.bestScore) || 0)),
+      runs: Math.max(0, Math.floor(Number(value.runs) || 0)),
+      completedStages: [...new Set((Array.isArray(value.completedStages) ? value.completedStages : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 20))].sort((a,b)=>a-b).slice(0,20)
+    };
+  }
+  return normalized;
 }

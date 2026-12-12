@@ -9,11 +9,17 @@ import { runFirstLaunchSetup, getLauncherProfile, updateLauncherProfile, emitLau
 import { setupExtraManagers } from './core/extra-managers.js';
 import { getEventConfig, saveEventConfig, getEventView, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
 import { EMPLOYEES, normalizeTeamState, getTeamBonuses, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
-import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
+import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate, claimAchievementReward, getAchievementProgress, evaluateAchievements } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
-import { mountMinigames } from './core/minigames.js';
+import { mountMinigames, createMinigameDevSuite, ARCADE_GAME_IDS } from './core/minigames.js';
+import { addNotification, getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences } from './core/notifications.js';
+import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications, syncAndroidNotifications, addAndroidNotificationActionListener } from './core/android-notifications.js';
 import { parseMarkdown } from './core/markdown.js';
+import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp } from './core/progression.js';
+import { CHARACTERS, STARTER_CHARACTER_IDS, WISH_COST, WISH_TEN_COST, WISH_RATES, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection } from './core/wishes.js';
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
+import { createAnimationLab } from './core/animation-lab.js';
+import { enqueueSaveRankReveals as buildSaveRankRevealQueue, consumeNextSaveRankReveal, normalizePendingSaveRankReveals } from './core/save-rank-reveals.js';
 import CHANGELOG from './content/CHANGELOG.md?raw';
 import './styles.css';
 
@@ -37,6 +43,7 @@ let saveQueue = Promise.resolve();
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, lastFrame = performance.now(), toastTimer;
 let currentPage = 'home';
 let minigamesController = null;
+let minigameDevLaunch = null;
 let backNavigationReady = false;
 let tpCounterAnimating = false;
 let tpCounterAnimationFrame = 0;
@@ -201,7 +208,18 @@ function renderCoreUpgrades() {
     return '<article class="generator-card"><div class="generator-icon">'+icon(item.effect==='tap'?'cpu':item.effect==='income'?'server':'database',22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>LEVEL · '+level+' / '+item.maxLevel+'</span></div><button class="buy-button" data-core="'+item.id+'" '+(maxed||state.cores<cost?'disabled':'')+'><b>'+(maxed?'MAX':cost+' CORE')+'</b><small>'+(maxed?'DONE':'UPGRADE')+'</small></button></article>';
   }).join('');
 }
+function renderStarterPack() {
+  const target=$('#starter-character-pack');if(!target)return;
+  const collection=normalizeCollection(state.collection);
+  if(collection.starterPackClaimed){
+    const active=CHARACTERS.find(item=>item.id===collection.activeCharacterId);
+    target.innerHTML='<div class="starter-pack-card"><div><span class="kicker">'+t('STARTER CHARACTER PACK')+'</span><strong>'+t('Starter selection claimed')+'</strong><small>'+(active?t(active.name)+' · '+t(active.role):t('Choose an active character in Wishes'))+'</small></div><span class="status-pill">CLAIMED</span></div>';
+    return;
+  }
+  target.innerHTML='<div class="starter-pack-card"><div><span class="kicker">'+t('STARTER CHARACTER PACK')+'</span><strong>'+t('Choose one character to begin your collection.')+'</strong><small>'+t('This pack is free and can only be claimed once per save.')+'</small></div><div class="starter-pack-options">'+STARTER_CHARACTER_IDS.map(id=>{const item=CHARACTERS.find(character=>character.id===id);return '<button class="starter-choice" data-starter-character="'+id+'"><b>'+item.portrait+' '+t(item.name)+'</b><small>'+t(item.role)+' · '+t('4-star starter selection')+'</small></button>';}).join('')+'</div></div>';
+}
 function renderTeam() {
+  renderStarterPack();
   const team=normalizeTeamState(state), bonuses=getTeamBonuses(state);
   const capacity=$('#team-capacity'), power=$('#team-power'), count=$('#team-roster-count');
   if(capacity)capacity.textContent=team.employees.length+' / '+team.slots;
@@ -220,10 +238,367 @@ function renderTeam() {
   const expand=$('#team-expand'), cost=nextSlotCost(state);
   if(expand){expand.disabled=!Number.isFinite(cost)||state.points<cost;$('#team-expand-cost').textContent=Number.isFinite(cost)?format(cost)+' TP':'MAX';$('#team-slot-description').textContent=team.slots>=8?'Maximum hiring capacity reached.':'Unlock a permanent hiring slot ('+team.slots+' / 8).';}
 }
+function getVisibleEventContent() {
+  const view = getEventView(state);
+  if (!view.enabled) return [];
+  const items = [];
+  if (view.seasonal) items.push({
+    id: 'seasonal-' + view.seasonal.id,
+    contentVersion: [view.seasonal.name, view.seasonal.subtitle, view.seasonal.dates].join('|')
+  });
+  items.push({ id: 'beta-program', contentVersion: 'beta-program-v1' });
+  return items;
+}
+function renderAttentionIndicators() {
+  const moreNeedsAttention = Object.values(state?.achievementStates || {}).some(item => item?.status === 'claimable');
+  const unreadEvents = hasUnreadEventContent(state, getVisibleEventContent());
+  const unreadNotifications = getNotifications(state, { includeRead: false }).length;
+  const setIndicator = (node, visible, label) => {
+    if (!node) return;
+    let badge = node.querySelector('.attention-indicator');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'attention-indicator hidden';
+      badge.setAttribute('aria-hidden', 'true');
+      badge.textContent = '!';
+      node.append(badge);
+    }
+    badge.classList.toggle('hidden', !visible);
+    node.setAttribute('aria-label', visible ? label : label.replace(/, .*/, ''));
+    node.dataset.attention = visible ? 'true' : 'false';
+  };
+  setIndicator(document.querySelector('.nav-item[data-page="more"]'), moreNeedsAttention, 'More, achievements need attention');
+  setIndicator($('#open-achievements'), moreNeedsAttention, 'Achievements, reward ready to claim');
+  setIndicator($('#open-events'), unreadEvents, 'Events, new content unread');
+  setIndicator($('#open-notifications'), unreadNotifications > 0, 'Notifications, unread items');
+}
+function syncContextualNotifications() {
+  if (!state || !settings) return;
+  const preferences = normalizeNotificationPreferences(settings.notificationPreferences);
+  const info = dailyInfo();
+  let changed = false;
+  if (!info.claimed) {
+    changed = addNotification(state, {
+      type: 'reminder',
+      title: 'Daily Gem reward available',
+      body: 'Your daily Gem reward is ready whenever you want to claim it.',
+      dedupeKey: 'daily-reward:' + info.today,
+      priority: 'normal',
+      action: { page: 'home' }
+    }, { preferences }).ok || changed;
+  }
+  const eventView = getEventView(state);
+  if (eventView.enabled) {
+    for (const task of eventView.tasks.filter(item => item.complete && !item.claimed)) {
+      changed = addNotification(state, {
+        type: 'event',
+        title: 'Event reward ready',
+        body: task.title + ' is complete. Open Events to review and claim its Gem reward.',
+        dedupeKey: 'beta-reward:' + task.id,
+        priority: 'high',
+        action: { page: 'events' }
+      }, { preferences }).ok || changed;
+    }
+  }
+  for (const [id, achievement] of Object.entries(state.achievementStates || {})) {
+    if (achievement?.status !== 'claimable') continue;
+    changed = addNotification(state, {
+      type: 'achievement',
+      title: 'Achievement reward ready',
+      body: 'An achievement reward is waiting. Review it when you are ready.',
+      dedupeKey: 'achievement-reward:' + id,
+      priority: 'high',
+      action: { page: 'achievements' }
+    }, { preferences }).ok || changed;
+  }
+  if (preferences.nudges) {
+    const affordableGenerator = GENERATORS.some((_, index) => state.points >= generatorCost(index, state.generatorCounts[index] || 0, state));
+    if (affordableGenerator) {
+      changed = addNotification(state, {
+        type: 'nudge',
+        title: 'Your production can grow',
+        body: 'You have enough Tech Points for at least one generator. Check the Shop whenever you feel like expanding.',
+        dedupeKey: 'shop-suggestion:' + info.today,
+        priority: 'low',
+        action: { page: 'shop' }
+      }, { preferences }).ok || changed;
+    }
+  }
+  if (changed) persist();
+}
+async function syncAndroidNotificationDelivery() {
+  if (!state || !settings) return;
+  const preferences = normalizeNotificationPreferences(settings.notificationPreferences);
+  if (!preferences.androidEnabled || !preferences.enabled) {
+    if (supportsAndroidNotifications()) await syncAndroidNotifications([], { enabled: false });
+    return;
+  }
+  const permission = await getAndroidNotificationPermission();
+  if (permission.display !== 'granted') {
+    preferences.androidEnabled = false;
+    settings.notificationPreferences = normalizeNotificationPreferences(preferences);
+    await saveSettings(settings);
+    await disableAndroidNotifications();
+    const control = $('#notifications-android');
+    if (control) control.checked = false;
+    toast('Android notification permission is unavailable. The in-game inbox remains active.');
+    return;
+  }
+  const eligible = getNotifications(state, { includeRead: false }).filter(item =>
+    (item.type !== 'reminder' || preferences.reminders) && (item.type !== 'nudge' || preferences.nudges)
+  );
+  await syncAndroidNotifications(eligible, { enabled: true, quietHours: preferences.quietHours });
+}
+function renderNotificationCenter() {
+  const list = $('#notification-list');
+  const count = $('#notification-unread-count');
+  if (!list) return;
+  const all = getNotifications(state);
+  const unread = all.filter(item => !item.readAt).length;
+  if (count) count.textContent = unread + ' unread';
+  list.replaceChildren();
+  if (!all.length) {
+    const empty = document.createElement('p');
+    empty.className = 'notification-empty';
+    empty.textContent = 'You are all caught up. Useful reminders and game updates will appear here.';
+    list.append(empty);
+    return;
+  }
+  for (const item of all) {
+    const card = document.createElement('article');
+    card.className = 'notification-card' + (item.readAt ? ' is-read' : ' is-unread');
+    const heading = document.createElement('div');
+    heading.className = 'notification-card-heading';
+    const title = document.createElement('strong');
+    title.textContent = item.title;
+    const type = document.createElement('span');
+    type.textContent = item.type;
+    heading.append(title, type);
+    const body = document.createElement('p');
+    body.textContent = item.body;
+    const actions = document.createElement('div');
+    actions.className = 'notification-card-actions';
+    if (item.action?.page && ['home','shop','team','more','events','minigames','achievements','wishes'].includes(item.action.page)) {
+      const open = document.createElement('button');
+      open.className = 'text-button';
+      open.dataset.notificationOpen = item.id;
+      open.textContent = 'OPEN';
+      actions.append(open);
+    }
+    if (!item.readAt) {
+      const read = document.createElement('button');
+      read.className = 'text-button';
+      read.dataset.notificationRead = item.id;
+      read.textContent = 'MARK READ';
+      actions.append(read);
+    }
+    const snooze = document.createElement('button');
+    snooze.className = 'text-button';
+    snooze.dataset.notificationSnooze = item.id;
+    snooze.textContent = 'SNOOZE 1 HOUR';
+    const dismiss = document.createElement('button');
+    dismiss.className = 'text-button';
+    dismiss.dataset.notificationDismiss = item.id;
+    dismiss.textContent = 'DISMISS';
+    actions.append(snooze, dismiss);
+    card.append(heading, body, actions);
+    list.append(card);
+  }
+}
+function setupNotificationPreferences() {
+  settings.notificationPreferences = normalizeNotificationPreferences(settings.notificationPreferences);
+  const prefs = settings.notificationPreferences;
+  const controls = {
+    'notifications-enabled': 'enabled',
+    'notifications-reminders': 'reminders',
+    'notifications-nudges': 'nudges'
+  };
+  for (const [id, key] of Object.entries(controls)) {
+    const input = $('#' + id);
+    if (!input) continue;
+    input.checked = prefs[key];
+    input.addEventListener('change', async () => {
+      prefs[key] = input.checked;
+      settings.notificationPreferences = normalizeNotificationPreferences(prefs);
+      await saveSettings(settings);
+      void syncAndroidNotificationDelivery();
+    });
+  }
+  const quiet = $('#notifications-quiet-hours');
+  if (quiet) {
+    quiet.checked = prefs.quietHours.enabled;
+    quiet.addEventListener('change', async () => {
+      prefs.quietHours.enabled = quiet.checked;
+      settings.notificationPreferences = normalizeNotificationPreferences(prefs);
+      await saveSettings(settings);
+      void syncAndroidNotificationDelivery();
+    });
+  }
+  const android = $('#notifications-android');
+  if (android) {
+    const supported = supportsAndroidNotifications();
+    android.disabled = !supported;
+    android.checked = supported && prefs.androidEnabled;
+    android.closest('.setting-row')?.classList.toggle('hidden', !supported);
+    android.addEventListener('change', async () => {
+      if (android.checked) {
+        const accepted = window.confirm('Allow Techy Clicker to send optional Android notifications for rewards, events and reminders? You can still use the in-game inbox without this permission.');
+        if (!accepted) { android.checked = false; return; }
+        const result = await enableAndroidNotifications();
+        if (!result.ok) {
+          android.checked = false;
+          prefs.androidEnabled = false;
+          settings.notificationPreferences = normalizeNotificationPreferences(prefs);
+          await saveSettings(settings);
+          toast(result.reason === 'denied' ? 'Android notification permission is off. You can enable it in Android app settings.' : 'Android notifications are unavailable. The in-game inbox still works.');
+          return;
+        }
+        prefs.androidEnabled = true;
+      } else {
+        prefs.androidEnabled = false;
+        await disableAndroidNotifications();
+      }
+      settings.notificationPreferences = normalizeNotificationPreferences(prefs);
+      await saveSettings(settings);
+      void syncAndroidNotificationDelivery();
+    });
+    if (supported) {
+      App.addListener('appStateChange', async ({ isActive }) => {
+        if (!isActive || !prefs.androidEnabled) return;
+        const permission = await getAndroidNotificationPermission();
+        if (permission.display !== 'granted') {
+          prefs.androidEnabled = false;
+          android.checked = false;
+          settings.notificationPreferences = normalizeNotificationPreferences(prefs);
+          await saveSettings(settings);
+          await disableAndroidNotifications();
+          toast('Android notification permission was turned off. Your in-game inbox is unaffected.');
+        } else {
+          void syncAndroidNotificationDelivery();
+        }
+      });
+    }
+  }
+}
 function renderAchievements() {
-  const unlocked = new Set(state.achievements || []);
-  $('#achievement-count').textContent = unlocked.size+' / '+ACHIEVEMENTS.length;
-  $('#achievement-list').innerHTML = ACHIEVEMENTS.map(item => '<article class="achievement-row '+(unlocked.has(item.id)?'unlocked':'')+'"><span class="achievement-mark">'+(unlocked.has(item.id)?'✓':'·')+'</span><div><strong>'+item.name+'</strong><small>'+item.description+'</small></div><span class="achievement-reward">+'+format(item.reward)+' TP</span></article>').join('');
+  const states = state.achievementStates || {};
+  const unlocked = ACHIEVEMENTS.filter(item => ['claimable','claimed'].includes(states[item.id]?.status)).length;
+  const claimable = ACHIEVEMENTS.filter(item => states[item.id]?.status === 'claimable').length;
+  const count = $('#achievement-count');
+  if (count) count.textContent = unlocked+' / '+ACHIEVEMENTS.length+' · '+claimable+' '+t('READY');
+  const groups = [...new Set(ACHIEVEMENTS.map(item => item.category || 'Progression'))];
+  $('#achievement-list').innerHTML = groups.map(category => {
+    const entries = ACHIEVEMENTS.filter(item => (item.category || 'Progression') === category);
+    return '<section class="achievement-category"><div class="section-heading"><div><span class="kicker">'+t('CATEGORY')+'</span><h2>'+t(category)+'</h2></div><span class="status-pill">'+entries.filter(item => states[item.id]?.status === 'claimed').length+' / '+entries.length+'</span></div>'+entries.map(item => {
+      const status = states[item.id]?.status || 'locked';
+      const ready = status === 'claimable', claimed = status === 'claimed';
+      const progress = getAchievementProgress(item, state);
+      const percent = Math.round((claimed || ready ? 1 : progress.ratio) * 100);
+      return '<article class="achievement-row '+(ready?'claimable':claimed?'unlocked':'')+'"><span class="achievement-mark">'+(claimed?'✓':ready?'!':'·')+'</span><div><strong>'+item.name+'</strong><small>'+item.description+'</small><small class="achievement-state">'+(claimed?t('CLAIMED'):ready?t('REWARD READY'):t('IN PROGRESS'))+' · '+format(progress.current)+' / '+format(progress.target)+'</small><span class="achievement-progress-track"><span style="width:'+percent+'%"></span></span></div><div class="achievement-reward"><span>+'+format(item.gems)+' ◆</span><small>+'+format(item.saveRankExp)+' '+t('SR EXP')+'</small>'+(ready?'<button class="buy-button achievement-claim" data-claim-achievement="'+item.id+'">'+t('Claim')+'</button>':'')+'</div></article>';
+    }).join('')+'</section>';
+  }).join('');
+}
+function renderWishes() {
+  const collection=normalizeCollection(state.collection);
+  const balance=$('#wishes-balance');if(balance)balance.textContent=format(state.gems||0);
+  const pity5=$('#wishes-pity-five');if(pity5)pity5.textContent=String(Math.max(0,FIVE_STAR_PITY-collection.wish.pity5));
+  const pity4=$('#wishes-pity-four');if(pity4)pity4.textContent=String(Math.max(0,FOUR_STAR_PITY-collection.wish.pity4));
+  const total=$('#wishes-total');if(total)total.textContent=format(collection.wish.totalWishes);
+  const results=$('#wish-results');
+  if(results){
+    if(collection.lastResults.length){
+      results.dataset.hasResults='true';
+      results.innerHTML='<div class="wish-result-heading"><strong>'+t('Wish results')+'</strong><small>'+format(collection.lastResults.length)+' '+t('recent results')+'</small></div><div class="wish-result-grid">'+collection.lastResults.map(entry=>{const character=CHARACTERS.find(item=>item.id===entry.characterId);return '<article class="wish-result rarity-'+entry.rarity+'"><span>'+character.portrait+'</span><strong>'+t(character.name)+'</strong><small>'+entry.rarity+'★ · '+(entry.duplicate?'+'+entry.fragments+' '+t('Fragments'):t('New character'))+'</small></article>';}).join('')+'</div>';
+    }else{results.dataset.hasResults='';results.innerHTML='<p class="team-footnote">'+t('Your wish results will appear here.')+'</p>';}
+  }
+  const list=$('#character-collection');
+  if(list)list.innerHTML=CHARACTERS.map(item=>{
+    const owned=collection.characters[item.id],active=collection.activeCharacterId===item.id;
+    const level=owned?.level||0,fragments=owned?.fragments||0;
+    return '<article class="character-card rarity-'+item.rarity+' '+(owned?'is-owned':'is-locked')+'"><div class="character-card-top"><span class="character-portrait">'+item.portrait+'</span><div><span class="kicker">'+t('RARITY')+' '+item.rarity+'★</span><strong>'+t(item.name)+'</strong><small>'+t(item.role)+'</small></div><span class="character-level">'+(owned?'LV '+(level+1):t('NOT OWNED'))+'</span></div><p>'+t(item.description)+'</p><div class="character-perk">'+t(item.perk)+' · +'+Math.round(item.bonus*(1+level*.1)*100)+'%</div>'+(owned?'<small>'+format(fragments)+' / 50 '+t('FRAGMENTS')+'</small><div class="character-actions"><button class="text-button" data-active-character="'+item.id+'" '+(active?'disabled':'')+'>'+(active?t('ACTIVE'):t('SET ACTIVE'))+'</button><button class="text-button" data-upgrade-character="'+item.id+'" '+(level>=10||fragments<50?'disabled':'')+'>'+t('UPGRADE')+'</button></div>':'<small>'+t('Collect through Wishes or the Starter Character Pack.')+'</small>')+'</article>';
+  }).join('');
+}
+let lastObservedSaveRank = null;
+const pendingSaveRankReveals = [];
+let activeSaveRankReveal = false;
+function enqueueSaveRankReveals(currentRank) {
+  const rank = Math.max(1, Math.floor(Number(currentRank) || 1));
+  if (lastObservedSaveRank === null) lastObservedSaveRank = rank;
+  if (rank > lastObservedSaveRank) {
+    state.pendingSaveRankReveals = buildSaveRankRevealQueue(state.pendingSaveRankReveals, lastObservedSaveRank, rank);
+    lastObservedSaveRank = rank;
+    void persist();
+  } else {
+    state.pendingSaveRankReveals = normalizePendingSaveRankReveals(state.pendingSaveRankReveals);
+  }
+  showNextSaveRankReveal();
+}
+function showNextSaveRankReveal() {
+  if (activeSaveRankReveal) return;
+  const queued = Array.isArray(state?.pendingSaveRankReveals) ? state.pendingSaveRankReveals : [];
+  if (!queued.length) return;
+  const rank = queued[0];
+  activeSaveRankReveal = true;
+  let modal = $('#save-rank-up-modal');
+  if (!modal) {
+    document.body.insertAdjacentHTML('beforeend', '<div id="save-rank-up-modal" class="rank-up-backdrop" role="dialog" aria-modal="true" aria-labelledby="rank-up-title" aria-hidden="true"><section class="rank-up-card"><span class="kicker">PROGRESSION UNLOCKED</span><div class="rank-up-emblem">SR</div><h2 id="rank-up-title">SAVE RANK UP</h2><strong id="rank-up-value"></strong><p id="rank-up-description">Your progress carries forward. Keep building your network.</p><button type="button" class="buy-button" id="rank-up-continue"><b>CONTINUE</b></button><small class="rank-up-queue" id="rank-up-queue"></small></section></div>');
+    modal = $('#save-rank-up-modal');
+    $('#rank-up-continue').addEventListener('click', () => {
+      modal.classList.add('hidden'); modal.setAttribute('aria-hidden','true'); activeSaveRankReveal = false;
+      const consumed = consumeNextSaveRankReveal(state.pendingSaveRankReveals);
+      state.pendingSaveRankReveals = consumed.remaining;
+      void persist();
+      showNextSaveRankReveal();
+    });
+  }
+  $('#rank-up-value').textContent = 'SAVE RANK ' + rank;
+  $('#rank-up-description').textContent = rank === 10 ? 'Worlds and Candy World are now unlocked.' : rank === 20 ? 'Cosmic World is now unlocked.' : 'Your Save Rank increased. EXP overflow is preserved.';
+  $('#rank-up-queue').textContent = queued.length > 1 ? '+' + (queued.length - 1) + ' more rank-up' + (queued.length === 2 ? '' : 's') + ' queued' : '';
+  modal.classList.remove('hidden'); modal.setAttribute('aria-hidden','false');
+  if (!settings?.reducedMotion) {
+    const card = modal.querySelector('.rank-up-card');
+    card.classList.remove('rank-up-enter'); void card.offsetWidth; card.classList.add('rank-up-enter');
+  }
+}
+
+function renderSaveRank() {
+  const rankState=state?.saveRank||{rank:1,exp:0,lifetimeExp:0};
+  const rank=Math.max(1,Number(rankState.rank)||1), threshold=saveRankThreshold(rank);
+  enqueueSaveRankReveals(rank);
+  const exp=Math.max(0,Number(rankState.exp)||0), percent=Math.min(100,exp/threshold*100);
+  const level=$('#save-rank-level'),progress=$('#save-rank-progress-fill'),expLabel=$('#save-rank-exp'),next=$('#save-rank-next');
+  if(level)level.textContent=t('SR {rank}',{rank});
+  if(progress)progress.style.width=percent.toFixed(2)+'%';
+  if(expLabel)expLabel.textContent=t('{current} / {target} EXP',{current:format(exp),target:format(threshold)});
+  if(next)next.textContent=format(Math.max(0,threshold-exp))+' '+t('EXP to SR {rank}',{rank:rank+1});
+  const total=$('#save-rank-lifetime');if(total)total.textContent=format(rankState.lifetimeExp||0);
+  const worlds=$('#open-worlds');if(worlds)worlds.classList.toggle('hidden',rank<10);
+  const unlocks=$('#save-rank-unlocks');
+  if(unlocks)unlocks.innerHTML='<article class="world-card '+(rank>=10?'world-unlocked':'world-locked')+'"><strong>'+t('SR 10 · Worlds + Candy World')+'</strong><small>'+(rank>=10?t('UNLOCKED'):t('Reach Save Rank 10 to unlock'))+'</small></article><article class="world-card '+(rank>=20?'world-unlocked':'world-locked')+'"><strong>'+t('SR 20 · Cosmic World')+'</strong><small>'+(rank>=20?t('UNLOCKED'):t('Reach Save Rank 20 to unlock'))+'</small></article>';
+}
+function renderWorlds() {
+  const rank=Math.max(1,Number(state?.saveRank?.rank)||1);
+  const target=$('#worlds-list');if(!target)return;
+  target.innerHTML=[{id:'candy',name:'Candy World',rank:10,description:'A bright world of sweets, colorful production and new discoveries.'},{id:'cosmic',name:'Cosmic World',rank:20,description:'A distant cosmic frontier waiting beyond the stars.'}].map(world=>{
+    const unlocked=rank>=world.rank;
+    return '<article class="world-card '+(unlocked?'world-unlocked':'world-locked')+'"><div><span class="kicker">'+(unlocked?t('WORLD AVAILABLE'):t('LOCKED')+' · SR '+world.rank)+'</span><h2>'+t(world.name)+'</h2><p>'+t(world.description)+'</p></div><span class="world-state">'+(unlocked?t('UNLOCKED'):'SR '+world.rank)+'</span></article>';
+  }).join('');
+}
+function renderStatsDashboard() {
+  const totalGenerators=(state.generatorCounts||[]).reduce((sum,count)=>sum+(Number(count)||0),0);
+  const achievementStates=Object.values(state.achievementStates||{});
+  const completed=achievementStates.filter(item=>['claimable','claimed'].includes(item?.status)).length;
+  const claimed=achievementStates.filter(item=>item?.status==='claimed').length;
+  const groups=[
+    {title:'OVERVIEW',items:[[t('Lifetime Tech Points'),format(state.lifetimePoints)],[t('Current Gems'),format(state.gems||0)],[t('Prestiges'),format(state.prestige||0)],[t('Cores'),format(state.cores||0)]]},
+    {title:'PRODUCTION',items:[[t('Current production'),formatRate(state.perSecond)+' TP/s'],[t('Generators owned'),format(totalGenerators)],[t('Current run'),format(state.points)+' TP']]},
+    {title:'CLICKING',items:[[t('Total taps'),format(state.totalClicks||0)],[t('Tap power'),format(state.perClick||1)+' TP'],[t('Tap upgrades'),format(state.upgradeLevel||0)]]},
+    {title:'UPGRADES & TEAM',items:[[t('Core upgrades'),format((state.permanentClickLevel||0)+(state.permanentIncomeLevel||0)+(state.permanentDiscountLevel||0))],[t('Employees'),format(state.team?.employees?.length||0)]]},
+    {title:'WISHES',items:[[t('Total Wishes'),format(state.collection?.wish?.totalWishes||0)],[t('Characters collected'),format(Object.keys(state.collection?.characters||{}).length)]]},
+    {title:'MILESTONES',items:[[t('Achievements completed'),format(completed)],[t('Achievements claimed'),format(claimed)],[t('Save Rank'), 'SR '+format(state.saveRank?.rank||1)]]}
+  ];
+  const target=$('#stats-grid');if(!target)return;
+  target.innerHTML=groups.map(group=>'<section class="stats-group"><div class="section-heading"><div><span class="kicker">'+t(group.title)+'</span></div></div><div class="stats-grid-inner">'+group.items.map(([label,value])=>'<article class="stat-card"><span>'+label+'</span><strong>'+value+'</strong></article>').join('')+'</div></section>').join('')+'<p class="team-footnote">'+t('No lifetime Gem total is recorded for this save.')+'</p>';
 }
 function renderProductionBreakdown() {
   const target = $('#production-breakdown');
@@ -242,18 +617,22 @@ function renderProductionBreakdown() {
 }
 function render() {
   renderLive();
+  renderSaveRank();
   renderGenerators($('#home-generators'),3);
   renderGenerators($('#shop-generators'));
   renderGemShop();
   $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(state.points<state.upgradeCost?'disabled':'')+'><b>'+format(state.upgradeCost)+'</b><small>UPGRADE</small></button>';
-  $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Reset current production for one Core and a permanent +25% multiplier.</p></div><button class="buy-button" id="prestige" '+(state.points<state.prestigeCost?'disabled':'')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
+  $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Requirement '+format(state.points)+' / '+format(state.prestigeCost)+' TP · Gain +'+format(getPrestigeSaveRankExp(state))+' Save Rank EXP and +1 Core.</p></div><button class="buy-button" id="prestige" '+(state.points<state.prestigeCost?'disabled':'')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
   renderCoreUpgrades();
   renderTeam();
-  $('#stats-grid').innerHTML = [['Lifetime points',format(state.lifetimePoints)],['Total taps',format(state.totalClicks)],['Points / second',format(state.perSecond)],['Generators',state.generatorCounts.reduce((a,b)=>a+b,0)],['Prestige',state.prestige],['Cores',state.cores],['Gems',format(state.gems||0)],['Tap upgrades',state.upgradeLevel],['Achievements',(state.achievements||[]).length]].map(([k,v])=>'<div class="stat-card"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
+  renderSaveRank();
+  renderStatsDashboard();
   renderProductionBreakdown();
   const info=dailyInfo();
   $('#daily-card').innerHTML = '<div><span class="kicker">DAILY GEM DROP</span><h3>Day '+info.day+' reward</h3><p>'+(info.claimed?'Come back tomorrow for your next reward.':'Claim '+format(info.reward)+' Gems. Miss a full day and your streak restarts.')+'</p></div><button class="buy-button" id="daily-claim" '+(info.claimed?'disabled':'')+'><b>'+(info.claimed?'CLAIMED':'CLAIM')+'</b><small>DAILY</small></button>';
   renderAchievements();
+  syncContextualNotifications();
+  renderAttentionIndicators();
 }
 function renderLive() {
   if (!tpCounterAnimating) $('#points').textContent = format(state.points);
@@ -263,6 +642,7 @@ function renderLive() {
   animateChangedText($('#per-tap'), '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25)*(1+(state.gemUpgrades?.tap||0)*.1)*getTeamBonuses(state).tapMultiplier));
   animateChangedText($('#lifetime'), format(state.lifetimePoints));
   animateChangedText($('#taps'), format(state.totalClicks));
+  renderSaveRank();
   document.querySelectorAll('[data-buy]').forEach(button => { const i=Number(button.dataset.buy); button.disabled=state.points<generatorCost(i,state.generatorCounts[i]||0,state); });
   document.querySelectorAll('[data-gem-buy]').forEach(button=>{const item=GEM_SHOP_ITEMS.find(x=>x.id===button.dataset.gemBuy);const level=Number(state.gemUpgrades?.[item?.effect])||0;button.disabled=!item||level>=item.maxLevel||(state.gems||0)<gemShopCost(item,level);});
   const tap=$('#buy-tap'); if(tap) tap.disabled=state.points<state.upgradeCost;
@@ -276,15 +656,57 @@ function renderLive() {
 }
 function bindActions() {
   document.addEventListener('click', event => {
+    const notificationOpen = event.target.closest('[data-notification-open]');
+    if (notificationOpen) {
+      const item = getNotifications(state).find(entry => entry.id === notificationOpen.dataset.notificationOpen);
+      if (item) { markNotificationRead(state, item.id); persist(); void syncAndroidNotificationDelivery(); const page = ['home','shop','team','more','events','minigames','achievements'].includes(item.action?.page) ? item.action.page : 'more'; setPage(page); renderAttentionIndicators(); }
+      return;
+    }
+    const notificationRead = event.target.closest('[data-notification-read]');
+    if (notificationRead) { markNotificationRead(state, notificationRead.dataset.notificationRead); persist(); void syncAndroidNotificationDelivery(); renderNotificationCenter(); renderAttentionIndicators(); return; }
+    const notificationDismiss = event.target.closest('[data-notification-dismiss]');
+    if (notificationDismiss) { dismissNotification(state, notificationDismiss.dataset.notificationDismiss); persist(); void syncAndroidNotificationDelivery(); renderNotificationCenter(); renderAttentionIndicators(); return; }
+    const notificationSnooze = event.target.closest('[data-notification-snooze]');
+    if (notificationSnooze) { snoozeNotification(state, notificationSnooze.dataset.notificationSnooze, 60 * 60 * 1000); persist(); void syncAndroidNotificationDelivery(); renderNotificationCenter(); renderAttentionIndicators(); return; }
     const eventsButton = event.target.closest('#open-events');
     if (eventsButton) { event.preventDefault(); setPage('events'); return; }
+    const starterChoice=event.target.closest('[data-starter-character]');
+    if(starterChoice){
+      const result=claimStarterCharacter(state,starterChoice.dataset.starterCharacter);
+      if(result.ok){setActiveCharacter(state,result.character.id);recalculateRate(state);render();persist();toast(t('Starter character added to your team'));}else toast(t('Starter pack has already been claimed.'));
+      return;
+    }
+    const wishButton=event.target.closest('[data-wish-count]');
+    if(wishButton){
+      const count=Number(wishButton.dataset.wishCount),cost=count===10?WISH_TEN_COST:WISH_COST;
+      if(!window.confirm(t('Spend {cost} Gems on {count} Wish(es)?',{cost:format(cost),count})))return;
+      const result=performWishes(state,count);
+      if(result.ok){
+        evaluateAchievements(state);
+        render();persist();renderWishes();toast('Wish complete · '+format(result.rankAward.awarded)+' '+t('Save Rank EXP')+' earned');
+      }else toast(t('Not enough Gems for this Wish.'));
+      return;
+    }
+    const activeCharacter=event.target.closest('[data-active-character]');
+    if(activeCharacter){if(setActiveCharacter(state,activeCharacter.dataset.activeCharacter)){recalculateRate(state);render();persist();renderWishes();toast(t('Active character updated'));}return;}
+    const characterUpgrade=event.target.closest('[data-upgrade-character]');
+    if(characterUpgrade){const result=upgradeCharacter(state,characterUpgrade.dataset.upgradeCharacter);if(result.ok){recalculateRate(state);render();persist();renderWishes();toast(t('Character upgraded'));}else toast(t('Not enough fragments'));return;}
+    const achievementClaim = event.target.closest('[data-claim-achievement]');
+    if (achievementClaim) {
+      const result = claimAchievementReward(state, achievementClaim.dataset.claimAchievement);
+      if (result.ok) {
+        render(); persist(); animateGemsToWallet(result.rewards.gems);
+        toast('Achievement claimed · +'+result.rewards.gems+' Gems · +'+result.rewards.saveRankExp+' SR EXP'+(result.rankUps?.length?' · SR '+state.saveRank.rank:''));
+      } else toast('This achievement reward is no longer available.');
+      return;
+    }
     const betaClaim=event.target.closest('[data-claim-beta]');
-    if(betaClaim){const result=claimBetaReward(state,betaClaim.dataset.claimBeta);if(result.ok){render();persist();renderEventsPage();toast(result.message);}else toast(result.message);return;}
+    if(betaClaim){const result=claimBetaReward(state,betaClaim.dataset.claimBeta);if(result.ok){awardSaveRankExp(state,'eventReward',{amount:3});render();persist();renderEventsPage();toast(result.message);}else toast(result.message);return;}
     const hireButton=event.target.closest('[data-hire-employee]');
-    if(hireButton){const result=hireEmployee(state,hireButton.dataset.hireEmployee);if(result.ok){recalculateRate(state);render();persist();animatePurchase('[data-hire-employee="'+hireButton.dataset.hireEmployee+'"]');toast(result.message);}else toast(result.message);return;}
+    if(hireButton){const result=hireEmployee(state,hireButton.dataset.hireEmployee);if(result.ok){awardSaveRankExp(state,'teamAction',{amount:3});recalculateRate(state);render();persist();animatePurchase('[data-hire-employee="'+hireButton.dataset.hireEmployee+'"]');toast(result.message);}else toast(result.message);return;}
     const levelButton=event.target.closest('[data-level-employee]');
-    if(levelButton){const result=upgradeEmployee(state,levelButton.dataset.levelEmployee);if(result.ok){recalculateRate(state);render();persist();animatePurchase('[data-level-employee="'+levelButton.dataset.levelEmployee+'"]');toast(result.message);}else toast(result.message);return;}
-    if(event.target.closest('#team-expand')){const result=expandTeam(state);if(result.ok){render();persist();animatePurchase('#team-expand');toast(result.message);}else toast(result.message);return;}
+    if(levelButton){const result=upgradeEmployee(state,levelButton.dataset.levelEmployee);if(result.ok){awardSaveRankExp(state,'teamAction',{amount:2});recalculateRate(state);render();persist();animatePurchase('[data-level-employee="'+levelButton.dataset.levelEmployee+'"]');toast(result.message);}else toast(result.message);return;}
+    if(event.target.closest('#team-expand')){const result=expandTeam(state);if(result.ok){awardSaveRankExp(state,'teamAction',{amount:3});render();persist();animatePurchase('#team-expand');toast(result.message);}else toast(result.message);return;}
     const gemBuy=event.target.closest('[data-gem-buy]');
     if(gemBuy){
       const gemId = gemBuy.dataset.gemBuy;
@@ -311,8 +733,23 @@ function bindActions() {
       return;
     }
     if (event.target.closest('#prestige')) {
-      if (prestige(state)) { render(); persist(); animatePurchase('#prestige-card'); toast('Prestige complete · +1 Core'); }
-      else toast('You need 1,000,000 Tech Points');
+      if (state.points < state.prestigeCost) { toast('You need '+format(state.prestigeCost)+' Tech Points'); return; }
+      const exp = getPrestigeSaveRankExp(state);
+      $('#prestige-confirm-requirement').textContent = format(state.points)+' / '+format(state.prestigeCost)+' Tech Points';
+      $('#prestige-confirm-reward').textContent = '+'+format(exp)+' Save Rank EXP and +1 Core';
+      $('#prestige-confirm-retain').textContent = t('Kept: Gems, Cores, permanent upgrades, team, Save Rank and all Save Rank EXP.');
+      $('#prestige-confirm-reset').textContent = t('Reset: current Tech Points, tap upgrade level, generators and fractional passive production.');
+      const modal=$('#prestige-confirm-modal');modal.classList.remove('hidden');modal.setAttribute('aria-hidden','false');
+      return;
+    }
+    if (event.target.closest('#prestige-confirm-cancel')) {
+      const modal=$('#prestige-confirm-modal');modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');return;
+    }
+    if (event.target.closest('#prestige-confirm-accept')) {
+      const modal=$('#prestige-confirm-modal');modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');
+      const previousRank=state.saveRank.rank;
+      if (prestige(state)) { render(); persist(); animatePurchase('#prestige-card'); toast(state.saveRank.rank>previousRank?'Prestige complete · Save Rank increased to SR '+state.saveRank.rank:'Prestige complete · +1 Core · Save Rank EXP added'); }
+      else toast('Prestige requirement is no longer met');
       return;
     }
     if (event.target.closest('#daily-claim')) { claimDailyReward(event.target.closest('#daily-claim')); return; }
@@ -337,16 +774,37 @@ function setPage(next, options = {}) {
     minigamesController?.destroy();
     minigamesController = mountMinigames($('#minigames-root'), {
       reducedMotion: !!settings.reducedMotion,
+      testMode: Boolean(minigameDevLaunch),
+      testLaunch: minigameDevLaunch,
+      records: state.minigameRecords || {},
+      onResult: details => {
+        if (details.testMode) return;
+        state.minigameRecords = state.minigameRecords && typeof state.minigameRecords === 'object' ? state.minigameRecords : {};
+        const record = state.minigameRecords[details.game] || { bestScore: 0, runs: 0, completedStages: [] };
+        record.runs = Math.max(0, Number(record.runs) || 0) + 1;
+        record.bestScore = Math.max(Number(record.bestScore) || 0, Number(details.score) || 0);
+        if (details.successful && !record.completedStages.includes(details.stage)) record.completedStages.push(details.stage);
+        record.completedStages.sort((a,b)=>a-b);
+        state.minigameRecords[details.game] = record;
+        persist();
+      },
       onReward: (amount, details) => {
         state.gems = Math.max(0, Math.floor(Number(state.gems) || 0)) + amount;
+        const rankAward = awardSaveRankExp(state, 'minigame', { amount: 3 });
         render(); persist(); animateGemsToWallet(amount);
         toast('+' + amount + ' Gems · ' + details.game);
       }
     });
+    minigameDevLaunch = null;
   } else if (minigamesController) {
     minigamesController.destroy(); minigamesController = null;
   }
   if (next === 'events') renderEventsPage();
+  if (next === 'notifications') renderNotificationCenter();
+  if (next === 'achievements') renderAchievements();
+  if (next === 'save-rank') renderSaveRank();
+  if (next === 'worlds') renderWorlds();
+  if (next === 'wishes') renderWishes();
   if (next === 'changelog') renderChangelog();
   if (next === 'team') renderTeam();
   if (next === 'developer' && !$('#developer-menu')?.classList.contains('hidden')) {
@@ -355,9 +813,9 @@ function setPage(next, options = {}) {
   }
   const targetScreen = $('.'+next+'-screen');
   if (!targetScreen) { console.warn('Unknown game screen:', next); return; }
-  document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node=>node.classList.add('hidden'));
+  document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.achievements-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node=>node.classList.add('hidden'));
   targetScreen.classList.remove('hidden');
-  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses','stats','events','profile','slots','music','developer','minigames','changelog'].includes(next)?'more':next)));
+  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses','stats','achievements','save-rank','worlds','wishes','events','profile','slots','music','developer','minigames','changelog','notifications'].includes(next)?'more':next)));
   $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
   // Recalculate Pixi only after Home is visible. Hidden screens report a 0x0 stage.
   if (next === 'home') requestAnimationFrame(() => {
@@ -448,6 +906,7 @@ async function claimDailyReward(source = null) {
   state.dailyStreak=info.gap>1?1:Math.min(7,(Number(state.dailyStreak)||0)+1);
   const reward=dailyGemReward(state.dailyStreak);
   state.gems=Math.max(0,Number(state.gems)||0)+reward;
+  awardSaveRankExp(state,'dailyReward',{amount:2});
   state.lastDailyClaim=Date.now(); state.lastDailyDay=info.today;
   render(); animateGemsToWallet(reward,sourceRect); renderDailyPopup(); await persist(); toast('+'+format(reward)+' Gems claimed');
 }
@@ -458,7 +917,52 @@ function runDevCommand(raw) {
   const report = message => { if(output) output.textContent = message; };
   if (!name) { report('Type a command. Try help.'); return; }
   if (name === 'help') {
-    report('Commands: money <amount> · give gems <amount> · take gems <amount> · gems · daily · daily reset · help');
+    report('Commands: money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · gems · daily · daily reset · testanimation · testminigames · testminigame <id> [stage] · help');
+    return;
+  }
+  if (name === 'addsr') {
+    const amount = Number(args[0]);
+    if (args.length !== 1 || !Number.isFinite(amount) || amount <= 0 || amount > 1e9) {
+      report('Usage: addsr <positive Save Rank EXP amount up to 1e9>');
+      return;
+    }
+    const result = awardSaveRankExp(state, 'developer', { amount: Math.floor(amount), bypassDailyCap: true });
+    if (!result.ok) { report('Save Rank EXP could not be added.'); return; }
+    render(); persist();
+    report('Added '+format(result.awarded)+' Save Rank EXP. SR '+state.saveRank.rank+' · '+format(state.saveRank.exp)+' / '+format(saveRankThreshold(state.saveRank.rank))+' EXP'+(result.rankUps.length?' · Rank up: '+result.rankUps.join(', '):'')+'.');
+    if(result.rankUps.length) toast('Save Rank increased to SR '+state.saveRank.rank);
+    return;
+  }
+  if (name === 'testanimation') {
+    if (args.length) { report('Usage: testanimation'); return; }
+    document.querySelector('.animation-lab-backdrop [data-lab-close]')?.click();
+    document.body.append(createAnimationLab({ reducedMotion: Boolean(settings?.reducedMotion) }));
+    report('Animation catalogue opened. Previews do not change save data or grant rewards.');
+    return;
+  }
+  if (name === 'testminigames' || name === 'testminigame') {
+    if (name === 'testminigame' && args.length) {
+      const id = args[0].toLowerCase();
+      const stage = args.length > 1 ? Number(args[1]) : 1;
+      if (args.length > 2 || !ARCADE_GAME_IDS.includes(id) || !Number.isInteger(stage) || stage < 1 || stage > 20) {
+        report('Usage: testminigame <game-id> [stage 1-20]. Use testminigames to browse all ten games.');
+        return;
+      }
+      minigameDevLaunch = { id, stage };
+      setPage('minigames');
+      report('Launching isolated test run: ' + id + ' · stage ' + stage + '. No rewards or player records will be changed.');
+      return;
+    }
+    if (args.length) { report('Usage: testminigames'); return; }
+    document.body.append(createMinigameDevSuite({
+      onLaunch: launch => {
+        minigameDevLaunch = launch;
+        setPage('minigames');
+        const output = $('#dev-command-output');
+        if (output) output.textContent = 'Test launch ready: ' + launch.id + ' · stage ' + launch.stage + '. Rewards and player records are disabled.';
+      }
+    }));
+    report('Arcade developer suite opened. All ten games have isolated quick-launch controls.');
     return;
   }
   if (name === 'gems') {
@@ -1080,12 +1584,15 @@ function applySeasonalExperience() {
 function renderEventsPage() {
   const view=getEventView(state), disabled=$('#events-disabled-card'), seasonal=$('#seasonal-event-card'), beta=$('#beta-event-card');
   disabled?.classList.toggle('hidden',view.enabled);seasonal?.classList.toggle('hidden',!view.enabled||!view.seasonal);beta?.classList.toggle('hidden',!view.enabled);
-  if(!view.enabled)return;
+  if(!view.enabled){ renderAttentionIndicators(); return; }
   if(view.seasonal){$('#seasonal-event-icon').textContent=view.seasonal.icon;$('#seasonal-event-name').textContent=view.seasonal.name;$('#seasonal-event-dates').textContent=view.seasonal.dates;$('#seasonal-event-description').textContent=view.seasonal.subtitle;}
   const claimed=view.tasks.filter(task=>task.claimed).reduce((sum,task)=>sum+task.reward,0);
   setLocalizedText($('#beta-event-summary'), '{claimed} / {total} rewards claimed · {remaining} Gems remaining', { claimed: view.claimedCount, total: view.tasks.length, remaining: view.betaRewardTotal-claimed });
   const list=$('#beta-task-list');if(!list)return;
   list.innerHTML=view.tasks.map(task=>'<article class="beta-task"><div class="beta-task-top"><div><strong>'+task.title+'</strong><p>'+task.description+'</p></div><span class="beta-task-reward">+'+task.reward+' ◆</span></div><div class="beta-task-progress"><span style="width:'+task.percent+'%"></span></div><div class="beta-task-bottom"><small>'+(task.metric==='playSeconds'?Math.floor(task.progress/60)+' / 5 min':Math.floor(task.progress).toLocaleString()+' / '+task.target.toLocaleString())+'</small><button class="buy-button" data-claim-beta="'+task.id+'" '+(!task.complete||task.claimed?'disabled':'')+'>'+(task.claimed?'CLAIMED':task.complete?'CLAIM REWARD':'IN PROGRESS')+'</button></div></article>').join('');
+  for (const item of getVisibleEventContent()) markEventContentRead(state, item.id, item.contentVersion);
+  persist();
+  renderAttentionIndicators();
 }
 
 function renderProfileEditor() {
@@ -1160,7 +1667,9 @@ async function deleteDownloadedResources() {
     return;
   }
   const confirmed = window.confirm(
-    'Delete downloaded game resources?\n\nOnly installed game files will be removed. Your save slots, player profile and settings will stay safe. Techy Clicker will close, and the game will download its resources again the next time you open it.'
+    'Delete downloaded game resources?
+
+Only installed game files will be removed. Your save slots, player profile and settings will stay safe. Techy Clicker will close, and the game will download its resources again the next time you open it.'
   );
   if (!confirmed) return;
   if (button) { button.disabled = true; button.textContent = 'DELETING…'; }
@@ -1177,7 +1686,7 @@ function setupSettings() {
   setupProfileEditor();
   const languageSelect = $('#language-select');
   if (languageSelect) {
-    languageSelect.innerHTML = '<option value="auto">' + t('Automatic (device language)') + '</option>' +
+    languageSelect.innerHTML = '<option value="auto">' + t('Default') + '</option>' +
       getLanguages().map(({ code, nativeName }) => '<option value="' + code + '">' + nativeName + '</option>').join('');
     languageSelect.value = settings.language || 'auto';
     languageSelect.addEventListener('change', async () => {
@@ -1335,9 +1844,13 @@ async function boot() {
   applySeasonalExperience();
   mountIcons();
   settings = await loadSettings();
+  setupNotificationPreferences();
   initI18n(settings.language || 'auto');
   state = await loadSave();
-  state.version = 4;
+  lastObservedSaveRank = Math.max(1, Number(state.saveRank?.rank) || 1);
+  state.version = 5;
+  syncContextualNotifications();
+  renderAttentionIndicators();
 
   const launcherProfile = getLauncherProfile();
   if (launcherProfile?.activeSlotId) {
@@ -1371,6 +1884,15 @@ async function boot() {
   bindActions();
   setupSettings();
   setupAndroidBackNavigation();
+  addAndroidNotificationActionListener(async extra => {
+    const page = ['home','shop','team','more','events','minigames','achievements'].includes(extra.actionPage) ? extra.actionPage : 'notifications';
+    const notice = state.notifications?.find(item => item.id === extra.notificationId);
+    if (notice) markNotificationRead(state, notice.id);
+    await persist();
+    setPage(page);
+    renderNotificationCenter();
+    renderAttentionIndicators();
+  });
 
   const suppressFirstDailyPopup = firstLaunchConfirmed || localStorage.getItem('techy-clicker-suppress-daily-popup-once') === 'true';
   if (suppressFirstDailyPopup) {

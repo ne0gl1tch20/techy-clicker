@@ -65,6 +65,7 @@ test('Native installer validates HTTPS host, SHA-256 and archive paths', () => {
 test('Generated Android installer copies native plugin before Capacitor sync', () => {
   const workflow = source('../.github/workflows/capacitor-android.yml');
   assert.ok(workflow.indexOf('install-native-updater.mjs') < workflow.indexOf('npx cap sync android'));
+  assert.ok(workflow.indexOf('npx cap sync android') < workflow.indexOf('ensure-android-notification-permission.mjs'));
   assert.doesNotMatch(workflow, /android-emulator-runner|emulator-5554/i);
 });
 

@@ -22,9 +22,9 @@ Locked destinations should communicate their unlock requirement instead of appea
 ### Attention indicators in navigation and More
 
 - When Achievements has at least one item requiring player attention, show a small, clearly visible **red circular (!) indicator** on the **More item in the main navigation bar**, so the player can see the notification without opening More first.
-- The More navigation indicator must stay visible while any qualifying achievement attention remains, and clear when all relevant achievement items have been handled. Its state must be derived from the selected save's persisted achievement state, not a temporary UI flag.
-- If the game has new Events content that the player has not read or acknowledged, show the same **red circular (!) indicator** on the Events item in the main navigation bar. Clear it only after the player has opened and read/acknowledged the new event content according to the event's read-state rules. Merely opening the Events list must not clear the indicator if unread event details remain.
-- Track event read/acknowledgement state reliably across navigation, reloads, and app restarts. Newly published event content should become unread for the player; already-read events must not repeatedly trigger the indicator.
+- The More bottom-navigation indicator must stay visible while any qualifying achievement attention remains, and clear when all relevant achievement items have been handled. Its state must be derived from the selected save's persisted achievement state, not a temporary UI flag.
+- If the game has new Events content that the player has not read or acknowledged, show the same **red circular (!) indicator** on the Events destination card inside More. Clear it only after the player has opened and read/acknowledged the new event content according to the event's read-state rules. Merely opening the Events list must not clear the indicator if unread event details remain.
+- Track event read/acknowledgement state reliably across navigation, reloads, and app restarts. The current app places Events inside More rather than in the bottom navigation, so its indicator belongs on the Events destination card unless a separate navigation redesign adds an Events tab. Newly published event content should become unread for the player; already-read events must not repeatedly trigger the indicator.
 - Keep navigation indicators accessible with descriptive labels such as "Achievements need attention" and "Unread new events". Do not rely on red color alone. Respect small-screen layouts and avoid covering navigation labels or controls.
 
 ### Claimable-reward indicators in More
@@ -499,6 +499,47 @@ Add a developer-only command:
 - Test `addsr` across the SR10 and SR20 EXP thresholds, including jumps over both thresholds, repeated use, invalid arguments, and reloads. Confirm that Worlds and Candy World unlock at SR10 and Cosmic World unlocks at SR20 only after the required EXP thresholds are reached, without modifying production saves.
 - Tests cover tampered balances, invalid character and upgrade IDs, duplicate claims, replayed transactions, interrupted purchases, corrupted saves, clock rollback, and minigame result forgery.
 - Documentation clearly states the limits of client-side anti-cheat and does not promise tamper-proof local saves.
+
+
+## Notifications, reminders and contextual engagement
+
+- Add a persistent in-game notification center with an unread count and notification history. Notifications are stored per save slot; notification preferences are app-wide.
+- Support notification categories for achievement rewards ready to claim, newly published or updated Events, daily rewards, progression milestones, completed rewards, useful gameplay reminders and optional contextual engagement suggestions.
+- Notifications may include a clear action that opens the relevant screen or item. Actions must re-check current state before doing anything and must never claim rewards automatically.
+- Add reminder scheduling based on meaningful game state, such as an unclaimed reward or a daily reward becoming available. Do not repeatedly remind players about something they already handled.
+- Add optional local device notifications only after explicit permission. The in-game notification center must work without notification permission, network access or an account.
+- Provide controls to disable all notifications, reminders and engagement suggestions independently. Include configurable quiet hours, snooze, dismiss and mark-as-read behavior.
+- Apply deduplication, per-category cooldowns and a configurable daily delivery cap. Persist delivery history so reloads or app restarts cannot reset the limits.
+- Keep notification text truthful, concise and actionable. Engagement suggestions may point out useful upgrades, available activities or progress opportunities, but must not use fake urgency, fabricated scarcity, guilt, shame, deceptive countdowns, repeated nagging or pressure to spend.
+- Never imply an event or reward is expiring unless its actual published schedule confirms that. Taking a break must not cause punishment or loss of earned progress.
+- Respect reduced motion, localization, accessibility labels and small-screen layouts. Do not rely on sound, vibration or color alone.
+- Tests cover deduplication, daily limits, quiet hours across midnight, opt-outs, snoozing, dismissal, content updates, save-slot isolation and action revalidation.
+
+### Native Android notification delivery and permission handling
+
+The in-game notification center and Android system notifications are separate delivery surfaces. The in-game inbox must remain fully functional when OS notification permission is denied, unavailable, or revoked. Native delivery is optional and must never be required for core gameplay.
+
+- Integrate Capacitor Local Notifications for Android delivery. Keep the plugin version compatible with the repository's Capacitor major version and commit the matching lockfile changes.
+- On Android 13 (API 33) and newer, request the runtime `POST_NOTIFICATIONS` permission only after the player explicitly enables Android notifications and receives a concise explanation of what will be sent. Do not request permission at first launch or merely because in-game notifications are enabled.
+- Provide a separate setting for Android notifications, distinct from the in-game inbox, reminders, and engagement-suggestion preferences. Explain that Android controls the final system permission.
+- If permission is denied, do not repeatedly prompt or block gameplay. Keep notices in the in-game inbox and provide a settings shortcut where appropriate. If permission is later revoked in Android settings, detect the change when the app resumes and stop scheduling native notifications until permission is restored.
+- Use clearly named Android notification channels, at minimum for rewards/achievements, Events and optional reminders. Respect per-category preferences, quiet hours, snooze, dismissals, daily caps and deduplication before scheduling.
+- Schedule only actionable, state-backed notices. Revalidate the underlying state when a notification is tapped; route to the relevant screen and never auto-claim a reward. Cancel stale scheduled notices when the player handles the item, changes saves, disables a category, or enters quiet hours.
+- Keep notification identity and scheduling isolated by save slot. Avoid duplicate notifications across reloads, app restarts, rescheduling and timezone changes. Persist enough schedule metadata to reconcile pending notifications safely.
+- Tapping a system notification must bring the app to the foreground and navigate to the relevant destination when possible. Handle cold starts and app-resume delivery without losing the action.
+- Do not expose sensitive save data in lock-screen notification text. Keep titles and previews concise and truthful.
+- Respect Android notification permission state, channel-level user settings, Do Not Disturb behavior and app-wide notification preferences. The app must not attempt to override OS controls.
+- Add tests for permission granted/denied/revoked, Android versions before and after API 33, scheduling and cancellation, duplicate prevention, quiet hours, timezone changes, save-slot switching, cold-start taps, stale actions and inbox fallback. Validate on an Android device or emulator as well as through automated tests.
+
+**Android notification acceptance criteria**
+
+- Native notifications are opt-in and requested only after an explicit player action with an explanatory pre-permission prompt.
+- Android 13+ runtime permission is handled correctly; older supported Android versions do not receive an unnecessary runtime permission request.
+- Denied or revoked permission never disables the in-game inbox or blocks gameplay, and the app does not repeatedly nag the player.
+- System notifications obey the same delivery rules as the in-game system and are cancelled or reconciled when their underlying state changes.
+- Tapping a notification opens the correct screen, including after a cold start, and never grants a reward automatically.
+- The player can independently control in-game notifications and Android system delivery.
+
 
 ---
 

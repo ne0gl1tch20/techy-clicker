@@ -596,7 +596,7 @@
   "Save imported.": "Na-import ang save.",
   "Import failed: {error}": "Hindi na-import: {error}",
   "Could not select this save slot: {error}": "Hindi mapili ang save slot na ito: {error}",
-  "Audio": "Audio",
+  "Audio": "Tunog",
   "Duration unknown": "Hindi alam ang tagal",
   "Your playlist is empty. Import a local audio file to begin.": "Walang laman ang playlist mo. Mag-import ng lokal na audio file para magsimula.",
   "Local audio": "Lokal na audio",

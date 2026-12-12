@@ -4,6 +4,7 @@ const sourceText = new WeakMap();
 const renderedText = new WeakMap();
 const sourceAttributes = new WeakMap();
 const renderedAttributes = new WeakMap();
+const localizedElements = new WeakMap();
 const META_KEYS = new Set(['locale_code','locale_language','locale_native_name','test']);
 const ATTRIBUTES = ['placeholder','aria-label','aria-description','aria-valuetext','title','alt','data-tooltip','data-placeholder'];
 const languageNames = {
@@ -47,12 +48,19 @@ export function t(source, values = {}) {
   return interpolate(result, values);
 }
 
+export function setLocalizedText(element, source, values = {}) {
+  if (!(element instanceof Element)) return;
+  localizedElements.set(element, { source, values });
+  element.setAttribute('data-i18n', normalizeSource(source));
+  element.textContent = t(source, values);
+}
+
 function getOriginalText(node) {
   const current = node.nodeValue;
   return current === renderedText.get(node) ? sourceText.get(node) : current;
 }
 function translateTextNode(node) {
-  if (!node.parentElement || node.parentElement.closest('script,style,code,pre,[data-i18n-skip]')) return;
+  if (!node.parentElement || node.parentElement.closest('script,style,code,pre,[data-i18n-skip],[data-i18n]')) return;
   const original = getOriginalText(node);
   if (original == null) return;
   sourceText.set(node, original);
@@ -66,6 +74,11 @@ function translateTextNode(node) {
 }
 function translateElement(element) {
   if (!(element instanceof Element) || element.closest('[data-i18n-skip]')) return;
+  const localized = localizedElements.get(element);
+  if (localized) {
+    const nextText = t(localized.source, localized.values);
+    if (element.textContent !== nextText) element.textContent = nextText;
+  }
   const attrs = [...ATTRIBUTES];
   if (element instanceof HTMLInputElement && ['button','submit','reset'].includes(element.type)) attrs.push('value');
   let originals = sourceAttributes.get(element);

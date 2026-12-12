@@ -3,7 +3,7 @@
 **Source proposal:** [More Menu & Long-Term Progression Proposal](./MORE_MENU_AND_PROGRESSION_PROPOSAL.md)  
 **Tracking issue:** [#6](https://github.com/ne0gl1tch20/techy-clicker/issues/6)  
 **Implementation branch:** `feature/proposal-implementation`  
-**Base commit:** `7622e68b07baad5e9c86091a6e39114954329eeb`
+**Base commit:** `7622e68b07baad5e9c86091a6e39114954329eeb`\n\n## Current implementation status\n\n- **Batch 0:** Save schema v5 migration and notification inbox foundation implemented.\n- **Batch 0.5:** Capacitor Local Notifications integration and Android permission flow implemented; physical device/emulator validation remains outstanding.\n- **Batch 1:** More navigation, Achievements-card and Events-card attention indicators implemented with persisted state.\n- **Batch 2:** Achievement claim flow underway. Achievement completion now becomes claimable, and explicit claims grant Gems + Save Rank EXP through one save mutation. Dedicated Achievements destination and claim UI are in place.\n- Latest web engine validation: passed on `839534575bdeb4fe0b8d194f5018f1e586cf614e`. Web Play publish is still running.
 
 This roadmap turns the approved proposal into reviewable implementation batches. The source proposal remains authoritative for feature behavior and acceptance criteria.
 

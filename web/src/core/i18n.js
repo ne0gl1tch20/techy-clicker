@@ -53,7 +53,14 @@ export function translateTree(root = document) {
   if (root.querySelectorAll) root.querySelectorAll('*').forEach(translateElement);
 }
 export function setLanguage(language) {
-  activeLanguage = dictionaries[language] ? language : 'en';
+  if (language === 'auto') {
+    const device = (navigator.languages?.[0] || navigator.language || 'en').replace('_','-');
+    const exact = Object.keys(dictionaries).find(code => code.toLowerCase() === device.toLowerCase());
+    const base = device.split('-')[0].toLowerCase();
+    activeLanguage = exact || (dictionaries[base] ? base : base === 'pt' && dictionaries['pt-BR'] ? 'pt-BR' : 'en');
+  } else {
+    activeLanguage = dictionaries[language] ? language : 'en';
+  }
   document.documentElement.lang = activeLanguage;
   document.documentElement.dir = ['ar'].includes(activeLanguage) ? 'rtl' : 'ltr';
   translateTree(document);

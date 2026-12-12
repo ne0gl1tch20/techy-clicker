@@ -887,7 +887,9 @@ async function setupNativeUpdates(initialDownloadConfirmed = false) {
 }
 
 async function refreshAboutVersions(){
-  const app=$('#about-app-version'),resource=$('#about-resource-version'),channel=$('#about-channel');
+  const app=$('#about-app-version'),resource=$('#about-resource-version'),channel=$('#about-channel'),buildNumber=$('#about-build-number'),commit=$('#about-commit');
+  if(buildNumber)buildNumber.textContent=BUILD_INFO.number==='local'?'Local build':'#'+BUILD_INFO.number;
+  if(commit){const sha=String(BUILD_INFO.commit||'local');commit.textContent=sha==='local'?'Local source':sha.slice(0,7);commit.href=/^[a-f0-9]{40}$/i.test(sha)?'https://github.com/ne0gl1tch20/techy-clicker/commit/'+sha:'https://github.com/ne0gl1tch20/techy-clicker/commits/main';}
   if(app)app.textContent='v'+BUILD_INFO.app;
   if(channel)channel.textContent=Capacitor.isNativePlatform()?'ANDROID':'WEB';
   if(Capacitor.isNativePlatform()&&Capacitor.isPluginAvailable('BundleUpdater')){

@@ -8,6 +8,7 @@ import { loadSave, saveGame, loadSettings, saveSettings, setActiveSaveSlot } fro
 import { runFirstLaunchSetup, getLauncherProfile, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
 import { getEventConfig, saveEventConfig, getEventView, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
+import { EMPLOYEES, normalizeTeamState, getTeamBonuses, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
 import { click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import './styles.css';
@@ -206,6 +207,7 @@ function render() {
   $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(state.points<state.upgradeCost?'disabled':'')+'><b>'+format(state.upgradeCost)+'</b><small>UPGRADE</small></button>';
   $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Reset current production for one Core and a permanent +25% multiplier.</p></div><button class="buy-button" id="prestige" '+(state.points<state.prestigeCost?'disabled':'')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
   renderCoreUpgrades();
+  renderTeam();
   $('#stats-grid').innerHTML = [['Lifetime points',format(state.lifetimePoints)],['Total taps',format(state.totalClicks)],['Points / second',format(state.perSecond)],['Generators',state.generatorCounts.reduce((a,b)=>a+b,0)],['Prestige',state.prestige],['Cores',state.cores],['Gems',format(state.gems||0)],['Tap upgrades',state.upgradeLevel],['Achievements',(state.achievements||[]).length]].map(([k,v])=>'<div class="stat-card"><span>'+k+'</span><strong>'+v+'</strong></div>').join('');
   renderProductionBreakdown();
   const info=dailyInfo();
@@ -237,6 +239,11 @@ function bindActions() {
     if (eventsButton) { event.preventDefault(); setPage('events'); return; }
     const betaClaim=event.target.closest('[data-claim-beta]');
     if(betaClaim){const result=claimBetaReward(state,betaClaim.dataset.claimBeta);if(result.ok){render();persist();renderEventsPage();toast(result.message);}else toast(result.message);return;}
+    const hireButton=event.target.closest('[data-hire-employee]');
+    if(hireButton){const result=hireEmployee(state,hireButton.dataset.hireEmployee);if(result.ok){recalculateRate(state);render();persist();animatePurchase('[data-hire-employee="'+hireButton.dataset.hireEmployee+'"]');toast(result.message);}else toast(result.message);return;}
+    const levelButton=event.target.closest('[data-level-employee]');
+    if(levelButton){const result=upgradeEmployee(state,levelButton.dataset.levelEmployee);if(result.ok){recalculateRate(state);render();persist();animatePurchase('[data-level-employee="'+levelButton.dataset.levelEmployee+'"]');toast(result.message);}else toast(result.message);return;}
+    if(event.target.closest('#team-expand')){const result=expandTeam(state);if(result.ok){render();persist();animatePurchase('#team-expand');toast(result.message);}else toast(result.message);return;}
     const gemBuy=event.target.closest('[data-gem-buy]');
     if(gemBuy){
       const gemId = gemBuy.dataset.gemBuy;
@@ -272,15 +279,16 @@ function bindActions() {
 }
 function setPage(next) {
   if (next === 'events') renderEventsPage();
+  if (next === 'team') renderTeam();
   if (next === 'developer' && !$('#developer-menu')?.classList.contains('hidden')) {
     renderDeveloperLogs();
     renderSaveEditor();
   }
   const targetScreen = $('.'+next+'-screen');
   if (!targetScreen) { console.warn('Unknown game screen:', next); return; }
-  document.querySelectorAll('.home-screen,.shop-screen,.stats-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.profile-screen').forEach(node=>node.classList.add('hidden'));
+  document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.profile-screen').forEach(node=>node.classList.add('hidden'));
   targetScreen.classList.remove('hidden');
-  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses'].includes(next)?'more':next)));
+  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses','stats','events','profile','slots','music','developer'].includes(next)?'more':next)));
   $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
   // Recalculate Pixi only after Home is visible. Hidden screens report a 0x0 stage.
   if (next === 'home') requestAnimationFrame(() => {
@@ -951,12 +959,22 @@ function applySeasonalExperience() {
   layer.replaceChildren();
   layer.classList.toggle('hidden',theme==='none');
   if(theme==='none')return;
-  const symbols={winter:['❄','❅','✧'],halloween:['🦇','✦','☾'],summer:['☀','✧','✦'],newyear:['✦','✧','🎆'],spring:['✿','❀','✧'],autumn:['🍂','🍁','✧']}[theme]||['✧'];
-  // Keep the ambient layer deliberately small: transform/opacity-only animation
-  // avoids per-particle filters and limits compositing work on mobile GPUs.
-  const particleCount=theme==='winter'?7:5;
+  const symbols={winter:['❄','❅','✧'],halloween:['🦇','👻','☾'],summer:['○','◌','✦'],newyear:['✦','✧','✴'],spring:['🌸','✿','❀'],autumn:['🍂','🍁','✧']}[theme]||['✧'];
   const fragment=document.createDocumentFragment();
-  for(let i=0;i<particleCount;i++){const p=document.createElement('span');p.className='seasonal-particle';p.textContent=symbols[i%symbols.length];p.style.left=(i*83%100)+'%';p.style.animationDelay=(-((i*3.7)%24))+'s';p.style.animationDuration=(20+i%5*3)+'s';p.style.fontSize=(12+i%3*3)+'px';fragment.append(p);}
+  const particleCount=theme==='newyear'?8:theme==='halloween'?6:5;
+  for(let i=0;i<particleCount;i++){
+    const p=document.createElement('span');
+    p.className='seasonal-particle season-'+theme;
+    p.textContent=symbols[i%symbols.length];
+    p.style.left=(i*83%100)+'%';
+    p.style.animationDelay=(-((i*3.7)%18))+'s';
+    p.style.animationDuration=(theme==='summer'?10+i%4*2:theme==='newyear'?5+i%4:16+i%5*3)+'s';
+    p.style.fontSize=(theme==='newyear'?13+i%4*4:12+i%3*3)+'px';
+    fragment.append(p);
+  }
+  if(theme==='newyear'){
+    for(let i=0;i<4;i++){const burst=document.createElement('span');burst.className='seasonal-firework';burst.style.left=(13+i*24)+'%';burst.style.top=(18+(i%2)*24)+'%';burst.style.animationDelay=(-i*1.15)+'s';fragment.append(burst);}
+  }
   layer.append(fragment);
 }
 function renderEventsPage() {
@@ -1202,6 +1220,7 @@ async function boot() {
   }
 
   state.generatorCounts = Array.from({ length: GENERATORS.length }, (_, i) => Math.max(0, Number(state.generatorCounts?.[i]) || 0));
+  normalizeTeamState(state);
   state.achievements = Array.isArray(state.achievements) ? state.achievements : [];
   state.permanentDiscountLevel = Number(state.permanentDiscountLevel) || 0;
   state.gems = Math.max(0, Math.floor(Number(state.gems) || 0));

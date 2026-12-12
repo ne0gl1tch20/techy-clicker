@@ -603,5 +603,6 @@
   "Pause": "إيقاف مؤقت",
   "ADD AN IMPORTED TRACK…": "إضافة مقطع مستورد…",
   "All imported tracks are in this playlist": "كل المقاطع المستوردة موجودة في قائمة التشغيل هذه",
-  "Android audio focus is currently unavailable.": "تركيز الصوت في Android غير متاح حاليًا."
+  "Android audio focus is currently unavailable.": "تركيز الصوت في Android غير متاح حاليًا.",
+  "Default": "افتراضي"
 }

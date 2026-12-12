@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "El rango de guardado solo aumenta al alcanzar el siguiente umbral de EXP. El prestigio no asigna el rango directamente.",
   "CONFIRM PRESTIGE": "CONFIRMAR PRESTIGIO",
   "EXP to SR {rank}": "EXP hasta SR {rank}",
-  "CANCEL": "CANCELAR"
+  "CANCEL": "CANCELAR",
+  "SR {rank}": "Rango {rank}",
+  "{current} / {target} EXP": "{current} / {target} EXP"
 }

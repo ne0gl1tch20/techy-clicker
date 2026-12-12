@@ -79,5 +79,9 @@
   "Polish": "Polish",
   "Ukrainian": "Ukrainian",
   "Bengali": "Bengali",
-  "Malay": "Malay"
+  "Malay": "Malay",
+  "locale_code": "ja-JP",
+  "locale_language": "Japanese",
+  "locale_native_name": "日本語",
+  "test": "これはテスト用の言語です。"
 }

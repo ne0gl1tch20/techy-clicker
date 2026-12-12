@@ -500,6 +500,21 @@ Add a developer-only command:
 - Tests cover tampered balances, invalid character and upgrade IDs, duplicate claims, replayed transactions, interrupted purchases, corrupted saves, clock rollback, and minigame result forgery.
 - Documentation clearly states the limits of client-side anti-cheat and does not promise tamper-proof local saves.
 
+
+## Notifications, reminders and contextual engagement
+
+- Add a persistent in-game notification center with an unread count and notification history. Notifications are stored per save slot; notification preferences are app-wide.
+- Support notification categories for achievement rewards ready to claim, newly published or updated Events, daily rewards, progression milestones, completed rewards, useful gameplay reminders and optional contextual engagement suggestions.
+- Notifications may include a clear action that opens the relevant screen or item. Actions must re-check current state before doing anything and must never claim rewards automatically.
+- Add reminder scheduling based on meaningful game state, such as an unclaimed reward or a daily reward becoming available. Do not repeatedly remind players about something they already handled.
+- Add optional local device notifications only after explicit permission. The in-game notification center must work without notification permission, network access or an account.
+- Provide controls to disable all notifications, reminders and engagement suggestions independently. Include configurable quiet hours, snooze, dismiss and mark-as-read behavior.
+- Apply deduplication, per-category cooldowns and a configurable daily delivery cap. Persist delivery history so reloads or app restarts cannot reset the limits.
+- Keep notification text truthful, concise and actionable. Engagement suggestions may point out useful upgrades, available activities or progress opportunities, but must not use fake urgency, fabricated scarcity, guilt, shame, deceptive countdowns, repeated nagging or pressure to spend.
+- Never imply an event or reward is expiring unless its actual published schedule confirms that. Taking a break must not cause punishment or loss of earned progress.
+- Respect reduced motion, localization, accessibility labels and small-screen layouts. Do not rely on sound, vibration or color alone.
+- Tests cover deduplication, daily limits, quiet hours across midnight, opt-outs, snoozing, dismissal, content updates, save-slot isolation and action revalidation.
+
 ---
 
 **Implementation note:** This is a combined feature proposal, not authorization to silently change game balance or replace existing systems. Final formulas, character roster, banner schedule, rarity odds, pack contents, rank thresholds, and exact unlock order should be settled during implementation planning and testing.

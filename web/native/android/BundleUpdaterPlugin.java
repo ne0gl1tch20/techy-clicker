@@ -224,6 +224,37 @@ public class BundleUpdaterPlugin extends Plugin {
         call.resolve(result);
     }
 
+    @PluginMethod
+    public void clearResources(PluginCall call) {
+        try {
+            // Downloaded HTML/CSS/JS bundles live here. IndexedDB save slots and
+            // launcher/profile preferences are stored separately and are untouched.
+            File root = new File(getContext().getFilesDir(), "web-bundles");
+            deleteTree(root);
+            if (root.exists()) throw new IllegalStateException("Some downloaded resource files could not be removed.");
+
+            SharedPreferences updaterPrefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            updaterPrefs.edit()
+                .remove(ACTIVE)
+                .remove(PREVIOUS_PATH)
+                .remove(PREVIOUS_VERSION)
+                .remove("installAttempts")
+                .commit();
+
+            getContext().getSharedPreferences(
+                com.getcapacitor.plugin.WebView.WEBVIEW_PREFS_NAME,
+                Context.MODE_PRIVATE
+            ).edit().remove(com.getcapacitor.plugin.WebView.CAP_SERVER_PATH).commit();
+
+            JSObject result = new JSObject();
+            result.put("deleted", true);
+            result.put("saveDataPreserved", true);
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject("Could not delete downloaded game resources.", error);
+        }
+    }
+
     private void persistServerPath(String path) {
         getContext().getSharedPreferences(com.getcapacitor.plugin.WebView.WEBVIEW_PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putString(com.getcapacitor.plugin.WebView.CAP_SERVER_PATH, path).apply();

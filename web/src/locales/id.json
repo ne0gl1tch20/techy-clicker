@@ -103,5 +103,6 @@
   "COPY LOGS": "SALIN LOG",
   "EXPORT LOGS": "EKSPOR LOG",
   "DOWNLOAD NOT COMPLETED": "UNDUHAN BELUM SELESAI",
-  "RETRY": "COBA LAGI"
+  "RETRY": "COBA LAGI",
+  "Calculating…": "Menghitung…"
 }

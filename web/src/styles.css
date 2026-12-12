@@ -813,3 +813,5 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 #signal-input.is-disabled{opacity:.2;pointer-events:none}
 .mini-game-card:focus-visible,.mini-answer:focus-visible,.mini-tile:focus-visible,.arcade-circuit-tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:420px){.arcade-circuit-tile{min-height:64px}.mini-arena{padding:12px}.core-keeper-grid{gap:3px}}
+
+.mini-game-record{display:block;color:var(--accent,#68d9c5);font-size:10px;letter-spacing:.06em;font-weight:700;margin-top:3px}

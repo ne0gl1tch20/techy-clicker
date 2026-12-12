@@ -32,13 +32,14 @@ Use a readable composite identifier: channel-buildNumber-shortSha. Examples: web
 
 ## Resource bundle version
 
-The downloadable game-resource version is independent from the installed APK version. A web resource update can change the game without rebuilding the native shell. Native Android code, permissions or plugin changes still require a new APK.
+The downloadable game-resource version is a separate SemVer sequence (currently 1.0.BUILD_NUMBER). It advances with each published resource build and is compared only with the installed resource version, never with the app version. A web resource update can change the game without rebuilding the native shell. Native Android code, permissions or plugin changes still require a new APK.
 
 ## Required metadata
 
 Every CI-produced build metadata file should contain:
 
 - appVersion: SemVer from web/package.json.
+- resourceVersion: separate resource-only SemVer, currently 1.0.BUILD_NUMBER.
 - buildNumber: numeric GitHub Actions run number.
 - buildId: channel + build number + short commit SHA.
 - channel: web, debug or stable.

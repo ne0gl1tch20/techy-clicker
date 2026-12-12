@@ -630,7 +630,7 @@ function bindActions() {
       const result=performWishes(state,count);
       if(result.ok){
         const output=$('#wish-results');if(output){output.dataset.hasResults='true';output.innerHTML='<div class="wish-result-heading"><strong>'+t('Wish results')+'</strong><small>'+format(result.cost)+' '+t('Gems spent')+'</small></div><div class="wish-result-grid">'+result.results.map(item=>'<article class="wish-result rarity-'+item.character.rarity+'"><span>'+item.character.portrait+'</span><strong>'+t(item.character.name)+'</strong><small>'+item.character.rarity+'★ · '+(item.duplicate?'+'+item.fragments+' '+t('Fragments'):t('New character'))+'</small></article>').join('')+'</div>';}
-        render();persist();renderWishes();animateGemsToWallet(-result.cost);toast('+'+result.rankAward.awarded+' '+t('Save Rank EXP'));
+        render();persist();renderWishes();toast('Wish complete · '+format(result.rankAward.awarded)+' '+t('Save Rank EXP')+' earned');
       }else toast(t('Not enough Gems for this Wish.'));
       return;
     }

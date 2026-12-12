@@ -12,9 +12,9 @@
 - **Batch 1:** More navigation, Achievements-card and Events-card attention indicators implemented with persisted state.
 - **Batch 2:** Achievement claims implemented with categories, measurable progress, explicit dual-reward claims and duplicate-claim protection.
 - **Batch 3:** Central Save Rank EXP service, rank thresholds, overflow, action-based EXP awards with daily caps, Prestige EXP and confirmation, addsr, and SR10/SR20 world unlock presentation implemented.
-- **Batch 4 (in progress):** Grouped Statistics dashboard; Wish Shop engine with published rarity rates, 10-pull 4★ guarantee, 50-pull 5★ hard pity, Gem costs, duplicate fragments, character upgrades, one-time 4★ Starter Character Pack, one active character perk, Save Rank EXP awards, Wish achievements and persisted recent results. Web validation is in progress.
+- **Batch 4 (in progress):** Grouped Statistics dashboard; Wish Shop engine with published rarity rates, 10-pull 4★ guarantee, 50-pull 5★ hard pity, Gem costs, duplicate fragments, character upgrades, one-time 4★ Starter Character Pack, one active character perk, Save Rank EXP awards, Wish achievements and persisted recent results. Core tests pass; the CI gate is currently blocked only by the 90% translation-coverage requirement (locales currently measure 80.5–83.6% because recent feature strings still use English fallback). Production build is skipped until the test gate passes.
 
-Last fully validated web engine and Web Play commit before Batch 4: `4f82ea755574ca483fda950d403a061a32ad088b` (tests, production build and download-only bootstrap all passed). Batch 4 validation is pending. Native Android notification delivery still needs device/emulator validation.
+Last fully validated web engine and Web Play commit before Batch 4: `4f82ea755574ca483fda950d403a061a32ad088b` (tests, production build and download-only bootstrap all passed). Batch 4 build validation remains pending until locale coverage is restored to 90%. Native Android notification delivery still needs device/emulator validation.
 
 This roadmap turns the approved proposal into reviewable implementation batches. The source proposal remains authoritative for feature behavior and acceptance criteria.
 

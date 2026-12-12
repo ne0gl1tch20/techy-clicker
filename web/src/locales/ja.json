@@ -57,7 +57,7 @@
   "Audio playback continues while navigating game screens. Background playback is muted by default when the app is minimized.": "ゲーム画面を移動しても音声は再生されます。アプリを最小化すると、初期設定ではバックグラウンド再生がミュートされます。",
   "AURORA": "オーロラ",
   "Auto Tapper": "オートタッパー",
-  "Automatic (device language)": "自動（端末の言語）",
+  "Automatic (device language)": "デフォルト",
   "Automatic by calendar": "カレンダーに合わせる",
   "Automatic production +8%": "自動生産 +8%",
   "Automation": "自動化",

@@ -6,6 +6,7 @@ export const DEFAULT_NOTIFICATION_PREFERENCES = Object.freeze({
   enabled: true,
   reminders: true,
   nudges: true,
+  androidEnabled: false,
   quietHours: { enabled: false, start: '22:00', end: '08:00' },
   maxPerDay: 3
 });
@@ -38,6 +39,7 @@ export function normalizeNotificationPreferences(value = {}) {
     enabled: source.enabled !== false,
     reminders: source.reminders !== false,
     nudges: source.nudges !== false,
+    androidEnabled: source.androidEnabled === true,
     quietHours: {
       enabled: quiet.enabled === true,
       start: validTime(quiet.start) ? quiet.start : '22:00',

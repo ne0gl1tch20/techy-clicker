@@ -747,5 +747,15 @@
   "1,600 Gems": "1,600 Gems",
   "Wishes": "Wishes",
   "Total Wishes": "Total Wishes",
-  "Characters collected": "Characters collected"
+  "Characters collected": "Characters collected",
+  "Rotate circuit tiles to connect the source to the target.": "回路タイルを回転させて、始点と終点をつなげよう。",
+  "Connect every tile in the power path before moves run out.": "手数がなくなる前に、電力経路のタイルをすべてつなげよう。",
+  "Route each material to the matching production bin.": "各素材を対応する生産ビンへ振り分けよう。",
+  "Read the incoming material and choose the matching lane.": "流れてくる素材を確認して、対応するレーンを選ぼう。",
+  "Repeat the signal pattern, including its rule changes.": "ルールの変更も含めて、シグナルのパターンを再現しよう。",
+  "Watch the pattern first. Some stages reverse or skip a marked signal.": "まずパターンを確認しよう。一部のステージでは順序が逆になったり、印の付いたシグナルを飛ばしたりする。",
+  "Sort data tiles using the active rule.": "現在のルールに従ってデータタイルを分類しよう。",
+  "Classify each tile correctly. Accuracy matters more than speed.": "各タイルを正しく分類しよう。速さより正確さが大切。",
+  "Collect every energy core and reach the exit.": "すべてのエネルギーコアを集めて出口へ向かおう。",
+  "Plan a route. You have a limited number of moves.": "ルートを計画しよう。移動できる回数には限りがある。"
 }

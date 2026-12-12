@@ -23,6 +23,7 @@ const BUILD_INFO = {
   channel: import.meta.env.VITE_BUILD_CHANNEL || (import.meta.env.DEV ? 'debug' : 'web'),
   id: import.meta.env.VITE_BUILD_ID || 'local',
   number: import.meta.env.VITE_BUILD_NUMBER || 'local',
+  resourceVersion: import.meta.env.VITE_RESOURCE_VERSION || 'local',
   commit: import.meta.env.VITE_COMMIT_SHA || 'local',
   date: import.meta.env.VITE_BUILD_DATE || 'local build',
   pixi: '8.14.3',
@@ -622,7 +623,7 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
     }
     progress('Comparing installed version with published version…');
     const status = await withStartupTimeout(BundleUpdater.getStatus(), 4000, 'Native updater status check timed out. The installed game remains available.');
-    const activeVersion = compareVersions(status.version, BUILD_INFO.app) > 0 ? status.version : BUILD_INFO.app;
+    const activeVersion = status.version && status.version !== 'builtin' ? status.version : '0.0.0';
     if (compareVersions(manifest.version, activeVersion) <= 0) {
       progress('You already have the latest build · v' + activeVersion);
       if (showFeedback) toast('You already have the latest game build');
@@ -900,7 +901,7 @@ async function refreshAboutVersions(){
     if(Capacitor.isNativePlatform()&&Capacitor.isPluginAvailable('BundleUpdater')){
       try{const status=await BundleUpdater.getStatus();resource.textContent=status.version&&status.version!=='builtin'?'v'+status.version:'Bundled with app';}
       catch{resource.textContent='Unavailable';}
-    }else resource.textContent='Managed by browser cache';
+    }else resource.textContent=BUILD_INFO.resourceVersion&&BUILD_INFO.resourceVersion!=='local'?'v'+BUILD_INFO.resourceVersion:'Managed by browser cache';
   }
 }
 async function checkApkUpdate(){

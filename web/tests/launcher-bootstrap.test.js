@@ -362,3 +362,18 @@ test('Android back navigates between in-game screens and confirms before exiting
   assert.match(main, /await App\.exitApp\(\)/);
   assert.match(main, /setupAndroidBackNavigation\(\)/);
 });
+
+test('Tech Point compact formatting covers every supported magnitude and disables cleanly', () => {
+  assert.match(main, /\[1e12, 'T'\]/);
+  assert.match(main, /\[1e15, 'Qa'\]/);
+  assert.match(main, /\[1e18, 'Qi'\]/);
+  assert.match(main, /NUMBER_SUFFIXES\.find/);
+  assert.match(main, /settings\?\.compact && n >= 1e3/);
+  assert.match(main, /if \(!tpCounterAnimating\) \$\('#points'\)\.textContent = format\(state\.points\)/);
+});
+
+test('home Tech Point balance reserves flexible space and prevents long-number overflow', () => {
+  const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  assert.match(styles, /\.balance-card>div:first-child\{min-width:0;flex:1\}/);
+  assert.match(styles, /\.balance-card h1\{[^}]*white-space:nowrap[^}]*overflow:hidden[^}]*text-overflow:ellipsis/);
+});

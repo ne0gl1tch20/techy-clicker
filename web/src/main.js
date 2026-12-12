@@ -13,7 +13,7 @@ import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCo
 import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames } from './core/minigames.js';
 import { parseMarkdown } from './core/markdown.js';
-import { getLanguage, getLanguages, initI18n, setLanguage, t } from './core/i18n.js';
+import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
 import CHANGELOG from './content/CHANGELOG.md?raw';
 import './styles.css';
 
@@ -768,7 +768,7 @@ function showResourceUpdateDialog(manifest, progress) {
     const download = $('#resource-update-download');
     const later = $('#resource-update-later');
     if (!dialog || !download || !later) { resolve(false); return; }
-    title.textContent = t('Version {version} is ready', { version: manifest.version });
+    setLocalizedText(title, 'Version {version} is ready', { version: manifest.version });
     const size = Number(manifest.size || manifest.archiveSize);
     detail.textContent = 'A new game update is available.' + (size > 0 ? ' Download size: ' + (size / 1048576).toFixed(2) + ' MB.' : '');
     updateResourceProgress('waiting', 0, 'Ready to download');
@@ -913,7 +913,7 @@ async function checkApkUpdate(){
     const info=await BundleUpdater.getAppInfo();
     const channel=info.channel==='debug'?'debug':'stable';
     const response=await fetch('https://api.github.com/repos/ne0gl1tch20/techy-clicker/releases/tags/'+channel+'-latest',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
-    if(response.status===404){output.textContent=t('No app release is published for the {channel} channel yet.', { channel });return;}
+    if(response.status===404){setLocalizedText(output, 'No app release is published for the {channel} channel yet.', { channel });return;}
     if(!response.ok)throw new Error('Release check returned HTTP '+response.status);
     const release=await response.json();
     const asset=(release.assets||[]).find(item=>/^techy-clicker-android-v\d+\.\d+\.\d+\.apk$/.test(item.name));
@@ -921,7 +921,7 @@ async function checkApkUpdate(){
     const match=asset.name.match(/v(\d+\.\d+\.\d+)\.apk$/),latest=match?.[1]||'';
     const installedVersion=info.versionName||BUILD_INFO.app;
     if(compareVersions(latest,installedVersion)<=0){output.textContent='You have the latest app version · v'+installedVersion;return;}
-    output.textContent=t('App update available · v{latest} (installed v{installed}).', { latest, installed: installedVersion });
+    setLocalizedText(output, 'App update available · v{latest} (installed v{installed}).', { latest, installed: installedVersion });
     download.href=asset.browser_download_url;download.textContent='DOWNLOAD v'+latest;download.classList.remove('hidden');
   }catch(error){output.textContent='Could not check app updates · '+(error.message||String(error));console.warn('App update check failed.',error);}
   finally{button.disabled=false;button.classList.remove('is-checking');button.textContent='CHECK FOR APP UPDATES';}
@@ -932,13 +932,13 @@ async function refreshWebCacheStatus() {
   if (!node) return;
   if (Capacitor.isNativePlatform()) {
     if (!Capacitor.isPluginAvailable('BundleUpdater')) {
-      node.textContent = t('Android · custom updater not registered');
+      setLocalizedText(node, 'Android · custom updater not registered');
       return;
     }
     try {
       const status = await BundleUpdater.getStatus();
-      node.textContent = t('Android · {status}', { status: (status.version || 'bundled') + (status.rollbackAvailable ? ' · rollback available' : '') });
-    } catch { node.textContent = t('Android · bundle status unavailable'); }
+      setLocalizedText(node, 'Android · {status}', { status: (status.version || 'bundled') + (status.rollbackAvailable ? ' · rollback available' : '') });
+    } catch { setLocalizedText(node, 'Android · bundle status unavailable'); }
     return;
   }
   if (!('serviceWorker' in navigator)) { node.textContent = 'Service worker unsupported'; return; }
@@ -1083,7 +1083,7 @@ function renderEventsPage() {
   if(!view.enabled)return;
   if(view.seasonal){$('#seasonal-event-icon').textContent=view.seasonal.icon;$('#seasonal-event-name').textContent=view.seasonal.name;$('#seasonal-event-dates').textContent=view.seasonal.dates;$('#seasonal-event-description').textContent=view.seasonal.subtitle;}
   const claimed=view.tasks.filter(task=>task.claimed).reduce((sum,task)=>sum+task.reward,0);
-  $('#beta-event-summary').textContent=t('{claimed} / {total} rewards claimed · {remaining} Gems remaining', { claimed: view.claimedCount, total: view.tasks.length, remaining: view.betaRewardTotal-claimed });
+  setLocalizedText($('#beta-event-summary'), '{claimed} / {total} rewards claimed · {remaining} Gems remaining', { claimed: view.claimedCount, total: view.tasks.length, remaining: view.betaRewardTotal-claimed });
   const list=$('#beta-task-list');if(!list)return;
   list.innerHTML=view.tasks.map(task=>'<article class="beta-task"><div class="beta-task-top"><div><strong>'+task.title+'</strong><p>'+task.description+'</p></div><span class="beta-task-reward">+'+task.reward+' ◆</span></div><div class="beta-task-progress"><span style="width:'+task.percent+'%"></span></div><div class="beta-task-bottom"><small>'+(task.metric==='playSeconds'?Math.floor(task.progress/60)+' / 5 min':Math.floor(task.progress).toLocaleString()+' / '+task.target.toLocaleString())+'</small><button class="buy-button" data-claim-beta="'+task.id+'" '+(!task.complete||task.claimed?'disabled':'')+'>'+(task.claimed?'CLAIMED':task.complete?'CLAIM REWARD':'IN PROGRESS')+'</button></div></article>').join('');
 }

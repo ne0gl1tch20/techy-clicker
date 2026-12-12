@@ -147,6 +147,7 @@ export function normalizeSaveData(saved) {
   }
   merged.saveRank = normalizeSaveRank(merged.saveRank);
   merged.pendingSaveRankReveals = normalizePendingSaveRankReveals(merged.pendingSaveRankReveals);
+  merged.minigameRecords = normalizeMinigameRecords(merged.minigameRecords);
   merged.collection = normalizeCollection(merged.collection);
   merged.eventReadState = merged.eventReadState && typeof merged.eventReadState === 'object' && !Array.isArray(merged.eventReadState)
     ? { ...merged.eventReadState } : {};
@@ -250,4 +251,18 @@ export async function saveMusicPlaylist(playlist) {
 export async function deleteMusicPlaylist(id) {
   const database = await db();
   await database.delete('musicPlaylists', id);
+}
+
+export function normalizeMinigameRecords(records) {
+  if (!records || typeof records !== 'object' || Array.isArray(records)) return {};
+  const normalized = {};
+  for (const [id, value] of Object.entries(records).slice(0, 10)) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    normalized[id] = {
+      bestScore: Math.max(0, Math.floor(Number(value.bestScore) || 0)),
+      runs: Math.max(0, Math.floor(Number(value.runs) || 0)),
+      completedStages: [...new Set((Array.isArray(value.completedStages) ? value.completedStages : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 20))].sort((a,b)=>a-b).slice(0,20)
+    };
+  }
+  return normalized;
 }

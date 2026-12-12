@@ -52,11 +52,34 @@ function showProgress() {
   $('#download-step').classList.remove('hidden');
   $('#error-panel').classList.add('hidden');
 }
+async function withTimeout(promise, milliseconds, stage) {
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(stage + ' timed out after ' + Math.round(milliseconds / 1000) + ' seconds. Check your connection and retry.')), milliseconds);
+      })
+    ]);
+  } finally { clearTimeout(timer); }
+}
 async function loadManifest() {
   if (!navigator.onLine) throw new Error('No internet connection. Connect to Wi-Fi or mobile data and retry.');
-  const response = await fetch(MANIFEST_URL, { cache: 'no-store', headers: { Accept: 'application/json' } });
-  if (!response.ok) throw new Error('Update manifest returned HTTP ' + response.status);
-  const data = await response.json();
+  const controller = new AbortController();
+  let timer;
+  try {
+    const request = (async () => {
+      const response = await fetch(MANIFEST_URL, { cache: 'no-store', headers: { Accept: 'application/json' }, signal: controller.signal });
+      if (!response.ok) throw new Error('Update manifest returned HTTP ' + response.status);
+      return await response.json();
+    })();
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        controller.abort();
+        reject(new Error('Manifest request or JSON parsing timed out after 12 seconds. Check your connection and retry.'));
+      }, 12000);
+    });
+    const data = await Promise.race([request, timeout]);
   if (data.enabled !== true || !data.version || !data.url || !/^[a-f0-9]{64}$/i.test(data.sha256 || '')) {
     throw new Error('The published game bundle is not ready or its manifest is invalid.');
   }
@@ -64,7 +87,13 @@ async function loadManifest() {
   if (url.protocol !== 'https:' || url.hostname !== 'ne0gl1tch20.github.io' || !url.pathname.startsWith('/techy-clicker/updates/')) {
     throw new Error('The game resource URL is not trusted.');
   }
-  return data;
+    return data;
+  } catch (error) {
+    if (error?.name === 'AbortError') throw new Error('Manifest request was interrupted or timed out. Check your connection and retry.');
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 async function prepareDownload() {
   const button = $('#confirm-download');
@@ -75,7 +104,7 @@ async function prepareDownload() {
     if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
       throw new Error('The native game installer is unavailable in this build.');
     }
-    const status = await BundleUpdater.getStatus();
+    const status = await withTimeout(BundleUpdater.getStatus(), 5000, 'Native updater status check');
     if (status.version && status.version !== 'builtin' && status.serverPath && status.serverPath !== 'public') {
       log('BOOT', 'A game bundle is already installed; opening it.');
       $('#connection-status').textContent = 'Game already installed. Opening…';

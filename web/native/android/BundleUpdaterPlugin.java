@@ -226,32 +226,60 @@ public class BundleUpdaterPlugin extends Plugin {
 
     @PluginMethod
     public void clearResources(PluginCall call) {
-        try {
-            // Downloaded HTML/CSS/JS bundles live here. IndexedDB save slots and
-            // launcher/profile preferences are stored separately and are untouched.
-            File root = new File(getContext().getFilesDir(), "web-bundles");
-            deleteTree(root);
-            if (root.exists()) throw new IllegalStateException("Some downloaded resource files could not be removed.");
+        IO.execute(() -> {
+            try {
+                // Only downloaded OTA bundles are stored here. IndexedDB saves,
+                // launcher preferences and APK-bundled bootstrap assets are separate.
+                File root = new File(getContext().getFilesDir(), "web-bundles");
+                deleteTreeStrict(root);
 
-            SharedPreferences updaterPrefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-            updaterPrefs.edit()
-                .remove(ACTIVE)
-                .remove(PREVIOUS_PATH)
-                .remove(PREVIOUS_VERSION)
-                .remove("installAttempts")
-                .commit();
+                SharedPreferences updaterPrefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+                boolean updaterReset = updaterPrefs.edit()
+                    .remove(ACTIVE)
+                    .remove(PREVIOUS_PATH)
+                    .remove(PREVIOUS_VERSION)
+                    .remove("installAttempts")
+                    .commit();
+                if (!updaterReset) throw new IllegalStateException("Could not reset the native bundle state.");
 
-            getContext().getSharedPreferences(
-                com.getcapacitor.plugin.WebView.WEBVIEW_PREFS_NAME,
-                Context.MODE_PRIVATE
-            ).edit().remove(com.getcapacitor.plugin.WebView.CAP_SERVER_PATH).commit();
+                boolean webViewReset = getContext().getSharedPreferences(
+                    com.getcapacitor.plugin.WebView.WEBVIEW_PREFS_NAME,
+                    Context.MODE_PRIVATE
+                ).edit().remove(com.getcapacitor.plugin.WebView.CAP_SERVER_PATH).commit();
+                if (!webViewReset) throw new IllegalStateException("Could not restore the bootstrap entry point.");
 
-            JSObject result = new JSObject();
-            result.put("deleted", true);
-            result.put("saveDataPreserved", true);
-            call.resolve(result);
-        } catch (Exception error) {
-            call.reject("Could not delete downloaded game resources.", error);
+                JSObject result = new JSObject();
+                result.put("deleted", true);
+                result.put("saveDataPreserved", true);
+                result.put("nextLaunch", "bootstrap");
+
+                // Resolve first so JavaScript receives success, then close the
+                // Activity. The next cold start has no custom server path and
+                // therefore loads the APK's small bootstrap-only public assets.
+                getActivity().runOnUiThread(() -> {
+                    call.resolve(result);
+                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                        android.app.Activity activity = getActivity();
+                        if (activity != null && !activity.isFinishing()) {
+                            activity.finishAndRemoveTask();
+                        }
+                    }, 350);
+                });
+            } catch (Exception error) {
+                call.reject("Could not delete downloaded game resources or restore bootstrap.", error);
+            }
+        });
+    }
+
+    private static void deleteTreeStrict(File file) throws java.io.IOException {
+        if (file == null || !file.exists()) return;
+        if (file.isDirectory()) {
+            File[] children = file.listFiles();
+            if (children == null) throw new java.io.IOException("Cannot list downloaded resource directory: " + file);
+            for (File child : children) deleteTreeStrict(child);
+        }
+        if (!file.delete() && file.exists()) {
+            throw new java.io.IOException("Could not delete downloaded resource file: " + file);
         }
     }
 

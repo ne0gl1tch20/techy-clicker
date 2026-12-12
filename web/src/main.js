@@ -175,6 +175,25 @@ function renderCoreUpgrades() {
     return '<article class="generator-card"><div class="generator-icon">'+icon(item.effect==='tap'?'cpu':item.effect==='income'?'server':'database',22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>LEVEL · '+level+' / '+item.maxLevel+'</span></div><button class="buy-button" data-core="'+item.id+'" '+(maxed||state.cores<cost?'disabled':'')+'><b>'+(maxed?'MAX':cost+' CORE')+'</b><small>'+(maxed?'DONE':'UPGRADE')+'</small></button></article>';
   }).join('');
 }
+function renderTeam() {
+  const team=normalizeTeamState(state), bonuses=getTeamBonuses(state);
+  const capacity=$('#team-capacity'), power=$('#team-power'), count=$('#team-roster-count');
+  if(capacity)capacity.textContent=team.employees.length+' / '+team.slots;
+  if(power)power.textContent='+'+Math.round((bonuses.tapMultiplier-1)*100)+'% TAP';
+  if(count)count.textContent=team.employees.length+' HIRED';
+  const roster=$('#team-roster'), candidates=$('#team-candidates');
+  const hired=EMPLOYEES.filter(item=>team.employees.includes(item.id));
+  if(roster)roster.innerHTML=hired.length?hired.map(item=>{
+    const level=team.levels[item.id]||0, cost=Math.floor(500*Math.pow(level+1,2)*(1+item.cost/12000));
+    return '<article class="team-card"><div class="team-card-top"><div class="team-portrait '+item.color+'">'+item.portrait+'</div><div class="team-card-title"><strong>'+item.name+'</strong><small>'+item.role+' · LVL '+(level+1)+'</small>'+(item.essential?'<span class="team-essential">ESSENTIAL PERSONNEL</span>':'')+'</div></div><p class="team-card-description">'+item.description+'</p><div class="team-perk">'+item.perk+'</div><button class="buy-button" data-level-employee="'+item.id+'" '+(level>=20||state.points<cost?'disabled':'')+'><b>'+(level>=20?'MAX LEVEL':format(cost)+' TP')+'</b><small>'+(level>=20?'MAXED':'PROMOTE')+'</small></button></article>';
+  }).join(''):'<div class="team-empty"><span>◈</span><strong>Your company is waiting for its first hire.</strong><small>Recruit a specialist below to unlock your first team perk.</small></div>';
+  if(candidates)candidates.innerHTML=EMPLOYEES.filter(item=>!team.employees.includes(item.id)).map(item=>{
+    const full=team.employees.length>=team.slots;
+    return '<article class="team-card"><div class="team-card-top"><div class="team-portrait '+item.color+'">'+item.portrait+'</div><div class="team-card-title"><strong>'+item.name+'</strong><small>'+item.role+'</small>'+(item.essential?'<span class="team-essential">ESSENTIAL PERSONNEL</span>':'')+'</div></div><p class="team-card-description">'+item.description+'</p><div class="team-perk">'+item.perk+'</div><button class="buy-button" data-hire-employee="'+item.id+'" '+(full||state.points<item.cost?'disabled':'')+'><b>'+format(item.cost)+' TP</b><small>'+(full?'NO OPEN SLOT':'HIRE')+'</small></button></article>';
+  }).join('')||'<p class="team-footnote">Every available specialist has joined your company.</p>';
+  const expand=$('#team-expand'), cost=nextSlotCost(state);
+  if(expand){expand.disabled=!Number.isFinite(cost)||state.points<cost;$('#team-expand-cost').textContent=Number.isFinite(cost)?format(cost)+' TP':'MAX';$('#team-slot-description').textContent=team.slots>=8?'Maximum hiring capacity reached.':'Unlock a permanent hiring slot ('+team.slots+' / 8).';}
+}
 function renderAchievements() {
   const unlocked = new Set(state.achievements || []);
   $('#achievement-count').textContent = unlocked.size+' / '+ACHIEVEMENTS.length;
@@ -219,7 +238,7 @@ function renderLive() {
   animateChangedText($('#rate'), format(state.perSecond));
   animateChangedText($('#gems'), format(state.gems||0));
   animateChangedText($('#gem-shop-balance'), format(state.gems||0));
-  animateChangedText($('#per-tap'), '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25)));
+  animateChangedText($('#per-tap'), '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25)*(1+(state.gemUpgrades?.tap||0)*.1)*getTeamBonuses(state).tapMultiplier));
   animateChangedText($('#lifetime'), format(state.lifetimePoints));
   animateChangedText($('#taps'), format(state.totalClicks));
   document.querySelectorAll('[data-buy]').forEach(button => { const i=Number(button.dataset.buy); button.disabled=state.points<generatorCost(i,state.generatorCounts[i]||0,state); });

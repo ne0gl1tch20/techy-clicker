@@ -62,5 +62,5 @@ test('localization supports regional locale tags, dynamic text updates and Arabi
 });
 
 test('all advertised language choices have a matching JSON locale file', () => {
-  assert.deepEqual(new Set(localeFiles.map(file => file.replace('.json',''))), new Set(Object.keys(expected)));
+  assert.deepEqual(localeFiles.map(file => file.replace('.json','')).sort(), Object.keys(expected).sort());
 });

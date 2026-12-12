@@ -19,6 +19,14 @@ Expand the More menu into a home for secondary progression systems. Proposed des
 
 Locked destinations should communicate their unlock requirement instead of appearing broken or inaccessible.
 
+### Attention indicators in navigation and More
+
+- When Achievements has at least one item requiring player attention, show a small, clearly visible **red circular (!) indicator** on the **More item in the main navigation bar**, so the player can see the notification without opening More first.
+- The More navigation indicator must stay visible while any qualifying achievement attention remains, and clear when all relevant achievement items have been handled. Its state must be derived from the selected save's persisted achievement state, not a temporary UI flag.
+- If the game has new Events content that the player has not read or acknowledged, show the same **red circular (!) indicator** on the Events item in the main navigation bar. Clear it only after the player has opened and read/acknowledged the new event content according to the event's read-state rules. Merely opening the Events list must not clear the indicator if unread event details remain.
+- Track event read/acknowledgement state reliably across navigation, reloads, and app restarts. Newly published event content should become unread for the player; already-read events must not repeatedly trigger the indicator.
+- Keep navigation indicators accessible with descriptive labels such as "Achievements need attention" and "Unread new events". Do not rely on red color alone. Respect small-screen layouts and avoid covering navigation labels or controls.
+
 ### Claimable-reward indicators in More
 
 - When a destination inside More contains something the player can actively claim, show a small, clearly visible **red circular (!) indicator** on that destination's card.

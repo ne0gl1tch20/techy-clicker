@@ -103,5 +103,6 @@
   "COPY LOGS": "COPY LOGS",
   "EXPORT LOGS": "EXPORT LOGS",
   "DOWNLOAD NOT COMPLETED": "DOWNLOAD NOT COMPLETED",
-  "RETRY": "RETRY"
+  "RETRY": "RETRY",
+  "Calculating…": "Calculating…"
 }

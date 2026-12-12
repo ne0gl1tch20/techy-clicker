@@ -216,15 +216,18 @@ Before considering the feature set complete:
 
 ## 9. JavaScript Size & Modular Code Architecture
 
-Keep the main JavaScript entry bundle below **500 KB** as the game grows. The game is also intended to be split into focused modules, so new progression systems must not turn the main entry file into a monolithic bundle.
+Keep the **entire production JavaScript output below 500 KB combined**, not just the main entry bundle. This budget applies across the entry file, shared chunks, vendor chunks, dynamically imported feature modules, and every other JavaScript file emitted for the production build. Splitting code into separate files must not be used to bypass the overall size limit.
 
-### Main bundle budget
+### Total JavaScript size budget
 
-- The built main JavaScript entry bundle must remain **strictly below 500 KB** (uncompressed file size).
-- Treat 500 KB as a hard upper limit, not a target to fill.
-- Measure the actual production build output rather than estimating from source-file sizes.
-- Include a build or CI validation that reports the main bundle size and fails if it reaches or exceeds the limit.
-- Track bundle-size changes when adding major systems so regressions are caught early.
+- The combined uncompressed size of **all production JavaScript files** must remain **strictly below 500 KB**.
+- Count every emitted JavaScript asset, including the main entry, lazy-loaded chunks, shared chunks, and vendor chunks.
+- Treat 500 KB as a hard upper limit for the combined total, not a target to fill.
+- Also report the main entry bundle size separately so startup cost remains visible.
+- Measure actual production build output rather than estimating from source-file sizes.
+- Include a build or CI validation that totals all emitted JavaScript files and fails if the combined size reaches or exceeds 500 KB.
+- Track both total JavaScript size and main entry size when adding major systems so regressions are caught early.
+- Do not exclude a module or chunk from the calculation because it loads later or is stored in a separate file.
 
 ### Module splitting
 
@@ -240,7 +243,7 @@ Organize code into focused, maintainable modules with clear responsibilities. Po
 - Localization and formatting.
 - UI components and screen-specific presentation.
 
-Use dynamic imports or code-splitting where appropriate so screens and systems that are not immediately needed do not have to be included in the initial entry bundle. Shared logic should live in deliberate common modules rather than being copied into each feature.
+Use dynamic imports or code-splitting where appropriate so screens and systems that are not immediately needed do not have to be included in the initial entry bundle. Shared logic should live in deliberate common modules rather than being copied into each feature. Code splitting is for maintainability and loading behavior, not permission to exceed the total JavaScript budget.
 
 ### Architecture and reliability requirements
 
@@ -254,9 +257,10 @@ Use dynamic imports or code-splitting where appropriate so screens and systems t
 
 ### Acceptance criteria
 
-- The production main JavaScript entry bundle is below 500 KB.
-- Automated build validation checks and enforces the size limit.
-- Major progression systems are separated into focused modules or chunks.
+- The combined uncompressed size of every production JavaScript output file is below 500 KB.
+- The main entry bundle size is reported separately.
+- Automated build validation checks and enforces the combined 500 KB limit.
+- Major progression systems are separated into focused modules or chunks where useful.
 - Shared state and game logic remain consistent across modules.
 - Lazy-loaded features work on supported mobile and desktop browsers.
 - A module-loading failure does not corrupt saves or silently lose player progress.

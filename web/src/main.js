@@ -13,6 +13,8 @@ import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCo
 import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames } from './core/minigames.js';
 import { parseMarkdown } from './core/markdown.js';
+import changelogMarkdown from '../../CHANGELOG.md?raw';
+import { parseMarkdown } from './core/markdown.js';
 import CHANGELOG from './content/CHANGELOG.md?raw';
 import './styles.css';
 
@@ -21,6 +23,7 @@ const BUILD_INFO = {
   app: import.meta.env.VITE_APP_VERSION || '0.3.0',
   channel: import.meta.env.VITE_BUILD_CHANNEL || (import.meta.env.DEV ? 'debug' : 'web'),
   id: import.meta.env.VITE_BUILD_ID || 'local',
+  number: import.meta.env.VITE_BUILD_NUMBER || 'local',
   commit: import.meta.env.VITE_COMMIT_SHA || 'local',
   date: import.meta.env.VITE_BUILD_DATE || 'local build',
   pixi: '8.14.3',

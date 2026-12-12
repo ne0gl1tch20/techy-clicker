@@ -19,6 +19,7 @@ import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp } from './c
 import { CHARACTERS, STARTER_CHARACTER_IDS, WISH_COST, WISH_TEN_COST, WISH_RATES, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection } from './core/wishes.js';
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
 import { createAnimationLab } from './core/animation-lab.js';
+import { enqueueSaveRankReveals as buildSaveRankRevealQueue, consumeNextSaveRankReveal, normalizePendingSaveRankReveals } from './core/save-rank-reveals.js';
 import CHANGELOG from './content/CHANGELOG.md?raw';
 import './styles.css';
 
@@ -522,10 +523,9 @@ let activeSaveRankReveal = false;
 function enqueueSaveRankReveals(currentRank) {
   const rank = Math.max(1, Math.floor(Number(currentRank) || 1));
   if (lastObservedSaveRank === null) lastObservedSaveRank = rank;
-  if (rank > lastObservedSaveRank) {
-    const queued = Array.isArray(state.pendingSaveRankReveals) ? state.pendingSaveRankReveals : [];
-    for (let next = lastObservedSaveRank + 1; next <= rank; next++) queued.push(next);
-    state.pendingSaveRankReveals = [...new Set(queued)].sort((a,b)=>a-b);
+  const queued = buildSaveRankRevealQueue(state.pendingSaveRankReveals, lastObservedSaveRank, rank);
+  if (queued.length !== normalizePendingSaveRankReveals(state.pendingSaveRankReveals).length) {
+    state.pendingSaveRankReveals = queued;
     lastObservedSaveRank = rank;
     void persist();
   }
@@ -543,7 +543,8 @@ function showNextSaveRankReveal() {
     modal = $('#save-rank-up-modal');
     $('#rank-up-continue').addEventListener('click', () => {
       modal.classList.add('hidden'); modal.setAttribute('aria-hidden','true'); activeSaveRankReveal = false;
-      state.pendingSaveRankReveals = (state.pendingSaveRankReveals || []).slice(1);
+      const consumed = consumeNextSaveRankReveal(state.pendingSaveRankReveals);
+      state.pendingSaveRankReveals = consumed.remaining;
       void persist();
       showNextSaveRankReveal();
     });
@@ -561,6 +562,7 @@ function showNextSaveRankReveal() {
 function renderSaveRank() {
   const rankState=state?.saveRank||{rank:1,exp:0,lifetimeExp:0};
   const rank=Math.max(1,Number(rankState.rank)||1), threshold=saveRankThreshold(rank);
+  enqueueSaveRankReveals(rank);
   const exp=Math.max(0,Number(rankState.exp)||0), percent=Math.min(100,exp/threshold*100);
   const level=$('#save-rank-level'),progress=$('#save-rank-progress-fill'),expLabel=$('#save-rank-exp'),next=$('#save-rank-next');
   if(level)level.textContent=t('SR {rank}',{rank});

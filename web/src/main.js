@@ -67,6 +67,27 @@ function animateTPCount(target, previousValue) {
   };
   tpCounterAnimationFrame = requestAnimationFrame(step);
 }
+function animateChangedText(node, value) {
+  if (!node) return;
+  const next = String(value);
+  if (node.textContent === next) return;
+  node.textContent = next;
+  if (settings.reducedMotion) return;
+  node.classList.remove('text-value-change');
+  void node.offsetWidth;
+  node.classList.add('text-value-change');
+  node.addEventListener('animationend', () => node.classList.remove('text-value-change'), { once: true });
+}
+function animatePurchase(selector) {
+  const nodes = [...document.querySelectorAll(selector)];
+  const target = nodes.find(node => node.getClientRects().length) || nodes[0];
+  if (!target || settings.reducedMotion) return;
+  const card = target.matches('.generator-card,.upgrade-card') ? target : target.closest('.generator-card,.upgrade-card') || target;
+  card.classList.remove('purchase-success');
+  void card.offsetWidth;
+  card.classList.add('purchase-success');
+  card.addEventListener('animationend', () => card.classList.remove('purchase-success'), { once: true });
+}
 function animateGemsToWallet(amount, sourceRect = null) {
   if (!amount) return;
   const wallet = $('#gem-wallet');
@@ -192,11 +213,13 @@ function render() {
   renderAchievements();
 }
 function renderLive() {
-  if (!tpCounterAnimating) $('#points').textContent = format(state.points); $('#rate').textContent = format(state.perSecond);
-  const gemBalance=$('#gems'); if(gemBalance)gemBalance.textContent=format(state.gems||0);
-  const shopGemBalance=$('#gem-shop-balance'); if(shopGemBalance)shopGemBalance.textContent=format(state.gems||0);
-  $('#per-tap').textContent = '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25));
-  $('#lifetime').textContent = format(state.lifetimePoints); $('#taps').textContent = format(state.totalClicks);
+  if (!tpCounterAnimating) $('#points').textContent = format(state.points);
+  animateChangedText($('#rate'), format(state.perSecond));
+  animateChangedText($('#gems'), format(state.gems||0));
+  animateChangedText($('#gem-shop-balance'), format(state.gems||0));
+  animateChangedText($('#per-tap'), '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25)));
+  animateChangedText($('#lifetime'), format(state.lifetimePoints));
+  animateChangedText($('#taps'), format(state.totalClicks));
   document.querySelectorAll('[data-buy]').forEach(button => { const i=Number(button.dataset.buy); button.disabled=state.points<generatorCost(i,state.generatorCounts[i]||0,state); });
   document.querySelectorAll('[data-gem-buy]').forEach(button=>{const item=GEM_SHOP_ITEMS.find(x=>x.id===button.dataset.gemBuy);const level=Number(state.gemUpgrades?.[item?.effect])||0;button.disabled=!item||level>=item.maxLevel||(state.gems||0)<gemShopCost(item,level);});
   const tap=$('#buy-tap'); if(tap) tap.disabled=state.points<state.upgradeCost;
@@ -216,28 +239,31 @@ function bindActions() {
     if(betaClaim){const result=claimBetaReward(state,betaClaim.dataset.claimBeta);if(result.ok){render();persist();renderEventsPage();toast(result.message);}else toast(result.message);return;}
     const gemBuy=event.target.closest('[data-gem-buy]');
     if(gemBuy){
-      if(buyGemShopItem(state,gemBuy.dataset.gemBuy)){render();persist();toast('Gem upgrade purchased');}
+      const gemId = gemBuy.dataset.gemBuy;
+      if(buyGemShopItem(state,gemId)){render();persist();animatePurchase('[data-gem-buy="'+gemId+'"]');toast('Gem upgrade purchased');}
       else toast('Not enough Gems or upgrade already maxed');
       return;
     }
     const buy = event.target.closest('[data-buy]');
     if (buy) {
-      if (buyGenerator(state, Number(buy.dataset.buy))) { render(); persist(); }
+      const generatorIndex = Number(buy.dataset.buy);
+      if (buyGenerator(state, generatorIndex)) { render(); persist(); animatePurchase('[data-buy="'+generatorIndex+'"]'); }
       else toast('Not enough Tech Points');
       return;
     }
     const core = event.target.closest('[data-core]');
     if (core) {
-      if (buyCoreUpgrade(state, core.dataset.core)) { render(); persist(); toast('Permanent upgrade installed'); }
+      const coreId = core.dataset.core;
+      if (buyCoreUpgrade(state, coreId)) { render(); persist(); animatePurchase('[data-core="'+coreId+'"]'); toast('Permanent upgrade installed'); }
       else toast('Not enough Cores');
       return;
     }
     if (event.target.closest('#buy-tap')) {
-      if (buyTapUpgrade(state)) { render(); persist(); } else toast('Not enough Tech Points');
+      if (buyTapUpgrade(state)) { render(); persist(); animatePurchase('#tap-upgrade'); } else toast('Not enough Tech Points');
       return;
     }
     if (event.target.closest('#prestige')) {
-      if (prestige(state)) { render(); persist(); toast('Prestige complete · +1 Core'); }
+      if (prestige(state)) { render(); persist(); animatePurchase('#prestige-card'); toast('Prestige complete · +1 Core'); }
       else toast('You need 1,000,000 Tech Points');
       return;
     }

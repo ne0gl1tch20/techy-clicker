@@ -523,7 +523,7 @@ function bindActions() {
     const notificationOpen = event.target.closest('[data-notification-open]');
     if (notificationOpen) {
       const item = getNotifications(state).find(entry => entry.id === notificationOpen.dataset.notificationOpen);
-      if (item) { markNotificationRead(state, item.id); persist(); const page = ['home','shop','team','more','events','minigames'].includes(item.action?.page) ? item.action.page : 'more'; setPage(page); renderAttentionIndicators(); }
+      if (item) { markNotificationRead(state, item.id); persist(); void syncAndroidNotificationDelivery(); const page = ['home','shop','team','more','events','minigames'].includes(item.action?.page) ? item.action.page : 'more'; setPage(page); renderAttentionIndicators(); }
       return;
     }
     const notificationRead = event.target.closest('[data-notification-read]');

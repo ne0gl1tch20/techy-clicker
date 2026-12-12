@@ -1350,9 +1350,7 @@ async function deleteDownloadedResources() {
     return;
   }
   const confirmed = window.confirm(
-    'Delete downloaded game resources?
-
-Only installed game files will be removed. Your save slots, player profile and settings will stay safe. Techy Clicker will close, and the game will download its resources again the next time you open it.'
+    'Delete downloaded game resources?\n\nOnly installed game files will be removed. Your save slots, player profile and settings will stay safe. Techy Clicker will close, and the game will download its resources again the next time you open it.'
   );
   if (!confirmed) return;
   if (button) { button.disabled = true; button.textContent = 'DELETING…'; }

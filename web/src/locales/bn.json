@@ -57,7 +57,7 @@
   "Audio playback continues while navigating game screens. Background playback is muted by default when the app is minimized.": "গেমের স্ক্রিন বদলালেও অডিও চলতে থাকে। অ্যাপ মিনিমাইজ করলে ডিফল্টভাবে ব্যাকগ্রাউন্ড অডিও বন্ধ থাকে।",
   "AURORA": "অরোরা",
   "Auto Tapper": "স্বয়ংক্রিয় ট্যাপার",
-  "Automatic (device language)": "স্বয়ংক্রিয় (ডিভাইসের ভাষা)",
+  "Automatic (device language)": "ডিফল্ট",
   "Automatic by calendar": "ক্যালেন্ডার অনুযায়ী স্বয়ংক্রিয়",
   "Automatic production +8%": "স্বয়ংক্রিয় উৎপাদন +৮%",
   "Automation": "স্বয়ংক্রিয়তা",

@@ -57,7 +57,7 @@
   "Audio playback continues while navigating game screens. Background playback is muted by default when the app is minimized.": "يستمر تشغيل الصوت أثناء التنقل بين شاشات اللعبة. ويتم كتم الصوت في الخلفية افتراضيًا عند تصغير التطبيق.",
   "AURORA": "الشفق القطبي",
   "Auto Tapper": "النقر التلقائي",
-  "Automatic (device language)": "تلقائي (لغة الجهاز)",
+  "Automatic (device language)": "افتراضي",
   "Automatic by calendar": "تلقائي حسب التقويم",
   "Automatic production +8%": "إنتاج تلقائي +8%",
   "Automation": "الأتمتة",

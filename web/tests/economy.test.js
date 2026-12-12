@@ -196,7 +196,7 @@ test('Wish x10 includes a four-star-or-higher result at the ten-pull boundary', 
 test('duplicate characters convert to rarity-based fragments and upgrades consume fragments', () => {
  const state=fresh();state.gems=1000;
  state.collection={...normalizeCollection(),characters:{bitling:{copies:1,level:0,fragments:45}}};
- const result=performWishes(state,1,{rng:()=>0.99});
+ let roll=0;const result=performWishes(state,1,{rng:()=> (++roll%2===1?0.99:0)});
  assert.equal(result.results[0].duplicate,true);
  assert.equal(result.results[0].fragments,5);
  assert.equal(state.collection.characters.bitling.fragments,50);

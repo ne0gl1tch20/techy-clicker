@@ -119,5 +119,17 @@
   "Ready to play?": "準備好開始遊戲了嗎？",
   "Your player profile and save slot are ready. Start your Techy Clicker session.": "玩家檔案和存檔欄位已準備就緒。開始你的 Techy Clicker 遊戲吧。",
   "BACK TO SAVE SLOTS": "返回存檔欄位",
-  "START!!!": "開始！！！"
+  "START!!!": "開始！！！",
+  "TECH POINTS": "科技點數",
+  "TAP TO GENERATE": "點擊以產生",
+  "PER TAP": "每次點擊",
+  "ALL-TIME": "累計總計",
+  "TOTAL TAPS": "點擊總次數",
+  "Quick access": "快速存取",
+  "Build your network": "建立你的網路",
+  "Grow production, then reset for Cores and permanent upgrades.": "提升產量，接著重置以取得核心與永久升級。",
+  "Gem store": "寶石商店",
+  "Tech Point generators": "科技點數產生器",
+  "Your Team": "你的團隊",
+  "Manage your game and preferences.": "管理遊戲與偏好設定。"
 }

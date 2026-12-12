@@ -1,5 +1,11 @@
 # Techy Clicker changelog
 
+## Interface localization coverage
+- Expanded the English source dictionary with additional static interface labels, accessibility text, game data, minigame descriptions, team roles, seasonal event copy, dynamic dialogs and update-status messages.
+- Added every English dictionary key to all 23 locale packs so interface lookup has consistent key coverage and can no longer silently omit entries.
+- Untranslated entries are retained as explicit English fallbacks and counted separately by localization coverage diagnostics. This is key coverage, not a claim that all 23 translations are finished.
+- Tightened localization tests to require every dictionary key in every locale pack.
+
 ## Localization audit accuracy
 - Localization coverage now distinguishes genuinely translated entries from strings that silently fall back to English.
 - Coverage diagnostics report missing keys and English-identical fallback entries separately, preventing incomplete locale packs from appearing fully translated.

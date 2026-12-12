@@ -104,5 +104,20 @@
   "EXPORT LOGS": "ログをエクスポート",
   "DOWNLOAD NOT COMPLETED": "ダウンロード未完了",
   "RETRY": "再試行",
-  "Calculating…": "計算中…"
+  "Calculating…": "計算中…",
+  "FIRST-TIME SETUP": "初回設定",
+  "Choose your profile": "プロフィールを選択",
+  "Create your player identity. You can manage save slots separately in the next step.": "プレイヤー情報を作成します。次の手順でセーブスロットを個別に管理できます。",
+  "DISPLAY NAME": "表示名",
+  "Your account ID is generated locally and stays on this device.": "アカウントIDはこの端末内で生成され、この端末にのみ保存されます。",
+  "CONTINUE TO SAVE SLOTS": "セーブスロットへ進む",
+  "Choose a save slot": "セーブスロットを選択",
+  "Create a new slot to begin. You can make as many save slots as you need.": "新しいスロットを作成して開始します。必要な数だけ作成できます。",
+  "No save slots yet": "セーブスロットはまだありません",
+  "Create your first save slot to continue.": "続行するには最初のセーブスロットを作成してください。",
+  "IMPORT TO SELECTED": "選択したスロットにインポート",
+  "Ready to play?": "プレイする準備はできましたか？",
+  "Your player profile and save slot are ready. Start your Techy Clicker session.": "プレイヤープロフィールとセーブスロットの準備ができました。Techy Clickerを開始しましょう。",
+  "BACK TO SAVE SLOTS": "セーブスロットに戻る",
+  "START!!!": "スタート!!!"
 }

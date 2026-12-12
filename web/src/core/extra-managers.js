@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import {
   listSaveSlots, createSaveSlot, renameSaveSlot, setActiveSaveSlot,
@@ -203,18 +204,18 @@ function renderTracks() {
   const list = $('#music-track-list');
   if (!list) return;
   const visibleTracks = playlistTracks();
-  list.innerHTML = visibleTracks.map((track, index) => `<div class="music-track ${track.id === activeTrackId ? 'is-active' : ''}" data-track="${safeText(track.id)}"><button class="music-track-play" data-play-track="${safeText(track.id)}" aria-label="Play ${safeText(track.name)}">${track.id === activeTrackId && !audio.paused ? 'Ⅱ' : '▶'}</button><span class="music-track-meta"><b>${safeText(track.title || track.name)}</b><small>${safeText(track.artist || track.type || 'Audio')}${track.album ? ' · '+safeText(track.album) : ''} · ${track.duration ? Math.floor(track.duration / 60) + ':' + String(Math.floor(track.duration % 60)).padStart(2,'0') : 'Duration unknown'}</small></span><button class="music-track-up" data-move-up="${safeText(track.id)}" ${index===0?'disabled':''}>↑</button><button class="music-track-down" data-move-down="${safeText(track.id)}" ${index===visibleTracks.length-1?'disabled':''}>↓</button><button data-remove-track="${safeText(track.id)}" aria-label="Remove track">×</button></div>`).join('') || '<p class="about-description">Your playlist is empty. Import a local audio file to begin.</p>';
+  list.innerHTML = visibleTracks.map((track, index) => `<div class="music-track ${track.id === activeTrackId ? 'is-active' : ''}" data-track="${safeText(track.id)}"><button class="music-track-play" data-play-track="${safeText(track.id)}" aria-label="Play ${safeText(track.name)}">${track.id === activeTrackId && !audio.paused ? 'Ⅱ' : '▶'}</button><span class="music-track-meta"><b>${safeText(track.title || track.name)}</b><small>${safeText(track.artist || track.type || t('Audio'))}${track.album ? ' · '+safeText(track.album) : ''} · ${track.duration ? Math.floor(track.duration / 60) + ':' + String(Math.floor(track.duration % 60)).padStart(2,'0') : t('Duration unknown')}</small></span><button class="music-track-up" data-move-up="${safeText(track.id)}" ${index===0?'disabled':''}>↑</button><button class="music-track-down" data-move-down="${safeText(track.id)}" ${index===visibleTracks.length-1?'disabled':''}>↓</button><button data-remove-track="${safeText(track.id)}" aria-label="Remove track">×</button></div>`).join('') || '<p class="about-description">${t('Your playlist is empty. Import a local audio file to begin.')}</p>';
   const current = activeTrack();
   const title = $('#music-track-title');
-  if (title) title.textContent = current ? (current.title || current.name) : 'Nothing playing';
+  if (title) title.textContent = current ? (current.title || current.name) : t('Nothing playing');
   const artist = $('#music-track-artist');
-  if (artist) artist.textContent = current ? (current.artist || current.album || current.type || 'Local audio') : 'Choose a track from your playlist';
+  if (artist) artist.textContent = current ? (current.artist || current.album || current.type || t('Local audio')) : t('Choose a track from your playlist');
   const playIcon = $('#music-play [data-icon]'); if (playIcon) { playIcon.removeAttribute('data-icon'); playIcon.textContent = current && !audio.paused ? 'Ⅱ' : '▶'; }
-  $('#music-play')?.setAttribute('aria-label', current && !audio.paused ? 'Pause' : 'Play');
+  $('#music-play')?.setAttribute('aria-label', current && !audio.paused ? t('Pause') : t('Play'));
   const selector = $('#music-playlist-select');
   if (selector) { selector.innerHTML = playlists.map(item => '<option value="'+safeText(item.id)+'">'+safeText(item.name)+'</option>').join(''); selector.value = activePlaylistId || ''; }
   const librarySelect = $('#music-library-track');
-  if (librarySelect) { const assigned = new Set(activePlaylist()?.trackIds || []); const available = tracks.filter(track => !assigned.has(track.id)); librarySelect.innerHTML = available.length ? '<option value="">ADD AN IMPORTED TRACK…</option>' + available.map(track => '<option value="'+safeText(track.id)+'">'+safeText(track.title || track.name)+(track.artist ? ' · '+safeText(track.artist) : '')+'</option>').join('') : '<option value="">All imported tracks are in this playlist</option>'; }
+  if (librarySelect) { const assigned = new Set(activePlaylist()?.trackIds || []); const available = tracks.filter(track => !assigned.has(track.id)); librarySelect.innerHTML = available.length ? '<option value="">${t('ADD AN IMPORTED TRACK…')}</option>' + available.map(track => '<option value="'+safeText(track.id)+'">'+safeText(track.title || track.name)+(track.artist ? ' · '+safeText(track.artist) : '')+'</option>').join('') : '<option value="">${t('All imported tracks are in this playlist')}</option>'; }
   const repeat = $('#music-repeat'); if (repeat) repeat.textContent = 'REPEAT · ' + repeatMode.toUpperCase();
   $('#music-shuffle')?.classList.toggle('selected', shuffle);
 }
@@ -246,7 +247,7 @@ async function importPendingSharedAudio() {
 async function playTrack(id, resume = false) {
   const track = tracks.find(item => item.id === id);
   if (!track) return;
-  if (!(await requestMusicFocus())) { alert('Android audio focus is currently unavailable.'); return; }
+  if (!(await requestMusicFocus())) { alert(t('Android audio focus is currently unavailable.')); return; }
   const previous = activeTrack();
   if (previous?.id === id && audio.src) {
     if (!audio.paused) { audio.pause(); await releaseMusicFocus(); }

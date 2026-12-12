@@ -57,7 +57,7 @@
   "Audio playback continues while navigating game screens. Background playback is muted by default when the app is minimized.": "Âm thanh tiếp tục phát khi chuyển giữa các màn hình trò chơi. Khi thu nhỏ ứng dụng, âm thanh nền sẽ mặc định bị tắt.",
   "AURORA": "CỰC QUANG",
   "Auto Tapper": "Tự động chạm",
-  "Automatic (device language)": "Tự động (ngôn ngữ thiết bị)",
+  "Automatic (device language)": "Mặc định",
   "Automatic by calendar": "Tự động theo lịch",
   "Automatic production +8%": "Sản xuất tự động +8%",
   "Automation": "Tự động hóa",

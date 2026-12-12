@@ -171,7 +171,8 @@ export function createMinigameDevSuite({ onLaunch = () => {}, onClose = () => {}
   });
   simulation.addEventListener('click',event=>{
     const action=event.target.closest('[data-sim]')?.dataset.sim;if(!action)return;
-    if(action==='reset'){showSimulation('Test-only records reset');return;}\n    showSimulation(({success:'Success result preview',failure:'Failure result preview',interrupt:'Interrupted session recovery preview',replay:'Replayed result preview'})[action]);
+    if(action==='reset'){showSimulation('Test-only records reset');return;}
+    showSimulation(({success:'Success result preview',failure:'Failure result preview',interrupt:'Interrupted session recovery preview',replay:'Replayed result preview'})[action]);
   });
   const close=()=>{overlay.remove();document.removeEventListener('keydown',onKey);onClose();};
   const onKey=event=>{if(event.key==='Escape')close();};

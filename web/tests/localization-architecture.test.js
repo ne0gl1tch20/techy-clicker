@@ -57,14 +57,35 @@ test('translation placeholders match the English source exactly', async () => {
   }
 });
 
-test('all locales expose measurable real translation coverage instead of treating English fallback as translated', async () => {
+test('translation coverage is measured honestly and enforced before release', async () => {
   const keys = Object.keys(english).filter(key => !meta.has(key));
   const report = [];
   for (const file of localeFiles) {
     const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
-    const translated = file === 'en.json' ? keys.length : keys.filter(key => normalize(locale[key]) !== normalize(english[key])).length;
-    report.push({ locale: file.slice(0, -5), translated, total: keys.length, fallback: keys.length - translated });
+    const missing = keys.filter(key => typeof locale[key] !== 'string' || !locale[key].trim());
+    const fallback = file === 'en.json' ? [] : keys.filter(key =>
+      !missing.includes(key) && normalize(locale[key]) === normalize(english[key])
+    );
+    const translated = keys.length - missing.length - fallback.length;
+    const percentage = keys.length ? translated / keys.length * 100 : 100;
+    report.push({ locale: file.slice(0, -5), translated, total: keys.length, fallback: fallback.length, missing: missing.length, percentage });
   }
   assert.equal(report.length, 23);
-  assert.ok(report.every(item => item.translated >= 0 && item.translated <= item.total));
+  assert.ok(report.every(item => item.missing === 0), 'Every locale must contain every authoritative English key');
+  assert.ok(report.every(item => item.percentage >= 90),
+    'Release blocked: each non-English locale must reach 90% real translation coverage. Current coverage: ' +
+    report.filter(item => item.locale !== 'en').map(item => item.locale + ' ' + item.percentage.toFixed(1) + '%').join(', '));
+});
+
+test('runtime localization has explicit safety guards for dynamic content and language switching', () => {
+  assert.match(i18nRuntime, /function normalizeSource/);
+  assert.match(i18nRuntime, /function matchTemplate/);
+  assert.match(i18nRuntime, /export function setLocalizedText/);
+  assert.match(i18nRuntime, /localizedElements\.set/);
+  assert.match(i18nRuntime, /node\.parentElement\.closest\('script,style,code,pre,\[data-i18n-skip\],\[data-i18n\]'\)/);
+  assert.match(i18nRuntime, /observer\.observe\(document\.body/);
+  assert.match(i18nRuntime, /characterData: true/);
+  assert.match(i18nRuntime, /attributeFilter: \[\.\.\.ATTRIBUTES, 'value'\]/);
+  assert.match(i18nRuntime, /activeLanguage === 'ar' \? 'rtl' : 'ltr'/);
+  assert.match(i18nRuntime, /Object\.hasOwn\(values, key\)/);
 });

@@ -13,7 +13,7 @@ import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCo
 import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames } from './core/minigames.js';
 import { addNotification, getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences } from './core/notifications.js';
-import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications } from './core/android-notifications.js';
+import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications, syncAndroidNotifications, addAndroidNotificationActionListener } from './core/android-notifications.js';
 import { parseMarkdown } from './core/markdown.js';
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
 import CHANGELOG from './content/CHANGELOG.md?raw';
@@ -309,6 +309,25 @@ function syncContextualNotifications() {
   }
   if (changed) persist();
 }
+async function syncAndroidNotificationDelivery() {
+  if (!state || !settings) return;
+  const preferences = normalizeNotificationPreferences(settings.notificationPreferences);
+  if (!preferences.androidEnabled) return;
+  const permission = await getAndroidNotificationPermission();
+  if (permission.display !== 'granted') {
+    preferences.androidEnabled = false;
+    settings.notificationPreferences = normalizeNotificationPreferences(preferences);
+    await saveSettings(settings);
+    const control = $('#notifications-android');
+    if (control) control.checked = false;
+    toast('Android notification permission is unavailable. The in-game inbox remains active.');
+    return;
+  }
+  await syncAndroidNotifications(getNotifications(state, { includeRead: false }), {
+    enabled: true,
+    quietHours: preferences.quietHours
+  });
+}
 function renderNotificationCenter() {
   const list = $('#notification-list');
   const count = $('#notification-unread-count');
@@ -412,6 +431,7 @@ function setupNotificationPreferences() {
           return;
         }
         prefs.androidEnabled = true;
+        void syncAndroidNotificationDelivery();
       } else {
         prefs.androidEnabled = false;
         await disableAndroidNotifications();
@@ -428,7 +448,10 @@ function setupNotificationPreferences() {
           android.checked = false;
           settings.notificationPreferences = normalizeNotificationPreferences(prefs);
           await saveSettings(settings);
+          await disableAndroidNotifications();
           toast('Android notification permission was turned off. Your in-game inbox is unaffected.');
+        } else {
+          void syncAndroidNotificationDelivery();
         }
       });
     }
@@ -499,11 +522,11 @@ function bindActions() {
       return;
     }
     const notificationRead = event.target.closest('[data-notification-read]');
-    if (notificationRead) { markNotificationRead(state, notificationRead.dataset.notificationRead); persist(); renderNotificationCenter(); renderAttentionIndicators(); return; }
+    if (notificationRead) { markNotificationRead(state, notificationRead.dataset.notificationRead); persist(); void syncAndroidNotificationDelivery(); renderNotificationCenter(); renderAttentionIndicators(); return; }
     const notificationDismiss = event.target.closest('[data-notification-dismiss]');
-    if (notificationDismiss) { dismissNotification(state, notificationDismiss.dataset.notificationDismiss); persist(); renderNotificationCenter(); renderAttentionIndicators(); return; }
+    if (notificationDismiss) { dismissNotification(state, notificationDismiss.dataset.notificationDismiss); persist(); void syncAndroidNotificationDelivery(); renderNotificationCenter(); renderAttentionIndicators(); return; }
     const notificationSnooze = event.target.closest('[data-notification-snooze]');
-    if (notificationSnooze) { snoozeNotification(state, notificationSnooze.dataset.notificationSnooze, 60 * 60 * 1000); persist(); renderNotificationCenter(); renderAttentionIndicators(); return; }
+    if (notificationSnooze) { snoozeNotification(state, notificationSnooze.dataset.notificationSnooze, 60 * 60 * 1000); persist(); void syncAndroidNotificationDelivery(); renderNotificationCenter(); renderAttentionIndicators(); return; }
     const eventsButton = event.target.closest('#open-events');
     if (eventsButton) { event.preventDefault(); setPage('events'); return; }
     const betaClaim=event.target.closest('[data-claim-beta]');
@@ -1606,6 +1629,15 @@ async function boot() {
   bindActions();
   setupSettings();
   setupAndroidBackNavigation();
+  addAndroidNotificationActionListener(async extra => {
+    const page = ['home','shop','team','more','events','minigames','achievements'].includes(extra.actionPage) ? extra.actionPage : 'notifications';
+    const notice = state.notifications?.find(item => item.id === extra.notificationId);
+    if (notice) markNotificationRead(state, notice.id);
+    await persist();
+    setPage(page);
+    renderNotificationCenter();
+    renderAttentionIndicators();
+  });
 
   const suppressFirstDailyPopup = firstLaunchConfirmed || localStorage.getItem('techy-clicker-suppress-daily-popup-once') === 'true';
   if (suppressFirstDailyPopup) {

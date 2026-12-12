@@ -104,5 +104,20 @@
   "EXPORT LOGS": "تصدير السجلات",
   "DOWNLOAD NOT COMPLETED": "لم يكتمل التنزيل",
   "RETRY": "إعادة المحاولة",
-  "Calculating…": "جارٍ الحساب…"
+  "Calculating…": "جارٍ الحساب…",
+  "FIRST-TIME SETUP": "الإعداد الأولي",
+  "Choose your profile": "اختر ملفك الشخصي",
+  "Create your player identity. You can manage save slots separately in the next step.": "أنشئ هوية اللاعب الخاصة بك. يمكنك إدارة خانات الحفظ بشكل منفصل في الخطوة التالية.",
+  "DISPLAY NAME": "اسم العرض",
+  "Your account ID is generated locally and stays on this device.": "يتم إنشاء معرّف حسابك محليًا ويبقى على هذا الجهاز.",
+  "CONTINUE TO SAVE SLOTS": "المتابعة إلى خانات الحفظ",
+  "Choose a save slot": "اختر خانة حفظ",
+  "Create a new slot to begin. You can make as many save slots as you need.": "أنشئ خانة جديدة للبدء. يمكنك إنشاء أي عدد تحتاج إليه من خانات الحفظ.",
+  "No save slots yet": "لا توجد خانات حفظ بعد",
+  "Create your first save slot to continue.": "أنشئ خانة الحفظ الأولى للمتابعة.",
+  "IMPORT TO SELECTED": "استيراد إلى المحدد",
+  "Ready to play?": "هل أنت مستعد للعب؟",
+  "Your player profile and save slot are ready. Start your Techy Clicker session.": "ملف اللاعب وخانة الحفظ جاهزان. ابدأ جلسة Techy Clicker.",
+  "BACK TO SAVE SLOTS": "العودة إلى خانات الحفظ",
+  "START!!!": "ابدأ!!!"
 }

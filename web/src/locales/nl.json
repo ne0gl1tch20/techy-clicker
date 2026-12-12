@@ -666,5 +666,7 @@
   "Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.": "De opslagrang stijgt alleen wanneer je de volgende EXP-drempel bereikt. Prestige stelt je rang niet rechtstreeks in.",
   "CONFIRM PRESTIGE": "PRESTIGE BEVESTIGEN",
   "EXP to SR {rank}": "EXP tot SR {rank}",
-  "CANCEL": "ANNULEREN"
+  "CANCEL": "ANNULEREN",
+  "SR {rank}": "Rang {rank}",
+  "{current} / {target} EXP": "{current} / {target} EXP"
 }

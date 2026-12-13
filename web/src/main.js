@@ -1109,7 +1109,13 @@ async function boot() {
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyCoreUpgrade,
   buyTapUpgrade, getPrestigeSaveRankExp, prestige, claimDailyReward, teleportToWorld
 });
-  setupSettings();
+  setupSettingsInteractions({
+    $, document, settings, getLanguages, t, setLanguage, saveSettings,
+    setupProfileEditor, deleteDownloadedResources,
+    setTapPulse: value => { tapPulse = value; },
+    getCoreVisual: () => coreVisual, getPixi: () => pixi,
+    renderLive, drawStage, playSoundTest
+  });
   // Allow the browser to paint the completed home screen before fading the cover.
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   hideStartupCover();

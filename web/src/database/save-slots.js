@@ -28,10 +28,18 @@ export async function createSaveSlot(name = 'New Slot', id = 'slot-' + crypto.ra
 
 export async function renameSaveSlot(id, name) {
   const database = await db();
-  const save = await database.get('slots', id);
-  if (!save) throw new Error('Save slot not found.');
+  // Serialize renames with autosaves so a stale save cannot race and restore
+  // the previous name after this operation completes.
+  const transaction = database.transaction('slots', 'readwrite');
+  const store = transaction.store;
+  const save = await store.get(id);
+  if (!save) {
+    transaction.abort();
+    throw new Error('Save slot not found.');
+  }
   save.slotName = String(name).trim().slice(0, 32) || save.slotName;
-  await database.put('slots', save, id);
+  await store.put(save, id);
+  await transaction.done;
 }
 
 export async function setActiveSaveSlot(id) {

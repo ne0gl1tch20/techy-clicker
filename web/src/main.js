@@ -21,6 +21,7 @@ import { renderPersonPortrait } from './ui/team-portraits.js';
 import { createTeamRenderer } from './ui/team-renderer.js';
 import { createAttentionIndicators } from './ui/attention-indicators.js';
 import { createWishCinematic } from './ui/wish-cinematic.js';
+import { WORLDS, normalizeWorldState, setActiveWorld, getWorldProductionMultiplier } from './core/worlds.js';
 
 import { dailyDateKey } from './core/date-utils.js';
 import { compareVersions } from './core/version-utils.js';
@@ -243,13 +244,33 @@ function renderSaveRank() {
   const unlocks=$('#save-rank-unlocks');
   if(unlocks)unlocks.innerHTML='<article class="world-card '+(rank>=10?'world-unlocked':'world-locked')+'"><strong>'+t('SR 10 · Worlds + Candy World')+'</strong><small>'+(rank>=10?t('UNLOCKED'):t('Reach Save Rank 10 to unlock'))+'</small></article><article class="world-card '+(rank>=20?'world-unlocked':'world-locked')+'"><strong>'+t('SR 20 · Cosmic World')+'</strong><small>'+(rank>=20?t('UNLOCKED'):t('Reach Save Rank 20 to unlock'))+'</small></article>';
 }
+function applyWorldTheme() {
+  const activeWorldId = state?.worldState?.activeWorldId || 'home';
+  document.documentElement.dataset.world = activeWorldId;
+}
 function renderWorlds() {
-  const rank=Math.max(1,Number(state?.saveRank?.rank)||1);
-  const target=$('#worlds-list');if(!target)return;
-  target.innerHTML=[{id:'candy',name:'Candy World',rank:10,description:'A bright world of sweets, colorful production and new discoveries.'},{id:'cosmic',name:'Cosmic World',rank:20,description:'A distant cosmic frontier waiting beyond the stars.'}].map(world=>{
-    const unlocked=rank>=world.rank;
-    return '<article class="world-card '+(unlocked?'world-unlocked':'world-locked')+'"><div><span class="kicker">'+(unlocked?t('WORLD AVAILABLE'):t('LOCKED')+' · SR '+world.rank)+'</span><h2>'+t(world.name)+'</h2><p>'+t(world.description)+'</p></div><span class="world-state">'+(unlocked?t('UNLOCKED'):'SR '+world.rank)+'</span></article>';
+  const rank = Math.max(1, Number(state?.saveRank?.rank) || 1);
+  state.worldState = normalizeWorldState(state.worldState, rank);
+  applyWorldTheme();
+  const target = $('#worlds-list');
+  if (!target) return;
+  const globalBonus = Math.round((getWorldProductionMultiplier(state) - 1) * 100);
+  target.innerHTML = WORLDS.map(world => {
+    const unlocked = state.worldState.unlocked.includes(world.id);
+    const active = state.worldState.activeWorldId === world.id;
+    const action = !unlocked
+      ? '<span class="world-state">SR ' + world.rank + '</span>'
+      : '<button class="world-teleport" data-world-teleport="' + world.id + '" ' + (active ? 'disabled' : '') + '>' + (active ? t('CURRENT WORLD') : t('TELEPORT')) + '</button>';
+    return '<article class="world-card world-' + world.id + ' ' + (unlocked ? 'world-unlocked' : 'world-locked') + (active ? ' world-active' : '') + '"><div><span class="kicker">' + (unlocked ? (active ? t('CURRENT WORLD') : t('WORLD AVAILABLE')) : t('LOCKED') + ' · SR ' + world.rank) + '</span><h2>' + t(world.name) + '</h2><p>' + t(world.description) + '</p>' + (unlocked ? '<small class="world-bonus">GLOBAL PRESTIGE BONUS · +' + globalBonus + '% PRODUCTION</small>' : '') + '</div>' + action + '</article>';
   }).join('');
+}
+function teleportToWorld(worldId) {
+  const result = setActiveWorld(state, worldId);
+  if (!result.ok) return result;
+  applyWorldTheme();
+  renderWorlds();
+  void persist();
+  return result;
 }
 function renderStatsDashboard() { return pageRenderers.renderStatsDashboard(); }
 function renderProductionBreakdown() {
@@ -1189,6 +1210,7 @@ async function boot() {
   });
   initI18n(settings.language || 'auto');
   state = await loadSave();
+  applyWorldTheme();
   lastObservedSaveRank = Math.max(1, Number(state.saveRank?.rank) || 1);
   state.version = 5;
   syncContextualNotifications();
@@ -1238,7 +1260,7 @@ async function boot() {
   claimAchievementReward, claimBetaReward, addNotification, renderEventsPage,
   teamRenderer, renderTeam, restEmployee, hireEmployee, upgradeEmployee,
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyCoreUpgrade,
-  buyTapUpgrade, getPrestigeSaveRankExp, prestige, claimDailyReward
+  buyTapUpgrade, getPrestigeSaveRankExp, prestige, claimDailyReward, teleportToWorld
 });
   setupSettings();
   // Allow the browser to paint the completed home screen before fading the cover.

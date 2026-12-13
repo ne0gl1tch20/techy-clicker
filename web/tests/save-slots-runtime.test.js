@@ -1196,3 +1196,12 @@ test('loadSaveSession still migrates supported older save versions', async () =>
   assert.equal(loaded.save.version, 9);
   assert.equal((await getSlot()).version, 9);
 });
+
+
+test('saveGame refuses to overwrite a future-version slot from an older open tab', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 888, saveRevision: 0 });
+  await database.put('slots', future, 'slot-1');
+  await assert.rejects(() => saveState.saveGame(baseSave({ points: 1, saveRevision: 0 }), 'slot-1'), /updated by a newer or unsupported version/);
+  assert.deepEqual(await getSlot(), future);
+});

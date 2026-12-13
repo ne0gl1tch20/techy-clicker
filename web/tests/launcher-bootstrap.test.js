@@ -199,6 +199,9 @@ test('developer Files section connects shared storage and exports save slots and
   assert.match(native, /takePersistableUriPermission/);
   assert.match(native, /getUserFilesFolder\(PluginCall call\)/);
   assert.match(native, /writeUserFile\(PluginCall call\)/);
+  assert.match(native, /writeSharedFile\\(PluginCall call\\)/);
+  assert.match(native, /MediaStore\\.Downloads\\.EXTERNAL_CONTENT_URI/);
+  assert.match(native, /RELATIVE_PATH/);
   assert.match(native, /writeSharedFile\(PluginCall call\)/);
   assert.match(native, /MediaStore\.Downloads\.EXTERNAL_CONTENT_URI/);
   assert.match(native, /RELATIVE_PATH/);

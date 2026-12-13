@@ -8,25 +8,29 @@ export function createWishCinematic({ document, window, getSettings, translate, 
   let sceneCleanup = null;
 
   async function mountThreeScene(host, rarity) {
+    let partialScene = null;
+    let partialRenderer = null;
+    let partialObserver = null;
+    let visibilityHandler = null;
     try {
       if (!host.isConnected || host.closest('.wish-reveal-backdrop')?.classList.contains('is-summary')) return;
 
       const scene = new THREE.Scene();
+      partialScene = scene;
       scene.background = new THREE.Color(0x050b17);
       scene.fog = new THREE.FogExp2(0x07101e, 0.027);
       const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 100);
       camera.position.set(0, 1.55, 7.8);
-      const webgl = new THREE.WebGLRenderer({ alpha: false, antialias: true, powerPreference: 'low-power' });
-      webgl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      const webgl = new THREE.WebGLRenderer({ alpha: false, antialias: (window.devicePixelRatio || 1) <= 1.5, powerPreference: 'low-power' });
+      partialRenderer = webgl;
+      webgl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
       webgl.setSize(host.clientWidth || 320, host.clientHeight || 600);
       webgl.outputColorSpace = THREE.SRGBColorSpace;
       webgl.toneMapping = THREE.ACESFilmicToneMapping;
       webgl.toneMappingExposure = 1.25;
       webgl.domElement.className = 'wish-three-canvas';
       host.prepend(webgl.domElement);
-      // The CSS crystal/rings are only a no-WebGL fallback. Never layer them over the real 3D scene.
-      host.querySelectorAll('.wish-scene-rings, .wish-scene-crystal, .wish-scene-horizon').forEach(node => node.remove());
-      host.classList.add('wish-three-ready');
+      // Keep the fallback intact until the complete 3D scene has rendered successfully.
       renderer = webgl;
 
       const gold = rarity >= 5 ? 0xf4c978 : rarity === 4 ? 0xc4a1ff : 0x82cfff;
@@ -125,6 +129,13 @@ export function createWishCinematic({ document, window, getSettings, translate, 
       const trail = new THREE.Line(trailGeometry, new THREE.LineBasicMaterial({ color: gold, transparent: true, opacity: 0.65 }));
       scene.add(trail);
       const trailPoints = [];
+      const impactRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.72, 0.035, 8, 64),
+        new THREE.MeshBasicMaterial({ color: gold, transparent: true, opacity: 0 })
+      );
+      impactRing.position.set(0, 0.25, -1.25);
+      impactRing.rotation.x = Math.PI / 2;
+      scene.add(impactRing);
       const dustGeometry = new THREE.BufferGeometry();
       const dustPositions = new Float32Array(240 * 3);
       for (let i = 0; i < 240; i++) {
@@ -150,18 +161,22 @@ export function createWishCinematic({ document, window, getSettings, translate, 
         webgl.setSize(width, height);
       };
       const observer = window.ResizeObserver ? new window.ResizeObserver(resize) : null;
+      partialObserver = observer;
       observer?.observe(host);
+      const from = new THREE.Vector3(2.7, 2.5, -11.2);
+      const through = new THREE.Vector3(0.25, 1.75, -5.8);
+      const destination = new THREE.Vector3(0, 0.25, -1.25);
+      const starPosition = new THREE.Vector3();
+      const target = new THREE.Vector3();
+      const targetStart = new THREE.Vector3(0, 1.2, -5.4);
       const render = () => {
         if (!host.isConnected || renderer !== webgl) return;
+        if (document.hidden) { animationFrame = 0; return; }
         const elapsed = clock.getElapsedTime() - start;
         const flight = smooth(elapsed / 4.15);
         // Outside the window -> through the glass -> directly into the Core.
-        const from = new THREE.Vector3(2.7, 2.5, -11.2);
-        const through = new THREE.Vector3(0.25, 1.75, -5.8);
-        const destination = new THREE.Vector3(0, 0.25, -1.25);
-        const starPosition = elapsed < 2.25
-          ? from.clone().lerp(through, smooth(elapsed / 2.25))
-          : through.clone().lerp(destination, smooth((elapsed - 2.25) / 1.9));
+        if (elapsed < 2.25) starPosition.lerpVectors(from, through, smooth(elapsed / 2.25));
+        else starPosition.lerpVectors(through, destination, smooth((elapsed - 2.25) / 1.9));
         star.position.copy(starPosition);
         star.rotation.set(elapsed * 1.8, elapsed * 2.2, elapsed * 1.25);
         star.scale.setScalar(0.65 + flight * 0.8);
@@ -171,6 +186,10 @@ export function createWishCinematic({ document, window, getSettings, translate, 
         coreRing.rotation.z = elapsed * 0.38;
         coreRing2.rotation.x = 0.8 + elapsed * -0.26;
         coreLight.intensity = 85 + Math.sin(elapsed * 3.4) * 12 + flight * 35;
+        const impact = THREE.MathUtils.clamp((elapsed - 3.85) / 0.9, 0, 1);
+        impactRing.scale.setScalar(0.75 + impact * 4.2);
+        impactRing.material.opacity = Math.sin(impact * Math.PI) * 0.72;
+        coreShell.material.emissiveIntensity = 0.55 + Math.sin(impact * Math.PI) * 1.5;
         dust.rotation.y = elapsed * 0.012;
 
         trailPoints.push(starPosition.clone());
@@ -183,8 +202,8 @@ export function createWishCinematic({ document, window, getSettings, translate, 
 
         // Camera follows the star, then rushes toward the Core at the point of contact.
         const follow = smooth(elapsed / 2.7);
-        const target = new THREE.Vector3(0, 1.2, -5.4).lerp(starPosition, 0.72 * follow);
-        target.lerp(new THREE.Vector3(0, 0.2, -1.25), smooth((elapsed - 3.1) / 1.05) * 0.8);
+        target.lerpVectors(targetStart, starPosition, 0.72 * follow);
+        target.lerp(destination, smooth((elapsed - 3.1) / 1.05) * 0.8);
         camera.lookAt(target);
         camera.position.x = THREE.MathUtils.lerp(0, starPosition.x * 0.12, follow);
         camera.position.y = THREE.MathUtils.lerp(1.55, 1.5 + starPosition.y * 0.08, follow);
@@ -192,9 +211,19 @@ export function createWishCinematic({ document, window, getSettings, translate, 
         webgl.render(scene, camera);
         animationFrame = window.requestAnimationFrame(render);
       };
+      visibilityHandler = () => {
+        if (!document.hidden && host.isConnected && renderer === webgl && !animationFrame) {
+          animationFrame = window.requestAnimationFrame(render);
+        }
+      };
+      document.addEventListener('visibilitychange', visibilityHandler);
       render();
+      // The fallback is removed only after the first successful WebGL frame.
+      host.querySelectorAll('.wish-scene-rings, .wish-scene-crystal, .wish-scene-horizon').forEach(node => node.remove());
+      host.classList.add('wish-three-ready');
       sceneCleanup = () => {
         observer?.disconnect();
+        if (visibilityHandler) document.removeEventListener('visibilitychange', visibilityHandler);
         window.cancelAnimationFrame(animationFrame);
         scene.traverse(object => {
           object.geometry?.dispose?.();
@@ -206,6 +235,22 @@ export function createWishCinematic({ document, window, getSettings, translate, 
         if (renderer === webgl) renderer = null;
       };
     } catch (error) {
+      partialObserver?.disconnect();
+      if (visibilityHandler) document.removeEventListener('visibilitychange', visibilityHandler);
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+      if (partialScene) {
+        partialScene.traverse(object => {
+          object.geometry?.dispose?.();
+          if (Array.isArray(object.material)) object.material.forEach(material => material.dispose());
+          else object.material?.dispose?.();
+        });
+      }
+      partialRenderer?.dispose?.();
+      partialRenderer?.domElement?.remove?.();
+      if (renderer === partialRenderer) renderer = null;
+      animationFrame = 0;
+      sceneCleanup = null;
+      host.classList.remove('wish-three-ready');
       host.classList.add('wish-three-fallback');
       console.warn('3D Tech Core wish scene unavailable; using the CSS fallback.', error);
     }

@@ -2875,3 +2875,155 @@ test('fresh-slot recovery retains the unsupported slot name and payload without 
   assert.deepEqual(preserved, future);
   assert.deepEqual(preserved.extraFutureField, { keep: true });
 });
+
+
+test('loadSaveSession removes a legacy copy when gameplay payloads match despite metadata differences', async () => {
+  const database = await fresh();
+  const slot = baseSave({ points: 100, saveRevision: 4 });
+  const legacy = { ...baseSave({ points: 100, saveRevision: 99 }), slotName: 'Legacy Name', createdAt: 1, lastSeen: 2 };
+  await database.put('slots', slot, 'slot-1');
+  await database.put('state', legacy, 'current');
+  await saveState.loadSaveSession();
+  assert.equal(await database.get('state', 'current'), undefined);
+});
+
+test('loadSaveSession preserves legacy progress when points differ from the active slot', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 100 }), 'slot-1');
+  const legacy = baseSave({ points: 200 });
+  await database.put('state', legacy, 'current');
+  await saveState.loadSaveSession();
+  assert.deepEqual(await database.get('state', 'current'), legacy);
+});
+
+test('loadSaveSession preserves legacy progress when generator counts differ', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ generatorCounts: [1, 0] }), 'slot-1');
+  const legacy = baseSave({ generatorCounts: [0, 5] });
+  await database.put('state', legacy, 'current');
+  await saveState.loadSaveSession();
+  assert.deepEqual(await database.get('state', 'current'), legacy);
+});
+
+test('loadSaveSession preserves legacy progress when achievements differ', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ achievements: ['first-tap'] }), 'slot-1');
+  const legacy = baseSave({ achievements: ['first-generator'] });
+  await database.put('state', legacy, 'current');
+  await saveState.loadSaveSession();
+  assert.deepEqual(await database.get('state', 'current'), legacy);
+});
+
+test('loadSaveSession preserves legacy team progression when it differs from the active slot', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ team: { employees: ['nova'], resting: [], slots: 2, levels: { nova: 1 } } }), 'slot-1');
+  const legacy = baseSave({ team: { employees: ['nova'], resting: [], slots: 2, levels: { nova: 4 } } });
+  await database.put('state', legacy, 'current');
+  await saveState.loadSaveSession();
+  assert.deepEqual(await database.get('state', 'current'), legacy);
+});
+
+test('loadSaveSession preserves legacy event read progress when it differs from the active slot', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ eventReadState: { 'event-a': true } }), 'slot-1');
+  const legacy = baseSave({ eventReadState: { 'event-b': true } });
+  await database.put('state', legacy, 'current');
+  await saveState.loadSaveSession();
+  assert.deepEqual(await database.get('state', 'current'), legacy);
+});
+
+test('loadSaveSession preserves legacy minigame records when they differ from the active slot', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ minigameRecords: { 'arcade-a': { bestScore: 10, runs: 1 } } }), 'slot-1');
+  const legacy = baseSave({ minigameRecords: { 'arcade-a': { bestScore: 99, runs: 5 } } });
+  await database.put('state', legacy, 'current');
+  await saveState.loadSaveSession();
+  assert.deepEqual(await database.get('state', 'current'), legacy);
+});
+
+test('loadSaveSession preserves unknown legacy extension data when it differs from the slot', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 100 }), 'slot-1');
+  const legacy = { ...baseSave({ points: 100 }), legacyExtension: { recoverable: true } };
+  await database.put('state', legacy, 'current');
+  await saveState.loadSaveSession();
+  assert.deepEqual(await database.get('state', 'current'), legacy);
+});
+
+test('future active slot fallback preserves distinct legacy progress beside a compatible slot', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ version: 999, points: 9999 }), 'slot-1');
+  await slots.createSaveSlot('Compatible', 'slot-2');
+  await database.put('slots', baseSave({ points: 100 }), 'slot-2');
+  const legacy = baseSave({ points: 200 });
+  await database.put('state', legacy, 'current');
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.slotId, 'slot-2');
+  assert.equal(loaded.save.points, 100);
+  assert.deepEqual(await database.get('state', 'current'), legacy);
+});
+
+test('future active slot fallback removes an identical supported legacy duplicate', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ version: 999, points: 9999 }), 'slot-1');
+  await slots.createSaveSlot('Compatible', 'slot-2');
+  const compatible = baseSave({ points: 100, saveRevision: 4 });
+  const legacy = { ...baseSave({ points: 100, saveRevision: 99 }), createdAt: 1, lastSeen: 2 };
+  await database.put('slots', compatible, 'slot-2');
+  await database.put('state', legacy, 'current');
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.slotId, 'slot-2');
+  assert.equal(await database.get('state', 'current'), undefined);
+});
+
+test('legacy-only startup migration removes the source only after the slot write completes', async () => {
+  const database = await fresh();
+  await database.delete('slots', 'slot-1');
+  const legacy = baseSave({ version: 8, points: 321 });
+  await database.put('state', legacy, 'current');
+  await withStoreMethodFailure('slots', 'put', () => saveState.loadSaveSession());
+  assert.deepEqual(await database.get('state', 'current'), legacy);
+  assert.equal(await database.get('slots', 'slot-1'), undefined);
+});
+
+test('legacy-only startup migration writes the current schema into the default slot', async () => {
+  const database = await fresh();
+  await database.delete('slots', 'slot-1');
+  const legacy = baseSave({ version: 9, points: 321 });
+  await database.put('state', legacy, 'current');
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.slotId, 'slot-1');
+  assert.equal((await database.get('slots', 'slot-1')).points, 321);
+  assert.equal(await database.get('state', 'current'), undefined);
+});
+
+test('active slot and legacy source are compared after normalization before duplicate cleanup', async () => {
+  const database = await fresh();
+  const slot = baseSave({ points: 123, generatorCounts: [1] });
+  const legacy = { ...baseSave({ points: 123, generatorCounts: [1] }), saveRevision: 50, slotName: 'Old Name' };
+  await database.put('slots', slot, 'slot-1');
+  await database.put('state', legacy, 'current');
+  await saveState.loadSaveSession();
+  assert.equal(await database.get('state', 'current'), undefined);
+});
+
+test('loadSaveSession never deletes an unsupported legacy save while using another supported slot', async () => {
+  const database = await fresh();
+  const futureLegacy = baseSave({ version: 999, points: 8888 });
+  await database.put('slots', baseSave({ points: 100 }), 'slot-1');
+  await database.put('state', futureLegacy, 'current');
+  await saveState.loadSaveSession();
+  assert.deepEqual(await database.get('state', 'current'), futureLegacy);
+});
+
+test('legacy source preservation does not change the selected slot revision', async () => {
+  const database = await fresh();
+  const slot = baseSave({ points: 100, saveRevision: 6 });
+  const legacy = baseSave({ points: 200, saveRevision: 8 });
+  await database.put('slots', slot, 'slot-1');
+  await database.put('state', legacy, 'current');
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.save.saveRevision, 6);
+  assert.equal((await database.get('slots', 'slot-1')).saveRevision, 6);
+  assert.deepEqual(await database.get('state', 'current'), legacy);
+});

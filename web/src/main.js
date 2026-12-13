@@ -66,7 +66,7 @@ let currentPage = 'home';
 let minigameDevLaunch = null;
 let backNavigationReady = false;
 
-const { animateTPCount, animateChangedText, animatePurchase, animateGemsToWallet, showTapFeedback } = createUIAnimations({ $, format, getSettings: () => settings });
+const { animateTPCount, isTPCounterAnimating, animateChangedText, animatePurchase, animateGemsToWallet, showTapFeedback } = createUIAnimations({ $, format, getSettings: () => settings });
 const toast = message => {
   const node = $('#toast'); node.textContent = message; node.classList.add('visible');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('visible'), 2100);
@@ -341,7 +341,7 @@ function render() {
   renderAttentionIndicators();
 }
 function renderLive() {
-  if (!tpCounterAnimating) $('#points').textContent = format(state.points);
+  if (!isTPCounterAnimating()) $('#points').textContent = format(state.points);
   animateChangedText($('#rate'), formatRate(state.perSecond));
   animateChangedText($('#gems'), format(state.gems||0));
   animateChangedText($('#gem-shop-balance'), format(state.gems||0));

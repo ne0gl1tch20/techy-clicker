@@ -82,7 +82,9 @@ const navigationController = createNavigationController({
   getMinigameDevLaunch: () => minigameDevLaunch, setMinigameDevLaunch: value => { minigameDevLaunch = value; },
   getSettings: () => settings, getState: () => state, getPixi: () => pixi,
   mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements,
-  renderSaveRank, renderWorlds, renderWishes, renderChangelog, renderTeam,
+  renderSaveRank, renderWorlds, renderWishes, renderChangelog,
+  // renderTeam is declared below; defer its lookup until a navigation event invokes it.
+  renderTeam: (...args) => renderTeam(...args),
   renderDeveloperLogs, renderSaveEditor, drawStage, persist, awardSaveRankExp,
   render, animateGemsToWallet, toast
 });

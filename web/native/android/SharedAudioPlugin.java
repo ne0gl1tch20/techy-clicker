@@ -167,7 +167,8 @@ public class SharedAudioPlugin extends Plugin {
     @PluginMethod
     public void writeUserFile(PluginCall call) {
         String fileName = call.getString("fileName");
-        String mimeType = call.getString("mimeType", "application/octet-stream");
+        String mimeType = call.getString("mimeType");
+        if (mimeType == null || mimeType.isEmpty()) mimeType = "application/octet-stream";
         String encoded = call.getString("dataBase64");
         String treeValue = getContext().getSharedPreferences(PREFS, 0).getString("userFilesTreeUri", null);
         if (treeValue == null || treeValue.isEmpty()) {

@@ -349,16 +349,29 @@ function bindSlotActions(persist, reload) {
         const pasted = prompt('Paste the Base64 save text to import into this slot:');
         if (pasted === null) return;
         await importSaveSlot(id, decodeSaveFromBase64(pasted));
-        await renderSaveSlots();
-        alert('Save imported from Base64 text. A backup of the previous slot was kept.');
+        if (id === await getActiveSaveSlotId()) {
+          alert('Save imported from Base64 text. The game will reload to apply it. A backup of the previous slot was kept.');
+          reload();
+        } else {
+          await renderSaveSlots();
+          alert('Save imported from Base64 text. A backup of the previous slot was kept.');
+        }
       }
     } catch(error) { alert(error.message); }
   });
   $('#save-slot-import-file')?.addEventListener('change', async event => {
     const file=event.target.files?.[0], id=event.target.dataset.targetSlot;
     if(!file||!id)return;
-    try { await importSaveSlot(id,await file.text()); await renderSaveSlots(); alert('Save imported. A backup of the previous slot was kept.'); }
-    catch(error){alert('Import failed: '+error.message);}
+    try {
+      await importSaveSlot(id, await file.text());
+      if (id === await getActiveSaveSlotId()) {
+        alert('Save imported. The game will reload to apply it. A backup of the previous slot was kept.');
+        reload();
+      } else {
+        await renderSaveSlots();
+        alert('Save imported. A backup of the previous slot was kept.');
+      }
+    } catch(error) { alert('Import failed: ' + error.message); }
     finally{event.target.value='';}
   });
   $('#save-backup-import-file')?.addEventListener('change', async event => {

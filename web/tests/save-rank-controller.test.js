@@ -37,7 +37,7 @@ function harness(state, persist = async () => {}) {
   }
   const controller = createSaveRankController({
     $, document, getState: () => state, getSettings: () => ({ reducedMotion: true }),
-    format: value => String(value), translate: (value, args) => value.replace('{rank}', args?.rank ?? '').replace('{current}', args?.current ?? '').replace('{target}', args?.target ?? ''),
+    format: value => String(value), translate: (value, args) => value.replace('{rank}', args?.rank ?? '').replace('{current}', args?.current ?? '').replace('{target}', args?.target ?? '').replace('{level}', args?.level ?? '').replace('{count}', args?.count ?? '').replace('{amount}', args?.amount ?? '').replace('{name}', args?.name ?? ''),
     persist
   });
   return { controller, elements };

@@ -146,12 +146,15 @@ test('profile creation defers the daily reward popup until a later game launch',
   assert.match(main, /localStorage\.removeItem\('techy-clicker-suppress-daily-popup-once'\)/);
 });
 
-test('failed first resource downloads remain in the launcher and expose retry', () => {
-  assert.match(bootstrap, /function showError\(error\)[\s\S]*?download-error[\s\S]*?Download interrupted/);
-  assert.match(bootstrap, /error-retry/);
-  assert.match(bootstrap, /\$\('#error-retry'\)\.addEventListener\('click',\s*downloadResources\)/);
-  assert.match(bootstrap, /catch\s*\(error\)\s*\{\s*showError\(error\);\s*\}/);
-  assert.doesNotMatch(bootstrap, /catch\(error\)\{[^}]*location\.href/);
+test('failed bootstrap downloads show a dedicated failure dialog with retry and exit actions', () => {
+  assert.match(bootstrap, /function showFailure\(error, retryAction = 'download'\)/);
+  assert.match(bootstrap, /\$\('#failure-title'\)\.textContent/);
+  assert.match(bootstrap, /\$\('#failure-message'\)\.textContent/);
+  assert.match(bootstrap, /\$\('#failure-dialog'\)\.classList\.remove\('hidden'\)/);
+  assert.match(bootstrap, /\$\('#error-retry'\)\.addEventListener\('click',[\s\S]*?failureRetryAction === 'check'[\s\S]*?prepareDownload\(\)[\s\S]*?downloadResources\(\)/);
+  assert.match(bootstrap, /\$\('#dismiss-failure'\)\.addEventListener\('click',[\s\S]*?Capacitor\.isNativePlatform\(\)[\s\S]*?App\.exitApp\(\)/);
+  assert.match(bootstrap, /catch\s*\(error\)\s*\{\s*showFailure\(error, 'download'\);\s*\}/);
+  assert.match(bootstrap, /showFailure\(error, 'check'\)/);
 });
 
 test('Android APK build uses the bootstrap entrypoint instead of the full game entrypoint', async () => {

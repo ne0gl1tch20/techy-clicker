@@ -112,10 +112,9 @@ const resourceUpdateManager = createResourceUpdateManager({
   isLauncherDebugEnabled, emitLauncherLog
 });
 const {
-  showResourceDownloadProgressDialog, checkBundleUpdate, setupResourceDebugLogs,
-  setStartupStatus, hideStartupCover, showStartupFailure, withStartupTimeout,
-  updateResourceProgress, showResourceUpdateDialog, closeResourceUpdateDialog,
-  setupNativeUpdates, refreshAboutVersions, checkApkUpdate, refreshWebCacheStatus
+  checkBundleUpdate, setupResourceDebugLogs, setStartupStatus, hideStartupCover,
+  showStartupFailure, closeResourceUpdateDialog, setupNativeUpdates,
+  refreshAboutVersions, checkApkUpdate, refreshWebCacheStatus
 } = resourceUpdateManager;
 const profileInteractions = createProfileInteractions({
   $, document, FileReader: window.FileReader, alert: message => window.alert(message),

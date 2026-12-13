@@ -94,3 +94,19 @@ test('signal skip rule omits one marked signal rather than accepting only half t
   const forged={...run,actions:[...run.actions.slice(0,-1),99]};
   assert.equal(validateArcadeCompletion(forged),false);
 });
+
+
+test('Arcade stage progression unlocks only the next stage and caps at twenty',()=>{
+  assert.equal(getUnlockedArcadeStage([]),1);
+  assert.equal(getUnlockedArcadeStage([1]),2);
+  assert.equal(getUnlockedArcadeStage([1,2,2,4]),5);
+  assert.equal(getUnlockedArcadeStage([20,99,-1]),20);
+});
+
+test('Arcade medals reward clean fast runs more highly',()=>{
+  assert.equal(getArcadeMedal(false,0,5),null);
+  assert.equal(getArcadeMedal(true,0,20),'gold');
+  assert.equal(getArcadeMedal(true,1,50),'silver');
+  assert.equal(getArcadeMedal(true,2,15),'bronze');
+  assert.equal(getArcadeMedal(true,0,90),'bronze');
+});

@@ -436,3 +436,143 @@ test('backup APIs reject malformed slot and backup identifiers', async () => {
   await assert.rejects(() => slots.importSaveBackup('slot-1', ''), /backup file with content/);
   await assert.rejects(() => slots.deleteSaveBackup('slot-1', 'not-a-number'), /valid backup ID/);
 });
+
+
+test('normalizeSaveData clamps negative and non-finite points to zero', async () => {
+  const { normalizeSaveData } = await import('../src/database/save-normalization.js');
+  assert.equal(normalizeSaveData(baseSave({ points: -5 })).points, 0);
+  assert.equal(normalizeSaveData(baseSave({ points: Infinity })).points, 0);
+  assert.equal(normalizeSaveData(baseSave({ points: NaN })).points, 0);
+});
+
+test('normalizeSaveData converts invalid and fractional generator counts to safe integers', async () => {
+  const { normalizeSaveData } = await import('../src/database/save-normalization.js');
+  const save = baseSave();
+  save.generatorCounts[0] = 2.9;
+  save.generatorCounts[1] = Infinity;
+  save.generatorCounts[2] = -3;
+  const normalized = normalizeSaveData(save);
+  assert.equal(normalized.generatorCounts[0], 2);
+  assert.equal(normalized.generatorCounts[1], 0);
+  assert.equal(normalized.generatorCounts[2], 0);
+});
+
+test('saveGame rejects negative points without overwriting the last good save', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 321 }), 'slot-1');
+  await assert.rejects(() => saveState.saveGame(baseSave({ points: -1 }), 'slot-1'), /Save data is invalid/);
+  assert.equal((await getSlot()).points, 321);
+});
+
+test('saveGame rejects non-finite points before opening a write transaction', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 123 }), 'slot-1');
+  await assert.rejects(() => saveState.saveGame(baseSave({ points: Infinity }), 'slot-1'), /Save data is invalid/);
+  assert.equal((await getSlot()).points, 123);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('saveGame rejects malformed generator counts and keeps the previous payload', async () => {
+  await fresh();
+  const before = await getSlot();
+  const invalid = baseSave();
+  invalid.generatorCounts[0] = -2;
+  await assert.rejects(() => saveState.saveGame(invalid, 'slot-1'), /Save data is invalid/);
+  assert.deepEqual(await getSlot(), before);
+});
+
+test('saveGame rejects non-object snapshots instead of writing a default save', async () => {
+  await fresh();
+  const before = await getSlot();
+  await assert.rejects(() => saveState.saveGame(null, 'slot-1'), /Save data is invalid/);
+  assert.deepEqual(await getSlot(), before);
+});
+
+test('saveGame persists normalized data while preserving existing slot identity', async () => {
+  const database = await fresh();
+  await database.put('slots', { ...baseSave({ points: 10 }), slotName: 'Primary', createdAt: 123 }, 'slot-1');
+  const next = baseSave({ points: 25, slotName: 'Overwritten', createdAt: 999 });
+  next.generatorCounts[0] = 2.8;
+  await saveState.saveGame(next, 'slot-1');
+  const saved = await getSlot();
+  assert.equal(saved.points, 25);
+  assert.equal(saved.generatorCounts[0], 2);
+  assert.equal(saved.slotName, 'Primary');
+  assert.equal(saved.createdAt, 123);
+  assert.ok(saved.lastSeen > 0);
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-1');
+});
+
+test('loadSave repairs corrupted numeric fields and persists the repaired snapshot', async () => {
+  const database = await fresh();
+  const corrupt = baseSave({ points: -7 });
+  corrupt.generatorCounts[0] = Infinity;
+  corrupt.generatorCounts[1] = -9;
+  await database.put('slots', corrupt, 'slot-1');
+  const loaded = await saveState.loadSave();
+  assert.equal(loaded.points, 0);
+  assert.equal(loaded.generatorCounts[0], 0);
+  assert.equal(loaded.generatorCounts[1], 0);
+  const stored = await getSlot();
+  assert.equal(stored.points, 0);
+  assert.equal(stored.generatorCounts[0], 0);
+});
+
+test('loadSave migrates legacy state into the active slot and removes the old copy', async () => {
+  const database = await fresh();
+  await database.delete('slots', 'slot-1');
+  await database.put('state', baseSave({ points: 808 }), 'current');
+  const loaded = await saveState.loadSave();
+  assert.equal(loaded.points, 808);
+  assert.equal((await getSlot()).points, 808);
+  assert.equal(await database.get('state', 'current'), undefined);
+});
+
+test('loadSave discards stale legacy state after an existing slot is confirmed', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 99 }), 'slot-1');
+  await database.put('state', baseSave({ points: 1 }), 'current');
+  const loaded = await saveState.loadSave();
+  assert.equal(loaded.points, 99);
+  assert.equal(await database.get('state', 'current'), undefined);
+});
+
+test('resetDatabase recovers a legacy-only save into a backup before resetting', async () => {
+  const database = await fresh();
+  await database.delete('slots', 'slot-1');
+  await database.put('state', baseSave({ points: 456 }), 'current');
+  await saveState.resetDatabase();
+  const backups = await slots.listSaveBackups('slot-1');
+  assert.equal(backups.length, 1);
+  assert.equal(backups[0].reason, 'before-reset');
+  assert.equal(backups[0].save.points, 456);
+  assert.equal((await getSlot()).points, DEFAULT_SAVE.points);
+  assert.equal(await database.get('state', 'current'), undefined);
+});
+
+test('resetDatabase preserves slot name and creation timestamp', async () => {
+  const database = await fresh();
+  await database.put('slots', { ...baseSave({ points: 500 }), slotName: 'Keep Name', createdAt: 987 }, 'slot-1');
+  await saveState.resetDatabase();
+  const reset = await getSlot();
+  assert.equal(reset.points, DEFAULT_SAVE.points);
+  assert.equal(reset.slotName, 'Keep Name');
+  assert.equal(reset.createdAt, 987);
+});
+
+test('resetDatabase clears every legacy state entry after saving its recovery backup', async () => {
+  const database = await fresh();
+  await database.put('state', baseSave({ points: 22 }), 'current');
+  await database.put('state', { extra: true }, 'old-cache');
+  await saveState.resetDatabase();
+  assert.equal(await database.count('state'), 0);
+  assert.equal((await slots.listSaveBackups('slot-1'))[0].save.points, DEFAULT_SAVE.points);
+});
+
+test('shared payload validator rejects invalid core save structures', async () => {
+  const { isValidSavePayload } = await import('../src/database/save-normalization.js');
+  assert.equal(isValidSavePayload(null), false);
+  assert.equal(isValidSavePayload({ points: 1, generatorCounts: [] }), true);
+  assert.equal(isValidSavePayload({ points: -1, generatorCounts: [] }), false);
+  assert.equal(isValidSavePayload({ points: 1, generatorCounts: [NaN] }), false);
+});

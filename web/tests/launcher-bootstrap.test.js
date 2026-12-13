@@ -166,35 +166,35 @@ test('main HTML profile is persisted natively and restored before game setup', a
 });
 
 test('delegated gameplay actions install exactly one document click listener', () => {
-  assert.equal((gameplayInteractions.match(/document\\.addEventListener\\('click'/g) || []).length, 1);
-  assert.doesNotMatch(gameplayInteractions, /document\\.addEventListener\\('click',[\\s\\S]*?document\\.addEventListener\\('click'/);
+  assert.equal((gameplayInteractions.match(/document\.addEventListener\('click'/g) || []).length, 1);
+  assert.doesNotMatch(gameplayInteractions, /document\.addEventListener\('click',[\s\S]*?document\.addEventListener\('click'/);
 });
 
 test('native game layout applies the bottom system inset only once', async () => {
   const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
   const bootstrapStyles = await readFile(new URL('../bootstrap/bootstrap.css', import.meta.url), 'utf8');
-  const appRule = styles.match(/#app\\{[^}]*\\}/)?.[0] || '';
-  const navRule = styles.match(/\\.bottom-nav\\{[^}]*\\}/)?.[0] || '';
+  const appRule = styles.match(/#app\{[^}]*\}/)?.[0] || '';
+  const navRule = styles.match(/\.bottom-nav\{[^}]*\}/)?.[0] || '';
   assert.doesNotMatch(appRule, /padding-bottom:[^;}]*safe-area-inset-bottom/);
-  assert.match(navRule, /height:calc\\(68px \\+ env\\(safe-area-inset-bottom/);
-  assert.match(navRule, /padding:[^;]*env\\(safe-area-inset-bottom/);
-  assert.match(bootstrapStyles, /env\\(safe-area-inset-top/);
-  assert.match(bootstrapStyles, /env\\(safe-area-inset-bottom/);
+  assert.match(navRule, /height:calc\(68px \+ env\(safe-area-inset-bottom/);
+  assert.match(navRule, /padding:[^;]*env\(safe-area-inset-bottom/);
+  assert.match(bootstrapStyles, /env\(safe-area-inset-top/);
+  assert.match(bootstrapStyles, /env\(safe-area-inset-bottom/);
 });
 
 test('game startup exposes the actual local engine error and a retry action', () => {
-  assert.match(main, /function showStartupFailure\\(error\\)/);
+  assert.match(main, /function showStartupFailure\(error\)/);
   assert.match(main, /startup-error-detail/);
   assert.match(main, /startup-retry/);
-  assert.match(main, /boot\\(\\)\\.catch\\(showStartupFailure\\)/);
+  assert.match(main, /boot\(\)\.catch\(showStartupFailure\)/);
 });
 
 test('settings controls are delegated to the dedicated settings interactions module', () => {
-  assert.match(main, /setupSettingsInteractions\\(/);
-  assert.match(settingsInteractions, /languageSelect\\.addEventListener\\('change'/);
+  assert.match(main, /setupSettingsInteractions\(/);
+  assert.match(settingsInteractions, /languageSelect\.addEventListener\('change'/);
   assert.match(settingsInteractions, /data-reduced-motion|reduced-motion/);
   assert.match(settingsInteractions, /delete-game-resources/);
-  assert.match(settingsInteractions, /getPixi\\(\\)\\?\\.ticker/);
+  assert.match(settingsInteractions, /getPixi\(\)\?\.ticker/);
 });
 
 test('core game controls initialize before optional services and graphics', () => {

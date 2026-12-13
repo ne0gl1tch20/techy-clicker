@@ -321,3 +321,118 @@ test('closeDatabase releases the connection and reopening preserves saved data',
   assert.equal(reopened.version, 6);
   assert.equal((await reopened.get('slots', 'slot-1')).points, 654);
 });
+
+
+test('exportSaveBackup emits a versioned portable backup envelope', async () => {
+  await fresh();
+  const backupId = await addBackup('slot-1', baseSave({ points: 777 }), 1234, 'manual');
+  const envelope = JSON.parse(await slots.exportSaveBackup('slot-1', backupId));
+  assert.equal(envelope.format, 'techy-clicker-backup');
+  assert.equal(envelope.schemaVersion, 1);
+  assert.equal(envelope.backup.reason, 'manual');
+  assert.equal(envelope.backup.createdAt, 1234);
+  assert.equal(envelope.backup.save.points, 777);
+});
+
+test('exportSaveBackup rejects missing and cross-slot backup IDs', async () => {
+  await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  const backupId = await addBackup('slot-2', baseSave({ points: 20 }), 10);
+  await assert.rejects(() => slots.exportSaveBackup('slot-1', backupId), /missing, damaged or belongs/);
+  await assert.rejects(() => slots.exportSaveBackup('slot-1', 9999), /missing, damaged or belongs/);
+});
+
+test('importSaveBackup adds a recovery copy without replacing live slot progress', async () => {
+  await fresh();
+  const database = await db();
+  await database.put('slots', baseSave({ points: 100 }), 'slot-1');
+  const sourceId = await addBackup('slot-1', baseSave({ points: 45 }), 456, 'manual');
+  const envelope = await slots.exportSaveBackup('slot-1', sourceId);
+  const importedId = await slots.importSaveBackup('slot-1', envelope);
+  assert.equal((await getSlot()).points, 100);
+  const imported = await database.get('backups', importedId);
+  assert.equal(imported.slotId, 'slot-1');
+  assert.equal(imported.reason, 'imported');
+  assert.equal(imported.sourceReason, 'manual');
+  assert.equal(imported.sourceCreatedAt, 456);
+  assert.equal(imported.save.points, 45);
+});
+
+test('importSaveBackup rejects invalid JSON and unknown file formats', async () => {
+  await fresh();
+  await assert.rejects(() => slots.importSaveBackup('slot-1', '{broken'), /valid JSON/);
+  await assert.rejects(() => slots.importSaveBackup('slot-1', JSON.stringify({ format: 'other' })), /not a Techy Clicker backup/);
+  assert.equal(await (await db()).count('backups'), 0);
+});
+
+test('importSaveBackup rejects unsupported backup schema versions', async () => {
+  await fresh();
+  await assert.rejects(() => slots.importSaveBackup('slot-1', JSON.stringify({
+    format: 'techy-clicker-backup',
+    schemaVersion: 99,
+    backup: { save: baseSave() }
+  })), /unsupported format version/);
+  assert.equal(await (await db()).count('backups'), 0);
+});
+
+test('importSaveBackup rejects malformed and negative backup payloads', async () => {
+  await fresh();
+  await assert.rejects(() => slots.importSaveBackup('slot-1', JSON.stringify({
+    format: 'techy-clicker-backup',
+    schemaVersion: 1,
+    backup: { save: { points: -1, generatorCounts: [0] } }
+  })), /valid save backup/);
+  assert.equal(await (await db()).count('backups'), 0);
+});
+
+test('deleteSaveBackup removes only the selected backup from its owning slot', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  const first = await addBackup('slot-1', baseSave(), 10);
+  const second = await addBackup('slot-2', baseSave(), 20);
+  await slots.deleteSaveBackup('slot-2', second);
+  assert.equal(await database.get('backups', second), undefined);
+  assert.ok(await database.get('backups', first));
+});
+
+test('deleteSaveBackup rejects cross-slot and missing IDs without deleting records', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  const backupId = await addBackup('slot-2', baseSave(), 10);
+  await assert.rejects(() => slots.deleteSaveBackup('slot-1', backupId), /does not exist in the selected save slot/);
+  assert.ok(await database.get('backups', backupId));
+  await assert.rejects(() => slots.deleteSaveBackup('slot-1', 9999), /does not exist in the selected save slot/);
+});
+
+test('importSaveBackup applies the same twenty-entry retention limit', async () => {
+  await fresh();
+  for (let i = 0; i < 20; i++) await addBackup('slot-1', baseSave({ points: i }), i);
+  const source = JSON.stringify({
+    format: 'techy-clicker-backup',
+    schemaVersion: 1,
+    backup: { reason: 'manual', createdAt: 50, save: baseSave({ points: 999 }) }
+  });
+  await slots.importSaveBackup('slot-1', source);
+  assert.equal((await slots.listSaveBackups('slot-1')).length, 20);
+  assert.equal((await slots.listSaveBackups('slot-1'))[0].save.points, 999);
+});
+
+test('an imported backup can be restored through the normal recovery transaction', async () => {
+  await fresh();
+  const source = JSON.stringify({
+    format: 'techy-clicker-backup',
+    schemaVersion: 1,
+    backup: { reason: 'manual', createdAt: 50, save: baseSave({ points: 321 }) }
+  });
+  const backupId = await slots.importSaveBackup('slot-1', source);
+  await slots.restoreSaveBackup('slot-1', backupId);
+  assert.equal((await getSlot()).points, 321);
+  assert.ok((await slots.listSaveBackups('slot-1')).some(item => item.reason === 'before-restore'));
+});
+
+test('backup APIs reject malformed slot and backup identifiers', async () => {
+  await fresh();
+  await assert.rejects(() => slots.exportSaveBackup('', 1), /valid save slot ID/);
+  await assert.rejects(() => slots.importSaveBackup('slot-1', ''), /backup file with content/);
+  await assert.rejects(() => slots.deleteSaveBackup('slot-1', 'not-a-number'), /valid backup ID/);
+});

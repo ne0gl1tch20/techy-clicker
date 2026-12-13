@@ -14,9 +14,9 @@ export const DEFAULT_NOTIFICATION_PREFERENCES = Object.freeze({
 export function normalizeNotificationState(value) {
   if (!Array.isArray(value)) return [];
   return value.slice(-MAX_NOTIFICATIONS)
-    .filter(item => item && typeof item === 'object' && !Array.isArray(item) && typeof item.id === 'string' && item.id.length > 0)
+    .filter(item => item && typeof item === 'object' && !Array.isArray(item) && typeof item.id === 'string' && item.id.length > 0 && !item.id.split('').some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127))
     .map(item => {
-      const safeTimestamp = value => Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
+      const safeTimestamp = value => value === null || value === undefined || value === '' ? null : Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
       const safeReward = value => Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= Number.MAX_SAFE_INTEGER ? Math.floor(Number(value)) : 0;
       const actionPage = ['home', 'shop', 'team', 'more', 'events', 'minigames', 'achievements', 'wishes'].includes(item.action?.page)
         ? item.action.page : null;

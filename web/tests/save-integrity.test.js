@@ -235,7 +235,8 @@ test('save payload validation rejects negative points and invalid generator coun
   assert.ok(normalization.includes('typeof save.points === \'number\''));
   assert.ok(normalization.includes('save.points >= 0'));
   assert.ok(normalization.includes('save.generatorCounts.every'));
-  assert.ok(normalization.includes('Number(value) >= 0'));
+  assert.ok(normalization.includes('Number.isFinite(value) && value >= 0'));
+  assert.ok(normalization.includes('value <= Number.MAX_SAFE_INTEGER'));
   assert.ok(normalization.includes('Number.isFinite(points) && points >= 0 ? points : 0'));
 });
 
@@ -369,6 +370,21 @@ test('manual backup creation is available from each slot and uses the active slo
   const render = managerSource.slice(managerSource.indexOf('async function renderSaveSlots'), managerSource.indexOf('function bindSlotActions'));
   const bind = managerSource.slice(managerSource.indexOf('function bindSlotActions'), managerSource.indexOf('export async function setupExtraManagers'));
   assert.ok(render.includes('data-slot-backup-create='));
+  assert.ok(render.includes('CREATE BACKUP'));
   assert.ok(bind.includes("await createSaveBackup(id, 'manual')"));
   assert.ok(bind.includes('await persistRequired()'));
+  assert.ok(bind.includes("await createSaveBackup(id, 'manual')"));
+});
+
+
+test('session startup never overwrites the current migrated save schema version', async () => {
+  const session = await readFile(new URL('../src/core/game-session.js', import.meta.url), 'utf8');
+  assert.ok(!session.includes('state.version = 5'));
+});
+
+test('critical save actions require a successful persist before destructive actions', () => {
+  assert.ok(main.includes('return true;'));
+  assert.ok(main.includes('return false;'));
+  assert.ok(managerSource.includes('await persistRequired(); await deleteAllSaveSlots()'));
+  assert.ok(managerSource.includes('if (id === await getActiveSaveSlotId()) await persistRequired();'));
 });

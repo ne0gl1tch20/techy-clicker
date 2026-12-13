@@ -5,9 +5,10 @@ import { createSaveRankController } from '../src/ui/save-rank-controller.js';
 function makeElement() {
   const classes = new Set();
   const listeners = {};
+  const attributes = {};
   return {
     textContent: '', innerHTML: '', style: {}, disabled: false, offsetWidth: 1,
-    attributes: {},
+    attributes,
     classList: {
       add: value => classes.add(value),
       remove: value => classes.delete(value),
@@ -16,7 +17,7 @@ function makeElement() {
     },
     addEventListener: (name, callback) => { listeners[name] = callback; },
     dispatch: async name => listeners[name]?.(),
-    setAttribute: (name, value) => { this.attributes[name] = value; },
+    setAttribute: (name, value) => { attributes[name] = value; },
     querySelector: () => makeElement()
   };
 }

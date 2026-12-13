@@ -1,7 +1,7 @@
 // Owns preference form initialization and settings change handlers.
 export function setupSettingsInteractions({
   $, document, settings, getLanguages, t, setLanguage, saveSettings,
-  setupProfileEditor, deleteDownloadedResources, setTapPulse,
+  setupProfileEditor, setupResourceStorage, setTapPulse,
   getCoreVisual, getPixi, renderLive, drawStage, playSoundTest
 }) {
   setupProfileEditor();
@@ -26,7 +26,7 @@ export function setupSettingsInteractions({
     $('#sound-test-prev')?.addEventListener('click', () => { soundTestCode = updateSoundTestValue(soundTestCode - 1); });
     $('#sound-test-next')?.addEventListener('click', () => { soundTestCode = updateSoundTestValue(soundTestCode + 1); });
     $('#sound-test-play')?.addEventListener('click', () => playSoundTest?.(soundTestCode));
-    $('#delete-game-resources')?.addEventListener('click', deleteDownloadedResources);
+    setupResourceStorage?.();
     document.documentElement.classList.toggle('amoled-mode', !!settings.amoled);
     for(const [key,id] of [['reducedMotion','reduced-motion'],['particles','particles'],['haptics','haptics'],['compact','compact'],['amoled','amoled']]){
       const input=$('#'+id);input.checked=!!settings[key];

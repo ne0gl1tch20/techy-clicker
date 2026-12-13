@@ -2682,3 +2682,192 @@ test('backup ID validation rejects decimal strings that round to safe integers',
     await assert.rejects(() => slots.exportSaveBackup('slot-1', id), /valid backup ID/);
   }
 });
+
+
+test('loadSaveSession falls back from a future active slot to an existing compatible slot', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 9999, saveRevision: 12 });
+  await database.put('slots', future, 'slot-1');
+  await slots.createSaveSlot('Compatible', 'slot-2');
+  await database.put('slots', baseSave({ points: 222 }), 'slot-2');
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.slotId, 'slot-2');
+  assert.equal(loaded.unsupportedSlotId, 'slot-1');
+  assert.equal(loaded.save.points, 222);
+  assert.deepEqual(await database.get('slots', 'slot-1'), future);
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-2');
+});
+
+test('loadSaveSession selects the first compatible slot and skips other future slots', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ version: 999, points: 1000 }), 'slot-1');
+  await slots.createSaveSlot('Future', 'slot-2');
+  await slots.createSaveSlot('Compatible', 'slot-3');
+  await database.put('slots', baseSave({ version: 999, points: 2000 }), 'slot-2');
+  await database.put('slots', baseSave({ points: 3000 }), 'slot-3');
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.slotId, 'slot-3');
+  assert.equal(loaded.unsupportedSlotId, 'slot-1');
+  assert.equal(loaded.save.points, 3000);
+});
+
+test('loadSaveSession creates a fresh slot from supported legacy state when no compatible slot exists', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 9999, saveRevision: 5 });
+  const legacy = baseSave({ version: 9, points: 444, saveRevision: 99 });
+  await database.put('slots', future, 'slot-1');
+  await database.put('state', legacy, 'current');
+  const loaded = await saveState.loadSaveSession();
+  assert.notEqual(loaded.slotId, 'slot-1');
+  assert.match(loaded.slotId, /^slot-/);
+  assert.equal(loaded.unsupportedSlotId, 'slot-1');
+  assert.equal(loaded.save.points, 444);
+  assert.equal(loaded.save.saveRevision, 0);
+  assert.deepEqual(await database.get('slots', 'slot-1'), future);
+  assert.equal(await database.get('slots', loaded.slotId).then(Boolean), true);
+  assert.equal(await database.get('state', 'current'), undefined);
+  assert.equal(await database.get('appMeta', 'activeSlotId'), loaded.slotId);
+});
+
+test('legacy migration into a fresh slot still writes when its schema is already current', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ version: 999, points: 9999 }), 'slot-1');
+  const legacy = baseSave({ version: CURRENT_SAVE_VERSION, points: 555, saveRevision: 0 });
+  await database.put('state', legacy, 'current');
+  const loaded = await saveState.loadSaveSession();
+  assert.notEqual(loaded.slotId, 'slot-1');
+  assert.equal((await database.get('slots', loaded.slotId)).points, 555);
+});
+
+test('loadSaveSession preserves a future legacy-state record when it opens another compatible slot', async () => {
+  const database = await fresh();
+  const futureLegacy = baseSave({ version: 999, points: 8888 });
+  await database.put('slots', baseSave({ version: 999, points: 9999 }), 'slot-1');
+  await slots.createSaveSlot('Compatible', 'slot-2');
+  await database.put('state', futureLegacy, 'current');
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.slotId, 'slot-2');
+  assert.deepEqual(await database.get('state', 'current'), futureLegacy);
+});
+
+test('loadSaveSession refuses two future-version save sources without deleting either', async () => {
+  const database = await fresh();
+  const futureSlot = baseSave({ version: 999, points: 9999 });
+  const futureLegacy = baseSave({ version: 1000, points: 8888 });
+  await database.put('slots', futureSlot, 'slot-1');
+  await database.put('state', futureLegacy, 'current');
+  await assert.rejects(() => saveState.loadSaveSession(), /newer or unsupported version/);
+  assert.deepEqual(await database.get('slots', 'slot-1'), futureSlot);
+  assert.deepEqual(await database.get('state', 'current'), futureLegacy);
+});
+
+test('loadSaveSession refuses a future active slot when no compatible slot or legacy save exists', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 9999 });
+  await database.put('slots', future, 'slot-1');
+  await assert.rejects(() => saveState.loadSaveSession(), /newer or unsupported version/);
+  assert.deepEqual(await database.get('slots', 'slot-1'), future);
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-1');
+});
+
+test('future active slot fallback does not modify the compatible save before migration', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 9999 });
+  const compatible = baseSave({ version: 8, points: 333, saveRevision: 4 });
+  await database.put('slots', future, 'slot-1');
+  await slots.createSaveSlot('Compatible', 'slot-2');
+  await database.put('slots', compatible, 'slot-2');
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.slotId, 'slot-2');
+  assert.equal(loaded.save.saveRevision, 5);
+  assert.deepEqual(await database.get('slots', 'slot-1'), future);
+  assert.equal((await database.get('slots', 'slot-2')).points, 333);
+});
+
+test('future active slot fallback preserves the future legacy record while keeping compatible progress', async () => {
+  const database = await fresh();
+  const futureLegacy = baseSave({ version: 999, points: 7777 });
+  await database.put('slots', baseSave({ version: 999, points: 9999 }), 'slot-1');
+  await slots.createSaveSlot('Compatible', 'slot-2');
+  await database.put('slots', baseSave({ points: 222 }), 'slot-2');
+  await database.put('state', futureLegacy, 'current');
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.save.points, 222);
+  assert.deepEqual(await database.get('state', 'current'), futureLegacy);
+});
+
+test('future active slot fallback rolls back pointer changes if new-slot creation fails', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 9999 });
+  const legacy = baseSave({ version: 9, points: 444 });
+  await database.put('slots', future, 'slot-1');
+  await database.put('state', legacy, 'current');
+  await assert.rejects(() => withStoreMethodFailure('slots', 'put', () => saveState.loadSaveSession()), /Injected IndexedDB write failure/);
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-1');
+  assert.deepEqual(await database.get('slots', 'slot-1'), future);
+  assert.deepEqual(await database.get('state', 'current'), legacy);
+  assert.equal((await database.getAllKeys('slots')).length, 1);
+});
+
+test('future active slot fallback rolls back pointer changes if metadata write fails', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 9999 });
+  const legacy = baseSave({ version: 9, points: 444 });
+  await database.put('slots', future, 'slot-1');
+  await database.put('state', legacy, 'current');
+  await assert.rejects(() => withStoreMethodFailure('appMeta', 'put', () => saveState.loadSaveSession()), /Injected IndexedDB write failure/);
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-1');
+  assert.deepEqual(await database.get('slots', 'slot-1'), future);
+  assert.deepEqual(await database.get('state', 'current'), legacy);
+});
+
+test('loadSaveSession reports no unsupported slot when the active save is compatible', async () => {
+  await fresh();
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.slotId, 'slot-1');
+  assert.equal(loaded.unsupportedSlotId, null);
+});
+
+test('loadSaveSession repairs a malformed pointer before selecting a future slot fallback', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ version: 999, points: 9999 }), 'slot-1');
+  await slots.createSaveSlot('Compatible', 'slot-2');
+  await database.put('appMeta', ' slot-missing ', 'activeSlotId');
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.slotId, 'slot-2');
+  assert.equal(loaded.unsupportedSlotId, 'slot-1');
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-2');
+});
+
+test('loadSaveSession keeps a future slot visible after opening a compatible fallback', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ version: 999, points: 9999 }), 'slot-1');
+  await slots.createSaveSlot('Compatible', 'slot-2');
+  await saveState.loadSaveSession();
+  const listed = await slots.listSaveSlots({ createDefault: false });
+  assert.equal(listed.find(item => item.id === 'slot-1').supported, false);
+  assert.equal(listed.find(item => item.id === 'slot-2').active, true);
+});
+
+test('fresh-slot recovery can immediately autosave to the generated compatible slot', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ version: 999, points: 9999 }), 'slot-1');
+  await database.put('state', baseSave({ version: 9, points: 444 }), 'current');
+  const loaded = await saveState.loadSaveSession();
+  const revision = await saveState.saveGame({ ...loaded.save, points: 500 }, loaded.slotId);
+  assert.equal(revision, 1);
+  assert.equal((await database.get('slots', loaded.slotId)).points, 500);
+  assert.deepEqual((await database.get('slots', 'slot-1')).version, 999);
+});
+
+test('fresh-slot recovery retains the unsupported slot name and payload without normalization', async () => {
+  const database = await fresh();
+  const future = { ...baseSave({ version: 999, points: 9999 }), slotName: 'Future Slot', extraFutureField: { keep: true } };
+  await database.put('slots', future, 'slot-1');
+  await database.put('state', baseSave({ version: 9, points: 444 }), 'current');
+  const loaded = await saveState.loadSaveSession();
+  const preserved = await database.get('slots', 'slot-1');
+  assert.equal(loaded.unsupportedSlotId, 'slot-1');
+  assert.deepEqual(preserved, future);
+  assert.deepEqual(preserved.extraFutureField, { keep: true });
+});

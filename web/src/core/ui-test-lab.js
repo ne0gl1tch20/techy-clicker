@@ -1,23 +1,20 @@
-// Isolated visual previews for the first-launch and setup UI. Never submits or persists a profile.
+// Isolated first-launch preview popup. It never creates a profile or touches save data.
 export function createUiTestLab({ document = globalThis.document, onClose = () => {} } = {}) {
   const overlay = document.createElement('div');
-  overlay.className = 'animation-lab-backdrop ui-test-backdrop';
+  overlay.className = 'ui-test-preview-backdrop';
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
-  overlay.setAttribute('aria-label', 'UI test catalogue');
+  overlay.setAttribute('aria-label', 'First-launch setup preview');
   overlay.innerHTML = `
-    <section class="animation-lab ui-test-lab">
-      <header><div><span class="kicker">ISOLATED UI PREVIEW</span><h2>UI test catalogue</h2><p>Preview setup screens without changing your profile or save slots.</p></div><button type="button" class="text-button" data-ui-close>CLOSE</button></header>
-      <div class="animation-lab-list ui-test-menu">
-        <button type="button" class="animation-lab-item is-selected" data-ui-open="launcher"><strong>First-time setup</strong><small>Profile · save slot · ready to play</small></button>
-      </div>
-      <div class="ui-test-stage" data-ui-stage><p class="about-description">Choose a UI preview to open it here.</p></div>
+    <section class="ui-test-preview-dialog">
+      <header class="ui-test-preview-header"><div><span class="kicker">ISOLATED PREVIEW</span><h2>First-launch setup</h2></div><button type="button" class="text-button" data-ui-close>CLOSE</button></header>
+      <div class="ui-test-preview-content" data-ui-preview-content></div>
     </section>`;
-  const stage = overlay.querySelector('[data-ui-stage]');
+  const content = overlay.querySelector('[data-ui-preview-content]');
   const source = document.querySelector('#first-launch .launcher-card');
   if (source) {
     const card = source.cloneNode(true);
-    card.classList.add('ui-test-launcher-card');
+    card.classList.add('ui-test-preview-card');
     card.querySelectorAll('[id]').forEach(node => { node.id = 'ui-preview-' + node.id; });
     card.querySelectorAll('input').forEach(input => { input.value = input.type === 'text' ? 'Preview Player' : input.value; });
     card.querySelector('#ui-preview-launcher-display-name')?.setAttribute('value', 'Preview Player');
@@ -25,7 +22,7 @@ export function createUiTestLab({ document = globalThis.document, onClose = () =
     if (resource) resource.textContent = 'UI PREVIEW · NO DOWNLOAD OR SAVE REQUIRED';
     const account = card.querySelector('#ui-preview-launcher-account-id');
     if (account) account.textContent = 'TC-PREVIEW-0000';
-    stage.replaceChildren(card);
+    content.replaceChildren(card);
     const steps = [...card.querySelectorAll('[data-launcher-step]')];
     const showStep = number => {
       steps.forEach(item => item.classList.toggle('hidden', Number(item.dataset.launcherStep) !== number));
@@ -67,12 +64,11 @@ export function createUiTestLab({ document = globalThis.document, onClose = () =
     });
     showStep(1);
   } else {
-    stage.innerHTML = '<p class="about-description">The first-launch template is unavailable in this build.</p>';
+    content.innerHTML = '<p class="about-description">The first-launch template is unavailable in this build.</p>';
   }
   const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey); onClose(); };
   const onKey = event => { if (event.key === 'Escape') close(); };
   overlay.querySelector('[data-ui-close]').addEventListener('click', close);
-  overlay.querySelector('[data-ui-open="launcher"]').addEventListener('click', () => source && stage.scrollIntoView?.({ block: 'start' }));
   overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
   document.addEventListener('keydown', onKey);
   return overlay;

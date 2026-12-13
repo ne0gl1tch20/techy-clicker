@@ -698,3 +698,32 @@ test('save and backup import handlers clear file inputs after failed size checks
 test('save import byte validation rejects multibyte payloads beyond the cap', () => {
   assert.ok(slots.includes('new TextEncoder().encode(json).byteLength > MAX_SAVE_IMPORT_BYTES'));
 });
+
+
+test('live autosave validation includes the supported schema-version guard', () => {
+  assert.ok(normalization.includes('isValidSavePayload(save) && isSupportedSavePayloadVersion(save)'));
+  assert.ok(normalization.includes('save.generatorCounts.every(value => Number.isSafeInteger(value))'));
+  assert.ok(saveState.includes('if (!isValidLiveSaveState(state))'));
+});
+
+test('slot IDs reject whitespace padding and control characters', () => {
+  const validator = slots.slice(slots.indexOf('function validateSlotId'), slots.indexOf('function normalizeSlotName'));
+  assert.ok(validator.includes("id !== id.trim()"));
+  assert.ok(validator.includes('/[\\u0000-\\u001f\\u007f]/.test(id)'));
+  assert.ok(validator.includes('id.length > 128'));
+});
+
+test('slot display names strip control characters and normalize whitespace', () => {
+  const normalizer = slots.slice(slots.indexOf('function normalizeSlotName'), slots.indexOf('function validateBackupId'));
+  assert.ok(normalizer.includes("replace(/[\\u0000-\\u001f\\u007f]/g, ' ')"));
+  assert.ok(normalizer.includes('replace(/\\s+/g, \' \')'));
+  assert.ok(normalizer.includes('slice(0, MAX_SLOT_NAME_LENGTH)'));
+});
+
+test('portable save export checksums the exact normalized snapshot once', () => {
+  const exported = slots.slice(slots.indexOf('export async function exportSaveSlot'), slots.indexOf('export async function importSaveSlot'));
+  assert.ok(exported.includes('const snapshot = normalizeSaveData(save)'));
+  assert.ok(exported.includes('save: snapshot'));
+  assert.ok(exported.includes('checksum: checksumSaveData(snapshot)'));
+  assert.equal((exported.match(/normalizeSaveData\(save\)/g) || []).length, 1);
+});

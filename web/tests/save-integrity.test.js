@@ -187,7 +187,9 @@ test('slot deletion aborts without touching slot or backup records when active-s
 
 test('slot IDs are validated before database operations', () => {
   assert.ok(slots.includes('function validateSlotId(id)'));
-  assert.ok(slots.includes("typeof id !== 'string' || !id.trim() || id.length > 128"));
+  assert.ok(slots.includes("typeof id !== 'string' || !id || id.length > 128"));
+  assert.ok(slots.includes('id !== id.trim()'));
+  assert.ok(slots.includes('/[\\\\u0000-\\\\u001f\\\\u007f]/.test(id)'));
   for (const name of ['createSaveSlot', 'renameSaveSlot', 'setActiveSaveSlot', 'duplicateSaveSlot', 'deleteSaveSlot', 'exportSaveSlot', 'importSaveSlot']) {
     const start = slots.indexOf('export async function ' + name);
     assert.ok(start >= 0, name + ' exists');
@@ -198,7 +200,9 @@ test('slot IDs are validated before database operations', () => {
 test('slot names are trimmed and bounded to the UI metadata limit', () => {
   assert.ok(slots.includes('const MAX_SLOT_NAME_LENGTH = 32'));
   assert.ok(slots.includes('function normalizeSlotName(name'));
-  assert.ok(slots.includes('.trim().slice(0, MAX_SLOT_NAME_LENGTH)'));
+  assert.ok(slots.includes("replace(/[\\\\u0000-\\\\u001f\\\\u007f]/g, ' ')"));
+  assert.ok(slots.includes('replace(/\\\\s+/g, \' \')'));
+  assert.ok(slots.includes('clean(name).slice(0, MAX_SLOT_NAME_LENGTH)'));
 });
 
 test('renaming a missing slot aborts and settles its transaction before throwing', () => {

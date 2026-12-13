@@ -3,16 +3,17 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+const developerTools = await readFile(new URL('../src/core/developer-tools.js', import.meta.url), 'utf8');
 const uiLab = await readFile(new URL('../src/core/ui-test-lab.js', import.meta.url), 'utf8');
 const fileExplorer = await readFile(new URL('../src/core/dev-file-explorer.js', import.meta.url), 'utf8');
 const animationLab = await readFile(new URL('../src/core/animation-lab.js', import.meta.url), 'utf8');
 const minigames = await readFile(new URL('../src/core/minigames.js', import.meta.url), 'utf8');
 
 test('testui opens the unified animation and experience test lab', () => {
-  assert.match(main, /name === 'testui'/);
-  assert.match(main, /createAnimationLab\(/);
-  assert.match(main, /createUiTestLab\(\)/);
-  assert.doesNotMatch(main, /name === 'testanimation'/);
+  assert.match(developerTools, /name === 'testui'/);
+  assert.match(developerTools, /createAnimationLab\(/);
+  assert.match(developerTools, /createUiTestLab\(\)/);
+  assert.doesNotMatch(developerTools, /name === 'testanimation'/);
   assert.match(animationLab, /data-lab-launch="wish"/);
   assert.match(animationLab, /data-lab-launch="arcade"/);
   assert.match(animationLab, /data-lab-launch="setup"/);

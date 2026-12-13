@@ -113,3 +113,63 @@ test('backup panel has responsive row layout and distinct restore controls', () 
   assert.ok(styles.includes('.save-backup-row button{'));
   assert.ok(styles.includes('.save-backup-empty{'));
 });
+
+
+test('save manager imports backup export, import and delete APIs', () => {
+  assert.ok(manager.includes('exportSaveBackup, importSaveBackup, deleteSaveBackup'));
+});
+
+test('backup rows expose restore, export and delete actions', () => {
+  const render = manager.slice(manager.indexOf('async function renderSaveSlots'), manager.indexOf('function bindSlotActions'));
+  assert.ok(render.includes('data-backup-restore='));
+  assert.ok(render.includes('data-backup-export='));
+  assert.ok(render.includes('data-backup-delete='));
+});
+
+test('each save slot exposes a dedicated backup import action', () => {
+  const render = manager.slice(manager.indexOf('async function renderSaveSlots'), manager.indexOf('function bindSlotActions'));
+  assert.ok(render.includes('data-slot-backup-import='));
+  assert.ok(render.includes("t('IMPORT BACKUP')"));
+});
+
+test('backup export downloads a portable backup envelope for the selected slot', () => {
+  const bind = manager.slice(manager.indexOf('function bindSlotActions'), manager.indexOf('export async function setupExtraManagers'));
+  assert.ok(bind.includes('await exportSaveBackup(slotId, backupId)'));
+  assert.ok(bind.includes("'-backup-' + backupId + '.json'"));
+});
+
+test('backup deletion requires confirmation and refreshes the backup list', () => {
+  const bind = manager.slice(manager.indexOf('function bindSlotActions'), manager.indexOf('export async function setupExtraManagers'));
+  assert.ok(bind.includes("if (!confirm(t('Delete this backup permanently?'))) return"));
+  assert.ok(bind.includes('await deleteSaveBackup(slotId, backupId)'));
+  assert.ok(bind.includes('await renderSaveSlots()'));
+});
+
+test('backup import picker is scoped to the selected save slot', () => {
+  const bind = manager.slice(manager.indexOf('function bindSlotActions'), manager.indexOf('export async function setupExtraManagers'));
+  assert.ok(bind.includes("const input = $('#save-backup-import-file')"));
+  assert.ok(bind.includes('input.dataset.targetSlot = id'));
+  assert.ok(bind.includes('input.click()'));
+});
+
+test('backup import file listener stores a recovery copy without replacing the save', () => {
+  const bind = manager.slice(manager.indexOf('function bindSlotActions'), manager.indexOf('export async function setupExtraManagers'));
+  assert.ok(bind.includes('await importSaveBackup(slotId, await file.text())'));
+  assert.ok(bind.includes('Backup imported. It is available in this slot'));
+});
+
+test('backup import picker resets its value and target after completion', () => {
+  const bind = manager.slice(manager.indexOf('function bindSlotActions'), manager.indexOf('export async function setupExtraManagers'));
+  assert.ok(bind.includes("event.target.value = ''"));
+  assert.ok(bind.includes('delete event.target.dataset.targetSlot'));
+});
+
+test('backup import input accepts JSON files and stays hidden until requested', async () => {
+  const html = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('id="save-backup-import-file" type="file" accept=".json,application/json" hidden'));
+});
+
+test('backup action controls use a responsive grouped layout', () => {
+  assert.ok(styles.includes('.save-backup-actions{display:flex'));
+  assert.ok(styles.includes('.save-backup-row button[data-backup-delete]'));
+});

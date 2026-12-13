@@ -1,8 +1,8 @@
-// Owns screen routing and Android back-stack integration. Game state remains in the main controller.
+// Owns screen routing and Android back-stack integration. Game getState() remains in the main controller.
 export function createNavigationController({
   $, Capacitor, App, history, location, window, document, requestAnimationFrame,
   getCurrentPage, setCurrentPage, getBackNavigationReady, setBackNavigationReady,
-  getMinigameDevLaunch, setMinigameDevLaunch, getSettings, getState,
+  getMinigameDevLaunch, setMinigameDevLaunch, getSettings, getState, getPixi,
   mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements,
   renderSaveRank, renderWorlds, renderWishes, renderChangelog, renderTeam,
   renderDeveloperLogs, renderSaveEditor, drawStage, persist, awardSaveRankExp,
@@ -13,7 +13,7 @@ export function createNavigationController({
     const { fromHistory = false, replaceHistory = false } = options;
   if (next === getCurrentPage() && !replaceHistory) return;
   if (!fromHistory && getBackNavigationReady()) {
-    const pageState = { ...(history.state || {}), techyClickerPage: next };
+    const pageState = { ...(history.getState() || {}), techyClickerPage: next };
     if (replaceHistory) history.replaceState(pageState, '', location.href);
     else history.pushState(pageState, '', location.href);
   }
@@ -21,14 +21,14 @@ export function createNavigationController({
   if (next === 'minigames') {
     minigamesController?.destroy();
     minigamesController = mountMinigames($('#minigames-root'), {
-      reducedMotion: !!settings.reducedMotion,
+      reducedMotion: !!getSettings().reducedMotion,
       testMode: Boolean(getMinigameDevLaunch()),
       testLaunch: getMinigameDevLaunch(),
-      records: state.minigameRecords || {},
+      records: getState().minigameRecords || {},
       onResult: details => {
         if (details.testMode) return;
-        state.minigameRecords = state.minigameRecords && typeof state.minigameRecords === 'object' ? state.minigameRecords : {};
-        const record = state.minigameRecords[details.game] || { bestScore: 0, runs: 0, completedStages: [], medals: {} };
+        getState().minigameRecords = getState().minigameRecords && typeof getState().minigameRecords === 'object' ? getState().minigameRecords : {};
+        const record = getState().minigameRecords[details.game] || { bestScore: 0, runs: 0, completedStages: [], medals: {} };
         record.runs = Math.max(0, Number(record.runs) || 0) + 1;
         record.bestScore = Math.max(Number(record.bestScore) || 0, Number(details.score) || 0);
         record.completedStages = Array.isArray(record.completedStages) ? record.completedStages : [];
@@ -37,12 +37,12 @@ export function createNavigationController({
         const medalRank = { bronze: 1, silver: 2, gold: 3 };
         if (details.successful && details.medal && medalRank[details.medal] > (medalRank[record.medals[details.stage]]||0)) record.medals[details.stage] = details.medal;
         record.completedStages.sort((a,b)=>a-b);
-        state.minigameRecords[details.game] = record;
+        getState().minigameRecords[details.game] = record;
         persist();
       },
       onReward: (amount, details) => {
-        state.gems = Math.max(0, Math.floor(Number(state.gems) || 0)) + amount;
-        const rankAward = awardSaveRankExp(state, 'minigame', { amount: 3 });
+        getState().gems = Math.max(0, Math.floor(Number(getState().gems) || 0)) + amount;
+        const rankAward = awardSaveRankExp(getState(), 'minigame', { amount: 3 });
         render(); persist(); animateGemsToWallet(amount);
         toast('+' + amount + ' Gems · ' + details.game);
       }
@@ -65,34 +65,34 @@ export function createNavigationController({
   }
   const targetScreen = $('.'+next+'-screen');
   if (!targetScreen) { console.warn('Unknown game screen:', next); return; }
-  document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.achievements-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node=>node.classList.add('hidden'));
+  document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.achievements-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.more-screen,.getSettings()-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node=>node.classList.add('hidden'));
   targetScreen.classList.remove('hidden');
-  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses','stats','achievements','save-rank','worlds','wishes','events','profile','slots','music','developer','minigames','changelog','notifications'].includes(next)?'more':next)));
-  $('#screen').scrollTo({top:0,behavior:settings.reducedMotion?'instant':'smooth'});
+  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['getSettings()','about','licenses','stats','achievements','save-rank','worlds','wishes','events','profile','slots','music','developer','minigames','changelog','notifications'].includes(next)?'more':next)));
+  $('#screen').scrollTo({top:0,behavior:getSettings().reducedMotion?'instant':'smooth'});
   // Recalculate Pixi only after Home is visible. Hidden screens report a 0x0 stage.
   if (next === 'home') requestAnimationFrame(() => {
     drawStage();
-    if (settings.reducedMotion) pixi?.ticker.stop();
+    if (getSettings().reducedMotion) getPixi()?.ticker.stop();
     else pixi?.ticker.start();
   });
   };
   const setupAndroidBackNavigation = () => {
     if (!Capacitor.isNativePlatform() || getBackNavigationReady()) return;
   setBackNavigationReady(true);
-  history.replaceState({ ...(history.state || {}), techyClickerPage: getCurrentPage() }, '', location.href);
+  history.replaceState({ ...(history.getState() || {}), techyClickerPage: getCurrentPage() }, '', location.href);
 
   window.addEventListener('popstate', event => {
-    const target = event.state?.techyClickerPage || 'home';
+    const target = event.getState()?.techyClickerPage || 'home';
     if (target !== getCurrentPage()) setPage(target, { fromHistory: true });
   });
 
   App.addListener('backButton', async () => {
     if (getCurrentPage() !== 'home') {
-      if (history.state?.techyClickerPage === getCurrentPage() && history.length > 1) {
+      if (history.getState()?.techyClickerPage === getCurrentPage() && history.length > 1) {
         history.back();
       } else {
         setPage('home', { fromHistory: true });
-        history.replaceState({ ...(history.state || {}), techyClickerPage: 'home' }, '', location.href);
+        history.replaceState({ ...(history.getState() || {}), techyClickerPage: 'home' }, '', location.href);
       }
       return;
     }

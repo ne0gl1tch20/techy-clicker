@@ -1,7 +1,7 @@
 // Save-slot CRUD and slot metadata. Save payload validation is delegated to save-normalization.js.
 import { db } from './connection.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
-import { normalizeSaveData, isValidSavePayload, checksumSaveData, hasValidSaveChecksum } from './save-normalization.js';
+import { normalizeSaveData, isValidSavePayload, isSupportedSavePayloadVersion, checksumSaveData, hasValidSaveChecksum } from './save-normalization.js';
 
 const MAX_SLOT_NAME_LENGTH = 32;
 const MAX_BACKUPS_PER_SLOT = 20;
@@ -264,7 +264,7 @@ export async function importSaveSlot(id, json) {
     throw new Error('This save was created by a newer or unsupported save format.');
   }
   const rawSave = isEnvelope ? parsed.save : parsed;
-  if (!isValidSavePayload(rawSave)) {
+  if (!isValidSavePayload(rawSave) || !isSupportedSavePayloadVersion(rawSave)) {
     throw new Error('This file is not a valid Techy Clicker save.');
   }
   const save = normalizeSaveData(rawSave);
@@ -383,7 +383,7 @@ export async function importSaveBackup(slotId, json) {
     throw new Error('This backup uses an unsupported format version.');
   }
   const source = parsed.backup;
-  if (!source || typeof source !== 'object' || Array.isArray(source) || !isValidSavePayload(source.save)
+  if (!source || typeof source !== 'object' || Array.isArray(source) || !isValidSavePayload(source.save) || !isSupportedSavePayloadVersion(source.save)
       || (source.checksum !== undefined && !hasValidSaveChecksum(source.save, source.checksum))) {
     throw new Error('This file does not contain a valid save backup.');
   }

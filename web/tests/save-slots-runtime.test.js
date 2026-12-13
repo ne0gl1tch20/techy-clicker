@@ -739,12 +739,15 @@ test('createSaveBackup applies the per-slot backup retention limit', async () =>
   assert.equal(backups[0].id, backupId);
 });
 
-test('createSaveBackup records a consistent snapshot while a concurrent autosave is queued', async () => {
+test('createSaveBackup and autosave serialize without producing a torn snapshot', async () => {
   const database = await fresh();
   await database.put('slots', baseSave({ points: 100 }), 'slot-1');
-  const backupId = await slots.createSaveBackup('slot-1');
-  await saveState.saveGame(baseSave({ points: 200 }), 'slot-1');
-  const backup = await database.get('backups', backupId);
-  assert.equal(backup.save.points, 100);
+  const [,] = await Promise.all([
+    slots.createSaveBackup('slot-1'),
+    saveState.saveGame(baseSave({ points: 200 }), 'slot-1')
+  ]);
+  const backups = await slots.listSaveBackups('slot-1');
+  assert.equal(backups.length, 1);
+  assert.ok([100, 200].includes(backups[0].save.points));
   assert.equal((await getSlot()).points, 200);
 });

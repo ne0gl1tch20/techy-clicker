@@ -14,8 +14,10 @@ test('save schema version advances to nine for revision metadata', () => {
 });
 
 test('normalization preserves a safe nonnegative integer revision', () => {
-  assert.ok(normalization.includes('const revision = Number(merged.saveRevision)'));
+  assert.ok(normalization.includes('export function normalizeSaveRevision(value)'));
   assert.ok(normalization.includes('Number.isSafeInteger(revision) && revision >= 0 ? revision : 0'));
+  assert.ok(normalization.includes('export function nextSaveRevision(value)'));
+  assert.ok(normalization.includes('revision >= Number.MAX_SAFE_INTEGER'));
 });
 
 test('new save slots initialize revision zero', () => {
@@ -35,26 +37,27 @@ test('duplicated slots begin an independent revision history', () => {
 
 test('importing into an existing slot increments its current revision', () => {
   const imported = slots.slice(slots.indexOf('export async function importSaveSlot'), slots.indexOf('export async function restoreSaveBackup'));
-  assert.ok(imported.includes('Number(current?.saveRevision)'));
-  assert.ok(imported.includes('(current ? 1 : 0)'));
+  assert.ok(imported.includes('const nextRevision = current ? nextSaveRevision(current.saveRevision) : 0'));
+  assert.ok(imported.includes('saveRevision: nextRevision'));
 });
 
 test('restoring into an existing slot increments its current revision', () => {
   const restore = slots.slice(slots.indexOf('export async function restoreSaveBackup'), slots.indexOf('export async function exportSaveBackup'));
-  assert.ok(restore.includes('Number(current?.saveRevision)'));
-  assert.ok(restore.includes('(current ? 1 : 0)'));
+  assert.ok(restore.includes('const nextRevision = current ? nextSaveRevision(current.saveRevision) : 0'));
+  assert.ok(restore.includes('saveRevision: nextRevision'));
 });
 
 test('resetting an existing slot increments its revision', () => {
   const reset = state.slice(state.indexOf('export async function resetDatabase'));
-  assert.ok(reset.includes('Number(current?.saveRevision)'));
-  assert.ok(reset.includes('(current ? 1 : 0)'));
+  assert.ok(reset.includes('const nextRevision = current ? nextSaveRevision(current.saveRevision) : 0'));
+  assert.ok(reset.includes('saveRevision: nextRevision'));
 });
 
 test('delete-all advances beyond the highest prior slot revision', () => {
   const removeAll = slots.slice(slots.indexOf('export async function deleteAllSaveSlots'), slots.indexOf('export async function exportSaveSlot'));
   assert.ok(removeAll.includes('const previousSaves = await slots.getAll()'));
-  assert.ok(removeAll.includes('const nextRevision = Math.max(0, ...previousSaves.map'));
+  assert.ok(removeAll.includes('const highestRevision = Math.max(0, ...previousSaves.map'));
+  assert.ok(removeAll.includes('const nextRevision = nextSaveRevision(highestRevision)'));
   assert.ok(removeAll.includes('saveRevision: nextRevision'));
 });
 
@@ -68,7 +71,7 @@ test('saveGame checks the revision inside the same write transaction', () => {
 
 test('saveGame increments and returns the committed revision', () => {
   const save = state.slice(state.indexOf('export async function saveGame'), state.indexOf('export async function resetDatabase'));
-  assert.ok(save.includes('const nextRevision = currentRevision + 1'));
+  assert.ok(save.includes('const nextRevision = nextSaveRevision(currentRevision)'));
   assert.ok(save.includes('saveRevision: nextRevision'));
   assert.ok(save.includes('return nextRevision'));
 });

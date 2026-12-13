@@ -214,5 +214,5 @@ test('active save exports persist the latest in-memory progress first', () => {
 test('active save imports preserve the latest live progress in the before-import backup', () => {
   const bind = manager.slice(manager.indexOf('function bindSlotActions'), manager.indexOf('export async function setupExtraManagers'));
   assert.ok(bind.includes('if (id === await getActiveSaveSlotId()) await persistRequired();\n        await importSaveSlot(id, decodeSaveFromBase64(pasted))'));
-  assert.ok(bind.includes('if (id === await getActiveSaveSlotId()) await persistRequired(); await importSaveSlot(id,await file.text())'));
+  assert.ok(bind.includes('if (id === await getActiveSaveSlotId()) await persistRequired();\n      await importSaveSlot(id, await file.text())'));
 });

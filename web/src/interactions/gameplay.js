@@ -1,6 +1,6 @@
 // Delegated gameplay actions. State and game services are injected by the main controller.
 export function bindGameplayInteractions({
-  document, window, $, getState, getMailFilter, setMailFilter, activeWishReveal,
+  document, window, $, getState, getMailFilter, setMailFilter, getActiveWishReveal,
   claimNotificationRewards, claimAllNotificationRewards, awardSaveRankExp, render,
   renderNotificationCenter, renderAttentionIndicators, persist, animateGemsToWallet,
   toast, getNotifications, markNotificationRead, syncAndroidNotificationDelivery,
@@ -51,7 +51,14 @@ export function bindGameplayInteractions({
     }
     const wishNext = event.target.closest('[data-wish-reveal-next]');
     const wishCard = event.target.closest('.wish-reveal-card');
-    if (wishNext || wishCard) { activeWishReveal.index++; revealNextWish(); return; }
+    if (wishNext || wishCard) {
+      const reveal = typeof getActiveWishReveal === 'function' ? getActiveWishReveal() : null;
+      if (reveal && Array.isArray(reveal.results) && Number.isInteger(reveal.index)) {
+        reveal.index = Math.min(reveal.index + 1, reveal.results.length);
+        revealNextWish();
+      }
+      return;
+    }
     if (event.target.closest('[data-wish-reveal-skip]')) { showWishSummary(); return; }
     if (event.target.closest('[data-wish-reveal-close]')) { closeWishReveal(); renderWishes(); return; }
     const notificationOpen = event.target.closest('[data-notification-open]');

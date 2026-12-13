@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const bootstrapHtml = read('../bootstrap/index.html');
 const bootstrapJs = read('../bootstrap/bootstrap.js');
+const bootstrapJs = read('../bootstrap/bootstrap.js');
 const mainLauncher = read('../src/core/launcher.js');
 const mainStyles = read('../src/styles.css');
 const bootstrapStyles = read('../bootstrap/bootstrap.css');
@@ -48,9 +49,9 @@ test('bootstrap launcher shares the main game design tokens and responsive inter
     assert.ok(bootstrapStyles.includes(token), 'bootstrap stylesheet token: ' + token);
   }
   assert.match(bootstrapStyles, /:focus-visible/);
-  assert.match(bootstrap, /@fontsource-variable\/inter/);
-  assert.match(bootstrap, /@fontsource-variable\/space-grotesk/);
-  assert.match(bootstrap, /@fontsource-variable\/jetbrains-mono/);
+  assert.match(bootstrapJs, /@fontsource-variable\/inter/);
+  assert.match(bootstrapJs, /@fontsource-variable\/space-grotesk/);
+  assert.match(bootstrapJs, /@fontsource-variable\/jetbrains-mono/);
   assert.match(bootstrapStyles, /@media\(max-width:360px\)/);
   assert.match(bootstrapHtml, /viewport-fit=cover/);
 });

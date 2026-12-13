@@ -1,4 +1,4 @@
-name: Capacitor Android APK
+name: Capacitor Android APK (Debug)
 
 on:
   workflow_dispatch:

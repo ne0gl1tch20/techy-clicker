@@ -32,7 +32,7 @@ function normalizeSlotName(name, fallback = 'New Slot') {
 
 function validateBackupId(backupId) {
   const validInput = typeof backupId === 'number'
-    || typeof backupId === 'string' && /^[1-9]\\d*$/.test(backupId);
+    || typeof backupId === 'string' && /^[1-9]\d*$/.test(backupId);
   const id = validInput ? Number(backupId) : NaN;
   if (!Number.isSafeInteger(id) || id <= 0) throw new Error('A valid backup ID is required.');
   return id;

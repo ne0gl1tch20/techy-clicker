@@ -111,6 +111,66 @@
       <nav class="bottom-nav" aria-label="Main navigation"><button class="nav-item active" data-page="home"><span data-icon="house"></span><small>Home</small></button><button class="nav-item" data-page="shop"><span data-icon="store"></span><small>Shop</small></button><button class="nav-item" data-page="team"><span data-icon="users"></span><small>Team</small></button><button class="nav-item" data-page="more"><span data-icon="more"></span><small>More</small></button></nav>
       <div id="seasonal-effects" class="seasonal-effects hidden" aria-hidden="true"></div><div id="toast" class="toast" role="status"></div>
     </div>
-    <script type="module" src="/src/main.js"></script>
+    <script>
+      (() => {
+        let ready = false;
+        let timer = 0;
+        let stage = 'Loading game modules';
+        const fail = reason => {
+          if (ready) return;
+          ready = true;
+          clearTimeout(timer);
+          const message = String(reason || 'Unknown startup failure');
+          const status = document.getElementById('launcher-resource-status');
+          if (status) status.textContent = 'Game startup failed. Your save data has not been changed.';
+          let panel = document.getElementById('launcher-startup-recovery');
+          if (!panel) {
+            panel = document.createElement('div');
+            panel.id = 'launcher-startup-recovery';
+            panel.className = 'launcher-id-note';
+            panel.setAttribute('role', 'alert');
+            const detail = document.createElement('p');
+            detail.id = 'launcher-startup-recovery-detail';
+            detail.style.cssText = 'overflow-wrap:anywhere;white-space:pre-wrap;color:#ffaaaa';
+            const retry = document.createElement('button');
+            retry.type = 'button';
+            retry.className = 'buy-button launcher-start';
+            retry.textContent = 'RELOAD GAME';
+            retry.addEventListener('click', () => location.reload());
+            const copy = document.createElement('button');
+            copy.type = 'button';
+            copy.className = 'text-button';
+            copy.textContent = 'COPY DIAGNOSTICS';
+            copy.addEventListener('click', () => {
+              const report = 'Techy Clicker startup failure\\nStage: ' + stage + '\\nError: ' + message + '\\nURL: ' + location.href;
+              if (navigator.clipboard?.writeText) navigator.clipboard.writeText(report).catch(() => {});
+              else window.prompt('Copy startup diagnostics', report);
+            });
+            panel.append(detail, retry, copy);
+            status?.insertAdjacentElement('afterend', panel);
+          }
+          const detail = document.getElementById('launcher-startup-recovery-detail');
+          if (detail) detail.textContent = 'Stage: ' + stage + '\\n' + message;
+          console.error('[Techy Clicker startup guard]', stage, reason);
+        };
+        const arm = () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => fail('The game engine did not initialize. The resource may be incomplete or a JavaScript module failed to load.'), 18000);
+        };
+        window.__TC_STARTUP_GUARD__ = {
+          mark(nextStage) { if (!ready) { stage = String(nextStage || stage); arm(); } },
+          ready() { ready = true; clearTimeout(timer); },
+          fail
+        };
+        window.addEventListener('error', event => {
+          if (!ready) fail(event.message || event.error?.message || 'A JavaScript resource failed to load.');
+        }, true);
+        window.addEventListener('unhandledrejection', event => {
+          if (!ready) fail(event.reason?.message || String(event.reason || 'Unhandled startup rejection'));
+        });
+        arm();
+      })();
+    </script>
+    <script type="module" src="/src/main.js" onerror="window.__TC_STARTUP_GUARD__?.fail('Could not load the main game module. Check the installed resource bundle.')"></script>
   </body>
 </html>

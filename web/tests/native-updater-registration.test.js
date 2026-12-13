@@ -19,6 +19,8 @@ test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
   assert.match(mainActivity, /configureSystemBars\(\)/);
   assert.match(mainActivity, /setNavigationBarColor/);
   assert.match(mainActivity, /isUsableBundle\(String path\)/);
+  assert.match(mainActivity, /Pattern\.compile/);
+  assert.match(mainActivity, /setNavigationBarContrastEnforced\(false\)/);
   assert.match(mainActivity, /The installed game bundle is missing its entry point/);
   assert.match(mainActivity, /Rolled back a game bundle after an unsuccessful startup/);
   assert.match(mainActivity, /Intent.ACTION_SEND_MULTIPLE/);
@@ -63,6 +65,8 @@ test('Native installer validates HTTPS host, SHA-256 and archive paths', () => {
   assert.match(java, /getCanonicalPath/);
   assert.match(java, /MAX_ARCHIVE_BYTES/);
   assert.match(java, /index\.html/);
+  assert.match(java, /validateBundleAssets\(staging, index\)/);
+  assert.match(java, /Game bundle is missing a required local asset/);
   assert.match(java, /setServerBasePath/);
   assert.match(java, /SHA-256/);
 });

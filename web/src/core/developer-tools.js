@@ -93,7 +93,7 @@ function runDevCommand(raw) {
     if (args.length) { report('Usage: testminigames'); return; }
     document.body.append(createMinigameDevSuite({
       onLaunch: launch => {
-        minigameDevLaunch = launch;
+        setMinigameDevLaunch(launch);
         setPage('minigames');
         const output = $('#dev-command-output');
         if (output) output.textContent = 'Test launch ready: ' + launch.id + ' · stage ' + launch.stage + '. Rewards and player records are disabled.';

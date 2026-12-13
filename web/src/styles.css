@@ -914,3 +914,29 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
   letter-spacing: .8px;
 }
 .team-expand-toggle:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+
+
+/* Google Fonts typography system */
+:root {
+  --font-ui: 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-family: var(--font-ui);
+}
+
+/* Keep technical labels crisp and use a stronger display face for hierarchy. */
+.eyebrow, .kicker, .muted-label, .brand small, .balance-card p,
+.quick-stats span, .text-button, .buy-button b, .buy-button small,
+.generator-copy span, .status-pill, .version-line, .dev-log-entry > span,
+.dev-log-entry code, .developer-menu .setting-row small {
+  font-family: var(--font-mono);
+}
+.brand strong, .section-heading h2, .page-heading h1, .balance-card h1,
+.upgrade-card h3, .launcher-card h1, .wish-banner h2 {
+  font-family: var(--font-display);
+}
+
+/* Google Fonts are progressively enhanced. System stacks remain usable offline. */
+@media (prefers-reduced-motion: no-preference) {
+  html { font-optical-sizing: auto; }
+}

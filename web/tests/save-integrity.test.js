@@ -190,9 +190,8 @@ test('slot deletion aborts without touching slot or backup records when active-s
 
 test('slot IDs are validated before database operations', () => {
   assert.ok(slots.includes('function validateSlotId(id)'));
-  assert.ok(slots.includes("typeof id !== 'string' || !id || id.length > 128"));
-  assert.ok(slots.includes('id !== id.trim()'));
-  assert.ok(slots.includes('/[\\u0000-\\u001f\\u007f]/.test(id)'));
+  assert.ok(slots.includes('if (!isValidSaveSlotId(id))'));
+  assert.ok(slots.includes("import { isValidSaveSlotId, resolveActiveSaveSlotId }"));
   for (const name of ['createSaveSlot', 'renameSaveSlot', 'setActiveSaveSlot', 'duplicateSaveSlot', 'deleteSaveSlot', 'exportSaveSlot', 'importSaveSlot']) {
     const start = slots.indexOf('export async function ' + name);
     assert.ok(start >= 0, name + ' exists');

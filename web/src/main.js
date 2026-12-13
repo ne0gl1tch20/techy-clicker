@@ -89,7 +89,7 @@ const notificationSync = createNotificationSync({
   normalizeNotificationPreferences, markClaimedEventNotificationsRead, addNotification,
   persist, supportsAndroidNotifications, syncAndroidNotifications,
   getAndroidNotificationPermission, saveSettings, disableAndroidNotifications,
-  getNotifications, $, toast
+  getNotifications, $, toast: message => toast(message)
 });
 const productionBreakdownRenderer = createProductionBreakdownRenderer({
   $, getState: () => state, getProductionBreakdown, formatRate

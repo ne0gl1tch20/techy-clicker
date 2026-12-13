@@ -503,7 +503,6 @@ function showWishSummary() {
   if (!overlay) return;
   activeWishReveal.summaryShown = true;
   playWishSound('summary', Math.max(...activeWishReveal.results.map(entry => entry.character.rarity || 3)));
-  if (!overlay) return;
   const { results } = activeWishReveal;
   overlay.classList.add('is-summary');
   const title = overlay.querySelector('.wish-reveal-title');
@@ -548,9 +547,10 @@ function startWishReveal(results, count) {
     playWishSound('impact');
     revealNextWish();
   };
-  if (settings?.reducedMotion) setTimeout(finishSky, 100);
+  const reduceMotion = Boolean(settings?.reducedMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  if (reduceMotion) setTimeout(finishSky, 100);
   else overlay.querySelector('.wish-meteor').addEventListener('animationend', finishSky, { once: true });
-  fallback = setTimeout(finishSky, settings?.reducedMotion ? 120 : 5100);
+  fallback = setTimeout(finishSky, reduceMotion ? 120 : 5100);
   overlay.dataset.fallbackTimer = String(fallback);
 }
 function renderWishes() {

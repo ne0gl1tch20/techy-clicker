@@ -432,7 +432,7 @@ test('settings can inspect and remove only outdated OTA bundles while protecting
   assert.match(settings, /id="resource-storage-removable"/);
   assert.match(settings, /id="delete-game-resources"/);
   assert.match(settings, /id="reset-downloaded-resources"/);
-  assert.match(settings, /Delete every downloaded game bundle and return to the built-in bootstrap/i);
+  assert.match(settings, /Remove every downloaded game bundle and return to the built-in bootstrap/i);
   assert.match(settings, /id="reset-downloaded-resources">DELETE ALL<\/button>/);
   assert.match(settings, /current game version and its rollback safety copy are protected/i);
   assert.match(resourceCleanup, /BundleUpdater\.getResourceStorage\(\)/);

@@ -89,7 +89,14 @@ test('starter character pack and selection rewards are translated in every suppo
     'One active character contributes its displayed perk. Employee bonuses remain separate and combine additively. Duplicate characters become fragments; 50 fragments upgrade a character by one level.',
     'Spend Gems to collect characters and discover perks',
     'Total Wishes:',
-    'Characters collected'
+    'Characters collected',
+    'Complete milestones, then claim both rewards when you are ready.',
+    'Track milestones and claim Gems + Save Rank EXP',
+    'MILESTONES & REWARDS',
+    'Rank milestones',
+    'Prestige, achievements and regular gameplay can grant EXP. Rank only increases when the next threshold is reached. EXP overflow carries forward.',
+    'Achievements completed',
+    'Achievements claimed'
   ];
   for (const file of localeFiles.filter(file => file !== 'en.json')) {
     const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));

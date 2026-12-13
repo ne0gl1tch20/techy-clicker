@@ -769,5 +769,20 @@
   "BRONZE MEDAL": "ميدالية برونزية",
   "Ten quick challenges. Play actively, chase a high score and earn Gems.": "عشرة تحديات سريعة. العب بنشاط، ونافس على أعلى نتيجة واكسب الجواهر.",
   "✦ Earn Gems by playing": "✦ اكسب الجواهر باللعب",
-  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "تعتمد المكافآت على وقت اللعب النشط والنتيجة. تُمنح مكافأة واحدة لكل جولة، بحد أقصى."
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "تعتمد المكافآت على وقت اللعب النشط والنتيجة. تُمنح مكافأة واحدة لكل جولة، بحد أقصى.",
+  "ARCADE · GEM REWARDS": "الأركيد · مكافآت الجواهر",
+  "MINIGAME SESSION": "جلسة لعبة مصغرة",
+  "STAGE": "مرحلة",
+  "SESSION COMPLETE": "اكتملت الجلسة",
+  "RUN COMPLETE": "اكتملت الجولة",
+  "RUN ENDED": "انتهت الجولة",
+  "Final score: {score}": "النتيجة النهائية: {score}",
+  "SCORE": "النقاط",
+  "TIME": "الوقت",
+  "BEST STREAK": "أفضل سلسلة",
+  "GEMS EARNED": "الجواهر المكتسبة",
+  "Reward added to your Gem wallet.": "أُضيفت المكافأة إلى محفظة الجواهر.",
+  "Play a little longer or score higher to earn Gems.": "العب مدة أطول أو حقق نتيجة أعلى لكسب الجواهر.",
+  "BACK TO ARCADE": "العودة إلى الأركيد",
+  "END SESSION": "إنهاء الجلسة"
 }

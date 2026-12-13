@@ -7,6 +7,7 @@ export function createTeamRenderer({
   const teamExpandedSections = new Set();
   function renderTeam() {
     const state = getState();
+    renderStarterPack();
   const team=normalizeTeamState(state), bonuses=getTeamBonuses(state);
   const capacity=$('#team-capacity'), power=$('#team-power'), count=$('#team-roster-count'), chillCount=$('#team-chill-count');
   if(capacity)capacity.textContent=team.employees.length+' / '+team.slots;

@@ -13,7 +13,7 @@ async function trimResetBackups(backups, slotId) {
   for (const item of all.slice(MAX_BACKUPS_PER_SLOT)) await backups.delete(item.id);
 }
 
-export async function loadSave() {
+export async function loadSaveSession() {
   const database = await db();
   // Read the active pointer, load its payload and persist any migration under
   // one readwrite transaction. A concurrent slot switch must wait until this
@@ -40,7 +40,11 @@ export async function loadSave() {
   // Keeping it around could resurrect stale progress if the slot is later missing.
   if (legacySave !== undefined) await legacyState.delete('current');
   await transaction.done;
-  return merged;
+  return { save: merged, slotId: activeSlotId };
+}
+
+export async function loadSave() {
+  return (await loadSaveSession()).save;
 }
 
 export async function saveGame(state, expectedSlotId = null) {

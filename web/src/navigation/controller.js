@@ -17,10 +17,16 @@ export function createNavigationController({
   const setPage = (next, options = {}) => {
     const { fromHistory = false, replaceHistory = false } = options;
     if (next === getCurrentPage() && !replaceHistory) return;
+    const targetScreen = $('.' + next + '-screen');
+    if (!targetScreen) {
+      console.warn('Unknown game screen:', next);
+      return;
+    }
 
     if (!fromHistory) {
       if (isNative) {
-        if (nativePageStack[nativePageStack.length - 1] !== next) nativePageStack.push(next);
+        if (next === 'home') nativePageStack.splice(0, nativePageStack.length, 'home');
+        else if (nativePageStack[nativePageStack.length - 1] !== next) nativePageStack.push(next);
       } else if (getBackNavigationReady()) {
         const pageState = { ...(history.state || {}), techyClickerPage: next };
         if (replaceHistory) history.replaceState(pageState, '', location.href);
@@ -76,12 +82,6 @@ export function createNavigationController({
       renderDeveloperLogs();
       renderSaveEditor();
     }
-    const targetScreen = $('.' + next + '-screen');
-    if (!targetScreen) {
-      console.warn('Unknown game screen:', next);
-      if (isNative && !fromHistory && nativePageStack.length > 1) nativePageStack.pop();
-      return;
-    }
     document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.achievements-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node => node.classList.add('hidden'));
     targetScreen.classList.remove('hidden');
     document.querySelectorAll('.nav-item').forEach(node => node.classList.toggle('active', node.dataset.page === (['settings','about','licenses','stats','achievements','save-rank','worlds','wishes','events','profile','slots','music','developer','minigames','changelog','notifications'].includes(next) ? 'more' : next)));
@@ -97,7 +97,7 @@ export function createNavigationController({
     if (!isNative || getBackNavigationReady()) return;
     try {
       await App.addListener('backButton', async () => {
-        if (getCurrentPage() !== 'home' && nativePageStack.length > 1) {
+        if (nativePageStack.length > 1) {
           nativePageStack.pop();
           const previous = nativePageStack[nativePageStack.length - 1] || 'home';
           setPage(previous, { fromHistory: true, replaceHistory: true });

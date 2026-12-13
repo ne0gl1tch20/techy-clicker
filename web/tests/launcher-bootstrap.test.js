@@ -50,21 +50,24 @@ test('launcher creates a stable local account identifier and supports debug logs
 });
 
 test('save slots use isolated IndexedDB records and preserve the legacy save', async () => {
-  const database = await readFile(new URL('../src/core/database.js', import.meta.url), 'utf8');
-  assert.match(database, /const DB_VERSION = 5/);
+  const connection = await readFile(new URL('../src/database/connection.js', import.meta.url), 'utf8');
+  const slots = await readFile(new URL('../src/database/save-slots.js', import.meta.url), 'utf8');
+  const saveState = await readFile(new URL('../src/database/save-state.js', import.meta.url), 'utf8');
   const runtime = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
   const buildInfo = await readFile(new URL('../src/data/build-info.js', import.meta.url), 'utf8');
   const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   assert.equal(packageJson.version, '0.3.0');
   assert.match(buildInfo, /database: 5/);
-  assert.match(database, /createObjectStore\('slots'\)/);
-  assert.match(database, /createObjectStore\('appMeta'\)/);
-  assert.match(database, /export async function setActiveSaveSlot/);
-  assert.match(database, /export async function duplicateSaveSlot/);
-  assert.match(database, /export async function exportSaveSlot/);
-  assert.match(database, /export async function importSaveSlot/);
-  assert.match(database, /get\('state', 'current'\)/);
+  assert.match(connection, /const DB_VERSION = 5/);
+  assert.match(connection, /createObjectStore\('slots'\)/);
+  assert.match(connection, /createObjectStore\('appMeta'\)/);
+  assert.match(slots, /export async function setActiveSaveSlot/);
+  assert.match(slots, /export async function duplicateSaveSlot/);
+  assert.match(slots, /export async function exportSaveSlot/);
+  assert.match(slots, /export async function importSaveSlot/);
+  assert.match(saveState, /get\('state', 'current'\)/);
   assert.match(launcher, /await setActiveSaveSlot\(selectedSlot\)/);
+});
 });
 
 
@@ -94,11 +97,14 @@ test('save slots support Base64 text export and import', async () => {
 });
 
 test('imports and resets create recoverable save backups', async () => {
-  const database = await readFile(new URL('../src/core/database.js', import.meta.url), 'utf8');
-  assert.match(database, /createObjectStore\('backups'/);
-  assert.match(database, /before-import/);
-  assert.match(database, /before-reset/);
-  assert.match(database, /export async function listSaveBackups/);
+  const connection = await readFile(new URL('../src/database/connection.js', import.meta.url), 'utf8');
+  const slots = await readFile(new URL('../src/database/save-slots.js', import.meta.url), 'utf8');
+  const saveState = await readFile(new URL('../src/database/save-state.js', import.meta.url), 'utf8');
+  assert.match(connection, /createObjectStore\('backups'/);
+  assert.match(slots, /before-import/);
+  assert.match(saveState, /before-reset/);
+  assert.match(slots, /export async function listSaveBackups/);
+});
 });
 
 
@@ -262,7 +268,7 @@ test('first-launch bootstrap bounds native status and the complete manifest requ
 
 
 test('first-launch setup is a viewport-contained three-step profile, slot and start flow', async () => {
-  const database = await readFile(new URL('../src/core/database.js', import.meta.url), 'utf8');
+  const slots = await readFile(new URL('../src/database/save-slots.js', import.meta.url), 'utf8');
   const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
   assert.match(launcher, /showStep\(1\)/);
   assert.match(launcher, /showStep\(2\)/);
@@ -273,9 +279,10 @@ test('first-launch setup is a viewport-contained three-step profile, slot and st
   assert.match(launcher, /exportSaveSlot\(id\)/);
   assert.match(launcher, /importSaveSlot\(id, await file\.text\(\)\)/);
   assert.match(launcher, /setActiveSaveSlot\(selectedSlot\)/);
-  assert.match(database, /listSaveSlots\(\{ createDefault = true \} = \{\}\)/);
+  assert.match(slots, /listSaveSlots\(\{ createDefault = true \} = \{\}\)/);
   assert.match(styles, /\.first-launch\{[^}]*overflow-y:auto/);
   assert.match(styles, /\.launcher-slot-list\{[^}]*overflow-y:auto/);
+});
 });
 
 
@@ -379,7 +386,7 @@ test('every Android APK and downloadable resource bundle embeds commit and build
 test('downloaded resource cleanup deletes OTA bundles, preserves saves, closes Android and restores bootstrap routing', async () => {
   const native = await readFile(new URL('../native/android/BundleUpdaterPlugin.java', import.meta.url), 'utf8');
   const activity = await readFile(new URL('../native/android/MainActivity.java', import.meta.url), 'utf8');
-  const database = await readFile(new URL('../src/core/database.js', import.meta.url), 'utf8');
+  const connection = await readFile(new URL('../src/database/connection.js', import.meta.url), 'utf8');
   const settings = html.slice(html.indexOf('<section class="settings-screen'), html.indexOf('<section class="about-screen'));
   const cleanup = native.slice(native.indexOf('public void clearResources'), native.indexOf('private static String sha256'));
   const prepare = bootstrap.slice(bootstrap.indexOf('async function prepareDownload'), bootstrap.indexOf('async function downloadResources'));
@@ -398,11 +405,12 @@ test('downloaded resource cleanup deletes OTA bundles, preserves saves, closes A
   assert.match(prepare, /status\.version && status\.version !== 'builtin'[\s\S]*?location\.reload\(\)/);
   assert.match(prepare, /manifest = await loadManifest\(\)/);
   assert.match(activity, /recoverInterruptedUpdate\(\)/);
-  assert.match(database, /createObjectStore\('slots'\)/);
-  assert.match(database, /createObjectStore\('appMeta'\)/);
+  assert.match(connection, /createObjectStore\('slots'\)/);
+  assert.match(connection, /createObjectStore\('appMeta'\)/);
   assert.equal(cleanup.includes('deleteDatabase('), false);
   assert.equal(cleanup.includes('launcherProfile'), false);
   assert.equal(cleanup.includes('TechyClickerSharedAudio'), false);
+});
 });
 
 

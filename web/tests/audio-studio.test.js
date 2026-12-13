@@ -77,7 +77,7 @@ test('hexadecimal sound test auditions only real in-game and Wish effects', () =
   assert.match(html, /id="sound-test-next"/);
   assert.match(html, /id="sound-test-play"/);
   assert.doesNotMatch(html, /Browse the hexadecimal sound bank/);
-  assert.match(settings, /Number\(value\) % 16/);
+  assert.match(settings, /Number\(value\) % 17/);
   assert.match(audio, /const soundTestBank = \[/);
   assert.match(audio, /phase: 'launch'/);
   assert.match(audio, /phase: 'impact'/);

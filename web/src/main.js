@@ -25,6 +25,9 @@ import { createWorldRenderer } from './ui/world-renderer.js';
 import { WORLDS, normalizeWorldState, setActiveWorld, getWorldProductionMultiplier } from './core/worlds.js';
 import { createSeasonalExperience } from './ui/seasonal-experience.js';
 import { createStageController } from './ui/stage-controller.js';
+import { createSaveRankController } from './ui/save-rank-controller.js';
+import { createNotificationSync } from './core/notification-sync.js';
+import { createProductionBreakdownRenderer } from './ui/production-breakdown-renderer.js';
 
 import { dailyDateKey } from './core/date-utils.js';
 import { compareVersions } from './core/version-utils.js';
@@ -46,13 +49,13 @@ import { mountMinigames, createMinigameDevSuite, ARCADE_GAME_IDS } from './core/
 import { addNotification, getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences, claimNotificationRewards, claimAllNotificationRewards, markClaimedEventNotificationsRead } from './core/notifications.js';
 import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications, syncAndroidNotifications, addAndroidNotificationActionListener } from './core/android-notifications.js';
 import { parseMarkdown } from './core/markdown.js';
-import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp } from './core/progression.js';
+import { awardSaveRankExp, getPrestigeSaveRankExp } from './core/progression.js';
 import { CHARACTERS, WISH_COST, WISH_TEN_COST, WISH_RATES, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection } from './core/wishes.js';
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
 import { createAnimationLab } from './core/animation-lab.js';
 import { createUiTestLab } from './core/ui-test-lab.js';
 import { createDevFileExplorer, createDevFileSystem } from './core/dev-file-explorer.js';
-import { enqueueSaveRankReveals as buildSaveRankRevealQueue, consumeNextSaveRankReveal, normalizePendingSaveRankReveals } from './core/save-rank-reveals.js';
+
 import CHANGELOG from './content/CHANGELOG.md?raw';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
@@ -77,6 +80,20 @@ const renderWorlds = () => worldRenderer.renderWorlds();
 const pageRenderers = createPageRenderers({ $, getState: () => state, format, formatRate, t, achievements: ACHIEVEMENTS, getAchievementProgress, normalizeCollection, characters: CHARACTERS, fiveStarPity: FIVE_STAR_PITY, fourStarPity: FOUR_STAR_PITY });
 const notificationRenderer = createNotificationRenderer({ $, getState: () => state, format, t, getNotifications, getFilter: () => activeMailFilter, setFilter: value => { activeMailFilter = value; } });
 const dailyRewardRenderer = createDailyRewardRenderer({ $, getDailyInfo: dailyInfo, format, dailyRewards: DAILY_GEM_REWARDS });
+const saveRankController = createSaveRankController({
+  $, document, getState: () => state, getSettings: () => settings, format, translate: t, persist
+});
+function renderSaveRank() { return saveRankController.renderSaveRank(); }
+const notificationSync = createNotificationSync({
+  getState: () => state, getSettings: () => settings, getEventView,
+  normalizeNotificationPreferences, markClaimedEventNotificationsRead, addNotification,
+  persist, supportsAndroidNotifications, syncAndroidNotifications,
+  getAndroidNotificationPermission, saveSettings, disableAndroidNotifications,
+  getNotifications, $, toast
+});
+const productionBreakdownRenderer = createProductionBreakdownRenderer({
+  $, getState: () => state, getProductionBreakdown, formatRate
+});
 const eventRenderer = createEventRenderer({ $, getState: () => state, getEventView, setLocalizedText, getVisibleEventContent: () => getVisibleEventContent(state), markEventContentRead, persist, renderAttentionIndicators: () => renderAttentionIndicators() });
 let currentPage = 'home';
 let minigameDevLaunch = null;
@@ -132,52 +149,8 @@ const renderTeam = () => teamRenderer.renderTeam();
 
 const attentionIndicators = createAttentionIndicators({ $, getState: () => state, getEventView, hasUnreadEventContent, getNotifications });
 const renderAttentionIndicators = () => attentionIndicators.renderAttentionIndicators();
-function syncContextualNotifications() {
-  if (!state || !settings) return;
-  const preferences = normalizeNotificationPreferences(settings.notificationPreferences);
-  let changed = false;
-  const mailboxItems = Array.isArray(state.notifications) ? state.notifications : [];
-  const retainedMail = mailboxItems.filter(item => !['achievement', 'nudge', 'reminder'].includes(item?.type));
-  if (retainedMail.length !== mailboxItems.length) { state.notifications = retainedMail; changed = true; }
-  const eventView = getEventView(state);
-  changed = markClaimedEventNotificationsRead(state, eventView.tasks.filter(item => item.claimed).map(item => item.id)) || changed;
-  if (eventView.enabled) {
-    for (const task of eventView.tasks.filter(item => item.complete && !item.claimed)) {
-      changed = addNotification(state, {
-        type: 'event',
-        title: 'Event reward ready',
-        body: task.title + ' is complete. Open Events to review and claim its Gem reward.',
-        dedupeKey: 'beta-reward:' + task.id,
-        priority: 'high',
-        action: { page: 'events' }
-      }, { preferences }).ok || changed;
-    }
-  }
-  if (changed) persist();
-}
-async function syncAndroidNotificationDelivery() {
-  if (!state || !settings) return;
-  const preferences = normalizeNotificationPreferences(settings.notificationPreferences);
-  if (!preferences.androidEnabled || !preferences.enabled) {
-    if (supportsAndroidNotifications()) await syncAndroidNotifications([], { enabled: false });
-    return;
-  }
-  const permission = await getAndroidNotificationPermission();
-  if (permission.display !== 'granted') {
-    preferences.androidEnabled = false;
-    settings.notificationPreferences = normalizeNotificationPreferences(preferences);
-    await saveSettings(settings);
-    await disableAndroidNotifications();
-    const control = $('#notifications-android');
-    if (control) control.checked = false;
-    toast('Android notification permission is unavailable. The in-game inbox remains active.');
-    return;
-  }
-  const eligible = getNotifications(state, { includeRead: false }).filter(item =>
-    (item.type !== 'reminder' || preferences.reminders) && (item.type !== 'nudge' || preferences.nudges)
-  );
-  await syncAndroidNotifications(eligible, { enabled: true, quietHours: preferences.quietHours });
-}
+function syncContextualNotifications() { return notificationSync.syncContextualNotifications(); }
+function syncAndroidNotificationDelivery() { return notificationSync.syncAndroidNotificationDelivery(); }
 let activeMailFilter = 'all';
 function renderNotificationCenter() { return notificationRenderer.renderNotificationCenter(); }
 
@@ -191,64 +164,7 @@ const showWishSummary = () => wishCinematic.showWishSummary();
 const revealNextWish = () => wishCinematic.revealNextWish();
 const startWishReveal = (results, count) => wishCinematic.startWishReveal(results);
 function renderWishes() { return pageRenderers.renderWishes(); }
-let lastObservedSaveRank = null;
-const pendingSaveRankReveals = [];
-let activeSaveRankReveal = false;
-function enqueueSaveRankReveals(currentRank) {
-  const rank = Math.max(1, Math.floor(Number(currentRank) || 1));
-  if (lastObservedSaveRank === null) lastObservedSaveRank = rank;
-  if (rank > lastObservedSaveRank) {
-    state.pendingSaveRankReveals = buildSaveRankRevealQueue(state.pendingSaveRankReveals, lastObservedSaveRank, rank);
-    lastObservedSaveRank = rank;
-    void persist();
-  } else {
-    state.pendingSaveRankReveals = normalizePendingSaveRankReveals(state.pendingSaveRankReveals);
-  }
-  showNextSaveRankReveal();
-}
-function showNextSaveRankReveal() {
-  if (activeSaveRankReveal) return;
-  const queued = Array.isArray(state?.pendingSaveRankReveals) ? state.pendingSaveRankReveals : [];
-  if (!queued.length) return;
-  const rank = queued[0];
-  activeSaveRankReveal = true;
-  let modal = $('#save-rank-up-modal');
-  if (!modal) {
-    document.body.insertAdjacentHTML('beforeend', '<div id="save-rank-up-modal" class="rank-up-backdrop" role="dialog" aria-modal="true" aria-labelledby="rank-up-title" aria-hidden="true"><section class="rank-up-card"><span class="kicker">PROGRESSION UNLOCKED</span><div class="rank-up-emblem">SR</div><h2 id="rank-up-title">SAVE RANK UP</h2><strong id="rank-up-value"></strong><p id="rank-up-description">Your progress carries forward. Keep building your network.</p><button type="button" class="buy-button" id="rank-up-continue"><b>CONTINUE</b></button><small class="rank-up-queue" id="rank-up-queue"></small></section></div>');
-    modal = $('#save-rank-up-modal');
-    $('#rank-up-continue').addEventListener('click', () => {
-      modal.classList.add('hidden'); modal.setAttribute('aria-hidden','true'); activeSaveRankReveal = false;
-      const consumed = consumeNextSaveRankReveal(state.pendingSaveRankReveals);
-      state.pendingSaveRankReveals = consumed.remaining;
-      void persist();
-      showNextSaveRankReveal();
-    });
-  }
-  $('#rank-up-value').textContent = 'SAVE RANK ' + rank;
-  $('#rank-up-description').textContent = rank === 10 ? 'Worlds and Candy World are now unlocked.' : rank === 20 ? 'Cosmic World is now unlocked.' : 'Your Save Rank increased. EXP overflow is preserved.';
-  $('#rank-up-queue').textContent = queued.length > 1 ? '+' + (queued.length - 1) + ' more rank-up' + (queued.length === 2 ? '' : 's') + ' queued' : '';
-  modal.classList.remove('hidden'); modal.setAttribute('aria-hidden','false');
-  if (!settings?.reducedMotion) {
-    const card = modal.querySelector('.rank-up-card');
-    card.classList.remove('rank-up-enter'); void card.offsetWidth; card.classList.add('rank-up-enter');
-  }
-}
 
-function renderSaveRank() {
-  const rankState=state?.saveRank||{rank:1,exp:0,lifetimeExp:0};
-  const rank=Math.max(1,Number(rankState.rank)||1), threshold=saveRankThreshold(rank);
-  enqueueSaveRankReveals(rank);
-  const exp=Math.max(0,Number(rankState.exp)||0), percent=Math.min(100,exp/threshold*100);
-  const level=$('#save-rank-level'),progress=$('#save-rank-progress-fill'),expLabel=$('#save-rank-exp'),next=$('#save-rank-next');
-  if(level)level.textContent=t('SR {rank}',{rank});
-  if(progress)progress.style.width=percent.toFixed(2)+'%';
-  if(expLabel)expLabel.textContent=t('{current} / {target} EXP',{current:format(exp),target:format(threshold)});
-  if(next)next.textContent=format(Math.max(0,threshold-exp))+' '+t('EXP to SR {rank}',{rank:rank+1});
-  const total=$('#save-rank-lifetime');if(total)total.textContent=format(rankState.lifetimeExp||0);
-  const worlds=$('#open-worlds');if(worlds)worlds.classList.toggle('hidden',rank<10);
-  const unlocks=$('#save-rank-unlocks');
-  if(unlocks)unlocks.innerHTML='<article class="world-card '+(rank>=10?'world-unlocked':'world-locked')+'"><strong>'+t('SR 10 · Worlds + Candy World')+'</strong><small>'+(rank>=10?t('UNLOCKED'):t('Reach Save Rank 10 to unlock'))+'</small></article><article class="world-card '+(rank>=20?'world-unlocked':'world-locked')+'"><strong>'+t('SR 20 · Cosmic World')+'</strong><small>'+(rank>=20?t('UNLOCKED'):t('Reach Save Rank 20 to unlock'))+'</small></article>';
-}
 function teleportToWorld(worldId) {
   const result = setActiveWorld(state, worldId);
   if (!result.ok) return result;
@@ -258,21 +174,7 @@ function teleportToWorld(worldId) {
   return result;
 }
 function renderStatsDashboard() { return pageRenderers.renderStatsDashboard(); }
-function renderProductionBreakdown() {
-  const target = $('#production-breakdown');
-  if (!target) return;
-  const rows = getProductionBreakdown(state);
-  const total = rows.reduce((sum, item) => sum + item.rate, 0);
-  if (!rows.length || total <= 0) {
-    target.innerHTML = '<p class="breakdown-empty">No production yet. Buy a generator or hire an automation specialist to see where your Tech Points come from.</p>';
-    return;
-  }
-  target.innerHTML = rows.map(item => {
-    const share = Math.max(0, Math.min(100, item.rate / total * 100));
-    const owned = item.id === 'team-automation' ? 'Automated taps' : item.owned + ' owned';
-    return '<article class="production-row"><div class="production-row-head"><strong>' + item.name + '</strong><span>+' + formatRate(item.rate) + ' / SEC</span></div><div class="production-track"><span style="width:' + share.toFixed(2) + '%"></span></div><small>' + owned + ' · ' + share.toFixed(1) + '% of production</small></article>';
-  }).join('');
-}
+function renderProductionBreakdown() { return productionBreakdownRenderer.renderProductionBreakdown(); }
 function render() {
   renderLive();
   renderSaveRank();

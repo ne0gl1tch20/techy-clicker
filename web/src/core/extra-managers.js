@@ -5,7 +5,7 @@ import {
   listSaveSlots, createSaveSlot, renameSaveSlot, setActiveSaveSlot,
   duplicateSaveSlot, deleteSaveSlot, deleteAllSaveSlots, exportSaveSlot, importSaveSlot,
   listSaveBackups, createSaveBackup, restoreSaveBackup, exportSaveBackup, importSaveBackup, deleteSaveBackup,
-  isValidSavePayload, hasValidSaveChecksum,
+  isValidSavePayload, isSupportedSavePayloadVersion, hasValidSaveChecksum,
   getActiveSaveSlotId, db, resetDatabase,
   getMusicTracks, saveMusicTrack, deleteMusicTrack, getMusicPlaylists, saveMusicPlaylist, deleteMusicPlaylist
 } from './database.js';
@@ -252,7 +252,7 @@ async function renderSaveSlots() {
       const created = Number.isFinite(Number(backup.createdAt)) ? new Date(Number(backup.createdAt)).toLocaleString() : t('Unknown date');
       const points = Number.isFinite(Number(backup.save?.points)) ? Number(backup.save.points).toLocaleString() : '0';
       const hasChecksum = Object.prototype.hasOwnProperty.call(backup, 'checksum');
-      const integrity = !isValidSavePayload(backup.save) || (hasChecksum && !hasValidSaveChecksum(backup.save, backup.checksum))
+      const integrity = !isValidSavePayload(backup.save) || !isSupportedSavePayloadVersion(backup.save) || (hasChecksum && !hasValidSaveChecksum(backup.save, backup.checksum))
         ? 'DAMAGED' : hasChecksum ? 'VERIFIED' : 'LEGACY';
       const recoverable = integrity !== 'DAMAGED';
       return `<div class="save-backup-row"><span><b>${safeText(t('Backup'))} · ${safeText(t(backup.reason || 'Recovery'))}</b><small>${safeText(created)} · ${safeText(points)} TP</small><small class="save-backup-integrity" data-integrity="${integrity.toLowerCase()}">${t(integrity)}</small></span><div class="save-backup-actions"><button type="button" data-backup-restore="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}" ${recoverable?'':'disabled'}>${t('RESTORE')}</button><button type="button" data-backup-export="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}" ${recoverable?'':'disabled'}>${t('EXPORT')}</button><button type="button" data-backup-delete="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}">${t('DELETE')}</button></div></div>`;

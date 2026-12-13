@@ -222,8 +222,8 @@ test('native game layout applies the bottom system inset only once', async () =>
 
 test('game startup exposes the actual local engine error and a retry action', () => {
   assert.match(resourceUpdates, /function showStartupFailure\(error\)/);
-  assert.match(main, /startup-error-detail/);
-  assert.match(main, /startup-retry/);
+  assert.match(resourceUpdates, /startup-error-detail/);
+  assert.match(resourceUpdates, /startup-retry/);
   assert.match(main, /boot\(\)\.catch\(showStartupFailure\)/);
 });
 

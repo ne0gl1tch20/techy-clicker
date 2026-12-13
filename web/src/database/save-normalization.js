@@ -9,6 +9,19 @@ const GENERATORS_COUNT = GENERATORS.length;
 
 export const CURRENT_SAVE_VERSION = 9;
 
+export function normalizeSaveRevision(value) {
+  const revision = Number(value);
+  return Number.isSafeInteger(revision) && revision >= 0 ? revision : 0;
+}
+
+export function nextSaveRevision(value) {
+  const revision = normalizeSaveRevision(value);
+  if (revision >= Number.MAX_SAFE_INTEGER) {
+    throw new Error('The save revision limit has been reached. Close other tabs and create a fresh save slot before continuing.');
+  }
+  return revision + 1;
+}
+
 export function isSupportedSavePayloadVersion(save) {
   if (!save || typeof save !== 'object' || Array.isArray(save)) return false;
   if (save.version === undefined || save.version === null) return true;
@@ -62,8 +75,7 @@ export function normalizeSaveData(saved) {
   const source = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
   const merged = { ...structuredClone(DEFAULT_SAVE), ...structuredClone(source) };
   merged.version = CURRENT_SAVE_VERSION;
-  const revision = Number(merged.saveRevision);
-  merged.saveRevision = Number.isSafeInteger(revision) && revision >= 0 ? revision : 0;
+  merged.saveRevision = normalizeSaveRevision(merged.saveRevision);
   const points = Number(merged.points);
   merged.points = Number.isFinite(points) && points >= 0 ? points : 0;
   merged.generatorCounts = Array.from({ length: GENERATORS_COUNT }, (_, i) => {

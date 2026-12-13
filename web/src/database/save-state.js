@@ -1,7 +1,7 @@
 // Active-slot save loading, migration persistence and reset backups.
 import { db } from './connection.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
-import { CURRENT_SAVE_VERSION, normalizeSaveData, isValidSavePayload } from './save-normalization.js';
+import { CURRENT_SAVE_VERSION, normalizeSaveData, isValidSavePayload, checksumSaveData } from './save-normalization.js';
 
 const MAX_BACKUPS_PER_SLOT = 20;
 
@@ -80,11 +80,13 @@ export async function resetDatabase() {
   const activeSlotId = await metadata.get('activeSlotId') || 'slot-1';
   const current = await slots.get(activeSlotId) || await legacyState.get('current');
   if (current) {
+    const snapshot = normalizeSaveData(current);
     await backups.add({
       slotId: activeSlotId,
       reason: 'before-reset',
       createdAt: Date.now(),
-      save: structuredClone(current)
+      save: snapshot,
+      checksum: checksumSaveData(snapshot)
     });
     await trimResetBackups(backups, activeSlotId);
   }

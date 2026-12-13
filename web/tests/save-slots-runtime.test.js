@@ -560,13 +560,14 @@ test('loadSave migrates legacy state into the active slot and removes the old co
   assert.equal(await database.get('state', 'current'), undefined);
 });
 
-test('loadSave discards stale legacy state after an existing slot is confirmed', async () => {
+test('loadSave preserves distinct legacy progress when an existing slot is selected', async () => {
   const database = await fresh();
   await database.put('slots', baseSave({ points: 99 }), 'slot-1');
-  await database.put('state', baseSave({ points: 1 }), 'current');
+  const legacy = baseSave({ points: 1 });
+  await database.put('state', legacy, 'current');
   const loaded = await saveState.loadSave();
   assert.equal(loaded.points, 99);
-  assert.equal(await database.get('state', 'current'), undefined);
+  assert.deepEqual(await database.get('state', 'current'), legacy);
 });
 
 test('resetDatabase recovers a legacy-only save into a backup before resetting', async () => {

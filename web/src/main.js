@@ -1011,15 +1011,22 @@ async function deleteDownloadedResources() {
   } catch (error) {
     console.error('Could not delete downloaded game resources.', error);
     toast('Could not delete game resources. Your save data was not changed.');
-    if (button) { button.disabled = false; button.textasync function setupStage() { return stageController.setupStage(); }
-function drawStage() { return stageController.drawStage(); }
-st core=new Graphics().roundRect(-47,-47,94,94,22).fill({color:0x173a3a}).stroke({color:0x62d7c4,width:2,alpha:.9});
-    core.roundRect(-34,-34,68,68,15).stroke({color:0x8ce8d9,width:1,alpha:.4});
-    core.moveTo(-16,0).lineTo(16,0).stroke({color:0x8ce8d9,width:2});
-    core.moveTo(0,-16).lineTo(0,16).stroke({color:0x8ce8d9,width:2});
-    coreVisual.addChild(core);
+    if (button) { button.disabled = false; button.textContent = 'DELETE RESOURCES'; }
   }
 }
+
+function setupSettings() {
+  setupSettingsInteractions({
+    $, document, settings, getLanguages, t, setLanguage, saveSettings,
+    setupProfileEditor, deleteDownloadedResources,
+    setTapPulse: value => { tapPulse = value; },
+    getCoreVisual: () => coreVisual, getPixi: () => pixi,
+    renderLive, drawStage, playSoundTest
+  });
+}
+
+async function setupStage() { return stageController.setupStage(); }
+function drawStage() { return stageController.drawStage(); }
 
 const { playUISound, playSoundTest, playWishSound, setupUISoundscape, playTapSfx } = createUISoundscape();
 async function doTap() {
@@ -1108,13 +1115,7 @@ async function boot() {
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyCoreUpgrade,
   buyTapUpgrade, getPrestigeSaveRankExp, prestige, claimDailyReward, teleportToWorld
 });
-  setupSettingsInteractions({
-    $, document, settings, getLanguages, t, setLanguage, saveSettings,
-    setupProfileEditor, deleteDownloadedResources,
-    setTapPulse: value => { tapPulse = value; },
-    getCoreVisual: () => coreVisual, getPixi: () => pixi,
-    renderLive, drawStage, playSoundTest
-  });
+  setupSettings();;
   // Allow the browser to paint the completed home screen before fading the cover.
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   hideStartupCover();

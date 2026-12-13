@@ -6,6 +6,53 @@ const SharedAudio = registerPlugin('SharedAudio');
 const BundleUpdater = registerPlugin('BundleUpdater');
 
 const STORAGE_KEY = 'techy-clicker-launcher-v1';
+const PROFILE_PICTURE_REF = 'indexeddb:profile-picture';
+const PROFILE_IMAGE_DB = 'techy-clicker-profile-images';
+let profileImageDbPromise;
+
+function openProfileImageDb() {
+  if (profileImageDbPromise) return profileImageDbPromise;
+  profileImageDbPromise = new Promise((resolve, reject) => {
+    if (!globalThis.indexedDB) { reject(new Error('IndexedDB is unavailable on this device.')); return; }
+    const request = indexedDB.open(PROFILE_IMAGE_DB, 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains('images')) request.result.createObjectStore('images');
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Could not open profile image storage.'));
+  }).catch(error => { profileImageDbPromise = null; throw error; });
+  return profileImageDbPromise;
+}
+
+async function writeProfileImage(dataUrl) {
+  const db = await openProfileImageDb();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction('images', 'readwrite');
+    tx.objectStore('images').put(dataUrl, 'profile-picture');
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error('Could not save profile picture.'));
+    tx.onabort = () => reject(tx.error || new Error('Profile picture save was interrupted.'));
+  });
+}
+
+async function readProfileImage() {
+  const db = await openProfileImageDb();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('images', 'readonly').objectStore('images').get('profile-picture');
+    request.onsuccess = () => resolve(typeof request.result === 'string' ? request.result : '');
+    request.onerror = () => reject(request.error || new Error('Could not read profile picture.'));
+  });
+}
+
+async function deleteProfileImage() {
+  const db = await openProfileImageDb();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction('images', 'readwrite');
+    tx.objectStore('images').delete('profile-picture');
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error('Could not remove profile picture.'));
+  });
+}
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const debugEnabled = () => new URLSearchParams(location.search).get('debug') === '1' ||
@@ -28,11 +75,40 @@ export function getLauncherProfile() {
   catch { return null; }
 }
 
+export async function getLauncherProfilePicture() {
+  const profile = getLauncherProfile();
+  if (!profile?.profilePicture) return '';
+  if (profile.profilePicture === PROFILE_PICTURE_REF) {
+    try { return await readProfileImage(); }
+    catch (error) { log('WARN', 'Profile image storage could not be read: ' + (error.message || String(error))); return ''; }
+  }
+  // Read legacy inline images so older profiles can be migrated on their next save.
+  return profile.profilePicture.startsWith('data:image/') ? profile.profilePicture : '';
+}
+
 export async function updateLauncherProfile(changes) {
   const current = getLauncherProfile();
   if (!current?.setupComplete || !current.accountId) throw new Error('Player profile is not available.');
-  const next = { ...current, displayName: String(changes.displayName || current.displayName).trim().slice(0, 24) || current.displayName, bio: String(changes.bio ?? current.bio ?? '').trim().slice(0, 160), profilePicture: typeof changes.profilePicture === 'string' ? changes.profilePicture : (current.profilePicture || ''), avatar: changes.avatar || current.avatar, banner: changes.banner || current.banner, updatedAt: Date.now() };
+  let profilePicture = current.profilePicture || '';
+  if (typeof changes.profilePicture === 'string') {
+    if (changes.profilePicture.startsWith('data:image/')) {
+      await writeProfileImage(changes.profilePicture);
+      profilePicture = PROFILE_PICTURE_REF;
+    } else if (changes.profilePicture === PROFILE_PICTURE_REF) {
+      profilePicture = PROFILE_PICTURE_REF;
+    } else if (!changes.profilePicture) {
+      await deleteProfileImage();
+      profilePicture = '';
+    } else {
+      throw new Error('Unsupported profile picture format.');
+    }
+  } else if (profilePicture.startsWith('data:image/')) {
+    await writeProfileImage(profilePicture);
+    profilePicture = PROFILE_PICTURE_REF;
+  }
+  const next = { ...current, displayName: String(changes.displayName || current.displayName).trim().slice(0, 24) || current.displayName, bio: String(changes.bio ?? current.bio ?? '').trim().slice(0, 160), profilePicture, avatar: changes.avatar || current.avatar, banner: changes.banner || current.banner, updatedAt: Date.now() };
   const serialized = JSON.stringify(next);
+  // Keep large binary data out of localStorage and Android SharedPreferences.
   localStorage.setItem(STORAGE_KEY, serialized);
   try { await SharedAudio.setLauncherProfile({ value: serialized }); } catch (error) { log('WARN', 'Native profile sync unavailable: ' + (error.message || String(error))); }
   return next;

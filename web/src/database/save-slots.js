@@ -305,6 +305,33 @@ export async function restoreSaveBackup(slotId, backupId) {
   await tx.done;
 }
 
+export async function createSaveBackup(slotId, reason = 'manual') {
+  validateSlotId(slotId);
+  const database = await db();
+  // Read the live slot and add its recovery snapshot in one transaction. An
+  // autosave cannot interleave between the snapshot and backup insertion.
+  const tx = database.transaction(['slots', 'backups'], 'readwrite');
+  const slots = tx.objectStore('slots');
+  const backups = tx.objectStore('backups');
+  const current = await slots.get(slotId);
+  if (!current || !isValidSavePayload(current)) {
+    tx.abort();
+    try { await tx.done; } catch {}
+    throw new Error('This save slot is missing or contains invalid data.');
+  }
+  const snapshot = normalizeSaveData(current);
+  const id = await backups.add({
+    slotId,
+    reason: String(reason || 'manual').slice(0, 48),
+    createdAt: Date.now(),
+    save: snapshot,
+    checksum: checksumSaveData(snapshot)
+  });
+  await trimSlotBackups(backups, slotId);
+  await tx.done;
+  return id;
+}
+
 export async function exportSaveBackup(slotId, backupId) {
   validateSlotId(slotId);
   const id = validateBackupId(backupId);

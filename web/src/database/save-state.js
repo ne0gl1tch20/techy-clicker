@@ -1,6 +1,6 @@
 // Active-slot save loading, migration persistence and reset backups.
 import { db } from './connection.js';
-import { resolveActiveSaveSlotId } from './save-slot-identity.js';
+import { isValidSaveSlotId, resolveActiveSaveSlotId } from './save-slot-identity.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
 import { CURRENT_SAVE_VERSION, normalizeSaveData, isValidLiveSaveState, isSupportedSavePayloadVersion, checksumSaveData, normalizeSaveRevision, nextSaveRevision } from './save-normalization.js';
 
@@ -33,9 +33,32 @@ export async function loadSaveSession() {
   const metadata = transaction.objectStore('appMeta');
   const legacyState = transaction.objectStore('state');
   const [slotIds, storedActiveSlotId] = await Promise.all([slots.getAllKeys(), metadata.get('activeSlotId')]);
-  const activeSlotId = resolveActiveSaveSlotId(storedActiveSlotId, slotIds);
+  let activeSlotId = resolveActiveSaveSlotId(storedActiveSlotId, slotIds);
   if (activeSlotId !== storedActiveSlotId) metadata.put(activeSlotId, 'activeSlotId');
-  const slotSave = await slots.get(activeSlotId);
+  let slotSave = await slots.get(activeSlotId);
+  let unsupportedSlotId = null;
+  if (slotSave && !isSupportedSavePayloadVersion(slotSave)) {
+    // Preserve the future-version slot untouched and open another compatible
+    // slot when one exists, so a downgraded app does not lock out older saves.
+    const compatibleIds = slotIds.filter(id => id !== activeSlotId && isValidSaveSlotId(id));
+    let compatibleId = null;
+    for (const id of compatibleIds) {
+      const candidate = await slots.get(id);
+      if (candidate && isSupportedSavePayloadVersion(candidate)) {
+        compatibleId = id;
+        slotSave = candidate;
+        break;
+      }
+    }
+    if (!compatibleId) {
+      transaction.abort();
+      try { await transaction.done; } catch {}
+      throw new Error('The active save was created by a newer or unsupported version of Techy Clicker. Update the app before opening it to protect your progress.');
+    }
+    unsupportedSlotId = activeSlotId;
+    activeSlotId = compatibleId;
+    metadata.put(activeSlotId, 'activeSlotId');
+  }
   const legacySave = await legacyState.get('current');
   const saved = slotSave || legacySave;
   if (saved && !isSupportedSavePayloadVersion(saved)) {
@@ -57,7 +80,7 @@ export async function loadSaveSession() {
   // Keeping it around could resurrect stale progress if the slot is later missing.
   if (legacySave !== undefined) await legacyState.delete('current');
   await transaction.done;
-  return { save: merged, slotId: activeSlotId };
+  return { save: merged, slotId: activeSlotId, unsupportedSlotId };
   } catch (error) {
     try { transaction.abort(); } catch {}
     try { await transaction.done; } catch {}

@@ -1,6 +1,6 @@
 import { db } from './connection.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
-import { normalizeSaveData } from './save-normalization.js';
+import { CURRENT_SAVE_VERSION, normalizeSaveData } from './save-normalization.js';
 
 export async function loadSave() {
   const database = await db();

@@ -957,13 +957,24 @@ async function checkApkUpdate(){
     if(response.status===404){setLocalizedText(output, 'No app release is published for the {channel} channel yet.', { channel });return;}
     if(!response.ok)throw new Error('Release check returned HTTP '+response.status);
     const release=await response.json();
-    const asset=(release.assets||[]).find(item=>/^techy-clicker-android-v\d+\.\d+\.\d+\.apk$/.test(item.name));
+    const asset=(release.assets||[]).find(item=>/^techy-clicker-android-v\d+\.\d+\.\d+(?:-build-\d+-[a-f0-9]+)?\.apk$/i.test(item.name));
     if(!asset){output.textContent='No compatible Android app package is attached to the '+channel+' release yet.';return;}
-    const match=asset.name.match(/v(\d+\.\d+\.\d+)\.apk$/),latest=match?.[1]||'';
+    const assetMatch=asset.name.match(/-v(\d+\.\d+\.\d+)(?:-build-(\d+)-[a-f0-9]+)?\.apk$/i);
+    const latestVersion=assetMatch?.[1]||'';
+    const notesBuild=String(release.body||'').match(/Build number:\s*(\d+)/i);
+    const latestBuildNumber=Number(notesBuild?.[1]||assetMatch?.[2]||0);
     const installedVersion=info.versionName||BUILD_INFO.app;
-    if(compareVersions(latest,installedVersion)<=0){output.textContent='You have the latest app version · v'+installedVersion;return;}
-    setLocalizedText(output, 'App update available · v{latest} (installed v{installed}).', { latest, installed: installedVersion });
-    download.href=asset.browser_download_url;download.textContent='DOWNLOAD v'+latest;download.classList.remove('hidden');
+    const installedBuildNumber=Number(info.versionCode||0);
+    const newerVersion=compareVersions(latestVersion,installedVersion)>0;
+    const newerBuild=latestBuildNumber>0&&latestBuildNumber>installedBuildNumber;
+    if(!newerVersion&&!newerBuild){
+      output.textContent='You have the latest '+channel+' app · v'+installedVersion+' · build #'+(installedBuildNumber||'unknown');
+      return;
+    }
+    output.textContent='App update available · v'+latestVersion+' · build #'+(latestBuildNumber||'unknown')+' ('+channel+'). Installed: v'+installedVersion+' · build #'+(installedBuildNumber||'unknown')+'.';
+    download.href=asset.browser_download_url;
+    download.textContent='DOWNLOAD v'+latestVersion+(latestBuildNumber?' · BUILD #'+latestBuildNumber:'');
+    download.classList.remove('hidden');
   }catch(error){output.textContent='Could not check app updates · '+(error.message||String(error));console.warn('App update check failed.',error);}
   finally{button.disabled=false;button.classList.remove('is-checking');button.textContent='CHECK FOR APP UPDATES';}
 }

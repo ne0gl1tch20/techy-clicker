@@ -229,8 +229,12 @@ function encodeSaveAsBase64(text) {
   }
   return btoa(binary);
 }
+const MAX_SAVE_IMPORT_BYTES = 10 * 1024 * 1024;
+const MAX_BASE64_SAVE_CHARS = Math.ceil(MAX_SAVE_IMPORT_BYTES / 3) * 4;
+
 function decodeSaveFromBase64(value) {
   const normalized = String(value || '').replace(/^data:.*?,/, '').replace(/\s+/g, '');
+  if (normalized.length > MAX_BASE64_SAVE_CHARS) throw new Error('The Base64 save exceeds the 10 MB import limit.');
   if (!normalized || !/^[A-Za-z0-9+/]*={0,2}$/.test(normalized) || normalized.length % 4 !== 0) {
     throw new Error('Paste a valid Base64 save string.');
   }
@@ -383,6 +387,7 @@ function bindSlotActions(persist, reload) {
     const file=event.target.files?.[0], id=event.target.dataset.targetSlot;
     if(!file||!id)return;
     try {
+      if (file.size > MAX_SAVE_IMPORT_BYTES) throw new Error('Save file exceeds the 10 MB import limit.');
       if (id === await getActiveSaveSlotId()) await persistRequired();
       await importSaveSlot(id, await file.text());
       if (id === await getActiveSaveSlotId()) {
@@ -399,6 +404,7 @@ function bindSlotActions(persist, reload) {
     const file = event.target.files?.[0], slotId = event.target.dataset.targetSlot;
     if (!file || !slotId) return;
     try {
+      if (file.size > MAX_SAVE_IMPORT_BYTES) throw new Error('Backup file exceeds the 10 MB import limit.');
       await importSaveBackup(slotId, await file.text());
       await renderSaveSlots();
       alert(t('Backup imported. It is available in this slot’s backup list.'));

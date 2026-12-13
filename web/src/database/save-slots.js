@@ -44,9 +44,12 @@ async function getAllBackupsNewestFirst(backups) {
     const index = backups.index('createdAt');
     const [indexedCount, totalCount] = await Promise.all([index.count(), backups.count()]);
     if (indexedCount === totalCount) {
-      // The index orders by createdAt and then primary key; reversing gives a
-      // stable newest-first sequence without sorting the full collection again.
-      return (await index.getAll()).reverse();
+      const indexed = await index.getAll();
+      // Indexed order is trustworthy only when every timestamp is a valid
+      // nonnegative number. Legacy malformed values use the stable fallback.
+      if (indexed.every(item => typeof item.createdAt === 'number' && Number.isFinite(item.createdAt) && item.createdAt >= 0)) {
+        return indexed.reverse();
+      }
     }
   }
   // Legacy records without createdAt are absent from the index. Fall back to

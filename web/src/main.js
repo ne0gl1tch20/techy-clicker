@@ -275,18 +275,7 @@ function renderAttentionIndicators() {
 function syncContextualNotifications() {
   if (!state || !settings) return;
   const preferences = normalizeNotificationPreferences(settings.notificationPreferences);
-  const info = dailyInfo();
   let changed = false;
-  if (!info.claimed) {
-    changed = addNotification(state, {
-      type: 'reminder',
-      title: 'Daily Gem reward available',
-      body: 'Your daily Gem reward is ready whenever you want to claim it.',
-      dedupeKey: 'daily-reward:' + info.today,
-      priority: 'normal',
-      action: { page: 'home' }
-    }, { preferences }).ok || changed;
-  }
   const eventView = getEventView(state);
   if (eventView.enabled) {
     for (const task of eventView.tasks.filter(item => item.complete && !item.claimed)) {
@@ -297,30 +286,6 @@ function syncContextualNotifications() {
         dedupeKey: 'beta-reward:' + task.id,
         priority: 'high',
         action: { page: 'events' }
-      }, { preferences }).ok || changed;
-    }
-  }
-  for (const [id, achievement] of Object.entries(state.achievementStates || {})) {
-    if (achievement?.status !== 'claimable') continue;
-    changed = addNotification(state, {
-      type: 'achievement',
-      title: 'Achievement reward ready',
-      body: 'An achievement reward is waiting. Review it when you are ready.',
-      dedupeKey: 'achievement-reward:' + id,
-      priority: 'high',
-      action: { page: 'achievements' }
-    }, { preferences }).ok || changed;
-  }
-  if (preferences.nudges) {
-    const affordableGenerator = GENERATORS.some((_, index) => state.points >= generatorCost(index, state.generatorCounts[index] || 0, state));
-    if (affordableGenerator) {
-      changed = addNotification(state, {
-        type: 'nudge',
-        title: 'Your production can grow',
-        body: 'You have enough Tech Points for at least one generator. Check the Shop whenever you feel like expanding.',
-        dedupeKey: 'shop-suggestion:' + info.today,
-        priority: 'low',
-        action: { page: 'shop' }
       }, { preferences }).ok || changed;
     }
   }

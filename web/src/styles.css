@@ -824,3 +824,47 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 .mini-stage-button span{font-size:10px}
 .mini-next-stage{color:var(--accent,#68d9c5)!important;font-weight:800}
 .mini-result-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+
+
+/* Save Rank responsive vertical layout */
+.save-rank-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.save-rank-card > .kicker,
+.save-rank-card > #save-rank-level,
+.save-rank-card > .save-rank-track,
+.save-rank-card > #save-rank-exp,
+.save-rank-card > #save-rank-next {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  text-align: left;
+}
+.save-rank-card > #save-rank-level {
+  font-size: clamp(26px, 7vw, 34px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.save-rank-card > .save-rank-track {
+  height: 10px;
+  margin: 1px 0;
+}
+.save-rank-card > #save-rank-exp {
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.save-rank-card > #save-rank-next {
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}

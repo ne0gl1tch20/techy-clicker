@@ -120,7 +120,7 @@ test('Android build packages a bootstrap-only shell that downloads the game bund
   assert.equal(packageJson.scripts['build:bootstrap'], 'vite build bootstrap --config vite.config.js --outDir ../dist --emptyOutDir');
   assert.match(bootstrap, /BundleUpdater\.install/);
   assert.match(bootstrap, /manifest\.sha256/);
-  assert.match(bootstrap, /CONFIRM AND DOWNLOAD/);
+  assert.match(bootstrap, /DOWNLOAD RESOURCES/);
   assert.match(bootstrap, /manifest\.sizeBytes/);
   assert.match(bootstrap, /downloadProgress/);
   assert.doesNotMatch(bootstrap, /SharedAudio|techy-clicker-launcher-v1|activeSlotId|setupComplete/);
@@ -148,7 +148,7 @@ test('profile creation defers the daily reward popup until a later game launch',
 
 test('failed first resource downloads remain in the launcher and expose retry', () => {
   assert.match(bootstrap, /function showError\(error\)[\s\S]*?download-error[\s\S]*?Download interrupted/);
-  assert.match(bootstrap, /RETRY/);
+  assert.match(bootstrap, /error-retry/);
   assert.match(bootstrap, /\$\('#error-retry'\)\.addEventListener\('click',\s*downloadResources\)/);
   assert.match(bootstrap, /catch\s*\(error\)\s*\{\s*showError\(error\);\s*\}/);
   assert.doesNotMatch(bootstrap, /catch\(error\)\{[^}]*location\.href/);

@@ -422,3 +422,12 @@ test('backup UI marks future schema versions as damaged and disables recovery ac
   assert.ok(manager.includes('!isSupportedSavePayloadVersion(backup.save)'));
   assert.ok(manager.includes("${recoverable?'':'disabled'}"));
 });
+
+
+test('startup refuses to normalize or overwrite future-version save payloads', () => {
+  const load = saveState.slice(saveState.indexOf('export async function loadSaveSession'), saveState.indexOf('export async function saveGame'));
+  assert.ok(load.includes('!isSupportedSavePayloadVersion(saved)'));
+  assert.ok(load.includes('transaction.abort()'));
+  assert.ok(load.includes('newer or unsupported version of Techy Clicker'));
+  assert.ok(load.indexOf('!isSupportedSavePayloadVersion(saved)') < load.indexOf('normalizeSaveData(saved)'));
+});

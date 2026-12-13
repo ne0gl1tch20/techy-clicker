@@ -11,6 +11,7 @@ const sharedAudio = source('native/android/SharedAudioPlugin.java');
 const nativeInstaller = source('scripts/install-native-updater.mjs');
 const webMain = source('src/main.js');
 const resourceUpdates = source('src/core/resource-update-manager.js');
+const resourceCleanup = source('src/core/resource-cleanup.js');
 const shell = source('src/interactions/shell.js');
 const config = source('capacitor.config.ts');
 const packageJson = JSON.parse(source('package.json'));
@@ -108,5 +109,5 @@ test('resource cleanup implementation is packaged with explicit bootstrap reset 
   assert.match(java, /deleteTreeStrict\(root\)/);
   assert.match(java, /finishAndRemoveTask\(\)/);
   assert.match(java, /CAP_SERVER_PATH\)\.commit\(\)/);
-  assert.match(webMain, /await BundleUpdater\.clearResources\(\)/);
+  assert.match(resourceCleanup, /await BundleUpdater\.clearResources\(\)/);
 });

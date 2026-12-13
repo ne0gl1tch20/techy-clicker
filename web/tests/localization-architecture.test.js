@@ -82,7 +82,14 @@ test('starter character pack and selection rewards are translated in every suppo
     'Choose an active character in Wishes',
     'Choose one character to begin your collection.',
     '4-star starter selection',
-    'Starter pack has already been claimed.'
+    'Starter pack has already been claimed.',
+    'Wish Shop',
+    'Spend Gems to discover characters. Rates and pity are shown before every pull.',
+    'Every 10th Wish guarantees a 4★ or higher character. A 5★ character is guaranteed by the 50th Wish.',
+    'One active character contributes its displayed perk. Employee bonuses remain separate and combine additively. Duplicate characters become fragments; 50 fragments upgrade a character by one level.',
+    'Spend Gems to collect characters and discover perks',
+    'Total Wishes:',
+    'Characters collected'
   ];
   for (const file of localeFiles.filter(file => file !== 'en.json')) {
     const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));

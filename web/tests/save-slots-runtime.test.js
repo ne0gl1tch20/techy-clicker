@@ -110,10 +110,18 @@ test('duplicateSaveSlot copies gameplay progress without changing the source', a
   assert.equal((await getSlot()).points, 456);
 });
 
-test('deleteSaveSlot rejects active and final-slot deletion', async () => {
+test('deleteSaveSlot protects the final remaining slot', async () => {
+  const database = await fresh();
+  await assert.rejects(() => slots.deleteSaveSlot('slot-1'), /At least one save slot/);
+  await database.put('appMeta', 'slot-ghost', 'activeSlotId');
+  await assert.rejects(() => slots.deleteSaveSlot('slot-1'), /At least one save slot/);
+  assert.ok(await getSlot());
+});
+
+test('deleteSaveSlot rejects the active slot when another slot remains', async () => {
   await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
   await assert.rejects(() => slots.deleteSaveSlot('slot-1'), /Switch to another slot/);
-  await assert.rejects(() => slots.deleteSaveSlot('slot-2'), /At least one save slot/);
   assert.ok(await getSlot());
 });
 

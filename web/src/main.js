@@ -401,16 +401,11 @@ async function exportDevFiles() {
   }
   if (button) button.disabled = true;
   try {
-    const folder = await SharedAudio.getUserFilesFolder();
-    if (!folder?.configured) {
-      if (status) status.textContent = 'Choose a shared folder first using OPEN FILES.';
-      return;
-    }
-    if (status) status.textContent = 'Exporting save slots and player files…';
+    if (status) status.textContent = 'Exporting to shared Downloads/Techy Clicker…';
     const slots = await listSaveSlots({ createDefault: false });
     for (const slot of slots) {
       const json = await exportSaveSlot(slot.id);
-      await SharedAudio.writeUserFile({
+      await SharedAudio.writeSharedFile({
         fileName: 'Techy-Clicker-' + slot.id + '.json',
         mimeType: 'application/json',
         dataBase64: encodeUtf8Base64(json)
@@ -425,17 +420,17 @@ async function exportDevFiles() {
         if (match) {
           const extension = match[1] === 'image/jpeg' ? 'jpg' : match[1].split('/')[1];
           pictureFile = 'Techy-Clicker-profile.' + extension;
-          await SharedAudio.writeUserFile({ fileName: pictureFile, mimeType: match[1], dataBase64: match[2] });
+          await SharedAudio.writeSharedFile({ fileName: pictureFile, mimeType: match[1], dataBase64: match[2] });
         }
       }
       const profileExport = { ...profile, profilePicture: pictureFile || null };
-      await SharedAudio.writeUserFile({
+      await SharedAudio.writeSharedFile({
         fileName: 'Techy-Clicker-profile.json',
         mimeType: 'application/json',
         dataBase64: encodeUtf8Base64(JSON.stringify(profileExport, null, 2))
       });
     }
-    if (status) status.textContent = 'Export complete · ' + slots.length + ' save slot(s)' + (profile ? ' · player profile' : '') + ' · ' + (profile?.profilePicture ? 'profile picture' : 'no custom picture') + '. Files are ready in the selected folder.';
+    if (status) status.textContent = 'Export complete · ' + slots.length + ' save slot(s)' + (profile ? ' · player profile' : '') + ' · ' + (profile?.profilePicture ? 'profile picture' : 'no custom picture') + '. Files are ready in Downloads/Techy Clicker and visible to Android file managers.';
   } catch (error) {
     if (status) status.textContent = 'Export failed: ' + (error.message || String(error));
   } finally { if (button) button.disabled = false; }

@@ -16,6 +16,23 @@ test('activating a save slot atomically creates it and updates the active pointe
   assert.match(activate, /await transaction\.done/);
 });
 
+test('creating a save slot enforces uniqueness inside one transaction', () => {
+  const create = slots.slice(slots.indexOf('export async function createSaveSlot'), slots.indexOf('export async function renameSaveSlot'));
+  assert.ok(create.includes("database.transaction('slots', 'readwrite')"));
+  assert.ok(create.includes('await slots.add({'));
+  assert.ok(create.includes('await transaction.done'));
+  assert.ok(!create.includes("database.get('slots', id)"));
+});
+
+test('duplicating a save slot reads the source and inserts its copy in one transaction', () => {
+  const duplicate = slots.slice(slots.indexOf('export async function duplicateSaveSlot'), slots.indexOf('export async function deleteSaveSlot'));
+  assert.ok(duplicate.includes("database.transaction('slots', 'readwrite')"));
+  assert.ok(duplicate.includes('const save = await slots.get(id)'));
+  assert.ok(duplicate.includes('await slots.add({'));
+  assert.ok(duplicate.includes('await transaction.done'));
+});
+
+
 test('deleting a save slot checks the active pointer and deletes within one transaction', () => {
   const remove = slots.slice(slots.indexOf('export async function deleteSaveSlot'), slots.indexOf('export async function deleteAllSaveSlots'));
   assert.match(remove, /transaction\(\['slots', 'appMeta'\], 'readwrite'\)/);

@@ -108,6 +108,19 @@ export function getEventView(state, now = new Date()) {
   return { enabled: config.enabled, effectsEnabled: config.effectsEnabled, seasonal, tasks, betaRewardTotal: tasks.reduce((sum, task) => sum + task.reward, 0), claimedCount: tasks.filter(task => task.claimed).length };
 }
 
+// The same versioned content list drives both the Events screen read action and its attention badge.
+export function getVisibleEventContent(state, now = new Date()) {
+  const view = getEventView(state, now);
+  if (!view.enabled) return [];
+  const items = [];
+  if (view.seasonal) items.push({
+    id: 'seasonal-' + view.seasonal.id,
+    contentVersion: [view.seasonal.name, view.seasonal.subtitle, view.seasonal.dates].join('|')
+  });
+  items.push({ id: 'beta-program', contentVersion: 'beta-program-v1' });
+  return items;
+}
+
 export function claimBetaReward(state, taskId) {
   const view = getEventView(state);
   if (!view.enabled) return { ok: false, message: 'Events are currently disabled.' };

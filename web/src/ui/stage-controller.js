@@ -1,8 +1,9 @@
 // Pixi stage lifecycle and drawing live outside the main game controller.
+import { Application, Container, Graphics, Sprite } from 'pixi.js';
 export function createStageController({ $, window, getSettings, getPixi, setPixi, getProcessorTexture, getTapPulse, setTapPulse, getCoreVisual, setCoreVisual }) {
   let ringRoot;
   async function setupStage() {
-    const pixi = new (await import('pixi.js')).Application();
+    const pixi = new Application();
     setPixi(pixi);
     await pixi.init({backgroundAlpha:0,antialias:true,resolution:Math.min(window.devicePixelRatio||1,2),autoDensity:true,resizeTo:$('#pixi-stage')});
     $('#pixi-stage').appendChild(pixi.canvas);pixi.canvas.setAttribute('aria-hidden','true');drawStage();

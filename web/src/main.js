@@ -1910,25 +1910,85 @@ function showTapFeedback(amount) {
   node.addEventListener('animationend', () => node.remove(), { once: true });
 }
 let tapSfxContext;
-function playTapSfx() {
+function getUISfxVolume() {
   let volume = 0.8;
-  try { const prefs = JSON.parse(localStorage.getItem('techy-clicker-music-v1') || '{}'); if (Number.isFinite(prefs.sfxVolume)) volume = prefs.sfxVolume; } catch {}
+  try {
+    const prefs = JSON.parse(localStorage.getItem('techy-clicker-music-v1') || '{}');
+    if (Number.isFinite(prefs.sfxVolume)) volume = prefs.sfxVolume;
+  } catch {}
+  return Math.max(0, Math.min(1, volume));
+}
+
+// HTML-first procedural sound design. Every effect is synthesized locally with
+// Web Audio, so the game does not need downloaded audio files or network access.
+function playUISound(kind = 'ui') {
+  const volume = getUISfxVolume();
   if (volume <= 0) return;
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) return;
   try {
     tapSfxContext ||= new AudioContextClass();
-    if (tapSfxContext.state === 'suspended') tapSfxContext.resume();
-    const oscillator = tapSfxContext.createOscillator();
-    const gain = tapSfxContext.createGain();
+    if (tapSfxContext.state === 'suspended') void tapSfxContext.resume();
+    const presets = {
+      tap:      { notes: [680, 260], duration: 0.075, level: 0.045, type: 'sine' },
+      ui:       { notes: [510, 420], duration: 0.065, level: 0.026, type: 'sine' },
+      nav:      { notes: [430, 610], duration: 0.105, level: 0.032, type: 'triangle' },
+      close:    { notes: [570, 360], duration: 0.095, level: 0.03, type: 'sine' },
+      toggle:   { notes: [480, 720], duration: 0.075, level: 0.03, type: 'sine' },
+      purchase: { notes: [390, 520, 690], duration: 0.15, level: 0.034, type: 'triangle' },
+      reward:   { notes: [520, 700, 920], duration: 0.22, level: 0.04, type: 'sine' },
+      wish:     { notes: [300, 420, 620, 880], duration: 0.3, level: 0.035, type: 'triangle' },
+      prestige: { notes: [260, 390, 590, 880], duration: 0.34, level: 0.04, type: 'sawtooth' },
+      error:    { notes: [230, 165], duration: 0.12, level: 0.035, type: 'triangle' }
+    };
+    const preset = presets[kind] || presets.ui;
     const now = tapSfxContext.currentTime;
-    oscillator.type = 'sine'; oscillator.frequency.setValueAtTime(680, now);
-    oscillator.frequency.exponentialRampToValueAtTime(260, now + 0.055);
-    gain.gain.setValueAtTime(0.035 * volume, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
-    oscillator.connect(gain); gain.connect(tapSfxContext.destination);
-    oscillator.start(now); oscillator.stop(now + 0.07);
+    const spacing = preset.duration / preset.notes.length;
+    preset.notes.forEach((frequency, index) => {
+      const start = now + index * spacing * 0.72;
+      const end = start + spacing * 1.12;
+      const oscillator = tapSfxContext.createOscillator();
+      const envelope = tapSfxContext.createGain();
+      oscillator.type = preset.type;
+      oscillator.frequency.setValueAtTime(frequency, start);
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(70, frequency * (kind === 'tap' ? 0.58 : 1.025)), end);
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.linearRampToValueAtTime(preset.level * volume, start + 0.009);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, end);
+      oscillator.connect(envelope);
+      envelope.connect(tapSfxContext.destination);
+      oscillator.start(start);
+      oscillator.stop(end + 0.012);
+    });
   } catch {}
+}
+
+function setupUISoundscape() {
+  if (setupUISoundscape.ready) return;
+  setupUISoundscape.ready = true;
+  document.addEventListener('click', event => {
+    const target = event.target?.closest?.('button, a, [role="button"], summary, [data-sfx]');
+    if (!target || target.disabled || target.getAttribute('aria-disabled') === 'true') return;
+    // The main tap action already plays its dedicated sound in doTap().
+    if (target.id === 'tap-button') return;
+    let kind = target.dataset.sfx || 'ui';
+    if (target.matches('[data-wish-count], [data-wish-reveal-next], [data-wish-reveal-skip], [data-wish-reveal-close]')) kind = 'wish';
+    else if (target.matches('[data-mail-claim], #mail-claim-all, [data-claim-achievement], [data-claim-beta], #daily-reward-claim')) kind = 'reward';
+    else if (target.matches('#prestige')) kind = 'prestige';
+    else if (target.matches('[data-buy-generator], [data-buy-core-upgrade], [data-hire-employee], [data-upgrade-employee], [data-upgrade-character], #buy-tap, .buy-button')) kind = 'purchase';
+    else if (target.matches('[data-page], [data-nav], #open-settings, #open-about, #open-licenses, #open-profile, #open-events')) kind = 'nav';
+    else if (target.matches('[data-notification-dismiss], [data-wish-reveal-close], [data-modal-close], .modal-close, [data-back]')) kind = 'close';
+    playUISound(kind);
+  }, true);
+  document.addEventListener('change', event => {
+    const target = event.target;
+    if (!target?.matches?.('input[type="checkbox"], input[type="radio"], select, [role="switch"]')) return;
+    playUISound('toggle');
+  }, true);
+}
+
+function playTapSfx() {
+  playUISound('tap');
 }
 async function doTap() {
   playTapSfx();
@@ -2017,6 +2077,7 @@ async function boot() {
   // update and Web Play services must never prevent navigation or the developer menu.
   setStartupStatus('Preparing your game screen…');
   render();
+  setupUISoundscape();
   bindActions();
   setupSettings();
   // Allow the browser to paint the completed home screen before fading the cover.

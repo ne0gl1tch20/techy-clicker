@@ -573,7 +573,7 @@ test('resetDatabase clears every legacy state entry after saving its recovery ba
 test('shared payload validator rejects invalid core save structures', async () => {
   const { isValidSavePayload } = await import('../src/database/save-normalization.js');
   assert.equal(isValidSavePayload(null), false);
-  assert.equal(isValidSavePayload({ points: 1, generatorCounts: [] }), true);
+  assert.equal(isValidSavePayload({ points: 1, generatorCounts: [] }), false);
   assert.equal(isValidSavePayload({ points: -1, generatorCounts: [] }), false);
   assert.equal(isValidSavePayload({ points: 1, generatorCounts: [NaN] }), false);
 });

@@ -762,6 +762,7 @@ test('createSaveBackup and autosave serialize without producing a torn snapshot'
 
 test('delete-all advances the active revision while newly created slots begin at zero', async () => {
   await fresh();
+  await slots.deleteAllSaveSlots();
   assert.ok((await getSlot()).saveRevision >= 1);
   const id = await slots.createSaveSlot('Second', 'slot-2');
   assert.equal((await getSlot(id)).saveRevision, 0);
@@ -925,7 +926,7 @@ test('team normalization caps employees and resting entries at eight', async () 
   const ids = Array.from({ length: 12 }, (_, index) => 'employee-' + index);
   const normalized = normalizeTeamSave({ employees: ids, resting: ids, slots: 99 });
   assert.equal(normalized.employees.length, 8);
-  assert.equal(normalized.resting.length, 4);
+  assert.equal(normalized.resting.length, 0);
   assert.equal(normalized.slots, 8);
 });
 

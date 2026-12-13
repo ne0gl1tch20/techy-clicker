@@ -27,18 +27,15 @@ export function createProfileInteractions({ $, document, FileReader, alert, getL
       $('#profile-picture-input')?.addEventListener('change', event => {
         const file = event.target.files?.[0]; if (!file) return;
         if (!file.type.startsWith('image/')) { alert('Choose an image file.'); event.target.value = ''; return; }
-        if (file.size > 512 * 1024) { alert('Choose an image smaller than 512 KB.'); event.target.value = ''; return; }
-        const reader = new FileReader();
-        reader.onload = () => {
+        if (file.size > MAX_PROFILE_UPLOAD_BYTES) { alert('Choose an image no larger than 10 MB.'); event.target.value = ''; return; }
+        compressProfileImage(file, document, FileReader, dataUrl => {
           const photo = $('#profile-photo-preview');
-          photo.dataset.profilePicture = String(reader.result || '');
+          photo.dataset.profilePicture = dataUrl;
           photo.dataset.removed = 'false';
-          photo.src = photo.dataset.profilePicture;
+          photo.src = dataUrl;
           photo.classList.remove('hidden');
           $('#profile-preview-avatar').classList.add('hidden');
-        };
-        reader.onerror = () => alert('Could not read that image. Try another file.');
-        reader.readAsDataURL(file);
+        }, error => { alert(error.message || 'Could not read that image. Try another file.'); event.target.value = ''; });
       });
       $('#profile-picture-remove')?.addEventListener('click', () => {
         const photo = $('#profile-photo-preview');

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   addNotification, canDeliverNotification, claimAllNotificationRewards, claimNotificationRewards, dismissNotification, getNotifications,
   hasUnreadEventContent, markEventContentRead, normalizeNotificationPreferences,
-  snoozeNotification, markNotificationRead, markClaimedEventNotificationsRead
+  snoozeNotification, markNotificationRead, markClaimedEventNotificationsRead, normalizeNotificationState
 } from '../src/core/notifications.js';
 
 const fresh = () => ({ notifications: [], notificationHistory: [], eventReadState: {} });
@@ -121,4 +121,92 @@ test('claimed event rewards clear their stale event-ready notification', () => {
   assert.equal(markClaimedEventNotificationsRead(save, ['beta-taps'], now + 1), true);
   assert.equal(getNotifications(save, { includeRead: false }).length, 0);
   assert.equal(markClaimedEventNotificationsRead(save, ['beta-taps'], now + 2), false);
+});
+
+
+test('notification normalization keeps only the latest fifty entries', () => {
+  const input = Array.from({ length: 80 }, (_, index) => ({ id: 'notice-' + index, createdAt: index }));
+  const normalized = normalizeNotificationState(input);
+  assert.equal(normalized.length, 50);
+  assert.equal(normalized[0].id, 'notice-30');
+  assert.equal(normalized.at(-1).id, 'notice-79');
+});
+
+test('notification normalization rejects malformed records and control-character IDs', () => {
+  const normalized = normalizeNotificationState([
+    null,
+    [],
+    { id: '', title: 'empty' },
+    { id: 'bad\u0000id', title: 'control' },
+    { id: 'valid', title: 'kept' }
+  ]);
+  assert.deepEqual(normalized.map(item => item.id), ['valid']);
+});
+
+test('notification IDs are capped at 128 characters', () => {
+  const normalized = normalizeNotificationState([{ id: 'n'.repeat(200) }]);
+  assert.equal(normalized[0].id.length, 128);
+});
+
+test('notification timestamps reject negative and non-finite values while preserving nulls', () => {
+  const [item] = normalizeNotificationState([{
+    id: 'notice',
+    createdAt: Infinity,
+    readAt: null,
+    dismissedAt: -1,
+    snoozedUntil: NaN,
+    claimedAt: null
+  }]);
+  assert.equal(item.createdAt, 0);
+  assert.equal(item.readAt, null);
+  assert.equal(item.dismissedAt, null);
+  assert.equal(item.snoozedUntil, null);
+  assert.equal(item.claimedAt, null);
+});
+
+test('notification rewards clamp non-finite and unsafe values', () => {
+  const [item] = normalizeNotificationState([{
+    id: 'notice',
+    rewards: { gems: Infinity, saveRankExp: Number.MAX_SAFE_INTEGER + 1 }
+  }]);
+  assert.deepEqual(item.rewards, { gems: 0, saveRankExp: 0 });
+});
+
+test('notification rewards preserve safe non-negative integer values', () => {
+  const [item] = normalizeNotificationState([{
+    id: 'notice',
+    rewards: { gems: 10, saveRankExp: 25 }
+  }]);
+  assert.deepEqual(item.rewards, { gems: 10, saveRankExp: 25 });
+});
+
+test('notification actions retain only supported navigation pages', () => {
+  const [valid, invalid] = normalizeNotificationState([
+    { id: 'valid', action: { page: 'events', javascript: 'ignored' } },
+    { id: 'invalid', action: { page: 'settings', url: 'javascript:alert(1)' } }
+  ]);
+  assert.deepEqual(valid.action, { page: 'events' });
+  assert.equal(invalid.action, null);
+});
+
+test('notification text and dedupe keys remain bounded', () => {
+  const [item] = normalizeNotificationState([{
+    id: 'notice',
+    title: 'T'.repeat(150),
+    body: 'B'.repeat(500),
+    dedupeKey: 'D'.repeat(200)
+  }]);
+  assert.equal(item.title.length, 100);
+  assert.equal(item.body.length, 360);
+  assert.equal(item.dedupeKey.length, 120);
+});
+
+test('unknown notification types and priorities normalize to safe defaults', () => {
+  const [item] = normalizeNotificationState([{ id: 'notice', type: 'arbitrary', priority: 'urgent' }]);
+  assert.equal(item.type, 'system');
+  assert.equal(item.priority, 'normal');
+});
+
+test('non-array notification storage normalizes to an empty list', () => {
+  assert.deepEqual(normalizeNotificationState({ id: 'notice' }), []);
 });

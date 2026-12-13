@@ -422,35 +422,35 @@ test('every Android APK and downloadable resource bundle embeds commit and build
 });
 
 
-test('downloaded resource cleanup deletes OTA bundles, preserves saves, closes Android and restores bootstrap routing', async () => {
+test('settings can inspect and remove only outdated OTA bundles while protecting current and rollback resources', async () => {
   const native = await readFile(new URL('../native/android/BundleUpdaterPlugin.java', import.meta.url), 'utf8');
   const activity = await readFile(new URL('../native/android/MainActivity.java', import.meta.url), 'utf8');
   const connection = await readFile(new URL('../src/database/connection.js', import.meta.url), 'utf8');
   const settings = html.slice(html.indexOf('<section class="settings-screen'), html.indexOf('<section class="about-screen'));
-  const cleanup = native.slice(native.indexOf('public void clearResources'), native.indexOf('private static String sha256'));
-  const prepare = bootstrap.slice(bootstrap.indexOf('async function prepareDownload'), bootstrap.indexOf('async function downloadResources'));
+  assert.match(settings, /id="resource-storage-summary"/);
+  assert.match(settings, /id="resource-storage-list"/);
+  assert.match(settings, /id="resource-storage-removable"/);
   assert.match(settings, /id="delete-game-resources"/);
-  assert.match(settings, /Save slots and player data stay untouched/);
-  assert.match(resourceCleanup, /await BundleUpdater\.clearResources\(\)/);
-  assert.match(main, /deleteDownloadedResources/);
-  assert.match(cleanup, /new File\(getContext\(\)\.getFilesDir\(\), "web-bundles"\)/);
-  assert.match(cleanup, /deleteTreeStrict\(root\)/);
-  assert.match(cleanup, /if \(!updaterReset\)/);
-  assert.match(cleanup, /if \(!webViewReset\)/);
-  assert.match(cleanup, /remove\(ACTIVE\)[\s\S]*?remove\(PREVIOUS_PATH\)[\s\S]*?remove\(PREVIOUS_VERSION\)/);
-  assert.match(cleanup, /remove\(com\.getcapacitor\.plugin\.WebView\.CAP_SERVER_PATH\)\.commit\(\)/);
-  assert.match(cleanup, /finishAndRemoveTask\(\)/);
-  assert.match(cleanup, /nextLaunch", "bootstrap"/);
-  assert.match(prepare, /status\.version && status\.version !== 'builtin'[\s\S]*?location\.reload\(\)/);
-  assert.match(prepare, /manifest = await loadManifest\(\)/);
+  assert.match(settings, /current game version and its rollback safety copy are protected/i);
+  assert.match(resourceCleanup, /BundleUpdater\.getResourceStorage\(\)/);
+  assert.match(resourceCleanup, /BundleUpdater\.deletePastResources\(\)/);
+  assert.match(resourceCleanup, /formatSize\(removableBytes\)/);
+  assert.match(resourceCleanup, /setupResourceStorage/);
+  assert.match(main, /setupResourceStorage/);
+  assert.match(native, /public void getResourceStorage\(PluginCall call\)/);
+  assert.match(native, /public void deletePastResources\(PluginCall call\)/);
+  assert.match(native, /entry\.getName\(\)\.equals\(active\)/);
+  assert.match(native, /entry\.getName\(\)\.equals\(previous\)/);
+  assert.match(native, /if \(version\.equals\(active\) \|\| version\.equals\(previous\)\) continue/);
+  assert.match(native, /removableMegabytes/);
+  assert.match(native, /deletedMegabytes/);
+  assert.match(native, /directorySize\(entry\)/);
   assert.match(activity, /recoverInterruptedUpdate\(\)/);
   assert.match(connection, /createObjectStore\('slots'\)/);
   assert.match(connection, /createObjectStore\('appMeta'\)/);
-  assert.equal(cleanup.includes('deleteDatabase('), false);
-  assert.equal(cleanup.includes('launcherProfile'), false);
-  assert.equal(cleanup.includes('TechyClickerSharedAudio'), false);
+  assert.equal(native.slice(native.indexOf('public void deletePastResources'), native.indexOf('public void clearResources')).includes('deleteDatabase('), false);
+  assert.equal(native.slice(native.indexOf('public void deletePastResources'), native.indexOf('public void clearResources')).includes('launcherProfile'), false);
 });
-
 
 test('Android back uses a native page stack and confirms before exiting Home', () => {
   assert.match(main, /let currentPage = 'home'/);

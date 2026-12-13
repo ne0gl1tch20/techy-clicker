@@ -44,7 +44,7 @@ import { addNotification, getNotifications, hasUnreadEventContent, markEventCont
 import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications, syncAndroidNotifications, addAndroidNotificationActionListener } from './core/android-notifications.js';
 import { parseMarkdown } from './core/markdown.js';
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp } from './core/progression.js';
-import { CHARACTERS, STARTER_CHARACTER_IDS, WISH_COST, WISH_TEN_COST, WISH_RATES, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection } from './core/wishes.js';
+import { CHARACTERS, WISH_COST, WISH_TEN_COST, WISH_RATES, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection } from './core/wishes.js';
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
 import { createAnimationLab } from './core/animation-lab.js';
 import { createUiTestLab } from './core/ui-test-lab.js';
@@ -118,18 +118,8 @@ const shopRenderers = createShopRenderers({
 function renderGenerators(target, limit = Infinity) { return shopRenderers.renderGenerators(target, limit); }
 function renderGemShop() { return shopRenderers.renderGemShop(); }
 function renderCoreUpgrades() { return shopRenderers.renderCoreUpgrades(); }
-function renderStarterPack() {
-  const target=$('#starter-character-pack');if(!target)return;
-  const collection=normalizeCollection(state.collection);
-  if(collection.starterPackClaimed){
-    const active=CHARACTERS.find(item=>item.id===collection.activeCharacterId);
-    target.innerHTML='<div class="starter-pack-card"><div><span class="kicker">'+t('STARTER CHARACTER PACK')+'</span><strong>'+t('Starter selection claimed')+'</strong><small>'+(active?t(active.name)+' · '+t(active.role):t('Choose an active character in Wishes'))+'</small></div><span class="status-pill">CLAIMED</span></div>';
-    return;
-  }
-  target.innerHTML='<div class="starter-pack-card"><div><span class="kicker">'+t('STARTER CHARACTER PACK')+'</span><strong>'+t('Meet your starter team')+'</strong><small>'+STARTER_CHARACTER_IDS.map(id=>{const item=CHARACTERS.find(character=>character.id===id);return item.portrait+' '+t(item.name);}).join(' · ')+'</small></div><button class="starter-choice" data-starter-character="nova"><b>'+t('Claim all three starters')+'</b><small>'+t('Free · one-time starter team')+'</small></button></div>';
-}
 const teamRenderer = createTeamRenderer({
-  $, getState: () => state, renderStarterPack, normalizeTeamState, getTeamBonuses, getTeamRoster,
+  $, getState: () => state, normalizeTeamState, getTeamBonuses, getTeamRoster,
   getTeamChillRoster, getTeamCandidates, renderPersonPortrait, format, nextSlotCost
 });
 const renderTeam = () => teamRenderer.renderTeam();
@@ -1223,6 +1213,11 @@ async function boot() {
   });
   initI18n(settings.language || 'auto');
   state = await loadSave();
+  // The starter trio is part of the first playable save, not a separate shop card.
+  if (!normalizeCollection(state.collection).starterPackClaimed) {
+    const starterGrant = claimStarterCharacter(state, 'nova');
+    if (starterGrant.ok) await persist();
+  }
   applyWorldTheme();
   lastObservedSaveRank = Math.max(1, Number(state.saveRank?.rank) || 1);
   state.version = 5;

@@ -141,7 +141,6 @@ async function persist() {
     toast('Could not save locally');
   }
 }
-};
 function renderGenerators(target, limit = Infinity) {
   target.innerHTML = GENERATORS.slice(0, limit).map((item, index) => {
     const owned = state.generatorCounts[index] || 0, cost = generatorCost(index, owned, state);

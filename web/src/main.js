@@ -31,6 +31,7 @@ import { createProductionBreakdownRenderer } from './ui/production-breakdown-ren
 import { createGameRenderer } from './ui/game-renderer.js';
 import { createResourceCleanup } from './core/resource-cleanup.js';
 import { startOptionalServices } from './core/optional-services.js';
+import { initializeGameSession } from './core/game-session.js';
 import { createResourceUpdateManager } from './core/resource-update-manager.js';
 import { createDeveloperTools } from './core/developer-tools.js';
 import { createWebPlaySync } from './core/web-play-sync.js';
@@ -299,57 +300,21 @@ async function doTap() {
   if(unlocked.length) toast(unlocked.map(id=>ACHIEVEMENTS.find(a=>a.id===id)?.name).join(' · '));
 }
 async function boot() {
-  window.__TC_STARTUP_GUARD__?.mark('Initializing first-launch profile setup');
-  // First-launch HTML must become interactive before any optional WebView storage work.
-  const firstLaunchConfirmed = await runFirstLaunchSetup();
-  // Keep the HTML startup cover visible while the actual game state and UI load.
-  // On first launch, the profile wizard sits above this cover and remains usable.
-  setStartupStatus('Loading your player profile…');
-
-  setupResourceDebugLogs();
-  installDeveloperLogging();
-  applySeasonalExperience();
-  mountIcons();
-  settings = await loadSettings();
-  setupNotificationPreferencesInteractions({
-    $, settings, normalizeNotificationPreferences, supportsAndroidNotifications,
-    window, enableAndroidNotifications, disableAndroidNotifications,
-    saveSettings, syncAndroidNotificationDelivery, App,
-    getAndroidNotificationPermission, toast
+  const firstLaunchConfirmed = await initializeGameSession({
+    window, runFirstLaunchSetup, setStartupStatus, setupResourceDebugLogs,
+    installDeveloperLogging, applySeasonalExperience, mountIcons, loadSettings,
+    setSettings: value => { settings = value; }, setupNotificationPreferencesInteractions,
+    normalizeNotificationPreferences, supportsAndroidNotifications,
+    enableAndroidNotifications, disableAndroidNotifications, saveSettings,
+    syncAndroidNotificationDelivery, App, getAndroidNotificationPermission,
+    toast, initI18n, loadSave, setState: value => { state = value; },
+    normalizeCollection, claimStarterCharacter, applyWorldTheme,
+    syncContextualNotifications, renderAttentionIndicators,
+    baseUrl: import.meta.env.BASE_URL, document, Assets,
+    setProcessorTexture: value => { processorTexture = value; },
+    generators: GENERATORS, normalizeTeamState, recalculateRate, persist,
+    applyOfflineProgress, translate: t, format
   });
-  initI18n(settings.language || 'auto');
-  state = await loadSave();
-  // The starter trio is part of the first playable save, not a separate shop card.
-  let starterPackGranted = false;
-  if (!normalizeCollection(state.collection).starterPackClaimed) {
-    starterPackGranted = claimStarterCharacter(state, 'nova').ok;
-  }
-  applyWorldTheme();
-  state.version = 5;
-  syncContextualNotifications();
-  renderAttentionIndicators();
-
-
-  try {
-    const assetUrl = new URL(`${import.meta.env.BASE_URL}resources/processor-core.svg`, document.baseURI).href;
-    processorTexture = await Assets.load(assetUrl);
-  } catch (error) {
-    console.warn('Bundled processor art unavailable; using vector fallback.', error);
-  }
-
-  state.generatorCounts = Array.from({ length: GENERATORS.length }, (_, i) => Math.max(0, Number(state.generatorCounts?.[i]) || 0));
-  normalizeTeamState(state);
-  state.achievements = Array.isArray(state.achievements) ? state.achievements : [];
-  state.permanentDiscountLevel = Number(state.permanentDiscountLevel) || 0;
-  state.gems = Math.max(0, Math.floor(Number(state.gems) || 0));
-  state.gemUpgrades = { tap: 0, income: 0, discount: 0, ...(state.gemUpgrades || {}) };
-  for (const key of ['tap', 'income', 'discount']) state.gemUpgrades[key] = Math.max(0, Math.min(5, Math.floor(Number(state.gemUpgrades[key]) || 0)));
-  state.permanentClickLevel = Number(state.permanentClickLevel) || 0;
-  state.permanentIncomeLevel = Number(state.permanentIncomeLevel) || 0;
-  recalculateRate(state);
-  if (starterPackGranted) await persist();
-  const offline = applyOfflineProgress(state);
-  if (offline.earned > 0) toast(t('Welcome back · +{amount} offline TP', { amount: format(offline.earned) }));
 
   // Render and bind the core game before revealing it. Optional storage, audio,
   // update and Web Play services must never prevent navigation or the developer menu.

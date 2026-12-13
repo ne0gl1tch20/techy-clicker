@@ -198,7 +198,7 @@ test('developer Files button opens private app storage explorer instead of Andro
   assert.match(fileExplorer, /Preferences\/settings\.json/);
   assert.match(fileExplorer, /Saves\//);
   assert.match(fileExplorer, /Backups\//);
-  assert.match(fileExplorer, /account identity and setup state are protected/);
+  assert.match(fileExplorer, /Account identity and setup state are protected/);
   assert.doesNotMatch(native, /writeSharedFile\(PluginCall call\)/);
 });
 

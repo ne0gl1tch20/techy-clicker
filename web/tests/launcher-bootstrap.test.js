@@ -188,14 +188,19 @@ test('profile pictures are stored separately from localStorage and selection aut
   assert.match(profileInteractions, /profilePicture: dataUrl/);
 });
 
-test('developer files command opens Android Storage Access Framework folder picker', async () => {
+test('developer Files section connects shared storage and exports save slots and profile pictures', async () => {
   const native = await readFile(new URL('../native/android/SharedAudioPlugin.java', import.meta.url), 'utf8');
-  assert.match(main, /name === 'files'/);
+  assert.match(html, /id="dev-files-section"/);
+  assert.match(html, /id="dev-files-open"/);
+  assert.match(html, /id="dev-files-export"/);
   assert.match(main, /SharedAudio\.openStorageFolderPicker\(\)/);
-  assert.match(html, /<option value="files"><\/option>/);
+  assert.match(main, /SharedAudio\.getUserFilesFolder\(\)/);
+  assert.match(main, /SharedAudio\.writeUserFile/);
   assert.match(native, /Intent\.ACTION_OPEN_DOCUMENT_TREE/);
   assert.match(native, /takePersistableUriPermission/);
-  assert.match(native, /handleStorageFolderPickerResult/);
+  assert.match(native, /getUserFilesFolder\(PluginCall call\)/);
+  assert.match(native, /writeUserFile\(PluginCall call\)/);
+  assert.match(native, /DocumentsContract\.createDocument/);
 });
 
 test('delegated gameplay actions install exactly one document click listener', () => {

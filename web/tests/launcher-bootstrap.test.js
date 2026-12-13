@@ -177,6 +177,27 @@ test('main HTML profile is persisted natively and restored before game setup', a
   assert.match(native, /getString\("launcherProfile"/);
 });
 
+
+test('profile pictures are stored separately from localStorage and selection auto-saves', () => {
+  assert.match(launcher, /const PROFILE_PICTURE_REF = 'indexeddb:profile-picture'/);
+  assert.match(launcher, /indexedDB\.open\(PROFILE_IMAGE_DB, 1\)/);
+  assert.match(launcher, /await writeProfileImage\(changes\.profilePicture\)/);
+  assert.match(launcher, /Keep large binary data out of localStorage and Android SharedPreferences/);
+  assert.match(profileInteractions, /getLauncherProfilePicture\(\)/);
+  assert.match(profileInteractions, /Profile picture saved/);
+  assert.match(profileInteractions, /profilePicture: dataUrl/);
+});
+
+test('developer files command opens Android Storage Access Framework folder picker', async () => {
+  const native = await readFile(new URL('../native/android/SharedAudioPlugin.java', import.meta.url), 'utf8');
+  assert.match(main, /name === 'files'/);
+  assert.match(main, /SharedAudio\.openStorageFolderPicker\(\)/);
+  assert.match(html, /<option value="files"><\/option>/);
+  assert.match(native, /Intent\.ACTION_OPEN_DOCUMENT_TREE/);
+  assert.match(native, /takePersistableUriPermission/);
+  assert.match(native, /handleStorageFolderPickerResult/);
+});
+
 test('delegated gameplay actions install exactly one document click listener', () => {
   assert.equal((gameplayInteractions.match(/document\.addEventListener\('click'/g) || []).length, 1);
   assert.doesNotMatch(gameplayInteractions, /document\.addEventListener\('click',[\s\S]*?document\.addEventListener\('click'/);

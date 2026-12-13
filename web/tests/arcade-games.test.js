@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { NEW_ARCADE_GAMES, createArcadeRun, applyArcadeAction, startSignalInput, validateArcadeCompletion } from '../src/core/arcade-games.js';
+import { NEW_ARCADE_GAMES, createArcadeRun, applyArcadeAction, startSignalInput, validateArcadeCompletion, getUnlockedArcadeStage, getArcadeMedal } from '../src/core/arcade-games.js';
 
 test('five new Arcade games have unique catalogue entries',()=>{
   assert.equal(NEW_ARCADE_GAMES.length,5);

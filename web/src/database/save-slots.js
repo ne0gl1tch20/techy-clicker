@@ -26,8 +26,8 @@ function validateBackupId(backupId) {
 }
 
 function compareBackupsNewestFirst(a, b) {
-  const aTime = Number.isFinite(Number(a.createdAt)) ? Number(a.createdAt) : 0;
-  const bTime = Number.isFinite(Number(b.createdAt)) ? Number(b.createdAt) : 0;
+  const aTime = Number.isFinite(Number(a.createdAt)) && Number(a.createdAt) >= 0 ? Number(a.createdAt) : 0;
+  const bTime = Number.isFinite(Number(b.createdAt)) && Number(b.createdAt) >= 0 ? Number(b.createdAt) : 0;
   const aId = Number.isFinite(Number(a.id)) ? Number(a.id) : 0;
   const bId = Number.isFinite(Number(b.id)) ? Number(b.id) : 0;
   return bTime - aTime || bId - aId;
@@ -57,7 +57,7 @@ async function getAllBackupsNewestFirst(backups) {
 
 async function trimSlotBackups(backups, slotId, keep = MAX_BACKUPS_PER_SLOT) {
   const matching = (await getBackupsForSlot(backups, slotId))
-    .sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
+    .sort(compareBackupsNewestFirst);
   for (const item of matching.slice(keep)) await backups.delete(item.id);
 }
 

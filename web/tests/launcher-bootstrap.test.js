@@ -454,3 +454,12 @@ test('More menu opens a rendered Markdown changelog', async () => {
   assert.match(changelog, /545 commits/);
   assert.match(changelog, /Rust-only/);
 });
+
+
+test('native startup storage cleanup is bounded so the first-launch wizard cannot remain inert', () => {
+  const cleanup = main.slice(main.indexOf('async function clearStaleNativeServiceWorkers'), main.indexOf('async function boot()'));
+  assert.match(cleanup, /withTimeout\([\s\S]*?navigator\.serviceWorker\.getRegistrations\(\), 1800/);
+  assert.match(cleanup, /withTimeout\(\(\) => caches\.keys\(\), 1800/);
+  assert.match(cleanup, /Stale web storage cleanup/);
+  assert.match(cleanup, /continuing with app startup/);
+});

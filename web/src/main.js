@@ -1206,52 +1206,8 @@ async function doTap() {
   if(settings.haptics){try{const {Haptics}=await import('@capacitor/haptics');await Haptics.impact({style:'LIGHT'});}catch{}}
   if(unlocked.length) toast(unlocked.map(id=>ACHIEVEMENTS.find(a=>a.id===id)?.name).join(' · '));
 }
-async function clearStaleNativeServiceWorkers() {
-  if (!Capacitor.isNativePlatform() || !('serviceWorker' in navigator)) return false;
-  const withTimeout = async (operation, milliseconds, stage) => {
-    let timer;
-    try {
-      return await Promise.race([
-        Promise.resolve().then(operation),
-        new Promise((_, reject) => {
-          timer = setTimeout(() => reject(new Error(stage + ' timed out after ' + milliseconds + 'ms')), milliseconds);
-        })
-      ]);
-    } finally {
-      clearTimeout(timer);
-    }
-  };
-  try {
-    // Android WebView storage APIs can stall. They must never hold the
-    // first-launch profile wizard hostage.
-    const registrations = await withTimeout(
-      () => navigator.serviceWorker.getRegistrations(), 1800, 'Service worker lookup'
-    );
-    const hasController = Boolean(navigator.serviceWorker.controller);
-    const cacheNames = await withTimeout(() => caches.keys(), 1800, 'Web cache lookup');
-    const appCaches = cacheNames.filter(name => name.startsWith('techy-clicker-'));
-    if (!registrations.length && !hasController && !appCaches.length) return false;
-
-    await withTimeout(async () => {
-      await Promise.all(registrations.map(registration => registration.unregister()));
-      await Promise.all(appCaches.map(name => caches.delete(name)));
-    }, 1800, 'Stale web storage cleanup');
-
-    console.warn(
-      'Removed stale web service-worker state from the native WebView. ' +
-      `registrations=${registrations.length}, controller=${hasController}, caches=${appCaches.length}. Reloading before native plugin initialization.`
-    );
-    location.reload();
-    return true;
-  } catch (error) {
-    // Continue into the app instead of leaving the static first-launch
-    // overlay visible with no event handlers attached.
-    console.warn('Native service-worker cleanup skipped; continuing with app startup.', error);
-    return false;
-  }
-}
 async function boot() {
-  if (await clearStaleNativeServiceWorkers()) return;
+  // First-launch HTML must become interactive before any optional WebView storage work.
   const firstLaunchConfirmed = await runFirstLaunchSetup();
   // Keep the HTML startup cover visible while the actual game state and UI load.
   // On first launch, the profile wizard sits above this cover and remains usable.

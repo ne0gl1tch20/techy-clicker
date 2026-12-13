@@ -1122,3 +1122,18 @@ test('supported save payload versions are bounded by the current schema', async 
   assert.equal(isSupportedSavePayloadVersion(baseSave({ version: 4 })), true);
   assert.equal(isSupportedSavePayloadVersion({ points: 1, generatorCounts: [] }), true);
 });
+
+
+test('restoreSaveBackup refuses a stored future-version payload without changing live progress', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 777 }), 'slot-1');
+  const backupId = await addBackup('slot-1', baseSave({ version: 999, points: 1 }), 10);
+  await assert.rejects(() => slots.restoreSaveBackup('slot-1', backupId), /missing, damaged or belongs/);
+  assert.equal((await getSlot()).points, 777);
+});
+
+test('exportSaveBackup refuses a stored future-version payload', async () => {
+  await fresh();
+  const backupId = await addBackup('slot-1', baseSave({ version: 999, points: 1 }), 10);
+  await assert.rejects(() => slots.exportSaveBackup('slot-1', backupId), /missing, damaged or belongs/);
+});

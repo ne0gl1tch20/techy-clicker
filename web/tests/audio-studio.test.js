@@ -68,7 +68,7 @@ test('audio mixer volume controls stack title, description and full-width slider
   assert.ok(styles.includes('.music-range-setting input[type="range"]{appearance:auto;-webkit-appearance:slider-horizontal;width:100%'));
 });
 
-test('settings expose a hexadecimal sound bank and the audio engine supports generated test tones', () => {
+test('hexadecimal sound test auditions only real in-game and Wish effects', () => {
   const html = source('index.html');
   const audio = source('src/ui/audio.js');
   const settings = source('src/interactions/settings.js');
@@ -76,8 +76,14 @@ test('settings expose a hexadecimal sound bank and the audio engine supports gen
   assert.match(html, /id="sound-test-value"[^>]*>00</);
   assert.match(html, /id="sound-test-next"/);
   assert.match(html, /id="sound-test-play"/);
-  assert.match(settings, /toString\(16\)\.toUpperCase\(\)\.padStart\(2, '0'\)/);
+  assert.doesNotMatch(html, /Browse the hexadecimal sound bank/);
+  assert.match(settings, /Number\(value\) % 16/);
+  assert.match(audio, /const soundTestBank = \[/);
+  assert.match(audio, /phase: 'launch'/);
+  assert.match(audio, /phase: 'impact'/);
+  assert.match(audio, /phase: 'reveal', rarity: 5/);
   assert.match(audio, /function playSoundTest\(code\)/);
-  assert.match(audio, /waveforms = \['sine', 'triangle', 'square', 'sawtooth'\]/);
+  assert.match(audio, /type: 'square'/);
+  assert.doesNotMatch(audio, /waveforms =|0A-FF generate/);
   assert.match(audio, /return \{ getUISfxVolume, playUISound, playSoundTest/);
 });

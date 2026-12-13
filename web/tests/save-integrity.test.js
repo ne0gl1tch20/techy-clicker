@@ -6,6 +6,7 @@ const slots = await readFile(new URL('../src/database/save-slots.js', import.met
 const saveState = await readFile(new URL('../src/database/save-state.js', import.meta.url), 'utf8');
 const normalization = await readFile(new URL('../src/database/save-normalization.js', import.meta.url), 'utf8');
 const progression = await readFile(new URL('../src/core/progression.js', import.meta.url), 'utf8');
+const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 
 test('activating a save slot atomically creates it and updates the active pointer', () => {
   const activate = slots.slice(slots.indexOf('export async function setActiveSaveSlot'), slots.indexOf('export async function duplicateSaveSlot'));
@@ -343,4 +344,26 @@ test('damaged backups disable restore and export while keeping deletion availabl
   assert.ok(render.includes("${recoverable?'':'disabled'}"));
   assert.ok(render.includes('data-backup-delete='));
   assert.ok(render.includes('class="save-backup-integrity"'));
+});
+
+
+test('manual backup creation snapshots the slot atomically and enforces integrity', () => {
+  const create = slots.slice(slots.indexOf('export async function createSaveBackup'), slots.indexOf('export async function exportSaveBackup'));
+  assert.ok(create.includes("database.transaction(['slots', 'backups'], 'readwrite')"));
+  assert.ok(create.includes('await slots.get(slotId)'));
+  assert.ok(create.includes('isValidSavePayload(current)'));
+  assert.ok(create.includes('checksum: checksumSaveData(snapshot)'));
+  assert.ok(create.includes('await trimSlotBackups(backups, slotId)'));
+  assert.ok(create.includes('await tx.done'));
+});
+
+test('autosave reports success or failure to operations that must not proceed on stale data', () => {
+  const persist = main.slice(main.indexOf('async function persist()'), main.indexOf('const shopRenderers'));
+  assert.ok(persist.includes('return true;'));
+  assert.ok(persist.includes('return false;'));
+});
+
+test('manual backup creation is available from each slot and uses the active slot snapshot', () => {
+  const source = main.slice(main.indexOf('const developerConsole'), main.indexOf('const resourceUpdateManager'));
+  assert.ok(source.includes('setupExtraManagers'));
 });

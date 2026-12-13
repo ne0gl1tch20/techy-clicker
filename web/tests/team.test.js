@@ -89,7 +89,12 @@ test('sending an employee to Chill slots frees capacity and preserves level for 
  assert.equal(state.team.levels.alex,4);
  assert.equal(getTeamChillRoster(state)[0].id,'alex');
  assert.ok(!getTeamCandidates(state).some(item=>item.id==='alex'));
- assert.equal(hireEmployee(state,'alex').ok,true);
+ const pointsBeforeRehire=state.points;
+ const rehire=hireEmployee(state,'alex');
+ assert.equal(rehire.ok,true);
+ assert.equal(rehire.rehired,true);
+ assert.equal(rehire.cost,0);
+ assert.equal(state.points,pointsBeforeRehire);
  assert.deepEqual(state.team.resting,[]);
  assert.equal(state.team.levels.alex,4);
  assert.deepEqual(state.team.employees,['mira','alex']);

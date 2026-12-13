@@ -1,7 +1,7 @@
 // Delegated gameplay actions. State and game services are injected by the main controller.
 export function bindGameplayInteractions({
   document, window, $, getState, getMailFilter, setMailFilter, getActiveWishReveal,
-  claimNotificationRewards, claimAllNotificationRewards, awardSaveRankExp, render,
+  claimNotificationRewards, claimAllNotificationRewards, awardSaveRankExp, render, teleportToWorld,
   renderNotificationCenter, renderAttentionIndicators, persist, animateGemsToWallet,
   toast, getNotifications, markNotificationRead, syncAndroidNotificationDelivery,
   revealNextWish, showWishSummary, closeWishReveal, dismissNotification,
@@ -14,6 +14,13 @@ export function bindGameplayInteractions({
   buyTapUpgrade, getPrestigeSaveRankExp, prestige, claimDailyReward
 }) {
   document.addEventListener('click', event => {
+    const worldTeleport = event.target.closest('[data-world-teleport]');
+    if (worldTeleport) {
+      const result = teleportToWorld(worldTeleport.dataset.worldTeleport);
+      if (result.ok) toast('Now visiting ' + result.world.name);
+      else toast('That world is still locked.');
+      return;
+    }
     const mailClaim = event.target.closest('[data-mail-claim]');
     if (mailClaim) {
       const result = claimNotificationRewards(getState(), mailClaim.dataset.mailClaim);

@@ -14,6 +14,9 @@ test('testui opens the unified animation and experience test lab', () => {
   assert.match(developerTools, /createAnimationLab\(/);
   assert.match(developerTools, /createUiTestLab\(\)/);
   assert.doesNotMatch(developerTools, /name === 'testanimation'/);
+  assert.match(developerTools, /async function applySaveEditor\(\)/);
+  assert.match(developerTools, /setState\(next\)/);
+  assert.match(developerTools, /setMinigameDevLaunch\(launch\)/);
   assert.match(animationLab, /data-lab-launch="wish"/);
   assert.match(animationLab, /data-lab-launch="arcade"/);
   assert.match(animationLab, /data-lab-launch="setup"/);

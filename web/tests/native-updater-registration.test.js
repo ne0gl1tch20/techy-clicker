@@ -110,6 +110,7 @@ test('native resource storage inspection and safe old-bundle cleanup are package
   assert.match(java, /finishAndRemoveTask\(\)/);
   assert.match(java, /CAP_SERVER_PATH\)\.commit\(\)/);
   assert.match(java, /public void getResourceStorage\(PluginCall call\)/);
-  assert.match(java, /public void deletePastResources\(PluginCall call\)/);\n  assert.match(java, /if \(versionBundle && \(name\.equals\(active\) \|\| name\.equals\(previous\)\)\) continue/);
+  assert.match(java, /public void deletePastResources\(PluginCall call\)/);
+  assert.match(java, /if \(versionBundle && \(name\.equals\(active\) \|\| name\.equals\(previous\)\)\) continue/);
   assert.match(resourceCleanup, /await BundleUpdater\.deletePastResources\(\)/);
 });

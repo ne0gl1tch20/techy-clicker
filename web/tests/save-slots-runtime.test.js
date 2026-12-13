@@ -1,10 +1,3 @@
-test('strict save validation rejects fractional generator counts', async () => {
-  const { isValidLiveSaveState } = await import('../src/database/save-normalization.js');
-  const save = baseSave();
-  save.generatorCounts[0] = 1.5;
-  assert.equal(isValidLiveSaveState(save), false);
-});
-
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -1084,3 +1077,11 @@ test('global backup listing uses the index fast path only for numeric nonnegativ
   assert.equal(listed.length, 1);
   assert.equal(typeof listed[0].createdAt, 'string');
 });
+
+test('strict save validation rejects fractional generator counts', async () => {
+  const { isValidLiveSaveState } = await import('../src/database/save-normalization.js');
+  const save = baseSave();
+  save.generatorCounts[0] = 1.5;
+  assert.equal(isValidLiveSaveState(save), false);
+});
+

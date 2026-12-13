@@ -1,13 +1,12 @@
 // Team roster presentation. Hiring, leveling and rest actions remain in the game controller.
 export function createTeamRenderer({
-  $, getState, renderStarterPack, normalizeTeamState, getTeamBonuses, getTeamRoster,
+  $, getState, normalizeTeamState, getTeamBonuses, getTeamRoster,
   getTeamChillRoster, getTeamCandidates, renderPersonPortrait, format, nextSlotCost
 }) {
   let teamLayoutMode = 'grid';
   const teamExpandedSections = new Set();
   function renderTeam() {
     const state = getState();
-    renderStarterPack();
   const team=normalizeTeamState(state), bonuses=getTeamBonuses(state);
   const capacity=$('#team-capacity'), power=$('#team-power'), count=$('#team-roster-count'), chillCount=$('#team-chill-count');
   if(capacity)capacity.textContent=team.employees.length+' / '+team.slots;

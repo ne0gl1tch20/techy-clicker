@@ -53,7 +53,8 @@ test('a blocked upgrade releases the cached connection so another tab can procee
 });
 
 test('terminated database connections invalidate the local cache', () => {
-  const terminated = connection.slice(connection.indexOf('terminated()'), connection.indexOf('});'));
+  const terminatedStart = connection.indexOf('terminated()');
+  const terminated = connection.slice(terminatedStart, connection.indexOf('});', terminatedStart));
   assert.ok(terminated.includes('if (databasePromise === cached) databasePromise = undefined'));
 });
 

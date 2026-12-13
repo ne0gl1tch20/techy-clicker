@@ -13,24 +13,30 @@ export const DEFAULT_NOTIFICATION_PREFERENCES = Object.freeze({
 
 export function normalizeNotificationState(value) {
   if (!Array.isArray(value)) return [];
-  return value
-    .filter(item => item && typeof item === 'object' && typeof item.id === 'string')
-    .map(item => ({
-      id: item.id,
-      type: ['reminder', 'event', 'achievement', 'reward', 'nudge', 'system'].includes(item.type) ? item.type : 'system',
-      title: String(item.title || '').slice(0, 100),
-      body: String(item.body || '').slice(0, 360),
-      createdAt: Number.isFinite(Number(item.createdAt)) ? Number(item.createdAt) : 0,
-      readAt: Number.isFinite(Number(item.readAt)) ? Number(item.readAt) : null,
-      dismissedAt: Number.isFinite(Number(item.dismissedAt)) ? Number(item.dismissedAt) : null,
-      snoozedUntil: Number.isFinite(Number(item.snoozedUntil)) ? Number(item.snoozedUntil) : null,
-      dedupeKey: typeof item.dedupeKey === 'string' ? item.dedupeKey.slice(0, 120) : null,
-      priority: ['low', 'normal', 'high'].includes(item.priority) ? item.priority : 'normal',
-      action: item.action && typeof item.action === 'object' ? item.action : null,
-      rewards: item.rewards && typeof item.rewards === 'object' ? { gems: Math.max(0, Math.floor(Number(item.rewards.gems) || 0)), saveRankExp: Math.max(0, Math.floor(Number(item.rewards.saveRankExp) || 0)) } : null,
-      claimedAt: Number.isFinite(Number(item.claimedAt)) ? Number(item.claimedAt) : null
-    }))
-    .slice(-MAX_NOTIFICATIONS);
+  return value.slice(-MAX_NOTIFICATIONS)
+    .filter(item => item && typeof item === 'object' && !Array.isArray(item) && typeof item.id === 'string' && item.id.length > 0)
+    .map(item => {
+      const safeTimestamp = value => Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
+      const safeReward = value => Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= Number.MAX_SAFE_INTEGER ? Math.floor(Number(value)) : 0;
+      const actionPage = ['home', 'shop', 'team', 'more', 'events', 'minigames', 'achievements', 'wishes'].includes(item.action?.page)
+        ? item.action.page : null;
+      return {
+        id: item.id.slice(0, 128),
+        type: ['reminder', 'event', 'achievement', 'reward', 'nudge', 'system'].includes(item.type) ? item.type : 'system',
+        title: String(item.title || '').slice(0, 100),
+        body: String(item.body || '').slice(0, 360),
+        createdAt: safeTimestamp(item.createdAt) ?? 0,
+        readAt: safeTimestamp(item.readAt),
+        dismissedAt: safeTimestamp(item.dismissedAt),
+        snoozedUntil: safeTimestamp(item.snoozedUntil),
+        dedupeKey: typeof item.dedupeKey === 'string' ? item.dedupeKey.slice(0, 120) : null,
+        priority: ['low', 'normal', 'high'].includes(item.priority) ? item.priority : 'normal',
+        action: actionPage ? { page: actionPage } : null,
+        rewards: item.rewards && typeof item.rewards === 'object' && !Array.isArray(item.rewards)
+          ? { gems: safeReward(item.rewards.gems), saveRankExp: safeReward(item.rewards.saveRankExp) } : null,
+        claimedAt: safeTimestamp(item.claimedAt)
+      };
+    });
 }
 
 export function normalizeNotificationPreferences(value = {}) {

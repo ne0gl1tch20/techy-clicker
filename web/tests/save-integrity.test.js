@@ -610,3 +610,34 @@ test('first-launch slot selection and in-game slot switching share the supported
   assert.ok(managerSource.includes('currentSlot?.supported !== false'));
   assert.ok(slots.includes('!isSupportedSavePayloadVersion(existing)'));
 });
+
+
+test('portable imports enforce a ten-megabyte UTF-8 size limit before parsing', () => {
+  assert.ok(slots.includes('const MAX_SAVE_IMPORT_BYTES = 10 * 1024 * 1024'));
+  assert.ok(slots.includes('function validateImportText(json, label)'));
+  assert.ok(slots.includes('json.length > MAX_SAVE_IMPORT_BYTES'));
+  assert.ok(slots.includes('new TextEncoder().encode(json).byteLength > MAX_SAVE_IMPORT_BYTES'));
+  const importSave = slots.slice(slots.indexOf('export async function importSaveSlot'), slots.indexOf('export async function restoreSaveBackup'));
+  const importBackup = slots.slice(slots.indexOf('export async function importSaveBackup'), slots.indexOf('export async function deleteSaveBackup'));
+  assert.ok(importSave.includes("validateImportText(json, 'save')"));
+  assert.ok(importBackup.includes("validateImportText(json, 'backup')"));
+});
+
+test('save file selection rejects oversized files before reading their text', () => {
+  const slotImport = managerSource.slice(managerSource.indexOf("$('#save-slot-import-file')"), managerSource.indexOf("$('#save-backup-import-file')"));
+  assert.ok(slotImport.includes('file.size > MAX_SAVE_IMPORT_BYTES'));
+  assert.ok(slotImport.indexOf('file.size > MAX_SAVE_IMPORT_BYTES') < slotImport.indexOf('file.text()'));
+});
+
+test('backup file selection rejects oversized files before reading their text', () => {
+  const backupImport = managerSource.slice(managerSource.indexOf("$('#save-backup-import-file')"), managerSource.indexOf('setupMusicManager'));
+  assert.ok(backupImport.includes('file.size > MAX_SAVE_IMPORT_BYTES'));
+  assert.ok(backupImport.indexOf('file.size > MAX_SAVE_IMPORT_BYTES') < backupImport.indexOf('file.text()'));
+});
+
+test('Base64 import bounds raw and normalized strings before atob decoding', () => {
+  assert.ok(managerSource.includes('const MAX_BASE64_SAVE_CHARS = Math.ceil(MAX_SAVE_IMPORT_BYTES / 3) * 4'));
+  assert.ok(managerSource.includes('source.length > MAX_BASE64_SAVE_CHARS + 1024'));
+  assert.ok(managerSource.includes('normalized.length > MAX_BASE64_SAVE_CHARS'));
+  assert.ok(managerSource.indexOf('source.length > MAX_BASE64_SAVE_CHARS + 1024') < managerSource.indexOf('atob(normalized)'));
+});

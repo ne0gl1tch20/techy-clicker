@@ -120,7 +120,7 @@ test('Android build packages a bootstrap-only shell that downloads the game bund
   assert.equal(packageJson.scripts['build:bootstrap'], 'vite build bootstrap --config vite.config.js --outDir ../dist --emptyOutDir');
   assert.match(bootstrap, /BundleUpdater\.install/);
   assert.match(bootstrap, /manifest\.sha256/);
-  assert.match(bootstrap, /DOWNLOAD RESOURCES/);
+  assert.match(bootstrapHtml, /DOWNLOAD RESOURCES/);
   assert.match(bootstrap, /manifest\.sizeBytes/);
   assert.match(bootstrap, /downloadProgress/);
   assert.doesNotMatch(bootstrap, /SharedAudio|techy-clicker-launcher-v1|activeSlotId|setupComplete/);

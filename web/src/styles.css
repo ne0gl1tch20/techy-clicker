@@ -323,7 +323,7 @@ button:focus-visible, input:focus-visible {
 .launcher-banners button{flex:1;font:9px 'DM Mono',monospace}.launcher-id-note{font-size:10px;margin:9px 0}
 .launcher-start{width:100%;min-height:45px;font-weight:800;letter-spacing:.6px;flex:none}
 .launcher-slot-empty{display:grid;gap:4px;padding:16px;border:1px dashed rgba(137,187,204,.3);border-radius:13px;text-align:center;color:var(--muted);font-size:12px;flex:none}.launcher-slot-empty strong{color:var(--text);font-size:14px}.launcher-slot-empty-attention{border-color:var(--mint);background:rgba(116,216,198,.07)}
-.launcher-slot-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 3px 4px 0;margin:9px 0;flex:1}.launcher-slot-card{padding:11px}.launcher-slot-card .save-slot-heading small{font-size:8px}
+.launcher-slot-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 3px 4px 0;margin:9px 0;flex:1}.launcher-slot-card{width:100%;min-width:0;padding:11px;overflow:hidden}.launcher-slot-card .save-slot-heading{align-items:flex-start;min-width:0}.launcher-slot-card .save-slot-heading>div{min-width:0;width:100%;overflow-wrap:anywhere}.launcher-slot-card .save-slot-heading b{display:block;max-width:100%;overflow-wrap:anywhere}.launcher-slot-card .save-slot-heading small{display:block;font-size:8px;line-height:1.45;overflow-wrap:anywhere}.launcher-slot-card .save-slot-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px;width:100%}.launcher-slot-card .save-slot-actions button{width:100%;min-width:0;min-height:34px;padding:7px 3px;font-size:clamp(8px,2.2vw,9px);line-height:1.2;text-align:center;white-space:normal;overflow-wrap:anywhere;word-break:break-word}.launcher-step{width:100%;min-width:0}.launcher-step>*{max-width:100%}.launcher-slot-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.launcher-slot-tools>*{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .launcher-slot-tools{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;flex:none}.launcher-slot-tools .buy-button{min-height:42px;font-size:10px}.launcher-slot-tools .text-button{font-size:9px}
 .launcher-step-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex:none}.launcher-step-actions .launcher-start{width:auto;min-width:48%;padding:0 14px}
 .launcher-final-card{display:flex;align-items:center;gap:13px;padding:18px;border:1px solid var(--line);border-radius:15px;background:var(--panel);margin:12px 0}.launcher-final-card>span{width:48px;height:48px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#286b70,#243e66);font-size:25px}.launcher-final-card>div{display:grid;gap:5px}.launcher-final-card strong{font-size:16px}.launcher-final-card small{font:10px 'DM Mono',monospace;color:var(--mint)}
@@ -1028,3 +1028,10 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 @media(prefers-reduced-motion:reduce){
   .wish-cinematic .wish-reveal-card{animation:none}
 }
+
+/* Hexadecimal procedural sound tester */
+.sound-test-row{display:grid;grid-template-columns:44px minmax(72px,1fr) 44px 54px;align-items:center;gap:9px;padding:10px 0 13px}
+.sound-test-step,.sound-test-play{min-width:0;height:42px;border:1px solid var(--line);border-radius:10px;background:#172127;color:var(--text);font:700 18px 'JetBrains Mono',monospace}
+.sound-test-value{display:grid;place-items:center;min-width:0;height:42px;border:1px solid rgba(116,216,198,.35);border-radius:10px;background:#0c1217;color:var(--mint);font:700 18px 'JetBrains Mono',monospace;letter-spacing:2px;font-variant-numeric:tabular-nums}
+.sound-test-play{background:var(--mint);border-color:var(--mint);color:#10201d;font-size:15px}
+.sound-test-step:active,.sound-test-play:active{transform:scale(.97)}

@@ -30,6 +30,13 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      # Cache Gradle distributions and dependency artifacts between CI runs.
+      # This avoids repeatedly hitting Maven Central for already-resolved modules.
+      - name: Set up Gradle and dependency cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
       - name: Install web dependencies
         working-directory: web
         run: npm install --no-audit --no-fund
@@ -111,7 +118,30 @@ jobs:
           TECHY_CLICKER_DEBUG_KEY_PASSWORD: ${{ secrets.TECHY_CLICKER_DEBUG_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace assembleDebug
+
+          # Retry transient repository/network failures (not source or build errors).
+          # Gradle keeps successfully downloaded artifacts, so each retry can resume.
+          for attempt in 1 2 3; do
+            echo "Android debug build attempt ${attempt}/3"
+            if ./gradlew --no-daemon --stacktrace --max-workers=2 assembleDebug 2>&1 | tee "/tmp/gradle-assemble-${attempt}.log"; then
+              echo "Android debug APK assembled successfully."
+              exit 0
+            fi
+
+            if ! grep -Eiq 'HTTP[^[:alnum:]]*429|status code 429|HTTP[^[:alnum:]]*5[0-9][0-9]|status code 5[0-9][0-9]|temporarily unavailable|connection reset|connection timed out|read timed out|Could not GET|Could not HEAD' "/tmp/gradle-assemble-${attempt}.log"; then
+              echo "Build failure does not look like a transient repository/network error; not retrying."
+              exit 1
+            fi
+
+            if [ "${attempt}" -lt 3 ]; then
+              delay=$((attempt * 20))
+              echo "Transient dependency/network failure detected. Retrying in ${delay}s..."
+              sleep "${delay}"
+            fi
+          done
+
+          echo "Gradle dependency resolution still failed after 3 attempts."
+          exit 1
 
       - name: Verify custom updater packaging without an emulator
         working-directory: web

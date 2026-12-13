@@ -19,3 +19,9 @@ test('malformed or array Arcade record containers become empty',()=>{
   assert.deepEqual(normalizeMinigameRecords([]),{});
   assert.deepEqual(normalizeMinigameRecords('bad'),{});
 });
+
+
+test('Arcade medals normalize by valid stage and medal rank',()=>{
+  const records=normalizeMinigameRecords({'circuit-connect':{bestScore:50,runs:2,completedStages:[1,2],medals:{'1':'gold','2':'silver','3':'platinum','21':'gold','bad':'bronze'}}});
+  assert.deepEqual(records['circuit-connect'].medals,{'1':'gold','2':'silver'});
+});

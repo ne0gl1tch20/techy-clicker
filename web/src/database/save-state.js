@@ -6,8 +6,10 @@ import { CURRENT_SAVE_VERSION, normalizeSaveData } from './save-normalization.js
 const MAX_BACKUPS_PER_SLOT = 20;
 
 async function trimResetBackups(backups, slotId) {
-  const all = (await backups.getAll()).filter(item => item.slotId === slotId)
-    .sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
+  const records = backups.indexNames.contains('slotId')
+    ? await backups.index('slotId').getAll(slotId)
+    : (await backups.getAll()).filter(item => item.slotId === slotId);
+  const all = records.sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
   for (const item of all.slice(MAX_BACKUPS_PER_SLOT)) await backups.delete(item.id);
 }
 

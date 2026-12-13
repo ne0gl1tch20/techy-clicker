@@ -9,6 +9,7 @@ import { createNotificationRenderer } from './ui/notification-renderer.js';
 import { createDailyRewardRenderer } from './ui/daily-reward-renderer.js';
 import { createEventRenderer } from './ui/event-renderer.js';
 import { createNavigationController } from './navigation/controller.js';
+import { bindGameplayInteractions } from './interactions/gameplay.js';
 import { createShopRenderers } from './ui/shop-renderers.js';
 import { renderPersonPortrait } from './ui/team-portraits.js';
 import { createTeamRenderer } from './ui/team-renderer.js';
@@ -421,171 +422,7 @@ function renderLive() {
   });
   const daily=$('#daily-claim'); if(daily) daily.disabled=!!state.lastDailyClaim&&Date.now()-state.lastDailyClaim<86400000;
 }
-function bindActions() {
-  document.addEventListener('click', event => {
-    const mailClaim = event.target.closest('[data-mail-claim]');
-    if (mailClaim) {
-      const result = claimNotificationRewards(state, mailClaim.dataset.mailClaim);
-      if (result.ok) {
-        if (result.rewards.gems) state.gems = (Number(state.gems) || 0) + result.rewards.gems;
-        if (result.rewards.saveRankExp) awardSaveRankExp(state, 'mailReward', { amount: result.rewards.saveRankExp, bypassDailyCap: true });
-        render(); renderNotificationCenter(); renderAttentionIndicators(); persist();
-        if (result.rewards.gems) animateGemsToWallet(result.rewards.gems);
-        toast('Mail rewards claimed');
-      }
-      return;
-    }
-    if (event.target.closest('#mail-claim-all')) {
-      const result = claimAllNotificationRewards(state);
-      if (result.count) {
-        if (result.rewards.gems) state.gems = (Number(state.gems) || 0) + result.rewards.gems;
-        if (result.rewards.saveRankExp) awardSaveRankExp(state, 'mailReward', { amount: result.rewards.saveRankExp, bypassDailyCap: true });
-        render(); renderNotificationCenter(); renderAttentionIndicators(); persist();
-        if (result.rewards.gems) animateGemsToWallet(result.rewards.gems);
-        toast('Claimed rewards from ' + result.count + ' letters');
-      }
-      return;
-    }
-    const mailFilter = event.target.closest('[data-mail-filter]');
-    if (mailFilter) {
-      activeMailFilter = mailFilter.dataset.mailFilter;
-      document.querySelectorAll('[data-mail-filter]').forEach(button => button.classList.toggle('is-active', button === mailFilter));
-      renderNotificationCenter();
-      return;
-    }
-    if (event.target.closest('#mail-mark-all-read')) {
-      getNotifications(state).filter(item => !item.readAt).forEach(item => markNotificationRead(state, item.id));
-      renderNotificationCenter(); renderAttentionIndicators(); persist(); void syncAndroidNotificationDelivery();
-      toast('All letters marked as read'); return;
-    }
-    const wishNext = event.target.closest('[data-wish-reveal-next]');
-    const wishCard = event.target.closest('.wish-reveal-card');
-    if (wishNext || wishCard) { activeWishReveal.index++; revealNextWish(); return; }
-    if (event.target.closest('[data-wish-reveal-skip]')) { showWishSummary(); return; }
-    if (event.target.closest('[data-wish-reveal-close]')) { closeWishReveal(); renderWishes(); return; }
-    const notificationOpen = event.target.closest('[data-notification-open]');
-    if (notificationOpen) {
-      const item = getNotifications(state).find(entry => entry.id === notificationOpen.dataset.notificationOpen);
-      if (item) { markNotificationRead(state, item.id); persist(); void syncAndroidNotificationDelivery(); const page = ['home','shop','team','more','events','minigames','achievements'].includes(item.action?.page) ? item.action.page : 'more'; setPage(page); renderAttentionIndicators(); }
-      return;
-    }
-    const notificationRead = event.target.closest('[data-notification-read]');
-    if (notificationRead) { markNotificationRead(state, notificationRead.dataset.notificationRead); persist(); void syncAndroidNotificationDelivery(); renderNotificationCenter(); renderAttentionIndicators(); return; }
-    const notificationDismiss = event.target.closest('[data-notification-dismiss]');
-    if (notificationDismiss) { dismissNotification(state, notificationDismiss.dataset.notificationDismiss); persist(); void syncAndroidNotificationDelivery(); renderNotificationCenter(); renderAttentionIndicators(); return; }
-    const notificationSnooze = event.target.closest('[data-notification-snooze]');
-    if (notificationSnooze) { snoozeNotification(state, notificationSnooze.dataset.notificationSnooze, 60 * 60 * 1000); persist(); void syncAndroidNotificationDelivery(); renderNotificationCenter(); renderAttentionIndicators(); return; }
-    const eventsButton = event.target.closest('#open-events');
-    if (eventsButton) { event.preventDefault(); setPage('events'); return; }
-    const starterChoice=event.target.closest('[data-starter-character]');
-    if(starterChoice){
-      const result=claimStarterCharacter(state,starterChoice.dataset.starterCharacter);
-      if(result.ok){setActiveCharacter(state,result.character.id);recalculateRate(state);render();persist();toast(t('All three starter characters added to your collection'));}else toast(t('Starter pack has already been claimed.'));
-      return;
-    }
-    const wishButton=event.target.closest('[data-wish-count]');
-    if(wishButton){
-      const count=Number(wishButton.dataset.wishCount),cost=count===10?WISH_TEN_COST:WISH_COST;
-      if(!window.confirm(t('Spend {cost} Gems on {count} Wish(es)?',{cost:format(cost),count})))return;
-      const result=performWishes(state,count);
-      if(result.ok){
-        evaluateAchievements(state);
-        render();persist();renderWishes();startWishReveal(result.results,count);
-      }else toast(t('Not enough Gems for this Wish.'));
-      return;
-    }
-    const activeCharacter=event.target.closest('[data-active-character]');
-    if(activeCharacter){if(setActiveCharacter(state,activeCharacter.dataset.activeCharacter)){recalculateRate(state);render();persist();renderWishes();toast(t('Active character updated'));}return;}
-    const characterUpgrade=event.target.closest('[data-upgrade-character]');
-    if(characterUpgrade){const result=upgradeCharacter(state,characterUpgrade.dataset.upgradeCharacter);if(result.ok){recalculateRate(state);render();persist();renderWishes();toast(t('Character upgraded'));}else toast(t('Not enough fragments'));return;}
-    const achievementClaim = event.target.closest('[data-claim-achievement]');
-    if (achievementClaim) {
-      const result = claimAchievementReward(state, achievementClaim.dataset.claimAchievement);
-      if (result.ok) {
-        render(); persist(); animateGemsToWallet(result.rewards.gems);
-        toast('Achievement claimed · +'+result.rewards.gems+' Gems · +'+result.rewards.saveRankExp+' SR EXP'+(result.rankUps?.length?' · SR '+state.saveRank.rank:''));
-      } else toast('This achievement reward is no longer available.');
-      return;
-    }
-    const betaClaim=event.target.closest('[data-claim-beta]');
-    if(betaClaim){
-      const taskId=betaClaim.dataset.claimBeta;
-      const result=claimBetaReward(state,taskId);
-      if(result.ok){
-        const mail=addNotification(state,{
-          id:'beta-reward-'+taskId,
-          dedupeKey:'beta-reward:'+taskId,
-          type:'reward',
-          title:t('Beta reward claimed: +')+format(result.reward)+' Gems',
-          body:t('Track milestones and claim Gems + Save Rank EXP'),
-          priority:'high',
-          action:{page:'events'},
-          rewards:{gems:result.reward,saveRankExp:3}
-        },{force:true});
-        render();persist();renderEventsPage();renderNotificationCenter();renderAttentionIndicators();
-        toast(mail.ok?'Milestone complete · reward delivered to Mailbox':result.message);
-      }else toast(result.message);
-      return;
-    }
-    const layoutButton=event.target.closest('[data-team-layout]');
-    if(layoutButton){teamRenderer.setLayoutMode(layoutButton.dataset.teamLayout);renderTeam();return;}
-    const teamExpandButton=event.target.closest('[data-team-expand-section]');
-    if(teamExpandButton){teamRenderer.toggleExpandedSection(teamExpandButton.dataset.teamExpandSection);renderTeam();return;}
-    const restButton=event.target.closest('[data-rest-employee]');
-    if(restButton){const result=restEmployee(state,restButton.dataset.restEmployee);if(result.ok){recalculateRate(state);render();persist();toast(result.message);}else toast(result.message);return;}
-    const hireButton=event.target.closest('[data-hire-employee]');
-    if(hireButton){const result=hireEmployee(state,hireButton.dataset.hireEmployee);if(result.ok){awardSaveRankExp(state,'teamAction',{amount:3});recalculateRate(state);render();persist();animatePurchase('[data-hire-employee="'+hireButton.dataset.hireEmployee+'"]');toast(result.message);}else toast(result.message);return;}
-    const levelButton=event.target.closest('[data-level-employee]');
-    if(levelButton){const result=upgradeEmployee(state,levelButton.dataset.levelEmployee);if(result.ok){awardSaveRankExp(state,'teamAction',{amount:2});recalculateRate(state);render();persist();animatePurchase('[data-level-employee="'+levelButton.dataset.levelEmployee+'"]');toast(result.message);}else toast(result.message);return;}
-    if(event.target.closest('#team-expand')){const result=expandTeam(state);if(result.ok){awardSaveRankExp(state,'teamAction',{amount:3});render();persist();animatePurchase('#team-expand');toast(result.message);}else toast(result.message);return;}
-    const gemBuy=event.target.closest('[data-gem-buy]');
-    if(gemBuy){
-      const gemId = gemBuy.dataset.gemBuy;
-      if(buyGemShopItem(state,gemId)){render();persist();animatePurchase('[data-gem-buy="'+gemId+'"]');toast('Gem upgrade purchased');}
-      else toast('Not enough Gems or upgrade already maxed');
-      return;
-    }
-    const buy = event.target.closest('[data-buy]');
-    if (buy) {
-      const generatorIndex = Number(buy.dataset.buy);
-      if (buyGenerator(state, generatorIndex)) { render(); persist(); animatePurchase('[data-buy="'+generatorIndex+'"]'); }
-      else toast('Not enough Tech Points');
-      return;
-    }
-    const core = event.target.closest('[data-core]');
-    if (core) {
-      const coreId = core.dataset.core;
-      if (buyCoreUpgrade(state, coreId)) { render(); persist(); animatePurchase('[data-core="'+coreId+'"]'); toast('Permanent upgrade installed'); }
-      else toast('Not enough Cores');
-      return;
-    }
-    if (event.target.closest('#buy-tap')) {
-      if (buyTapUpgrade(state)) { render(); persist(); animatePurchase('#tap-upgrade'); } else toast('Not enough Tech Points');
-      return;
-    }
-    if (event.target.closest('#prestige')) {
-      if (state.points < state.prestigeCost) { toast('You need '+format(state.prestigeCost)+' Tech Points'); return; }
-      const exp = getPrestigeSaveRankExp(state);
-      $('#prestige-confirm-requirement').textContent = format(state.points)+' / '+format(state.prestigeCost)+' Tech Points';
-      $('#prestige-confirm-reward').textContent = '+'+format(exp)+' Save Rank EXP and +1 Core';
-      $('#prestige-confirm-retain').textContent = t('Kept: Gems, Cores, permanent upgrades, team, Save Rank and all Save Rank EXP.');
-      $('#prestige-confirm-reset').textContent = t('Reset: current Tech Points, tap upgrade level, generators and fractional passive production.');
-      const modal=$('#prestige-confirm-modal');modal.classList.remove('hidden');modal.setAttribute('aria-hidden','false');
-      return;
-    }
-    if (event.target.closest('#prestige-confirm-cancel')) {
-      const modal=$('#prestige-confirm-modal');modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');return;
-    }
-    if (event.target.closest('#prestige-confirm-accept')) {
-      const modal=$('#prestige-confirm-modal');modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');
-      const previousRank=state.saveRank.rank;
-      if (prestige(state)) { render(); persist(); animatePurchase('#prestige-card'); toast(state.saveRank.rank>previousRank?'Prestige complete · Save Rank increased to SR '+state.saveRank.rank:'Prestige complete · +1 Core · Save Rank EXP added'); }
-      else toast('Prestige requirement is no longer met');
-      return;
-    }
-    if (event.target.closest('#daily-claim')) { claimDailyReward(event.target.closest('#daily-claim')); return; }
-  });
-}
+
 function renderChangelog() {
   const target = $('#changelog-content');
   if (!target || target.dataset.rendered === 'true') return;
@@ -1582,7 +1419,21 @@ async function boot() {
   setStartupStatus('Preparing your game screen…');
   render();
   setupUISoundscape();
-  bindActions();
+  bindGameplayInteractions({
+  document, window, $, getState: () => state, getMailFilter: () => activeMailFilter,
+  setMailFilter: value => { activeMailFilter = value; }, activeWishReveal,
+  claimNotificationRewards, claimAllNotificationRewards, awardSaveRankExp, render,
+  renderNotificationCenter, renderAttentionIndicators, persist, animateGemsToWallet,
+  toast, getNotifications, markNotificationRead, syncAndroidNotificationDelivery,
+  revealNextWish, showWishSummary, closeWishReveal, dismissNotification,
+  snoozeNotification, setPage, claimStarterCharacter, setActiveCharacter,
+  recalculateRate, t, WISH_TEN_COST, WISH_COST, format, performWishes,
+  evaluateAchievements, renderWishes, startWishReveal, upgradeCharacter,
+  claimAchievementReward, claimBetaReward, addNotification, renderEventsPage,
+  teamRenderer, renderTeam, restEmployee, hireEmployee, upgradeEmployee,
+  animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyCoreUpgrade,
+  buyTapUpgrade, getPrestigeSaveRankExp, prestige, claimDailyReward
+});
   setupSettings();
   // Allow the browser to paint the completed home screen before fading the cover.
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));

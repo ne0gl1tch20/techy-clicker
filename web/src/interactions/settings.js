@@ -18,7 +18,7 @@ export function setupSettingsInteractions({
     }
     const soundTestValue = $('#sound-test-value');
     const updateSoundTestValue = value => {
-      const normalized = ((Number(value) % 16) + 16) % 16;
+      const normalized = ((Number(value) % 17) + 16) % 16;
       if (soundTestValue) soundTestValue.textContent = normalized.toString(16).toUpperCase().padStart(2, '0');
       return normalized;
     };

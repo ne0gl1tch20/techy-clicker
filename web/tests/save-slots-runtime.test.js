@@ -1065,3 +1065,22 @@ test('migration revision changes are visible to already-open tabs', async () => 
   assert.equal(migrated.save.saveRevision, stale.save.saveRevision + 1);
   await assert.rejects(() => saveState.saveGame({ ...stale.save, points: 500 }, stale.slotId), /changed in another tab/);
 });
+
+
+test('global backup listing falls back when indexed timestamps contain invalid legacy values', async () => {
+  const database = await fresh();
+  const first = await database.add('backups', { slotId: 'slot-1', reason: 'missing-time', save: baseSave() });
+  const second = await database.add('backups', { slotId: 'slot-1', reason: 'negative-time', createdAt: -1, save: baseSave() });
+  const third = await database.add('backups', { slotId: 'slot-1', reason: 'valid-time', createdAt: 100, save: baseSave() });
+  const listed = await slots.listSaveBackups();
+  assert.deepEqual(listed.map(item => item.id), [third, second, first]);
+});
+
+test('global backup listing uses the index fast path only for numeric nonnegative timestamps', async () => {
+  await fresh();
+  const database = await db();
+  await database.add('backups', { slotId: 'slot-1', createdAt: '100', save: baseSave() });
+  const listed = await slots.listSaveBackups();
+  assert.equal(listed.length, 1);
+  assert.equal(typeof listed[0].createdAt, 'string');
+});

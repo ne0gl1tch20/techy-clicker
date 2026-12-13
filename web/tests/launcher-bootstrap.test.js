@@ -353,6 +353,7 @@ test('Events entry is named Events, opens reliably and is enabled by default', a
 test('seasonal effects stay lightweight and My Profile leads the More menu', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const seasonalExperience = await readFile(new URL('../src/ui/seasonal-experience.js', import.meta.url), 'utf8');
   const profileIndex = html.indexOf('id="open-profile"');
   const eventsIndex = html.indexOf('id="open-events"');
   assert.ok(profileIndex >= 0 && eventsIndex >= 0 && profileIndex < eventsIndex);

@@ -119,6 +119,7 @@ export async function resetDatabase() {
     try { await transaction.done; } catch {}
     throw new Error('This save was created by a newer or unsupported version. Update the app before resetting it to protect your progress.');
   }
+  const nextRevision = current ? nextSaveRevision(current.saveRevision) : 0;
   if (current) {
     const snapshot = normalizeSaveData(current);
     await backups.add({
@@ -133,7 +134,7 @@ export async function resetDatabase() {
   await slots.put({
     ...structuredClone(DEFAULT_SAVE),
     slotName: current?.slotName || (activeSlotId === 'slot-1' ? 'Slot 1' : activeSlotId),
-    saveRevision: current ? nextSaveRevision(current.saveRevision) : 0,
+    saveRevision: nextRevision,
     createdAt: current?.createdAt || Date.now()
   }, activeSlotId);
   await events.clear();

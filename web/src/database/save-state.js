@@ -3,6 +3,14 @@ import { db } from './connection.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
 import { CURRENT_SAVE_VERSION, normalizeSaveData } from './save-normalization.js';
 
+const MAX_BACKUPS_PER_SLOT = 20;
+
+async function trimResetBackups(backups, slotId) {
+  const all = (await backups.getAll()).filter(item => item.slotId === slotId)
+    .sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
+  for (const item of all.slice(MAX_BACKUPS_PER_SLOT)) await backups.delete(item.id);
+}
+
 export async function loadSave() {
   const database = await db();
   // Read the active pointer, load its payload and persist any migration under
@@ -66,6 +74,7 @@ export async function resetDatabase() {
       createdAt: Date.now(),
       save: structuredClone(current)
     });
+    await trimResetBackups(backups, activeSlotId);
   }
   await slots.put({
     ...structuredClone(DEFAULT_SAVE),

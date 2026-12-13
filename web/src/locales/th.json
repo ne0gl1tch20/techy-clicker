@@ -766,5 +766,8 @@
   "REPLAY STAGE": "เล่นด่านนี้อีกครั้ง",
   "GOLD MEDAL": "เหรียญทอง",
   "SILVER MEDAL": "เหรียญเงิน",
-  "BRONZE MEDAL": "เหรียญทองแดง"
+  "BRONZE MEDAL": "เหรียญทองแดง",
+  "Ten quick challenges. Play actively, chase a high score and earn Gems.": "10 ความท้าทายแบบรวดเร็ว เล่นอย่างต่อเนื่อง ทำคะแนนให้สูง และรับอัญมณี",
+  "✦ Earn Gems by playing": "✦ เล่นเกมเพื่อรับอัญมณี",
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "รางวัลขึ้นอยู่กับเวลาเล่นจริงและคะแนน แต่ละรอบรับรางวัลได้หนึ่งครั้งตามขีดจำกัดที่กำหนด"
 }

@@ -173,3 +173,22 @@ test('backup action controls use a responsive grouped layout', () => {
   assert.ok(styles.includes('.save-backup-actions{display:flex'));
   assert.ok(styles.includes('.save-backup-row button[data-backup-delete]'));
 });
+
+
+test('each save slot exposes a manual create-backup action', () => {
+  const render = manager.slice(manager.indexOf('async function renderSaveSlots'), manager.indexOf('function bindSlotActions'));
+  assert.ok(render.includes('data-slot-backup-create='));
+  assert.ok(render.includes("t('CREATE BACKUP')"));
+});
+
+test('manual backup action persists active progress before creating the snapshot', () => {
+  const bind = manager.slice(manager.indexOf('function bindSlotActions'), manager.indexOf('export async function setupExtraManagers'));
+  assert.ok(bind.includes('if (id === await getActiveSaveSlotId()) await persist()'));
+  assert.ok(bind.includes("await createSaveBackup(id, 'manual')"));
+});
+
+test('manual backup action refreshes the backup list and confirms completion', () => {
+  const bind = manager.slice(manager.indexOf('function bindSlotActions'), manager.indexOf('export async function setupExtraManagers'));
+  assert.ok(bind.includes('await renderSaveSlots()'));
+  assert.ok(bind.includes("t('Backup created successfully.')"));
+});

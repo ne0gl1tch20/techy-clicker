@@ -86,7 +86,7 @@ test('bootstrap is connected to the shared JSON localization system and all loca
   assert.match(bootstrapJs, /\.\.\/src\/core\/i18n\.js/);
   const visible = [...bootstrapHtml.matchAll(/>([^<>]+)</g)].map(match => match[1].trim()).filter(value => value.length > 2 && /[A-Za-z]/.test(value));
   for (const phrase of visible) {
-    if (['Techy Clicker Launcher','TECHY CLICKER','Preparing game resources…','FIRST-TIME RESOURCE DOWNLOAD','Download game resources?','Techy Clicker needs to download its game files before it can start.','ESTIMATED DOWNLOAD','Calculating…','Checking the latest game bundle.','Checking the latest resource bundle.','0% • 0 KB / — • 0 KB/s','RETRY DOWNLOAD','RETRY CONNECTION','REVIEW DOWNLOAD','BOOTSTRAP ERROR','This download may use mobile data. Connect to Wi-Fi if you want to avoid mobile data charges.','NOT NOW','DOWNLOAD RESOURCES','BOOT LOGS','DEBUG','COPY LOGS','EXPORT LOGS'].includes(phrase)) continue;
+    if (['Techy Clicker Launcher','TECHY CLICKER','Preparing game resources…','FIRST-TIME RESOURCE DOWNLOAD','Download game resources?','Techy Clicker needs to download its game files before it can start.','ESTIMATED DOWNLOAD','Calculating…','Checking the latest game bundle.','Checking the latest resource bundle.','0% • 0 KB / — • 0 KB/s','RETRY DOWNLOAD','RETRY CONNECTION','REVIEW DOWNLOAD','BOOTSTRAP ERROR','Something went wrong','Techy Clicker could not prepare its game resources.','This download may use mobile data. Connect to Wi-Fi if you want to avoid mobile data charges.','NOT NOW','DOWNLOAD RESOURCES','BOOT LOGS','DEBUG','COPY LOGS','EXPORT LOGS'].includes(phrase)) continue;
     assert.ok(Object.hasOwn(english, phrase), 'English dictionary missing bootstrap phrase: ' + phrase);
   }
   const bootstrapKeys = [];

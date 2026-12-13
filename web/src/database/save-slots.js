@@ -1,7 +1,7 @@
 // Save-slot CRUD and slot metadata. Save payload validation is delegated to save-normalization.js.
 import { db } from './connection.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
-import { normalizeSaveData, isValidSavePayload, isSupportedSavePayloadVersion, checksumSaveData, hasValidSaveChecksum } from './save-normalization.js';
+import { normalizeSaveData, isValidSavePayload, isSupportedSavePayloadVersion, checksumSaveData, hasValidSaveChecksum, normalizeSaveRevision, nextSaveRevision } from './save-normalization.js';
 
 const MAX_SLOT_NAME_LENGTH = 32;
 const MAX_BACKUPS_PER_SLOT = 20;
@@ -228,7 +228,8 @@ export async function deleteAllSaveSlots() {
   const tx = database.transaction(['slots', 'events', 'appMeta', 'backups', 'state'], 'readwrite');
   const slots = tx.objectStore('slots');
   const previousSaves = await slots.getAll();
-  const nextRevision = Math.max(0, ...previousSaves.map(save => Math.max(0, Math.floor(Number(save?.saveRevision) || 0)))) + 1;
+  const highestRevision = Math.max(0, ...previousSaves.map(save => normalizeSaveRevision(save?.saveRevision)));
+  const nextRevision = nextSaveRevision(highestRevision);
   await slots.clear();
   await tx.objectStore('events').clear();
   await tx.objectStore('backups').clear();
@@ -295,7 +296,7 @@ export async function importSaveSlot(id, json) {
     ...structuredClone(DEFAULT_SAVE),
     ...save,
     slotName: current?.slotName || normalizeSlotName(save.slotName, 'Imported Slot'),
-    saveRevision: (Number.isSafeInteger(Number(current?.saveRevision)) && Number(current.saveRevision) >= 0 ? Number(current.saveRevision) : 0) + (current ? 1 : 0),
+    saveRevision: current ? nextSaveRevision(current.saveRevision) : 0,
     createdAt: Number.isFinite(Number(current?.createdAt)) && Number(current.createdAt) > 0 ? Number(current.createdAt) : Date.now()
   }, id);
   await trimSlotBackups(backups, id);
@@ -330,7 +331,7 @@ export async function restoreSaveBackup(slotId, backupId) {
     ...structuredClone(DEFAULT_SAVE),
     ...normalizeSaveData(backup.save),
     slotName: current?.slotName || normalizeSlotName(backup.save.slotName, 'Restored Slot'),
-    saveRevision: Math.max(0, Math.floor(Number(current?.saveRevision) || 0)) + (current ? 1 : 0),
+    saveRevision: current ? nextSaveRevision(current.saveRevision) : 0,
     createdAt: Number.isFinite(Number(current?.createdAt)) && Number(current.createdAt) > 0 ? Number(current.createdAt) : Number.isFinite(Number(backup.save.createdAt)) && Number(backup.save.createdAt) > 0 ? Number(backup.save.createdAt) : Date.now()
   }, slotId);
   await trimSlotBackups(backups, slotId);

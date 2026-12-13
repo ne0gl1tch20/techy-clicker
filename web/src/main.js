@@ -279,8 +279,7 @@ async function claimDailyReward() {
   const info=dailyInfo(); if(info.claimed)return;
   const nextStreak=info.gap>1?1:Math.min(7,(Number(state.dailyStreak)||0)+1);
   const reward=dailyGemReward(nextStreak);
-  // Daily Gems are granted directly. The mailbox is reserved for separate
-  // letters and milestone rewards, so claiming this never creates duplicate mail.
+  // Daily Gems are granted directly. Claiming this never creates duplicate mail.
   state.gems=(Number(state.gems)||0)+reward;
   state.dailyStreak=nextStreak;
   state.lastDailyClaim=Date.now(); state.lastDailyDay=info.today;

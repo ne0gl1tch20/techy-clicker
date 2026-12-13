@@ -82,9 +82,10 @@ export function normalizeSaveData(saved) {
     const count = Number(merged.generatorCounts?.[i]);
     return Number.isFinite(count) && count >= 0 ? Math.floor(count) : 0;
   });
-  merged.achievements = Array.isArray(merged.achievements) ? [...new Set(merged.achievements.filter(id => typeof id === 'string'))] : [];
-  merged.achievementStates = merged.achievementStates && typeof merged.achievementStates === 'object' && !Array.isArray(merged.achievementStates)
-    ? { ...merged.achievementStates } : {};
+  merged.achievements = Array.isArray(merged.achievements)
+    ? [...new Set(merged.achievements.filter(id => typeof id === 'string' && id.length > 0 && id.length <= 128 && !/[\\u0000-\\u001f\\u007f]/.test(id))].slice(-500)
+    : [];
+  merged.achievementStates = normalizeAchievementStates(merged.achievementStates);
   for (const id of merged.achievements) {
     if (!merged.achievementStates[id]) {
       merged.achievementStates[id] = { status: 'claimed', completedAt: null, claimedAt: null, legacy: true };
@@ -98,11 +99,11 @@ export function normalizeSaveData(saved) {
   merged.pendingSaveRankReveals = normalizePendingSaveRankReveals(merged.pendingSaveRankReveals);
   merged.minigameRecords = normalizeMinigameRecords(merged.minigameRecords);
   merged.collection = normalizeCollection(merged.collection);
-  merged.eventReadState = merged.eventReadState && typeof merged.eventReadState === 'object' && !Array.isArray(merged.eventReadState)
-    ? { ...merged.eventReadState } : {};
+  merged.eventReadState = normalizeEventReadState(merged.eventReadState);
   merged.notifications = normalizeNotificationState(merged.notifications);
   merged.notificationHistory = Array.isArray(merged.notificationHistory)
     ? merged.notificationHistory.filter(item => item && typeof item === 'object' && Number.isFinite(Number(item.createdAt)) && Number(item.createdAt) >= 0).slice(-100)
+      .map(item => ({ type: ['reminder', 'event', 'achievement', 'reward', 'nudge', 'system'].includes(item.type) ? item.type : 'system', createdAt: Number(item.createdAt) }))
     : [];
   merged.team = normalizeTeamSave(merged.team);
   const safeLevel = value => Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : 0;
@@ -111,6 +112,53 @@ export function normalizeSaveData(saved) {
   merged.permanentDiscountLevel = safeLevel(merged.permanentDiscountLevel);
   merged.gems = safeLevel(merged.gems);
   return merged;
+}
+
+export function normalizeAchievementStates(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const normalized = {};
+  for (const [id, entry] of Object.entries(value).slice(-500)) {
+    if (!id || id.length > 128 || /[\u0000-\u001f\u007f]/.test(id) || !entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    const completedAt = Number.isFinite(Number(entry.completedAt)) && Number(entry.completedAt) >= 0 ? Number(entry.completedAt) : null;
+    const claimedAt = Number.isFinite(Number(entry.claimedAt)) && Number(entry.claimedAt) >= 0 ? Number(entry.claimedAt) : null;
+    const status = ['claimable', 'claimed'].includes(entry.status)
+      ? entry.status
+      : claimedAt !== null || entry.reward && typeof entry.reward === 'object' ? 'claimed'
+      : completedAt !== null ? 'claimable' : null;
+    if (!status) continue;
+    const reward = entry.reward && typeof entry.reward === 'object' && !Array.isArray(entry.reward)
+      ? {
+          gems: Number.isSafeInteger(Number(entry.reward.gems)) && Number(entry.reward.gems) >= 0 ? Number(entry.reward.gems) : 0,
+          saveRankExp: Number.isSafeInteger(Number(entry.reward.saveRankExp)) && Number(entry.reward.saveRankExp) >= 0 ? Number(entry.reward.saveRankExp) : 0
+        }
+      : undefined;
+    normalized[id] = {
+      status,
+      completedAt,
+      claimedAt,
+      ...(entry.legacy === true ? { legacy: true } : {}),
+      ...(reward ? { reward } : {})
+    };
+  }
+  return normalized;
+}
+
+export function normalizeEventReadState(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const normalized = {};
+  for (const [id, entry] of Object.entries(value).slice(-200)) {
+    if (!id || id.length > 128 || /[\u0000-\u001f\u007f]/.test(id)) continue;
+    if (entry === true) {
+      normalized[id] = { contentVersion: '1', readAt: null };
+      continue;
+    }
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    normalized[id] = {
+      contentVersion: String(entry.contentVersion ?? '1').slice(0, 64),
+      readAt: Number.isFinite(Number(entry.readAt)) && Number(entry.readAt) >= 0 ? Number(entry.readAt) : null
+    };
+  }
+  return normalized;
 }
 
 export function normalizeTeamSave(team) {

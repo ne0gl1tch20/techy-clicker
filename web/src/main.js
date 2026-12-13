@@ -780,10 +780,14 @@ function setPage(next, options = {}) {
       onResult: details => {
         if (details.testMode) return;
         state.minigameRecords = state.minigameRecords && typeof state.minigameRecords === 'object' ? state.minigameRecords : {};
-        const record = state.minigameRecords[details.game] || { bestScore: 0, runs: 0, completedStages: [] };
+        const record = state.minigameRecords[details.game] || { bestScore: 0, runs: 0, completedStages: [], medals: {} };
         record.runs = Math.max(0, Number(record.runs) || 0) + 1;
         record.bestScore = Math.max(Number(record.bestScore) || 0, Number(details.score) || 0);
+        record.completedStages = Array.isArray(record.completedStages) ? record.completedStages : [];
+        record.medals = record.medals && typeof record.medals === 'object' ? record.medals : {};
         if (details.successful && !record.completedStages.includes(details.stage)) record.completedStages.push(details.stage);
+        const medalRank = { bronze: 1, silver: 2, gold: 3 };
+        if (details.successful && details.medal && medalRank[details.medal] > (medalRank[record.medals[details.stage]]||0)) record.medals[details.stage] = details.medal;
         record.completedStages.sort((a,b)=>a-b);
         state.minigameRecords[details.game] = record;
         persist();

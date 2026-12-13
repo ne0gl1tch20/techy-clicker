@@ -30,10 +30,11 @@ import { compareVersions } from './core/version-utils.js';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 const BundleUpdater = registerPlugin('BundleUpdater');
+const SharedAudio = registerPlugin('SharedAudio');
 import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
 import { DAILY_GEM_REWARDS, dailyGemReward } from './core/daily-rewards.js';
 import { loadSave, saveGame, loadSettings, saveSettings, setActiveSaveSlot } from './core/database.js';
-import { runFirstLaunchSetup, getLauncherProfile, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
+import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
 import { getEventConfig, saveEventConfig, getEventView, getVisibleEventContent, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
 import { EMPLOYEES, normalizeTeamState, getTeamBonuses, getTeamRoster, getTeamCandidates, getTeamChillRoster, restEmployee, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
@@ -83,7 +84,7 @@ const toast = message => {
 };
 const profileInteractions = createProfileInteractions({
   $, document, FileReader: window.FileReader, alert: message => window.alert(message),
-  getLauncherProfile, updateLauncherProfile, toast
+  getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, toast
 });
 const navigationController = createNavigationController({
   $, Capacitor, App, history, location, window, document, requestAnimationFrame,
@@ -368,7 +369,19 @@ function runDevCommand(raw) {
   const report = message => { if(output) output.textContent = message; };
   if (!name) { report('Type a command. Try help.'); return; }
   if (name === 'help') {
-    report('Commands: money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · gems · daily · daily reset · testmail [reward|event|system|reminder] · testui · testanimation · testminigames · testminigame <id> [stage] · help');
+    report('Commands: money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · gems · daily · daily reset · testmail [reward|event|system|reminder] · testui · testanimation · testminigames · testminigame <id> [stage] · files · help');
+    return;
+  }
+  if (name === 'files') {
+    if (args.length) { report('Usage: files'); return; }
+    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) {
+      report('The Android folder-access picker is available in the installed Android app.');
+      return;
+    }
+    report('Opening Android Files. Choose a folder, then tap “Use this folder” to grant Techy Clicker access.');
+    SharedAudio.openStorageFolderPicker()
+      .then(result => report(result?.cancelled ? 'Folder access was cancelled.' : 'Folder access granted: ' + (result?.uri || 'selected folder')))
+      .catch(error => report('Could not open Android Files: ' + (error.message || String(error))));
     return;
   }
   if (name === 'addsr') {

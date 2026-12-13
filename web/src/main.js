@@ -46,7 +46,7 @@ const BundleUpdater = registerPlugin('BundleUpdater');
 import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
 import { DAILY_GEM_REWARDS, dailyGemReward } from './core/daily-rewards.js';
 import { db, loadSave, saveGame, loadSettings, saveSettings } from './core/database.js';
-import { listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups } from './database/save-slots.js';
+import { listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups, getActiveSaveSlotId } from './database/save-slots.js';
 import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
 import { getEventConfig, saveEventConfig, getEventView, getVisibleEventContent, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
@@ -147,8 +147,9 @@ const navigationController = createNavigationController({
 });
 async function persist() {
   const snapshot = structuredClone(state);
+  const expectedSlotId = await getActiveSaveSlotId();
   $('#save-status').textContent = 'SAVING';
-  saveQueue = saveQueue.catch(() => {}).then(() => saveGame(snapshot));
+  saveQueue = saveQueue.catch(() => {}).then(() => saveGame(snapshot, expectedSlotId));
   try {
     await saveQueue;
     $('#save-status').textContent = 'SAVED';

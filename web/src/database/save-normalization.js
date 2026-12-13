@@ -7,7 +7,7 @@ import { normalizeWorldState, getWorldProductionMultiplier } from '../core/world
 
 const GENERATORS_COUNT = GENERATORS.length;
 
-export const CURRENT_SAVE_VERSION = 8;
+export const CURRENT_SAVE_VERSION = 9;
 
 export function isValidSavePayload(save) {
   return !!save && typeof save === 'object' && !Array.isArray(save)
@@ -41,6 +41,7 @@ export function normalizeSaveData(saved) {
   const source = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
   const merged = { ...structuredClone(DEFAULT_SAVE), ...structuredClone(source) };
   merged.version = CURRENT_SAVE_VERSION;
+  merged.saveRevision = Math.max(0, Math.floor(Number(merged.saveRevision) || 0));
   const points = Number(merged.points);
   merged.points = Number.isFinite(points) && points >= 0 ? points : 0;
   merged.generatorCounts = Array.from({ length: GENERATORS_COUNT }, (_, i) => {

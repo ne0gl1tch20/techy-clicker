@@ -5,15 +5,33 @@ import { normalizeSaveData } from './save-normalization.js';
 
 export async function listSaveSlots({ createDefault = true } = {}) {
   const database = await db();
-  const keys = await database.getAllKeys('slots');
-  const activeSlotId = await database.get('appMeta', 'activeSlotId') || 'slot-1';
-  const slots = [];
-  for (const id of keys) {
-    const save = await database.get('slots', id);
-    slots.push({ id, name: save?.slotName || (id === 'slot-1' ? 'Slot 1' : id), lastPlayed: save?.lastSeen || null, points: Number(save?.points) || 0, active: id === activeSlotId });
-  }
+  // Read slot records and the active pointer from one consistent snapshot.
+  const transaction = database.transaction(['slots', 'appMeta'], 'readonly');
+  const slotStore = transaction.objectStore('slots');
+  const metadata = transaction.objectStore('appMeta');
+  const [keys, saves, storedActiveSlotId] = await Promise.all([
+    slotStore.getAllKeys(),
+    slotStore.getAll(),
+    metadata.get('activeSlotId')
+  ]);
+  await transaction.done;
+  const activeSlotId = storedActiveSlotId || 'slot-1';
+  const slots = keys.map((id, index) => {
+    const save = saves[index];
+    return {
+      id,
+      name: save?.slotName || (id === 'slot-1' ? 'Slot 1' : id),
+      lastPlayed: save?.lastSeen || null,
+      points: Number(save?.points) || 0,
+      active: id === activeSlotId
+    };
+  });
   if (!slots.length && createDefault) {
-    await createSaveSlot('Slot 1', 'slot-1');
+    try {
+      await createSaveSlot('Slot 1', 'slot-1');
+    } catch (error) {
+      if (error?.message !== 'That save slot already exists.') throw error;
+    }
     return listSaveSlots({ createDefault });
   }
   return slots;

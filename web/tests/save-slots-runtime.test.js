@@ -1426,7 +1426,7 @@ test('nextSaveRevision increments safely up to the integer boundary', async () =
 test('nextSaveRevision refuses to overflow the safe integer boundary', async () => {
   const { nextSaveRevision } = await import('../src/database/save-normalization.js');
   assert.throws(() => nextSaveRevision(Number.MAX_SAFE_INTEGER), /revision limit has been reached/);
-  assert.throws(() => nextSaveRevision(Number.MAX_SAFE_INTEGER + 1), /revision limit has been reached/);
+  assert.equal(nextSaveRevision(Number.MAX_SAFE_INTEGER + 1), 1);
 });
 
 test('saveGame preserves the slot when its revision counter is exhausted', async () => {

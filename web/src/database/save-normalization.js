@@ -9,6 +9,13 @@ const GENERATORS_COUNT = GENERATORS.length;
 
 export const CURRENT_SAVE_VERSION = 8;
 
+export function isValidSavePayload(save) {
+  return !!save && typeof save === 'object' && !Array.isArray(save)
+    && Array.isArray(save.generatorCounts)
+    && Number.isFinite(Number(save.points)) && Number(save.points) >= 0
+    && save.generatorCounts.every(value => Number.isFinite(Number(value)) && Number(value) >= 0);
+}
+
 /**
  * Idempotent save migration. Legacy achievement IDs were rewarded with Tech
  * Points immediately, so they are marked as legacy-claimed to prevent a second
@@ -18,7 +25,12 @@ export function normalizeSaveData(saved) {
   const source = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
   const merged = { ...structuredClone(DEFAULT_SAVE), ...structuredClone(source) };
   merged.version = CURRENT_SAVE_VERSION;
-  merged.generatorCounts = Array.from({ length: GENERATORS_COUNT }, (_, i) => Math.max(0, Number(merged.generatorCounts?.[i]) || 0));
+  const points = Number(merged.points);
+  merged.points = Number.isFinite(points) && points >= 0 ? points : 0;
+  merged.generatorCounts = Array.from({ length: GENERATORS_COUNT }, (_, i) => {
+    const count = Number(merged.generatorCounts?.[i]);
+    return Number.isFinite(count) && count >= 0 ? Math.floor(count) : 0;
+  });
   merged.achievements = Array.isArray(merged.achievements) ? [...new Set(merged.achievements.filter(id => typeof id === 'string'))] : [];
   merged.achievementStates = merged.achievementStates && typeof merged.achievementStates === 'object' && !Array.isArray(merged.achievementStates)
     ? { ...merged.achievementStates } : {};

@@ -33,8 +33,8 @@ const BundleUpdater = registerPlugin('BundleUpdater');
 const SharedAudio = registerPlugin('SharedAudio');
 import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
 import { DAILY_GEM_REWARDS, dailyGemReward } from './core/daily-rewards.js';
-import { loadSave, saveGame, loadSettings, saveSettings, setActiveSaveSlot } from './core/database.js';
-import { listSaveSlots, exportSaveSlot } from './database/save-slots.js';
+import { db, loadSave, saveGame, loadSettings, saveSettings, setActiveSaveSlot } from './core/database.js';
+import { listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups } from './database/save-slots.js';
 import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
 import { getEventConfig, saveEventConfig, getEventView, getVisibleEventContent, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
@@ -50,6 +50,7 @@ import { CHARACTERS, WISH_COST, WISH_TEN_COST, WISH_RATES, FIVE_STAR_PITY, FOUR_
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
 import { createAnimationLab } from './core/animation-lab.js';
 import { createUiTestLab } from './core/ui-test-lab.js';
+import { createDevFileExplorer, createDevFileSystem } from './core/dev-file-explorer.js';
 import { enqueueSaveRankReveals as buildSaveRankRevealQueue, consumeNextSaveRankReveal, normalizePendingSaveRankReveals } from './core/save-rank-reveals.js';
 import CHANGELOG from './content/CHANGELOG.md?raw';
 import '@fontsource-variable/inter';
@@ -605,6 +606,28 @@ async function applySaveEditor() {
     if(status)status.textContent='JSON applied and saved locally.';
     toast('Save data updated');
   } catch(error) { if(status)status.textContent='Not applied · '+(error.message||String(error)); }
+}
+
+function openDevFileExplorer() {
+  const fileSystem = createDevFileSystem({
+    db, loadSettings, saveSettings, listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups,
+    getLauncherProfile, updateLauncherProfile, getLauncherProfilePicture,
+    getLogs: () => devLogs,
+    onSaveChanged: async () => {
+      state = await loadSave();
+      render();
+      renderLive();
+    },
+    onSettingsChanged: async () => {
+      settings = await loadSettings();
+      setLanguage(settings.language || 'auto');
+      document.documentElement.classList.toggle('amoled-mode', !!settings.amoled);
+      document.documentElement.classList.toggle('reduced-motion', !!settings.reducedMotion);
+      renderLive();
+    }
+  });
+  const explorer = createDevFileExplorer({ document, fileSystem });
+  document.body.append(explorer);
 }
 
 function renderDeveloperLogs() {
@@ -1368,7 +1391,7 @@ async function boot() {
     saveEventConfig, applySeasonalExperience, renderEventsPage, checkApkUpdate,
     closeResourceUpdateDialog, checkBundleUpdate, renderSaveEditor, applySaveEditor,
     runDevCommand, devLogs, renderDeveloperLogs, claimDailyReward,
-    chooseDevFilesFolder, exportDevFiles
+    openDevFileExplorer
   });
 
   bindTapInteraction({ $, doTap });

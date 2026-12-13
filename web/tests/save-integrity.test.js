@@ -7,6 +7,7 @@ const saveState = await readFile(new URL('../src/database/save-state.js', import
 const normalization = await readFile(new URL('../src/database/save-normalization.js', import.meta.url), 'utf8');
 const progression = await readFile(new URL('../src/core/progression.js', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+const managerSource = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
 
 test('activating a save slot atomically creates it and updates the active pointer', () => {
   const activate = slots.slice(slots.indexOf('export async function setActiveSaveSlot'), slots.indexOf('export async function duplicateSaveSlot'));
@@ -364,6 +365,9 @@ test('autosave reports success or failure to operations that must not proceed on
 });
 
 test('manual backup creation is available from each slot and uses the active slot snapshot', () => {
-  const source = main.slice(main.indexOf('const developerConsole'), main.indexOf('const resourceUpdateManager'));
-  assert.ok(source.includes('setupExtraManagers'));
+  const render = managerSource.slice(managerSource.indexOf('async function renderSaveSlots'), managerSource.indexOf('function bindSlotActions'));
+  const bind = managerSource.slice(managerSource.indexOf('function bindSlotActions'), managerSource.indexOf('export async function setupExtraManagers'));
+  assert.ok(render.includes('data-slot-backup-create='));
+  assert.ok(bind.includes("await createSaveBackup(id, 'manual')"));
+  assert.ok(bind.includes('await persistRequired()'));
 });

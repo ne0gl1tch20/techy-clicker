@@ -492,12 +492,17 @@ function renderAchievements() {
 }
 let activeWishReveal = null;
 function closeWishReveal() {
-  document.querySelector('.wish-reveal-backdrop')?.remove();
+  const overlay = document.querySelector('.wish-reveal-backdrop');
+  if (overlay?.dataset.fallbackTimer) clearTimeout(Number(overlay.dataset.fallbackTimer));
+  overlay?.remove();
   activeWishReveal = null;
 }
 function showWishSummary() {
-  if (!activeWishReveal) return;
+  if (!activeWishReveal || activeWishReveal.summaryShown) return;
   const overlay = document.querySelector('.wish-reveal-backdrop');
+  if (!overlay) return;
+  activeWishReveal.summaryShown = true;
+  playWishSound('summary', Math.max(...activeWishReveal.results.map(entry => entry.character.rarity || 3)));
   if (!overlay) return;
   const { results } = activeWishReveal;
   overlay.classList.add('is-summary');
@@ -518,6 +523,7 @@ function revealNextWish() {
   if (activeWishReveal.index >= activeWishReveal.results.length) { showWishSummary(); return; }
   const entry = activeWishReveal.results[activeWishReveal.index];
   const item = entry.character;
+  playWishSound('reveal', item.rarity);
   const stage = overlay.querySelector('.wish-reveal-stage');
   overlay.querySelector('.wish-reveal-title').textContent = 'OBTAINED · ' + (activeWishReveal.index + 1) + ' / ' + activeWishReveal.results.length;
   stage.innerHTML = '<div class="wish-reveal-card rarity-' + item.rarity + '"><span class="wish-reveal-stars">' + '★'.repeat(item.rarity) + '</span><span class="wish-reveal-portrait">' + item.portrait + '</span><strong>' + t(item.name) + '</strong><small>' + t(item.role) + '</small><span class="wish-reveal-detail">' + (entry.duplicate ? 'DUPLICATE · +' + entry.fragments + ' FRAGMENTS' : 'NEW CHARACTER') + '</span></div>';
@@ -526,19 +532,25 @@ function revealNextWish() {
 }
 function startWishReveal(results, count) {
   closeWishReveal();
-  activeWishReveal = { results, index: 0 };
+  activeWishReveal = { results, index: 0, summaryShown: false };
   const overlay = document.createElement('div');
   overlay.className = 'wish-reveal-backdrop';
   overlay.innerHTML = '<section class="wish-reveal-modal" role="dialog" aria-modal="true" aria-label="Wish reveal"><header><span class="kicker">SIGNAL CONSTELLATION</span><button class="text-button" data-wish-reveal-skip>SKIP</button></header><h2 class="wish-reveal-title">A SIGNAL FROM THE SKY</h2><div class="wish-reveal-progress">Preparing your wish…</div><div class="wish-reveal-stage"><div class="wish-sky"><span class="wish-starfield"></span><span class="wish-meteor">✦</span><span class="wish-tech-core">◈</span></div><p>Something is descending from the constellation.</p></div><div class="wish-reveal-controls"><span class="wish-countdown">5 SECOND REVEAL</span></div></section>';
   document.body.append(overlay);
+  playWishSound('launch');
+  let skyFinished = false;
+  let fallback;
   const finishSky = () => {
-    if (!activeWishReveal || overlay.classList.contains('is-summary')) return;
+    if (skyFinished || !activeWishReveal || document.querySelector('.wish-reveal-backdrop') !== overlay || overlay.classList.contains('is-summary')) return;
+    skyFinished = true;
+    if (fallback) clearTimeout(fallback);
     overlay.classList.add('sky-complete');
+    playWishSound('impact');
     revealNextWish();
   };
   if (settings?.reducedMotion) setTimeout(finishSky, 100);
-  else overlay.querySelector('.wish-sky').addEventListener('animationend', finishSky, { once: true });
-  const fallback = setTimeout(finishSky, settings?.reducedMotion ? 120 : 5100);
+  else overlay.querySelector('.wish-meteor').addEventListener('animationend', finishSky, { once: true });
+  fallback = setTimeout(finishSky, settings?.reducedMotion ? 120 : 5100);
   overlay.dataset.fallbackTimer = String(fallback);
 }
 function renderWishes() {
@@ -1968,6 +1980,53 @@ function playUISound(kind = 'ui') {
   } catch {}
 }
 
+// Dedicated Wish animation score: launch, meteor impact, rarity reveal and summary.
+// All tones are generated locally and respect the user's SFX volume preference.
+function playWishSound(phase, rarity = 3) {
+  const volume = getUISfxVolume();
+  if (volume <= 0) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  try {
+    tapSfxContext ||= new AudioContextClass();
+    if (tapSfxContext.state === 'suspended') void tapSfxContext.resume();
+    const ctx = tapSfxContext;
+    const now = ctx.currentTime;
+    const tone = (frequency, delay, duration, level, type = 'sine', endFrequency = frequency) => {
+      const oscillator = ctx.createOscillator();
+      const envelope = ctx.createGain();
+      const start = now + delay, end = start + duration;
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(Math.max(30, frequency), start);
+      if (endFrequency !== frequency) oscillator.frequency.exponentialRampToValueAtTime(Math.max(30, endFrequency), end);
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.linearRampToValueAtTime(level * volume, start + Math.min(0.025, duration * 0.18));
+      envelope.gain.exponentialRampToValueAtTime(0.0001, end);
+      oscillator.connect(envelope);
+      envelope.connect(ctx.destination);
+      oscillator.start(start);
+      oscillator.stop(end + 0.015);
+    };
+    if (phase === 'launch') {
+      [196, 294, 392, 587, 784].forEach((hz, index) => tone(hz, index * 0.16, 0.42, 0.027, 'triangle', hz * 1.12));
+      tone(125, 0, 1.15, 0.018, 'sine', 510);
+      tone(1046, 0.72, 0.5, 0.018, 'sine', 1568);
+    } else if (phase === 'impact') {
+      tone(145, 0, 0.42, 0.055, 'sine', 48);
+      tone(440, 0.015, 0.34, 0.025, 'triangle', 220);
+      tone(880, 0.045, 0.48, 0.035, 'sine', 1320);
+      tone(1320, 0.12, 0.55, 0.018, 'sine', 1760);
+    } else if (phase === 'reveal') {
+      const notes = rarity >= 5 ? [523, 659, 784, 1047, 1319, 1568] : rarity >= 4 ? [440, 554, 659, 880] : [392, 494, 659];
+      notes.forEach((hz, index) => tone(hz, index * (rarity >= 5 ? 0.075 : 0.055), 0.42, rarity >= 5 ? 0.035 : 0.024, 'sine', hz * 1.015));
+      if (rarity >= 5) tone(196, 0, 0.8, 0.025, 'triangle', 392);
+    } else if (phase === 'summary') {
+      [523, 659, 784, 1047].forEach((hz, index) => tone(hz, index * 0.09, 0.65, 0.025, 'sine', hz * 1.01));
+      if (rarity >= 5) tone(1568, 0.32, 0.75, 0.022, 'sine', 2093);
+    }
+  } catch {}
+}
+
 function setupUISoundscape() {
   if (setupUISoundscape.ready) return;
   setupUISoundscape.ready = true;
@@ -1977,7 +2036,10 @@ function setupUISoundscape() {
     // The main tap action already plays its dedicated sound in doTap().
     if (target.id === 'tap-button') return;
     let kind = target.dataset.sfx || 'ui';
-    if (target.matches('[data-wish-count], [data-wish-reveal-next], [data-wish-reveal-skip], [data-wish-reveal-close]')) kind = 'wish';
+    // Wish purchase and reveal controls are sounded by the animation state machine,
+    // avoiding a generic button chirp layered over the dedicated Wish score.
+    if (target.matches('[data-wish-count], [data-wish-reveal-next], [data-wish-reveal-skip]')) return;
+    if (target.matches('[data-wish-reveal-close]')) kind = 'close';
     else if (target.matches('[data-mail-claim], #mail-claim-all, [data-claim-achievement], [data-claim-beta], #daily-reward-claim')) kind = 'reward';
     else if (target.matches('#prestige')) kind = 'prestige';
     else if (target.matches('[data-buy-generator], [data-buy-core-upgrade], [data-hire-employee], [data-upgrade-employee], [data-upgrade-character], #buy-tap, .buy-button')) kind = 'purchase';

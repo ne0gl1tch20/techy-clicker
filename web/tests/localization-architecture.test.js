@@ -103,6 +103,8 @@ test('starter character pack and selection rewards are translated in every suppo
     'Prestige, achievements and regular gameplay can grant EXP. Rank only increases when the next threshold is reached. EXP overflow carries forward.',
     'Achievements completed',
     'Achievements claimed',
+    'CLAIMED',
+    'REWARD READY',
     'Wish results',
     'Gems spent',
     'New character',

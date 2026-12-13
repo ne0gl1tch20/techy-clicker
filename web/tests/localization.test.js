@@ -4,6 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+const settingsInteractions = await readFile(new URL('../src/interactions/settings.js', import.meta.url), 'utf8');
 const i18n = await readFile(new URL('../src/core/i18n.js', import.meta.url), 'utf8');
 const defaults = await readFile(new URL('../src/data/defaults.js', import.meta.url), 'utf8');
 const localeFiles = (await readdir(new URL('../src/locales/', import.meta.url))).filter(name => name.endsWith('.json'));
@@ -43,9 +44,9 @@ test('all 23 locale packs are valid and expose metadata with English fallback fo
 
 test('language selection is persisted in Settings and loaded before the interface renders', () => {
   assert.match(html, /id="language-select"/);
-  assert.match(main, /getLanguages\(\)\.map/);
-  assert.match(main, /settings\.language = languageSelect\.value/);
-  assert.match(main, /await saveSettings\(settings\)/);
+  assert.match(settingsInteractions, /getLanguages\(\)\.map/);
+  assert.match(settingsInteractions, /settings\.language = languageSelect\.value/);
+  assert.match(settingsInteractions, /await saveSettings\(settings\)/);
   assert.match(main, /initI18n\(settings\.language \|\| 'auto'\)/);
   assert.match(defaults, /language: 'auto'/);
 });

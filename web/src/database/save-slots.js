@@ -184,7 +184,7 @@ export async function setActiveSaveSlot(id) {
     const name = id === 'slot-1' ? 'Slot 1' : id === 'slot-2' ? 'Slot 2' : id === 'slot-3' ? 'Slot 3' : 'New Slot';
     await slots.put({ ...structuredClone(DEFAULT_SAVE), slotName: name, saveRevision: 0, createdAt: Date.now(), lastSeen: Date.now() }, id);
   }
-  metadata.put(id, 'activeSlotId');
+  await metadata.put(id, 'activeSlotId');
   await transaction.done;
   return id;
   } catch (error) {
@@ -286,7 +286,7 @@ export async function deleteAllSaveSlots() {
   await tx.objectStore('state').clear();
   const now = Date.now();
   await slots.put({ ...structuredClone(DEFAULT_SAVE), slotName: 'Slot 1', saveRevision: nextRevision, createdAt: now, lastSeen: now }, 'slot-1');
-  tx.objectStore('appMeta').put('slot-1', 'activeSlotId');
+  await tx.objectStore('appMeta').put('slot-1', 'activeSlotId');
   await tx.done;
   } catch (error) {
     try { tx.abort(); } catch {}

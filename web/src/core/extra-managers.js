@@ -4,7 +4,8 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import {
   listSaveSlots, createSaveSlot, renameSaveSlot, setActiveSaveSlot,
   duplicateSaveSlot, deleteSaveSlot, deleteAllSaveSlots, exportSaveSlot, importSaveSlot,
-  getActiveSaveSlotId, db, resetDatabase, getMusicTracks, saveMusicTrack, deleteMusicTrack, getMusicPlaylists, saveMusicPlaylist, deleteMusicPlaylist
+  listSaveBackups, restoreSaveBackup, getActiveSaveSlotId, db, resetDatabase,
+  getMusicTracks, saveMusicTrack, deleteMusicTrack, getMusicPlaylists, saveMusicPlaylist, deleteMusicPlaylist
 } from './database.js';
 
 const SharedAudio = registerPlugin('SharedAudio');
@@ -242,7 +243,16 @@ function decodeSaveFromBase64(value) {
 async function renderSaveSlots() {
   const slots = await listSaveSlots(), active = await getActiveSaveSlotId(), target = $('#save-slot-list');
   if (!target) return;
-  target.innerHTML = slots.map(slot => `<article class="save-slot-card ${slot.id===active?'is-active':''}"><div class="save-slot-heading"><div><b>${safeText(slot.name)}</b><small>${slot.id===active?'ACTIVE SLOT':'LOCAL SAVE SLOT'} · ${slot.lastPlayed ? 'Last played '+new Date(slot.lastPlayed).toLocaleString() : 'Not played yet'}</small></div></div><div class="save-slot-actions"><button data-slot-switch="${safeText(slot.id)}" ${slot.id===active?'disabled':''}>SWITCH</button><button data-slot-rename="${safeText(slot.id)}">RENAME</button><button data-slot-duplicate="${safeText(slot.id)}">DUPLICATE</button><button data-slot-export="${safeText(slot.id)}">EXPORT FILE</button><button data-slot-import="${safeText(slot.id)}">IMPORT FILE</button><button data-slot-export-text="${safeText(slot.id)}">EXPORT TEXT</button><button data-slot-import-text="${safeText(slot.id)}">IMPORT TEXT</button><button data-slot-delete="${safeText(slot.id)}" ${slot.id===active||slots.length===1?'disabled':''}>DELETE</button></div></article>`).join('');
+  const backupsBySlot = await Promise.all(slots.map(slot => listSaveBackups(slot.id)));
+  target.innerHTML = slots.map((slot, index) => {
+    const backups = backupsBySlot[index];
+    const backupRows = backups.map(backup => {
+      const created = Number.isFinite(Number(backup.createdAt)) ? new Date(Number(backup.createdAt)).toLocaleString() : t('Unknown date');
+      const points = Number.isFinite(Number(backup.save?.points)) ? Number(backup.save.points).toLocaleString() : '0';
+      return `<div class="save-backup-row"><span><b>${safeText(t('Backup'))} · ${safeText(t(backup.reason || 'Recovery'))}</b><small>${safeText(created)} · ${safeText(points)} TP</small></span><button type="button" data-backup-restore="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}">${t('RESTORE')}</button></div>`;
+    }).join('') || `<p class="save-backup-empty">${t('No backups found for this slot.')}</p>`;
+    return `<article class="save-slot-card ${slot.id===active?'is-active':''}"><div class="save-slot-heading"><div><b>${safeText(slot.name)}</b><small>${slot.id===active?'ACTIVE SLOT':'LOCAL SAVE SLOT'} · ${slot.lastPlayed ? 'Last played '+new Date(slot.lastPlayed).toLocaleString() : 'Not played yet'}</small></div></div><div class="save-slot-actions"><button data-slot-switch="${safeText(slot.id)}" ${slot.id===active?'disabled':''}>SWITCH</button><button data-slot-rename="${safeText(slot.id)}">RENAME</button><button data-slot-duplicate="${safeText(slot.id)}">DUPLICATE</button><button data-slot-export="${safeText(slot.id)}">EXPORT FILE</button><button data-slot-import="${safeText(slot.id)}">IMPORT FILE</button><button data-slot-export-text="${safeText(slot.id)}">EXPORT TEXT</button><button data-slot-import-text="${safeText(slot.id)}">IMPORT TEXT</button><button data-slot-backups="${safeText(slot.id)}" aria-expanded="false">${t('BACKUPS')} · ${backups.length}</button><button data-slot-delete="${safeText(slot.id)}" ${slot.id===active||slots.length===1?'disabled':''}>DELETE</button></div><div class="save-backup-list hidden" data-slot-backups-panel="${safeText(slot.id)}" role="region" aria-label="${safeText(slot.name)} backups">${backupRows}</div></article>`;
+  }).join('');
 }
 function bindSlotActions(persist, reload) {
   $('#reset-save')?.addEventListener('click', async () => {
@@ -276,7 +286,27 @@ function bindSlotActions(persist, reload) {
     const button = event.target.closest('button'); if (!button) return;
     const id = Object.entries(button.dataset)[0]?.[1]; if (!id) return;
     try {
-      if (button.dataset.slotSwitch) { await persist(); await setActiveSaveSlot(id); location.reload(); }
+      if (button.dataset.slotBackups) {
+        const panel = button.closest('.save-slot-card')?.querySelector('.save-backup-list');
+        if (!panel) return;
+        const opening = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !opening);
+        button.setAttribute('aria-expanded', String(opening));
+      }
+      else if (button.dataset.backupRestore) {
+        const slotId = button.dataset.backupSlot;
+        const backupId = Number(button.dataset.backupRestore);
+        if (!slotId || !Number.isInteger(backupId) || backupId <= 0) throw new Error('Invalid backup selection.');
+        const backup = (await listSaveBackups(slotId)).find(item => Number(item.id) === backupId);
+        if (!backup) throw new Error('This backup no longer exists.');
+        const created = Number.isFinite(Number(backup.createdAt)) ? new Date(Number(backup.createdAt)).toLocaleString() : t('Unknown date');
+        if (!confirm(t('Restore this backup from {date}? Your current save will be backed up first.', { date: created }))) return;
+        await persist();
+        await restoreSaveBackup(slotId, backupId);
+        if (slotId === await getActiveSaveSlotId()) reload();
+        else await renderSaveSlots();
+      }
+      else if (button.dataset.slotSwitch) { await persist(); await setActiveSaveSlot(id); reload(); }
       else if (button.dataset.slotRename) { const name=prompt('New slot name:'); if(name!==null){await renameSaveSlot(id,name);await renderSaveSlots();} }
       else if (button.dataset.slotDuplicate) { const name=prompt('Name for the copy:','Backup copy'); if(name!==null){await duplicateSaveSlot(id,name);await renderSaveSlots();} }
       else if (button.dataset.slotDelete) { if(confirm('Delete this save slot permanently?')){await deleteSaveSlot(id);await renderSaveSlots();} }

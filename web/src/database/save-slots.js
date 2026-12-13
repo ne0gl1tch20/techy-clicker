@@ -281,7 +281,7 @@ export async function restoreSaveBackup(slotId, backupId) {
   const backups = tx.objectStore('backups');
   const backup = await backups.get(backupId);
   if (!backup || backup.slotId !== slotId || !isValidSavePayload(backup.save)
-      || (backup.checksum && !hasValidSaveChecksum(backup.save, backup.checksum))) {
+      || (backup.checksum !== undefined && !hasValidSaveChecksum(backup.save, backup.checksum))) {
     tx.abort();
     try { await tx.done; } catch {}
     throw new Error('This backup is missing, damaged or belongs to another save slot.');
@@ -338,7 +338,7 @@ export async function importSaveBackup(slotId, json) {
   }
   const source = parsed.backup;
   if (!source || typeof source !== 'object' || Array.isArray(source) || !isValidSavePayload(source.save)
-      || (source.checksum && !hasValidSaveChecksum(source.save, source.checksum))) {
+      || (source.checksum !== undefined && !hasValidSaveChecksum(source.save, source.checksum))) {
     throw new Error('This file does not contain a valid save backup.');
   }
   const snapshot = normalizeSaveData(source.save);

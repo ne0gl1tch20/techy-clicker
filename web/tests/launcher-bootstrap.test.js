@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const navigation = await readFile(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
+const gameplayInteractions = await readFile(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
 const launcher = await readFile(new URL('../src/core/launcher.js', import.meta.url), 'utf8');
 const bootstrap = await readFile(new URL('../bootstrap/bootstrap.js', import.meta.url), 'utf8');
 
@@ -255,7 +256,7 @@ test('Events entry is named Events, opens reliably and is enabled by default', a
   assert.ok(html.includes('id="open-events"'));
   assert.ok(html.includes('<b>Events</b>'));
   assert.doesNotMatch(html, /<b>Seasonal Events<\/b>/);
-  assert.ok(main.includes("event.target.closest('#open-events')"));
+  assert.ok(gameplayInteractions.includes("event.target.closest('#open-events')"));
   assert.ok(main.includes("setPage('events')"));
   assert.ok(navigation.includes("const targetScreen = $('.'+next+'-screen')"));
   assert.ok(eventModule.includes("version: 2, enabled: true, seasonalEvent: 'auto', effectsEnabled: true"));

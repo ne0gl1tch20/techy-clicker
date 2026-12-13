@@ -1,4 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { App } from '@capacitor/app';
 import { initI18n, setLocalizedText } from '../src/core/i18n.js';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
@@ -225,7 +226,17 @@ $('#error-retry').addEventListener('click', () => {
   if (failureRetryAction === 'check') void prepareDownload();
   else void downloadResources();
 });
-$('#dismiss-failure').addEventListener('click', closeFailure);
+$('#dismiss-failure').addEventListener('click', async () => {
+  // A failed bootstrap cannot continue into the game, so closing the error exits the native app.
+  if (Capacitor.isNativePlatform()) {
+    try { await App.exitApp(); }
+    catch (error) { log('ERROR', 'Could not close the app: ' + (error?.message || String(error))); }
+    return;
+  }
+  // Browser previews cannot close their own tab reliably; navigate away from the bootstrap instead.
+  if (history.length > 1) history.back();
+  else window.close();
+});
 $('#copy-logs').addEventListener('click', () => navigator.clipboard?.writeText(logs.map(x => '[' + x.time + '] ' + x.level + ' ' + x.message).join('\n')));
 $('#export-logs').addEventListener('click', () => {
   const a = document.createElement('a');

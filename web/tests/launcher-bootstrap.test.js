@@ -5,6 +5,9 @@ import { readFile } from 'node:fs/promises';
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const resourceUpdates = await readFile(new URL('../src/core/resource-update-manager.js', import.meta.url), 'utf8');
+const optionalServices = await readFile(new URL('../src/core/optional-services.js', import.meta.url), 'utf8');
+const resourceCleanup = await readFile(new URL('../src/core/resource-cleanup.js', import.meta.url), 'utf8');
+const gameRenderer = await readFile(new URL('../src/ui/game-renderer.js', import.meta.url), 'utf8');
 const developerConsole = await readFile(new URL('../src/core/developer-console.js', import.meta.url), 'utf8');
 const animations = await readFile(new URL('../src/ui/animations.js', import.meta.url), 'utf8');
 const navigation = await readFile(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
@@ -253,10 +256,10 @@ test('core game controls initialize before optional services and graphics', () =
   assert.ok(boot.indexOf('startGameLoop({') < boot.indexOf('setupExtraManagers({ persist, setPage })'));
   assert.ok(boot.indexOf('bindShellInteractions({') < boot.indexOf('setupExtraManagers({ persist, setPage })'));
   assert.match(shellInteractions, /\$\('#open-developer'\)/);
-  assert.match(boot, /setupStage\(\)\.catch/);
-  assert.match(boot, /setupWebPlaySync\(\)\.catch/);
-  assert.match(boot, /setupExtraManagers\(\{ persist, setPage \}\)\.catch/);
-  assert.doesNotMatch(boot, /await setupStage\(\)|await setupWebPlaySync\(\)|await setupExtraManagers\(/);
+  assert.match(optionalServices, /setupStage\(\)\.catch/);
+  assert.match(optionalServices, /setupWebPlaySync\(\)\.catch/);
+  assert.match(optionalServices, /setupExtraManagers\(\{ persist, setPage \}\)\.catch/);
+  assert.doesNotMatch(optionalServices, /await setupStage\(\)|await setupWebPlaySync\(\)|await setupExtraManagers\(/);
 
 });
 
@@ -420,7 +423,7 @@ test('downloaded resource cleanup deletes OTA bundles, preserves saves, closes A
   const prepare = bootstrap.slice(bootstrap.indexOf('async function prepareDownload'), bootstrap.indexOf('async function downloadResources'));
   assert.match(settings, /id="delete-game-resources"/);
   assert.match(settings, /Save slots and player data stay untouched/);
-  assert.match(main, /await BundleUpdater\.clearResources\(\)/);
+  assert.match(resourceCleanup, /await BundleUpdater\.clearResources\(\)/);
   assert.match(main, /deleteDownloadedResources/);
   assert.match(cleanup, /new File\(getContext\(\)\.getFilesDir\(\), "web-bundles"\)/);
   assert.match(cleanup, /deleteTreeStrict\(root\)/);
@@ -474,7 +477,7 @@ test('Tech Point compact formatting covers every supported magnitude and disable
   assert.match(formatting, /NUMBER_SUFFIXES\.find/);
   assert.match(formatting, /settings\?\.compact && n >= 1e3/);
   assert.match(animations, /isTPCounterAnimating: \(\) => tpCounterAnimating/);
-  assert.match(main, /if \(!isTPCounterAnimating\(\)\) \$\('#points'\)\.textContent = format\(state\.points\)/);
+  assert.match(gameRenderer, /if \(!isTPCounterAnimating\(\)\) \$\('#points'\)\.textContent = format\(state\.points\)/);
 });
 
 test('home Tech Point balance reserves flexible space and prevents long-number overflow', async () => {

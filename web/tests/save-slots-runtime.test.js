@@ -1650,3 +1650,81 @@ test('backup import enforces UTF-8 byte size for multibyte input', async () => {
   assert.ok(multibyte.length < 10 * 1024 * 1024);
   await assert.rejects(() => slots.importSaveBackup('slot-1', multibyte), /10 MB import limit/);
 });
+
+
+test('live save validation rejects future schema versions in memory', async () => {
+  const { isValidLiveSaveState } = await import('../src/database/save-normalization.js');
+  assert.equal(isValidLiveSaveState(baseSave({ version: 999 })), false);
+  assert.equal(isValidLiveSaveState(baseSave({ version: DEFAULT_SAVE.version })), true);
+});
+
+test('saveGame rejects future-version in-memory payloads before touching the stored slot', async () => {
+  await fresh();
+  const before = await getSlot();
+  await assert.rejects(() => saveState.saveGame(baseSave({ version: 999, points: 999 }), 'slot-1'), /Save data is invalid/);
+  assert.deepEqual(await getSlot(), before);
+});
+
+test('slot IDs reject leading and trailing whitespace', async () => {
+  await fresh();
+  await assert.rejects(() => slots.createSaveSlot('Bad', ' slot-bad'), /valid save slot ID/);
+  await assert.rejects(() => slots.createSaveSlot('Bad', 'slot-bad '), /valid save slot ID/);
+});
+
+test('slot IDs reject control characters and excessive length', async () => {
+  await fresh();
+  await assert.rejects(() => slots.createSaveSlot('Bad', 'slot-\u0000bad'), /valid save slot ID/);
+  await assert.rejects(() => slots.createSaveSlot('Bad', 'x'.repeat(129)), /valid save slot ID/);
+});
+
+test('slot IDs continue to accept generated and stable identifiers', async () => {
+  await fresh();
+  const id = await slots.createSaveSlot('Valid', 'slot-safe_123');
+  assert.equal(id, 'slot-safe_123');
+  assert.ok(await getSlot(id));
+});
+
+test('new slot names remove control characters and collapse whitespace', async () => {
+  await fresh();
+  await slots.createSaveSlot('  Primary \n Slot\t  ', 'slot-clean');
+  assert.equal((await getSlot('slot-clean')).slotName, 'Primary Slot');
+});
+
+test('slot names are capped at the supported display length', async () => {
+  await fresh();
+  await slots.createSaveSlot('A'.repeat(50), 'slot-long-name');
+  assert.equal((await getSlot('slot-long-name')).slotName.length, 32);
+});
+
+test('blank slot names use the supplied fallback', async () => {
+  await fresh();
+  await slots.createSaveSlot('   ', 'slot-fallback');
+  assert.equal((await getSlot('slot-fallback')).slotName, 'New Slot');
+});
+
+test('renaming a slot sanitizes control characters and repeated whitespace', async () => {
+  await fresh();
+  await slots.renameSaveSlot('slot-1', '  Main\u0000   Save\n');
+  assert.equal((await getSlot()).slotName, 'Main Save');
+});
+
+test('duplicated slot names use the same safe display-name normalization', async () => {
+  await fresh();
+  const duplicate = await slots.duplicateSaveSlot('slot-1', 'Copy\t  1');
+  assert.equal((await getSlot(duplicate)).slotName, 'Copy 1');
+});
+
+test('imported slot names are sanitized before persistence', async () => {
+  await fresh();
+  const payload = baseSave({ slotName: 'Imported\n\u0000 Save' });
+  await slots.importSaveSlot('slot-imported-name', JSON.stringify(payload));
+  assert.equal((await getSlot('slot-imported-name')).slotName, 'Imported Save');
+});
+
+test('restored slot names are sanitized before persistence', async () => {
+  await fresh();
+  const payload = baseSave({ slotName: 'Recovered\t  Save' });
+  const backupId = await addBackup('slot-restored-name', payload, 10);
+  await slots.restoreSaveBackup('slot-restored-name', backupId);
+  assert.equal((await getSlot('slot-restored-name')).slotName, 'Recovered Save');
+});

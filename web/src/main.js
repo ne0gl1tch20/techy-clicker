@@ -161,9 +161,11 @@ async function persist() {
   try {
     await saveQueue;
     $('#save-status').textContent = 'SAVED';
+    return true;
   } catch (error) {
     $('#save-status').textContent = 'SAVE ERROR';
     toast(error?.message || 'Could not save locally');
+    return false;
   }
 }
 const shopRenderers = createShopRenderers({

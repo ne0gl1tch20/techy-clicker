@@ -31,6 +31,7 @@ import { createProductionBreakdownRenderer } from './ui/production-breakdown-ren
 import { createResourceUpdateManager } from './core/resource-update-manager.js';
 import { createDeveloperTools } from './core/developer-tools.js';
 import { createWebPlaySync } from './core/web-play-sync.js';
+import { createDeveloperConsole } from './core/developer-console.js';
 
 import { dailyDateKey } from './core/date-utils.js';
 import { compareVersions } from './core/version-utils.js';
@@ -67,7 +68,6 @@ import './styles.css';
 
 const $ = selector => document.querySelector(selector);
 
-const devLogs = [];
 let saveQueue = Promise.resolve();
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, toastTimer;
 const { format, formatRate } = createFormatters({ getSettings: () => settings, getLanguage });
@@ -106,6 +106,15 @@ const toast = message => {
   const node = $('#toast'); node.textContent = message; node.classList.add('visible');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('visible'), 2100);
 };
+const developerConsole = createDeveloperConsole({
+  $, document, window, db, loadSettings, saveSettings, listSaveSlots,
+  exportSaveSlot, importSaveSlot, listSaveBackups, getLauncherProfile,
+  updateLauncherProfile, getLauncherProfilePicture, loadSave,
+  getState: () => state, setState: value => { state = value; },
+  getSettings: () => settings, setSettings: value => { settings = value; },
+  setLanguage, render, renderLive
+});
+const { devLogs, installDeveloperLogging, openDevFileExplorer, renderDeveloperLogs, setDeveloperValue } = developerConsole;
 const resourceUpdateManager = createResourceUpdateManager({
   $, window, document, navigator, location, Capacitor, BundleUpdater, App,
   compareVersions, BUILD_INFO, toast: message => toast(message), setLocalizedText,
@@ -234,22 +243,7 @@ function renderChangelog() {
   target.dataset.rendered = 'true';
 }
 function setPage(next, options = {}) { return navigationController.setPage(next, options); }
-function setupAndroidBackNavigation() { return navigationController.setupAndroidBackNavigation(); }
-
-function installDeveloperLogging() {
-  const push = (level, message) => {
-    const entry = { time: new Date().toLocaleTimeString(), level, message: String(message).slice(0, 600) };
-    devLogs.push(entry);
-    if (devLogs.length > 150) devLogs.shift();
-    if (!$('#developer-screen')?.classList.contains('hidden')) renderDeveloperLogs();
-  };
-  for (const level of ['warn', 'error']) {
-    const original = console[level].bind(console);
-    console[level] = (...args) => { push(level, args.map(value => value instanceof Error ? value.stack || value.message : typeof value === 'string' ? value : (() => { try { return JSON.stringify(value); } catch { return String(value); } })()).join(' ')); original(...args); };
-  }
-  window.addEventListener('error', event => push('error', event.message + (event.filename ? ' · ' + event.filename.split('/').pop() + ':' + event.lineno : '')));
-  window.addEventListener('unhandledrejection', event => push('error', 'Unhandled promise: ' + (event.reason?.stack || event.reason?.message || String(event.reason))));
-  push('info', 'Developer diagnostics started');
+function setupAndroidBackNavigation() { return navi  push('info', 'Developer diagnostics started');
 }
 
 function dailyInfo() {
@@ -287,44 +281,7 @@ const developerTools = createDeveloperTools({
 });
 const runDevCommand = raw => developerTools.runDevCommand(raw);
 const renderSaveEditor = () => developerTools.renderSaveEditor();
-const applySaveEditor = () => developerTools.applySaveEditor();
-
-function openDevFileExplorer() {
-  const fileSystem = createDevFileSystem({
-    db, loadSettings, saveSettings, listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups,
-    getLauncherProfile, updateLauncherProfile, getLauncherProfilePicture,
-    getLogs: () => devLogs,
-    onSaveChanged: async () => {
-      state = await loadSave();
-      render();
-      renderLive();
-    },
-    onSettingsChanged: async () => {
-      settings = await loadSettings();
-      setLanguage(settings.language || 'auto');
-      document.documentElement.classList.toggle('amoled-mode', !!settings.amoled);
-      document.documentElement.classList.toggle('reduced-motion', !!settings.reducedMotion);
-      renderLive();
-    }
-  });
-  const explorer = createDevFileExplorer({ document, fileSystem });
-  document.body.append(explorer);
-}
-
-function renderDeveloperLogs() {
-  const target = $('#dev-log-list');
-  if (!target) return;
-  const count = $('#dev-log-count');
-  if (count) count.textContent = devLogs.length ? '· ' + devLogs.length : '· 0';
-  target.innerHTML = devLogs.length ? devLogs.slice().reverse().map(entry =>
-    '<div class="dev-log-entry ' + entry.level + '"><span>' + entry.time + ' · ' + entry.level.toUpperCase() + '</span><code></code></div>'
-  ).join('') : '<p class="dev-empty">No runtime warnings or errors captured.</p>';
-  const rows = target.querySelectorAll('.dev-log-entry code');
-  devLogs.slice().reverse().forEach((entry, index) => { if (rows[index]) rows[index].textContent = entry.message; });
-}
-function setDeveloperValue(id, value) {
-  const node = $('#'+id);
-  if (node) node.textContent = String(value ?? 'Unavailable');
+const applySavefixde.textContent = String(value ?? 'Unavailable');
 }
 const webPlaySync = createWebPlaySync({
   $, Capacitor, BundleUpdater, BUILD_INFO, isDev: import.meta.env.DEV,

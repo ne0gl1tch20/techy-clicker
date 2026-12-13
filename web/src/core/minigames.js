@@ -24,7 +24,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     root.innerHTML = `
       <div class="page-heading"><button class="text-button" data-mini-back data-nav="more">‹ BACK TO MORE</button><span class="kicker">ARCADE · GEM REWARDS</span><h1>Minigames</h1><p>Ten quick challenges. Play actively, chase a high score and earn Gems.</p></div>
       <div class="mini-reward-note"><b>✦ Earn Gems by playing</b><span>Rewards use active playtime and score. Each completed run pays once, with a per-run cap.</span></div>
-      <div class="mini-game-list">${GAMES.map((g,i)=>`<button class="mini-game-card" data-mini-start="${g.id}"><span class="mini-game-icon">${g.icon}</span><span class="mini-game-copy"><b>${g.name}</b><small>${g.description}</small><em>${g.hint}</em><small class="mini-game-record">BEST ${Number(records[g.id]?.bestScore)||0} · ${records[g.id]?.completedStages?.length||0} STAGES</small></span><span class="mini-game-arrow">›</span></button>`).join('')}</div>`;
+      <div class="mini-game-list">${GAMES.map(g=>{const record=records[g.id]||{},completed=Array.isArray(record.completedStages)?record.completedStages:[],unlocked=Math.min(20,Math.max(1,...completed.map(Number).filter(n=>n>=1&&n<=20))+ (completed.length?1:0));const medals=record.medals||{};return `<section class="mini-game-entry"><button class="mini-game-card" data-mini-start="${g.id}" data-stage="${unlocked}"><span class="mini-game-icon">${g.icon}</span><span class="mini-game-copy"><b>${g.name}</b><small>${g.description}</small><em>${g.hint}</em><small class="mini-game-record">BEST ${Number(record.bestScore)||0} · ${completed.length} STAGES · ${Object.keys(medals).length} MEDALS</small><small class="mini-next-stage">NEXT: STAGE ${unlocked}</small></span><span class="mini-game-arrow">›</span></button><div class="mini-stage-list" aria-label="Unlocked stages">${Array.from({length:unlocked},(_,i)=>{const stage=i+1,medal=medals[stage],symbol=medal==='gold'?'🥇':medal==='silver'?'🥈':medal==='bronze'?'🥉':'';return `<button class="mini-stage-button" data-mini-start="${g.id}" data-stage="${stage}" aria-label="Stage ${stage}${medal?', '+medal+' medal':''}">${stage}${symbol?'<span>'+symbol+'</span>':''}</button>`;}).join('')}</div></section>`;}).join('')}</div>`;
   };
   const shell = (g, body, sub='') => {
     root.innerHTML = `
@@ -55,12 +55,15 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     const active = Math.min(300, Math.floor(game.activeSeconds || 0));
     const reward = gameSuccess === false || testMode ? 0 : clamp(Math.floor(active / 20) + Math.floor(game.score / 80), 0, 25);
     const score = game.score, name = game.name, successful = gameSuccess !== false;
+    const mistakes = Math.max(0,Number(game.engine?.mistakes)||0);
+    const medal = !successful ? null : mistakes===0 && active<=30 ? 'gold' : mistakes<=1 && active<=60 ? 'silver' : 'bronze';
+    const nextStage = Math.min(20,gameStage+1);
     game = null;
     root.innerHTML = `
-      <div class="page-heading"><button class="text-button" data-mini-menu>‹ ARCADE</button><span class="kicker">SESSION COMPLETE</span><h1>Run complete</h1><p>${esc(name)} · Final score: ${score}</p></div>
-      <div class="mini-result-card"><span class="mini-result-gem">✦</span><small>GEMS EARNED</small><strong>+${reward}</strong><p>${active}s active playtime · ${score} points</p><span class="mini-result-caption">${testMode ? 'Test mode: no rewards or player records are changed.' : reward ? 'Reward added to your Gem wallet.' : 'Play a little longer or score higher to earn Gems.'}</span></div>
-      <button class="buy-button mini-again" data-mini-menu>BACK TO ARCADE</button>`;
-    onResult?.({ game: gameId, name, score, activeSeconds: active, stage: gameStage, successful, testMode });
+      <div class="page-heading"><button class="text-button" data-mini-menu>‹ ARCADE</button><span class="kicker">SESSION COMPLETE · STAGE ${gameStage}</span><h1>Run ${successful?'complete':'ended'}</h1><p>${esc(name)} · Final score: ${score}</p></div>
+      <div class="mini-result-card"><span class="mini-result-gem">${medal==='gold'?'🥇':medal==='silver'?'🥈':medal==='bronze'?'🥉':'✦'}</span><small>${medal?medal.toUpperCase()+' MEDAL':'NO MEDAL'}</small><strong>${medal?'STAGE CLEARED':'TRY AGAIN'}</strong><p>${active}s active playtime · ${score} points</p><span class="mini-result-caption">${testMode ? 'Test mode: no rewards or player records are changed.' : reward ? 'Reward added to your Gem wallet.' : 'Play a little longer or score higher to earn Gems.'}</span></div>
+      <div class="mini-result-actions"><button class="buy-button" data-mini-menu>ARCADE</button><button class="buy-button" data-mini-replay data-game="${gameId}" data-stage="${gameStage}">REPLAY STAGE</button>${successful&&gameStage<20?`<button class="buy-button" data-mini-replay data-game="${gameId}" data-stage="${nextStage}">NEXT STAGE ${nextStage}</button>`:''}</div>`;
+    onResult?.({ game: gameId, name, score, activeSeconds: active, stage: gameStage, successful, medal, testMode });
     if (reward > 0 && successful && !testMode) onReward?.(reward, { score, activeSeconds: active, game: name });
   };
   function finish() { if (!game || game.finished) return; game.finished = true; award(); }
@@ -135,7 +138,8 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
   root.addEventListener('click',e=>{
     if(e.target.closest('[data-mini-back]')){clearTimers();game=null;return;}
     if(e.target.closest('[data-mini-menu]')){menu();return;}
-    const start=e.target.closest('[data-mini-start]');if(start)init(start.dataset.miniStart);
+    const start=e.target.closest('[data-mini-start]');if(start)init(start.dataset.miniStart,Number(start.dataset.stage)||1);
+    const replay=e.target.closest('[data-mini-replay]');if(replay)init(replay.dataset.game,Number(replay.dataset.stage)||1);
   });
   menu();
   if(testLaunch?.id)init(testLaunch.id,testLaunch.stage);

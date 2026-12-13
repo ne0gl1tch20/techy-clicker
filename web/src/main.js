@@ -30,11 +30,10 @@ import { compareVersions } from './core/version-utils.js';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 const BundleUpdater = registerPlugin('BundleUpdater');
-const SharedAudio = registerPlugin('SharedAudio');
 import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
 import { DAILY_GEM_REWARDS, dailyGemReward } from './core/daily-rewards.js';
-import { loadSave, saveGame, loadSettings, saveSettings, setActiveSaveSlot } from './core/database.js';
-import { listSaveSlots, exportSaveSlot } from './database/save-slots.js';
+import { db, loadSave, saveGame, loadSettings, saveSettings, setActiveSaveSlot } from './core/database.js';
+import { listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups } from './database/save-slots.js';
 import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
 import { getEventConfig, saveEventConfig, getEventView, getVisibleEventContent, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
@@ -50,6 +49,7 @@ import { CHARACTERS, WISH_COST, WISH_TEN_COST, WISH_RATES, FIVE_STAR_PITY, FOUR_
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
 import { createAnimationLab } from './core/animation-lab.js';
 import { createUiTestLab } from './core/ui-test-lab.js';
+import { createDevFileExplorer, createDevFileSystem } from './core/dev-file-explorer.js';
 import { enqueueSaveRankReveals as buildSaveRankRevealQueue, consumeNextSaveRankReveal, normalizePendingSaveRankReveals } from './core/save-rank-reveals.js';
 import CHANGELOG from './content/CHANGELOG.md?raw';
 import '@fontsource-variable/inter';
@@ -364,78 +364,6 @@ async function claimDailyReward() {
   await persist(); toast('Daily reward delivered to Mailbox · +'+format(reward)+' Gems');
 }
 
-async function chooseDevFilesFolder() {
-  const status = $('#dev-files-status');
-  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) {
-    if (status) status.textContent = 'Shared-folder export is available in the installed Android app.';
-    return;
-  }
-  const button = $('#dev-files-open');
-  if (button) button.disabled = true;
-  if (status) status.textContent = 'Opening Android Files… choose a folder that Files or Total Commander can access.';
-  try {
-    const result = await SharedAudio.openStorageFolderPicker();
-    if (status) status.textContent = result?.cancelled
-      ? 'Folder selection cancelled. Existing exports were not changed.'
-      : 'Shared folder connected. You can now export save slots and profile pictures here.';
-  } catch (error) {
-    if (status) status.textContent = 'Could not open the file manager: ' + (error.message || String(error));
-  } finally { if (button) button.disabled = false; }
-}
-
-function encodeUtf8Base64(value) {
-  const bytes = new TextEncoder().encode(value);
-  let binary = '';
-  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
-  }
-  return btoa(binary);
-}
-
-async function exportDevFiles() {
-  const status = $('#dev-files-status');
-  const button = $('#dev-files-export');
-  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) {
-    if (status) status.textContent = 'Shared-folder export is available in the installed Android app.';
-    return;
-  }
-  if (button) button.disabled = true;
-  try {
-    if (status) status.textContent = 'Exporting to shared Downloads/Techy Clicker…';
-    const slots = await listSaveSlots({ createDefault: false });
-    for (const slot of slots) {
-      const json = await exportSaveSlot(slot.id);
-      await SharedAudio.writeSharedFile({
-        fileName: 'Techy-Clicker-' + slot.id + '.json',
-        mimeType: 'application/json',
-        dataBase64: encodeUtf8Base64(json)
-      });
-    }
-    const profile = getLauncherProfile();
-    if (profile) {
-      const picture = await getLauncherProfilePicture();
-      let pictureFile = '';
-      if (picture && picture.startsWith('data:image/')) {
-        const match = picture.match(/^data:(image\/(?:png|jpeg|webp));base64,([\s\S]+)$/);
-        if (match) {
-          const extension = match[1] === 'image/jpeg' ? 'jpg' : match[1].split('/')[1];
-          pictureFile = 'Techy-Clicker-profile.' + extension;
-          await SharedAudio.writeSharedFile({ fileName: pictureFile, mimeType: match[1], dataBase64: match[2] });
-        }
-      }
-      const profileExport = { ...profile, profilePicture: pictureFile || null };
-      await SharedAudio.writeSharedFile({
-        fileName: 'Techy-Clicker-profile.json',
-        mimeType: 'application/json',
-        dataBase64: encodeUtf8Base64(JSON.stringify(profileExport, null, 2))
-      });
-    }
-    if (status) status.textContent = 'Export complete · ' + slots.length + ' save slot(s)' + (profile ? ' · player profile' : '') + ' · ' + (profile?.profilePicture ? 'profile picture' : 'no custom picture') + '. Files are ready in Downloads/Techy Clicker and visible to Android file managers.';
-  } catch (error) {
-    if (status) status.textContent = 'Export failed: ' + (error.message || String(error));
-  } finally { if (button) button.disabled = false; }
-}
-
 function runDevCommand(raw) {
   const [command='', ...args] = raw.trim().split(/\s+/);
   const name = command.toLowerCase();
@@ -605,6 +533,28 @@ async function applySaveEditor() {
     if(status)status.textContent='JSON applied and saved locally.';
     toast('Save data updated');
   } catch(error) { if(status)status.textContent='Not applied · '+(error.message||String(error)); }
+}
+
+function openDevFileExplorer() {
+  const fileSystem = createDevFileSystem({
+    db, loadSettings, saveSettings, listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups,
+    getLauncherProfile, updateLauncherProfile, getLauncherProfilePicture,
+    getLogs: () => devLogs,
+    onSaveChanged: async () => {
+      state = await loadSave();
+      render();
+      renderLive();
+    },
+    onSettingsChanged: async () => {
+      settings = await loadSettings();
+      setLanguage(settings.language || 'auto');
+      document.documentElement.classList.toggle('amoled-mode', !!settings.amoled);
+      document.documentElement.classList.toggle('reduced-motion', !!settings.reducedMotion);
+      renderLive();
+    }
+  });
+  const explorer = createDevFileExplorer({ document, fileSystem });
+  document.body.append(explorer);
 }
 
 function renderDeveloperLogs() {
@@ -1368,7 +1318,7 @@ async function boot() {
     saveEventConfig, applySeasonalExperience, renderEventsPage, checkApkUpdate,
     closeResourceUpdateDialog, checkBundleUpdate, renderSaveEditor, applySaveEditor,
     runDevCommand, devLogs, renderDeveloperLogs, claimDailyReward,
-    chooseDevFilesFolder, exportDevFiles
+    openDevFileExplorer
   });
 
   bindTapInteraction({ $, doTap });

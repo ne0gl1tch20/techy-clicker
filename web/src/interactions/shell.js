@@ -4,7 +4,7 @@ export function bindShellInteractions({
   saveEventConfig, applySeasonalExperience, renderEventsPage, checkApkUpdate,
   closeResourceUpdateDialog, checkBundleUpdate, renderSaveEditor, applySaveEditor,
   runDevCommand, devLogs, renderDeveloperLogs, claimDailyReward,
-  chooseDevFilesFolder = () => {}, exportDevFiles = () => {}
+  openDevFileExplorer = () => {}
 }) {
     $('#daily-reward-claim')?.addEventListener('click', event => claimDailyReward(event.currentTarget));
     $('#daily-reward-later')?.addEventListener('click', () => {
@@ -35,8 +35,7 @@ export function bindShellInteractions({
     $('#dev-save-refresh')?.addEventListener('click', () => renderSaveEditor());
     $('#dev-save-apply')?.addEventListener('click', applySaveEditor);
     $('#dev-command-run')?.addEventListener('click', () => { runDevCommand($('#dev-command-input')?.value || ''); });
-    $('#dev-files-open')?.addEventListener('click', chooseDevFilesFolder);
-    $('#dev-files-export')?.addEventListener('click', exportDevFiles);
+    $('#dev-files-open')?.addEventListener('click', openDevFileExplorer);
     $('#dev-command-input')?.addEventListener('keydown', event => {
       if (event.key === 'Enter') { event.preventDefault(); runDevCommand(event.currentTarget.value); }
     });

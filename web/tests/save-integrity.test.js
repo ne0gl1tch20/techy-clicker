@@ -500,5 +500,5 @@ test('unsupported first-launch slots remain manageable without allowing unsafe e
 test('manual backup creation rejects future-version slot payloads before writing a backup', () => {
   const create = slots.slice(slots.indexOf('export async function createSaveBackup'), slots.indexOf('export async function exportSaveBackup'));
   assert.ok(create.includes('!isSupportedSavePayloadVersion(current)'));
-  assert.ok(create.includes('transaction.abort()'));
+  assert.ok(create.includes('tx.abort()'));
 });

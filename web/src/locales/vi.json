@@ -757,5 +757,14 @@
   "Sort data tiles using the active rule.": "Sắp xếp ô dữ liệu theo quy tắc hiện tại.",
   "Classify each tile correctly. Accuracy matters more than speed.": "Phân loại từng ô chính xác. Độ chính xác quan trọng hơn tốc độ.",
   "Collect every energy core and reach the exit.": "Thu thập mọi lõi năng lượng và đến lối ra.",
-  "Plan a route. You have a limited number of moves.": "Lên kế hoạch đường đi. Bạn chỉ có số lượt di chuyển giới hạn."
+  "Plan a route. You have a limited number of moves.": "Lên kế hoạch đường đi. Bạn chỉ có số lượt di chuyển giới hạn.",
+  "MEDALS": "Huy chương",
+  "NEXT STAGE": "Màn tiếp theo",
+  "STAGE CLEARED": "Đã vượt màn",
+  "TRY AGAIN": "Thử lại",
+  "NO MEDAL": "Không có huy chương",
+  "REPLAY STAGE": "Chơi lại màn",
+  "GOLD MEDAL": "Huy chương vàng",
+  "SILVER MEDAL": "Huy chương bạc",
+  "BRONZE MEDAL": "Huy chương đồng"
 }

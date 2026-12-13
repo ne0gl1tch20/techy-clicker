@@ -8,6 +8,10 @@ const normalization = await readFile(new URL('../src/database/save-normalization
 const progression = await readFile(new URL('../src/core/progression.js', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const managerSource = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
+const slotFileHandlerStart = managerSource.indexOf("$('#save-slot-import-file')?.addEventListener");
+const backupFileHandlerStart = managerSource.indexOf("$('#save-backup-import-file')?.addEventListener");
+const slotFileHandler = managerSource.slice(slotFileHandlerStart, backupFileHandlerStart);
+const backupFileHandler = managerSource.slice(backupFileHandlerStart);
 
 test('activating a save slot atomically creates it and updates the active pointer', () => {
   const activate = slots.slice(slots.indexOf('export async function setActiveSaveSlot'), slots.indexOf('export async function duplicateSaveSlot'));
@@ -624,13 +628,13 @@ test('portable imports enforce a ten-megabyte UTF-8 size limit before parsing', 
 });
 
 test('save file selection rejects oversized files before reading their text', () => {
-  const slotImport = managerSource.slice(managerSource.indexOf("$('#save-slot-import-file')"), managerSource.indexOf("$('#save-backup-import-file')"));
+  const slotImport = slotFileHandler;
   assert.ok(slotImport.includes('file.size > MAX_SAVE_IMPORT_BYTES'));
   assert.ok(slotImport.indexOf('file.size > MAX_SAVE_IMPORT_BYTES') < slotImport.indexOf('file.text()'));
 });
 
 test('backup file selection rejects oversized files before reading their text', () => {
-  const backupImport = managerSource.slice(managerSource.indexOf("$('#save-backup-import-file')"), managerSource.indexOf('setupMusicManager'));
+  const backupImport = backupFileHandler;
   assert.ok(backupImport.includes('file.size > MAX_SAVE_IMPORT_BYTES'));
   assert.ok(backupImport.indexOf('file.size > MAX_SAVE_IMPORT_BYTES') < backupImport.indexOf('file.text()'));
 });

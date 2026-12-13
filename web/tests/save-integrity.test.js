@@ -128,17 +128,18 @@ test('save export reads one readonly snapshot and emits a versioned normalized e
   const exportBlock = slots.slice(slots.indexOf('export async function exportSaveSlot'), slots.indexOf('export async function importSaveSlot'));
   assert.ok(exportBlock.includes("database.transaction('slots', 'readonly')"));
   assert.ok(exportBlock.includes('await tx.done'));
-  assert.ok(exportBlock.includes("schemaVersion: 2"));
+  assert.ok(exportBlock.includes('schemaVersion: SAVE_EXPORT_SCHEMA_VERSION'));
+  assert.ok(slots.includes('const SAVE_EXPORT_SCHEMA_VERSION = 2'));
   assert.ok(exportBlock.includes('normalizeSaveData(save)'));
 });
 
 test('save import rejects malformed and future schemas before opening a write transaction', () => {
   const imported = slots.slice(slots.indexOf('export async function importSaveSlot'), slots.indexOf('export async function restoreSaveBackup'));
   assert.ok(imported.includes("JSON.parse(json)"));
-  assert.ok(imported.includes('parsed.schemaVersion > 2'));
+  assert.ok(imported.includes('parsed.schemaVersion > SAVE_EXPORT_SCHEMA_VERSION'));
   assert.ok(imported.includes('isValidSavePayload(rawSave)'));
   assert.ok(imported.includes('parsed?.format && !isEnvelope'));
-  assert.ok(imported.indexOf('parsed.schemaVersion > 2') < imported.indexOf("database.transaction(['slots', 'backups'], 'readwrite')"));
+  assert.ok(imported.indexOf('parsed.schemaVersion > SAVE_EXPORT_SCHEMA_VERSION') < imported.indexOf("database.transaction(['slots', 'backups'], 'readwrite')"));
   assert.ok(imported.includes('normalizeSaveData(rawSave)'));
 });
 

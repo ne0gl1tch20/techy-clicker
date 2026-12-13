@@ -325,7 +325,10 @@ function bindSlotActions(persist, reload) {
         await renderSaveSlots();
       }
       else if (button.dataset.slotBackupCreate) {
-        if (id === await getActiveSaveSlotId()) await persist();
+        if (id === await getActiveSaveSlotId()) {
+          const saved = await persist();
+          if (saved === false) throw new Error('The latest progress could not be saved. No backup was created.');
+        }
         await createSaveBackup(id, 'manual');
         await renderSaveSlots();
         alert(t('Backup created successfully.'));

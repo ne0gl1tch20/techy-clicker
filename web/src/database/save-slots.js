@@ -25,9 +25,14 @@ function isValidSavePayload(save) {
     && save.generatorCounts.every(value => Number.isFinite(Number(value)) && Number(value) >= 0);
 }
 
+async function getBackupsForSlot(backups, slotId) {
+  return backups.indexNames.contains('slotId')
+    ? backups.index('slotId').getAll(slotId)
+    : (await backups.getAll()).filter(item => item.slotId === slotId);
+}
+
 async function trimSlotBackups(backups, slotId, keep = MAX_BACKUPS_PER_SLOT) {
-  const all = await backups.getAll();
-  const matching = all.filter(item => item.slotId === slotId)
+  const matching = (await getBackupsForSlot(backups, slotId))
     .sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
   for (const item of matching.slice(keep)) await backups.delete(item.id);
 }
@@ -176,10 +181,8 @@ export async function deleteSaveSlot(id) {
   }
   // Remove this slot's recovery history in the same transaction as the slot.
   // If cleanup fails or the transaction is interrupted, neither deletion commits.
-  const slotBackups = await backups.getAll();
-  for (const backup of slotBackups) {
-    if (backup.slotId === id) await backups.delete(backup.id);
-  }
+  const slotBackups = await getBackupsForSlot(backups, id);
+  for (const backup of slotBackups) await backups.delete(backup.id);
   await slots.delete(id);
   await transaction.done;
 }
@@ -284,10 +287,10 @@ export async function listSaveBackups(slotId = null) {
   if (slotId !== null) validateSlotId(slotId);
   const database = await db();
   const tx = database.transaction('backups', 'readonly');
-  const backups = await tx.objectStore('backups').getAll();
+  const store = tx.objectStore('backups');
+  const backups = slotId ? await getBackupsForSlot(store, slotId) : await store.getAll();
   await tx.done;
-  return backups.filter(item => !slotId || item.slotId === slotId)
-    .sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
+  return backups.sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
 }
 
 export async function pruneSaveBackups({ slotId = null, keep = MAX_BACKUPS_PER_SLOT } = {}) {
@@ -297,10 +300,9 @@ export async function pruneSaveBackups({ slotId = null, keep = MAX_BACKUPS_PER_S
   const database = await db();
   const tx = database.transaction('backups', 'readwrite');
   const store = tx.objectStore('backups');
-  const all = await store.getAll();
+  const all = slotId ? await getBackupsForSlot(store, slotId) : await store.getAll();
   const groups = new Map();
   for (const item of all) {
-    if (slotId && item.slotId !== slotId) continue;
     const group = groups.get(item.slotId) || [];
     group.push(item);
     groups.set(item.slotId, group);

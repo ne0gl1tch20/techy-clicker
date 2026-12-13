@@ -1,5 +1,8 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { initI18n, setLocalizedText } from '../src/core/i18n.js';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/jetbrains-mono';
 
 initI18n('auto');
 
@@ -8,14 +11,17 @@ const $ = selector => document.querySelector(selector);
 const DEBUG_KEY = 'techy-clicker-debug';
 const MANIFEST_URL = 'https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json';
 const logs = [];
-let debug = new URLSearchParams(location.search).get('debug') === '1' || localStorage.getItem(DEBUG_KEY) === 'true';
+let debug = new URLSearchParams(location.search).get('debug') === '1';
+try { debug = debug || localStorage.getItem(DEBUG_KEY) === 'true'; } catch {}
 let manifest = null;
+let downloadInProgress = false;
 
 const formatBytes = bytes => {
   const value = Math.max(0, Number(bytes) || 0);
-  if (value < 1048576) return (value / 1024).toFixed(0) + ' KB';
+  if (value < 1048576) return Math.round(value / 1024) + ' KB';
   return (value / 1048576).toFixed(2) + ' MB';
 };
+const formatRate = bytes => formatBytes(bytes) + '/s';
 const log = (level, message) => {
   const row = { time: new Date().toLocaleTimeString(), level, message: String(message) };
   logs.push(row);
@@ -26,34 +32,47 @@ const log = (level, message) => {
     $('#logs').scrollTop = $('#logs').scrollHeight;
   }
 };
-function addStatus(label, detail, state = 'done') {
-  const row = document.createElement('div');
-  row.className = 'status-step ' + state;
-  const mark = document.createElement('span');
-  mark.className = 'status-mark';
-  mark.textContent = state === 'active' ? '◌' : state === 'error' ? '!' : '✓';
-  const copy = document.createElement('div');
-  const title = document.createElement('b');
-  title.textContent = label;
-  const description = document.createElement('small');
-  description.textContent = detail;
-  copy.append(title, description);
-  row.append(mark, copy);
-  $('#status-steps').append(row);
-  return row;
+function setStatus(title, detail = '') {
+  $('#download-status').textContent = title;
+  $('#download-detail').textContent = detail;
+}
+function setProgress(percent, downloaded = 0, total = 0, speed = 0) {
+  const known = Number.isFinite(percent) && percent >= 0;
+  const safePercent = known ? Math.max(0, Math.min(100, percent)) : 0;
+  $('#progress-fill').style.width = safePercent + '%';
+  $('#progress-fill').classList.toggle('indeterminate', !known);
+  $('#progress-meta').textContent =
+    (known ? Math.round(safePercent) + '%' : '—') + ' • ' +
+    formatBytes(downloaded) + ' / ' + (total > 0 ? formatBytes(total) : '—') + ' • ' +
+    formatRate(speed);
+  const bar = $('#download-progress');
+  if (known) bar.setAttribute('aria-valuenow', String(Math.round(safePercent)));
+  else bar.removeAttribute('aria-valuenow');
+  bar.setAttribute('aria-busy', String(!known || safePercent < 100));
+}
+function showConfirmation() {
+  $('#confirm-dialog').classList.remove('hidden');
+  $('#confirm-dialog').setAttribute('aria-hidden', 'false');
+}
+function closeConfirmation() {
+  $('#confirm-dialog').classList.add('hidden');
+  $('#confirm-dialog').setAttribute('aria-hidden', 'true');
 }
 function showError(error) {
-  $('#error-panel').classList.remove('hidden');
-  $('#error-message').textContent = error?.message || String(error);
-  $('#download-title').textContent = 'Download paused';
-  $('#download-message').textContent = 'The game was not launched because its files were not fully installed. Your next attempt can safely retry the download.';
-  $('#progress-label').textContent = 'Installation stopped';
+  downloadInProgress = false;
+  $('#download-spinner').classList.add('hidden');
+  $('#download-error').textContent = error?.message || String(error);
+  $('#download-error').classList.remove('hidden');
+  $('#error-retry').classList.remove('hidden');
+  $('#retry-check').classList.add('hidden');
+  setStatus('Download interrupted', 'Your game was not started because all required resources were not installed.');
   log('ERROR', error?.message || String(error));
 }
-function showProgress() {
-  $('#confirm-step').classList.add('hidden');
-  $('#download-step').classList.remove('hidden');
-  $('#error-panel').classList.add('hidden');
+function clearError() {
+  $('#download-error').classList.add('hidden');
+  $('#error-retry').classList.add('hidden');
+  $('#retry-check').classList.add('hidden');
+  $('#download-spinner').classList.remove('hidden');
 }
 async function withTimeout(promise, milliseconds, stage) {
   let timer;
@@ -83,13 +102,13 @@ async function loadManifest() {
       }, 12000);
     });
     const data = await Promise.race([request, timeout]);
-  if (data.enabled !== true || !data.version || !data.url || !/^[a-f0-9]{64}$/i.test(data.sha256 || '')) {
-    throw new Error('The published game bundle is not ready or its manifest is invalid.');
-  }
-  const url = new URL(data.url);
-  if (url.protocol !== 'https:' || url.hostname !== 'ne0gl1tch20.github.io' || !url.pathname.startsWith('/techy-clicker/updates/')) {
-    throw new Error('The game resource URL is not trusted.');
-  }
+    if (data.enabled !== true || !data.version || !data.url || !/^[a-f0-9]{64}$/i.test(data.sha256 || '')) {
+      throw new Error('The published game bundle is not ready or its manifest is invalid.');
+    }
+    const url = new URL(data.url);
+    if (url.protocol !== 'https:' || url.hostname !== 'ne0gl1tch20.github.io' || !url.pathname.startsWith('/techy-clicker/updates/')) {
+      throw new Error('The game resource URL is not trusted.');
+    }
     return data;
   } catch (error) {
     if (error?.name === 'AbortError') throw new Error('Manifest request was interrupted or timed out. Check your connection and retry.');
@@ -99,10 +118,14 @@ async function loadManifest() {
   }
 }
 async function prepareDownload() {
+  if (downloadInProgress) return;
   const button = $('#confirm-download');
+  const retryButton = $('#retry-check');
   button.disabled = true;
-  button.textContent = 'CHECKING DOWNLOAD';
-  $('#connection-status').textContent = 'Checking the latest game bundle…';
+  retryButton.classList.add('hidden');
+  clearError();
+  setStatus('Checking game resources…', 'Connecting to the resource server.');
+  setProgress(-1);
   try {
     if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
       throw new Error('The native game installer is unavailable in this build.');
@@ -110,106 +133,93 @@ async function prepareDownload() {
     const status = await withTimeout(BundleUpdater.getStatus(), 5000, 'Native updater status check');
     if (status.version && status.version !== 'builtin' && status.serverPath && status.serverPath !== 'public') {
       log('BOOT', 'A game bundle is already installed; opening it.');
-      $('#connection-status').textContent = 'Game already installed. Opening…';
+      setStatus('Game resources already installed', 'Opening Techy Clicker…');
+      setProgress(100);
       location.reload();
       return;
     }
     manifest = await loadManifest();
     const bytes = Number(manifest.sizeBytes || manifest.size || manifest.archiveSize) || 0;
     $('#estimated-size').textContent = bytes ? formatBytes(bytes) : 'Size unavailable';
-    setLocalizedText($('#estimate-detail'), 'Game bundle v{version} · size may vary slightly', { version: manifest.version });
-    $('#connection-status').textContent = 'Ready. Confirm to download and install the game.';
+    setLocalizedText($('#estimate-detail'), 'Game bundle v{version}. The final download size may vary slightly.', { version: manifest.version });
     button.disabled = false;
-    button.textContent = 'CONFIRM AND DOWNLOAD';
+    setStatus('Download ready', 'Review the download details to continue.');
+    setProgress(0, 0, bytes, 0);
+    showConfirmation();
     log('MANIFEST', 'Bundle v' + manifest.version + ' · estimated ' + (bytes ? formatBytes(bytes) : 'unknown size'));
   } catch (error) {
-    $('#estimated-size').textContent = 'Unavailable';
-    $('#estimate-detail').textContent = 'Could not check the game bundle';
-    $('#connection-status').textContent = error.message || String(error);
+    manifest = null;
+    setStatus('Could not check game resources', 'Check your internet connection and try again.');
+    $('#download-error').textContent = error?.message || String(error);
+    $('#download-error').classList.remove('hidden');
+    retryButton.classList.remove('hidden');
+    $('#download-spinner').classList.add('hidden');
+    log('ERROR', error?.message || String(error));
+  } finally {
     button.disabled = false;
-    button.textContent = 'RETRY CHECK';
-    log('ERROR', error.message || String(error));
   }
 }
 async function downloadResources() {
+  if (downloadInProgress) return;
   if (!manifest) { await prepareDownload(); return; }
-  showProgress();
-  $('#error-panel').classList.add('hidden');
-  setLocalizedText($('#download-title'), 'Downloading game');
-  setLocalizedText($('#download-message'), 'Your game files are being downloaded, verified and installed. Keep Techy Clicker open.');
-  $('#status-steps').replaceChildren();
-  $('#progress-fill').style.width = '0%';
-  $('#progress-percent').textContent = '0%';
-  $('#progress-label').textContent = 'Starting download…';
-  $('#downloaded-size').textContent = '0 MB';
-  $('#total-size').textContent = formatBytes(manifest.sizeBytes || manifest.size || manifest.archiveSize);
-  $('#download-speed').textContent = '—';
+  downloadInProgress = true;
+  closeConfirmation();
+  clearError();
+  setStatus('Downloading resources…', 'Keep Techy Clicker open while the game files are installed.');
+  setProgress(0, 0, Number(manifest.sizeBytes || manifest.size || manifest.archiveSize) || 0, 0);
   $('#confirm-download').disabled = true;
-  const statusRows = new Map();
   let listener;
   try {
-    addStatus('Manifest checked', 'Bundle v' + manifest.version + ' · SHA-256 available');
-    statusRows.set('connecting', addStatus('Connecting', 'Contacting the game resource server', 'active'));
     listener = await withTimeout(BundleUpdater.addListener('downloadProgress', event => {
       const phase = event.phase || 'downloading';
       const percent = Number(event.percent);
       const downloaded = Number(event.downloadedBytes) || 0;
-      const total = Number(event.totalBytes) || Number(manifest.sizeBytes || manifest.size || 0);
-      if (percent >= 0) {
-        $('#progress-fill').style.width = Math.min(100, percent) + '%';
-        $('#progress-percent').textContent = Math.round(percent) + '%';
-      }
-      $('#downloaded-size').textContent = formatBytes(downloaded);
-      if (total > 0) $('#total-size').textContent = formatBytes(total);
-      $('#download-speed').textContent = event.bytesPerSecond > 0 ? formatBytes(event.bytesPerSecond) + '/s' : '—';
-      const labels = {
-        connecting: ['Connecting', 'Connected to the resource server'],
-        downloading: ['Downloading', formatBytes(downloaded) + (total > 0 ? ' of ' + formatBytes(total) : ' downloaded')],
-        verifying: ['Verifying', 'Checking the SHA-256 checksum'],
-        installing: ['Installing', 'Extracting and activating game resources']
-      };
-      const [title, detail] = labels[phase] || ['Working', phase];
-      $('#progress-label').textContent = detail;
-      for (const [key, row] of statusRows) {
-        if (key !== phase && row.classList.contains('active')) {
-          row.classList.remove('active');
-          row.classList.add('done');
-          row.querySelector('.status-mark').textContent = '✓';
-        }
-      }
-      let row = statusRows.get(phase);
-      if (!row) {
-        row = addStatus(title, detail, phase === 'connecting' || phase === 'downloading' ? 'active' : 'done');
-        statusRows.set(phase, row);
+      const total = Number(event.totalBytes) || Number(manifest.sizeBytes || manifest.size || manifest.archiveSize) || 0;
+      const speed = Number(event.bytesPerSecond) || 0;
+      if (phase === 'connecting') {
+        setStatus('Connecting to resource server…', 'Preparing the download.');
+        setProgress(-1, downloaded, total, speed);
+      } else if (phase === 'downloading') {
+        setStatus('Downloading resources…', 'Downloading the game bundle.');
+        setProgress(percent, downloaded, total, speed);
+      } else if (phase === 'verifying') {
+        setStatus('Verifying resources…', 'Checking the downloaded files.');
+        setProgress(100, downloaded || total, total, speed);
+      } else if (phase === 'installing') {
+        setStatus('Installing resources…', 'Preparing the game for its first launch.');
+        setProgress(100, downloaded || total, total, speed);
       } else {
-        row.classList.toggle('active', phase === 'connecting' || phase === 'downloading');
-        row.classList.toggle('done', phase !== 'connecting' && phase !== 'downloading');
-        row.querySelector('.status-mark').textContent = phase === 'connecting' || phase === 'downloading' ? '◌' : '✓';
-        row.querySelector('small').textContent = detail;
+        setProgress(percent, downloaded, total, speed);
       }
-      log(phase.toUpperCase(), detail + (event.bytesPerSecond > 0 ? ' · ' + formatBytes(event.bytesPerSecond) + '/s' : ''));
+      log(phase.toUpperCase(), $('#progress-meta').textContent);
     }), 5000, 'Download progress listener registration');
-    await withTimeout(BundleUpdater.install({ url: manifest.url, version: manifest.version, sha256: manifest.sha256 }), 300000, 'Game resource download and installation');
-    $('#progress-fill').style.width = '100%';
-    $('#progress-percent').textContent = '100%';
-    $('#progress-label').textContent = 'Installed successfully';
-    addStatus('Ready to play', 'Launching the full game. Profile setup happens inside the game.', 'done');
-    $('#download-title').textContent = 'Game installed';
-    $('#download-message').textContent = 'Opening the full game. You will create your player profile and choose a save slot next.';
+    await withTimeout(BundleUpdater.install({
+      url: manifest.url,
+      version: manifest.version,
+      sha256: manifest.sha256
+    }), 300000, 'Game resource download and installation');
+    setProgress(100, Number(manifest.sizeBytes || manifest.size || manifest.archiveSize) || 0,
+      Number(manifest.sizeBytes || manifest.size || manifest.archiveSize) || 0, 0);
+    setStatus('Resources installed', 'Opening the full game…');
     log('SUCCESS', 'Game bundle installed; handing off to main HTML');
     setTimeout(() => location.reload(), 650);
   } catch (error) {
     showError(error);
   } finally {
     try { await withTimeout(Promise.resolve(listener?.remove()), 2000, 'Progress listener cleanup'); } catch {}
+    downloadInProgress = false;
     $('#confirm-download').disabled = false;
   }
 }
-$('#confirm-download').addEventListener('click', () => {
-  if (!manifest) { prepareDownload(); return; }
-  downloadResources();
+$('#confirm-download').addEventListener('click', downloadResources);
+$('#cancel-download').addEventListener('click', () => {
+  closeConfirmation();
+  setStatus('Download waiting', 'Your resources have not been downloaded yet.');
+  $('#open-confirmation').classList.remove('hidden');
 });
+$('#open-confirmation').addEventListener('click', showConfirmation);
 $('#error-retry').addEventListener('click', downloadResources);
+$('#retry-check').addEventListener('click', prepareDownload);
 $('#copy-logs').addEventListener('click', () => navigator.clipboard?.writeText(logs.map(x => '[' + x.time + '] ' + x.level + ' ' + x.message).join('\n')));
 $('#export-logs').addEventListener('click', () => {
   const a = document.createElement('a');
@@ -218,10 +228,8 @@ $('#export-logs').addEventListener('click', () => {
   a.click();
   URL.revokeObjectURL(a.href);
 });
-// App metadata is optional. Never let a stalled native metadata bridge prevent
-// the downloader from initializing and enabling its retry controls.
 if (debug) $('#debug-panel').classList.remove('hidden');
-log('BOOT', 'Minimal download-only bootstrap initialized');
+log('BOOT', 'Minimal resource bootstrap initialized');
 void withTimeout(Promise.resolve().then(() => BundleUpdater.getAppInfo()), 2500, 'Native app metadata check')
   .then(info => {
     debug = debug || info?.channel === 'debug';
@@ -232,4 +240,4 @@ void withTimeout(Promise.resolve().then(() => BundleUpdater.getAppInfo()), 2500,
     log('BOOT', 'Native app metadata loaded · ' + (info?.channel || 'unknown') + ' channel');
   })
   .catch(error => log('WARN', 'Native app metadata unavailable; continuing without it: ' + (error.message || String(error))));
-await prepareDownload();
+void prepareDownload();

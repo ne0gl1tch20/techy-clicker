@@ -15,7 +15,7 @@ function validateSlotId(id) {
 
 function normalizeSlotName(name, fallback = 'New Slot') {
   const normalized = String(name ?? '').trim().slice(0, MAX_SLOT_NAME_LENGTH);
-  return normalized || fallback;
+  return normalized || String(fallback || 'New Slot').slice(0, MAX_SLOT_NAME_LENGTH);
 }
 
 function isValidSavePayload(save) {
@@ -255,6 +255,7 @@ export async function importSaveSlot(id, json) {
 export async function restoreSaveBackup(slotId, backupId) {
   validateSlotId(slotId);
   if (!Number.isInteger(Number(backupId)) || Number(backupId) <= 0) throw new Error('A valid backup ID is required.');
+  backupId = Number(backupId);
   const database = await db();
   const tx = database.transaction(['slots', 'backups'], 'readwrite');
   const slots = tx.objectStore('slots');

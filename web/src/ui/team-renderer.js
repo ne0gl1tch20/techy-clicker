@@ -30,7 +30,8 @@ export function createTeamRenderer({
   const resting=getTeamChillRoster(state);
   if(chill)chill.innerHTML=resting.length?renderPeople(resting,'break',item=>{
     const level=team.levels[item.id]||0;
-    return '<article class="team-card team-resting-card">'+cardTop(item)+'<p class="team-card-description">Taking a well-earned break. Level and progress are preserved.</p><span class="team-resting-label">ON BREAK · LVL '+(level+1)+'</span><button class="buy-button" data-hire-employee="'+item.id+'" '+(team.employees.length>=team.slots||state.points<item.cost?'disabled':'')+'><b>'+format(item.cost)+' TP</b><small>'+(team.employees.length>=team.slots?'NO OPEN SLOT':'REHIRE')+'</small></button></article>';
+    // Rehiring only needs an open team slot; returning teammates are free.
+    return '<article class="team-card team-resting-card">'+cardTop(item)+'<p class="team-card-description">Taking a well-earned break. Level and progress are preserved.</p><span class="team-resting-label">ON BREAK · LVL '+(level+1)+'</span><button class="buy-button" data-hire-employee="'+item.id+'" '+(team.employees.length>=team.slots?'disabled':'')+'><b>FREE</b><small>'+(team.employees.length>=team.slots?'NO OPEN SLOT':'REHIRE')+'</small></button></article>';
   }):'<p class="team-footnote">No one is on break right now. Send a teammate here whenever they need time off.</p>';
   const available=getTeamCandidates(state);
   if(candidates)candidates.innerHTML=available.length?renderPeople(available,'inventory',item=>{

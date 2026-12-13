@@ -289,7 +289,7 @@ test('backup pruning validates slot filters and clamps retention to one through 
 test('backup restoration validates numeric backup IDs before database lookup', () => {
   const restore = slots.slice(slots.indexOf('export async function restoreSaveBackup'), slots.indexOf('export async function listSaveBackups'));
   assert.ok(slots.includes('function validateBackupId(backupId)'));
-  assert.ok(slots.includes('Number.isInteger(id)'));
+  assert.ok(slots.includes('Number.isSafeInteger(id)'));
   assert.ok(restore.includes('backupId = validateBackupId(backupId)'));
   assert.ok(restore.includes('await backups.get(backupId)'));
 });

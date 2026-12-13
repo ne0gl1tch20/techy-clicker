@@ -1,0 +1,52 @@
+// Pixi stage lifecycle and drawing live outside the main game controller.
+export function createStageController({ $, window, getSettings, getPixi, setPixi, getProcessorTexture, getTapPulse, setTapPulse, getCoreVisual, setCoreVisual }) {
+  let ringRoot;
+  async function setupStage() {
+    const pixi = new (await import('pixi.js')).Application();
+    setPixi(pixi);
+    await pixi.init({backgroundAlpha:0,antialias:true,resolution:Math.min(window.devicePixelRatio||1,2),autoDensity:true,resizeTo:$('#pixi-stage')});
+    $('#pixi-stage').appendChild(pixi.canvas);pixi.canvas.setAttribute('aria-hidden','true');drawStage();
+    pixi.ticker.add(ticker=>{
+      const settings=getSettings();
+      if(!settings.reducedMotion&&ringRoot)ringRoot.rotation+=ticker.deltaTime*0.0008;
+      if(!settings.reducedMotion&&getCoreVisual()&&getTapPulse()>0){
+        const tapPulse=Math.max(0,getTapPulse()-ticker.deltaMS/180);
+        setTapPulse(tapPulse);
+        const scale=1-Math.sin((1-tapPulse)*Math.PI)*.075;
+        getCoreVisual().scale.set(scale);
+        if(tapPulse===0)getCoreVisual().scale.set(1);
+      }
+    });
+    if(getSettings().reducedMotion)pixi.ticker.stop();
+  }
+  function drawStage() {
+    const pixi=getPixi(), settings=getSettings();
+    if(!pixi)return;
+    pixi.stage.removeChildren();
+    const w=$('#pixi-stage').clientWidth,h=$('#pixi-stage').clientHeight;
+    // A hidden Home screen reports 0x0. Keep the previous valid scene until visible.
+    if(w<2||h<2)return;
+    const cx=w/2,cy=h/2,radius=Math.min(w,h);
+    setTapPulse(0);
+    ringRoot=new Container();ringRoot.position.set(cx,cy);pixi.stage.addChild(ringRoot);
+    const ring=new Graphics().circle(0,0,radius*.37).stroke({color:0x3a9d91,width:1.5,alpha:.45});
+    const inner=new Graphics().circle(0,0,radius*.29).stroke({color:0x4ed2bf,width:1,alpha:.22});
+    ringRoot.addChild(ring,inner);
+    if(settings.particles&&!settings.reducedMotion)for(let i=0;i<18;i++){
+      const a=i/18*Math.PI*2,r=radius*(.39+(i%3)*.035);
+      ringRoot.addChild(new Graphics().circle(Math.cos(a)*r,Math.sin(a)*r,i%4===0?2.5:1.4).fill({color:0x75dfcf,alpha:.48}));
+    }
+    const coreVisual=new Container();coreVisual.position.set(cx,cy);coreVisual.scale.set(1);pixi.stage.addChild(coreVisual);setCoreVisual(coreVisual);
+    const processorTexture=getProcessorTexture();
+    if(processorTexture){
+      const sprite=new Sprite(processorTexture);sprite.anchor.set(.5);sprite.position.set(0,0);sprite.width=100;sprite.height=100;coreVisual.addChild(sprite);
+    }else{
+      const core=new Graphics().roundRect(-47,-47,94,94,22).fill({color:0x173a3a}).stroke({color:0x62d7c4,width:2,alpha:.9});
+      core.roundRect(-34,-34,68,68,15).stroke({color:0x8ce8d9,width:1,alpha:.4});
+      core.moveTo(-16,0).lineTo(16,0).stroke({color:0x8ce8d9,width:2});
+      core.moveTo(0,-16).lineTo(0,16).stroke({color:0x8ce8d9,width:2});
+      coreVisual.addChild(core);
+    }
+  }
+  return { setupStage, drawStage };
+}

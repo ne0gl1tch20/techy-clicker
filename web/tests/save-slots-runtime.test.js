@@ -3115,6 +3115,7 @@ test('resetDatabase backs up legacy-only progress before clearing its source', a
 });
 
 test('resetDatabase preserves legacy-only backup checksums', async () => {
+  const { checksumSaveData } = await import('../src/database/save-normalization.js');
   const database = await fresh();
   await database.delete('slots', 'slot-1');
   const legacy = baseSave({ version: 9, points: 321 });

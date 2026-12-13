@@ -26,12 +26,13 @@ function harness(state, persist = async () => {}) {
   const elements = new Map();
   const $ = selector => elements.get(selector) || null;
   const document = { body: { insertAdjacentHTML: () => {
-    for (const selector of ['#save-rank-up-modal','#rank-up-continue','#rank-up-value','#rank-up-description','#rank-up-queue']) {
+    for (const selector of ['#save-rank-up-modal','#rank-up-continue','#rank-up-value','#rank-up-description','#rank-up-queue','#slot-level-up-modal','#slot-level-up-continue','#slot-level-up-value','#slot-level-up-description','#slot-level-up-perks','#slot-level-up-queue']) {
       if (!elements.has(selector)) elements.set(selector, makeElement());
     }
     elements.get('#save-rank-up-modal').classList.add('hidden');
+    elements.get('#slot-level-up-modal').classList.add('hidden');
   } } };
-  for (const selector of ['#save-rank-level','#save-rank-progress-fill','#save-rank-exp','#save-rank-next','#save-rank-lifetime','#open-worlds','#save-rank-unlocks']) {
+  for (const selector of ['#save-rank-level','#save-rank-progress-fill','#save-rank-exp','#save-rank-next','#save-rank-lifetime','#open-worlds','#save-rank-unlocks','#slot-level','#slot-level-progress-fill','#slot-level-exp','#slot-level-next','#slot-level-lifetime','#slot-level-perks']) {
     elements.set(selector, makeElement());
   }
   const controller = createSaveRankController({
@@ -91,4 +92,37 @@ test('a failed Continue save keeps the same rank pending and allows retry', asyn
   fail = false;
   await elements.get('#rank-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, []);
+});
+
+
+test('Save Slot reveal is persisted before display and consumed only by Tap to close', async () => {
+  const state = { saveRank: { rank: 1, exp: 0, lifetimeExp: 0 }, pendingSaveRankReveals: [], slotProgression: { level: 2, exp: 0, lifetimeExp: 100, pendingReveals: [2, 3] } };
+  const writes = [];
+  const { controller, elements } = harness(state, async () => writes.push([...state.slotProgression.pendingReveals]));
+  controller.renderSaveRank();
+  await flush();
+  assert.deepEqual(writes[0], [2, 3]);
+  assert.equal(elements.get('#slot-level-up-value').textContent, 'SAVE SLOT LEVEL 2');
+  assert.deepEqual(state.slotProgression.pendingReveals, [2, 3]);
+  await elements.get('#slot-level-up-continue').dispatch('click');
+  assert.deepEqual(state.slotProgression.pendingReveals, [3]);
+  assert.deepEqual(writes[1], [3]);
+  assert.equal(elements.get('#slot-level-up-value').textContent, 'SAVE SLOT LEVEL 3');
+});
+
+test('failed Save Slot reveal dismissal keeps the same level queued for retry', async () => {
+  const state = { saveRank: { rank: 1, exp: 0, lifetimeExp: 0 }, pendingSaveRankReveals: [], slotProgression: { level: 2, exp: 0, lifetimeExp: 100, pendingReveals: [2] } };
+  let fail = false;
+  const { controller, elements } = harness(state, async () => {
+    if (fail) throw new Error('storage unavailable');
+  });
+  controller.renderSaveRank();
+  await flush();
+  fail = true;
+  await elements.get('#slot-level-up-continue').dispatch('click');
+  assert.deepEqual(state.slotProgression.pendingReveals, [2]);
+  assert.equal(elements.get('#slot-level-up-description').textContent, 'Could not save this progression update. Tap to close to retry.');
+  fail = false;
+  await elements.get('#slot-level-up-continue').dispatch('click');
+  assert.deepEqual(state.slotProgression.pendingReveals, []);
 });

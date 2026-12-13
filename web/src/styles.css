@@ -977,3 +977,18 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 @keyframes wish-summary-arrive{from{opacity:0;transform:translateY(18px) rotateX(22deg) scale(.88)}to{opacity:1;transform:translateY(0) rotateX(0) scale(1)}}
 @media(max-width:420px){.wish-cinematic .wish-reveal-modal{min-height:min(90dvh,740px)}.wish-cinematic .wish-reveal-stage{min-height:300px}.wish-card-3d{min-height:280px}}
 @media(prefers-reduced-motion:reduce){.wish-scene-rings,.wish-scene-crystal,.wish-card-3d:before,.wish-summary-3d{animation:none!important;transition:none!important}}
+
+
+/* World identity is a persistent presentation layer, not a separate save economy. */
+:root[data-world="candy"]{--bg:#1a111b;--panel:#261a29;--panel-2:#332039;--line:#563653;--text:#fff1fa;--muted:#b99caf;--mint:#ff9acb;--mint-dim:#663b58;--danger:#ed8d9e}
+:root[data-world="candy"] .stage-wrap:before{background:radial-gradient(circle,#69375d 0%,rgba(105,55,93,.22) 48%,transparent 72%)}
+:root[data-world="candy"] .generator-icon,:root[data-world="candy"] .more-action-icon{background:#4a2a45;color:#ffacd4}
+:root[data-world="cosmic"]{--bg:#090e20;--panel:#121a32;--panel-2:#192342;--line:#2b3b69;--text:#edf2ff;--muted:#8d9bc1;--mint:#9abaff;--mint-dim:#2d426d;--danger:#e58baf}
+:root[data-world="cosmic"] .stage-wrap:before{background:radial-gradient(circle,#263d77 0%,rgba(38,61,119,.22) 48%,transparent 72%)}
+:root[data-world="cosmic"] .generator-icon,:root[data-world="cosmic"] .more-action-icon{background:#1e2b50;color:#a9c4ff}
+.world-teleport{flex:none;min-width:104px;padding:10px 12px;border:1px solid var(--mint);border-radius:10px;background:color-mix(in srgb,var(--mint) 15%,transparent);color:var(--mint);font:9px 'SFMono-Regular',Consolas,monospace;letter-spacing:.8px}
+.world-teleport:disabled{opacity:.7;cursor:default}
+.world-card.world-active{box-shadow:inset 0 0 0 1px var(--mint),0 10px 30px color-mix(in srgb,var(--mint) 10%,transparent)}
+.world-bonus{display:block;margin-top:8px;color:var(--mint);font:8px 'SFMono-Regular',Consolas,monospace;letter-spacing:.8px}
+.world-card.world-candy{background:linear-gradient(120deg,#38213a,#211a2b)}
+.world-card.world-cosmic{background:linear-gradient(120deg,#1a2850,#151c34)}

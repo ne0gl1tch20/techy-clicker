@@ -354,7 +354,7 @@ export async function exportSaveBackup(slotId, backupId) {
   const tx = database.transaction('backups', 'readonly');
   const backup = await tx.objectStore('backups').get(id);
   await tx.done;
-  if (!backup || backup.slotId !== slotId || !isValidSavePayload(backup.save)
+  if (!backup || backup.slotId !== slotId || !isValidSavePayload(backup.save) || !isSupportedSavePayloadVersion(backup.save)
       || (backup.checksum !== undefined && !hasValidSaveChecksum(backup.save, backup.checksum))) {
     throw new Error('This backup is missing, damaged or belongs to another save slot.');
   }

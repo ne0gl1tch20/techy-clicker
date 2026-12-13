@@ -157,7 +157,8 @@ function renderSaveEditor() {
   const status=$('#dev-save-status'); if(status)status.textContent='Local save · '+Object.keys(state).length+' fields';
 }
 
-function applySaveEditor() {
+async function applySaveEditor() {
+  const state = getState();
   const status=$('#dev-save-status');
   try {
     const parsed=JSON.parse($('#dev-save-json').value);

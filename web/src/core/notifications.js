@@ -13,7 +13,7 @@ export const DEFAULT_NOTIFICATION_PREFERENCES = Object.freeze({
 
 export function normalizeNotificationState(value) {
   if (!Array.isArray(value)) return [];
-  return value.slice(-MAX_NOTIFICATIONS)
+  const normalized = value.slice(-MAX_NOTIFICATIONS)
     .filter(item => item && typeof item === 'object' && !Array.isArray(item) && typeof item.id === 'string' && item.id.length > 0 && !item.id.split('').some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127))
     .map(item => {
       const safeTimestamp = value => value === null || value === undefined || value === '' ? null : Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
@@ -37,6 +37,12 @@ export function normalizeNotificationState(value) {
         claimedAt: safeTimestamp(item.claimedAt)
       };
     });
+  const unique = new Map();
+  for (const item of normalized) {
+    unique.delete(item.id);
+    unique.set(item.id, item);
+  }
+  return [...unique.values()].slice(-MAX_NOTIFICATIONS);
 }
 
 export function normalizeNotificationPreferences(value = {}) {

@@ -2,7 +2,7 @@
 import { db } from './connection.js';
 import { isValidSaveSlotId, resolveActiveSaveSlotId } from './save-slot-identity.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
-import { CURRENT_SAVE_VERSION, normalizeSaveData, isValidLiveSaveState, isSupportedSavePayloadVersion, checksumSaveData, normalizeSaveRevision, nextSaveRevision } from './save-normalization.js';
+import { CURRENT_SAVE_VERSION, normalizeSaveData, isValidLiveSaveState, isSupportedSavePayloadVersion, checksumSaveData, normalizeSaveRevision, nextSaveRevision, isValidSavePayload } from './save-normalization.js';
 
 const MAX_BACKUPS_PER_SLOT = 20;
 

@@ -36,6 +36,7 @@ export async function loadSaveSession() {
   let activeSlotId = resolveActiveSaveSlotId(storedActiveSlotId, slotIds);
   if (activeSlotId !== storedActiveSlotId) metadata.put(activeSlotId, 'activeSlotId');
   let slotSave = await slots.get(activeSlotId);
+  const legacySave = await legacyState.get('current');
   let unsupportedSlotId = null;
   if (slotSave && !isSupportedSavePayloadVersion(slotSave)) {
     // Preserve the future-version slot untouched and open another compatible
@@ -50,16 +51,22 @@ export async function loadSaveSession() {
         break;
       }
     }
-    if (!compatibleId) {
+    unsupportedSlotId = activeSlotId;
+    if (compatibleId) {
+      activeSlotId = compatibleId;
+      slotSave = await slots.get(compatibleId);
+    } else if (legacySave && isSupportedSavePayloadVersion(legacySave)) {
+      // A supported legacy save can be moved into a fresh slot without
+      // overwriting the future-version slot that was active.
+      activeSlotId = 'slot-' + crypto.randomUUID();
+      slotSave = undefined;
+    } else {
       transaction.abort();
       try { await transaction.done; } catch {}
       throw new Error('The active save was created by a newer or unsupported version of Techy Clicker. Update the app before opening it to protect your progress.');
     }
-    unsupportedSlotId = activeSlotId;
-    activeSlotId = compatibleId;
     metadata.put(activeSlotId, 'activeSlotId');
   }
-  const legacySave = await legacyState.get('current');
   const saved = slotSave || legacySave;
   if (saved && !isSupportedSavePayloadVersion(saved)) {
     transaction.abort();
@@ -70,7 +77,7 @@ export async function loadSaveSession() {
   // Slot identity is metadata, not gameplay state. Keep it through migrations.
   if (saved?.slotName) merged.slotName = String(saved.slotName).slice(0, 32);
   if (saved?.createdAt) merged.createdAt = Number(saved.createdAt) || Date.now();
-  if (!saved || Number(saved.version) < CURRENT_SAVE_VERSION || JSON.stringify(saved) !== JSON.stringify(merged)) {
+  if (!slotSave || !saved || Number(saved.version) < CURRENT_SAVE_VERSION || JSON.stringify(saved) !== JSON.stringify(merged)) {
     // Bump the revision when an existing slot is migrated so another open tab
     // cannot later commit a pre-migration snapshot over the repaired record.
     merged.saveRevision = slotSave ? nextSaveRevision(saved?.saveRevision) : 0;
@@ -78,7 +85,7 @@ export async function loadSaveSession() {
   }
   // Once a slot record is available, discard the obsolete single-save copy.
   // Keeping it around could resurrect stale progress if the slot is later missing.
-  if (legacySave !== undefined) await legacyState.delete('current');
+  if (legacySave !== undefined && isSupportedSavePayloadVersion(legacySave)) await legacyState.delete('current');
   await transaction.done;
   return { save: merged, slotId: activeSlotId, unsupportedSlotId };
   } catch (error) {

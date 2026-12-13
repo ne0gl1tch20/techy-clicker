@@ -14,7 +14,7 @@ export function isValidSavePayload(save) {
     && typeof save.points === 'number' && Number.isFinite(save.points) && save.points >= 0
     && Array.isArray(save.generatorCounts)
     && save.generatorCounts.length > 0 && save.generatorCounts.length <= GENERATORS_COUNT
-    && save.generatorCounts.every(value => Number.isSafeInteger(value) && value >= 0);
+    && save.generatorCounts.every(value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER);
 }
 
 // Lightweight corruption checksum for recovery snapshots. This is not a
@@ -83,8 +83,9 @@ export function normalizeSaveData(saved) {
 
 export function normalizeTeamSave(team) {
   const source = team && typeof team === 'object' ? team : {};
-  const employees = Array.isArray(source.employees) ? [...new Set(source.employees.filter(id => typeof id === 'string' && id.length > 0))].slice(0, 8) : [];
-  const resting = Array.isArray(source.resting) ? [...new Set(source.resting.filter(id => typeof id === 'string' && id.length > 0 && !employees.includes(id)))].slice(0, 8) : [];
+  const allEmployees = Array.isArray(source.employees) ? [...new Set(source.employees.filter(id => typeof id === 'string' && id.length > 0))] : [];
+  const employees = allEmployees.slice(0, 8);
+  const resting = Array.isArray(source.resting) ? [...new Set(source.resting.filter(id => typeof id === 'string' && id.length > 0 && !allEmployees.includes(id)))].slice(0, 8) : [];
   const rawLevels = source.levels && typeof source.levels === 'object' && !Array.isArray(source.levels) ? source.levels : {};
   const levels = Object.fromEntries(Object.entries(rawLevels).filter(([id, value]) =>
     id.length > 0 && Number.isSafeInteger(Number(value)) && Number(value) >= 0

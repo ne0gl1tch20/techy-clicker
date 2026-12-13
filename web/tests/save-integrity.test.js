@@ -41,10 +41,15 @@ test('save normalization preserves independent Save Rank and Slot Progression re
   assert.match(progression, /export function normalizeSaveSlotProgression/);
 });
 
-test('resetting a slot creates a backup before replacing its gameplay state', () => {
+test('resetting a slot atomically backs up and resets the active slot while clearing events', () => {
   const reset = saveState.slice(saveState.indexOf('export async function resetDatabase'));
-  assert.ok(reset.indexOf("database.add('backups'") < reset.indexOf("transaction(['slots', 'events']"));
-  assert.match(reset, /reason: 'before-reset'/);
+  assert.match(reset, /database\\.transaction\\(\\['slots', 'appMeta', 'backups', 'events'\\], 'readwrite'\\)/);
+  assert.match(reset, /await metadata\\.get\\('activeSlotId'\\)/);
+  assert.match(reset, /await slots\\.get\\(activeSlotId\\)/);
+  assert.match(reset, /await backups\\.add\\([\\s\\S]*?slotId: activeSlotId[\\s\\S]*?reason: 'before-reset'[\\s\\S]*?save: structuredClone\\(current\\)/);
+  assert.match(reset, /await slots\\.put\\([\\s\\S]*?activeSlotId\\)/);
+  assert.match(reset, /await events\\.clear\\(\\)/);
+  assert.match(reset, /await transaction\\.done/);
 });
 
 

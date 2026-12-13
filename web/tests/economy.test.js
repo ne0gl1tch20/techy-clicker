@@ -173,7 +173,10 @@ test('taps and active play award small capped Save Rank EXP increments', () => {
 test('Wishes use the shared Team character database and keep high-rarity characters rare', () => {
  assert.equal(CHARACTERS, CHARACTER_DATABASE);
  assert.deepEqual(WISH_RATES, { 5: 0.01, 4: 0.09, 3: 0.90 });
- assert.equal(CHARACTERS.filter(item => item.rarity === 5).length, 2);
+ assert.equal(CHARACTERS.length, 63);
+ assert.equal(CHARACTERS.filter(item => !['tiko','mallow','vee'].includes(item.id)).length, 60);
+ assert.equal(CHARACTERS.filter(item => item.rarity === 5).length, 11);
+ assert.equal(CHARACTERS.some(item => item.name.toLowerCase() === 'nimmy'), false);
  assert.equal(CHARACTERS.every(item => item.id && item.perk && Number.isFinite(item.bonus)), true);
 });
 
@@ -222,9 +225,10 @@ test('duplicate characters convert to rarity-based fragments and upgrades consum
 test('Starter Character Pack is one-time and only grants a valid starter selection', () => {
  const state=fresh();
  assert.equal(claimStarterCharacter(state,'astra').ok,false);
- assert.equal(claimStarterCharacter(state,'nova').ok,true);
- assert.equal(state.collection.activeCharacterId,'nova');
- assert.equal(claimStarterCharacter(state,'echo').reason,'already-claimed');
+ assert.equal(claimStarterCharacter(state,'tiko').ok,true);
+ assert.equal(state.collection.activeCharacterId,'tiko');
+ assert.deepEqual(Object.keys(state.collection.characters).sort(),['mallow','tiko','vee']);
+ assert.equal(claimStarterCharacter(state,'mallow').reason,'already-claimed');
 });
 
 test('collection normalization rejects unknown characters and invalid active selections', () => {
@@ -239,7 +243,11 @@ test('Wish results persist in the save and Starter Pack choices are all four-sta
  const result=performWishes(state,1,{rng:()=>0.99});
  assert.equal(result.ok,true);
  assert.equal(normalizeCollection(state.collection).lastResults.length,1);
- assert.equal(CHARACTERS.find(item=>item.id==='nova').rarity,4);
- assert.equal(CHARACTERS.find(item=>item.id==='echo').rarity,4);
- assert.equal(CHARACTERS.find(item=>item.id==='orbit').rarity,4);
+ assert.equal(CHARACTERS.find(item=>item.id==='tiko').rarity,3);
+ assert.equal(CHARACTERS.find(item=>item.id==='mallow').rarity,3);
+ assert.equal(CHARACTERS.find(item=>item.id==='vee').rarity,3);
 });
+
+import { EMPLOYEES, getTeamCandidates, getTeamRoster, hireEmployee, upgradeEmployee, getTeamBonuses, normalizeTeamState } from '../src/core/team.js';
+test('legacy Team employees remain and owned Wish characters become hireable',()=>{const state=fresh();assert.deepEqual(EMPLOYEES.map(item=>item.id),['alex','mira','daniel','zoe','leo','ivy']);state.team={slots:8,employees:['alex'],levels:{alex:2}};claimStarterCharacter(state,'tiko');state.gems=10000;const wish=performWishes(state,10,{rng:()=>0.99});assert.equal(wish.ok,true);const candidates=getTeamCandidates(state);assert.ok(candidates.some(item=>item.id==='mira'));const candidate=candidates.find(item=>item.isCharacter);assert.ok(candidate);assert.equal(getTeamRoster(state)[0].id,'alex');state.points=100000;assert.equal(hireEmployee(state,candidate.id).ok,true);assert.ok(getTeamRoster(state).some(item=>item.id===candidate.id));assert.equal(upgradeEmployee(state,candidate.id).ok,true);assert.ok(getTeamBonuses(state).hiredCount>=2);});
+test('legacy Team saves preserve all six employee identities',()=>{const state=fresh();state.team={slots:6,employees:['alex','mira','daniel','zoe','leo','ivy'],levels:{alex:2}};assert.deepEqual(normalizeTeamState(state).employees,['alex','mira','daniel','zoe','leo','ivy']);});

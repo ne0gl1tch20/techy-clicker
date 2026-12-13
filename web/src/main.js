@@ -276,6 +276,9 @@ function syncContextualNotifications() {
   if (!state || !settings) return;
   const preferences = normalizeNotificationPreferences(settings.notificationPreferences);
   let changed = false;
+  const mailboxItems = Array.isArray(state.notifications) ? state.notifications : [];
+  const retainedMail = mailboxItems.filter(item => !['achievement', 'nudge', 'reminder'].includes(item?.type));
+  if (retainedMail.length !== mailboxItems.length) { state.notifications = retainedMail; changed = true; }
   const eventView = getEventView(state);
   if (eventView.enabled) {
     for (const task of eventView.tasks.filter(item => item.complete && !item.claimed)) {

@@ -757,5 +757,14 @@
   "Sort data tiles using the active rule.": "จัดเรียงไทล์ข้อมูลตามกฎที่ใช้อยู่",
   "Classify each tile correctly. Accuracy matters more than speed.": "จัดประเภทไทล์แต่ละชิ้นให้ถูกต้อง ความแม่นยำสำคัญกว่าความเร็ว",
   "Collect every energy core and reach the exit.": "เก็บแกนพลังงานทั้งหมดแล้วไปยังทางออก",
-  "Plan a route. You have a limited number of moves.": "วางแผนเส้นทาง คุณมีจำนวนก้าวจำกัด"
+  "Plan a route. You have a limited number of moves.": "วางแผนเส้นทาง คุณมีจำนวนก้าวจำกัด",
+  "MEDALS": "เหรียญรางวัล",
+  "NEXT STAGE": "ด่านถัดไป",
+  "STAGE CLEARED": "ผ่านด่านแล้ว",
+  "TRY AGAIN": "ลองอีกครั้ง",
+  "NO MEDAL": "ไม่มีเหรียญ",
+  "REPLAY STAGE": "เล่นด่านนี้อีกครั้ง",
+  "GOLD MEDAL": "เหรียญทอง",
+  "SILVER MEDAL": "เหรียญเงิน",
+  "BRONZE MEDAL": "เหรียญทองแดง"
 }

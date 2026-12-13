@@ -36,6 +36,12 @@ export async function db() {
           };
         }
       },
+      blocked(currentVersion, blockedVersion) {
+        // This tab's open request is waiting for an older connection in another tab.
+        console.warn('Techy Clicker database upgrade is waiting for another open tab.', {
+          currentVersion, blockedVersion
+        });
+      },
       blocking() {
         // Another tab is requesting a schema upgrade. Release this connection
         // so the upgrade can proceed instead of leaving it blocked indefinitely.

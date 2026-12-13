@@ -3,10 +3,11 @@ import { normalizeNotificationState } from '../core/notifications.js';
 import { normalizeSaveRank } from '../core/progression.js';
 import { normalizeCollection } from '../core/wishes.js';
 import { normalizePendingSaveRankReveals } from '../core/save-rank-reveals.js';
+import { normalizeWorldState, getWorldProductionMultiplier } from '../core/worlds.js';
 
 const GENERATORS_COUNT = GENERATORS.length;
 
-export const CURRENT_SAVE_VERSION = 6;
+export const CURRENT_SAVE_VERSION = 7;
 
 /**
  * Idempotent save migration. Legacy achievement IDs were rewarded with Tech
@@ -27,6 +28,9 @@ export function normalizeSaveData(saved) {
     }
   }
   merged.saveRank = normalizeSaveRank(merged.saveRank);
+  merged.worldState = normalizeWorldState(merged.worldState, merged.saveRank.rank);
+  // Recompute the multiplier from prestige so old saves receive the global world bonus consistently.
+  merged.prestigeMultiplier = getWorldProductionMultiplier(merged);
   merged.pendingSaveRankReveals = normalizePendingSaveRankReveals(merged.pendingSaveRankReveals);
   merged.minigameRecords = normalizeMinigameRecords(merged.minigameRecords);
   merged.collection = normalizeCollection(merged.collection);

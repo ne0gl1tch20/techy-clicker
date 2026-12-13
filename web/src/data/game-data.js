@@ -8,9 +8,6 @@ export const GENERATORS = [
 ];
 
 export const CHARACTER_DATABASE = Object.freeze([
-  { id:'tiko', name:'Tiko', rarity:3, role:'Tap', description:'A bright little spark that boosts manual tapping.', perk:'tap', bonus:0.04, portrait:'🐣' },
-  { id:'mallow', name:'Mallow', rarity:3, role:'Production', description:'A soft-hearted helper that improves passive production.', perk:'income', bonus:0.04, portrait:'☁️' },
-  { id:'vee', name:'Vee', rarity:3, role:'Efficiency', description:'A clever planner who trims generator costs.', perk:'discount', bonus:0.025, portrait:'🪴' },
 { id:'bitling', name:'Bitling', rarity:3, role:'Tap', description:'A compact companion that boosts manual tapping.', perk:'tap', bonus:0.03, portrait:'◈' },
   { id:'pixel', name:'Pixel', rarity:3, role:'Production', description:'A tiny helper that improves passive production.', perk:'income', bonus:0.03, portrait:'▦' },
   { id:'nova', name:'Nova', rarity:4, role:'Tap', description:'A focused signal that strengthens every tap.', perk:'tap', bonus:0.08, portrait:'✦' },
@@ -18,6 +15,9 @@ export const CHARACTER_DATABASE = Object.freeze([
   { id:'orbit', name:'Orbit', rarity:4, role:'Efficiency', description:'A precise orbit that reduces generator costs.', perk:'discount', bonus:0.04, portrait:'◉' },
   { id:'astra', name:'Astra', rarity:5, role:'Automation', description:'A stellar engine that adds automatic tapping.', perk:'auto', bonus:0.12, portrait:'✧' },
   { id:'sol', name:'Sol', rarity:5, role:'Production', description:'A radiant core that greatly improves passive production.', perk:'income', bonus:0.15, portrait:'☼' },
+  { id:'tiko', name:'Tiko', rarity:3, role:'Tap', description:'A bright little spark that boosts manual tapping.', perk:'tap', bonus:0.04, portrait:'🐣' },
+  { id:'mallow', name:'Mallow', rarity:3, role:'Production', description:'A soft-hearted helper that improves passive production.', perk:'income', bonus:0.04, portrait:'☁️' },
+  { id:'vee', name:'Vee', rarity:3, role:'Efficiency', description:'A clever planner who trims generator costs.', perk:'discount', bonus:0.025, portrait:'🪴' },,
   { id:'circuit', name:'Circuit', rarity:3, role:'Automation', description:'Circuit channels automation energy into your company.', perk:'auto', bonus:0.06, portrait:'⌘' },
   { id:'byte', name:'Byte', rarity:3, role:'Tap', description:'Byte channels tap energy into your company.', perk:'tap', bonus:0.04, portrait:'▣' },
   { id:'lumen', name:'Lumen', rarity:3, role:'Production', description:'Lumen channels production energy into your company.', perk:'income', bonus:0.07, portrait:'☀' },

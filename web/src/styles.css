@@ -1212,3 +1212,28 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 .production-multiplier-list strong{color:var(--mint);font-family:'SFMono-Regular',Consolas,monospace}
 .production-formula p{margin:10px 0 0;color:var(--muted);font-size:9px;line-height:1.5}
 @media(max-width:360px){.production-insights{grid-template-columns:1fr}.production-insights article{display:flex;align-items:center;justify-content:space-between}}
+
+
+/* Independent progression for the selected save slot. */
+.save-slot-progression-card{display:grid;gap:10px;margin:14px 0;padding:15px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#172329,#11191e)}
+.save-slot-progression-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.save-slot-progression-heading>div{min-width:0}
+.save-slot-progression-heading h2{margin:5px 0;font-size:18px}
+.save-slot-progression-heading p{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+.save-slot-progression-heading>strong{flex:none;padding:8px 10px;border:1px solid #3d655e;border-radius:10px;background:#1b302e;color:var(--mint);font:700 12px 'SFMono-Regular',Consolas,monospace}
+#slot-level-exp{font:11px 'SFMono-Regular',Consolas,monospace}
+#slot-level-next{color:var(--muted);font-size:10px}
+.save-slot-lifetime{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:9px;color:var(--muted);letter-spacing:.06em}
+.save-slot-lifetime b{color:var(--text);font:600 11px 'SFMono-Regular',Consolas,monospace}
+.slot-perk-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.slot-perk-card{display:grid;gap:5px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:11px;background:#121b20}
+.slot-perk-card strong{font-size:10px}
+.slot-perk-card small{color:var(--muted);font-size:9px;line-height:1.45}
+.slot-perk-card span{color:var(--mint);font:8px 'SFMono-Regular',Consolas,monospace}
+.slot-perk-next{border-style:dashed;opacity:.82}
+.slot-level-up-card{max-height:min(88dvh,700px);overflow-y:auto}
+.slot-level-reveal-perks{display:grid;gap:7px;margin:12px 0}
+.slot-level-reveal-perks article{display:grid;gap:4px;padding:10px;border:1px solid #36514f;border-radius:10px;background:#172724;text-align:left}
+.slot-level-reveal-perks article strong{font-size:11px;color:var(--mint)}
+.slot-level-reveal-perks article small{font-size:10px;color:#bdccca;line-height:1.45}
+@media(max-width:390px){.slot-perk-list{grid-template-columns:1fr}.save-slot-progression-card{padding:12px}.slot-level-up-card{padding:18px}}

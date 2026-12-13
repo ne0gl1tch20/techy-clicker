@@ -22,12 +22,23 @@ async function trimResetBackups(backups, slotId) {
   for (const item of all.slice(MAX_BACKUPS_PER_SLOT)) await backups.delete(item.id);
 }
 
+async function withAbortOnFailure(transaction, operation) {
+  try {
+    return await operation();
+  } catch (error) {
+    try { transaction.abort(); } catch {}
+    try { await transaction.done; } catch {}
+    throw error;
+  }
+}
+
 export async function loadSaveSession() {
   const database = await db();
   // Read the active pointer, load its payload and persist any migration under
   // one readwrite transaction. A concurrent slot switch must wait until this
   // operation finishes, so migrated data cannot cross slot boundaries.
   const transaction = database.transaction(['slots', 'appMeta', 'state'], 'readwrite');
+  try {
   const slots = transaction.objectStore('slots');
   const metadata = transaction.objectStore('appMeta');
   const legacyState = transaction.objectStore('state');
@@ -57,6 +68,11 @@ export async function loadSaveSession() {
   if (legacySave !== undefined) await legacyState.delete('current');
   await transaction.done;
   return { save: merged, slotId: activeSlotId };
+  } catch (error) {
+    try { transaction.abort(); } catch {}
+    try { await transaction.done; } catch {}
+    throw error;
+  }
 }
 
 export async function loadSave() {
@@ -72,6 +88,7 @@ export async function saveGame(state, expectedSlotId = null) {
   // Resolve the active pointer and write the payload under one transaction.
   // A queued snapshot from the previous slot must never land in a newly active slot.
   const transaction = database.transaction(['slots', 'appMeta'], 'readwrite');
+  try {
   const slots = transaction.objectStore('slots');
   const metadata = transaction.objectStore('appMeta');
   const [slotIds, storedActiveSlotId] = await Promise.all([slots.getAllKeys(), metadata.get('activeSlotId')]);
@@ -105,6 +122,11 @@ export async function saveGame(state, expectedSlotId = null) {
   }, activeSlotId);
   await transaction.done;
   return nextRevision;
+  } catch (error) {
+    try { transaction.abort(); } catch {}
+    try { await transaction.done; } catch {}
+    throw error;
+  }
 }
 
 export async function resetDatabase() {
@@ -112,6 +134,7 @@ export async function resetDatabase() {
   // Backup creation, active-slot resolution, reset and event clearing must be
   // atomic. A concurrent slot switch cannot redirect this reset to another slot.
   const transaction = database.transaction(['slots', 'appMeta', 'backups', 'events', 'state'], 'readwrite');
+  try {
   const slots = transaction.objectStore('slots');
   const metadata = transaction.objectStore('appMeta');
   const backups = transaction.objectStore('backups');
@@ -147,4 +170,9 @@ export async function resetDatabase() {
   await events.clear();
   await legacyState.clear();
   await transaction.done;
+  } catch (error) {
+    try { transaction.abort(); } catch {}
+    try { await transaction.done; } catch {}
+    throw error;
+  }
 }

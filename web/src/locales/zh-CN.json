@@ -795,5 +795,10 @@
   "Read game updates, event letters and reward deliveries, then claim attached rewards": "阅读游戏更新、活动邮件和奖励通知，然后领取邮件中的附件奖励。",
   "Choose an image up to 512 KB. Your picture is stored on this device.": "请选择不超过 10 MB 的图片。头像仅保存在此设备上。",
   "GitHub Releases": "GitHub Releases",
-  "View published versions and download builds ↗": "View published versions and download builds ↗"
+  "View published versions and download builds ↗": "View published versions and download builds ↗",
+  "SOUND TEST": "SOUND TEST",
+  "Browse the hexadecimal sound bank. Codes 00–09 replay built-in effects; 0A–FF generate tones with the Web Audio API.": "Browse the hexadecimal sound bank. Codes 00–09 replay built-in effects; 0A–FF generate tones with the Web Audio API.",
+  "Previous sound": "Previous sound",
+  "Next sound": "Next sound",
+  "Play selected sound": "Play selected sound"
 }

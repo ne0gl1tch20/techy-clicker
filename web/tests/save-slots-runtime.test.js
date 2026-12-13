@@ -1233,3 +1233,174 @@ test('resetDatabase refuses to downgrade a future-version save', async () => {
   assert.deepEqual(await getSlot(), future);
   assert.equal(await database.count('backups'), 0);
 });
+
+
+test('save exports include a checksum for the normalized payload', async () => {
+  await fresh();
+  const { checksumSaveData, hasValidSaveChecksum } = await import('../src/database/save-normalization.js');
+  const envelope = JSON.parse(await slots.exportSaveSlot('slot-1'));
+  assert.equal(envelope.format, 'techy-clicker-save');
+  assert.equal(envelope.schemaVersion, 2);
+  assert.equal(envelope.checksum, checksumSaveData(envelope.save));
+  assert.equal(hasValidSaveChecksum(envelope.save, envelope.checksum), true);
+});
+
+test('save imports reject a tampered checksum before opening a write transaction', async () => {
+  const database = await fresh();
+  const before = await getSlot();
+  const save = baseSave({ points: 444 });
+  const { checksumSaveData } = await import('../src/database/save-normalization.js');
+  const envelope = {
+    format: 'techy-clicker-save',
+    schemaVersion: 2,
+    save,
+    checksum: checksumSaveData(save)
+  };
+  envelope.save.points = 445;
+  await assert.rejects(() => slots.importSaveSlot('slot-1', JSON.stringify(envelope)), /valid Techy Clicker save/);
+  assert.deepEqual(await getSlot(), before);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('save imports accept a matching checksum and retain the imported progress', async () => {
+  await fresh();
+  const save = baseSave({ points: 765 });
+  const { checksumSaveData } = await import('../src/database/save-normalization.js');
+  await slots.importSaveSlot('slot-1', JSON.stringify({
+    format: 'techy-clicker-save',
+    schemaVersion: 2,
+    save,
+    checksum: checksumSaveData(save)
+  }));
+  assert.equal((await getSlot()).points, 765);
+});
+
+test('save imports remain backward compatible with version-two envelopes without checksums', async () => {
+  await fresh();
+  await slots.importSaveSlot('slot-1', JSON.stringify({
+    format: 'techy-clicker-save',
+    schemaVersion: 2,
+    save: baseSave({ points: 876 })
+  }));
+  assert.equal((await getSlot()).points, 876);
+});
+
+test('save imports reject malformed checksum types instead of ignoring them', async () => {
+  await fresh();
+  await assert.rejects(() => slots.importSaveSlot('slot-1', JSON.stringify({
+    format: 'techy-clicker-save',
+    schemaVersion: 2,
+    save: baseSave({ points: 876 }),
+    checksum: 42
+  })), /valid Techy Clicker save/);
+  assert.equal((await getSlot()).points, DEFAULT_SAVE.points);
+});
+
+test('duplicateSaveSlot refuses to normalize a future-version source save', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 12345 });
+  await database.put('slots', future, 'slot-1');
+  await assert.rejects(() => slots.duplicateSaveSlot('slot-1', 'Future copy'), /newer or unsupported version/);
+  assert.deepEqual(await getSlot(), future);
+  assert.equal((await database.getAllKeys('slots')).length, 1);
+});
+
+test('duplicateSaveSlot leaves existing slots untouched when its source is missing', async () => {
+  const database = await fresh();
+  const before = await database.getAll('slots');
+  await assert.rejects(() => slots.duplicateSaveSlot('missing-slot', 'Copy'), /Save slot not found/);
+  assert.deepEqual(await database.getAll('slots'), before);
+});
+
+test('importSaveSlot refuses to replace a future-version target slot', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 98765, saveRevision: 7 });
+  await database.put('slots', future, 'slot-1');
+  await assert.rejects(() => slots.importSaveSlot('slot-1', JSON.stringify(baseSave({ points: 1 }))), /newer or unsupported save/);
+  assert.deepEqual(await getSlot(), future);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('restoreSaveBackup refuses to replace a future-version target slot', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 98765, saveRevision: 7 });
+  await database.put('slots', future, 'slot-1');
+  const backupId = await addBackup('slot-1', baseSave({ points: 123 }), 100);
+  await assert.rejects(() => slots.restoreSaveBackup('slot-1', backupId), /newer or unsupported save/);
+  assert.deepEqual(await getSlot(), future);
+  assert.equal(await database.count('backups'), 1);
+});
+
+test('resetDatabase refuses to erase a future-version save', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 98765, saveRevision: 7 });
+  await database.put('slots', future, 'slot-1');
+  await database.add('events', { type: 'keep-me', createdAt: 1 });
+  await database.put('state', baseSave({ points: 321 }), 'current');
+  await assert.rejects(() => saveState.resetDatabase(), /newer or unsupported version/);
+  assert.deepEqual(await getSlot(), future);
+  assert.equal(await database.count('backups'), 0);
+  assert.equal(await database.count('events'), 1);
+  assert.equal((await database.get('state', 'current')).points, 321);
+});
+
+test('importSaveBackup refuses to create orphaned backup history for a missing slot', async () => {
+  const database = await fresh();
+  const envelope = {
+    format: 'techy-clicker-backup',
+    schemaVersion: 1,
+    backup: { reason: 'manual', createdAt: 10, save: baseSave({ points: 321 }) }
+  };
+  await assert.rejects(() => slots.importSaveBackup('slot-missing', JSON.stringify(envelope)), /slot no longer exists/);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('importSaveBackup stores recovery history without modifying the selected live save', async () => {
+  const database = await fresh();
+  const before = await getSlot();
+  const backupId = await slots.importSaveBackup('slot-1', JSON.stringify({
+    format: 'techy-clicker-backup',
+    schemaVersion: 1,
+    backup: { reason: 'manual', createdAt: 10, save: baseSave({ points: 4321 }) }
+  }));
+  assert.equal((await getSlot()).points, before.points);
+  assert.equal((await database.get('backups', backupId)).save.points, 4321);
+});
+
+test('save export checksum covers nested team and progression data', async () => {
+  await fresh();
+  const database = await db();
+  const save = baseSave({ points: 50, team: { employees: ['nova'], resting: [], slots: 2, levels: { nova: 2 } } });
+  await database.put('slots', save, 'slot-1');
+  const envelope = JSON.parse(await slots.exportSaveSlot('slot-1'));
+  envelope.save.team.levels.nova = 3;
+  await assert.rejects(() => slots.importSaveSlot('slot-1', JSON.stringify(envelope)), /valid Techy Clicker save/);
+});
+
+test('save export checksum covers generator counts as well as points', async () => {
+  await fresh();
+  const envelope = JSON.parse(await slots.exportSaveSlot('slot-1'));
+  envelope.save.generatorCounts[0] += 1;
+  await assert.rejects(() => slots.importSaveSlot('slot-1', JSON.stringify(envelope)), /valid Techy Clicker save/);
+});
+
+test('failed future-version import and restore attempts do not advance save revisions', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 900, saveRevision: 12 });
+  await database.put('slots', future, 'slot-1');
+  const backupId = await addBackup('slot-1', baseSave({ points: 20 }), 10);
+  await assert.rejects(() => slots.importSaveSlot('slot-1', JSON.stringify(baseSave({ points: 1 }))));
+  await assert.rejects(() => slots.restoreSaveBackup('slot-1', backupId));
+  assert.equal((await getSlot()).saveRevision, 12);
+  assert.equal(await database.count('backups'), 1);
+});
+
+test('failed future-version reset leaves the legacy state untouched', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 900 });
+  await database.put('slots', future, 'slot-1');
+  const legacy = baseSave({ points: 100 });
+  await database.put('state', legacy, 'current');
+  await assert.rejects(() => saveState.resetDatabase());
+  assert.deepEqual(await database.get('state', 'current'), legacy);
+});

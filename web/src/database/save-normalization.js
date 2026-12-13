@@ -39,7 +39,7 @@ export function isValidSavePayload(save) {
 }
 
 export function isValidLiveSaveState(save) {
-  return isValidSavePayload(save) && save.generatorCounts.every(value => Number.isSafeInteger(value));
+  return isValidSavePayload(save) && isSupportedSavePayloadVersion(save) && save.generatorCounts.every(value => Number.isSafeInteger(value));
 }
 
 // Lightweight corruption checksum for recovery snapshots. This is not a

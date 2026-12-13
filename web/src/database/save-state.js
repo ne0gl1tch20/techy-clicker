@@ -58,13 +58,23 @@ export async function saveGame(state, expectedSlotId = null) {
     throw new Error('Save slot changed before this save could be committed.');
   }
   const existing = await slots.get(activeSlotId);
+  const currentRevision = Math.max(0, Math.floor(Number(existing?.saveRevision) || 0));
+  const expectedRevision = Math.max(0, Math.floor(Number(normalized.saveRevision) || 0));
+  if (expectedRevision !== currentRevision) {
+    transaction.abort();
+    try { await transaction.done; } catch {}
+    throw new Error('Save changed in another tab. Reload this save slot before continuing.');
+  }
+  const nextRevision = currentRevision + 1;
   await slots.put({
     ...normalized,
     slotName: existing?.slotName || normalized.slotName || (activeSlotId === 'slot-1' ? 'Slot 1' : activeSlotId),
+    saveRevision: nextRevision,
     createdAt: existing?.createdAt || normalized.createdAt || Date.now(),
     lastSeen: Date.now()
   }, activeSlotId);
   await transaction.done;
+  return nextRevision;
 }
 
 export async function resetDatabase() {
@@ -93,6 +103,7 @@ export async function resetDatabase() {
   await slots.put({
     ...structuredClone(DEFAULT_SAVE),
     slotName: current?.slotName || (activeSlotId === 'slot-1' ? 'Slot 1' : activeSlotId),
+    saveRevision: Math.max(0, Math.floor(Number(current?.saveRevision) || 0)) + (current ? 1 : 0),
     createdAt: current?.createdAt || Date.now()
   }, activeSlotId);
   await events.clear();

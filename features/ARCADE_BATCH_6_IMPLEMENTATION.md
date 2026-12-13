@@ -41,3 +41,13 @@
 ## Validation snapshot
 
 Validation on commit `c49d5ca785126fce0f3160b1ad75b0dc816ad3cc`: 139 of 140 tests pass. A new localization regression test confirms all five new Arcade games' descriptions and hints have real translations in every non-English locale. The only failing test is the existing 90% real-translation coverage gate; after localizing the five new Arcade games' descriptions and hints in all 22 non-English dictionaries, coverage is approximately 80.8–83.8%. Production build and Web Play publishing remain blocked until the remaining localization backlog is completed. This is not a successful release build.
+
+
+## Batch 6 progression and medals follow-through
+
+- Added sequential stage unlocking: each game starts at Stage 1 and only the next stage unlocks after the previous stage is cleared. Progression is capped at Stage 20; gaps in imported/legacy stage records do not skip locked stages.
+- Added replay controls for cleared stages and a direct next-stage action after a successful run.
+- Added bronze/silver/gold medal grading based on successful completion, mistakes and active playtime. A clean run completed within 30 active seconds earns gold; up to one mistake within 60 seconds earns silver; other successful runs earn bronze. Failed runs receive no medal.
+- Best medal per stage is stored with the existing per-save Arcade record and is normalized against valid stage IDs and medal values. Test runs still bypass player records and rewards.
+- Localized the medal labels, progression labels and Arcade menu/reward copy in all 22 non-English dictionaries. Added coverage checks for the new copy.
+- Validation is pending for the latest progression/localization commits. The known repository-wide 90% localization-coverage gate remains outstanding; no release artifact should be claimed until CI confirms the full test suite and production build.

@@ -102,6 +102,7 @@ export function tick(state, seconds) {
   state.passiveProgress += state.perSecond * safeSeconds;
   state.saveRank ||= {};
   state.saveRank.activeSeconds = (Number(state.saveRank.activeSeconds) || 0) + safeSeconds;
+  state.saveRank.lifetimeActiveSeconds = Math.max(0, Number(state.saveRank.lifetimeActiveSeconds) || 0) + safeSeconds;
   while (state.saveRank.activeSeconds >= 300) {
     state.saveRank.activeSeconds -= 300;
     awardSaveRankExp(state, 'activeTime', { amount: 1 });

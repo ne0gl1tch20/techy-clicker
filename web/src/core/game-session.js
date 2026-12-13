@@ -6,7 +6,7 @@ export async function initializeGameSession({
   normalizeNotificationPreferences, supportsAndroidNotifications,
   enableAndroidNotifications, disableAndroidNotifications, saveSettings,
   syncAndroidNotificationDelivery, App, getAndroidNotificationPermission,
-  toast, initI18n, loadSave, setState, setActiveSaveSlotId, normalizeCollection,
+  toast, initI18n, loadSave, getActiveSaveSlotId, setState, setActiveSaveSlotId, normalizeCollection,
   claimStarterCharacter, applyWorldTheme, syncContextualNotifications,
   renderAttentionIndicators, baseUrl, document, Assets, setProcessorTexture,
   generators, normalizeTeamState, recalculateRate, persist,

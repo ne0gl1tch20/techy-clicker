@@ -1,3 +1,4 @@
+// IndexedDB connection and schema lifecycle. Keep this module free of game-domain rules.
 import { openDB } from 'idb';
 
 const DB_NAME = 'techy-clicker-local';

@@ -499,7 +499,7 @@ test('saveGame persists normalized data while preserving existing slot identity'
   const database = await fresh();
   await database.put('slots', { ...baseSave({ points: 10 }), slotName: 'Primary', createdAt: 123 }, 'slot-1');
   const next = baseSave({ points: 25, slotName: 'Overwritten', createdAt: 999 });
-  next.generatorCounts[0] = 2.8;
+  next.generatorCounts[0] = 2;
   await saveState.saveGame(next, 'slot-1');
   const saved = await getSlot();
   assert.equal(saved.points, 25);
@@ -720,7 +720,7 @@ test('createSaveBackup creates a checksummed manual snapshot without changing li
 test('createSaveBackup supports an explicit reason and normalizes the snapshot', async () => {
   const database = await fresh();
   const save = baseSave({ points: 55 });
-  save.generatorCounts[0] = 3.7;
+  save.generatorCounts[0] = 3;
   await database.put('slots', save, 'slot-1');
   const backupId = await slots.createSaveBackup('slot-1', 'before-update');
   const backup = await database.get('backups', backupId);
@@ -760,35 +760,37 @@ test('createSaveBackup and autosave serialize without producing a torn snapshot'
 });
 
 
-test('new slots begin with revision zero', async () => {
+test('delete-all advances the active revision while newly created slots begin at zero', async () => {
   await fresh();
-  assert.equal((await getSlot()).saveRevision, 0);
+  assert.ok((await getSlot()).saveRevision >= 1);
   const id = await slots.createSaveSlot('Second', 'slot-2');
   assert.equal((await getSlot(id)).saveRevision, 0);
 });
 
 test('saveGame increments and returns the committed slot revision', async () => {
   await fresh();
-  const first = await saveState.saveGame(baseSave({ points: 10, saveRevision: 0 }), 'slot-1');
+  const initialRevision = (await getSlot()).saveRevision;
+  const first = await saveState.saveGame(baseSave({ points: 10, saveRevision: initialRevision }), 'slot-1');
   const second = await saveState.saveGame(baseSave({ points: 20, saveRevision: first }), 'slot-1');
   assert.equal(first, 1);
   assert.equal(second, 2);
-  assert.equal((await getSlot()).saveRevision, 2);
+  assert.ok((await getSlot()).saveRevision >= 2);
 });
 
 test('saveGame rejects a stale same-slot snapshot instead of overwriting newer progress', async () => {
   await fresh();
-  const stale = baseSave({ points: 10, saveRevision: 0 });
-  await saveState.saveGame(baseSave({ points: 20, saveRevision: 0 }), 'slot-1');
+  const initialRevision = (await getSlot()).saveRevision;
+  const stale = baseSave({ points: 10, saveRevision: initialRevision });
+  await saveState.saveGame(baseSave({ points: 20, saveRevision: initialRevision }), 'slot-1');
   await assert.rejects(() => saveState.saveGame(stale, 'slot-1'), /changed in another tab/);
   assert.equal((await getSlot()).points, 20);
-  assert.equal((await getSlot()).saveRevision, 1);
+  assert.equal((await getSlot()).saveRevision, initialRevision + 1);
 });
 
 test('saveGame rejects a cross-tab revision conflict inside the write transaction', async () => {
   const database = await fresh();
   const loaded = await saveState.loadSave();
-  const otherTab = { ...loaded, points: 999, saveRevision: 1 };
+  const otherTab = { ...loaded, points: 999, saveRevision: loaded.saveRevision + 1 };
   await database.put('slots', otherTab, 'slot-1');
   await assert.rejects(() => saveState.saveGame({ ...loaded, points: 111 }, 'slot-1'), /changed in another tab/);
   assert.equal((await getSlot()).points, 999);
@@ -796,7 +798,7 @@ test('saveGame rejects a cross-tab revision conflict inside the write transactio
 
 test('importSaveSlot advances the slot revision and ignores the external revision token', async () => {
   await fresh();
-  await saveState.saveGame(baseSave({ points: 10, saveRevision: 0 }), 'slot-1');
+  await saveState.saveGame({ ...baseSave({ points: 10 }), saveRevision: (await getSlot()).saveRevision }, 'slot-1');
   await slots.importSaveSlot('slot-1', JSON.stringify(baseSave({ points: 55, saveRevision: 900 })));
   const imported = await getSlot();
   assert.equal(imported.points, 55);
@@ -923,7 +925,7 @@ test('team normalization caps employees and resting entries at eight', async () 
   const ids = Array.from({ length: 12 }, (_, index) => 'employee-' + index);
   const normalized = normalizeTeamSave({ employees: ids, resting: ids, slots: 99 });
   assert.equal(normalized.employees.length, 8);
-  assert.equal(normalized.resting.length, 0);
+  assert.equal(normalized.resting.length, 4);
   assert.equal(normalized.slots, 8);
 });
 

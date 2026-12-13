@@ -1852,3 +1852,149 @@ test('slot display names remain bounded after whitespace and control cleanup', a
   const id = await slots.createSaveSlot('A'.repeat(80), 'slot-long-name');
   assert.equal((await database.get('slots', id)).slotName.length, 32);
 });
+
+
+test('active slot identity helper accepts only bounded clean string IDs', async () => {
+  const { isValidSaveSlotId } = await import('../src/database/save-slot-identity.js');
+  assert.equal(isValidSaveSlotId('slot-1'), true);
+  assert.equal(isValidSaveSlotId('custom_slot-2'), true);
+  assert.equal(isValidSaveSlotId('x'.repeat(128)), true);
+  for (const value of ['', ' slot-1', 'slot-1 ', 'slot-\u0000', 'slot-\u007f', 'x'.repeat(129), 1, null]) {
+    assert.equal(isValidSaveSlotId(value), false);
+  }
+});
+
+test('active slot identity resolver keeps a valid stored slot when it exists', async () => {
+  const { resolveActiveSaveSlotId } = await import('../src/database/save-slot-identity.js');
+  assert.equal(resolveActiveSaveSlotId('slot-2', ['slot-1', 'slot-2']), 'slot-2');
+});
+
+test('active slot identity resolver falls back to Slot 1 for malformed metadata', async () => {
+  const { resolveActiveSaveSlotId } = await import('../src/database/save-slot-identity.js');
+  assert.equal(resolveActiveSaveSlotId(' slot-2', ['slot-1', 'slot-2']), 'slot-1');
+  assert.equal(resolveActiveSaveSlotId('slot-\u0000', ['slot-1', 'slot-2']), 'slot-1');
+  assert.equal(resolveActiveSaveSlotId(42, ['slot-1', 'slot-2']), 'slot-1');
+});
+
+test('active slot identity resolver falls back when the stored slot no longer exists', async () => {
+  const { resolveActiveSaveSlotId } = await import('../src/database/save-slot-identity.js');
+  assert.equal(resolveActiveSaveSlotId('slot-deleted', ['slot-1', 'slot-2']), 'slot-1');
+});
+
+test('active slot identity resolver selects the first valid existing slot when Slot 1 is absent', async () => {
+  const { resolveActiveSaveSlotId } = await import('../src/database/save-slot-identity.js');
+  assert.equal(resolveActiveSaveSlotId('slot-deleted', ['bad\u0000id', 'slot-2', 'slot-3']), 'slot-2');
+});
+
+test('active slot identity resolver defaults to Slot 1 when no slot records exist', async () => {
+  const { resolveActiveSaveSlotId } = await import('../src/database/save-slot-identity.js');
+  assert.equal(resolveActiveSaveSlotId('slot-2', []), 'slot-1');
+});
+
+test('getActiveSaveSlotId resolves malformed metadata without mutating it', async () => {
+  const database = await fresh();
+  await database.put('appMeta', ' slot-2', 'activeSlotId');
+  assert.equal(await slots.getActiveSaveSlotId(), 'slot-1');
+  assert.equal(await database.get('appMeta', 'activeSlotId'), ' slot-2');
+});
+
+test('listSaveSlots marks the resolved fallback as active when metadata is malformed', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  await database.put('appMeta', 'missing-slot', 'activeSlotId');
+  const listed = await slots.listSaveSlots({ createDefault: false });
+  assert.equal(listed.find(item => item.id === 'slot-1').active, true);
+  assert.equal(listed.find(item => item.id === 'slot-2').active, false);
+});
+
+test('loadSaveSession repairs a whitespace-padded active pointer atomically', async () => {
+  const database = await fresh();
+  await database.put('appMeta', ' slot-2 ', 'activeSlotId');
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.slotId, 'slot-1');
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-1');
+});
+
+test('loadSaveSession repairs an active pointer that references a deleted slot', async () => {
+  const database = await fresh();
+  await database.put('appMeta', 'slot-deleted', 'activeSlotId');
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.slotId, 'slot-1');
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-1');
+});
+
+test('loadSaveSession selects the first remaining slot when Slot 1 is missing', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  await database.delete('slots', 'slot-1');
+  await database.put('appMeta', 'invalid pointer', 'activeSlotId');
+  await database.put('slots', baseSave({ points: 222 }), 'slot-2');
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.slotId, 'slot-2');
+  assert.equal(loaded.save.points, 222);
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-2');
+});
+
+test('saveGame repairs a malformed active pointer before committing to the fallback slot', async () => {
+  const database = await fresh();
+  await database.put('appMeta', 'slot-missing', 'activeSlotId');
+  const revision = await saveState.saveGame(baseSave({ points: 345, saveRevision: 0 }), 'slot-1');
+  assert.equal(revision, 1);
+  assert.equal((await getSlot()).points, 345);
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-1');
+});
+
+test('resetDatabase repairs a malformed active pointer before resetting the fallback slot', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 678 }), 'slot-1');
+  await database.put('appMeta', '\u0000invalid', 'activeSlotId');
+  await saveState.resetDatabase();
+  assert.equal((await getSlot()).points, DEFAULT_SAVE.points);
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-1');
+  assert.equal((await slots.listSaveBackups('slot-1'))[0].save.points, 678);
+});
+
+test('deleteSaveSlot protects the resolved fallback slot when active metadata is malformed', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  await database.put('appMeta', 'slot-gone', 'activeSlotId');
+  await assert.rejects(() => slots.deleteSaveSlot('slot-1'), /Switch to another slot/);
+  assert.ok(await database.get('slots', 'slot-1'));
+  assert.ok(await database.get('slots', 'slot-2'));
+});
+
+test('getActiveSaveSlotId chooses an existing non-default slot when Slot 1 is absent', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  await database.delete('slots', 'slot-1');
+  await database.put('appMeta', 'slot-1', 'activeSlotId');
+  assert.equal(await slots.getActiveSaveSlotId(), 'slot-2');
+});
+
+test('resetDatabase targets the first remaining slot when the active pointer is stale', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  await database.delete('slots', 'slot-1');
+  await database.put('slots', baseSave({ points: 654 }), 'slot-2');
+  await database.put('appMeta', 'slot-1', 'activeSlotId');
+  await saveState.resetDatabase();
+  assert.equal((await database.get('slots', 'slot-2')).points, DEFAULT_SAVE.points);
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-2');
+});
+
+test('saveGame does not write through an invalid in-memory schema version', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 999, saveRevision: 0 });
+  await database.put('slots', future, 'slot-1');
+  await assert.rejects(() => saveState.saveGame(future, 'slot-1'), /Save data is invalid/);
+  assert.deepEqual(await getSlot(), future);
+});
+
+test('active pointer repair preserves a valid slot selection when multiple slots exist', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  await database.put('appMeta', 'slot-2', 'activeSlotId');
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.slotId, 'slot-2');
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-2');
+});

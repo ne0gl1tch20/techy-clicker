@@ -45,7 +45,7 @@ import { App } from '@capacitor/app';
 const BundleUpdater = registerPlugin('BundleUpdater');
 import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
 import { DAILY_GEM_REWARDS, dailyGemReward } from './core/daily-rewards.js';
-import { db, loadSave, saveGame, loadSettings, saveSettings } from './core/database.js';
+import { db, loadSave, loadSaveSession, saveGame, loadSettings, saveSettings } from './core/database.js';
 import { listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups, getActiveSaveSlotId } from './database/save-slots.js';
 import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
@@ -318,7 +318,7 @@ async function boot() {
     normalizeNotificationPreferences, supportsAndroidNotifications,
     enableAndroidNotifications, disableAndroidNotifications, saveSettings,
     syncAndroidNotificationDelivery, App, getAndroidNotificationPermission,
-    toast, initI18n, loadSave, getActiveSaveSlotId, setState: value => { state = value; },
+    toast, initI18n, loadSave, loadSaveSession, setState: value => { state = value; },
     setActiveSaveSlotId: value => { activeSaveSlotId = value; },
     normalizeCollection, claimStarterCharacter, applyWorldTheme,
     syncContextualNotifications, renderAttentionIndicators,

@@ -25,6 +25,14 @@ function validateBackupId(backupId) {
   return id;
 }
 
+function compareBackupsNewestFirst(a, b) {
+  const aTime = Number.isFinite(Number(a.createdAt)) ? Number(a.createdAt) : 0;
+  const bTime = Number.isFinite(Number(b.createdAt)) ? Number(b.createdAt) : 0;
+  const aId = Number.isFinite(Number(a.id)) ? Number(a.id) : 0;
+  const bId = Number.isFinite(Number(b.id)) ? Number(b.id) : 0;
+  return bTime - aTime || bId - aId;
+}
+
 async function getBackupsForSlot(backups, slotId) {
   return backups.indexNames.contains('slotId')
     ? backups.index('slotId').getAll(slotId)
@@ -44,7 +52,7 @@ async function getAllBackupsNewestFirst(backups) {
   // Legacy records without createdAt are absent from the index. Fall back to
   // the object store so they remain visible rather than silently disappearing.
   return (await backups.getAll())
-    .sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
+    .sort(compareBackupsNewestFirst);
 }
 
 async function trimSlotBackups(backups, slotId, keep = MAX_BACKUPS_PER_SLOT) {
@@ -72,7 +80,7 @@ export async function listSaveSlots({ createDefault = true } = {}) {
       id,
       name: save?.slotName || (id === 'slot-1' ? 'Slot 1' : id),
       lastPlayed: save?.lastSeen || null,
-      points: Number(save?.points) || 0,
+      points: Number.isFinite(Number(save?.points)) && Number(save?.points) >= 0 ? Number(save.points) : 0,
       active: id === activeSlotId
     };
   });
@@ -232,6 +240,7 @@ export async function exportSaveSlot(id) {
   const save = await tx.objectStore('slots').get(id);
   await tx.done;
   if (!save) throw new Error('Save slot not found.');
+  if (!isValidSavePayload(save)) throw new Error('This save slot contains invalid data and cannot be exported safely.');
   return JSON.stringify({
     format: 'techy-clicker-save',
     schemaVersion: SAVE_EXPORT_SCHEMA_VERSION,
@@ -271,8 +280,8 @@ export async function importSaveSlot(id, json) {
     ...structuredClone(DEFAULT_SAVE),
     ...save,
     slotName: current?.slotName || normalizeSlotName(save.slotName, 'Imported Slot'),
-    saveRevision: Math.max(0, Math.floor(Number(current?.saveRevision) || 0)) + (current ? 1 : 0),
-    createdAt: current?.createdAt || Date.now()
+    saveRevision: (Number.isSafeInteger(Number(current?.saveRevision)) && Number(current.saveRevision) >= 0 ? Number(current.saveRevision) : 0) + (current ? 1 : 0),
+    createdAt: Number.isFinite(Number(current?.createdAt)) && Number(current.createdAt) > 0 ? Number(current.createdAt) : Date.now()
   }, id);
   await trimSlotBackups(backups, id);
   await tx.done;
@@ -302,7 +311,7 @@ export async function restoreSaveBackup(slotId, backupId) {
     ...normalizeSaveData(backup.save),
     slotName: current?.slotName || normalizeSlotName(backup.save.slotName, 'Restored Slot'),
     saveRevision: Math.max(0, Math.floor(Number(current?.saveRevision) || 0)) + (current ? 1 : 0),
-    createdAt: current?.createdAt || backup.save.createdAt || Date.now()
+    createdAt: Number.isFinite(Number(current?.createdAt)) && Number(current.createdAt) > 0 ? Number(current.createdAt) : Number.isFinite(Number(backup.save.createdAt)) && Number(backup.save.createdAt) > 0 ? Number(backup.save.createdAt) : Date.now()
   }, slotId);
   await trimSlotBackups(backups, slotId);
   await tx.done;
@@ -353,7 +362,7 @@ export async function exportSaveBackup(slotId, backupId) {
     exportedAt: new Date().toISOString(),
     backup: {
       reason: String(backup.reason || 'recovery').slice(0, 48),
-      createdAt: Number(backup.createdAt) || Date.now(),
+      createdAt: Number.isFinite(Number(backup.createdAt)) && Number(backup.createdAt) > 0 ? Number(backup.createdAt) : Date.now(),
       save: snapshot,
       checksum: checksumSaveData(snapshot)
     }
@@ -383,7 +392,7 @@ export async function importSaveBackup(slotId, json) {
     slotId,
     reason: 'imported',
     sourceReason: String(source.reason || 'recovery').slice(0, 48),
-    sourceCreatedAt: Number(source.createdAt) || null,
+    sourceCreatedAt: Number.isFinite(Number(source.createdAt)) && Number(source.createdAt) > 0 ? Number(source.createdAt) : null,
     createdAt: Date.now(),
     save: snapshot,
     checksum: checksumSaveData(snapshot)
@@ -416,9 +425,7 @@ export async function listSaveBackups(slotId = null) {
   const store = tx.objectStore('backups');
   const backups = slotId ? await getBackupsForSlot(store, slotId) : await getAllBackupsNewestFirst(store);
   await tx.done;
-  return slotId
-    ? backups.sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id))
-    : backups;
+  return slotId ? backups.sort(compareBackupsNewestFirst) : backups;
 }
 
 export async function pruneSaveBackups({ slotId = null, keep = MAX_BACKUPS_PER_SLOT } = {}) {
@@ -437,7 +444,7 @@ export async function pruneSaveBackups({ slotId = null, keep = MAX_BACKUPS_PER_S
   }
   let removed = 0;
   for (const group of groups.values()) {
-    if (slotId) group.sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
+    if (slotId) group.sort(compareBackupsNewestFirst);
     for (const item of group.slice(limit)) {
       await store.delete(item.id);
       removed += 1;

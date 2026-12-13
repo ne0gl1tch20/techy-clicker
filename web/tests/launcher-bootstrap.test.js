@@ -549,7 +549,7 @@ test('native profile restoration cannot overwrite a newer locally edited profile
   assert.match(launcher, /Kept newer local player profile; skipped stale native restore/);
 });
 
-test('first-launch save-slot cards keep action buttons inside a responsive grid', () => {
+test('first-launch save-slot cards keep action buttons inside a responsive grid', async () => {
   const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
   assert.match(styles, /\.launcher-slot-card \.save-slot-actions\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(styles, /\.launcher-slot-card \.save-slot-actions button\{width:100%;min-width:0/);

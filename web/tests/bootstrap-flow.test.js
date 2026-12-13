@@ -11,9 +11,14 @@ const bootstrapStyles = read('../bootstrap/bootstrap.css');
 const publishScript = read('../scripts/publish-web-bundle.mjs');
 
 test('bootstrap is download-only and does not create profiles or save slots', () => {
+  assert.match(bootstrapHtml, /id="confirm-dialog"/);
   assert.match(bootstrapHtml, /id="confirm-download"/);
+  assert.match(bootstrapHtml, /id="confirm-warning"/);
   assert.match(bootstrapHtml, /id="estimated-size"/);
-  assert.match(bootstrapHtml, /id="status-steps"/);
+  assert.match(bootstrapHtml, /id="download-progress"/);
+  assert.match(bootstrapHtml, /id="progress-meta"/);
+  assert.match(bootstrapHtml, /id="error-retry"/);
+  assert.doesNotMatch(bootstrapHtml, /status-steps|LIVE BOOT LOGS|download-stats/);
   assert.doesNotMatch(bootstrapHtml, /id="launcher-profile-form"|id="display-name"|data-slot|data-avatar|data-banner/);
   assert.doesNotMatch(bootstrapJs, /SharedAudio|setLauncherProfile|getLauncherProfile|PROFILE_KEY|activeSlotId|setupComplete/);
   assert.match(bootstrapJs, /BundleUpdater\.install/);
@@ -43,6 +48,9 @@ test('bootstrap launcher shares the main game design tokens and responsive inter
     assert.ok(bootstrapStyles.includes(token), 'bootstrap stylesheet token: ' + token);
   }
   assert.match(bootstrapStyles, /:focus-visible/);
+  assert.match(bootstrap, /@fontsource-variable\/inter/);
+  assert.match(bootstrap, /@fontsource-variable\/space-grotesk/);
+  assert.match(bootstrap, /@fontsource-variable\/jetbrains-mono/);
   assert.match(bootstrapStyles, /@media\(max-width:360px\)/);
   assert.match(bootstrapHtml, /viewport-fit=cover/);
 });

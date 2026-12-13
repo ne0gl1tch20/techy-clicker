@@ -769,5 +769,20 @@
   "BRONZE MEDAL": "เหรียญทองแดง",
   "Ten quick challenges. Play actively, chase a high score and earn Gems.": "10 ความท้าทายแบบรวดเร็ว เล่นอย่างต่อเนื่อง ทำคะแนนให้สูง และรับอัญมณี",
   "✦ Earn Gems by playing": "✦ เล่นเกมเพื่อรับอัญมณี",
-  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "รางวัลขึ้นอยู่กับเวลาเล่นจริงและคะแนน แต่ละรอบรับรางวัลได้หนึ่งครั้งตามขีดจำกัดที่กำหนด"
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "รางวัลขึ้นอยู่กับเวลาเล่นจริงและคะแนน แต่ละรอบรับรางวัลได้หนึ่งครั้งตามขีดจำกัดที่กำหนด",
+  "ARCADE · GEM REWARDS": "อาร์เคด · รางวัลอัญมณี",
+  "MINIGAME SESSION": "เซสชันมินิเกม",
+  "STAGE": "ด่าน",
+  "SESSION COMPLETE": "จบเซสชันแล้ว",
+  "RUN COMPLETE": "จบเกมแล้ว",
+  "RUN ENDED": "สิ้นสุดเกม",
+  "Final score: {score}": "คะแนนสุดท้าย: {score}",
+  "SCORE": "คะแนน",
+  "TIME": "เวลา",
+  "BEST STREAK": "สถิติต่อเนื่องสูงสุด",
+  "GEMS EARNED": "อัญมณีที่ได้รับ",
+  "Reward added to your Gem wallet.": "เพิ่มรางวัลลงในกระเป๋าอัญมณีแล้ว",
+  "Play a little longer or score higher to earn Gems.": "เล่นให้นานขึ้นอีกนิดหรือทำคะแนนให้สูงขึ้นเพื่อรับอัญมณี",
+  "BACK TO ARCADE": "กลับไปอาร์เคด",
+  "END SESSION": "จบเซสชัน"
 }

@@ -257,7 +257,7 @@ test('Events entry is named Events, opens reliably and is enabled by default', a
   assert.ok(html.includes('<b>Events</b>'));
   assert.doesNotMatch(html, /<b>Seasonal Events<\/b>/);
   assert.ok(gameplayInteractions.includes("event.target.closest('#open-events')"));
-  assert.ok(main.includes("setPage('events')"));
+  assert.ok(gameplayInteractions.includes("setPage('events')"));
   assert.ok(navigation.includes("const targetScreen = $('.'+next+'-screen')"));
   assert.ok(eventModule.includes("version: 2, enabled: true, seasonalEvent: 'auto', effectsEnabled: true"));
   assert.ok(eventModule.includes("if (raw && Number(raw.version || 1) < 2)"));

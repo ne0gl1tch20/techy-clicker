@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  addNotification, canDeliverNotification, dismissNotification, getNotifications,
+  addNotification, canDeliverNotification, claimAllNotificationRewards, claimNotificationRewards, dismissNotification, getNotifications,
   hasUnreadEventContent, markEventContentRead, normalizeNotificationPreferences,
   snoozeNotification, markNotificationRead
 } from '../src/core/notifications.js';
@@ -69,4 +69,28 @@ test('save migration is idempotent and preserves gameplay progress', async () =>
   assert.deepEqual(twice.generatorCounts.slice(0, 2), [2, 1]);
   assert.deepEqual(twice.saveRank, once.saveRank);
   assert.deepEqual(twice.achievementStates, once.achievementStates);
+});
+
+
+test('mail attachments can be claimed once individually or in bulk', () => {
+  const save = fresh(), now = 3000000;
+  const first = addNotification(save, {
+    type: 'reward', title: 'Daily delivery', body: 'A small reward.', rewards: { gems: 25, saveRankExp: 3 }
+  }, { preferences: { maxPerDay: 10 }, now });
+  const second = addNotification(save, {
+    type: 'event', title: 'Event delivery', body: 'A larger reward.', rewards: { gems: 75, saveRankExp: 7 }
+  }, { preferences: { maxPerDay: 10 }, now: now + 1 });
+  assert.equal(first.ok, true);
+  assert.equal(second.ok, true);
+  assert.deepEqual(claimNotificationRewards(save, first.notification.id, now + 2), {
+    ok: true, rewards: { gems: 25, saveRankExp: 3 }
+  });
+  assert.equal(claimNotificationRewards(save, first.notification.id, now + 3).ok, false);
+  assert.deepEqual(claimAllNotificationRewards(save, now + 4), {
+    count: 1, rewards: { gems: 75, saveRankExp: 7 }
+  });
+  assert.deepEqual(claimAllNotificationRewards(save, now + 5), {
+    count: 0, rewards: { gems: 0, saveRankExp: 0 }
+  });
+  assert.equal(getNotifications(save).find(item => item.id === second.notification.id).claimedAt, now + 4);
 });

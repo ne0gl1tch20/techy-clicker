@@ -357,10 +357,13 @@ function renderNotificationCenter() {
   const all = getNotifications(state);
   const unread = all.filter(item => !item.readAt).length;
   const claimable = all.filter(item => item.rewards && !item.claimedAt).length;
-  if (count) count.textContent = unread + ' unread';
+  if (count) count.textContent = t('0 unread').replace('0', String(unread));
+  const markAll = $('#mail-mark-all-read'); if (markAll) { markAll.title = t('0 unread'); markAll.setAttribute('aria-label', t('0 unread')); }
   const claimAll = $('#mail-claim-all');
-  if (claimAll) { claimAll.disabled = claimable === 0; claimAll.textContent = claimable ? 'CLAIM ALL · ' + claimable : 'ALL REWARDS CLAIMED'; }
+  if (claimAll) { claimAll.disabled = claimable === 0; claimAll.textContent = t('CLAIM REWARD') + (claimable ? ' · ' + claimable : ''); }
   list.replaceChildren();
+  const filterLabels = { all: t('Notifications'), unread: t('0 unread'), rewards: t('REWARD READY'), event: t('Events'), system: t('DATA & SYSTEM') };
+  document.querySelectorAll('[data-mail-filter]').forEach(button => { button.textContent = filterLabels[button.dataset.mailFilter] || button.textContent; button.classList.toggle('is-active', button.dataset.mailFilter === activeMailFilter); });
   const filtered = activeMailFilter === 'all' ? all : all.filter(item => activeMailFilter === 'unread' ? !item.readAt : activeMailFilter === 'rewards' ? item.rewards && !item.claimedAt : item.type === activeMailFilter);
   if (!filtered.length) {
     const empty = document.createElement('p');

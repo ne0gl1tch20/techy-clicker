@@ -155,7 +155,7 @@ export function normalizeEventReadState(value) {
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
     normalized[id] = {
       contentVersion: String(entry.contentVersion ?? '1').slice(0, 64),
-      readAt: Number.isFinite(Number(entry.readAt)) && Number(entry.readAt) >= 0 ? Number(entry.readAt) : null
+      readAt: entry.readAt === null || entry.readAt === undefined || entry.readAt === '' ? null : Number.isFinite(Number(entry.readAt)) && Number(entry.readAt) >= 0 ? Number(entry.readAt) : null
     };
   }
   return normalized;

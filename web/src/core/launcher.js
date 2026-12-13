@@ -250,6 +250,7 @@ export async function runFirstLaunchSetup() {
       localStorage.setItem('techy-clicker-suppress-daily-popup-once', 'true');
       log('PROFILE', 'Profile setup completed: ' + profile.displayName);
       log('SAVE', 'Selected save slot: ' + selectedSlot);
+      setupFinished = true;
       overlay.classList.add('is-hidden');
       overlay.setAttribute('aria-hidden', 'true');
       resolve(true);

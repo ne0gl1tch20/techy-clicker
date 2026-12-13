@@ -769,5 +769,20 @@
   "BRONZE MEDAL": "Бронзова медаль",
   "Ten quick challenges. Play actively, chase a high score and earn Gems.": "Десять швидких випробувань. Грайте активно, прагніть високого результату та заробляйте самоцвіти.",
   "✦ Earn Gems by playing": "✦ Заробляйте самоцвіти за гру",
-  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "Нагороди залежать від активного часу гри та результату. За кожен запуск нараховується одна обмежена нагорода."
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "Нагороди залежать від активного часу гри та результату. За кожен запуск нараховується одна обмежена нагорода.",
+  "ARCADE · GEM REWARDS": "Аркада · Нагороди самоцвітами",
+  "MINIGAME SESSION": "Сеанс мінігри",
+  "STAGE": "Етап",
+  "SESSION COMPLETE": "Сеанс завершено",
+  "RUN COMPLETE": "Гру завершено",
+  "RUN ENDED": "Гру зупинено",
+  "Final score: {score}": "Підсумковий рахунок: {score}",
+  "SCORE": "РАХУНОК",
+  "TIME": "ЧАС",
+  "BEST STREAK": "НАЙКРАЩА СЕРІЯ",
+  "GEMS EARNED": "ЗАРОБЛЕНО САМОЦВІТІВ",
+  "Reward added to your Gem wallet.": "Нагороду додано до гаманця самоцвітів.",
+  "Play a little longer or score higher to earn Gems.": "Грайте трохи довше або наберіть більше балів, щоб отримати самоцвіти.",
+  "BACK TO ARCADE": "НАЗАД ДО АРКАДИ",
+  "END SESSION": "ЗАВЕРШИТИ СЕАНС"
 }

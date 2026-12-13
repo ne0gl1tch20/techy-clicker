@@ -28,7 +28,8 @@ test('deleting a save slot checks the active pointer and deletes within one tran
 test('gameplay autosaves commit the active slot payload in a single IndexedDB transaction', () => {
   const save = saveState.slice(saveState.indexOf('export async function saveGame'), saveState.indexOf('export async function resetDatabase'));
   assert.match(save, /database\.transaction\(\['slots', 'appMeta'\], 'readwrite'\)/);
-  assert.match(save, /await metadata\.get\('activeSlotId'\)/);\n  assert.match(save, /expectedSlotId && activeSlotId !== expectedSlotId/);
+  assert.match(save, /await metadata\.get\('activeSlotId'\)/);
+  assert.match(save, /expectedSlotId && activeSlotId !== expectedSlotId/);
   assert.match(save, /await slots\.put\([\s\S]*?activeSlotId\)/);
   assert.match(save, /await transaction\.done/);
 });

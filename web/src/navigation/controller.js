@@ -1,4 +1,4 @@
-// Owns screen routing and Android back-stack integration. Game getState() remains in the main controller.
+// Owns screen routing and Android back-stack integration. Game state remains in the main controller.
 export function createNavigationController({
   $, Capacitor, App, history, location, window, document, requestAnimationFrame,
   getCurrentPage, setCurrentPage, getBackNavigationReady, setBackNavigationReady,
@@ -13,7 +13,7 @@ export function createNavigationController({
     const { fromHistory = false, replaceHistory = false } = options;
   if (next === getCurrentPage() && !replaceHistory) return;
   if (!fromHistory && getBackNavigationReady()) {
-    const pageState = { ...(history.getState() || {}), techyClickerPage: next };
+    const pageState = { ...(history.state || {}), techyClickerPage: next };
     if (replaceHistory) history.replaceState(pageState, '', location.href);
     else history.pushState(pageState, '', location.href);
   }
@@ -67,32 +67,32 @@ export function createNavigationController({
   if (!targetScreen) { console.warn('Unknown game screen:', next); return; }
   document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.achievements-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.more-screen,.getSettings()-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node=>node.classList.add('hidden'));
   targetScreen.classList.remove('hidden');
-  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['getSettings()','about','licenses','stats','achievements','save-rank','worlds','wishes','events','profile','slots','music','developer','minigames','changelog','notifications'].includes(next)?'more':next)));
+  document.querySelectorAll('.nav-item').forEach(node=>node.classList.toggle('active',node.dataset.page===(['settings','about','licenses','stats','achievements','save-rank','worlds','wishes','events','profile','slots','music','developer','minigames','changelog','notifications'].includes(next)?'more':next)));
   $('#screen').scrollTo({top:0,behavior:getSettings().reducedMotion?'instant':'smooth'});
   // Recalculate Pixi only after Home is visible. Hidden screens report a 0x0 stage.
   if (next === 'home') requestAnimationFrame(() => {
     drawStage();
     if (getSettings().reducedMotion) getPixi()?.ticker.stop();
-    else pixi?.ticker.start();
+    else getPixi()?.ticker.start();
   });
   };
   const setupAndroidBackNavigation = () => {
     if (!Capacitor.isNativePlatform() || getBackNavigationReady()) return;
   setBackNavigationReady(true);
-  history.replaceState({ ...(history.getState() || {}), techyClickerPage: getCurrentPage() }, '', location.href);
+  history.replaceState({ ...(history.state || {}), techyClickerPage: getCurrentPage() }, '', location.href);
 
   window.addEventListener('popstate', event => {
-    const target = event.getState()?.techyClickerPage || 'home';
+    const target = event.state?.techyClickerPage || 'home';
     if (target !== getCurrentPage()) setPage(target, { fromHistory: true });
   });
 
   App.addListener('backButton', async () => {
     if (getCurrentPage() !== 'home') {
-      if (history.getState()?.techyClickerPage === getCurrentPage() && history.length > 1) {
+      if (history.state?.techyClickerPage === getCurrentPage() && history.length > 1) {
         history.back();
       } else {
         setPage('home', { fromHistory: true });
-        history.replaceState({ ...(history.getState() || {}), techyClickerPage: 'home' }, '', location.href);
+        history.replaceState({ ...(history.state || {}), techyClickerPage: 'home' }, '', location.href);
       }
       return;
     }

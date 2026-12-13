@@ -6,6 +6,7 @@ const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const navigation = await readFile(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
 const gameplayInteractions = await readFile(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
+const settingsInteractions = await readFile(new URL('../src/interactions/settings.js', import.meta.url), 'utf8');
 const launcher = await readFile(new URL('../src/core/launcher.js', import.meta.url), 'utf8');
 const bootstrap = await readFile(new URL('../bootstrap/bootstrap.js', import.meta.url), 'utf8');
 
@@ -186,6 +187,14 @@ test('game startup exposes the actual local engine error and a retry action', ()
   assert.match(main, /startup-error-detail/);
   assert.match(main, /startup-retry/);
   assert.match(main, /boot\\(\\)\\.catch\\(showStartupFailure\\)/);
+});
+
+test('settings controls are delegated to the dedicated settings interactions module', () => {
+  assert.match(main, /setupSettingsInteractions\\(/);
+  assert.match(settingsInteractions, /languageSelect\\.addEventListener\\('change'/);
+  assert.match(settingsInteractions, /data-reduced-motion|reduced-motion/);
+  assert.match(settingsInteractions, /delete-game-resources/);
+  assert.match(settingsInteractions, /getPixi\\(\\)\\?\\.ticker/);
 });
 
 test('core game controls initialize before optional services and graphics', () => {

@@ -16,6 +16,11 @@ const packageJson = JSON.parse(source('package.json'));
 test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
   assert.match(mainActivity, /registerPlugin\(BundleUpdaterPlugin\.class\)/);
   assert.match(mainActivity, /recoverInterruptedUpdate/);
+  assert.match(mainActivity, /configureSystemBars\\(\\)/);
+  assert.match(mainActivity, /setNavigationBarColor/);
+  assert.match(mainActivity, /isUsableBundle\\(String path\\)/);
+  assert.match(mainActivity, /The installed game bundle is missing its entry point/);
+  assert.match(mainActivity, /Rolled back a game bundle after an unsuccessful startup/);
   assert.match(mainActivity, /Intent.ACTION_SEND_MULTIPLE/);
   assert.match(mainActivity, /copySharedAudio/);
   assert.match(mainActivity, /registerPlugin\(SharedAudioPlugin\.class\)/);

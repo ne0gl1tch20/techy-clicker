@@ -757,5 +757,14 @@
   "Sort data tiles using the active rule.": "সক্রিয় নিয়ম অনুযায়ী ডেটা টাইল সাজান।",
   "Classify each tile correctly. Accuracy matters more than speed.": "প্রতিটি টাইল সঠিকভাবে শ্রেণিবদ্ধ করুন। গতির চেয়ে নির্ভুলতা গুরুত্বপূর্ণ।",
   "Collect every energy core and reach the exit.": "সব শক্তির কোর সংগ্রহ করে প্রস্থানপথে পৌঁছান।",
-  "Plan a route. You have a limited number of moves.": "পথ পরিকল্পনা করুন। আপনার চালের সংখ্যা সীমিত।"
+  "Plan a route. You have a limited number of moves.": "পথ পরিকল্পনা করুন। আপনার চালের সংখ্যা সীমিত।",
+  "MEDALS": "পদক",
+  "NEXT STAGE": "পরবর্তী ধাপ",
+  "STAGE CLEARED": "ধাপ সম্পন্ন",
+  "TRY AGAIN": "আবার চেষ্টা করুন",
+  "NO MEDAL": "কোনো পদক নেই",
+  "REPLAY STAGE": "ধাপটি আবার খেলুন",
+  "GOLD MEDAL": "স্বর্ণপদক",
+  "SILVER MEDAL": "রৌপ্যপদক",
+  "BRONZE MEDAL": "ব্রোঞ্জ পদক"
 }

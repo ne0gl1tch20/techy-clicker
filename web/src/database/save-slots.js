@@ -266,12 +266,13 @@ export async function exportSaveSlot(id) {
   await tx.done;
   if (!save) throw new Error('Save slot not found.');
   if (!isValidSavePayload(save) || !isSupportedSavePayloadVersion(save)) throw new Error('This save slot contains invalid or unsupported data and cannot be exported safely.');
+  const snapshot = normalizeSaveData(save);
   return JSON.stringify({
     format: 'techy-clicker-save',
     schemaVersion: SAVE_EXPORT_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
-    save: normalizeSaveData(save),
-    checksum: checksumSaveData(normalizeSaveData(save))
+    save: snapshot,
+    checksum: checksumSaveData(snapshot)
   }, null, 2);
 }
 

@@ -217,3 +217,12 @@ test('active save imports preserve the latest live progress in the before-import
   assert.ok(bind.includes('if (id === await getActiveSaveSlotId()) await persistRequired();\n        await importSaveSlot(id, decodeSaveFromBase64(pasted))'));
   assert.ok(bind.includes('if (id === await getActiveSaveSlotId()) await persistRequired();\n      await importSaveSlot(id, await file.text())'));
 });
+
+
+test('duplicating the active slot persists the latest in-memory save before copying', () => {
+  const bind = manager.slice(manager.indexOf('function bindSlotActions'), manager.indexOf('export async function setupExtraManagers'));
+  const duplicate = bind.slice(bind.indexOf('else if (button.dataset.slotDuplicate)'), bind.indexOf('else if (button.dataset.slotDelete)'));
+  assert.ok(duplicate.includes('if(name!==null)'));
+  assert.ok(duplicate.includes('if (id === await getActiveSaveSlotId()) await persistRequired()'));
+  assert.ok(duplicate.indexOf('await persistRequired()') < duplicate.indexOf('await duplicateSaveSlot(id,name)'));
+});

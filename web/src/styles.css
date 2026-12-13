@@ -1133,3 +1133,24 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
  .dev-file-editor-footer .buy-button,.dev-file-replace{flex:1;justify-content:center}
  .dev-file-explorer-footer{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 }
+
+
+/* Compact daily reward presentation: keep the reward visible without a giant modal. */
+.daily-reward-card{width:min(100%,340px);max-height:min(88dvh,620px);padding:0 16px 15px;border-radius:20px}
+.daily-reward-card:before{height:112px}
+.daily-reward-art{width:50px;height:50px;margin:10px auto 6px;border-radius:15px}
+.daily-reward-art svg{width:29px;height:29px}
+.daily-reward-eyebrow{margin-top:3px;font-size:8px}
+#daily-reward-title{margin:5px 0 4px;font-size:21px}
+#daily-reward-subtitle{margin:5px 0 8px;font-size:11px}
+.daily-reward-amount{margin:7px 0 5px;padding:8px 10px;border-radius:12px;font-size:27px}
+.daily-reward-currency{margin:-2px 0 5px}
+.daily-reward-streak{margin:5px 0 8px;font-size:10px}
+.daily-reward-schedule{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0 11px}
+.daily-reward-day{gap:3px;padding:7px 1px;border-radius:9px;font-size:9px}
+.daily-reward-day span,.daily-reward-day small{font-size:7px;letter-spacing:0}
+.daily-reward-day strong{font-size:10px}
+.daily-reward-actions{gap:5px}
+#daily-reward-claim{min-height:42px;border-radius:12px;font-size:12px}
+#daily-reward-later{min-height:32px;padding:6px}
+@media(max-height:650px){.daily-reward-card{max-height:94dvh;overflow-y:auto}.daily-reward-art{width:42px;height:42px;margin:7px auto 4px}.daily-reward-schedule{margin:5px 0 7px}}

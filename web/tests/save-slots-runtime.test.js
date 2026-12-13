@@ -73,6 +73,20 @@ async function fresh() {
   return database;
 }
 
+async function withStoreMethodFailure(storeName, method, operation) {
+  const prototype = globalThis.IDBObjectStore.prototype;
+  const original = prototype[method];
+  prototype[method] = function (...args) {
+    if (this.name === storeName) throw new DOMException('Injected IndexedDB write failure.', 'DataError');
+    return original.apply(this, args);
+  };
+  try {
+    return await operation();
+  } finally {
+    prototype[method] = original;
+  }
+}
+
 async function addBackup(slotId, save = baseSave(), createdAt = Date.now(), reason = 'runtime-test') {
   const database = await db();
   return database.add('backups', { slotId, reason, createdAt, save: structuredClone(save) });

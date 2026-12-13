@@ -894,7 +894,7 @@ test('strict save validation rejects generator arrays longer than the current ga
   assert.equal(isValidSavePayload(baseSave({ generatorCounts: [...DEFAULT_SAVE.generatorCounts, 1] })), false);
 });
 
-test('strict save validation rejects fractional generator counts', async () => {
+test('save validation accepts safe fractional legacy generator counts for normalization', async () => {
   const { isValidSavePayload } = await import('../src/database/save-normalization.js');
   const save = baseSave();
   save.generatorCounts[0] = 1.5;

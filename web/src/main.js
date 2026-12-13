@@ -53,7 +53,7 @@ const { format, formatRate } = createFormatters({ getSettings: () => settings, g
 const pageRenderers = createPageRenderers({ $, getState: () => state, format, formatRate, t, achievements: ACHIEVEMENTS, getAchievementProgress, normalizeCollection, characters: CHARACTERS, fiveStarPity: FIVE_STAR_PITY, fourStarPity: FOUR_STAR_PITY });
 const notificationRenderer = createNotificationRenderer({ $, getState: () => state, format, t, getNotifications, getFilter: () => activeMailFilter, setFilter: value => { activeMailFilter = value; } });
 const dailyRewardRenderer = createDailyRewardRenderer({ $, getDailyInfo: dailyInfo, format, dailyRewards: DAILY_GEM_REWARDS });
-const eventRenderer = createEventRenderer({ $, getState: () => state, getEventView, setLocalizedText, getVisibleEventContent, markEventContentRead, persist, renderAttentionIndicators });
+const eventRenderer = createEventRenderer({ $, getState: () => state, getEventView, setLocalizedText, getVisibleEventContent: () => [], markEventContentRead, persist, renderAttentionIndicators: () => renderAttentionIndicators() });
 let currentPage = 'home';
 let minigamesController = null;
 let minigameDevLaunch = null;

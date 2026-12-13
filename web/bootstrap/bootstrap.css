@@ -41,3 +41,9 @@ pre{max-height:120px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;c
 button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 @media(max-width:360px){.confirm-dialog{padding:18px}.dialog-actions{grid-template-columns:1fr}.estimate-row strong{font-size:18px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+.failure-dialog{border-color:#76504d}
+.failure-dialog .dialog-kicker{color:var(--danger)}
+.failure-dialog h2{margin-top:12px}
+.failure-message{margin:0;color:#d7c5c3;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+.failure-actions{grid-template-columns:1fr 1.3fr}

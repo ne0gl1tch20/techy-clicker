@@ -63,7 +63,7 @@ async function restoreNativeLauncherProfile() {
 
 export async function runFirstLaunchSetup() {
   const overlay = $('#first-launch');
-  if (!overlay) return false;
+  if (!overlay) { window.__TC_STARTUP_GUARD__?.ready(); return false; }
   const resourceStatus = $('#launcher-resource-status');
   if (resourceStatus) resourceStatus.textContent = t('✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE');
 
@@ -81,6 +81,7 @@ export async function runFirstLaunchSetup() {
     overlay.classList.add('is-hidden');
     overlay.setAttribute('aria-hidden', 'true');
     log('PROFILE', 'Existing player profile restored; skipping first-time setup');
+    window.__TC_STARTUP_GUARD__?.ready();
     return false;
   }
 
@@ -219,6 +220,8 @@ export async function runFirstLaunchSetup() {
   log('BOOT', 'Main game launcher initialized');
   log('PROFILE', 'Waiting for player profile, save slot and start confirmation');
   showStep(1);
+  // The profile controls now have their event listeners; optional native work is non-blocking.
+  window.__TC_STARTUP_GUARD__?.ready();
 
   const formSubmission = new Promise(resolve => {
     form.addEventListener('submit', async event => {

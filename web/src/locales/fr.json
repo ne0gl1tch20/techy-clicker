@@ -766,5 +766,8 @@
   "REPLAY STAGE": "Rejouer le niveau",
   "GOLD MEDAL": "Médaille d’or",
   "SILVER MEDAL": "Médaille d’argent",
-  "BRONZE MEDAL": "Médaille de bronze"
+  "BRONZE MEDAL": "Médaille de bronze",
+  "Ten quick challenges. Play actively, chase a high score and earn Gems.": "Dix défis rapides. Joue activement, vise le meilleur score et gagne des gemmes.",
+  "✦ Earn Gems by playing": "✦ Gagne des gemmes en jouant",
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "Les récompenses dépendent du temps de jeu actif et du score. Chaque partie est récompensée une seule fois, dans une limite définie."
 }

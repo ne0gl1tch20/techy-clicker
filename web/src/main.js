@@ -40,7 +40,7 @@ import { EMPLOYEES, normalizeTeamState, getTeamBonuses, getTeamRoster, getTeamCa
 import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate, claimAchievementReward, getAchievementProgress, evaluateAchievements } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames, createMinigameDevSuite, ARCADE_GAME_IDS } from './core/minigames.js';
-import { addNotification, getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences, claimNotificationRewards, claimAllNotificationRewards } from './core/notifications.js';
+import { addNotification, getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences, claimNotificationRewards, claimAllNotificationRewards, markClaimedEventNotificationsRead } from './core/notifications.js';
 import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications, syncAndroidNotifications, addAndroidNotificationActionListener } from './core/android-notifications.js';
 import { parseMarkdown } from './core/markdown.js';
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp } from './core/progression.js';
@@ -143,6 +143,7 @@ function syncContextualNotifications() {
   const retainedMail = mailboxItems.filter(item => !['achievement', 'nudge', 'reminder'].includes(item?.type));
   if (retainedMail.length !== mailboxItems.length) { state.notifications = retainedMail; changed = true; }
   const eventView = getEventView(state);
+  changed = markClaimedEventNotificationsRead(state, eventView.tasks.filter(item => item.claimed).map(item => item.id)) || changed;
   if (eventView.enabled) {
     for (const task of eventView.tasks.filter(item => item.complete && !item.claimed)) {
       changed = addNotification(state, {

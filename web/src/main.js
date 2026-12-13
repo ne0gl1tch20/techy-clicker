@@ -10,6 +10,7 @@ import { createDailyRewardRenderer } from './ui/daily-reward-renderer.js';
 import { createEventRenderer } from './ui/event-renderer.js';
 import { createNavigationController } from './navigation/controller.js';
 import { bindGameplayInteractions } from './interactions/gameplay.js';
+import { setupSettingsInteractions } from './interactions/settings.js';
 import { createShopRenderers } from './ui/shop-renderers.js';
 import { renderPersonPortrait } from './ui/team-portraits.js';
 import { createTeamRenderer } from './ui/team-renderer.js';
@@ -1265,41 +1266,13 @@ async function deleteDownloadedResources() {
 }
 
 function setupSettings() {
-  setupProfileEditor();
-  const languageSelect = $('#language-select');
-  if (languageSelect) {
-    languageSelect.innerHTML = '<option value="auto">' + t('Default') + '</option>' +
-      getLanguages().map(({ code, nativeName }) => '<option value="' + code + '">' + nativeName + '</option>').join('');
-    languageSelect.value = settings.language || 'auto';
-    languageSelect.addEventListener('change', async () => {
-      settings.language = languageSelect.value;
-      setLanguage(settings.language);
-      await saveSettings(settings);
-    });
-  }
-  $('#delete-game-resources')?.addEventListener('click', deleteDownloadedResources);
-  document.documentElement.classList.toggle('amoled-mode', !!settings.amoled);
-  for(const [key,id] of [['reducedMotion','reduced-motion'],['particles','particles'],['haptics','haptics'],['compact','compact'],['amoled','amoled']]){
-    const input=$('#'+id);input.checked=!!settings[key];
-    if(key==='reducedMotion')document.documentElement.classList.toggle('reduced-motion',!!settings.reducedMotion);
-    input.addEventListener('change',async()=>{
-      settings[key]=input.checked;
-      await saveSettings(settings);
-      if(key==='amoled') document.documentElement.classList.toggle('amoled-mode', !!settings.amoled);
-      if(key==='reducedMotion'){
-        document.documentElement.classList.toggle('reduced-motion',!!settings.reducedMotion);
-        tapPulse=0;
-        coreVisual?.scale.set(1);
-        $('#tap-feedback-layer')?.replaceChildren();
-        if(settings.reducedMotion) pixi?.ticker.stop();
-        else pixi?.ticker.start();
-      }
-      renderLive();
-      // Never rebuild Pixi while its parent screen is display:none.
-      if((key==='reducedMotion'||key==='particles')&&!$('.home-screen')?.classList.contains('hidden')) drawStage();
-    });
-  }
-
+  setupSettingsInteractions({
+    $, document, settings, getLanguages, t, setLanguage, saveSettings,
+    setupProfileEditor, deleteDownloadedResources,
+    setTapPulse: value => { tapPulse = value; },
+    getCoreVisual: () => coreVisual, getPixi: () => pixi,
+    renderLive, drawStage
+  });
 }
 async function setupStage() {
   pixi=new Application();

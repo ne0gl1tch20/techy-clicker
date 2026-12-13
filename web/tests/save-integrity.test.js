@@ -734,3 +734,36 @@ test('portable save export checksums the exact normalized snapshot once', () => 
   assert.ok(exported.includes('checksum: checksumSaveData(snapshot)'));
   assert.equal((exported.match(/normalizeSaveData\(save\)/g) || []).length, 1);
 });
+
+
+test('save normalization delegates achievement and event-read state to bounded helpers', () => {
+  assert.ok(normalization.includes('merged.achievementStates = normalizeAchievementStates(merged.achievementStates)'));
+  assert.ok(normalization.includes('merged.eventReadState = normalizeEventReadState(merged.eventReadState)'));
+  assert.ok(normalization.includes('export function normalizeAchievementStates(value)'));
+  assert.ok(normalization.includes('export function normalizeEventReadState(value)'));
+});
+
+test('achievement metadata keeps only supported statuses and bounded reward fields', () => {
+  const helper = normalization.slice(normalization.indexOf('export function normalizeAchievementStates'), normalization.indexOf('export function normalizeEventReadState'));
+  assert.ok(helper.includes("['claimable', 'claimed'].includes(entry.status)"));
+  assert.ok(helper.includes('Object.entries(value).slice(-500)'));
+  assert.ok(helper.includes('Number.isSafeInteger(Number(entry.reward.gems))'));
+  assert.ok(helper.includes('Number.isSafeInteger(Number(entry.reward.saveRankExp))'));
+});
+
+test('event-read metadata bounds entry count and normalizes content versions', () => {
+  const helper = normalization.slice(normalization.indexOf('export function normalizeEventReadState'), normalization.indexOf('export function normalizeTeamSave'));
+  assert.ok(helper.includes('Object.entries(value).slice(-200)'));
+  assert.ok(helper.includes("typeof entry.contentVersion === 'string' || typeof entry.contentVersion === 'number'"));
+  assert.ok(helper.includes(".slice(0, 64)"));
+});
+
+test('notification normalization limits fields, action targets and reward values', () => {
+  const helper = await readFile(new URL('../src/core/notifications.js', import.meta.url), 'utf8');
+  const normalizer = helper.slice(helper.indexOf('export function normalizeNotificationState'), helper.indexOf('export function normalizeNotificationPreferences'));
+  assert.ok(normalizer.includes('value.slice(-MAX_NOTIFICATIONS)'));
+  assert.ok(normalizer.includes('item.id.slice(0, 128)'));
+  assert.ok(normalizer.includes("action: actionPage ? { page: actionPage } : null"));
+  assert.ok(normalizer.includes('safeReward(item.rewards.gems)'));
+  assert.ok(normalizer.includes('safeReward(item.rewards.saveRankExp)'));
+});

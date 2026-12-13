@@ -1,0 +1,30 @@
+const NUMBER_SUFFIXES = [
+  [1e63, 'Vgn'], [1e60, 'Nod'], [1e57, 'Ocd'], [1e54, 'Spd'],
+  [1e51, 'Sxd'], [1e48, 'Qid'], [1e45, 'Qad'], [1e42, 'Td'],
+  [1e39, 'Dd'], [1e36, 'Ud'], [1e33, 'Dc'], [1e30, 'No'],
+  [1e27, 'Oc'], [1e24, 'Sp'], [1e21, 'Sx'], [1e18, 'Qi'],
+  [1e15, 'Qa'], [1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']
+];
+
+export function createFormatters({ getSettings, getLanguage }) {
+  const format = value => {
+    const settings = getSettings();
+    const n = Math.max(0, Number(value) || 0);
+    if (settings?.compact && n >= 1e3) {
+      const [threshold, suffix] = NUMBER_SUFFIXES.find(([limit]) => n >= limit) || [1, ''];
+      const scaled = n / threshold;
+      const digits = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
+      return scaled.toFixed(digits).replace(/\\.0+$|(?<=\\.[0-9]*)0+$/, '').replace(/\\.$/, '') + suffix;
+    }
+    if (!Number.isFinite(n)) return '∞';
+    return Math.floor(n).toLocaleString(getLanguage());
+  };
+  const formatRate = value => {
+    const settings = getSettings();
+    const n = Math.max(0, Number(value) || 0);
+    if (settings?.compact && n >= 1e3) return format(n);
+    if (!Number.isFinite(n)) return '∞';
+    return n.toLocaleString(getLanguage(), { maximumFractionDigits: 2 });
+  };
+  return { format, formatRate };
+}

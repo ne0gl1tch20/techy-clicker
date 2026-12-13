@@ -30,6 +30,7 @@ import { createNotificationSync } from './core/notification-sync.js';
 import { createProductionBreakdownRenderer } from './ui/production-breakdown-renderer.js';
 import { createGameRenderer } from './ui/game-renderer.js';
 import { createResourceCleanup } from './core/resource-cleanup.js';
+import { startOptionalServices } from './core/optional-services.js';
 import { createResourceUpdateManager } from './core/resource-update-manager.js';
 import { createDeveloperTools } from './core/developer-tools.js';
 import { createWebPlaySync } from './core/web-play-sync.js';
@@ -409,29 +410,10 @@ async function boot() {
     renderLive, drawStage
   });
 
-  // Each subsystem is isolated: a failed Pixi init, database helper, audio plugin,
-  // updater or Web Play cache must not cancel the other systems or core controls.
-  setupStage().catch(error => {
-    console.error('Pixi stage initialization failed; game controls remain available.', error);
-    emitLauncherLog('ERROR', 'Graphics initialization failed: ' + (error.message || String(error)));
-  });
-  setupWebPlaySync().catch(error => {
-    console.warn('Web Play sync initialization failed.', error);
-    emitLauncherLog('WARN', 'Web Play sync unavailable: ' + (error.message || String(error)));
-  });
-  setupExtraManagers({ persist, setPage }).catch(error => {
-    console.error('Optional save-slot and music services failed to initialize.', error);
-    emitLauncherLog('ERROR', 'Save-slot/music services failed: ' + (error.message || String(error)));
-  });
-  (async () => {
-    if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')) {
-      try { await BundleUpdater.markReady(); }
-      catch (error) { console.warn('Could not confirm the current web bundle is ready.', error); }
-    }
-    await setupNativeUpdates(firstLaunchConfirmed);
-  })().catch(error => {
-    console.warn('Native update service initialization failed.', error);
-    emitLauncherLog('WARN', 'Native update service unavailable: ' + (error.message || String(error)));
+  startOptionalServices({
+    setupStage, emitLauncherLog, setupWebPlaySync, setupExtraManagers,
+    persist, setPage, Capacitor, BundleUpdater, setupNativeUpdates,
+    firstLaunchConfirmed
   });
 }
 boot().catch(showStartupFailure);

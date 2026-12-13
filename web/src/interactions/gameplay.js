@@ -14,7 +14,6 @@ export function bindGameplayInteractions({
   buyTapUpgrade, getPrestigeSaveRankExp, prestige, claimDailyReward
 }) {
   document.addEventListener('click', event => {
-    document.addEventListener('click', event => {
     const mailClaim = event.target.closest('[data-mail-claim]');
     if (mailClaim) {
       const result = claimNotificationRewards(getState(), mailClaim.dataset.mailClaim);
@@ -176,6 +175,5 @@ export function bindGameplayInteractions({
       return;
     }
     if (event.target.closest('#daily-claim')) { claimDailyReward(event.target.closest('#daily-claim')); return; }
-  });
   });
 }

@@ -245,8 +245,9 @@ export async function runFirstLaunchSetup() {
       };
       const serialized = JSON.stringify(profile);
       localStorage.setItem(STORAGE_KEY, serialized);
-      try { await SharedAudio.setLauncherProfile({ value: serialized }); }
-      catch (error) { log('WARN', 'Native profile backup unavailable: ' + (error.message || String(error))); }
+      // Local storage is authoritative for this session. Native backup must never block setup.
+      Promise.resolve().then(() => SharedAudio.setLauncherProfile({ value: serialized }))
+        .catch(error => log('WARN', 'Native profile backup unavailable: ' + (error.message || String(error))));
       localStorage.setItem('techy-clicker-suppress-daily-popup-once', 'true');
       log('PROFILE', 'Profile setup completed: ' + profile.displayName);
       log('SAVE', 'Selected save slot: ' + selectedSlot);

@@ -126,7 +126,13 @@ export function createDevFileSystem({
       if (next.accountId !== current.accountId || next.setupComplete !== current.setupComplete) throw new Error('Account identity and setup state are protected.');
       const allowed = ['displayName', 'bio', 'avatar', 'banner'];
       const changes = {};
-      for (const key of allowed) if (key in next) changes[key] = next[key];
+      for (const key of allowed) {
+        if (!(key in next)) continue;
+        if (typeof next[key] !== 'string') throw new Error(key + ' must be text.');
+        const limit = key === 'bio' ? 160 : key === 'displayName' ? 24 : 64;
+        if (next[key].length > limit) throw new Error(key + ' is too long. Maximum ' + limit + ' characters.');
+        changes[key] = next[key];
+      }
       if (Object.keys(changes).length === 0) throw new Error('No editable profile fields were found.');
       await updateLauncherProfile(changes);
       return;
@@ -266,7 +272,7 @@ export function createDevFileExplorer({ document = globalThis.document, fileSyst
   }
   async function saveFile() {
     if (!activeFile?.editable || activeFile.kind === 'image') return;
-    if (typeof document.defaultView?.confirm === 'function' && !document.defaultView.confirm('Apply these changes to the app data? A save backup is created automatically before save-slot edits.')) return;
+    if (typeof document.defaultView?.confirm === 'function' && !document.defaultView.confirm('Apply these changes to local app data? Save-slot edits create a backup first.')) return;
     try {
       await fileSystem.write(activeFile.path, textarea.value);
       originalText = textarea.value;
@@ -309,7 +315,13 @@ export function createDevFileExplorer({ document = globalThis.document, fileSyst
       folderNav.append(button);
     });
   }
-  const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey); onClose(); };
+  const close = () => {
+    if (activeFile && textarea.value !== originalText && typeof document.defaultView?.confirm === 'function' &&
+        !document.defaultView.confirm('Discard unsaved edits and close the file explorer?')) return;
+    overlay.remove();
+    document.removeEventListener('keydown', onKey);
+    onClose();
+  };
   const onKey = event => { if (event.key === 'Escape' && overlay.isConnected) close(); };
   $('[data-explorer-close]').addEventListener('click', close);
   $('[data-explorer-back]').addEventListener('click', showList);

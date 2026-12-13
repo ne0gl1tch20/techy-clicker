@@ -769,5 +769,20 @@
   "BRONZE MEDAL": "Bronse na Medalya",
   "Ten quick challenges. Play actively, chase a high score and earn Gems.": "Sampung mabilis na hamon. Maglaro nang aktibo, habulin ang mataas na score at kumita ng Gems.",
   "✦ Earn Gems by playing": "✦ Kumita ng Gems sa paglalaro",
-  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "Nakabatay ang reward sa aktibong oras ng paglalaro at score. Isang beses lang may reward ang bawat run at may limitasyon ito."
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "Nakabatay ang reward sa aktibong oras ng paglalaro at score. Isang beses lang may reward ang bawat run at may limitasyon ito.",
+  "ARCADE · GEM REWARDS": "Arcade · Mga Reward na Gem",
+  "MINIGAME SESSION": "Session ng Minigame",
+  "STAGE": "Stage",
+  "SESSION COMPLETE": "Kumpleto ang Session",
+  "RUN COMPLETE": "Kumpleto ang Run",
+  "RUN ENDED": "Natapos ang Run",
+  "Final score: {score}": "Huling score: {score}",
+  "SCORE": "SCORE",
+  "TIME": "ORAS",
+  "BEST STREAK": "PINAKAMAHABANG STREAK",
+  "GEMS EARNED": "NAKITANG GEM",
+  "Reward added to your Gem wallet.": "Naidagdag na ang reward sa iyong Gem wallet.",
+  "Play a little longer or score higher to earn Gems.": "Maglaro pa nang kaunti o taasan ang score para kumita ng Gems.",
+  "BACK TO ARCADE": "BUMALIK SA ARCADE",
+  "END SESSION": "TAPUSIN ANG SESSION"
 }

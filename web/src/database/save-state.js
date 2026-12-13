@@ -78,6 +78,11 @@ export async function saveGame(state, expectedSlotId = null) {
     throw new Error('Save slot changed before this save could be committed.');
   }
   const existing = await slots.get(activeSlotId);
+  if (existing && !isSupportedSavePayloadVersion(existing)) {
+    transaction.abort();
+    try { await transaction.done; } catch {}
+    throw new Error('This save was updated by a newer or unsupported version. Reload with a compatible app before saving.');
+  }
   const currentRevision = Math.max(0, Math.floor(Number(existing?.saveRevision) || 0));
   const expectedRevision = Math.max(0, Math.floor(Number(normalized.saveRevision) || 0));
   if (expectedRevision !== currentRevision) {

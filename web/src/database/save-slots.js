@@ -33,10 +33,16 @@ async function getBackupsForSlot(backups, slotId) {
 
 async function getAllBackupsNewestFirst(backups) {
   if (backups.indexNames.contains('createdAt')) {
-    // The index orders by createdAt and then primary key; reversing gives a
-    // stable newest-first sequence without sorting the full collection again.
-    return (await backups.index('createdAt').getAll()).reverse();
+    const index = backups.index('createdAt');
+    const [indexedCount, totalCount] = await Promise.all([index.count(), backups.count()]);
+    if (indexedCount === totalCount) {
+      // The index orders by createdAt and then primary key; reversing gives a
+      // stable newest-first sequence without sorting the full collection again.
+      return (await index.getAll()).reverse();
+    }
   }
+  // Legacy records without createdAt are absent from the index. Fall back to
+  // the object store so they remain visible rather than silently disappearing.
   return (await backups.getAll())
     .sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
 }

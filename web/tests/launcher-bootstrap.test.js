@@ -357,8 +357,8 @@ test('seasonal effects stay lightweight and My Profile leads the More menu', asy
   const profileIndex = html.indexOf('id="open-profile"');
   const eventsIndex = html.indexOf('id="open-events"');
   assert.ok(profileIndex >= 0 && eventsIndex >= 0 && profileIndex < eventsIndex);
-  assert.match(main, /const particleCount=theme==='newyear'\?8:theme==='halloween'\?6:5/);
-  assert.match(main, /document\.createDocumentFragment\(\)/);
+  assert.match(seasonalExperience, /const particleCount=theme==='newyear'\?8:theme==='halloween'\?6:5/);
+  assert.match(seasonalExperience, /document\.createDocumentFragment\(\)/);
   assert.match(styles, /\.seasonal-effects\{[^}]*contain:strict/);
   assert.match(styles, /\.seasonal-particle\{[^}]*animation:seasonal-fall 22s linear infinite/);
   assert.doesNotMatch(styles, /\.seasonal-particle\{[^}]*filter:/);

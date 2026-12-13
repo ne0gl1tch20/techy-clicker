@@ -766,5 +766,8 @@
   "REPLAY STAGE": "ধাপটি আবার খেলুন",
   "GOLD MEDAL": "স্বর্ণপদক",
   "SILVER MEDAL": "রৌপ্যপদক",
-  "BRONZE MEDAL": "ব্রোঞ্জ পদক"
+  "BRONZE MEDAL": "ব্রোঞ্জ পদক",
+  "Ten quick challenges. Play actively, chase a high score and earn Gems.": "দশটি দ্রুত চ্যালেঞ্জ। সক্রিয়ভাবে খেলুন, সর্বোচ্চ স্কোরের চেষ্টা করুন এবং জেমস জিতুন।",
+  "✦ Earn Gems by playing": "✦ খেলে জেমস জিতুন",
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "পুরস্কার সক্রিয় খেলার সময় ও স্কোরের ওপর নির্ভর করে। প্রতি রানে একবার সীমিত পুরস্কার দেওয়া হয়।"
 }

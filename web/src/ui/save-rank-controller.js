@@ -1,4 +1,4 @@
-import { saveRankThreshold } from '../core/progression.js';
+import { saveRankThreshold, saveSlotLevelThreshold, normalizeSaveSlotProgression, getSaveSlotLevelPerks, SLOT_PROGRESSION_PERKS } from '../core/progression.js';
 import {
   enqueueSaveRankReveals,
   consumeNextSaveRankReveal,
@@ -11,6 +11,8 @@ export function createSaveRankController({
   let lastObservedSaveRank = null;
   let activeReveal = false;
   let queueWrite = Promise.resolve();
+  let activeSlotReveal = false;
+  let slotRevealPending = false;
 
   async function showNextSaveRankReveal() {
     if (activeReveal) return;
@@ -105,8 +107,117 @@ export function createSaveRankController({
     void showNextSaveRankReveal();
   }
 
+
+  async function showNextSaveSlotReveal() {
+    if (activeSlotReveal || slotRevealPending) return;
+    const state = getState();
+    const progression = normalizeSaveSlotProgression(state?.slotProgression);
+    state.slotProgression = progression;
+    if (!progression.pendingReveals.length) return;
+    slotRevealPending = true;
+    try {
+      // The level and its queued reveal must be durable before the animation appears.
+      await persist();
+    } catch {
+      slotRevealPending = false;
+      return;
+    }
+    const latest = normalizeSaveSlotProgression(getState()?.slotProgression);
+    getState().slotProgression = latest;
+    if (!latest.pendingReveals.length || activeSlotReveal) {
+      slotRevealPending = false;
+      return;
+    }
+    let modal = $('#slot-level-up-modal');
+    if (!modal) {
+      document.body.insertAdjacentHTML('beforeend', '<div id="slot-level-up-modal" class="rank-up-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="slot-level-up-title" aria-hidden="true"><section class="rank-up-card slot-level-up-card"><span class="kicker">SAVE SLOT PROGRESSION</span><div class="rank-up-emblem">LV</div><h2 id="slot-level-up-title">LEVEL UP</h2><strong id="slot-level-up-value"></strong><p id="slot-level-up-description"></p><div id="slot-level-up-perks" class="slot-level-reveal-perks"></div><button type="button" class="buy-button" id="slot-level-up-continue"><b>TAP TO CLOSE</b></button><small class="rank-up-queue" id="slot-level-up-queue"></small></section></div>');
+      modal = $('#slot-level-up-modal');
+      $('#slot-level-up-continue').addEventListener('click', async () => {
+        const button = $('#slot-level-up-continue');
+        if (button.disabled || !activeSlotReveal) return;
+        button.disabled = true;
+        const current = getState();
+        const before = normalizeSaveSlotProgression(current.slotProgression);
+        const level = before.pendingReveals[0] ?? null;
+        if (level === null) {
+          activeSlotReveal = false;
+          modal.classList.add('hidden');
+          modal.setAttribute('aria-hidden', 'true');
+          button.disabled = false;
+          slotRevealPending = false;
+          return;
+        }
+        current.slotProgression = { ...before, pendingReveals: before.pendingReveals.slice(1) };
+        try {
+          await persist();
+          modal.classList.add('hidden');
+          modal.setAttribute('aria-hidden', 'true');
+          activeSlotReveal = false;
+          button.disabled = false;
+          slotRevealPending = false;
+          await showNextSaveSlotReveal();
+        } catch {
+          current.slotProgression = before;
+          button.disabled = false;
+          const description = $('#slot-level-up-description');
+          if (description) description.textContent = translate('Could not save this progression update. Tap to close to retry.');
+        }
+      });
+    }
+    const queue = normalizeSaveSlotProgression(getState()?.slotProgression).pendingReveals;
+    if (!queue.length) {
+      slotRevealPending = false;
+      return;
+    }
+    const level = queue[0];
+    const perks = getSaveSlotLevelPerks(level);
+    activeSlotReveal = true;
+    slotRevealPending = false;
+    $('#slot-level-up-value').textContent = translate('SAVE SLOT LEVEL {level}', { level });
+    $('#slot-level-up-description').textContent = translate('Your save slot reached level {level}. Its progress is stored independently from Save Rank.', { level });
+    $('#slot-level-up-perks').innerHTML = perks.length
+      ? perks.map(perk => '<article><strong>' + translate(perk.name) + '</strong><small>' + translate(perk.description) + '</small></article>').join('')
+      : '<small>' + translate('No new perk at this level. Keep earning EXP for the next milestone.') + '</small>';
+    $('#slot-level-up-queue').textContent = queue.length > 1
+      ? translate('{count} more level-ups queued', { count: queue.length - 1 })
+      : '';
+    modal.classList.remove('hidden');
+    modal.setAttribute('aria-hidden', 'false');
+    if (!getSettings()?.reducedMotion) {
+      const card = modal.querySelector('.rank-up-card');
+      card.classList.remove('rank-up-enter');
+      void card.offsetWidth;
+      card.classList.add('rank-up-enter');
+    }
+  }
+
+  function renderSaveSlotProgression() {
+    const state = getState();
+    const progression = normalizeSaveSlotProgression(state?.slotProgression);
+    state.slotProgression = progression;
+    const level = progression.level;
+    const threshold = saveSlotLevelThreshold(level);
+    const percent = Math.min(100, progression.exp / threshold * 100);
+    const setText = (selector, value) => { const element = $(selector); if (element) element.textContent = value; };
+    setText('#slot-level', translate('Level {level}', { level }));
+    const bar = $('#slot-level-progress-fill');
+    if (bar) bar.style.width = percent.toFixed(2) + '%';
+    setText('#slot-level-exp', translate('{current} / {target} EXP', { current: format(progression.exp), target: format(threshold) }));
+    setText('#slot-level-next', translate('{amount} EXP to Level {level}', { amount: format(Math.max(0, threshold - progression.exp)), level: level + 1 }));
+    setText('#slot-level-lifetime', format(progression.lifetimeExp));
+    const perkList = $('#slot-level-perks');
+    if (perkList) {
+      const unlocked = SLOT_PROGRESSION_PERKS.filter(perk => perk.level <= level);
+      const next = SLOT_PROGRESSION_PERKS.find(perk => perk.level > level);
+      perkList.innerHTML = unlocked.map(perk => '<article class="slot-perk-card"><strong>' + translate(perk.name) + '</strong><small>' + translate(perk.description) + '</small><span>' + translate('Unlocked at Level {level}', { level: perk.level }) + '</span></article>').join('') +
+        (next ? '<article class="slot-perk-card slot-perk-next"><strong>' + translate('Next: {name}', { name: translate(next.name) }) + '</strong><small>' + translate(next.description) + '</small><span>' + translate('Unlocks at Level {level}', { level: next.level }) + '</span></article>' : '');
+    }
+    void showNextSaveSlotReveal();
+  }
+
   function renderSaveRank() {
     const state = getState();
+    renderSaveSlotProgression();
     const rankState = state?.saveRank || { rank: 1, exp: 0, lifetimeExp: 0 };
     const rank = Math.max(1, Number(rankState.rank) || 1);
     const threshold = saveRankThreshold(rank);
@@ -145,5 +256,5 @@ export function createSaveRankController({
     }
   }
 
-  return { renderSaveRank, showNextSaveRankReveal };
+  return { renderSaveRank, showNextSaveRankReveal, renderSaveSlotProgression, showNextSaveSlotReveal };
 }

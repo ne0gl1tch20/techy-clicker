@@ -180,12 +180,17 @@ export async function resetDatabase() {
   const [slotIds, storedActiveSlotId] = await Promise.all([slots.getAllKeys(), metadata.get('activeSlotId')]);
   const activeSlotId = resolveActiveSaveSlotId(storedActiveSlotId, slotIds);
   if (activeSlotId !== storedActiveSlotId) await metadata.put(activeSlotId, 'activeSlotId');
-  const current = await slots.get(activeSlotId) || await legacyState.get('current');
+  const slotSave = await slots.get(activeSlotId);
+  const legacySave = await legacyState.get('current');
+  const current = slotSave || legacySave;
   if (current && !isSupportedSavePayloadVersion(current)) {
     transaction.abort();
     try { await transaction.done; } catch {}
     throw new Error('This save was created by a newer or unsupported version. Update the app before resetting it to protect your progress.');
   }
+  const legacySupported = legacySave && isSupportedSavePayloadVersion(legacySave);
+  const legacyIsDistinct = Boolean(slotSave && legacySupported
+    && saveContentChecksum(legacySave) !== saveContentChecksum(slotSave));
   const nextRevision = current ? nextSaveRevision(current.saveRevision) : 0;
   if (current) {
     const snapshot = normalizeSaveData(current);
@@ -196,8 +201,18 @@ export async function resetDatabase() {
       save: snapshot,
       checksum: checksumSaveData(snapshot)
     });
-    await trimResetBackups(backups, activeSlotId);
   }
+  if (legacyIsDistinct) {
+    const legacySnapshot = normalizeSaveData(legacySave);
+    await backups.add({
+      slotId: activeSlotId,
+      reason: 'before-reset-legacy',
+      createdAt: Date.now(),
+      save: legacySnapshot,
+      checksum: checksumSaveData(legacySnapshot)
+    });
+  }
+  if (current || legacyIsDistinct) await trimResetBackups(backups, activeSlotId);
   await slots.put({
     ...structuredClone(DEFAULT_SAVE),
     slotName: current?.slotName || (activeSlotId === 'slot-1' ? 'Slot 1' : activeSlotId),
@@ -205,7 +220,7 @@ export async function resetDatabase() {
     createdAt: current?.createdAt || Date.now()
   }, activeSlotId);
   await events.clear();
-  await legacyState.clear();
+  if (legacySupported) await legacyState.delete('current');
   await transaction.done;
   } catch (error) {
     try { transaction.abort(); } catch {}

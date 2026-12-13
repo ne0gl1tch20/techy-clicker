@@ -76,7 +76,9 @@ test('resetting a slot atomically backs up and resets the active slot while clea
   assert.ok(reset.includes("await slots.get(activeSlotId)"));
   assert.ok(reset.includes("await backups.add({"));
   assert.ok(reset.includes("reason: 'before-reset'"));
-  assert.ok(reset.includes("save: structuredClone(current)"));
+  assert.ok(reset.includes('const snapshot = normalizeSaveData(current)'));
+  assert.ok(reset.includes('save: snapshot'));
+  assert.ok(reset.includes('checksum: checksumSaveData(snapshot)'));
   assert.ok(reset.includes("await slots.put({"));
   assert.ok(reset.includes("await events.clear()"));
   assert.ok(reset.includes("await legacyState.clear()"));

@@ -242,7 +242,7 @@ test('settings controls are delegated to the dedicated settings interactions mod
   assert.match(main, /setupSettingsInteractions\(/);
   assert.match(settingsInteractions, /languageSelect\.addEventListener\('change'/);
   assert.match(settingsInteractions, /data-reduced-motion|reduced-motion/);
-  assert.match(settingsInteractions, /delete-game-resources/);
+  assert.match(settingsInteractions, /setupResourceStorage\?\.\(\)/);
   assert.match(settingsInteractions, /getPixi\(\)\?\.ticker/);
 });
 

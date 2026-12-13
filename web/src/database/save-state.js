@@ -1,7 +1,7 @@
 // Active-slot save loading, migration persistence and reset backups.
 import { db } from './connection.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
-import { CURRENT_SAVE_VERSION, normalizeSaveData, isValidLiveSaveState, checksumSaveData } from './save-normalization.js';
+import { CURRENT_SAVE_VERSION, normalizeSaveData, isValidLiveSaveState, isSupportedSavePayloadVersion, checksumSaveData } from './save-normalization.js';
 
 const MAX_BACKUPS_PER_SLOT = 20;
 
@@ -34,6 +34,11 @@ export async function loadSaveSession() {
   const slotSave = await slots.get(activeSlotId);
   const legacySave = await legacyState.get('current');
   const saved = slotSave || legacySave;
+  if (saved && !isSupportedSavePayloadVersion(saved)) {
+    transaction.abort();
+    try { await transaction.done; } catch {}
+    throw new Error('This save was created by a newer or unsupported version of Techy Clicker. Update the app before opening it to protect your progress.');
+  }
   const merged = normalizeSaveData(saved);
   // Slot identity is metadata, not gameplay state. Keep it through migrations.
   if (saved?.slotName) merged.slotName = String(saved.slotName).slice(0, 32);

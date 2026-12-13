@@ -14,6 +14,7 @@ import { setupSettingsInteractions } from './interactions/settings.js';
 import { setupNotificationPreferencesInteractions } from './interactions/notification-settings.js';
 import { bindShellInteractions } from './interactions/shell.js';
 import { startGameLoop } from './core/game-loop.js';
+import { bindTapInteraction } from './interactions/tap.js';
 import { createProfileInteractions } from './interactions/profile.js';
 import { createShopRenderers } from './ui/shop-renderers.js';
 import { renderPersonPortrait } from './ui/team-portraits.js';
@@ -1331,14 +1332,7 @@ async function boot() {
     runDevCommand, devLogs, renderDeveloperLogs, claimDailyReward
   });
 
-  const tapButton = $('#tap-button');
-  if (tapButton) {
-    tapButton.addEventListener('pointerdown', () => tapButton.classList.add('is-pressing'), { passive: true });
-    for (const eventName of ['pointerup', 'pointercancel', 'pointerleave']) {
-      tapButton.addEventListener(eventName, () => tapButton.classList.remove('is-pressing'), { passive: true });
-    }
-    tapButton.addEventListener('click', doTap);
-  }
+  bindTapInteraction({ $, doTap });
 
   startGameLoop({
     state, tick, getSeasonalProductionMultiplier, document, window, $,

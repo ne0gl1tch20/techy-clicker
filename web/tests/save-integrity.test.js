@@ -659,7 +659,7 @@ test('backup import checks size before invoking JSON.parse', () => {
 });
 
 test('save file size is checked before persisting live progress or reading file contents', () => {
-  const handler = managerSource.slice(managerSource.indexOf("$('#save-slot-import-file')"), managerSource.indexOf("$('#save-backup-import-file')"));
+  const handler = slotFileHandler;
   const sizeCheck = handler.indexOf('file.size > MAX_SAVE_IMPORT_BYTES');
   assert.ok(sizeCheck >= 0);
   assert.ok(sizeCheck < handler.indexOf('persistRequired()'));
@@ -687,8 +687,8 @@ test('Base64 raw-size validation happens before whitespace removal and pattern m
 });
 
 test('save and backup import handlers clear file inputs after failed size checks', () => {
-  const slotHandler = managerSource.slice(managerSource.indexOf("$('#save-slot-import-file')"), managerSource.indexOf("$('#save-backup-import-file')"));
-  const backupHandler = managerSource.slice(managerSource.indexOf("$('#save-backup-import-file')"), managerSource.indexOf('setupMusicManager'));
+  const slotHandler = slotFileHandler;
+  const backupHandler = backupFileHandler;
   assert.ok(slotHandler.includes('finally{event.target.value=\'\';}'));
   assert.ok(backupHandler.includes("event.target.value = ''"));
 });

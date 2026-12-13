@@ -757,5 +757,14 @@
   "Sort data tiles using the active rule.": "Ayusin ang mga data tile ayon sa kasalukuyang tuntunin.",
   "Classify each tile correctly. Accuracy matters more than speed.": "Iuri nang tama ang bawat tile. Mas mahalaga ang katumpakan kaysa bilis.",
   "Collect every energy core and reach the exit.": "Kunin ang lahat ng energy core at makarating sa labasan.",
-  "Plan a route. You have a limited number of moves.": "Planuhin ang ruta. Limitado ang bilang ng iyong mga galaw."
+  "Plan a route. You have a limited number of moves.": "Planuhin ang ruta. Limitado ang bilang ng iyong mga galaw.",
+  "MEDALS": "Mga Medalya",
+  "NEXT STAGE": "Susunod na Stage",
+  "STAGE CLEARED": "Natapos ang Stage",
+  "TRY AGAIN": "Subukan muli",
+  "NO MEDAL": "Walang Medalya",
+  "REPLAY STAGE": "Ulitin ang Stage",
+  "GOLD MEDAL": "Gintong Medalya",
+  "SILVER MEDAL": "Pilak na Medalya",
+  "BRONZE MEDAL": "Bronse na Medalya"
 }

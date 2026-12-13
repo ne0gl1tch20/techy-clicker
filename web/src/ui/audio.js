@@ -148,7 +148,7 @@ export function createUISoundscape() {
       const target = event.target?.closest?.('button, a, [role="button"], summary, [data-sfx]');
       if (!target || target.disabled || target.getAttribute('aria-disabled') === 'true') return;
       // The main tap action already plays its dedicated sound in doTap().
-      if (target.id === 'tap-button') return;
+      if (target.id === 'tap-button' || target.id === 'sound-test-play') return;
       let kind = target.dataset.sfx || 'ui';
       // Wish purchase and reveal controls are sounded by the animation state machine,
       // avoiding a generic button chirp layered over the dedicated Wish score.

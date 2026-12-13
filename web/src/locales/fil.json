@@ -795,5 +795,10 @@
   "Read game updates, event letters and reward deliveries, then claim attached rewards": "Basahin ang mga update sa laro, liham ng event at mga reward sa Mail, pagkatapos ay kunin ang mga kalakip na reward.",
   "Choose an image up to 512 KB. Your picture is stored on this device.": "Pumili ng larawang hanggang 10 MB. Nakaimbak ang larawan mo sa device na ito.",
   "GitHub Releases": "GitHub Releases",
-  "View published versions and download builds ↗": "View published versions and download builds ↗"
+  "View published versions and download builds ↗": "View published versions and download builds ↗",
+  "SOUND TEST": "SOUND TEST",
+  "Browse the hexadecimal sound bank. Codes 00–09 replay built-in effects; 0A–FF generate tones with the Web Audio API.": "Browse the hexadecimal sound bank. Codes 00–09 replay built-in effects; 0A–FF generate tones with the Web Audio API.",
+  "Previous sound": "Previous sound",
+  "Next sound": "Next sound",
+  "Play selected sound": "Play selected sound"
 }

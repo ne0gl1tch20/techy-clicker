@@ -3027,3 +3027,158 @@ test('legacy source preservation keeps the selected slot revision migration-safe
   assert.equal((await database.get('slots', 'slot-1')).saveRevision, 7);
   assert.deepEqual(await database.get('state', 'current'), legacy);
 });
+
+
+test('resetDatabase backs up distinct legacy progress beside the active slot', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 100 }), 'slot-1');
+  const legacy = baseSave({ points: 200 });
+  await database.put('state', legacy, 'current');
+  await saveState.resetDatabase();
+  const backups = await slots.listSaveBackups('slot-1');
+  assert.equal(backups.length, 2);
+  assert.equal(backups.find(item => item.reason === 'before-reset').save.points, 100);
+  assert.equal(backups.find(item => item.reason === 'before-reset-legacy').save.points, 200);
+  assert.equal(await database.get('state', 'current'), undefined);
+});
+
+test('resetDatabase backs up distinct legacy generator progress separately', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ generatorCounts: [1, 0] }), 'slot-1');
+  await database.put('state', baseSave({ generatorCounts: [0, 5] }), 'current');
+  await saveState.resetDatabase();
+  const backups = await slots.listSaveBackups('slot-1');
+  assert.equal(backups.length, 2);
+  assert.deepEqual(backups.find(item => item.reason === 'before-reset-legacy').save.generatorCounts.slice(0, 2), [0, 5]);
+});
+
+test('resetDatabase backs up distinct legacy achievement progress separately', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ achievements: ['first-tap'] }), 'slot-1');
+  await database.put('state', baseSave({ achievements: ['first-generator'] }), 'current');
+  await saveState.resetDatabase();
+  const backups = await slots.listSaveBackups('slot-1');
+  assert.equal(backups.length, 2);
+  assert.deepEqual(backups.find(item => item.reason === 'before-reset-legacy').save.achievements, ['first-generator']);
+});
+
+test('resetDatabase creates only one backup when legacy progress duplicates the active slot', async () => {
+  const database = await fresh();
+  const slot = baseSave({ points: 100, saveRevision: 4 });
+  const legacy = { ...baseSave({ points: 100, saveRevision: 99 }), slotName: 'Old Name', createdAt: 1, lastSeen: 2 };
+  await database.put('slots', slot, 'slot-1');
+  await database.put('state', legacy, 'current');
+  await saveState.resetDatabase();
+  const backups = await slots.listSaveBackups('slot-1');
+  assert.equal(backups.length, 1);
+  assert.equal(backups[0].reason, 'before-reset');
+});
+
+test('resetDatabase compares legacy and active progress without metadata-only differences', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 100, saveRevision: 1 }), 'slot-1');
+  await database.put('state', { ...baseSave({ points: 100, saveRevision: 50 }), slotName: 'Legacy', createdAt: 1 }, 'current');
+  await saveState.resetDatabase();
+  assert.equal(await database.count('backups'), 1);
+});
+
+test('resetDatabase preserves a future legacy save while resetting a supported active slot', async () => {
+  const database = await fresh();
+  const futureLegacy = baseSave({ version: 999, points: 8888 });
+  await database.put('slots', baseSave({ points: 100 }), 'slot-1');
+  await database.put('state', futureLegacy, 'current');
+  await saveState.resetDatabase();
+  assert.equal((await getSlot()).points, DEFAULT_SAVE.points);
+  assert.deepEqual(await database.get('state', 'current'), futureLegacy);
+  assert.equal(await database.count('backups'), 1);
+});
+
+test('resetDatabase refuses a future legacy save when no supported slot exists', async () => {
+  const database = await fresh();
+  await database.delete('slots', 'slot-1');
+  const futureLegacy = baseSave({ version: 999, points: 8888 });
+  await database.put('state', futureLegacy, 'current');
+  await assert.rejects(() => saveState.resetDatabase(), /newer or unsupported version/);
+  assert.deepEqual(await database.get('state', 'current'), futureLegacy);
+  assert.equal(await database.get('slots', 'slot-1'), undefined);
+});
+
+test('resetDatabase backs up legacy-only progress before clearing its source', async () => {
+  const database = await fresh();
+  await database.delete('slots', 'slot-1');
+  const legacy = baseSave({ version: 9, points: 321 });
+  await database.put('state', legacy, 'current');
+  await saveState.resetDatabase();
+  assert.equal((await database.get('backups', 1)).save.points, 321);
+  assert.equal(await database.get('state', 'current'), undefined);
+  assert.equal((await database.get('slots', 'slot-1')).points, DEFAULT_SAVE.points);
+});
+
+test('resetDatabase preserves legacy-only backup checksums', async () => {
+  const database = await fresh();
+  await database.delete('slots', 'slot-1');
+  const legacy = baseSave({ version: 9, points: 321 });
+  await database.put('state', legacy, 'current');
+  await saveState.resetDatabase();
+  const backup = (await slots.listSaveBackups('slot-1'))[0];
+  assert.equal(backup.checksum, checksumSaveData(backup.save));
+});
+
+test('resetDatabase retains distinct legacy backup reasons and payloads', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 10 }), 'slot-1');
+  await database.put('state', baseSave({ points: 20 }), 'current');
+  await saveState.resetDatabase();
+  const backups = await slots.listSaveBackups('slot-1');
+  assert.deepEqual(new Set(backups.map(item => item.reason)), new Set(['before-reset', 'before-reset-legacy']));
+});
+
+test('resetDatabase keeps the active slot pointer stable while preserving a legacy backup', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 10 }), 'slot-1');
+  await database.put('state', baseSave({ points: 20 }), 'current');
+  await saveState.resetDatabase();
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-1');
+  assert.equal((await getSlot()).points, DEFAULT_SAVE.points);
+  assert.equal(await database.count('backups'), 2);
+});
+
+test('resetDatabase increments the active revision once when it backs up distinct legacy data', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 10, saveRevision: 4 }), 'slot-1');
+  await database.put('state', baseSave({ points: 20 }), 'current');
+  await saveState.resetDatabase();
+  assert.equal((await getSlot()).saveRevision, 5);
+});
+
+test('resetDatabase trims both new backups under the normal per-slot retention limit', async () => {
+  const database = await fresh();
+  for (let i = 0; i < 19; i++) await addBackup('slot-1', baseSave({ points: i }), i + 1);
+  await database.put('slots', baseSave({ points: 100 }), 'slot-1');
+  await database.put('state', baseSave({ points: 200 }), 'current');
+  await saveState.resetDatabase();
+  const backups = await slots.listSaveBackups('slot-1');
+  assert.equal(backups.length, 20);
+  assert.ok(backups.some(item => item.reason === 'before-reset'));
+  assert.ok(backups.some(item => item.reason === 'before-reset-legacy'));
+});
+
+test('resetDatabase does not clear future legacy data when the active slot is valid', async () => {
+  const database = await fresh();
+  const futureLegacy = baseSave({ version: 999, points: 3333 });
+  await database.put('slots', baseSave({ points: 44 }), 'slot-1');
+  await database.put('state', futureLegacy, 'current');
+  await saveState.resetDatabase();
+  assert.deepEqual(await database.get('state', 'current'), futureLegacy);
+});
+
+test('resetDatabase keeps distinct legacy data recoverable even when current slot metadata differs', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 55, slotName: 'Main' }), 'slot-1');
+  const legacy = baseSave({ points: 66, slotName: 'Old' });
+  await database.put('state', legacy, 'current');
+  await saveState.resetDatabase();
+  const legacyBackup = (await slots.listSaveBackups('slot-1')).find(item => item.reason === 'before-reset-legacy');
+  assert.equal(legacyBackup.save.points, 66);
+  assert.equal(legacyBackup.save.slotName, 'Old');
+});

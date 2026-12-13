@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const developerTools = await readFile(new URL('../src/core/developer-tools.js', import.meta.url), 'utf8');
+const developerConsole = await readFile(new URL('../src/core/developer-console.js', import.meta.url), 'utf8');
 const uiLab = await readFile(new URL('../src/core/ui-test-lab.js', import.meta.url), 'utf8');
 const fileExplorer = await readFile(new URL('../src/core/dev-file-explorer.js', import.meta.url), 'utf8');
 const animationLab = await readFile(new URL('../src/core/animation-lab.js', import.meta.url), 'utf8');
@@ -31,8 +32,8 @@ test('first-launch UI preview opens as an isolated scrollable popup', () => {
 });
 
 test('developer Files opens the custom in-app explorer and HTML editor', () => {
-  assert.match(main, /createDevFileSystem/);
-  assert.match(main, /createDevFileExplorer/);
+  assert.match(developerConsole, /createDevFileSystem/);
+  assert.match(developerConsole, /createDevFileExplorer/);
   assert.match(main, /openDevFileExplorer/);
   assert.match(fileExplorer, /Preferences/);
   assert.match(fileExplorer, /Profiles/);

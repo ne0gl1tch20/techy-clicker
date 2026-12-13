@@ -58,7 +58,6 @@ import { CHARACTERS, WISH_COST, WISH_TEN_COST, WISH_RATES, FIVE_STAR_PITY, FOUR_
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
 import { createAnimationLab } from './core/animation-lab.js';
 import { createUiTestLab } from './core/ui-test-lab.js';
-import { createDevFileExplorer, createDevFileSystem } from './core/dev-file-explorer.js';
 
 import CHANGELOG from './content/CHANGELOG.md?raw';
 import '@fontsource-variable/inter';
@@ -243,8 +242,7 @@ function renderChangelog() {
   target.dataset.rendered = 'true';
 }
 function setPage(next, options = {}) { return navigationController.setPage(next, options); }
-function setupAndroidBackNavigation() { return navi  push('info', 'Developer diagnostics started');
-}
+function setupAndroidBackNavigation() { return navigationController.setupAndroidBackNavigation(); }
 
 function dailyInfo() {
   const today=dailyDateKey(), last=state.lastDailyDay||(state.lastDailyClaim?dailyDateKey(state.lastDailyClaim):'');
@@ -281,8 +279,8 @@ const developerTools = createDeveloperTools({
 });
 const runDevCommand = raw => developerTools.runDevCommand(raw);
 const renderSaveEditor = () => developerTools.renderSaveEditor();
-const applySavefixde.textContent = String(value ?? 'Unavailable');
-}
+const applySaveEditor = () => developerTools.applySaveEditor();
+
 const webPlaySync = createWebPlaySync({
   $, Capacitor, BundleUpdater, BUILD_INFO, isDev: import.meta.env.DEV,
   baseUrl: import.meta.env.BASE_URL, getEventConfig, setDeveloperValue,

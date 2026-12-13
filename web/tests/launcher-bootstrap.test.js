@@ -11,6 +11,7 @@ const shellInteractions = await readFile(new URL('../src/interactions/shell.js',
 const settingsInteractions = await readFile(new URL('../src/interactions/settings.js', import.meta.url), 'utf8');
 const profileInteractions = await readFile(new URL('../src/interactions/profile.js', import.meta.url), 'utf8');
 const launcher = await readFile(new URL('../src/core/launcher.js', import.meta.url), 'utf8');
+const fileExplorer = await readFile(new URL('../src/core/dev-file-explorer.js', import.meta.url), 'utf8');
 const bootstrap = await readFile(new URL('../bootstrap/bootstrap.js', import.meta.url), 'utf8');
 
 test('first-launch bootstrap is bundled before the game interface', () => {
@@ -188,22 +189,17 @@ test('profile pictures are stored separately from localStorage and selection aut
   assert.match(profileInteractions, /profilePicture: dataUrl/);
 });
 
-test('developer Files section connects shared storage and exports save slots and profile pictures', async () => {
+test('developer Files button opens private app storage explorer instead of Android file sharing', async () => {
   const native = await readFile(new URL('../native/android/SharedAudioPlugin.java', import.meta.url), 'utf8');
   assert.match(html, /id="dev-files-section"/);
   assert.match(html, /id="dev-files-open"/);
-  assert.match(html, /id="dev-files-export"/);
-  assert.match(main, /SharedAudio\.openStorageFolderPicker\(\)/);
-  assert.match(main, /SharedAudio\.writeSharedFile/);
-  assert.match(native, /Intent\.ACTION_OPEN_DOCUMENT_TREE/);
-  assert.match(native, /takePersistableUriPermission/);
-  assert.match(native, /getUserFilesFolder\(PluginCall call\)/);
-  assert.match(native, /writeUserFile\(PluginCall call\)/);
-  assert.match(native, /RELATIVE_PATH/);
-  assert.match(native, /writeSharedFile\(PluginCall call\)/);
-  assert.match(native, /MediaStore\.Downloads\.EXTERNAL_CONTENT_URI/);
-  assert.match(native, /RELATIVE_PATH/);
-  assert.match(native, /DocumentsContract\.createDocument/);
+  assert.doesNotMatch(html, /id="dev-files-export"/);
+  assert.match(main, /createDevFileExplorer/);
+  assert.match(fileExplorer, /Preferences\/settings\.json/);
+  assert.match(fileExplorer, /Saves\//);
+  assert.match(fileExplorer, /Backups\//);
+  assert.match(fileExplorer, /account identity and setup state are protected/);
+  assert.doesNotMatch(native, /writeSharedFile\(PluginCall call\)/);
 });
 
 test('delegated gameplay actions install exactly one document click listener', () => {

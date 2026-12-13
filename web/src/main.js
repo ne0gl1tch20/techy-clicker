@@ -801,6 +801,23 @@ function setStartupStatus(message) {
   if (node) node.textContent = message;
 }
 function hideStartupCover() { $('#startup-cover')?.classList.add('is-hidden'); }
+function showStartupFailure(error) {
+  const message = error?.message || String(error || 'Unknown startup error');
+  const cover = $('#startup-cover');
+  cover?.classList.remove('is-hidden');
+  cover?.classList.add('has-error');
+  $('#startup-spinner')?.classList.add('hidden');
+  setStartupStatus('Could not load local game engine');
+  const detail = $('#startup-error-detail');
+  if (detail) {
+    detail.textContent = message;
+    detail.classList.remove('hidden');
+  }
+  $('#startup-retry')?.classList.remove('hidden');
+  emitLauncherLog('ERROR', 'Local game engine startup failed: ' + message);
+  console.error('Local game engine startup failed.', error);
+  $('#startup-retry')?.addEventListener('click', () => location.reload(), { once: true });
+}
 function withStartupTimeout(promise, milliseconds, message) {
   let timer;
   return Promise.race([
@@ -1546,4 +1563,4 @@ async function boot() {
     emitLauncherLog('WARN', 'Native update service unavailable: ' + (error.message || String(error)));
   });
 }
-boot().catch(error=>{console.error(error);hideStartupCover();toast('Could not start local game engine');});
+boot().catch(showStartupFailure);

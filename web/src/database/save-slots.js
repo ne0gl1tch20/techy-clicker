@@ -1,5 +1,6 @@
 // Save-slot CRUD and slot metadata. Save payload validation is delegated to save-normalization.js.
 import { db } from './connection.js';
+import { isValidSaveSlotId, resolveActiveSaveSlotId } from './save-slot-identity.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
 import { normalizeSaveData, isValidSavePayload, isSupportedSavePayloadVersion, checksumSaveData, hasValidSaveChecksum, normalizeSaveRevision, nextSaveRevision } from './save-normalization.js';
 
@@ -86,7 +87,7 @@ export async function listSaveSlots({ createDefault = true } = {}) {
     metadata.get('activeSlotId')
   ]);
   await transaction.done;
-  const activeSlotId = storedActiveSlotId || 'slot-1';
+  const activeSlotId = resolveActiveSaveSlotId(storedActiveSlotId, keys);
   const slots = keys.map((id, index) => {
     const save = saves[index];
     return {
@@ -214,7 +215,8 @@ export async function deleteSaveSlot(id) {
   const metadata = transaction.objectStore('appMeta');
   const backups = transaction.objectStore('backups');
   const keys = await slots.getAllKeys();
-  const active = await metadata.get('activeSlotId') || 'slot-1';
+  const storedActiveSlotId = await metadata.get('activeSlotId');
+  const active = resolveActiveSaveSlotId(storedActiveSlotId, keys);
   if (!keys.includes(id)) {
     transaction.abort();
     try { await transaction.done; } catch {}
@@ -502,6 +504,12 @@ export async function pruneSaveBackups({ slotId = null, keep = MAX_BACKUPS_PER_S
 }
 export async function getActiveSaveSlotId() {
   const database = await db();
-  return await database.get('appMeta', 'activeSlotId') || 'slot-1';
+  const transaction = database.transaction(['slots', 'appMeta'], 'readonly');
+  const [slotIds, storedActiveSlotId] = await Promise.all([
+    transaction.objectStore('slots').getAllKeys(),
+    transaction.objectStore('appMeta').get('activeSlotId')
+  ]);
+  await transaction.done;
+  return resolveActiveSaveSlotId(storedActiveSlotId, slotIds);
 }
 

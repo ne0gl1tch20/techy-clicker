@@ -1270,7 +1270,7 @@ async function boot() {
   setupUISoundscape();
   bindGameplayInteractions({
   document, window, $, getState: () => state, getMailFilter: () => activeMailFilter,
-  setMailFilter: value => { activeMailFilter = value; }, activeWishReveal,
+  setMailFilter: value => { activeMailFilter = value; }, getActiveWishReveal: () => activeWishReveal,
   claimNotificationRewards, claimAllNotificationRewards, awardSaveRankExp, render,
   renderNotificationCenter, renderAttentionIndicators, persist, animateGemsToWallet,
   toast, getNotifications, markNotificationRead, syncAndroidNotificationDelivery,

@@ -37,9 +37,9 @@ function openDevFileExplorer() {
     },
     onSettingsChanged: async () => {
       setSettings(await loadSettings());
-      setLanguage(settings.language || 'auto');
-      document.documentElement.classList.toggle('amoled-mode', !!settings.amoled);
-      document.documentElement.classList.toggle('reduced-motion', !!settings.reducedMotion);
+      setLanguage(getSettings().language || 'auto');
+      document.documentElement.classList.toggle('amoled-mode', !!getSettings().amoled);
+      document.documentElement.classList.toggle('reduced-motion', !!getSettings().reducedMotion);
       renderLive();
     }
   });

@@ -114,6 +114,11 @@ export async function resetDatabase() {
   const legacyState = transaction.objectStore('state');
   const activeSlotId = await metadata.get('activeSlotId') || 'slot-1';
   const current = await slots.get(activeSlotId) || await legacyState.get('current');
+  if (current && !isSupportedSavePayloadVersion(current)) {
+    transaction.abort();
+    try { await transaction.done; } catch {}
+    throw new Error('This save was created by a newer or unsupported version. Update the app before resetting it to protect your progress.');
+  }
   if (current) {
     const snapshot = normalizeSaveData(current);
     await backups.add({

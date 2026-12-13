@@ -288,6 +288,7 @@ export async function importSaveSlot(id, json) {
     try { await tx.done; } catch {}
     throw new Error('The selected slot contains a newer or unsupported save. Update the app before replacing it.');
   }
+  const nextRevision = current ? nextSaveRevision(current.saveRevision) : 0;
   if (current) {
     const snapshot = normalizeSaveData(current);
     await backups.add({ slotId: id, reason: 'before-import', createdAt: Date.now(), save: snapshot, checksum: checksumSaveData(snapshot) });
@@ -296,7 +297,7 @@ export async function importSaveSlot(id, json) {
     ...structuredClone(DEFAULT_SAVE),
     ...save,
     slotName: current?.slotName || normalizeSlotName(save.slotName, 'Imported Slot'),
-    saveRevision: current ? nextSaveRevision(current.saveRevision) : 0,
+    saveRevision: nextRevision,
     createdAt: Number.isFinite(Number(current?.createdAt)) && Number(current.createdAt) > 0 ? Number(current.createdAt) : Date.now()
   }, id);
   await trimSlotBackups(backups, id);
@@ -323,6 +324,7 @@ export async function restoreSaveBackup(slotId, backupId) {
     try { await tx.done; } catch {}
     throw new Error('The selected slot contains a newer or unsupported save. Update the app before restoring over it.');
   }
+  const nextRevision = current ? nextSaveRevision(current.saveRevision) : 0;
   if (current) {
     const snapshot = normalizeSaveData(current);
     await backups.add({ slotId, reason: 'before-restore', createdAt: Date.now(), save: snapshot, checksum: checksumSaveData(snapshot) });
@@ -331,7 +333,7 @@ export async function restoreSaveBackup(slotId, backupId) {
     ...structuredClone(DEFAULT_SAVE),
     ...normalizeSaveData(backup.save),
     slotName: current?.slotName || normalizeSlotName(backup.save.slotName, 'Restored Slot'),
-    saveRevision: current ? nextSaveRevision(current.saveRevision) : 0,
+    saveRevision: nextRevision,
     createdAt: Number.isFinite(Number(current?.createdAt)) && Number(current.createdAt) > 0 ? Number(current.createdAt) : Number.isFinite(Number(backup.save.createdAt)) && Number(backup.save.createdAt) > 0 ? Number(backup.save.createdAt) : Date.now()
   }, slotId);
   await trimSlotBackups(backups, slotId);

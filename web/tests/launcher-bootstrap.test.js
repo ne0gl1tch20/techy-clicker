@@ -154,12 +154,11 @@ test('main entrypoint imports registerPlugin before registering BundleUpdater', 
 });
 
 test('first-launch profile setup is not blocked by native service-worker or cache cleanup', () => {
-  const boot = main.slice(main.indexOf('async function boot()'), main.indexOf('\\nboot().catch'));
+  const boot = main.slice(main.indexOf('async function boot()'), main.indexOf('boot().catch'));
   assert.ok(boot.indexOf('await runFirstLaunchSetup()') >= 0);
-  assert.doesNotMatch(main, /clearStaleNativeServiceWorkers|navigator\\.serviceWorker\\.getRegistrations|caches\\.keys\\(\\)/);
+  assert.doesNotMatch(main, /clearStaleNativeServiceWorkers|navigator\.serviceWorker|getRegistrations|caches\.keys/);
   assert.doesNotMatch(boot, /await .*serviceWorker|await .*caches/);
 });
-
 test('native profile restore has a timeout so first-time setup cannot hang', () => {
   assert.match(launcher, /Promise\.race\(\[/);
   assert.match(launcher, /setTimeout\(\(\) => resolve\(null\), 1500\)/);

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_SAVE, CORE_UPGRADES, ACHIEVEMENTS } from '../src/data/game-data.js';
+import { DEFAULT_SAVE, CORE_UPGRADES, ACHIEVEMENTS, CHARACTER_DATABASE } from '../src/data/game-data.js';
 import { buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, click, generatorCost, prestige, recalculateRate, getProductionBreakdown, tick, applyOfflineProgress, evaluateAchievements, claimAchievementReward, getAchievementProgress } from '../src/core/economy.js';
 import { GEM_SHOP_ITEMS } from '../src/data/game-data.js';
-import { CHARACTERS, performWishes, claimStarterCharacter, upgradeCharacter, normalizeCollection, WISH_COST, WISH_TEN_COST } from '../src/core/wishes.js';
+import { CHARACTERS, performWishes, claimStarterCharacter, upgradeCharacter, normalizeCollection, WISH_COST, WISH_TEN_COST, WISH_RATES } from '../src/core/wishes.js';
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp, normalizeSaveRank } from '../src/core/progression.js';
 const fresh = () => structuredClone(DEFAULT_SAVE);
 
@@ -169,6 +169,13 @@ test('taps and active play award small capped Save Rank EXP increments', () => {
   assert.equal(state.saveRank.dailyAwards.totals.activeTime, 1);
 });
 
+
+test('Wishes use the shared Team character database and keep high-rarity characters rare', () => {
+ assert.equal(CHARACTERS, CHARACTER_DATABASE);
+ assert.deepEqual(WISH_RATES, { 5: 0.01, 4: 0.09, 3: 0.90 });
+ assert.equal(CHARACTERS.filter(item => item.rarity === 5).length, 2);
+ assert.equal(CHARACTERS.every(item => item.id && item.perk && Number.isFinite(item.bonus)), true);
+});
 
 test('Wish x1 and x10 charge the exact Gem cost and return the requested count', () => {
  const one=fresh();one.gems=500;

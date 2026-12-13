@@ -161,7 +161,7 @@ export function createDevFileExplorer({ document = globalThis.document, fileSyst
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
   overlay.setAttribute('aria-label', 'Techy Clicker file explorer');
-  overlay.innerHTML = \`
+  overlay.innerHTML = `
     <section class="dev-file-explorer">
       <header class="dev-file-explorer-header">
         <div><span class="kicker">DEVELOPER STORAGE</span><h2>File Explorer</h2><p>Private app data · stored on this device</p></div>
@@ -181,7 +181,7 @@ export function createDevFileExplorer({ document = globalThis.document, fileSyst
         </section>
       </div>
       <footer class="dev-file-explorer-footer"><span>HTML EDITOR · LOCAL STORAGE ONLY</span><span data-explorer-count>0 FILES</span></footer>
-    </section>\`;
+    </section>`;
   const $ = selector => overlay.querySelector(selector);
   const folderNav = $('.dev-file-folders');
   const listNode = $('[data-explorer-list]');

@@ -356,7 +356,7 @@ function bindSlotActions(persist, reload) {
         reload();
       }
       else if (button.dataset.slotRename) { const name=prompt('New slot name:'); if(name!==null){await renameSaveSlot(id,name);await renderSaveSlots();} }
-      else if (button.dataset.slotDuplicate) { const name=prompt('Name for the copy:','Backup copy'); if(name!==null){await duplicateSaveSlot(id,name);await renderSaveSlots();} }
+      else if (button.dataset.slotDuplicate) { const name=prompt('Name for the copy:','Backup copy'); if(name!==null){if (id === await getActiveSaveSlotId()) await persistRequired(); await duplicateSaveSlot(id,name);await renderSaveSlots();} }
       else if (button.dataset.slotDelete) { if(confirm('Delete this save slot permanently?')){await deleteSaveSlot(id);await renderSaveSlots();} }
       else if (button.dataset.slotExport) { if (id === await getActiveSaveSlotId()) await persistRequired(); downloadText('techy-clicker-'+id+'.json',await exportSaveSlot(id)); }
       else if (button.dataset.slotImport) { const input=$('#save-slot-import-file'); input.dataset.targetSlot=id; input.click(); }

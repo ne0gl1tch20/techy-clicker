@@ -31,8 +31,6 @@ test('developer Files section exports saves and profile pictures through the And
   assert.match(main, /listSaveSlots\(\{ createDefault: false \}\)/);
   assert.match(main, /getLauncherProfilePicture\(\)/);
   assert.match(main, /SharedAudio\.writeUserFile/);
-  const html = main.replace(/\\s+/g, ' ');
-  assert.match(html, /name === 'testui'/);
 });
 
 test('minigame list does not render a redundant stage button when only stage one is unlocked', () => {

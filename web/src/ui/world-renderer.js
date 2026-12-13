@@ -1,5 +1,5 @@
 // World cards and theme selection are presentation-only; access rules live in core/worlds.js.
-export function createWorldRenderer({ $, getState, translate, worlds, normalizeWorldState, getWorldProductionMultiplier }) {
+export function createWorldRenderer({ $, document, getState, translate, worlds, normalizeWorldState, getWorldProductionMultiplier }) {
   function applyWorldTheme() {
     const activeWorldId = getState()?.worldState?.activeWorldId || 'home';
     document.documentElement.dataset.world = activeWorldId;

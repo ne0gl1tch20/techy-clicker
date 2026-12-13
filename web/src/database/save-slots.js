@@ -148,20 +148,39 @@ export async function deleteAllSaveSlots() {
 
 export async function exportSaveSlot(id) {
   const database = await db();
-  const save = await database.get('slots', id);
+  // Export the slot from one readonly snapshot so the JSON cannot mix fields
+  // from two autosave commits.
+  const tx = database.transaction('slots', 'readonly');
+  const save = await tx.objectStore('slots').get(id);
+  await tx.done;
   if (!save) throw new Error('Save slot not found.');
-  return JSON.stringify({ format: 'techy-clicker-save', schemaVersion: 1, exportedAt: new Date().toISOString(), save }, null, 2);
+  return JSON.stringify({
+    format: 'techy-clicker-save',
+    schemaVersion: 2,
+    exportedAt: new Date().toISOString(),
+    save: normalizeSaveData(save)
+  }, null, 2);
 }
 
 export async function importSaveSlot(id, json) {
-  const parsed = JSON.parse(json);
-  const save = parsed?.format === 'techy-clicker-save' ? parsed.save : parsed;
-  if (!save || typeof save !== 'object' || !Array.isArray(save.generatorCounts) || !Number.isFinite(Number(save.points))) {
+  let parsed;
+  try { parsed = JSON.parse(json); }
+  catch { throw new Error('This file is not valid JSON.'); }
+  const isEnvelope = parsed?.format === 'techy-clicker-save';
+  if (isEnvelope && (!Number.isInteger(parsed.schemaVersion) || parsed.schemaVersion < 1 || parsed.schemaVersion > 2)) {
+    throw new Error('This save was created by a newer or unsupported save format.');
+  }
+  const rawSave = isEnvelope ? parsed.save : parsed;
+  if (!rawSave || typeof rawSave !== 'object' || Array.isArray(rawSave)
+      || !Array.isArray(rawSave.generatorCounts)
+      || !Number.isFinite(Number(rawSave.points))
+      || rawSave.generatorCounts.some(value => !Number.isFinite(Number(value)) || Number(value) < 0)) {
     throw new Error('This file is not a valid Techy Clicker save.');
   }
+  const save = normalizeSaveData(rawSave);
   const database = await db();
-  // The backup and replacement are one commit. An interrupted import can
-  // never leave the old save backed up while the slot still contains partial data.
+  // Backup creation and replacement are one transaction. Any failed write
+  // aborts both operations, leaving the original slot untouched.
   const tx = database.transaction(['slots', 'backups'], 'readwrite');
   const slots = tx.objectStore('slots');
   const backups = tx.objectStore('backups');
@@ -176,6 +195,64 @@ export async function importSaveSlot(id, json) {
     createdAt: current?.createdAt || Date.now()
   }, id);
   await tx.done;
+}
+
+export async function restoreSaveBackup(slotId, backupId) {
+  const database = await db();
+  const tx = database.transaction(['slots', 'backups'], 'readwrite');
+  const slots = tx.objectStore('slots');
+  const backups = tx.objectStore('backups');
+  const backup = await backups.get(backupId);
+  if (!backup || backup.slotId !== slotId || !backup.save || typeof backup.save !== 'object'
+      || !Array.isArray(backup.save.generatorCounts) || !Number.isFinite(Number(backup.save.points))) {
+    tx.abort();
+    try { await tx.done; } catch {}
+    throw new Error('This backup is missing, damaged or belongs to another save slot.');
+  }
+  const current = await slots.get(slotId);
+  if (current) {
+    await backups.add({ slotId, reason: 'before-restore', createdAt: Date.now(), save: structuredClone(current) });
+  }
+  await slots.put({
+    ...structuredClone(DEFAULT_SAVE),
+    ...normalizeSaveData(backup.save),
+    slotName: current?.slotName || backup.save.slotName || 'Restored Slot',
+    createdAt: current?.createdAt || backup.save.createdAt || Date.now()
+  }, slotId);
+  await tx.done;
+}
+
+export async function listSaveBackups(slotId = null) {
+  const database = await db();
+  const tx = database.transaction('backups', 'readonly');
+  const backups = await tx.objectStore('backups').getAll();
+  await tx.done;
+  return backups.filter(item => !slotId || item.slotId === slotId).sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function pruneSaveBackups({ slotId = null, keep = 20 } = {}) {
+  const limit = Math.max(1, Math.min(100, Math.floor(Number(keep) || 20)));
+  const database = await db();
+  const tx = database.transaction('backups', 'readwrite');
+  const store = tx.objectStore('backups');
+  const all = await store.getAll();
+  const groups = new Map();
+  for (const item of all) {
+    if (slotId && item.slotId !== slotId) continue;
+    const group = groups.get(item.slotId) || [];
+    group.push(item);
+    groups.set(item.slotId, group);
+  }
+  let removed = 0;
+  for (const group of groups.values()) {
+    group.sort((a, b) => b.createdAt - a.createdAt);
+    for (const item of group.slice(limit)) {
+      await store.delete(item.id);
+      removed += 1;
+    }
+  }
+  await tx.done;
+  return removed;
 }
 export async function getActiveSaveSlotId() {
   const database = await db();

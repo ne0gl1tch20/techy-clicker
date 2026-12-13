@@ -51,6 +51,7 @@ test('runtime localization preserves original templates across language changes'
 test('new Arcade descriptions and hints are translated in every supported locale', async () => {
   const arcadeKeys = [
     'MEDALS','NEXT STAGE','STAGE CLEARED','TRY AGAIN','NO MEDAL','REPLAY STAGE','GOLD MEDAL','SILVER MEDAL','BRONZE MEDAL',
+    'Ten quick challenges. Play actively, chase a high score and earn Gems.','✦ Earn Gems by playing','Rewards use active playtime and score. Each completed run pays once, with a per-run cap.',
     'Rotate circuit tiles to connect the source to the target.',
     'Connect every tile in the power path before moves run out.',
     'Route each material to the matching production bin.',

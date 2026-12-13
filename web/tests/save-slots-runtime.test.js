@@ -53,7 +53,13 @@ const upgradedDatabase = await db();
 
 async function fresh() {
   await slots.deleteAllSaveSlots();
-  return db();
+  const database = await db();
+  // Each runtime test starts from a deterministic revision baseline. Dedicated
+  // tests below exercise the monotonic delete-all revision behavior separately.
+  const firstSlot = await database.get('slots', 'slot-1');
+  firstSlot.saveRevision = 0;
+  await database.put('slots', firstSlot, 'slot-1');
+  return database;
 }
 
 async function addBackup(slotId, save = baseSave(), createdAt = Date.now(), reason = 'runtime-test') {

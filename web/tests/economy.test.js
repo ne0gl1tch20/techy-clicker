@@ -174,7 +174,7 @@ test('Wishes use the shared Team character database and keep high-rarity charact
  assert.equal(CHARACTERS, CHARACTER_DATABASE);
  assert.deepEqual(WISH_RATES, { 5: 0.01, 4: 0.09, 3: 0.90 });
  assert.equal(CHARACTERS.length, 63);
- assert.equal(CHARACTERS.filter(item => !['tiko','mallow','vee'].includes(item.id)).length, 60);
+ assert.equal(CHARACTERS.filter(item => !['nova','echo','orbit'].includes(item.id)).length, 60);
  assert.equal(CHARACTERS.filter(item => item.rarity === 5).length, 11);
  assert.equal(CHARACTERS.some(item => item.name.toLowerCase() === 'nimmy'), false);
  assert.equal(CHARACTERS.every(item => item.id && item.perk && Number.isFinite(item.bonus)), true);
@@ -225,10 +225,10 @@ test('duplicate characters convert to rarity-based fragments and upgrades consum
 test('Starter Character Pack is one-time and only grants a valid starter selection', () => {
  const state=fresh();
  assert.equal(claimStarterCharacter(state,'astra').ok,false);
- assert.equal(claimStarterCharacter(state,'tiko').ok,true);
- assert.equal(state.collection.activeCharacterId,'tiko');
- assert.deepEqual(Object.keys(state.collection.characters).sort(),['mallow','tiko','vee']);
- assert.equal(claimStarterCharacter(state,'mallow').reason,'already-claimed');
+ assert.equal(claimStarterCharacter(state,'nova').ok,true);
+ assert.equal(state.collection.activeCharacterId,'nova');
+ assert.deepEqual(Object.keys(state.collection.characters).sort(),['echo','nova','orbit']);
+ assert.equal(claimStarterCharacter(state,'echo').reason,'already-claimed');
 });
 
 test('collection normalization rejects unknown characters and invalid active selections', () => {
@@ -243,9 +243,9 @@ test('Wish results persist in the save and Starter Pack choices are all four-sta
  const result=performWishes(state,1,{rng:()=>0.99});
  assert.equal(result.ok,true);
  assert.equal(normalizeCollection(state.collection).lastResults.length,1);
- assert.equal(CHARACTERS.find(item=>item.id==='tiko').rarity,3);
- assert.equal(CHARACTERS.find(item=>item.id==='mallow').rarity,3);
- assert.equal(CHARACTERS.find(item=>item.id==='vee').rarity,3);
+ assert.equal(CHARACTERS.find(item=>item.id==='nova').rarity,4);
+ assert.equal(CHARACTERS.find(item=>item.id==='echo').rarity,4);
+ assert.equal(CHARACTERS.find(item=>item.id==='orbit').rarity,4);
 });
 
 import { EMPLOYEES, getTeamCandidates, getTeamRoster, hireEmployee, upgradeEmployee, getTeamBonuses, normalizeTeamState } from '../src/core/team.js';

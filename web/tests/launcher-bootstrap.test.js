@@ -439,9 +439,9 @@ test('settings can inspect and remove only outdated OTA bundles while protecting
   assert.match(main, /setupResourceStorage/);
   assert.match(native, /public void getResourceStorage\(PluginCall call\)/);
   assert.match(native, /public void deletePastResources\(PluginCall call\)/);
-  assert.match(native, /entry\.getName\(\)\.equals\(active\)/);
-  assert.match(native, /entry\.getName\(\)\.equals\(previous\)/);
-  assert.match(native, /if \(version\.equals\(active\) \|\| version\.equals\(previous\)\) continue/);
+  assert.match(native, /name\.equals\(active\)/);
+  assert.match(native, /name\.equals\(previous\)/);
+  assert.match(native, /if \(versionBundle && \(name\.equals\(active\) \|\| name\.equals\(previous\)\)\) continue/);
   assert.match(native, /removableMegabytes/);
   assert.match(native, /deletedMegabytes/);
   assert.match(native, /directorySize\(entry\)/);

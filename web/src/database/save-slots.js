@@ -1,7 +1,7 @@
 // Save-slot CRUD and slot metadata. Save payload validation is delegated to save-normalization.js.
 import { db } from './connection.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
-import { normalizeSaveData } from './save-normalization.js';
+import { normalizeSaveData, isValidSavePayload } from './save-normalization.js';
 
 const MAX_SLOT_NAME_LENGTH = 32;
 const MAX_BACKUPS_PER_SLOT = 20;
@@ -17,13 +17,6 @@ function validateSlotId(id) {
 function normalizeSlotName(name, fallback = 'New Slot') {
   const normalized = String(name ?? '').trim().slice(0, MAX_SLOT_NAME_LENGTH);
   return normalized || String(fallback || 'New Slot').slice(0, MAX_SLOT_NAME_LENGTH);
-}
-
-function isValidSavePayload(save) {
-  return !!save && typeof save === 'object' && !Array.isArray(save)
-    && Array.isArray(save.generatorCounts)
-    && Number.isFinite(Number(save.points)) && Number(save.points) >= 0
-    && save.generatorCounts.every(value => Number.isFinite(Number(value)) && Number(value) >= 0);
 }
 
 function validateBackupId(backupId) {

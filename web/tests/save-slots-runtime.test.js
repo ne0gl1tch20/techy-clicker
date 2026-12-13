@@ -165,7 +165,7 @@ test('exportSaveSlot emits a normalized version-two envelope', async () => {
   assert.equal(envelope.format, 'techy-clicker-save');
   assert.equal(envelope.schemaVersion, 2);
   assert.equal(envelope.save.points, 1234);
-  assert.equal(envelope.save.version, 8);
+  assert.equal(envelope.save.version, 9);
 });
 
 test('importSaveSlot atomically backs up the old save and preserves slot identity', async () => {
@@ -750,4 +750,117 @@ test('createSaveBackup and autosave serialize without producing a torn snapshot'
   assert.equal(backups.length, 1);
   assert.ok([100, 200].includes(backups[0].save.points));
   assert.equal((await getSlot()).points, 200);
+});
+
+
+test('new slots begin with revision zero', async () => {
+  await fresh();
+  assert.equal((await getSlot()).saveRevision, 0);
+  const id = await slots.createSaveSlot('Second', 'slot-2');
+  assert.equal((await getSlot(id)).saveRevision, 0);
+});
+
+test('saveGame increments and returns the committed slot revision', async () => {
+  await fresh();
+  const first = await saveState.saveGame(baseSave({ points: 10, saveRevision: 0 }), 'slot-1');
+  const second = await saveState.saveGame(baseSave({ points: 20, saveRevision: first }), 'slot-1');
+  assert.equal(first, 1);
+  assert.equal(second, 2);
+  assert.equal((await getSlot()).saveRevision, 2);
+});
+
+test('saveGame rejects a stale same-slot snapshot instead of overwriting newer progress', async () => {
+  await fresh();
+  const stale = baseSave({ points: 10, saveRevision: 0 });
+  await saveState.saveGame(baseSave({ points: 20, saveRevision: 0 }), 'slot-1');
+  await assert.rejects(() => saveState.saveGame(stale, 'slot-1'), /changed in another tab/);
+  assert.equal((await getSlot()).points, 20);
+  assert.equal((await getSlot()).saveRevision, 1);
+});
+
+test('saveGame rejects a cross-tab revision conflict inside the write transaction', async () => {
+  const database = await fresh();
+  const loaded = await saveState.loadSave();
+  const otherTab = { ...loaded, points: 999, saveRevision: 1 };
+  await database.put('slots', otherTab, 'slot-1');
+  await assert.rejects(() => saveState.saveGame({ ...loaded, points: 111 }, 'slot-1'), /changed in another tab/);
+  assert.equal((await getSlot()).points, 999);
+});
+
+test('importSaveSlot advances the slot revision and ignores the external revision token', async () => {
+  await fresh();
+  await saveState.saveGame(baseSave({ points: 10, saveRevision: 0 }), 'slot-1');
+  await slots.importSaveSlot('slot-1', JSON.stringify(baseSave({ points: 55, saveRevision: 900 })));
+  const imported = await getSlot();
+  assert.equal(imported.points, 55);
+  assert.equal(imported.saveRevision, 2);
+});
+
+test('restoreSaveBackup advances the active slot revision', async () => {
+  await fresh();
+  await saveState.saveGame(baseSave({ points: 10, saveRevision: 0 }), 'slot-1');
+  const backupId = await addBackup('slot-1', baseSave({ points: 44 }), 10);
+  await slots.restoreSaveBackup('slot-1', backupId);
+  assert.equal((await getSlot()).points, 44);
+  assert.equal((await getSlot()).saveRevision, 2);
+});
+
+test('resetDatabase advances the active slot revision to invalidate older tabs', async () => {
+  await fresh();
+  await saveState.saveGame(baseSave({ points: 10, saveRevision: 0 }), 'slot-1');
+  await saveState.resetDatabase();
+  assert.equal((await getSlot()).saveRevision, 2);
+});
+
+test('deleteAllSaveSlots advances beyond the highest previous slot revision', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  await database.put('slots', baseSave({ saveRevision: 8 }), 'slot-2');
+  await database.put('slots', baseSave({ saveRevision: 4 }), 'slot-1');
+  await slots.deleteAllSaveSlots();
+  assert.equal((await getSlot()).saveRevision, 9);
+});
+
+test('legacy migration starts a new slot revision at zero', async () => {
+  const database = await fresh();
+  await database.delete('slots', 'slot-1');
+  await database.put('state', baseSave({ points: 88 }), 'current');
+  await saveState.loadSave();
+  assert.equal((await getSlot()).saveRevision, 0);
+});
+
+test('normalizing an existing outdated slot advances its revision', async () => {
+  const database = await fresh();
+  await database.put('slots', { ...baseSave({ points: 77, saveRevision: 5 }), version: 8 }, 'slot-1');
+  await saveState.loadSave();
+  const migrated = await getSlot();
+  assert.equal(migrated.version, 9);
+  assert.equal(migrated.saveRevision, 6);
+});
+
+test('duplicating a slot starts a fresh revision history', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ saveRevision: 12 }), 'slot-1');
+  const id = await slots.duplicateSaveSlot('slot-1', 'Fresh Copy');
+  assert.equal((await database.get('slots', id)).saveRevision, 0);
+});
+
+test('queued autosaves use the latest committed revision token', async () => {
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(main.includes('let activeSaveSlotId = null'));
+  assert.ok(main.includes('const expectedSlotId = activeSaveSlotId || await getActiveSaveSlotId()'));
+  assert.ok(main.includes('saveRevision: Math.max(0, Math.floor(Number(state?.saveRevision) || 0))'));
+  assert.ok(main.includes('state.saveRevision = revision'));
+});
+
+test('game session captures the active slot identity immediately after loading', async () => {
+  const session = await readFile(new URL('../src/core/game-session.js', import.meta.url), 'utf8');
+  assert.ok(session.includes('setActiveSaveSlotId?.(await getActiveSaveSlotId())'));
+});
+
+test('active-slot file imports reload the game after replacing the live save', async () => {
+  const manager = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
+  assert.ok(manager.includes('if (id === await getActiveSaveSlotId())'));
+  assert.ok(manager.includes('The game will reload to apply it.'));
+  assert.ok(manager.includes('reload();'));
 });

@@ -1062,7 +1062,6 @@ async function boot() {
     starterPackGranted = claimStarterCharacter(state, 'nova').ok;
   }
   applyWorldTheme();
-  lastObservedSaveRank = Math.max(1, Number(state.saveRank?.rank) || 1);
   state.version = 5;
   syncContextualNotifications();
   renderAttentionIndicators();

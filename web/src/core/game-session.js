@@ -6,7 +6,7 @@ export async function initializeGameSession({
   normalizeNotificationPreferences, supportsAndroidNotifications,
   enableAndroidNotifications, disableAndroidNotifications, saveSettings,
   syncAndroidNotificationDelivery, App, getAndroidNotificationPermission,
-  toast, initI18n, loadSave, setState, normalizeCollection,
+  toast, initI18n, loadSave, setState, setActiveSaveSlotId, normalizeCollection,
   claimStarterCharacter, applyWorldTheme, syncContextualNotifications,
   renderAttentionIndicators, baseUrl, document, Assets, setProcessorTexture,
   generators, normalizeTeamState, recalculateRate, persist,
@@ -34,6 +34,7 @@ export async function initializeGameSession({
   initI18n(settings.language || 'auto');
   const state = await loadSave();
   setState(state);
+  setActiveSaveSlotId?.(await getActiveSaveSlotId());
   // The starter trio is part of the first playable save, not a separate shop card.
   let starterPackGranted = false;
   if (!normalizeCollection(state.collection).starterPackClaimed) {

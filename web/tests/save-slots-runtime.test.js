@@ -865,3 +865,150 @@ test('active-slot file imports reload the game after replacing the live save', a
   assert.ok(manager.includes('The game will reload to apply it.'));
   assert.ok(manager.includes('reload();'));
 });
+
+
+test('strict save validation rejects numeric strings and null point values', async () => {
+  const { isValidSavePayload } = await import('../src/database/save-normalization.js');
+  assert.equal(isValidSavePayload(baseSave({ points: '12' })), false);
+  assert.equal(isValidSavePayload(baseSave({ points: null })), false);
+  assert.equal(isValidSavePayload(baseSave({ points: true })), false);
+});
+
+test('strict save validation rejects empty generator arrays', async () => {
+  const { isValidSavePayload } = await import('../src/database/save-normalization.js');
+  assert.equal(isValidSavePayload(baseSave({ generatorCounts: [] })), false);
+});
+
+test('strict save validation rejects generator arrays longer than the current game schema', async () => {
+  const { isValidSavePayload } = await import('../src/database/save-normalization.js');
+  assert.equal(isValidSavePayload(baseSave({ generatorCounts: [...DEFAULT_SAVE.generatorCounts, 1] })), false);
+});
+
+test('strict save validation rejects fractional generator counts', async () => {
+  const { isValidSavePayload } = await import('../src/database/save-normalization.js');
+  const save = baseSave();
+  save.generatorCounts[0] = 1.5;
+  assert.equal(isValidSavePayload(save), false);
+});
+
+test('strict save validation rejects unsafe integer generator counts', async () => {
+  const { isValidSavePayload } = await import('../src/database/save-normalization.js');
+  const save = baseSave();
+  save.generatorCounts[0] = Number.MAX_SAFE_INTEGER + 1;
+  assert.equal(isValidSavePayload(save), false);
+});
+
+test('strict save validation rejects non-array generator data', async () => {
+  const { isValidSavePayload } = await import('../src/database/save-normalization.js');
+  assert.equal(isValidSavePayload(baseSave({ generatorCounts: {} })), false);
+});
+
+test('save normalization resets invalid revision tokens to zero', async () => {
+  const { normalizeSaveData } = await import('../src/database/save-normalization.js');
+  assert.equal(normalizeSaveData(baseSave({ saveRevision: -1 })).saveRevision, 0);
+  assert.equal(normalizeSaveData(baseSave({ saveRevision: Infinity })).saveRevision, 0);
+  assert.equal(normalizeSaveData(baseSave({ saveRevision: 1.5 })).saveRevision, 0);
+  assert.equal(normalizeSaveData(baseSave({ saveRevision: 7 })).saveRevision, 7);
+});
+
+test('team normalization caps employees and resting entries at eight', async () => {
+  const { normalizeTeamSave } = await import('../src/database/save-normalization.js');
+  const ids = Array.from({ length: 12 }, (_, index) => 'employee-' + index);
+  const normalized = normalizeTeamSave({ employees: ids, resting: ids, slots: 99 });
+  assert.equal(normalized.employees.length, 8);
+  assert.equal(normalized.resting.length, 0);
+  assert.equal(normalized.slots, 8);
+});
+
+test('team normalization removes duplicate and active employees from resting list', async () => {
+  const { normalizeTeamSave } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeTeamSave({
+    employees: ['nova', 'nova', 'luna'],
+    resting: ['nova', 'luna', 'mika', 'mika'],
+    slots: 2
+  });
+  assert.deepEqual(normalized.employees, ['nova', 'luna']);
+  assert.deepEqual(normalized.resting, ['mika']);
+});
+
+test('team normalization filters invalid and excessive employee level records', async () => {
+  const { normalizeTeamSave } = await import('../src/database/save-normalization.js');
+  const levels = { nova: 4, luna: -1, mika: Infinity, bad: 'not-a-number' };
+  const normalized = normalizeTeamSave({ levels });
+  assert.deepEqual(normalized.levels, { nova: 4 });
+});
+
+test('minigame normalization clamps non-finite and unsafe counters', async () => {
+  const { normalizeMinigameRecords } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeMinigameRecords({
+    puzzle: { bestScore: Infinity, runs: Number.MAX_SAFE_INTEGER + 1 },
+    arcade: { bestScore: 12, runs: 3 }
+  });
+  assert.deepEqual(normalized.puzzle, { bestScore: 0, runs: 0, completedStages: [], medals: {} });
+  assert.equal(normalized.arcade.bestScore, 12);
+  assert.equal(normalized.arcade.runs, 3);
+});
+
+test('permanent upgrade levels reject non-finite and fractional values', async () => {
+  const { normalizeSaveData } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeSaveData(baseSave({
+    permanentClickLevel: Infinity,
+    permanentIncomeLevel: 2.5,
+    permanentDiscountLevel: -3
+  }));
+  assert.equal(normalized.permanentClickLevel, 0);
+  assert.equal(normalized.permanentIncomeLevel, 0);
+  assert.equal(normalized.permanentDiscountLevel, 0);
+});
+
+test('gem currency rejects non-finite and unsafe values', async () => {
+  const { normalizeSaveData } = await import('../src/database/save-normalization.js');
+  assert.equal(normalizeSaveData(baseSave({ gems: Infinity })).gems, 0);
+  assert.equal(normalizeSaveData(baseSave({ gems: Number.MAX_SAFE_INTEGER + 1 })).gems, 0);
+  assert.equal(normalizeSaveData(baseSave({ gems: 15 })).gems, 15);
+});
+
+test('notification history drops malformed and negative timestamps', async () => {
+  const { normalizeSaveData } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeSaveData(baseSave({
+    notificationHistory: [
+      { id: 'ok', createdAt: 100 },
+      { id: 'negative', createdAt: -1 },
+      { id: 'bad', createdAt: 'not-a-date' },
+      null
+    ]
+  }));
+  assert.deepEqual(normalized.notificationHistory, [{ id: 'ok', createdAt: 100 }]);
+});
+
+test('exportSaveSlot refuses to disguise a corrupted save as a clean default save', async () => {
+  const database = await fresh();
+  const corrupt = baseSave({ points: -10 });
+  await database.put('slots', corrupt, 'slot-1');
+  await assert.rejects(() => slots.exportSaveSlot('slot-1'), /invalid data and cannot be exported/);
+});
+
+test('slot listing never displays Infinity or negative point totals', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: Infinity }), 'slot-1');
+  const listed = await slots.listSaveSlots({ createDefault: false });
+  assert.equal(listed[0].points, 0);
+  await database.put('slots', baseSave({ points: -5 }), 'slot-1');
+  assert.equal((await slots.listSaveSlots({ createDefault: false }))[0].points, 0);
+});
+
+test('backup ordering remains deterministic when legacy timestamps are absent or invalid', async () => {
+  const database = await fresh();
+  const first = await database.add('backups', { slotId: 'slot-1', reason: 'legacy-a', save: baseSave() });
+  const second = await database.add('backups', { slotId: 'slot-1', reason: 'legacy-b', createdAt: -1, save: baseSave() });
+  const third = await database.add('backups', { slotId: 'slot-1', reason: 'newer', createdAt: 100, save: baseSave() });
+  const listed = await slots.listSaveBackups('slot-1');
+  assert.deepEqual(listed.map(item => item.id), [third, second, first]);
+});
+
+test('save import rejects numeric strings instead of silently converting them', async () => {
+  await fresh();
+  const invalid = baseSave({ points: '100' });
+  await assert.rejects(() => slots.importSaveSlot('slot-1', JSON.stringify(invalid)), /not a valid Techy Clicker save/);
+  assert.equal((await getSlot()).points, DEFAULT_SAVE.points);
+});

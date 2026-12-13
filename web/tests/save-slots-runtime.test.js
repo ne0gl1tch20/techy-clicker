@@ -1619,3 +1619,34 @@ test('creating a supported slot after a future-version slot remains possible', a
   assert.ok(await database.get('slots', newId));
   assert.equal((await database.get('slots', newId)).version, DEFAULT_SAVE.version);
 });
+
+
+test('oversized save imports are rejected before opening a write transaction', async () => {
+  const database = await fresh();
+  const before = await getSlot();
+  const oversized = ' '.repeat(10 * 1024 * 1024 + 1);
+  await assert.rejects(() => slots.importSaveSlot('slot-1', oversized), /10 MB import limit/);
+  assert.deepEqual(await getSlot(), before);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('oversized backup imports are rejected before opening a write transaction', async () => {
+  const database = await fresh();
+  const oversized = ' '.repeat(10 * 1024 * 1024 + 1);
+  await assert.rejects(() => slots.importSaveBackup('slot-1', oversized), /10 MB import limit/);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('save import enforces UTF-8 byte size rather than only JavaScript string length', async () => {
+  await fresh();
+  const multibyte = '😀'.repeat(2_700_000);
+  assert.ok(multibyte.length < 10 * 1024 * 1024);
+  await assert.rejects(() => slots.importSaveSlot('slot-1', multibyte), /10 MB import limit/);
+});
+
+test('backup import enforces UTF-8 byte size for multibyte input', async () => {
+  await fresh();
+  const multibyte = '界'.repeat(3_600_000);
+  assert.ok(multibyte.length < 10 * 1024 * 1024);
+  await assert.rejects(() => slots.importSaveBackup('slot-1', multibyte), /10 MB import limit/);
+});

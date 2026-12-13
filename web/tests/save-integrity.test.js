@@ -139,7 +139,9 @@ test('save export reads one readonly snapshot and emits a versioned normalized e
   assert.ok(exportBlock.includes('await tx.done'));
   assert.ok(exportBlock.includes('schemaVersion: SAVE_EXPORT_SCHEMA_VERSION'));
   assert.ok(slots.includes('const SAVE_EXPORT_SCHEMA_VERSION = 2'));
-  assert.ok(exportBlock.includes('normalizeSaveData(save)'));
+  assert.ok(exportBlock.includes('const snapshot = normalizeSaveData(save)'));
+  assert.ok(exportBlock.includes('save: snapshot'));
+  assert.ok(exportBlock.includes('checksum: checksumSaveData(snapshot)'));
 });
 
 test('save import rejects malformed and future schemas before opening a write transaction', () => {

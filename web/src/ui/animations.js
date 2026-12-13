@@ -94,5 +94,5 @@ export function createUIAnimations({ $, format, getSettings }) {
     layer.appendChild(node);
     node.addEventListener('animationend', () => node.remove(), { once: true });
   }
-  return { animateTPCount, animateChangedText, animatePurchase, animateGemsToWallet, showTapFeedback };
+  return { animateTPCount, isTPCounterAnimating: () => tpCounterAnimating, animateChangedText, animatePurchase, animateGemsToWallet, showTapFeedback };
 }

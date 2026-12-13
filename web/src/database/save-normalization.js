@@ -103,8 +103,8 @@ export function normalizeMinigameRecords(records) {
   for (const [id, value] of Object.entries(records).slice(0, 10)) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
     normalized[id] = {
-      bestScore: Number.isSafeInteger(Number(value.bestScore)) && Number(value.bestScore) >= 0 ? Number(value.bestScore) : 0,
-      runs: Number.isSafeInteger(Number(value.runs)) && Number(value.runs) >= 0 ? Number(value.runs) : 0,
+      bestScore: Number.isFinite(Number(value.bestScore)) && Number(value.bestScore) >= 0 && Number(value.bestScore) <= Number.MAX_SAFE_INTEGER ? Math.floor(Number(value.bestScore)) : 0,
+      runs: Number.isFinite(Number(value.runs)) && Number(value.runs) >= 0 && Number(value.runs) <= Number.MAX_SAFE_INTEGER ? Math.floor(Number(value.runs)) : 0,
       completedStages: [...new Set((Array.isArray(value.completedStages) ? value.completedStages : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 20))].sort((a,b)=>a-b).slice(0,20),
       medals: Object.fromEntries(Object.entries(value.medals && typeof value.medals === 'object' && !Array.isArray(value.medals) ? value.medals : {}).filter(([stage,medal]) => Number.isInteger(Number(stage)) && Number(stage)>=1 && Number(stage)<=20 && ['bronze','silver','gold'].includes(medal)).map(([stage,medal])=>[String(Number(stage)),medal]))
     };

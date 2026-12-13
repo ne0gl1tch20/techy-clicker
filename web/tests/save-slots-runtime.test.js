@@ -1202,14 +1202,17 @@ test('future-version backup records are classified as damaged in the recovery UI
 });
 
 
-test('loadSaveSession refuses future-version saves without migrating or deleting legacy data', async () => {
+test('loadSaveSession preserves a future active slot and recovers supported legacy progress into a fresh slot', async () => {
   const database = await fresh();
   const future = baseSave({ version: 999, points: 9876, saveRevision: 4 });
   await database.put('slots', future, 'slot-1');
-  await database.put('state', baseSave({ points: 123 }), 'current');
-  await assert.rejects(() => saveState.loadSaveSession(), /newer or unsupported version/);
+  await database.put('state', baseSave({ version: 9, points: 123 }), 'current');
+  const loaded = await saveState.loadSaveSession();
+  assert.notEqual(loaded.slotId, 'slot-1');
+  assert.equal(loaded.unsupportedSlotId, 'slot-1');
+  assert.equal(loaded.save.points, 123);
   assert.deepEqual(await getSlot(), future);
-  assert.equal((await database.get('state', 'current')).points, 123);
+  assert.equal(await database.get('state', 'current'), undefined);
 });
 
 test('loadSaveSession still migrates supported older save versions', async () => {
@@ -2732,7 +2735,7 @@ test('loadSaveSession creates a fresh slot from supported legacy state when no c
 test('legacy migration into a fresh slot still writes when its schema is already current', async () => {
   const database = await fresh();
   await database.put('slots', baseSave({ version: 999, points: 9999 }), 'slot-1');
-  const legacy = baseSave({ version: CURRENT_SAVE_VERSION, points: 555, saveRevision: 0 });
+  const legacy = baseSave({ version: 9, points: 555, saveRevision: 0 });
   await database.put('state', legacy, 'current');
   const loaded = await saveState.loadSaveSession();
   assert.notEqual(loaded.slotId, 'slot-1');

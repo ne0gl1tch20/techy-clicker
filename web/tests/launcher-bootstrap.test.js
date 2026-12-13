@@ -325,7 +325,8 @@ test('More menu exposes an editable local player profile with bio and picture', 
   assert.match(html, /id="profile-picture-input"/);
   assert.match(profileInteractions, /profilePicture: photo\?\.dataset\.removed === 'true'/);
   assert.match(launcher, /bio: String\(changes\.bio/);
-  assert.match(launcher, /profilePicture: typeof changes\.profilePicture/);
+  assert.match(launcher, /profilePicture = PROFILE_PICTURE_REF/);
+  assert.match(launcher, /writeProfileImage\(changes\.profilePicture\)/);
   assert.match(styles, /\.profile-preview-card/);
 });
 

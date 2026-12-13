@@ -24,6 +24,9 @@ export function createWishCinematic({ document, window, getSettings, translate, 
       webgl.toneMappingExposure = 1.25;
       webgl.domElement.className = 'wish-three-canvas';
       host.prepend(webgl.domElement);
+      // The CSS crystal/rings are only a no-WebGL fallback. Never layer them over the real 3D scene.
+      host.querySelectorAll('.wish-scene-rings, .wish-scene-crystal, .wish-scene-horizon').forEach(node => node.remove());
+      host.classList.add('wish-three-ready');
       renderer = webgl;
 
       const gold = rarity >= 5 ? 0xf4c978 : rarity === 4 ? 0xc4a1ff : 0x82cfff;

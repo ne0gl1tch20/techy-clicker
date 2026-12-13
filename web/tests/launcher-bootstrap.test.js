@@ -72,7 +72,7 @@ test('save slots use isolated IndexedDB records and preserve the legacy save', a
   assert.match(slots, /export async function duplicateSaveSlot/);
   assert.match(slots, /export async function exportSaveSlot/);
   assert.match(slots, /export async function importSaveSlot/);
-  assert.match(saveState, /get\('state', 'current'\)/);
+  assert.match(saveState, /legacyState\.get\('current'\)/);
   assert.match(launcher, /await setActiveSaveSlot\(selectedSlot\)/);
 });
 

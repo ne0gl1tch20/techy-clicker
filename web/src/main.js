@@ -13,6 +13,7 @@ import { bindGameplayInteractions } from './interactions/gameplay.js';
 import { setupSettingsInteractions } from './interactions/settings.js';
 import { setupNotificationPreferencesInteractions } from './interactions/notification-settings.js';
 import { bindShellInteractions } from './interactions/shell.js';
+import { startGameLoop } from './core/game-loop.js';
 import { createProfileInteractions } from './interactions/profile.js';
 import { createShopRenderers } from './ui/shop-renderers.js';
 import { renderPersonPortrait } from './ui/team-portraits.js';
@@ -54,7 +55,7 @@ let webRegistration = null;
 
 const devLogs = [];
 let saveQueue = Promise.resolve();
-let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, lastFrame = performance.now(), toastTimer;
+let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, toastTimer;
 const { format, formatRate } = createFormatters({ getSettings: () => settings, getLanguage });
 const pageRenderers = createPageRenderers({ $, getState: () => state, format, formatRate, t, achievements: ACHIEVEMENTS, getAchievementProgress, normalizeCollection, characters: CHARACTERS, fiveStarPity: FIVE_STAR_PITY, fourStarPity: FOUR_STAR_PITY });
 const notificationRenderer = createNotificationRenderer({ $, getState: () => state, format, t, getNotifications, getFilter: () => activeMailFilter, setFilter: value => { activeMailFilter = value; } });
@@ -1339,25 +1340,11 @@ async function boot() {
     tapButton.addEventListener('click', doTap);
   }
 
-  let eventPlaytimeRemainder=0, lastEventRender=0;
-  setInterval(() => {
-    const now = performance.now(), before = (state.achievements || []).length;
-    const delta=Math.min((now-lastFrame)/1000,1);
-    tick(state,delta*getSeasonalProductionMultiplier());
-    if(!document.hidden&&getEventConfig().enabled){eventPlaytimeRemainder+=delta;if(eventPlaytimeRemainder>=1){const seconds=Math.floor(eventPlaytimeRemainder);recordEventPlaytime(seconds);eventPlaytimeRemainder-=seconds;}}
-    lastFrame=now;
-    if(!$('.events-screen')?.classList.contains('hidden')&&Date.now()-lastEventRender>=1000){renderEventsPage();lastEventRender=Date.now();}
-    if ((state.achievements || []).length !== before) { render(); persist(); }
-    else renderLive();
-  }, 250);
-  setInterval(persist, 10000);
-  document.addEventListener('visibilitychange', () => {
-    document.body.classList.toggle('app-backgrounded', document.hidden);
-    if (document.hidden) persist(); else lastFrame = performance.now();
+  startGameLoop({
+    state, tick, getSeasonalProductionMultiplier, document, window, $,
+    getEventConfig, recordEventPlaytime, renderEventsPage, render, persist,
+    renderLive, drawStage
   });
-  window.addEventListener('pageshow', () => { lastFrame = performance.now(); });
-  window.addEventListener('resize', drawStage);
-  window.addEventListener('pagehide', persist);
 
   // Each subsystem is isolated: a failed Pixi init, database helper, audio plugin,
   // updater or Web Play cache must not cancel the other systems or core controls.

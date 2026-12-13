@@ -99,12 +99,12 @@ test('deleting one slot retrieves only its backup records through the index', ()
 
 test('filtered backup listing uses indexed retrieval', () => {
   const listing = slots.slice(slots.indexOf('export async function listSaveBackups'), slots.indexOf('export async function pruneSaveBackups'));
-  assert.ok(listing.includes('slotId ? await getBackupsForSlot(store, slotId) : await store.getAll()'));
+  assert.ok(listing.includes('slotId ? await getBackupsForSlot(store, slotId) : await getAllBackupsNewestFirst(store)'));
 });
 
 test('filtered backup pruning uses indexed retrieval', () => {
   const prune = slots.slice(slots.indexOf('export async function pruneSaveBackups'), slots.indexOf('export async function getActiveSaveSlotId'));
-  assert.ok(prune.includes('slotId ? await getBackupsForSlot(store, slotId) : await store.getAll()'));
+  assert.ok(prune.includes('slotId ? await getBackupsForSlot(store, slotId) : await getAllBackupsNewestFirst(store)'));
 });
 
 test('reset backup retention uses the slotId index with a fallback for older test stores', () => {

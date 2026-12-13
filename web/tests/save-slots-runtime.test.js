@@ -1998,3 +1998,100 @@ test('active pointer repair preserves a valid slot selection when multiple slots
   assert.equal(loaded.slotId, 'slot-2');
   assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-2');
 });
+
+
+test('achievement state normalization drops malformed records and unknown statuses', async () => {
+  const { normalizeAchievementStates } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeAchievementStates({
+    bad: null,
+    list: [],
+    unknown: { status: 'mystery' },
+    claimable: { status: 'mystery', completedAt: 10 },
+    claimed: { status: 'claimed', claimedAt: 20 }
+  });
+  assert.equal(normalized.bad, undefined);
+  assert.equal(normalized.list, undefined);
+  assert.equal(normalized.unknown, undefined);
+  assert.equal(normalized.claimable.status, 'claimable');
+  assert.equal(normalized.claimed.status, 'claimed');
+});
+
+test('achievement state normalization bounds rewards and timestamps', async () => {
+  const { normalizeAchievementStates } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeAchievementStates({
+    first: {
+      status: 'claimed',
+      completedAt: -1,
+      claimedAt: Infinity,
+      reward: { gems: Infinity, saveRankExp: Number.MAX_SAFE_INTEGER + 1 },
+      extra: 'discarded'
+    }
+  });
+  assert.deepEqual(normalized.first, {
+    status: 'claimed',
+    completedAt: null,
+    claimedAt: null,
+    reward: { gems: 0, saveRankExp: 0 }
+  });
+});
+
+test('achievement state normalization caps the number of persisted entries', async () => {
+  const { normalizeAchievementStates } = await import('../src/database/save-normalization.js');
+  const entries = Object.fromEntries(Array.from({ length: 600 }, (_, index) => ['achievement-' + index, { status: 'claimed' }]));
+  assert.equal(Object.keys(normalizeAchievementStates(entries)).length, 500);
+});
+
+test('event-read normalization supports legacy boolean markers and safe timestamps', async () => {
+  const { normalizeEventReadState } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeEventReadState({
+    legacy: true,
+    current: { contentVersion: 'winter-2', readAt: 123 },
+    invalid: { contentVersion: {}, readAt: -1 },
+    malformed: []
+  });
+  assert.deepEqual(normalized.legacy, { contentVersion: '1', readAt: null });
+  assert.deepEqual(normalized.current, { contentVersion: 'winter-2', readAt: 123 });
+  assert.deepEqual(normalized.invalid, { contentVersion: '[object Object]', readAt: null });
+  assert.equal(normalized.malformed, undefined);
+});
+
+test('event-read normalization caps IDs and content-version lengths', async () => {
+  const { normalizeEventReadState } = await import('../src/database/save-normalization.js');
+  const entries = Object.fromEntries(Array.from({ length: 250 }, (_, index) => ['event-' + index, { contentVersion: 'v'.repeat(100), readAt: 1 }]));
+  const normalized = normalizeEventReadState(entries);
+  assert.equal(Object.keys(normalized).length, 200);
+  assert.equal(normalized['event-249'].contentVersion.length, 64);
+});
+
+test('save normalization bounds achievement IDs and deduplicates the legacy list', async () => {
+  const { normalizeSaveData } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeSaveData(baseSave({
+    achievements: ['first', 'first', '', 'x'.repeat(129), 'second']
+  }));
+  assert.deepEqual(normalized.achievements, ['first', 'second']);
+});
+
+test('notification history is reduced to safe type and timestamp records', async () => {
+  const { normalizeSaveData } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeSaveData(baseSave({
+    notificationHistory: [
+      { type: 'event', createdAt: 100, extra: 'discarded' },
+      { type: 'unknown', createdAt: 200, extra: 'discarded' },
+      { type: 'event', createdAt: -1 },
+      null
+    ]
+  }));
+  assert.deepEqual(normalized.notificationHistory, [
+    { type: 'event', createdAt: 100 },
+    { type: 'system', createdAt: 200 }
+  ]);
+});
+
+test('notification history retains only the latest one hundred valid records', async () => {
+  const { normalizeSaveData } = await import('../src/database/save-normalization.js');
+  const history = Array.from({ length: 130 }, (_, index) => ({ type: 'event', createdAt: index }));
+  const normalized = normalizeSaveData(baseSave({ notificationHistory: history }));
+  assert.equal(normalized.notificationHistory.length, 100);
+  assert.equal(normalized.notificationHistory[0].createdAt, 30);
+  assert.equal(normalized.notificationHistory.at(-1).createdAt, 129);
+});

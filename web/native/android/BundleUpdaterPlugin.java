@@ -243,17 +243,21 @@ public class BundleUpdaterPlugin extends Plugin {
                 File[] entries = root.listFiles();
                 if (entries != null) {
                     for (File entry : entries) {
-                        if (!entry.isDirectory() || !entry.getName().matches("[0-9]+\\.[0-9]+\\.[0-9]+")) continue;
+                        String name = entry.getName();
+                        boolean versionBundle = entry.isDirectory() && name.matches("[0-9]+\\.[0-9]+\\.[0-9]+");
+                        boolean temporaryData = (entry.isDirectory() && name.startsWith("staging-"))
+                            || (entry.isFile() && name.startsWith("download-") && name.endsWith(".zip"));
+                        if (!versionBundle && !temporaryData) continue;
                         long bytes = directorySize(entry);
-                        boolean current = entry.getName().equals(active);
-                        boolean rollback = entry.getName().equals(previous) && !current;
+                        boolean current = versionBundle && name.equals(active);
+                        boolean rollback = versionBundle && name.equals(previous) && !current;
                         boolean protectedBundle = current || rollback;
                         org.json.JSONObject item = new org.json.JSONObject();
-                        item.put("version", entry.getName());
+                        item.put("version", versionBundle ? name : (name.startsWith("staging-") ? "Incomplete installation" : "Incomplete download"));
                         item.put("bytes", bytes);
                         item.put("megabytes", bytes / 1048576.0);
                         item.put("protected", protectedBundle);
-                        item.put("reason", current ? "Current game resources" : rollback ? "Rollback safety copy" : "");
+                        item.put("reason", current ? "Current game resources" : rollback ? "Rollback safety copy" : temporaryData ? "Temporary update data" : "Outdated version");
                         items.put(item);
                         totalBytes += bytes;
                         if (!protectedBundle) removableBytes += bytes;
@@ -286,9 +290,12 @@ public class BundleUpdaterPlugin extends Plugin {
                 File[] entries = root.listFiles();
                 if (entries != null) {
                     for (File entry : entries) {
-                        if (!entry.isDirectory() || !entry.getName().matches("[0-9]+\\.[0-9]+\\.[0-9]+")) continue;
-                        String version = entry.getName();
-                        if (version.equals(active) || version.equals(previous)) continue;
+                        String name = entry.getName();
+                        boolean versionBundle = entry.isDirectory() && name.matches("[0-9]+\\.[0-9]+\\.[0-9]+");
+                        boolean temporaryData = (entry.isDirectory() && name.startsWith("staging-"))
+                            || (entry.isFile() && name.startsWith("download-") && name.endsWith(".zip"));
+                        if (!versionBundle && !temporaryData) continue;
+                        if (versionBundle && (name.equals(active) || name.equals(previous))) continue;
                         long bytes = directorySize(entry);
                         deleteTreeStrict(entry);
                         deletedBytes += bytes;

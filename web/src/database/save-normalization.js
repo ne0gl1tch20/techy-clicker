@@ -32,7 +32,13 @@ export function isValidLiveSaveState(save) {
 // Lightweight corruption checksum for recovery snapshots. This is not a
 // security signature; it detects accidental changes to stored backup payloads.
 export function checksumSaveData(save) {
-  const serialized = JSON.stringify(save);
+  let serialized;
+  try {
+    serialized = JSON.stringify(save);
+  } catch {
+    throw new Error('Save data cannot be checksummed safely.');
+  }
+  if (typeof serialized !== 'string') throw new Error('Save data cannot be checksummed safely.');
   let hash = 0x811c9dc5;
   for (let index = 0; index < serialized.length; index++) {
     hash ^= serialized.charCodeAt(index);
@@ -42,7 +48,9 @@ export function checksumSaveData(save) {
 }
 
 export function hasValidSaveChecksum(save, checksum) {
-  return typeof checksum === 'string' && checksum === checksumSaveData(save);
+  if (typeof checksum !== 'string') return false;
+  try { return checksum === checksumSaveData(save); }
+  catch { return false; }
 }
 
 /**

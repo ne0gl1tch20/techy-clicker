@@ -15,6 +15,7 @@ let debug = new URLSearchParams(location.search).get('debug') === '1';
 try { debug = debug || localStorage.getItem(DEBUG_KEY) === 'true'; } catch {}
 let manifest = null;
 let downloadInProgress = false;
+let failureRetryAction = 'download';
 
 const formatBytes = bytes => {
   const value = Math.max(0, Number(bytes) || 0);
@@ -58,20 +59,25 @@ function closeConfirmation() {
   $('#confirm-dialog').classList.add('hidden');
   $('#confirm-dialog').setAttribute('aria-hidden', 'true');
 }
-function showError(error) {
+function showFailure(error, retryAction = 'download') {
   downloadInProgress = false;
+  failureRetryAction = retryAction;
   $('#download-spinner').classList.add('hidden');
-  $('#download-error').textContent = error?.message || String(error);
-  $('#download-error').classList.remove('hidden');
-  $('#error-retry').classList.remove('hidden');
-  $('#retry-check').classList.add('hidden');
-  setStatus('Download interrupted', 'Your game was not started because all required resources were not installed.');
+  $('#failure-title').textContent = retryAction === 'check' ? 'Could not check game resources' : 'Download interrupted';
+  $('#failure-message').textContent = error?.message || String(error);
+  $('#error-retry').textContent = retryAction === 'check' ? 'RETRY CONNECTION' : 'RETRY DOWNLOAD';
+  $('#failure-dialog').classList.remove('hidden');
+  $('#failure-dialog').setAttribute('aria-hidden', 'false');
+  setStatus(retryAction === 'check' ? 'Could not check game resources' : 'Download interrupted',
+    'Your game has not started. Review the error and try again.');
   log('ERROR', error?.message || String(error));
 }
+function closeFailure() {
+  $('#failure-dialog').classList.add('hidden');
+  $('#failure-dialog').setAttribute('aria-hidden', 'true');
+}
 function clearError() {
-  $('#download-error').classList.add('hidden');
-  $('#error-retry').classList.add('hidden');
-  $('#retry-check').classList.add('hidden');
+  closeFailure();
   $('#download-spinner').classList.remove('hidden');
 }
 async function withTimeout(promise, milliseconds, stage) {
@@ -120,9 +126,7 @@ async function loadManifest() {
 async function prepareDownload() {
   if (downloadInProgress) return;
   const button = $('#confirm-download');
-  const retryButton = $('#retry-check');
   button.disabled = true;
-  retryButton.classList.add('hidden');
   clearError();
   setStatus('Checking game resources…', 'Connecting to the resource server.');
   setProgress(-1);
@@ -151,11 +155,7 @@ async function prepareDownload() {
   } catch (error) {
     manifest = null;
     setStatus('Could not check game resources', 'Check your internet connection and try again.');
-    $('#download-error').textContent = error?.message || String(error);
-    $('#download-error').classList.remove('hidden');
-    retryButton.classList.remove('hidden');
-    $('#download-spinner').classList.add('hidden');
-    log('ERROR', error?.message || String(error));
+    showFailure(error, 'check');
   } finally {
     button.disabled = false;
   }
@@ -205,7 +205,7 @@ async function downloadResources() {
     log('SUCCESS', 'Game bundle installed; handing off to main HTML');
     setTimeout(() => location.reload(), 650);
   } catch (error) {
-    showError(error);
+    showFailure(error, 'download');
   } finally {
     try { await withTimeout(Promise.resolve(listener?.remove()), 2000, 'Progress listener cleanup'); } catch {}
     downloadInProgress = false;
@@ -220,8 +220,12 @@ $('#cancel-download').addEventListener('click', () => {
   $('#open-confirmation').classList.remove('hidden');
 });
 $('#open-confirmation').addEventListener('click', showConfirmation);
-$('#error-retry').addEventListener('click', downloadResources);
-$('#retry-check').addEventListener('click', prepareDownload);
+$('#error-retry').addEventListener('click', () => {
+  closeFailure();
+  if (failureRetryAction === 'check') void prepareDownload();
+  else void downloadResources();
+});
+$('#dismiss-failure').addEventListener('click', closeFailure);
 $('#copy-logs').addEventListener('click', () => navigator.clipboard?.writeText(logs.map(x => '[' + x.time + '] ' + x.level + ' ' + x.message).join('\n')));
 $('#export-logs').addEventListener('click', () => {
   const a = document.createElement('a');

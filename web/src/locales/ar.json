@@ -757,5 +757,14 @@
   "Sort data tiles using the active rule.": "افرز بلاطات البيانات وفق القاعدة النشطة.",
   "Classify each tile correctly. Accuracy matters more than speed.": "صنّف كل بلاطة بشكل صحيح. الدقة أهم من السرعة.",
   "Collect every energy core and reach the exit.": "اجمع كل نوى الطاقة ثم أصل إلى المخرج.",
-  "Plan a route. You have a limited number of moves.": "خطط لمسارك. لديك عدد محدود من الحركات."
+  "Plan a route. You have a limited number of moves.": "خطط لمسارك. لديك عدد محدود من الحركات.",
+  "MEDALS": "الميداليات",
+  "NEXT STAGE": "المرحلة التالية",
+  "STAGE CLEARED": "تم اجتياز المرحلة",
+  "TRY AGAIN": "حاول مجددًا",
+  "NO MEDAL": "لا توجد ميدالية",
+  "REPLAY STAGE": "أعد المرحلة",
+  "GOLD MEDAL": "ميدالية ذهبية",
+  "SILVER MEDAL": "ميدالية فضية",
+  "BRONZE MEDAL": "ميدالية برونزية"
 }

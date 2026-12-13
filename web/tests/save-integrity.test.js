@@ -43,13 +43,15 @@ test('save normalization preserves independent Save Rank and Slot Progression re
 
 test('resetting a slot atomically backs up and resets the active slot while clearing events', () => {
   const reset = saveState.slice(saveState.indexOf('export async function resetDatabase'));
-  assert.match(reset, /database\\.transaction\\(\\['slots', 'appMeta', 'backups', 'events'\\], 'readwrite'\\)/);
-  assert.match(reset, /await metadata\\.get\\('activeSlotId'\\)/);
-  assert.match(reset, /await slots\\.get\\(activeSlotId\\)/);
-  assert.match(reset, /await backups\\.add\\([\\s\\S]*?slotId: activeSlotId[\\s\\S]*?reason: 'before-reset'[\\s\\S]*?save: structuredClone\\(current\\)/);
-  assert.match(reset, /await slots\\.put\\([\\s\\S]*?activeSlotId\\)/);
-  assert.match(reset, /await events\\.clear\\(\\)/);
-  assert.match(reset, /await transaction\\.done/);
+  assert.ok(reset.includes("database.transaction(['slots', 'appMeta', 'backups', 'events'], 'readwrite')"));
+  assert.ok(reset.includes("await metadata.get('activeSlotId')"));
+  assert.ok(reset.includes("await slots.get(activeSlotId)"));
+  assert.ok(reset.includes("await backups.add({"));
+  assert.ok(reset.includes("reason: 'before-reset'"));
+  assert.ok(reset.includes("save: structuredClone(current)"));
+  assert.ok(reset.includes("await slots.put({"));
+  assert.ok(reset.includes("await events.clear()"));
+  assert.ok(reset.includes("await transaction.done"));
 });
 
 

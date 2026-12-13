@@ -206,7 +206,7 @@ test('deleting a nonexistent slot is rejected without deleting orphan backups', 
 test('slot deletion removes only backups belonging to the selected slot', () => {
   const remove = slots.slice(slots.indexOf('export async function deleteSaveSlot'), slots.indexOf('export async function deleteAllSaveSlots'));
   assert.ok(remove.includes('const slotBackups = await getBackupsForSlot(backups, id)'));
-  assert.ok(remove.includes('if (backup.slotId === id) await backups.delete(backup.id)'));
+  assert.ok(remove.includes('for (const backup of slotBackups) await backups.delete(backup.id)'));
 });
 
 test('delete-all clears legacy progress and recovery backups while recreating Slot 1', () => {

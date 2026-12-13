@@ -21,6 +21,9 @@ import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText }
 import { createAnimationLab } from './core/animation-lab.js';
 import { enqueueSaveRankReveals as buildSaveRankRevealQueue, consumeNextSaveRankReveal, normalizePendingSaveRankReveals } from './core/save-rank-reveals.js';
 import CHANGELOG from './content/CHANGELOG.md?raw';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/jetbrains-mono';
 import './styles.css';
 
 const $ = selector => document.querySelector(selector);

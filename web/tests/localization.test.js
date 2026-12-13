@@ -5,7 +5,7 @@ import { readFile, readdir } from 'node:fs/promises';
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const i18n = await readFile(new URL('../src/core/i18n.js', import.meta.url), 'utf8');
-const defaults = await readFile(new URL('../src/data/game-data.js', import.meta.url), 'utf8');
+const defaults = await readFile(new URL('../src/data/defaults.js', import.meta.url), 'utf8');
 const localeFiles = (await readdir(new URL('../src/locales/', import.meta.url))).filter(name => name.endsWith('.json'));
 const english = JSON.parse(await readFile(new URL('../src/locales/en.json', import.meta.url), 'utf8'));
 const expected = {

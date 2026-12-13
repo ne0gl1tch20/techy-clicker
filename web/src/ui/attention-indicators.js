@@ -1,16 +1,6 @@
 // Small navigation attention badges derived from existing event, achievement and notification state.
+import { getVisibleEventContent } from '../core/events.js';
 export function createAttentionIndicators({ $, getState, getEventView, hasUnreadEventContent, getNotifications }) {
-function getVisibleEventContent(state) {
-  const view = getEventView(state);
-  if (!view.enabled) return [];
-  const items = [];
-  if (view.seasonal) items.push({
-    id: 'seasonal-' + view.seasonal.id,
-    contentVersion: [view.seasonal.name, view.seasonal.subtitle, view.seasonal.dates].join('|')
-  });
-  items.push({ id: 'beta-program', contentVersion: 'beta-program-v1' });
-  return items;
-}
 function renderAttentionIndicators() {
   const state = getState();
   const moreNeedsAttention = Object.values(state?.achievementStates || {}).some(item => item?.status === 'claimable');

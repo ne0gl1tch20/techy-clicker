@@ -78,10 +78,12 @@ export async function deleteSaveSlot(id) {
   const active = await metadata.get('activeSlotId') || 'slot-1';
   if (keys.length <= 1) {
     transaction.abort();
+    try { await transaction.done; } catch {}
     throw new Error('At least one save slot must remain.');
   }
   if (id === active) {
     transaction.abort();
+    try { await transaction.done; } catch {}
     throw new Error('Switch to another slot before deleting this one.');
   }
   await slots.delete(id);

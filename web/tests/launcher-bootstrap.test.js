@@ -559,3 +559,14 @@ test('first-launch save-slot cards keep action buttons inside a responsive grid'
   assert.match(styles, /\.launcher-slot-card \.save-slot-actions button\{width:100%;min-width:0/);
   assert.match(styles, /overflow-wrap:anywhere/);
 });
+
+test('the IndexedDB active save slot remains authoritative after game restarts', async () => {
+  const saveSlots = await readFile(new URL('../src/database/save-slots.js', import.meta.url), 'utf8');
+  const saveState = await readFile(new URL('../src/database/save-state.js', import.meta.url), 'utf8');
+  const runtime = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(saveSlots, /await database\.put\('appMeta', id, 'activeSlotId'\)/);
+  assert.match(saveState, /const activeSlotId = await database\.get\('appMeta', 'activeSlotId'\) \|\| 'slot-1'/);
+  assert.match(runtime, /state = await loadSave\(\)/);
+  assert.doesNotMatch(runtime, /setActiveSaveSlot\(launcherProfile\.activeSlotId\)/);
+  assert.doesNotMatch(runtime, /const launcherProfile = getLauncherProfile\(\)/);
+});

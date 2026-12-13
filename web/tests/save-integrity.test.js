@@ -439,3 +439,14 @@ test('autosave refuses to overwrite a slot whose schema is newer than the runnin
   assert.ok(save.includes('transaction.abort()'));
   assert.ok(save.includes('updated by a newer or unsupported version'));
 });
+
+
+test('import restore and reset cannot overwrite future-version current slots', () => {
+  const imported = slots.slice(slots.indexOf('export async function importSaveSlot'), slots.indexOf('export async function restoreSaveBackup'));
+  const restored = slots.slice(slots.indexOf('export async function restoreSaveBackup'), slots.indexOf('export async function createSaveBackup'));
+  const reset = saveState.slice(saveState.indexOf('export async function resetDatabase'));
+  assert.ok(imported.includes('current && !isSupportedSavePayloadVersion(current)'));
+  assert.ok(restored.includes('current && !isSupportedSavePayloadVersion(current)'));
+  assert.ok(reset.includes('current && !isSupportedSavePayloadVersion(current)'));
+  assert.ok(reset.includes('transaction.abort()'));
+});

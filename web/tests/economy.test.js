@@ -20,6 +20,14 @@ test('passive income preserves fractional progress', () => {
   const state = fresh(); state.perSecond = 2.5;
   tick(state, 1); tick(state, 1); assert.equal(state.points, 5); assert.equal(state.passiveProgress, 0);
 });
+
+test('active playtime accumulates as lifetime save history', () => {
+  const state = fresh();
+  tick(state, 125);
+  tick(state, 35);
+  assert.equal(state.saveRank.lifetimeActiveSeconds, 160);
+  assert.equal(state.saveRank.activeSeconds, 160);
+});
 test('tap upgrade doubles tap strength and scales its next cost', () => {
   const state = fresh(); state.points = 10;
   assert.equal(buyTapUpgrade(state), true); assert.equal(state.perClick, 2); assert.equal(state.upgradeCost, 23); assert.equal(state.saveRank.exp, 2);

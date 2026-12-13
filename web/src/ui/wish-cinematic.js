@@ -1,4 +1,5 @@
 // Three.js-powered, in-world Tech Core wish sequence. Wish results remain owned by core/wishes.js.
+import * as THREE from 'three';
 export function createWishCinematic({ document, window, getSettings, translate, playSound }) {
   let activeReveal = null;
   let renderer = null;
@@ -8,7 +9,6 @@ export function createWishCinematic({ document, window, getSettings, translate, 
 
   async function mountThreeScene(host, rarity) {
     try {
-      const THREE = await import('three');
       if (!host.isConnected || host.closest('.wish-reveal-backdrop')?.classList.contains('is-summary')) return;
 
       const scene = new THREE.Scene();

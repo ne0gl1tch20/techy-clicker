@@ -766,5 +766,20 @@
   "REPLAY STAGE": "REPLAY STAGE",
   "GOLD MEDAL": "GOLD MEDAL",
   "SILVER MEDAL": "SILVER MEDAL",
-  "BRONZE MEDAL": "BRONZE MEDAL"
+  "BRONZE MEDAL": "BRONZE MEDAL",
+  "ARCADE · GEM REWARDS": "ARCADE · GEM REWARDS",
+  "MINIGAME SESSION": "MINIGAME SESSION",
+  "STAGE": "STAGE",
+  "SESSION COMPLETE": "SESSION COMPLETE",
+  "RUN COMPLETE": "RUN COMPLETE",
+  "RUN ENDED": "RUN ENDED",
+  "Final score: {score}": "Final score: {score}",
+  "SCORE": "SCORE",
+  "TIME": "TIME",
+  "BEST STREAK": "BEST STREAK",
+  "GEMS EARNED": "GEMS EARNED",
+  "Reward added to your Gem wallet.": "Reward added to your Gem wallet.",
+  "Play a little longer or score higher to earn Gems.": "Play a little longer or score higher to earn Gems.",
+  "BACK TO ARCADE": "BACK TO ARCADE",
+  "END SESSION": "END SESSION"
 }

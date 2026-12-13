@@ -1,3 +1,4 @@
+// Save-slot CRUD and slot metadata. Save payload validation is delegated to save-normalization.js.
 import { db } from './connection.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
 import { normalizeSaveData } from './save-normalization.js';

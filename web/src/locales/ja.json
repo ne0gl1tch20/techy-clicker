@@ -760,5 +760,14 @@
   "Plan a route. You have a limited number of moves.": "ルートを計画しよう。移動できる回数には限りがある。",
   "Ten quick challenges. Play actively, chase a high score and earn Gems.": "10種類の短いチャレンジ。積極的にプレイしてハイスコアを目指し、ジェムを獲得しよう。",
   "✦ Earn Gems by playing": "✦ プレイしてジェムを獲得",
-  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "報酬はアクティブなプレイ時間とスコアに応じて決まります。各プレイの報酬は1回限りで上限があります。"
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "報酬はアクティブなプレイ時間とスコアに応じて決まります。各プレイの報酬は1回限りで上限があります。",
+  "MEDALS": "メダル",
+  "NEXT STAGE": "次のステージ",
+  "STAGE CLEARED": "ステージクリア",
+  "TRY AGAIN": "もう一度挑戦",
+  "NO MEDAL": "メダルなし",
+  "REPLAY STAGE": "ステージを再プレイ",
+  "GOLD MEDAL": "金メダル",
+  "SILVER MEDAL": "銀メダル",
+  "BRONZE MEDAL": "銅メダル"
 }

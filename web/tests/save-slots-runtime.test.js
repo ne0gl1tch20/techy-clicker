@@ -2412,3 +2412,144 @@ test('failed session migration preserves the original stored save', async () => 
   );
   assert.deepEqual(await getSlot(), before);
 });
+
+
+test('createSaveSlot aborts cleanly when the slot insert fails', async () => {
+  const database = await fresh();
+  await assert.rejects(() => withStoreMethodFailure('slots', 'add', () => slots.createSaveSlot('Broken', 'slot-broken')), /Injected IndexedDB write failure/);
+  assert.equal(await database.get('slots', 'slot-broken'), undefined);
+  assert.deepEqual(await database.getAllKeys('slots'), ['slot-1']);
+});
+
+test('renameSaveSlot preserves the original name when its write fails', async () => {
+  const database = await fresh();
+  const before = await getSlot();
+  await assert.rejects(() => withStoreMethodFailure('slots', 'put', () => slots.renameSaveSlot('slot-1', 'Changed')), /Injected IndexedDB write failure/);
+  assert.deepEqual(await getSlot(), before);
+});
+
+test('setActiveSaveSlot rolls back slot creation when the active pointer write fails', async () => {
+  const database = await fresh();
+  await assert.rejects(() => withStoreMethodFailure('appMeta', 'put', () => slots.setActiveSaveSlot('slot-new')), /Injected IndexedDB write failure/);
+  assert.equal(await database.get('slots', 'slot-new'), undefined);
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-1');
+});
+
+test('duplicateSaveSlot creates no partial copy when its insert fails', async () => {
+  const database = await fresh();
+  await assert.rejects(() => withStoreMethodFailure('slots', 'add', () => slots.duplicateSaveSlot('slot-1', 'Copy')), /Injected IndexedDB write failure/);
+  assert.deepEqual(await database.getAllKeys('slots'), ['slot-1']);
+});
+
+test('deleteSaveSlot restores its slot and backup when backup deletion fails', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  const backupId = await addBackup('slot-2', baseSave({ points: 55 }), 10);
+  await assert.rejects(() => withStoreMethodFailure('backups', 'delete', () => slots.deleteSaveSlot('slot-2')), /Injected IndexedDB write failure/);
+  assert.ok(await database.get('slots', 'slot-2'));
+  assert.ok(await database.get('backups', backupId));
+});
+
+test('deleteAllSaveSlots leaves every store intact when slot clearing fails', async () => {
+  const database = await fresh();
+  const backupId = await addBackup('slot-1', baseSave({ points: 44 }), 10);
+  await database.add('events', { type: 'keep', createdAt: 1 });
+  await assert.rejects(() => withStoreMethodFailure('slots', 'clear', () => slots.deleteAllSaveSlots()), /Injected IndexedDB write failure/);
+  assert.ok(await database.get('slots', 'slot-1'));
+  assert.ok(await database.get('backups', backupId));
+  assert.equal(await database.count('events'), 1);
+});
+
+test('importSaveSlot does not alter progress when before-import backup creation fails', async () => {
+  const database = await fresh();
+  const before = await getSlot();
+  await assert.rejects(() => withStoreMethodFailure('backups', 'add', () => slots.importSaveSlot('slot-1', JSON.stringify(baseSave({ points: 999 })))), /Injected IndexedDB write failure/);
+  assert.deepEqual(await getSlot(), before);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('importSaveSlot rolls back its before-import backup when the replacement write fails', async () => {
+  const database = await fresh();
+  const before = await getSlot();
+  await assert.rejects(() => withStoreMethodFailure('slots', 'put', () => slots.importSaveSlot('slot-1', JSON.stringify(baseSave({ points: 999 })))), /Injected IndexedDB write failure/);
+  assert.deepEqual(await getSlot(), before);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('restoreSaveBackup preserves the live slot when recovery replacement fails', async () => {
+  const database = await fresh();
+  const before = await getSlot();
+  const backupId = await addBackup('slot-1', baseSave({ points: 777 }), 10);
+  await assert.rejects(() => withStoreMethodFailure('slots', 'put', () => slots.restoreSaveBackup('slot-1', backupId)), /Injected IndexedDB write failure/);
+  assert.deepEqual(await getSlot(), before);
+  assert.equal(await database.count('backups'), 1);
+});
+
+test('createSaveBackup leaves no partial recovery record when insertion fails', async () => {
+  const database = await fresh();
+  await assert.rejects(() => withStoreMethodFailure('backups', 'add', () => slots.createSaveBackup('slot-1')), /Injected IndexedDB write failure/);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('deleteSaveBackup retains the record when its deletion fails', async () => {
+  const database = await fresh();
+  const backupId = await addBackup('slot-1', baseSave(), 10);
+  await assert.rejects(() => withStoreMethodFailure('backups', 'delete', () => slots.deleteSaveBackup('slot-1', backupId)), /Injected IndexedDB write failure/);
+  assert.ok(await database.get('backups', backupId));
+});
+
+test('importSaveBackup creates no orphan record when insertion fails', async () => {
+  const database = await fresh();
+  const json = JSON.stringify({
+    format: 'techy-clicker-backup',
+    schemaVersion: 1,
+    backup: { reason: 'manual', createdAt: 10, save: baseSave({ points: 90 }) }
+  });
+  await assert.rejects(() => withStoreMethodFailure('backups', 'add', () => slots.importSaveBackup('slot-1', json)), /Injected IndexedDB write failure/);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('pruneSaveBackups retains the full history when a delete fails', async () => {
+  const database = await fresh();
+  const first = await addBackup('slot-1', baseSave({ points: 1 }), 10);
+  const second = await addBackup('slot-1', baseSave({ points: 2 }), 20);
+  await assert.rejects(() => withStoreMethodFailure('backups', 'delete', () => slots.pruneSaveBackups({ slotId: 'slot-1', keep: 1 })), /Injected IndexedDB write failure/);
+  assert.ok(await database.get('backups', first));
+  assert.ok(await database.get('backups', second));
+});
+
+test('resetDatabase preserves progress and events when backup creation fails', async () => {
+  const database = await fresh();
+  const before = await getSlot();
+  await database.add('events', { type: 'keep', createdAt: 1 });
+  await assert.rejects(() => withStoreMethodFailure('backups', 'add', () => saveState.resetDatabase()), /Injected IndexedDB write failure/);
+  assert.deepEqual(await getSlot(), before);
+  assert.equal(await database.count('events'), 1);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('saveGame preserves the prior slot when its payload write fails', async () => {
+  const database = await fresh();
+  const before = await getSlot();
+  await assert.rejects(() => withStoreMethodFailure('slots', 'put', () => saveState.saveGame(baseSave({ points: 999, saveRevision: 0 }), 'slot-1')), /Injected IndexedDB write failure/);
+  assert.deepEqual(await getSlot(), before);
+});
+
+test('loadSaveSession preserves legacy and slot records when migration writes fail', async () => {
+  const database = await fresh();
+  const legacySlot = baseSave({ version: 8, points: 333, saveRevision: 0 });
+  const legacyState = baseSave({ version: 8, points: 222 });
+  await database.put('slots', legacySlot, 'slot-1');
+  await database.put('state', legacyState, 'current');
+  await assert.rejects(() => withStoreMethodFailure('slots', 'put', () => saveState.loadSaveSession()), /Injected IndexedDB write failure/);
+  assert.deepEqual(await getSlot(), legacySlot);
+  assert.deepEqual(await database.get('state', 'current'), legacyState);
+});
+
+test('failed save transactions can be followed by a successful write', async () => {
+  const database = await fresh();
+  await assert.rejects(() => withStoreMethodFailure('slots', 'put', () => saveState.saveGame(baseSave({ points: 100, saveRevision: 0 }), 'slot-1')), /Injected IndexedDB write failure/);
+  const revision = await saveState.saveGame(baseSave({ points: 200, saveRevision: 0 }), 'slot-1');
+  assert.equal(revision, 1);
+  assert.equal((await getSlot()).points, 200);
+});

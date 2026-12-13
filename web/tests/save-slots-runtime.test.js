@@ -2680,5 +2680,6 @@ test('backup ID validation rejects decimal strings that round to safe integers',
   await fresh();
   for (const id of ['1.000000', '2.5', '3.0001']) {
     await assert.rejects(() => slots.exportSaveBackup('slot-1', id), /valid backup ID/);
-  });
+  }
+});
 });

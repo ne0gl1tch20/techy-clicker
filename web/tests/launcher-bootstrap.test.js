@@ -64,7 +64,7 @@ test('save slots use isolated IndexedDB records and preserve the legacy save', a
   const buildInfo = await readFile(new URL('../src/data/build-info.js', import.meta.url), 'utf8');
   const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   assert.equal(packageJson.version, '0.3.0');
-  assert.match(buildInfo, /database: 5/);
+  assert.match(buildInfo, /database: 6/);
   assert.match(connection, /const DB_VERSION = 6/);
   assert.match(connection, /createObjectStore\('slots'\)/);
   assert.match(connection, /createObjectStore\('appMeta'\)/);

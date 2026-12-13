@@ -35,7 +35,7 @@ test('developer Files opens the custom in-app explorer and HTML editor', () => {
   assert.match(fileExplorer, /Saves/);
   assert.match(fileExplorer, /Backups/);
   assert.match(fileExplorer, /dev-file-textarea/);
-  assert.match(fileExplorer, /save backup is created automatically/);
+  assert.match(fileExplorer, /Save-slot edits create a backup first/);
 });
 
 test('minigame list does not render a redundant stage button when only stage one is unlocked', () => {

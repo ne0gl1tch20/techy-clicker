@@ -784,3 +784,31 @@ test('notification normalization removes duplicate IDs while retaining the newes
   assert.ok(normalizer.includes('unique.set(item.id, item)'));
   assert.ok(normalizer.includes('return [...unique.values()].slice(-MAX_NOTIFICATIONS)'));
 });
+
+
+test('multi-store save-slot mutations abort and settle on unexpected failures', () => {
+  for (const name of ['importSaveSlot', 'restoreSaveBackup', 'createSaveBackup', 'importSaveBackup', 'deleteSaveSlot', 'deleteAllSaveSlots', 'pruneSaveBackups']) {
+    const start = slots.indexOf('export async function ' + name);
+    const end = slots.indexOf('\nexport async function ', start + 1);
+    const body = slots.slice(start, end < 0 ? slots.length : end);
+    assert.ok(body.includes('catch (error)'), name + ' catches request failures');
+    assert.ok(body.includes('await tx.done'), name + ' settles the transaction');
+    assert.ok(body.includes('tx.abort()'), name + ' aborts partial writes');
+  }
+});
+
+test('save-state transactions roll back unexpected request failures', () => {
+  for (const name of ['loadSaveSession', 'saveGame', 'resetDatabase']) {
+    const start = saveState.indexOf('export async function ' + name);
+    const end = saveState.indexOf('\nexport async function ', start + 1);
+    const body = saveState.slice(start, end < 0 ? saveState.length : end);
+    assert.ok(body.includes('catch (error)'), name + ' catches request failures');
+    assert.ok(body.includes('await transaction.done'), name + ' settles the transaction');
+    assert.ok(body.includes('transaction.abort()'), name + ' aborts partial writes');
+  }
+});
+
+test('transaction rollback handlers rethrow the original operation error', () => {
+  assert.ok(slots.includes('throw error;'));
+  assert.ok(saveState.includes('throw error;'));
+});

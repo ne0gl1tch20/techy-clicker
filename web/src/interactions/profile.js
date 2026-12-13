@@ -32,8 +32,8 @@ function compressProfileImage(file, document, FileReader, onload, onerror) {
   reader.onerror = () => onerror(new Error('Could not read that image. Try another file.'));
   reader.readAsDataURL(file);
 }
-export function createProfileInteractions({ $, document, FileReader, alert, getLauncherProfile, updateLauncherProfile, toast }) {
-  const renderProfileEditor = () => {
+export function createProfileInteractions({ $, document, FileReader, alert, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, toast }) {
+  const renderProfileEditor = async () => {
     const profile = getLauncherProfile(); if (!profile) return;
       const name = $('#profile-display-name'), bio = $('#profile-bio'), avatar = $('#profile-preview-avatar'), previewName = $('#profile-preview-name'), id = $('#profile-account-id'), preview = $('#profile-preview'), photo = $('#profile-photo-preview');
       if (!name || !avatar || !previewName || !id || !preview) return;
@@ -44,11 +44,19 @@ export function createProfileInteractions({ $, document, FileReader, alert, getL
       id.textContent = profile.accountId || '';
       preview.dataset.banner = profile.banner || 'aurora';
       if (photo) {
-        photo.dataset.profilePicture = profile.profilePicture || '';
+        photo.dataset.profilePicture = '';
         photo.dataset.removed = 'false';
-        photo.src = profile.profilePicture || '';
-        photo.classList.toggle('hidden', !profile.profilePicture);
-        avatar.classList.toggle('hidden', !!profile.profilePicture);
+        photo.src = '';
+        photo.classList.add('hidden');
+        avatar.classList.remove('hidden');
+        const picture = await getLauncherProfilePicture();
+        // A late IndexedDB read must not overwrite a newer user selection.
+        if (photo.dataset.removed !== 'true' && !photo.dataset.profilePicture) {
+          photo.dataset.profilePicture = picture;
+          photo.src = picture;
+          photo.classList.toggle('hidden', !picture);
+          avatar.classList.toggle('hidden', !!picture);
+        }
       }
       document.querySelectorAll('[data-profile-avatar]').forEach(button => button.classList.toggle('selected', button.dataset.profileAvatar === (profile.avatar || '◈')));
       document.querySelectorAll('[data-profile-banner]').forEach(button => button.classList.toggle('selected', button.dataset.profileBanner === (profile.banner || 'aurora')));
@@ -68,6 +76,16 @@ export function createProfileInteractions({ $, document, FileReader, alert, getL
           photo.src = dataUrl;
           photo.classList.remove('hidden');
           $('#profile-preview-avatar').classList.add('hidden');
+          // Choosing a picture saves it immediately; the form's Save button remains
+          // available for name, bio, avatar and banner edits.
+          const current = getLauncherProfile();
+          updateLauncherProfile({
+            displayName: $('#profile-display-name')?.value || current?.displayName,
+            bio: $('#profile-bio')?.value ?? current?.bio ?? '',
+            profilePicture: dataUrl,
+            avatar: document.querySelector('[data-profile-avatar].selected')?.dataset.profileAvatar || current?.avatar,
+            banner: document.querySelector('[data-profile-banner].selected')?.dataset.profileBanner || current?.banner
+          }).then(() => toast('Profile picture saved')).catch(error => alert('Profile picture could not be saved: ' + (error.message || String(error))));
         }, error => { alert(error.message || 'Could not read that image. Try another file.'); event.target.value = ''; });
       });
       $('#profile-picture-remove')?.addEventListener('click', () => {

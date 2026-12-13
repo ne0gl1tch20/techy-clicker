@@ -140,3 +140,17 @@ test('backup ordering index has a deterministic primary-key tie break when rever
   assert.ok(helper.includes('.reverse()'));
   assert.ok(helper.includes('Number(b.id) - Number(a.id)'));
 });
+
+
+test('global backup index checks coverage before using indexed results', () => {
+  const helper = slots.slice(slots.indexOf('async function getAllBackupsNewestFirst'), slots.indexOf('async function trimSlotBackups'));
+  assert.ok(helper.includes('index.count()'));
+  assert.ok(helper.includes('backups.count()'));
+  assert.ok(helper.includes('indexedCount === totalCount'));
+});
+
+test('legacy backups without createdAt remain visible through the object-store fallback', () => {
+  const helper = slots.slice(slots.indexOf('async function getAllBackupsNewestFirst'), slots.indexOf('async function trimSlotBackups'));
+  assert.ok(helper.includes('return (await backups.getAll())'));
+  assert.ok(helper.includes('Legacy records without createdAt'));
+});

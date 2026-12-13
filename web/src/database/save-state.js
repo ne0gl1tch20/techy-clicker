@@ -17,15 +17,21 @@ export async function loadSave() {
   return merged;
 }
 
-export async function saveGame(state) {
+export async function saveGame(state, expectedSlotId = null) {
   const database = await db();
-  const activeSlotId = await database.get('appMeta', 'activeSlotId') || 'slot-1';
-  // Read and write slot data in one transaction. The stored slot name is
-  // authoritative so an older in-memory game state cannot undo a rename.
-  const transaction = database.transaction('slots', 'readwrite');
-  const store = transaction.store;
-  const existing = await store.get(activeSlotId);
-  await store.put({
+  // Resolve the active pointer and write the payload under one transaction.
+  // A queued snapshot from the previous slot must never land in a newly active slot.
+  const transaction = database.transaction(['slots', 'appMeta'], 'readwrite');
+  const slots = transaction.objectStore('slots');
+  const metadata = transaction.objectStore('appMeta');
+  const activeSlotId = await metadata.get('activeSlotId') || 'slot-1';
+  if (expectedSlotId && activeSlotId !== expectedSlotId) {
+    transaction.abort();
+    try { await transaction.done; } catch {}
+    throw new Error('Save slot changed before this save could be committed.');
+  }
+  const existing = await slots.get(activeSlotId);
+  await slots.put({
     ...state,
     slotName: existing?.slotName || state.slotName || (activeSlotId === 'slot-1' ? 'Slot 1' : activeSlotId),
     createdAt: existing?.createdAt || state.createdAt || Date.now(),

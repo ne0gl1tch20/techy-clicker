@@ -104,10 +104,10 @@ if (apkPath) {
 }
 
 
-test('resource cleanup implementation is packaged with explicit bootstrap reset and Activity close', () => {
+test('native resource storage inspection and safe old-bundle cleanup are packaged', () => {
   assert.match(java, /public void clearResources\(PluginCall call\)/);
   assert.match(java, /deleteTreeStrict\(root\)/);
   assert.match(java, /finishAndRemoveTask\(\)/);
   assert.match(java, /CAP_SERVER_PATH\)\.commit\(\)/);
-  assert.match(resourceCleanup, /await BundleUpdater\.clearResources\(\)/);
+  assert.match(java, /public void getResourceStorage\(PluginCall call\)/);\n  assert.match(java, /public void deletePastResources\(PluginCall call\)/);\n  assert.match(java, /if \(versionBundle && \(name\.equals\(active\) \|\| name\.equals\(previous\)\)\) continue/);\n  assert.match(resourceCleanup, /await BundleUpdater\.deletePastResources\(\)/);
 });

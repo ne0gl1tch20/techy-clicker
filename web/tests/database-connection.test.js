@@ -155,3 +155,11 @@ test('legacy backups without createdAt remain visible through the object-store f
   assert.ok(helper.includes('return (await backups.getAll())'));
   assert.ok(helper.includes('Legacy records without createdAt'));
 });
+
+
+test('global backup index fast path rejects malformed timestamps and falls back safely', () => {
+  const helper = slots.slice(slots.indexOf('async function getAllBackupsNewestFirst'), slots.indexOf('async function trimSlotBackups'));
+  assert.ok(helper.includes("typeof item.createdAt === 'number'"));
+  assert.ok(helper.includes('Number.isFinite(item.createdAt) && item.createdAt >= 0'));
+  assert.ok(helper.includes('.sort(compareBackupsNewestFirst)'));
+});

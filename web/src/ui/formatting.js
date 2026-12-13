@@ -14,7 +14,7 @@ export function createFormatters({ getSettings, getLanguage }) {
       const [threshold, suffix] = NUMBER_SUFFIXES.find(([limit]) => n >= limit) || [1, ''];
       const scaled = n / threshold;
       const digits = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
-      return scaled.toFixed(digits).replace(/\\.0+$|(?<=\\.[0-9]*)0+$/, '').replace(/\\.$/, '') + suffix;
+      return scaled.toFixed(digits).replace(/\.0+$|(?<=\.[0-9]*)0+$/, '').replace(/\.$/, '') + suffix;
     }
     if (!Number.isFinite(n)) return '∞';
     return Math.floor(n).toLocaleString(getLanguage());

@@ -6,6 +6,7 @@ const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const resourceUpdates = await readFile(new URL('../src/core/resource-update-manager.js', import.meta.url), 'utf8');
 const optionalServices = await readFile(new URL('../src/core/optional-services.js', import.meta.url), 'utf8');
+const gameSession = await readFile(new URL('../src/core/game-session.js', import.meta.url), 'utf8');
 const resourceCleanup = await readFile(new URL('../src/core/resource-cleanup.js', import.meta.url), 'utf8');
 const gameRenderer = await readFile(new URL('../src/ui/game-renderer.js', import.meta.url), 'utf8');
 const developerConsole = await readFile(new URL('../src/core/developer-console.js', import.meta.url), 'utf8');
@@ -34,8 +35,8 @@ test('first-launch bootstrap is bundled before the game interface', () => {
 });
 
 test('game boot releases the startup cover after first profile setup without a second initial download', () => {
-  assert.match(main, /await runFirstLaunchSetup\(\)/);
-  assert.match(main, /const firstLaunchConfirmed = await runFirstLaunchSetup\(\);[\s\S]*?hideStartupCover\(\);/);
+  assert.match(gameSession, /await runFirstLaunchSetup\(\)/);
+  assert.match(main, /initializeGameSession\([\s\S]*?hideStartupCover\(\);/);
   assert.match(resourceUpdates, /if \(initialDownloadConfirmed\)[\s\S]*?hideStartupCover\(\)/);
   assert.match(resourceUpdates, /Do not run a second auto-accept update check during profile creation/);
   assert.match(html, /id="launcher-resource-status"/);
@@ -503,7 +504,7 @@ test('More menu opens a rendered Markdown changelog', async () => {
 
 test('first-launch setup runs before optional WebView storage work', () => {
   const boot = main.slice(main.indexOf('async function boot()'), main.indexOf('boot().catch'));
-  assert.ok(boot.indexOf('await runFirstLaunchSetup()') >= 0);
+  assert.match(gameSession, /await runFirstLaunchSetup\(\)/);
   assert.doesNotMatch(main, /clearStaleNativeServiceWorkers/);
   assert.doesNotMatch(boot, /serviceWorker|getRegistrations|caches\.keys/);
 });
@@ -525,7 +526,7 @@ test('launcher releases its startup guard only after first-launch controls are w
   const submit = launcher.indexOf("form.addEventListener('submit'");
   assert.ok(ready > showStep);
   assert.ok(ready < submit);
-  assert.match(main, /window\.__TC_STARTUP_GUARD__\?\.mark\('Initializing first-launch profile setup'\)/);
+  assert.match(gameSession, /window\.__TC_STARTUP_GUARD__\?\.mark\('Initializing first-launch profile setup'\)/);
   assert.match(resourceUpdates, /window\.__TC_STARTUP_GUARD__\?\.fail\('Game initialization failed:/);
 });
 
@@ -549,7 +550,7 @@ test('team screen places capacity expansion above hired employees and removes th
 });
 
 test('starter characters are granted to a new save automatically without replacing existing collection data', () => {
-  assert.match(main, /state = await loadSave\(\);[\s\S]*?if \(!normalizeCollection\(state\.collection\)\.starterPackClaimed\)[\s\S]*?claimStarterCharacter\(state, 'nova'\)[\s\S]*?await persist\(\)/);
+  assert.match(gameSession, /const state = await loadSave\(\);[\s\S]*?if \(!normalizeCollection\(state\.collection\)\.starterPackClaimed\)[\s\S]*?claimStarterCharacter\(state, 'nova'\)[\s\S]*?await persist\(\)/);
 });
 
 test('native profile restoration cannot overwrite a newer locally edited profile', () => {
@@ -572,7 +573,8 @@ test('the IndexedDB active save slot remains authoritative after game restarts',
   const runtime = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(saveSlots, /await database\.put\('appMeta', id, 'activeSlotId'\)/);
   assert.match(saveState, /const activeSlotId = await database\.get\('appMeta', 'activeSlotId'\) \|\| 'slot-1'/);
-  assert.match(runtime, /state = await loadSave\(\)/);
+  assert.match(runtime, /initializeGameSession\(/);
+  assert.match(await readFile(new URL('../src/core/game-session.js', import.meta.url), 'utf8'), /const state = await loadSave\(\)/);
   assert.doesNotMatch(runtime, /setActiveSaveSlot\(launcherProfile\.activeSlotId\)/);
   assert.doesNotMatch(runtime, /const launcherProfile = getLauncherProfile\(\)/);
 });

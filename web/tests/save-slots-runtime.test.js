@@ -1591,3 +1591,31 @@ test('duplicateSaveSlot refuses to create a downgraded copy of a future-version 
   assert.deepEqual(await getSlot(), baseSave({ version: 999, points: 77 }));
   assert.equal((await database.getAllKeys('slots')).length, 1);
 });
+
+
+test('a rejected future-version activation does not block switching to a supported slot', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Future', 'slot-future');
+  await database.put('slots', baseSave({ version: 999 }), 'slot-future');
+  await assert.rejects(() => slots.setActiveSaveSlot('slot-future'), /newer or unsupported version/);
+  await slots.setActiveSaveSlot('slot-1');
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-1');
+});
+
+test('unsupported inactive slots remain deletable after another slot is active', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Future', 'slot-future');
+  await database.put('slots', baseSave({ version: 999 }), 'slot-future');
+  await slots.createSaveSlot('Second', 'slot-2');
+  await slots.setActiveSaveSlot('slot-2');
+  await slots.deleteSaveSlot('slot-future');
+  assert.equal(await database.get('slots', 'slot-future'), undefined);
+});
+
+test('creating a supported slot after a future-version slot remains possible', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ version: 999 }), 'slot-1');
+  const newId = await slots.createSaveSlot('Fresh Slot', 'slot-fresh');
+  assert.ok(await database.get('slots', newId));
+  assert.equal((await database.get('slots', newId)).version, DEFAULT_SAVE.version);
+});

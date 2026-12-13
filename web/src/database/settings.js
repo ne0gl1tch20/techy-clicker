@@ -1,3 +1,4 @@
+// User preferences are stored separately from gameplay saves so slot switching cannot overwrite them.
 import { db } from './connection.js';
 import { DEFAULT_SETTINGS } from '../data/game-data.js';
 

@@ -342,5 +342,5 @@ test('damaged backups disable restore and export while keeping deletion availabl
   const render = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
   assert.ok(render.includes("${recoverable?'':'disabled'}"));
   assert.ok(render.includes('data-backup-delete='));
-  assert.ok(render.includes('.save-backup-integrity'));
+  assert.ok(render.includes('class="save-backup-integrity"'));
 });

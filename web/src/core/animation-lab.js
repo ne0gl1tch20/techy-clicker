@@ -80,7 +80,8 @@ export function createAnimationLab({ reducedMotion = false, onClose = () => {}, 
   const onKey = event => { if(event.key==='Escape')close(); };
   category.addEventListener('change',renderList);
   list.addEventListener('click',event=>{const button=event.target.closest('[data-animation-id]');if(!button)return;selected=button.dataset.animationId;renderList();preview();});
-  overlay.querySelector('[data-lab-replay]').addEventListener('click',preview);\n  overlay.querySelectorAll('[data-lab-launch]').forEach(button=>button.addEventListener('click',()=>{const target=button.dataset.labLaunch;close();onLaunch(target);}));
+  overlay.querySelector('[data-lab-replay]').addEventListener('click',preview);
+  overlay.querySelectorAll('[data-lab-launch]').forEach(button=>button.addEventListener('click',()=>{const target=button.dataset.labLaunch;close();onLaunch(target);}));
   overlay.querySelector('[data-lab-pause]').addEventListener('click',()=>{if(!activeAnimation)return;if(paused){activeAnimation.play();paused=false;overlay.querySelector('[data-lab-pause]').textContent='PAUSE';}else{activeAnimation.pause();paused=true;overlay.querySelector('[data-lab-pause]').textContent='RESUME';}});
   overlay.querySelector('[data-lab-speed]').addEventListener('change',event=>{if(activeAnimation)activeAnimation.playbackRate=Number(event.target.value)||1;});
   overlay.querySelector('[data-lab-step]').addEventListener('click',()=>{if(!activeAnimation)return;activeAnimation.pause();paused=true;activeAnimation.currentTime=Math.min(Number(activeAnimation.effect?.getTiming().duration)||720,(Number(activeAnimation.currentTime)||0)+90);overlay.querySelector('[data-lab-pause]').textContent='RESUME';});

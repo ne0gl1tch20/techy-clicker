@@ -856,7 +856,8 @@ test('queued autosaves use the latest committed revision token', async () => {
 
 test('game session captures the active slot identity immediately after loading', async () => {
   const session = await readFile(new URL('../src/core/game-session.js', import.meta.url), 'utf8');
-  assert.ok(session.includes('if (getActiveSaveSlotId && setActiveSaveSlotId) setActiveSaveSlotId(await getActiveSaveSlotId())'));
+  assert.ok(session.includes('const loaded = loadSaveSession ? await loadSaveSession() : { save: await loadSave(), slotId: null }'));
+  assert.ok(session.includes('setActiveSaveSlotId(loaded.slotId)'));
 });
 
 test('active-slot file imports reload the game after replacing the live save', async () => {
@@ -1011,4 +1012,40 @@ test('save import rejects numeric strings instead of silently converting them', 
   const invalid = baseSave({ points: '100' });
   await assert.rejects(() => slots.importSaveSlot('slot-1', JSON.stringify(invalid)), /not a valid Techy Clicker save/);
   assert.equal((await getSlot()).points, DEFAULT_SAVE.points);
+});
+
+
+test('loadSaveSession returns save data and active slot identity from one transaction', async () => {
+  await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  await slots.setActiveSaveSlot('slot-2');
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.slotId, 'slot-2');
+  assert.equal(loaded.save.slotName, 'Second');
+});
+
+test('a slot switch after session load cannot redirect its next autosave', async () => {
+  const database = await fresh();
+  const loaded = await saveState.loadSaveSession();
+  await slots.setActiveSaveSlot('slot-2');
+  await assert.rejects(() => saveState.saveGame({ ...loaded.save, points: 999 }, loaded.slotId), /slot changed/);
+  assert.equal((await database.get('slots', 'slot-2')).points, DEFAULT_SAVE.points);
+  assert.equal((await database.get('slots', 'slot-1')).points, DEFAULT_SAVE.points);
+});
+
+test('loadSave remains backwards-compatible and returns only the save payload', async () => {
+  await fresh();
+  const loaded = await saveState.loadSave();
+  assert.ok(Array.isArray(loaded.generatorCounts));
+  assert.equal(loaded.slotId, undefined);
+  assert.equal(loaded.save, undefined);
+});
+
+test('migration revision changes are visible to already-open tabs', async () => {
+  const database = await fresh();
+  const stale = await saveState.loadSaveSession();
+  await database.put('slots', { ...stale.save, version: 8 }, stale.slotId);
+  const migrated = await saveState.loadSaveSession();
+  assert.equal(migrated.save.saveRevision, stale.save.saveRevision + 1);
+  await assert.rejects(() => saveState.saveGame({ ...stale.save, points: 500 }, stale.slotId), /changed in another tab/);
 });

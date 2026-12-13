@@ -150,3 +150,23 @@ test('recovery paths validate backup payloads and keep backup plus replacement i
   assert.ok(imported.includes("reason: 'before-import'"));
   assert.ok(imported.includes('await tx.done'));
 });
+
+
+test('deleting a save slot removes its backup history atomically', () => {
+  const remove = slots.slice(slots.indexOf('export async function deleteSaveSlot'), slots.indexOf('export async function deleteAllSaveSlots'));
+  assert.ok(remove.includes("database.transaction(['slots', 'appMeta', 'backups'], 'readwrite')"));
+  assert.ok(remove.includes("transaction.objectStore('backups')"));
+  assert.ok(remove.includes('await backups.getAll()'));
+  assert.ok(remove.includes('if (backup.slotId === id) await backups.delete(backup.id)'));
+  assert.ok(remove.indexOf('await backups.delete(backup.id)') < remove.indexOf('await slots.delete(id)'));
+  assert.ok(remove.includes('await transaction.done'));
+});
+
+test('slot deletion aborts without touching slot or backup records when active-slot guards reject it', () => {
+  const remove = slots.slice(slots.indexOf('export async function deleteSaveSlot'), slots.indexOf('export async function deleteAllSaveSlots'));
+  assert.ok(remove.includes('if (keys.length <= 1)'));
+  assert.ok(remove.includes('if (id === active)'));
+  assert.ok(remove.includes('transaction.abort()'));
+  assert.ok(remove.includes('try { await transaction.done; } catch {}'));
+  assert.ok(remove.includes("database.transaction(['slots', 'appMeta', 'backups'], 'readwrite')"));
+});

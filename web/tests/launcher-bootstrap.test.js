@@ -590,7 +590,7 @@ test('the IndexedDB active save slot remains authoritative after game restarts',
   const saveSlots = await readFile(new URL('../src/database/save-slots.js', import.meta.url), 'utf8');
   const saveState = await readFile(new URL('../src/database/save-state.js', import.meta.url), 'utf8');
   const runtime = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(saveSlots, /await database\.put\('appMeta', id, 'activeSlotId'\)/);
+  assert.match(saveSlots, /metadata\.put\(id, 'activeSlotId'\)/);\n  assert.match(saveSlots, /transaction\(\['slots', 'appMeta'\], 'readwrite'\)/);
   assert.match(saveState, /const activeSlotId = await database\.get\('appMeta', 'activeSlotId'\) \|\| 'slot-1'/);
   assert.match(runtime, /initializeGameSession\(/);
   assert.match(await readFile(new URL('../src/core/game-session.js', import.meta.url), 'utf8'), /const state = await loadSave\(\)/);

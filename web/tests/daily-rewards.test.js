@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 test('daily claim grants Gems directly without creating mailbox reward mail', () => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const start = main.indexOf('async function claimDailyReward()');
-  const end = main.indexOf('\nfunction runDevCommand', start);
+  const end = main.indexOf('\nasync function boot()', start);
   const claim = main.slice(start, end);
   assert.match(claim, /state\.gems=\(Number\(state\.gems\)\|\|0\)\+reward/);
   assert.doesNotMatch(claim, /addNotification|renderNotificationCenter|Mailbox/);

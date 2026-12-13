@@ -4,7 +4,8 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import {
   listSaveSlots, createSaveSlot, renameSaveSlot, setActiveSaveSlot,
   duplicateSaveSlot, deleteSaveSlot, deleteAllSaveSlots, exportSaveSlot, importSaveSlot,
-  listSaveBackups, restoreSaveBackup, getActiveSaveSlotId, db, resetDatabase,
+  listSaveBackups, restoreSaveBackup, exportSaveBackup, importSaveBackup, deleteSaveBackup,
+  getActiveSaveSlotId, db, resetDatabase,
   getMusicTracks, saveMusicTrack, deleteMusicTrack, getMusicPlaylists, saveMusicPlaylist, deleteMusicPlaylist
 } from './database.js';
 
@@ -249,9 +250,9 @@ async function renderSaveSlots() {
     const backupRows = backups.map(backup => {
       const created = Number.isFinite(Number(backup.createdAt)) ? new Date(Number(backup.createdAt)).toLocaleString() : t('Unknown date');
       const points = Number.isFinite(Number(backup.save?.points)) ? Number(backup.save.points).toLocaleString() : '0';
-      return `<div class="save-backup-row"><span><b>${safeText(t('Backup'))} · ${safeText(t(backup.reason || 'Recovery'))}</b><small>${safeText(created)} · ${safeText(points)} TP</small></span><button type="button" data-backup-restore="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}">${t('RESTORE')}</button></div>`;
+      return `<div class="save-backup-row"><span><b>${safeText(t('Backup'))} · ${safeText(t(backup.reason || 'Recovery'))}</b><small>${safeText(created)} · ${safeText(points)} TP</small></span><div class="save-backup-actions"><button type="button" data-backup-restore="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}">${t('RESTORE')}</button><button type="button" data-backup-export="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}">${t('EXPORT')}</button><button type="button" data-backup-delete="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}">${t('DELETE')}</button></div></div>`;
     }).join('') || `<p class="save-backup-empty">${t('No backups found for this slot.')}</p>`;
-    return `<article class="save-slot-card ${slot.id===active?'is-active':''}"><div class="save-slot-heading"><div><b>${safeText(slot.name)}</b><small>${slot.id===active?'ACTIVE SLOT':'LOCAL SAVE SLOT'} · ${slot.lastPlayed ? 'Last played '+new Date(slot.lastPlayed).toLocaleString() : 'Not played yet'}</small></div></div><div class="save-slot-actions"><button data-slot-switch="${safeText(slot.id)}" ${slot.id===active?'disabled':''}>SWITCH</button><button data-slot-rename="${safeText(slot.id)}">RENAME</button><button data-slot-duplicate="${safeText(slot.id)}">DUPLICATE</button><button data-slot-export="${safeText(slot.id)}">EXPORT FILE</button><button data-slot-import="${safeText(slot.id)}">IMPORT FILE</button><button data-slot-export-text="${safeText(slot.id)}">EXPORT TEXT</button><button data-slot-import-text="${safeText(slot.id)}">IMPORT TEXT</button><button data-slot-backups="${safeText(slot.id)}" aria-expanded="false">${t('BACKUPS')} · ${backups.length}</button><button data-slot-delete="${safeText(slot.id)}" ${slot.id===active||slots.length===1?'disabled':''}>DELETE</button></div><div class="save-backup-list hidden" data-slot-backups-panel="${safeText(slot.id)}" role="region" aria-label="${safeText(slot.name)} backups">${backupRows}</div></article>`;
+    return `<article class="save-slot-card ${slot.id===active?'is-active':''}"><div class="save-slot-heading"><div><b>${safeText(slot.name)}</b><small>${slot.id===active?'ACTIVE SLOT':'LOCAL SAVE SLOT'} · ${slot.lastPlayed ? 'Last played '+new Date(slot.lastPlayed).toLocaleString() : 'Not played yet'}</small></div></div><div class="save-slot-actions"><button data-slot-switch="${safeText(slot.id)}" ${slot.id===active?'disabled':''}>SWITCH</button><button data-slot-rename="${safeText(slot.id)}">RENAME</button><button data-slot-duplicate="${safeText(slot.id)}">DUPLICATE</button><button data-slot-export="${safeText(slot.id)}">EXPORT FILE</button><button data-slot-import="${safeText(slot.id)}">IMPORT FILE</button><button data-slot-export-text="${safeText(slot.id)}">EXPORT TEXT</button><button data-slot-import-text="${safeText(slot.id)}">IMPORT TEXT</button><button data-slot-backups="${safeText(slot.id)}" aria-expanded="false">${t('BACKUPS')} · ${backups.length}</button><button data-slot-backup-import="${safeText(slot.id)}">${t('IMPORT BACKUP')}</button><button data-slot-delete="${safeText(slot.id)}" ${slot.id===active||slots.length===1?'disabled':''}>DELETE</button></div><div class="save-backup-list hidden" data-slot-backups-panel="${safeText(slot.id)}" role="region" aria-label="${safeText(slot.name)} backups">${backupRows}</div></article>`;
   }).join('');
 }
 function bindSlotActions(persist, reload) {
@@ -306,6 +307,24 @@ function bindSlotActions(persist, reload) {
         if (slotId === await getActiveSaveSlotId()) reload();
         else await renderSaveSlots();
       }
+      else if (button.dataset.backupExport) {
+        const slotId = button.dataset.backupSlot, backupId = Number(button.dataset.backupExport);
+        if (!slotId || !Number.isInteger(backupId) || backupId <= 0) throw new Error('Invalid backup selection.');
+        downloadText('techy-clicker-' + slotId + '-backup-' + backupId + '.json', await exportSaveBackup(slotId, backupId));
+      }
+      else if (button.dataset.backupDelete) {
+        const slotId = button.dataset.backupSlot, backupId = Number(button.dataset.backupDelete);
+        if (!slotId || !Number.isInteger(backupId) || backupId <= 0) throw new Error('Invalid backup selection.');
+        if (!confirm(t('Delete this backup permanently?'))) return;
+        await deleteSaveBackup(slotId, backupId);
+        await renderSaveSlots();
+      }
+      else if (button.dataset.slotBackupImport) {
+        const input = $('#save-backup-import-file');
+        if (!input) throw new Error('Backup import is unavailable.');
+        input.dataset.targetSlot = id;
+        input.click();
+      }
       else if (button.dataset.slotSwitch) { await persist(); await setActiveSaveSlot(id); reload(); }
       else if (button.dataset.slotRename) { const name=prompt('New slot name:'); if(name!==null){await renameSaveSlot(id,name);await renderSaveSlots();} }
       else if (button.dataset.slotDuplicate) { const name=prompt('Name for the copy:','Backup copy'); if(name!==null){await duplicateSaveSlot(id,name);await renderSaveSlots();} }
@@ -336,6 +355,20 @@ function bindSlotActions(persist, reload) {
     try { await importSaveSlot(id,await file.text()); await renderSaveSlots(); alert('Save imported. A backup of the previous slot was kept.'); }
     catch(error){alert('Import failed: '+error.message);}
     finally{event.target.value='';}
+  });
+  $('#save-backup-import-file')?.addEventListener('change', async event => {
+    const file = event.target.files?.[0], slotId = event.target.dataset.targetSlot;
+    if (!file || !slotId) return;
+    try {
+      await importSaveBackup(slotId, await file.text());
+      await renderSaveSlots();
+      alert(t('Backup imported. It is available in this slot’s backup list.'));
+    } catch (error) {
+      alert(t('Backup import failed: {error}', { error: error.message }));
+    } finally {
+      event.target.value = '';
+      delete event.target.dataset.targetSlot;
+    }
   });
 }
 export async function setupExtraManagers({ persist, setPage }) {

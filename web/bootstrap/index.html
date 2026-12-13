@@ -4,32 +4,46 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101418">
-  <title>Techy Clicker Launcher</title>
+  <title>Techy Clicker</title>
   <link rel="stylesheet" href="./bootstrap.css">
 </head>
 <body>
-  <main class="launcher-shell">
-    <header class="brand"><span class="brand-mark">T</span><div><b>TECHY CLICKER</b><small>GAME LAUNCHER</small></div></header>
-    <section id="confirm-step" class="panel">
-      <span class="eyebrow">FIRST-TIME DOWNLOAD</span>
-      <h1>Get your game ready</h1>
-      <p class="muted">The launcher is small. The full game is downloaded now, then you can create your player profile and choose a save slot inside the game.</p>
-      <div class="download-estimate"><span>ESTIMATED DOWNLOAD</span><strong id="estimated-size">Calculating…</strong><small id="estimate-detail">Checking the latest game bundle</small></div>
-      <button id="confirm-download" class="primary" disabled>CHECKING DOWNLOAD</button>
-      <p id="connection-status" class="status-note" role="status">Connecting to the resource server…</p>
-    </section>
-    <section id="download-step" class="panel hidden">
-      <span class="eyebrow">GAME INSTALLATION</span>
-      <h1 id="download-title">Preparing your game</h1>
-      <p id="download-message" class="muted">Keep the app open while the game is downloaded and verified.</p>
-      <div class="progress"><span id="progress-fill"></span></div>
-      <div class="progress-meta"><strong id="progress-percent">0%</strong><span id="progress-label">Waiting to start</span></div>
-      <div class="download-stats"><div><small>DOWNLOADED</small><strong id="downloaded-size">0 MB</strong></div><div><small>TOTAL</small><strong id="total-size">—</strong></div><div><small>SPEED</small><strong id="download-speed">—</strong></div></div>
-      <div id="status-steps" class="status-steps" aria-live="polite"></div>
-    </section>
-    <section id="debug-panel" class="panel hidden"><div class="debug-head"><b>LIVE BOOT LOGS</b><span>DEBUG</span></div><pre id="logs"></pre><div class="debug-actions"><button id="copy-logs">COPY LOGS</button><button id="export-logs">EXPORT LOGS</button></div></section>
-    <section id="error-panel" class="panel hidden"><b class="error-title">DOWNLOAD NOT COMPLETED</b><p id="error-message" class="muted"></p><button id="error-retry" class="primary">RETRY</button></section>
+  <main class="bootstrap-screen" aria-live="polite">
+    <div class="bootstrap-mark" aria-hidden="true">T</div>
+    <p class="brand-name">TECHY CLICKER</p>
+    <div id="download-spinner" class="spinner" aria-hidden="true"></div>
+    <h1 id="download-status">Preparing game resources…</h1>
+    <p id="download-detail" class="status-detail">Checking the latest resource bundle.</p>
+    <div class="progress-track" role="progressbar" aria-label="Game resource download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="download-progress">
+      <span id="progress-fill"></span>
+    </div>
+    <p id="progress-meta" class="progress-meta">0% • 0 KB / — • 0 KB/s</p>
+    <p id="download-error" class="error-detail hidden" role="alert"></p>
+    <button id="error-retry" class="action-button hidden" type="button">RETRY DOWNLOAD</button>
+    <button id="retry-check" class="action-button hidden" type="button">RETRY CONNECTION</button>
+    <button id="open-confirmation" class="text-action hidden" type="button">REVIEW DOWNLOAD</button>
   </main>
+
+  <section id="confirm-dialog" class="dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-warning">
+    <div class="confirm-dialog">
+      <span class="dialog-kicker">FIRST-TIME RESOURCE DOWNLOAD</span>
+      <h2 id="confirm-title">Download game resources?</h2>
+      <p class="dialog-copy">Techy Clicker needs to download its game files before it can start.</p>
+      <div class="estimate-row"><span>ESTIMATED DOWNLOAD</span><strong id="estimated-size">Calculating…</strong></div>
+      <p id="estimate-detail" class="estimate-detail">Checking the latest game bundle.</p>
+      <p id="confirm-warning" class="data-warning">This download may use mobile data. Connect to Wi-Fi if you want to avoid mobile data charges.</p>
+      <div class="dialog-actions">
+        <button id="cancel-download" class="secondary-button" type="button">NOT NOW</button>
+        <button id="confirm-download" class="action-button" type="button" disabled>DOWNLOAD RESOURCES</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="debug-panel" class="debug-panel hidden" aria-label="Developer diagnostics">
+    <div class="debug-head"><b>BOOT LOGS</b><span>DEBUG</span></div>
+    <pre id="logs"></pre>
+    <div class="debug-actions"><button id="copy-logs" type="button">COPY LOGS</button><button id="export-logs" type="button">EXPORT LOGS</button></div>
+  </section>
   <script type="module" src="./bootstrap.js"></script>
 </body>
 </html>

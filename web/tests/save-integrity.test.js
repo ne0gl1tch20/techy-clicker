@@ -62,7 +62,8 @@ test('deleting a save slot checks the active pointer and deletes within one tran
 test('gameplay autosaves commit the active slot payload in a single IndexedDB transaction', () => {
   const save = saveState.slice(saveState.indexOf('export async function saveGame'), saveState.indexOf('export async function resetDatabase'));
   assert.match(save, /database\.transaction\(\['slots', 'appMeta'\], 'readwrite'\)/);
-  assert.match(save, /await metadata\.get\('activeSlotId'\)/);
+  assert.match(save, /metadata\.get\('activeSlotId'\)/);
+  assert.match(save, /resolveActiveSaveSlotId\(storedActiveSlotId, slotIds\)/);
   assert.match(save, /expectedSlotId && activeSlotId !== expectedSlotId/);
   assert.match(save, /await slots\.put\([\s\S]*?activeSlotId\)/);
   assert.match(save, /await transaction\.done/);
@@ -78,7 +79,8 @@ test('save normalization preserves independent Save Rank and Slot Progression re
 test('resetting a slot atomically backs up and resets the active slot while clearing events', () => {
   const reset = saveState.slice(saveState.indexOf('export async function resetDatabase'));
   assert.ok(reset.includes("database.transaction(['slots', 'appMeta', 'backups', 'events', 'state'], 'readwrite')"));
-  assert.ok(reset.includes("await metadata.get('activeSlotId')"));
+  assert.ok(reset.includes("metadata.get('activeSlotId')"));
+  assert.ok(reset.includes('resolveActiveSaveSlotId(storedActiveSlotId, slotIds)'));
   assert.ok(reset.includes("await slots.get(activeSlotId)"));
   assert.ok(reset.includes("await backups.add({"));
   assert.ok(reset.includes("reason: 'before-reset'"));
@@ -106,7 +108,8 @@ test('importing a save atomically backs up and replaces the slot in one transact
 test('loading and migrating a save keeps the active pointer, payload read and migration write in one transaction', () => {
   const load = saveState.slice(saveState.indexOf('export async function loadSave'), saveState.indexOf('export async function saveGame'));
   assert.match(load, /database\.transaction\(\['slots', 'appMeta', 'state'\], 'readwrite'\)/);
-  assert.match(load, /await metadata\.get\('activeSlotId'\)/);
+  assert.match(load, /metadata\.get\('activeSlotId'\)/);
+  assert.match(load, /resolveActiveSaveSlotId\(storedActiveSlotId, slotIds\)/);
   assert.match(load, /await slots\.get\(activeSlotId\)/);
   assert.match(load, /await slots\.put\(merged, activeSlotId\)/);
   assert.match(load, /await transaction\.done/);

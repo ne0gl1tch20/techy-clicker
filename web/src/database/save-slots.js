@@ -84,7 +84,8 @@ export async function listSaveSlots({ createDefault = true } = {}) {
       name: save?.slotName || (id === 'slot-1' ? 'Slot 1' : id),
       lastPlayed: save?.lastSeen || null,
       points: Number.isFinite(Number(save?.points)) && Number(save?.points) >= 0 ? Number(save.points) : 0,
-      active: id === activeSlotId
+      active: id === activeSlotId,
+      supported: isSupportedSavePayloadVersion(save)
     };
   });
   if (!slots.length && createDefault) {
@@ -149,7 +150,13 @@ export async function setActiveSaveSlot(id) {
   const transaction = database.transaction(['slots', 'appMeta'], 'readwrite');
   const slots = transaction.objectStore('slots');
   const metadata = transaction.objectStore('appMeta');
-  if (!(await slots.get(id))) {
+  const existing = await slots.get(id);
+  if (existing && !isSupportedSavePayloadVersion(existing)) {
+    transaction.abort();
+    try { await transaction.done; } catch {}
+    throw new Error('This save was created by a newer or unsupported version. Update the app before opening it.');
+  }
+  if (!existing) {
     const name = id === 'slot-1' ? 'Slot 1' : id === 'slot-2' ? 'Slot 2' : id === 'slot-3' ? 'Slot 3' : 'New Slot';
     await slots.put({ ...structuredClone(DEFAULT_SAVE), slotName: name, saveRevision: 0, createdAt: Date.now(), lastSeen: Date.now() }, id);
   }

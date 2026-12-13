@@ -1,0 +1,13 @@
+export const DEFAULT_SAVE = {
+  version: 6, points: 0, gems: 0, gemUpgrades: {}, perClick: 1, perSecond: 0, passiveProgress: 0,
+  upgradeCost: 10, upgradeLevel: 0, generatorCounts: [0, 0, 0, 0, 0, 0],
+  prestige: 0, prestigeCost: 1000000, prestigeMultiplier: 1, cores: 0,
+  permanentClickLevel: 0, permanentIncomeLevel: 0, permanentDiscountLevel: 0,
+  lifetimePoints: 0, totalClicks: 0, lastDailyClaim: 0, dailyStreak: 0,
+  achievements: [], achievementStates: {}, pendingSaveRankReveals: [], minigameRecords: {}, saveRank: { rank: 1, exp: 0, lifetimeExp: 0, tapProgress: 0, activeSeconds: 0, dailyAwards: { day: '', totals: {} }, awardKeys: [] },
+  collection: { characters: {}, activeCharacterId: null, starterPackClaimed: false, wish: { pity5: 0, pity4: 0, totalWishes: 0 } },
+  eventReadState: {}, notifications: [], notificationHistory: [],
+  team: { slots: 2, employees: [], levels: {} }, lastSeen: Date.now()
+};
+
+export const DEFAULT_SETTINGS = { reducedMotion: false, particles: true, haptics: true, compact: true, amoled: false, language: 'auto', notificationPreferences: { enabled: true, reminders: true, nudges: true, quietHours: { enabled: false, start: '22:00', end: '08:00' }, maxPerDay: 3 } };

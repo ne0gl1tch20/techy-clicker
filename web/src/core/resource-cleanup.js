@@ -93,7 +93,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
     } catch (error) {
       console.error('Could not reset downloaded game resources.', error);
       toast('Could not reset game resources. Your save data was not changed.');
-      if (button) { button.disabled = false; button.textContent = 'DELETE RESOURCES'; }
+      if (button) { button.disabled = false; button.textContent = 'DELETE ALL'; }
     }
   }
 

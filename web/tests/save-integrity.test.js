@@ -431,3 +431,11 @@ test('startup refuses to normalize or overwrite future-version save payloads', (
   assert.ok(load.includes('newer or unsupported version of Techy Clicker'));
   assert.ok(load.indexOf('!isSupportedSavePayloadVersion(saved)') < load.indexOf('normalizeSaveData(saved)'));
 });
+
+
+test('autosave refuses to overwrite a slot whose schema is newer than the running app', () => {
+  const save = saveState.slice(saveState.indexOf('export async function saveGame'), saveState.indexOf('export async function resetDatabase'));
+  assert.ok(save.includes('!isSupportedSavePayloadVersion(existing)'));
+  assert.ok(save.includes('transaction.abort()'));
+  assert.ok(save.includes('updated by a newer or unsupported version'));
+});

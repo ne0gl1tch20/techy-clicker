@@ -10,7 +10,7 @@ export const DUPLICATE_FRAGMENTS = Object.freeze({ 3: 5, 4: 15, 5: 40 });
 export const CHARACTER_UPGRADE_COST = 50;
 
 export const CHARACTERS = CHARACTER_DATABASE;
-export const STARTER_CHARACTER_IDS = Object.freeze(['tiko','mallow','vee']);
+export const STARTER_CHARACTER_IDS = Object.freeze(['nova','echo','orbit']);
 
 export function normalizeCollection(value = {}) {
   const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};

@@ -2095,3 +2095,32 @@ test('notification history retains only the latest one hundred valid records', a
   assert.equal(normalized.notificationHistory[0].createdAt, 30);
   assert.equal(normalized.notificationHistory.at(-1).createdAt, 129);
 });
+
+
+test('achievement recovery does not turn null timestamps into claimed or claimable states', async () => {
+  const { normalizeAchievementStates } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeAchievementStates({
+    unknown: { status: 'unknown', completedAt: null, claimedAt: null },
+    empty: { completedAt: null, claimedAt: null }
+  });
+  assert.deepEqual(normalized, {});
+});
+
+test('achievement recovery preserves a claimable state with a null claim timestamp', async () => {
+  const { normalizeAchievementStates } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeAchievementStates({
+    pending: { status: 'unknown', completedAt: 100, claimedAt: null }
+  });
+  assert.equal(normalized.pending.status, 'claimable');
+  assert.equal(normalized.pending.completedAt, 100);
+  assert.equal(normalized.pending.claimedAt, null);
+});
+
+test('achievement recovery recognizes a finite claim timestamp as claimed', async () => {
+  const { normalizeAchievementStates } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeAchievementStates({
+    done: { status: 'unknown', completedAt: 100, claimedAt: 200 }
+  });
+  assert.equal(normalized.done.status, 'claimed');
+  assert.equal(normalized.done.claimedAt, 200);
+});

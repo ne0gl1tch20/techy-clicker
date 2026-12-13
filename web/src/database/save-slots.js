@@ -21,8 +21,24 @@ export async function listSaveSlots({ createDefault = true } = {}) {
 
 export async function createSaveSlot(name = 'New Slot', id = 'slot-' + crypto.randomUUID()) {
   const database = await db();
-  if (await database.get('slots', id)) throw new Error('That save slot already exists.');
-  await database.put('slots', { ...structuredClone(DEFAULT_SAVE), slotName: String(name).trim() || 'New Slot', createdAt: Date.now(), lastSeen: Date.now() }, id);
+  // add() and the uniqueness check share one transaction, preventing two
+  // simultaneous create requests from silently overwriting the same slot.
+  const transaction = database.transaction('slots', 'readwrite');
+  const slots = transaction.objectStore('slots');
+  try {
+    await slots.add({
+      ...structuredClone(DEFAULT_SAVE),
+      slotName: String(name).trim() || 'New Slot',
+      createdAt: Date.now(),
+      lastSeen: Date.now()
+    }, id);
+    await transaction.done;
+  } catch (error) {
+    try { transaction.abort(); } catch {}
+    try { await transaction.done; } catch {}
+    if (error?.name === 'ConstraintError') throw new Error('That save slot already exists.');
+    throw error;
+  }
   return id;
 }
 
@@ -60,10 +76,23 @@ export async function setActiveSaveSlot(id) {
 
 export async function duplicateSaveSlot(id, name) {
   const database = await db();
-  const save = await database.get('slots', id);
-  if (!save) throw new Error('Save slot not found.');
   const duplicateId = 'slot-' + crypto.randomUUID();
-  await database.put('slots', { ...normalizeSaveData(save), slotName: String(name).trim() || 'Copy of ' + (save.slotName || 'Slot'), createdAt: Date.now() }, duplicateId);
+  // Snapshot the source and insert its copy under one transaction so the
+  // duplicate cannot capture a half-updated source save.
+  const transaction = database.transaction('slots', 'readwrite');
+  const slots = transaction.objectStore('slots');
+  const save = await slots.get(id);
+  if (!save) {
+    transaction.abort();
+    try { await transaction.done; } catch {}
+    throw new Error('Save slot not found.');
+  }
+  await slots.add({
+    ...normalizeSaveData(save),
+    slotName: String(name).trim() || 'Copy of ' + (save.slotName || 'Slot'),
+    createdAt: Date.now()
+  }, duplicateId);
+  await transaction.done;
   return duplicateId;
 }
 

@@ -301,7 +301,7 @@ async function doTap() {
 }
 async function boot() {
   const firstLaunchConfirmed = await initializeGameSession({
-    window, runFirstLaunchSetup, setStartupStatus, setupResourceDebugLogs,
+    $, window, runFirstLaunchSetup, setStartupStatus, setupResourceDebugLogs,
     installDeveloperLogging, applySeasonalExperience, mountIcons, loadSettings,
     setSettings: value => { settings = value; }, setupNotificationPreferencesInteractions,
     normalizeNotificationPreferences, supportsAndroidNotifications,

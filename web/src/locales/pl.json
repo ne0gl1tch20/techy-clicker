@@ -757,5 +757,14 @@
   "Sort data tiles using the active rule.": "Sortuj kafelki danych według aktywnej reguły.",
   "Classify each tile correctly. Accuracy matters more than speed.": "Poprawnie sklasyfikuj każdy kafelek. Dokładność jest ważniejsza niż szybkość.",
   "Collect every energy core and reach the exit.": "Zbierz wszystkie rdzenie energii i dotrzyj do wyjścia.",
-  "Plan a route. You have a limited number of moves.": "Zaplanuj trasę. Liczba ruchów jest ograniczona."
+  "Plan a route. You have a limited number of moves.": "Zaplanuj trasę. Liczba ruchów jest ograniczona.",
+  "MEDALS": "Medale",
+  "NEXT STAGE": "Następny etap",
+  "STAGE CLEARED": "Etap ukończony",
+  "TRY AGAIN": "Spróbuj ponownie",
+  "NO MEDAL": "Brak medalu",
+  "REPLAY STAGE": "Powtórz etap",
+  "GOLD MEDAL": "Złoty medal",
+  "SILVER MEDAL": "Srebrny medal",
+  "BRONZE MEDAL": "Brązowy medal"
 }

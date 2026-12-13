@@ -1,7 +1,7 @@
 // Active-slot save loading, migration persistence and reset backups.
 import { db } from './connection.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
-import { CURRENT_SAVE_VERSION, normalizeSaveData, isValidSavePayload, checksumSaveData } from './save-normalization.js';
+import { CURRENT_SAVE_VERSION, normalizeSaveData, isValidLiveSaveState, checksumSaveData } from './save-normalization.js';
 
 const MAX_BACKUPS_PER_SLOT = 20;
 
@@ -56,7 +56,7 @@ export async function loadSave() {
 }
 
 export async function saveGame(state, expectedSlotId = null) {
-  if (!isValidSavePayload(state)) {
+  if (!isValidLiveSaveState(state)) {
     throw new Error('Save data is invalid. The previous saved progress was kept.');
   }
   const normalized = normalizeSaveData(state);

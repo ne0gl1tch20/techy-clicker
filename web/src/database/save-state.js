@@ -31,6 +31,9 @@ export async function loadSave() {
   if (saved?.slotName) merged.slotName = String(saved.slotName).slice(0, 32);
   if (saved?.createdAt) merged.createdAt = Number(saved.createdAt) || Date.now();
   if (!saved || Number(saved.version) < CURRENT_SAVE_VERSION || JSON.stringify(saved) !== JSON.stringify(merged)) {
+    // Bump the revision when an existing slot is migrated so another open tab
+    // cannot later commit a pre-migration snapshot over the repaired record.
+    merged.saveRevision = Math.max(0, Math.floor(Number(saved?.saveRevision) || 0)) + (slotSave ? 1 : 0);
     await slots.put(merged, activeSlotId);
   }
   // Once a slot record is available, discard the obsolete single-save copy.

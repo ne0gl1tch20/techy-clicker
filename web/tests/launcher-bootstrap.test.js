@@ -160,7 +160,10 @@ test('native profile restore has a timeout so first-time setup cannot hang', () 
 
 test('main HTML profile is persisted natively and restored before game setup', async () => {
   const native = await readFile(new URL('../native/android/SharedAudioPlugin.java', import.meta.url), 'utf8');
-  assert.match(launcher, /await restoreNativeLauncherProfile\(\)/);
+  assert.match(launcher, /const nativeRestore = restoreNativeLauncherProfile\(\)/);
+  assert.doesNotMatch(launcher, /await restoreNativeLauncherProfile\(\)/);
+  assert.match(launcher, /nativeRestore\.then\(\)/);
+  assert.ok(launcher.indexOf("nameInput.addEventListener('input'") < launcher.indexOf('nativeRestore.then('));
   assert.match(launcher, /SharedAudio\.getLauncherProfile\(\)/);
   assert.match(launcher, /localStorage\.setItem\(STORAGE_KEY, JSON\.stringify\(profile\)\)/);
   assert.match(native, /putString\("launcherProfile"/);

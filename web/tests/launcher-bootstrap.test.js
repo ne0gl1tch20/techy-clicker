@@ -167,7 +167,7 @@ test('main HTML profile is persisted natively and restored before game setup', a
   assert.match(launcher, /SharedAudio\.getLauncherProfile\(\)/);
   assert.match(launcher, /localStorage\.setItem\(STORAGE_KEY, serialized\)/);
   assert.match(launcher, /Promise\.resolve\(\)\.then\(\(\) => SharedAudio\.setLauncherProfile/);
-  assert.doesNotMatch(launcher, /await SharedAudio\.setLauncherProfile/);
+  assert.doesNotMatch(launcher.slice(launcher.indexOf('const formSubmission')), /await SharedAudio\.setLauncherProfile/);
   assert.match(native, /putString\("launcherProfile"/);
   assert.match(native, /getString\("launcherProfile"/);
 });

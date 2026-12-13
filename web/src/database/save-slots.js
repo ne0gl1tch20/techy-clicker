@@ -210,12 +210,15 @@ export async function deleteAllSaveSlots() {
   // A confirmed delete-all must also remove hidden recovery copies and legacy
   // state, otherwise old progress could remain recoverable after the wipe.
   const tx = database.transaction(['slots', 'events', 'appMeta', 'backups', 'state'], 'readwrite');
-  tx.objectStore('slots').clear();
-  tx.objectStore('events').clear();
-  tx.objectStore('backups').clear();
-  tx.objectStore('state').clear();
+  const slots = tx.objectStore('slots');
+  const previousSaves = await slots.getAll();
+  const nextRevision = Math.max(0, ...previousSaves.map(save => Math.max(0, Math.floor(Number(save?.saveRevision) || 0)))) + 1;
+  await slots.clear();
+  await tx.objectStore('events').clear();
+  await tx.objectStore('backups').clear();
+  await tx.objectStore('state').clear();
   const now = Date.now();
-  tx.objectStore('slots').put({ ...structuredClone(DEFAULT_SAVE), slotName: 'Slot 1', saveRevision: 0, createdAt: now, lastSeen: now }, 'slot-1');
+  await slots.put({ ...structuredClone(DEFAULT_SAVE), slotName: 'Slot 1', saveRevision: nextRevision, createdAt: now, lastSeen: now }, 'slot-1');
   tx.objectStore('appMeta').put('slot-1', 'activeSlotId');
   await tx.done;
 }

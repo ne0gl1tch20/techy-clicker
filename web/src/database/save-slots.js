@@ -118,9 +118,10 @@ export async function deleteSaveSlot(id) {
   const database = await db();
   // Check the active pointer and delete inside one transaction so a concurrent
   // slot switch cannot turn the active save into a deletion target.
-  const transaction = database.transaction(['slots', 'appMeta'], 'readwrite');
+  const transaction = database.transaction(['slots', 'appMeta', 'backups'], 'readwrite');
   const slots = transaction.objectStore('slots');
   const metadata = transaction.objectStore('appMeta');
+  const backups = transaction.objectStore('backups');
   const keys = await slots.getAllKeys();
   const active = await metadata.get('activeSlotId') || 'slot-1';
   if (keys.length <= 1) {
@@ -132,6 +133,12 @@ export async function deleteSaveSlot(id) {
     transaction.abort();
     try { await transaction.done; } catch {}
     throw new Error('Switch to another slot before deleting this one.');
+  }
+  // Remove this slot's recovery history in the same transaction as the slot.
+  // If cleanup fails or the transaction is interrupted, neither deletion commits.
+  const slotBackups = await backups.getAll();
+  for (const backup of slotBackups) {
+    if (backup.slotId === id) await backups.delete(backup.id);
   }
   await slots.delete(id);
   await transaction.done;

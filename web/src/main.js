@@ -6,6 +6,8 @@ import { createUISoundscape } from './ui/audio.js';
 import { createUIAnimations } from './ui/animations.js';
 import { createPageRenderers } from './ui/page-renderers.js';
 import { createNotificationRenderer } from './ui/notification-renderer.js';
+import { createDailyRewardRenderer } from './ui/daily-reward-renderer.js';
+import { createEventRenderer } from './ui/event-renderer.js';
 import { createShopRenderers } from './ui/shop-renderers.js';
 import { renderPersonPortrait } from './ui/team-portraits.js';
 import { createTeamRenderer } from './ui/team-renderer.js';
@@ -50,6 +52,8 @@ let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, lastFrame
 const { format, formatRate } = createFormatters({ getSettings: () => settings, getLanguage });
 const pageRenderers = createPageRenderers({ $, getState: () => state, format, formatRate, t, achievements: ACHIEVEMENTS, getAchievementProgress, normalizeCollection, characters: CHARACTERS, fiveStarPity: FIVE_STAR_PITY, fourStarPity: FOUR_STAR_PITY });
 const notificationRenderer = createNotificationRenderer({ $, getState: () => state, format, t, getNotifications, getFilter: () => activeMailFilter, setFilter: value => { activeMailFilter = value; } });
+const dailyRewardRenderer = createDailyRewardRenderer({ $, getDailyInfo: dailyInfo, format, dailyRewards: DAILY_GEM_REWARDS });
+const eventRenderer = createEventRenderer({ $, getState: () => state, getEventView, setLocalizedText, getVisibleEventContent, markEventContentRead, persist, renderAttentionIndicators });
 let currentPage = 'home';
 let minigamesController = null;
 let minigameDevLaunch = null;
@@ -696,28 +700,7 @@ function dailyInfo() {
   const day=Math.min(7,streak+1);
   return {today,last,gap,day,reward:dailyGemReward(day),claimed:last===today};
 }
-function renderDailyPopup(force = false) {
-  const info=dailyInfo(), modal=$('#daily-reward-modal');
-  if(!modal)return;
-  $('#daily-reward-amount').textContent='+'+format(info.reward);
-  const currency=$('#daily-reward-currency'); if(currency)currency.textContent='GEMS';
-  const title=$('#daily-reward-title'); if(title)title.textContent='Daily Gem Reward';
-  $('#daily-reward-streak').textContent='Day '+info.day+' streak';
-  const schedule=$('#daily-reward-schedule');
-  if(schedule){
-    schedule.replaceChildren();
-    for(let day=1;day<=7;day++){
-      const item=document.createElement('div');
-      item.className='daily-reward-day'+(day===7?' daily-reward-day-gift':'')+(day===info.day?' is-current':'');
-      const label=document.createElement('span'); label.textContent='DAY '+day;
-      const amount=document.createElement('strong'); amount.textContent=(day===7?'✦ ':'+')+format(DAILY_GEM_REWARDS[day-1]);
-      const currency=document.createElement('small'); currency.textContent='GEMS';
-      item.append(label,amount,currency); schedule.append(item);
-    }
-  }
-  modal.classList.toggle('hidden',info.claimed && !force);
-  modal.setAttribute('aria-hidden',String(info.claimed && !force));
-}
+function renderDailyPopup(force = false) { return dailyRewardRenderer.renderDailyPopup(force); }
 async function claimDailyReward() {
   const info=dailyInfo(); if(info.claimed)return;
   const nextStreak=info.gap>1?1:Math.min(7,(Number(state.dailyStreak)||0)+1);
@@ -1421,19 +1404,7 @@ function applySeasonalExperience() {
   }
   layer.append(fragment);
 }
-function renderEventsPage() {
-  const view=getEventView(state), disabled=$('#events-disabled-card'), seasonal=$('#seasonal-event-card'), beta=$('#beta-event-card');
-  disabled?.classList.toggle('hidden',view.enabled);seasonal?.classList.toggle('hidden',!view.enabled||!view.seasonal);beta?.classList.toggle('hidden',!view.enabled);
-  if(!view.enabled){ renderAttentionIndicators(); return; }
-  if(view.seasonal){$('#seasonal-event-icon').textContent=view.seasonal.icon;$('#seasonal-event-name').textContent=view.seasonal.name;$('#seasonal-event-dates').textContent=view.seasonal.dates;$('#seasonal-event-description').textContent=view.seasonal.subtitle;}
-  const claimed=view.tasks.filter(task=>task.claimed).reduce((sum,task)=>sum+task.reward,0);
-  setLocalizedText($('#beta-event-summary'), '{claimed} / {total} rewards claimed · {remaining} Gems remaining', { claimed: view.claimedCount, total: view.tasks.length, remaining: view.betaRewardTotal-claimed });
-  const list=$('#beta-task-list');if(!list)return;
-  list.innerHTML=view.tasks.map(task=>'<article class="beta-task"><div class="beta-task-top"><div><strong>'+task.title+'</strong><p>'+task.description+'</p></div><span class="beta-task-reward">+'+task.reward+' ◆</span></div><div class="beta-task-progress"><span style="width:'+task.percent+'%"></span></div><div class="beta-task-bottom"><small>'+(task.metric==='playSeconds'?Math.floor(task.progress/60)+' / 5 min':Math.floor(task.progress).toLocaleString()+' / '+task.target.toLocaleString())+'</small><button class="buy-button" data-claim-beta="'+task.id+'" '+(!task.complete||task.claimed?'disabled':'')+'>'+(task.claimed?'CLAIMED':task.complete?'CLAIM REWARD':'IN PROGRESS')+'</button></div></article>').join('');
-  for (const item of getVisibleEventContent()) markEventContentRead(state, item.id, item.contentVersion);
-  persist();
-  renderAttentionIndicators();
-}
+function renderEventsPage() { return eventRenderer.renderEventsPage(); }
 
 function renderProfileEditor() {
   const profile = getLauncherProfile(); if (!profile) return;

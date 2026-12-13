@@ -71,7 +71,7 @@ test('save normalization preserves independent Save Rank and Slot Progression re
 
 test('resetting a slot atomically backs up and resets the active slot while clearing events', () => {
   const reset = saveState.slice(saveState.indexOf('export async function resetDatabase'));
-  assert.ok(reset.includes("database.transaction(['slots', 'appMeta', 'backups', 'events'], 'readwrite')"));
+  assert.ok(reset.includes("database.transaction(['slots', 'appMeta', 'backups', 'events', 'state'], 'readwrite')"));
   assert.ok(reset.includes("await metadata.get('activeSlotId')"));
   assert.ok(reset.includes("await slots.get(activeSlotId)"));
   assert.ok(reset.includes("await backups.add({"));
@@ -79,6 +79,7 @@ test('resetting a slot atomically backs up and resets the active slot while clea
   assert.ok(reset.includes("save: structuredClone(current)"));
   assert.ok(reset.includes("await slots.put({"));
   assert.ok(reset.includes("await events.clear()"));
+  assert.ok(reset.includes("await legacyState.clear()"));
   assert.ok(reset.includes("await transaction.done"));
 });
 
@@ -226,10 +227,11 @@ test('import rejects unknown envelope formats instead of treating them as raw sa
 });
 
 test('save payload validation rejects negative points and invalid generator counts', () => {
-  assert.ok(slots.includes('function isValidSavePayload(save)'));
-  assert.ok(slots.includes('Number(save.points) >= 0'));
-  assert.ok(slots.includes('save.generatorCounts.every'));
-  assert.ok(slots.includes('Number(value) >= 0'));
+  assert.ok(normalization.includes('export function isValidSavePayload(save)'));
+  assert.ok(normalization.includes('Number(save.points) >= 0'));
+  assert.ok(normalization.includes('save.generatorCounts.every'));
+  assert.ok(normalization.includes('Number(value) >= 0'));
+  assert.ok(normalization.includes('Number.isFinite(points) && points >= 0 ? points : 0'));
 });
 
 test('imports and restores cap backup history at twenty entries per slot', () => {

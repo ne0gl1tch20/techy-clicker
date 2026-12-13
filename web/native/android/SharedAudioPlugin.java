@@ -16,11 +16,8 @@ import org.json.JSONObject;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import android.content.SharedPreferences;
 import android.content.Intent;
-import android.content.ContentValues;
 import android.net.Uri;
 import android.provider.Settings;
-import android.provider.MediaStore;
-import android.os.Environment;
 import android.media.AudioManager;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
@@ -225,75 +222,6 @@ public class SharedAudioPlugin extends Plugin {
         }
     }
 
-
-    // Export into public Downloads so Samsung My Files, Android Files and
-    // third-party file managers (including Total Commander) can browse it.
-    // This is intentionally separate from the app-private data directory.
-    @PluginMethod
-    public void writeSharedFile(PluginCall call) {
-        String fileName = call.getString("fileName");
-        String mimeType = call.getString("mimeType");
-        if (mimeType == null || mimeType.isEmpty()) mimeType = "application/octet-stream";
-        String encoded = call.getString("dataBase64");
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            call.reject("Public shared export requires Android 10 or newer. Use the folder picker on older Android versions.");
-            return;
-        }
-        if (fileName == null || fileName.trim().isEmpty() || fileName.contains("/") || fileName.contains("\\\\")
-            || encoded == null || encoded.isEmpty()) {
-            call.reject("A valid file name and file data are required.");
-            return;
-        }
-        Uri created = null;
-        try {
-            byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
-            if (bytes.length > 20 * 1024 * 1024) {
-                call.reject("Each exported file must be smaller than 20 MB.");
-                return;
-            }
-            String relativePath = Environment.DIRECTORY_DOWNLOADS + "/Techy Clicker/";
-            Uri collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
-            String selection = MediaStore.MediaColumns.DISPLAY_NAME + "=? AND "
-                + MediaStore.MediaColumns.RELATIVE_PATH + "=?";
-            String[] selectionArgs = new String[] { fileName, relativePath };
-            try (Cursor cursor = getContext().getContentResolver().query(
-                collection, new String[] { MediaStore.MediaColumns._ID },
-                selection, selectionArgs, null
-            )) {
-                if (cursor != null && cursor.moveToFirst()) {
-                    long id = cursor.getLong(0);
-                    getContext().getContentResolver().delete(
-                        Uri.withAppendedPath(collection, Long.toString(id)), null, null
-                    );
-                }
-            }
-            ContentValues values = new ContentValues();
-            values.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
-            values.put(MediaStore.MediaColumns.MIME_TYPE, mimeType);
-            values.put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath);
-            values.put(MediaStore.MediaColumns.IS_PENDING, 1);
-            created = getContext().getContentResolver().insert(collection, values);
-            if (created == null) throw new IllegalStateException("Android could not create the shared file.");
-            try (OutputStream output = getContext().getContentResolver().openOutputStream(created, "w")) {
-                if (output == null) throw new IllegalStateException("The shared file could not be opened.");
-                output.write(bytes);
-                output.flush();
-            }
-            ContentValues published = new ContentValues();
-            published.put(MediaStore.MediaColumns.IS_PENDING, 0);
-            getContext().getContentResolver().update(created, published, null, null);
-            JSObject response = new JSObject();
-            response.put("fileName", fileName);
-            response.put("bytesWritten", bytes.length);
-            response.put("relativePath", relativePath);
-            call.resolve(response);
-        } catch (Exception error) {
-            if (created != null) {
-                try { getContext().getContentResolver().delete(created, null, null); } catch (Exception ignored) { }
-            }
-            call.reject("Could not export " + fileName + " to shared Downloads.", error);
-        }
-    }
 
     @PluginMethod
     public void openAppInfo(PluginCall call) {

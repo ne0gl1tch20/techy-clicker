@@ -16,6 +16,9 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
 import java.util.Locale;
+import java.nio.charset.StandardCharsets;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.zip.ZipEntry;
@@ -131,6 +134,7 @@ public class BundleUpdaterPlugin extends Plugin {
                 unzipSafely(archive, staging);
                 File index = new File(staging, "index.html");
                 if (!index.isFile()) throw new IllegalStateException("Update archive does not contain root index.html.");
+                validateBundleAssets(staging, index);
 
                 File target = new File(root, version);
                 deleteTree(target);
@@ -280,6 +284,24 @@ public class BundleUpdaterPlugin extends Plugin {
         }
         if (!file.delete() && file.exists()) {
             throw new java.io.IOException("Could not delete downloaded resource file: " + file);
+        }
+    }
+
+    private static void validateBundleAssets(File root, File index) throws Exception {
+        String html = new String(java.nio.file.Files.readAllBytes(index.toPath()), StandardCharsets.UTF_8);
+        Matcher matcher = Pattern.compile("(?:src|href)\\s*=\\s*[\"']([^\"']+)[\"']", Pattern.CASE_INSENSITIVE).matcher(html);
+        String canonicalRoot = root.getCanonicalPath() + File.separator;
+        while (matcher.find()) {
+            String reference = matcher.group(1).trim();
+            if (reference.isEmpty() || reference.startsWith("#") || reference.startsWith("data:")
+                || reference.startsWith("http:") || reference.startsWith("https:") || reference.startsWith("//")) continue;
+            String localPath = reference.split("[?#]", 2)[0];
+            if (localPath.isEmpty()) continue;
+            File asset = new File(root, localPath);
+            String canonicalAsset = asset.getCanonicalPath();
+            if (!canonicalAsset.startsWith(canonicalRoot) || !asset.isFile()) {
+                throw new IllegalStateException("Game bundle is missing a required local asset: " + reference);
+            }
         }
     }
 

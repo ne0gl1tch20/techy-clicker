@@ -1512,14 +1512,16 @@ test('deleteAllSaveSlots checks every prior slot revision before clearing any da
   assert.ok(await database.get('backups', backupId));
 });
 
-test('revision exhaustion does not delete legacy state during startup migration', async () => {
+test('legacy-only startup migration begins a fresh revision history safely', async () => {
   const database = await fresh();
   await database.delete('slots', 'slot-1');
   const legacy = baseSave({ version: 8, points: 321, saveRevision: Number.MAX_SAFE_INTEGER });
   await database.put('state', legacy, 'current');
-  await assert.rejects(() => saveState.loadSaveSession(), /revision limit has been reached/);
-  assert.deepEqual(await database.get('state', 'current'), legacy);
-  assert.equal(await database.get('slots', 'slot-1'), undefined);
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.save.points, 321);
+  assert.equal(loaded.save.saveRevision, 0);
+  assert.equal((await database.get('slots', 'slot-1')).saveRevision, 0);
+  assert.equal(await database.get('state', 'current'), undefined);
 });
 
 test('revision exhaustion is independent per slot and does not block safe slots', async () => {

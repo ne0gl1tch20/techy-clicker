@@ -4,6 +4,9 @@ import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.ActivityResult;
+import com.getcapacitor.annotation.ActivityCallback;
+import android.app.Activity;
 import java.io.File;
 import org.json.JSONObject;
 import com.getcapacitor.annotation.CapacitorPlugin;
@@ -104,6 +107,46 @@ public class SharedAudioPlugin extends Plugin {
         }
         getContext().getSharedPreferences(PREFS, 0).edit().putString("launcherProfile", value).apply();
         call.resolve();
+    }
+
+    @PluginMethod
+    public void openStorageFolderPicker(PluginCall call) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+                | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+            startActivityForResult(call, intent, "handleStorageFolderPickerResult");
+        } catch (Exception error) {
+            call.reject("Could not open Android Files folder picker.", error);
+        }
+    }
+
+    @ActivityCallback
+    private void handleStorageFolderPickerResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null
+            || result.getData().getData() == null) {
+            JSObject response = new JSObject();
+            response.put("cancelled", true);
+            call.resolve(response);
+            return;
+        }
+        Uri treeUri = result.getData().getData();
+        try {
+            int flags = result.getData().getFlags()
+                & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            getContext().getContentResolver().takePersistableUriPermission(treeUri, flags);
+            JSObject response = new JSObject();
+            response.put("cancelled", false);
+            response.put("uri", treeUri.toString());
+            response.put("readable", (flags & Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0);
+            response.put("writable", (flags & Intent.FLAG_GRANT_WRITE_URI_PERMISSION) != 0);
+            call.resolve(response);
+        } catch (Exception error) {
+            call.reject("The selected folder permission could not be retained.", error);
+        }
     }
 
     @PluginMethod

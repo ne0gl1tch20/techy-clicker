@@ -165,7 +165,7 @@ test('backup import picker resets its value and target after completion', () => 
 });
 
 test('backup import input accepts JSON files and stays hidden until requested', async () => {
-  const html = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('id="save-backup-import-file" type="file" accept=".json,application/json" hidden'));
 });
 

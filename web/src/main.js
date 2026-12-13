@@ -216,7 +216,7 @@ function renderStarterPack() {
     target.innerHTML='<div class="starter-pack-card"><div><span class="kicker">'+t('STARTER CHARACTER PACK')+'</span><strong>'+t('Starter selection claimed')+'</strong><small>'+(active?t(active.name)+' · '+t(active.role):t('Choose an active character in Wishes'))+'</small></div><span class="status-pill">CLAIMED</span></div>';
     return;
   }
-  target.innerHTML='<div class="starter-pack-card"><div><span class="kicker">'+t('STARTER CHARACTER PACK')+'</span><strong>'+t('Meet your starter team')+'</strong><small>'+STARTER_CHARACTER_IDS.map(id=>{const item=CHARACTERS.find(character=>character.id===id);return item.portrait+' '+t(item.name);}).join(' · ')+'</small></div><button class="starter-choice" data-starter-character="tiko"><b>'+t('Claim all three starters')+'</b><small>'+t('Free · one-time starter team')+'</small></button></div>';
+  target.innerHTML='<div class="starter-pack-card"><div><span class="kicker">'+t('STARTER CHARACTER PACK')+'</span><strong>'+t('Meet your starter team')+'</strong><small>'+STARTER_CHARACTER_IDS.map(id=>{const item=CHARACTERS.find(character=>character.id===id);return item.portrait+' '+t(item.name);}).join(' · ')+'</small></div><button class="starter-choice" data-starter-character="nova"><b>'+t('Claim all three starters')+'</b><small>'+t('Free · one-time starter team')+'</small></button></div>';
 }
 function renderTeam() {
   renderStarterPack();

@@ -27,7 +27,7 @@ export function getAnimationPreview(id, { reducedMotion = false } = {}) {
   return { ...item, reducedMotion: Boolean(reducedMotion), durationMs: reducedMotion ? 0 : 720, testOnly: true };
 }
 
-export function createAnimationLab({ reducedMotion = false, onClose = () => {} } = {}) {
+export function createAnimationLab({ reducedMotion = false, onClose = () => {}, onLaunch = () => {} } = {}) {
   const overlay = document.createElement('div');
   overlay.className = 'animation-lab-backdrop';
   overlay.setAttribute('role', 'dialog');
@@ -36,7 +36,7 @@ export function createAnimationLab({ reducedMotion = false, onClose = () => {} }
   overlay.innerHTML = `
     <section class="animation-lab">
       <header><div><span class="kicker">DEVELOPER PREVIEW</span><h2>Animation catalogue</h2><p>Isolated previews only. No save data, rewards or timers are changed.</p></div><button type="button" class="text-button" data-lab-close aria-label="Close animation catalogue">CLOSE</button></header>
-      <div class="animation-lab-controls"><label>Category <select data-lab-category><option value="all">All categories</option></select></label><label class="animation-lab-motion"><input type="checkbox" data-lab-reduced ${reducedMotion ? 'checked' : ''}> Reduced motion</label><button type="button" class="text-button" data-lab-pause>PAUSE</button><button type="button" class="text-button" data-lab-step>STEP</button><label>Speed <select data-lab-speed><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><button type="button" class="text-button" data-lab-replay>REPLAY</button></div>
+      <div class="animation-lab-controls"><button type="button" class="text-button" data-lab-launch="wish">TEST WISH REVEAL</button><button type="button" class="text-button" data-lab-launch="arcade">ARCADE TEST SUITE</button><button type="button" class="text-button" data-lab-launch="setup">FIRST-LAUNCH UI</button><label>Category <select data-lab-category><option value="all">All categories</option></select></label><label class="animation-lab-motion"><input type="checkbox" data-lab-reduced ${reducedMotion ? 'checked' : ''}> Reduced motion</label><button type="button" class="text-button" data-lab-pause>PAUSE</button><button type="button" class="text-button" data-lab-step>STEP</button><label>Speed <select data-lab-speed><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><button type="button" class="text-button" data-lab-replay>REPLAY</button></div>
       <div class="animation-lab-layout"><nav class="animation-lab-list" aria-label="Animation previews"></nav><div class="animation-lab-stage" aria-live="polite"><span class="kicker">PREVIEW STAGE</span><div class="animation-lab-demo" data-lab-demo><strong>Select an animation</strong><small>Choose a preview from the catalogue.</small></div><p data-lab-description></p><small class="animation-lab-safety">Preview mode · gameplay state is untouched</small></div></div>
     </section>`;
   const list = overlay.querySelector('.animation-lab-list');
@@ -80,7 +80,7 @@ export function createAnimationLab({ reducedMotion = false, onClose = () => {} }
   const onKey = event => { if(event.key==='Escape')close(); };
   category.addEventListener('change',renderList);
   list.addEventListener('click',event=>{const button=event.target.closest('[data-animation-id]');if(!button)return;selected=button.dataset.animationId;renderList();preview();});
-  overlay.querySelector('[data-lab-replay]').addEventListener('click',preview);
+  overlay.querySelector('[data-lab-replay]').addEventListener('click',preview);\n  overlay.querySelectorAll('[data-lab-launch]').forEach(button=>button.addEventListener('click',()=>{const target=button.dataset.labLaunch;close();onLaunch(target);}));
   overlay.querySelector('[data-lab-pause]').addEventListener('click',()=>{if(!activeAnimation)return;if(paused){activeAnimation.play();paused=false;overlay.querySelector('[data-lab-pause]').textContent='PAUSE';}else{activeAnimation.pause();paused=true;overlay.querySelector('[data-lab-pause]').textContent='RESUME';}});
   overlay.querySelector('[data-lab-speed]').addEventListener('change',event=>{if(activeAnimation)activeAnimation.playbackRate=Number(event.target.value)||1;});
   overlay.querySelector('[data-lab-step]').addEventListener('click',()=>{if(!activeAnimation)return;activeAnimation.pause();paused=true;activeAnimation.currentTime=Math.min(Number(activeAnimation.effect?.getTiming().duration)||720,(Number(activeAnimation.currentTime)||0)+90);overlay.querySelector('[data-lab-pause]').textContent='RESUME';});

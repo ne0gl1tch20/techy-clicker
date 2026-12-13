@@ -83,7 +83,7 @@ export function normalizeSaveData(saved) {
     return Number.isFinite(count) && count >= 0 ? Math.floor(count) : 0;
   });
   merged.achievements = Array.isArray(merged.achievements)
-    ? [...new Set(merged.achievements.filter(id => typeof id === 'string' && id.length > 0 && id.length <= 128 && !/[\\u0000-\\u001f\\u007f]/.test(id))].slice(-500)
+    ? [...new Set(merged.achievements.filter(id => typeof id === 'string' && id.length > 0 && id.length <= 128 && !/[\u0000-\u001f\u007f]/.test(id))].slice(-500)
     : [];
   merged.achievementStates = normalizeAchievementStates(merged.achievementStates);
   for (const id of merged.achievements) {

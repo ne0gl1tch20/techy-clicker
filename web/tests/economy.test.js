@@ -187,6 +187,14 @@ test('Wish x1 and x10 charge the exact Gem cost and return the requested count',
  assert.ok(tenResult.results.some(item=>item.character.rarity>=4));
 });
 
+test('every wish result resolves to a character in the shared roster', () => {
+ const state=fresh();state.gems=5000;
+ const result=performWishes(state,10,{rng:()=>0.99});
+ assert.equal(result.ok,true);
+ assert.equal(result.results.length,10);
+ assert.equal(result.results.every(item=>CHARACTER_DATABASE.some(character=>character.id===item.character.id)),true);
+});
+
 test('Wish pity guarantees a five-star at the configured hard limit', () => {
  const state=fresh();state.gems=10000;
  state.collection={...normalizeCollection(),wish:{pity5:49,pity4:0,totalWishes:49}};

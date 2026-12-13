@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+const loop = await readFile(new URL('../src/core/game-loop.js', import.meta.url), 'utf8');
+
+test('incremental ticking and lifecycle persistence are isolated from the main controller', () => {
+  assert.match(main, /import \{ startGameLoop \} from '\.\/core\/game-loop\.js'/);
+  assert.match(main, /startGameLoop\(\{/);
+  assert.doesNotMatch(main, /eventPlaytimeRemainder|lastEventRender|window\.addEventListener\('pageshow'/);
+  assert.match(loop, /setInterval\(\(\) => \{/);
+  assert.match(loop, /tick\(state, delta \* getSeasonalProductionMultiplier\(\)\)/);
+  assert.match(loop, /recordEventPlaytime\(seconds\)/);
+  assert.match(loop, /window\.addEventListener\('pagehide', persist\)/);
+  assert.match(loop, /document\.addEventListener\('visibilitychange'/);
+});

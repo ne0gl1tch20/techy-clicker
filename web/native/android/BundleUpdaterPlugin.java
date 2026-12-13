@@ -230,6 +230,95 @@ public class BundleUpdaterPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void getResourceStorage(PluginCall call) {
+        IO.execute(() -> {
+            try {
+                File root = new File(getContext().getFilesDir(), "web-bundles");
+                SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+                String active = prefs.getString(ACTIVE, "builtin");
+                String previous = prefs.getString(PREVIOUS_VERSION, "builtin");
+                org.json.JSONArray items = new org.json.JSONArray();
+                long totalBytes = 0L;
+                long removableBytes = 0L;
+                File[] entries = root.listFiles();
+                if (entries != null) {
+                    for (File entry : entries) {
+                        if (!entry.isDirectory() || !entry.getName().matches("[0-9]+\\.[0-9]+\\.[0-9]+")) continue;
+                        long bytes = directorySize(entry);
+                        boolean current = entry.getName().equals(active);
+                        boolean rollback = entry.getName().equals(previous) && !current;
+                        boolean protectedBundle = current || rollback;
+                        org.json.JSONObject item = new org.json.JSONObject();
+                        item.put("version", entry.getName());
+                        item.put("bytes", bytes);
+                        item.put("megabytes", bytes / 1048576.0);
+                        item.put("protected", protectedBundle);
+                        item.put("reason", current ? "Current game resources" : rollback ? "Rollback safety copy" : "");
+                        items.put(item);
+                        totalBytes += bytes;
+                        if (!protectedBundle) removableBytes += bytes;
+                    }
+                }
+                JSObject result = new JSObject();
+                result.put("items", items);
+                result.put("activeVersion", active);
+                result.put("totalBytes", totalBytes);
+                result.put("removableBytes", removableBytes);
+                result.put("totalMegabytes", totalBytes / 1048576.0);
+                result.put("removableMegabytes", removableBytes / 1048576.0);
+                call.resolve(result);
+            } catch (Exception error) {
+                call.reject("Could not inspect downloaded resource storage.", error);
+            }
+        });
+    }
+
+    @PluginMethod
+    public void deletePastResources(PluginCall call) {
+        IO.execute(() -> {
+            try {
+                File root = new File(getContext().getFilesDir(), "web-bundles");
+                SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+                String active = prefs.getString(ACTIVE, "builtin");
+                String previous = prefs.getString(PREVIOUS_VERSION, "builtin");
+                long deletedBytes = 0L;
+                int deletedBundles = 0;
+                File[] entries = root.listFiles();
+                if (entries != null) {
+                    for (File entry : entries) {
+                        if (!entry.isDirectory() || !entry.getName().matches("[0-9]+\\.[0-9]+\\.[0-9]+")) continue;
+                        String version = entry.getName();
+                        if (version.equals(active) || version.equals(previous)) continue;
+                        long bytes = directorySize(entry);
+                        deleteTreeStrict(entry);
+                        deletedBytes += bytes;
+                        deletedBundles++;
+                    }
+                }
+                JSObject result = new JSObject();
+                result.put("deletedBundles", deletedBundles);
+                result.put("deletedBytes", deletedBytes);
+                result.put("deletedMegabytes", deletedBytes / 1048576.0);
+                result.put("activeVersionPreserved", true);
+                result.put("rollbackDataPreserved", true);
+                call.resolve(result);
+            } catch (Exception error) {
+                call.reject("Could not delete past game resources.", error);
+            }
+        });
+    }
+
+    private static long directorySize(File file) throws java.io.IOException {
+        if (file == null || !file.exists()) return 0L;
+        if (file.isFile()) return file.length();
+        File[] children = file.listFiles();
+        if (children == null) throw new java.io.IOException("Cannot inspect resource folder: " + file);
+        long total = 0L;
+        for (File child : children) total += directorySize(child);
+        return total;
+    }
+
+    @PluginMethod
     public void clearResources(PluginCall call) {
         IO.execute(() -> {
             try {

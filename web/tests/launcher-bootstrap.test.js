@@ -467,3 +467,31 @@ test('first-launch setup runs before optional WebView storage work', () => {
   assert.doesNotMatch(main, /clearStaleNativeServiceWorkers/);
   assert.doesNotMatch(boot, /serviceWorker|getRegistrations|caches\.keys/);
 });
+
+
+test('HTML startup guard reports module-load failures before the game module initializes', () => {
+  assert.match(html, /window\.__TC_STARTUP_GUARD__/);
+  assert.match(html, /addEventListener\('error'/);
+  assert.match(html, /addEventListener\('unhandledrejection'/);
+  assert.match(html, /18000/);
+  assert.match(html, /launcher-startup-recovery/);
+  assert.match(html, /COPY DIAGNOSTICS/);
+  assert.match(html, /onerror="window\.__TC_STARTUP_GUARD__/);
+});
+
+test('launcher releases its startup guard only after first-launch controls are wired', () => {
+  const ready = launcher.indexOf("window.__TC_STARTUP_GUARD__?.ready();");
+  const showStep = launcher.indexOf("showStep(1);");
+  const submit = launcher.indexOf("form.addEventListener('submit'");
+  assert.ok(ready > showStep);
+  assert.ok(ready < submit);
+  assert.match(main, /window\.__TC_STARTUP_GUARD__\?\.mark\('Initializing first-launch profile setup'\)/);
+  assert.match(main, /window\.__TC_STARTUP_GUARD__\?\.fail\('Game initialization failed:/);
+});
+
+test('bootstrap native metadata and resource installation cannot block the launcher forever', () => {
+  assert.match(bootstrap, /withTimeout\(Promise\.resolve\(\)\.then\(\(\) => BundleUpdater\.getAppInfo\(\)\), 2500/);
+  assert.match(bootstrap, /Download progress listener registration/);
+  assert.match(bootstrap, /Game resource download and installation/);
+  assert.match(bootstrap, /Progress listener cleanup/);
+});

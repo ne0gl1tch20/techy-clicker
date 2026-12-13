@@ -64,6 +64,8 @@ async function restoreNativeLauncherProfile() {
 export async function runFirstLaunchSetup() {
   const overlay = $('#first-launch');
   if (!overlay) return false;
+  const resourceStatus = $('#launcher-resource-status');
+  if (resourceStatus) resourceStatus.textContent = t('✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE');
 
   // Never wait for the native profile bridge before making the HTML setup usable.
   // On some Android WebViews the bridge can remain pending even while local HTML works.
@@ -91,8 +93,6 @@ export async function runFirstLaunchSetup() {
   const id = accountId();
   idLabel.textContent = id;
 
-  const resourceStatus = $('#launcher-resource-status');
-  if (resourceStatus) resourceStatus.textContent = t('✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE');
   Promise.resolve().then(() => BundleUpdater.getStatus()).then(bundle => {
     const version = bundle?.version && bundle.version !== 'builtin' ? bundle.version : null;
     if (resourceStatus) resourceStatus.textContent = version

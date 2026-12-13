@@ -1137,3 +1137,19 @@ test('exportSaveBackup refuses a stored future-version payload', async () => {
   const backupId = await addBackup('slot-1', baseSave({ version: 999, points: 1 }), 10);
   await assert.rejects(() => slots.exportSaveBackup('slot-1', backupId), /missing, damaged or belongs/);
 });
+
+
+test('checksum verification safely rejects cyclic or non-serializable backup payloads', async () => {
+  const { checksumSaveData, hasValidSaveChecksum } = await import('../src/database/save-normalization.js');
+  const cyclic = baseSave();
+  cyclic.extra = cyclic;
+  assert.throws(() => checksumSaveData(cyclic), /cannot be checksummed safely/);
+  assert.equal(hasValidSaveChecksum(cyclic, 'fnv1a32:00000000'), false);
+});
+
+test('backup UI integrity checks cannot crash on cyclic legacy records', async () => {
+  const { hasValidSaveChecksum } = await import('../src/database/save-normalization.js');
+  const cyclic = baseSave();
+  cyclic.extra = cyclic;
+  assert.equal(hasValidSaveChecksum(cyclic, 'fnv1a32:00000000'), false);
+});

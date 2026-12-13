@@ -316,7 +316,7 @@ async function boot() {
     normalizeNotificationPreferences, supportsAndroidNotifications,
     enableAndroidNotifications, disableAndroidNotifications, saveSettings,
     syncAndroidNotificationDelivery, App, getAndroidNotificationPermission,
-    toast, initI18n, loadSave, setState: value => { state = value; },
+    toast, initI18n, loadSave, getActiveSaveSlotId, setState: value => { state = value; },
     setActiveSaveSlotId: value => { activeSaveSlotId = value; },
     normalizeCollection, claimStarterCharacter, applyWorldTheme,
     syncContextualNotifications, renderAttentionIndicators,

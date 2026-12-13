@@ -46,3 +46,13 @@ test('resetting a slot creates a backup before replacing its gameplay state', ()
   assert.ok(reset.indexOf("database.add('backups'") < reset.indexOf("transaction(['slots', 'events']"));
   assert.match(reset, /reason: 'before-reset'/);
 });
+
+
+test('loading and migrating a save keeps the active pointer, payload read and migration write in one transaction', () => {
+  const load = saveState.slice(saveState.indexOf('export async function loadSave'), saveState.indexOf('export async function saveGame'));
+  assert.match(load, /database\\.transaction\\(\\['slots', 'appMeta', 'state'\\], 'readwrite'\\)/);
+  assert.match(load, /await metadata\\.get\\('activeSlotId'\\)/);
+  assert.match(load, /await slots\\.get\\(activeSlotId\\)/);
+  assert.match(load, /await slots\\.put\\(merged, activeSlotId\\)/);
+  assert.match(load, /await transaction\\.done/);
+});

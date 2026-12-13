@@ -175,7 +175,7 @@ public class SharedAudioPlugin extends Plugin {
             call.reject("Choose a shared folder in the Files section first.");
             return;
         }
-        if (fileName == null || fileName.trim().isEmpty() || fileName.contains("/") || fileName.contains("\\\\")
+        if (fileName == null || fileName.trim().isEmpty() || fileName.contains("/") || fileName.contains("\\")
             || encoded == null || encoded.isEmpty()) {
             call.reject("A valid file name and file data are required.");
             return;

@@ -503,3 +503,26 @@ test('bootstrap native metadata and resource installation cannot block the launc
   assert.match(bootstrap, /Game resource download and installation/);
   assert.match(bootstrap, /Progress listener cleanup/);
 });
+
+
+test('team screen places capacity expansion above hired employees and removes the starter pack card', async () => {
+  const teamRenderer = await readFile(new URL('../src/ui/team-renderer.js', import.meta.url), 'utf8');
+  const capacity = html.indexOf('class="team-slot-action"');
+  const hired = html.indexOf('<h2>Hired employees</h2>');
+  const chill = html.indexOf('<h2>Chill slots</h2>');
+  assert.ok(hired >= 0 && capacity > hired && capacity < html.indexOf('id="team-roster"'));
+  assert.ok(capacity < chill);
+  assert.doesNotMatch(html, /id="starter-character-pack"/);
+  assert.doesNotMatch(teamRenderer, /renderStarterPack/);
+});
+
+test('starter characters are granted to a new save automatically without replacing existing collection data', () => {
+  assert.match(main, /state = await loadSave\(\);[\s\S]*?if \(!normalizeCollection\(state\.collection\)\.starterPackClaimed\)[\s\S]*?claimStarterCharacter\(state, 'nova'\)[\s\S]*?await persist\(\)/);
+});
+
+test('native profile restoration cannot overwrite a newer locally edited profile', () => {
+  assert.match(launcher, /const nativeUpdatedAt = Number\(profile\.updatedAt \|\| profile\.createdAt \|\| 0\)/);
+  assert.match(launcher, /const localUpdatedAt = Number\(localProfile\?\.updatedAt \|\| localProfile\?\.createdAt \|\| 0\)/);
+  assert.match(launcher, /nativeUpdatedAt > localUpdatedAt/);
+  assert.match(launcher, /Kept newer local player profile; skipped stale native restore/);
+});

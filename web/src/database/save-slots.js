@@ -275,6 +275,11 @@ export async function importSaveSlot(id, json) {
   const slots = tx.objectStore('slots');
   const backups = tx.objectStore('backups');
   const current = await slots.get(id);
+  if (current && !isSupportedSavePayloadVersion(current)) {
+    tx.abort();
+    try { await tx.done; } catch {}
+    throw new Error('The selected slot contains a newer or unsupported save. Update the app before replacing it.');
+  }
   if (current) {
     const snapshot = normalizeSaveData(current);
     await backups.add({ slotId: id, reason: 'before-import', createdAt: Date.now(), save: snapshot, checksum: checksumSaveData(snapshot) });
@@ -305,6 +310,11 @@ export async function restoreSaveBackup(slotId, backupId) {
     throw new Error('This backup is missing, damaged or belongs to another save slot.');
   }
   const current = await slots.get(slotId);
+  if (current && !isSupportedSavePayloadVersion(current)) {
+    tx.abort();
+    try { await tx.done; } catch {}
+    throw new Error('The selected slot contains a newer or unsupported save. Update the app before restoring over it.');
+  }
   if (current) {
     const snapshot = normalizeSaveData(current);
     await backups.add({ slotId, reason: 'before-restore', createdAt: Date.now(), save: snapshot, checksum: checksumSaveData(snapshot) });

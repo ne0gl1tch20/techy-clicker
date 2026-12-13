@@ -243,7 +243,7 @@ export async function exportSaveSlot(id) {
   const save = await tx.objectStore('slots').get(id);
   await tx.done;
   if (!save) throw new Error('Save slot not found.');
-  if (!isValidSavePayload(save)) throw new Error('This save slot contains invalid data and cannot be exported safely.');
+  if (!isValidSavePayload(save) || !isSupportedSavePayloadVersion(save)) throw new Error('This save slot contains invalid or unsupported data and cannot be exported safely.');
   return JSON.stringify({
     format: 'techy-clicker-save',
     schemaVersion: SAVE_EXPORT_SCHEMA_VERSION,
@@ -298,7 +298,7 @@ export async function restoreSaveBackup(slotId, backupId) {
   const slots = tx.objectStore('slots');
   const backups = tx.objectStore('backups');
   const backup = await backups.get(backupId);
-  if (!backup || backup.slotId !== slotId || !isValidSavePayload(backup.save)
+  if (!backup || backup.slotId !== slotId || !isValidSavePayload(backup.save) || !isSupportedSavePayloadVersion(backup.save)
       || (backup.checksum !== undefined && !hasValidSaveChecksum(backup.save, backup.checksum))) {
     tx.abort();
     try { await tx.done; } catch {}
@@ -329,7 +329,7 @@ export async function createSaveBackup(slotId, reason = 'manual') {
   const slots = tx.objectStore('slots');
   const backups = tx.objectStore('backups');
   const current = await slots.get(slotId);
-  if (!current || !isValidSavePayload(current)) {
+  if (!current || !isValidSavePayload(current) || !isSupportedSavePayloadVersion(current)) {
     tx.abort();
     try { await tx.done; } catch {}
     throw new Error('This save slot is missing or contains invalid data.');

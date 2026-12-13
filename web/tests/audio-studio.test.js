@@ -83,7 +83,8 @@ test('hexadecimal sound test auditions only real in-game and Wish effects', () =
   assert.match(audio, /phase: 'impact'/);
   assert.match(audio, /phase: 'reveal', rarity: 5/);
   assert.match(audio, /function playSoundTest\(code\)/);
-  assert.match(audio, /oscillator\.type = 'sine'/);\n  assert.doesNotMatch(audio, /oscillator\.type = 'square'|type: 'square'/);
+  assert.match(audio, /oscillator\.type = 'sine'/);
+  assert.doesNotMatch(audio, /oscillator\.type = 'square'|type: 'square'/);
   assert.doesNotMatch(audio, /waveforms =|0A-FF generate/);
   assert.match(audio, /return \{ getUISfxVolume, playUISound, playSoundTest/);
 });

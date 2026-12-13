@@ -8,5 +8,5 @@ export const BUILD_INFO = {
   date: import.meta.env.VITE_BUILD_DATE || 'local build',
   pixi: '8.14.3',
   capacitor: '7.4.3',
-  database: 5
+  database: 6
 };

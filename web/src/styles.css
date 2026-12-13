@@ -815,3 +815,12 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 @media(max-width:420px){.arcade-circuit-tile{min-height:64px}.mini-arena{padding:12px}.core-keeper-grid{gap:3px}}
 
 .mini-game-record{display:block;color:var(--accent,#68d9c5);font-size:10px;letter-spacing:.06em;font-weight:700;margin-top:3px}
+
+
+/* Arcade stage progression and medal presentation */
+.mini-game-entry{display:grid;gap:7px}
+.mini-stage-list{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px 8px}
+.mini-stage-button{display:flex;align-items:center;gap:3px;min-width:38px;min-height:34px;justify-content:center;border:1px solid var(--border-color,rgba(120,160,155,.2));border-radius:10px;background:var(--card-bg,rgba(255,255,255,.035));color:var(--text-color,inherit);font-size:11px}
+.mini-stage-button span{font-size:10px}
+.mini-next-stage{color:var(--accent,#68d9c5)!important;font-weight:800}
+.mini-result-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}

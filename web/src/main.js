@@ -34,6 +34,7 @@ const SharedAudio = registerPlugin('SharedAudio');
 import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
 import { DAILY_GEM_REWARDS, dailyGemReward } from './core/daily-rewards.js';
 import { loadSave, saveGame, loadSettings, saveSettings, setActiveSaveSlot } from './core/database.js';
+import { listSaveSlots, exportSaveSlot } from './database/save-slots.js';
 import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
 import { getEventConfig, saveEventConfig, getEventView, getVisibleEventContent, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
@@ -362,6 +363,84 @@ async function claimDailyReward() {
   render(); renderNotificationCenter(); renderAttentionIndicators(); renderDailyPopup();
   await persist(); toast('Daily reward delivered to Mailbox · +'+format(reward)+' Gems');
 }
+
+async function chooseDevFilesFolder() {
+  const status = $('#dev-files-status');
+  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) {
+    if (status) status.textContent = 'Shared-folder export is available in the installed Android app.';
+    return;
+  }
+  const button = $('#dev-files-open');
+  if (button) button.disabled = true;
+  if (status) status.textContent = 'Opening Android Files… choose a folder that Files or Total Commander can access.';
+  try {
+    const result = await SharedAudio.openStorageFolderPicker();
+    if (status) status.textContent = result?.cancelled
+      ? 'Folder selection cancelled. Existing exports were not changed.'
+      : 'Shared folder connected. You can now export save slots and profile pictures here.';
+  } catch (error) {
+    if (status) status.textContent = 'Could not open the file manager: ' + (error.message || String(error));
+  } finally { if (button) button.disabled = false; }
+}
+
+function encodeUtf8Base64(value) {
+  const bytes = new TextEncoder().encode(value);
+  let binary = '';
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  }
+  return btoa(binary);
+}
+
+async function exportDevFiles() {
+  const status = $('#dev-files-status');
+  const button = $('#dev-files-export');
+  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) {
+    if (status) status.textContent = 'Shared-folder export is available in the installed Android app.';
+    return;
+  }
+  if (button) button.disabled = true;
+  try {
+    const folder = await SharedAudio.getUserFilesFolder();
+    if (!folder?.configured) {
+      if (status) status.textContent = 'Choose a shared folder first using OPEN FILES.';
+      return;
+    }
+    if (status) status.textContent = 'Exporting save slots and player files…';
+    const slots = await listSaveSlots({ createDefault: false });
+    for (const slot of slots) {
+      const json = await exportSaveSlot(slot.id);
+      await SharedAudio.writeUserFile({
+        fileName: 'Techy-Clicker-' + slot.id + '.json',
+        mimeType: 'application/json',
+        dataBase64: encodeUtf8Base64(json)
+      });
+    }
+    const profile = getLauncherProfile();
+    if (profile) {
+      const picture = await getLauncherProfilePicture();
+      let pictureFile = '';
+      if (picture && picture.startsWith('data:image/')) {
+        const match = picture.match(/^data:(image\/(?:png|jpeg|webp));base64,([\s\S]+)$/);
+        if (match) {
+          const extension = match[1] === 'image/jpeg' ? 'jpg' : match[1].split('/')[1];
+          pictureFile = 'Techy-Clicker-profile.' + extension;
+          await SharedAudio.writeUserFile({ fileName: pictureFile, mimeType: match[1], dataBase64: match[2] });
+        }
+      }
+      const profileExport = { ...profile, profilePicture: pictureFile || null };
+      await SharedAudio.writeUserFile({
+        fileName: 'Techy-Clicker-profile.json',
+        mimeType: 'application/json',
+        dataBase64: encodeUtf8Base64(JSON.stringify(profileExport, null, 2))
+      });
+    }
+    if (status) status.textContent = 'Export complete · ' + slots.length + ' save slot(s)' + (profile ? ' · player profile' : '') + ' · ' + (profile?.profilePicture ? 'profile picture' : 'no custom picture') + '. Files are ready in the selected folder.';
+  } catch (error) {
+    if (status) status.textContent = 'Export failed: ' + (error.message || String(error));
+  } finally { if (button) button.disabled = false; }
+}
+
 function runDevCommand(raw) {
   const [command='', ...args] = raw.trim().split(/\s+/);
   const name = command.toLowerCase();
@@ -369,19 +448,7 @@ function runDevCommand(raw) {
   const report = message => { if(output) output.textContent = message; };
   if (!name) { report('Type a command. Try help.'); return; }
   if (name === 'help') {
-    report('Commands: money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · gems · daily · daily reset · testmail [reward|event|system|reminder] · testui · testanimation · testminigames · testminigame <id> [stage] · files · help');
-    return;
-  }
-  if (name === 'files') {
-    if (args.length) { report('Usage: files'); return; }
-    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) {
-      report('The Android folder-access picker is available in the installed Android app.');
-      return;
-    }
-    report('Opening Android Files. Choose a folder, then tap “Use this folder” to grant Techy Clicker access.');
-    SharedAudio.openStorageFolderPicker()
-      .then(result => report(result?.cancelled ? 'Folder access was cancelled.' : 'Folder access granted: ' + (result?.uri || 'selected folder')))
-      .catch(error => report('Could not open Android Files: ' + (error.message || String(error))));
+    report('Commands: money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · gems · daily · daily reset · testmail [reward|event|system|reminder] · testui · testminigames · testminigame <id> [stage] · help');
     return;
   }
   if (name === 'addsr') {
@@ -420,13 +487,6 @@ function runDevCommand(raw) {
   }
   if (name === 'testui') {
     if (args.length) { report('Usage: testui'); return; }
-    document.querySelector('.ui-test-backdrop [data-ui-close]')?.click();
-    document.body.append(createUiTestLab());
-    report('UI test catalogue opened. First-time setup is an isolated preview and does not change profile or save data.');
-    return;
-  }
-  if (name === 'testanimation') {
-    if (args.length) { report('Usage: testanimation'); return; }
     document.querySelector('.animation-lab-backdrop [data-lab-close]')?.click();
     document.body.append(createAnimationLab({
       reducedMotion: Boolean(settings?.reducedMotion),
@@ -446,7 +506,7 @@ function runDevCommand(raw) {
         }
       }
     }));
-    report('Animation and experience launcher opened. Test launches use isolated preview data.');
+    report('Developer test lab opened. Animation, Wish, arcade and first-launch previews are available.');
     return;
   }
   if (name === 'testminigames' || name === 'testminigame') {
@@ -1312,7 +1372,8 @@ async function boot() {
     $, document, window, setPage, refreshAboutVersions, renderProfileEditor,
     saveEventConfig, applySeasonalExperience, renderEventsPage, checkApkUpdate,
     closeResourceUpdateDialog, checkBundleUpdate, renderSaveEditor, applySaveEditor,
-    runDevCommand, devLogs, renderDeveloperLogs, claimDailyReward
+    runDevCommand, devLogs, renderDeveloperLogs, claimDailyReward,
+    chooseDevFilesFolder, exportDevFiles
   });
 
   bindTapInteraction({ $, doTap });

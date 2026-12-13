@@ -1,3 +1,4 @@
+// Active-slot save loading, migration persistence and reset backups.
 import { db } from './connection.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
 import { CURRENT_SAVE_VERSION, normalizeSaveData } from './save-normalization.js';

@@ -12,7 +12,7 @@ import { EMPLOYEES, normalizeTeamState, getTeamBonuses, hireEmployee, expandTeam
 import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate, claimAchievementReward, getAchievementProgress, evaluateAchievements } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames, createMinigameDevSuite, ARCADE_GAME_IDS } from './core/minigames.js';
-import { addNotification, getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences } from './core/notifications.js';
+import { addNotification, getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences, claimNotificationRewards, claimAllNotificationRewards } from './core/notifications.js';
 import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications, syncAndroidNotifications, addAndroidNotificationActionListener } from './core/android-notifications.js';
 import { parseMarkdown } from './core/markdown.js';
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp } from './core/progression.js';
@@ -349,60 +349,61 @@ async function syncAndroidNotificationDelivery() {
   );
   await syncAndroidNotifications(eligible, { enabled: true, quietHours: preferences.quietHours });
 }
+let activeMailFilter = 'all';
 function renderNotificationCenter() {
   const list = $('#notification-list');
   const count = $('#notification-unread-count');
   if (!list) return;
   const all = getNotifications(state);
   const unread = all.filter(item => !item.readAt).length;
-  if (count) count.textContent = unread + ' unread';
+  const claimable = all.filter(item => item.rewards && !item.claimedAt).length;
+  if (count) count.textContent = t('0 unread').replace('0', String(unread));
+  const markAll = $('#mail-mark-all-read'); if (markAll) { markAll.title = t('0 unread'); markAll.setAttribute('aria-label', t('0 unread')); }
+  const claimAll = $('#mail-claim-all');
+  if (claimAll) { claimAll.disabled = claimable === 0; claimAll.textContent = t('CLAIM REWARD') + (claimable ? ' · ' + claimable : ''); }
   list.replaceChildren();
-  if (!all.length) {
+  const filterLabels = { all: t('Notifications'), unread: t('0 unread'), rewards: t('REWARD READY'), event: t('Events'), system: t('DATA & SYSTEM') };
+  document.querySelectorAll('[data-mail-filter]').forEach(button => { button.textContent = filterLabels[button.dataset.mailFilter] || button.textContent; button.classList.toggle('is-active', button.dataset.mailFilter === activeMailFilter); });
+  const filtered = activeMailFilter === 'all' ? all : all.filter(item => activeMailFilter === 'unread' ? !item.readAt : activeMailFilter === 'rewards' ? item.rewards && !item.claimedAt : item.type === activeMailFilter);
+  if (!filtered.length) {
     const empty = document.createElement('p');
     empty.className = 'notification-empty';
-    empty.textContent = 'You are all caught up. Useful reminders and game updates will appear here.';
+    empty.textContent = all.length ? 'Nothing in this mailbox category.' : 'Your mailbox is empty. Game updates, event letters and reward deliveries will appear here.';
     list.append(empty);
     return;
   }
-  for (const item of all) {
+  const icons = { reminder:'◷', event:'✦', achievement:'★', reward:'◇', nudge:'↗', system:'▣' };
+  for (const item of filtered) {
     const card = document.createElement('article');
-    card.className = 'notification-card' + (item.readAt ? ' is-read' : ' is-unread');
-    const heading = document.createElement('div');
-    heading.className = 'notification-card-heading';
-    const title = document.createElement('strong');
-    title.textContent = item.title;
-    const type = document.createElement('span');
-    type.textContent = item.type;
-    heading.append(title, type);
-    const body = document.createElement('p');
-    body.textContent = item.body;
-    const actions = document.createElement('div');
-    actions.className = 'notification-card-actions';
+    card.className = 'notification-card mail-card' + (item.readAt ? ' is-read' : ' is-unread') + (item.rewards && !item.claimedAt ? ' has-attachment' : '');
+    const heading = document.createElement('div'); heading.className = 'notification-card-heading';
+    const emblem = document.createElement('span'); emblem.className = 'mail-emblem mail-' + item.type; emblem.textContent = icons[item.type] || '▣';
+    const title = document.createElement('strong'); title.textContent = item.title;
+    const type = document.createElement('span'); type.textContent = item.type.toUpperCase();
+    const subject = document.createElement('div'); subject.className = 'mail-subject'; subject.append(emblem, title);
+    heading.append(subject, type);
+    const meta = document.createElement('small'); meta.className = 'mail-date'; meta.textContent = new Date(item.createdAt).toLocaleString();
+    const body = document.createElement('p'); body.textContent = item.body;
+    card.append(heading, meta, body);
+    if (item.rewards) {
+      const attachment = document.createElement('div'); attachment.className = 'mail-attachment';
+      attachment.textContent = 'ATTACHMENTS  ·  ' + (item.rewards.gems ? '+' + format(item.rewards.gems) + ' Gems' : '') + (item.rewards.saveRankExp ? (item.rewards.gems ? '  ·  ' : '') + '+' + format(item.rewards.saveRankExp) + ' Save Rank EXP' : '');
+      card.append(attachment);
+    }
+    const actions = document.createElement('div'); actions.className = 'notification-card-actions';
+    if (item.rewards && !item.claimedAt) {
+      const claim = document.createElement('button'); claim.className = 'buy-button mail-claim'; claim.dataset.mailClaim = item.id; claim.textContent = 'CLAIM REWARDS'; actions.append(claim);
+    } else if (item.rewards && item.claimedAt) {
+      const claimed = document.createElement('span'); claimed.className = 'mail-claimed'; claimed.textContent = '✓ CLAIMED'; actions.append(claimed);
+    }
     if (item.action?.page && ['home','shop','team','more','events','minigames','achievements','wishes'].includes(item.action.page)) {
-      const open = document.createElement('button');
-      open.className = 'text-button';
-      open.dataset.notificationOpen = item.id;
-      open.textContent = 'OPEN';
-      actions.append(open);
+      const open = document.createElement('button'); open.className = 'text-button'; open.dataset.notificationOpen = item.id; open.textContent = 'OPEN'; actions.append(open);
     }
     if (!item.readAt) {
-      const read = document.createElement('button');
-      read.className = 'text-button';
-      read.dataset.notificationRead = item.id;
-      read.textContent = 'MARK READ';
-      actions.append(read);
+      const read = document.createElement('button'); read.className = 'text-button'; read.dataset.notificationRead = item.id; read.textContent = 'MARK READ'; actions.append(read);
     }
-    const snooze = document.createElement('button');
-    snooze.className = 'text-button';
-    snooze.dataset.notificationSnooze = item.id;
-    snooze.textContent = 'SNOOZE 1 HOUR';
-    const dismiss = document.createElement('button');
-    dismiss.className = 'text-button';
-    dismiss.dataset.notificationDismiss = item.id;
-    dismiss.textContent = 'DISMISS';
-    actions.append(snooze, dismiss);
-    card.append(heading, body, actions);
-    list.append(card);
+    const dismiss = document.createElement('button'); dismiss.className = 'text-button'; dismiss.dataset.notificationDismiss = item.id; dismiss.textContent = 'DELETE'; actions.append(dismiss);
+    card.append(actions); list.append(card);
   }
 }
 function setupNotificationPreferences() {
@@ -497,6 +498,57 @@ function renderAchievements() {
       return '<article class="achievement-row '+(ready?'claimable':claimed?'unlocked':'')+'"><span class="achievement-mark">'+(claimed?'✓':ready?'!':'·')+'</span><div><strong>'+item.name+'</strong><small>'+item.description+'</small><small class="achievement-state">'+(claimed?t('CLAIMED'):ready?t('REWARD READY'):t('IN PROGRESS'))+' · '+format(progress.current)+' / '+format(progress.target)+'</small><span class="achievement-progress-track"><span style="width:'+percent+'%"></span></span></div><div class="achievement-reward"><span>+'+format(item.gems)+' ◆</span><small>+'+format(item.saveRankExp)+' '+t('SR EXP')+'</small>'+(ready?'<button class="buy-button achievement-claim" data-claim-achievement="'+item.id+'">'+t('Claim')+'</button>':'')+'</div></article>';
     }).join('')+'</section>';
   }).join('');
+}
+let activeWishReveal = null;
+function closeWishReveal() {
+  document.querySelector('.wish-reveal-backdrop')?.remove();
+  activeWishReveal = null;
+}
+function showWishSummary() {
+  if (!activeWishReveal) return;
+  const overlay = document.querySelector('.wish-reveal-backdrop');
+  if (!overlay) return;
+  const { results } = activeWishReveal;
+  overlay.classList.add('is-summary');
+  const title = overlay.querySelector('.wish-reveal-title');
+  const stage = overlay.querySelector('.wish-reveal-stage');
+  const controls = overlay.querySelector('.wish-reveal-controls');
+  title.textContent = 'WISHES OBTAINED';
+  stage.innerHTML = '<div class="wish-summary-grid">' + results.map((entry,index) => {
+    const item = entry.character;
+    return '<article class="wish-summary-item rarity-' + item.rarity + '"><span class="wish-summary-index">' + (index + 1) + '</span><span class="wish-summary-portrait">' + item.portrait + '</span><strong>' + t(item.name) + '</strong><small>' + item.rarity + '★ · ' + (entry.duplicate ? '+' + entry.fragments + ' fragments' : 'NEW') + '</small></article>';
+  }).join('') + '</div>';
+  controls.innerHTML = '<button class="buy-button" data-wish-reveal-close>CONTINUE</button>';
+}
+function revealNextWish() {
+  if (!activeWishReveal) return;
+  const overlay = document.querySelector('.wish-reveal-backdrop');
+  if (!overlay) return;
+  if (activeWishReveal.index >= activeWishReveal.results.length) { showWishSummary(); return; }
+  const entry = activeWishReveal.results[activeWishReveal.index];
+  const item = entry.character;
+  const stage = overlay.querySelector('.wish-reveal-stage');
+  overlay.querySelector('.wish-reveal-title').textContent = 'OBTAINED · ' + (activeWishReveal.index + 1) + ' / ' + activeWishReveal.results.length;
+  stage.innerHTML = '<div class="wish-reveal-card rarity-' + item.rarity + '"><span class="wish-reveal-stars">' + '★'.repeat(item.rarity) + '</span><span class="wish-reveal-portrait">' + item.portrait + '</span><strong>' + t(item.name) + '</strong><small>' + t(item.role) + '</small><span class="wish-reveal-detail">' + (entry.duplicate ? 'DUPLICATE · +' + entry.fragments + ' FRAGMENTS' : 'NEW CHARACTER') + '</span></div>';
+  overlay.querySelector('.wish-reveal-progress').textContent = (activeWishReveal.index + 1) + ' of ' + activeWishReveal.results.length;
+  overlay.querySelector('.wish-reveal-controls').innerHTML = '<button class="buy-button" data-wish-reveal-next>' + (activeWishReveal.index + 1 === activeWishReveal.results.length ? 'VIEW SUMMARY' : 'NEXT · TAP TO REVEAL') + '</button><button class="text-button" data-wish-reveal-skip>SKIP REVEAL</button>';
+}
+function startWishReveal(results, count) {
+  closeWishReveal();
+  activeWishReveal = { results, index: 0 };
+  const overlay = document.createElement('div');
+  overlay.className = 'wish-reveal-backdrop';
+  overlay.innerHTML = '<section class="wish-reveal-modal" role="dialog" aria-modal="true" aria-label="Wish reveal"><header><span class="kicker">SIGNAL CONSTELLATION</span><button class="text-button" data-wish-reveal-skip>SKIP</button></header><h2 class="wish-reveal-title">A SIGNAL FROM THE SKY</h2><div class="wish-reveal-progress">Preparing your wish…</div><div class="wish-reveal-stage"><div class="wish-sky"><span class="wish-starfield"></span><span class="wish-meteor">✦</span><span class="wish-tech-core">◈</span></div><p>Something is descending from the constellation.</p></div><div class="wish-reveal-controls"><span class="wish-countdown">5 SECOND REVEAL</span></div></section>';
+  document.body.append(overlay);
+  const finishSky = () => {
+    if (!activeWishReveal || overlay.classList.contains('is-summary')) return;
+    overlay.classList.add('sky-complete');
+    revealNextWish();
+  };
+  if (settings?.reducedMotion) setTimeout(finishSky, 100);
+  else overlay.querySelector('.wish-sky').addEventListener('animationend', finishSky, { once: true });
+  const fallback = setTimeout(finishSky, settings?.reducedMotion ? 120 : 5100);
+  overlay.dataset.fallbackTimer = String(fallback);
 }
 function renderWishes() {
   const collection=normalizeCollection(state.collection);
@@ -656,6 +708,45 @@ function renderLive() {
 }
 function bindActions() {
   document.addEventListener('click', event => {
+    const mailClaim = event.target.closest('[data-mail-claim]');
+    if (mailClaim) {
+      const result = claimNotificationRewards(state, mailClaim.dataset.mailClaim);
+      if (result.ok) {
+        if (result.rewards.gems) state.gems = (Number(state.gems) || 0) + result.rewards.gems;
+        if (result.rewards.saveRankExp) awardSaveRankExp(state, 'mailReward', { amount: result.rewards.saveRankExp, bypassDailyCap: true });
+        render(); renderNotificationCenter(); renderAttentionIndicators(); persist();
+        if (result.rewards.gems) animateGemsToWallet(result.rewards.gems);
+        toast('Mail rewards claimed');
+      }
+      return;
+    }
+    if (event.target.closest('#mail-claim-all')) {
+      const result = claimAllNotificationRewards(state);
+      if (result.count) {
+        if (result.rewards.gems) state.gems = (Number(state.gems) || 0) + result.rewards.gems;
+        if (result.rewards.saveRankExp) awardSaveRankExp(state, 'mailReward', { amount: result.rewards.saveRankExp, bypassDailyCap: true });
+        render(); renderNotificationCenter(); renderAttentionIndicators(); persist();
+        if (result.rewards.gems) animateGemsToWallet(result.rewards.gems);
+        toast('Claimed rewards from ' + result.count + ' letters');
+      }
+      return;
+    }
+    const mailFilter = event.target.closest('[data-mail-filter]');
+    if (mailFilter) {
+      activeMailFilter = mailFilter.dataset.mailFilter;
+      document.querySelectorAll('[data-mail-filter]').forEach(button => button.classList.toggle('is-active', button === mailFilter));
+      renderNotificationCenter();
+      return;
+    }
+    if (event.target.closest('#mail-mark-all-read')) {
+      getNotifications(state).filter(item => !item.readAt).forEach(item => markNotificationRead(state, item.id));
+      renderNotificationCenter(); renderAttentionIndicators(); persist(); void syncAndroidNotificationDelivery();
+      toast('All letters marked as read'); return;
+    }
+    const wishNext = event.target.closest('[data-wish-reveal-next]');
+    if (wishNext) { activeWishReveal.index++; revealNextWish(); return; }
+    if (event.target.closest('[data-wish-reveal-skip]')) { showWishSummary(); return; }
+    if (event.target.closest('[data-wish-reveal-close]')) { closeWishReveal(); renderWishes(); return; }
     const notificationOpen = event.target.closest('[data-notification-open]');
     if (notificationOpen) {
       const item = getNotifications(state).find(entry => entry.id === notificationOpen.dataset.notificationOpen);
@@ -683,7 +774,7 @@ function bindActions() {
       const result=performWishes(state,count);
       if(result.ok){
         evaluateAchievements(state);
-        render();persist();renderWishes();toast('Wish complete · '+format(result.rankAward.awarded)+' '+t('Save Rank EXP')+' earned');
+        render();persist();renderWishes();startWishReveal(result.results,count);
       }else toast(t('Not enough Gems for this Wish.'));
       return;
     }
@@ -701,7 +792,25 @@ function bindActions() {
       return;
     }
     const betaClaim=event.target.closest('[data-claim-beta]');
-    if(betaClaim){const result=claimBetaReward(state,betaClaim.dataset.claimBeta);if(result.ok){awardSaveRankExp(state,'eventReward',{amount:3});render();persist();renderEventsPage();toast(result.message);}else toast(result.message);return;}
+    if(betaClaim){
+      const taskId=betaClaim.dataset.claimBeta;
+      const result=claimBetaReward(state,taskId);
+      if(result.ok){
+        const mail=addNotification(state,{
+          id:'beta-reward-'+taskId,
+          dedupeKey:'beta-reward:'+taskId,
+          type:'reward',
+          title:t('Beta reward claimed: +')+format(result.reward)+' Gems',
+          body:t('Track milestones and claim Gems + Save Rank EXP'),
+          priority:'high',
+          action:{page:'events'},
+          rewards:{gems:result.reward,saveRankExp:3}
+        },{force:true});
+        render();persist();renderEventsPage();renderNotificationCenter();renderAttentionIndicators();
+        toast(mail.ok?'Milestone complete · reward delivered to Mailbox':result.message);
+      }else toast(result.message);
+      return;
+    }
     const hireButton=event.target.closest('[data-hire-employee]');
     if(hireButton){const result=hireEmployee(state,hireButton.dataset.hireEmployee);if(result.ok){awardSaveRankExp(state,'teamAction',{amount:3});recalculateRate(state);render();persist();animatePurchase('[data-hire-employee="'+hireButton.dataset.hireEmployee+'"]');toast(result.message);}else toast(result.message);return;}
     const levelButton=event.target.closest('[data-level-employee]');
@@ -904,15 +1013,25 @@ function renderDailyPopup(force = false) {
   modal.classList.toggle('hidden',info.claimed && !force);
   modal.setAttribute('aria-hidden',String(info.claimed && !force));
 }
-async function claimDailyReward(source = null) {
+async function claimDailyReward() {
   const info=dailyInfo(); if(info.claimed)return;
-  const sourceRect=source?.getBoundingClientRect?.() || null;
-  state.dailyStreak=info.gap>1?1:Math.min(7,(Number(state.dailyStreak)||0)+1);
-  const reward=dailyGemReward(state.dailyStreak);
-  state.gems=Math.max(0,Number(state.gems)||0)+reward;
-  awardSaveRankExp(state,'dailyReward',{amount:2});
+  const nextStreak=info.gap>1?1:Math.min(7,(Number(state.dailyStreak)||0)+1);
+  const reward=dailyGemReward(nextStreak);
+  const mail=addNotification(state,{
+    id:'daily-reward-'+info.today,
+    dedupeKey:'daily-reward:'+info.today,
+    type:'reward',
+    title:t('Daily Gem Reward'),
+    body:t('Claim your reward today and keep your streak alive.'),
+    priority:'high',
+    action:{page:'more'},
+    rewards:{gems:reward,saveRankExp:2}
+  },{force:true});
+  if(!mail.ok){toast('Daily reward could not be delivered. Please try again.');return;}
+  state.dailyStreak=nextStreak;
   state.lastDailyClaim=Date.now(); state.lastDailyDay=info.today;
-  render(); animateGemsToWallet(reward,sourceRect); renderDailyPopup(); await persist(); toast('+'+format(reward)+' Gems claimed');
+  render(); renderNotificationCenter(); renderAttentionIndicators(); renderDailyPopup();
+  await persist(); toast('Daily reward delivered to Mailbox · +'+format(reward)+' Gems');
 }
 function runDevCommand(raw) {
   const [command='', ...args] = raw.trim().split(/\s+/);
@@ -921,7 +1040,7 @@ function runDevCommand(raw) {
   const report = message => { if(output) output.textContent = message; };
   if (!name) { report('Type a command. Try help.'); return; }
   if (name === 'help') {
-    report('Commands: money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · gems · daily · daily reset · testanimation · testminigames · testminigame <id> [stage] · help');
+    report('Commands: money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · gems · daily · daily reset · testmail [reward|event|system|reminder] · testanimation · testminigames · testminigame <id> [stage] · help');
     return;
   }
   if (name === 'addsr') {
@@ -935,6 +1054,27 @@ function runDevCommand(raw) {
     render(); persist();
     report('Added '+format(result.awarded)+' Save Rank EXP. SR '+state.saveRank.rank+' · '+format(state.saveRank.exp)+' / '+format(saveRankThreshold(state.saveRank.rank))+' EXP'+(result.rankUps.length?' · Rank up: '+result.rankUps.join(', '):'')+'.');
     if(result.rankUps.length) toast('Save Rank increased to SR '+state.saveRank.rank);
+    return;
+  }
+  if (name === 'testmail') {
+    const kind = (args[0] || 'reward').toLowerCase();
+    if (args.length > 1 || !['reward','event','system','reminder'].includes(kind)) {
+      report('Usage: testmail [reward|event|system|reminder]'); return;
+    }
+    const reward = kind === 'reward';
+    const result = addNotification(state, {
+      type: kind,
+      title: reward ? 'Test delivery · Core supply crate' : 'Test delivery · ' + kind.toUpperCase(),
+      body: reward ? 'A developer test letter with claimable attachments. Claiming it changes only this local save.' : 'This is a test letter sent by the developer mailbox command.',
+      id: 'test-mail-' + Date.now().toString(36),
+      priority: 'high',
+      dedupeKey: null,
+      rewards: reward ? { gems: 125, saveRankExp: 5 } : null,
+      action: { page: 'wishes' }
+    }, { preferences: { enabled: true, maxPerDay: 10 }, now: Date.now() });
+    if (!result.ok) { report('Test letter could not be delivered: ' + result.reason); return; }
+    renderNotificationCenter(); renderAttentionIndicators(); persist();
+    report('Delivered test letter: ' + result.notification.title + (reward ? ' · +125 Gems · +5 Save Rank EXP' : '') + '. Open More → Mailbox.');
     return;
   }
   if (name === 'testanimation') {

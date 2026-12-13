@@ -37,7 +37,7 @@ test('events and effects are on by default and support manual seasonal overrides
   assert.equal(getEventView({}).seasonal, null);
 });
 
-test('beta milestones use real game metrics and award Gems exactly once', () => {
+test('beta milestones create a pending reward for mailbox delivery exactly once', () => {
   installStorage();
   saveEventConfig({ enabled: true });
   const state = { gems: 3, totalClicks: 100, lifetimePoints: 0, generatorCounts: [] };
@@ -48,7 +48,8 @@ test('beta milestones use real game metrics and award Gems exactly once', () => 
   const reward = claimBetaReward(state, 'beta-taps');
   assert.equal(reward.ok, true);
   assert.equal(reward.reward, 40);
-  assert.equal(state.gems, 43);
+  assert.equal(state.gems, 3, 'Gems stay in the mailbox until the attachment is claimed');
+  assert.equal(reward.taskTitle, 'Stress-test the tap core');
   assert.equal(claimBetaReward(state, 'beta-taps').ok, false);
   assert.equal(getEventView(state).claimedCount, 1);
 });

@@ -26,7 +26,9 @@ export function normalizeNotificationState(value) {
       snoozedUntil: Number.isFinite(Number(item.snoozedUntil)) ? Number(item.snoozedUntil) : null,
       dedupeKey: typeof item.dedupeKey === 'string' ? item.dedupeKey.slice(0, 120) : null,
       priority: ['low', 'normal', 'high'].includes(item.priority) ? item.priority : 'normal',
-      action: item.action && typeof item.action === 'object' ? item.action : null
+      action: item.action && typeof item.action === 'object' ? item.action : null,
+      rewards: item.rewards && typeof item.rewards === 'object' ? { gems: Math.max(0, Math.floor(Number(item.rewards.gems) || 0)), saveRankExp: Math.max(0, Math.floor(Number(item.rewards.saveRankExp) || 0)) } : null,
+      claimedAt: Number.isFinite(Number(item.claimedAt)) ? Number(item.claimedAt) : null
     }))
     .slice(-MAX_NOTIFICATIONS);
 }
@@ -70,10 +72,10 @@ export function canDeliverNotification(save, type, preferences = {}, now = Date.
   return recent.length < prefs.maxPerDay;
 }
 
-export function addNotification(save, input, { preferences = {}, now = Date.now() } = {}) {
+export function addNotification(save, input, { preferences = {}, now = Date.now(), force = false } = {}) {
   if (!save || typeof save !== 'object' || !input || typeof input !== 'object') return { ok: false, reason: 'invalid' };
   const type = ['reminder', 'event', 'achievement', 'reward', 'nudge', 'system'].includes(input.type) ? input.type : 'system';
-  if (!canDeliverNotification(save, type, preferences, now)) return { ok: false, reason: 'suppressed' };
+  if (!force && !canDeliverNotification(save, type, preferences, now)) return { ok: false, reason: 'suppressed' };
   const notifications = normalizeNotificationState(save.notifications);
   const dedupeKey = typeof input.dedupeKey === 'string' ? input.dedupeKey.slice(0, 120) : null;
   if (dedupeKey && notifications.some(item => item.dedupeKey === dedupeKey)) {
@@ -90,7 +92,9 @@ export function addNotification(save, input, { preferences = {}, now = Date.now(
     snoozedUntil: null,
     dedupeKey,
     priority: ['low', 'normal', 'high'].includes(input.priority) ? input.priority : 'normal',
-    action: input.action && typeof input.action === 'object' ? input.action : null
+    action: input.action && typeof input.action === 'object' ? input.action : null,
+    rewards: input.rewards && typeof input.rewards === 'object' ? { gems: Math.max(0, Math.floor(Number(input.rewards.gems) || 0)), saveRankExp: Math.max(0, Math.floor(Number(input.rewards.saveRankExp) || 0)) } : null,
+    claimedAt: null
   };
   if (!notification.title || !notification.body) return { ok: false, reason: 'invalid' };
   save.notifications = [...notifications, notification].slice(-MAX_NOTIFICATIONS);
@@ -131,6 +135,28 @@ export function snoozeNotification(save, id, durationMs, now = Date.now()) {
   item.snoozedUntil = now + Math.min(duration, 30 * DAY_MS);
   save.notifications = items;
   return true;
+}
+
+export function claimNotificationRewards(save, id, now = Date.now()) {
+  const items = normalizeNotificationState(save?.notifications);
+  const item = items.find(entry => entry.id === id && !entry.dismissedAt && !entry.claimedAt && entry.rewards);
+  if (!item) return { ok: false, rewards: { gems: 0, saveRankExp: 0 } };
+  item.claimedAt = now;
+  item.readAt ||= now;
+  save.notifications = items;
+  return { ok: true, rewards: { ...item.rewards } };
+}
+
+export function claimAllNotificationRewards(save, now = Date.now()) {
+  const items = normalizeNotificationState(save?.notifications);
+  const pending = items.filter(item => !item.dismissedAt && !item.claimedAt && item.rewards);
+  const rewards = pending.reduce((total, item) => ({
+    gems: total.gems + item.rewards.gems,
+    saveRankExp: total.saveRankExp + item.rewards.saveRankExp
+  }), { gems: 0, saveRankExp: 0 });
+  for (const item of pending) { item.claimedAt = now; item.readAt ||= now; }
+  save.notifications = items;
+  return { count: pending.length, rewards };
 }
 
 export function hasUnreadEventContent(save, events = []) {

@@ -41,7 +41,6 @@ export async function initializeGameSession({
     starterPackGranted = claimStarterCharacter(state, 'nova').ok;
   }
   applyWorldTheme();
-  state.version = 5;
   syncContextualNotifications();
   renderAttentionIndicators();
 

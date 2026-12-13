@@ -9,6 +9,16 @@ const GENERATORS_COUNT = GENERATORS.length;
 
 export const CURRENT_SAVE_VERSION = 9;
 
+const RESERVED_SAVE_RECORD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
+
+export function isSafeSaveRecordKey(id) {
+  return typeof id === 'string'
+    && id.length > 0
+    && id.length <= 128
+    && !RESERVED_SAVE_RECORD_KEYS.has(id)
+    && !/[\u0000-\u001f\u007f]/.test(id);
+}
+
 export function normalizeSaveRevision(value) {
   const revision = Number(value);
   return Number.isSafeInteger(revision) && revision >= 0 ? revision : 0;
@@ -83,7 +93,7 @@ export function normalizeSaveData(saved) {
     return Number.isFinite(count) && count >= 0 ? Math.floor(count) : 0;
   });
   merged.achievements = Array.isArray(merged.achievements)
-    ? [...new Set(merged.achievements.filter(id => typeof id === 'string' && id.length > 0 && id.length <= 128 && !/[\u0000-\u001f\u007f]/.test(id)))].slice(-500)
+    ? [...new Set(merged.achievements.filter(isSafeSaveRecordKey))].slice(-500)
     : [];
   merged.achievementStates = normalizeAchievementStates(merged.achievementStates);
   for (const id of merged.achievements) {
@@ -118,7 +128,7 @@ export function normalizeAchievementStates(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   const normalized = {};
   for (const [id, entry] of Object.entries(value).slice(-500)) {
-    if (!id || id.length > 128 || /[\u0000-\u001f\u007f]/.test(id) || !entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    if (!isSafeSaveRecordKey(id) || !entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
     const safeTimestamp = value => value === null || value === undefined || value === '' ? null : Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
     const completedAt = safeTimestamp(entry.completedAt);
     const claimedAt = safeTimestamp(entry.claimedAt);
@@ -148,7 +158,7 @@ export function normalizeEventReadState(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   const normalized = {};
   for (const [id, entry] of Object.entries(value).slice(-200)) {
-    if (!id || id.length > 128 || /[\u0000-\u001f\u007f]/.test(id)) continue;
+    if (!isSafeSaveRecordKey(id)) continue;
     if (entry === true) {
       normalized[id] = { contentVersion: '1', readAt: null };
       continue;
@@ -169,7 +179,7 @@ export function normalizeTeamSave(team) {
   const resting = Array.isArray(source.resting) ? [...new Set(source.resting.filter(id => typeof id === 'string' && id.length > 0 && !allEmployees.includes(id)))].slice(0, 8) : [];
   const rawLevels = source.levels && typeof source.levels === 'object' && !Array.isArray(source.levels) ? source.levels : {};
   const levels = Object.fromEntries(Object.entries(rawLevels).filter(([id, value]) =>
-    id.length > 0 && Number.isSafeInteger(Number(value)) && Number(value) >= 0
+    isSafeSaveRecordKey(id) && Number.isSafeInteger(Number(value)) && Number(value) >= 0
   ).map(([id, value]) => [id, Number(value)]).slice(0, 64));
   const requestedSlots = Math.floor(Number(source.slots) || 2);
   return {
@@ -183,7 +193,7 @@ export function normalizeMinigameRecords(records) {
   if (!records || typeof records !== 'object' || Array.isArray(records)) return {};
   const normalized = {};
   for (const [id, value] of Object.entries(records).slice(0, 10)) {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    if (!isSafeSaveRecordKey(id) || !value || typeof value !== 'object' || Array.isArray(value)) continue;
     normalized[id] = {
       bestScore: Number.isFinite(Number(value.bestScore)) && Number(value.bestScore) >= 0 && Number(value.bestScore) <= Number.MAX_SAFE_INTEGER ? Math.floor(Number(value.bestScore)) : 0,
       runs: Number.isFinite(Number(value.runs)) && Number(value.runs) >= 0 && Number(value.runs) <= Number.MAX_SAFE_INTEGER ? Math.floor(Number(value.runs)) : 0,

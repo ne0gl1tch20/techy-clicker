@@ -116,8 +116,9 @@ export function validateArcadeCompletion(run) {
 
 
 export function getUnlockedArcadeStage(completedStages=[]) {
-  const valid=[...new Set((Array.isArray(completedStages)?completedStages:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=20))];
-  return Math.min(20,Math.max(1,...valid)+(valid.length?1:0));
+  const valid=new Set((Array.isArray(completedStages)?completedStages:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=20));
+  let next=1;while(next<20&&valid.has(next))next++;
+  return next;
 }
 
 export function getArcadeMedal(successful, mistakes=0, activeSeconds=0) {

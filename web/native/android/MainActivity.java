@@ -3,10 +3,12 @@ package com.ne0gl1tch.techyclicker;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
+import android.view.View;
 import com.getcapacitor.BridgeActivity;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -30,6 +32,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BundleUpdaterPlugin.class);
         registerPlugin(SharedAudioPlugin.class);
         super.onCreate(savedInstanceState);
+        configureSystemBars();
         handleAudioShare(getIntent());
     }
 
@@ -107,27 +110,73 @@ public class MainActivity extends BridgeActivity {
         return item;
     }
 
+    private void configureSystemBars() {
+        getWindow().setStatusBarColor(Color.rgb(16, 20, 24));
+        getWindow().setNavigationBarColor(Color.rgb(16, 20, 24));
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            getWindow().setNavigationBarContrastEnforced(true);
+        }
+        View decor = getWindow().getDecorView();
+        decor.setSystemUiVisibility(decor.getSystemUiVisibility()
+            & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+    }
+
+    private boolean isUsableBundle(String path) {
+        return path != null && !path.isEmpty() && !"public".equals(path)
+            && new File(new File(path), "index.html").isFile();
+    }
+
+    private void restoreBundlePath(SharedPreferences webViewPrefs, String path) {
+        if (isUsableBundle(path)) {
+            webViewPrefs.edit().putString(com.getcapacitor.plugin.WebView.CAP_SERVER_PATH, path).commit();
+        } else {
+            webViewPrefs.edit().remove(com.getcapacitor.plugin.WebView.CAP_SERVER_PATH).commit();
+        }
+    }
+
     private void recoverInterruptedUpdate() {
         SharedPreferences updatePrefs = getSharedPreferences(UPDATE_PREFS, Context.MODE_PRIVATE);
-        if (!updatePrefs.contains(PREVIOUS_PATH)) return;
-
-        int attempts = updatePrefs.getInt(ATTEMPTS, 0);
-        if (attempts < 1) {
-            updatePrefs.edit().putInt(ATTEMPTS, attempts + 1).commit();
-            return;
-        }
-
-        String previousPath = updatePrefs.getString(PREVIOUS_PATH, "builtin");
-        String previousVersion = updatePrefs.getString(PREVIOUS_VERSION, "builtin");
         SharedPreferences webViewPrefs = getSharedPreferences(
             com.getcapacitor.plugin.WebView.WEBVIEW_PREFS_NAME, Context.MODE_PRIVATE
         );
-        if ("builtin".equals(previousPath)) {
-            webViewPrefs.edit().remove(com.getcapacitor.plugin.WebView.CAP_SERVER_PATH).commit();
-        } else {
-            webViewPrefs.edit().putString(com.getcapacitor.plugin.WebView.CAP_SERVER_PATH, previousPath).commit();
+        String activePath = webViewPrefs.getString(com.getcapacitor.plugin.WebView.CAP_SERVER_PATH, "public");
+
+        if (updatePrefs.contains(PREVIOUS_PATH)) {
+            // A missing or incomplete active bundle cannot be loaded by the WebView.
+            // Restore the last known-good bundle before Capacitor creates its WebView.
+            if (!isUsableBundle(activePath)) {
+                String previousPath = updatePrefs.getString(PREVIOUS_PATH, "builtin");
+                String previousVersion = updatePrefs.getString(PREVIOUS_VERSION, "builtin");
+                boolean previousUsable = isUsableBundle(previousPath);
+                restoreBundlePath(webViewPrefs, previousUsable ? previousPath : "builtin");
+                updatePrefs.edit().putString(ACTIVE_VERSION, previousUsable ? previousVersion : "builtin")
+                    .remove(PREVIOUS_PATH).remove(PREVIOUS_VERSION).remove(ATTEMPTS).commit();
+                android.util.Log.w("TechyClicker", "Recovered an incomplete game bundle before WebView startup.");
+                return;
+            }
+
+            int attempts = updatePrefs.getInt(ATTEMPTS, 0);
+            if (attempts < 1) {
+                updatePrefs.edit().putInt(ATTEMPTS, attempts + 1).commit();
+                return;
+            }
+
+            String previousPath = updatePrefs.getString(PREVIOUS_PATH, "builtin");
+            String previousVersion = updatePrefs.getString(PREVIOUS_VERSION, "builtin");
+            boolean previousUsable = isUsableBundle(previousPath);
+            restoreBundlePath(webViewPrefs, previousUsable ? previousPath : "builtin");
+            updatePrefs.edit().putString(ACTIVE_VERSION, previousUsable ? previousVersion : "builtin")
+                .remove(PREVIOUS_PATH).remove(PREVIOUS_VERSION).remove(ATTEMPTS).commit();
+            android.util.Log.w("TechyClicker", "Rolled back a game bundle after an unsuccessful startup.");
+            return;
         }
-        updatePrefs.edit().putString(ACTIVE_VERSION, previousVersion)
-            .remove(PREVIOUS_PATH).remove(PREVIOUS_VERSION).remove(ATTEMPTS).commit();
+
+        String activeVersion = updatePrefs.getString(ACTIVE_VERSION, "builtin");
+        if (!"builtin".equals(activeVersion) && !isUsableBundle(activePath)) {
+            restoreBundlePath(webViewPrefs, "builtin");
+            updatePrefs.edit().putString(ACTIVE_VERSION, "builtin").commit();
+            android.util.Log.w("TechyClicker", "The installed game bundle is missing its entry point. Restored the APK bootstrap.");
+        }
     }
 }

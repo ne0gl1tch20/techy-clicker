@@ -668,7 +668,7 @@
   "EXP to SR {rank}": "EXP bis SR {rank}",
   "CANCEL": "ABBRECHEN",
   "SR {rank}": "Rang {rank}",
-  "{current} / {target} EXP": "{current} / {target} EP",
+  "{current} / {target} EXP": "EP: {current} / {target}",
   "OVERVIEW": "Übersicht",
   "CLICKING": "Klicken",
   "UPGRADES & TEAM": "Verbesserungen & Team",

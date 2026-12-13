@@ -856,7 +856,7 @@ test('queued autosaves use the latest committed revision token', async () => {
 
 test('game session captures the active slot identity immediately after loading', async () => {
   const session = await readFile(new URL('../src/core/game-session.js', import.meta.url), 'utf8');
-  assert.ok(session.includes('setActiveSaveSlotId?.(await getActiveSaveSlotId())'));
+  assert.ok(session.includes('if (getActiveSaveSlotId && setActiveSaveSlotId) setActiveSaveSlotId(await getActiveSaveSlotId())'));
 });
 
 test('active-slot file imports reload the game after replacing the live save', async () => {

@@ -115,7 +115,7 @@
   "Choose a track from your playlist": "プレイリストからトラックを選択",
   "Choose an image file.": "画像ファイルを選択してください。",
   "Choose an image smaller than 512 KB.": "512 KB未満の画像を選択してください。",
-  "Choose an image up to 10 MB. Your picture is stored on this device.": "512 KB以下の画像を選択してください。画像はこの端末に保存されます。",
+  "Choose an image up to 10 MB. Your picture is stored on this device.": "10 MB以下の画像を選択してください。画像はこの端末に保存されます。",
   "Choose an imported track to add": "追加するインポート済みトラックを選択",
   "Choose language": "言語を選択",
   "Choose the language used across the game interface.": "ゲーム内で使用する言語を選択します。",

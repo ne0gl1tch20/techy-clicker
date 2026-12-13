@@ -6,6 +6,15 @@ import { CURRENT_SAVE_VERSION, normalizeSaveData, isValidLiveSaveState, isSuppor
 
 const MAX_BACKUPS_PER_SLOT = 20;
 
+function saveContentChecksum(save) {
+  const snapshot = normalizeSaveData(save);
+  delete snapshot.slotName;
+  delete snapshot.createdAt;
+  delete snapshot.lastSeen;
+  delete snapshot.saveRevision;
+  return checksumSaveData(snapshot);
+}
+
 function compareBackupsNewestFirst(a, b) {
   const aTime = Number.isFinite(Number(a.createdAt)) ? Math.max(0, Number(a.createdAt)) : 0;
   const bTime = Number.isFinite(Number(b.createdAt)) ? Math.max(0, Number(b.createdAt)) : 0;
@@ -86,11 +95,11 @@ export async function loadSaveSession() {
   // Once a slot record is available, discard the obsolete single-save copy.
   // Keeping it around could resurrect stale progress if the slot is later missing.
   if (legacySave !== undefined && isSupportedSavePayloadVersion(legacySave)) {
-    const legacySnapshot = normalizeSaveData(legacySave);
-    const slotSnapshot = slotSave ? normalizeSaveData(slotSave) : null;
+    const legacySnapshot = slotSave ? saveContentChecksum(legacySave) : null;
+    const slotSnapshot = slotSave ? saveContentChecksum(slotSave) : null;
     // Remove the old single-save copy only when it was migrated or is an
     // identical duplicate. A distinct legacy record may contain recoverable progress.
-    if (!slotSnapshot || checksumSaveData(legacySnapshot) === checksumSaveData(slotSnapshot)) {
+    if (!slotSnapshot || legacySnapshot === slotSnapshot) {
       await legacyState.delete('current');
     }
   }

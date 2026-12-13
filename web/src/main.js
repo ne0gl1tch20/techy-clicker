@@ -792,7 +792,25 @@ function bindActions() {
       return;
     }
     const betaClaim=event.target.closest('[data-claim-beta]');
-    if(betaClaim){const result=claimBetaReward(state,betaClaim.dataset.claimBeta);if(result.ok){awardSaveRankExp(state,'eventReward',{amount:3});render();persist();renderEventsPage();toast(result.message);}else toast(result.message);return;}
+    if(betaClaim){
+      const taskId=betaClaim.dataset.claimBeta;
+      const result=claimBetaReward(state,taskId);
+      if(result.ok){
+        const mail=addNotification(state,{
+          id:'beta-reward-'+taskId,
+          dedupeKey:'beta-reward:'+taskId,
+          type:'reward',
+          title:t('Beta reward claimed: +')+format(result.reward)+' Gems',
+          body:t('Track milestones and claim Gems + Save Rank EXP'),
+          priority:'high',
+          action:{page:'events'},
+          rewards:{gems:result.reward,saveRankExp:3}
+        },{force:true});
+        render();persist();renderEventsPage();renderNotificationCenter();renderAttentionIndicators();
+        toast(mail.ok?'Milestone complete · reward delivered to Mailbox':result.message);
+      }else toast(result.message);
+      return;
+    }
     const hireButton=event.target.closest('[data-hire-employee]');
     if(hireButton){const result=hireEmployee(state,hireButton.dataset.hireEmployee);if(result.ok){awardSaveRankExp(state,'teamAction',{amount:3});recalculateRate(state);render();persist();animatePurchase('[data-hire-employee="'+hireButton.dataset.hireEmployee+'"]');toast(result.message);}else toast(result.message);return;}
     const levelButton=event.target.closest('[data-level-employee]');
@@ -995,15 +1013,25 @@ function renderDailyPopup(force = false) {
   modal.classList.toggle('hidden',info.claimed && !force);
   modal.setAttribute('aria-hidden',String(info.claimed && !force));
 }
-async function claimDailyReward(source = null) {
+async function claimDailyReward() {
   const info=dailyInfo(); if(info.claimed)return;
-  const sourceRect=source?.getBoundingClientRect?.() || null;
-  state.dailyStreak=info.gap>1?1:Math.min(7,(Number(state.dailyStreak)||0)+1);
-  const reward=dailyGemReward(state.dailyStreak);
-  state.gems=Math.max(0,Number(state.gems)||0)+reward;
-  awardSaveRankExp(state,'dailyReward',{amount:2});
+  const nextStreak=info.gap>1?1:Math.min(7,(Number(state.dailyStreak)||0)+1);
+  const reward=dailyGemReward(nextStreak);
+  const mail=addNotification(state,{
+    id:'daily-reward-'+info.today,
+    dedupeKey:'daily-reward:'+info.today,
+    type:'reward',
+    title:t('Daily Gem Reward'),
+    body:t('Claim your reward today and keep your streak alive.'),
+    priority:'high',
+    action:{page:'more'},
+    rewards:{gems:reward,saveRankExp:2}
+  },{force:true});
+  if(!mail.ok){toast('Daily reward could not be delivered. Please try again.');return;}
+  state.dailyStreak=nextStreak;
   state.lastDailyClaim=Date.now(); state.lastDailyDay=info.today;
-  render(); animateGemsToWallet(reward,sourceRect); renderDailyPopup(); await persist(); toast('+'+format(reward)+' Gems claimed');
+  render(); renderNotificationCenter(); renderAttentionIndicators(); renderDailyPopup();
+  await persist(); toast('Daily reward delivered to Mailbox · +'+format(reward)+' Gems');
 }
 function runDevCommand(raw) {
   const [command='', ...args] = raw.trim().split(/\s+/);

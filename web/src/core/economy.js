@@ -1,6 +1,7 @@
 import { DEFAULT_SAVE, GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from '../data/game-data.js';
 import { getTeamBonuses, normalizeTeamState } from './team.js';
 import { awardSaveRankExp, getPrestigeSaveRankExp } from './progression.js';
+import { getWorldProductionMultiplier } from './worlds.js';
 
 export const cloneState = state => structuredClone(state);
 export const generatorCost = (index, owned, state = null) => {
@@ -158,7 +159,7 @@ export function prestige(state, now = Date.now()) {
   if (state.points < state.prestigeCost) return false;
   const nextPrestige = (Number(state.prestige) || 0) + 1;
   awardSaveRankExp(state, 'prestige', { amount: getPrestigeSaveRankExp(state), uniqueKey: 'prestige:' + nextPrestige, bypassDailyCap: true, now });
-  state.prestige = nextPrestige; state.cores += 1; state.prestigeMultiplier = 1 + state.prestige * 0.25;
+  state.prestige = nextPrestige; state.cores += 1; state.prestigeMultiplier = getWorldProductionMultiplier(state);
   state.points = 0; state.perClick = 1; state.upgradeCost = 10; state.upgradeLevel = 0;
   state.generatorCounts = [0, 0, 0, 0, 0, 0]; state.passiveProgress = 0;
   // Team roster, hiring slots, employee levels and permanent perks deliberately survive prestige.

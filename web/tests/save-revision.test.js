@@ -14,7 +14,8 @@ test('save schema version advances to nine for revision metadata', () => {
 });
 
 test('normalization preserves a safe nonnegative integer revision', () => {
-  assert.ok(normalization.includes('merged.saveRevision = Math.max(0, Math.floor(Number(merged.saveRevision) || 0))'));
+  assert.ok(normalization.includes('const revision = Number(merged.saveRevision)'));
+  assert.ok(normalization.includes('Number.isSafeInteger(revision) && revision >= 0 ? revision : 0'));
 });
 
 test('new save slots initialize revision zero', () => {

@@ -1,4 +1,10 @@
 import { Application, Assets, Container, Graphics, Sprite } from 'pixi.js';
+import { BUILD_INFO } from './data/build-info.js';
+import { GENERATOR_ART } from './data/generator-art.js';
+import { createFormatters } from './ui/formatting.js';
+import { dailyDateKey } from './core/date-utils.js';
+import { compareVersions } from './core/version-utils.js';
+
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 const BundleUpdater = registerPlugin('BundleUpdater');
@@ -27,23 +33,13 @@ import '@fontsource-variable/jetbrains-mono';
 import './styles.css';
 
 const $ = selector => document.querySelector(selector);
-const BUILD_INFO = {
-  app: import.meta.env.VITE_APP_VERSION || '0.3.0',
-  channel: import.meta.env.VITE_BUILD_CHANNEL || (import.meta.env.DEV ? 'debug' : 'web'),
-  id: import.meta.env.VITE_BUILD_ID || 'local',
-  number: import.meta.env.VITE_BUILD_NUMBER || 'local',
-  resourceVersion: import.meta.env.VITE_RESOURCE_VERSION || 'local',
-  commit: import.meta.env.VITE_COMMIT_SHA || 'local',
-  date: import.meta.env.VITE_BUILD_DATE || 'local build',
-  pixi: '8.14.3',
-  capacitor: '7.4.3',
-  database: 5
 };
 let webRegistration = null;
 
 const devLogs = [];
 let saveQueue = Promise.resolve();
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, lastFrame = performance.now(), toastTimer;
+const { format, formatRate } = createFormatters({ getSettings: () => settings, getLanguage });
 let currentPage = 'home';
 let minigamesController = null;
 let minigameDevLaunch = null;
@@ -51,30 +47,6 @@ let backNavigationReady = false;
 let tpCounterAnimating = false;
 let tpCounterAnimationFrame = 0;
 let tpCounterValue = null;
-const NUMBER_SUFFIXES = [
-  [1e63, 'Vgn'], [1e60, 'Nod'], [1e57, 'Ocd'], [1e54, 'Spd'],
-  [1e51, 'Sxd'], [1e48, 'Qid'], [1e45, 'Qad'], [1e42, 'Td'],
-  [1e39, 'Dd'], [1e36, 'Ud'], [1e33, 'Dc'], [1e30, 'No'],
-  [1e27, 'Oc'], [1e24, 'Sp'], [1e21, 'Sx'], [1e18, 'Qi'],
-  [1e15, 'Qa'], [1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']
-];
-const format = value => {
-  const n = Math.max(0, Number(value) || 0);
-  if (settings?.compact && n >= 1e3) {
-    const [threshold, suffix] = NUMBER_SUFFIXES.find(([limit]) => n >= limit) || [1, ''];
-    const scaled = n / threshold;
-    const digits = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
-    return scaled.toFixed(digits).replace(/\.0+$|(?<=\.[0-9]*)0+$/, '').replace(/\.$/, '') + suffix;
-  }
-  if (!Number.isFinite(n)) return '∞';
-  return Math.floor(n).toLocaleString(getLanguage());
-};
-const formatRate = value => {
-  const n = Math.max(0, Number(value) || 0);
-  if (settings?.compact && n >= 1e3) return format(n);
-  if (!Number.isFinite(n)) return '∞';
-  return n.toLocaleString(getLanguage(), { maximumFractionDigits: 2 });
-};
 function animateTPCount(target, previousValue) {
   const node = $('#points');
   if (!node) return;
@@ -170,13 +142,6 @@ async function persist() {
     toast('Could not save locally');
   }
 }
-const GENERATOR_ART = {
-  'auto-tapper': 'satellite',
-  'mini-server': 'storage-module',
-  'cloud-cluster': 'satellite',
-  'data-center': 'storage-module',
-  'quantum-core': 'reactor',
-  'ai-factory': 'solar-array'
 };
 function renderGenerators(target, limit = Infinity) {
   target.innerHTML = GENERATORS.slice(0, limit).map((item, index) => {
@@ -995,7 +960,6 @@ function installDeveloperLogging() {
   push('info', 'Developer diagnostics started');
 }
 
-function dailyDateKey(ts=Date.now()) { const d=new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function dailyInfo() {
   const today=dailyDateKey(), last=state.lastDailyDay||(state.lastDailyClaim?dailyDateKey(state.lastDailyClaim):'');
   const date=k=>{const [y,mo,d]=k.split('-').map(Number);return Date.UTC(y,mo-1,d);};
@@ -1350,15 +1314,6 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
     if (showFeedback) toast('Update failed. Your current game is safe.');
     return false;
   }
-}
-function compareVersions(left, right) {
-  const a = String(left || '0.0.0').split(/[.+-]/).slice(0, 3).map(Number);
-  const b = String(right || '0.0.0').split(/[.+-]/).slice(0, 3).map(Number);
-  for (let i = 0; i < 3; i++) {
-    const delta = (a[i] || 0) - (b[i] || 0);
-    if (delta) return Math.sign(delta);
-  }
-  return 0;
 }
 function setupResourceDebugLogs() {
   const panel = $('#resource-update-debug');

@@ -67,6 +67,11 @@ export async function loadSaveSession() {
     throw new Error('This save was created by a newer or unsupported version of Techy Clicker. Update the app before opening it to protect your progress.');
   }
   const merged = normalizeSaveData(saved);
+  if (!isValidSavePayload(merged)) {
+    transaction.abort();
+    try { await transaction.done; } catch {}
+    throw new Error('This save exceeds the supported 10 MB data limit or contains invalid data. The original was kept.');
+  }
   // Slot identity is metadata, not gameplay state. Keep it through migrations.
   if (saved?.slotName) merged.slotName = String(saved.slotName).slice(0, 32);
   if (saved?.createdAt) merged.createdAt = Number(saved.createdAt) || Date.now();
@@ -165,6 +170,11 @@ export async function resetDatabase() {
   const nextRevision = current ? nextSaveRevision(current.saveRevision) : 0;
   if (current) {
     const snapshot = normalizeSaveData(current);
+    if (!isValidSavePayload(snapshot)) {
+      transaction.abort();
+      try { await transaction.done; } catch {}
+      throw new Error('This save exceeds the supported 10 MB data limit and cannot be reset safely.');
+    }
     await backups.add({
       slotId: activeSlotId,
       reason: 'before-reset',

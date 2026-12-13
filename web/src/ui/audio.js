@@ -54,6 +54,46 @@ export function createUISoundscape() {
     } catch {}
   }
   
+  // Hex sound bank: 00-09 replay the game's existing UI effects; 0A-FF generate deterministic Web Audio tones.
+  function playSoundTest(code) {
+    const value = Number.parseInt(String(code), 16);
+    if (!Number.isInteger(value) || value < 0 || value > 255 || getUISfxVolume() <= 0) return;
+    const existing = ['tap', 'ui', 'nav', 'close', 'toggle', 'purchase', 'reward', 'wish', 'prestige', 'error'];
+    if (value < existing.length) { playUISound(existing[value]); return; }
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    try {
+      tapSfxContext ||= new AudioContextClass();
+      const ctx = tapSfxContext;
+      if (ctx.state === 'suspended') void ctx.resume();
+      const waveforms = ['sine', 'triangle', 'square', 'sawtooth'];
+      const waveform = waveforms[value & 3];
+      const pattern = (value >> 2) & 15;
+      const baseFrequency = 110 * Math.pow(2, (value >> 4) / 4);
+      const noteCount = 1 + (pattern % 4);
+      const duration = 0.11 + (pattern % 5) * 0.035;
+      const intervals = [1, 1.2, 1.333, 1.5, 1.618, 2, 0.75, 0.5];
+      const now = ctx.currentTime;
+      for (let index = 0; index < noteCount; index++) {
+        const start = now + index * duration * 0.62;
+        const end = start + duration;
+        const oscillator = ctx.createOscillator();
+        const envelope = ctx.createGain();
+        const frequency = baseFrequency * intervals[(pattern + index) % intervals.length];
+        oscillator.type = waveform;
+        oscillator.frequency.setValueAtTime(frequency, start);
+        oscillator.frequency.exponentialRampToValueAtTime(Math.max(35, frequency * (1 + ((pattern % 7) - 3) * 0.035)), end);
+        envelope.gain.setValueAtTime(0.0001, start);
+        envelope.gain.linearRampToValueAtTime(0.035 * getUISfxVolume(), start + 0.012);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, end);
+        oscillator.connect(envelope);
+        envelope.connect(ctx.destination);
+        oscillator.start(start);
+        oscillator.stop(end + 0.015);
+      }
+    } catch {}
+  }
+
   // Dedicated Wish animation score: launch, meteor impact, rarity reveal and summary.
   // All tones are generated locally and respect the user's SFX volume preference.
   function playWishSound(phase, rarity = 3) {
@@ -131,5 +171,5 @@ export function createUISoundscape() {
   function playTapSfx() {
     playUISound('tap');
   }
-  return { getUISfxVolume, playUISound, playWishSound, setupUISoundscape, playTapSfx };
+  return { getUISfxVolume, playUISound, playSoundTest, playWishSound, setupUISoundscape, playTapSfx };
 }

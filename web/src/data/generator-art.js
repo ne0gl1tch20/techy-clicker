@@ -5,3 +5,4 @@ export const GENERATOR_ART = {
   'data-center': 'storage-module',
   'quantum-core': 'reactor',
   'ai-factory': 'solar-array'
+};

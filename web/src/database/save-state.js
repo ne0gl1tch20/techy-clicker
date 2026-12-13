@@ -34,7 +34,7 @@ export async function loadSaveSession() {
   const legacyState = transaction.objectStore('state');
   const [slotIds, storedActiveSlotId] = await Promise.all([slots.getAllKeys(), metadata.get('activeSlotId')]);
   let activeSlotId = resolveActiveSaveSlotId(storedActiveSlotId, slotIds);
-  if (activeSlotId !== storedActiveSlotId) metadata.put(activeSlotId, 'activeSlotId');
+  if (activeSlotId !== storedActiveSlotId) await metadata.put(activeSlotId, 'activeSlotId');
   let slotSave = await slots.get(activeSlotId);
   const legacySave = await legacyState.get('current');
   let unsupportedSlotId = null;
@@ -65,7 +65,7 @@ export async function loadSaveSession() {
       try { await transaction.done; } catch {}
       throw new Error('The active save was created by a newer or unsupported version of Techy Clicker. Update the app before opening it to protect your progress.');
     }
-    metadata.put(activeSlotId, 'activeSlotId');
+    await metadata.put(activeSlotId, 'activeSlotId');
   }
   const saved = slotSave || legacySave;
   if (saved && !isSupportedSavePayloadVersion(saved)) {
@@ -113,7 +113,7 @@ export async function saveGame(state, expectedSlotId = null) {
   const metadata = transaction.objectStore('appMeta');
   const [slotIds, storedActiveSlotId] = await Promise.all([slots.getAllKeys(), metadata.get('activeSlotId')]);
   const activeSlotId = resolveActiveSaveSlotId(storedActiveSlotId, slotIds);
-  if (activeSlotId !== storedActiveSlotId) metadata.put(activeSlotId, 'activeSlotId');
+  if (activeSlotId !== storedActiveSlotId) await metadata.put(activeSlotId, 'activeSlotId');
   if (expectedSlotId && activeSlotId !== expectedSlotId) {
     transaction.abort();
     try { await transaction.done; } catch {}
@@ -162,7 +162,7 @@ export async function resetDatabase() {
   const legacyState = transaction.objectStore('state');
   const [slotIds, storedActiveSlotId] = await Promise.all([slots.getAllKeys(), metadata.get('activeSlotId')]);
   const activeSlotId = resolveActiveSaveSlotId(storedActiveSlotId, slotIds);
-  if (activeSlotId !== storedActiveSlotId) metadata.put(activeSlotId, 'activeSlotId');
+  if (activeSlotId !== storedActiveSlotId) await metadata.put(activeSlotId, 'activeSlotId');
   const current = await slots.get(activeSlotId) || await legacyState.get('current');
   if (current && !isSupportedSavePayloadVersion(current)) {
     transaction.abort();

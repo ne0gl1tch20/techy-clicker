@@ -201,7 +201,8 @@ test('critical save actions cancel when persisting current progress fails', () =
   assert.ok(bind.includes('await persistRequired(); await resetDatabase()'));
   assert.ok(bind.includes('await persistRequired();'));
   assert.ok(bind.includes('await restoreSaveBackup(slotId, backupId)'));
-  assert.ok(bind.includes('await persistRequired(); await setActiveSaveSlot(id)'));
+  assert.ok(bind.includes('if (currentSlot?.supported !== false) await persistRequired()'));
+  assert.ok(bind.includes('await setActiveSaveSlot(id)'));
 });
 
 

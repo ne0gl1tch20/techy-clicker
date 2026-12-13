@@ -7,6 +7,7 @@ const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const navigation = await readFile(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
 const gameplayInteractions = await readFile(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
 const settingsInteractions = await readFile(new URL('../src/interactions/settings.js', import.meta.url), 'utf8');
+const profileInteractions = await readFile(new URL('../src/interactions/profile.js', import.meta.url), 'utf8');
 const launcher = await readFile(new URL('../src/core/launcher.js', import.meta.url), 'utf8');
 const bootstrap = await readFile(new URL('../bootstrap/bootstrap.js', import.meta.url), 'utf8');
 
@@ -195,6 +196,15 @@ test('settings controls are delegated to the dedicated settings interactions mod
   assert.match(settingsInteractions, /data-reduced-motion|reduced-motion/);
   assert.match(settingsInteractions, /delete-game-resources/);
   assert.match(settingsInteractions, /getPixi\(\)\?\.ticker/);
+});
+
+test('profile editor behavior lives in its own interaction module', () => {
+  assert.match(main, /createProfileInteractions\\(/);
+  assert.match(profileInteractions, /profile-picture-input/);
+  assert.match(profileInteractions, /512 \\* 1024/);
+  assert.match(profileInteractions, /updateLauncherProfile\\(/);
+  assert.match(profileInteractions, /data-profile-avatar/);
+  assert.match(profileInteractions, /data-profile-banner/);
 });
 
 test('core game controls initialize before optional services and graphics', () => {

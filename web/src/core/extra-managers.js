@@ -256,8 +256,9 @@ async function renderSaveSlots() {
       const hasChecksum = Object.prototype.hasOwnProperty.call(backup, 'checksum');
       const integrity = !isValidSavePayload(backup.save) || !isSupportedSavePayloadVersion(backup.save) || (hasChecksum && !hasValidSaveChecksum(backup.save, backup.checksum))
         ? 'DAMAGED' : hasChecksum ? 'VERIFIED' : 'LEGACY';
-      const recoverable = integrity !== 'DAMAGED';
-      return `<div class="save-backup-row"><span><b>${safeText(t('Backup'))} · ${safeText(t(backup.reason || 'Recovery'))}</b><small>${safeText(created)} · ${safeText(points)} TP</small><small class="save-backup-integrity" data-integrity="${integrity.toLowerCase()}">${t(integrity)}</small></span><div class="save-backup-actions"><button type="button" data-backup-restore="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}" ${recoverable?'':'disabled'}>${t('RESTORE')}</button><button type="button" data-backup-export="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}" ${recoverable?'':'disabled'}>${t('EXPORT')}</button><button type="button" data-backup-delete="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}">${t('DELETE')}</button></div></div>`;
+      const exportable = integrity !== 'DAMAGED';
+      const restorable = supported && exportable;
+      return `<div class="save-backup-row"><span><b>${safeText(t('Backup'))} · ${safeText(t(backup.reason || 'Recovery'))}</b><small>${safeText(created)} · ${safeText(points)} TP</small><small class="save-backup-integrity" data-integrity="${integrity.toLowerCase()}">${t(integrity)}</small></span><div class="save-backup-actions"><button type="button" data-backup-restore="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}" ${restorable?'':'disabled'}>${t('RESTORE')}</button><button type="button" data-backup-export="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}" ${exportable?'':'disabled'}>${t('EXPORT')}</button><button type="button" data-backup-delete="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}">${t('DELETE')}</button></div></div>`;
     }).join('') || `<p class="save-backup-empty">${t('No backups found for this slot.')}</p>`;
     return `<article class="save-slot-card ${slot.id===active?'is-active':''} ${supported?'':'is-unsupported'}"><div class="save-slot-heading"><div><b>${safeText(slot.name)}</b><small>${slotStatus} · ${slot.lastPlayed ? 'Last played '+new Date(slot.lastPlayed).toLocaleString() : 'Not played yet'}</small></div></div><div class="save-slot-actions"><button data-slot-switch="${safeText(slot.id)}" ${slot.id===active||!supported?'disabled':''}>SWITCH</button><button data-slot-rename="${safeText(slot.id)}">RENAME</button><button data-slot-duplicate="${safeText(slot.id)}" ${supported?'':'disabled'}>DUPLICATE</button><button data-slot-export="${safeText(slot.id)}" ${supported?'':'disabled'}>EXPORT FILE</button><button data-slot-import="${safeText(slot.id)}" ${supported?'':'disabled'}>IMPORT FILE</button><button data-slot-export-text="${safeText(slot.id)}" ${supported?'':'disabled'}>EXPORT TEXT</button><button data-slot-import-text="${safeText(slot.id)}" ${supported?'':'disabled'}>IMPORT TEXT</button><button data-slot-backups="${safeText(slot.id)}" aria-expanded="false">${t('BACKUPS')} · ${backups.length}</button><button data-slot-backup-create="${safeText(slot.id)}" ${supported?'':'disabled'}>${t('CREATE BACKUP')}</button><button data-slot-backup-import="${safeText(slot.id)}">${t('IMPORT BACKUP')}</button><button data-slot-delete="${safeText(slot.id)}" ${slot.id===active||slots.length===1?'disabled':''}>DELETE</button></div><div class="save-backup-list hidden" data-slot-backups-panel="${safeText(slot.id)}" role="region" aria-label="${safeText(slot.name)} backups">${backupRows}</div></article>`;
   }).join('');
@@ -286,7 +287,7 @@ function bindSlotActions(persist, reload) {
   });
   $('#save-slot-delete-all')?.addEventListener('click', async () => {
     if (!confirm('Delete every save slot and all game progress? This cannot be undone. A fresh empty Slot 1 will be created.')) return;
-    try { await persistRequired(); await deleteAllSaveSlots(); location.reload(); }
+    try { await deleteAllSaveSlots(); location.reload(); }
     catch (error) { alert('Could not delete all saves: ' + error.message); }
   });
   $('#save-slot-create')?.addEventListener('click', async () => {
@@ -341,7 +342,13 @@ function bindSlotActions(persist, reload) {
         input.dataset.targetSlot = id;
         input.click();
       }
-      else if (button.dataset.slotSwitch) { await persistRequired(); await setActiveSaveSlot(id); reload(); }
+      else if (button.dataset.slotSwitch) {
+        const activeSlotId = await getActiveSaveSlotId();
+        const currentSlot = (await listSaveSlots({ createDefault: false })).find(slot => slot.id === activeSlotId);
+        if (currentSlot?.supported !== false) await persistRequired();
+        await setActiveSaveSlot(id);
+        reload();
+      }
       else if (button.dataset.slotRename) { const name=prompt('New slot name:'); if(name!==null){await renameSaveSlot(id,name);await renderSaveSlots();} }
       else if (button.dataset.slotDuplicate) { const name=prompt('Name for the copy:','Backup copy'); if(name!==null){await duplicateSaveSlot(id,name);await renderSaveSlots();} }
       else if (button.dataset.slotDelete) { if(confirm('Delete this save slot permanently?')){await deleteSaveSlot(id);await renderSaveSlots();} }

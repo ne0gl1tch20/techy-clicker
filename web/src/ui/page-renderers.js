@@ -3,13 +3,13 @@ export function createPageRenderers({ $, getState, format, t, achievements, getA
   const renderAchievements = () => {
     const state = getState();
     const states = state.achievementStates || {};
-      const unlocked = ACHIEVEMENTS.filter(item => ['claimable','claimed'].includes(states[item.id]?.status)).length;
-      const claimable = ACHIEVEMENTS.filter(item => states[item.id]?.status === 'claimable').length;
+      const unlocked = achievements.filter(item => ['claimable','claimed'].includes(states[item.id]?.status)).length;
+      const claimable = achievements.filter(item => states[item.id]?.status === 'claimable').length;
       const count = $('#achievement-count');
-      if (count) count.textContent = unlocked+' / '+ACHIEVEMENTS.length+' · '+claimable+' '+t('READY');
-      const groups = [...new Set(ACHIEVEMENTS.map(item => item.category || 'Progression'))];
+      if (count) count.textContent = unlocked+' / '+achievements.length+' · '+claimable+' '+t('READY');
+      const groups = [...new Set(achievements.map(item => item.category || 'Progression'))];
       $('#achievement-list').innerHTML = groups.map(category => {
-        const entries = ACHIEVEMENTS.filter(item => (item.category || 'Progression') === category);
+        const entries = achievements.filter(item => (item.category || 'Progression') === category);
         return '<section class="achievement-category"><div class="section-heading"><div><span class="kicker">'+t('CATEGORY')+'</span><h2>'+t(category)+'</h2></div><span class="status-pill">'+entries.filter(item => states[item.id]?.status === 'claimed').length+' / '+entries.length+'</span></div>'+entries.map(item => {
           const status = states[item.id]?.status || 'locked';
           const ready = status === 'claimable', claimed = status === 'claimed';

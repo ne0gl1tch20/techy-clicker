@@ -769,5 +769,20 @@
   "BRONZE MEDAL": "Бронзовая медаль",
   "Ten quick challenges. Play actively, chase a high score and earn Gems.": "Десять быстрых испытаний. Играйте активно, стремитесь к рекорду и зарабатывайте самоцветы.",
   "✦ Earn Gems by playing": "✦ Зарабатывайте самоцветы за игру",
-  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "Награды зависят от активного времени игры и результата. За каждый запуск начисляется одна ограниченная награда."
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "Награды зависят от активного времени игры и результата. За каждый запуск начисляется одна ограниченная награда.",
+  "ARCADE · GEM REWARDS": "Аркада · Награды самоцветами",
+  "MINIGAME SESSION": "Сеанс мини-игры",
+  "STAGE": "Этап",
+  "SESSION COMPLETE": "Сеанс завершён",
+  "RUN COMPLETE": "Игра завершена",
+  "RUN ENDED": "Игра окончена",
+  "Final score: {score}": "Итоговый счёт: {score}",
+  "SCORE": "СЧЁТ",
+  "TIME": "ВРЕМЯ",
+  "BEST STREAK": "ЛУЧШАЯ СЕРИЯ",
+  "GEMS EARNED": "ЗАРАБОТАНО САМОЦВЕТОВ",
+  "Reward added to your Gem wallet.": "Награда добавлена в кошелёк самоцветов.",
+  "Play a little longer or score higher to earn Gems.": "Играйте немного дольше или наберите больше очков, чтобы получить самоцветы.",
+  "BACK TO ARCADE": "НАЗАД В АРКАДУ",
+  "END SESSION": "ЗАВЕРШИТЬ СЕАНС"
 }

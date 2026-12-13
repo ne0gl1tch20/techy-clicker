@@ -79,7 +79,8 @@ test('saveGame increments and returns the committed revision', () => {
 test('loadSaveSession captures the active pointer and save under one transaction', () => {
   const load = state.slice(state.indexOf('export async function loadSaveSession'), state.indexOf('export async function loadSave()'));
   assert.ok(load.includes("database.transaction(['slots', 'appMeta', 'state'], 'readwrite')"));
-  assert.ok(load.includes("await metadata.get('activeSlotId')"));
+  assert.ok(load.includes("metadata.get('activeSlotId')"));
+  assert.ok(load.includes('resolveActiveSaveSlotId(storedActiveSlotId, slotIds)'));
   assert.ok(load.includes('return { save: merged, slotId: activeSlotId }'));
 });
 

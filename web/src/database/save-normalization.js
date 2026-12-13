@@ -119,8 +119,9 @@ export function normalizeAchievementStates(value) {
   const normalized = {};
   for (const [id, entry] of Object.entries(value).slice(-500)) {
     if (!id || id.length > 128 || /[\u0000-\u001f\u007f]/.test(id) || !entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
-    const completedAt = Number.isFinite(Number(entry.completedAt)) && Number(entry.completedAt) >= 0 ? Number(entry.completedAt) : null;
-    const claimedAt = Number.isFinite(Number(entry.claimedAt)) && Number(entry.claimedAt) >= 0 ? Number(entry.claimedAt) : null;
+    const safeTimestamp = value => value === null || value === undefined || value === '' ? null : Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
+    const completedAt = safeTimestamp(entry.completedAt);
+    const claimedAt = safeTimestamp(entry.claimedAt);
     const status = ['claimable', 'claimed'].includes(entry.status)
       ? entry.status
       : claimedAt !== null || entry.reward && typeof entry.reward === 'object' && !Array.isArray(entry.reward) ? 'claimed'

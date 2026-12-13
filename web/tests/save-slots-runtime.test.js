@@ -995,7 +995,7 @@ test('exportSaveSlot refuses to disguise a corrupted save as a clean default sav
   const database = await fresh();
   const corrupt = baseSave({ points: -10 });
   await database.put('slots', corrupt, 'slot-1');
-  await assert.rejects(() => slots.exportSaveSlot('slot-1'), /invalid data and cannot be exported/);
+  await assert.rejects(() => slots.exportSaveSlot('slot-1'), /invalid or unsupported data and cannot be exported/);
 });
 
 test('slot listing never displays Infinity or negative point totals', async () => {

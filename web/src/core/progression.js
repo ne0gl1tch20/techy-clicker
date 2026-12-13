@@ -19,6 +19,7 @@ export function normalizeSaveRank(value = {}) {
     lifetimeExp: Math.max(0, Math.floor(Number(source.lifetimeExp) || 0)),
     tapProgress: Math.max(0, Math.floor(Number(source.tapProgress) || 0)) % 25,
     activeSeconds: Math.max(0, Number(source.activeSeconds) || 0) % 300,
+    lifetimeActiveSeconds: Math.max(0, Number(source.lifetimeActiveSeconds) || 0),
     dailyAwards: { day: typeof daily.day === 'string' ? daily.day : '', totals: Object.fromEntries(Object.entries(totals).map(([key, amount]) => [key, Math.max(0, Math.floor(Number(amount) || 0))])) },
     awardKeys: Array.isArray(source.awardKeys) ? [...new Set(source.awardKeys.filter(key => typeof key === 'string'))].slice(-100) : []
   };

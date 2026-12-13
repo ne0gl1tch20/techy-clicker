@@ -20,6 +20,7 @@ import { createShopRenderers } from './ui/shop-renderers.js';
 import { renderPersonPortrait } from './ui/team-portraits.js';
 import { createTeamRenderer } from './ui/team-renderer.js';
 import { createAttentionIndicators } from './ui/attention-indicators.js';
+import { createWishCinematic } from './ui/wish-cinematic.js';
 
 import { dailyDateKey } from './core/date-utils.js';
 import { compareVersions } from './core/version-utils.js';
@@ -175,69 +176,14 @@ let activeMailFilter = 'all';
 function renderNotificationCenter() { return notificationRenderer.renderNotificationCenter(); }
 
 function renderAchievements() { return pageRenderers.renderAchievements(); }
-let activeWishReveal = null;
-function closeWishReveal() {
-  const overlay = document.querySelector('.wish-reveal-backdrop');
-  if (overlay?.dataset.fallbackTimer) clearTimeout(Number(overlay.dataset.fallbackTimer));
-  overlay?.remove();
-  activeWishReveal = null;
-}
-function showWishSummary() {
-  if (!activeWishReveal || activeWishReveal.summaryShown) return;
-  const overlay = document.querySelector('.wish-reveal-backdrop');
-  if (!overlay) return;
-  activeWishReveal.summaryShown = true;
-  playWishSound('summary', Math.max(...activeWishReveal.results.map(entry => entry.character.rarity || 3)));
-  const { results } = activeWishReveal;
-  overlay.classList.add('is-summary');
-  const title = overlay.querySelector('.wish-reveal-title');
-  const stage = overlay.querySelector('.wish-reveal-stage');
-  const controls = overlay.querySelector('.wish-reveal-controls');
-  title.textContent = 'WISHES OBTAINED';
-  stage.innerHTML = '<div class="wish-summary-grid">' + results.map((entry,index) => {
-    const item = entry.character;
-    return '<article class="wish-summary-item rarity-' + item.rarity + '"><span class="wish-summary-index">' + (index + 1) + '</span><span class="wish-summary-portrait">' + item.portrait + '</span><strong>' + t(item.name) + '</strong><small>' + item.rarity + '★ · ' + (entry.duplicate ? '+' + entry.fragments + ' fragments' : 'NEW') + '</small></article>';
-  }).join('') + '</div>';
-  controls.innerHTML = '<button class="buy-button" data-wish-reveal-close>CONTINUE</button>';
-}
-function revealNextWish() {
-  if (!activeWishReveal) return;
-  const overlay = document.querySelector('.wish-reveal-backdrop');
-  if (!overlay) return;
-  if (activeWishReveal.index >= activeWishReveal.results.length) { showWishSummary(); return; }
-  const entry = activeWishReveal.results[activeWishReveal.index];
-  const item = entry.character;
-  playWishSound('reveal', item.rarity);
-  const stage = overlay.querySelector('.wish-reveal-stage');
-  overlay.querySelector('.wish-reveal-title').textContent = 'OBTAINED · ' + (activeWishReveal.index + 1) + ' / ' + activeWishReveal.results.length;
-  stage.innerHTML = '<div class="wish-reveal-card rarity-' + item.rarity + '"><span class="wish-reveal-stars">' + '★'.repeat(item.rarity) + '</span><span class="wish-reveal-portrait">' + item.portrait + '</span><strong>' + t(item.name) + '</strong><small>' + t(item.role) + '</small><span class="wish-reveal-detail">' + (entry.duplicate ? 'DUPLICATE · +' + entry.fragments + ' FRAGMENTS' : 'NEW CHARACTER') + '</span></div>';
-  overlay.querySelector('.wish-reveal-progress').textContent = (activeWishReveal.index + 1) + ' of ' + activeWishReveal.results.length;
-  overlay.querySelector('.wish-reveal-controls').innerHTML = '<button class="buy-button" data-wish-reveal-next>' + (activeWishReveal.index + 1 === activeWishReveal.results.length ? 'VIEW SUMMARY' : 'NEXT · TAP TO REVEAL') + '</button><button class="text-button" data-wish-reveal-skip>SKIP REVEAL</button>';
-}
-function startWishReveal(results, count) {
-  closeWishReveal();
-  activeWishReveal = { results, index: 0, summaryShown: false };
-  const overlay = document.createElement('div');
-  overlay.className = 'wish-reveal-backdrop';
-  overlay.innerHTML = '<section class="wish-reveal-modal" role="dialog" aria-modal="true" aria-label="Wish reveal"><header><span class="kicker">SIGNAL CONSTELLATION</span><button class="text-button" data-wish-reveal-skip>SKIP</button></header><h2 class="wish-reveal-title">A SIGNAL FROM THE SKY</h2><div class="wish-reveal-progress">Preparing your wish…</div><div class="wish-reveal-stage"><div class="wish-sky"><span class="wish-starfield"></span><span class="wish-meteor">✦</span><span class="wish-tech-core">◈</span></div><p>Something is descending from the constellation.</p></div><div class="wish-reveal-controls"><span class="wish-countdown">5 SECOND REVEAL</span></div></section>';
-  document.body.append(overlay);
-  playWishSound('launch');
-  let skyFinished = false;
-  let fallback;
-  const finishSky = () => {
-    if (skyFinished || !activeWishReveal || document.querySelector('.wish-reveal-backdrop') !== overlay || overlay.classList.contains('is-summary')) return;
-    skyFinished = true;
-    if (fallback) clearTimeout(fallback);
-    overlay.classList.add('sky-complete');
-    playWishSound('impact');
-    revealNextWish();
-  };
-  const reduceMotion = Boolean(settings?.reducedMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-  if (reduceMotion) setTimeout(finishSky, 100);
-  else overlay.querySelector('.wish-meteor').addEventListener('animationend', finishSky, { once: true });
-  fallback = setTimeout(finishSky, reduceMotion ? 120 : 5100);
-  overlay.dataset.fallbackTimer = String(fallback);
-}
+const wishCinematic = createWishCinematic({
+  document, window, getSettings: () => settings, translate: t,
+  playSound: (...args) => playWishSound(...args)
+});
+const closeWishReveal = () => wishCinematic.closeWishReveal();
+const showWishSummary = () => wishCinematic.showWishSummary();
+const revealNextWish = () => wishCinematic.revealNextWish();
+const startWishReveal = (results, count) => wishCinematic.startWishReveal(results);
 function renderWishes() { return pageRenderers.renderWishes(); }
 let lastObservedSaveRank = null;
 const pendingSaveRankReveals = [];
@@ -1281,7 +1227,7 @@ async function boot() {
   setupUISoundscape();
   bindGameplayInteractions({
   document, window, $, getState: () => state, getMailFilter: () => activeMailFilter,
-  setMailFilter: value => { activeMailFilter = value; }, getActiveWishReveal: () => activeWishReveal,
+  setMailFilter: value => { activeMailFilter = value; }, getActiveWishReveal: wishCinematic.getActiveWishReveal,
   claimNotificationRewards, claimAllNotificationRewards, awardSaveRankExp, render,
   renderNotificationCenter, renderAttentionIndicators, persist, animateGemsToWallet,
   toast, getNotifications, markNotificationRead, syncAndroidNotificationDelivery,

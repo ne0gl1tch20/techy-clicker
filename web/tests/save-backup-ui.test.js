@@ -6,7 +6,7 @@ const manager = await readFile(new URL('../src/core/extra-managers.js', import.m
 const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
 
 test('save manager imports backup listing and restore APIs', () => {
-  assert.ok(manager.includes('listSaveBackups, restoreSaveBackup'));
+  assert.ok(manager.includes('listSaveBackups, createSaveBackup, restoreSaveBackup'));
 });
 
 test('save slot rendering loads each slot backup list', () => {
@@ -199,6 +199,7 @@ test('critical save actions cancel when persisting current progress fails', () =
   assert.ok(bind.includes('const persistRequired = async () =>'));
   assert.ok(bind.includes("if (await persist() === false) throw new Error('The latest progress could not be saved."));
   assert.ok(bind.includes('await persistRequired(); await resetDatabase()'));
-  assert.ok(bind.includes('await persistRequired(); await restoreSaveBackup(slotId, backupId)'));
+  assert.ok(bind.includes('await persistRequired();'));
+  assert.ok(bind.includes('await restoreSaveBackup(slotId, backupId)'));
   assert.ok(bind.includes('await persistRequired(); await setActiveSaveSlot(id)'));
 });

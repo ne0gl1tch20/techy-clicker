@@ -1142,7 +1142,7 @@ function setupSettings() {
     setupProfileEditor, deleteDownloadedResources,
     setTapPulse: value => { tapPulse = value; },
     getCoreVisual: () => coreVisual, getPixi: () => pixi,
-    renderLive, drawStage
+    renderLive, drawStage, playSoundTest
   });
 }
 async function setupStage() {
@@ -1191,7 +1191,7 @@ function drawStage() {
   }
 }
 
-const { playUISound, playWishSound, setupUISoundscape, playTapSfx } = createUISoundscape();
+const { playUISound, playSoundTest, playWishSound, setupUISoundscape, playTapSfx } = createUISoundscape();
 async function doTap() {
   playTapSfx();
   const previousPoints = Number(state.points) || 0;

@@ -27,7 +27,7 @@ export function createNavigationController({
       if (isNative) {
         if (next === 'home') nativePageStack.splice(0, nativePageStack.length, 'home');
         else if (nativePageStack[nativePageStack.length - 1] !== next) nativePageStack.push(next);
-      } else if (getBackNavigationReady()) {
+      } else {
         const pageState = { ...(history.state || {}), techyClickerPage: next };
         if (replaceHistory) history.replaceState(pageState, '', location.href);
         else history.pushState(pageState, '', location.href);
@@ -92,6 +92,13 @@ export function createNavigationController({
       else getPixi()?.ticker.start();
     });
   };
+
+  if (!isNative) {
+    window.addEventListener('popstate', event => {
+      const target = event.state?.techyClickerPage || 'home';
+      if (target !== getCurrentPage()) setPage(target, { fromHistory: true });
+    });
+  }
 
   const setupAndroidBackNavigation = async () => {
     if (!isNative || getBackNavigationReady()) return;

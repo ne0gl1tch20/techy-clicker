@@ -757,5 +757,14 @@
   "Sort data tiles using the active rule.": "Sorteer datategels volgens de actieve regel.",
   "Classify each tile correctly. Accuracy matters more than speed.": "Classificeer elke tegel correct. Nauwkeurigheid is belangrijker dan snelheid.",
   "Collect every energy core and reach the exit.": "Verzamel alle energiekernen en bereik de uitgang.",
-  "Plan a route. You have a limited number of moves.": "Plan je route. Je hebt maar een beperkt aantal zetten."
+  "Plan a route. You have a limited number of moves.": "Plan je route. Je hebt maar een beperkt aantal zetten.",
+  "MEDALS": "Medailles",
+  "NEXT STAGE": "Volgende level",
+  "STAGE CLEARED": "Level voltooid",
+  "TRY AGAIN": "Probeer opnieuw",
+  "NO MEDAL": "Geen medaille",
+  "REPLAY STAGE": "Speel level opnieuw",
+  "GOLD MEDAL": "Gouden medaille",
+  "SILVER MEDAL": "Zilveren medaille",
+  "BRONZE MEDAL": "Bronzen medaille"
 }

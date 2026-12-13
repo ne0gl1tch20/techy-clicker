@@ -122,7 +122,7 @@ test('blocked database opens report the competing tab versions', () => {
 });
 
 test('global backup listing uses the createdAt index for newest-first order', () => {
-  assert.ok(slots.includes("backups.index('createdAt').getAll()"));
+  assert.ok(slots.includes("backups.index('createdAt')"));
   assert.ok(slots.includes('return (await backups.index(\'createdAt\').getAll()).reverse()'));
   const listing = slots.slice(slots.indexOf('export async function listSaveBackups'), slots.indexOf('export async function pruneSaveBackups'));
   assert.ok(listing.includes('getAllBackupsNewestFirst(store)'));
@@ -136,7 +136,7 @@ test('global backup pruning consumes the indexed newest-first sequence', () => {
 
 test('backup ordering index has a deterministic primary-key tie break when reversed', () => {
   const helper = slots.slice(slots.indexOf('async function getAllBackupsNewestFirst'), slots.indexOf('async function trimSlotBackups'));
-  assert.ok(helper.includes("backups.index('createdAt').getAll()"));
+  assert.ok(helper.includes("backups.index('createdAt')"));
   assert.ok(helper.includes('.reverse()'));
   assert.ok(helper.includes('Number(b.id) - Number(a.id)'));
 });

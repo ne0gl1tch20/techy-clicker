@@ -233,7 +233,9 @@ const MAX_SAVE_IMPORT_BYTES = 10 * 1024 * 1024;
 const MAX_BASE64_SAVE_CHARS = Math.ceil(MAX_SAVE_IMPORT_BYTES / 3) * 4;
 
 function decodeSaveFromBase64(value) {
-  const normalized = String(value || '').replace(/^data:.*?,/, '').replace(/\s+/g, '');
+  const source = String(value || '');
+  if (source.length > MAX_BASE64_SAVE_CHARS + 1024) throw new Error('The Base64 save exceeds the 10 MB import limit.');
+  const normalized = source.replace(/^data:.*?,/, '').replace(/\s+/g, '');
   if (normalized.length > MAX_BASE64_SAVE_CHARS) throw new Error('The Base64 save exceeds the 10 MB import limit.');
   if (!normalized || !/^[A-Za-z0-9+/]*={0,2}$/.test(normalized) || normalized.length % 4 !== 0) {
     throw new Error('Paste a valid Base64 save string.');

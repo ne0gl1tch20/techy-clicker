@@ -252,9 +252,9 @@ test('profile editor behavior lives in its own interaction module', () => {
 
 test('core game controls initialize before optional services and graphics', () => {
   const boot = main.slice(main.indexOf('async function boot()'), main.indexOf('\nboot().catch'));
-  assert.ok(boot.indexOf('bindGameplayInteractions({') < boot.indexOf('setupExtraManagers({ persist, setPage })'));
-  assert.ok(boot.indexOf('startGameLoop({') < boot.indexOf('setupExtraManagers({ persist, setPage })'));
-  assert.ok(boot.indexOf('bindShellInteractions({') < boot.indexOf('setupExtraManagers({ persist, setPage })'));
+  assert.ok(boot.indexOf('bindGameplayInteractions({') < boot.indexOf('startOptionalServices({'));
+  assert.ok(boot.indexOf('startGameLoop({') < boot.indexOf('startOptionalServices({'));
+  assert.ok(boot.indexOf('bindShellInteractions({') < boot.indexOf('startOptionalServices({'));
   assert.match(shellInteractions, /\$\('#open-developer'\)/);
   assert.match(optionalServices, /setupStage\(\)\.catch/);
   assert.match(optionalServices, /setupWebPlaySync\(\)\.catch/);

@@ -2324,7 +2324,7 @@ test('failed delete-all restores slots backups events and legacy state atomicall
   assert.deepEqual(await getSlot(), before);
   assert.equal(await database.count('backups'), 1);
   assert.equal(await database.count('events'), 1);
-  assert.equal(await database.get('state', 'legacy')?.points, 11);
+  assert.equal((await database.get('state', 'legacy'))?.points, 11);
 });
 
 test('failed slot duplication leaves no partial duplicate or unhandled transaction', async () => {

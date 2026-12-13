@@ -757,5 +757,14 @@
   "Sort data tiles using the active rule.": "Urutkan ubin data sesuai aturan yang aktif.",
   "Classify each tile correctly. Accuracy matters more than speed.": "Kelompokkan setiap ubin dengan benar. Ketepatan lebih penting daripada kecepatan.",
   "Collect every energy core and reach the exit.": "Kumpulkan semua inti energi lalu capai pintu keluar.",
-  "Plan a route. You have a limited number of moves.": "Rencanakan rute. Jumlah langkahmu terbatas."
+  "Plan a route. You have a limited number of moves.": "Rencanakan rute. Jumlah langkahmu terbatas.",
+  "MEDALS": "Medali",
+  "NEXT STAGE": "Tahap berikutnya",
+  "STAGE CLEARED": "Tahap selesai",
+  "TRY AGAIN": "Coba lagi",
+  "NO MEDAL": "Tanpa medali",
+  "REPLAY STAGE": "Ulangi tahap",
+  "GOLD MEDAL": "Medali emas",
+  "SILVER MEDAL": "Medali perak",
+  "BRONZE MEDAL": "Medali perunggu"
 }

@@ -3,21 +3,27 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
   const renderAchievements = () => {
     const state = getState();
     const states = state.achievementStates || {};
-      const unlocked = achievements.filter(item => ['claimable','claimed'].includes(states[item.id]?.status)).length;
-      const claimable = achievements.filter(item => states[item.id]?.status === 'claimable').length;
-      const count = $('#achievement-count');
-      if (count) count.textContent = unlocked+' / '+achievements.length+' · '+claimable+' '+t('READY');
-      const groups = [...new Set(achievements.map(item => item.category || 'Progression'))];
-      $('#achievement-list').innerHTML = groups.map(category => {
-        const entries = achievements.filter(item => (item.category || 'Progression') === category);
-        return '<section class="achievement-category"><div class="section-heading"><div><span class="kicker">'+t('CATEGORY')+'</span><h2>'+t(category)+'</h2></div><span class="status-pill">'+entries.filter(item => states[item.id]?.status === 'claimed').length+' / '+entries.length+'</span></div>'+entries.map(item => {
-          const status = states[item.id]?.status || 'locked';
-          const ready = status === 'claimable', claimed = status === 'claimed';
-          const progress = getAchievementProgress(item, state);
-          const percent = Math.round((claimed || ready ? 1 : progress.ratio) * 100);
-          return '<article class="achievement-row '+(ready?'claimable':claimed?'unlocked':'')+'"><span class="achievement-mark">'+(claimed?'✓':ready?'!':'·')+'</span><div><strong>'+item.name+'</strong><small>'+item.description+'</small><small class="achievement-state">'+(claimed?t('CLAIMED'):ready?t('REWARD READY'):t('IN PROGRESS'))+' · '+format(progress.current)+' / '+format(progress.target)+'</small><span class="achievement-progress-track"><span style="width:'+percent+'%"></span></span></div><div class="achievement-reward"><span>+'+format(item.gems)+' ◆</span><small>+'+format(item.saveRankExp)+' '+t('SR EXP')+'</small>'+(ready?'<button class="buy-button achievement-claim" data-claim-achievement="'+item.id+'">'+t('Claim')+'</button>':'')+'</div></article>';
-        }).join('')+'</section>';
+    const unlocked = achievements.filter(item => ['claimable','claimed'].includes(states[item.id]?.status)).length;
+    const claimable = achievements.filter(item => states[item.id]?.status === 'claimable').length;
+    const count = $('#achievement-count');
+    if (count) count.textContent = unlocked+' / '+achievements.length+' · '+claimable+' '+t('READY');
+    const groups = [...new Set(achievements.map(item => item.category || 'Progression'))];
+    const target = $('#achievement-list');
+    if (!target) return;
+    target.innerHTML = groups.map((category, index) => {
+      const entries = achievements.filter(item => (item.category || 'Progression') === category);
+      const readyCount = entries.filter(item => states[item.id]?.status === 'claimable').length;
+      const claimedCount = entries.filter(item => states[item.id]?.status === 'claimed').length;
+      const completedCount = readyCount + claimedCount;
+      const rows = entries.map(item => {
+        const status = states[item.id]?.status || 'locked';
+        const ready = status === 'claimable', claimed = status === 'claimed';
+        const progress = getAchievementProgress(item, state);
+        const percent = Math.round((claimed || ready ? 1 : progress.ratio) * 100);
+        return '<article class="achievement-row '+(ready?'claimable':claimed?'unlocked':'')+'"><span class="achievement-mark">'+(claimed?'✓':ready?'!':'·')+'</span><div><strong>'+item.name+'</strong><small>'+item.description+'</small><small class="achievement-state">'+(claimed?t('CLAIMED'):ready?t('REWARD READY'):t('IN PROGRESS'))+' · '+format(progress.current)+' / '+format(progress.target)+'</small><span class="achievement-progress-track"><span style="width:'+percent+'%"></span></span></div><div class="achievement-reward"><span>+'+format(item.gems)+' ◆</span><small>+'+format(item.saveRankExp)+' '+t('SR EXP')+'</small>'+(ready?'<button class="buy-button achievement-claim" data-claim-achievement="'+item.id+'">'+t('Claim')+'</button>':'')+'</div></article>';
       }).join('');
+      return '<details class="achievement-category" open><summary class="achievement-category-toggle"><span class="achievement-category-title"><span class="kicker">'+t('CATEGORY')+'</span><strong>'+t(category)+'</strong></span><span class="achievement-category-meta"><span class="achievement-category-count">'+completedCount+' / '+entries.length+'</span>'+(readyCount?'<span class="achievement-ready-count">'+readyCount+' '+t('READY')+'</span>':'')+'<span class="achievement-category-chevron" aria-hidden="true">⌄</span></span></summary><div class="achievement-category-entries">'+rows+'</div></details>';
+    }).join('');
   };
   const renderWishes = () => {
     const state = getState();

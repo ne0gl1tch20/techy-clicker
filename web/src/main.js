@@ -1214,9 +1214,9 @@ async function boot() {
   initI18n(settings.language || 'auto');
   state = await loadSave();
   // The starter trio is part of the first playable save, not a separate shop card.
+  let starterPackGranted = false;
   if (!normalizeCollection(state.collection).starterPackClaimed) {
-    const starterGrant = claimStarterCharacter(state, 'nova');
-    if (starterGrant.ok) await persist();
+    starterPackGranted = claimStarterCharacter(state, 'nova').ok;
   }
   applyWorldTheme();
   lastObservedSaveRank = Math.max(1, Number(state.saveRank?.rank) || 1);
@@ -1247,6 +1247,7 @@ async function boot() {
   state.permanentClickLevel = Number(state.permanentClickLevel) || 0;
   state.permanentIncomeLevel = Number(state.permanentIncomeLevel) || 0;
   recalculateRate(state);
+  if (starterPackGranted) await persist();
   const offline = applyOfflineProgress(state);
   if (offline.earned > 0) toast(t('Welcome back · +{amount} offline TP', { amount: format(offline.earned) }));
 

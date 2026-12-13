@@ -7,6 +7,16 @@ export const GENERATORS = [
   { id: 'ai-factory', name: 'AI Factory', description: 'An autonomous point-production network.', baseCost: 520000, baseRate: 4200, growth: 1.31, icon: 'brain' }
 ];
 
+export const CHARACTER_DATABASE = Object.freeze([
+  { id:'bitling', name:'Bitling', rarity:3, role:'Tap', description:'A compact companion that boosts manual tapping.', perk:'tap', bonus:0.03, portrait:'◈' },
+  { id:'pixel', name:'Pixel', rarity:3, role:'Production', description:'A tiny helper that improves passive production.', perk:'income', bonus:0.03, portrait:'▦' },
+  { id:'nova', name:'Nova', rarity:4, role:'Tap', description:'A focused signal that strengthens every tap.', perk:'tap', bonus:0.08, portrait:'✦' },
+  { id:'echo', name:'Echo', rarity:4, role:'Production', description:'A resonant core that improves passive production.', perk:'income', bonus:0.08, portrait:'◎' },
+  { id:'orbit', name:'Orbit', rarity:4, role:'Efficiency', description:'A precise orbit that reduces generator costs.', perk:'discount', bonus:0.04, portrait:'◉' },
+  { id:'astra', name:'Astra', rarity:5, role:'Automation', description:'A stellar engine that adds automatic tapping.', perk:'auto', bonus:0.12, portrait:'✧' },
+  { id:'sol', name:'Sol', rarity:5, role:'Production', description:'A radiant core that greatly improves passive production.', perk:'income', bonus:0.15, portrait:'☼' }
+]);
+
 export const CORE_UPGRADES = [
   { id: 'core-tap', name: 'Neural Link', description: '+25% manual tap power per level.', maxLevel: 10, baseCost: 1, costGrowth: 2, effect: 'tap' },
   { id: 'core-income', name: 'Power Routing', description: '+20% passive production per level.', maxLevel: 10, baseCost: 1, costGrowth: 2, effect: 'income' },

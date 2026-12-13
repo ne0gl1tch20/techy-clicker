@@ -113,10 +113,21 @@ export async function importSaveSlot(id, json) {
     throw new Error('This file is not a valid Techy Clicker save.');
   }
   const database = await db();
-  const current = await database.get('slots', id);
-  if (current) await database.add('backups', { slotId: id, reason: 'before-import', createdAt: Date.now(), save: structuredClone(current) });
-  const tx = database.transaction('slots', 'readwrite');
-  tx.store.put({ ...structuredClone(DEFAULT_SAVE), ...save, slotName: current?.slotName || save.slotName || 'Imported Slot' }, id);
+  // The backup and replacement are one commit. An interrupted import can
+  // never leave the old save backed up while the slot still contains partial data.
+  const tx = database.transaction(['slots', 'backups'], 'readwrite');
+  const slots = tx.objectStore('slots');
+  const backups = tx.objectStore('backups');
+  const current = await slots.get(id);
+  if (current) {
+    await backups.add({ slotId: id, reason: 'before-import', createdAt: Date.now(), save: structuredClone(current) });
+  }
+  await slots.put({
+    ...structuredClone(DEFAULT_SAVE),
+    ...save,
+    slotName: current?.slotName || save.slotName || 'Imported Slot',
+    createdAt: current?.createdAt || Date.now()
+  }, id);
   await tx.done;
 }
 export async function getActiveSaveSlotId() {

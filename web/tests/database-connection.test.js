@@ -138,7 +138,8 @@ test('backup ordering index has a deterministic primary-key tie break when rever
   const helper = slots.slice(slots.indexOf('async function getAllBackupsNewestFirst'), slots.indexOf('async function trimSlotBackups'));
   assert.ok(helper.includes("backups.index('createdAt')"));
   assert.ok(helper.includes('.reverse()'));
-  assert.ok(helper.includes('Number(b.id) - Number(a.id)'));
+  assert.ok(helper.includes('return (await backups.getAll())'));
+  assert.ok(helper.includes('.sort(compareBackupsNewestFirst)'));
 });
 
 

@@ -2,16 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_SAVE } from '../src/data/game-data.js';
 import { normalizeTeamSave } from '../src/core/database.js';
-import { getTeamBonuses, normalizeTeamState, hireEmployee, expandTeam, upgradeEmployee } from '../src/core/team.js';
+import { getTeamBonuses, normalizeTeamState, hireEmployee, restEmployee, getTeamChillRoster, getTeamCandidates, expandTeam, upgradeEmployee } from '../src/core/team.js';
 import { prestige, recalculateRate, click } from '../src/core/economy.js';
 import { claimStarterCharacter, setActiveCharacter } from '../src/core/wishes.js';
 
 test('legacy saves receive a safe empty team with two slots',()=>{
  const state=structuredClone(DEFAULT_SAVE); delete state.team;
- assert.deepEqual(normalizeTeamState(state),{slots:2,employees:[],levels:{}});
+ assert.deepEqual(normalizeTeamState(state),{slots:2,employees:[],resting:[],levels:{}});
 });
 test('database migration preserves expanded empty hiring slots',()=>{
- assert.deepEqual(normalizeTeamSave({slots:5,employees:[],levels:{}}),{slots:5,employees:[],levels:{}});
+ assert.deepEqual(normalizeTeamSave({slots:5,employees:[],levels:{}}),{slots:5,employees:[],resting:[],levels:{}});
  assert.equal(normalizeTeamSave({slots:3,employees:['alex','mira','zoe','leo'],levels:{}}).slots,4);
  assert.equal(normalizeTeamSave({slots:99,employees:[],levels:{}}).slots,8);
 });
@@ -79,4 +79,22 @@ test('one active collected character adds its defined bonus to team bonuses', ()
  assert.equal(setActiveCharacter(state,'nova'),true);
  assert.ok(Math.abs(getTeamBonuses(state).tapMultiplier-1.08)<1e-9);
  assert.equal(setActiveCharacter(state,'astra'),false);
+});
+
+test('sending an employee to Chill slots frees capacity and preserves level for rehire',()=>{
+ const state={...structuredClone(DEFAULT_SAVE),points:100000,team:{slots:2,employees:['alex','mira'],levels:{alex:4,mira:2}}};
+ assert.equal(restEmployee(state,'alex').ok,true);
+ assert.deepEqual(state.team.employees,['mira']);
+ assert.deepEqual(state.team.resting,['alex']);
+ assert.equal(state.team.levels.alex,4);
+ assert.equal(getTeamChillRoster(state)[0].id,'alex');
+ assert.ok(!getTeamCandidates(state).some(item=>item.id==='alex'));
+ assert.equal(hireEmployee(state,'alex').ok,true);
+ assert.deepEqual(state.team.resting,[]);
+ assert.equal(state.team.levels.alex,4);
+ assert.deepEqual(state.team.employees,['mira','alex']);
+});
+test('database save normalization preserves chill slots and employee levels',()=>{
+ const saved=normalizeTeamSave({slots:3,employees:['mira'],resting:['alex','alex','mira'],levels:{alex:4,mira:2}});
+ assert.deepEqual(saved,{slots:3,employees:['mira'],resting:['alex'],levels:{alex:4,mira:2}});
 });

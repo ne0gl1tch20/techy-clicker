@@ -166,11 +166,13 @@ export function normalizeSaveData(saved) {
 export function normalizeTeamSave(team) {
   const source = team && typeof team === 'object' ? team : {};
   const employees = Array.isArray(source.employees) ? [...new Set(source.employees.filter(id => typeof id === 'string'))] : [];
+  const resting = Array.isArray(source.resting) ? [...new Set(source.resting.filter(id => typeof id === 'string' && !employees.includes(id)))] : [];
   const levels = source.levels && typeof source.levels === 'object' && !Array.isArray(source.levels) ? source.levels : {};
   const requestedSlots = Math.floor(Number(source.slots) || 2);
   return {
     slots: Math.max(2, Math.min(8, Math.max(requestedSlots, employees.length))),
     employees,
+    resting,
     levels
   };
 }

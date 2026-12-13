@@ -757,5 +757,14 @@
   "Sort data tiles using the active rule.": "Sortiere Datenkacheln nach der aktiven Regel.",
   "Classify each tile correctly. Accuracy matters more than speed.": "Ordne jede Kachel richtig zu. Genauigkeit ist wichtiger als Tempo.",
   "Collect every energy core and reach the exit.": "Sammle alle Energiekernen und erreiche den Ausgang.",
-  "Plan a route. You have a limited number of moves.": "Plane deinen Weg. Deine Züge sind begrenzt."
+  "Plan a route. You have a limited number of moves.": "Plane deinen Weg. Deine Züge sind begrenzt.",
+  "MEDALS": "Medaillen",
+  "NEXT STAGE": "Nächste Stufe",
+  "STAGE CLEARED": "Stufe geschafft",
+  "TRY AGAIN": "Erneut versuchen",
+  "NO MEDAL": "Keine Medaille",
+  "REPLAY STAGE": "Stufe wiederholen",
+  "GOLD MEDAL": "Goldmedaille",
+  "SILVER MEDAL": "Silbermedaille",
+  "BRONZE MEDAL": "Bronzemedaille"
 }

@@ -1,0 +1,61 @@
+// Page-level renderers. Game state and domain logic remain owned by the controller.
+export function createPageRenderers({ $, getState, format, t, achievements, getAchievementProgress, normalizeCollection, characters, fiveStarPity, fourStarPity }) {
+  const renderAchievements = () => {
+    const state = getState();
+    const states = state.achievementStates || {};
+      const unlocked = ACHIEVEMENTS.filter(item => ['claimable','claimed'].includes(states[item.id]?.status)).length;
+      const claimable = ACHIEVEMENTS.filter(item => states[item.id]?.status === 'claimable').length;
+      const count = $('#achievement-count');
+      if (count) count.textContent = unlocked+' / '+ACHIEVEMENTS.length+' · '+claimable+' '+t('READY');
+      const groups = [...new Set(ACHIEVEMENTS.map(item => item.category || 'Progression'))];
+      $('#achievement-list').innerHTML = groups.map(category => {
+        const entries = ACHIEVEMENTS.filter(item => (item.category || 'Progression') === category);
+        return '<section class="achievement-category"><div class="section-heading"><div><span class="kicker">'+t('CATEGORY')+'</span><h2>'+t(category)+'</h2></div><span class="status-pill">'+entries.filter(item => states[item.id]?.status === 'claimed').length+' / '+entries.length+'</span></div>'+entries.map(item => {
+          const status = states[item.id]?.status || 'locked';
+          const ready = status === 'claimable', claimed = status === 'claimed';
+          const progress = getAchievementProgress(item, state);
+          const percent = Math.round((claimed || ready ? 1 : progress.ratio) * 100);
+          return '<article class="achievement-row '+(ready?'claimable':claimed?'unlocked':'')+'"><span class="achievement-mark">'+(claimed?'✓':ready?'!':'·')+'</span><div><strong>'+item.name+'</strong><small>'+item.description+'</small><small class="achievement-state">'+(claimed?t('CLAIMED'):ready?t('REWARD READY'):t('IN PROGRESS'))+' · '+format(progress.current)+' / '+format(progress.target)+'</small><span class="achievement-progress-track"><span style="width:'+percent+'%"></span></span></div><div class="achievement-reward"><span>+'+format(item.gems)+' ◆</span><small>+'+format(item.saveRankExp)+' '+t('SR EXP')+'</small>'+(ready?'<button class="buy-button achievement-claim" data-claim-achievement="'+item.id+'">'+t('Claim')+'</button>':'')+'</div></article>';
+        }).join('')+'</section>';
+      }).join('');
+  };
+  const renderWishes = () => {
+    const state = getState();
+    const collection=normalizeCollection(state.collection);
+      const balance=$('#wishes-balance');if(balance)balance.textContent=format(state.gems||0);
+      const pity5=$('#wishes-pity-five');if(pity5)pity5.textContent=String(Math.max(0,fiveStarPity-collection.wish.pity5));
+      const pity4=$('#wishes-pity-four');if(pity4)pity4.textContent=String(Math.max(0,fourStarPity-collection.wish.pity4));
+      const total=$('#wishes-total');if(total)total.textContent=format(collection.wish.totalWishes);
+      const results=$('#wish-results');
+      if(results){
+        if(collection.lastResults.length){
+          results.dataset.hasResults='true';
+          results.innerHTML='<div class="wish-result-heading"><strong>'+t('Wish results')+'</strong><small>'+format(collection.lastResults.length)+' '+t('recent results')+'</small></div><div class="wish-result-grid">'+collection.lastResults.map(entry=>{const character=characters.find(item=>item.id===entry.characterId);return '<article class="wish-result rarity-'+entry.rarity+'"><span>'+character.portrait+'</span><strong>'+t(character.name)+'</strong><small>'+entry.rarity+'★ · '+(entry.duplicate?'+'+entry.fragments+' '+t('Fragments'):t('New character'))+'</small></article>';}).join('')+'</div>';
+        }else{results.dataset.hasResults='';results.innerHTML='<p class="team-footnote">'+t('Your wish results will appear here.')+'</p>';}
+      }
+      const list=$('#character-collection');
+      if(list)list.innerHTML=characters.map(item=>{
+        const owned=collection.characters[item.id],active=collection.activeCharacterId===item.id;
+        const level=owned?.level||0,fragments=owned?.fragments||0;
+        return '<article class="character-card rarity-'+item.rarity+' '+(owned?'is-owned':'is-locked')+'"><div class="character-card-top"><span class="character-portrait">'+item.portrait+'</span><div><span class="kicker">'+t('RARITY')+' '+item.rarity+'★</span><strong>'+t(item.name)+'</strong><small>'+t(item.role)+'</small></div><span class="character-level">'+(owned?'LV '+(level+1):t('NOT OWNED'))+'</span></div><p>'+t(item.description)+'</p><div class="character-perk">'+t(item.perk)+' · +'+Math.round(item.bonus*(1+level*.1)*100)+'%</div>'+(owned?'<small>'+format(fragments)+' / 50 '+t('FRAGMENTS')+'</small><div class="character-actions"><button class="text-button" data-active-character="'+item.id+'" '+(active?'disabled':'')+'>'+(active?t('ACTIVE'):t('SET ACTIVE'))+'</button><button class="text-button" data-upgrade-character="'+item.id+'" '+(level>=10||fragments<50?'disabled':'')+'>'+t('UPGRADE')+'</button></div>':'<small>'+t('Collect through Wishes or the Starter Character Pack.')+'</small>')+'</article>';
+      }).join('');
+  };
+  const renderStatsDashboard = () => {
+    const state = getState();
+    const totalGenerators=(state.generatorCounts||[]).reduce((sum,count)=>sum+(Number(count)||0),0);
+      const achievementStates=Object.values(state.achievementStates||{});
+      const completed=achievementStates.filter(item=>['claimable','claimed'].includes(item?.status)).length;
+      const claimed=achievementStates.filter(item=>item?.status==='claimed').length;
+      const groups=[
+        {title:'OVERVIEW',items:[[t('Lifetime Tech Points'),format(state.lifetimePoints)],[t('Current Gems'),format(state.gems||0)],[t('Prestiges'),format(state.prestige||0)],[t('Cores'),format(state.cores||0)]]},
+        {title:'PRODUCTION',items:[[t('Current production'),formatRate(state.perSecond)+' TP/s'],[t('Generators owned'),format(totalGenerators)],[t('Current run'),format(state.points)+' TP']]},
+        {title:'CLICKING',items:[[t('Total taps'),format(state.totalClicks||0)],[t('Tap power'),format(state.perClick||1)+' TP'],[t('Tap upgrades'),format(state.upgradeLevel||0)]]},
+        {title:'UPGRADES & TEAM',items:[[t('Core upgrades'),format((state.permanentClickLevel||0)+(state.permanentIncomeLevel||0)+(state.permanentDiscountLevel||0))],[t('Employees'),format(state.team?.employees?.length||0)]]},
+        {title:'WISHES',items:[[t('Total Wishes'),format(state.collection?.wish?.totalWishes||0)],[t('Characters collected'),format(Object.keys(state.collection?.characters||{}).length)]]},
+        {title:'MILESTONES',items:[[t('Achievements completed'),format(completed)],[t('Achievements claimed'),format(claimed)],[t('Save Rank'), 'SR '+format(state.saveRank?.rank||1)]]}
+      ];
+      const target=$('#stats-grid');if(!target)return;
+      target.innerHTML=groups.map(group=>'<section class="stats-group"><div class="section-heading"><div><span class="kicker">'+t(group.title)+'</span></div></div><div class="stats-grid-inner">'+group.items.map(([label,value])=>'<article class="stat-card"><span>'+label+'</span><strong>'+value+'</strong></article>').join('')+'</div></section>').join('')+'<p class="team-footnote">'+t('No lifetime Gem total is recorded for this save.')+'</p>';
+  };
+  return { renderAchievements, renderWishes, renderStatsDashboard };
+}

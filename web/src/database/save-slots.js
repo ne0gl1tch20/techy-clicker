@@ -1,7 +1,7 @@
 // Save-slot CRUD and slot metadata. Save payload validation is delegated to save-normalization.js.
 import { db } from './connection.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
-import { normalizeSaveData, isValidSavePayload } from './save-normalization.js';
+import { normalizeSaveData, isValidSavePayload, checksumSaveData, hasValidSaveChecksum } from './save-normalization.js';
 
 const MAX_SLOT_NAME_LENGTH = 32;
 const MAX_BACKUPS_PER_SLOT = 20;
@@ -259,7 +259,8 @@ export async function importSaveSlot(id, json) {
   const backups = tx.objectStore('backups');
   const current = await slots.get(id);
   if (current) {
-    await backups.add({ slotId: id, reason: 'before-import', createdAt: Date.now(), save: structuredClone(current) });
+    const snapshot = normalizeSaveData(current);
+    await backups.add({ slotId: id, reason: 'before-import', createdAt: Date.now(), save: snapshot, checksum: checksumSaveData(snapshot) });
   }
   await slots.put({
     ...structuredClone(DEFAULT_SAVE),
@@ -279,14 +280,16 @@ export async function restoreSaveBackup(slotId, backupId) {
   const slots = tx.objectStore('slots');
   const backups = tx.objectStore('backups');
   const backup = await backups.get(backupId);
-  if (!backup || backup.slotId !== slotId || !isValidSavePayload(backup.save)) {
+  if (!backup || backup.slotId !== slotId || !isValidSavePayload(backup.save)
+      || (backup.checksum && !hasValidSaveChecksum(backup.save, backup.checksum))) {
     tx.abort();
     try { await tx.done; } catch {}
     throw new Error('This backup is missing, damaged or belongs to another save slot.');
   }
   const current = await slots.get(slotId);
   if (current) {
-    await backups.add({ slotId, reason: 'before-restore', createdAt: Date.now(), save: structuredClone(current) });
+    const snapshot = normalizeSaveData(current);
+    await backups.add({ slotId, reason: 'before-restore', createdAt: Date.now(), save: snapshot, checksum: checksumSaveData(snapshot) });
   }
   await slots.put({
     ...structuredClone(DEFAULT_SAVE),
@@ -305,9 +308,11 @@ export async function exportSaveBackup(slotId, backupId) {
   const tx = database.transaction('backups', 'readonly');
   const backup = await tx.objectStore('backups').get(id);
   await tx.done;
-  if (!backup || backup.slotId !== slotId || !isValidSavePayload(backup.save)) {
+  if (!backup || backup.slotId !== slotId || !isValidSavePayload(backup.save)
+      || (backup.checksum && !hasValidSaveChecksum(backup.save, backup.checksum))) {
     throw new Error('This backup is missing, damaged or belongs to another save slot.');
   }
+  const snapshot = normalizeSaveData(backup.save);
   return JSON.stringify({
     format: 'techy-clicker-backup',
     schemaVersion: 1,
@@ -315,7 +320,8 @@ export async function exportSaveBackup(slotId, backupId) {
     backup: {
       reason: String(backup.reason || 'recovery').slice(0, 48),
       createdAt: Number(backup.createdAt) || Date.now(),
-      save: normalizeSaveData(backup.save)
+      save: snapshot,
+      checksum: checksumSaveData(snapshot)
     }
   }, null, 2);
 }
@@ -331,9 +337,11 @@ export async function importSaveBackup(slotId, json) {
     throw new Error('This backup uses an unsupported format version.');
   }
   const source = parsed.backup;
-  if (!source || typeof source !== 'object' || Array.isArray(source) || !isValidSavePayload(source.save)) {
+  if (!source || typeof source !== 'object' || Array.isArray(source) || !isValidSavePayload(source.save)
+      || (source.checksum && !hasValidSaveChecksum(source.save, source.checksum))) {
     throw new Error('This file does not contain a valid save backup.');
   }
+  const snapshot = normalizeSaveData(source.save);
   const database = await db();
   const tx = database.transaction('backups', 'readwrite');
   const store = tx.objectStore('backups');
@@ -343,7 +351,8 @@ export async function importSaveBackup(slotId, json) {
     sourceReason: String(source.reason || 'recovery').slice(0, 48),
     sourceCreatedAt: Number(source.createdAt) || null,
     createdAt: Date.now(),
-    save: normalizeSaveData(source.save)
+    save: snapshot,
+    checksum: checksumSaveData(snapshot)
   });
   await trimSlotBackups(store, slotId);
   await tx.done;

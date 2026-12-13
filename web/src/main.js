@@ -49,7 +49,7 @@ import { mountMinigames, createMinigameDevSuite, ARCADE_GAME_IDS } from './core/
 import { addNotification, getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences, claimNotificationRewards, claimAllNotificationRewards, markClaimedEventNotificationsRead } from './core/notifications.js';
 import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications, syncAndroidNotifications, addAndroidNotificationActionListener } from './core/android-notifications.js';
 import { parseMarkdown } from './core/markdown.js';
-import { awardSaveRankExp, getPrestigeSaveRankExp } from './core/progression.js';
+import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp } from './core/progression.js';
 import { CHARACTERS, WISH_COST, WISH_TEN_COST, WISH_RATES, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection } from './core/wishes.js';
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
 import { createAnimationLab } from './core/animation-lab.js';

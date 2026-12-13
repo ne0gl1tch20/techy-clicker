@@ -36,6 +36,7 @@ export async function initializeGameSession({
   const state = loaded.save;
   setState(state);
   if (loaded.slotId && setActiveSaveSlotId) setActiveSaveSlotId(loaded.slotId);
+  if (loaded.unsupportedSlotId) toast('A newer-version save was preserved untouched in another slot. Open it with the app version that created it.');
   // The starter trio is part of the first playable save, not a separate shop card.
   let starterPackGranted = false;
   if (!normalizeCollection(state.collection).starterPackClaimed) {

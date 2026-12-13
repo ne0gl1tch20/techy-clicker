@@ -576,3 +576,122 @@ test('shared payload validator rejects invalid core save structures', async () =
   assert.equal(isValidSavePayload({ points: -1, generatorCounts: [] }), false);
   assert.equal(isValidSavePayload({ points: 1, generatorCounts: [NaN] }), false);
 });
+
+
+test('save checksums are deterministic for identical payloads', async () => {
+  const { checksumSaveData } = await import('../src/database/save-normalization.js');
+  const save = baseSave({ points: 123 });
+  assert.equal(checksumSaveData(save), checksumSaveData(structuredClone(save)));
+  assert.match(checksumSaveData(save), /^fnv1a32:[0-9a-f]{8}$/);
+});
+
+test('save checksums detect changes to the backup payload', async () => {
+  const { checksumSaveData, hasValidSaveChecksum } = await import('../src/database/save-normalization.js');
+  const save = baseSave({ points: 123 });
+  const checksum = checksumSaveData(save);
+  assert.equal(hasValidSaveChecksum(save, checksum), true);
+  assert.equal(hasValidSaveChecksum({ ...save, points: 124 }, checksum), false);
+});
+
+test('before-import backups carry a checksum over their normalized snapshot', async () => {
+  const { hasValidSaveChecksum } = await import('../src/database/save-normalization.js');
+  await fresh();
+  const database = await db();
+  await database.put('slots', baseSave({ points: 42 }), 'slot-1');
+  await slots.importSaveSlot('slot-1', JSON.stringify(baseSave({ points: 88 })));
+  const backup = (await slots.listSaveBackups('slot-1'))[0];
+  assert.ok(backup.checksum);
+  assert.equal(hasValidSaveChecksum(backup.save, backup.checksum), true);
+});
+
+test('before-restore backups carry a checksum over the preserved current save', async () => {
+  const { hasValidSaveChecksum } = await import('../src/database/save-normalization.js');
+  await fresh();
+  const database = await db();
+  await database.put('slots', baseSave({ points: 42 }), 'slot-1');
+  const backupId = await addBackup('slot-1', baseSave({ points: 10 }), 10);
+  await slots.restoreSaveBackup('slot-1', backupId);
+  const beforeRestore = (await slots.listSaveBackups('slot-1')).find(item => item.reason === 'before-restore');
+  assert.ok(beforeRestore?.checksum);
+  assert.equal(hasValidSaveChecksum(beforeRestore.save, beforeRestore.checksum), true);
+});
+
+test('reset backups carry a checksum over the preserved save snapshot', async () => {
+  const { hasValidSaveChecksum } = await import('../src/database/save-normalization.js');
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 700 }), 'slot-1');
+  await saveState.resetDatabase();
+  const backup = (await slots.listSaveBackups('slot-1'))[0];
+  assert.ok(backup.checksum);
+  assert.equal(hasValidSaveChecksum(backup.save, backup.checksum), true);
+});
+
+test('imported backup files carry and verify a checksum', async () => {
+  const { hasValidSaveChecksum } = await import('../src/database/save-normalization.js');
+  await fresh();
+  const envelope = JSON.stringify({
+    format: 'techy-clicker-backup',
+    schemaVersion: 1,
+    backup: { reason: 'manual', createdAt: 10, save: baseSave({ points: 333 }) }
+  });
+  const backupId = await slots.importSaveBackup('slot-1', envelope);
+  const backup = await (await db()).get('backups', backupId);
+  assert.ok(backup.checksum);
+  assert.equal(hasValidSaveChecksum(backup.save, backup.checksum), true);
+});
+
+test('exported backup envelopes include a checksum for the normalized payload', async () => {
+  await fresh();
+  const backupId = await addBackup('slot-1', baseSave({ points: 77 }), 10);
+  const envelope = JSON.parse(await slots.exportSaveBackup('slot-1', backupId));
+  const { hasValidSaveChecksum } = await import('../src/database/save-normalization.js');
+  assert.equal(hasValidSaveChecksum(envelope.backup.save, envelope.backup.checksum), true);
+});
+
+test('restoreSaveBackup rejects a tampered checksummed backup without changing the slot', async () => {
+  const database = await fresh();
+  const backupId = await addBackup('slot-1', baseSave({ points: 20 }), 10);
+  const backup = await database.get('backups', backupId);
+  backup.checksum = 'fnv1a32:00000000';
+  await database.put('backups', backup);
+  const before = await getSlot();
+  await assert.rejects(() => slots.restoreSaveBackup('slot-1', backupId), /missing, damaged or belongs/);
+  assert.deepEqual(await getSlot(), before);
+});
+
+test('exportSaveBackup rejects a tampered checksummed backup', async () => {
+  const database = await fresh();
+  const backupId = await addBackup('slot-1', baseSave({ points: 20 }), 10);
+  const backup = await database.get('backups', backupId);
+  backup.checksum = '';
+  await database.put('backups', backup);
+  await assert.rejects(() => slots.exportSaveBackup('slot-1', backupId), /missing, damaged or belongs/);
+});
+
+test('importSaveBackup rejects a payload with a mismatched checksum', async () => {
+  await fresh();
+  const envelope = {
+    format: 'techy-clicker-backup',
+    schemaVersion: 1,
+    backup: { reason: 'manual', createdAt: 10, save: baseSave({ points: 20 }), checksum: 'fnv1a32:00000000' }
+  };
+  await assert.rejects(() => slots.importSaveBackup('slot-1', JSON.stringify(envelope)), /valid save backup/);
+  assert.equal(await (await db()).count('backups'), 0);
+});
+
+test('legacy backups without a checksum remain restorable', async () => {
+  await fresh();
+  const backupId = await addBackup('slot-1', baseSave({ points: 55 }), 10);
+  await slots.restoreSaveBackup('slot-1', backupId);
+  assert.equal((await getSlot()).points, 55);
+});
+
+test('backup export adds a checksum without modifying legacy backup records', async () => {
+  const database = await fresh();
+  const backupId = await addBackup('slot-1', baseSave({ points: 65 }), 10);
+  const before = await database.get('backups', backupId);
+  await slots.exportSaveBackup('slot-1', backupId);
+  const after = await database.get('backups', backupId);
+  assert.equal(before.checksum, undefined);
+  assert.equal(after.checksum, undefined);
+});

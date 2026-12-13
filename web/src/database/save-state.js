@@ -22,16 +22,6 @@ async function trimResetBackups(backups, slotId) {
   for (const item of all.slice(MAX_BACKUPS_PER_SLOT)) await backups.delete(item.id);
 }
 
-async function withAbortOnFailure(transaction, operation) {
-  try {
-    return await operation();
-  } catch (error) {
-    try { transaction.abort(); } catch {}
-    try { await transaction.done; } catch {}
-    throw error;
-  }
-}
-
 export async function loadSaveSession() {
   const database = await db();
   // Read the active pointer, load its payload and persist any migration under

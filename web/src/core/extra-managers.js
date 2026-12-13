@@ -5,6 +5,7 @@ import {
   listSaveSlots, createSaveSlot, renameSaveSlot, setActiveSaveSlot,
   duplicateSaveSlot, deleteSaveSlot, deleteAllSaveSlots, exportSaveSlot, importSaveSlot,
   listSaveBackups, restoreSaveBackup, exportSaveBackup, importSaveBackup, deleteSaveBackup,
+  isValidSavePayload, hasValidSaveChecksum,
   getActiveSaveSlotId, db, resetDatabase,
   getMusicTracks, saveMusicTrack, deleteMusicTrack, getMusicPlaylists, saveMusicPlaylist, deleteMusicPlaylist
 } from './database.js';
@@ -250,7 +251,11 @@ async function renderSaveSlots() {
     const backupRows = backups.map(backup => {
       const created = Number.isFinite(Number(backup.createdAt)) ? new Date(Number(backup.createdAt)).toLocaleString() : t('Unknown date');
       const points = Number.isFinite(Number(backup.save?.points)) ? Number(backup.save.points).toLocaleString() : '0';
-      return `<div class="save-backup-row"><span><b>${safeText(t('Backup'))} · ${safeText(t(backup.reason || 'Recovery'))}</b><small>${safeText(created)} · ${safeText(points)} TP</small></span><div class="save-backup-actions"><button type="button" data-backup-restore="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}">${t('RESTORE')}</button><button type="button" data-backup-export="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}">${t('EXPORT')}</button><button type="button" data-backup-delete="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}">${t('DELETE')}</button></div></div>`;
+      const hasChecksum = Object.prototype.hasOwnProperty.call(backup, 'checksum');
+      const integrity = !isValidSavePayload(backup.save) || (hasChecksum && !hasValidSaveChecksum(backup.save, backup.checksum))
+        ? 'DAMAGED' : hasChecksum ? 'VERIFIED' : 'LEGACY';
+      const recoverable = integrity !== 'DAMAGED';
+      return `<div class="save-backup-row"><span><b>${safeText(t('Backup'))} · ${safeText(t(backup.reason || 'Recovery'))}</b><small>${safeText(created)} · ${safeText(points)} TP</small><small class="save-backup-integrity" data-integrity="${integrity.toLowerCase()}">${t(integrity)}</small></span><div class="save-backup-actions"><button type="button" data-backup-restore="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}" ${recoverable?'':'disabled'}>${t('RESTORE')}</button><button type="button" data-backup-export="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}" ${recoverable?'':'disabled'}>${t('EXPORT')}</button><button type="button" data-backup-delete="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}">${t('DELETE')}</button></div></div>`;
     }).join('') || `<p class="save-backup-empty">${t('No backups found for this slot.')}</p>`;
     return `<article class="save-slot-card ${slot.id===active?'is-active':''}"><div class="save-slot-heading"><div><b>${safeText(slot.name)}</b><small>${slot.id===active?'ACTIVE SLOT':'LOCAL SAVE SLOT'} · ${slot.lastPlayed ? 'Last played '+new Date(slot.lastPlayed).toLocaleString() : 'Not played yet'}</small></div></div><div class="save-slot-actions"><button data-slot-switch="${safeText(slot.id)}" ${slot.id===active?'disabled':''}>SWITCH</button><button data-slot-rename="${safeText(slot.id)}">RENAME</button><button data-slot-duplicate="${safeText(slot.id)}">DUPLICATE</button><button data-slot-export="${safeText(slot.id)}">EXPORT FILE</button><button data-slot-import="${safeText(slot.id)}">IMPORT FILE</button><button data-slot-export-text="${safeText(slot.id)}">EXPORT TEXT</button><button data-slot-import-text="${safeText(slot.id)}">IMPORT TEXT</button><button data-slot-backups="${safeText(slot.id)}" aria-expanded="false">${t('BACKUPS')} · ${backups.length}</button><button data-slot-backup-import="${safeText(slot.id)}">${t('IMPORT BACKUP')}</button><button data-slot-delete="${safeText(slot.id)}" ${slot.id===active||slots.length===1?'disabled':''}>DELETE</button></div><div class="save-backup-list hidden" data-slot-backups-panel="${safeText(slot.id)}" role="region" aria-label="${safeText(slot.name)} backups">${backupRows}</div></article>`;
   }).join('');

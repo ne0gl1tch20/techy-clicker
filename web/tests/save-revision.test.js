@@ -81,7 +81,7 @@ test('loadSaveSession captures the active pointer and save under one transaction
   assert.ok(load.includes("database.transaction(['slots', 'appMeta', 'state'], 'readwrite')"));
   assert.ok(load.includes("metadata.get('activeSlotId')"));
   assert.ok(load.includes('resolveActiveSaveSlotId(storedActiveSlotId, slotIds)'));
-  assert.ok(load.includes('return { save: merged, slotId: activeSlotId }'));
+  assert.ok(load.includes('return { save: merged, slotId: activeSlotId, unsupportedSlotId }'));
 });
 
 test('loadSave remains a backwards-compatible save-only wrapper', () => {

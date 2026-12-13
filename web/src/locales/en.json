@@ -757,5 +757,14 @@
   "Sort data tiles using the active rule.": "Sort data tiles using the active rule.",
   "Classify each tile correctly. Accuracy matters more than speed.": "Classify each tile correctly. Accuracy matters more than speed.",
   "Collect every energy core and reach the exit.": "Collect every energy core and reach the exit.",
-  "Plan a route. You have a limited number of moves.": "Plan a route. You have a limited number of moves."
+  "Plan a route. You have a limited number of moves.": "Plan a route. You have a limited number of moves.",
+  "MEDALS": "MEDALS",
+  "NEXT STAGE": "NEXT STAGE",
+  "STAGE CLEARED": "STAGE CLEARED",
+  "TRY AGAIN": "TRY AGAIN",
+  "NO MEDAL": "NO MEDAL",
+  "REPLAY STAGE": "REPLAY STAGE",
+  "GOLD MEDAL": "GOLD MEDAL",
+  "SILVER MEDAL": "SILVER MEDAL",
+  "BRONZE MEDAL": "BRONZE MEDAL"
 }

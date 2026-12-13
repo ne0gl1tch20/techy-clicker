@@ -757,5 +757,14 @@
   "Sort data tiles using the active rule.": "Trie les tuiles de données selon la règle active.",
   "Classify each tile correctly. Accuracy matters more than speed.": "Classe correctement chaque tuile. La précision compte plus que la vitesse.",
   "Collect every energy core and reach the exit.": "Récupère tous les noyaux d'énergie et atteins la sortie.",
-  "Plan a route. You have a limited number of moves.": "Planifie ton trajet. Le nombre de déplacements est limité."
+  "Plan a route. You have a limited number of moves.": "Planifie ton trajet. Le nombre de déplacements est limité.",
+  "MEDALS": "Médailles",
+  "NEXT STAGE": "Niveau suivant",
+  "STAGE CLEARED": "Niveau terminé",
+  "TRY AGAIN": "Réessayer",
+  "NO MEDAL": "Aucune médaille",
+  "REPLAY STAGE": "Rejouer le niveau",
+  "GOLD MEDAL": "Médaille d’or",
+  "SILVER MEDAL": "Médaille d’argent",
+  "BRONZE MEDAL": "Médaille de bronze"
 }

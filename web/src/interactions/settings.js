@@ -2,7 +2,7 @@
 export function setupSettingsInteractions({
   $, document, settings, getLanguages, t, setLanguage, saveSettings,
   setupProfileEditor, deleteDownloadedResources, setTapPulse,
-  getCoreVisual, getPixi, renderLive, drawStage
+  getCoreVisual, getPixi, renderLive, drawStage, playSoundTest
 }) {
   setupProfileEditor();
     const languageSelect = $('#language-select');
@@ -16,6 +16,16 @@ export function setupSettingsInteractions({
         await saveSettings(settings);
       });
     }
+    const soundTestValue = $('#sound-test-value');
+    const updateSoundTestValue = value => {
+      const normalized = ((Number(value) % 256) + 256) % 256;
+      if (soundTestValue) soundTestValue.textContent = normalized.toString(16).toUpperCase().padStart(2, '0');
+      return normalized;
+    };
+    let soundTestCode = 0;
+    $('#sound-test-prev')?.addEventListener('click', () => { soundTestCode = updateSoundTestValue(soundTestCode - 1); });
+    $('#sound-test-next')?.addEventListener('click', () => { soundTestCode = updateSoundTestValue(soundTestCode + 1); });
+    $('#sound-test-play')?.addEventListener('click', () => playSoundTest?.(soundTestCode));
     $('#delete-game-resources')?.addEventListener('click', deleteDownloadedResources);
     document.documentElement.classList.toggle('amoled-mode', !!settings.amoled);
     for(const [key,id] of [['reducedMotion','reduced-motion'],['particles','particles'],['haptics','haptics'],['compact','compact'],['amoled','amoled']]){

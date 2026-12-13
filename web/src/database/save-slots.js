@@ -9,10 +9,11 @@ const SAVE_EXPORT_SCHEMA_VERSION = 2;
 const MAX_SAVE_IMPORT_BYTES = 10 * 1024 * 1024;
 
 function validateImportText(json, label) {
-  if (typeof json !== 'string' || !json.trim()) throw new Error(`Choose a ${label} file with content.`);
+  if (typeof json !== 'string') throw new Error(`Choose a ${label} file with content.`);
   if (json.length > MAX_SAVE_IMPORT_BYTES || new TextEncoder().encode(json).byteLength > MAX_SAVE_IMPORT_BYTES) {
     throw new Error(`This ${label} exceeds the 10 MB import limit.`);
   }
+  if (!json.trim()) throw new Error(`Choose a ${label} file with content.`);
 }
 
 function validateSlotId(id) {

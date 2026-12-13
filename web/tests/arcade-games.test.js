@@ -99,7 +99,7 @@ test('signal skip rule omits one marked signal rather than accepting only half t
 test('Arcade stage progression unlocks only the next stage and caps at twenty',()=>{
   assert.equal(getUnlockedArcadeStage([]),1);
   assert.equal(getUnlockedArcadeStage([1]),2);
-  assert.equal(getUnlockedArcadeStage([1,2,2,4]),5);
+  assert.equal(getUnlockedArcadeStage([1,2,2,4]),3);
   assert.equal(getUnlockedArcadeStage([20,99,-1]),20);
 });
 

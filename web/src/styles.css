@@ -941,3 +941,39 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 @media (prefers-reduced-motion: no-preference) {
   html { font-optical-sizing: auto; }
 }
+
+
+/* Three.js wish cinematics: restrained starfield, close camera and layered card depth. */
+.wish-cinematic .wish-reveal-modal{width:min(100%,620px);min-height:min(88dvh,760px);grid-template-rows:auto auto auto minmax(330px,1fr) auto;padding:clamp(15px,4vw,24px);background:radial-gradient(ellipse at 50% 0%,#29375a 0%,#151d32 44%,#090f1c 100%);border-color:rgba(174,196,255,.48);box-shadow:0 35px 120px #000e,0 0 80px #5068a52b}
+.wish-cinematic .wish-reveal-stage{position:relative;min-height:330px;overflow:hidden;perspective:1100px}
+.wish-three-scene{position:absolute;inset:0;overflow:hidden;border-radius:20px;background:radial-gradient(ellipse at 50% 85%,#51659a55,transparent 55%),linear-gradient(180deg,#101b37,#172541 68%,#1b2c46)}
+.wish-three-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wish-scene-rings{position:absolute;left:50%;top:48%;width:180px;height:180px;border:1px solid #a8c6ff66;border-radius:50%;transform:translate(-50%,-50%) rotateX(68deg);box-shadow:0 0 35px #8ab9ff33,inset 0 0 35px #8ab9ff22;animation:wish-ring-turn 12s linear infinite}
+.wish-scene-rings:before,.wish-scene-rings:after{content:"";position:absolute;inset:15px;border:1px solid #a8c6ff55;border-radius:50%;transform:rotate(55deg) scaleY(.45)}
+.wish-scene-rings:after{inset:-18px;transform:rotate(-35deg) scaleY(.4)}
+.wish-scene-crystal{position:absolute;left:50%;top:48%;display:grid;place-items:center;width:76px;height:76px;border:1px solid #dce8ffcc;border-radius:22px;background:linear-gradient(145deg,#f7e5b5,#7899d7 55%,#273b70);color:#fff;font-size:42px;text-shadow:0 0 24px #fff;box-shadow:0 0 30px #b8d1ff,0 0 90px #6d8bd9;transform:translate(-50%,-50%) rotate(45deg);animation:wish-crystal-float 2.4s ease-in-out infinite alternate}
+.wish-scene-crystal:after{content:"";position:absolute;inset:8px;border:1px solid #fff9;border-radius:14px}
+.wish-scene-horizon{position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(transparent,#0b1328b8);pointer-events:none}
+.wish-cinematic .wish-reveal-stage>p{position:relative;z-index:1;margin-top:auto;text-shadow:0 2px 12px #000}
+.wish-cinematic .wish-reveal-controls,.wish-cinematic .wish-reveal-progress{position:relative;z-index:2}
+.wish-card-3d{--tilt-x:0deg;--tilt-y:0deg;position:relative;isolation:isolate;overflow:hidden;transform-style:preserve-3d;transform:rotateX(var(--tilt-x)) rotateY(var(--tilt-y));transition:transform .18s ease,box-shadow .3s ease;width:min(86vw,340px);min-height:310px;padding:28px 22px;border-radius:25px;border:1px solid #a8bfff88;background:radial-gradient(ellipse at 50% 12%,#a7c5ff55,transparent 45%),linear-gradient(145deg,#29395f,#121c36 72%);box-shadow:0 25px 70px #0009,0 0 35px #819edb33;backface-visibility:hidden}
+.wish-card-3d:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 25%,#ffffff25 45%,transparent 62%);transform:translateX(-120%);animation:wish-card-shine 2.8s ease-in-out infinite}
+.wish-card-3d:after{content:"";position:absolute;inset:7px;border:1px solid #ffffff22;border-radius:19px;pointer-events:none}
+.wish-card-3d>*{position:relative;z-index:1;transform:translateZ(28px)}
+.wish-card-3d .wish-reveal-portrait{font-size:clamp(90px,22vw,126px);filter:drop-shadow(0 12px 20px #0008)}
+.wish-card-orbit{position:absolute!important;z-index:0!important;left:50%;top:50%;width:220px;height:220px;border:1px solid #d5e3ff44;border-radius:50%;transform:translate(-50%,-50%) translateZ(8px) rotateX(68deg)!important;pointer-events:none}
+.wish-card-orbit-front{width:250px;height:250px;transform:translate(-50%,-50%) translateZ(16px) rotateY(68deg) rotateX(18deg)!important}
+.wish-card-index{position:absolute!important;right:17px;bottom:14px;font:8px 'SFMono-Regular',Consolas,monospace;letter-spacing:1.3px;color:#b7c8ef}
+.wish-card-3d.rarity-5{border-color:#f3d58d;background:radial-gradient(ellipse at 50% 12%,#f3d58d66,transparent 48%),linear-gradient(145deg,#59452b,#211d2d 72%);box-shadow:0 25px 70px #0009,0 0 55px #e7c47755}
+.wish-card-3d.rarity-4{border-color:#d2b3ff;background:radial-gradient(ellipse at 50% 12%,#c4a1ff66,transparent 48%),linear-gradient(145deg,#44345f,#1c1b36 72%)}
+.wish-card-3d .wish-reveal-stars{font-size:15px}
+.wish-summary-3d{transform-style:preserve-3d;animation:wish-summary-arrive .55s cubic-bezier(.16,.8,.25,1) both;animation-delay:calc(var(--card-order)*45ms);box-shadow:0 10px 24px #0005,inset 0 1px #ffffff22}
+.wish-summary-3d .wish-summary-portrait{filter:drop-shadow(0 5px 8px #0008)}
+.wish-summary-3d.rarity-5{border-color:#d7b56e;background:linear-gradient(145deg,#574329,#332a25)}
+.wish-summary-3d.rarity-4{border-color:#a58ad5;background:linear-gradient(145deg,#49355e,#2b263d)}
+@keyframes wish-ring-turn{to{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(360deg)}}
+@keyframes wish-crystal-float{to{transform:translate(-50%,-58%) rotate(135deg) scale(1.12)}}
+@keyframes wish-card-shine{45%,100%{transform:translateX(120%)}}
+@keyframes wish-summary-arrive{from{opacity:0;transform:translateY(18px) rotateX(22deg) scale(.88)}to{opacity:1;transform:translateY(0) rotateX(0) scale(1)}}
+@media(max-width:420px){.wish-cinematic .wish-reveal-modal{min-height:min(90dvh,740px)}.wish-cinematic .wish-reveal-stage{min-height:300px}.wish-card-3d{min-height:280px}}
+@media(prefers-reduced-motion:reduce){.wish-scene-rings,.wish-scene-crystal,.wish-card-3d:before,.wish-summary-3d{animation:none!important;transition:none!important}}

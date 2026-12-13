@@ -800,5 +800,10 @@
   "Browse the hexadecimal sound bank. Codes 00–09 replay built-in effects; 0A–FF generate tones with the Web Audio API.": "Browse the hexadecimal sound bank. Codes 00–09 replay built-in effects; 0A–FF generate tones with the Web Audio API.",
   "Previous sound": "Previous sound",
   "Next sound": "Next sound",
-  "Play selected sound": "Play selected sound"
+  "Play selected sound": "Play selected sound",
+  "FILES": "FILES",
+  "Connect a folder in Android Files or Total Commander, then export your save slots and profile picture into it for backup or manual file access.": "Connect a folder in Android Files or Total Commander, then export your save slots and profile picture into it for backup or manual file access.",
+  "OPEN FILES": "OPEN FILES",
+  "EXPORT SAVES + PICTURES": "EXPORT SAVES + PICTURES",
+  "Choose a folder before exporting.": "Choose a folder before exporting."
 }

@@ -4,7 +4,8 @@ export function createGameRenderer({
   renderSaveRank, renderGenerators, renderGemShop, renderCoreUpgrades, renderTeam,
   renderStatsDashboard, renderProductionBreakdown, getTeamBonuses,
   gemShopItems, coreUpgrades, coreUpgradeCost, dailyInfo, renderAchievements,
-  syncContextualNotifications, renderAttentionIndicators
+  syncContextualNotifications, renderAttentionIndicators, getPrestigeSaveRankExp,
+  generatorCost, gemShopCost, document
 }) {
 function render() {
   const state = getState();
@@ -37,11 +38,11 @@ function renderLive() {
   animateChangedText($('#taps'), format(state.totalClicks));
   renderSaveRank();
   document.querySelectorAll('[data-buy]').forEach(button => { const i=Number(button.dataset.buy); button.disabled=state.points<generatorCost(i,state.generatorCounts[i]||0,state); });
-  document.querySelectorAll('[data-gem-buy]').forEach(button=>{const item=GEM_SHOP_ITEMS.find(x=>x.id===button.dataset.gemBuy);const level=Number(state.gemUpgrades?.[item?.effect])||0;button.disabled=!item||level>=item.maxLevel||(state.gems||0)<gemShopCost(item,level);});
+  document.querySelectorAll('[data-gem-buy]').forEach(button=>{const item=gemShopItems.find(x=>x.id===button.dataset.gemBuy);const level=Number(state.gemUpgrades?.[item?.effect])||0;button.disabled=!item||level>=item.maxLevel||(state.gems||0)<gemShopCost(item,level);});
   const tap=$('#buy-tap'); if(tap) tap.disabled=state.points<state.upgradeCost;
   const prestigeButton=$('#prestige'); if(prestigeButton) prestigeButton.disabled=state.points<state.prestigeCost;
   document.querySelectorAll('[data-core]').forEach(button => {
-    const item=CORE_UPGRADES.find(x=>x.id===button.dataset.core);
+    const item=coreUpgrades.find(x=>x.id===button.dataset.core);
     const key=item.effect==='tap'?'permanentClickLevel':item.effect==='income'?'permanentIncomeLevel':'permanentDiscountLevel';
     button.disabled=(state[key]||0)>=item.maxLevel||state.cores<coreUpgradeCost(item,state[key]||0);
   });

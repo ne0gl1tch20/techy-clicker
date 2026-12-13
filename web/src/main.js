@@ -12,6 +12,7 @@ import { createNavigationController } from './navigation/controller.js';
 import { bindGameplayInteractions } from './interactions/gameplay.js';
 import { setupSettingsInteractions } from './interactions/settings.js';
 import { setupNotificationPreferencesInteractions } from './interactions/notification-settings.js';
+import { bindShellInteractions } from './interactions/shell.js';
 import { createProfileInteractions } from './interactions/profile.js';
 import { createShopRenderers } from './ui/shop-renderers.js';
 import { renderPersonPortrait } from './ui/team-portraits.js';
@@ -1322,39 +1323,12 @@ async function boot() {
   } else {
     renderDailyPopup();
   }
-  $('#daily-reward-claim')?.addEventListener('click', event => claimDailyReward(event.currentTarget));
-  $('#daily-reward-later')?.addEventListener('click', () => {
-    const modal = $('#daily-reward-modal');
-    modal?.classList.add('hidden');
-    modal?.setAttribute('aria-hidden', 'true');
+  bindShellInteractions({
+    $, document, window, setPage, refreshAboutVersions, renderProfileEditor,
+    saveEventConfig, applySeasonalExperience, renderEventsPage, checkApkUpdate,
+    closeResourceUpdateDialog, checkBundleUpdate, renderSaveEditor, applySaveEditor,
+    runDevCommand, devLogs, renderDeveloperLogs, claimDailyReward
   });
-  document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => setPage(button.dataset.page)));
-  document.querySelectorAll('[data-nav]').forEach(button => button.addEventListener('click', () => setPage(button.dataset.nav)));
-  $('#open-settings')?.addEventListener('click', () => setPage('settings'));
-  $('#open-about')?.addEventListener('click', async () => { setPage('about'); await refreshAboutVersions(); });
-  $('#open-licenses')?.addEventListener('click', () => setPage('licenses'));
-  $('#open-profile')?.addEventListener('click', () => { renderProfileEditor(); setPage('profile'); });
-  $('#events-enabled')?.addEventListener('change', event => { saveEventConfig({ enabled: event.target.checked }); applySeasonalExperience(); renderEventsPage(); });
-  $('#seasonal-event-select')?.addEventListener('change', event => { saveEventConfig({ seasonalEvent: event.target.value }); applySeasonalExperience(); renderEventsPage(); });
-  $('#seasonal-effects-enabled')?.addEventListener('change', event => { saveEventConfig({ effectsEnabled: event.target.checked }); applySeasonalExperience(); });
-  $('#check-apk-update')?.addEventListener('click', checkApkUpdate);
-  $('#resource-update-close')?.addEventListener('click', closeResourceUpdateDialog);
-  $('#apk-download')?.addEventListener('click', event => { event.preventDefault(); window.open(event.currentTarget.href, '_system'); });
-  $('#check-resource-update')?.addEventListener('click', async () => {
-    const output = $('#resource-update-status'), button = $('#check-resource-update');
-    if (!button || button.disabled) return;
-    button.disabled = true; button.classList.add('is-checking'); button.textContent = 'CHECKING…';
-    try { await checkBundleUpdate(true, message => { output.textContent = message; }); await refreshAboutVersions(); }
-    finally { button.disabled = false; button.classList.remove('is-checking'); button.textContent = 'CHECK FOR RESOURCE UPDATES'; }
-  });
-  $('#open-developer')?.addEventListener('click', () => setPage('developer'));
-  $('#dev-save-refresh')?.addEventListener('click', () => renderSaveEditor());
-  $('#dev-save-apply')?.addEventListener('click', applySaveEditor);
-  $('#dev-command-run')?.addEventListener('click', () => { runDevCommand($('#dev-command-input')?.value || ''); });
-  $('#dev-command-input')?.addEventListener('keydown', event => {
-    if (event.key === 'Enter') { event.preventDefault(); runDevCommand(event.currentTarget.value); }
-  });
-  $('#clear-dev-logs')?.addEventListener('click', () => { devLogs.length = 0; renderDeveloperLogs(); });
 
   const tapButton = $('#tap-button');
   if (tapButton) {

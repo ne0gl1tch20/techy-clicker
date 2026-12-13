@@ -1205,3 +1205,31 @@ test('saveGame refuses to overwrite a future-version slot from an older open tab
   await assert.rejects(() => saveState.saveGame(baseSave({ points: 1, saveRevision: 0 }), 'slot-1'), /updated by a newer or unsupported version/);
   assert.deepEqual(await getSlot(), future);
 });
+
+
+test('importSaveSlot refuses to replace a future-version target slot', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 1234 });
+  await database.put('slots', future, 'slot-1');
+  await assert.rejects(() => slots.importSaveSlot('slot-1', JSON.stringify(baseSave({ points: 10 }))), /newer or unsupported save/);
+  assert.deepEqual(await getSlot(), future);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('restoreSaveBackup refuses to overwrite a future-version current slot', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 1234 });
+  await database.put('slots', future, 'slot-1');
+  const backupId = await addBackup('slot-1', baseSave({ points: 10 }), 10);
+  await assert.rejects(() => slots.restoreSaveBackup('slot-1', backupId), /newer or unsupported save/);
+  assert.deepEqual(await getSlot(), future);
+});
+
+test('resetDatabase refuses to downgrade a future-version save', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 1234 });
+  await database.put('slots', future, 'slot-1');
+  await assert.rejects(() => saveState.resetDatabase(), /newer or unsupported version/);
+  assert.deepEqual(await getSlot(), future);
+  assert.equal(await database.count('backups'), 0);
+});

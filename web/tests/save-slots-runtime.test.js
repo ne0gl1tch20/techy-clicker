@@ -2661,3 +2661,24 @@ test('backup restore accepts a canonical numeric string and preserves slot metad
   assert.equal((await getSlot()).points, 456);
   assert.equal((await database.get('slots', 'slot-1')).slotName, 'Slot 1');
 });
+
+
+test('backup IDs require canonical decimal strings without alternate number syntax', async () => {
+  await fresh();
+  for (const id of ['01', '001', '1.0', '1e0', '+1', '0x1', ' 1 ']) {
+    await assert.rejects(() => slots.exportSaveBackup('slot-1', id), /valid backup ID/);
+  }
+});
+
+test('backup IDs preserve canonical numeric strings from database controls', async () => {
+  await fresh();
+  const backupId = await addBackup('slot-1', baseSave({ points: 88 }), 10);
+  assert.equal(JSON.parse(await slots.exportSaveBackup('slot-1', String(backupId))).backup.save.points, 88);
+});
+
+test('backup ID validation rejects decimal strings that round to safe integers', async () => {
+  await fresh();
+  for (const id of ['1.000000', '2.5', '3.0001']) {
+    await assert.rejects(() => slots.exportSaveBackup('slot-1', id), /valid backup ID/);
+  });
+});

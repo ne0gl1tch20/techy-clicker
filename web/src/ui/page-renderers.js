@@ -1,5 +1,5 @@
 // Page-level renderers. Game state and domain logic remain owned by the controller.
-export function createPageRenderers({ $, getState, format, t, achievements, getAchievementProgress, normalizeCollection, characters, fiveStarPity, fourStarPity }) {
+export function createPageRenderers({ $, getState, format, formatRate, t, achievements, getAchievementProgress, normalizeCollection, characters, fiveStarPity, fourStarPity }) {
   const renderAchievements = () => {
     const state = getState();
     const states = state.achievementStates || {};

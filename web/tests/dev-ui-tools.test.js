@@ -30,7 +30,8 @@ test('developer Files section exports saves and profile pictures into public And
   assert.match(main, /exportDevFiles/);
   assert.match(main, /listSaveSlots\(\{ createDefault: false \}\)/);
   assert.match(main, /getLauncherProfilePicture\(\)/);
-  assert.match(main, /SharedAudio\.writeUserFile/);
+  assert.match(main, /SharedAudio\.writeSharedFile/);
+  assert.match(main, /Downloads\/Techy Clicker/);
 });
 
 test('minigame list does not render a redundant stage button when only stage one is unlocked', () => {

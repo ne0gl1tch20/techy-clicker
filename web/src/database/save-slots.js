@@ -181,6 +181,11 @@ export async function deleteSaveSlot(id) {
   const backups = transaction.objectStore('backups');
   const keys = await slots.getAllKeys();
   const active = await metadata.get('activeSlotId') || 'slot-1';
+  if (!keys.includes(id)) {
+    transaction.abort();
+    try { await transaction.done; } catch {}
+    throw new Error('Save slot not found.');
+  }
   if (keys.length <= 1) {
     transaction.abort();
     try { await transaction.done; } catch {}
@@ -190,11 +195,6 @@ export async function deleteSaveSlot(id) {
     transaction.abort();
     try { await transaction.done; } catch {}
     throw new Error('Switch to another slot before deleting this one.');
-  }
-  if (!keys.includes(id)) {
-    transaction.abort();
-    try { await transaction.done; } catch {}
-    throw new Error('Save slot not found.');
   }
   // Remove this slot's recovery history in the same transaction as the slot.
   // If cleanup fails or the transaction is interrupted, neither deletion commits.

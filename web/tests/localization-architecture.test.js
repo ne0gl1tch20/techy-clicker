@@ -73,6 +73,23 @@ test('new Arcade descriptions and hints are translated in every supported locale
   }
 });
 
+test('starter character pack and selection rewards are translated in every supported locale', async () => {
+  const starterKeys = [
+    'STARTER CHARACTER PACK',
+    'Starter character added to your team',
+    'Collect through Wishes or the Starter Character Pack.',
+    'Starter selection claimed',
+    'Choose an active character in Wishes'
+  ];
+  for (const file of localeFiles.filter(file => file !== 'en.json')) {
+    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
+    for (const key of starterKeys) {
+      assert.ok(locale[key] && normalize(locale[key]) !== normalize(english[key]),
+        file + ': starter character string is missing a real translation: ' + key);
+    }
+  }
+});
+
 test('translation placeholders match the English source exactly', async () => {
   const keys = Object.keys(english).filter(key => !meta.has(key));
   for (const file of localeFiles) {

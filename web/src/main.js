@@ -270,12 +270,12 @@ function renderEventsPage() { return eventRenderer.renderEventsPage(); }
 function renderProfileEditor() { return profileInteractions.renderProfileEditor(); }
 function setupProfileEditor() { return profileInteractions.setupProfileEditor(); }
 const resourceCleanup = createResourceCleanup({ $, Capacitor, BundleUpdater, window, toast });
-const deleteDownloadedResources = () => resourceCleanup.deleteDownloadedResources();
+const setupResourceStorage = () => resourceCleanup.setupResourceStorage();
 
 function setupSettings() {
   setupSettingsInteractions({
     $, document, settings, getLanguages, t, setLanguage, saveSettings,
-    setupProfileEditor, deleteDownloadedResources,
+    setupProfileEditor, setupResourceStorage,
     setTapPulse: value => { tapPulse = value; },
     getCoreVisual: () => coreVisual, getPixi: () => pixi,
     renderLive, drawStage, playSoundTest

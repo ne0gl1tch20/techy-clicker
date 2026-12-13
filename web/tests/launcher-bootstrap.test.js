@@ -194,12 +194,15 @@ test('developer Files section connects shared storage and exports save slots and
   assert.match(html, /id="dev-files-open"/);
   assert.match(html, /id="dev-files-export"/);
   assert.match(main, /SharedAudio\.openStorageFolderPicker\(\)/);
-  assert.match(main, /SharedAudio\.getUserFilesFolder\(\)/);
-  assert.match(main, /SharedAudio\.writeUserFile/);
+  assert.match(main, /SharedAudio\.writeSharedFile/);
   assert.match(native, /Intent\.ACTION_OPEN_DOCUMENT_TREE/);
   assert.match(native, /takePersistableUriPermission/);
   assert.match(native, /getUserFilesFolder\(PluginCall call\)/);
   assert.match(native, /writeUserFile\(PluginCall call\)/);
+  assert.match(native, /RELATIVE_PATH/);
+  assert.match(native, /writeSharedFile\(PluginCall call\)/);
+  assert.match(native, /MediaStore\.Downloads\.EXTERNAL_CONTENT_URI/);
+  assert.match(native, /RELATIVE_PATH/);
   assert.match(native, /DocumentsContract\.createDocument/);
 });
 

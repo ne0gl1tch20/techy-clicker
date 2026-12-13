@@ -25,12 +25,13 @@ test('first-launch UI preview opens as an isolated scrollable popup', () => {
   assert.doesNotMatch(uiLab, /updateLauncherProfile|createSaveSlot|setActiveSaveSlot/);
 });
 
-test('developer Files section exports saves and profile pictures through the Android document provider', () => {
+test('developer Files section exports saves and profile pictures into public Android shared storage', () => {
   assert.match(main, /chooseDevFilesFolder/);
   assert.match(main, /exportDevFiles/);
   assert.match(main, /listSaveSlots\(\{ createDefault: false \}\)/);
   assert.match(main, /getLauncherProfilePicture\(\)/);
-  assert.match(main, /SharedAudio\.writeUserFile/);
+  assert.match(main, /SharedAudio\.writeSharedFile/);
+  assert.match(main, /Downloads\/Techy Clicker/);
 });
 
 test('minigame list does not render a redundant stage button when only stage one is unlocked', () => {

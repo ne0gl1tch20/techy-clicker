@@ -9,3 +9,4 @@ export const BUILD_INFO = {
   pixi: '8.14.3',
   capacitor: '7.4.3',
   database: 5
+};

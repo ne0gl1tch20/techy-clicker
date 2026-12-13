@@ -1404,3 +1404,133 @@ test('failed future-version reset leaves the legacy state untouched', async () =
   await assert.rejects(() => saveState.resetDatabase());
   assert.deepEqual(await database.get('state', 'current'), legacy);
 });
+
+
+test('save revision normalization accepts only nonnegative safe integers', async () => {
+  const { normalizeSaveRevision } = await import('../src/database/save-normalization.js');
+  assert.equal(normalizeSaveRevision(0), 0);
+  assert.equal(normalizeSaveRevision(7), 7);
+  assert.equal(normalizeSaveRevision(Number.MAX_SAFE_INTEGER), Number.MAX_SAFE_INTEGER);
+  for (const value of [-1, 1.5, Infinity, NaN, Number.MAX_SAFE_INTEGER + 1, 'not-a-number']) {
+    assert.equal(normalizeSaveRevision(value), 0);
+  }
+});
+
+test('nextSaveRevision increments safely up to the integer boundary', async () => {
+  const { nextSaveRevision } = await import('../src/database/save-normalization.js');
+  assert.equal(nextSaveRevision(0), 1);
+  assert.equal(nextSaveRevision(7), 8);
+  assert.equal(nextSaveRevision(Number.MAX_SAFE_INTEGER - 1), Number.MAX_SAFE_INTEGER);
+});
+
+test('nextSaveRevision refuses to overflow the safe integer boundary', async () => {
+  const { nextSaveRevision } = await import('../src/database/save-normalization.js');
+  assert.throws(() => nextSaveRevision(Number.MAX_SAFE_INTEGER), /revision limit has been reached/);
+  assert.throws(() => nextSaveRevision(Number.MAX_SAFE_INTEGER + 1), /revision limit has been reached/);
+});
+
+test('saveGame preserves the slot when its revision counter is exhausted', async () => {
+  const database = await fresh();
+  const exhausted = baseSave({ points: 777, saveRevision: Number.MAX_SAFE_INTEGER });
+  await database.put('slots', exhausted, 'slot-1');
+  await assert.rejects(() => saveState.saveGame(baseSave({ points: 999, saveRevision: Number.MAX_SAFE_INTEGER }), 'slot-1'), /revision limit has been reached/);
+  assert.deepEqual(await getSlot(), exhausted);
+});
+
+test('saveGame still commits the final representable revision', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 10, saveRevision: Number.MAX_SAFE_INTEGER - 1 }), 'slot-1');
+  const revision = await saveState.saveGame(baseSave({ points: 20, saveRevision: Number.MAX_SAFE_INTEGER - 1 }), 'slot-1');
+  assert.equal(revision, Number.MAX_SAFE_INTEGER);
+  assert.equal((await getSlot()).points, 20);
+});
+
+test('loadSaveSession refuses a required migration when the revision counter is exhausted', async () => {
+  const database = await fresh();
+  const legacy = baseSave({ version: 8, points: 123, saveRevision: Number.MAX_SAFE_INTEGER });
+  await database.put('slots', legacy, 'slot-1');
+  await assert.rejects(() => saveState.loadSaveSession(), /revision limit has been reached/);
+  assert.deepEqual(await getSlot(), legacy);
+});
+
+test('loadSaveSession refuses a repair when its revision counter cannot advance', async () => {
+  const database = await fresh();
+  const corrupt = baseSave({ points: -1, saveRevision: Number.MAX_SAFE_INTEGER });
+  await database.put('slots', corrupt, 'slot-1');
+  await assert.rejects(() => saveState.loadSaveSession(), /revision limit has been reached/);
+  assert.deepEqual(await getSlot(), corrupt);
+});
+
+test('resetDatabase preserves the save and creates no backup at revision exhaustion', async () => {
+  const database = await fresh();
+  const exhausted = baseSave({ points: 456, saveRevision: Number.MAX_SAFE_INTEGER });
+  await database.put('slots', exhausted, 'slot-1');
+  await assert.rejects(() => saveState.resetDatabase(), /revision limit has been reached/);
+  assert.deepEqual(await getSlot(), exhausted);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('importSaveSlot checks revision capacity before adding a before-import backup', async () => {
+  const database = await fresh();
+  const exhausted = baseSave({ points: 456, saveRevision: Number.MAX_SAFE_INTEGER });
+  await database.put('slots', exhausted, 'slot-1');
+  await assert.rejects(() => slots.importSaveSlot('slot-1', JSON.stringify(baseSave({ points: 999 }))), /revision limit has been reached/);
+  assert.deepEqual(await getSlot(), exhausted);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('restoreSaveBackup checks revision capacity before adding a before-restore backup', async () => {
+  const database = await fresh();
+  const exhausted = baseSave({ points: 456, saveRevision: Number.MAX_SAFE_INTEGER });
+  await database.put('slots', exhausted, 'slot-1');
+  const backupId = await addBackup('slot-1', baseSave({ points: 123 }), 10);
+  await assert.rejects(() => slots.restoreSaveBackup('slot-1', backupId), /revision limit has been reached/);
+  assert.deepEqual(await getSlot(), exhausted);
+  assert.equal(await database.count('backups'), 1);
+});
+
+test('deleteAllSaveSlots checks every prior slot revision before clearing any data', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  const exhausted = baseSave({ points: 789, saveRevision: Number.MAX_SAFE_INTEGER });
+  await database.put('slots', exhausted, 'slot-2');
+  const backupId = await addBackup('slot-1', baseSave({ points: 10 }), 10);
+  await assert.rejects(() => slots.deleteAllSaveSlots(), /revision limit has been reached/);
+  assert.ok(await database.get('slots', 'slot-1'));
+  assert.deepEqual(await database.get('slots', 'slot-2'), exhausted);
+  assert.ok(await database.get('backups', backupId));
+});
+
+test('revision exhaustion does not delete legacy state during startup migration', async () => {
+  const database = await fresh();
+  await database.delete('slots', 'slot-1');
+  const legacy = baseSave({ version: 8, points: 321, saveRevision: Number.MAX_SAFE_INTEGER });
+  await database.put('state', legacy, 'current');
+  await assert.rejects(() => saveState.loadSaveSession(), /revision limit has been reached/);
+  assert.deepEqual(await database.get('state', 'current'), legacy);
+  assert.equal(await database.get('slots', 'slot-1'), undefined);
+});
+
+test('revision exhaustion is independent per slot and does not block safe slots', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  await database.put('slots', baseSave({ points: 50, saveRevision: Number.MAX_SAFE_INTEGER }), 'slot-2');
+  const result = await saveState.saveGame(baseSave({ points: 75, saveRevision: 0 }), 'slot-1');
+  assert.equal(result, 1);
+  assert.equal((await getSlot()).points, 75);
+  assert.equal((await database.get('slots', 'slot-2')).saveRevision, Number.MAX_SAFE_INTEGER);
+});
+
+test('normalizing a save retains the highest safe revision without rounding it', async () => {
+  const { normalizeSaveData } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeSaveData(baseSave({ saveRevision: Number.MAX_SAFE_INTEGER }));
+  assert.equal(normalized.saveRevision, Number.MAX_SAFE_INTEGER);
+});
+
+test('revision exhaustion is reported before any reset event cleanup', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ saveRevision: Number.MAX_SAFE_INTEGER }), 'slot-1');
+  await database.add('events', { type: 'preserve', createdAt: 10 });
+  await assert.rejects(() => saveState.resetDatabase(), /revision limit has been reached/);
+  assert.equal(await database.count('events'), 1);
+});

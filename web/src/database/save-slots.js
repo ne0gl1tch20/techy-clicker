@@ -259,8 +259,3 @@ export async function getActiveSaveSlotId() {
   return await database.get('appMeta', 'activeSlotId') || 'slot-1';
 }
 
-export async function listSaveBackups(slotId = null) {
-  const database = await db();
-  const backups = await database.getAll('backups');
-  return backups.filter(item => !slotId || item.slotId === slotId).sort((a, b) => b.createdAt - a.createdAt);
-}

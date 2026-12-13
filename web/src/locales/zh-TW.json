@@ -769,5 +769,20 @@
   "BRONZE MEDAL": "銅牌",
   "Ten quick challenges. Play actively, chase a high score and earn Gems.": "十項快速挑戰。積極參與遊戲，衝擊高分並贏取寶石。",
   "✦ Earn Gems by playing": "✦ 透過遊戲贏取寶石",
-  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "獎勵取決於有效遊戲時間和分數。每局僅發放一次獎勵，並設有上限。"
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "獎勵取決於有效遊戲時間和分數。每局僅發放一次獎勵，並設有上限。",
+  "ARCADE · GEM REWARDS": "街機 · 寶石獎勵",
+  "MINIGAME SESSION": "小遊戲場次",
+  "STAGE": "關卡",
+  "SESSION COMPLETE": "場次完成",
+  "RUN COMPLETE": "本局完成",
+  "RUN ENDED": "本局結束",
+  "Final score: {score}": "最終得分：{score}",
+  "SCORE": "得分",
+  "TIME": "時間",
+  "BEST STREAK": "最高連擊",
+  "GEMS EARNED": "獲得的寶石",
+  "Reward added to your Gem wallet.": "獎勵已加入你的寶石錢包。",
+  "Play a little longer or score higher to earn Gems.": "再多玩一會兒或取得更高分數即可獲得寶石。",
+  "BACK TO ARCADE": "返回街機",
+  "END SESSION": "結束本局"
 }

@@ -8,6 +8,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -288,7 +289,7 @@ public class BundleUpdaterPlugin extends Plugin {
     }
 
     private static void validateBundleAssets(File root, File index) throws Exception {
-        String html = new String(java.nio.file.Files.readAllBytes(index.toPath()), StandardCharsets.UTF_8);
+        String html = readUtf8File(index);
         Matcher matcher = Pattern.compile("(?:src|href)\\s*=\\s*[\"']([^\"']+)[\"']", Pattern.CASE_INSENSITIVE).matcher(html);
         String canonicalRoot = root.getCanonicalPath() + File.separator;
         while (matcher.find()) {
@@ -302,6 +303,16 @@ public class BundleUpdaterPlugin extends Plugin {
             if (!canonicalAsset.startsWith(canonicalRoot) || !asset.isFile()) {
                 throw new IllegalStateException("Game bundle is missing a required local asset: " + reference);
             }
+        }
+    }
+
+    private static String readUtf8File(File file) throws Exception {
+        try (InputStream input = new FileInputStream(file);
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+            return output.toString("UTF-8");
         }
     }
 

@@ -1547,3 +1547,47 @@ test('revision exhaustion is reported before any reset event cleanup', async () 
   await assert.rejects(() => saveState.resetDatabase(), /revision limit has been reached/);
   assert.equal(await database.count('events'), 1);
 });
+
+
+test('setActiveSaveSlot refuses to activate a future-version slot', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Future', 'slot-future');
+  const future = baseSave({ version: 999, points: 500 });
+  await database.put('slots', future, 'slot-future');
+  await assert.rejects(() => slots.setActiveSaveSlot('slot-future'), /newer or unsupported version/);
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-1');
+  assert.deepEqual(await database.get('slots', 'slot-future'), future);
+});
+
+test('unsupported slot activation does not create or replace an active pointer', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ version: 999 }), 'slot-future');
+  const before = await database.get('appMeta', 'activeSlotId');
+  await assert.rejects(() => slots.setActiveSaveSlot('slot-future'), /Update the app before opening it/);
+  assert.equal(await database.get('appMeta', 'activeSlotId'), before);
+});
+
+test('listSaveSlots exposes compatibility status without hiding future-version slots', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Future', 'slot-future');
+  await database.put('slots', baseSave({ version: 999, points: 77 }), 'slot-future');
+  const listed = await slots.listSaveSlots({ createDefault: false });
+  assert.equal(listed.find(item => item.id === 'slot-1').supported, true);
+  assert.equal(listed.find(item => item.id === 'slot-future').supported, false);
+  assert.equal(listed.some(item => item.id === 'slot-future'), true);
+});
+
+test('createSaveBackup refuses to normalize a future-version live slot', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ version: 999, points: 77 }), 'slot-1');
+  await assert.rejects(() => slots.createSaveBackup('slot-1'), /missing or contains invalid data/);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('duplicateSaveSlot refuses to create a downgraded copy of a future-version slot', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ version: 999, points: 77 }), 'slot-1');
+  await assert.rejects(() => slots.duplicateSaveSlot('slot-1', 'Unsafe copy'), /newer or unsupported version/);
+  assert.deepEqual(await getSlot(), baseSave({ version: 999, points: 77 }));
+  assert.equal((await database.getAllKeys('slots')).length, 1);
+});

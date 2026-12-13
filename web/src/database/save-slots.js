@@ -31,6 +31,16 @@ async function getBackupsForSlot(backups, slotId) {
     : (await backups.getAll()).filter(item => item.slotId === slotId);
 }
 
+async function getAllBackupsNewestFirst(backups) {
+  if (backups.indexNames.contains('createdAt')) {
+    // The index orders by createdAt and then primary key; reversing gives a
+    // stable newest-first sequence without sorting the full collection again.
+    return (await backups.index('createdAt').getAll()).reverse();
+  }
+  return (await backups.getAll())
+    .sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
+}
+
 async function trimSlotBackups(backups, slotId, keep = MAX_BACKUPS_PER_SLOT) {
   const matching = (await getBackupsForSlot(backups, slotId))
     .sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
@@ -288,9 +298,11 @@ export async function listSaveBackups(slotId = null) {
   const database = await db();
   const tx = database.transaction('backups', 'readonly');
   const store = tx.objectStore('backups');
-  const backups = slotId ? await getBackupsForSlot(store, slotId) : await store.getAll();
+  const backups = slotId ? await getBackupsForSlot(store, slotId) : await getAllBackupsNewestFirst(store);
   await tx.done;
-  return backups.sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
+  return slotId
+    ? backups.sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id))
+    : backups;
 }
 
 export async function pruneSaveBackups({ slotId = null, keep = MAX_BACKUPS_PER_SLOT } = {}) {
@@ -300,7 +312,7 @@ export async function pruneSaveBackups({ slotId = null, keep = MAX_BACKUPS_PER_S
   const database = await db();
   const tx = database.transaction('backups', 'readwrite');
   const store = tx.objectStore('backups');
-  const all = slotId ? await getBackupsForSlot(store, slotId) : await store.getAll();
+  const all = slotId ? await getBackupsForSlot(store, slotId) : await getAllBackupsNewestFirst(store);
   const groups = new Map();
   for (const item of all) {
     const group = groups.get(item.slotId) || [];
@@ -309,7 +321,7 @@ export async function pruneSaveBackups({ slotId = null, keep = MAX_BACKUPS_PER_S
   }
   let removed = 0;
   for (const group of groups.values()) {
-    group.sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
+    if (slotId) group.sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
     for (const item of group.slice(limit)) {
       await store.delete(item.id);
       removed += 1;

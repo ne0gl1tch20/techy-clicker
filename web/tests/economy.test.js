@@ -28,7 +28,7 @@ test('prestige resets run progress and retains lifetime without auto-granting mi
   const state = fresh(); state.points = 1_000_000; state.lifetimePoints = 1_500_000;
   assert.equal(prestige(state), true); assert.equal(state.points, 0); assert.equal(state.prestige, 1);
   assert.equal(state.cores, 1); assert.equal(state.lifetimePoints, 1_500_000); assert.equal(state.achievementStates['first-prestige'].status, 'claimable'); assert.equal(state.saveRank.lifetimeExp, 50); assert.equal(state.saveRank.rank, 1);
-  assert.equal(state.prestigeMultiplier, 1.25);
+  assert.equal(state.prestigeMultiplier, 1.5);
 });
 test('Core upgrades spend Cores, improve stats and persist through prestige', () => {
   const state = fresh(); state.cores = 3;

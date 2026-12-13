@@ -757,5 +757,14 @@
   "Sort data tiles using the active rule.": "Сортируйте плитки данных по текущему правилу.",
   "Classify each tile correctly. Accuracy matters more than speed.": "Правильно классифицируйте каждую плитку. Точность важнее скорости.",
   "Collect every energy core and reach the exit.": "Соберите все энергетические ядра и доберитесь до выхода.",
-  "Plan a route. You have a limited number of moves.": "Продумайте маршрут. Количество ходов ограничено."
+  "Plan a route. You have a limited number of moves.": "Продумайте маршрут. Количество ходов ограничено.",
+  "MEDALS": "Медали",
+  "NEXT STAGE": "Следующий этап",
+  "STAGE CLEARED": "Этап пройден",
+  "TRY AGAIN": "Попробовать снова",
+  "NO MEDAL": "Без медали",
+  "REPLAY STAGE": "Повторить этап",
+  "GOLD MEDAL": "Золотая медаль",
+  "SILVER MEDAL": "Серебряная медаль",
+  "BRONZE MEDAL": "Бронзовая медаль"
 }

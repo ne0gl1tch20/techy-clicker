@@ -347,21 +347,15 @@ async function claimDailyReward() {
   const info=dailyInfo(); if(info.claimed)return;
   const nextStreak=info.gap>1?1:Math.min(7,(Number(state.dailyStreak)||0)+1);
   const reward=dailyGemReward(nextStreak);
-  const mail=addNotification(state,{
-    id:'daily-reward-'+info.today,
-    dedupeKey:'daily-reward:'+info.today,
-    type:'reward',
-    title:t('Daily Gem Reward'),
-    body:t('Claim your reward today and keep your streak alive.'),
-    priority:'high',
-    action:{page:'more'},
-    rewards:{gems:reward,saveRankExp:2}
-  },{force:true});
-  if(!mail.ok){toast('Daily reward could not be delivered. Please try again.');return;}
+  // Daily Gems are granted directly. The mailbox is reserved for separate
+  // letters and milestone rewards, so claiming this never creates duplicate mail.
+  state.gems=(Number(state.gems)||0)+reward;
   state.dailyStreak=nextStreak;
   state.lastDailyClaim=Date.now(); state.lastDailyDay=info.today;
-  render(); renderNotificationCenter(); renderAttentionIndicators(); renderDailyPopup();
-  await persist(); toast('Daily reward delivered to Mailbox · +'+format(reward)+' Gems');
+  render(); renderDailyPopup();
+  await persist();
+  animateGemsToWallet(reward);
+  toast('Daily reward claimed · +'+format(reward)+' Gems');
 }
 
 function runDevCommand(raw) {

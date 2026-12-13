@@ -946,6 +946,7 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 /* Three.js wish cinematics: restrained starfield, close camera and layered card depth. */
 .wish-cinematic .wish-reveal-modal{width:min(100%,620px);min-height:min(88dvh,760px);grid-template-rows:auto auto auto minmax(330px,1fr) auto;padding:clamp(15px,4vw,24px);background:radial-gradient(ellipse at 50% 0%,#29375a 0%,#151d32 44%,#090f1c 100%);border-color:rgba(174,196,255,.48);box-shadow:0 35px 120px #000e,0 0 80px #5068a52b}
 .wish-cinematic .wish-reveal-stage{position:relative;min-height:330px;overflow:hidden;perspective:1100px}
+.wish-three-scene:not(.wish-three-fallback) .wish-scene-rings,.wish-three-scene:not(.wish-three-fallback) .wish-scene-crystal,.wish-three-scene:not(.wish-three-fallback) .wish-scene-horizon{display:none}
 .wish-three-scene{position:absolute;inset:0;overflow:hidden;border-radius:20px;background:radial-gradient(ellipse at 50% 85%,#51659a55,transparent 55%),linear-gradient(180deg,#101b37,#172541 68%,#1b2c46)}
 .wish-three-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wish-scene-rings{position:absolute;left:50%;top:48%;width:180px;height:180px;border:1px solid #a8c6ff66;border-radius:50%;transform:translate(-50%,-50%) rotateX(68deg);box-shadow:0 0 35px #8ab9ff33,inset 0 0 35px #8ab9ff22;animation:wish-ring-turn 12s linear infinite}

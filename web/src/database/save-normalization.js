@@ -16,6 +16,22 @@ export function isValidSavePayload(save) {
     && save.generatorCounts.every(value => Number.isFinite(Number(value)) && Number(value) >= 0);
 }
 
+// Lightweight corruption checksum for recovery snapshots. This is not a
+// security signature; it detects accidental changes to stored backup payloads.
+export function checksumSaveData(save) {
+  const serialized = JSON.stringify(save);
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < serialized.length; index++) {
+    hash ^= serialized.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return 'fnv1a32:' + (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+export function hasValidSaveChecksum(save, checksum) {
+  return typeof checksum === 'string' && checksum === checksumSaveData(save);
+}
+
 /**
  * Idempotent save migration. Legacy achievement IDs were rewarded with Tech
  * Points immediately, so they are marked as legacy-claimed to prevent a second

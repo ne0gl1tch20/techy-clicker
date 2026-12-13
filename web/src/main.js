@@ -739,6 +739,9 @@ function setStartupStatus(message) {
 function hideStartupCover() { $('#startup-cover')?.classList.add('is-hidden'); }
 function showStartupFailure(error) {
   const message = error?.message || String(error || 'Unknown startup error');
+  window.__TC_STARTUP_GUARD__?.fail('Game initialization failed: ' + message);
+  const launcherStatus = $('#launcher-resource-status');
+  if (launcherStatus) launcherStatus.textContent = 'Game initialization failed. Reload to retry.';
   const cover = $('#startup-cover');
   cover?.classList.remove('is-hidden');
   cover?.classList.add('has-error');
@@ -1207,6 +1210,7 @@ async function doTap() {
   if(unlocked.length) toast(unlocked.map(id=>ACHIEVEMENTS.find(a=>a.id===id)?.name).join(' · '));
 }
 async function boot() {
+  window.__TC_STARTUP_GUARD__?.mark('Initializing first-launch profile setup');
   // First-launch HTML must become interactive before any optional WebView storage work.
   const firstLaunchConfirmed = await runFirstLaunchSetup();
   // Keep the HTML startup cover visible while the actual game state and UI load.

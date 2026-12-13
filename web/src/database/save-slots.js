@@ -26,6 +26,12 @@ function isValidSavePayload(save) {
     && save.generatorCounts.every(value => Number.isFinite(Number(value)) && Number(value) >= 0);
 }
 
+function validateBackupId(backupId) {
+  const id = Number(backupId);
+  if (!Number.isInteger(id) || id <= 0) throw new Error('A valid backup ID is required.');
+  return id;
+}
+
 async function getBackupsForSlot(backups, slotId) {
   return backups.indexNames.contains('slotId')
     ? backups.index('slotId').getAll(slotId)
@@ -274,8 +280,7 @@ export async function importSaveSlot(id, json) {
 
 export async function restoreSaveBackup(slotId, backupId) {
   validateSlotId(slotId);
-  if (!Number.isInteger(Number(backupId)) || Number(backupId) <= 0) throw new Error('A valid backup ID is required.');
-  backupId = Number(backupId);
+  backupId = validateBackupId(backupId);
   const database = await db();
   const tx = database.transaction(['slots', 'backups'], 'readwrite');
   const slots = tx.objectStore('slots');
@@ -297,6 +302,74 @@ export async function restoreSaveBackup(slotId, backupId) {
     createdAt: current?.createdAt || backup.save.createdAt || Date.now()
   }, slotId);
   await trimSlotBackups(backups, slotId);
+  await tx.done;
+}
+
+export async function exportSaveBackup(slotId, backupId) {
+  validateSlotId(slotId);
+  const id = validateBackupId(backupId);
+  const database = await db();
+  const tx = database.transaction('backups', 'readonly');
+  const backup = await tx.objectStore('backups').get(id);
+  await tx.done;
+  if (!backup || backup.slotId !== slotId || !isValidSavePayload(backup.save)) {
+    throw new Error('This backup is missing, damaged or belongs to another save slot.');
+  }
+  return JSON.stringify({
+    format: 'techy-clicker-backup',
+    schemaVersion: 1,
+    exportedAt: new Date().toISOString(),
+    backup: {
+      reason: String(backup.reason || 'recovery').slice(0, 48),
+      createdAt: Number(backup.createdAt) || Date.now(),
+      save: normalizeSaveData(backup.save)
+    }
+  }, null, 2);
+}
+
+export async function importSaveBackup(slotId, json) {
+  validateSlotId(slotId);
+  if (typeof json !== 'string' || !json.trim()) throw new Error('Choose a backup file with content.');
+  let parsed;
+  try { parsed = JSON.parse(json); }
+  catch { throw new Error('This backup file is not valid JSON.'); }
+  if (parsed?.format !== 'techy-clicker-backup') throw new Error('This file is not a Techy Clicker backup.');
+  if (!Number.isInteger(parsed.schemaVersion) || parsed.schemaVersion !== 1) {
+    throw new Error('This backup uses an unsupported format version.');
+  }
+  const source = parsed.backup;
+  if (!source || typeof source !== 'object' || Array.isArray(source) || !isValidSavePayload(source.save)) {
+    throw new Error('This file does not contain a valid save backup.');
+  }
+  const database = await db();
+  const tx = database.transaction('backups', 'readwrite');
+  const store = tx.objectStore('backups');
+  const id = await store.add({
+    slotId,
+    reason: 'imported',
+    sourceReason: String(source.reason || 'recovery').slice(0, 48),
+    sourceCreatedAt: Number(source.createdAt) || null,
+    createdAt: Date.now(),
+    save: normalizeSaveData(source.save)
+  });
+  await trimSlotBackups(store, slotId);
+  await tx.done;
+  return id;
+}
+
+export async function deleteSaveBackup(slotId, backupId) {
+  validateSlotId(slotId);
+  const id = validateBackupId(backupId);
+  const database = await db();
+  const tx = database.transaction('backups', 'readwrite');
+  const store = tx.objectStore('backups');
+  const backup = await store.get(id);
+  if (!backup || backup.slotId !== slotId) {
+    tx.abort();
+    try { await tx.done; } catch {}
+    throw new Error('This backup does not exist in the selected save slot.');
+  }
+  await store.delete(id);
   await tx.done;
 }
 

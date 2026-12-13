@@ -157,7 +157,7 @@ test('deleting a save slot removes its backup history atomically', () => {
   const remove = slots.slice(slots.indexOf('export async function deleteSaveSlot'), slots.indexOf('export async function deleteAllSaveSlots'));
   assert.ok(remove.includes("database.transaction(['slots', 'appMeta', 'backups'], 'readwrite')"));
   assert.ok(remove.includes("transaction.objectStore('backups')"));
-  assert.ok(remove.includes('await backups.getAll()'));
+  assert.ok(remove.includes('getBackupsForSlot(backups, id)'));
   assert.ok(remove.includes('if (backup.slotId === id) await backups.delete(backup.id)'));
   assert.ok(remove.indexOf('await backups.delete(backup.id)') < remove.indexOf('await slots.delete(id)'));
   assert.ok(remove.includes('await transaction.done'));
@@ -205,7 +205,7 @@ test('deleting a nonexistent slot is rejected without deleting orphan backups', 
 
 test('slot deletion removes only backups belonging to the selected slot', () => {
   const remove = slots.slice(slots.indexOf('export async function deleteSaveSlot'), slots.indexOf('export async function deleteAllSaveSlots'));
-  assert.ok(remove.includes('const slotBackups = await backups.getAll()'));
+  assert.ok(remove.includes('const slotBackups = await getBackupsForSlot(backups, id)'));
   assert.ok(remove.includes('if (backup.slotId === id) await backups.delete(backup.id)'));
 });
 

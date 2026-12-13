@@ -41,7 +41,7 @@ test('music library persists named playlists and uses Android audio focus', () =
   const music = source('src/database/music-library.js');
   const manager = source('src/core/extra-managers.js');
   const native = source('native/android/SharedAudioPlugin.java');
-  assert.match(connection, /DB_VERSION = 5/);
+  assert.match(connection, /DB_VERSION = 6/);
   assert.match(connection, /musicPlaylists/);
   assert.match(music, /getMusicPlaylists/);
   assert.match(music, /saveMusicPlaylist/);

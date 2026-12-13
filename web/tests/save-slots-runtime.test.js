@@ -742,7 +742,7 @@ test('createSaveBackup applies the per-slot backup retention limit', async () =>
 test('createSaveBackup and autosave serialize without producing a torn snapshot', async () => {
   const database = await fresh();
   await database.put('slots', baseSave({ points: 100 }), 'slot-1');
-  const [,] = await Promise.all([
+  await Promise.all([
     slots.createSaveBackup('slot-1'),
     saveState.saveGame(baseSave({ points: 200 }), 'slot-1')
   ]);

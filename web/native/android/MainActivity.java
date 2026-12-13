@@ -15,6 +15,9 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.UUID;
+import java.nio.charset.StandardCharsets;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -114,7 +117,7 @@ public class MainActivity extends BridgeActivity {
         getWindow().setStatusBarColor(Color.rgb(16, 20, 24));
         getWindow().setNavigationBarColor(Color.rgb(16, 20, 24));
         if (android.os.Build.VERSION.SDK_INT >= 29) {
-            getWindow().setNavigationBarContrastEnforced(true);
+            getWindow().setNavigationBarContrastEnforced(false);
         }
         View decor = getWindow().getDecorView();
         decor.setSystemUiVisibility(decor.getSystemUiVisibility()
@@ -123,8 +126,29 @@ public class MainActivity extends BridgeActivity {
     }
 
     private boolean isUsableBundle(String path) {
-        return path != null && !path.isEmpty() && !"public".equals(path)
-            && new File(new File(path), "index.html").isFile();
+        if (path == null || path.isEmpty() || "public".equals(path)) return false;
+        File root = new File(path);
+        File index = new File(root, "index.html");
+        if (!index.isFile()) return false;
+        try {
+            String html = new String(java.nio.file.Files.readAllBytes(index.toPath()), StandardCharsets.UTF_8);
+            Matcher matcher = Pattern.compile("(?:src|href)\\s*=\\s*[\"']([^\"']+)[\"']", Pattern.CASE_INSENSITIVE).matcher(html);
+            String canonicalRoot = root.getCanonicalPath() + File.separator;
+            while (matcher.find()) {
+                String reference = matcher.group(1).trim();
+                if (reference.isEmpty() || reference.startsWith("#") || reference.startsWith("data:")
+                    || reference.startsWith("http:") || reference.startsWith("https:") || reference.startsWith("//")) continue;
+                String localPath = reference.split("[?#]", 2)[0];
+                if (localPath.isEmpty()) continue;
+                File asset = new File(root, localPath);
+                String canonicalAsset = asset.getCanonicalPath();
+                if (!canonicalAsset.startsWith(canonicalRoot) || !asset.isFile()) return false;
+            }
+            return true;
+        } catch (Exception error) {
+            android.util.Log.w("TechyClicker", "Could not validate installed game bundle assets.", error);
+            return false;
+        }
     }
 
     private void restoreBundlePath(SharedPreferences webViewPrefs, String path) {

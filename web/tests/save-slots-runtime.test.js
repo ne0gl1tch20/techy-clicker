@@ -695,3 +695,56 @@ test('backup export adds a checksum without modifying legacy backup records', as
   assert.equal(before.checksum, undefined);
   assert.equal(after.checksum, undefined);
 });
+
+
+test('createSaveBackup creates a checksummed manual snapshot without changing live progress', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 987 }), 'slot-1');
+  const backupId = await slots.createSaveBackup('slot-1');
+  const backup = await database.get('backups', backupId);
+  const { hasValidSaveChecksum } = await import('../src/database/save-normalization.js');
+  assert.equal(backup.slotId, 'slot-1');
+  assert.equal(backup.reason, 'manual');
+  assert.equal(backup.save.points, 987);
+  assert.equal(hasValidSaveChecksum(backup.save, backup.checksum), true);
+  assert.equal((await getSlot()).points, 987);
+});
+
+test('createSaveBackup supports an explicit reason and normalizes the snapshot', async () => {
+  const database = await fresh();
+  const save = baseSave({ points: 55 });
+  save.generatorCounts[0] = 3.7;
+  await database.put('slots', save, 'slot-1');
+  const backupId = await slots.createSaveBackup('slot-1', 'before-update');
+  const backup = await database.get('backups', backupId);
+  assert.equal(backup.reason, 'before-update');
+  assert.equal(backup.save.generatorCounts[0], 3);
+});
+
+test('createSaveBackup rejects missing or invalid slots without creating a backup', async () => {
+  const database = await fresh();
+  await assert.rejects(() => slots.createSaveBackup('missing-slot'), /missing or contains invalid data/);
+  const invalid = baseSave({ points: -1 });
+  await database.put('slots', invalid, 'slot-1');
+  await assert.rejects(() => slots.createSaveBackup('slot-1'), /missing or contains invalid data/);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('createSaveBackup applies the per-slot backup retention limit', async () => {
+  await fresh();
+  for (let i = 0; i < 20; i++) await addBackup('slot-1', baseSave({ points: i }), i);
+  const backupId = await slots.createSaveBackup('slot-1');
+  const backups = await slots.listSaveBackups('slot-1');
+  assert.equal(backups.length, 20);
+  assert.equal(backups[0].id, backupId);
+});
+
+test('createSaveBackup records a consistent snapshot while a concurrent autosave is queued', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 100 }), 'slot-1');
+  const backupId = await slots.createSaveBackup('slot-1');
+  await saveState.saveGame(baseSave({ points: 200 }), 'slot-1');
+  const backup = await database.get('backups', backupId);
+  assert.equal(backup.save.points, 100);
+  assert.equal((await getSlot()).points, 200);
+});

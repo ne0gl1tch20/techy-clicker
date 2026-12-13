@@ -65,7 +65,7 @@ test('save slots use isolated IndexedDB records and preserve the legacy save', a
   const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   assert.equal(packageJson.version, '0.3.0');
   assert.match(buildInfo, /database: 5/);
-  assert.match(connection, /const DB_VERSION = 5/);
+  assert.match(connection, /const DB_VERSION = 6/);
   assert.match(connection, /createObjectStore\('slots'\)/);
   assert.match(connection, /createObjectStore\('appMeta'\)/);
   assert.match(slots, /export async function setActiveSaveSlot/);

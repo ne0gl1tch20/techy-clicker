@@ -480,8 +480,8 @@ test('HTML startup guard reports module-load failures before the game module ini
 });
 
 test('launcher releases its startup guard only after first-launch controls are wired', () => {
-  const ready = launcher.indexOf("window.__TC_STARTUP_GUARD__?.ready();");
   const showStep = launcher.indexOf("showStep(1);");
+  const ready = launcher.indexOf("window.__TC_STARTUP_GUARD__?.ready();", showStep);
   const submit = launcher.indexOf("form.addEventListener('submit'");
   assert.ok(ready > showStep);
   assert.ok(ready < submit);

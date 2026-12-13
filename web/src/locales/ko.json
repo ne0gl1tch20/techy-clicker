@@ -760,5 +760,14 @@
   "Plan a route. You have a limited number of moves.": "경로를 계획하세요. 이동 횟수가 제한되어 있습니다.",
   "Ten quick challenges. Play actively, chase a high score and earn Gems.": "빠른 도전 과제 10개. 적극적으로 플레이하고 최고 점수에 도전해 보석을 획득하세요.",
   "✦ Earn Gems by playing": "✦ 플레이하고 보석 획득",
-  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "보상은 실제 플레이 시간과 점수에 따라 결정됩니다. 한 번의 플레이에는 정해진 한도 내에서 한 번만 보상이 지급됩니다."
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "보상은 실제 플레이 시간과 점수에 따라 결정됩니다. 한 번의 플레이에는 정해진 한도 내에서 한 번만 보상이 지급됩니다.",
+  "MEDALS": "메달",
+  "NEXT STAGE": "다음 스테이지",
+  "STAGE CLEARED": "스테이지 완료",
+  "TRY AGAIN": "다시 시도",
+  "NO MEDAL": "메달 없음",
+  "REPLAY STAGE": "스테이지 다시 하기",
+  "GOLD MEDAL": "금메달",
+  "SILVER MEDAL": "은메달",
+  "BRONZE MEDAL": "동메달"
 }

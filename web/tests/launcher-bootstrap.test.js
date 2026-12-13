@@ -125,7 +125,10 @@ test('Android build packages a bootstrap-only shell that downloads the game bund
   assert.match(bootstrap, /downloadProgress/);
   assert.doesNotMatch(bootstrap, /SharedAudio|techy-clicker-launcher-v1|activeSlotId|setupComplete/);
   assert.match(bootstrapHtml, /id="estimated-size"/);
-  assert.match(bootstrapHtml, /id="status-steps"/);
+  assert.match(bootstrapHtml, /id="confirm-dialog"/);
+  assert.match(bootstrapHtml, /id="download-progress"/);
+  assert.match(bootstrapHtml, /id="progress-meta"/);
+  assert.doesNotMatch(bootstrapHtml, /status-steps|download-stats/);
   assert.doesNotMatch(bootstrapHtml, /IMPORT BACKGROUND MUSIC|music-blocked-dialog/);
   assert.doesNotMatch(bootstrap, /getPendingFiles|music-blocked-dialog|import-blocked/);
   assert.doesNotMatch(bootstrap, /from ['"]pixi\.js['"]/);
@@ -144,7 +147,7 @@ test('profile creation defers the daily reward popup until a later game launch',
 });
 
 test('failed first resource downloads remain in the launcher and expose retry', () => {
-  assert.match(bootstrap, /function showError\(error\)[\s\S]*?error-panel[\s\S]*?Download paused/);
+  assert.match(bootstrap, /function showError\(error\)[\s\S]*?download-error[\s\S]*?Download interrupted/);
   assert.match(bootstrap, /RETRY/);
   assert.match(bootstrap, /\$\('#error-retry'\)\.addEventListener\('click',\s*downloadResources\)/);
   assert.match(bootstrap, /catch\s*\(error\)\s*\{\s*showError\(error\);\s*\}/);
@@ -294,7 +297,7 @@ test('first-launch bootstrap bounds native status and the complete manifest requ
   assert.match(bootstrap, /Manifest request or JSON parsing timed out after 12 seconds/);
   assert.match(bootstrap, /await response\.json\(\)/);
   assert.match(bootstrap, /controller\.abort\(\)/);
-  assert.match(bootstrap, /button\.textContent = 'RETRY CHECK'/);
+  assert.match(bootstrap, /retryButton\.classList\.remove\('hidden'\)/);
 });
 
 

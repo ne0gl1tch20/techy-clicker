@@ -206,7 +206,8 @@ const gameRenderer = createGameRenderer({
   dailyInfo, renderAchievements, syncContextualNotifications, renderAttentionIndicators,
   getPrestigeSaveRankExp, generatorCost, gemShopCost, document
 });
-const { render, renderLive } = gameRenderer;
+function render() { return gameRenderer.render(); }
+function renderLive() { return gameRenderer.renderLive(); }
 
 function renderChangelog() {
   const target = $('#changelog-content');

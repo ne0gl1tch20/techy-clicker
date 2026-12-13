@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const uiLab = await readFile(new URL('../src/core/ui-test-lab.js', import.meta.url), 'utf8');
+const fileExplorer = await readFile(new URL('../src/core/dev-file-explorer.js', import.meta.url), 'utf8');
 const animationLab = await readFile(new URL('../src/core/animation-lab.js', import.meta.url), 'utf8');
 const minigames = await readFile(new URL('../src/core/minigames.js', import.meta.url), 'utf8');
 
@@ -25,13 +26,16 @@ test('first-launch UI preview opens as an isolated scrollable popup', () => {
   assert.doesNotMatch(uiLab, /updateLauncherProfile|createSaveSlot|setActiveSaveSlot/);
 });
 
-test('developer Files section exports saves and profile pictures into public Android shared storage', () => {
-  assert.match(main, /chooseDevFilesFolder/);
-  assert.match(main, /exportDevFiles/);
-  assert.match(main, /listSaveSlots\(\{ createDefault: false \}\)/);
-  assert.match(main, /getLauncherProfilePicture\(\)/);
-  assert.match(main, /SharedAudio\.writeSharedFile/);
-  assert.match(main, /Downloads\/Techy Clicker/);
+test('developer Files opens the custom in-app explorer and HTML editor', () => {
+  assert.match(main, /createDevFileSystem/);
+  assert.match(main, /createDevFileExplorer/);
+  assert.match(main, /openDevFileExplorer/);
+  assert.match(fileExplorer, /Preferences/);
+  assert.match(fileExplorer, /Profiles/);
+  assert.match(fileExplorer, /Saves/);
+  assert.match(fileExplorer, /Backups/);
+  assert.match(fileExplorer, /dev-file-textarea/);
+  assert.match(fileExplorer, /save backup is created automatically/);
 });
 
 test('minigame list does not render a redundant stage button when only stage one is unlocked', () => {

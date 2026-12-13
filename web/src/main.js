@@ -747,7 +747,8 @@ function bindActions() {
       toast('All letters marked as read'); return;
     }
     const wishNext = event.target.closest('[data-wish-reveal-next]');
-    if (wishNext) { activeWishReveal.index++; revealNextWish(); return; }
+    const wishCard = event.target.closest('.wish-reveal-card');
+    if (wishNext || wishCard) { activeWishReveal.index++; revealNextWish(); return; }
     if (event.target.closest('[data-wish-reveal-skip]')) { showWishSummary(); return; }
     if (event.target.closest('[data-wish-reveal-close]')) { closeWishReveal(); renderWishes(); return; }
     const notificationOpen = event.target.closest('[data-notification-open]');

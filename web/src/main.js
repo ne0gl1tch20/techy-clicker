@@ -8,7 +8,7 @@ import { loadSave, saveGame, loadSettings, saveSettings, setActiveSaveSlot } fro
 import { runFirstLaunchSetup, getLauncherProfile, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
 import { getEventConfig, saveEventConfig, getEventView, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
-import { EMPLOYEES, normalizeTeamState, getTeamBonuses, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
+import { EMPLOYEES, normalizeTeamState, getTeamBonuses, getTeamRoster, getTeamCandidates, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
 import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate, claimAchievementReward, getAchievementProgress, evaluateAchievements } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames, createMinigameDevSuite, ARCADE_GAME_IDS } from './core/minigames.js';
@@ -216,7 +216,7 @@ function renderStarterPack() {
     target.innerHTML='<div class="starter-pack-card"><div><span class="kicker">'+t('STARTER CHARACTER PACK')+'</span><strong>'+t('Starter selection claimed')+'</strong><small>'+(active?t(active.name)+' · '+t(active.role):t('Choose an active character in Wishes'))+'</small></div><span class="status-pill">CLAIMED</span></div>';
     return;
   }
-  target.innerHTML='<div class="starter-pack-card"><div><span class="kicker">'+t('STARTER CHARACTER PACK')+'</span><strong>'+t('Choose one character to begin your collection.')+'</strong><small>'+t('This pack is free and can only be claimed once per save.')+'</small></div><div class="starter-pack-options">'+STARTER_CHARACTER_IDS.map(id=>{const item=CHARACTERS.find(character=>character.id===id);return '<button class="starter-choice" data-starter-character="'+id+'"><b>'+item.portrait+' '+t(item.name)+'</b><small>'+t(item.role)+' · '+t('4-star starter selection')+'</small></button>';}).join('')+'</div></div>';
+  target.innerHTML='<div class="starter-pack-card"><div><span class="kicker">'+t('STARTER CHARACTER PACK')+'</span><strong>'+t('Meet your starter team')+'</strong><small>'+STARTER_CHARACTER_IDS.map(id=>{const item=CHARACTERS.find(character=>character.id===id);return item.portrait+' '+t(item.name);}).join(' · ')+'</small></div><button class="starter-choice" data-starter-character="tiko"><b>'+t('Claim all three starters')+'</b><small>'+t('Free · one-time starter team')+'</small></button></div>';
 }
 function renderTeam() {
   renderStarterPack();
@@ -225,17 +225,16 @@ function renderTeam() {
   if(capacity)capacity.textContent=team.employees.length+' / '+team.slots;
   if(power)power.textContent='+'+Math.round((bonuses.tapMultiplier-1)*100)+'% TAP';
   if(count)count.textContent=team.employees.length+' HIRED';
-  const roster=$('#team-roster'), candidates=$('#team-candidates');
-  const hired=EMPLOYEES.filter(item=>team.employees.includes(item.id));
+  const roster=$('#team-roster'), candidates=$('#team-candidates'), hired=getTeamRoster(state);
   if(roster)roster.innerHTML=hired.length?hired.map(item=>{
-    const level=team.levels[item.id]||0, cost=Math.floor(500*Math.pow(level+1,2)*(1+item.cost/12000));
-    return '<article class="team-card"><div class="team-card-top"><div class="team-portrait '+item.color+'">'+item.portrait+'</div><div class="team-card-title"><strong>'+item.name+'</strong><small>'+item.role+' · LVL '+(level+1)+'</small>'+(item.essential?'<span class="team-essential">ESSENTIAL PERSONNEL</span>':'')+'</div></div><p class="team-card-description">'+item.description+'</p><div class="team-perk">'+item.perk+'</div><button class="buy-button" data-level-employee="'+item.id+'" '+(level>=20||state.points<cost?'disabled':'')+'><b>'+(level>=20?'MAX LEVEL':format(cost)+' TP')+'</b><small>'+(level>=20?'MAXED':'PROMOTE')+'</small></button></article>';
+    const level=team.levels[item.id]||0,cost=Math.floor(500*Math.pow(level+1,2)*(1+item.cost/12000));
+    return '<article class="team-card"><div class="team-card-top"><div class="team-portrait '+(item.color||'violet')+'">'+item.portrait+'</div><div class="team-card-title"><strong>'+item.name+'</strong><small>'+item.role+' · LVL '+(level+1)+'</small>'+(item.essential?'<span class="team-essential">ESSENTIAL PERSONNEL</span>':item.isCharacter?'<span class="team-essential">'+item.rarity+'★ WISH CHARACTER</span>':'')+'</div></div><p class="team-card-description">'+item.description+'</p><div class="team-perk">'+item.perk+'</div><button class="buy-button" data-level-employee="'+item.id+'" '+(level>=20||state.points<cost?'disabled':'')+'><b>'+(level>=20?'MAX LEVEL':format(cost)+' TP')+'</b><small>'+(level>=20?'MAXED':'PROMOTE')+'</small></button></article>';
   }).join(''):'<div class="team-empty"><span>◈</span><strong>Your company is waiting for its first hire.</strong><small>Recruit a specialist below to unlock your first team perk.</small></div>';
-  if(candidates)candidates.innerHTML=EMPLOYEES.filter(item=>!team.employees.includes(item.id)).map(item=>{
+  if(candidates)candidates.innerHTML=getTeamCandidates(state).map(item=>{
     const full=team.employees.length>=team.slots;
-    return '<article class="team-card"><div class="team-card-top"><div class="team-portrait '+item.color+'">'+item.portrait+'</div><div class="team-card-title"><strong>'+item.name+'</strong><small>'+item.role+'</small>'+(item.essential?'<span class="team-essential">ESSENTIAL PERSONNEL</span>':'')+'</div></div><p class="team-card-description">'+item.description+'</p><div class="team-perk">'+item.perk+'</div><button class="buy-button" data-hire-employee="'+item.id+'" '+(full||state.points<item.cost?'disabled':'')+'><b>'+format(item.cost)+' TP</b><small>'+(full?'NO OPEN SLOT':'HIRE')+'</small></button></article>';
+    return '<article class="team-card"><div class="team-card-top"><div class="team-portrait '+(item.color||'violet')+'">'+item.portrait+'</div><div class="team-card-title"><strong>'+item.name+'</strong><small>'+item.role+'</small>'+(item.essential?'<span class="team-essential">ESSENTIAL PERSONNEL</span>':item.isCharacter?'<span class="team-essential">'+item.rarity+'★ WISH CHARACTER</span>':'')+'</div></div><p class="team-card-description">'+item.description+'</p><div class="team-perk">'+item.perk+'</div><button class="buy-button" data-hire-employee="'+item.id+'" '+(full||state.points<item.cost?'disabled':'')+'><b>'+format(item.cost)+' TP</b><small>'+(full?'NO OPEN SLOT':'HIRE')+'</small></button></article>';
   }).join('')||'<p class="team-footnote">Every available specialist has joined your company.</p>';
-  const expand=$('#team-expand'), cost=nextSlotCost(state);
+  const expand=$('#team-expand'),cost=nextSlotCost(state);
   if(expand){expand.disabled=!Number.isFinite(cost)||state.points<cost;$('#team-expand-cost').textContent=Number.isFinite(cost)?format(cost)+' TP':'MAX';$('#team-slot-description').textContent=team.slots>=8?'Maximum hiring capacity reached.':'Unlock a permanent hiring slot ('+team.slots+' / 8).';}
 }
 function getVisibleEventContent() {
@@ -732,7 +731,7 @@ function bindActions() {
     const starterChoice=event.target.closest('[data-starter-character]');
     if(starterChoice){
       const result=claimStarterCharacter(state,starterChoice.dataset.starterCharacter);
-      if(result.ok){setActiveCharacter(state,result.character.id);recalculateRate(state);render();persist();toast(t('Starter character added to your team'));}else toast(t('Starter pack has already been claimed.'));
+      if(result.ok){setActiveCharacter(state,result.character.id);recalculateRate(state);render();persist();toast(t('All three starter characters added to your collection'));}else toast(t('Starter pack has already been claimed.'));
       return;
     }
     const wishButton=event.target.closest('[data-wish-count]');

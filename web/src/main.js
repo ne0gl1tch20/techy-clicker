@@ -21,6 +21,7 @@ import { renderPersonPortrait } from './ui/team-portraits.js';
 import { createTeamRenderer } from './ui/team-renderer.js';
 import { createAttentionIndicators } from './ui/attention-indicators.js';
 import { createWishCinematic } from './ui/wish-cinematic.js';
+import { createWorldRenderer } from './ui/world-renderer.js';
 import { WORLDS, normalizeWorldState, setActiveWorld, getWorldProductionMultiplier } from './core/worlds.js';
 
 import { dailyDateKey } from './core/date-utils.js';
@@ -60,6 +61,12 @@ const devLogs = [];
 let saveQueue = Promise.resolve();
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, toastTimer;
 const { format, formatRate } = createFormatters({ getSettings: () => settings, getLanguage });
+const worldRenderer = createWorldRenderer({
+  $, document, getState: () => state, translate: t, worlds: WORLDS,
+  normalizeWorldState, getWorldProductionMultiplier
+});
+const applyWorldTheme = () => worldRenderer.applyWorldTheme();
+const renderWorlds = () => worldRenderer.renderWorlds();
 const pageRenderers = createPageRenderers({ $, getState: () => state, format, formatRate, t, achievements: ACHIEVEMENTS, getAchievementProgress, normalizeCollection, characters: CHARACTERS, fiveStarPity: FIVE_STAR_PITY, fourStarPity: FOUR_STAR_PITY });
 const notificationRenderer = createNotificationRenderer({ $, getState: () => state, format, t, getNotifications, getFilter: () => activeMailFilter, setFilter: value => { activeMailFilter = value; } });
 const dailyRewardRenderer = createDailyRewardRenderer({ $, getDailyInfo: dailyInfo, format, dailyRewards: DAILY_GEM_REWARDS });
@@ -243,26 +250,6 @@ function renderSaveRank() {
   const worlds=$('#open-worlds');if(worlds)worlds.classList.toggle('hidden',rank<10);
   const unlocks=$('#save-rank-unlocks');
   if(unlocks)unlocks.innerHTML='<article class="world-card '+(rank>=10?'world-unlocked':'world-locked')+'"><strong>'+t('SR 10 · Worlds + Candy World')+'</strong><small>'+(rank>=10?t('UNLOCKED'):t('Reach Save Rank 10 to unlock'))+'</small></article><article class="world-card '+(rank>=20?'world-unlocked':'world-locked')+'"><strong>'+t('SR 20 · Cosmic World')+'</strong><small>'+(rank>=20?t('UNLOCKED'):t('Reach Save Rank 20 to unlock'))+'</small></article>';
-}
-function applyWorldTheme() {
-  const activeWorldId = state?.worldState?.activeWorldId || 'home';
-  document.documentElement.dataset.world = activeWorldId;
-}
-function renderWorlds() {
-  const rank = Math.max(1, Number(state?.saveRank?.rank) || 1);
-  state.worldState = normalizeWorldState(state.worldState, rank);
-  applyWorldTheme();
-  const target = $('#worlds-list');
-  if (!target) return;
-  const globalBonus = Math.round((getWorldProductionMultiplier(state) - 1) * 100);
-  target.innerHTML = WORLDS.map(world => {
-    const unlocked = state.worldState.unlocked.includes(world.id);
-    const active = state.worldState.activeWorldId === world.id;
-    const action = !unlocked
-      ? '<span class="world-state">SR ' + world.rank + '</span>'
-      : '<button class="world-teleport" data-world-teleport="' + world.id + '" ' + (active ? 'disabled' : '') + '>' + (active ? t('CURRENT WORLD') : t('TELEPORT')) + '</button>';
-    return '<article class="world-card world-' + world.id + ' ' + (unlocked ? 'world-unlocked' : 'world-locked') + (active ? ' world-active' : '') + '"><div><span class="kicker">' + (unlocked ? (active ? t('CURRENT WORLD') : t('WORLD AVAILABLE')) : t('LOCKED') + ' · SR ' + world.rank) + '</span><h2>' + t(world.name) + '</h2><p>' + t(world.description) + '</p>' + (unlocked ? '<small class="world-bonus">GLOBAL PRESTIGE BONUS · +' + globalBonus + '% PRODUCTION</small>' : '') + '</div>' + action + '</article>';
-  }).join('');
 }
 function teleportToWorld(worldId) {
   const result = setActiveWorld(state, worldId);

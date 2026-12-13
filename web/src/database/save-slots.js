@@ -98,6 +98,7 @@ export async function createSaveSlot(name = 'New Slot', id = 'slot-' + crypto.ra
     await slots.add({
       ...structuredClone(DEFAULT_SAVE),
       slotName: normalizeSlotName(name),
+      saveRevision: 0,
       createdAt: Date.now(),
       lastSeen: Date.now()
     }, id);
@@ -139,7 +140,7 @@ export async function setActiveSaveSlot(id) {
   const metadata = transaction.objectStore('appMeta');
   if (!(await slots.get(id))) {
     const name = id === 'slot-1' ? 'Slot 1' : id === 'slot-2' ? 'Slot 2' : id === 'slot-3' ? 'Slot 3' : 'New Slot';
-    await slots.put({ ...structuredClone(DEFAULT_SAVE), slotName: name, createdAt: Date.now(), lastSeen: Date.now() }, id);
+    await slots.put({ ...structuredClone(DEFAULT_SAVE), slotName: name, saveRevision: 0, createdAt: Date.now(), lastSeen: Date.now() }, id);
   }
   metadata.put(id, 'activeSlotId');
   await transaction.done;
@@ -162,7 +163,8 @@ export async function duplicateSaveSlot(id, name) {
   }
   await slots.add({
     ...normalizeSaveData(save),
-    slotName: normalizeSlotName(name, 'Copy of ' + (save.slotName || 'Slot')) ,
+    slotName: normalizeSlotName(name, 'Copy of ' + (save.slotName || 'Slot')),
+    saveRevision: 0,
     createdAt: Date.now()
   }, duplicateId);
   await transaction.done;
@@ -213,7 +215,7 @@ export async function deleteAllSaveSlots() {
   tx.objectStore('backups').clear();
   tx.objectStore('state').clear();
   const now = Date.now();
-  tx.objectStore('slots').put({ ...structuredClone(DEFAULT_SAVE), slotName: 'Slot 1', createdAt: now, lastSeen: now }, 'slot-1');
+  tx.objectStore('slots').put({ ...structuredClone(DEFAULT_SAVE), slotName: 'Slot 1', saveRevision: 0, createdAt: now, lastSeen: now }, 'slot-1');
   tx.objectStore('appMeta').put('slot-1', 'activeSlotId');
   await tx.done;
 }
@@ -266,6 +268,7 @@ export async function importSaveSlot(id, json) {
     ...structuredClone(DEFAULT_SAVE),
     ...save,
     slotName: current?.slotName || normalizeSlotName(save.slotName, 'Imported Slot'),
+    saveRevision: Math.max(0, Math.floor(Number(current?.saveRevision) || 0)) + (current ? 1 : 0),
     createdAt: current?.createdAt || Date.now()
   }, id);
   await trimSlotBackups(backups, id);
@@ -295,6 +298,7 @@ export async function restoreSaveBackup(slotId, backupId) {
     ...structuredClone(DEFAULT_SAVE),
     ...normalizeSaveData(backup.save),
     slotName: current?.slotName || normalizeSlotName(backup.save.slotName, 'Restored Slot'),
+    saveRevision: Math.max(0, Math.floor(Number(current?.saveRevision) || 0)) + (current ? 1 : 0),
     createdAt: current?.createdAt || backup.save.createdAt || Date.now()
   }, slotId);
   await trimSlotBackups(backups, slotId);

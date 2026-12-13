@@ -116,6 +116,23 @@ export function markNotificationRead(save, id, now = Date.now()) {
   return true;
 }
 
+export function markClaimedEventNotificationsRead(save, claimedTaskIds, now = Date.now()) {
+  if (!save || typeof save !== 'object') return false;
+  const claimed = new Set(Array.isArray(claimedTaskIds) ? claimedTaskIds : []);
+  if (!claimed.size) return false;
+  const items = normalizeNotificationState(save.notifications);
+  let changed = false;
+  for (const item of items) {
+    const prefix = 'beta-reward:';
+    if (item.type === 'event' && item.dedupeKey?.startsWith(prefix) && claimed.has(item.dedupeKey.slice(prefix.length)) && !item.readAt) {
+      item.readAt = now;
+      changed = true;
+    }
+  }
+  if (changed) save.notifications = items;
+  return changed;
+}
+
 export function dismissNotification(save, id, now = Date.now()) {
   const items = normalizeNotificationState(save?.notifications);
   const item = items.find(entry => entry.id === id);

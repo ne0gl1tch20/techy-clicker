@@ -94,3 +94,18 @@ test('mail attachments can be claimed once individually or in bulk', () => {
   });
   assert.equal(getNotifications(save).find(item => item.id === second.notification.id).claimedAt, now + 4);
 });
+
+
+test('guaranteed reward mail bypasses reminder limits and quiet hours', () => {
+  const save = fresh(), now = new Date(2026, 0, 1, 23).getTime();
+  const result = addNotification(save, {
+    type: 'reward', title: 'Daily reward', body: 'Your reward is ready.',
+    rewards: { gems: 10, saveRankExp: 2 }, dedupeKey: 'daily:2026-01-01'
+  }, {
+    force: true,
+    preferences: { enabled: false, maxPerDay: 0, quietHours: { enabled: true, start: '22:00', end: '08:00' } },
+    now
+  });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.notification.rewards, { gems: 10, saveRankExp: 2 });
+});

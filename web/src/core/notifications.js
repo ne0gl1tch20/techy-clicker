@@ -72,10 +72,10 @@ export function canDeliverNotification(save, type, preferences = {}, now = Date.
   return recent.length < prefs.maxPerDay;
 }
 
-export function addNotification(save, input, { preferences = {}, now = Date.now() } = {}) {
+export function addNotification(save, input, { preferences = {}, now = Date.now(), force = false } = {}) {
   if (!save || typeof save !== 'object' || !input || typeof input !== 'object') return { ok: false, reason: 'invalid' };
   const type = ['reminder', 'event', 'achievement', 'reward', 'nudge', 'system'].includes(input.type) ? input.type : 'system';
-  if (!canDeliverNotification(save, type, preferences, now)) return { ok: false, reason: 'suppressed' };
+  if (!force && !canDeliverNotification(save, type, preferences, now)) return { ok: false, reason: 'suppressed' };
   const notifications = normalizeNotificationState(save.notifications);
   const dedupeKey = typeof input.dedupeKey === 'string' ? input.dedupeKey.slice(0, 120) : null;
   if (dedupeKey && notifications.some(item => item.dedupeKey === dedupeKey)) {

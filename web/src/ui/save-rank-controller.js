@@ -130,7 +130,7 @@ export function createSaveRankController({
     }
     let modal = $('#slot-level-up-modal');
     if (!modal) {
-      document.body.insertAdjacentHTML('beforeend', '<div id="slot-level-up-modal" class="rank-up-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="slot-level-up-title" aria-hidden="true"><section class="rank-up-card slot-level-up-card"><span class="kicker">SAVE SLOT PROGRESSION</span><div class="rank-up-emblem">LV</div><h2 id="slot-level-up-title">LEVEL UP</h2><strong id="slot-level-up-value"></strong><p id="slot-level-up-description"></p><div id="slot-level-up-perks" class="slot-level-reveal-perks"></div><button type="button" class="buy-button" id="slot-level-up-continue"><b>TAP TO CLOSE</b></button><small class="rank-up-queue" id="slot-level-up-queue"></small></section></div>');
+      document.body.insertAdjacentHTML('beforeend', '<div id="slot-level-up-modal" class="rank-up-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="slot-level-up-title" aria-hidden="true"><section class="rank-up-card slot-level-up-card"><span class="kicker" id="slot-level-up-kicker"></span><div class="rank-up-emblem">LV</div><h2 id="slot-level-up-title"></h2><strong id="slot-level-up-value"></strong><p id="slot-level-up-description"></p><div id="slot-level-up-perks" class="slot-level-reveal-perks"></div><button type="button" class="buy-button" id="slot-level-up-continue"><b id="slot-level-up-close-label"></b></button><small class="rank-up-queue" id="slot-level-up-queue"></small></section></div>');
       modal = $('#slot-level-up-modal');
       $('#slot-level-up-continue').addEventListener('click', async () => {
         const button = $('#slot-level-up-continue');
@@ -171,6 +171,9 @@ export function createSaveRankController({
     }
     const level = queue[0];
     const perks = getSaveSlotLevelPerks(level);
+    $('#slot-level-up-kicker').textContent = translate('SAVE SLOT PROGRESSION');
+    $('#slot-level-up-title').textContent = translate('LEVEL UP');
+    $('#slot-level-up-close-label').textContent = translate('TAP TO CLOSE');
     activeSlotReveal = true;
     slotRevealPending = false;
     $('#slot-level-up-value').textContent = translate('SAVE SLOT LEVEL {level}', { level });

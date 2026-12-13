@@ -1153,3 +1153,25 @@ test('backup UI integrity checks cannot crash on cyclic legacy records', async (
   cyclic.extra = cyclic;
   assert.equal(hasValidSaveChecksum(cyclic, 'fnv1a32:00000000'), false);
 });
+
+
+test('exportSaveSlot refuses a stored future-version save without rewriting it', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 777 });
+  await database.put('slots', future, 'slot-1');
+  await assert.rejects(() => slots.exportSaveSlot('slot-1'), /invalid or unsupported data/);
+  assert.equal((await getSlot()).version, 999);
+  assert.equal((await getSlot()).points, 777);
+});
+
+test('createSaveBackup refuses future-version slot data instead of making a misleading recovery copy', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ version: 999, points: 777 }), 'slot-1');
+  await assert.rejects(() => slots.createSaveBackup('slot-1'), /missing or contains invalid data/);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('future-version backup records are classified as damaged in the recovery UI', async () => {
+  const { isSupportedSavePayloadVersion } = await import('../src/database/save-normalization.js');
+  assert.equal(isSupportedSavePayloadVersion(baseSave({ version: 999 })), false);
+});

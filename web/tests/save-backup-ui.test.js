@@ -183,7 +183,7 @@ test('each save slot exposes a manual create-backup action', () => {
 
 test('manual backup action persists active progress before creating the snapshot', () => {
   const bind = manager.slice(manager.indexOf('function bindSlotActions'), manager.indexOf('export async function setupExtraManagers'));
-  assert.ok(bind.includes('if (id === await getActiveSaveSlotId()) await persist()'));
+  assert.ok(bind.includes('if (id === await getActiveSaveSlotId()) await persistRequired()'));
   assert.ok(bind.includes("await createSaveBackup(id, 'manual')"));
 });
 
@@ -191,4 +191,14 @@ test('manual backup action refreshes the backup list and confirms completion', (
   const bind = manager.slice(manager.indexOf('function bindSlotActions'), manager.indexOf('export async function setupExtraManagers'));
   assert.ok(bind.includes('await renderSaveSlots()'));
   assert.ok(bind.includes("t('Backup created successfully.')"));
+});
+
+
+test('critical save actions cancel when persisting current progress fails', () => {
+  const bind = manager.slice(manager.indexOf('function bindSlotActions'), manager.indexOf('export async function setupExtraManagers'));
+  assert.ok(bind.includes('const persistRequired = async () =>'));
+  assert.ok(bind.includes("if (await persist() === false) throw new Error('The latest progress could not be saved."));
+  assert.ok(bind.includes('await persistRequired(); await resetDatabase()'));
+  assert.ok(bind.includes('await persistRequired(); await restoreSaveBackup(slotId, backupId)'));
+  assert.ok(bind.includes('await persistRequired(); await setActiveSaveSlot(id)'));
 });

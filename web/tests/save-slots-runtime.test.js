@@ -2553,3 +2553,111 @@ test('failed save transactions can be followed by a successful write', async () 
   assert.equal(revision, 1);
   assert.equal((await getSlot()).points, 200);
 });
+
+
+test('backup export rejects unsafe integer IDs', async () => {
+  await fresh();
+  await assert.rejects(() => slots.exportSaveBackup('slot-1', Number.MAX_SAFE_INTEGER + 1), /valid backup ID/);
+});
+
+test('backup restore rejects unsafe integer IDs before reading history', async () => {
+  await fresh();
+  await assert.rejects(() => slots.restoreSaveBackup('slot-1', Number.MAX_SAFE_INTEGER + 1), /valid backup ID/);
+});
+
+test('backup deletion rejects unsafe integer IDs without changing history', async () => {
+  const database = await fresh();
+  const backupId = await addBackup('slot-1', baseSave(), 10);
+  await assert.rejects(() => slots.deleteSaveBackup('slot-1', Number.MAX_SAFE_INTEGER + 1), /valid backup ID/);
+  assert.ok(await database.get('backups', backupId));
+});
+
+test('backup APIs reject zero and negative identifiers', async () => {
+  await fresh();
+  for (const id of [0, -1, -100]) {
+    await assert.rejects(() => slots.exportSaveBackup('slot-1', id), /valid backup ID/);
+  }
+});
+
+test('backup APIs reject fractional identifiers', async () => {
+  await fresh();
+  await assert.rejects(() => slots.exportSaveBackup('slot-1', 1.5), /valid backup ID/);
+});
+
+test('backup APIs reject non-finite identifiers', async () => {
+  await fresh();
+  for (const id of [NaN, Infinity, -Infinity]) {
+    await assert.rejects(() => slots.exportSaveBackup('slot-1', id), /valid backup ID/);
+  }
+});
+
+test('backup APIs reject booleans instead of coercing them into numeric IDs', async () => {
+  await fresh();
+  await assert.rejects(() => slots.exportSaveBackup('slot-1', true), /valid backup ID/);
+  await assert.rejects(() => slots.exportSaveBackup('slot-1', false), /valid backup ID/);
+});
+
+test('backup APIs reject objects instead of coercing their valueOf result', async () => {
+  await fresh();
+  await assert.rejects(() => slots.exportSaveBackup('slot-1', { valueOf: () => 1 }), /valid backup ID/);
+});
+
+test('backup APIs reject empty and whitespace-padded string identifiers', async () => {
+  await fresh();
+  for (const id of ['', ' ', ' 1', '1 ']) {
+    await assert.rejects(() => slots.exportSaveBackup('slot-1', id), /valid backup ID/);
+  }
+});
+
+test('backup APIs reject unsafe numeric strings', async () => {
+  await fresh();
+  for (const id of ['9007199254740992', '1e309', '1.5']) {
+    await assert.rejects(() => slots.exportSaveBackup('slot-1', id), /valid backup ID/);
+  }
+});
+
+test('backup APIs reject null and undefined identifiers', async () => {
+  await fresh();
+  await assert.rejects(() => slots.exportSaveBackup('slot-1', null), /valid backup ID/);
+  await assert.rejects(() => slots.exportSaveBackup('slot-1', undefined), /valid backup ID/);
+});
+
+test('backup APIs accept an existing backup ID passed as a numeric string', async () => {
+  await fresh();
+  const backupId = await addBackup('slot-1', baseSave({ points: 25 }), 10);
+  const exported = JSON.parse(await slots.exportSaveBackup('slot-1', String(backupId)));
+  assert.equal(exported.backup.save.points, 25);
+});
+
+test('backup APIs accept an existing backup ID passed as a number', async () => {
+  await fresh();
+  const backupId = await addBackup('slot-1', baseSave({ points: 26 }), 10);
+  const exported = JSON.parse(await slots.exportSaveBackup('slot-1', backupId));
+  assert.equal(exported.backup.save.points, 26);
+});
+
+test('backup creation always returns a positive safe integer identifier', async () => {
+  await fresh();
+  const backupId = await slots.createSaveBackup('slot-1');
+  assert.equal(Number.isSafeInteger(backupId), true);
+  assert.ok(backupId > 0);
+});
+
+test('backup import always returns a positive safe integer identifier', async () => {
+  await fresh();
+  const backupId = await slots.importSaveBackup('slot-1', JSON.stringify({
+    format: 'techy-clicker-backup',
+    schemaVersion: 1,
+    backup: { reason: 'manual', createdAt: 10, save: baseSave() }
+  }));
+  assert.equal(Number.isSafeInteger(backupId), true);
+  assert.ok(backupId > 0);
+});
+
+test('backup restore accepts a canonical numeric string and preserves slot metadata', async () => {
+  const database = await fresh();
+  const backupId = await addBackup('slot-1', baseSave({ points: 456 }), 10);
+  await slots.restoreSaveBackup('slot-1', String(backupId));
+  assert.equal((await getSlot()).points, 456);
+  assert.equal((await database.get('slots', 'slot-1')).slotName, 'Slot 1');
+});

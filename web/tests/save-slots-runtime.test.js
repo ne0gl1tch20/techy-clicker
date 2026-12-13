@@ -1,3 +1,10 @@
+test('strict save validation rejects fractional generator counts', async () => {
+  const { isValidSavePayload } = await import('../src/database/save-normalization.js');
+  const save = baseSave();
+  save.generatorCounts[0] = 1.5;
+  assert.equal(isValidSavePayload(save), false);
+});
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';

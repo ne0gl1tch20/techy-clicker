@@ -46,7 +46,7 @@ import { parseMarkdown } from './core/markdown.js';
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp } from './core/progression.js';
 import { CHARACTERS, STARTER_CHARACTER_IDS, WISH_COST, WISH_TEN_COST, WISH_RATES, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection } from './core/wishes.js';
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
-import { createAnimationLab } from './core/animation-lab.js';
+import { createAnimationLab } from './core/animation-lab.js';\nimport { createUiTestLab } from './core/ui-test-lab.js';
 import { enqueueSaveRankReveals as buildSaveRankRevealQueue, consumeNextSaveRankReveal, normalizePendingSaveRankReveals } from './core/save-rank-reveals.js';
 import CHANGELOG from './content/CHANGELOG.md?raw';
 import '@fontsource-variable/inter';
@@ -377,7 +377,7 @@ function runDevCommand(raw) {
   const report = message => { if(output) output.textContent = message; };
   if (!name) { report('Type a command. Try help.'); return; }
   if (name === 'help') {
-    report('Commands: money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · gems · daily · daily reset · testmail [reward|event|system|reminder] · testanimation · testminigames · testminigame <id> [stage] · help');
+    report('Commands: money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · gems · daily · daily reset · testmail [reward|event|system|reminder] · testui · testanimation · testminigames · testminigame <id> [stage] · help');
     return;
   }
   if (name === 'addsr') {
@@ -414,11 +414,35 @@ function runDevCommand(raw) {
     report('Delivered test letter: ' + result.notification.title + (reward ? ' · +125 Gems · +5 Save Rank EXP' : '') + '. Open More → Mailbox.');
     return;
   }
+  if (name === 'testui') {
+    if (args.length) { report('Usage: testui'); return; }
+    document.querySelector('.ui-test-backdrop [data-ui-close]')?.click();
+    document.body.append(createUiTestLab());
+    report('UI test catalogue opened. First-time setup is an isolated preview and does not change profile or save data.');
+    return;
+  }
   if (name === 'testanimation') {
     if (args.length) { report('Usage: testanimation'); return; }
     document.querySelector('.animation-lab-backdrop [data-lab-close]')?.click();
-    document.body.append(createAnimationLab({ reducedMotion: Boolean(settings?.reducedMotion) }));
-    report('Animation catalogue opened. Previews do not change save data or grant rewards.');
+    document.body.append(createAnimationLab({
+      reducedMotion: Boolean(settings?.reducedMotion),
+      onLaunch: target => {
+        if (target === 'wish') {
+          const testState = structuredClone(state);
+          testState.gems = Math.max(1600, Number(testState.gems) || 0);
+          const result = performWishes(testState, 10, { rng: () => 0.5 });
+          if (result.ok) startWishReveal(result.results, 10);
+          else toast('Wish preview could not be prepared.');
+        } else if (target === 'arcade') {
+          document.body.append(createMinigameDevSuite({
+            onLaunch: launch => { minigameDevLaunch = launch; setPage('minigames'); }
+          }));
+        } else if (target === 'setup') {
+          document.body.append(createUiTestLab());
+        }
+      }
+    }));
+    report('Animation and experience launcher opened. Test launches use isolated preview data.');
     return;
   }
   if (name === 'testminigames' || name === 'testminigame') {

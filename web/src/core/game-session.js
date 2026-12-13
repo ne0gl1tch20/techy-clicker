@@ -1,6 +1,6 @@
 // Loads the local player session and normalizes it before the game UI is mounted.
 export async function initializeGameSession({
-  window, runFirstLaunchSetup, setStartupStatus, setupResourceDebugLogs,
+  $, window, runFirstLaunchSetup, setStartupStatus, setupResourceDebugLogs,
   installDeveloperLogging, applySeasonalExperience, mountIcons, loadSettings,
   setSettings, setupNotificationPreferencesInteractions,
   normalizeNotificationPreferences, supportsAndroidNotifications,

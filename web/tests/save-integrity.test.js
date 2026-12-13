@@ -46,7 +46,7 @@ test('duplicating a save slot reads the source and inserts its copy in one trans
 
 test('deleting a save slot checks the active pointer and deletes within one transaction', () => {
   const remove = slots.slice(slots.indexOf('export async function deleteSaveSlot'), slots.indexOf('export async function deleteAllSaveSlots'));
-  assert.match(remove, /transaction\(\['slots', 'appMeta'\], 'readwrite'\)/);
+  assert.match(remove, /transaction\(\['slots', 'appMeta', 'backups'\], 'readwrite'\)/);
   assert.match(remove, /await metadata\.get\('activeSlotId'\)/);
   assert.match(remove, /if \(id === active\)/);
   assert.match(remove, /await slots\.delete\(id\)/);
@@ -136,7 +136,8 @@ test('save import rejects malformed and future schemas before opening a write tr
   const imported = slots.slice(slots.indexOf('export async function importSaveSlot'), slots.indexOf('export async function restoreSaveBackup'));
   assert.ok(imported.includes("JSON.parse(json)"));
   assert.ok(imported.includes('parsed.schemaVersion > 2'));
-  assert.ok(imported.includes('rawSave.generatorCounts.some'));
+  assert.ok(imported.includes('isValidSavePayload(rawSave)'));
+  assert.ok(imported.includes('parsed?.format && !isEnvelope'));
   assert.ok(imported.indexOf('parsed.schemaVersion > 2') < imported.indexOf("database.transaction(['slots', 'backups'], 'readwrite')"));
   assert.ok(imported.includes('normalizeSaveData(rawSave)'));
 });
@@ -145,7 +146,7 @@ test('recovery paths validate backup payloads and keep backup plus replacement i
   const restore = slots.slice(slots.indexOf('export async function restoreSaveBackup'), slots.indexOf('export async function listSaveBackups'));
   const imported = slots.slice(slots.indexOf('export async function importSaveSlot'), slots.indexOf('export async function restoreSaveBackup'));
   assert.ok(restore.includes('tx.abort()'));
-  assert.ok(restore.includes('backup.save.generatorCounts'));
+  assert.ok(restore.includes('isValidSavePayload(backup.save)'));
   assert.ok(restore.includes("reason: 'before-restore'"));
   assert.ok(imported.includes("reason: 'before-import'"));
   assert.ok(imported.includes('await tx.done'));
@@ -169,4 +170,117 @@ test('slot deletion aborts without touching slot or backup records when active-s
   assert.ok(remove.includes('transaction.abort()'));
   assert.ok(remove.includes('try { await transaction.done; } catch {}'));
   assert.ok(remove.includes("database.transaction(['slots', 'appMeta', 'backups'], 'readwrite')"));
+});
+
+
+test('slot IDs are validated before database operations', () => {
+  assert.ok(slots.includes('function validateSlotId(id)'));
+  assert.ok(slots.includes("typeof id !== 'string' || !id.trim() || id.length > 128"));
+  for (const name of ['createSaveSlot', 'renameSaveSlot', 'setActiveSaveSlot', 'duplicateSaveSlot', 'deleteSaveSlot', 'exportSaveSlot', 'importSaveSlot']) {
+    const start = slots.indexOf('export async function ' + name);
+    assert.ok(start >= 0, name + ' exists');
+    assert.ok(slots.slice(start, start + 180).includes('validateSlotId(id)'), name + ' validates ID');
+  }
+});
+
+test('slot names are trimmed and bounded to the UI metadata limit', () => {
+  assert.ok(slots.includes('const MAX_SLOT_NAME_LENGTH = 32'));
+  assert.ok(slots.includes('function normalizeSlotName(name'));
+  assert.ok(slots.includes('.trim().slice(0, MAX_SLOT_NAME_LENGTH)'));
+});
+
+test('renaming a missing slot aborts and settles its transaction before throwing', () => {
+  const rename = slots.slice(slots.indexOf('export async function renameSaveSlot'), slots.indexOf('export async function setActiveSaveSlot'));
+  assert.ok(rename.includes('transaction.abort()'));
+  assert.ok(rename.includes('try { await transaction.done; } catch {}'));
+  assert.ok(rename.includes("throw new Error('Save slot not found.')"));
+});
+
+test('deleting a nonexistent slot is rejected without deleting orphan backups', () => {
+  const remove = slots.slice(slots.indexOf('export async function deleteSaveSlot'), slots.indexOf('export async function deleteAllSaveSlots'));
+  assert.ok(remove.includes('if (!keys.includes(id))'));
+  assert.ok(remove.includes("throw new Error('Save slot not found.')"));
+  assert.ok(remove.includes('transaction.abort()'));
+});
+
+test('slot deletion removes only backups belonging to the selected slot', () => {
+  const remove = slots.slice(slots.indexOf('export async function deleteSaveSlot'), slots.indexOf('export async function deleteAllSaveSlots'));
+  assert.ok(remove.includes('const slotBackups = await backups.getAll()'));
+  assert.ok(remove.includes('if (backup.slotId === id) await backups.delete(backup.id)'));
+});
+
+test('delete-all clears legacy progress and recovery backups while recreating Slot 1', () => {
+  const removeAll = slots.slice(slots.indexOf('export async function deleteAllSaveSlots'), slots.indexOf('export async function exportSaveSlot'));
+  assert.ok(removeAll.includes("['slots', 'events', 'appMeta', 'backups', 'state']"));
+  assert.ok(removeAll.includes("tx.objectStore('backups').clear()"));
+  assert.ok(removeAll.includes("tx.objectStore('state').clear()"));
+  assert.ok(removeAll.includes("'slot-1'"));
+  assert.ok(removeAll.includes("tx.objectStore('appMeta').put('slot-1', 'activeSlotId')"));
+});
+
+test('import rejects unknown envelope formats instead of treating them as raw saves', () => {
+  const imported = slots.slice(slots.indexOf('export async function importSaveSlot'), slots.indexOf('export async function restoreSaveBackup'));
+  assert.ok(imported.includes("parsed?.format && !isEnvelope"));
+  assert.ok(imported.includes("This file is not a Techy Clicker save."));
+});
+
+test('save payload validation rejects negative points and invalid generator counts', () => {
+  assert.ok(slots.includes('function isValidSavePayload(save)'));
+  assert.ok(slots.includes('Number(save.points) >= 0'));
+  assert.ok(slots.includes('save.generatorCounts.every'));
+  assert.ok(slots.includes('Number(value) >= 0'));
+});
+
+test('imports and restores cap backup history at twenty entries per slot', () => {
+  assert.ok(slots.includes('const MAX_BACKUPS_PER_SLOT = 20'));
+  assert.ok(slots.includes('async function trimSlotBackups'));
+  const imported = slots.slice(slots.indexOf('export async function importSaveSlot'), slots.indexOf('export async function restoreSaveBackup'));
+  const restore = slots.slice(slots.indexOf('export async function restoreSaveBackup'), slots.indexOf('export async function listSaveBackups'));
+  assert.ok(imported.includes('await trimSlotBackups(backups, id)'));
+  assert.ok(restore.includes('await trimSlotBackups(backups, slotId)'));
+});
+
+test('reset backup history is bounded independently for the active slot', () => {
+  assert.ok(saveState.includes('const MAX_BACKUPS_PER_SLOT = 20'));
+  assert.ok(saveState.includes('async function trimResetBackups'));
+  const reset = saveState.slice(saveState.indexOf('export async function resetDatabase'));
+  assert.ok(reset.includes('await trimResetBackups(backups, activeSlotId)'));
+});
+
+test('backup listing has stable newest-first ordering when timestamps tie', () => {
+  const listing = slots.slice(slots.indexOf('export async function listSaveBackups'), slots.indexOf('export async function pruneSaveBackups'));
+  assert.ok(listing.includes('Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id)'));
+});
+
+test('backup pruning validates slot filters and clamps retention to one through one hundred', () => {
+  const prune = slots.slice(slots.indexOf('export async function pruneSaveBackups'), slots.indexOf('export async function getActiveSaveSlotId'));
+  assert.ok(prune.includes('if (slotId !== null) validateSlotId(slotId)'));
+  assert.ok(prune.includes('Math.max(1, Math.min(100'));
+  assert.ok(prune.includes('Number.isFinite(requested)'));
+});
+
+test('backup restoration validates numeric backup IDs before database lookup', () => {
+  const restore = slots.slice(slots.indexOf('export async function restoreSaveBackup'), slots.indexOf('export async function listSaveBackups'));
+  assert.ok(restore.includes('Number.isInteger(Number(backupId))'));
+  assert.ok(restore.includes('backupId = Number(backupId)'));
+  assert.ok(restore.includes('await backups.get(backupId)'));
+});
+
+test('backup restoration rejects malformed payloads with the shared save validator', () => {
+  const restore = slots.slice(slots.indexOf('export async function restoreSaveBackup'), slots.indexOf('export async function listSaveBackups'));
+  assert.ok(restore.includes('!isValidSavePayload(backup.save)'));
+  assert.ok(restore.includes('tx.abort()'));
+});
+
+test('duplicate and imported slot names preserve the same bounded metadata contract', () => {
+  const duplicate = slots.slice(slots.indexOf('export async function duplicateSaveSlot'), slots.indexOf('export async function deleteSaveSlot'));
+  const imported = slots.slice(slots.indexOf('export async function importSaveSlot'), slots.indexOf('export async function restoreSaveBackup'));
+  assert.ok(duplicate.includes('normalizeSlotName(name'));
+  assert.ok(imported.includes('normalizeSlotName(save.slotName'));
+});
+
+test('delete-all operation is atomic across saves, events, backups, legacy state and active pointer', () => {
+  const removeAll = slots.slice(slots.indexOf('export async function deleteAllSaveSlots'), slots.indexOf('export async function exportSaveSlot'));
+  assert.ok(removeAll.includes("database.transaction(['slots', 'events', 'appMeta', 'backups', 'state'], 'readwrite')"));
+  assert.ok(removeAll.includes('await tx.done'));
 });

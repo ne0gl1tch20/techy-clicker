@@ -10,7 +10,7 @@ export function createWishCinematic({ document, window, getSettings, translate, 
   async function mountThreeScene(host, rarity) {
     try {
       const THREE = await import('three');
-      if (!host.isConnected) return;
+      if (!host.isConnected || host.closest('.wish-reveal-backdrop')?.classList.contains('is-summary')) return;
       const scene = new THREE.Scene();
       scene.fog = new THREE.FogExp2(0x080e20, 0.045);
       const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);

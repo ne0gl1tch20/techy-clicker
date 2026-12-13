@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const resourceUpdates = await readFile(new URL('../src/core/resource-update-manager.js', import.meta.url), 'utf8');
+const developerConsole = await readFile(new URL('../src/core/developer-console.js', import.meta.url), 'utf8');
 const animations = await readFile(new URL('../src/ui/animations.js', import.meta.url), 'utf8');
 const navigation = await readFile(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
 const gameplayInteractions = await readFile(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
@@ -195,7 +196,7 @@ test('developer Files button opens private app storage explorer instead of Andro
   assert.match(html, /id="dev-files-section"/);
   assert.match(html, /id="dev-files-open"/);
   assert.doesNotMatch(html, /id="dev-files-export"/);
-  assert.match(main, /createDevFileExplorer/);
+  assert.match(developerConsole, /createDevFileExplorer/);
   assert.match(fileExplorer, /Preferences\/settings\.json/);
   assert.match(fileExplorer, /Saves\//);
   assert.match(fileExplorer, /Backups\//);

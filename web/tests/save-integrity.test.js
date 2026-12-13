@@ -235,6 +235,9 @@ test('save payload validation rejects negative points and invalid generator coun
   assert.ok(normalization.includes('typeof save.points === \'number\''));
   assert.ok(normalization.includes('save.points >= 0'));
   assert.ok(normalization.includes('save.generatorCounts.every'));
+  assert.ok(normalization.includes('export function isValidLiveSaveState(save)'));
+  assert.ok(normalization.includes('save.generatorCounts.every(value => Number.isSafeInteger(value))'));
+  assert.ok(saveState.includes('isValidLiveSaveState(state)'));
   assert.ok(normalization.includes('Number.isFinite(value) && value >= 0'));
   assert.ok(normalization.includes('export function isValidLiveSaveState(save)'));
   assert.ok(saveState.includes('isValidLiveSaveState(state)'));

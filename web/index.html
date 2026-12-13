@@ -141,7 +141,7 @@
             copy.className = 'text-button';
             copy.textContent = 'COPY DIAGNOSTICS';
             copy.addEventListener('click', () => {
-              const report = 'Techy Clicker startup failure\\nStage: ' + stage + '\\nError: ' + message + '\\nURL: ' + location.href;
+              const report = 'Techy Clicker startup failure | Stage: ' + stage + ' | Error: ' + message + ' | URL: ' + location.href;
               if (navigator.clipboard?.writeText) navigator.clipboard.writeText(report).catch(() => {});
               else window.prompt('Copy startup diagnostics', report);
             });
@@ -149,7 +149,7 @@
             status?.insertAdjacentElement('afterend', panel);
           }
           const detail = document.getElementById('launcher-startup-recovery-detail');
-          if (detail) detail.textContent = 'Stage: ' + stage + '\\n' + message;
+          if (detail) detail.textContent = 'Stage: ' + stage + ' | ' + message;
           console.error('[Techy Clicker startup guard]', stage, reason);
         };
         const arm = () => {

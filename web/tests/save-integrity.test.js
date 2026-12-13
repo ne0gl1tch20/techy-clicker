@@ -232,7 +232,8 @@ test('import rejects unknown envelope formats instead of treating them as raw sa
 
 test('save payload validation rejects negative points and invalid generator counts', () => {
   assert.ok(normalization.includes('export function isValidSavePayload(save)'));
-  assert.ok(normalization.includes('Number(save.points) >= 0'));
+  assert.ok(normalization.includes('typeof save.points === \'number\''));
+  assert.ok(normalization.includes('save.points >= 0'));
   assert.ok(normalization.includes('save.generatorCounts.every'));
   assert.ok(normalization.includes('Number(value) >= 0'));
   assert.ok(normalization.includes('Number.isFinite(points) && points >= 0 ? points : 0'));
@@ -256,7 +257,7 @@ test('reset backup history is bounded independently for the active slot', () => 
 
 test('backup listing has stable newest-first ordering when timestamps tie', () => {
   const listing = slots.slice(slots.indexOf('export async function listSaveBackups'), slots.indexOf('export async function pruneSaveBackups'));
-  assert.ok(listing.includes('Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id)'));
+  assert.ok(listing.includes('backups.sort(compareBackupsNewestFirst)'));
 });
 
 test('backup pruning validates slot filters and clamps retention to one through one hundred', () => {

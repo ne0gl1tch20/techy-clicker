@@ -1154,3 +1154,20 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 #daily-reward-claim{min-height:42px;border-radius:12px;font-size:12px}
 #daily-reward-later{min-height:32px;padding:6px}
 @media(max-height:650px){.daily-reward-card{max-height:94dvh;overflow-y:auto}.daily-reward-art{width:42px;height:42px;margin:7px auto 4px}.daily-reward-schedule{margin:5px 0 7px}}
+
+
+/* Compact resource-version storage manager in Settings. */
+.resource-storage-card{display:grid;gap:12px;padding:14px;border:1px solid var(--border,rgba(255,255,255,.1));border-radius:16px;background:var(--surface,rgba(255,255,255,.025))}
+.resource-storage-heading,.resource-storage-footer,.resource-storage-item{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.resource-storage-heading>span,.resource-storage-item>span:first-child{display:grid;gap:4px;min-width:0}
+.resource-storage-heading small,.resource-storage-item small,.resource-storage-note{color:var(--muted,#999);font-size:.78rem;line-height:1.45}
+.resource-storage-list{display:grid;gap:8px}
+.resource-storage-item{padding:10px 0;border-top:1px solid var(--border,rgba(255,255,255,.08))}
+.resource-storage-item b{font-size:.88rem}
+.resource-storage-size{font-size:.82rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.resource-storage-item .status-pill{flex:none}
+.resource-storage-footer{padding-top:10px;border-top:1px solid var(--border,rgba(255,255,255,.08));flex-wrap:wrap}
+.resource-storage-footer>span{font-size:.82rem;font-weight:700;font-variant-numeric:tabular-nums}
+.resource-storage-note{display:block}
+.resource-storage-footer button:disabled,.resource-storage-heading button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:380px){.resource-storage-item{gap:7px}.resource-storage-item .status-pill{font-size:.62rem;padding:4px 6px}.resource-storage-size{font-size:.75rem}}

@@ -74,6 +74,29 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
     }
   }
 
+
+  async function deleteDownloadedResources() {
+    const button = $('#reset-downloaded-resources');
+    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
+      toast('Resource cleanup is available in the installed Android app.');
+      return;
+    }
+    const confirmed = window.confirm(
+      'Delete installed game resources and restart?\\n\\nThis removes downloaded game bundles so the app can rebuild them from the bootstrap on next launch. Save slots, player profile, settings and imported music are stored separately and will stay untouched. The app will close and you must download resources again next time.'
+    );
+    if (!confirmed) return;
+    if (button) { button.disabled = true; button.textContent = 'RESTARTING…'; }
+    try {
+      await BundleUpdater.clearResources();
+      // The native method closes the Android Activity after resolving.
+      // Keep the control disabled if the host takes a moment to exit.
+    } catch (error) {
+      console.error('Could not reset downloaded game resources.', error);
+      toast('Could not reset game resources. Your save data was not changed.');
+      if (button) { button.disabled = false; button.textContent = 'DELETE RESOURCES'; }
+    }
+  }
+
   async function deletePastResources() {
     const button = $('#delete-game-resources');
     if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
@@ -107,8 +130,9 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
   function setupResourceStorage() {
     $('#refresh-resource-storage')?.addEventListener('click', refreshResourceStorage);
     $('#delete-game-resources')?.addEventListener('click', deletePastResources);
+    $('#reset-downloaded-resources')?.addEventListener('click', deleteDownloadedResources);
     void refreshResourceStorage();
   }
 
-  return { setupResourceStorage, refreshResourceStorage, deletePastResources };
+  return { setupResourceStorage, refreshResourceStorage, deletePastResources, deleteDownloadedResources };
 }

@@ -766,5 +766,20 @@
   "REPLAY STAGE": "重玩本关",
   "GOLD MEDAL": "金牌",
   "SILVER MEDAL": "银牌",
-  "BRONZE MEDAL": "铜牌"
+  "BRONZE MEDAL": "铜牌",
+  "ARCADE · GEM REWARDS": "街机 · 宝石奖励",
+  "MINIGAME SESSION": "小游戏场次",
+  "STAGE": "关卡",
+  "SESSION COMPLETE": "场次完成",
+  "RUN COMPLETE": "本局完成",
+  "RUN ENDED": "本局结束",
+  "Final score: {score}": "最终得分：{score}",
+  "SCORE": "得分",
+  "TIME": "时间",
+  "BEST STREAK": "最高连击",
+  "GEMS EARNED": "获得的宝石",
+  "Reward added to your Gem wallet.": "奖励已添加到你的宝石钱包。",
+  "Play a little longer or score higher to earn Gems.": "再多玩一会儿或取得更高分数即可获得宝石。",
+  "BACK TO ARCADE": "返回街机",
+  "END SESSION": "结束本局"
 }

@@ -28,7 +28,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
   };
   const shell = (g, body, sub='') => {
     root.innerHTML = `
-      <div class="page-heading"><button class="text-button" data-mini-menu>‹ ARCADE</button><span class="kicker">MINIGAME SESSION · STAGE ${gameStage}</span><h1>${g.icon} ${g.name}</h1><p>${g.description}</p></div>
+      <div class="page-heading"><button class="text-button" data-mini-menu>‹ ARCADE</button><span class="kicker">MINIGAME SESSION · STAGE <b>${gameStage}</b></span><h1>${g.icon} ${g.name}</h1><p>${g.description}</p></div>
       <div class="mini-hud"><div><small>SCORE</small><strong id="mini-score">0</strong></div><div><small>TIME</small><strong id="mini-time">45s</strong></div><div><small>BEST STREAK</small><strong id="mini-streak">0</strong></div></div>
       <div class="mini-arena" id="mini-arena">${body}</div><p class="mini-hint" id="mini-hint">${sub || g.hint}</p>
       <button class="text-button mini-quit" data-mini-menu>END SESSION</button>`;
@@ -60,7 +60,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     const nextStage = Math.min(20,gameStage+1);
     game = null;
     root.innerHTML = `
-      <div class="page-heading"><button class="text-button" data-mini-menu>‹ ARCADE</button><span class="kicker">SESSION COMPLETE · STAGE ${gameStage}</span><h1>Run ${successful?'complete':'ended'}</h1><p>${esc(name)} · Final score: ${score}</p></div>
+      <div class="page-heading"><button class="text-button" data-mini-menu>‹ ARCADE</button><span class="kicker">SESSION COMPLETE · STAGE <b>${gameStage}</b></span><h1>${successful?'RUN COMPLETE':'RUN ENDED'}</h1><p>${esc(name)} · Final score: ${score}</p></div>
       <div class="mini-result-card"><span class="mini-result-gem">${medal==='gold'?'🥇':medal==='silver'?'🥈':medal==='bronze'?'🥉':'✦'}</span><small>${medal?medal.toUpperCase()+' MEDAL':'NO MEDAL'}</small><strong>${medal?'STAGE CLEARED':'TRY AGAIN'}</strong><p>${active}s active playtime · ${score} points</p><span class="mini-result-caption">${testMode ? 'Test mode: no rewards or player records are changed.' : reward ? 'Reward added to your Gem wallet.' : 'Play a little longer or score higher to earn Gems.'}</span></div>
       <div class="mini-result-actions"><button class="buy-button" data-mini-menu>ARCADE</button><button class="buy-button" data-mini-replay data-game="${gameId}" data-stage="${gameStage}">REPLAY STAGE</button>${successful&&gameStage<20?`<button class="buy-button" data-mini-replay data-game="${gameId}" data-stage="${nextStage}">NEXT STAGE ${nextStage}</button>`:''}</div>`;
     onResult?.({ game: gameId, name, score, activeSeconds: active, stage: gameStage, successful, medal, testMode });

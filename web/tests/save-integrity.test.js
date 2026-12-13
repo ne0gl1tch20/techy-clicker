@@ -450,3 +450,55 @@ test('import restore and reset cannot overwrite future-version current slots', (
   assert.ok(reset.includes('current && !isSupportedSavePayloadVersion(current)'));
   assert.ok(reset.includes('transaction.abort()'));
 });
+
+
+test('slot activation aborts when the selected save belongs to a newer version', () => {
+  const activate = slots.slice(slots.indexOf('export async function setActiveSaveSlot'), slots.indexOf('export async function duplicateSaveSlot'));
+  assert.ok(activate.includes('const existing = await slots.get(id)'));
+  assert.ok(activate.includes('!isSupportedSavePayloadVersion(existing)'));
+  assert.ok(activate.includes('transaction.abort()'));
+  assert.ok(activate.includes('metadata.put(id, \'activeSlotId\')'));
+});
+
+test('slot inventory exposes compatibility without deleting unsupported saves', () => {
+  const list = slots.slice(slots.indexOf('export async function listSaveSlots'), slots.indexOf('export async function createSaveSlot'));
+  assert.ok(list.includes('supported: isSupportedSavePayloadVersion(save)'));
+});
+
+test('save slot UI labels unsupported entries and disables unsafe actions', () => {
+  const render = managerSource.slice(managerSource.indexOf('async function renderSaveSlots'), managerSource.indexOf('function bindSlotActions'));
+  assert.ok(render.includes('slot.supported !== false'));
+  assert.ok(render.includes("'UNSUPPORTED VERSION'"));
+  assert.ok(render.includes('isSupportedSavePayloadVersion(backup.save)'));
+  assert.ok(render.includes("slot.id===active||!supported?'disabled':''"));
+  assert.ok(render.includes('data-slot-export='));
+  assert.ok(render.includes('data-slot-import='));
+  assert.ok(render.includes('data-slot-backup-create='));
+});
+
+test('future-version slot cards receive a distinct protected visual state', () => {
+  assert.ok(managerSource.includes("supported?'':'is-unsupported'"));
+});
+
+test('first-launch slot picker excludes unsupported entries from selection', async () => {
+  const launcher = await readFile(new URL('../src/core/launcher.js', import.meta.url), 'utf8');
+  assert.ok(launcher.includes('const usableSlots = slots.filter(slot => slot.supported)'));
+  assert.ok(launcher.includes("slot.supported !== false"));
+  assert.ok(launcher.includes("active || !supported ? 'disabled' : ''"));
+  assert.ok(launcher.includes('targetSlot?.supported'));
+  assert.ok(launcher.includes("slots.find(slot => slot.supported)?.id || null"));
+});
+
+test('unsupported first-launch slots remain manageable without allowing unsafe exports', async () => {
+  const launcher = await readFile(new URL('../src/core/launcher.js', import.meta.url), 'utf8');
+  const render = launcher.slice(launcher.indexOf('const refreshSlots = async () =>'), launcher.indexOf("slotCreate?.addEventListener"));
+  assert.ok(render.includes("t('UNSUPPORTED VERSION')"));
+  assert.ok(render.includes("supported ? '' : 'disabled'"));
+  assert.ok(render.includes('data-launcher-slot-delete='));
+});
+
+test('manual backup creation rejects future-version slot payloads before writing a backup', () => {
+  const create = slots.slice(slots.indexOf('export async function createSaveBackup'), slots.indexOf('export async function exportSaveBackup'));
+  assert.ok(create.includes('!isSupportedSavePayloadVersion(current)'));
+  assert.ok(create.includes('transaction.abort()'));
+});

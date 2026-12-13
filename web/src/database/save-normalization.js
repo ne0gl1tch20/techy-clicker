@@ -102,7 +102,7 @@ export function normalizeSaveData(saved) {
   merged.eventReadState = normalizeEventReadState(merged.eventReadState);
   merged.notifications = normalizeNotificationState(merged.notifications);
   merged.notificationHistory = Array.isArray(merged.notificationHistory)
-    ? merged.notificationHistory.filter(item => item && typeof item === 'object' && Number.isFinite(Number(item.createdAt)) && Number(item.createdAt) >= 0).slice(-100)
+    ? merged.notificationHistory.filter(item => item && typeof item === 'object' && !Array.isArray(item) && item.createdAt !== null && item.createdAt !== undefined && item.createdAt !== '' && Number.isFinite(Number(item.createdAt)) && Number(item.createdAt) >= 0).slice(-100)
       .map(item => ({ type: ['reminder', 'event', 'achievement', 'reward', 'nudge', 'system'].includes(item.type) ? item.type : 'system', createdAt: Number(item.createdAt) }))
     : [];
   merged.team = normalizeTeamSave(merged.team);
@@ -123,7 +123,7 @@ export function normalizeAchievementStates(value) {
     const claimedAt = Number.isFinite(Number(entry.claimedAt)) && Number(entry.claimedAt) >= 0 ? Number(entry.claimedAt) : null;
     const status = ['claimable', 'claimed'].includes(entry.status)
       ? entry.status
-      : claimedAt !== null || entry.reward && typeof entry.reward === 'object' ? 'claimed'
+      : claimedAt !== null || entry.reward && typeof entry.reward === 'object' && !Array.isArray(entry.reward) ? 'claimed'
       : completedAt !== null ? 'claimable' : null;
     if (!status) continue;
     const reward = entry.reward && typeof entry.reward === 'object' && !Array.isArray(entry.reward)
@@ -154,7 +154,7 @@ export function normalizeEventReadState(value) {
     }
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
     normalized[id] = {
-      contentVersion: String(entry.contentVersion ?? '1').slice(0, 64),
+      contentVersion: (typeof entry.contentVersion === 'string' || typeof entry.contentVersion === 'number' ? String(entry.contentVersion) : '1').slice(0, 64),
       readAt: entry.readAt === null || entry.readAt === undefined || entry.readAt === '' ? null : Number.isFinite(Number(entry.readAt)) && Number(entry.readAt) >= 0 ? Number(entry.readAt) : null
     };
   }

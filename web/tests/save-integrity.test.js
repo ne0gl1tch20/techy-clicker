@@ -758,7 +758,7 @@ test('event-read metadata bounds entry count and normalizes content versions', (
   assert.ok(helper.includes(".slice(0, 64)"));
 });
 
-test('notification normalization limits fields, action targets and reward values', () => {
+test('notification normalization limits fields, action targets and reward values', async () => {
   const helper = await readFile(new URL('../src/core/notifications.js', import.meta.url), 'utf8');
   const normalizer = helper.slice(helper.indexOf('export function normalizeNotificationState'), helper.indexOf('export function normalizeNotificationPreferences'));
   assert.ok(normalizer.includes('value.slice(-MAX_NOTIFICATIONS)'));

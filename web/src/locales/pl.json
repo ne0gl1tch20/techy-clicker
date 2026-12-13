@@ -769,5 +769,20 @@
   "BRONZE MEDAL": "Brązowy medal",
   "Ten quick challenges. Play actively, chase a high score and earn Gems.": "Dziesięć szybkich wyzwań. Graj aktywnie, walcz o wysoki wynik i zdobywaj klejnoty.",
   "✦ Earn Gems by playing": "✦ Zdobywaj klejnoty podczas gry",
-  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "Nagrody zależą od aktywnego czasu gry i wyniku. Za każdą rozgrywkę przysługuje jedna nagroda z limitem."
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "Nagrody zależą od aktywnego czasu gry i wyniku. Za każdą rozgrywkę przysługuje jedna nagroda z limitem.",
+  "ARCADE · GEM REWARDS": "Salon gier · Nagrody w klejnotach",
+  "MINIGAME SESSION": "Sesja minigry",
+  "STAGE": "Etap",
+  "SESSION COMPLETE": "Sesja ukończona",
+  "RUN COMPLETE": "Gra ukończona",
+  "RUN ENDED": "Gra zakończona",
+  "Final score: {score}": "Wynik końcowy: {score}",
+  "SCORE": "WYNIK",
+  "TIME": "CZAS",
+  "BEST STREAK": "NAJLEPSZA SERIA",
+  "GEMS EARNED": "ZDOBYTE KLEJNOTY",
+  "Reward added to your Gem wallet.": "Nagroda została dodana do portfela klejnotów.",
+  "Play a little longer or score higher to earn Gems.": "Graj trochę dłużej lub zdobądź więcej punktów, aby otrzymać klejnoty.",
+  "BACK TO ARCADE": "WRÓĆ DO SALONU GIER",
+  "END SESSION": "ZAKOŃCZ SESJĘ"
 }

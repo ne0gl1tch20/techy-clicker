@@ -55,6 +55,17 @@ test('resetting a slot atomically backs up and resets the active slot while clea
 });
 
 
+test('importing a save atomically backs up and replaces the slot in one transaction', () => {
+  const imported = slots.slice(slots.indexOf('export async function importSaveSlot'), slots.indexOf('export async function getActiveSaveSlotId'));
+  assert.ok(imported.includes("database.transaction(['slots', 'backups'], 'readwrite')"));
+  assert.ok(imported.includes("const current = await slots.get(id)"));
+  assert.ok(imported.includes("await backups.add({ slotId: id, reason: 'before-import'"));
+  assert.ok(imported.includes("await slots.put({"));
+  assert.ok(imported.includes("await tx.done"));
+  assert.ok(!imported.includes("database.add('backups'"));
+});
+
+
 test('loading and migrating a save keeps the active pointer, payload read and migration write in one transaction', () => {
   const load = saveState.slice(saveState.indexOf('export async function loadSave'), saveState.indexOf('export async function saveGame'));
   assert.match(load, /database\.transaction\(\['slots', 'appMeta', 'state'\], 'readwrite'\)/);

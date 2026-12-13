@@ -37,11 +37,14 @@ test('falls back to the file name when embedded title metadata is absent', () =>
 });
 
 test('music library persists named playlists and uses Android audio focus', () => {
-  const database = source('src/core/database.js');
+  const connection = source('src/database/connection.js');
+  const music = source('src/database/music-library.js');
   const manager = source('src/core/extra-managers.js');
   const native = source('native/android/SharedAudioPlugin.java');
-  assert.match(database, /DB_VERSION = 5/);
-  assert.match(database, /musicPlaylists/);
+  assert.match(connection, /DB_VERSION = 5/);
+  assert.match(connection, /musicPlaylists/);
+  assert.match(music, /getMusicPlaylists/);
+  assert.match(music, /saveMusicPlaylist/);
   assert.match(manager, /getMusicPlaylists/);
   assert.match(manager, /music-playlist-create/);
   assert.match(manager, /music-add-library-track/);

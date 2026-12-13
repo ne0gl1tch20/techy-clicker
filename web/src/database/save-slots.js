@@ -6,6 +6,14 @@ import { normalizeSaveData, isValidSavePayload, isSupportedSavePayloadVersion, c
 const MAX_SLOT_NAME_LENGTH = 32;
 const MAX_BACKUPS_PER_SLOT = 20;
 const SAVE_EXPORT_SCHEMA_VERSION = 2;
+const MAX_SAVE_IMPORT_BYTES = 10 * 1024 * 1024;
+
+function validateImportText(json, label) {
+  if (typeof json !== 'string' || !json.trim()) throw new Error(`Choose a ${label} file with content.`);
+  if (json.length > MAX_SAVE_IMPORT_BYTES || new TextEncoder().encode(json).byteLength > MAX_SAVE_IMPORT_BYTES) {
+    throw new Error(`This ${label} exceeds the 10 MB import limit.`);
+  }
+}
 
 function validateSlotId(id) {
   if (typeof id !== 'string' || !id.trim() || id.length > 128) {
@@ -268,7 +276,7 @@ export async function exportSaveSlot(id) {
 
 export async function importSaveSlot(id, json) {
   validateSlotId(id);
-  if (typeof json !== 'string' || !json.trim()) throw new Error('Choose a save file with content.');
+  validateImportText(json, 'save');
   let parsed;
   try { parsed = JSON.parse(json); }
   catch { throw new Error('This file is not valid JSON.'); }
@@ -401,7 +409,7 @@ export async function exportSaveBackup(slotId, backupId) {
 
 export async function importSaveBackup(slotId, json) {
   validateSlotId(slotId);
-  if (typeof json !== 'string' || !json.trim()) throw new Error('Choose a backup file with content.');
+  validateImportText(json, 'backup');
   let parsed;
   try { parsed = JSON.parse(json); }
   catch { throw new Error('This backup file is not valid JSON.'); }

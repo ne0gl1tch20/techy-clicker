@@ -769,5 +769,20 @@
   "BRONZE MEDAL": "कांस्य पदक",
   "Ten quick challenges. Play actively, chase a high score and earn Gems.": "दस तेज़ चुनौतियाँ। सक्रिय रूप से खेलें, ऊँचा स्कोर बनाएँ और जेम्स कमाएँ।",
   "✦ Earn Gems by playing": "✦ खेलकर जेम्स कमाएँ",
-  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "इनाम सक्रिय खेल समय और स्कोर पर निर्भर करते हैं। हर रन पर एक बार सीमित इनाम मिलता है।"
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "इनाम सक्रिय खेल समय और स्कोर पर निर्भर करते हैं। हर रन पर एक बार सीमित इनाम मिलता है।",
+  "ARCADE · GEM REWARDS": "आर्केड · जेम इनाम",
+  "MINIGAME SESSION": "मिनी-गेम सत्र",
+  "STAGE": "चरण",
+  "SESSION COMPLETE": "सत्र पूरा हुआ",
+  "RUN COMPLETE": "रन पूरा हुआ",
+  "RUN ENDED": "रन समाप्त",
+  "Final score: {score}": "अंतिम स्कोर: {score}",
+  "SCORE": "स्कोर",
+  "TIME": "समय",
+  "BEST STREAK": "सबसे लंबी श्रृंखला",
+  "GEMS EARNED": "कमाए गए जेम्स",
+  "Reward added to your Gem wallet.": "इनाम आपके जेम वॉलेट में जोड़ दिया गया।",
+  "Play a little longer or score higher to earn Gems.": "जेम्स कमाने के लिए थोड़ा और खेलें या अधिक स्कोर बनाएँ।",
+  "BACK TO ARCADE": "आर्केड पर लौटें",
+  "END SESSION": "सत्र समाप्त करें"
 }

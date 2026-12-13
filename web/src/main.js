@@ -97,7 +97,7 @@ const notificationSync = createNotificationSync({
   getNotifications, $, toast: message => toast(message)
 });
 const productionBreakdownRenderer = createProductionBreakdownRenderer({
-  $, getState: () => state, getProductionBreakdown, formatRate
+  $, getState: () => state, getProductionBreakdown, getTeamBonuses, formatRate
 });
 const eventRenderer = createEventRenderer({ $, getState: () => state, getEventView, setLocalizedText, getVisibleEventContent: () => getVisibleEventContent(state), markEventContentRead, persist, renderAttentionIndicators: () => renderAttentionIndicators() });
 let currentPage = 'home';

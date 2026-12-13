@@ -6,6 +6,7 @@ const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const navigation = await readFile(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
 const gameplayInteractions = await readFile(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
+const shellInteractions = await readFile(new URL('../src/interactions/shell.js', import.meta.url), 'utf8');
 const settingsInteractions = await readFile(new URL('../src/interactions/settings.js', import.meta.url), 'utf8');
 const profileInteractions = await readFile(new URL('../src/interactions/profile.js', import.meta.url), 'utf8');
 const launcher = await readFile(new URL('../src/core/launcher.js', import.meta.url), 'utf8');
@@ -210,7 +211,8 @@ test('profile editor behavior lives in its own interaction module', () => {
 test('core game controls initialize before optional services and graphics', () => {
   const boot = main.slice(main.indexOf('async function boot()'), main.indexOf('\nboot().catch'));
   assert.ok(boot.indexOf('bindGameplayInteractions({') < boot.indexOf('setupExtraManagers({ persist, setPage })'));
-  assert.ok(boot.indexOf("$('#open-developer')") < boot.indexOf('setupExtraManagers({ persist, setPage })'));
+  assert.ok(boot.indexOf('bindShellInteractions({') < boot.indexOf('setupExtraManagers({ persist, setPage })'));
+  assert.match(shellInteractions, /\$\('#open-developer'\)/);
   assert.match(boot, /setupStage\(\)\.catch/);
   assert.match(boot, /setupWebPlaySync\(\)\.catch/);
   assert.match(boot, /setupExtraManagers\(\{ persist, setPage \}\)\.catch/);

@@ -26,7 +26,7 @@ function harness(state, persist = async () => {}) {
   const elements = new Map();
   const $ = selector => elements.get(selector) || null;
   const document = { body: { insertAdjacentHTML: () => {
-    for (const selector of ['#save-rank-up-modal','#rank-up-continue','#rank-up-value','#rank-up-description','#rank-up-queue','#slot-level-up-modal','#slot-level-up-continue','#slot-level-up-value','#slot-level-up-description','#slot-level-up-perks','#slot-level-up-queue']) {
+    for (const selector of ['#save-rank-up-modal','#rank-up-continue','#rank-up-value','#rank-up-description','#rank-up-queue','#slot-level-up-modal','#slot-level-up-continue','#slot-level-up-value','#slot-level-up-description','#slot-level-up-perks','#slot-level-up-queue','#slot-level-up-kicker','#slot-level-up-title','#slot-level-up-close-label']) {
       if (!elements.has(selector)) elements.set(selector, makeElement());
     }
     elements.get('#save-rank-up-modal').classList.add('hidden');

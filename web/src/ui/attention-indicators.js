@@ -14,7 +14,7 @@ function getVisibleEventContent(state) {
 function renderAttentionIndicators() {
   const state = getState();
   const moreNeedsAttention = Object.values(state?.achievementStates || {}).some(item => item?.status === 'claimable');
-  const unreadEvents = hasUnreadEventContent(state, getVisibleEventContent());
+  const unreadEvents = hasUnreadEventContent(state, getVisibleEventContent(state));
   const unreadNotifications = getNotifications(state, { includeRead: false }).length;
   const setIndicator = (node, visible, label) => {
     if (!node) return;

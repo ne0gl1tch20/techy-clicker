@@ -42,6 +42,11 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
   };
   const renderStatsDashboard = () => {
     const state = getState();
+    const playSeconds = Math.floor(Math.max(0, Number(state.saveRank?.lifetimeActiveSeconds) || 0));
+    const playDays = Math.floor(playSeconds / 86400);
+    const playHours = Math.floor((playSeconds % 86400) / 3600);
+    const playMinutes = Math.floor((playSeconds % 3600) / 60);
+    const playTime = playDays ? playDays+'d '+playHours+'h' : playHours ? playHours+'h '+playMinutes+'m' : playMinutes+'m';
     const totalGenerators=(state.generatorCounts||[]).reduce((sum,count)=>sum+(Number(count)||0),0);
       const achievementStates=Object.values(state.achievementStates||{});
       const completed=achievementStates.filter(item=>['claimable','claimed'].includes(item?.status)).length;
@@ -52,6 +57,7 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
         {title:'CLICKING',items:[[t('Total taps'),format(state.totalClicks||0)],[t('Tap power'),format(state.perClick||1)+' TP'],[t('Tap upgrades'),format(state.upgradeLevel||0)]]},
         {title:'UPGRADES & TEAM',items:[[t('Core upgrades'),format((state.permanentClickLevel||0)+(state.permanentIncomeLevel||0)+(state.permanentDiscountLevel||0))],[t('Employees'),format(state.team?.employees?.length||0)]]},
         {title:'WISHES',items:[[t('Total Wishes'),format(state.collection?.wish?.totalWishes||0)],[t('Characters collected'),format(Object.keys(state.collection?.characters||{}).length)]]},
+        {title:'PLAYER HISTORY',items:[[t('Active play time'),playTime],[t('Daily reward streak'),format(state.dailyStreak||0)+' days'],[t('Lifetime Save Rank EXP'),format(state.saveRank?.lifetimeExp||0)]]},
         {title:'MILESTONES',items:[[t('Achievements completed'),format(completed)],[t('Achievements claimed'),format(claimed)],[t('Save Rank'), 'SR '+format(state.saveRank?.rank||1)]]}
       ];
       const target=$('#stats-grid');if(!target)return;

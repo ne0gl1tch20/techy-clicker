@@ -464,6 +464,6 @@ test('More menu opens a rendered Markdown changelog', async () => {
 test('first-launch setup runs before optional WebView storage work', () => {
   const boot = main.slice(main.indexOf('async function boot()'), main.indexOf('boot().catch'));
   assert.ok(boot.indexOf('await runFirstLaunchSetup()') >= 0);
-  assert.doesNotMatch(main, /clearStaleNativeServiceWorkers|navigator\.serviceWorker|getRegistrations|caches\.keys/);
-  assert.doesNotMatch(boot, /await .*serviceWorker|await .*caches/);
+  assert.doesNotMatch(main, /clearStaleNativeServiceWorkers/);
+  assert.doesNotMatch(boot, /serviceWorker|getRegistrations|caches\.keys/);
 });

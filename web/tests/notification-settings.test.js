@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+const gameSession = await readFile(new URL('../src/core/game-session.js', import.meta.url), 'utf8');
 const moduleSource = await readFile(new URL('../src/interactions/notification-settings.js', import.meta.url), 'utf8');
 
 test('notification preferences are isolated from the main game controller', () => {
   assert.match(main, /import \{ setupNotificationPreferencesInteractions \} from '\.\/interactions\/notification-settings\.js'/);
-  assert.match(main, /setupNotificationPreferencesInteractions\(\{/);
+  assert.match(gameSession, /setupNotificationPreferencesInteractions\(\{/);
   assert.doesNotMatch(main, /function setupNotificationPreferences\(\)/);
 });
 

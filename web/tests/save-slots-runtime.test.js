@@ -2981,7 +2981,7 @@ test('legacy-only startup migration removes the source only after the slot write
   await database.delete('slots', 'slot-1');
   const legacy = baseSave({ version: 8, points: 321 });
   await database.put('state', legacy, 'current');
-  await withStoreMethodFailure('slots', 'put', () => saveState.loadSaveSession());
+  await assert.rejects(() => withStoreMethodFailure('slots', 'put', () => saveState.loadSaveSession()), /Injected IndexedDB write failure/);
   assert.deepEqual(await database.get('state', 'current'), legacy);
   assert.equal(await database.get('slots', 'slot-1'), undefined);
 });

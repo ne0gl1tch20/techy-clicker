@@ -52,13 +52,24 @@ const legacyBackupId = await createVersionFiveDatabase();
 const upgradedDatabase = await db();
 
 async function fresh() {
-  await slots.deleteAllSaveSlots();
+  await closeDatabase();
+  await new Promise((resolve, reject) => {
+    const request = indexedDB.deleteDatabase(DB_NAME);
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error('The test database could not be reset because a connection remained open.'));
+  });
   const database = await db();
-  // Each runtime test starts from a deterministic revision baseline. Dedicated
-  // tests below exercise the monotonic delete-all revision behavior separately.
-  const firstSlot = await database.get('slots', 'slot-1');
-  firstSlot.saveRevision = 0;
-  await database.put('slots', firstSlot, 'slot-1');
+  const transaction = database.transaction(['slots', 'appMeta'], 'readwrite');
+  transaction.objectStore('slots').put({
+    ...structuredClone(DEFAULT_SAVE),
+    slotName: 'Slot 1',
+    saveRevision: 0,
+    createdAt: Date.now(),
+    lastSeen: Date.now()
+  }, 'slot-1');
+  transaction.objectStore('appMeta').put('slot-1', 'activeSlotId');
+  await transaction.done;
   return database;
 }
 

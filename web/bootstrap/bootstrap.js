@@ -150,7 +150,7 @@ async function downloadResources() {
   try {
     addStatus('Manifest checked', 'Bundle v' + manifest.version + ' · SHA-256 available');
     statusRows.set('connecting', addStatus('Connecting', 'Contacting the game resource server', 'active'));
-    listener = await BundleUpdater.addListener('downloadProgress', event => {
+    listener = await withTimeout(BundleUpdater.addListener('downloadProgress', event => {
       const phase = event.phase || 'downloading';
       const percent = Number(event.percent);
       const downloaded = Number(event.downloadedBytes) || 0;
@@ -188,8 +188,8 @@ async function downloadResources() {
         row.querySelector('small').textContent = detail;
       }
       log(phase.toUpperCase(), detail + (event.bytesPerSecond > 0 ? ' · ' + formatBytes(event.bytesPerSecond) + '/s' : ''));
-    });
-    await BundleUpdater.install({ url: manifest.url, version: manifest.version, sha256: manifest.sha256 });
+    }), 5000, 'Download progress listener registration');
+    await withTimeout(BundleUpdater.install({ url: manifest.url, version: manifest.version, sha256: manifest.sha256 }), 300000, 'Game resource download and installation');
     $('#progress-fill').style.width = '100%';
     $('#progress-percent').textContent = '100%';
     $('#progress-label').textContent = 'Installed successfully';
@@ -201,7 +201,7 @@ async function downloadResources() {
   } catch (error) {
     showError(error);
   } finally {
-    try { await listener?.remove(); } catch {}
+    try { await withTimeout(Promise.resolve(listener?.remove()), 2000, 'Progress listener cleanup'); } catch {}
     $('#confirm-download').disabled = false;
   }
 }
@@ -218,11 +218,18 @@ $('#export-logs').addEventListener('click', () => {
   a.click();
   URL.revokeObjectURL(a.href);
 });
-try {
-  const info = await BundleUpdater.getAppInfo();
-  debug = debug || info.channel === 'debug';
-  if (info.channel === 'debug') localStorage.setItem(DEBUG_KEY, 'true');
-} catch {}
+// App metadata is optional. Never let a stalled native metadata bridge prevent
+// the downloader from initializing and enabling its retry controls.
 if (debug) $('#debug-panel').classList.remove('hidden');
 log('BOOT', 'Minimal download-only bootstrap initialized');
+void withTimeout(Promise.resolve().then(() => BundleUpdater.getAppInfo()), 2500, 'Native app metadata check')
+  .then(info => {
+    debug = debug || info?.channel === 'debug';
+    if (info?.channel === 'debug') {
+      try { localStorage.setItem(DEBUG_KEY, 'true'); } catch {}
+    }
+    if (debug) $('#debug-panel').classList.remove('hidden');
+    log('BOOT', 'Native app metadata loaded · ' + (info?.channel || 'unknown') + ' channel');
+  })
+  .catch(error => log('WARN', 'Native app metadata unavailable; continuing without it: ' + (error.message || String(error))));
 await prepareDownload();

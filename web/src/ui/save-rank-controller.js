@@ -15,7 +15,10 @@ export function createSaveRankController({
   async function showNextSaveRankReveal() {
     if (activeReveal) return;
     // A new rank must be safely stored before its reveal is allowed to appear.
-    try { await queueWrite; } catch { return; }
+    try { await queueWrite; } catch {
+      // Retry a transient storage failure on the next render instead of stranding the queue.
+      try { await persist(); queueWrite = Promise.resolve(); } catch { return; }
+    }
     if (activeReveal) return;
 
     const state = getState();

@@ -44,8 +44,17 @@ export async function renameSaveSlot(id, name) {
 
 export async function setActiveSaveSlot(id) {
   const database = await db();
-  if (!(await database.get('slots', id))) await createSaveSlot(id === 'slot-1' ? 'Slot 1' : id === 'slot-2' ? 'Slot 2' : id === 'slot-3' ? 'Slot 3' : 'New Slot', id);
-  await database.put('appMeta', id, 'activeSlotId');
+  // Slot creation and activation are one transaction. If the app is interrupted,
+  // it cannot leave the active-slot pointer half-updated.
+  const transaction = database.transaction(['slots', 'appMeta'], 'readwrite');
+  const slots = transaction.objectStore('slots');
+  const metadata = transaction.objectStore('appMeta');
+  if (!(await slots.get(id))) {
+    const name = id === 'slot-1' ? 'Slot 1' : id === 'slot-2' ? 'Slot 2' : id === 'slot-3' ? 'Slot 3' : 'New Slot';
+    await slots.put({ ...structuredClone(DEFAULT_SAVE), slotName: name, createdAt: Date.now(), lastSeen: Date.now() }, id);
+  }
+  metadata.put(id, 'activeSlotId');
+  await transaction.done;
   return id;
 }
 
@@ -60,11 +69,23 @@ export async function duplicateSaveSlot(id, name) {
 
 export async function deleteSaveSlot(id) {
   const database = await db();
-  const keys = await database.getAllKeys('slots');
-  if (keys.length <= 1) throw new Error('At least one save slot must remain.');
-  const active = await database.get('appMeta', 'activeSlotId') || 'slot-1';
-  if (id === active) throw new Error('Switch to another slot before deleting this one.');
-  await database.delete('slots', id);
+  // Check the active pointer and delete inside one transaction so a concurrent
+  // slot switch cannot turn the active save into a deletion target.
+  const transaction = database.transaction(['slots', 'appMeta'], 'readwrite');
+  const slots = transaction.objectStore('slots');
+  const metadata = transaction.objectStore('appMeta');
+  const keys = await slots.getAllKeys();
+  const active = await metadata.get('activeSlotId') || 'slot-1';
+  if (keys.length <= 1) {
+    transaction.abort();
+    throw new Error('At least one save slot must remain.');
+  }
+  if (id === active) {
+    transaction.abort();
+    throw new Error('Switch to another slot before deleting this one.');
+  }
+  await slots.delete(id);
+  await transaction.done;
 }
 
 export async function deleteAllSaveSlots() {

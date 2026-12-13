@@ -1970,8 +1970,9 @@ async function clearStaleNativeServiceWorkers() {
 async function boot() {
   if (await clearStaleNativeServiceWorkers()) return;
   const firstLaunchConfirmed = await runFirstLaunchSetup();
-  // The bootstrap has already installed the complete HTML bundle.
-  hideStartupCover();
+  // Keep the HTML startup cover visible while the actual game state and UI load.
+  // On first launch, the profile wizard sits above this cover and remains usable.
+  setStartupStatus('Loading your player profile…');
 
   setupResourceDebugLogs();
   installDeveloperLogging();
@@ -2012,11 +2013,15 @@ async function boot() {
   const offline = applyOfflineProgress(state);
   if (offline.earned > 0) toast(t('Welcome back · +{amount} offline TP', { amount: format(offline.earned) }));
 
-  // Render and bind the core game immediately. Optional storage, audio, update and
-  // Web Play services must never prevent navigation or the developer menu from working.
+  // Render and bind the core game before revealing it. Optional storage, audio,
+  // update and Web Play services must never prevent navigation or the developer menu.
+  setStartupStatus('Preparing your game screen…');
   render();
   bindActions();
   setupSettings();
+  // Allow the browser to paint the completed home screen before fading the cover.
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  hideStartupCover();
   setupAndroidBackNavigation();
   addAndroidNotificationActionListener(async extra => {
     const page = ['home','shop','team','more','events','minigames','achievements'].includes(extra.actionPage) ? extra.actionPage : 'notifications';

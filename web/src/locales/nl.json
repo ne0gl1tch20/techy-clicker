@@ -769,5 +769,20 @@
   "BRONZE MEDAL": "Bronzen medaille",
   "Ten quick challenges. Play actively, chase a high score and earn Gems.": "Tien snelle uitdagingen. Speel actief, jaag op een topscore en verdien edelstenen.",
   "✦ Earn Gems by playing": "✦ Verdien edelstenen door te spelen",
-  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "Beloningen zijn gebaseerd op actieve speeltijd en score. Elke speelsessie krijgt één beloning tot aan de limiet."
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "Beloningen zijn gebaseerd op actieve speeltijd en score. Elke speelsessie krijgt één beloning tot aan de limiet.",
+  "ARCADE · GEM REWARDS": "Arcade · Edelsteenbeloningen",
+  "MINIGAME SESSION": "Minigamesessie",
+  "STAGE": "Level",
+  "SESSION COMPLETE": "Sessie voltooid",
+  "RUN COMPLETE": "Spel voltooid",
+  "RUN ENDED": "Spel beëindigd",
+  "Final score: {score}": "Eindscore: {score}",
+  "SCORE": "SCORE",
+  "TIME": "TIJD",
+  "BEST STREAK": "BESTE REEKS",
+  "GEMS EARNED": "VERDIENDE EDELSTENEN",
+  "Reward added to your Gem wallet.": "De beloning is toegevoegd aan je edelsteenportemonnee.",
+  "Play a little longer or score higher to earn Gems.": "Speel iets langer of behaal een hogere score om edelstenen te verdienen.",
+  "BACK TO ARCADE": "TERUG NAAR ARCADE",
+  "END SESSION": "SESSIE BEËINDIGEN"
 }

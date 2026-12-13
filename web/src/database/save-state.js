@@ -5,15 +5,23 @@ import { CURRENT_SAVE_VERSION, normalizeSaveData } from './save-normalization.js
 
 export async function loadSave() {
   const database = await db();
-  const activeSlotId = await database.get('appMeta', 'activeSlotId') || 'slot-1';
-  const saved = await database.get('slots', activeSlotId) || await database.get('state', 'current');
+  // Read the active pointer, load its payload and persist any migration under
+  // one readwrite transaction. A concurrent slot switch must wait until this
+  // operation finishes, so migrated data cannot cross slot boundaries.
+  const transaction = database.transaction(['slots', 'appMeta', 'state'], 'readwrite');
+  const slots = transaction.objectStore('slots');
+  const metadata = transaction.objectStore('appMeta');
+  const legacyState = transaction.objectStore('state');
+  const activeSlotId = await metadata.get('activeSlotId') || 'slot-1';
+  const saved = await slots.get(activeSlotId) || await legacyState.get('current');
   const merged = normalizeSaveData(saved);
   // Slot identity is metadata, not gameplay state. Keep it through migrations.
   if (saved?.slotName) merged.slotName = String(saved.slotName).slice(0, 32);
   if (saved?.createdAt) merged.createdAt = Number(saved.createdAt) || Date.now();
   if (!saved || Number(saved.version) < CURRENT_SAVE_VERSION || JSON.stringify(saved) !== JSON.stringify(merged)) {
-    await database.put('slots', merged, activeSlotId);
+    await slots.put(merged, activeSlotId);
   }
+  await transaction.done;
   return merged;
 }
 

@@ -116,7 +116,9 @@
         let ready = false;
         let timer = 0;
         let stage = 'Loading game modules';
-        const fail = reason => {
+        let errorStack = '';
+        const fail = (reason, stack = '') => {
+          if (stack) errorStack = String(stack);
           ready = true;
           clearTimeout(timer);
           const message = String(reason || 'Unknown startup failure');
@@ -141,7 +143,7 @@
             copy.className = 'text-button';
             copy.textContent = 'COPY DIAGNOSTICS';
             copy.addEventListener('click', () => {
-              const report = 'Techy Clicker startup failure | Stage: ' + stage + ' | Error: ' + message + ' | URL: ' + location.href;
+              const report = 'Techy Clicker startup failure | Stage: ' + stage + ' | Error: ' + message + ' | Stack: ' + (errorStack || 'unavailable') + ' | URL: ' + location.href;
               if (navigator.clipboard?.writeText) navigator.clipboard.writeText(report).catch(() => {});
               else window.prompt('Copy startup diagnostics', report);
             });
@@ -162,10 +164,10 @@
           fail
         };
         window.addEventListener('error', event => {
-          if (!ready) fail(event.message || event.error?.message || 'A JavaScript resource failed to load.');
+          if (!ready) fail(event.message || event.error?.message || 'A JavaScript resource failed to load.', event.error?.stack || (event.filename ? event.filename + ':' + event.lineno + ':' + event.colno : ''));
         }, true);
         window.addEventListener('unhandledrejection', event => {
-          if (!ready) fail(event.reason?.message || String(event.reason || 'Unhandled startup rejection'));
+          if (!ready) fail(event.reason?.message || String(event.reason || 'Unhandled startup rejection'), event.reason?.stack || '');
         });
         arm();
       })();

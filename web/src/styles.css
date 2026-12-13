@@ -221,12 +221,13 @@ button:focus-visible, input:focus-visible {
 .license-row a{flex:none;color:var(--mint);font:9px 'DM Mono',monospace;text-decoration:none}
 
 /* Startup update gate and real download progress */
-.startup-cover{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#101418;color:var(--text);transition:opacity .24s ease,visibility .24s ease}
+.startup-cover{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(20px + env(safe-area-inset-top,0px)) 22px calc(20px + env(safe-area-inset-bottom,0px));background:#101418;color:var(--text);transition:opacity .24s ease,visibility .24s ease}
 .startup-cover.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 .startup-mark{width:58px;height:58px;display:grid;place-items:center;border:1px solid #4a9e91;border-radius:17px;color:var(--mint);font-size:30px;font-weight:800;box-shadow:0 0 35px rgba(116,216,198,.12)}
 .startup-title{font:700 12px 'DM Mono',monospace;letter-spacing:2px}
 .startup-spinner{width:22px;height:22px;border:2px solid #31433f;border-top-color:var(--mint);border-radius:50%;animation:update-spin .8s linear infinite}
 .startup-cover p{max-width:80%;color:var(--muted);font:10px 'DM Mono',monospace;text-align:center}
+.startup-cover.has-error{justify-content:center}.startup-error-detail{max-width:min(92%,520px)!important;max-height:30vh;overflow:auto;padding:12px;border:1px solid #714744;border-radius:10px;background:#2a1d20;color:#ffd0cc!important;line-height:1.55!important;overflow-wrap:anywhere}.startup-cover.has-error .startup-spinner{display:none}
 .resource-update-backdrop{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:22px;background:rgba(3,8,10,.78);backdrop-filter:blur(12px)}
 .resource-update-card{width:min(100%,390px);padding:22px;border:1px solid #38564f;border-radius:20px;background:linear-gradient(145deg,#1b2929,#151c21);box-shadow:0 24px 80px #0009}
 .resource-update-card h2{margin:8px 0;font-size:23px}

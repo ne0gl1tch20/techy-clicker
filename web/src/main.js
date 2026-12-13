@@ -252,8 +252,8 @@ const developerTools = createDeveloperTools({
   GENERATORS, recalculateRate
 });
 const runDevCommand = raw => developerTools.runDevCommand(raw);
-const renderSaveEditor = () => developerTools.renderSaveEditor();
-const applySaveEditor = () => developerTools.applySaveEditor();
+function renderSaveEditor() { return developerTools.renderSaveEditor(); }
+function applySaveEditor() { return developerTools.applySaveEditor(); }
 
 const webPlaySync = createWebPlaySync({
   $, Capacitor, BundleUpdater, BUILD_INFO, isDev: import.meta.env.DEV,

@@ -1,0 +1,42 @@
+// Shop and production catalog renderers. Game state and actions remain owned by main.js.
+export function createShopRenderers({
+  $, getState, format, formatRate, generatorCost, gemShopCost, coreUpgradeCost,
+  icon, generators, generatorArt, gemShopItems, coreUpgrades, baseUrl
+}) {
+  const renderGenerators = (target, limit = Infinity) => {
+    const state = getState();
+    target.innerHTML = generators.slice(0, limit).map((item, index) => {
+      const owned = state.generatorCounts[index] || 0, cost = generatorCost(index, owned, state);
+      const art = generatorArt[item.id];
+      const vector = baseUrl + 'resources/ui/' + art + '.svg';
+      const raster = baseUrl + 'resources/assets/' + art + '.png';
+      const visual = art
+        ? '<picture class="generator-art"><source type="image/svg+xml" srcset="'+vector+'"><img src="'+raster+'" alt="" loading="lazy" decoding="async"></picture>'
+        : icon(item.icon,22);
+      if (target.id === 'home-generators') {
+        return '<article class="generator-card home-generator-card"><div class="home-generator-top"><div class="generator-icon home-generator-icon">'+visual+'</div><span class="home-generator-tag">GENERATOR</span></div><div class="generator-copy home-generator-copy"><strong>'+item.name+'</strong><span class="home-generator-stats"><span>Owned '+owned+'</span><span>+'+formatRate(item.baseRate*state.prestigeMultiplier)+'/s</span></span></div><button class="buy-button home-generator-buy" data-buy="'+index+'" aria-label="Buy '+item.name+' for '+format(cost)+' Tech Points" '+(state.points<cost?'disabled':'')+'><b>'+icon('tech-points',14)+format(cost)+'</b><small>BUY</small></button></article>';
+      }
+      return '<article class="generator-card"><div class="generator-icon">'+visual+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · +'+formatRate(item.baseRate*state.prestigeMultiplier)+'/SEC</span></div><button class="buy-button" data-buy="'+index+'" '+(state.points<cost?'disabled':'')+'><b>'+format(cost)+'</b><small>BUY</small></button></article>';
+    }).join('');
+  };
+  const renderGemShop = () => {
+    const state = getState();
+    const target=$('#gem-shop-items'); if(!target)return;
+    target.innerHTML=gemShopItems.map(item=>{
+      const level=Math.max(0,Math.floor(Number(state.gemUpgrades?.[item.effect])||0));
+      const maxed=level>=item.maxLevel, cost=gemShopCost(item,level);
+      return '<article class="generator-card gem-shop-card"><div class="generator-icon gem-shop-icon">'+icon(item.icon,22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>LEVEL · '+level+' / '+item.maxLevel+'</span></div><button class="buy-button gem-buy-button" data-gem-buy="'+item.id+'" '+(maxed||(state.gems||0)<cost?'disabled':'')+'><b>'+(maxed?'MAX':format(cost)+' ◆')+'</b><small>'+(maxed?'OWNED':'BUY')+'</small></button></article>';
+    }).join('');
+    const balance=$('#gem-shop-balance'); if(balance)balance.textContent=format(state.gems||0);
+  };
+  const renderCoreUpgrades = () => {
+    const state = getState();
+    $('#core-balance').textContent = state.cores+' CORES';
+    $('#core-upgrades').innerHTML = coreUpgrades.map(item => {
+      const key = item.effect==='tap'?'permanentClickLevel':item.effect==='income'?'permanentIncomeLevel':'permanentDiscountLevel';
+      const level = state[key] || 0, cost = coreUpgradeCost(item,level), maxed = level>=item.maxLevel;
+      return '<article class="generator-card"><div class="generator-icon">'+icon(item.effect==='tap'?'cpu':item.effect==='income'?'server':'database',22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>LEVEL · '+level+' / '+item.maxLevel+'</span></div><button class="buy-button" data-core="'+item.id+'" '+(maxed||state.cores<cost?'disabled':'')+'><b>'+(maxed?'MAX':cost+' CORE')+'</b><small>'+(maxed?'DONE':'UPGRADE')+'</small></button></article>';
+    }).join('');
+  };
+  return { renderGenerators, renderGemShop, renderCoreUpgrades };
+}

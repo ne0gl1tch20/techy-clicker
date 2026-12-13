@@ -10,7 +10,7 @@ export const DUPLICATE_FRAGMENTS = Object.freeze({ 3: 5, 4: 15, 5: 40 });
 export const CHARACTER_UPGRADE_COST = 50;
 
 export const CHARACTERS = CHARACTER_DATABASE;
-export const STARTER_CHARACTER_IDS = Object.freeze(['nova','echo','orbit']);
+export const STARTER_CHARACTER_IDS = Object.freeze(['tiko','mallow','vee']);
 
 export function normalizeCollection(value = {}) {
   const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -56,7 +56,7 @@ export function performWishes(state, count = 1, options = {}) {
   const rng = typeof options.rng === 'function' ? options.rng : Math.random;
   const collection = normalizeCollection(state.collection);
   const results = [];
-  const byRarity = rarity => CHARACTERS.filter(item => item.rarity === rarity);
+  const byRarity = rarity => CHARACTERS.filter(item => item.rarity === rarity && !STARTER_CHARACTER_IDS.includes(item.id));
   for (let i=0;i<amount;i++) {
     collection.wish.pity5++;
     collection.wish.pity4++;
@@ -88,15 +88,15 @@ export function performWishes(state, count = 1, options = {}) {
 }
 
 export function claimStarterCharacter(state, characterId) {
-  const id = String(characterId || '');
+  const id = String(characterId || STARTER_CHARACTER_IDS[0]);
   if (!STARTER_CHARACTER_IDS.includes(id)) return { ok:false, reason:'invalid-character' };
   const collection = normalizeCollection(state.collection);
   if (collection.starterPackClaimed) return { ok:false, reason:'already-claimed' };
   collection.starterPackClaimed = true;
-  collection.characters[id] ||= { copies:1, level:0, fragments:0 };
-  if (!collection.activeCharacterId) collection.activeCharacterId = id;
+  for (const starterId of STARTER_CHARACTER_IDS) collection.characters[starterId] ||= { copies:1, level:0, fragments:0 };
+  collection.activeCharacterId = id;
   state.collection = collection;
-  return { ok:true, character:CHARACTERS.find(item => item.id === id) };
+  return { ok:true, character:CHARACTERS.find(item => item.id === id), characters:STARTER_CHARACTER_IDS.map(starterId => CHARACTERS.find(item => item.id === starterId)) };
 }
 
 export function setActiveCharacter(state, characterId) {

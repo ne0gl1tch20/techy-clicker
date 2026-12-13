@@ -528,7 +528,8 @@ test('backup restore and export use independent capability flags', () => {
 
 test('backup deletion remains available for damaged and unsupported recovery entries', () => {
   const render = managerSource.slice(managerSource.indexOf('async function renderSaveSlots'), managerSource.indexOf('function bindSlotActions'));
-  const deleteButton = render.slice(render.indexOf('data-backup-delete='));
+  const deleteStart = render.indexOf('data-backup-delete=');
+  const deleteButton = render.slice(deleteStart, render.indexOf('</button>', deleteStart));
   assert.ok(deleteButton.includes('data-backup-delete='));
   assert.ok(!deleteButton.includes('disabled'));
 });

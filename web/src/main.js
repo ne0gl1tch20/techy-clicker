@@ -253,19 +253,6 @@ function installDeveloperLogging() {
   push('info', 'Developer diagnostics started');
 }
 
-const developerTools = createDeveloperTools({
-  $, document, getState: () => state, setState: value => { state = value; },
-  getSettings: () => settings, format, awardSaveRankExp, saveRankThreshold,
-  render, persist, toast, addNotification, renderNotificationCenter,
-  renderAttentionIndicators, createAnimationLab, performWishes, startWishReveal,
-  createMinigameDevSuite, setMinigameDevLaunch: value => { minigameDevLaunch = value; },
-  setPage, createUiTestLab, ARCADE_GAME_IDS, animateGemsToWallet, renderDailyPopup,
-  GENERATORS, recalculateRate
-});
-const runDevCommand = raw => developerTools.runDevCommand(raw);
-const renderSaveEditor = () => developerTools.renderSaveEditor();
-const applySaveEditor = () => developerTools.applySaveEditor();
-
 function dailyInfo() {
   const today=dailyDateKey(), last=state.lastDailyDay||(state.lastDailyClaim?dailyDateKey(state.lastDailyClaim):'');
   const date=k=>{const [y,mo,d]=k.split('-').map(Number);return Date.UTC(y,mo-1,d);};
@@ -279,15 +266,29 @@ async function claimDailyReward() {
   const info=dailyInfo(); if(info.claimed)return;
   const nextStreak=info.gap>1?1:Math.min(7,(Number(state.dailyStreak)||0)+1);
   const reward=dailyGemReward(nextStreak);
-  // Daily Gems are granted directly. Claiming this never creates duplicate mail.
+  // Daily Gems are granted directly. The mailbox is reserved for separate
+  // letters and milestone rewards, so claiming this never creates duplicate mail.
   state.gems=(Number(state.gems)||0)+reward;
   state.dailyStreak=nextStreak;
   state.lastDailyClaim=Date.now(); state.lastDailyDay=info.today;
   render(); renderDailyPopup();
   await persist();
-  animateGemsToWallet(reward
-textCons.textContent='Not applied · '+(error.message||String(error)); }
+  animateGemsToWallet(reward);
+  toast('Daily reward claimed · +'+format(reward)+' Gems');
 }
+
+const developerTools = createDeveloperTools({
+  $, document, getState: () => state, setState: value => { state = value; },
+  getSettings: () => settings, format, awardSaveRankExp, saveRankThreshold,
+  render, persist, toast, addNotification, renderNotificationCenter,
+  renderAttentionIndicators, createAnimationLab, performWishes, startWishReveal,
+  createMinigameDevSuite, setMinigameDevLaunch: value => { minigameDevLaunch = value; },
+  setPage, createUiTestLab, ARCADE_GAME_IDS, animateGemsToWallet, renderDailyPopup,
+  GENERATORS, recalculateRate
+});
+const runDevCommand = raw => developerTools.runDevCommand(raw);
+const renderSaveEditor = () => developerTools.renderSaveEditor();
+const applySaveEditor = () => developerTools.applySaveEditor();
 
 function openDevFileExplorer() {
   const fileSystem = createDevFileSystem({

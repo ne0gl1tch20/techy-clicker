@@ -329,14 +329,14 @@ test('reset recovery snapshots are checksummed after normalization', () => {
   assert.ok(reset.includes('checksum: checksumSaveData(snapshot)'));
 });
 
-test('backup browser marks checksummed, legacy and damaged records distinctly', () => {
+test('backup browser marks checksummed, legacy and damaged records distinctly', async () => {
   const render = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
   assert.ok(render.includes("const hasChecksum = Object.prototype.hasOwnProperty.call(backup, 'checksum')"));
   assert.ok(render.includes("? 'DAMAGED' : hasChecksum ? 'VERIFIED' : 'LEGACY'"));
   assert.ok(render.includes('data-integrity="${integrity.toLowerCase()}"'));
 });
 
-test('damaged backups disable restore and export while keeping deletion available', () => {
+test('damaged backups disable restore and export while keeping deletion available', async () => {
   const render = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
   assert.ok(render.includes("${recoverable?'':'disabled'}"));
   assert.ok(render.includes('data-backup-delete='));

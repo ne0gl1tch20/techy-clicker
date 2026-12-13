@@ -222,12 +222,15 @@ export async function runFirstLaunchSetup() {
   const refreshSlots = async () => {
     const slots = await listSaveSlots({ createDefault: false });
     if (!slotList) return slots;
-    slotEmpty?.classList.toggle('hidden', slots.length !== 0);
+    if (!slots.some(slot => slot.id === selectedSlot && slot.supported)) selectedSlot = slots.find(slot => slot.supported)?.id || null;
+    const usableSlots = slots.filter(slot => slot.supported);
+    slotEmpty?.classList.toggle('hidden', usableSlots.length !== 0);
     slotList.innerHTML = slots.map(slot => {
-      const active = slot.id === selectedSlot;
-      return `<article class="save-slot-card launcher-slot-card ${active ? 'is-active' : ''}">
-        <div class="save-slot-heading"><div><b>${escapeHtml(slot.name)}</b><small>${active ? t('SELECTED FOR NEW PROFILE') : t('LOCAL SAVE SLOT')} · ${slot.lastPlayed ? t('Last played {date}', { date: escapeHtml(new Date(slot.lastPlayed).toLocaleDateString()) }) : t('Not played yet')}</small></div></div>
-        <div class="save-slot-actions"><button type="button" data-launcher-slot-select="${escapeHtml(slot.id)}" ${active ? 'disabled' : ''}>${active ? t('SELECTED') : t('SELECT')}</button><button type="button" data-launcher-slot-rename="${escapeHtml(slot.id)}">${t('RENAME')}</button><button type="button" data-launcher-slot-duplicate="${escapeHtml(slot.id)}">${t('DUPLICATE')}</button><button type="button" data-launcher-slot-export="${escapeHtml(slot.id)}">${t('EXPORT')}</button><button type="button" data-launcher-slot-import="${escapeHtml(slot.id)}">${t('IMPORT')}</button><button type="button" data-launcher-slot-delete="${escapeHtml(slot.id)}" ${active || slots.length === 1 ? 'disabled' : ''}>${t('DELETE')}</button></div></article>`;
+      const supported = slot.supported !== false;
+      const active = supported && slot.id === selectedSlot;
+      return `<article class="save-slot-card launcher-slot-card ${active ? 'is-active' : ''} ${supported ? '' : 'is-unsupported'}">
+        <div class="save-slot-heading"><div><b>${escapeHtml(slot.name)}</b><small>${supported ? (active ? t('SELECTED FOR NEW PROFILE') : t('LOCAL SAVE SLOT')) : t('UNSUPPORTED VERSION')} · ${slot.lastPlayed ? t('Last played {date}', { date: escapeHtml(new Date(slot.lastPlayed).toLocaleDateString()) }) : t('Not played yet')}</small></div></div>
+        <div class="save-slot-actions"><button type="button" data-launcher-slot-select="${escapeHtml(slot.id)}" ${active || !supported ? 'disabled' : ''}>${active ? t('SELECTED') : t('SELECT')}</button><button type="button" data-launcher-slot-rename="${escapeHtml(slot.id)}">${t('RENAME')}</button><button type="button" data-launcher-slot-duplicate="${escapeHtml(slot.id)}" ${supported ? '' : 'disabled'}>${t('DUPLICATE')}</button><button type="button" data-launcher-slot-export="${escapeHtml(slot.id)}" ${supported ? '' : 'disabled'}>${t('EXPORT')}</button><button type="button" data-launcher-slot-import="${escapeHtml(slot.id)}" ${supported ? '' : 'disabled'}>${t('IMPORT')}</button><button type="button" data-launcher-slot-delete="${escapeHtml(slot.id)}" ${active || slots.length === 1 ? 'disabled' : ''}>${t('DELETE')}</button></div></article>`;
     }).join('');
     return slots;
   };
@@ -247,7 +250,11 @@ export async function runFirstLaunchSetup() {
     const id = Object.entries(button.dataset).find(([key]) => key.startsWith('launcherSlot'))?.[1];
     if (!id) return;
     try {
-      if (button.dataset.launcherSlotSelect) selectedSlot = id;
+      if (button.dataset.launcherSlotSelect) {
+        const targetSlot = (await listSaveSlots({ createDefault: false })).find(slot => slot.id === id);
+        if (!targetSlot?.supported) throw new Error(t('This save was created by a newer app version. Update Techy Clicker before opening it.'));
+        selectedSlot = id;
+      }
       else if (button.dataset.launcherSlotRename) {
         const slots = await listSaveSlots({ createDefault: false });
         const current = slots.find(slot => slot.id === id);

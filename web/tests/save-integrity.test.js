@@ -393,3 +393,13 @@ test('critical save actions require a successful persist before destructive acti
   assert.ok(managerSource.includes('await persistRequired(); await deleteAllSaveSlots()'));
   assert.ok(managerSource.includes('if (id === await getActiveSaveSlotId()) await persistRequired();'));
 });
+
+
+test('save imports reject future inner schema versions instead of normalizing them down', () => {
+  assert.ok(normalization.includes('export function isSupportedSavePayloadVersion(save)'));
+  assert.ok(normalization.includes('save.version <= CURRENT_SAVE_VERSION'));
+  const imported = slots.slice(slots.indexOf('export async function importSaveSlot'), slots.indexOf('export async function restoreSaveBackup'));
+  const backupImport = slots.slice(slots.indexOf('export async function importSaveBackup'), slots.indexOf('export async function deleteSaveBackup'));
+  assert.ok(imported.includes('!isSupportedSavePayloadVersion(rawSave)'));
+  assert.ok(backupImport.includes('!isSupportedSavePayloadVersion(source.save)'));
+});

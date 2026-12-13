@@ -14,7 +14,7 @@ export function isValidSavePayload(save) {
     && typeof save.points === 'number' && Number.isFinite(save.points) && save.points >= 0
     && Array.isArray(save.generatorCounts)
     && save.generatorCounts.length > 0 && save.generatorCounts.length <= GENERATORS_COUNT
-    && save.generatorCounts.every(value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER);
+    && save.generatorCounts.every(value => Number.isSafeInteger(value) && value >= 0);
 }
 
 // Lightweight corruption checksum for recovery snapshots. This is not a

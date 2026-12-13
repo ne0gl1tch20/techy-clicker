@@ -1175,3 +1175,24 @@ test('future-version backup records are classified as damaged in the recovery UI
   const { isSupportedSavePayloadVersion } = await import('../src/database/save-normalization.js');
   assert.equal(isSupportedSavePayloadVersion(baseSave({ version: 999 })), false);
 });
+
+
+test('loadSaveSession refuses future-version saves without migrating or deleting legacy data', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 9876, saveRevision: 4 });
+  await database.put('slots', future, 'slot-1');
+  await database.put('state', baseSave({ points: 123 }), 'current');
+  await assert.rejects(() => saveState.loadSaveSession(), /newer or unsupported version/);
+  assert.deepEqual(await getSlot(), future);
+  assert.equal((await database.get('state', 'current')).points, 123);
+});
+
+test('loadSaveSession still migrates supported older save versions', async () => {
+  const database = await fresh();
+  const legacy = baseSave({ version: 4, points: 456 });
+  await database.put('slots', legacy, 'slot-1');
+  const loaded = await saveState.loadSaveSession();
+  assert.equal(loaded.save.points, 456);
+  assert.equal(loaded.save.version, 9);
+  assert.equal((await getSlot()).version, 9);
+});

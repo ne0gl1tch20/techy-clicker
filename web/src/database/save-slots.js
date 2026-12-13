@@ -5,6 +5,7 @@ import { normalizeSaveData } from './save-normalization.js';
 
 const MAX_SLOT_NAME_LENGTH = 32;
 const MAX_BACKUPS_PER_SLOT = 20;
+const SAVE_EXPORT_SCHEMA_VERSION = 2;
 
 function validateSlotId(id) {
   if (typeof id !== 'string' || !id.trim() || id.length > 128) {
@@ -229,7 +230,7 @@ export async function exportSaveSlot(id) {
   if (!save) throw new Error('Save slot not found.');
   return JSON.stringify({
     format: 'techy-clicker-save',
-    schemaVersion: 2,
+    schemaVersion: SAVE_EXPORT_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
     save: normalizeSaveData(save)
   }, null, 2);
@@ -243,7 +244,7 @@ export async function importSaveSlot(id, json) {
   catch { throw new Error('This file is not valid JSON.'); }
   const isEnvelope = parsed?.format === 'techy-clicker-save';
   if (parsed?.format && !isEnvelope) throw new Error('This file is not a Techy Clicker save.');
-  if (isEnvelope && (!Number.isInteger(parsed.schemaVersion) || parsed.schemaVersion < 1 || parsed.schemaVersion > 2)) {
+  if (isEnvelope && (!Number.isInteger(parsed.schemaVersion) || parsed.schemaVersion < 1 || parsed.schemaVersion > SAVE_EXPORT_SCHEMA_VERSION)) {
     throw new Error('This save was created by a newer or unsupported save format.');
   }
   const rawSave = isEnvelope ? parsed.save : parsed;

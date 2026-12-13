@@ -85,7 +85,15 @@ export async function loadSaveSession() {
   }
   // Once a slot record is available, discard the obsolete single-save copy.
   // Keeping it around could resurrect stale progress if the slot is later missing.
-  if (legacySave !== undefined && isSupportedSavePayloadVersion(legacySave)) await legacyState.delete('current');
+  if (legacySave !== undefined && isSupportedSavePayloadVersion(legacySave)) {
+    const legacySnapshot = normalizeSaveData(legacySave);
+    const slotSnapshot = slotSave ? normalizeSaveData(slotSave) : null;
+    // Remove the old single-save copy only when it was migrated or is an
+    // identical duplicate. A distinct legacy record may contain recoverable progress.
+    if (!slotSnapshot || checksumSaveData(legacySnapshot) === checksumSaveData(slotSnapshot)) {
+      await legacyState.delete('current');
+    }
+  }
   await transaction.done;
   return { save: merged, slotId: activeSlotId, unsupportedSlotId };
   } catch (error) {

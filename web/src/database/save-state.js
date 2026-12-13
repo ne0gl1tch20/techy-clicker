@@ -50,15 +50,28 @@ export async function saveGame(state, expectedSlotId = null) {
 
 export async function resetDatabase() {
   const database = await db();
-  const activeSlotId = await database.get('appMeta', 'activeSlotId') || 'slot-1';
-  const current = await database.get('slots', activeSlotId);
-  if (current) await database.add('backups', { slotId: activeSlotId, reason: 'before-reset', createdAt: Date.now(), save: structuredClone(current) });
-  const tx = database.transaction(['slots', 'events'], 'readwrite');
-  tx.objectStore('slots').put({
+  // Backup creation, active-slot resolution, reset and event clearing must be
+  // atomic. A concurrent slot switch cannot redirect this reset to another slot.
+  const transaction = database.transaction(['slots', 'appMeta', 'backups', 'events'], 'readwrite');
+  const slots = transaction.objectStore('slots');
+  const metadata = transaction.objectStore('appMeta');
+  const backups = transaction.objectStore('backups');
+  const events = transaction.objectStore('events');
+  const activeSlotId = await metadata.get('activeSlotId') || 'slot-1';
+  const current = await slots.get(activeSlotId);
+  if (current) {
+    await backups.add({
+      slotId: activeSlotId,
+      reason: 'before-reset',
+      createdAt: Date.now(),
+      save: structuredClone(current)
+    });
+  }
+  await slots.put({
     ...structuredClone(DEFAULT_SAVE),
     slotName: current?.slotName || (activeSlotId === 'slot-1' ? 'Slot 1' : activeSlotId),
     createdAt: current?.createdAt || Date.now()
   }, activeSlotId);
-  tx.objectStore('events').clear();
-  await tx.done;
+  await events.clear();
+  await transaction.done;
 }

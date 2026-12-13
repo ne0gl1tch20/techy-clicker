@@ -1,7 +1,7 @@
 // Active-slot save loading, migration persistence and reset backups.
 import { db } from './connection.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
-import { CURRENT_SAVE_VERSION, normalizeSaveData, isValidLiveSaveState, isSupportedSavePayloadVersion, checksumSaveData } from './save-normalization.js';
+import { CURRENT_SAVE_VERSION, normalizeSaveData, isValidLiveSaveState, isSupportedSavePayloadVersion, checksumSaveData, normalizeSaveRevision, nextSaveRevision } from './save-normalization.js';
 
 const MAX_BACKUPS_PER_SLOT = 20;
 
@@ -46,7 +46,7 @@ export async function loadSaveSession() {
   if (!saved || Number(saved.version) < CURRENT_SAVE_VERSION || JSON.stringify(saved) !== JSON.stringify(merged)) {
     // Bump the revision when an existing slot is migrated so another open tab
     // cannot later commit a pre-migration snapshot over the repaired record.
-    merged.saveRevision = Math.max(0, Math.floor(Number(saved?.saveRevision) || 0)) + (slotSave ? 1 : 0);
+    merged.saveRevision = slotSave ? nextSaveRevision(saved?.saveRevision) : 0;
     await slots.put(merged, activeSlotId);
   }
   // Once a slot record is available, discard the obsolete single-save copy.
@@ -83,14 +83,14 @@ export async function saveGame(state, expectedSlotId = null) {
     try { await transaction.done; } catch {}
     throw new Error('This save was updated by a newer or unsupported version. Reload with a compatible app before saving.');
   }
-  const currentRevision = Math.max(0, Math.floor(Number(existing?.saveRevision) || 0));
+  const currentRevision = normalizeSaveRevision(existing?.saveRevision);
   const expectedRevision = Math.max(0, Math.floor(Number(normalized.saveRevision) || 0));
   if (expectedRevision !== currentRevision) {
     transaction.abort();
     try { await transaction.done; } catch {}
     throw new Error('Save changed in another tab. Reload this save slot before continuing.');
   }
-  const nextRevision = currentRevision + 1;
+  const nextRevision = nextSaveRevision(currentRevision);
   await slots.put({
     ...normalized,
     slotName: existing?.slotName || normalized.slotName || (activeSlotId === 'slot-1' ? 'Slot 1' : activeSlotId),
@@ -133,7 +133,7 @@ export async function resetDatabase() {
   await slots.put({
     ...structuredClone(DEFAULT_SAVE),
     slotName: current?.slotName || (activeSlotId === 'slot-1' ? 'Slot 1' : activeSlotId),
-    saveRevision: Math.max(0, Math.floor(Number(current?.saveRevision) || 0)) + (current ? 1 : 0),
+    saveRevision: current ? nextSaveRevision(current.saveRevision) : 0,
     createdAt: current?.createdAt || Date.now()
   }, activeSlotId);
   await events.clear();

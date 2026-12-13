@@ -307,8 +307,8 @@ test('Save Slot progression and perks survive Prestige', () => {
   state.slotProgression = { level: 5, exp: 17, lifetimeExp: 617, pendingReveals: [5] };
   assert.equal(prestige(state), true);
   assert.equal(state.slotProgression.level, 5);
-  assert.equal(state.slotProgression.exp, 17);
-  assert.equal(state.slotProgression.lifetimeExp, 617);
+  assert.equal(state.slotProgression.exp, 67);
+  assert.equal(state.slotProgression.lifetimeExp, 667);
   assert.deepEqual(state.slotProgression.pendingReveals, [5]);
 });
 

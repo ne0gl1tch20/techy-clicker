@@ -1,5 +1,6 @@
 // Active-slot save loading, migration persistence and reset backups.
 import { db } from './connection.js';
+import { resolveActiveSaveSlotId } from './save-slot-identity.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
 import { CURRENT_SAVE_VERSION, normalizeSaveData, isValidLiveSaveState, isSupportedSavePayloadVersion, checksumSaveData, normalizeSaveRevision, nextSaveRevision } from './save-normalization.js';
 
@@ -30,7 +31,9 @@ export async function loadSaveSession() {
   const slots = transaction.objectStore('slots');
   const metadata = transaction.objectStore('appMeta');
   const legacyState = transaction.objectStore('state');
-  const activeSlotId = await metadata.get('activeSlotId') || 'slot-1';
+  const [slotIds, storedActiveSlotId] = await Promise.all([slots.getAllKeys(), metadata.get('activeSlotId')]);
+  const activeSlotId = resolveActiveSaveSlotId(storedActiveSlotId, slotIds);
+  if (activeSlotId !== storedActiveSlotId) metadata.put(activeSlotId, 'activeSlotId');
   const slotSave = await slots.get(activeSlotId);
   const legacySave = await legacyState.get('current');
   const saved = slotSave || legacySave;
@@ -71,7 +74,9 @@ export async function saveGame(state, expectedSlotId = null) {
   const transaction = database.transaction(['slots', 'appMeta'], 'readwrite');
   const slots = transaction.objectStore('slots');
   const metadata = transaction.objectStore('appMeta');
-  const activeSlotId = await metadata.get('activeSlotId') || 'slot-1';
+  const [slotIds, storedActiveSlotId] = await Promise.all([slots.getAllKeys(), metadata.get('activeSlotId')]);
+  const activeSlotId = resolveActiveSaveSlotId(storedActiveSlotId, slotIds);
+  if (activeSlotId !== storedActiveSlotId) metadata.put(activeSlotId, 'activeSlotId');
   if (expectedSlotId && activeSlotId !== expectedSlotId) {
     transaction.abort();
     try { await transaction.done; } catch {}
@@ -112,7 +117,9 @@ export async function resetDatabase() {
   const backups = transaction.objectStore('backups');
   const events = transaction.objectStore('events');
   const legacyState = transaction.objectStore('state');
-  const activeSlotId = await metadata.get('activeSlotId') || 'slot-1';
+  const [slotIds, storedActiveSlotId] = await Promise.all([slots.getAllKeys(), metadata.get('activeSlotId')]);
+  const activeSlotId = resolveActiveSaveSlotId(storedActiveSlotId, slotIds);
+  if (activeSlotId !== storedActiveSlotId) metadata.put(activeSlotId, 'activeSlotId');
   const current = await slots.get(activeSlotId) || await legacyState.get('current');
   if (current && !isSupportedSavePayloadVersion(current)) {
     transaction.abort();

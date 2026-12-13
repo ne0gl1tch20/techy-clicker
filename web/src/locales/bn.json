@@ -769,5 +769,20 @@
   "BRONZE MEDAL": "ব্রোঞ্জ পদক",
   "Ten quick challenges. Play actively, chase a high score and earn Gems.": "দশটি দ্রুত চ্যালেঞ্জ। সক্রিয়ভাবে খেলুন, সর্বোচ্চ স্কোরের চেষ্টা করুন এবং জেমস জিতুন।",
   "✦ Earn Gems by playing": "✦ খেলে জেমস জিতুন",
-  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "পুরস্কার সক্রিয় খেলার সময় ও স্কোরের ওপর নির্ভর করে। প্রতি রানে একবার সীমিত পুরস্কার দেওয়া হয়।"
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "পুরস্কার সক্রিয় খেলার সময় ও স্কোরের ওপর নির্ভর করে। প্রতি রানে একবার সীমিত পুরস্কার দেওয়া হয়।",
+  "ARCADE · GEM REWARDS": "আর্কেড · জেম পুরস্কার",
+  "MINIGAME SESSION": "মিনি-গেম সেশন",
+  "STAGE": "ধাপ",
+  "SESSION COMPLETE": "সেশন সম্পূর্ণ",
+  "RUN COMPLETE": "রান সম্পূর্ণ",
+  "RUN ENDED": "রান শেষ",
+  "Final score: {score}": "চূড়ান্ত স্কোর: {score}",
+  "SCORE": "স্কোর",
+  "TIME": "সময়",
+  "BEST STREAK": "সেরা ধারাবাহিকতা",
+  "GEMS EARNED": "অর্জিত জেম",
+  "Reward added to your Gem wallet.": "পুরস্কার আপনার জেম ওয়ালেটে যোগ হয়েছে।",
+  "Play a little longer or score higher to earn Gems.": "জেম পেতে আরও কিছুক্ষণ খেলুন বা বেশি স্কোর করুন।",
+  "BACK TO ARCADE": "আর্কেডে ফিরে যান",
+  "END SESSION": "সেশন শেষ করুন"
 }

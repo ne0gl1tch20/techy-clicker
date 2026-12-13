@@ -1085,3 +1085,40 @@ test('strict save validation rejects fractional generator counts', async () => {
   assert.equal(isValidLiveSaveState(save), false);
 });
 
+
+
+test('save import rejects a future inner payload version before opening a write transaction', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 999 });
+  await assert.rejects(() => slots.importSaveSlot('slot-1', JSON.stringify({
+    format: 'techy-clicker-save', schemaVersion: 2, save: future
+  })), /valid Techy Clicker save/);
+  assert.equal((await getSlot()).points, DEFAULT_SAVE.points);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('backup import rejects a future inner payload version without storing it', async () => {
+  const database = await fresh();
+  const future = baseSave({ version: 999, points: 999 });
+  await assert.rejects(() => slots.importSaveBackup('slot-1', JSON.stringify({
+    format: 'techy-clicker-backup', schemaVersion: 1,
+    backup: { reason: 'future', createdAt: 10, save: future }
+  })), /valid save backup/);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('legacy save payloads without an inner version remain importable', async () => {
+  await fresh();
+  const legacy = baseSave({ points: 321 });
+  delete legacy.version;
+  await slots.importSaveSlot('slot-1', JSON.stringify(legacy));
+  assert.equal((await getSlot()).points, 321);
+});
+
+test('supported save payload versions are bounded by the current schema', async () => {
+  const { isSupportedSavePayloadVersion, CURRENT_SAVE_VERSION } = await import('../src/database/save-normalization.js');
+  assert.equal(isSupportedSavePayloadVersion(baseSave({ version: CURRENT_SAVE_VERSION })), true);
+  assert.equal(isSupportedSavePayloadVersion(baseSave({ version: CURRENT_SAVE_VERSION + 1 })), false);
+  assert.equal(isSupportedSavePayloadVersion(baseSave({ version: 4 })), true);
+  assert.equal(isSupportedSavePayloadVersion({ points: 1, generatorCounts: [] }), true);
+});

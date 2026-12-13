@@ -7,7 +7,7 @@ const source = path => readFileSync(resolve(path), 'utf8');
 
 test('autosaves preserve the stored save-slot name and creation metadata', () => {
   const saveState = source('src/database/save-state.js');
-  assert.match(saveState, /database\.transaction\('slots', 'readwrite'\)/);
+  assert.match(saveState, /database\.transaction\(\['slots', 'appMeta'\], 'readwrite'\)/);\n  assert.match(saveState, /expectedSlotId = null/);\n  assert.match(saveState, /expectedSlotId && activeSlotId !== expectedSlotId/);
   assert.match(saveState, /slotName: existing\?\.slotName/);
   assert.match(saveState, /createdAt: existing\?\.createdAt/);
   assert.match(saveState, /await transaction\.done/);

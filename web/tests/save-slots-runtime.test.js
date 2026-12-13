@@ -999,7 +999,7 @@ test('notification history drops malformed and negative timestamps', async () =>
       null
     ]
   }));
-  assert.deepEqual(normalized.notificationHistory, [{ id: 'ok', createdAt: 100 }]);
+  assert.deepEqual(normalized.notificationHistory, [{ type: 'system', createdAt: 100 }]);
 });
 
 test('exportSaveSlot refuses to disguise a corrupted save as a clean default save', async () => {

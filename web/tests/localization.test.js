@@ -4,6 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+const gameSession = await readFile(new URL('../src/core/game-session.js', import.meta.url), 'utf8');
 const settingsInteractions = await readFile(new URL('../src/interactions/settings.js', import.meta.url), 'utf8');
 const i18n = await readFile(new URL('../src/core/i18n.js', import.meta.url), 'utf8');
 const defaults = await readFile(new URL('../src/data/defaults.js', import.meta.url), 'utf8');
@@ -47,7 +48,7 @@ test('language selection is persisted in Settings and loaded before the interfac
   assert.match(settingsInteractions, /getLanguages\(\)\.map/);
   assert.match(settingsInteractions, /settings\.language = languageSelect\.value/);
   assert.match(settingsInteractions, /await saveSettings\(settings\)/);
-  assert.match(main, /initI18n\(settings\.language \|\| 'auto'\)/);
+  assert.match(gameSession, /initI18n\(settings\.language \|\| 'auto'\)/);
   assert.match(defaults, /language: 'auto'/);
 });
 

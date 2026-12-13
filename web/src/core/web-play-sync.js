@@ -1,0 +1,113 @@
+// Browser service-worker updates and developer build metadata.
+export function createWebPlaySync({
+  $, Capacitor, BundleUpdater, BUILD_INFO, isDev, baseUrl,
+  getEventConfig, setDeveloperValue, refreshWebCacheStatus,
+  renderDeveloperLogs, checkBundleUpdate, persist, toast,
+  window, document, navigator, location
+}) {
+  let webRegistration = null;
+
+async function setupWebPlaySync() {
+  // Native Android builds keep developer tools available across OTA bundles,
+  // even when the shared web bundle was stamped with the production 'web' channel.
+  let nativeDebug=false;
+  if(Capacitor.isNativePlatform()&&Capacitor.isPluginAvailable('BundleUpdater')){try{nativeDebug=(await BundleUpdater.getAppInfo()).channel==='debug';}catch{}}
+  const debug=nativeDebug||(!Capacitor.isNativePlatform()&&(BUILD_INFO.channel==='debug'||isDev));
+  $('#developer-menu')?.classList.toggle('hidden', !debug);
+  $('#ota-test-card')?.classList.toggle('hidden', !debug);
+  $('#open-developer')?.classList.toggle('hidden', !debug);
+  if (debug) {
+    const eventConfig=getEventConfig();
+    const eventToggle=$('#events-enabled'), seasonSelect=$('#seasonal-event-select'), effectsToggle=$('#seasonal-effects-enabled');
+    if(eventToggle)eventToggle.checked=eventConfig.enabled;
+    if(seasonSelect)seasonSelect.value=eventConfig.seasonalEvent;
+    if(effectsToggle)effectsToggle.checked=eventConfig.effectsEnabled;
+    setDeveloperValue('dev-app-version', BUILD_INFO.app);
+    setDeveloperValue('dev-build-channel', BUILD_INFO.channel);
+    let stampedBuildMeta = null;
+    try {
+      const metadataUrl = new URL(`${baseUrl}build-meta.json`, document.baseURI);
+      const metadataResponse = await fetch(metadataUrl, { cache: 'no-store', headers: { Accept: 'application/json' } });
+      if (metadataResponse.ok) stampedBuildMeta = await metadataResponse.json();
+    } catch (error) {
+      console.warn('Stamped build metadata could not be loaded in the developer menu.', error);
+    }
+    setDeveloperValue('dev-build-id', BUILD_INFO.id);
+    setDeveloperValue('dev-build-number', stampedBuildMeta?.buildNumber ?? 'Unavailable');
+    const displayedCommit = stampedBuildMeta?.commit || BUILD_INFO.commit;
+    setDeveloperValue('dev-commit', displayedCommit === 'local' ? 'local' : String(displayedCommit).slice(0, 12));
+    setDeveloperValue('dev-build-date', BUILD_INFO.date);
+    setDeveloperValue('dev-pixi-version', BUILD_INFO.pixi);
+    setDeveloperValue('dev-capacitor-version', BUILD_INFO.capacitor);
+    setDeveloperValue('dev-db-version', BUILD_INFO.database);
+    await refreshWebCacheStatus();
+    renderDeveloperLogs();
+    $('#ota-test-manifest')?.addEventListener('click', async () => {
+      const output = $('#ota-test-status');
+      output.textContent = 'Requesting manifest…';
+      try {
+        const response = await fetch('https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json', {
+          cache: 'no-store',
+          headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const manifest = await response.json();
+        output.textContent = 'HTTP 200 · v' + (manifest.version || 'unknown') + ' · ' + (manifest.enabled === true ? 'enabled' : 'disabled');
+        toast('Manifest connection successful');
+      } catch (error) {
+        output.textContent = 'FAILED · ' + (error.message || String(error));
+        console.warn('OTA manifest test failed.', error);
+      }
+    });
+    $('#ota-test-install')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      const output = $('#ota-test-status');
+      if (button.disabled) return;
+      const originalLabel = button.textContent;
+      button.disabled = true;
+      button.classList.add('is-checking');
+      button.setAttribute('aria-busy', 'true');
+      button.textContent = 'CHECKING…';
+      try {
+        await checkBundleUpdate(true, message => { output.textContent = message; });
+        await refreshWebCacheStatus();
+      } finally {
+        button.disabled = false;
+        button.classList.remove('is-checking');
+        button.removeAttribute('aria-busy');
+        button.textContent = originalLabel;
+      }
+    });
+  }
+  if (Capacitor.isNativePlatform() || isDev || !('serviceWorker' in navigator)) {
+    await refreshWebCacheStatus();
+    return;
+  }
+  try {
+    let hadController = Boolean(navigator.serviceWorker.controller);
+    webRegistration = await navigator.serviceWorker.register(`${baseUrl}sw.js`, { scope: baseUrl });
+    await webRegistration.update();
+    await refreshWebCacheStatus();
+    navigator.serviceWorker.addEventListener('controllerchange', async () => {
+      if (hadController) { await persist(); location.reload(); }
+      else hadController = true;
+    });
+    const checkForPublishedBuild = () => { if (navigator.onLine) webRegistration?.update().catch(error => console.warn('Update check failed.', error)); };
+    window.addEventListener('focus', checkForPublishedBuild);
+    window.addEventListener('online', checkForPublishedBuild);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForPublishedBuild(); });
+    setInterval(checkForPublishedBuild, 5 * 60 * 1000);
+    webRegistration.addEventListener('updatefound', () => {
+      const worker = webRegistration.installing;
+      worker?.addEventListener('statechange', () => {
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) toast('Game update ready. Refreshing…');
+      });
+    });
+  } catch (error) {
+    console.warn('Web Play update service unavailable.', error);
+    await refreshWebCacheStatus();
+  }
+}
+
+  return { setupWebPlaySync };
+}

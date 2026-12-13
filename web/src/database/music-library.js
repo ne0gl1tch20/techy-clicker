@@ -1,3 +1,4 @@
+// Imported music tracks and playlists use dedicated stores, independent from player save slots.
 import { db } from './connection.js';
 
 export async function getMusicTracks() {

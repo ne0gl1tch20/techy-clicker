@@ -58,6 +58,12 @@ const eventRenderer = createEventRenderer({ $, getState: () => state, getEventVi
 let currentPage = 'home';
 let minigameDevLaunch = null;
 let backNavigationReady = false;
+
+const { animateTPCount, animateChangedText, animatePurchase, animateGemsToWallet, showTapFeedback } = createUIAnimations({ $, format, getSettings: () => settings });
+const toast = message => {
+  const node = $('#toast'); node.textContent = message; node.classList.add('visible');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('visible'), 2100);
+};
 const navigationController = createNavigationController({
   $, Capacitor, App, history, location, window, document, requestAnimationFrame,
   getCurrentPage: () => currentPage, setCurrentPage: value => { currentPage = value; },
@@ -69,11 +75,6 @@ const navigationController = createNavigationController({
   renderDeveloperLogs, renderSaveEditor, drawStage, persist, awardSaveRankExp,
   render, animateGemsToWallet, toast
 });
-const { animateTPCount, animateChangedText, animatePurchase, animateGemsToWallet, showTapFeedback } = createUIAnimations({ $, format, getSettings: () => settings });
-const toast = message => {
-  const node = $('#toast'); node.textContent = message; node.classList.add('visible');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('visible'), 2100);
-};
 async function persist() {
   const snapshot = structuredClone(state);
   $('#save-status').textContent = 'SAVING';

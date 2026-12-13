@@ -349,7 +349,8 @@ test('backup browser marks checksummed, legacy and damaged records distinctly', 
 
 test('damaged backups disable restore and export while keeping deletion available', async () => {
   const render = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
-  assert.ok(render.includes("${recoverable?'':'disabled'}"));
+  assert.ok(render.includes("${restorable?'':'disabled'}"));
+  assert.ok(render.includes("${exportable?'':'disabled'}"));
   assert.ok(render.includes('data-backup-delete='));
   assert.ok(render.includes('class="save-backup-integrity"'));
 });
@@ -390,7 +391,8 @@ test('session startup never overwrites the current migrated save schema version'
 test('critical save actions require a successful persist before destructive actions', () => {
   assert.ok(main.includes('return true;'));
   assert.ok(main.includes('return false;'));
-  assert.ok(managerSource.includes('await persistRequired(); await deleteAllSaveSlots()'));
+  assert.ok(managerSource.includes('await deleteAllSaveSlots(); location.reload();'));
+  assert.ok(!managerSource.includes('await persistRequired(); await deleteAllSaveSlots()'));
   assert.ok(managerSource.includes('if (id === await getActiveSaveSlotId()) await persistRequired();'));
 });
 
@@ -420,7 +422,8 @@ test('save export refuses a future inner save version', () => {
 test('backup UI marks future schema versions as damaged and disables recovery actions', async () => {
   const manager = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
   assert.ok(manager.includes('!isSupportedSavePayloadVersion(backup.save)'));
-  assert.ok(manager.includes("${recoverable?'':'disabled'}"));
+  assert.ok(manager.includes("${restorable?'':'disabled'}"));
+  assert.ok(manager.includes("${exportable?'':'disabled'}"));
 });
 
 
@@ -501,4 +504,109 @@ test('manual backup creation rejects future-version slot payloads before writing
   const create = slots.slice(slots.indexOf('export async function createSaveBackup'), slots.indexOf('export async function exportSaveBackup'));
   assert.ok(create.includes('!isSupportedSavePayloadVersion(current)'));
   assert.ok(create.includes('tx.abort()'));
+});
+
+
+test('unsupported active slots disable backup restoration but preserve safe backup exports', () => {
+  const render = managerSource.slice(managerSource.indexOf('async function renderSaveSlots'), managerSource.indexOf('function bindSlotActions'));
+  assert.ok(render.includes('const restorable = supported && exportable'));
+  assert.ok(render.includes("${restorable?'':'disabled'}"));
+  assert.ok(render.includes("${exportable?'':'disabled'}"));
+});
+
+test('backup restore and export use independent capability flags', () => {
+  const render = managerSource.slice(managerSource.indexOf('async function renderSaveSlots'), managerSource.indexOf('function bindSlotActions'));
+  const restoreButton = render.slice(render.indexOf('data-backup-restore='), render.indexOf('data-backup-export='));
+  const exportButton = render.slice(render.indexOf('data-backup-export='), render.indexOf('data-backup-delete='));
+  assert.ok(restoreButton.includes('restorable'));
+  assert.ok(exportButton.includes('exportable'));
+});
+
+test('backup deletion remains available for damaged and unsupported recovery entries', () => {
+  const render = managerSource.slice(managerSource.indexOf('async function renderSaveSlots'), managerSource.indexOf('function bindSlotActions'));
+  const deleteButton = render.slice(render.indexOf('data-backup-delete='));
+  assert.ok(deleteButton.includes('data-backup-delete='));
+  assert.ok(!deleteButton.includes('disabled'));
+});
+
+test('unsupported slots may still import a backup file into their recovery history', () => {
+  const render = managerSource.slice(managerSource.indexOf('async function renderSaveSlots'), managerSource.indexOf('function bindSlotActions'));
+  assert.ok(render.includes('data-slot-backup-import='));
+  assert.ok(!render.includes('data-slot-backup-import="${safeText(slot.id)}" ${supported?'));
+});
+
+test('slot switching checks whether the current slot is supported before requiring persistence', () => {
+  const bind = managerSource.slice(managerSource.indexOf('function bindSlotActions'), managerSource.indexOf('export async function setupExtraManagers'));
+  assert.ok(bind.includes('const currentSlot = (await listSaveSlots({ createDefault: false })).find(slot => slot.id === activeSlotId)'));
+  assert.ok(bind.includes('if (currentSlot?.supported !== false) await persistRequired()'));
+  assert.ok(bind.indexOf('if (currentSlot?.supported !== false) await persistRequired()') < bind.indexOf('await setActiveSaveSlot(id)'));
+});
+
+test('switching away from an unsupported active slot never attempts to autosave its unknown schema', () => {
+  const bind = managerSource.slice(managerSource.indexOf('function bindSlotActions'), managerSource.indexOf('export async function setupExtraManagers'));
+  const switching = bind.slice(bind.indexOf('else if (button.dataset.slotSwitch)'), bind.indexOf('else if (button.dataset.slotRename)'));
+  assert.ok(switching.includes('currentSlot?.supported !== false'));
+  assert.ok(!switching.includes('await persistRequired(); await setActiveSaveSlot'));
+});
+
+test('switching away from a supported active slot still requires a successful persist', () => {
+  const bind = managerSource.slice(managerSource.indexOf('function bindSlotActions'), managerSource.indexOf('export async function setupExtraManagers'));
+  const switching = bind.slice(bind.indexOf('else if (button.dataset.slotSwitch)'), bind.indexOf('else if (button.dataset.slotRename)'));
+  assert.ok(switching.includes('await persistRequired()'));
+});
+
+test('the target slot remains protected by the atomic activation API', () => {
+  const activate = slots.slice(slots.indexOf('export async function setActiveSaveSlot'), slots.indexOf('export async function duplicateSaveSlot'));
+  assert.ok(activate.includes('!isSupportedSavePayloadVersion(existing)'));
+  assert.ok(activate.includes('transaction.abort()'));
+  assert.ok(activate.includes("metadata.put(id, 'activeSlotId')"));
+});
+
+test('delete-all remains available when the active slot cannot be persisted', () => {
+  const bind = managerSource.slice(managerSource.indexOf('function bindSlotActions'), managerSource.indexOf('export async function setupExtraManagers'));
+  const action = bind.slice(bind.indexOf("$('#save-slot-delete-all')"), bind.indexOf("$('#save-slot-create')"));
+  assert.ok(action.includes('await deleteAllSaveSlots()'));
+  assert.ok(!action.includes('persistRequired'));
+});
+
+test('delete-all retains its explicit confirmation before removing unsupported saves', () => {
+  const bind = managerSource.slice(managerSource.indexOf('function bindSlotActions'), managerSource.indexOf('export async function setupExtraManagers'));
+  const action = bind.slice(bind.indexOf("$('#save-slot-delete-all')"), bind.indexOf("$('#save-slot-create')"));
+  assert.ok(action.includes('if (!confirm('));
+  assert.ok(action.includes('await deleteAllSaveSlots()'));
+});
+
+test('ordinary save reset still requires a successful active-slot persist', () => {
+  const bind = managerSource.slice(managerSource.indexOf('function bindSlotActions'), managerSource.indexOf('export async function setupExtraManagers'));
+  const action = bind.slice(bind.indexOf("$('#reset-save')"), bind.indexOf("$('#full-app-reset')"));
+  assert.ok(action.includes('await persistRequired()'));
+  assert.ok(action.includes('await resetDatabase()'));
+});
+
+test('backup restore requires persistence only when restoring the currently active slot', () => {
+  const bind = managerSource.slice(managerSource.indexOf('function bindSlotActions'), managerSource.indexOf('export async function setupExtraManagers'));
+  const action = bind.slice(bind.indexOf('else if (button.dataset.backupRestore)'), bind.indexOf('else if (button.dataset.backupExport)'));
+  assert.ok(action.includes('if (slotId === await getActiveSaveSlotId()) await persistRequired()'));
+});
+
+test('unsupported slot metadata remains editable without rewriting its save payload', () => {
+  const bind = managerSource.slice(managerSource.indexOf('function bindSlotActions'), managerSource.indexOf('export async function setupExtraManagers'));
+  assert.ok(bind.includes('await renameSaveSlot(id,name)'));
+  const rename = slots.slice(slots.indexOf('export async function renameSaveSlot'), slots.indexOf('export async function setActiveSaveSlot'));
+  assert.ok(rename.includes('save.slotName = normalizeSlotName(name'));
+  assert.ok(!rename.includes('normalizeSaveData(save)'));
+});
+
+test('unsupported inactive slots remain deletable after switching to a supported slot', () => {
+  const remove = slots.slice(slots.indexOf('export async function deleteSaveSlot'), slots.indexOf('export async function deleteAllSaveSlots'));
+  assert.ok(remove.includes("if (id === active)"));
+  assert.ok(remove.includes('await slots.delete(id)'));
+  assert.ok(!remove.includes('isSupportedSavePayloadVersion'));
+});
+
+test('first-launch slot selection and in-game slot switching share the supported-slot boundary', async () => {
+  const launcher = await readFile(new URL('../src/core/launcher.js', import.meta.url), 'utf8');
+  assert.ok(launcher.includes('slots.filter(slot => slot.supported)'));
+  assert.ok(managerSource.includes('currentSlot?.supported !== false'));
+  assert.ok(slots.includes('!isSupportedSavePayloadVersion(existing)'));
 });

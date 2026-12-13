@@ -769,5 +769,20 @@
   "REPLAY STAGE": "스테이지 다시 하기",
   "GOLD MEDAL": "금메달",
   "SILVER MEDAL": "은메달",
-  "BRONZE MEDAL": "동메달"
+  "BRONZE MEDAL": "동메달",
+  "ARCADE · GEM REWARDS": "아케이드 · 보석 보상",
+  "MINIGAME SESSION": "미니게임 세션",
+  "STAGE": "스테이지",
+  "SESSION COMPLETE": "세션 완료",
+  "RUN COMPLETE": "플레이 완료",
+  "RUN ENDED": "플레이 종료",
+  "Final score: {score}": "최종 점수: {score}",
+  "SCORE": "점수",
+  "TIME": "시간",
+  "BEST STREAK": "최고 연속 기록",
+  "GEMS EARNED": "획득한 보석",
+  "Reward added to your Gem wallet.": "보상이 보석 지갑에 추가되었습니다.",
+  "Play a little longer or score higher to earn Gems.": "보석을 얻으려면 조금 더 플레이하거나 더 높은 점수를 기록하세요.",
+  "BACK TO ARCADE": "아케이드로 돌아가기",
+  "END SESSION": "세션 종료"
 }

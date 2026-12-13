@@ -301,7 +301,7 @@ test('Events entry is named Events, opens reliably and is enabled by default', a
   assert.doesNotMatch(html, /<b>Seasonal Events<\/b>/);
   assert.ok(gameplayInteractions.includes("event.target.closest('#open-events')"));
   assert.ok(gameplayInteractions.includes("setPage('events')"));
-  assert.ok(navigation.includes("const targetScreen = $('.'+next+'-screen')"));
+  assert.ok(navigation.includes("const targetScreen = $('.' + next + '-screen')"));
   assert.ok(eventModule.includes("version: 2, enabled: true, seasonalEvent: 'auto', effectsEnabled: true"));
   assert.ok(eventModule.includes("if (raw && Number(raw.version || 1) < 2)"));
   assert.ok(eventModule.includes("stored.enabled = true"));
@@ -397,15 +397,18 @@ test('downloaded resource cleanup deletes OTA bundles, preserves saves, closes A
 });
 
 
-test('Android back navigates between in-game screens and confirms before exiting Home', () => {
+test('Android back uses a native page stack and confirms before exiting Home', () => {
   assert.match(main, /let currentPage = 'home'/);
   assert.match(main, /function setupAndroidBackNavigation\(\)/);
-  assert.match(navigation, /App\.addListener\('backButton'/);
+  assert.match(navigation, /const nativePageStack = \[getCurrentPage\(\)\]/);
+  assert.match(navigation, /await App\.addListener\('backButton'/);
+  assert.match(navigation, /nativePageStack\.pop\(\)/);
   assert.match(navigation, /history\.pushState\(pageState/);
   assert.match(navigation, /window\.addEventListener\('popstate'/);
   assert.match(navigation, /setPage\(target, \{ fromHistory: true \}\)/);
   assert.match(navigation, /window\.confirm\('Do you want to exit\?'\)/);
   assert.match(navigation, /await App\.exitApp\(\)/);
+  assert.doesNotMatch(navigation, /history\.back\(\)/);
   assert.match(main, /setupAndroidBackNavigation\(\)/);
 });
 

@@ -211,13 +211,14 @@ test('profile editor behavior lives in its own interaction module', () => {
 test('core game controls initialize before optional services and graphics', () => {
   const boot = main.slice(main.indexOf('async function boot()'), main.indexOf('\nboot().catch'));
   assert.ok(boot.indexOf('bindGameplayInteractions({') < boot.indexOf('setupExtraManagers({ persist, setPage })'));
+  assert.ok(boot.indexOf('startGameLoop({') < boot.indexOf('setupExtraManagers({ persist, setPage })'));
   assert.ok(boot.indexOf('bindShellInteractions({') < boot.indexOf('setupExtraManagers({ persist, setPage })'));
   assert.match(shellInteractions, /\$\('#open-developer'\)/);
   assert.match(boot, /setupStage\(\)\.catch/);
   assert.match(boot, /setupWebPlaySync\(\)\.catch/);
   assert.match(boot, /setupExtraManagers\(\{ persist, setPage \}\)\.catch/);
   assert.doesNotMatch(boot, /await setupStage\(\)|await setupWebPlaySync\(\)|await setupExtraManagers\(/);
-  assert.match(boot, /setInterval\(\(\) => \{/);
+
 });
 
 test('save reset actions live in Save Slots and use an in-app confirmation dialog', async () => {

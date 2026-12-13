@@ -1,4 +1,4 @@
-import { NEW_ARCADE_GAMES, createArcadeRun, applyArcadeAction, startSignalInput, validateArcadeCompletion } from './arcade-games.js';
+import { NEW_ARCADE_GAMES, createArcadeRun, applyArcadeAction, startSignalInput, validateArcadeCompletion, getUnlockedArcadeStage, getArcadeMedal } from './arcade-games.js';
 const GAMES = [
   { id: 'gem-rush', name: 'Gem Rush', icon: '💎', description: 'Grab the gems. Avoid the unstable shards.', hint: 'Build a streak for bonus points.' },
   { id: 'number-sprint', name: 'Number Sprint', icon: '∑', description: 'Solve quick equations before the clock runs out.', hint: 'Correct answers build a combo. Wrong answers cost time.' },
@@ -24,7 +24,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     root.innerHTML = `
       <div class="page-heading"><button class="text-button" data-mini-back data-nav="more">‹ BACK TO MORE</button><span class="kicker">ARCADE · GEM REWARDS</span><h1>Minigames</h1><p>Ten quick challenges. Play actively, chase a high score and earn Gems.</p></div>
       <div class="mini-reward-note"><b>✦ Earn Gems by playing</b><span>Rewards use active playtime and score. Each completed run pays once, with a per-run cap.</span></div>
-      <div class="mini-game-list">${GAMES.map(g=>{const record=records[g.id]||{},completed=Array.isArray(record.completedStages)?record.completedStages:[],unlocked=Math.min(20,Math.max(1,...completed.map(Number).filter(n=>n>=1&&n<=20))+ (completed.length?1:0));const medals=record.medals||{};return `<section class="mini-game-entry"><button class="mini-game-card" data-mini-start="${g.id}" data-stage="${unlocked}"><span class="mini-game-icon">${g.icon}</span><span class="mini-game-copy"><b>${g.name}</b><small>${g.description}</small><em>${g.hint}</em><small class="mini-game-record">BEST ${Number(record.bestScore)||0} · ${completed.length} STAGES · ${Object.keys(medals).length} MEDALS</small><small class="mini-next-stage">NEXT STAGE <b>${unlocked}</b></small></span><span class="mini-game-arrow">›</span></button><div class="mini-stage-list" aria-label="Unlocked stages">${Array.from({length:unlocked},(_,i)=>{const stage=i+1,medal=medals[stage],symbol=medal==='gold'?'🥇':medal==='silver'?'🥈':medal==='bronze'?'🥉':'';return `<button class="mini-stage-button" data-mini-start="${g.id}" data-stage="${stage}" aria-label="Stage ${stage}${medal?', '+medal+' medal':''}">${stage}${symbol?'<span>'+symbol+'</span>':''}</button>`;}).join('')}</div></section>`;}).join('')}</div>`;
+      <div class="mini-game-list">${GAMES.map(g=>{const record=records[g.id]||{},completed=Array.isArray(record.completedStages)?record.completedStages:[],unlocked=getUnlockedArcadeStage(completed);const medals=record.medals||{};return `<section class="mini-game-entry"><button class="mini-game-card" data-mini-start="${g.id}" data-stage="${unlocked}"><span class="mini-game-icon">${g.icon}</span><span class="mini-game-copy"><b>${g.name}</b><small>${g.description}</small><em>${g.hint}</em><small class="mini-game-record">BEST ${Number(record.bestScore)||0} · ${completed.length} STAGES · ${Object.keys(medals).length} MEDALS</small><small class="mini-next-stage">NEXT STAGE <b>${unlocked}</b></small></span><span class="mini-game-arrow">›</span></button><div class="mini-stage-list" aria-label="Unlocked stages">${Array.from({length:unlocked},(_,i)=>{const stage=i+1,medal=medals[stage],symbol=medal==='gold'?'🥇':medal==='silver'?'🥈':medal==='bronze'?'🥉':'';return `<button class="mini-stage-button" data-mini-start="${g.id}" data-stage="${stage}" aria-label="Stage ${stage}${medal?', '+medal+' medal':''}">${stage}${symbol?'<span>'+symbol+'</span>':''}</button>`;}).join('')}</div></section>`;}).join('')}</div>`;
   };
   const shell = (g, body, sub='') => {
     root.innerHTML = `
@@ -56,7 +56,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     const reward = gameSuccess === false || testMode ? 0 : clamp(Math.floor(active / 20) + Math.floor(game.score / 80), 0, 25);
     const score = game.score, name = game.name, successful = gameSuccess !== false;
     const mistakes = Math.max(0,Number(game.engine?.mistakes)||0);
-    const medal = !successful ? null : mistakes===0 && active<=30 ? 'gold' : mistakes<=1 && active<=60 ? 'silver' : 'bronze';
+    const medal = getArcadeMedal(successful,mistakes,active);
     const nextStage = Math.min(20,gameStage+1);
     game = null;
     root.innerHTML = `

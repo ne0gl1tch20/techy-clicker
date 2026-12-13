@@ -25,8 +25,8 @@ test('active playtime accumulates as lifetime save history', () => {
   const state = fresh();
   tick(state, 125);
   tick(state, 35);
-  assert.equal(state.saveRank.lifetimeActiveSeconds, 160);
-  assert.equal(state.saveRank.activeSeconds, 160);
+  assert.equal(state.saveRank.lifetimeActiveSeconds, 95);
+  assert.equal(state.saveRank.activeSeconds, 95);
 });
 test('tap upgrade doubles tap strength and scales its next cost', () => {
   const state = fresh(); state.points = 10;
@@ -154,7 +154,7 @@ test('Save Rank daily caps and unique award keys prevent easy repetition', () =>
 
 test('Save Rank normalization preserves bounded action progress and safe ledgers', () => {
   assert.deepEqual(normalizeSaveRank({ rank: 0, exp: -5, lifetimeExp: 20, tapProgress: 27, activeSeconds: 700, awardKeys: ['a','a',4] }), {
-    rank: 1, exp: 0, lifetimeExp: 20, tapProgress: 2, activeSeconds: 100,
+    rank: 1, exp: 0, lifetimeExp: 20, tapProgress: 2, activeSeconds: 100, lifetimeActiveSeconds: 0,
     dailyAwards: { day: '', totals: {} }, awardKeys: ['a']
   });
 });

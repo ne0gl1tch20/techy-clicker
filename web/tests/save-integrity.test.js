@@ -767,3 +767,20 @@ test('notification normalization limits fields, action targets and reward values
   assert.ok(normalizer.includes('safeReward(item.rewards.gems)'));
   assert.ok(normalizer.includes('safeReward(item.rewards.saveRankExp)'));
 });
+
+
+test('achievement recovery distinguishes absent timestamps from real completion times', () => {
+  const helper = normalization.slice(normalization.indexOf('export function normalizeAchievementStates'), normalization.indexOf('export function normalizeEventReadState'));
+  assert.ok(helper.includes("value === null || value === undefined || value === '' ? null"));
+  assert.ok(helper.includes('const completedAt = safeTimestamp(entry.completedAt)'));
+  assert.ok(helper.includes('const claimedAt = safeTimestamp(entry.claimedAt)'));
+});
+
+test('notification normalization removes duplicate IDs while retaining the newest entry', async () => {
+  const helper = await readFile(new URL('../src/core/notifications.js', import.meta.url), 'utf8');
+  const normalizer = helper.slice(helper.indexOf('export function normalizeNotificationState'), helper.indexOf('export function normalizeNotificationPreferences'));
+  assert.ok(normalizer.includes('const unique = new Map()'));
+  assert.ok(normalizer.includes('unique.delete(item.id)'));
+  assert.ok(normalizer.includes('unique.set(item.id, item)'));
+  assert.ok(normalizer.includes('return [...unique.values()].slice(-MAX_NOTIFICATIONS)'));
+});

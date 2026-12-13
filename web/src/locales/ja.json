@@ -769,5 +769,20 @@
   "REPLAY STAGE": "ステージを再プレイ",
   "GOLD MEDAL": "金メダル",
   "SILVER MEDAL": "銀メダル",
-  "BRONZE MEDAL": "銅メダル"
+  "BRONZE MEDAL": "銅メダル",
+  "ARCADE · GEM REWARDS": "アーケード · ジェム報酬",
+  "MINIGAME SESSION": "ミニゲームセッション",
+  "STAGE": "ステージ",
+  "SESSION COMPLETE": "セッション完了",
+  "RUN COMPLETE": "プレイ完了",
+  "RUN ENDED": "プレイ終了",
+  "Final score: {score}": "最終スコア：{score}",
+  "SCORE": "スコア",
+  "TIME": "時間",
+  "BEST STREAK": "最高連続記録",
+  "GEMS EARNED": "獲得ジェム",
+  "Reward added to your Gem wallet.": "報酬がジェムウォレットに追加されました。",
+  "Play a little longer or score higher to earn Gems.": "ジェムを獲得するには、もう少しプレイするか、より高いスコアを目指そう。",
+  "BACK TO ARCADE": "アーケードに戻る",
+  "END SESSION": "セッションを終了"
 }

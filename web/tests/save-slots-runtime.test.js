@@ -2051,7 +2051,7 @@ test('event-read normalization supports legacy boolean markers and safe timestam
   });
   assert.deepEqual(normalized.legacy, { contentVersion: '1', readAt: null });
   assert.deepEqual(normalized.current, { contentVersion: 'winter-2', readAt: 123 });
-  assert.deepEqual(normalized.invalid, { contentVersion: '[object Object]', readAt: null });
+  assert.deepEqual(normalized.invalid, { contentVersion: '1', readAt: null });
   assert.equal(normalized.malformed, undefined);
 });
 

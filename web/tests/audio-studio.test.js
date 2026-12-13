@@ -67,3 +67,17 @@ test('audio mixer volume controls stack title, description and full-width slider
   assert.ok(styles.includes('.music-range-setting{display:grid;grid-template-columns:minmax(0,1fr)'));
   assert.ok(styles.includes('.music-range-setting input[type="range"]{appearance:auto;-webkit-appearance:slider-horizontal;width:100%'));
 });
+
+test('settings expose a hexadecimal sound bank and the audio engine supports generated test tones', () => {
+  const html = source('index.html');
+  const audio = source('src/ui/audio.js');
+  const settings = source('src/interactions/settings.js');
+  assert.match(html, /id="sound-test-prev"/);
+  assert.match(html, /id="sound-test-value"[^>]*>00</);
+  assert.match(html, /id="sound-test-next"/);
+  assert.match(html, /id="sound-test-play"/);
+  assert.match(settings, /toString\(16\)\.toUpperCase\(\)\.padStart\(2, '0'\)/);
+  assert.match(audio, /function playSoundTest\(code\)/);
+  assert.match(audio, /waveforms = \['sine', 'triangle', 'square', 'sawtooth'\]/);
+  assert.match(audio, /return \{ getUISfxVolume, playUISound, playSoundTest/);
+});

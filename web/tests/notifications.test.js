@@ -210,3 +210,25 @@ test('unknown notification types and priorities normalize to safe defaults', () 
 test('non-array notification storage normalizes to an empty list', () => {
   assert.deepEqual(normalizeNotificationState({ id: 'notice' }), []);
 });
+
+
+test('duplicate notification IDs keep only the newest record', () => {
+  const normalized = normalizeNotificationState([
+    { id: 'same', title: 'Old', createdAt: 10 },
+    { id: 'other', title: 'Other', createdAt: 15 },
+    { id: 'same', title: 'New', createdAt: 20 }
+  ]);
+  assert.deepEqual(normalized.map(item => item.id), ['other', 'same']);
+  assert.equal(normalized.at(-1).title, 'New');
+  assert.equal(normalized.at(-1).createdAt, 20);
+});
+
+test('notification IDs that collide after truncation are deduplicated safely', () => {
+  const prefix = 'x'.repeat(128);
+  const normalized = normalizeNotificationState([
+    { id: prefix + '-old', title: 'Old' },
+    { id: prefix + '-new', title: 'New' }
+  ]);
+  assert.equal(normalized.length, 1);
+  assert.equal(normalized[0].title, 'New');
+});

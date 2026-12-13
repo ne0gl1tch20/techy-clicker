@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const slots = await readFile(new URL('../src/database/save-slots.js', import.meta.url), 'utf8');
+const slotIdentity = await readFile(new URL('../src/database/save-slot-identity.js', import.meta.url), 'utf8');
 const saveState = await readFile(new URL('../src/database/save-state.js', import.meta.url), 'utf8');
 const normalization = await readFile(new URL('../src/database/save-normalization.js', import.meta.url), 'utf8');
 const progression = await readFile(new URL('../src/core/progression.js', import.meta.url), 'utf8');
@@ -713,10 +714,9 @@ test('live autosave validation includes the supported schema-version guard', () 
 });
 
 test('slot IDs reject whitespace padding and control characters', () => {
-  const validator = slots.slice(slots.indexOf('function validateSlotId'), slots.indexOf('function normalizeSlotName'));
-  assert.ok(validator.includes("id !== id.trim()"));
-  assert.ok(validator.includes('/[\\u0000-\\u001f\\u007f]/.test(id)'));
-  assert.ok(validator.includes('id.length > 128'));
+  assert.ok(slotIdentity.includes('id === id.trim()'));
+  assert.ok(slotIdentity.includes('/[\\u0000-\\u001f\\u007f]/.test(id)'));
+  assert.ok(slotIdentity.includes('id.length <= 128'));
 });
 
 test('slot display names strip control characters and normalize whitespace', () => {

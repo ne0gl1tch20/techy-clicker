@@ -96,7 +96,26 @@ test('starter character pack and selection rewards are translated in every suppo
     'Rank milestones',
     'Prestige, achievements and regular gameplay can grant EXP. Rank only increases when the next threshold is reached. EXP overflow carries forward.',
     'Achievements completed',
-    'Achievements claimed'
+    'Achievements claimed',
+    'Wish results',
+    'Gems spent',
+    'New character',
+    'Not enough Gems for this Wish.',
+    'Active character updated',
+    'Character upgraded',
+    'Not enough fragments',
+    'Your wish results will appear here.',
+    'RARITY',
+    'NOT OWNED',
+    'FRAGMENTS',
+    'ACTIVE',
+    'SET ACTIVE',
+    'UPGRADE',
+    'CHARACTER COLLECTION',
+    'GEM BALANCE',
+    'YOUR COLLECTION',
+    'Total Wishes',
+    'Characters'
   ];
   for (const file of localeFiles.filter(file => file !== 'en.json')) {
     const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));

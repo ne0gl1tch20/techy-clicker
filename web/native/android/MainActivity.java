@@ -12,6 +12,8 @@ import android.view.View;
 import com.getcapacitor.BridgeActivity;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.FileInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.UUID;
@@ -131,7 +133,7 @@ public class MainActivity extends BridgeActivity {
         File index = new File(root, "index.html");
         if (!index.isFile()) return false;
         try {
-            String html = new String(java.nio.file.Files.readAllBytes(index.toPath()), StandardCharsets.UTF_8);
+            String html = readUtf8File(index);
             Matcher matcher = Pattern.compile("(?:src|href)\\s*=\\s*[\"']([^\"']+)[\"']", Pattern.CASE_INSENSITIVE).matcher(html);
             String canonicalRoot = root.getCanonicalPath() + File.separator;
             while (matcher.find()) {
@@ -148,6 +150,16 @@ public class MainActivity extends BridgeActivity {
         } catch (Exception error) {
             android.util.Log.w("TechyClicker", "Could not validate installed game bundle assets.", error);
             return false;
+        }
+    }
+
+    private String readUtf8File(File file) throws Exception {
+        try (InputStream input = new FileInputStream(file);
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+            return output.toString("UTF-8");
         }
     }
 

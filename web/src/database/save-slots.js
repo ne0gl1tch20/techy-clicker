@@ -17,6 +17,16 @@ function validateImportText(json, label) {
   if (!json.trim()) throw new Error(`Choose a ${label} file with content.`);
 }
 
+async function withAbortOnFailure(transaction, operation) {
+  try {
+    return await operation();
+  } catch (error) {
+    try { transaction.abort(); } catch {}
+    try { await transaction.done; } catch {}
+    throw error;
+  }
+}
+
 function validateSlotId(id) {
   if (typeof id !== 'string' || !id || id.length > 128 || id !== id.trim() || /[\u0000-\u001f\u007f]/.test(id)) {
     throw new Error('A valid save slot ID is required.');
@@ -116,6 +126,7 @@ export async function createSaveSlot(name = 'New Slot', id = 'slot-' + crypto.ra
   // add() and the uniqueness check share one transaction, preventing two
   // simultaneous create requests from silently overwriting the same slot.
   const transaction = database.transaction('slots', 'readwrite');
+  try {
   const slots = transaction.objectStore('slots');
   try {
     await slots.add({
@@ -133,6 +144,11 @@ export async function createSaveSlot(name = 'New Slot', id = 'slot-' + crypto.ra
     throw error;
   }
   return id;
+  } catch (error) {
+    try { transaction.abort(); } catch {}
+    try { await transaction.done; } catch {}
+    throw error;
+  }
 }
 
 export async function renameSaveSlot(id, name) {
@@ -141,6 +157,7 @@ export async function renameSaveSlot(id, name) {
   // Serialize renames with autosaves so a stale save cannot race and restore
   // the previous name after this operation completes.
   const transaction = database.transaction('slots', 'readwrite');
+  try {
   const store = transaction.store;
   const save = await store.get(id);
   if (!save) {
@@ -151,6 +168,11 @@ export async function renameSaveSlot(id, name) {
   save.slotName = normalizeSlotName(name, save.slotName || 'New Slot');
   await store.put(save, id);
   await transaction.done;
+  } catch (error) {
+    try { transaction.abort(); } catch {}
+    try { await transaction.done; } catch {}
+    throw error;
+  }
 }
 
 export async function setActiveSaveSlot(id) {
@@ -159,6 +181,7 @@ export async function setActiveSaveSlot(id) {
   // Slot creation and activation are one transaction. If the app is interrupted,
   // it cannot leave the active-slot pointer half-updated.
   const transaction = database.transaction(['slots', 'appMeta'], 'readwrite');
+  try {
   const slots = transaction.objectStore('slots');
   const metadata = transaction.objectStore('appMeta');
   const existing = await slots.get(id);
@@ -174,6 +197,11 @@ export async function setActiveSaveSlot(id) {
   metadata.put(id, 'activeSlotId');
   await transaction.done;
   return id;
+  } catch (error) {
+    try { transaction.abort(); } catch {}
+    try { await transaction.done; } catch {}
+    throw error;
+  }
 }
 
 export async function duplicateSaveSlot(id, name) {
@@ -183,6 +211,7 @@ export async function duplicateSaveSlot(id, name) {
   // Snapshot the source and insert its copy under one transaction so the
   // duplicate cannot capture a half-updated source save.
   const transaction = database.transaction('slots', 'readwrite');
+  try {
   const slots = transaction.objectStore('slots');
   const save = await slots.get(id);
   if (!save) {
@@ -203,6 +232,11 @@ export async function duplicateSaveSlot(id, name) {
   }, duplicateId);
   await transaction.done;
   return duplicateId;
+  } catch (error) {
+    try { transaction.abort(); } catch {}
+    try { await transaction.done; } catch {}
+    throw error;
+  }
 }
 
 export async function deleteSaveSlot(id) {
@@ -211,6 +245,7 @@ export async function deleteSaveSlot(id) {
   // Check the active pointer and delete inside one transaction so a concurrent
   // slot switch cannot turn the active save into a deletion target.
   const transaction = database.transaction(['slots', 'appMeta', 'backups'], 'readwrite');
+  try {
   const slots = transaction.objectStore('slots');
   const metadata = transaction.objectStore('appMeta');
   const backups = transaction.objectStore('backups');
@@ -238,6 +273,11 @@ export async function deleteSaveSlot(id) {
   for (const backup of slotBackups) await backups.delete(backup.id);
   await slots.delete(id);
   await transaction.done;
+  } catch (error) {
+    try { transaction.abort(); } catch {}
+    try { await transaction.done; } catch {}
+    throw error;
+  }
 }
 
 export async function deleteAllSaveSlots() {
@@ -245,6 +285,7 @@ export async function deleteAllSaveSlots() {
   // A confirmed delete-all must also remove hidden recovery copies and legacy
   // state, otherwise old progress could remain recoverable after the wipe.
   const tx = database.transaction(['slots', 'events', 'appMeta', 'backups', 'state'], 'readwrite');
+  try {
   const slots = tx.objectStore('slots');
   const previousSaves = await slots.getAll();
   const highestRevision = Math.max(0, ...previousSaves.map(save => normalizeSaveRevision(save?.saveRevision)));
@@ -257,6 +298,11 @@ export async function deleteAllSaveSlots() {
   await slots.put({ ...structuredClone(DEFAULT_SAVE), slotName: 'Slot 1', saveRevision: nextRevision, createdAt: now, lastSeen: now }, 'slot-1');
   tx.objectStore('appMeta').put('slot-1', 'activeSlotId');
   await tx.done;
+  } catch (error) {
+    try { tx.abort(); } catch {}
+    try { await tx.done; } catch {}
+    throw error;
+  }
 }
 
 export async function exportSaveSlot(id) {
@@ -300,6 +346,7 @@ export async function importSaveSlot(id, json) {
   // Backup creation and replacement are one transaction. Any failed write
   // aborts both operations, leaving the original slot untouched.
   const tx = database.transaction(['slots', 'backups'], 'readwrite');
+  try {
   const slots = tx.objectStore('slots');
   const backups = tx.objectStore('backups');
   const current = await slots.get(id);
@@ -322,6 +369,11 @@ export async function importSaveSlot(id, json) {
   }, id);
   await trimSlotBackups(backups, id);
   await tx.done;
+  } catch (error) {
+    try { tx.abort(); } catch {}
+    try { await tx.done; } catch {}
+    throw error;
+  }
 }
 
 export async function restoreSaveBackup(slotId, backupId) {
@@ -329,6 +381,7 @@ export async function restoreSaveBackup(slotId, backupId) {
   backupId = validateBackupId(backupId);
   const database = await db();
   const tx = database.transaction(['slots', 'backups'], 'readwrite');
+  try {
   const slots = tx.objectStore('slots');
   const backups = tx.objectStore('backups');
   const backup = await backups.get(backupId);
@@ -358,6 +411,11 @@ export async function restoreSaveBackup(slotId, backupId) {
   }, slotId);
   await trimSlotBackups(backups, slotId);
   await tx.done;
+  } catch (error) {
+    try { tx.abort(); } catch {}
+    try { await tx.done; } catch {}
+    throw error;
+  }
 }
 
 export async function createSaveBackup(slotId, reason = 'manual') {
@@ -366,6 +424,7 @@ export async function createSaveBackup(slotId, reason = 'manual') {
   // Read the live slot and add its recovery snapshot in one transaction. An
   // autosave cannot interleave between the snapshot and backup insertion.
   const tx = database.transaction(['slots', 'backups'], 'readwrite');
+  try {
   const slots = tx.objectStore('slots');
   const backups = tx.objectStore('backups');
   const current = await slots.get(slotId);
@@ -385,6 +444,11 @@ export async function createSaveBackup(slotId, reason = 'manual') {
   await trimSlotBackups(backups, slotId);
   await tx.done;
   return id;
+  } catch (error) {
+    try { tx.abort(); } catch {}
+    try { await tx.done; } catch {}
+    throw error;
+  }
 }
 
 export async function exportSaveBackup(slotId, backupId) {
@@ -430,6 +494,7 @@ export async function importSaveBackup(slotId, json) {
   const snapshot = normalizeSaveData(source.save);
   const database = await db();
   const tx = database.transaction(['slots', 'backups'], 'readwrite');
+  try {
   const slots = tx.objectStore('slots');
   const store = tx.objectStore('backups');
   if (!(await slots.get(slotId))) {
@@ -449,6 +514,11 @@ export async function importSaveBackup(slotId, json) {
   await trimSlotBackups(store, slotId);
   await tx.done;
   return id;
+  } catch (error) {
+    try { tx.abort(); } catch {}
+    try { await tx.done; } catch {}
+    throw error;
+  }
 }
 
 export async function deleteSaveBackup(slotId, backupId) {
@@ -456,6 +526,7 @@ export async function deleteSaveBackup(slotId, backupId) {
   const id = validateBackupId(backupId);
   const database = await db();
   const tx = database.transaction('backups', 'readwrite');
+  try {
   const store = tx.objectStore('backups');
   const backup = await store.get(id);
   if (!backup || backup.slotId !== slotId) {
@@ -465,6 +536,11 @@ export async function deleteSaveBackup(slotId, backupId) {
   }
   await store.delete(id);
   await tx.done;
+  } catch (error) {
+    try { tx.abort(); } catch {}
+    try { await tx.done; } catch {}
+    throw error;
+  }
 }
 
 export async function listSaveBackups(slotId = null) {
@@ -483,6 +559,7 @@ export async function pruneSaveBackups({ slotId = null, keep = MAX_BACKUPS_PER_S
   const limit = Math.max(1, Math.min(100, Number.isFinite(requested) ? Math.floor(requested) : MAX_BACKUPS_PER_SLOT));
   const database = await db();
   const tx = database.transaction('backups', 'readwrite');
+  try {
   const store = tx.objectStore('backups');
   const all = slotId ? await getBackupsForSlot(store, slotId) : await getAllBackupsNewestFirst(store);
   const groups = new Map();
@@ -501,6 +578,11 @@ export async function pruneSaveBackups({ slotId = null, keep = MAX_BACKUPS_PER_S
   }
   await tx.done;
   return removed;
+  } catch (error) {
+    try { tx.abort(); } catch {}
+    try { await tx.done; } catch {}
+    throw error;
+  }
 }
 export async function getActiveSaveSlotId() {
   const database = await db();

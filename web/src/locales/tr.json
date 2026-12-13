@@ -769,5 +769,20 @@
   "BRONZE MEDAL": "Bronz madalya",
   "Ten quick challenges. Play actively, chase a high score and earn Gems.": "On hızlı mücadele. Aktif oyna, yüksek skor hedefle ve Mücevher kazan.",
   "✦ Earn Gems by playing": "✦ Oynayarak Mücevher kazan",
-  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "Ödüller aktif oyun süresine ve puana bağlıdır. Her oyun bir kez ve belirlenen üst sınıra kadar ödüllendirilir."
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "Ödüller aktif oyun süresine ve puana bağlıdır. Her oyun bir kez ve belirlenen üst sınıra kadar ödüllendirilir.",
+  "ARCADE · GEM REWARDS": "Arcade · Mücevher ödülleri",
+  "MINIGAME SESSION": "Mini oyun oturumu",
+  "STAGE": "Aşama",
+  "SESSION COMPLETE": "Oturum tamamlandı",
+  "RUN COMPLETE": "Oyun tamamlandı",
+  "RUN ENDED": "Oyun sona erdi",
+  "Final score: {score}": "Son puan: {score}",
+  "SCORE": "PUAN",
+  "TIME": "SÜRE",
+  "BEST STREAK": "EN İYİ SERİ",
+  "GEMS EARNED": "KAZANILAN MÜCEVHER",
+  "Reward added to your Gem wallet.": "Ödül Mücevher cüzdanına eklendi.",
+  "Play a little longer or score higher to earn Gems.": "Mücevher kazanmak için biraz daha oyna veya daha yüksek puan al.",
+  "BACK TO ARCADE": "ARCADE'E DÖN",
+  "END SESSION": "OTURUMU BİTİR"
 }

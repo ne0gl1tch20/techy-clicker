@@ -9,6 +9,14 @@ const GENERATORS_COUNT = GENERATORS.length;
 
 export const CURRENT_SAVE_VERSION = 9;
 
+export function isSupportedSavePayloadVersion(save) {
+  if (!save || typeof save !== 'object' || Array.isArray(save)) return false;
+  if (save.version === undefined || save.version === null) return true;
+  return Number.isSafeInteger(save.version)
+    && save.version >= 1
+    && save.version <= CURRENT_SAVE_VERSION;
+}
+
 export function isValidSavePayload(save) {
   return !!save && typeof save === 'object' && !Array.isArray(save)
     && typeof save.points === 'number' && Number.isFinite(save.points) && save.points >= 0

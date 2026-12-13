@@ -17,14 +17,14 @@ function validateImportText(json, label) {
 }
 
 function validateSlotId(id) {
-  if (typeof id !== 'string' || !id || id.length > 128 || id !== id.trim() || /[\\u0000-\\u001f\\u007f]/.test(id)) {
+  if (typeof id !== 'string' || !id || id.length > 128 || id !== id.trim() || /[\u0000-\u001f\u007f]/.test(id)) {
     throw new Error('A valid save slot ID is required.');
   }
   return id;
 }
 
 function normalizeSlotName(name, fallback = 'New Slot') {
-  const clean = value => String(value ?? '').replace(/[\\u0000-\\u001f\\u007f]/g, ' ').replace(/\\s+/g, ' ').trim();
+  const clean = value => String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
   const normalized = clean(name).slice(0, MAX_SLOT_NAME_LENGTH);
   return normalized || clean(fallback || 'New Slot').slice(0, MAX_SLOT_NAME_LENGTH) || 'New Slot';
 }

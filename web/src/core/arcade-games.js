@@ -113,3 +113,17 @@ export function validateArcadeCompletion(run) {
   if(run.id==='core-keeper')return run.cores.length===0&&run.position[0]===run.exit[0]&&run.position[1]===run.exit[1];
   return false;
 }
+
+
+export function getUnlockedArcadeStage(completedStages=[]) {
+  const valid=[...new Set((Array.isArray(completedStages)?completedStages:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=20))];
+  return Math.min(20,Math.max(1,...valid)+(valid.length?1:0));
+}
+
+export function getArcadeMedal(successful, mistakes=0, activeSeconds=0) {
+  if(!successful)return null;
+  const errors=Math.max(0,Number(mistakes)||0),seconds=Math.max(0,Number(activeSeconds)||0);
+  if(errors===0&&seconds<=30)return 'gold';
+  if(errors<=1&&seconds<=60)return 'silver';
+  return 'bronze';
+}

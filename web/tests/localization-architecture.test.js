@@ -79,7 +79,10 @@ test('starter character pack and selection rewards are translated in every suppo
     'Starter character added to your team',
     'Collect through Wishes or the Starter Character Pack.',
     'Starter selection claimed',
-    'Choose an active character in Wishes'
+    'Choose an active character in Wishes',
+    'Choose one character to begin your collection.',
+    '4-star starter selection',
+    'Starter pack has already been claimed.'
   ];
   for (const file of localeFiles.filter(file => file !== 'en.json')) {
     const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));

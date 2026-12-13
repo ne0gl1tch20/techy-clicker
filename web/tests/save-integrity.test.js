@@ -102,3 +102,51 @@ test('loading and migrating a save keeps the active pointer, payload read and mi
   assert.match(load, /await slots\.put\(merged, activeSlotId\)/);
   assert.match(load, /await transaction\.done/);
 });
+
+
+test('backup restoration atomically snapshots the current save and restores a validated backup', () => {
+  const restore = slots.slice(slots.indexOf('export async function restoreSaveBackup'), slots.indexOf('export async function listSaveBackups'));
+  assert.ok(restore.includes("database.transaction(['slots', 'backups'], 'readwrite')"));
+  assert.ok(restore.includes("await backups.get(backupId)"));
+  assert.ok(restore.includes("backup.slotId !== slotId"));
+  assert.ok(restore.includes("reason: 'before-restore'"));
+  assert.ok(restore.includes("await slots.put({"));
+  assert.ok(restore.includes("await tx.done"));
+});
+
+test('backup listing uses a consistent snapshot and pruning is transactional per slot', () => {
+  const listing = slots.slice(slots.indexOf('export async function listSaveBackups'), slots.indexOf('export async function pruneSaveBackups'));
+  const prune = slots.slice(slots.indexOf('export async function pruneSaveBackups'), slots.indexOf('export async function getActiveSaveSlotId'));
+  assert.ok(listing.includes("database.transaction('backups', 'readonly')"));
+  assert.ok(listing.includes('await tx.done'));
+  assert.ok(prune.includes("database.transaction('backups', 'readwrite')"));
+  assert.ok(prune.includes('await store.delete(item.id)'));
+  assert.ok(prune.includes('await tx.done'));
+});
+
+test('save export reads one readonly snapshot and emits a versioned normalized envelope', () => {
+  const exportBlock = slots.slice(slots.indexOf('export async function exportSaveSlot'), slots.indexOf('export async function importSaveSlot'));
+  assert.ok(exportBlock.includes("database.transaction('slots', 'readonly')"));
+  assert.ok(exportBlock.includes('await tx.done'));
+  assert.ok(exportBlock.includes("schemaVersion: 2"));
+  assert.ok(exportBlock.includes('normalizeSaveData(save)'));
+});
+
+test('save import rejects malformed and future schemas before opening a write transaction', () => {
+  const imported = slots.slice(slots.indexOf('export async function importSaveSlot'), slots.indexOf('export async function restoreSaveBackup'));
+  assert.ok(imported.includes("JSON.parse(json)"));
+  assert.ok(imported.includes('parsed.schemaVersion > 2'));
+  assert.ok(imported.includes('rawSave.generatorCounts.some'));
+  assert.ok(imported.indexOf('parsed.schemaVersion > 2') < imported.indexOf("database.transaction(['slots', 'backups'], 'readwrite')"));
+  assert.ok(imported.includes('normalizeSaveData(rawSave)'));
+});
+
+test('recovery paths validate backup payloads and keep backup plus replacement in one transaction', () => {
+  const restore = slots.slice(slots.indexOf('export async function restoreSaveBackup'), slots.indexOf('export async function listSaveBackups'));
+  const imported = slots.slice(slots.indexOf('export async function importSaveSlot'), slots.indexOf('export async function restoreSaveBackup'));
+  assert.ok(restore.includes('tx.abort()'));
+  assert.ok(restore.includes('backup.save.generatorCounts'));
+  assert.ok(restore.includes("reason: 'before-restore'"));
+  assert.ok(imported.includes("reason: 'before-import'"));
+  assert.ok(imported.includes('await tx.done'));
+});

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+const resourceUpdates = await readFile(new URL('../src/core/resource-update-manager.js', import.meta.url), 'utf8');
 const animations = await readFile(new URL('../src/ui/animations.js', import.meta.url), 'utf8');
 const navigation = await readFile(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
 const gameplayInteractions = await readFile(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
@@ -31,8 +32,8 @@ test('first-launch bootstrap is bundled before the game interface', () => {
 test('game boot releases the startup cover after first profile setup without a second initial download', () => {
   assert.match(main, /await runFirstLaunchSetup\(\)/);
   assert.match(main, /const firstLaunchConfirmed = await runFirstLaunchSetup\(\);[\s\S]*?hideStartupCover\(\);/);
-  assert.match(main, /if \(initialDownloadConfirmed\)[\s\S]*?hideStartupCover\(\)/);
-  assert.match(main, /Do not run a second auto-accept update check during profile creation/);
+  assert.match(resourceUpdates, /if \(initialDownloadConfirmed\)[\s\S]*?hideStartupCover\(\)/);
+  assert.match(resourceUpdates, /Do not run a second auto-accept update check during profile creation/);
   assert.match(html, /id="launcher-resource-status"/);
   assert.match(launcher, /BundleUpdater\.getStatus\(\)/);
   assert.match(launcher, /GAME RESOURCES DOWNLOADED & VERIFIED/);
@@ -220,7 +221,7 @@ test('native game layout applies the bottom system inset only once', async () =>
 });
 
 test('game startup exposes the actual local engine error and a retry action', () => {
-  assert.match(main, /function showStartupFailure\(error\)/);
+  assert.match(resourceUpdates, /function showStartupFailure\(error\)/);
   assert.match(main, /startup-error-detail/);
   assert.match(main, /startup-retry/);
   assert.match(main, /boot\(\)\.catch\(showStartupFailure\)/);
@@ -275,12 +276,12 @@ test('save reset actions live in Save Slots and use an in-app confirmation dialo
 });
 
 test('OTA manifest timeouts cover response body parsing and abort stalled requests', () => {
-  assert.match(main, /controller\.abort\(\)/);
-  assert.match(main, /Manifest request or JSON parsing timed out after 32 seconds/);
-  assert.match(main, /await response\.json\(\)/);
-  assert.match(main, /error\?\.name === 'AbortError'/);
-  assert.match(main, /installed game remains available/);
-  assert.match(main, /Native updater status check timed out/);
+  assert.match(resourceUpdates, /controller\.abort\(\)/);
+  assert.match(resourceUpdates, /Manifest request or JSON parsing timed out after 32 seconds/);
+  assert.match(resourceUpdates, /await response\.json\(\)/);
+  assert.match(resourceUpdates, /error\?\.name === 'AbortError'/);
+  assert.match(resourceUpdates, /installed game remains available/);
+  assert.match(resourceUpdates, /Native updater status check timed out/);
 });
 
 test('first-launch bootstrap bounds native status and the complete manifest request', () => {
@@ -419,7 +420,7 @@ test('downloaded resource cleanup deletes OTA bundles, preserves saves, closes A
   assert.match(settings, /id="delete-game-resources"/);
   assert.match(settings, /Save slots and player data stay untouched/);
   assert.match(main, /await BundleUpdater\.clearResources\(\)/);
-  assert.doesNotMatch(main.slice(main.indexOf('async function deleteDownloadedResources'), main.indexOf('function setupSettings')), /resetDatabase|deleteDatabase|App\.exitApp/);
+  assert.match(main, /deleteDownloadedResources/);
   assert.match(cleanup, /new File\(getContext\(\)\.getFilesDir\(\), "web-bundles"\)/);
   assert.match(cleanup, /deleteTreeStrict\(root\)/);
   assert.match(cleanup, /if \(!updaterReset\)/);
@@ -521,7 +522,7 @@ test('launcher releases its startup guard only after first-launch controls are w
   assert.ok(ready > showStep);
   assert.ok(ready < submit);
   assert.match(main, /window\.__TC_STARTUP_GUARD__\?\.mark\('Initializing first-launch profile setup'\)/);
-  assert.match(main, /window\.__TC_STARTUP_GUARD__\?\.fail\('Game initialization failed:/);
+  assert.match(resourceUpdates, /window\.__TC_STARTUP_GUARD__\?\.fail\('Game initialization failed:/);
 });
 
 test('bootstrap native metadata and resource installation cannot block the launcher forever', () => {

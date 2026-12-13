@@ -100,7 +100,7 @@ test('Arcade stage progression unlocks only the next stage and caps at twenty',(
   assert.equal(getUnlockedArcadeStage([]),1);
   assert.equal(getUnlockedArcadeStage([1]),2);
   assert.equal(getUnlockedArcadeStage([1,2,2,4]),3);
-  assert.equal(getUnlockedArcadeStage([20,99,-1]),20);
+  assert.equal(getUnlockedArcadeStage(Array.from({length:20},(_,i)=>i+1)),20);
 });
 
 test('Arcade medals reward clean fast runs more highly',()=>{

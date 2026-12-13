@@ -757,5 +757,14 @@
   "Sort data tiles using the active rule.": "按照当前规则整理数据方块。",
   "Classify each tile correctly. Accuracy matters more than speed.": "正确分类每个方块。准确性比速度更重要。",
   "Collect every energy core and reach the exit.": "收集所有能量核心并抵达出口。",
-  "Plan a route. You have a limited number of moves.": "规划路线。你的移动次数有限。"
+  "Plan a route. You have a limited number of moves.": "规划路线。你的移动次数有限。",
+  "MEDALS": "奖牌",
+  "NEXT STAGE": "下一关",
+  "STAGE CLEARED": "关卡完成",
+  "TRY AGAIN": "再试一次",
+  "NO MEDAL": "没有奖牌",
+  "REPLAY STAGE": "重玩本关",
+  "GOLD MEDAL": "金牌",
+  "SILVER MEDAL": "银牌",
+  "BRONZE MEDAL": "铜牌"
 }

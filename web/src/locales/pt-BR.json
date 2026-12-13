@@ -795,5 +795,10 @@
   "Read game updates, event letters and reward deliveries, then claim attached rewards": "Leia as atualizações do jogo, cartas de eventos e mensagens de recompensas e resgate os prêmios anexados.",
   "Choose an image up to 512 KB. Your picture is stored on this device.": "Escolha uma imagem de até 10 MB. Sua foto fica armazenada neste dispositivo.",
   "GitHub Releases": "GitHub Releases",
-  "View published versions and download builds ↗": "View published versions and download builds ↗"
+  "View published versions and download builds ↗": "View published versions and download builds ↗",
+  "SOUND TEST": "SOUND TEST",
+  "Browse the hexadecimal sound bank. Codes 00–09 replay built-in effects; 0A–FF generate tones with the Web Audio API.": "Browse the hexadecimal sound bank. Codes 00–09 replay built-in effects; 0A–FF generate tones with the Web Audio API.",
+  "Previous sound": "Previous sound",
+  "Next sound": "Next sound",
+  "Play selected sound": "Play selected sound"
 }

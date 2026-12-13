@@ -3,6 +3,35 @@ import { db } from './connection.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
 import { normalizeSaveData } from './save-normalization.js';
 
+const MAX_SLOT_NAME_LENGTH = 32;
+const MAX_BACKUPS_PER_SLOT = 20;
+
+function validateSlotId(id) {
+  if (typeof id !== 'string' || !id.trim() || id.length > 128) {
+    throw new Error('A valid save slot ID is required.');
+  }
+  return id;
+}
+
+function normalizeSlotName(name, fallback = 'New Slot') {
+  const normalized = String(name ?? '').trim().slice(0, MAX_SLOT_NAME_LENGTH);
+  return normalized || fallback;
+}
+
+function isValidSavePayload(save) {
+  return !!save && typeof save === 'object' && !Array.isArray(save)
+    && Array.isArray(save.generatorCounts)
+    && Number.isFinite(Number(save.points)) && Number(save.points) >= 0
+    && save.generatorCounts.every(value => Number.isFinite(Number(value)) && Number(value) >= 0);
+}
+
+async function trimSlotBackups(backups, slotId, keep = MAX_BACKUPS_PER_SLOT) {
+  const all = await backups.getAll();
+  const matching = all.filter(item => item.slotId === slotId)
+    .sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
+  for (const item of matching.slice(keep)) await backups.delete(item.id);
+}
+
 export async function listSaveSlots({ createDefault = true } = {}) {
   const database = await db();
   // Read slot records and the active pointer from one consistent snapshot.
@@ -38,6 +67,7 @@ export async function listSaveSlots({ createDefault = true } = {}) {
 }
 
 export async function createSaveSlot(name = 'New Slot', id = 'slot-' + crypto.randomUUID()) {
+  validateSlotId(id);
   const database = await db();
   // add() and the uniqueness check share one transaction, preventing two
   // simultaneous create requests from silently overwriting the same slot.
@@ -46,7 +76,7 @@ export async function createSaveSlot(name = 'New Slot', id = 'slot-' + crypto.ra
   try {
     await slots.add({
       ...structuredClone(DEFAULT_SAVE),
-      slotName: String(name).trim() || 'New Slot',
+      slotName: normalizeSlotName(name),
       createdAt: Date.now(),
       lastSeen: Date.now()
     }, id);
@@ -61,6 +91,7 @@ export async function createSaveSlot(name = 'New Slot', id = 'slot-' + crypto.ra
 }
 
 export async function renameSaveSlot(id, name) {
+  validateSlotId(id);
   const database = await db();
   // Serialize renames with autosaves so a stale save cannot race and restore
   // the previous name after this operation completes.
@@ -69,14 +100,16 @@ export async function renameSaveSlot(id, name) {
   const save = await store.get(id);
   if (!save) {
     transaction.abort();
+    try { await transaction.done; } catch {}
     throw new Error('Save slot not found.');
   }
-  save.slotName = String(name).trim().slice(0, 32) || save.slotName;
+  save.slotName = normalizeSlotName(name, save.slotName || 'New Slot');
   await store.put(save, id);
   await transaction.done;
 }
 
 export async function setActiveSaveSlot(id) {
+  validateSlotId(id);
   const database = await db();
   // Slot creation and activation are one transaction. If the app is interrupted,
   // it cannot leave the active-slot pointer half-updated.
@@ -93,6 +126,7 @@ export async function setActiveSaveSlot(id) {
 }
 
 export async function duplicateSaveSlot(id, name) {
+  validateSlotId(id);
   const database = await db();
   const duplicateId = 'slot-' + crypto.randomUUID();
   // Snapshot the source and insert its copy under one transaction so the
@@ -107,7 +141,7 @@ export async function duplicateSaveSlot(id, name) {
   }
   await slots.add({
     ...normalizeSaveData(save),
-    slotName: String(name).trim() || 'Copy of ' + (save.slotName || 'Slot'),
+    slotName: normalizeSlotName(name, 'Copy of ' + (save.slotName || 'Slot')) ,
     createdAt: Date.now()
   }, duplicateId);
   await transaction.done;
@@ -115,6 +149,7 @@ export async function duplicateSaveSlot(id, name) {
 }
 
 export async function deleteSaveSlot(id) {
+  validateSlotId(id);
   const database = await db();
   // Check the active pointer and delete inside one transaction so a concurrent
   // slot switch cannot turn the active save into a deletion target.
@@ -134,6 +169,11 @@ export async function deleteSaveSlot(id) {
     try { await transaction.done; } catch {}
     throw new Error('Switch to another slot before deleting this one.');
   }
+  if (!keys.includes(id)) {
+    transaction.abort();
+    try { await transaction.done; } catch {}
+    throw new Error('Save slot not found.');
+  }
   // Remove this slot's recovery history in the same transaction as the slot.
   // If cleanup fails or the transaction is interrupted, neither deletion commits.
   const slotBackups = await backups.getAll();
@@ -146,14 +186,21 @@ export async function deleteSaveSlot(id) {
 
 export async function deleteAllSaveSlots() {
   const database = await db();
-  const tx = database.transaction(['slots', 'events', 'appMeta'], 'readwrite');
-  tx.objectStore('slots').clear(); tx.objectStore('events').clear();
-  tx.objectStore('slots').put({ ...structuredClone(DEFAULT_SAVE), slotName: 'Slot 1', createdAt: Date.now(), lastSeen: Date.now() }, 'slot-1');
+  // A confirmed delete-all must also remove hidden recovery copies and legacy
+  // state, otherwise old progress could remain recoverable after the wipe.
+  const tx = database.transaction(['slots', 'events', 'appMeta', 'backups', 'state'], 'readwrite');
+  tx.objectStore('slots').clear();
+  tx.objectStore('events').clear();
+  tx.objectStore('backups').clear();
+  tx.objectStore('state').clear();
+  const now = Date.now();
+  tx.objectStore('slots').put({ ...structuredClone(DEFAULT_SAVE), slotName: 'Slot 1', createdAt: now, lastSeen: now }, 'slot-1');
   tx.objectStore('appMeta').put('slot-1', 'activeSlotId');
   await tx.done;
 }
 
 export async function exportSaveSlot(id) {
+  validateSlotId(id);
   const database = await db();
   // Export the slot from one readonly snapshot so the JSON cannot mix fields
   // from two autosave commits.
@@ -170,18 +217,18 @@ export async function exportSaveSlot(id) {
 }
 
 export async function importSaveSlot(id, json) {
+  validateSlotId(id);
+  if (typeof json !== 'string' || !json.trim()) throw new Error('Choose a save file with content.');
   let parsed;
   try { parsed = JSON.parse(json); }
   catch { throw new Error('This file is not valid JSON.'); }
   const isEnvelope = parsed?.format === 'techy-clicker-save';
+  if (parsed?.format && !isEnvelope) throw new Error('This file is not a Techy Clicker save.');
   if (isEnvelope && (!Number.isInteger(parsed.schemaVersion) || parsed.schemaVersion < 1 || parsed.schemaVersion > 2)) {
     throw new Error('This save was created by a newer or unsupported save format.');
   }
   const rawSave = isEnvelope ? parsed.save : parsed;
-  if (!rawSave || typeof rawSave !== 'object' || Array.isArray(rawSave)
-      || !Array.isArray(rawSave.generatorCounts)
-      || !Number.isFinite(Number(rawSave.points))
-      || rawSave.generatorCounts.some(value => !Number.isFinite(Number(value)) || Number(value) < 0)) {
+  if (!isValidSavePayload(rawSave)) {
     throw new Error('This file is not a valid Techy Clicker save.');
   }
   const save = normalizeSaveData(rawSave);
@@ -198,20 +245,22 @@ export async function importSaveSlot(id, json) {
   await slots.put({
     ...structuredClone(DEFAULT_SAVE),
     ...save,
-    slotName: current?.slotName || save.slotName || 'Imported Slot',
+    slotName: current?.slotName || normalizeSlotName(save.slotName, 'Imported Slot'),
     createdAt: current?.createdAt || Date.now()
   }, id);
+  await trimSlotBackups(backups, id);
   await tx.done;
 }
 
 export async function restoreSaveBackup(slotId, backupId) {
+  validateSlotId(slotId);
+  if (!Number.isInteger(Number(backupId)) || Number(backupId) <= 0) throw new Error('A valid backup ID is required.');
   const database = await db();
   const tx = database.transaction(['slots', 'backups'], 'readwrite');
   const slots = tx.objectStore('slots');
   const backups = tx.objectStore('backups');
   const backup = await backups.get(backupId);
-  if (!backup || backup.slotId !== slotId || !backup.save || typeof backup.save !== 'object'
-      || !Array.isArray(backup.save.generatorCounts) || !Number.isFinite(Number(backup.save.points))) {
+  if (!backup || backup.slotId !== slotId || !isValidSavePayload(backup.save)) {
     tx.abort();
     try { await tx.done; } catch {}
     throw new Error('This backup is missing, damaged or belongs to another save slot.');
@@ -223,22 +272,27 @@ export async function restoreSaveBackup(slotId, backupId) {
   await slots.put({
     ...structuredClone(DEFAULT_SAVE),
     ...normalizeSaveData(backup.save),
-    slotName: current?.slotName || backup.save.slotName || 'Restored Slot',
+    slotName: current?.slotName || normalizeSlotName(backup.save.slotName, 'Restored Slot'),
     createdAt: current?.createdAt || backup.save.createdAt || Date.now()
   }, slotId);
+  await trimSlotBackups(backups, slotId);
   await tx.done;
 }
 
 export async function listSaveBackups(slotId = null) {
+  if (slotId !== null) validateSlotId(slotId);
   const database = await db();
   const tx = database.transaction('backups', 'readonly');
   const backups = await tx.objectStore('backups').getAll();
   await tx.done;
-  return backups.filter(item => !slotId || item.slotId === slotId).sort((a, b) => b.createdAt - a.createdAt);
+  return backups.filter(item => !slotId || item.slotId === slotId)
+    .sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
 }
 
-export async function pruneSaveBackups({ slotId = null, keep = 20 } = {}) {
-  const limit = Math.max(1, Math.min(100, Math.floor(Number(keep) || 20)));
+export async function pruneSaveBackups({ slotId = null, keep = MAX_BACKUPS_PER_SLOT } = {}) {
+  if (slotId !== null) validateSlotId(slotId);
+  const requested = Number(keep);
+  const limit = Math.max(1, Math.min(100, Number.isFinite(requested) ? Math.floor(requested) : MAX_BACKUPS_PER_SLOT));
   const database = await db();
   const tx = database.transaction('backups', 'readwrite');
   const store = tx.objectStore('backups');
@@ -252,7 +306,7 @@ export async function pruneSaveBackups({ slotId = null, keep = 20 } = {}) {
   }
   let removed = 0;
   for (const group of groups.values()) {
-    group.sort((a, b) => b.createdAt - a.createdAt);
+    group.sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
     for (const item of group.slice(limit)) {
       await store.delete(item.id);
       removed += 1;

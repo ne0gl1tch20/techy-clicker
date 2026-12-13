@@ -8,13 +8,69 @@ export const GENERATORS = [
 ];
 
 export const CHARACTER_DATABASE = Object.freeze([
-  { id:'bitling', name:'Bitling', rarity:3, role:'Tap', description:'A compact companion that boosts manual tapping.', perk:'tap', bonus:0.03, portrait:'◈' },
+  { id:'tiko', name:'Tiko', rarity:3, role:'Tap', description:'A bright little spark that boosts manual tapping.', perk:'tap', bonus:0.04, portrait:'🐣' },
+  { id:'mallow', name:'Mallow', rarity:3, role:'Production', description:'A soft-hearted helper that improves passive production.', perk:'income', bonus:0.04, portrait:'☁️' },
+  { id:'vee', name:'Vee', rarity:3, role:'Efficiency', description:'A clever planner who trims generator costs.', perk:'discount', bonus:0.025, portrait:'🪴' },
+{ id:'bitling', name:'Bitling', rarity:3, role:'Tap', description:'A compact companion that boosts manual tapping.', perk:'tap', bonus:0.03, portrait:'◈' },
   { id:'pixel', name:'Pixel', rarity:3, role:'Production', description:'A tiny helper that improves passive production.', perk:'income', bonus:0.03, portrait:'▦' },
   { id:'nova', name:'Nova', rarity:4, role:'Tap', description:'A focused signal that strengthens every tap.', perk:'tap', bonus:0.08, portrait:'✦' },
   { id:'echo', name:'Echo', rarity:4, role:'Production', description:'A resonant core that improves passive production.', perk:'income', bonus:0.08, portrait:'◎' },
   { id:'orbit', name:'Orbit', rarity:4, role:'Efficiency', description:'A precise orbit that reduces generator costs.', perk:'discount', bonus:0.04, portrait:'◉' },
   { id:'astra', name:'Astra', rarity:5, role:'Automation', description:'A stellar engine that adds automatic tapping.', perk:'auto', bonus:0.12, portrait:'✧' },
-  { id:'sol', name:'Sol', rarity:5, role:'Production', description:'A radiant core that greatly improves passive production.', perk:'income', bonus:0.15, portrait:'☼' }
+  { id:'sol', name:'Sol', rarity:5, role:'Production', description:'A radiant core that greatly improves passive production.', perk:'income', bonus:0.15, portrait:'☼' },
+  { id:'circuit', name:'Circuit', rarity:3, role:'Automation', description:'Circuit channels automation energy into your company.', perk:'auto', bonus:0.06, portrait:'⌘' },
+  { id:'byte', name:'Byte', rarity:3, role:'Tap', description:'Byte channels tap energy into your company.', perk:'tap', bonus:0.04, portrait:'▣' },
+  { id:'lumen', name:'Lumen', rarity:3, role:'Production', description:'Lumen channels production energy into your company.', perk:'income', bonus:0.07, portrait:'☀' },
+  { id:'cache', name:'Cache', rarity:3, role:'Efficiency', description:'Cache channels efficiency energy into your company.', perk:'discount', bonus:0.04, portrait:'▤' },
+  { id:'glitch', name:'Glitch', rarity:3, role:'Tap', description:'Glitch channels tap energy into your company.', perk:'tap', bonus:0.05, portrait:'⌁' },
+  { id:'kernel', name:'Kernel', rarity:3, role:'Production', description:'Kernel channels production energy into your company.', perk:'income', bonus:0.06, portrait:'◉' },
+  { id:'vector', name:'Vector', rarity:3, role:'Automation', description:'Vector channels automation energy into your company.', perk:'auto', bonus:0.07, portrait:'➤' },
+  { id:'cipher', name:'Cipher', rarity:3, role:'Efficiency', description:'Cipher channels efficiency energy into your company.', perk:'discount', bonus:0.05, portrait:'⌗' },
+  { id:'pixelia', name:'Pixelia', rarity:3, role:'Tap', description:'Pixelia channels tap energy into your company.', perk:'tap', bonus:0.06, portrait:'▧' },
+  { id:'sonnet', name:'Sonnet', rarity:3, role:'Production', description:'Sonnet channels production energy into your company.', perk:'income', bonus:0.07, portrait:'♫' },
+  { id:'flux', name:'Flux', rarity:3, role:'Automation', description:'Flux channels automation energy into your company.', perk:'auto', bonus:0.08, portrait:'⟳' },
+  { id:'prism', name:'Prism', rarity:3, role:'Efficiency', description:'Prism channels efficiency energy into your company.', perk:'discount', bonus:0.05, portrait:'◇' },
+  { id:'rune', name:'Rune', rarity:3, role:'Tap', description:'Rune channels tap energy into your company.', perk:'tap', bonus:0.05, portrait:'ᚱ' },
+  { id:'comet', name:'Comet', rarity:3, role:'Production', description:'Comet channels production energy into your company.', perk:'income', bonus:0.07, portrait:'☄' },
+  { id:'vanta', name:'Vanta', rarity:3, role:'Automation', description:'Vanta channels automation energy into your company.', perk:'auto', bonus:0.08, portrait:'◐' },
+  { id:'quartz', name:'Quartz', rarity:3, role:'Efficiency', description:'Quartz channels efficiency energy into your company.', perk:'discount', bonus:0.05, portrait:'◆' },
+  { id:'helios', name:'Helios', rarity:3, role:'Production', description:'Helios channels production energy into your company.', perk:'income', bonus:0.1, portrait:'☼' },
+  { id:'lyra', name:'Lyra', rarity:3, role:'Tap', description:'Lyra channels tap energy into your company.', perk:'tap', bonus:0.07, portrait:'♫' },
+  { id:'mosaic', name:'Mosaic', rarity:3, role:'Efficiency', description:'Mosaic channels efficiency energy into your company.', perk:'discount', bonus:0.06, portrait:'▦' },
+  { id:'zephyr', name:'Zephyr', rarity:3, role:'Automation', description:'Zephyr channels automation energy into your company.', perk:'auto', bonus:0.09, portrait:'〰' },
+  { id:'ember', name:'Ember', rarity:3, role:'Tap', description:'Ember channels tap energy into your company.', perk:'tap', bonus:0.06, portrait:'✹' },
+  { id:'ripple', name:'Ripple', rarity:3, role:'Production', description:'Ripple channels production energy into your company.', perk:'income', bonus:0.08, portrait:'≈' },
+  { id:'onyx', name:'Onyx', rarity:3, role:'Efficiency', description:'Onyx channels efficiency energy into your company.', perk:'discount', bonus:0.06, portrait:'⬟' },
+  { id:'aero', name:'Aero', rarity:3, role:'Automation', description:'Aero channels automation energy into your company.', perk:'auto', bonus:0.09, portrait:'➶' },
+  { id:'sonar', name:'Sonar', rarity:3, role:'Tap', description:'Sonar channels tap energy into your company.', perk:'tap', bonus:0.07, portrait:'◉' },
+  { id:'fable', name:'Fable', rarity:3, role:'Production', description:'Fable channels production energy into your company.', perk:'income', bonus:0.08, portrait:'❖' },
+  { id:'novae', name:'Novae', rarity:3, role:'Automation', description:'Novae channels automation energy into your company.', perk:'auto', bonus:0.1, portrait:'✧' },
+  { id:'ciphera', name:'Ciphera', rarity:3, role:'Efficiency', description:'Ciphera channels efficiency energy into your company.', perk:'discount', bonus:0.06, portrait:'⌘' },
+  { id:'tess', name:'Tess', rarity:4, role:'Tap', description:'Tess channels tap energy into your company.', perk:'tap', bonus:0.08, portrait:'✦' },
+  { id:'marble', name:'Marble', rarity:4, role:'Production', description:'Marble channels production energy into your company.', perk:'income', bonus:0.09, portrait:'◈' },
+  { id:'kairo', name:'Kairo', rarity:4, role:'Automation', description:'Kairo channels automation energy into your company.', perk:'auto', bonus:0.1, portrait:'⟡' },
+  { id:'sable', name:'Sable', rarity:4, role:'Efficiency', description:'Sable channels efficiency energy into your company.', perk:'discount', bonus:0.07, portrait:'◒' },
+  { id:'aster', name:'Aster', rarity:4, role:'Tap', description:'Aster channels tap energy into your company.', perk:'tap', bonus:0.08, portrait:'✳' },
+  { id:'solace', name:'Solace', rarity:4, role:'Production', description:'Solace channels production energy into your company.', perk:'income', bonus:0.09, portrait:'☾' },
+  { id:'indigo', name:'Indigo', rarity:4, role:'Automation', description:'Indigo channels automation energy into your company.', perk:'auto', bonus:0.11, portrait:'◌' },
+  { id:'coda', name:'Coda', rarity:4, role:'Efficiency', description:'Coda channels efficiency energy into your company.', perk:'discount', bonus:0.07, portrait:'♪' },
+  { id:'riven', name:'Riven', rarity:4, role:'Tap', description:'Riven channels tap energy into your company.', perk:'tap', bonus:0.09, portrait:'⌁' },
+  { id:'elara', name:'Elara', rarity:4, role:'Production', description:'Elara channels production energy into your company.', perk:'income', bonus:0.1, portrait:'✧' },
+  { id:'orion', name:'Orion', rarity:4, role:'Automation', description:'Orion channels automation energy into your company.', perk:'auto', bonus:0.12, portrait:'✦' },
+  { id:'vesper', name:'Vesper', rarity:4, role:'Efficiency', description:'Vesper channels efficiency energy into your company.', perk:'discount', bonus:0.08, portrait:'☽' },
+  { id:'halcyon', name:'Halcyon', rarity:4, role:'Tap', description:'Halcyon channels tap energy into your company.', perk:'tap', bonus:0.1, portrait:'❋' },
+  { id:'morrow', name:'Morrow', rarity:4, role:'Production', description:'Morrow channels production energy into your company.', perk:'income', bonus:0.11, portrait:'◉' },
+  { id:'sylph', name:'Sylph', rarity:4, role:'Automation', description:'Sylph channels automation energy into your company.', perk:'auto', bonus:0.13, portrait:'〰' },
+  { id:'topaz', name:'Topaz', rarity:4, role:'Efficiency', description:'Topaz channels efficiency energy into your company.', perk:'discount', bonus:0.09, portrait:'◆' },
+  { id:'astraea', name:'Astraea', rarity:5, role:'Tap', description:'Astraea channels tap energy into your company.', perk:'tap', bonus:0.11, portrait:'✶' },
+  { id:'caelum', name:'Caelum', rarity:5, role:'Production', description:'Caelum channels production energy into your company.', perk:'income', bonus:0.12, portrait:'☄' },
+  { id:'equinox', name:'Equinox', rarity:5, role:'Automation', description:'Equinox channels automation energy into your company.', perk:'auto', bonus:0.14, portrait:'◐' },
+  { id:'vestra', name:'Vestra', rarity:5, role:'Efficiency', description:'Vestra channels efficiency energy into your company.', perk:'discount', bonus:0.1, portrait:'◇' },
+  { id:'seraph', name:'Seraph', rarity:5, role:'Tap', description:'Seraph channels tap energy into your company.', perk:'tap', bonus:0.12, portrait:'✧' },
+  { id:'zenith', name:'Zenith', rarity:5, role:'Production', description:'Zenith channels production energy into your company.', perk:'income', bonus:0.13, portrait:'☼' },
+  { id:'umbra', name:'Umbra', rarity:5, role:'Automation', description:'Umbra channels automation energy into your company.', perk:'auto', bonus:0.15, portrait:'◑' },
+  { id:'solstice', name:'Solstice', rarity:5, role:'Efficiency', description:'Solstice channels efficiency energy into your company.', perk:'discount', bonus:0.11, portrait:'✹' },
+  { id:'aurelia', name:'Aurelia', rarity:5, role:'Production', description:'Aurelia channels production energy into your company.', perk:'income', bonus:0.15, portrait:'✦' }
 ]);
 
 export const CORE_UPGRADES = [
@@ -23,7 +79,7 @@ export const CORE_UPGRADES = [
   { id: 'core-efficiency', name: 'Efficient Compute', description: 'Reduce generator costs by 3% per level.', maxLevel: 10, baseCost: 2, costGrowth: 2, effect: 'discount' }
 ];
 
-const CHARACTERS_FOR_ACHIEVEMENT_5STAR = ['astra','sol'];
+const CHARACTERS_FOR_ACHIEVEMENT_5STAR = ['astra','sol',${x.slice(44).map(v=>`'${v[0]}'`).join(
 
 export const ACHIEVEMENTS = [
   { id: 'first-tap', name: 'Hello, System', description: 'Generate your first Tech Point.', category: 'Clicking', gems: 5, saveRankExp: 10, progress: s => ({ current: Math.min(1, s.totalClicks || 0), target: 1 }), test: s => s.totalClicks >= 1 },

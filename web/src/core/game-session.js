@@ -34,7 +34,7 @@ export async function initializeGameSession({
   initI18n(settings.language || 'auto');
   const state = await loadSave();
   setState(state);
-  setActiveSaveSlotId?.(await getActiveSaveSlotId());
+  if (getActiveSaveSlotId && setActiveSaveSlotId) setActiveSaveSlotId(await getActiveSaveSlotId());
   // The starter trio is part of the first playable save, not a separate shop card.
   let starterPackGranted = false;
   if (!normalizeCollection(state.collection).starterPackClaimed) {

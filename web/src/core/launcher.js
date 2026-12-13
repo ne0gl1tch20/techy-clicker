@@ -54,7 +54,18 @@ async function restoreNativeLauncherProfile() {
     ]);
     if (stored?.value) {
       const profile = JSON.parse(stored.value);
-      if (profile?.setupComplete && profile.accountId) localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+      if (profile?.setupComplete && profile.accountId) {
+        const localProfile = getLauncherProfile();
+        const nativeUpdatedAt = Number(profile.updatedAt || profile.createdAt || 0);
+        const localUpdatedAt = Number(localProfile?.updatedAt || localProfile?.createdAt || 0);
+        // Native restore is a fallback. It must never roll back a newer local edit
+        // (for example a custom profile picture saved after the WebView booted).
+        if (!localProfile?.setupComplete || nativeUpdatedAt > localUpdatedAt) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+        } else {
+          log('PROFILE', 'Kept newer local player profile; skipped stale native restore');
+        }
+      }
     } else {
       log('WARN', 'Native profile restore timed out or returned no profile; continuing with local profile data');
     }

@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { hasUnreadEventContent, markEventContentRead } from '../src/core/notifications.js';
 import {
   getAutomaticSeason, getEventConfig, getEventView, saveEventConfig,
-  recordEventPlaytime, claimBetaReward, getSeasonalProductionMultiplier
+  recordEventPlaytime, claimBetaReward, getSeasonalProductionMultiplier, getVisibleEventContent
 } from '../src/core/events.js';
 
 function installStorage() {
@@ -82,4 +83,18 @@ test('legacy event settings migrate from default-off to default-on once', () => 
   assert.equal(JSON.parse(values.get('techy-clicker-events-config-v1')).version, 2);
   saveEventConfig({ enabled: false });
   assert.equal(getEventConfig().enabled, false);
+});
+
+
+test('opening Events marks the exact displayed content read and claimed rewards stay read', () => {
+  installStorage();
+  saveEventConfig({ enabled: true, seasonalEvent: 'winter' });
+  const state = { totalClicks: 100, lifetimePoints: 0, generatorCounts: [], eventReadState: {} };
+  const visible = getVisibleEventContent(state, new Date(2026, 11, 13));
+  assert.equal(visible.some(item => item.id === 'seasonal-winter'), true);
+  assert.equal(hasUnreadEventContent(state, visible), true);
+  for (const item of visible) markEventContentRead(state, item.id, item.contentVersion);
+  assert.equal(hasUnreadEventContent(state, getVisibleEventContent(state, new Date(2026, 11, 13))), false);
+  assert.equal(claimBetaReward(state, 'beta-taps').ok, true);
+  assert.equal(hasUnreadEventContent(state, getVisibleEventContent(state, new Date(2026, 11, 13))), false);
 });

@@ -79,7 +79,7 @@ export const CORE_UPGRADES = [
   { id: 'core-efficiency', name: 'Efficient Compute', description: 'Reduce generator costs by 3% per level.', maxLevel: 10, baseCost: 2, costGrowth: 2, effect: 'discount' }
 ];
 
-const CHARACTERS_FOR_ACHIEVEMENT_5STAR = ['astra','sol',${x.slice(44).map(v=>`'${v[0]}'`).join(
+const CHARACTERS_FOR_ACHIEVEMENT_5STAR = ['astra','sol','astraea','caelum','equinox','vestra','seraph','zenith','umbra','solstice','aurelia'];
 
 export const ACHIEVEMENTS = [
   { id: 'first-tap', name: 'Hello, System', description: 'Generate your first Tech Point.', category: 'Clicking', gems: 5, saveRankExp: 10, progress: s => ({ current: Math.min(1, s.totalClicks || 0), target: 1 }), test: s => s.totalClicks >= 1 },

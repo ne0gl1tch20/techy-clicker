@@ -11,9 +11,10 @@ export const CURRENT_SAVE_VERSION = 9;
 
 export function isValidSavePayload(save) {
   return !!save && typeof save === 'object' && !Array.isArray(save)
+    && typeof save.points === 'number' && Number.isFinite(save.points) && save.points >= 0
     && Array.isArray(save.generatorCounts)
-    && Number.isFinite(Number(save.points)) && Number(save.points) >= 0
-    && save.generatorCounts.every(value => Number.isFinite(Number(value)) && Number(value) >= 0);
+    && save.generatorCounts.length > 0 && save.generatorCounts.length <= GENERATORS_COUNT
+    && save.generatorCounts.every(value => Number.isSafeInteger(value) && value >= 0);
 }
 
 // Lightweight corruption checksum for recovery snapshots. This is not a
@@ -41,7 +42,8 @@ export function normalizeSaveData(saved) {
   const source = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
   const merged = { ...structuredClone(DEFAULT_SAVE), ...structuredClone(source) };
   merged.version = CURRENT_SAVE_VERSION;
-  merged.saveRevision = Math.max(0, Math.floor(Number(merged.saveRevision) || 0));
+  const revision = Number(merged.saveRevision);
+  merged.saveRevision = Number.isSafeInteger(revision) && revision >= 0 ? revision : 0;
   const points = Number(merged.points);
   merged.points = Number.isFinite(points) && points >= 0 ? points : 0;
   merged.generatorCounts = Array.from({ length: GENERATORS_COUNT }, (_, i) => {
@@ -68,21 +70,25 @@ export function normalizeSaveData(saved) {
     ? { ...merged.eventReadState } : {};
   merged.notifications = normalizeNotificationState(merged.notifications);
   merged.notificationHistory = Array.isArray(merged.notificationHistory)
-    ? merged.notificationHistory.filter(item => item && Number.isFinite(Number(item.createdAt))).slice(-100)
+    ? merged.notificationHistory.filter(item => item && typeof item === 'object' && Number.isFinite(Number(item.createdAt)) && Number(item.createdAt) >= 0).slice(-100)
     : [];
   merged.team = normalizeTeamSave(merged.team);
-  merged.permanentClickLevel = Math.max(0, Number(merged.permanentClickLevel) || 0);
-  merged.permanentIncomeLevel = Math.max(0, Number(merged.permanentIncomeLevel) || 0);
-  merged.permanentDiscountLevel = Math.max(0, Number(merged.permanentDiscountLevel) || 0);
-  merged.gems = Math.max(0, Math.floor(Number(merged.gems) || 0));
+  const safeLevel = value => Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : 0;
+  merged.permanentClickLevel = safeLevel(merged.permanentClickLevel);
+  merged.permanentIncomeLevel = safeLevel(merged.permanentIncomeLevel);
+  merged.permanentDiscountLevel = safeLevel(merged.permanentDiscountLevel);
+  merged.gems = safeLevel(merged.gems);
   return merged;
 }
 
 export function normalizeTeamSave(team) {
   const source = team && typeof team === 'object' ? team : {};
-  const employees = Array.isArray(source.employees) ? [...new Set(source.employees.filter(id => typeof id === 'string'))] : [];
-  const resting = Array.isArray(source.resting) ? [...new Set(source.resting.filter(id => typeof id === 'string' && !employees.includes(id)))] : [];
-  const levels = source.levels && typeof source.levels === 'object' && !Array.isArray(source.levels) ? source.levels : {};
+  const employees = Array.isArray(source.employees) ? [...new Set(source.employees.filter(id => typeof id === 'string' && id.length > 0))].slice(0, 8) : [];
+  const resting = Array.isArray(source.resting) ? [...new Set(source.resting.filter(id => typeof id === 'string' && id.length > 0 && !employees.includes(id)))].slice(0, 8) : [];
+  const rawLevels = source.levels && typeof source.levels === 'object' && !Array.isArray(source.levels) ? source.levels : {};
+  const levels = Object.fromEntries(Object.entries(rawLevels).filter(([id, value]) =>
+    id.length > 0 && Number.isSafeInteger(Number(value)) && Number(value) >= 0
+  ).map(([id, value]) => [id, Number(value)]).slice(0, 64));
   const requestedSlots = Math.floor(Number(source.slots) || 2);
   return {
     slots: Math.max(2, Math.min(8, Math.max(requestedSlots, employees.length))),
@@ -97,8 +103,8 @@ export function normalizeMinigameRecords(records) {
   for (const [id, value] of Object.entries(records).slice(0, 10)) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
     normalized[id] = {
-      bestScore: Math.max(0, Math.floor(Number(value.bestScore) || 0)),
-      runs: Math.max(0, Math.floor(Number(value.runs) || 0)),
+      bestScore: Number.isSafeInteger(Number(value.bestScore)) && Number(value.bestScore) >= 0 ? Number(value.bestScore) : 0,
+      runs: Number.isSafeInteger(Number(value.runs)) && Number(value.runs) >= 0 ? Number(value.runs) : 0,
       completedStages: [...new Set((Array.isArray(value.completedStages) ? value.completedStages : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 20))].sort((a,b)=>a-b).slice(0,20),
       medals: Object.fromEntries(Object.entries(value.medals && typeof value.medals === 'object' && !Array.isArray(value.medals) ? value.medals : {}).filter(([stage,medal]) => Number.isInteger(Number(stage)) && Number(stage)>=1 && Number(stage)<=20 && ['bronze','silver','gold'].includes(medal)).map(([stage,medal])=>[String(Number(stage)),medal]))
     };

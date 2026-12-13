@@ -62,9 +62,19 @@ async function restoreNativeLauncherProfile() {
 }
 
 export async function runFirstLaunchSetup() {
-  await restoreNativeLauncherProfile();
   const overlay = $('#first-launch');
   if (!overlay) return false;
+
+  // Never wait for the native profile bridge before making the HTML setup usable.
+  // On some Android WebViews the bridge can remain pending even while local HTML works.
+  const nativeRestore = restoreNativeLauncherProfile();
+  let finishSetup;
+  let setupFinished = false;
+  const setupCompletion = new Promise(resolve => { finishSetup = value => {
+    if (setupFinished) return;
+    setupFinished = true;
+    resolve(value);
+  }; });
   if (isInitialSetupComplete()) {
     overlay.classList.add('is-hidden');
     overlay.setAttribute('aria-hidden', 'true');
@@ -210,7 +220,7 @@ export async function runFirstLaunchSetup() {
   log('PROFILE', 'Waiting for player profile, save slot and start confirmation');
   showStep(1);
 
-  await new Promise(resolve => {
+  const formSubmission = new Promise(resolve => {
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (!nameInput.value.trim()) { showStep(1); nameInput.focus(); return; }
@@ -242,10 +252,23 @@ export async function runFirstLaunchSetup() {
       log('SAVE', 'Selected save slot: ' + selectedSlot);
       overlay.classList.add('is-hidden');
       overlay.setAttribute('aria-hidden', 'true');
-      resolve();
+      resolve(true);
     }, { once: true });
   });
-  return true;
+
+  // Native profile restoration is a fallback only. The form listeners above are
+  // already live, so a slow plugin cannot freeze first launch. If a native-only
+  // profile is restored, close setup and let normal boot continue.
+  nativeRestore.then(() => {
+    if (!isInitialSetupComplete() || setupFinished) return;
+    overlay.classList.add('is-hidden');
+    overlay.setAttribute('aria-hidden', 'true');
+    log('PROFILE', 'Existing native player profile restored; skipping first-time setup');
+    finishSetup(false);
+  }).catch(error => log('WARN', 'Native profile restore failed: ' + (error.message || String(error))));
+
+  const result = await Promise.race([formSubmission, setupCompletion]);
+  return result !== false;
 }
 export function emitLauncherLog(level, message) {
   log(level, message);

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+const navigation = await readFile(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
 const launcher = await readFile(new URL('../src/core/launcher.js', import.meta.url), 'utf8');
 const bootstrap = await readFile(new URL('../bootstrap/bootstrap.js', import.meta.url), 'utf8');
 
@@ -256,7 +257,7 @@ test('Events entry is named Events, opens reliably and is enabled by default', a
   assert.doesNotMatch(html, /<b>Seasonal Events<\/b>/);
   assert.ok(main.includes("event.target.closest('#open-events')"));
   assert.ok(main.includes("setPage('events')"));
-  assert.ok(main.includes("const targetScreen = $('.'+next+'-screen')"));
+  assert.ok(navigation.includes("const targetScreen = $('.'+next+'-screen')"));
   assert.ok(eventModule.includes("version: 2, enabled: true, seasonalEvent: 'auto', effectsEnabled: true"));
   assert.ok(eventModule.includes("if (raw && Number(raw.version || 1) < 2)"));
   assert.ok(eventModule.includes("stored.enabled = true"));
@@ -355,12 +356,12 @@ test('downloaded resource cleanup deletes OTA bundles, preserves saves, closes A
 test('Android back navigates between in-game screens and confirms before exiting Home', () => {
   assert.match(main, /let currentPage = 'home'/);
   assert.match(main, /function setupAndroidBackNavigation\(\)/);
-  assert.match(main, /App\.addListener\('backButton'/);
-  assert.match(main, /history\.pushState\(pageState/);
-  assert.match(main, /window\.addEventListener\('popstate'/);
-  assert.match(main, /setPage\(target, \{ fromHistory: true \}\)/);
-  assert.match(main, /window\.confirm\('Do you want to exit\?'\)/);
-  assert.match(main, /await App\.exitApp\(\)/);
+  assert.match(navigation, /App\.addListener\('backButton'/);
+  assert.match(navigation, /history\.pushState\(pageState/);
+  assert.match(navigation, /window\.addEventListener\('popstate'/);
+  assert.match(navigation, /setPage\(target, \{ fromHistory: true \}\)/);
+  assert.match(navigation, /window\.confirm\('Do you want to exit\?'\)/);
+  assert.match(navigation, /await App\.exitApp\(\)/);
   assert.match(main, /setupAndroidBackNavigation\(\)/);
 });
 
@@ -396,8 +397,8 @@ test('More menu opens a rendered Markdown changelog', async () => {
   const parser = await readFile(new URL('../src/core/markdown.js', import.meta.url), 'utf8');
   assert.match(html, /id="open-changelog" data-nav="changelog"/);
   assert.match(html, /class="changelog-screen hidden"/);
-  assert.match(main, /if \(next === 'changelog'\) renderChangelog\(\)/);
-  assert.match(main, /\.changelog-screen/);
+  assert.match(navigation, /if \(next === 'changelog'\) renderChangelog\(\)/);
+  assert.match(navigation, /\.changelog-screen/);
   assert.match(main, /CHANGELOG from '.\/content\/CHANGELOG\.md\?raw'/);
   assert.match(parser, /export function parseMarkdown/);
   assert.match(changelog, /545 commits/);

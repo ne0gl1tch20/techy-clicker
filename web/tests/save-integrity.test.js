@@ -288,3 +288,57 @@ test('delete-all operation is atomic across saves, events, backups, legacy state
   assert.ok(removeAll.includes("database.transaction(['slots', 'events', 'appMeta', 'backups', 'state'], 'readwrite')"));
   assert.ok(removeAll.includes('await tx.done'));
 });
+
+
+test('save checksum helpers provide deterministic corruption detection', () => {
+  assert.ok(normalization.includes('export function checksumSaveData(save)'));
+  assert.ok(normalization.includes('export function hasValidSaveChecksum(save, checksum)'));
+  assert.ok(normalization.includes('fnv1a32:'));
+  assert.ok(normalization.includes('checksum === checksumSaveData(save)'));
+});
+
+test('backup restore verifies stored checksums but continues to accept legacy records', () => {
+  const restore = slots.slice(slots.indexOf('export async function restoreSaveBackup'), slots.indexOf('export async function exportSaveBackup'));
+  assert.ok(restore.includes('backup.checksum !== undefined'));
+  assert.ok(restore.includes('hasValidSaveChecksum(backup.save, backup.checksum)'));
+});
+
+test('backup export verifies stored checksums before producing a portable file', () => {
+  const exported = slots.slice(slots.indexOf('export async function exportSaveBackup'), slots.indexOf('export async function importSaveBackup'));
+  assert.ok(exported.includes('hasValidSaveChecksum(backup.save, backup.checksum)'));
+  assert.ok(exported.includes('checksum: checksumSaveData(snapshot)'));
+});
+
+test('backup import verifies optional checksums and recomputes a checksum for stored data', () => {
+  const imported = slots.slice(slots.indexOf('export async function importSaveBackup'), slots.indexOf('export async function deleteSaveBackup'));
+  assert.ok(imported.includes('source.checksum !== undefined'));
+  assert.ok(imported.includes('hasValidSaveChecksum(source.save, source.checksum)'));
+  assert.ok(imported.includes('checksum: checksumSaveData(snapshot)'));
+});
+
+test('before-import and before-restore recovery snapshots are checksummed', () => {
+  const imported = slots.slice(slots.indexOf('export async function importSaveSlot'), slots.indexOf('export async function restoreSaveBackup'));
+  const restored = slots.slice(slots.indexOf('export async function restoreSaveBackup'), slots.indexOf('export async function exportSaveBackup'));
+  assert.ok(imported.includes('checksum: checksumSaveData(snapshot)'));
+  assert.ok(restored.includes('checksum: checksumSaveData(snapshot)'));
+});
+
+test('reset recovery snapshots are checksummed after normalization', () => {
+  const reset = saveState.slice(saveState.indexOf('export async function resetDatabase'));
+  assert.ok(reset.includes('const snapshot = normalizeSaveData(current)'));
+  assert.ok(reset.includes('checksum: checksumSaveData(snapshot)'));
+});
+
+test('backup browser marks checksummed, legacy and damaged records distinctly', () => {
+  const render = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
+  assert.ok(render.includes("const hasChecksum = Object.prototype.hasOwnProperty.call(backup, 'checksum')"));
+  assert.ok(render.includes("? 'DAMAGED' : hasChecksum ? 'VERIFIED' : 'LEGACY'"));
+  assert.ok(render.includes('data-integrity="${integrity.toLowerCase()}"'));
+});
+
+test('damaged backups disable restore and export while keeping deletion available', () => {
+  const render = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
+  assert.ok(render.includes("${recoverable?'':'disabled'}"));
+  assert.ok(render.includes('data-backup-delete='));
+  assert.ok(render.includes('.save-backup-integrity'));
+});

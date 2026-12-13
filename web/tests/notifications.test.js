@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   addNotification, canDeliverNotification, claimAllNotificationRewards, claimNotificationRewards, dismissNotification, getNotifications,
   hasUnreadEventContent, markEventContentRead, normalizeNotificationPreferences,
-  snoozeNotification, markNotificationRead
+  snoozeNotification, markNotificationRead, markClaimedEventNotificationsRead
 } from '../src/core/notifications.js';
 
 const fresh = () => ({ notifications: [], notificationHistory: [], eventReadState: {} });
@@ -108,4 +108,17 @@ test('guaranteed reward mail bypasses reminder limits and quiet hours', () => {
   });
   assert.equal(result.ok, true);
   assert.deepEqual(result.notification.rewards, { gems: 10, saveRankExp: 2 });
+});
+
+test('claimed event rewards clear their stale event-ready notification', () => {
+  const save = fresh(), now = 4000000;
+  const notice = addNotification(save, {
+    type: 'event', title: 'Event reward ready', body: 'A beta milestone is complete.',
+    dedupeKey: 'beta-reward:beta-taps'
+  }, { now });
+  assert.equal(notice.ok, true);
+  assert.equal(getNotifications(save, { includeRead: false }).length, 1);
+  assert.equal(markClaimedEventNotificationsRead(save, ['beta-taps'], now + 1), true);
+  assert.equal(getNotifications(save, { includeRead: false }).length, 0);
+  assert.equal(markClaimedEventNotificationsRead(save, ['beta-taps'], now + 2), false);
 });

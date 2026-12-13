@@ -17,6 +17,10 @@ export function isValidSavePayload(save) {
     && save.generatorCounts.every(value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER);
 }
 
+export function isValidLiveSaveState(save) {
+  return isValidSavePayload(save) && save.generatorCounts.every(value => Number.isSafeInteger(value));
+}
+
 // Lightweight corruption checksum for recovery snapshots. This is not a
 // security signature; it detects accidental changes to stored backup payloads.
 export function checksumSaveData(save) {

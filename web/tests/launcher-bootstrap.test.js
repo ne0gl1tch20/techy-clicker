@@ -47,9 +47,10 @@ test('save slots use isolated IndexedDB records and preserve the legacy save', a
   const database = await readFile(new URL('../src/core/database.js', import.meta.url), 'utf8');
   assert.match(database, /const DB_VERSION = 5/);
   const runtime = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  const buildInfo = await readFile(new URL('../src/data/build-info.js', import.meta.url), 'utf8');
   const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   assert.equal(packageJson.version, '0.3.0');
-  assert.match(runtime, /database: 5/);
+  assert.match(buildInfo, /database: 5/);
   assert.match(database, /createObjectStore\('slots'\)/);
   assert.match(database, /createObjectStore\('appMeta'\)/);
   assert.match(database, /export async function setActiveSaveSlot/);
@@ -363,8 +364,9 @@ test('Android back navigates between in-game screens and confirms before exiting
   assert.match(main, /setupAndroidBackNavigation\(\)/);
 });
 
-test('Tech Point compact formatting covers every supported magnitude and disables cleanly', () => {
-  assert.match(main, /\[1e12, 'T'\]/);
+test('Tech Point compact formatting covers every supported magnitude and disables cleanly', async () => {
+  const formatting = await readFile(new URL('../src/ui/formatting.js', import.meta.url), 'utf8');
+  assert.match(formatting, /\[1e12, 'T'\]/);
   assert.match(main, /\[1e15, 'Qa'\]/);
   assert.match(main, /\[1e18, 'Qi'\]/);
   assert.match(main, /\[1e36, 'Ud'\]/);

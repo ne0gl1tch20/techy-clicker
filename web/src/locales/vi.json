@@ -769,5 +769,20 @@
   "BRONZE MEDAL": "Huy chương đồng",
   "Ten quick challenges. Play actively, chase a high score and earn Gems.": "Mười thử thách nhanh. Chơi tích cực, săn điểm cao và nhận Ngọc.",
   "✦ Earn Gems by playing": "✦ Chơi để nhận Ngọc",
-  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "Phần thưởng dựa trên thời gian chơi thực tế và điểm số. Mỗi lượt chỉ nhận một phần thưởng trong giới hạn quy định."
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "Phần thưởng dựa trên thời gian chơi thực tế và điểm số. Mỗi lượt chỉ nhận một phần thưởng trong giới hạn quy định.",
+  "ARCADE · GEM REWARDS": "Arcade · Phần thưởng Ngọc",
+  "MINIGAME SESSION": "Phiên chơi mini game",
+  "STAGE": "Màn",
+  "SESSION COMPLETE": "Đã hoàn thành phiên",
+  "RUN COMPLETE": "Hoàn thành lượt chơi",
+  "RUN ENDED": "Lượt chơi kết thúc",
+  "Final score: {score}": "Điểm cuối: {score}",
+  "SCORE": "ĐIỂM",
+  "TIME": "THỜI GIAN",
+  "BEST STREAK": "CHUỖI TỐT NHẤT",
+  "GEMS EARNED": "NGỌC ĐÃ NHẬN",
+  "Reward added to your Gem wallet.": "Phần thưởng đã được thêm vào ví Ngọc của bạn.",
+  "Play a little longer or score higher to earn Gems.": "Chơi lâu hơn một chút hoặc đạt điểm cao hơn để nhận Ngọc.",
+  "BACK TO ARCADE": "QUAY LẠI ARCADE",
+  "END SESSION": "KẾT THÚC PHIÊN"
 }

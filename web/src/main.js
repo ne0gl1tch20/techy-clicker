@@ -201,7 +201,8 @@ const gameRenderer = createGameRenderer({
   renderSaveRank, renderGenerators, renderGemShop, renderCoreUpgrades, renderTeam,
   renderStatsDashboard, renderProductionBreakdown, getTeamBonuses,
   gemShopItems: GEM_SHOP_ITEMS, coreUpgrades: CORE_UPGRADES, coreUpgradeCost,
-  dailyInfo, renderAchievements, syncContextualNotifications, renderAttentionIndicators
+  dailyInfo, renderAchievements, syncContextualNotifications, renderAttentionIndicators,
+  getPrestigeSaveRankExp, generatorCost, gemShopCost, document
 });
 const { render, renderLive } = gameRenderer;
 

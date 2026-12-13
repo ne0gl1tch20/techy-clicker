@@ -32,7 +32,7 @@ import { App } from '@capacitor/app';
 const BundleUpdater = registerPlugin('BundleUpdater');
 import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
 import { DAILY_GEM_REWARDS, dailyGemReward } from './core/daily-rewards.js';
-import { db, loadSave, saveGame, loadSettings, saveSettings, setActiveSaveSlot } from './core/database.js';
+import { db, loadSave, saveGame, loadSettings, saveSettings } from './core/database.js';
 import { listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups } from './database/save-slots.js';
 import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
@@ -1242,11 +1242,6 @@ async function boot() {
   syncContextualNotifications();
   renderAttentionIndicators();
 
-  const launcherProfile = getLauncherProfile();
-  if (launcherProfile?.activeSlotId) {
-    try { await setActiveSaveSlot(launcherProfile.activeSlotId); }
-    catch (error) { console.error('Could not activate the selected save slot; continuing with the current save.', error); }
-  }
 
   try {
     const assetUrl = new URL(`${import.meta.env.BASE_URL}resources/processor-core.svg`, document.baseURI).href;

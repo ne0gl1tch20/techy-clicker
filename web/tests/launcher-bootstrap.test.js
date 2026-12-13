@@ -569,7 +569,7 @@ test('team screen places capacity expansion above hired employees and removes th
 });
 
 test('starter characters are granted to a new save automatically without replacing existing collection data', () => {
-  assert.match(gameSession, /const state = await loadSave\(\);[\s\S]*?if \(!normalizeCollection\(state\.collection\)\.starterPackClaimed\)[\s\S]*?claimStarterCharacter\(state, 'nova'\)[\s\S]*?await persist\(\)/);
+  assert.match(gameSession, /const loaded = loadSaveSession \? await loadSaveSession\(\)[\s\S]*?const state = loaded\.save;[\s\S]*?if \(!normalizeCollection\(state\.collection\)\.starterPackClaimed\)[\s\S]*?claimStarterCharacter\(state, 'nova'\)[\s\S]*?await persist\(\)/);
 });
 
 test('native profile restoration cannot overwrite a newer locally edited profile', () => {
@@ -594,7 +594,7 @@ test('the IndexedDB active save slot remains authoritative after game restarts',
   assert.match(saveSlots, /transaction\(\['slots', 'appMeta'\], 'readwrite'\)/);
   assert.match(saveState, /const activeSlotId = await metadata\.get\('activeSlotId'\) \|\| 'slot-1'/);
   assert.match(runtime, /initializeGameSession\(/);
-  assert.match(await readFile(new URL('../src/core/game-session.js', import.meta.url), 'utf8'), /const state = await loadSave\(\)/);
+  assert.match(await readFile(new URL('../src/core/game-session.js', import.meta.url), 'utf8'), /const loaded = loadSaveSession \? await loadSaveSession\(\)/);
   assert.doesNotMatch(runtime, /setActiveSaveSlot\(launcherProfile\.activeSlotId\)/);
   assert.doesNotMatch(runtime, /const launcherProfile = getLauncherProfile\(\)/);
 });

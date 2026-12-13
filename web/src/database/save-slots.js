@@ -172,6 +172,11 @@ export async function duplicateSaveSlot(id, name) {
     try { await transaction.done; } catch {}
     throw new Error('Save slot not found.');
   }
+  if (!isSupportedSavePayloadVersion(save)) {
+    transaction.abort();
+    try { await transaction.done; } catch {}
+    throw new Error('This save was created by a newer or unsupported version and cannot be duplicated safely.');
+  }
   await slots.add({
     ...normalizeSaveData(save),
     slotName: normalizeSlotName(name, 'Copy of ' + (save.slotName || 'Slot')),
@@ -248,7 +253,8 @@ export async function exportSaveSlot(id) {
     format: 'techy-clicker-save',
     schemaVersion: SAVE_EXPORT_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
-    save: normalizeSaveData(save)
+    save: normalizeSaveData(save),
+    checksum: checksumSaveData(normalizeSaveData(save))
   }, null, 2);
 }
 
@@ -264,7 +270,8 @@ export async function importSaveSlot(id, json) {
     throw new Error('This save was created by a newer or unsupported save format.');
   }
   const rawSave = isEnvelope ? parsed.save : parsed;
-  if (!isValidSavePayload(rawSave) || !isSupportedSavePayloadVersion(rawSave)) {
+  if (!isValidSavePayload(rawSave) || !isSupportedSavePayloadVersion(rawSave)
+      || (isEnvelope && parsed.checksum !== undefined && !hasValidSaveChecksum(rawSave, parsed.checksum))) {
     throw new Error('This file is not a valid Techy Clicker save.');
   }
   const save = normalizeSaveData(rawSave);
@@ -399,8 +406,14 @@ export async function importSaveBackup(slotId, json) {
   }
   const snapshot = normalizeSaveData(source.save);
   const database = await db();
-  const tx = database.transaction('backups', 'readwrite');
+  const tx = database.transaction(['slots', 'backups'], 'readwrite');
+  const slots = tx.objectStore('slots');
   const store = tx.objectStore('backups');
+  if (!(await slots.get(slotId))) {
+    tx.abort();
+    try { await tx.done; } catch {}
+    throw new Error('The selected save slot no longer exists. Choose an existing slot before importing a backup.');
+  }
   const id = await store.add({
     slotId,
     reason: 'imported',

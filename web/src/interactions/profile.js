@@ -1,4 +1,37 @@
 // Owns player-profile preview, avatar/banner selection and profile editing.
+const MAX_PROFILE_UPLOAD_BYTES = 10 * 1024 * 1024;
+const MAX_PROFILE_DATA_URL_CHARS = 4 * 1024 * 1024;
+
+function compressProfileImage(file, document, FileReader, onload, onerror) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const image = document.createElement('img');
+    image.onload = () => {
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      if (!context) { onerror(new Error('Image compression is unavailable on this device.')); return; }
+      let scale = Math.min(1, 1440 / Math.max(image.naturalWidth || image.width, image.naturalHeight || image.height));
+      let dataUrl = '';
+      for (let attempt = 0; attempt < 5; attempt++) {
+        canvas.width = Math.max(1, Math.round((image.naturalWidth || image.width) * scale));
+        canvas.height = Math.max(1, Math.round((image.naturalHeight || image.height) * scale));
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const quality = Math.max(0.5, 0.84 - attempt * 0.08);
+        dataUrl = canvas.toDataURL('image/webp', quality);
+        if (!dataUrl.startsWith('data:image/webp')) dataUrl = canvas.toDataURL('image/jpeg', quality);
+        if (dataUrl.length <= MAX_PROFILE_DATA_URL_CHARS) break;
+        scale *= 0.78;
+      }
+      if (dataUrl.length > MAX_PROFILE_DATA_URL_CHARS) { onerror(new Error('This image could not be compressed enough to store safely. Try a smaller image.')); return; }
+      onload(dataUrl);
+    };
+    image.onerror = () => onerror(new Error('Could not decode that image. Try another file.'));
+    image.src = String(reader.result || '');
+  };
+  reader.onerror = () => onerror(new Error('Could not read that image. Try another file.'));
+  reader.readAsDataURL(file);
+}
 export function createProfileInteractions({ $, document, FileReader, alert, getLauncherProfile, updateLauncherProfile, toast }) {
   const renderProfileEditor = () => {
     const profile = getLauncherProfile(); if (!profile) return;

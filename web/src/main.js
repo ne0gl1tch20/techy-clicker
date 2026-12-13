@@ -23,6 +23,7 @@ import { createAttentionIndicators } from './ui/attention-indicators.js';
 import { createWishCinematic } from './ui/wish-cinematic.js';
 import { createWorldRenderer } from './ui/world-renderer.js';
 import { WORLDS, normalizeWorldState, setActiveWorld, getWorldProductionMultiplier } from './core/worlds.js';
+import { createSeasonalExperience } from './ui/seasonal-experience.js';
 
 import { dailyDateKey } from './core/date-utils.js';
 import { compareVersions } from './core/version-utils.js';
@@ -64,6 +65,7 @@ const devLogs = [];
 let saveQueue = Promise.resolve();
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, toastTimer;
 const { format, formatRate } = createFormatters({ getSettings: () => settings, getLanguage });
+const seasonalExperience = createSeasonalExperience({ document, $, getState: () => state, getEventConfig, getEventView });
 const worldRenderer = createWorldRenderer({
   $, document, getState: () => state, translate: t, worlds: WORLDS,
   normalizeWorldState, getWorldProductionMultiplier
@@ -1084,33 +1086,7 @@ async function setupWebPlaySync() {
   }
 }
 
-function applySeasonalExperience() {
-  const config=getEventConfig(), view=getEventView(state), theme=config.enabled&&config.effectsEnabled?view.seasonal?.theme||'none':'none';
-  document.body.dataset.season=theme;
-  const stage=$('.stage-wrap'), layer=$('#seasonal-effects');
-  stage?.setAttribute('data-season',theme);
-  if(!layer)return;
-  layer.replaceChildren();
-  layer.classList.toggle('hidden',theme==='none');
-  if(theme==='none')return;
-  const symbols={winter:['❄','❅','✧'],halloween:['🦇','👻','☾'],summer:['○','◌','✦'],newyear:['✦','✧','✴'],spring:['🌸','✿','❀'],autumn:['🍂','🍁','✧']}[theme]||['✧'];
-  const fragment=document.createDocumentFragment();
-  const particleCount=theme==='newyear'?8:theme==='halloween'?6:5;
-  for(let i=0;i<particleCount;i++){
-    const p=document.createElement('span');
-    p.className='seasonal-particle season-'+theme;
-    p.textContent=symbols[i%symbols.length];
-    p.style.left=(i*83%100)+'%';
-    p.style.animationDelay=(-((i*3.7)%18))+'s';
-    p.style.animationDuration=(theme==='summer'?10+i%4*2:theme==='newyear'?5+i%4:16+i%5*3)+'s';
-    p.style.fontSize=(theme==='newyear'?13+i%4*4:12+i%3*3)+'px';
-    fragment.append(p);
-  }
-  if(theme==='newyear'){
-    for(let i=0;i<4;i++){const burst=document.createElement('span');burst.className='seasonal-firework';burst.style.left=(13+i*24)+'%';burst.style.top=(18+(i%2)*24)+'%';burst.style.animationDelay=(-i*1.15)+'s';fragment.append(burst);}
-  }
-  layer.append(fragment);
-}
+function applySeasonalExperience() { return seasonalExperience.applySeasonalExperience(); }
 function renderEventsPage() { return eventRenderer.renderEventsPage(); }
 
 function renderProfileEditor() { return profileInteractions.renderProfileEditor(); }

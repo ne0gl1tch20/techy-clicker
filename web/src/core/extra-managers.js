@@ -261,12 +261,15 @@ async function renderSaveSlots() {
   }).join('');
 }
 function bindSlotActions(persist, reload) {
+  const persistRequired = async () => {
+    if (await persist() === false) throw new Error('The latest progress could not be saved. The requested operation was cancelled.');
+  };
   $('#reset-save')?.addEventListener('click', async () => {
     const confirmed = confirm('Reset the active save slot? This clears its progress only. Other slots, settings, music and your player profile stay untouched. A backup is saved first.');
     if (!confirmed) return;
     const button = $('#reset-save');
     button.disabled = true;
-    try { await persist(); await resetDatabase(); location.reload(); }
+    try { await persistRequired(); await resetDatabase(); location.reload(); }
     catch (error) { button.disabled = false; alert('Could not reset this save: ' + error.message); }
   });
   $('#full-app-reset')?.addEventListener('click', async () => {
@@ -307,7 +310,7 @@ function bindSlotActions(persist, reload) {
         if (!backup) throw new Error('This backup no longer exists.');
         const created = Number.isFinite(Number(backup.createdAt)) ? new Date(Number(backup.createdAt)).toLocaleString() : t('Unknown date');
         if (!confirm(t('Restore this backup from {date}? Your current save will be backed up first.', { date: created }))) return;
-        await persist();
+        if (slotId === await getActiveSaveSlotId()) await persistRequired();
         await restoreSaveBackup(slotId, backupId);
         if (slotId === await getActiveSaveSlotId()) reload();
         else await renderSaveSlots();
@@ -325,10 +328,7 @@ function bindSlotActions(persist, reload) {
         await renderSaveSlots();
       }
       else if (button.dataset.slotBackupCreate) {
-        if (id === await getActiveSaveSlotId()) {
-          const saved = await persist();
-          if (saved === false) throw new Error('The latest progress could not be saved. No backup was created.');
-        }
+        if (id === await getActiveSaveSlotId()) await persistRequired();
         await createSaveBackup(id, 'manual');
         await renderSaveSlots();
         alert(t('Backup created successfully.'));
@@ -339,7 +339,7 @@ function bindSlotActions(persist, reload) {
         input.dataset.targetSlot = id;
         input.click();
       }
-      else if (button.dataset.slotSwitch) { await persist(); await setActiveSaveSlot(id); reload(); }
+      else if (button.dataset.slotSwitch) { await persistRequired(); await setActiveSaveSlot(id); reload(); }
       else if (button.dataset.slotRename) { const name=prompt('New slot name:'); if(name!==null){await renameSaveSlot(id,name);await renderSaveSlots();} }
       else if (button.dataset.slotDuplicate) { const name=prompt('Name for the copy:','Backup copy'); if(name!==null){await duplicateSaveSlot(id,name);await renderSaveSlots();} }
       else if (button.dataset.slotDelete) { if(confirm('Delete this save slot permanently?')){await deleteSaveSlot(id);await renderSaveSlots();} }

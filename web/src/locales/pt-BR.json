@@ -769,5 +769,20 @@
   "BRONZE MEDAL": "Medalha de bronze",
   "Ten quick challenges. Play actively, chase a high score and earn Gems.": "Dez desafios rápidos. Jogue ativamente, busque uma pontuação alta e ganhe Gemas.",
   "✦ Earn Gems by playing": "✦ Ganhe Gemas jogando",
-  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "As recompensas dependem do tempo de jogo ativo e da pontuação. Cada partida recebe uma recompensa única, com limite."
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "As recompensas dependem do tempo de jogo ativo e da pontuação. Cada partida recebe uma recompensa única, com limite.",
+  "ARCADE · GEM REWARDS": "Arcade · Recompensas de Gemas",
+  "MINIGAME SESSION": "Sessão de minijogo",
+  "STAGE": "Fase",
+  "SESSION COMPLETE": "Sessão concluída",
+  "RUN COMPLETE": "Partida concluída",
+  "RUN ENDED": "Partida encerrada",
+  "Final score: {score}": "Pontuação final: {score}",
+  "SCORE": "PONTUAÇÃO",
+  "TIME": "TEMPO",
+  "BEST STREAK": "MELHOR SEQUÊNCIA",
+  "GEMS EARNED": "GEMAS GANHAS",
+  "Reward added to your Gem wallet.": "A recompensa foi adicionada à sua carteira de Gemas.",
+  "Play a little longer or score higher to earn Gems.": "Jogue um pouco mais ou consiga uma pontuação maior para ganhar Gemas.",
+  "BACK TO ARCADE": "VOLTAR AO ARCADE",
+  "END SESSION": "ENCERRAR SESSÃO"
 }

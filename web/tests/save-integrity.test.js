@@ -641,3 +641,53 @@ test('Base64 import bounds raw and normalized strings before atob decoding', () 
   assert.ok(managerSource.includes('normalized.length > MAX_BASE64_SAVE_CHARS'));
   assert.ok(managerSource.indexOf('source.length > MAX_BASE64_SAVE_CHARS + 1024') < managerSource.indexOf('atob(normalized)'));
 });
+
+
+test('save import checks size before invoking JSON.parse', () => {
+  const imported = slots.slice(slots.indexOf('export async function importSaveSlot'), slots.indexOf('export async function restoreSaveBackup'));
+  assert.ok(imported.indexOf("validateImportText(json, 'save')") < imported.indexOf('JSON.parse(json)'));
+});
+
+test('backup import checks size before invoking JSON.parse', () => {
+  const imported = slots.slice(slots.indexOf('export async function importSaveBackup'), slots.indexOf('export async function deleteSaveBackup'));
+  assert.ok(imported.indexOf("validateImportText(json, 'backup')") < imported.indexOf('JSON.parse(json)'));
+});
+
+test('save file size is checked before persisting live progress or reading file contents', () => {
+  const handler = managerSource.slice(managerSource.indexOf("$('#save-slot-import-file')"), managerSource.indexOf("$('#save-backup-import-file')"));
+  const sizeCheck = handler.indexOf('file.size > MAX_SAVE_IMPORT_BYTES');
+  assert.ok(sizeCheck >= 0);
+  assert.ok(sizeCheck < handler.indexOf('persistRequired()'));
+  assert.ok(sizeCheck < handler.indexOf('file.text()'));
+});
+
+test('backup file size is checked before reading file contents', () => {
+  const handler = managerSource.slice(managerSource.indexOf("$('#save-backup-import-file')"), managerSource.indexOf('setupMusicManager'));
+  const sizeCheck = handler.indexOf('file.size > MAX_SAVE_IMPORT_BYTES');
+  assert.ok(sizeCheck >= 0);
+  assert.ok(sizeCheck < handler.indexOf('file.text()'));
+});
+
+test('oversized import errors identify the ten-megabyte limit', () => {
+  assert.ok(slots.includes('exceeds the 10 MB import limit'));
+  assert.ok(managerSource.includes('Save file exceeds the 10 MB import limit'));
+  assert.ok(managerSource.includes('Backup file exceeds the 10 MB import limit'));
+  assert.ok(managerSource.includes('The Base64 save exceeds the 10 MB import limit'));
+});
+
+test('Base64 raw-size validation happens before whitespace removal and pattern matching', () => {
+  const decode = managerSource.slice(managerSource.indexOf('function decodeSaveFromBase64'), managerSource.indexOf('async function renderSaveSlots'));
+  assert.ok(decode.indexOf('source.length > MAX_BASE64_SAVE_CHARS + 1024') < decode.indexOf("source.replace(/^data:.*?,/, '')"));
+  assert.ok(decode.indexOf('source.length > MAX_BASE64_SAVE_CHARS + 1024') < decode.indexOf('/^[A-Za-z0-9+/]*={0,2}$/'));
+});
+
+test('save and backup import handlers clear file inputs after failed size checks', () => {
+  const slotHandler = managerSource.slice(managerSource.indexOf("$('#save-slot-import-file')"), managerSource.indexOf("$('#save-backup-import-file')"));
+  const backupHandler = managerSource.slice(managerSource.indexOf("$('#save-backup-import-file')"), managerSource.indexOf('setupMusicManager'));
+  assert.ok(slotHandler.includes('finally{event.target.value=\'\';}'));
+  assert.ok(backupHandler.includes("event.target.value = ''"));
+});
+
+test('save import byte validation rejects multibyte payloads beyond the cap', () => {
+  assert.ok(slots.includes('new TextEncoder().encode(json).byteLength > MAX_SAVE_IMPORT_BYTES'));
+});

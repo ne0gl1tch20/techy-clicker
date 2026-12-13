@@ -21,15 +21,15 @@ export function createUISoundscape() {
       tapSfxContext ||= new AudioContextClass();
       if (tapSfxContext.state === 'suspended') void tapSfxContext.resume();
       const presets = {
-        tap:      { notes: [523, 659], duration: 0.18, level: 0.012 },
-        ui:       { notes: [440, 554], duration: 0.2, level: 0.009 },
-        nav:      { notes: [392, 494, 587], duration: 0.34, level: 0.01 },
-        close:    { notes: [587, 494, 392], duration: 0.32, level: 0.009 },
+        tap:      { notes: [523, 659], duration: 0.16, level: 0.012 },
+        ui:       { notes: [440, 554], duration: 0.18, level: 0.009 },
+        nav:      { notes: [392, 494, 587], duration: 0.3, level: 0.01 },
+        close:    { notes: [587, 494, 392], duration: 0.28, level: 0.009 },
         toggle:   { notes: [494, 659], duration: 0.2, level: 0.009 },
-        purchase: { notes: [392, 494, 587, 659], duration: 0.48, level: 0.011 },
-        reward:   { notes: [494, 587, 659, 784, 880], duration: 0.72, level: 0.011 },
-        wish:     { notes: [220, 294, 392, 494, 659, 784], duration: 0.9, level: 0.01 },
-        prestige: { notes: [110, 165, 220, 294, 392, 494, 659, 784], duration: 1.05, level: 0.009 },
+        purchase: { notes: [392, 494, 587, 659], duration: 0.42, level: 0.011 },
+        reward:   { notes: [494, 587, 659, 784, 880], duration: 0.64, level: 0.011 },
+        wish:     { notes: [220, 294, 392, 494, 659, 784], duration: 0.8, level: 0.01 },
+        prestige: { notes: [110, 165, 220, 294, 392, 494, 659, 784], duration: 0.94, level: 0.009 },
         error:    { notes: [220, 196, 165], duration: 0.38, level: 0.009 }
       };
       const preset = presets[kind] || presets.ui;
@@ -44,7 +44,7 @@ export function createUISoundscape() {
         oscillator.frequency.setValueAtTime(frequency, start);
         oscillator.frequency.exponentialRampToValueAtTime(Math.max(70, frequency * 1.015), end);
         envelope.gain.setValueAtTime(0.0001, start);
-        envelope.gain.linearRampToValueAtTime(preset.level * volume * 0.62, start + Math.min(0.045, spacing * 0.28));
+        envelope.gain.linearRampToValueAtTime(preset.level * volume * 0.72, start + Math.min(0.045, spacing * 0.28));
         envelope.gain.exponentialRampToValueAtTime(0.0001, end);
         oscillator.connect(envelope);
         envelope.connect(tapSfxContext.destination);
@@ -91,7 +91,7 @@ export function createUISoundscape() {
         oscillator.frequency.setValueAtTime(Math.max(30, frequency), start);
         if (endFrequency !== frequency) oscillator.frequency.exponentialRampToValueAtTime(Math.max(30, endFrequency), end);
         envelope.gain.setValueAtTime(0.0001, start);
-        envelope.gain.linearRampToValueAtTime(level * volume * 0.42, start + Math.min(0.06, duration * 0.2));
+        envelope.gain.linearRampToValueAtTime(level * volume * 0.5, start + Math.min(0.06, duration * 0.2));
         envelope.gain.exponentialRampToValueAtTime(0.0001, end);
         oscillator.connect(envelope);
         envelope.connect(ctx.destination);
@@ -99,7 +99,7 @@ export function createUISoundscape() {
         oscillator.stop(end + 0.02);
       };
       if (phase === 'launch') {
-        [196, 294, 392, 494, 587, 784, 988].forEach((hz, index) => tone(hz, index * 0.14, 0.42, 0.012, 'sine', hz * 1.035));
+        [196, 294, 392, 494, 587, 784, 988].forEach((hz, index) => tone(hz, index * 0.12, 0.44, 0.012, 'sine', hz * 1.035));
         tone(98, 0, 1.05, 0.009, 'sine', 196);
         tone(988, 0.88, 0.42, 0.01, 'sine', 1175);
       } else if (phase === 'impact') {
@@ -109,10 +109,10 @@ export function createUISoundscape() {
         tone(659, 0.2, 0.48, 0.007, 'sine', 784);
       } else if (phase === 'reveal') {
         const notes = rarity >= 5 ? [392, 494, 587, 784, 988, 1175] : rarity >= 4 ? [330, 415, 494, 659] : [294, 370, 494];
-        notes.forEach((hz, index) => tone(hz, index * (rarity >= 5 ? 0.12 : 0.14), 0.48, rarity >= 5 ? 0.012 : 0.009, 'sine', hz * 1.01));
+        notes.forEach((hz, index) => tone(hz, index * (rarity >= 5 ? 0.105 : 0.12), 0.44, rarity >= 5 ? 0.012 : 0.009, 'sine', hz * 1.01));
         if (rarity >= 5) tone(196, 0, 0.9, 0.008, 'sine', 294);
       } else if (phase === 'summary') {
-        [392, 494, 587, 784, 988].forEach((hz, index) => tone(hz, index * 0.12, 0.58, 0.009, 'sine', hz * 1.005));
+        [392, 494, 587, 784, 988].forEach((hz, index) => tone(hz, index * 0.105, 0.52, 0.009, 'sine', hz * 1.005));
         if (rarity >= 5) tone(1175, 0.42, 0.72, 0.009, 'sine', 1568);
       }
     } catch {}

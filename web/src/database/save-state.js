@@ -1,7 +1,7 @@
 // Active-slot save loading, migration persistence and reset backups.
 import { db } from './connection.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
-import { CURRENT_SAVE_VERSION, normalizeSaveData } from './save-normalization.js';
+import { CURRENT_SAVE_VERSION, normalizeSaveData, isValidSavePayload } from './save-normalization.js';
 
 const MAX_BACKUPS_PER_SLOT = 20;
 
@@ -23,7 +23,9 @@ export async function loadSave() {
   const metadata = transaction.objectStore('appMeta');
   const legacyState = transaction.objectStore('state');
   const activeSlotId = await metadata.get('activeSlotId') || 'slot-1';
-  const saved = await slots.get(activeSlotId) || await legacyState.get('current');
+  const slotSave = await slots.get(activeSlotId);
+  const legacySave = await legacyState.get('current');
+  const saved = slotSave || legacySave;
   const merged = normalizeSaveData(saved);
   // Slot identity is metadata, not gameplay state. Keep it through migrations.
   if (saved?.slotName) merged.slotName = String(saved.slotName).slice(0, 32);
@@ -31,11 +33,18 @@ export async function loadSave() {
   if (!saved || Number(saved.version) < CURRENT_SAVE_VERSION || JSON.stringify(saved) !== JSON.stringify(merged)) {
     await slots.put(merged, activeSlotId);
   }
+  // Once a slot record is available, discard the obsolete single-save copy.
+  // Keeping it around could resurrect stale progress if the slot is later missing.
+  if (legacySave !== undefined) await legacyState.delete('current');
   await transaction.done;
   return merged;
 }
 
 export async function saveGame(state, expectedSlotId = null) {
+  if (!isValidSavePayload(state)) {
+    throw new Error('Save data is invalid. The previous saved progress was kept.');
+  }
+  const normalized = normalizeSaveData(state);
   const database = await db();
   // Resolve the active pointer and write the payload under one transaction.
   // A queued snapshot from the previous slot must never land in a newly active slot.
@@ -50,9 +59,9 @@ export async function saveGame(state, expectedSlotId = null) {
   }
   const existing = await slots.get(activeSlotId);
   await slots.put({
-    ...state,
-    slotName: existing?.slotName || state.slotName || (activeSlotId === 'slot-1' ? 'Slot 1' : activeSlotId),
-    createdAt: existing?.createdAt || state.createdAt || Date.now(),
+    ...normalized,
+    slotName: existing?.slotName || normalized.slotName || (activeSlotId === 'slot-1' ? 'Slot 1' : activeSlotId),
+    createdAt: existing?.createdAt || normalized.createdAt || Date.now(),
     lastSeen: Date.now()
   }, activeSlotId);
   await transaction.done;
@@ -62,13 +71,14 @@ export async function resetDatabase() {
   const database = await db();
   // Backup creation, active-slot resolution, reset and event clearing must be
   // atomic. A concurrent slot switch cannot redirect this reset to another slot.
-  const transaction = database.transaction(['slots', 'appMeta', 'backups', 'events'], 'readwrite');
+  const transaction = database.transaction(['slots', 'appMeta', 'backups', 'events', 'state'], 'readwrite');
   const slots = transaction.objectStore('slots');
   const metadata = transaction.objectStore('appMeta');
   const backups = transaction.objectStore('backups');
   const events = transaction.objectStore('events');
+  const legacyState = transaction.objectStore('state');
   const activeSlotId = await metadata.get('activeSlotId') || 'slot-1';
-  const current = await slots.get(activeSlotId);
+  const current = await slots.get(activeSlotId) || await legacyState.get('current');
   if (current) {
     await backups.add({
       slotId: activeSlotId,
@@ -84,5 +94,6 @@ export async function resetDatabase() {
     createdAt: current?.createdAt || Date.now()
   }, activeSlotId);
   await events.clear();
+  await legacyState.clear();
   await transaction.done;
 }

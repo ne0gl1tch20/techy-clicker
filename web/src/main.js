@@ -73,6 +73,7 @@ const $ = selector => document.querySelector(selector);
 
 let saveQueue = Promise.resolve();
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, toastTimer;
+let activeSaveSlotId = null;
 const { format, formatRate } = createFormatters({ getSettings: () => settings, getLanguage });
 const seasonalExperience = createSeasonalExperience({ document, $, getState: () => state, getEventConfig, getEventView });
 const stageController = createStageController({ $, window, getSettings: () => settings, getPixi: () => pixi, setPixi: value => { pixi = value; }, getProcessorTexture: () => processorTexture, getTapPulse: () => tapPulse, setTapPulse: value => { tapPulse = value; }, getCoreVisual: () => coreVisual, setCoreVisual: value => { coreVisual = value; } });
@@ -147,15 +148,22 @@ const navigationController = createNavigationController({
 });
 async function persist() {
   const snapshot = structuredClone(state);
-  const expectedSlotId = await getActiveSaveSlotId();
+  const expectedSlotId = activeSaveSlotId || await getActiveSaveSlotId();
   $('#save-status').textContent = 'SAVING';
-  saveQueue = saveQueue.catch(() => {}).then(() => saveGame(snapshot, expectedSlotId));
+  saveQueue = saveQueue.catch(() => {}).then(async () => {
+    // Refresh only the revision token when a queued snapshot reaches the head
+    // of the queue. Its gameplay payload remains the snapshot from call time.
+    const queuedSnapshot = { ...snapshot, saveRevision: Math.max(0, Math.floor(Number(state?.saveRevision) || 0)) };
+    const revision = await saveGame(queuedSnapshot, expectedSlotId);
+    if (state) state.saveRevision = revision;
+    return revision;
+  });
   try {
     await saveQueue;
     $('#save-status').textContent = 'SAVED';
-  } catch {
+  } catch (error) {
     $('#save-status').textContent = 'SAVE ERROR';
-    toast('Could not save locally');
+    toast(error?.message || 'Could not save locally');
   }
 }
 const shopRenderers = createShopRenderers({
@@ -309,6 +317,7 @@ async function boot() {
     enableAndroidNotifications, disableAndroidNotifications, saveSettings,
     syncAndroidNotificationDelivery, App, getAndroidNotificationPermission,
     toast, initI18n, loadSave, setState: value => { state = value; },
+    setActiveSaveSlotId: value => { activeSaveSlotId = value; },
     normalizeCollection, claimStarterCharacter, applyWorldTheme,
     syncContextualNotifications, renderAttentionIndicators,
     baseUrl: import.meta.env.BASE_URL, document, Assets,

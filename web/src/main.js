@@ -33,7 +33,6 @@ import '@fontsource-variable/jetbrains-mono';
 import './styles.css';
 
 const $ = selector => document.querySelector(selector);
-};
 let webRegistration = null;
 
 const devLogs = [];

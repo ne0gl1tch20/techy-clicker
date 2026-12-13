@@ -1,0 +1,315 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+await import('fake-indexeddb/auto');
+
+const { db, closeDatabase } = await import('../src/database/connection.js');
+const slots = await import('../src/database/save-slots.js');
+const saveState = await import('../src/database/save-state.js');
+const { DEFAULT_SAVE } = await import('../src/data/game-data.js');
+
+const DB_NAME = 'techy-clicker-local';
+const baseSave = (overrides = {}) => ({ ...structuredClone(DEFAULT_SAVE), ...overrides });
+
+async function createVersionFiveDatabase() {
+  await closeDatabase();
+  let backupId;
+  await new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 5);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      database.createObjectStore('state');
+      database.createObjectStore('settings');
+      database.createObjectStore('events', { keyPath: 'id', autoIncrement: true });
+      database.createObjectStore('slots');
+      database.createObjectStore('appMeta');
+      database.createObjectStore('backups', { keyPath: 'id', autoIncrement: true });
+      database.createObjectStore('musicTracks', { keyPath: 'id' });
+      database.createObjectStore('musicPlaylists', { keyPath: 'id' });
+    };
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const database = request.result;
+      const tx = database.transaction(['backups', 'appMeta'], 'readwrite');
+      const add = tx.objectStore('backups').add({
+        slotId: 'slot-1',
+        reason: 'legacy-v5',
+        createdAt: 123,
+        save: baseSave({ points: 77 })
+      });
+      tx.objectStore('appMeta').put('slot-1', 'activeSlotId');
+      add.onsuccess = () => { backupId = add.result; };
+      tx.oncomplete = () => { database.close(); resolve(); };
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error('Could not seed version-five database.'));
+    };
+  });
+  return backupId;
+}
+
+const legacyBackupId = await createVersionFiveDatabase();
+const upgradedDatabase = await db();
+
+async function fresh() {
+  await slots.deleteAllSaveSlots();
+  return db();
+}
+
+async function addBackup(slotId, save = baseSave(), createdAt = Date.now(), reason = 'runtime-test') {
+  const database = await db();
+  return database.add('backups', { slotId, reason, createdAt, save: structuredClone(save) });
+}
+
+async function getSlot(id = 'slot-1') {
+  return (await db()).get('slots', id);
+}
+
+test('real IndexedDB v5 to v6 upgrade preserves backup data and creates indexes', async () => {
+  assert.equal(upgradedDatabase.version, 6);
+  const backup = await upgradedDatabase.get('backups', legacyBackupId);
+  assert.equal(backup.reason, 'legacy-v5');
+  assert.equal(backup.save.points, 77);
+  const store = upgradedDatabase.transaction('backups', 'readonly').objectStore('backups');
+  assert.ok(store.indexNames.contains('slotId'));
+  assert.ok(store.indexNames.contains('createdAt'));
+  assert.equal(await upgradedDatabase.get('appMeta', 'activeSlotId'), 'slot-1');
+});
+
+test('createSaveSlot enforces unique IDs and bounds the slot name', async () => {
+  await fresh();
+  const id = await slots.createSaveSlot('  ' + 'A'.repeat(60) + '  ', 'slot-custom');
+  assert.equal((await getSlot(id)).slotName.length, 32);
+  await assert.rejects(() => slots.createSaveSlot('Duplicate', id), /already exists/);
+  await assert.rejects(() => slots.createSaveSlot('Invalid', ''), /valid save slot ID/);
+});
+
+test('renameSaveSlot trims and bounds names and rejects missing slots', async () => {
+  await fresh();
+  await slots.renameSaveSlot('slot-1', '  ' + 'R'.repeat(60) + '  ');
+  assert.equal((await getSlot()).slotName.length, 32);
+  await assert.rejects(() => slots.renameSaveSlot('slot-missing', 'Name'), /not found/);
+  assert.equal((await getSlot()).slotName.length, 32);
+});
+
+test('setActiveSaveSlot creates a missing slot and commits its pointer atomically', async () => {
+  const database = await fresh();
+  await slots.setActiveSaveSlot('slot-2');
+  assert.ok(await database.get('slots', 'slot-2'));
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-2');
+});
+
+test('duplicateSaveSlot copies gameplay progress without changing the source', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 456, gems: 12 }), 'slot-1');
+  const duplicateId = await slots.duplicateSaveSlot('slot-1', '  My Copy  ');
+  const duplicate = await database.get('slots', duplicateId);
+  assert.equal(duplicate.points, 456);
+  assert.equal(duplicate.gems, 12);
+  assert.equal(duplicate.slotName, 'My Copy');
+  assert.notEqual(duplicate.createdAt, (await getSlot()).createdAt);
+  assert.equal((await getSlot()).points, 456);
+});
+
+test('deleteSaveSlot rejects active and final-slot deletion', async () => {
+  await fresh();
+  await assert.rejects(() => slots.deleteSaveSlot('slot-1'), /Switch to another slot/);
+  await assert.rejects(() => slots.deleteSaveSlot('slot-2'), /At least one save slot/);
+  assert.ok(await getSlot());
+});
+
+test('deleting an inactive slot cascades only that slot backup history', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  const keepId = await addBackup('slot-1', baseSave({ points: 1 }), 10);
+  await addBackup('slot-2', baseSave({ points: 2 }), 20);
+  await slots.deleteSaveSlot('slot-2');
+  assert.equal(await database.get('slots', 'slot-2'), undefined);
+  assert.deepEqual((await slots.listSaveBackups('slot-2')), []);
+  assert.equal((await slots.listSaveBackups('slot-1'))[0].id, keepId);
+});
+
+test('deleting a nonexistent slot leaves unrelated and orphan backup records untouched', async () => {
+  const database = await fresh();
+  const backupId = await addBackup('slot-ghost', baseSave(), 50);
+  await assert.rejects(() => slots.deleteSaveSlot('slot-ghost'), /not found/);
+  assert.ok(await database.get('backups', backupId));
+});
+
+test('deleteAllSaveSlots clears slots, backups, events and legacy state in one reset', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  await addBackup('slot-1');
+  await database.add('events', { type: 'test', createdAt: 1 });
+  await database.put('state', baseSave({ points: 999 }), 'current');
+  await slots.setActiveSaveSlot('slot-2');
+  await slots.deleteAllSaveSlots();
+  assert.deepEqual(await database.getAllKeys('slots'), ['slot-1']);
+  assert.equal(await database.count('backups'), 0);
+  assert.equal(await database.count('events'), 0);
+  assert.equal(await database.get('state', 'current'), undefined);
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-1');
+});
+
+test('exportSaveSlot emits a normalized version-two envelope', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 1234 }), 'slot-1');
+  const envelope = JSON.parse(await slots.exportSaveSlot('slot-1'));
+  assert.equal(envelope.format, 'techy-clicker-save');
+  assert.equal(envelope.schemaVersion, 2);
+  assert.equal(envelope.save.points, 1234);
+  assert.equal(envelope.save.version, 8);
+});
+
+test('importSaveSlot atomically backs up the old save and preserves slot identity', async () => {
+  const database = await fresh();
+  await database.put('slots', { ...baseSave({ points: 10 }), slotName: 'My Slot', createdAt: 111 }, 'slot-1');
+  const envelope = JSON.stringify({
+    format: 'techy-clicker-save',
+    schemaVersion: 2,
+    save: baseSave({ points: 900 })
+  });
+  await slots.importSaveSlot('slot-1', envelope);
+  const imported = await getSlot();
+  assert.equal(imported.points, 900);
+  assert.equal(imported.slotName, 'My Slot');
+  assert.equal(imported.createdAt, 111);
+  const backups = await slots.listSaveBackups('slot-1');
+  assert.equal(backups.length, 1);
+  assert.equal(backups[0].reason, 'before-import');
+  assert.equal(backups[0].save.points, 10);
+  assert.equal(await database.count('backups'), 1);
+});
+
+test('importSaveSlot still accepts valid legacy raw-save JSON', async () => {
+  await fresh();
+  await slots.importSaveSlot('slot-1', JSON.stringify(baseSave({ points: 321 })));
+  assert.equal((await getSlot()).points, 321);
+});
+
+test('invalid JSON import leaves the existing slot untouched', async () => {
+  await fresh();
+  const before = await getSlot();
+  await assert.rejects(() => slots.importSaveSlot('slot-1', '{broken'), /valid JSON/);
+  assert.deepEqual(await getSlot(), before);
+  assert.equal(await (await db()).count('backups'), 0);
+});
+
+test('unknown save envelopes and future schemas are rejected before writes', async () => {
+  await fresh();
+  await assert.rejects(() => slots.importSaveSlot('slot-1', JSON.stringify({ format: 'other-save', save: baseSave() })), /not a Techy Clicker save/);
+  await assert.rejects(() => slots.importSaveSlot('slot-1', JSON.stringify({ format: 'techy-clicker-save', schemaVersion: 99, save: baseSave() })), /newer or unsupported/);
+  assert.equal((await getSlot()).points, DEFAULT_SAVE.points);
+  assert.equal(await (await db()).count('backups'), 0);
+});
+
+test('negative points and invalid generator counts are rejected during import', async () => {
+  await fresh();
+  await assert.rejects(() => slots.importSaveSlot('slot-1', JSON.stringify(baseSave({ points: -1 }))), /valid Techy Clicker save/);
+  const invalidCounts = baseSave();
+  invalidCounts.generatorCounts[0] = -4;
+  await assert.rejects(() => slots.importSaveSlot('slot-1', JSON.stringify(invalidCounts)), /valid Techy Clicker save/);
+  assert.equal((await getSlot()).points, DEFAULT_SAVE.points);
+});
+
+test('restoreSaveBackup restores a valid backup and snapshots the current save', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 50 }), 'slot-1');
+  const backupId = await addBackup('slot-1', baseSave({ points: 15 }), 100, 'manual');
+  await slots.restoreSaveBackup('slot-1', backupId);
+  assert.equal((await getSlot()).points, 15);
+  const backups = await slots.listSaveBackups('slot-1');
+  assert.equal(backups.length, 2);
+  assert.ok(backups.some(item => item.reason === 'before-restore' && item.save.points === 50));
+  assert.ok(backups.some(item => item.reason === 'manual' && item.save.points === 15));
+});
+
+test('restoreSaveBackup rejects a backup belonging to another slot without mutation', async () => {
+  await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  await slots.setActiveSaveSlot('slot-1');
+  const backupId = await addBackup('slot-2', baseSave({ points: 700 }), 100);
+  const before = await getSlot();
+  await assert.rejects(() => slots.restoreSaveBackup('slot-1', backupId), /missing, damaged or belongs/);
+  assert.deepEqual(await getSlot(), before);
+});
+
+test('restoreSaveBackup rejects malformed backup payloads without mutation', async () => {
+  const database = await fresh();
+  const backupId = await database.add('backups', {
+    slotId: 'slot-1',
+    createdAt: 1,
+    save: { points: 5, generatorCounts: [1, -2] }
+  });
+  const before = await getSlot();
+  await assert.rejects(() => slots.restoreSaveBackup('slot-1', backupId), /missing, damaged or belongs/);
+  assert.deepEqual(await getSlot(), before);
+  assert.equal(await database.count('backups'), 1);
+});
+
+test('backup listing is newest-first and filters by slot', async () => {
+  await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  const first = await addBackup('slot-1', baseSave(), 10);
+  const second = await addBackup('slot-1', baseSave(), 20);
+  await addBackup('slot-2', baseSave(), 30);
+  const backups = await slots.listSaveBackups('slot-1');
+  assert.deepEqual(backups.map(item => item.id), [second, first]);
+  assert.equal((await slots.listSaveBackups()).length, 3);
+});
+
+test('pruneSaveBackups keeps the newest requested count independently per slot', async () => {
+  await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  for (let i = 1; i <= 4; i++) {
+    await addBackup('slot-1', baseSave({ points: i }), i);
+    await addBackup('slot-2', baseSave({ points: i }), i);
+  }
+  const removed = await slots.pruneSaveBackups({ keep: 2 });
+  assert.equal(removed, 4);
+  assert.deepEqual((await slots.listSaveBackups('slot-1')).map(item => item.save.points), [4, 3]);
+  assert.deepEqual((await slots.listSaveBackups('slot-2')).map(item => item.save.points), [4, 3]);
+});
+
+test('import backup retention is capped at twenty entries per slot', async () => {
+  await fresh();
+  for (let i = 0; i < 21; i++) await addBackup('slot-1', baseSave({ points: i }), i);
+  await slots.importSaveSlot('slot-1', JSON.stringify(baseSave({ points: 500 })));
+  assert.equal((await slots.listSaveBackups('slot-1')).length, 20);
+});
+
+test('restore backup retention is capped at twenty entries per slot', async () => {
+  await fresh();
+  const backupId = await addBackup('slot-1', baseSave({ points: 1 }), 100);
+  for (let i = 0; i < 20; i++) await addBackup('slot-1', baseSave({ points: i + 10 }), i);
+  await slots.restoreSaveBackup('slot-1', backupId);
+  assert.equal((await slots.listSaveBackups('slot-1')).length, 20);
+});
+
+test('reset backup retention is capped at twenty entries per slot', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 800 }), 'slot-1');
+  for (let i = 0; i < 20; i++) await addBackup('slot-1', baseSave({ points: i }), i);
+  await saveState.resetDatabase();
+  assert.equal((await slots.listSaveBackups('slot-1')).length, 20);
+  assert.equal((await getSlot()).points, DEFAULT_SAVE.points);
+});
+
+test('stale autosaves cannot write into a different active slot', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  await slots.setActiveSaveSlot('slot-2');
+  await slots.setActiveSaveSlot('slot-1');
+  const before = await getSlot('slot-1');
+  await assert.rejects(() => saveState.saveGame(baseSave({ points: 999 }), 'slot-2'), /slot changed/);
+  assert.deepEqual(await getSlot('slot-1'), before);
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-1');
+});
+
+test('closeDatabase releases the connection and reopening preserves saved data', async () => {
+  const database = await fresh();
+  await database.put('slots', baseSave({ points: 654 }), 'slot-1');
+  await closeDatabase();
+  const reopened = await db();
+  assert.equal(reopened.version, 6);
+  assert.equal((await reopened.get('slots', 'slot-1')).points, 654);
+});

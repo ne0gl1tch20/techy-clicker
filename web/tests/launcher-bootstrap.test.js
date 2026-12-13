@@ -162,10 +162,12 @@ test('main HTML profile is persisted natively and restored before game setup', a
   const native = await readFile(new URL('../native/android/SharedAudioPlugin.java', import.meta.url), 'utf8');
   assert.match(launcher, /const nativeRestore = restoreNativeLauncherProfile\(\)/);
   assert.doesNotMatch(launcher, /await restoreNativeLauncherProfile\(\)/);
-  assert.match(launcher, /nativeRestore\.then\(\)/);
+  assert.match(launcher, /nativeRestore\.then\(\(\) =>/);
   assert.ok(launcher.indexOf("nameInput.addEventListener('input'") < launcher.indexOf('nativeRestore.then('));
   assert.match(launcher, /SharedAudio\.getLauncherProfile\(\)/);
-  assert.match(launcher, /localStorage\.setItem\(STORAGE_KEY, JSON\.stringify\(profile\)\)/);
+  assert.match(launcher, /localStorage\.setItem\(STORAGE_KEY, serialized\)/);
+  assert.match(launcher, /Promise\.resolve\(\)\.then\(\(\) => SharedAudio\.setLauncherProfile/);
+  assert.doesNotMatch(launcher, /await SharedAudio\.setLauncherProfile/);
   assert.match(native, /putString\("launcherProfile"/);
   assert.match(native, /getString\("launcherProfile"/);
 });

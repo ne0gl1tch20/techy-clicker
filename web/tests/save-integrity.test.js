@@ -403,3 +403,22 @@ test('save imports reject future inner schema versions instead of normalizing th
   assert.ok(imported.includes('!isSupportedSavePayloadVersion(rawSave)'));
   assert.ok(backupImport.includes('!isSupportedSavePayloadVersion(source.save)'));
 });
+
+
+test('stored future-version backups cannot be restored or exported', () => {
+  const restore = slots.slice(slots.indexOf('export async function restoreSaveBackup'), slots.indexOf('export async function exportSaveBackup'));
+  const exported = slots.slice(slots.indexOf('export async function exportSaveBackup'), slots.indexOf('export async function importSaveBackup'));
+  assert.ok(restore.includes('!isSupportedSavePayloadVersion(backup.save)'));
+  assert.ok(exported.includes('!isSupportedSavePayloadVersion(backup.save)'));
+});
+
+test('save export refuses a future inner save version', () => {
+  const exported = slots.slice(slots.indexOf('export async function exportSaveSlot'), slots.indexOf('export async function importSaveSlot'));
+  assert.ok(exported.includes('!isSupportedSavePayloadVersion(save)'));
+});
+
+test('backup UI marks future schema versions as damaged and disables recovery actions', async () => {
+  const manager = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
+  assert.ok(manager.includes('!isSupportedSavePayloadVersion(backup.save)'));
+  assert.ok(manager.includes("${recoverable?'':'disabled'}"));
+});

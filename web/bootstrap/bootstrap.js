@@ -145,6 +145,7 @@ async function prepareDownload() {
     button.disabled = false;
     setStatus('Download ready', 'Review the download details to continue.');
     setProgress(0, 0, bytes, 0);
+    $('#download-spinner').classList.add('hidden');
     showConfirmation();
     log('MANIFEST', 'Bundle v' + manifest.version + ' · estimated ' + (bytes ? formatBytes(bytes) : 'unknown size'));
   } catch (error) {
@@ -214,6 +215,7 @@ async function downloadResources() {
 $('#confirm-download').addEventListener('click', downloadResources);
 $('#cancel-download').addEventListener('click', () => {
   closeConfirmation();
+  $('#download-spinner').classList.add('hidden');
   setStatus('Download waiting', 'Your resources have not been downloaded yet.');
   $('#open-confirmation').classList.remove('hidden');
 });

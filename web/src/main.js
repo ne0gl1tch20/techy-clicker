@@ -1,4 +1,4 @@
-import { Application, Assets, Container, Graphics, Sprite } from 'pixi.js';
+import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
 import { createFormatters } from './ui/formatting.js';
@@ -24,6 +24,7 @@ import { createWishCinematic } from './ui/wish-cinematic.js';
 import { createWorldRenderer } from './ui/world-renderer.js';
 import { WORLDS, normalizeWorldState, setActiveWorld, getWorldProductionMultiplier } from './core/worlds.js';
 import { createSeasonalExperience } from './ui/seasonal-experience.js';
+import { createStageController } from './ui/stage-controller.js';
 
 import { dailyDateKey } from './core/date-utils.js';
 import { compareVersions } from './core/version-utils.js';
@@ -66,6 +67,7 @@ let saveQueue = Promise.resolve();
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, toastTimer;
 const { format, formatRate } = createFormatters({ getSettings: () => settings, getLanguage });
 const seasonalExperience = createSeasonalExperience({ document, $, getState: () => state, getEventConfig, getEventView });
+const stageController = createStageController({ $, window, getSettings: () => settings, getPixi: () => pixi, setPixi: value => { pixi = value; }, getProcessorTexture: () => processorTexture, getTapPulse: () => tapPulse, setTapPulse: value => { tapPulse = value; }, getCoreVisual: () => coreVisual, setCoreVisual: value => { coreVisual = value; } });
 const worldRenderer = createWorldRenderer({
   $, document, getState: () => state, translate: t, worlds: WORLDS,
   normalizeWorldState, getWorldProductionMultiplier
@@ -1107,58 +1109,9 @@ async function deleteDownloadedResources() {
   } catch (error) {
     console.error('Could not delete downloaded game resources.', error);
     toast('Could not delete game resources. Your save data was not changed.');
-    if (button) { button.disabled = false; button.textContent = 'DELETE RESOURCES'; }
-  }
-}
-
-function setupSettings() {
-  setupSettingsInteractions({
-    $, document, settings, getLanguages, t, setLanguage, saveSettings,
-    setupProfileEditor, deleteDownloadedResources,
-    setTapPulse: value => { tapPulse = value; },
-    getCoreVisual: () => coreVisual, getPixi: () => pixi,
-    renderLive, drawStage, playSoundTest
-  });
-}
-async function setupStage() {
-  pixi=new Application();
-  await pixi.init({backgroundAlpha:0,antialias:true,resolution:Math.min(window.devicePixelRatio||1,2),autoDensity:true,resizeTo:$('#pixi-stage')});
-  $('#pixi-stage').appendChild(pixi.canvas);pixi.canvas.setAttribute('aria-hidden','true');drawStage();
-  pixi.ticker.add(ticker=>{
-    if(!settings.reducedMotion&&ringRoot)ringRoot.rotation+=ticker.deltaTime*0.0008;
-    if(!settings.reducedMotion&&coreVisual&&tapPulse>0){
-      tapPulse=Math.max(0,tapPulse-ticker.deltaMS/180);
-      const scale=1-Math.sin((1-tapPulse)*Math.PI)*.075;
-      coreVisual.scale.set(scale);
-      if(tapPulse===0)coreVisual.scale.set(1);
-    }
-  });
-  if(settings.reducedMotion)pixi.ticker.stop();
-}
-let ringRoot;
-function drawStage() {
-  if(!pixi)return;
-  pixi.stage.removeChildren();
-  const w=$('#pixi-stage').clientWidth,h=$('#pixi-stage').clientHeight;
-  // A hidden Home screen reports 0x0. Keep the previous valid scene until visible.
-  if(w<2||h<2)return;
-  const cx=w/2,cy=h/2,radius=Math.min(w,h);
-  // Rebuilding the stage must also cancel any in-flight tap pulse. Otherwise a
-  // settings redraw can apply an old animation fraction to the replacement core.
-  tapPulse=0;
-  ringRoot=new Container();ringRoot.position.set(cx,cy);pixi.stage.addChild(ringRoot);
-  const ring=new Graphics().circle(0,0,radius*.37).stroke({color:0x3a9d91,width:1.5,alpha:.45});
-  const inner=new Graphics().circle(0,0,radius*.29).stroke({color:0x4ed2bf,width:1,alpha:.22});
-  ringRoot.addChild(ring,inner);
-  if(settings.particles&&!settings.reducedMotion)for(let i=0;i<18;i++){
-    const a=i/18*Math.PI*2,r=radius*(.39+(i%3)*.035);
-    ringRoot.addChild(new Graphics().circle(Math.cos(a)*r,Math.sin(a)*r,i%4===0?2.5:1.4).fill({color:0x75dfcf,alpha:.48}));
-  }
-  coreVisual=new Container();coreVisual.position.set(cx,cy);coreVisual.scale.set(1);pixi.stage.addChild(coreVisual);
-  if(processorTexture){
-    const sprite=new Sprite(processorTexture);sprite.anchor.set(.5);sprite.position.set(0,0);sprite.width=100;sprite.height=100;coreVisual.addChild(sprite);
-  }else{
-    const core=new Graphics().roundRect(-47,-47,94,94,22).fill({color:0x173a3a}).stroke({color:0x62d7c4,width:2,alpha:.9});
+    if (button) { button.disabled = false; button.textasync function setupStage() { return stageController.setupStage(); }
+function drawStage() { return stageController.drawStage(); }
+st core=new Graphics().roundRect(-47,-47,94,94,22).fill({color:0x173a3a}).stroke({color:0x62d7c4,width:2,alpha:.9});
     core.roundRect(-34,-34,68,68,15).stroke({color:0x8ce8d9,width:1,alpha:.4});
     core.moveTo(-16,0).lineTo(16,0).stroke({color:0x8ce8d9,width:2});
     core.moveTo(0,-16).lineTo(0,16).stroke({color:0x8ce8d9,width:2});

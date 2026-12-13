@@ -16,6 +16,17 @@ test('activating a save slot atomically creates it and updates the active pointe
   assert.match(activate, /await transaction\.done/);
 });
 
+test('listing save slots reads records and active pointer from one readonly snapshot', () => {
+  const list = slots.slice(slots.indexOf('export async function listSaveSlots'), slots.indexOf('export async function createSaveSlot'));
+  assert.ok(list.includes("database.transaction(['slots', 'appMeta'], 'readonly')"));
+  assert.ok(list.includes('slotStore.getAllKeys()'));
+  assert.ok(list.includes('slotStore.getAll()'));
+  assert.ok(list.includes("metadata.get('activeSlotId')"));
+  assert.ok(list.includes('await transaction.done'));
+  assert.ok(!list.includes("database.get('slots'"));
+});
+
+
 test('creating a save slot enforces uniqueness inside one transaction', () => {
   const create = slots.slice(slots.indexOf('export async function createSaveSlot'), slots.indexOf('export async function renameSaveSlot'));
   assert.ok(create.includes("database.transaction('slots', 'readwrite')"));

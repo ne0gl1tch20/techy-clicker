@@ -8,6 +8,14 @@ import { normalizeWorldState, getWorldProductionMultiplier } from '../core/world
 const GENERATORS_COUNT = GENERATORS.length;
 
 export const CURRENT_SAVE_VERSION = 9;
+export const MAX_SAVE_PAYLOAD_BYTES = 10 * 1024 * 1024;
+
+export function isSavePayloadWithinLimit(save) {
+  let serialized;
+  try { serialized = JSON.stringify(save); } catch { return false; }
+  if (typeof serialized !== 'string' || serialized.length > MAX_SAVE_PAYLOAD_BYTES) return false;
+  try { return new TextEncoder().encode(serialized).byteLength <= MAX_SAVE_PAYLOAD_BYTES; } catch { return false; }
+}
 
 const RESERVED_SAVE_RECORD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 
@@ -45,7 +53,8 @@ export function isValidSavePayload(save) {
     && typeof save.points === 'number' && Number.isFinite(save.points) && save.points >= 0
     && Array.isArray(save.generatorCounts)
     && save.generatorCounts.length > 0 && save.generatorCounts.length <= GENERATORS_COUNT
-    && save.generatorCounts.every(value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER);
+    && save.generatorCounts.every(value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER)
+    && isSavePayloadWithinLimit(save);
 }
 
 export function isValidLiveSaveState(save) {

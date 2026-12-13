@@ -50,6 +50,7 @@ test('runtime localization preserves original templates across language changes'
 
 test('new Arcade descriptions and hints are translated in every supported locale', async () => {
   const arcadeKeys = [
+    'MEDALS','NEXT STAGE','STAGE CLEARED','TRY AGAIN','NO MEDAL','REPLAY STAGE','GOLD MEDAL','SILVER MEDAL','BRONZE MEDAL',
     'Rotate circuit tiles to connect the source to the target.',
     'Connect every tile in the power path before moves run out.',
     'Route each material to the matching production bin.',

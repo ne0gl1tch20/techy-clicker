@@ -5,7 +5,6 @@ import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const bootstrapHtml = read('../bootstrap/index.html');
 const bootstrapJs = read('../bootstrap/bootstrap.js');
-const bootstrapJs = read('../bootstrap/bootstrap.js');
 const mainLauncher = read('../src/core/launcher.js');
 const mainStyles = read('../src/styles.css');
 const bootstrapStyles = read('../bootstrap/bootstrap.css');

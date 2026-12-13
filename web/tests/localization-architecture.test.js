@@ -48,6 +48,107 @@ test('runtime localization preserves original templates across language changes'
   assert.match(i18nRuntime, /document\.documentElement\.dir/);
 });
 
+test('new Arcade descriptions and hints are translated in every supported locale', async () => {
+  const arcadeKeys = [
+    'MEDALS','NEXT STAGE','STAGE CLEARED','TRY AGAIN','NO MEDAL','REPLAY STAGE','GOLD MEDAL','SILVER MEDAL','BRONZE MEDAL',
+    'Ten quick challenges. Play actively, chase a high score and earn Gems.','✦ Earn Gems by playing','Rewards use active playtime and score. Each completed run pays once, with a per-run cap.',
+    'ARCADE · GEM REWARDS','MINIGAME SESSION','STAGE','SESSION COMPLETE','RUN COMPLETE','RUN ENDED','Final score: {score}','SCORE','TIME','BEST STREAK','GEMS EARNED','Reward added to your Gem wallet.','Play a little longer or score higher to earn Gems.','BACK TO ARCADE','END SESSION',
+    'Rotate circuit tiles to connect the source to the target.',
+    'Connect every tile in the power path before moves run out.',
+    'Route each material to the matching production bin.',
+    'Read the incoming material and choose the matching lane.',
+    'Repeat the signal pattern, including its rule changes.',
+    'Watch the pattern first. Some stages reverse or skip a marked signal.',
+    'Sort data tiles using the active rule.',
+    'Classify each tile correctly. Accuracy matters more than speed.',
+    'Collect every energy core and reach the exit.',
+    'Plan a route. You have a limited number of moves.'
+  ];
+  for (const file of localeFiles.filter(file => file !== 'en.json')) {
+    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
+    for (const key of arcadeKeys) {
+      assert.ok(locale[key] && normalize(locale[key]) !== normalize(english[key]),
+        file + ': Arcade string is missing a real translation: ' + key);
+    }
+  }
+});
+
+test('starter character pack and selection rewards are translated in every supported locale', async () => {
+  const starterKeys = [
+    'STARTER CHARACTER PACK',
+    'Starter character added to your team',
+    'Collect through Wishes or the Starter Character Pack.',
+    'Starter selection claimed',
+    'Choose an active character in Wishes',
+    'Choose one character to begin your collection.',
+    '4-star starter selection',
+    'Starter pack has already been claimed.',
+    'Wish Shop',
+    'This pack is free and can only be claimed once per save.',
+    'Spend {cost} Gems on {count} Wish(es)?',
+    'WISH ×1',
+    'WISH ×10',
+    'Wishes',
+    'Total Wishes',
+    'Spend Gems to discover characters. Rates and pity are shown before every pull.',
+    'Every 10th Wish guarantees a 4★ or higher character. A 5★ character is guaranteed by the 50th Wish.',
+    'One active character contributes its displayed perk. Employee bonuses remain separate and combine additively. Duplicate characters become fragments; 50 fragments upgrade a character by one level.',
+    'Spend Gems to collect characters and discover perks',
+    'Total Wishes:',
+    'Characters collected',
+    'Complete milestones, then claim both rewards when you are ready.',
+    'Track milestones and claim Gems + Save Rank EXP',
+    'MILESTONES & REWARDS',
+    'Rank milestones',
+    'Prestige, achievements and regular gameplay can grant EXP. Rank only increases when the next threshold is reached. EXP overflow carries forward.',
+    'Achievements completed',
+    'Achievements claimed',
+    'CLAIMED',
+    'REWARD READY',
+    'CATEGORY',
+    'IN PROGRESS',
+    'SR EXP',
+    'READY',
+    'Clicking',
+    'Earnings',
+    'Progression',
+    'Upgrades',
+    'OVERVIEW',
+    'CLICKING',
+    'UPGRADES & TEAM',
+    'STANDARD SIGNAL',
+    'Signal Constellation',
+    '5★ pity:',
+    '4★ pity:',
+    'Wish results',
+    'Gems spent',
+    'New character',
+    'Not enough Gems for this Wish.',
+    'Active character updated',
+    'Character upgraded',
+    'Not enough fragments',
+    'Your wish results will appear here.',
+    'RARITY',
+    'NOT OWNED',
+    'FRAGMENTS',
+    'ACTIVE',
+    'SET ACTIVE',
+    'UPGRADE',
+    'CHARACTER COLLECTION',
+    'GEM BALANCE',
+    'YOUR COLLECTION',
+    'Total Wishes',
+    'Characters'
+  ];
+  for (const file of localeFiles.filter(file => file !== 'en.json')) {
+    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
+    for (const key of starterKeys) {
+      assert.ok(locale[key] && normalize(locale[key]) !== normalize(english[key]),
+        file + ': starter character string is missing a real translation: ' + key);
+    }
+  }
+});
+
 test('translation placeholders match the English source exactly', async () => {
   const keys = Object.keys(english).filter(key => !meta.has(key));
   for (const file of localeFiles) {

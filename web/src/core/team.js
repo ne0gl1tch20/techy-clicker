@@ -1,3 +1,5 @@
+import { getActiveCharacterBonus } from './wishes.js';
+
 export const EMPLOYEES = [
   { id:'alex', name:'Alex Rivera', role:'Developer', specialty:'Tap power', portrait:'👨🏻‍💻', color:'mint', cost:250, essential:false, description:'Turns every tap into a stronger signal.', perk:'Tap power +15%', tap:0.15 },
   { id:'mira', name:'Mira Chen', role:'Researcher', specialty:'Production', portrait:'👩🏻‍🔬', color:'violet', cost:900, essential:true, description:'Finds smarter ways to keep production flowing.', perk:'Passive production +12%', income:0.12 },
@@ -28,6 +30,8 @@ export function getTeamBonuses(state) {
     auto += (employee.auto || 0) * scale;
   }
   tap *= 1 + managerAura; income *= 1 + managerAura; discount *= 1 + managerAura; auto *= 1 + managerAura;
+  const character = getActiveCharacterBonus(state);
+  tap += character.tap; income += character.income; discount += character.discount; auto += character.auto;
   if (team.employees.includes('alex') && team.employees.includes('mira')) { tap += 0.05; income += 0.05; }
   return { tapMultiplier:1+tap, incomeMultiplier:1+income, discountMultiplier:Math.max(0.55,1-discount), autoRate:auto, hiredCount:hired.length, slots:team.slots };
 }

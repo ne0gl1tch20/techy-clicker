@@ -80,6 +80,10 @@ jobs:
         working-directory: web
         run: npx cap sync android
 
+      - name: Declare Android 13+ notification permission
+        working-directory: web
+        run: node scripts/ensure-android-notification-permission.mjs
+
       - name: Verify APK metadata was copied into native assets
         working-directory: web
         run: |

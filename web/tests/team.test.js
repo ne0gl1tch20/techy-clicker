@@ -4,6 +4,7 @@ import { DEFAULT_SAVE } from '../src/data/game-data.js';
 import { normalizeTeamSave } from '../src/core/database.js';
 import { getTeamBonuses, normalizeTeamState, hireEmployee, expandTeam, upgradeEmployee } from '../src/core/team.js';
 import { prestige, recalculateRate, click } from '../src/core/economy.js';
+import { claimStarterCharacter, setActiveCharacter } from '../src/core/wishes.js';
 
 test('legacy saves receive a safe empty team with two slots',()=>{
  const state=structuredClone(DEFAULT_SAVE); delete state.team;
@@ -45,7 +46,9 @@ test('prestige retains employees, slots and levels',()=>{
  const team=structuredClone(state.team);
  assert.equal(prestige(state),true);
  assert.deepEqual(state.team,team);
- assert.equal(state.points,1000); // First-prestige achievement reward is granted after the reset.
+ assert.equal(state.points,0); // Achievement rewards now require an explicit claim.
+ assert.equal(state.achievementStates['first-prestige'].status,'claimable');
+ assert.equal(state.saveRank.lifetimeExp,50);
 });
 
 test('team capacity is capped and all six employee identities remain unique',()=>{
@@ -67,4 +70,13 @@ test('employee upgrades stop at level twenty and reject unaffordable promotions'
  assert.equal(upgradeEmployee(state,'alex').ok,false);
  state.team.levels.alex=0; state.points=0;
  assert.equal(upgradeEmployee(state,'alex').ok,false);
+});
+
+
+test('one active collected character adds its defined bonus to team bonuses', () => {
+ const state=structuredClone(DEFAULT_SAVE);
+ assert.equal(claimStarterCharacter(state,'nova').ok,true);
+ assert.equal(setActiveCharacter(state,'nova'),true);
+ assert.ok(Math.abs(getTeamBonuses(state).tapMultiplier-1.08)<1e-9);
+ assert.equal(setActiveCharacter(state,'astra'),false);
 });

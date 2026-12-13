@@ -5,10 +5,11 @@ export function createGameRenderer({
   renderStatsDashboard, renderProductionBreakdown, getTeamBonuses,
   gemShopItems, coreUpgrades, coreUpgradeCost, dailyInfo, renderAchievements,
   syncContextualNotifications, renderAttentionIndicators, getPrestigeSaveRankExp,
-  generatorCost, gemShopCost, document
+  generatorCost, gemShopCost, recalculateRate, getSaveSlotProgressionBonuses, document
 }) {
 function render() {
   const state = getState();
+  recalculateRate?.(state);
   renderLive();
   renderSaveRank();
   renderGenerators($('#home-generators'),3);
@@ -33,7 +34,7 @@ function renderLive() {
   animateChangedText($('#rate'), formatRate(state.perSecond));
   animateChangedText($('#gems'), format(state.gems||0));
   animateChangedText($('#gem-shop-balance'), format(state.gems||0));
-  animateChangedText($('#per-tap'), '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25)*(1+(state.gemUpgrades?.tap||0)*.1)*getTeamBonuses(state).tapMultiplier));
+  animateChangedText($('#per-tap'), '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25)*(1+(state.gemUpgrades?.tap||0)*.1)*getTeamBonuses(state).tapMultiplier*(getSaveSlotProgressionBonuses?.(state).tapMultiplier||1)));
   animateChangedText($('#lifetime'), format(state.lifetimePoints));
   animateChangedText($('#taps'), format(state.totalClicks));
   renderSaveRank();

@@ -261,7 +261,8 @@ export function normalizeMinigameRecords(records) {
     normalized[id] = {
       bestScore: Math.max(0, Math.floor(Number(value.bestScore) || 0)),
       runs: Math.max(0, Math.floor(Number(value.runs) || 0)),
-      completedStages: [...new Set((Array.isArray(value.completedStages) ? value.completedStages : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 20))].sort((a,b)=>a-b).slice(0,20)
+      completedStages: [...new Set((Array.isArray(value.completedStages) ? value.completedStages : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 20))].sort((a,b)=>a-b).slice(0,20),
+      medals: Object.fromEntries(Object.entries(value.medals && typeof value.medals === 'object' && !Array.isArray(value.medals) ? value.medals : {}).filter(([stage,medal]) => Number.isInteger(Number(stage)) && Number(stage)>=1 && Number(stage)<=20 && ['bronze','silver','gold'].includes(medal)).map(([stage,medal])=>[String(Number(stage)),medal]))
     };
   }
   return normalized;

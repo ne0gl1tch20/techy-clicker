@@ -212,7 +212,9 @@ test('settings controls are delegated to the dedicated settings interactions mod
 test('profile editor behavior lives in its own interaction module', () => {
   assert.match(main, /createProfileInteractions\(/);
   assert.match(profileInteractions, /profile-picture-input/);
-  assert.match(profileInteractions, /10 \\* 1024 \\* 1024/);\n  assert.match(profileInteractions, /MAX_PROFILE_DATA_URL_CHARS/);\n  assert.match(profileInteractions, /canvas.toDataURL\\('image\\/webp'/);
+  assert.match(profileInteractions, /10 \\* 1024 \\* 1024/);
+  assert.match(profileInteractions, /MAX_PROFILE_DATA_URL_CHARS/);
+  assert.match(profileInteractions, /canvas.toDataURL\\('image\\/webp'/);
   assert.match(profileInteractions, /updateLauncherProfile\(/);
   assert.match(profileInteractions, /data-profile-avatar/);
   assert.match(profileInteractions, /data-profile-banner/);

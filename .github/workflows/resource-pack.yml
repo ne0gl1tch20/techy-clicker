@@ -1,0 +1,86 @@
+name: Build resource pack
+
+on:
+  workflow_dispatch:
+    inputs:
+      pack_version:
+        description: Optional pack version (for example 0.4.0)
+        required: false
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - 'resources/**'
+      - 'web/public/resources/**'
+      - '.github/workflows/resource-pack.yml'
+    tags:
+      - 'resource-pack-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Assemble resource sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/resource-pack/existing/web-public build/resource-pack/existing/repository build/resource-pack/handpicked
+          if [ -d web/public/resources ]; then cp -a web/public/resources/. build/resource-pack/existing/web-public/; fi
+          if [ -d resources ]; then
+            find resources -mindepth 1 -maxdepth 1 ! -name handpicked ! -name ASSET_PIPELINE.md ! -name ASSET_HOSTING.md -exec cp -a {} build/resource-pack/existing/repository/ \;
+            if [ -d resources/handpicked ]; then cp -a resources/handpicked/. build/resource-pack/handpicked/; fi
+          fi
+      - name: Generate inventory and checksums
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          root = Path("build/resource-pack")
+          allowed = {".ogg",".mp3",".wav",".m4a",".png",".webp",".jpg",".jpeg",".svg",".json",".ttf",".otf",".woff2",".txt",".md"}
+          files = []
+          for path in sorted(root.rglob("*")):
+              if not path.is_file() or path.name == "manifest.json" or path.suffix.lower() not in allowed:
+                  continue
+              data = path.read_bytes()
+              files.append({
+                  "path": path.relative_to(root).as_posix(),
+                  "type": ("audio" if path.suffix.lower() in {".ogg",".mp3",".wav",".m4a"} else
+                           "image" if path.suffix.lower() in {".png",".webp",".jpg",".jpeg",".svg"} else
+                           "font" if path.suffix.lower() in {".ttf",".otf",".woff2"} else
+                           "metadata"),
+                  "size": len(data),
+                  "sha256": hashlib.sha256(data).hexdigest()
+              })
+          manifest = {"schemaVersion": 1, "pack": "techy-clicker", "files": files}
+          (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+          print(f"Indexed {len(files)} files")
+          PY
+      - name: Create archive
+        run: |
+          cd build/resource-pack
+          zip -qr ../techy-clicker-resources.zip .
+          sha256sum ../techy-clicker-resources.zip > ../techy-clicker-resources.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: techy-clicker-resources
+          path: |
+            build/techy-clicker-resources.zip
+            build/techy-clicker-resources.zip.sha256
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish versioned GitHub Release
+        if: startsWith(github.ref, 'refs/tags/resource-pack-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Techy Clicker Resource Pack ${{ github.ref_name }}
+          files: |
+            build/techy-clicker-resources.zip
+            build/resource-pack/manifest.json
+            build/techy-clicker-resources.zip.sha256
+          generate_release_notes: true

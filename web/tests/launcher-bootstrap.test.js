@@ -68,7 +68,6 @@ test('save slots use isolated IndexedDB records and preserve the legacy save', a
   assert.match(saveState, /get\('state', 'current'\)/);
   assert.match(launcher, /await setActiveSaveSlot\(selectedSlot\)/);
 });
-});
 
 
 test('save slot and music studio screens are reachable from More', async () => {
@@ -104,7 +103,6 @@ test('imports and resets create recoverable save backups', async () => {
   assert.match(slots, /before-import/);
   assert.match(saveState, /before-reset/);
   assert.match(slots, /export async function listSaveBackups/);
-});
 });
 
 
@@ -283,7 +281,6 @@ test('first-launch setup is a viewport-contained three-step profile, slot and st
   assert.match(styles, /\.first-launch\{[^}]*overflow-y:auto/);
   assert.match(styles, /\.launcher-slot-list\{[^}]*overflow-y:auto/);
 });
-});
 
 
 test('first-launch setup has no live boot log panel and remains vertically scrollable', async () => {
@@ -410,7 +407,6 @@ test('downloaded resource cleanup deletes OTA bundles, preserves saves, closes A
   assert.equal(cleanup.includes('deleteDatabase('), false);
   assert.equal(cleanup.includes('launcherProfile'), false);
   assert.equal(cleanup.includes('TechyClickerSharedAudio'), false);
-});
 });
 
 

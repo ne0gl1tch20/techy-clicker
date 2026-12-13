@@ -9,8 +9,8 @@ test('Arcade records normalize safely and retain per-game bests and stage progre
     '__proto__':{bestScore:999},
     'factory-flow':{bestScore:-5,runs:'bad',completedStages:'invalid'}
   });
-  assert.deepEqual(records['gem-rush'],{bestScore:120,runs:4,completedStages:[1,2,3]});
-  assert.deepEqual(records['factory-flow'],{bestScore:0,runs:0,completedStages:[]});
+  assert.deepEqual(records['gem-rush'],{bestScore:120,runs:4,completedStages:[1,2,3],medals:{}});
+  assert.deepEqual(records['factory-flow'],{bestScore:0,runs:0,completedStages:[],medals:{}});
   assert.equal(Object.keys(records).length,2);
 });
 

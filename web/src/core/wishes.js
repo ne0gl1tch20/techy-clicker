@@ -1,22 +1,15 @@
 import { awardSaveRankExp } from './progression.js';
+import { CHARACTER_DATABASE } from '../data/game-data.js';
 
 export const WISH_COST = 160;
 export const WISH_TEN_COST = WISH_COST * 10;
-export const WISH_RATES = Object.freeze({ 5: 0.02, 4: 0.13, 3: 0.85 });
+export const WISH_RATES = Object.freeze({ 5: 0.01, 4: 0.09, 3: 0.90 });
 export const FIVE_STAR_PITY = 50;
 export const FOUR_STAR_PITY = 10;
 export const DUPLICATE_FRAGMENTS = Object.freeze({ 3: 5, 4: 15, 5: 40 });
 export const CHARACTER_UPGRADE_COST = 50;
 
-export const CHARACTERS = Object.freeze([
-  { id:'bitling', name:'Bitling', rarity:3, role:'Tap', description:'A compact companion that boosts manual tapping.', perk:'tap', bonus:0.03, portrait:'◈' },
-  { id:'pixel', name:'Pixel', rarity:3, role:'Production', description:'A tiny helper that improves passive production.', perk:'income', bonus:0.03, portrait:'▦' },
-  { id:'nova', name:'Nova', rarity:4, role:'Tap', description:'A focused signal that strengthens every tap.', perk:'tap', bonus:0.08, portrait:'✦' },
-  { id:'echo', name:'Echo', rarity:4, role:'Production', description:'A resonant core that improves passive production.', perk:'income', bonus:0.08, portrait:'◎' },
-  { id:'orbit', name:'Orbit', rarity:4, role:'Efficiency', description:'A precise orbit that reduces generator costs.', perk:'discount', bonus:0.04, portrait:'◉' },
-  { id:'astra', name:'Astra', rarity:5, role:'Automation', description:'A stellar engine that adds automatic tapping.', perk:'auto', bonus:0.12, portrait:'✧' },
-  { id:'sol', name:'Sol', rarity:5, role:'Production', description:'A radiant core that greatly improves passive production.', perk:'income', bonus:0.15, portrait:'☼' }
-]);
+export const CHARACTERS = CHARACTER_DATABASE;
 export const STARTER_CHARACTER_IDS = Object.freeze(['nova','echo','orbit']);
 
 export function normalizeCollection(value = {}) {

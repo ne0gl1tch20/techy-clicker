@@ -10,6 +10,7 @@ const mainActivity = source('native/android/MainActivity.java');
 const sharedAudio = source('native/android/SharedAudioPlugin.java');
 const nativeInstaller = source('scripts/install-native-updater.mjs');
 const webMain = source('src/main.js');
+const shell = source('src/interactions/shell.js');
 const config = source('capacitor.config.ts');
 const packageJson = JSON.parse(source('package.json'));
 
@@ -56,7 +57,7 @@ test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
   assert.match(webMain, /location\.reload\(\)/);
   assert.match(webMain, /releases\/tags\/\x27\+channel\+\x27-latest/);
   assert.match(webMain, /techy-clicker-android-v/);
-  assert.match(webMain, /check-resource-update/);
+  assert.match(shell, /check-resource-update/);
 });
 
 test('Native installer validates HTTPS host, SHA-256 and archive paths', () => {

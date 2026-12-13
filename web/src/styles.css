@@ -992,3 +992,37 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 .world-bonus{display:block;margin-top:8px;color:var(--mint);font:8px 'SFMono-Regular',Consolas,monospace;letter-spacing:.8px}
 .world-card.world-candy{background:linear-gradient(120deg,#38213a,#211a2b)}
 .world-card.world-cosmic{background:linear-gradient(120deg,#1a2850,#151c34)}
+
+
+/* Full-portrait, first-person Tech Core wish cutscene. */
+.wish-reveal-backdrop.wish-cinematic{padding:0;display:flex;justify-content:center;align-items:stretch;background:#030812;backdrop-filter:none;overflow:hidden}
+.wish-cinematic .wish-reveal-modal{position:relative;isolation:isolate;width:min(100%,560px);height:100dvh;min-height:100dvh;max-height:100dvh;margin:0;padding:calc(env(safe-area-inset-top,0px) + 18px) 20px calc(env(safe-area-inset-bottom,0px) + 18px);border:0;border-radius:0;box-shadow:none;background:linear-gradient(180deg,rgba(3,9,18,.84),rgba(3,9,18,.05) 28%,rgba(3,9,18,.08) 72%,rgba(3,9,18,.9));grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:12px;overflow:hidden}
+.wish-cinematic .wish-reveal-modal:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(2,8,16,.32),transparent 22%,transparent 78%,rgba(2,8,16,.32))}
+.wish-cinematic .wish-reveal-modal header,.wish-cinematic .wish-reveal-title,.wish-cinematic .wish-reveal-progress,.wish-cinematic .wish-reveal-controls{position:relative;z-index:3}
+.wish-cinematic .wish-reveal-modal header{min-height:38px}
+.wish-cinematic .wish-reveal-modal .kicker{color:#b7d9ef;text-shadow:0 1px 8px #000}
+.wish-cinematic .wish-reveal-modal h2{margin:8px 0 0;font-size:clamp(17px,4.5vw,22px);text-shadow:0 2px 18px #000;letter-spacing:.14em}
+.wish-cinematic .wish-reveal-progress{color:#d0dff0;text-shadow:0 1px 9px #000}
+.wish-cinematic .wish-reveal-stage{position:absolute;inset:0;z-index:0;min-height:0;display:block;overflow:hidden;perspective:none}
+.wish-cinematic .wish-three-scene{position:absolute;inset:0;border-radius:0;background:radial-gradient(ellipse at 50% 70%,#294c73 0%,transparent 42%),#050b17}
+.wish-cinematic .wish-three-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wish-cinematic .wish-reveal-stage>p{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);margin:0;color:#d8e8fa;font:10px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;text-align:center;text-shadow:0 2px 12px #000;pointer-events:none}
+.wish-cinematic .wish-reveal-controls{align-self:end;min-height:46px;text-shadow:0 1px 8px #000}
+.wish-cinematic .wish-countdown{color:#d5e7ff}
+.wish-cinematic .wish-reveal-card{position:relative;z-index:4;width:min(82vw,350px);min-height:min(58dvh,480px);margin:12dvh auto 0;padding:32px 24px;border-radius:28px;box-shadow:0 30px 100px #000c,0 0 75px #91baff55;transform-style:preserve-3d}
+.wish-cinematic .wish-reveal-card .wish-reveal-portrait{transform:translateZ(42px) scale(1.12);font-size:clamp(76px,22vw,112px)}
+.wish-cinematic .wish-reveal-card strong{transform:translateZ(28px);font-size:clamp(24px,7vw,32px)}
+.wish-cinematic .wish-reveal-card>*{position:relative}
+.wish-cinematic.is-summary .wish-reveal-modal{width:min(100%,560px);height:100dvh;min-height:100dvh}
+.wish-cinematic.is-summary .wish-reveal-stage{position:relative;inset:auto;display:grid;min-height:0;overflow:auto;z-index:2}
+.wish-cinematic.is-summary .wish-reveal-controls{z-index:3}
+.wish-cinematic.is-summary .wish-reveal-progress{z-index:3}
+.wish-cinematic.is-summary .wish-reveal-stage>p{display:none}
+.wish-cinematic.is-summary .wish-summary-grid{position:relative;z-index:4}
+@media(min-width:700px){
+  .wish-reveal-backdrop.wish-cinematic{align-items:center}
+  .wish-cinematic .wish-reveal-modal{height:min(100dvh,960px);min-height:min(100dvh,960px);border-left:1px solid #a8c9e933;border-right:1px solid #a8c9e933}
+}
+@media(prefers-reduced-motion:reduce){
+  .wish-cinematic .wish-reveal-card{animation:none}
+}

@@ -153,12 +153,6 @@ test('main entrypoint imports registerPlugin before registering BundleUpdater', 
   assert.match(main, /const BundleUpdater = registerPlugin\('BundleUpdater'\)/);
 });
 
-test('first-launch profile setup is not blocked by native service-worker or cache cleanup', () => {
-  const boot = main.slice(main.indexOf('async function boot()'), main.indexOf('boot().catch'));
-  assert.ok(boot.indexOf('await runFirstLaunchSetup()') >= 0);
-  assert.doesNotMatch(main, /clearStaleNativeServiceWorkers|navigator\.serviceWorker|getRegistrations|caches\.keys/);
-  assert.doesNotMatch(boot, /await .*serviceWorker|await .*caches/);
-});
 test('native profile restore has a timeout so first-time setup cannot hang', () => {
   assert.match(launcher, /Promise\.race\(\[/);
   assert.match(launcher, /setTimeout\(\(\) => resolve\(null\), 1500\)/);
@@ -467,10 +461,9 @@ test('More menu opens a rendered Markdown changelog', async () => {
 });
 
 
-test('native startup storage cleanup is bounded so the first-launch wizard cannot remain inert', () => {
-  const cleanup = main.slice(main.indexOf('async function clearStaleNativeServiceWorkers'), main.indexOf('async function boot()'));
-  assert.match(cleanup, /withTimeout\([\s\S]*?navigator\.serviceWorker\.getRegistrations\(\), 1800/);
-  assert.match(cleanup, /withTimeout\(\(\) => caches\.keys\(\), 1800/);
-  assert.match(cleanup, /Stale web storage cleanup/);
-  assert.match(cleanup, /continuing with app startup/);
+test('first-launch setup runs before optional WebView storage work', () => {
+  const boot = main.slice(main.indexOf('async function boot()'), main.indexOf('boot().catch'));
+  assert.ok(boot.indexOf('await runFirstLaunchSetup()') >= 0);
+  assert.doesNotMatch(main, /clearStaleNativeServiceWorkers|navigator\.serviceWorker|getRegistrations|caches\.keys/);
+  assert.doesNotMatch(boot, /await .*serviceWorker|await .*caches/);
 });

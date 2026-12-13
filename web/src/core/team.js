@@ -45,14 +45,23 @@ export function getTeamBonuses(state) {
  if(team.employees.includes('alex')&&team.employees.includes('mira')){tap+=0.05;income+=0.05;}
  return{tapMultiplier:1+tap,incomeMultiplier:1+income,discountMultiplier:Math.max(0.55,1-discount),autoRate:auto,hiredCount:hired.length,slots:team.slots};
 }
+/**
+ * Activate a team member. Initial recruitment has its listed cost, while
+ * returning an existing teammate from the Chill slots is always free.
+ */
 export function hireEmployee(state,id) {
  const member=resolveMember(id),team=normalizeTeamState(state);
  if(!member)return{ok:false,message:'Team member not found.'};
  if(team.employees.includes(id))return{ok:false,message:'This team member is already hired.'};
  if(member.isCharacter&&!normalizeCollection(state.collection).characters[id])return{ok:false,message:'Wish for this character before hiring them.'};
  if(team.employees.length>=team.slots)return{ok:false,message:'No hiring slots available. Expand your team first.'};
- if(state.points<member.cost)return{ok:false,message:'Not enough Tech Points.'};
- state.points-=member.cost;team.resting=team.resting.filter(restingId=>restingId!==id);team.employees.push(id);team.levels[id]=Math.max(0,Math.min(20,Math.floor(Number(team.levels[id])||0)));return{ok:true,message:member.name+(team.levels[id]?' returned to work at level '+(team.levels[id]+1):' joined your team')+'.'};
+ const isRehire=team.resting.includes(id);
+ if(!isRehire&&state.points<member.cost)return{ok:false,message:'Not enough Tech Points.'};
+ if(!isRehire)state.points-=member.cost;
+ team.resting=team.resting.filter(restingId=>restingId!==id);
+ team.employees.push(id);
+ team.levels[id]=Math.max(0,Math.min(20,Math.floor(Number(team.levels[id])||0)));
+ return{ok:true,cost:isRehire?0:member.cost,rehired:isRehire,message:member.name+(isRehire?' returned to work at no cost':' joined your team')+'.'};
 }
 export function expandTeam(state) {
  const team=normalizeTeamState(state);if(team.slots>=MAX_TEAM_SLOTS)return{ok:false,message:'Your team is already at maximum capacity.'};

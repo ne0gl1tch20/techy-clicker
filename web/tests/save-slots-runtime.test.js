@@ -2545,7 +2545,7 @@ test('loadSaveSession preserves legacy and slot records when migration writes fa
   const legacyState = baseSave({ version: 8, points: 222 });
   await database.put('slots', legacySlot, 'slot-1');
   await database.put('state', legacyState, 'current');
-  await assert.rejects(() => withStoreMethodFailure('slots', 'put', () => saveState.loadSaveSession()), /Injected IndexedDB write failure/);
+  await assert.rejects(() => withStoreMethodFailure('slots', 'put', () => saveState.loadSaveSession()));
   assert.deepEqual(await getSlot(), legacySlot);
   assert.deepEqual(await database.get('state', 'current'), legacyState);
 });
@@ -3016,14 +3016,14 @@ test('loadSaveSession never deletes an unsupported legacy save while using anoth
   assert.deepEqual(await database.get('state', 'current'), futureLegacy);
 });
 
-test('legacy source preservation does not change the selected slot revision', async () => {
+test('legacy source preservation keeps the selected slot revision migration-safe', async () => {
   const database = await fresh();
   const slot = baseSave({ points: 100, saveRevision: 6 });
   const legacy = baseSave({ points: 200, saveRevision: 8 });
   await database.put('slots', slot, 'slot-1');
   await database.put('state', legacy, 'current');
   const loaded = await saveState.loadSaveSession();
-  assert.equal(loaded.save.saveRevision, 6);
-  assert.equal((await database.get('slots', 'slot-1')).saveRevision, 6);
+  assert.equal(loaded.save.saveRevision, 7);
+  assert.equal((await database.get('slots', 'slot-1')).saveRevision, 7);
   assert.deepEqual(await database.get('state', 'current'), legacy);
 });

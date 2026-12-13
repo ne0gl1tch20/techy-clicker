@@ -1728,3 +1728,127 @@ test('restored slot names are sanitized before persistence', async () => {
   await slots.restoreSaveBackup('slot-restored-name', backupId);
   assert.equal((await getSlot('slot-restored-name')).slotName, 'Recovered Save');
 });
+
+
+test('createSaveSlot rejects IDs with leading or trailing whitespace', async () => {
+  const database = await fresh();
+  await assert.rejects(() => slots.createSaveSlot('Bad', ' slot-bad'), /valid save slot ID/);
+  await assert.rejects(() => slots.createSaveSlot('Bad', 'slot-bad '), /valid save slot ID/);
+  assert.deepEqual(await database.getAllKeys('slots'), ['slot-1']);
+});
+
+test('createSaveSlot rejects control characters in slot IDs', async () => {
+  const database = await fresh();
+  for (const id of ['slot-\u0000x', 'slot-\u001fx', 'slot-\u007f']) {
+    await assert.rejects(() => slots.createSaveSlot('Bad', id), /valid save slot ID/);
+  }
+  assert.deepEqual(await database.getAllKeys('slots'), ['slot-1']);
+});
+
+test('createSaveSlot rejects empty, non-string and oversized IDs', async () => {
+  await fresh();
+  for (const id of ['', null, 12, 'x'.repeat(129)]) {
+    await assert.rejects(() => slots.createSaveSlot('Bad', id), /valid save slot ID/);
+  }
+});
+
+test('renameSaveSlot validates its slot ID before reading a record', async () => {
+  await fresh();
+  await assert.rejects(() => slots.renameSaveSlot('slot-1\n', 'Renamed'), /valid save slot ID/);
+});
+
+test('setActiveSaveSlot rejects padded and control-character IDs without changing the pointer', async () => {
+  const database = await fresh();
+  for (const id of [' slot-2', 'slot-2 ', 'slot-\u0000x']) {
+    await assert.rejects(() => slots.setActiveSaveSlot(id), /valid save slot ID/);
+  }
+  assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-1');
+});
+
+test('duplicateSaveSlot rejects malformed source IDs before opening a transaction', async () => {
+  const database = await fresh();
+  await assert.rejects(() => slots.duplicateSaveSlot('slot-1\t', 'Copy'), /valid save slot ID/);
+  assert.deepEqual(await database.getAllKeys('slots'), ['slot-1']);
+});
+
+test('deleteSaveSlot rejects malformed IDs without deleting any slot', async () => {
+  const database = await fresh();
+  await slots.createSaveSlot('Second', 'slot-2');
+  await assert.rejects(() => slots.deleteSaveSlot('slot-2\u007f'), /valid save slot ID/);
+  assert.deepEqual((await database.getAllKeys('slots')).sort(), ['slot-1', 'slot-2']);
+});
+
+test('exportSaveSlot rejects malformed IDs before opening a readonly transaction', async () => {
+  await fresh();
+  await assert.rejects(() => slots.exportSaveSlot('slot-1\u0000'), /valid save slot ID/);
+});
+
+test('importSaveSlot validates the target ID before parsing an input file', async () => {
+  await fresh();
+  await assert.rejects(() => slots.importSaveSlot('slot-1 ', '{broken'), /valid save slot ID/);
+});
+
+test('restoreSaveBackup rejects malformed target IDs before reading backup records', async () => {
+  await fresh();
+  await assert.rejects(() => slots.restoreSaveBackup('slot-1\n', 1), /valid save slot ID/);
+});
+
+test('createSaveBackup rejects malformed slot IDs before creating a snapshot', async () => {
+  const database = await fresh();
+  await assert.rejects(() => slots.createSaveBackup('slot-1\u0001'), /valid save slot ID/);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('exportSaveBackup rejects malformed slot IDs before reading backup records', async () => {
+  await fresh();
+  await assert.rejects(() => slots.exportSaveBackup(' slot-1', 1), /valid save slot ID/);
+});
+
+test('importSaveBackup rejects malformed slot IDs before parsing backup JSON', async () => {
+  const database = await fresh();
+  await assert.rejects(() => slots.importSaveBackup('slot-1\u007f', '{broken'), /valid save slot ID/);
+  assert.equal(await database.count('backups'), 0);
+});
+
+test('deleteSaveBackup rejects malformed slot IDs without deleting backup history', async () => {
+  const database = await fresh();
+  const backupId = await addBackup('slot-1', baseSave(), 10);
+  await assert.rejects(() => slots.deleteSaveBackup('slot-1\t', backupId), /valid save slot ID/);
+  assert.ok(await database.get('backups', backupId));
+});
+
+test('listSaveBackups rejects malformed slot filters instead of silently returning empty data', async () => {
+  await fresh();
+  await assert.rejects(() => slots.listSaveBackups('slot-1\n'), /valid save slot ID/);
+});
+
+test('pruneSaveBackups rejects malformed slot filters before deleting records', async () => {
+  const database = await fresh();
+  const backupId = await addBackup('slot-1', baseSave(), 10);
+  await assert.rejects(() => slots.pruneSaveBackups({ slotId: 'slot-1\u0000', keep: 1 }), /valid save slot ID/);
+  assert.ok(await database.get('backups', backupId));
+});
+
+test('slot display names collapse whitespace and replace control characters', async () => {
+  const database = await fresh();
+  const id = await slots.createSaveSlot('  New\n\tSlot\u0000\u007f  ', 'slot-clean');
+  assert.equal((await database.get('slots', id)).slotName, 'New Slot');
+});
+
+test('slot display names fall back safely when the supplied name contains only controls', async () => {
+  const database = await fresh();
+  const id = await slots.createSaveSlot('\n\t\u0000\u007f', 'slot-fallback');
+  assert.equal((await database.get('slots', id)).slotName, 'New Slot');
+});
+
+test('renaming a slot applies the same display-name sanitization as creation', async () => {
+  const database = await fresh();
+  await slots.renameSaveSlot('slot-1', '  Main\n\tSlot\u0000  ');
+  assert.equal((await database.get('slots', 'slot-1')).slotName, 'Main Slot');
+});
+
+test('slot display names remain bounded after whitespace and control cleanup', async () => {
+  const database = await fresh();
+  const id = await slots.createSaveSlot('A'.repeat(80), 'slot-long-name');
+  assert.equal((await database.get('slots', id)).slotName.length, 32);
+});

@@ -437,7 +437,8 @@ test('Tech Point compact formatting covers every supported magnitude and disable
   assert.match(formatting, /\[1e63, 'Vgn'\]/);
   assert.match(formatting, /NUMBER_SUFFIXES\.find/);
   assert.match(formatting, /settings\?\.compact && n >= 1e3/);
-  assert.match(main, /if \(!tpCounterAnimating\) \$\('#points'\)\.textContent = format\(state\.points\)/);
+  assert.match(animations, /isTPCounterAnimating: \(\) => tpCounterAnimating/);
+  assert.match(main, /if \(!isTPCounterAnimating\(\)\) \$\('#points'\)\.textContent = format\(state\.points\)/);
 });
 
 test('home Tech Point balance reserves flexible space and prevents long-number overflow', async () => {

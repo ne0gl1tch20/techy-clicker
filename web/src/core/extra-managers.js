@@ -284,7 +284,7 @@ function bindSlotActions(persist, reload) {
   });
   $('#save-slot-delete-all')?.addEventListener('click', async () => {
     if (!confirm('Delete every save slot and all game progress? This cannot be undone. A fresh empty Slot 1 will be created.')) return;
-    try { await persist(); await deleteAllSaveSlots(); location.reload(); }
+    try { await persistRequired(); await deleteAllSaveSlots(); location.reload(); }
     catch (error) { alert('Could not delete all saves: ' + error.message); }
   });
   $('#save-slot-create')?.addEventListener('click', async () => {
@@ -343,9 +343,10 @@ function bindSlotActions(persist, reload) {
       else if (button.dataset.slotRename) { const name=prompt('New slot name:'); if(name!==null){await renameSaveSlot(id,name);await renderSaveSlots();} }
       else if (button.dataset.slotDuplicate) { const name=prompt('Name for the copy:','Backup copy'); if(name!==null){await duplicateSaveSlot(id,name);await renderSaveSlots();} }
       else if (button.dataset.slotDelete) { if(confirm('Delete this save slot permanently?')){await deleteSaveSlot(id);await renderSaveSlots();} }
-      else if (button.dataset.slotExport) { downloadText('techy-clicker-'+id+'.json',await exportSaveSlot(id)); }
+      else if (button.dataset.slotExport) { if (id === await getActiveSaveSlotId()) await persistRequired(); downloadText('techy-clicker-'+id+'.json',await exportSaveSlot(id)); }
       else if (button.dataset.slotImport) { const input=$('#save-slot-import-file'); input.dataset.targetSlot=id; input.click(); }
       else if (button.dataset.slotExportText) {
+        if (id === await getActiveSaveSlotId()) await persistRequired();
         const encoded = encodeSaveAsBase64(await exportSaveSlot(id));
         try {
           await navigator.clipboard.writeText(encoded);
@@ -357,6 +358,7 @@ function bindSlotActions(persist, reload) {
       else if (button.dataset.slotImportText) {
         const pasted = prompt('Paste the Base64 save text to import into this slot:');
         if (pasted === null) return;
+        if (id === await getActiveSaveSlotId()) await persistRequired();
         await importSaveSlot(id, decodeSaveFromBase64(pasted));
         if (id === await getActiveSaveSlotId()) {
           alert('Save imported from Base64 text. The game will reload to apply it. A backup of the previous slot was kept.');
@@ -372,6 +374,7 @@ function bindSlotActions(persist, reload) {
     const file=event.target.files?.[0], id=event.target.dataset.targetSlot;
     if(!file||!id)return;
     try {
+      if (id === await getActiveSaveSlotId()) await persistRequired();
       await importSaveSlot(id, await file.text());
       if (id === await getActiveSaveSlotId()) {
         alert('Save imported. The game will reload to apply it. A backup of the previous slot was kept.');

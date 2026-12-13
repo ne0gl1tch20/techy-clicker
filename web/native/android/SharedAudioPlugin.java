@@ -7,7 +7,11 @@ import com.getcapacitor.PluginMethod;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.annotation.ActivityCallback;
 import android.app.Activity;
+import android.database.Cursor;
+import android.provider.DocumentsContract;
+import android.util.Base64;
 import java.io.File;
+import java.io.OutputStream;
 import org.json.JSONObject;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import android.content.SharedPreferences;
@@ -138,6 +142,7 @@ public class SharedAudioPlugin extends Plugin {
             int flags = result.getData().getFlags()
                 & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             getContext().getContentResolver().takePersistableUriPermission(treeUri, flags);
+            getContext().getSharedPreferences(PREFS, 0).edit().putString("userFilesTreeUri", treeUri.toString()).apply();
             JSObject response = new JSObject();
             response.put("cancelled", false);
             response.put("uri", treeUri.toString());
@@ -146,6 +151,73 @@ public class SharedAudioPlugin extends Plugin {
             call.resolve(response);
         } catch (Exception error) {
             call.reject("The selected folder permission could not be retained.", error);
+        }
+    }
+
+
+    @PluginMethod
+    public void getUserFilesFolder(PluginCall call) {
+        String uri = getContext().getSharedPreferences(PREFS, 0).getString("userFilesTreeUri", null);
+        JSObject result = new JSObject();
+        result.put("configured", uri != null && !uri.isEmpty());
+        if (uri != null) result.put("uri", uri);
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void writeUserFile(PluginCall call) {
+        String fileName = call.getString("fileName");
+        String mimeType = call.getString("mimeType", "application/octet-stream");
+        String encoded = call.getString("dataBase64");
+        String treeValue = getContext().getSharedPreferences(PREFS, 0).getString("userFilesTreeUri", null);
+        if (treeValue == null || treeValue.isEmpty()) {
+            call.reject("Choose a shared folder in the Files section first.");
+            return;
+        }
+        if (fileName == null || fileName.trim().isEmpty() || fileName.contains("/") || fileName.contains("\\\\")
+            || encoded == null || encoded.isEmpty()) {
+            call.reject("A valid file name and file data are required.");
+            return;
+        }
+        try {
+            byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
+            if (bytes.length > 20 * 1024 * 1024) {
+                call.reject("Each exported file must be smaller than 20 MB.");
+                return;
+            }
+            Uri treeUri = Uri.parse(treeValue);
+            String rootId = DocumentsContract.getTreeDocumentId(treeUri);
+            Uri rootDocument = DocumentsContract.buildDocumentUriUsingTree(treeUri, rootId);
+            Uri childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, rootId);
+            try (Cursor cursor = getContext().getContentResolver().query(
+                childrenUri,
+                new String[] { DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME },
+                null, null, null
+            )) {
+                if (cursor != null) {
+                    while (cursor.moveToNext()) {
+                        String existingName = cursor.getString(1);
+                        if (fileName.equals(existingName)) {
+                            Uri existing = DocumentsContract.buildDocumentUriUsingTree(treeUri, cursor.getString(0));
+                            DocumentsContract.deleteDocument(getContext().getContentResolver(), existing);
+                            break;
+                        }
+                    }
+                }
+            }
+            Uri created = DocumentsContract.createDocument(getContext().getContentResolver(), rootDocument, mimeType, fileName);
+            if (created == null) throw new IllegalStateException("The selected folder could not create a file.");
+            try (OutputStream output = getContext().getContentResolver().openOutputStream(created, "w")) {
+                if (output == null) throw new IllegalStateException("The selected file could not be opened for writing.");
+                output.write(bytes);
+                output.flush();
+            }
+            JSObject response = new JSObject();
+            response.put("fileName", fileName);
+            response.put("bytesWritten", bytes.length);
+            call.resolve(response);
+        } catch (Exception error) {
+            call.reject("Could not export " + fileName + " to the selected folder.", error);
         }
     }
 

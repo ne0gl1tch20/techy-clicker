@@ -52,6 +52,7 @@ test('new Arcade descriptions and hints are translated in every supported locale
   const arcadeKeys = [
     'MEDALS','NEXT STAGE','STAGE CLEARED','TRY AGAIN','NO MEDAL','REPLAY STAGE','GOLD MEDAL','SILVER MEDAL','BRONZE MEDAL',
     'Ten quick challenges. Play actively, chase a high score and earn Gems.','✦ Earn Gems by playing','Rewards use active playtime and score. Each completed run pays once, with a per-run cap.',
+    'ARCADE · GEM REWARDS','MINIGAME SESSION','STAGE','SESSION COMPLETE','RUN COMPLETE','RUN ENDED','Final score: {score}','SCORE','TIME','BEST STREAK','GEMS EARNED','Reward added to your Gem wallet.','Play a little longer or score higher to earn Gems.','BACK TO ARCADE','END SESSION',
     'Rotate circuit tiles to connect the source to the target.',
     'Connect every tile in the power path before moves run out.',
     'Route each material to the matching production bin.',

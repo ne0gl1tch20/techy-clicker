@@ -792,8 +792,8 @@ test('multi-store save-slot mutations abort and settle on unexpected failures', 
     const end = slots.indexOf('\nexport async function ', start + 1);
     const body = slots.slice(start, end < 0 ? slots.length : end);
     assert.ok(body.includes('catch (error)'), name + ' catches request failures');
-    assert.ok(body.includes('await tx.done'), name + ' settles the transaction');
-    assert.ok(body.includes('tx.abort()'), name + ' aborts partial writes');
+    assert.ok(body.includes('await tx.done') || body.includes('await transaction.done'), name + ' settles the transaction');
+    assert.ok(body.includes('tx.abort()') || body.includes('transaction.abort()'), name + ' aborts partial writes');
   }
 });
 

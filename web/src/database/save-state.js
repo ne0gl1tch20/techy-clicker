@@ -5,11 +5,19 @@ import { CURRENT_SAVE_VERSION, normalizeSaveData, isValidSavePayload, checksumSa
 
 const MAX_BACKUPS_PER_SLOT = 20;
 
+function compareBackupsNewestFirst(a, b) {
+  const aTime = Number.isFinite(Number(a.createdAt)) ? Math.max(0, Number(a.createdAt)) : 0;
+  const bTime = Number.isFinite(Number(b.createdAt)) ? Math.max(0, Number(b.createdAt)) : 0;
+  const aId = Number.isFinite(Number(a.id)) ? Number(a.id) : 0;
+  const bId = Number.isFinite(Number(b.id)) ? Number(b.id) : 0;
+  return bTime - aTime || bId - aId;
+}
+
 async function trimResetBackups(backups, slotId) {
   const records = backups.indexNames.contains('slotId')
     ? await backups.index('slotId').getAll(slotId)
     : (await backups.getAll()).filter(item => item.slotId === slotId);
-  const all = records.sort((a, b) => Number(b.createdAt) - Number(a.createdAt) || Number(b.id) - Number(a.id));
+  const all = records.sort(compareBackupsNewestFirst);
   for (const item of all.slice(MAX_BACKUPS_PER_SLOT)) await backups.delete(item.id);
 }
 

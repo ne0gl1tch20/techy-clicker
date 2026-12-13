@@ -51,3 +51,5 @@ Validation on commit `c49d5ca785126fce0f3160b1ad75b0dc816ad3cc`: 139 of 140 test
 - Best medal per stage is stored with the existing per-save Arcade record and is normalized against valid stage IDs and medal values. Test runs still bypass player records and rewards.
 - Localized the medal labels, progression labels and Arcade menu/reward copy in all 22 non-English dictionaries. Added coverage checks for the new copy.
 - Validation is pending for the latest progression/localization commits. The known repository-wide 90% localization-coverage gate remains outstanding; no release artifact should be claimed until CI confirms the full test suite and production build.
+
+- Extended localization beyond the medal labels: the Arcade landing page, session header, score/time HUD, result states, reward messaging and session controls now have dedicated dictionary entries translated across all supported non-English locales. Filipino also uses a localized score label. The localization architecture test checks these keys for real translations.

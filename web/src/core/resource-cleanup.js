@@ -82,9 +82,8 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
       return;
     }
     const confirmed = window.confirm(
-      'Delete installed game resources and restart?\\n\\nThis removes downloaded game bundles so the app can rebuild them from the bootstrap on next launch. Save slots, player profile, settings and imported music are stored separately and will stay untouched. The app will close and you must download resources again next time.'
-    );
-    if (!confirmed) return;
+      'Delete ALL downloaded game resources and restart?\\n\\nThis removes every installed game bundle and resets the app entry point to the built-in bootstrap. Save slots, player profile, settings and imported music are stored separately and will stay untouched. The app will close. On the next launch, bootstrap will offer to download and install the game resources again.'
+    );    if (!confirmed) return;
     if (button) { button.disabled = true; button.textContent = 'RESTARTING…'; }
     try {
       await BundleUpdater.clearResources();

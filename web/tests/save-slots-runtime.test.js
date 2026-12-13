@@ -2124,3 +2124,130 @@ test('achievement recovery recognizes a finite claim timestamp as claimed', asyn
   assert.equal(normalized.done.status, 'claimed');
   assert.equal(normalized.done.claimedAt, 200);
 });
+
+
+test('safe save record keys reject prototype-sensitive names and controls', async () => {
+  const { isSafeSaveRecordKey } = await import('../src/database/save-normalization.js');
+  for (const key of ['__proto__', 'prototype', 'constructor', 'bad\u0000key', 'bad\u001fkey', 'bad\u007fkey', '', 'x'.repeat(129), 5]) {
+    assert.equal(isSafeSaveRecordKey(key), false);
+  }
+  for (const key of ['achievement-first', 'event_winter_2', 'minigame-stage-1', 'x'.repeat(128)]) {
+    assert.equal(isSafeSaveRecordKey(key), true);
+  }
+});
+
+test('achievement state normalization discards prototype-sensitive keys', async () => {
+  const { normalizeAchievementStates } = await import('../src/database/save-normalization.js');
+  const input = JSON.parse('{"__proto__":{"status":"claimed","claimedAt":1},"constructor":{"status":"claimed","claimedAt":2},"prototype":{"status":"claimed","claimedAt":3},"safe":{"status":"claimed","claimedAt":4}}');
+  const normalized = normalizeAchievementStates(input);
+  assert.deepEqual(Object.keys(normalized), ['safe']);
+  assert.equal(Object.hasOwn(normalized, '__proto__'), false);
+  assert.equal(Object.prototype.polluted, undefined);
+});
+
+test('event-read normalization discards prototype-sensitive keys', async () => {
+  const { normalizeEventReadState } = await import('../src/database/save-normalization.js');
+  const input = JSON.parse('{"__proto__":true,"constructor":true,"prototype":true,"safe":true}');
+  const normalized = normalizeEventReadState(input);
+  assert.deepEqual(Object.keys(normalized), ['safe']);
+  assert.equal(Object.hasOwn(normalized, '__proto__'), false);
+  assert.equal(Object.prototype.polluted, undefined);
+});
+
+test('minigame record normalization rejects prototype-sensitive record IDs', async () => {
+  const { normalizeMinigameRecords } = await import('../src/database/save-normalization.js');
+  const input = JSON.parse('{"__proto__":{"bestScore":999},"constructor":{"bestScore":888},"prototype":{"bestScore":777},"safe":{"bestScore":12}}');
+  const normalized = normalizeMinigameRecords(input);
+  assert.deepEqual(Object.keys(normalized), ['safe']);
+  assert.equal(normalized.safe.bestScore, 12);
+  assert.equal(Object.prototype.polluted, undefined);
+});
+
+test('team level normalization filters reserved record names', async () => {
+  const { normalizeTeamSave } = await import('../src/database/save-normalization.js');
+  const levels = JSON.parse('{"__proto__":9,"constructor":8,"prototype":7,"employee-a":3}');
+  const normalized = normalizeTeamSave({ levels });
+  assert.deepEqual(normalized.levels, { 'employee-a': 3 });
+  assert.equal(Object.prototype.polluted, undefined);
+});
+
+test('achievement list normalization filters reserved record names', async () => {
+  const { normalizeSaveData } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeSaveData(baseSave({ achievements: ['__proto__', 'constructor', 'prototype', 'safe-achievement'] }));
+  assert.deepEqual(normalized.achievements, ['safe-achievement']);
+});
+
+test('nested save normalization cannot mutate Object.prototype through achievement states', async () => {
+  const { normalizeSaveData } = await import('../src/database/save-normalization.js');
+  const achievementStates = JSON.parse('{"__proto__":{"polluted":true},"safe":{"status":"claimed","claimedAt":1}}');
+  const normalized = normalizeSaveData(baseSave({ achievements: ['safe'], achievementStates }));
+  assert.equal(Object.prototype.polluted, undefined);
+  assert.equal(normalized.achievementStates.safe.status, 'claimed');
+  assert.equal(Object.hasOwn(normalized.achievementStates, '__proto__'), false);
+});
+
+test('nested save normalization cannot mutate Object.prototype through event read state', async () => {
+  const { normalizeSaveData } = await import('../src/database/save-normalization.js');
+  const eventReadState = JSON.parse('{"__proto__":{"polluted":true},"safe-event":true}');
+  const normalized = normalizeSaveData(baseSave({ eventReadState }));
+  assert.equal(Object.prototype.polluted, undefined);
+  assert.deepEqual(normalized.eventReadState['safe-event'], { contentVersion: '1', readAt: null });
+  assert.equal(Object.hasOwn(normalized.eventReadState, '__proto__'), false);
+});
+
+test('nested save normalization cannot mutate Object.prototype through minigame records', async () => {
+  const { normalizeSaveData } = await import('../src/database/save-normalization.js');
+  const minigameRecords = JSON.parse('{"__proto__":{"polluted":true},"safe-game":{"bestScore":10}}');
+  const normalized = normalizeSaveData(baseSave({ minigameRecords }));
+  assert.equal(Object.prototype.polluted, undefined);
+  assert.equal(normalized.minigameRecords['safe-game'].bestScore, 10);
+  assert.equal(Object.hasOwn(normalized.minigameRecords, '__proto__'), false);
+});
+
+test('safe achievement metadata survives normalization unchanged', async () => {
+  const { normalizeAchievementStates } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeAchievementStates({ 'first-tap': { status: 'claimed', claimedAt: 123 } });
+  assert.deepEqual(normalized['first-tap'], { status: 'claimed', completedAt: null, claimedAt: 123 });
+});
+
+test('safe event metadata survives normalization unchanged', async () => {
+  const { normalizeEventReadState } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeEventReadState({ 'winter-event': { contentVersion: 'v2', readAt: 456 } });
+  assert.deepEqual(normalized['winter-event'], { contentVersion: 'v2', readAt: 456 });
+});
+
+test('safe minigame metadata survives normalization unchanged', async () => {
+  const { normalizeMinigameRecords } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeMinigameRecords({ 'arcade-run': { bestScore: 99, runs: 3 } });
+  assert.equal(normalized['arcade-run'].bestScore, 99);
+  assert.equal(normalized['arcade-run'].runs, 3);
+});
+
+test('save normalization retains ordinary team progression keys', async () => {
+  const { normalizeTeamSave } = await import('../src/database/save-normalization.js');
+  const normalized = normalizeTeamSave({ levels: { 'employee-a': 2, 'employee-b': 4 } });
+  assert.deepEqual(normalized.levels, { 'employee-a': 2, 'employee-b': 4 });
+});
+
+test('record-key filtering is shared by all persisted object-map normalizers', async () => {
+  const { isSafeSaveRecordKey } = await import('../src/database/save-normalization.js');
+  const { normalizeAchievementStates, normalizeEventReadState, normalizeMinigameRecords, normalizeTeamSave } = await import('../src/database/save-normalization.js');
+  const key = '__proto__';
+  assert.equal(isSafeSaveRecordKey(key), false);
+  assert.equal(Object.hasOwn(normalizeAchievementStates({ [key]: { status: 'claimed' } }), key), false);
+  assert.equal(Object.hasOwn(normalizeEventReadState({ [key]: true }), key), false);
+  assert.equal(Object.hasOwn(normalizeMinigameRecords({ [key]: { bestScore: 1 } }), key), false);
+  assert.equal(Object.hasOwn(normalizeTeamSave({ levels: { [key]: 1 } }).levels, key), false);
+});
+
+test('prototype-sensitive IDs in imported JSON remain inert after full save normalization', async () => {
+  const { normalizeSaveData } = await import('../src/database/save-normalization.js');
+  const malicious = JSON.parse('{"achievements":["__proto__","constructor"],"achievementStates":{"__proto__":{"status":"claimed"}},"eventReadState":{"__proto__":true},"minigameRecords":{"__proto__":{"bestScore":100}},"team":{"levels":{"__proto__":10}}}');
+  const normalized = normalizeSaveData({ ...baseSave(), ...malicious });
+  assert.equal(Object.prototype.polluted, undefined);
+  assert.deepEqual(normalized.achievements, []);
+  assert.deepEqual(Object.keys(normalized.achievementStates), []);
+  assert.deepEqual(Object.keys(normalized.eventReadState), []);
+  assert.deepEqual(Object.keys(normalized.minigameRecords), []);
+  assert.deepEqual(Object.keys(normalized.team.levels), []);
+});

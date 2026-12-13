@@ -123,7 +123,7 @@ test('blocked database opens report the competing tab versions', () => {
 
 test('global backup listing uses the createdAt index for newest-first order', () => {
   assert.ok(slots.includes("backups.index('createdAt')"));
-  assert.ok(slots.includes('return (await index.getAll()).reverse()'));
+  assert.ok(slots.includes('return indexed.reverse()'));
   const listing = slots.slice(slots.indexOf('export async function listSaveBackups'), slots.indexOf('export async function pruneSaveBackups'));
   assert.ok(listing.includes('getAllBackupsNewestFirst(store)'));
 });

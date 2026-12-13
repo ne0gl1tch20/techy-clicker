@@ -199,10 +199,10 @@ test('settings controls are delegated to the dedicated settings interactions mod
 });
 
 test('profile editor behavior lives in its own interaction module', () => {
-  assert.match(main, /createProfileInteractions\\(/);
+  assert.match(main, /createProfileInteractions\(/);
   assert.match(profileInteractions, /profile-picture-input/);
-  assert.match(profileInteractions, /512 \\* 1024/);
-  assert.match(profileInteractions, /updateLauncherProfile\\(/);
+  assert.match(profileInteractions, /512 \* 1024/);
+  assert.match(profileInteractions, /updateLauncherProfile\(/);
   assert.match(profileInteractions, /data-profile-avatar/);
   assert.match(profileInteractions, /data-profile-banner/);
 });

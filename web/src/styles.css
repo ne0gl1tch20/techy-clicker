@@ -625,8 +625,10 @@ html.reduced-motion *, html.reduced-motion *::before, html.reduced-motion *::aft
 .team-card .buy-button{width:100%}.team-card .buy-button b{font-size:10px}
 .team-view-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 8px;color:var(--muted);font:9px 'DM Mono',monospace;letter-spacing:.08em}
 .team-view-toolbar>div{display:flex;gap:5px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-.team-view-button{padding:7px 10px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:10px;font-weight:800}
+.team-view-button{display:grid;place-items:center;width:36px;height:34px;padding:7px;border:0;border-radius:7px;background:transparent;color:var(--muted)}
+.team-view-button svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .team-view-button.is-active{background:var(--mint-dim);color:var(--mint)}
+.team-view-button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 .team-chill-heading{margin-top:18px}
 .team-avatar-svg{display:block;width:100%;height:100%;border-radius:13px}
 .team-portrait{overflow:hidden;padding:0}
@@ -634,15 +636,18 @@ html.reduced-motion *, html.reduced-motion *::before, html.reduced-motion *::aft
 .team-rest-button{padding:8px 10px;border:1px solid #47645f;border-radius:10px;background:rgba(116,216,198,.08);color:var(--mint);font-size:10px;font-weight:800;white-space:nowrap}
 .team-resting-card{border-color:#425b55;background:linear-gradient(145deg,rgba(116,216,198,.07),var(--panel))}
 .team-resting-label{color:var(--mint);font:9px 'DM Mono',monospace;letter-spacing:.07em}
+/* The layout class is applied to each roster container. Target its direct cards,
+   so the selected view changes the cards themselves, not just the toolbar. */
 .team-list{grid-template-columns:minmax(0,1fr)}
-.team-list .team-card{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px;padding:10px 12px}
-.team-list .team-card-top{grid-column:1;grid-row:1}
-.team-list .team-card-description,.team-list .team-perk,.team-list .team-resting-label{grid-column:1}
-.team-list .team-card-actions,.team-list .team-card>.buy-button{grid-column:2;grid-row:1 / span 3;min-width:125px}
-.team-list .team-card-actions{display:grid;grid-template-columns:1fr;grid-row:1 / span 4}
-.team-list .team-card-actions .buy-button,.team-list .team-card-actions .team-rest-button{width:100%}
-.team-list .team-card>.buy-button{grid-row:1 / span 4}
-@media(max-width:520px){.team-grid{grid-template-columns:1fr}.team-list .team-card{grid-template-columns:minmax(0,1fr)}.team-list .team-card-actions,.team-list .team-card>.buy-button{grid-column:1;grid-row:auto;min-width:0}.team-list .team-card-top{grid-column:1;grid-row:auto}}
+.team-list > .team-card{grid-template-columns:minmax(0,1fr) minmax(112px,150px);grid-template-areas:"person action" "description action" "detail action";align-items:center;gap:8px 16px;padding:12px 15px}
+.team-list > .team-card > .team-card-top{grid-area:person}
+.team-list > .team-card > .team-card-description{grid-area:description;margin:0}
+.team-list > .team-card > .team-perk,.team-list > .team-card > .team-resting-label{grid-area:detail}
+.team-list > .team-card > .team-card-actions,.team-list > .team-card > .buy-button{grid-area:action;min-width:0}
+.team-list > .team-card > .team-card-actions{display:grid;grid-template-columns:minmax(0,1fr);align-self:center}
+.team-list > .team-card > .team-card-actions .buy-button,.team-list > .team-card > .team-card-actions .team-rest-button{width:100%}
+@media(max-width:520px){.team-list > .team-card{grid-template-columns:minmax(0,1fr) minmax(96px,116px);gap:8px 10px;padding:10px}.team-list > .team-card > .team-card-actions .team-rest-button{padding:8px 5px;font-size:9px}}
+
 
 .team-slot-action{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .team-slot-action>div{display:grid;gap:4px}.team-slot-action strong{font-size:11px}.team-slot-action small{font-size:9px;color:var(--muted)}

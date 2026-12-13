@@ -769,5 +769,20 @@
   "BRONZE MEDAL": "Pingat gangsa",
   "Ten quick challenges. Play actively, chase a high score and earn Gems.": "Sepuluh cabaran pantas. Bermain secara aktif, kejar skor tertinggi dan dapatkan Permata.",
   "✦ Earn Gems by playing": "✦ Dapatkan Permata dengan bermain",
-  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "Ganjaran berdasarkan masa bermain aktif dan skor. Setiap sesi hanya menerima satu ganjaran sehingga had yang ditetapkan."
+  "Rewards use active playtime and score. Each completed run pays once, with a per-run cap.": "Ganjaran berdasarkan masa bermain aktif dan skor. Setiap sesi hanya menerima satu ganjaran sehingga had yang ditetapkan.",
+  "ARCADE · GEM REWARDS": "Arked · Ganjaran Permata",
+  "MINIGAME SESSION": "Sesi min permainan",
+  "STAGE": "Peringkat",
+  "SESSION COMPLETE": "Sesi selesai",
+  "RUN COMPLETE": "Permainan selesai",
+  "RUN ENDED": "Permainan tamat",
+  "Final score: {score}": "Skor akhir: {score}",
+  "SCORE": "SKOR",
+  "TIME": "MASA",
+  "BEST STREAK": "SIRI TERBAIK",
+  "GEMS EARNED": "PERMATA DIPEROLEH",
+  "Reward added to your Gem wallet.": "Ganjaran telah ditambahkan ke dompet Permata anda.",
+  "Play a little longer or score higher to earn Gems.": "Main sedikit lebih lama atau dapatkan skor lebih tinggi untuk memperoleh Permata.",
+  "BACK TO ARCADE": "KEMBALI KE ARKED",
+  "END SESSION": "TAMATKAN SESI"
 }

@@ -1,6 +1,6 @@
 import { DEFAULT_SAVE, GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from '../data/game-data.js';
 import { getTeamBonuses, normalizeTeamState } from './team.js';
-import { awardSaveRankExp, getPrestigeSaveRankExp } from './progression.js';
+import { awardSaveRankExp, getPrestigeSaveRankExp, getSaveSlotProgressionBonuses } from './progression.js';
 import { getWorldProductionMultiplier } from './worlds.js';
 
 export const cloneState = state => structuredClone(state);
@@ -10,7 +10,8 @@ export const generatorCost = (index, owned, state = null) => {
   const coreDiscount = state ? Math.max(0.7, 1 - (state.permanentDiscountLevel || 0) * 0.03) : 1;
   const gemDiscount = state ? Math.max(0.75, 1 - (state.gemUpgrades?.discount || 0) * 0.05) : 1;
   const teamDiscount = state ? getTeamBonuses(state).discountMultiplier : 1;
-  const discount = Math.max(0.5, coreDiscount * gemDiscount * teamDiscount);
+  const slotDiscount = state ? getSaveSlotProgressionBonuses(state).generatorCostMultiplier : 1;
+  const discount = Math.max(0.5, coreDiscount * gemDiscount * teamDiscount * slotDiscount);
   return Math.max(1, Math.floor(item.baseCost * (item.growth ** Math.max(0, owned)) * discount));
 };
 export const coreUpgradeCost = (upgrade, level) => Math.floor(upgrade.baseCost * (upgrade.costGrowth ** Math.max(0, level)));
@@ -19,15 +20,17 @@ export const recalculateRate = state => {
   const team = getTeamBonuses(state);
   const core = 1 + (state.permanentIncomeLevel || 0) * 0.2;
   const gems = 1 + (state.gemUpgrades?.income || 0) * 0.08;
-  const tapValue = Math.max(1, state.perClick || 1) * state.prestigeMultiplier * (1 + (state.permanentClickLevel || 0) * 0.25) * (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier;
-  state.perSecond = (base * state.prestigeMultiplier * core * gems * team.incomeMultiplier) + (team.autoRate * tapValue);
+  const slot = getSaveSlotProgressionBonuses(state);
+  const tapValue = Math.max(1, state.perClick || 1) * state.prestigeMultiplier * (1 + (state.permanentClickLevel || 0) * 0.25) * (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier * slot.tapMultiplier;
+  state.perSecond = (base * state.prestigeMultiplier * core * gems * team.incomeMultiplier * slot.incomeMultiplier) + (team.autoRate * tapValue);
   return state.perSecond;
 };
 export function getProductionBreakdown(state) {
   const team = getTeamBonuses(state);
   const core = 1 + (state.permanentIncomeLevel || 0) * 0.2;
   const gems = 1 + (state.gemUpgrades?.income || 0) * 0.08;
-  const generatorMultiplier = state.prestigeMultiplier * core * gems * team.incomeMultiplier;
+  const slot = getSaveSlotProgressionBonuses(state);
+  const generatorMultiplier = state.prestigeMultiplier * core * gems * team.incomeMultiplier * slot.incomeMultiplier;
   const rows = GENERATORS.map((item, index) => ({
     id: item.id,
     name: item.name,
@@ -36,7 +39,7 @@ export function getProductionBreakdown(state) {
   })).filter(item => item.owned > 0);
   const tapValue = Math.max(1, state.perClick || 1) * state.prestigeMultiplier *
     (1 + (state.permanentClickLevel || 0) * 0.25) *
-    (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier;
+    (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier * slot.tapMultiplier;
   const automationRate = team.autoRate * tapValue;
   if (automationRate > 0) rows.push({ id: 'team-automation', name: 'Team automation', rate: automationRate, owned: 1 });
   return rows.sort((a, b) => b.rate - a.rate);
@@ -89,7 +92,8 @@ export function claimAchievementReward(state, achievementId, now = Date.now()) {
 }
 export function click(state) {
   const team = getTeamBonuses(state);
-  const earned = Math.max(1, Math.floor(state.perClick * state.prestigeMultiplier * (1 + (state.permanentClickLevel || 0) * 0.25) * (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier));
+  const slot = getSaveSlotProgressionBonuses(state);
+  const earned = Math.max(1, Math.floor(state.perClick * state.prestigeMultiplier * (1 + (state.permanentClickLevel || 0) * 0.25) * (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier * slot.tapMultiplier));
   state.points += earned; state.lifetimePoints += earned; state.totalClicks += 1;
   const rank = state.saveRank || (state.saveRank = {});
   rank.tapProgress = (Number(rank.tapProgress) || 0) + 1;

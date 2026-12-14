@@ -838,13 +838,13 @@
   "Delete all resources": "Delete all resources",
   "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.": "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.",
   "DELETE ALL": "DELETE ALL",
-  "AMBIENT WORLD": "AMBIENT WORLD",
-  "3D background scene": "3D background scene",
-  "Animated sky and seasonal atmosphere behind the game interface.": "Animated sky and seasonal atmosphere behind the game interface.",
-  "Time source": "Time source",
-  "Follow your phone's local time or choose a fixed time.": "Follow your phone's local time or choose a fixed time.",
-  "Sync with phone": "Sync with phone",
-  "Manual time": "Manual time",
-  "Used when the time source is set to Manual time.": "Used when the time source is set to Manual time.",
-  "Ambient world time source": "Ambient world time source"
+  "AMBIENT WORLD": "环境世界",
+  "3D background scene": "3D背景场景",
+  "Animated sky and seasonal atmosphere behind the game interface.": "游戏界面后方的动态天空与季节氛围。",
+  "Time source": "时间来源",
+  "Follow your phone's local time or choose a fixed time.": "跟随手机本地时间，或选择固定时间。",
+  "Sync with phone": "与手机同步",
+  "Manual time": "手动时间",
+  "Used when the time source is set to Manual time.": "将时间来源设为手动时间时使用。",
+  "Ambient world time source": "环境世界时间来源"
 }

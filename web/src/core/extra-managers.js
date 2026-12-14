@@ -307,7 +307,22 @@ async function renderSaveSlots() {
       const restorable = supported && exportable;
       return `<div class="save-backup-row"><span><b>${safeText(t('Backup'))} · ${safeText(t(backup.reason || 'Recovery'))}</b><small>${safeText(created)} · ${safeText(points)} TP</small><small class="save-backup-integrity" data-integrity="${integrity.toLowerCase()}">${t(integrity)}</small></span><div class="save-backup-actions"><button type="button" data-backup-restore="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}" ${restorable?'':'disabled'}>${t('RESTORE')}</button><button type="button" data-backup-export="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}" ${exportable?'':'disabled'}>${t('EXPORT')}</button><button type="button" data-backup-delete="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}">${t('DELETE')}</button></div></div>`;
     }).join('') || `<p class="save-backup-empty">${t('No backups found for this slot.')}</p>`;
-    return `<article class="save-slot-card ${slot.id===active?'is-active':''} ${supported?'':'is-unsupported'}"><div class="save-slot-heading"><div><b>${safeText(slot.name)}</b><small>${slotStatus} · ${slot.lastPlayed ? 'Last played '+new Date(slot.lastPlayed).toLocaleString() : 'Not played yet'}</small></div></div><div class="save-slot-actions"><button data-slot-switch="${safeText(slot.id)}" ${slot.id===active||!supported?'disabled':''}>SWITCH</button><button data-slot-rename="${safeText(slot.id)}">RENAME</button><button data-slot-duplicate="${safeText(slot.id)}" ${supported?'':'disabled'}>DUPLICATE</button><button data-slot-export="${safeText(slot.id)}" ${supported?'':'disabled'}>EXPORT FILE</button><button data-slot-import="${safeText(slot.id)}" ${supported?'':'disabled'}>IMPORT FILE</button><button data-slot-export-text="${safeText(slot.id)}" ${supported?'':'disabled'}>EXPORT TEXT</button><button data-slot-import-text="${safeText(slot.id)}" ${supported?'':'disabled'}>IMPORT TEXT</button><button data-slot-backups="${safeText(slot.id)}" aria-expanded="false">${t('BACKUPS')} · ${backups.length}</button><button data-slot-backup-create="${safeText(slot.id)}" ${supported?'':'disabled'}>${t('CREATE BACKUP')}</button><button data-slot-backup-import="${safeText(slot.id)}">${t('IMPORT BACKUP')}</button><button data-slot-delete="${safeText(slot.id)}" ${slot.id===active||slots.length===1?'disabled':''}>DELETE</button></div><div class="save-backup-list hidden" data-slot-backups-panel="${safeText(slot.id)}" role="region" aria-label="${safeText(slot.name)} backups">${backupRows}</div></article>`;
+    return `<article class="save-slot-card ${slot.id===active?'is-active':''} ${supported?'':'is-unsupported'}"><div class="save-slot-heading"><div><b>${safeText(slot.name)}</b><small>${slotStatus} · ${slot.lastPlayed ? 'Last played '+new Date(slot.lastPlayed).toLocaleString() : 'Not played yet'}</small></div></div><div class="save-slot-actions">
+      <button class="save-slot-icon-action" data-slot-switch="${safeText(slot.id)}" ${slot.id===active||!supported?'disabled':''} aria-label="Switch save" title="Switch save">⇄</button>
+      <button class="save-slot-icon-action" data-slot-rename="${safeText(slot.id)}" aria-label="Rename save" title="Rename save">✎</button>
+      <button class="save-slot-icon-action" data-slot-more-toggle="${safeText(slot.id)}" aria-label="More save actions" title="More" aria-expanded="false">⋯</button>
+    </div>
+    <div class="save-slot-more-menu hidden" role="group" aria-label="More save actions">
+      <button data-slot-duplicate="${safeText(slot.id)}" ${supported?'':'disabled'}>DUPLICATE</button>
+      <button data-slot-export="${safeText(slot.id)}" ${supported?'':'disabled'}>EXPORT FILE</button>
+      <button data-slot-import="${safeText(slot.id)}" ${supported?'':'disabled'}>IMPORT FILE</button>
+      <button data-slot-export-text="${safeText(slot.id)}" ${supported?'':'disabled'}>EXPORT TEXT</button>
+      <button data-slot-import-text="${safeText(slot.id)}" ${supported?'':'disabled'}>IMPORT TEXT</button>
+      <button data-slot-backups="${safeText(slot.id)}" aria-expanded="false">${t('BACKUPS')} · ${backups.length}</button>
+      <button data-slot-backup-create="${safeText(slot.id)}" ${supported?'':'disabled'}>${t('CREATE BACKUP')}</button>
+      <button data-slot-backup-import="${safeText(slot.id)}">${t('IMPORT BACKUP')}</button>
+      <button data-slot-delete="${safeText(slot.id)}" ${slot.id===active||slots.length===1?'disabled':''}>DELETE</button>
+    </div><div class="save-backup-list hidden" data-slot-backups-panel="${safeText(slot.id)}" role="region" aria-label="${safeText(slot.name)} backups">${backupRows}</div></article>`;
   }).join('');
 }
 function bindSlotActions(persist, reload) {
@@ -343,6 +358,14 @@ function bindSlotActions(persist, reload) {
   });
   $('#save-slot-list')?.addEventListener('click', async event => {
     const button = event.target.closest('button'); if (!button) return;
+    if (button.dataset.slotMoreToggle) {
+      const menu = button.closest('.save-slot-card')?.querySelector('.save-slot-more-menu');
+      if (!menu) return;
+      const opening = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !opening);
+      button.setAttribute('aria-expanded', String(opening));
+      return;
+    }
     const id = Object.entries(button.dataset)[0]?.[1]; if (!id) return;
     try {
       if (button.dataset.slotBackups) {

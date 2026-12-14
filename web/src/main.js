@@ -399,7 +399,11 @@ async function boot() {
 const preparationParams = new URLSearchParams(window.location.search);
 if (preparationParams.get('tc-engine-prepare') === '1') {
   const preparationToken = preparationParams.get('tc-engine-token') || '';
-  const notify = (stage, detail = '') => { try { window.parent.postMessage({ type: 'tc-engine-preparation', token: preparationToken, stage, detail }, '*'); } catch {} };
+  const notify = (stage, detail = '') => {
+    const payload = { type: 'tc-engine-preparation', token: preparationToken, stage, detail };
+    try { window.parent.__TC_ENGINE_PREPARATION_RECEIVE__?.(payload); } catch {}
+    try { window.parent.postMessage(payload, '*'); } catch {}
+  };
   window.addEventListener('error', event => {
     notify('failed', event?.error?.message || event?.message || 'Unknown JavaScript runtime error during preparation.');
   });

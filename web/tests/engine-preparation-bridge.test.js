@@ -77,7 +77,7 @@ test('same-origin parent callback completes preparation in an Android WebView-st
   h.sendDirect({ type: 'tc-engine-preparation', token: h.token, stage: 'shaders-ready', detail: 'Shaders compiled' });
 
   await assert.doesNotReject(h.promise);
-  assert.deepEqual(h.progress.map(item => item.stage), ['iframe-start', 'frame-load', 'javascript', 'shaders', 'shaders-ready']);
+  assert.deepEqual(h.progress.map(item => item.stage), ['iframe-start', 'frame-load', 'frame-inspect', 'javascript', 'shaders', 'shaders-ready']);
   assert.equal(h.frame.removed, true);
   assert.equal(h.window.__TC_ENGINE_PREPARATION_RECEIVE__, undefined);
   assert.equal(h.timers.size, 0);

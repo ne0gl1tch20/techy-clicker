@@ -16,12 +16,21 @@ test('account IDs expose compact copy actions in first launch and profile', asyn
   assert.ok(profile.includes('navigator.clipboard.writeText(profile.accountId'));
 });
 
-test('settings use vertical tabs and contextual Markdown help', async () => {
+test('settings use vertical tabs and curated contextual help in an animated scrollable drawer', async () => {
   const settings = await read('../src/interactions/settings.js');
   const styles = await read('../src/styles/02-interactions.css');
   assert.match(settings, /settings-tab-nav/);
   assert.match(settings, /parseMarkdown\(markdown\)/);
   assert.match(settings, /MutationObserver/);
+  assert.match(settings, /data-help-guide="true"/);
+  assert.match(settings, /\.wish-banner/);
+  assert.doesNotMatch(settings, /\.stat-card|\.team-card|\.character-card|\.achievement-row/);
+  assert.match(settings, /requestAnimationFrame\(\(\) => \{/);
+  assert.match(settings, /is-closing/);
+  assert.match(styles, /\.context-help-content\{[^}]*overflow-y:auto/);
+  assert.match(styles, /\.context-help-dialog\.is-open \.context-help-sheet/);
+  assert.match(styles, /\.context-help-dialog\.is-closing \.context-help-sheet/);
+  assert.match(styles, /prefers-reduced-motion:reduce/);
   assert.match(styles, /\.settings-tab-nav\{display:grid;grid-template-columns:1fr/);
   assert.match(styles, /\.settings-tab-content\{[^}]*overflow-y:auto/);
 });

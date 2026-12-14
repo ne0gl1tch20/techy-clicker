@@ -9,6 +9,10 @@ const GAMES = [
 ];
 export const ARCADE_GAME_IDS = GAMES.map(game => game.id);
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+
+export function getMinigameMistakeCount(game) {
+  return Math.max(0, Math.floor(Number(game?.mistakes) || 0), Math.floor(Number(game?.engine?.mistakes) || 0));
+}
 const random = max => Math.floor(Math.random() * max);
 const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -55,7 +59,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     const active = Math.min(300, Math.floor(game.activeSeconds || 0));
     const reward = gameSuccess === false || testMode ? 0 : clamp(Math.floor(active / 20) + Math.floor(game.score / 80), 0, 25);
     const score = game.score, name = game.name, successful = gameSuccess !== false;
-    const mistakes = Math.max(0,Number(game.engine?.mistakes)||0);
+    const mistakes = getMinigameMistakeCount(game);
     const medal = getArcadeMedal(successful,mistakes,active);
     const nextStage = Math.min(20,gameStage+1);
     game = null;
@@ -71,7 +75,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     clearTimers();
     const def = GAMES.find(g=>g.id===id); if (!def) return;
     gameId=id; gameStage=Math.max(1,Math.min(20,Math.floor(Number(stage)||1))); gameSuccess=true;
-    game = { id, name:def.name, score:0, streak:0, bestStreak:0, finished:false, activeSeconds:0, remaining:45 };
+    game = { id, name:def.name, score:0, streak:0, bestStreak:0, mistakes:0, finished:false, activeSeconds:0, remaining:45 };
     if (id==='gem-rush') {
       shell(def, '<div class="mini-instruction">Tap gems. Skip unstable shards.</div><div class="mini-choice-grid" id="gem-rush-grid"></div>');
       const grid=root.querySelector('#gem-rush-grid');
@@ -85,7 +89,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
       shell(def, '<div class="mini-reaction-state" id="mini-reaction-state">Wait for the signal…</div><button class="mini-reaction-button" id="mini-reaction" disabled>WAIT</button>');
       game.round=0;game.waiting=false;game.signalAt=0;
       const next=()=>{game.round++;game.waiting=false;const b=root.querySelector('#mini-reaction');b.disabled=false;b.textContent='WAIT';root.querySelector('#mini-reaction-state').textContent=`Round ${game.round} of 5 · Stay ready`;roundTimer=setTimeout(()=>{if(!game||game.finished)return;game.waiting=true;game.signalAt=performance.now();b.disabled=false;b.textContent='STRIKE!';root.querySelector('#mini-reaction-state').textContent='NOW!';},900+random(2400));};
-      root.querySelector('#mini-reaction').addEventListener('click',()=>{if(!game||game.finished)return;activity();if(!game.waiting){game.score=Math.max(0,game.score-10);game.streak=0;root.querySelector('#mini-reaction-state').textContent='False start!';clearTimeout(roundTimer);roundTimer=setTimeout(next,700);return;}const ms=performance.now()-game.signalAt;game.score+=Math.max(5,Math.round(100-ms/8));game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);game.waiting=false;hud();if(game.round>=5){finish();return;}root.querySelector('#mini-reaction-state').textContent=Math.round(ms)+' ms';roundTimer=setTimeout(next,700);});
+      root.querySelector('#mini-reaction').addEventListener('click',()=>{if(!game||game.finished)return;activity();if(!game.waiting){game.mistakes++;game.score=Math.max(0,game.score-10);game.streak=0;root.querySelector('#mini-reaction-state').textContent='False start!';clearTimeout(roundTimer);roundTimer=setTimeout(next,700);return;}const ms=performance.now()-game.signalAt;game.score+=Math.max(5,Math.round(100-ms/8));game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);game.waiting=false;hud();if(game.round>=5){finish();return;}root.querySelector('#mini-reaction-state').textContent=Math.round(ms)+' ms';roundTimer=setTimeout(next,700);});
       next(); game.remaining=null;
     } else if(id==='memory-grid') {
       shell(def, '<div class="mini-memory-status" id="mini-memory-status">Watch the sequence</div><div class="mini-memory-grid" id="mini-memory-grid"></div>');
@@ -93,7 +97,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
       grid.innerHTML=Array.from({length:9},(_,i)=>`<button class="mini-memory-tile" data-memory="${i}" aria-label="Tile ${i+1}"></button>`).join('');
       const flash=()=>{game.showing=true;game.inputIndex=0;root.querySelector('#mini-memory-status').textContent='Memorize…';let i=0;const step=()=>{if(!game||game.finished)return;grid.querySelectorAll('button').forEach(x=>x.classList.remove('is-lit'));if(i>=game.sequence.length){game.showing=false;root.querySelector('#mini-memory-status').textContent='Your turn';return;}const tile=grid.querySelector('[data-memory="'+game.sequence[i]+'"]');tile.classList.add('is-lit');i++;roundTimer=setTimeout(step, reducedMotion?650:430);};step();};
       const next=()=>{game.sequence.push(random(9));flash();};next();
-      grid.addEventListener('click',e=>{const b=e.target.closest('[data-memory]');if(!b||game.showing)return;activity();const n=Number(b.dataset.memory);if(n===game.sequence[game.inputIndex]){b.classList.add('is-lit');roundTimer=setTimeout(()=>b.classList.remove('is-lit'),180);game.inputIndex++;if(game.inputIndex===game.sequence.length){game.score+=game.sequence.length*12;game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);game.showing=true;hud();roundTimer=setTimeout(next,450);}}else{game.streak=0;game.score=Math.max(0,game.score-5);hud();game.sequence=[];game.showing=true;roundTimer=setTimeout(next,650);}});
+      grid.addEventListener('click',e=>{const b=e.target.closest('[data-memory]');if(!b||game.showing)return;activity();const n=Number(b.dataset.memory);if(n===game.sequence[game.inputIndex]){b.classList.add('is-lit');roundTimer=setTimeout(()=>b.classList.remove('is-lit'),180);game.inputIndex++;if(game.inputIndex===game.sequence.length){game.score+=game.sequence.length*12;game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);game.showing=true;hud();roundTimer=setTimeout(next,450);}}else{game.mistakes++;game.streak=0;game.score=Math.max(0,game.score-5);hud();game.sequence=[];game.showing=true;roundTimer=setTimeout(next,650);}});
     } else if(id==='crystal-breaker') {
       shell(def, '<div class="mini-lane-status" id="mini-lane-status">Catch the falling crystal</div><div class="mini-lanes" id="mini-lanes"></div><div class="mini-lane-controls" id="mini-lane-controls"></div>');
       game.lane=random(5);game.fall=0;game.speed=1;const lanes=root.querySelector('#mini-lanes'),controls=root.querySelector('#mini-lane-controls');
@@ -101,7 +105,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
       controls.innerHTML=Array.from({length:5},(_,i)=>`<button data-lane="${i}">${i+1}</button>`).join('');
       const drop=()=>{if(!game||game.finished)return;game.fall+=game.speed;const crystal=root.querySelector('#mini-falling-crystal');crystal.style.left=(game.lane*20+10)+'%';crystal.style.top=game.fall+'%';if(game.fall>=85){game.score=Math.max(0,game.score-5);game.streak=0;game.fall=0;game.lane=random(5);game.speed=Math.min(3.8,1+game.score/160);hud();}};
       animation=setInterval(drop,70);
-      controls.addEventListener('click',e=>{const b=e.target.closest('[data-lane]');if(!b)return;activity();const lane=Number(b.dataset.lane);if(lane===game.lane&&game.fall>45){game.score+=15+Math.min(25,game.streak*2);game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);game.fall=0;game.lane=random(5);game.speed=Math.min(3.8,1+game.score/160);root.querySelector('#mini-lane-status').textContent='Crystal caught!';}else{game.score=Math.max(0,game.score-3);game.streak=0;root.querySelector('#mini-lane-status').textContent='Missed. Track the falling crystal.';}hud();});
+      controls.addEventListener('click',e=>{const b=e.target.closest('[data-lane]');if(!b)return;activity();const lane=Number(b.dataset.lane);if(lane===game.lane&&game.fall>45){game.score+=15+Math.min(25,game.streak*2);game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);game.fall=0;game.lane=random(5);game.speed=Math.min(3.8,1+game.score/160);root.querySelector('#mini-lane-status').textContent='Crystal caught!';}else{game.mistakes++;game.score=Math.max(0,game.score-3);game.streak=0;root.querySelector('#mini-lane-status').textContent='Missed. Track the falling crystal.';}hud();});
     } else if(id==='circuit-connect') {
       game.engine=createArcadeRun(id,gameStage,gameStage*17+3);
       shell(def,'<div class="mini-instruction">Rotate the middle circuit until the source reaches the target.</div><div class="arcade-circuit" id="arcade-circuit"></div><p class="mini-lane-status" id="arcade-status"></p>');

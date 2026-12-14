@@ -1,7 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { initI18n, setLocalizedText } from '../src/core/i18n.js';
-import { prepareStagedGameEngine } from '../src/core/engine-preparation-bridge.js';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/jetbrains-mono';
@@ -189,7 +188,7 @@ async function downloadResources() {
         setStatus('Verifying file integrity…', 'Checking the downloaded archive checksum.');
         setProgress(-1, downloaded || total, total, speed);
       } else if (phase === 'preparing') {
-        setStatus('Preparing game engine…', 'Extracting and validating verified resources.');
+        setStatus('Installing resources…', 'Finishing resource installation.');
         setProgress(-1, downloaded || total, total, speed);
       } else {
         setProgress(percent, downloaded, total, speed);
@@ -201,36 +200,12 @@ async function downloadResources() {
       version: manifest.version,
       sha256: manifest.sha256
     }), 300000, 'Game resource download and verification');
-    setStatus('Preparing game engine…', 'Loading and parsing JavaScript modules.');
-    setProgress(-1);
-    const preparation = await prepareStagedGameEngine({
-      document, window, Capacitor, stagedPath: staged.path,
-      onProgress: (stage, detail) => {
-        const labels = {
-          'iframe-start': 'Opening staged game document…',
-          'frame-load': 'Staged document loaded. Waiting for JavaScript modules…',
-          'javascript': 'JavaScript modules loaded. Preparing optional GPU shaders…',
-          'shaders': 'Compiling WebGL shaders and warming graphics resources…',
-          'shaders-ready': 'GPU shader preparation completed.',
-          'shaders-skipped': 'GPU shader warm-up skipped.',
-          'frame-inspection-unavailable': 'Could not inspect staged frame runtime.',
-          'frame-runtime-error': 'Staged JavaScript runtime error.',
-          'frame-rejection': 'Staged JavaScript rejected during startup.',
-          'frame-error': 'Staged game document reported a loading error.',
-          'timeout': 'Preparation timed out. Inspect the last reported stage.'
-        };
-        setStatus('Preparing game engine…', labels[stage] || 'Preparing staged game resources…');
-        setProgress(-1);
-        log('PREPARE', stage.toUpperCase() + (detail ? ' · ' + detail : ''));
-      }
-    });
-    if (preparation.shaders === 'unsupported') log('WARN', 'GPU shader warm-up skipped: ' + preparation.reason);
-    setStatus('Activating resources…', 'Switching to the verified and prepared game bundle.');
+    setStatus('Activating resources…', 'Switching to the verified game bundle.');
     setProgress(-1);
     await withTimeout(BundleUpdater.activate({ version: manifest.version }), 10000, 'Game resource activation');
     setStatus('Loading main.html…', 'Opening the installed game interface.');
     setProgress(-1);
-    log('SUCCESS', 'Verified game bundle prepared and activated; loading main HTML');
+    log('SUCCESS', 'Verified game bundle activated; loading main HTML');
     setTimeout(() => location.reload(), 650);
   } catch (error) {
     showFailure(error, 'download');

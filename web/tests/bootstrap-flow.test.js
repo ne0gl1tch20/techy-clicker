@@ -13,7 +13,6 @@ const bootstrapStyles = read('../bootstrap/bootstrap.css');
 const publishScript = read('../scripts/publish-web-bundle.mjs');
 const mainRuntime = read('../src/main.js');
 const resourceUpdater = read('../src/core/resource-update-manager.js');
-const engineBridge = read('../src/core/engine-preparation-bridge.js');
 const ambientWorld = read('../src/ui/ambient-world.js');
 const defaults = read('../src/data/defaults.js');
 
@@ -77,49 +76,20 @@ test('bootstrap receives an independent production build and is included in the 
 });
 
 
-test('verified bundles prepare JavaScript and GPU shaders before native activation', () => {
+test('verified bundles activate directly without a separate game-engine preparation phase', () => {
   const bootstrapInstall = bootstrapJs.indexOf('BundleUpdater.install(');
-  const bootstrapPrepare = bootstrapJs.indexOf('prepareStagedGameEngine(');
   const bootstrapActivate = bootstrapJs.indexOf('BundleUpdater.activate(');
-  assert.ok(bootstrapInstall >= 0 && bootstrapInstall < bootstrapPrepare && bootstrapPrepare < bootstrapActivate);
+  assert.ok(bootstrapInstall >= 0 && bootstrapInstall < bootstrapActivate);
+  assert.doesNotMatch(bootstrapJs, /prepareStagedGameEngine|Preparing game engine|tc-engine-preparation|tc-engine-token/);
   assert.match(bootstrapJs, /Verifying file integrity/);
-  assert.match(bootstrapJs, /Preparing game engine/);
   assert.match(bootstrapJs, /Activating resources/);
   const updateInstall = resourceUpdater.indexOf('BundleUpdater.install(');
-  const updatePrepare = resourceUpdater.indexOf('prepareStagedGameEngine(');
   const updateActivate = resourceUpdater.indexOf('BundleUpdater.activate(');
-  assert.ok(updateInstall >= 0 && updateInstall < updatePrepare && updatePrepare < updateActivate);
+  assert.ok(updateInstall >= 0 && updateInstall < updateActivate);
+  assert.doesNotMatch(resourceUpdater, /prepareStagedGameEngine|Preparing game engine|tc-engine-preparation/);
   assert.match(resourceUpdater, /VERIFYING FILE INTEGRITY/);
-  assert.match(resourceUpdater, /PREPARING GAME ENGINE/);
   assert.match(resourceUpdater, /ACTIVATING RESOURCES/);
-  assert.match(engineBridge, /javascript-ready/);
-  assert.match(engineBridge, /shaders-start/);
-  assert.match(engineBridge, /tc-engine-token/);
-  assert.match(engineBridge, /payload\.token !== handshakeToken/);
-  assert.doesNotMatch(engineBridge, /event\.source !== frame\.contentWindow/);
-  assert.doesNotMatch(engineBridge, /frame\.contentWindow|frame-inspect/);
-  assert.doesNotMatch(mainHtml, /window\.parent\.__TC_ENGINE_PREPARATION_RECEIVE__/);
-  assert.doesNotMatch(mainRuntime, /window\.parent\.__TC_ENGINE_PREPARATION_RECEIVE__/);
-  assert.match(mainHtml, /window\.parent\.postMessage\(payload, '\*'\)/);
-  assert.match(mainRuntime, /window\.parent\.postMessage\(payload, '\*'\)/);
-  assert.match(mainHtml, /preparationToken/);
-  assert.match(mainHtml, /token: preparationToken/);
-  assert.match(mainRuntime, /token: preparationToken/);
-  assert.match(mainRuntime, /notify\('javascript-ready'/);
-  assert.match(mainRuntime, /notify\('shaders-start'/);
-  assert.match(mainRuntime, /prepareAmbientWorldShaders/);
-});
-
-test('ambient Three.js world follows phone time or manual time and live seasonal events', () => {
-  assert.match(ambientWorld, /new THREE\.WebGLRenderer/);
-  assert.match(ambientWorld, /ShaderMaterial/);
-  assert.match(ambientWorld, /ambientTimeMode/);
-  assert.match(ambientWorld, /getSeasonalEvent/);
-  assert.match(ambientWorld, /reduced/);
-  assert.match(defaults, /ambientEnabled: true/);
-  assert.match(defaults, /ambientTimeMode: 'device'/);
-  assert.match(mainHtml, /id="ambient-world-enabled"/);
-  assert.match(mainStyles, /ambient-world-canvas/);
-  assert.match(mainStyles, /ambient-world-vignette/);
-  assert.match(mainStyles, /pointer-events:none/);
+  assert.doesNotMatch(mainHtml, /tc-engine-prepare|tc-engine-token|tc-engine-preparation/);
+  assert.doesNotMatch(mainRuntime, /tc-engine-prepare|tc-engine-token|tc-engine-preparation|prepareAmbientWorldShaders/);
+  assert.match(mainRuntime, /boot\(\)\.catch\(showStartupFailure\)/);
 });

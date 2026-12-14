@@ -1,4 +1,3 @@
-import { prepareStagedGameEngine } from './engine-preparation-bridge.js';
 // Native resource updates, Android app release checks and startup-cover state.
 // The manager receives platform and UI dependencies explicitly so main.js only coordinates it.
 export function createResourceUpdateManager({
@@ -100,8 +99,8 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
         : detail.phase === 'downloading'
         ? pct + ' · ' + mb(downloaded) + (total > 0 ? ' / ' + mb(total) : ' downloaded') + ' · ' + (speed / 1048576).toFixed(2) + ' MB/s'
         : detail.phase === 'verifying' ? 'Verifying file integrity…'
-        : detail.phase === 'preparing' ? 'Preparing game engine…'
-        : detail.phase === 'activating' ? 'Activating resources…' : 'Preparing game engine…';
+        : detail.phase === 'preparing' ? 'Installing resources…'
+        : detail.phase === 'activating' ? 'Activating resources…' : 'Installing resources…';
       updateResourceProgress(detail.phase, ['verifying', 'preparing', 'activating'].includes(detail.phase) ? -1 : percent, line);
       progress(line);
     });
@@ -117,24 +116,7 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
           'The update download or verification did not finish within 5 minutes. Your current game remains active.'
         )), 300000);
       });
-      const staged = await Promise.race([installRequest, timeoutRequest]);
-      updateResourceProgress('preparing', -1, 'Preparing game engine · loading JavaScript modules…');
-      progress('Preparing game engine · loading JavaScript modules…');
-      const preparation = await prepareStagedGameEngine({
-        document, window, Capacitor, stagedPath: staged.path,
-        onProgress: (stage, detail) => {
-          const line = stage === 'javascript'
-            ? 'Preparing game engine · JavaScript modules loaded · compiling GPU shaders…'
-            : 'Preparing game engine · compiling WebGL shaders and warming graphics resources…';
-          updateResourceProgress('preparing', -1, line);
-          progress(line + (detail ? ' ' + detail : ''));
-        }
-      });
-      if (preparation.shaders === 'unsupported') {
-        const line = 'GPU shader warm-up skipped · ' + preparation.reason;
-        updateResourceProgress('preparing', -1, line);
-        progress(line);
-      }
+      await Promise.race([installRequest, timeoutRequest]);
       updateResourceProgress('activating', -1, 'Activating resources…');
       progress('Activating resources…');
       await withStartupTimeout(BundleUpdater.activate({ version: manifest.version }), 10000, 'Game resource activation timed out.');
@@ -223,7 +205,7 @@ function updateResourceProgress(phase, percent, detail) {
     connecting: 'CONNECTING',
     downloading: 'DOWNLOADING',
     verifying: 'VERIFYING FILE INTEGRITY',
-    preparing: 'PREPARING GAME ENGINE',
+    preparing: 'INSTALLING RESOURCES',
     activating: 'ACTIVATING RESOURCES',
     loading: 'LOADING MAIN.HTML',
     installed: 'COMPLETE',

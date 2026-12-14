@@ -117,17 +117,6 @@
         let timer = 0;
         let stage = 'Loading game modules';
         let errorStack = '';
-        const preparationToken = new URLSearchParams(location.search).get('tc-engine-token') || '';
-        if (new URLSearchParams(location.search).get('tc-engine-prepare') === '1') {
-          try {
-            window.parent.postMessage({
-              type: 'tc-engine-preparation',
-              token: preparationToken,
-              stage: 'document-ready',
-              detail: 'Staged HTML inline startup guard executed before game modules.'
-            }, '*');
-          } catch {}
-        }
         const fail = (reason, stack = '') => {
           if (stack) errorStack = String(stack);
           ready = true;
@@ -163,8 +152,6 @@
           }
           const detail = document.getElementById('launcher-startup-recovery-detail');
           if (detail) detail.textContent = 'Stage: ' + stage + ' | ' + message;
-          const payload = { type: 'tc-engine-preparation', token: preparationToken, stage: 'failed', detail: 'Startup guard · ' + stage + ': ' + message + (errorStack ? ' | ' + errorStack : '') };
-          try { window.parent.postMessage(payload, '*'); } catch {} 
           console.error('[Techy Clicker startup guard]', stage, reason);
         };
         const arm = () => {

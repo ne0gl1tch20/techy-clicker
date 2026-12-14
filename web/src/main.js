@@ -21,7 +21,7 @@ import { renderPersonPortrait } from './ui/team-portraits.js';
 import { createTeamRenderer } from './ui/team-renderer.js';
 import { createAttentionIndicators } from './ui/attention-indicators.js';
 import { createWishCinematic } from './ui/wish-cinematic.js';
-import { createAmbientWorld, prepareAmbientWorldShaders } from './ui/ambient-world.js';
+import { createAmbientWorld } from './ui/ambient-world.js';
 import { createWorldRenderer } from './ui/world-renderer.js';
 import { WORLDS, normalizeWorldState, setActiveWorld, getWorldProductionMultiplier } from './core/worlds.js';
 import { createSeasonalExperience } from './ui/seasonal-experience.js';
@@ -396,24 +396,4 @@ async function boot() {
     firstLaunchConfirmed
   });
 }
-const preparationParams = new URLSearchParams(window.location.search);
-if (preparationParams.get('tc-engine-prepare') === '1') {
-  const preparationToken = preparationParams.get('tc-engine-token') || '';
-  const notify = (stage, detail = '') => {
-    const payload = { type: 'tc-engine-preparation', token: preparationToken, stage, detail };
-    try { window.parent.postMessage(payload, '*'); } catch {}
-  };
-  window.addEventListener('error', event => {
-    notify('failed', event?.error?.message || event?.message || 'Unknown JavaScript runtime error during preparation.');
-  });
-  window.addEventListener('unhandledrejection', event => {
-    notify('failed', event?.reason?.message || String(event?.reason || 'Unhandled promise rejection during preparation.'));
-  });
-  window.__TC_STARTUP_GUARD__?.mark('Preparing game engine modules');
-  window.__TC_STARTUP_GUARD__?.ready();
-  notify('javascript-ready', 'JavaScript module graph loaded and parsed.');
-  notify('shaders-start', 'Compiling WebGL shaders and warming graphics resources.');
-  prepareAmbientWorldShaders({ document, window })
-    .then(result => notify(result.supported ? 'shaders-ready' : 'shaders-skipped', result.reason || 'GPU preparation complete.'))
-    .catch(error => notify('failed', error?.message || String(error)));
-} else boot().catch(showStartupFailure);
+boot().catch(showStartupFailure);

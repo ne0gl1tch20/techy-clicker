@@ -10,8 +10,8 @@ export function createUISoundscape() {
     return Math.max(0, Math.min(1, volume));
   }
 
-  // Softer sine-based UI sounds. Longer note spacing and gentle envelopes avoid
-  // the sharp, rapid-fire arcade bleeps of the previous square-wave sound bank.
+  // High-output sine-based UI sounds. Keep the envelopes smooth while giving effects
+  // enough headroom to remain audible over ordinary background noise.
   function playUISound(kind = 'ui') {
     const volume = getUISfxVolume();
     if (volume <= 0) return;
@@ -44,7 +44,7 @@ export function createUISoundscape() {
         oscillator.frequency.setValueAtTime(frequency, start);
         oscillator.frequency.exponentialRampToValueAtTime(Math.max(70, frequency * 1.015), end);
         envelope.gain.setValueAtTime(0.0001, start);
-        envelope.gain.linearRampToValueAtTime(preset.level * volume * 2.2, start + Math.min(0.04, spacing * 0.28));
+        envelope.gain.linearRampToValueAtTime(preset.level * volume * 10, start + Math.min(0.04, spacing * 0.28));
         envelope.gain.exponentialRampToValueAtTime(0.0001, end);
         oscillator.connect(envelope);
         envelope.connect(tapSfxContext.destination);
@@ -71,8 +71,7 @@ export function createUISoundscape() {
     else playUISound(sound.kind);
   }
 
-  // Wish cues keep their musical shape but use sine tones, softer gain and
-  // slower sequencing so the reveal is atmospheric rather than piercing.
+  // Wish cues retain their musical shape with substantially stronger output.
   function playWishSound(phase, rarity = 3) {
     const volume = getUISfxVolume();
     if (volume <= 0) return;
@@ -91,7 +90,7 @@ export function createUISoundscape() {
         oscillator.frequency.setValueAtTime(Math.max(30, frequency), start);
         if (endFrequency !== frequency) oscillator.frequency.exponentialRampToValueAtTime(Math.max(30, endFrequency), end);
         envelope.gain.setValueAtTime(0.0001, start);
-        envelope.gain.linearRampToValueAtTime(level * volume * 1.8, start + Math.min(0.06, duration * 0.2));
+        envelope.gain.linearRampToValueAtTime(level * volume * 8.5, start + Math.min(0.06, duration * 0.2));
         envelope.gain.exponentialRampToValueAtTime(0.0001, end);
         oscillator.connect(envelope);
         envelope.connect(ctx.destination);

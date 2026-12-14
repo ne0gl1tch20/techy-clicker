@@ -846,5 +846,15 @@
   "Sync with phone": "スマートフォンと同期",
   "Manual time": "手動設定",
   "Used when the time source is set to Manual time.": "時刻の取得元に手動設定を選んだ場合に使用します。",
-  "Ambient world time source": "アンビエントワールドの時刻設定"
+  "Ambient world time source": "アンビエントワールドの時刻設定",
+  "How this works": "仕組み",
+  "Guide: Tap Upgrade": "Tech Pointsを使うと、手動タップの威力が上がります。アップグレードはすぐに反映されます。",
+  "Guide: Prestige": "プレステージを行うと、このランの通常生産がリセットされ、恒久的なCoresを獲得できます。確定前に報酬と恒久アップグレードを確認してください。",
+  "Guide: Production Breakdown": "ジェネレーター、チームボーナス、発動中の効果が毎秒のTech Pointsにどう貢献しているかを確認できます。数値は編成に応じて変化します。",
+  "Guide: Character Wishes": "Gemsを使ってキャラクターを願いましょう。使用前に確率と天井カウンターを確認してください。重複キャラクターは欠片になり、選択中のキャラクターはボーナスを付与します。",
+  "Guide: Save Rank": "Save Rankは、このセーブデータの長期的な進行度を記録します。ゲームプレイや実績でEXPを獲得し、余ったEXPは次のランクに引き継がれます。",
+  "Guide: Seasonal Event": "このカードには現在開催中のシーズンテーマと効果が表示されます。テーマボーナスはイベント開催中のみ有効です。",
+  "Guide: Beta Testing Event": "テスト目標を達成してGem報酬を獲得しましょう。報酬はそれぞれ手動で受け取ります。進行状況はこの端末に保存されます。",
+  "Guide: Ambient World": "3Dシーンは2Dインターフェースの背後に表示されます。動きやリソース使用を減らすにはオフにしてください。照明は端末時刻または固定時刻に合わせられます。",
+  "Guide: Interface Language": "インターフェースの言語を選択します。Defaultは対応していれば端末の言語を使用します。変更はすぐに反映され、保存されます。"
 }

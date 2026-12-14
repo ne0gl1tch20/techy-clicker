@@ -846,5 +846,15 @@
   "Sync with phone": "Sincronizar com o celular",
   "Manual time": "Horário manual",
   "Used when the time source is set to Manual time.": "Usado quando a fonte de horário está definida como Horário manual.",
-  "Ambient world time source": "Fonte de horário do mundo ambiente"
+  "Ambient world time source": "Fonte de horário do mundo ambiente",
+  "How this works": "Como funciona",
+  "Guide: Tap Upgrade": "Use Tech Points para aumentar a força de cada toque manual. A melhoria entra em vigor imediatamente.",
+  "Guide: Prestige": "O Prestígio reinicia a produção normal desta partida em troca de Cores permanentes. Confira a recompensa e as melhorias permanentes antes de confirmar.",
+  "Guide: Production Breakdown": "Veja como geradores, bônus da equipe e efeitos ativos contribuem para seus Tech Points por segundo. Os valores mudam conforme sua configuração.",
+  "Guide: Character Wishes": "Use Gems para fazer desejos de personagens. Confira as taxas e os contadores de garantia primeiro; duplicatas viram fragmentos e seu personagem ativo concede um bônus.",
+  "Guide: Save Rank": "Save Rank acompanha o progresso de longo prazo deste salvamento. Ganhe EXP jogando e concluindo conquistas; o excedente passa para o próximo nível.",
+  "Guide: Seasonal Event": "Este cartão mostra o tema sazonal ativo e seus efeitos. Os bônus do tema só funcionam enquanto o evento está ativo.",
+  "Guide: Beta Testing Event": "Conclua marcos de teste para liberar recompensas em Gems. Resgate cada recompensa manualmente; o progresso fica salvo neste dispositivo.",
+  "Guide: Ambient World": "A cena 3D fica atrás da interface 2D. Desative-a para reduzir movimento ou uso de recursos; a iluminação pode seguir o horário do dispositivo ou um horário fixo.",
+  "Guide: Interface Language": "Escolha o idioma da interface. O padrão segue o idioma do dispositivo quando houver suporte; as alterações são aplicadas na hora e salvas."
 }

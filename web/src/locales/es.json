@@ -846,5 +846,15 @@
   "Sync with phone": "Sincronizar con el teléfono",
   "Manual time": "Hora manual",
   "Used when the time source is set to Manual time.": "Se usa cuando la fuente de hora está configurada como Hora manual.",
-  "Ambient world time source": "Fuente de hora del mundo ambiental"
+  "Ambient world time source": "Fuente de hora del mundo ambiental",
+  "How this works": "Cómo funciona",
+  "Guide: Tap Upgrade": "Usa Tech Points para aumentar la fuerza de cada toque manual. La mejora se aplica al instante.",
+  "Guide: Prestige": "El prestigio reinicia la producción normal de esta partida a cambio de Cores permanentes. Revisa la recompensa y las mejoras permanentes antes de confirmar.",
+  "Guide: Production Breakdown": "Consulta cómo contribuyen los generadores, las bonificaciones del equipo y los efectos activos a tus Tech Points por segundo. Los valores cambian con tu configuración.",
+  "Guide: Character Wishes": "Gasta Gems en deseos de personajes. Consulta primero las probabilidades y los contadores de garantía; los duplicados se convierten en fragmentos y tu personaje activo aporta una ventaja.",
+  "Guide: Save Rank": "Save Rank registra el progreso a largo plazo de esta partida. Gana EXP jugando y completando logros; la EXP sobrante pasa al siguiente rango.",
+  "Guide: Seasonal Event": "Esta tarjeta muestra el tema de temporada activo y sus efectos. Las bonificaciones del tema solo funcionan mientras el evento está activo.",
+  "Guide: Beta Testing Event": "Completa hitos de prueba para desbloquear recompensas de Gems. Reclama cada recompensa manualmente; el progreso se guarda en este dispositivo.",
+  "Guide: Ambient World": "La escena 3D está detrás de la interfaz 2D. Desactívala para reducir el movimiento o el uso de recursos; la iluminación puede seguir la hora del dispositivo o una hora fija.",
+  "Guide: Interface Language": "Elige el idioma de la interfaz. La opción predeterminada sigue el idioma del dispositivo si está disponible; los cambios se aplican al instante y se guardan."
 }

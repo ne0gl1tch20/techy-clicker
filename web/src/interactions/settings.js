@@ -62,7 +62,7 @@ function setupContextualHelp(document, t) {
   dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-hidden', 'true');
   dialog.setAttribute('aria-labelledby', 'context-help-title');
-  dialog.innerHTML = '<div class="context-help-sheet" role="document"><div class="context-help-heading"><h2 id="context-help-title">How this works</h2><button type="button" class="context-help-close" aria-label="Close help">×</button></div><div class="context-help-content" tabindex="0"></div></div>';
+  dialog.innerHTML = '<div class="context-help-sheet" role="document"><div class="context-help-heading"><h2 id="context-help-title">' + t('How this works') + '</h2><button type="button" class="context-help-close" aria-label="Close help">×</button></div><div class="context-help-content" tabindex="0"></div></div>';
   document.body.append(dialog);
   const closeButton = dialog.querySelector('.context-help-close');
   const content = dialog.querySelector('.context-help-content');
@@ -91,9 +91,11 @@ function setupContextualHelp(document, t) {
     if (event.key === 'Escape' && !dialog.classList.contains('hidden')) close();
   });
   // Guides are deliberately opt-in: only major, handpicked cards receive a help control.
-  const selectors = '[data-help-guide="true"],#tap-upgrade,#prestige-card,#production-breakdown,.wish-banner,.save-rank-card,.seasonal-event-card,.beta-event-card,.event-empty-card,.ambient-world-settings,.language-settings-group';
+  const guideTargets = [['#tap-upgrade','Guide: Tap Upgrade'],['#prestige-card','Guide: Prestige'],['#production-breakdown','Guide: Production Breakdown'],['.wish-banner','Guide: Character Wishes'],['.save-rank-card','Guide: Save Rank'],['.seasonal-event-card','Guide: Seasonal Event'],['.beta-event-card','Guide: Beta Testing Event'],['.ambient-world-settings','Guide: Ambient World'],['.language-settings-group','Guide: Interface Language']];
+  const selectors = guideTargets.map(([selector]) => selector).join(',');
   const attach = root => {
-    if (root.matches?.(selectors) && !root.querySelector(':scope > .card-help-button')) {
+    const guide = guideTargets.find(([selector]) => root.matches?.(selector));
+    if (guide && !root.querySelector(':scope > .card-help-button')) {
       root.classList.add('card-help-host');
       const button = document.createElement('button');
       button.type = 'button';
@@ -107,8 +109,7 @@ function setupContextualHelp(document, t) {
         const title = root.querySelector('h1,h2,h3,strong,b')?.textContent?.trim() || 'About this section';
         const summary = [...root.querySelectorAll(':scope > p,:scope > small,:scope > .setting-row small,:scope > .about-description')]
           .map(node => node.textContent.trim()).filter(Boolean).slice(0, 3).join('\n\n');
-        const markdown = root.dataset.helpMarkdown || '## ' + title + '\n\n' + (summary || 'This section groups related information and actions.') + '\n\nUse the visible controls to review or change the options shown here.';
-        content.innerHTML = parseMarkdown(markdown);
+        content.innerHTML = parseMarkdown(t(guide[1]));
         content.scrollTop = 0;
         dialog.querySelector('#context-help-title').textContent = title;
         previousFocus = button;

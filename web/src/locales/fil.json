@@ -846,5 +846,15 @@
   "Sync with phone": "I-sync sa phone",
   "Manual time": "Manu-manong oras",
   "Used when the time source is set to Manual time.": "Ginagamit kapag Manu-manong oras ang napiling pinagmumulan ng oras.",
-  "Ambient world time source": "Pinagmumulan ng oras ng ambient na mundo"
+  "Ambient world time source": "Pinagmumulan ng oras ng ambient na mundo",
+  "How this works": "Paano ito gumagana",
+  "Guide: Tap Upgrade": "Gumamit ng Tech Points para palakasin ang bawat manual tap. Agad na magkakabisa ang upgrade.",
+  "Guide: Prestige": "Nire-reset ng Prestige ang karaniwang production ng run na ito kapalit ng permanenteng Cores. Suriin muna ang reward at permanenteng upgrades bago kumpirmahin.",
+  "Guide: Production Breakdown": "Tingnan kung paano nakakadagdag sa Tech Points kada segundo ang generators, team bonuses at mga aktibong effect. Nagbabago ang mga value kasabay ng setup mo.",
+  "Guide: Character Wishes": "Gumamit ng Gems para mag-wish ng mga character. Suriin muna ang rates at pity counters; nagiging fragments ang duplicates at nagbibigay ng perk ang active character mo.",
+  "Guide: Save Rank": "Sinusubaybayan ng Save Rank ang pangmatagalang progreso ng save na ito. Kumita ng EXP sa gameplay at achievements; madadala ang sobrang EXP sa susunod na rank.",
+  "Guide: Seasonal Event": "Ipinapakita ng card na ito ang kasalukuyang seasonal theme at mga effect nito. Gumagana lang ang theme bonuses habang aktibo ang event.",
+  "Guide: Beta Testing Event": "Kumpletuhin ang testing milestones para mag-unlock ng Gem rewards. Ikaw mismo ang mag-claim sa bawat reward; naka-save sa device na ito ang progreso.",
+  "Guide: Ambient World": "Nasa likod ng 2D interface ang 3D scene. I-off ito para bawasan ang galaw o paggamit ng resources; maaaring sumunod ang ilaw sa oras ng device o sa itinakdang oras.",
+  "Guide: Interface Language": "Piliin ang wika ng interface. Susunod ang Default sa wika ng device kung suportado; agad na ia-apply at ise-save ang pagbabago."
 }

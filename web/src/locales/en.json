@@ -846,5 +846,15 @@
   "Sync with phone": "Sync with phone",
   "Manual time": "Manual time",
   "Used when the time source is set to Manual time.": "Used when the time source is set to Manual time.",
-  "Ambient world time source": "Ambient world time source"
+  "Ambient world time source": "Ambient world time source",
+  "How this works": "How this works",
+  "Guide: Tap Upgrade": "Spend Tech Points to raise the power of every manual tap. The upgrade takes effect immediately.",
+  "Guide: Prestige": "Prestige resets this run's regular production for permanent Cores. Check the reward and permanent upgrades before confirming.",
+  "Guide: Production Breakdown": "See how generators, team bonuses and active effects contribute to your Tech Points per second. Values update as your setup changes.",
+  "Guide: Character Wishes": "Spend Gems on character wishes. Check the rates and pity counters first; duplicates become fragments and your active character adds a perk.",
+  "Guide: Save Rank": "Save Rank tracks long-term progress for this save. Earn EXP through gameplay and achievements; overflow carries into the next rank.",
+  "Guide: Seasonal Event": "This card shows the active seasonal theme and its effects. Theme bonuses apply only while the event is active.",
+  "Guide: Beta Testing Event": "Complete testing milestones to unlock Gem rewards. Claim each reward manually; progress is saved on this device.",
+  "Guide: Ambient World": "The 3D scene sits behind the 2D interface. Turn it off to reduce motion or resource use; lighting can follow device time or a fixed time.",
+  "Guide: Interface Language": "Choose the interface language. Default follows your device when supported; changes apply immediately and are saved."
 }

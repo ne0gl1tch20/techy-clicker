@@ -846,5 +846,15 @@
   "Sync with phone": "Mit dem Telefon synchronisieren",
   "Manual time": "Manuelle Zeit",
   "Used when the time source is set to Manual time.": "Wird verwendet, wenn Manuelle Zeit als Zeitquelle gewählt ist.",
-  "Ambient world time source": "Zeitquelle der Hintergrundwelt"
+  "Ambient world time source": "Zeitquelle der Hintergrundwelt",
+  "How this works": "So funktioniert es",
+  "Guide: Tap Upgrade": "Gib Tech Points aus, um jeden manuellen Tipp stärker zu machen. Das Upgrade wirkt sofort.",
+  "Guide: Prestige": "Prestige setzt die normale Produktion dieses Durchlaufs zurück und gewährt permanente Cores. Prüfe die Belohnung und permanenten Upgrades, bevor du bestätigst.",
+  "Guide: Production Breakdown": "Sieh nach, wie Generatoren, Team-Boni und aktive Effekte zu deinen Tech Points pro Sekunde beitragen. Die Werte ändern sich mit deinem Setup.",
+  "Guide: Character Wishes": "Gib Gems für Charakter-Wünsche aus. Prüfe zuerst Raten und Mitleidszähler; Duplikate werden zu Fragmenten und dein aktiver Charakter bringt einen Bonus.",
+  "Guide: Save Rank": "Save Rank verfolgt den langfristigen Fortschritt dieses Spielstands. Verdiene EXP durch Spielen und Erfolge; überschüssige EXP zählt für den nächsten Rang.",
+  "Guide: Seasonal Event": "Diese Karte zeigt das aktive saisonale Thema und seine Effekte. Themenboni gelten nur während des aktiven Events.",
+  "Guide: Beta Testing Event": "Schließe Test-Meilensteine ab, um Gem-Belohnungen freizuschalten. Fordere jede Belohnung selbst an; dein Fortschritt wird auf diesem Gerät gespeichert.",
+  "Guide: Ambient World": "Die 3D-Szene liegt hinter der 2D-Oberfläche. Schalte sie aus, um Bewegung oder Ressourcenverbrauch zu verringern; die Beleuchtung kann der Gerätezeit oder einer festen Uhrzeit folgen.",
+  "Guide: Interface Language": "Wähle die Sprache der Oberfläche. Standard verwendet eine unterstützte Gerätesprache; Änderungen gelten sofort und werden gespeichert."
 }

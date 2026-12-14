@@ -846,5 +846,15 @@
   "Sync with phone": "Synchroniser avec le téléphone",
   "Manual time": "Heure manuelle",
   "Used when the time source is set to Manual time.": "Utilisé lorsque l’heure manuelle est sélectionnée comme source.",
-  "Ambient world time source": "Source horaire du monde d’ambiance"
+  "Ambient world time source": "Source horaire du monde d’ambiance",
+  "How this works": "Comment ça marche",
+  "Guide: Tap Upgrade": "Utilisez des Tech Points pour augmenter la puissance de chaque clic manuel. L'amélioration prend effet immédiatement.",
+  "Guide: Prestige": "Le Prestige réinitialise la production normale de cette partie en échange de Cores permanents. Vérifiez la récompense et les améliorations permanentes avant de confirmer.",
+  "Guide: Production Breakdown": "Découvrez comment les générateurs, les bonus d'équipe et les effets actifs contribuent à vos Tech Points par seconde. Les valeurs évoluent avec votre configuration.",
+  "Guide: Character Wishes": "Dépensez des Gems pour tenter d'obtenir des personnages. Consultez d'abord les taux et les compteurs de garantie ; les doublons deviennent des fragments et votre personnage actif apporte un bonus.",
+  "Guide: Save Rank": "Save Rank suit la progression à long terme de cette sauvegarde. Gagnez de l'EXP en jouant et en obtenant des succès ; le surplus est reporté au rang suivant.",
+  "Guide: Seasonal Event": "Cette carte présente le thème saisonnier actif et ses effets. Les bonus du thème ne s'appliquent que pendant l'événement.",
+  "Guide: Beta Testing Event": "Terminez les objectifs de test pour débloquer des récompenses en Gems. Réclamez chaque récompense manuellement ; la progression est enregistrée sur cet appareil.",
+  "Guide: Ambient World": "La scène 3D se trouve derrière l'interface 2D. Désactivez-la pour réduire les mouvements ou l'utilisation des ressources ; l'éclairage peut suivre l'heure de l'appareil ou une heure fixe.",
+  "Guide: Interface Language": "Choisissez la langue de l'interface. Par défaut, la langue de l'appareil est utilisée si elle est prise en charge ; les changements sont immédiats et enregistrés."
 }

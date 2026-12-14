@@ -122,7 +122,7 @@ export function bindGameplayInteractions({
       if(result.ok){
         const mail=addNotification(getState(),{
           id:'beta-reward-'+taskId,
-          dedupeKey:'beta-reward:'+taskId,
+          dedupeKey:'beta-reward-mail:'+taskId,
           type:'reward',
           title:t('Beta reward claimed: +')+format(result.reward)+' Gems',
           body:t('Track milestones and claim Gems + Save Rank EXP'),

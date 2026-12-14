@@ -396,8 +396,10 @@ async function boot() {
     firstLaunchConfirmed
   });
 }
-if (new URLSearchParams(window.location.search).get('tc-engine-prepare') === '1') {
-  const notify = (stage, detail = '') => { try { window.parent.postMessage({ type: 'tc-engine-preparation', stage, detail }, '*'); } catch {} };
+const preparationParams = new URLSearchParams(window.location.search);
+if (preparationParams.get('tc-engine-prepare') === '1') {
+  const preparationToken = preparationParams.get('tc-engine-token') || '';
+  const notify = (stage, detail = '') => { try { window.parent.postMessage({ type: 'tc-engine-preparation', token: preparationToken, stage, detail }, '*'); } catch {} };
   window.addEventListener('error', event => {
     notify('failed', event?.error?.message || event?.message || 'Unknown JavaScript runtime error during preparation.');
   });

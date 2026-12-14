@@ -132,7 +132,7 @@ export function claimBetaReward(state, taskId) {
   if (meta.claimed.includes(taskId)) return { ok: false, message: 'This reward has already been claimed.' };
   meta.claimed.push(taskId);
   writeMeta(meta);
-  return { ok: true, reward: task.reward, taskTitle: task.title, message: 'Beta reward claimed: +' + task.reward + ' Gems. A letter is waiting in your mailbox.' };
+  return { ok: true, reward: task.reward, taskTitle: task.title, message: 'Beta reward claimed: +' + task.reward + ' Gems.' };
 }
 
 export function resetBetaProgress() {

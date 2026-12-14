@@ -117,3 +117,15 @@ test('opening Events marks the exact displayed content read and claimed rewards 
   assert.equal(claimBetaReward(state, 'beta-taps').ok, true);
   assert.equal(hasUnreadEventContent(state, getVisibleEventContent(state, new Date(2026, 11, 13))), false);
 });
+
+
+test('Events guides the player to the first unclaimed event reward', () => {
+  const renderer = readFileSync(new URL('../src/ui/event-renderer.js', import.meta.url), 'utf8');
+  const navigation = readFileSync(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../src/styles/04-seasonal.css', import.meta.url), 'utf8');
+  assert.match(renderer, /event-reward-ready/);
+  assert.match(renderer, /event-attention-cue/);
+  assert.match(renderer, /event-guided-target/);
+  assert.match(navigation, /next === 'events'[\s\S]*?beta-task\.event-guided-target[\s\S]*?scrollIntoView/);
+  assert.match(styles, /\.beta-task\.event-guided-target/);
+});

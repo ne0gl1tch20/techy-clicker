@@ -1347,3 +1347,32 @@ body[data-season=winter] .stage-wrap[data-season=winter]:after { border-color: r
 @media (prefers-reduced-motion: reduce) {
   body[data-season=winter] .seasonal-particle { animation: none; opacity: .16; }
 }
+
+
+/* Seasonal surface ornaments are authored as standalone SVG assets. */
+.seasonal-surface-art {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  width: 76px;
+  height: 54px;
+  object-fit: contain;
+  object-position: top right;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  opacity: .82;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.18));
+}
+.seasonal-surface-art--halloween { opacity: .78; }
+.seasonal-surface-art--summer { opacity: .76; }
+.seasonal-surface-art--spring { opacity: .8; }
+.seasonal-surface-art--autumn { opacity: .82; }
+body[data-season=halloween] .seasonal-surface-art { filter: drop-shadow(0 2px 5px rgba(238,133,65,.18)); }
+body[data-season=summer] .seasonal-surface-art { filter: drop-shadow(0 2px 5px rgba(100,190,220,.18)); }
+body[data-season=spring] .seasonal-surface-art { filter: drop-shadow(0 2px 5px rgba(135,202,139,.18)); }
+body[data-season=autumn] .seasonal-surface-art { filter: drop-shadow(0 2px 5px rgba(221,145,76,.2)); }
+@media(max-width:380px) {
+  .seasonal-surface-art { width: 64px; height: 46px; }
+}

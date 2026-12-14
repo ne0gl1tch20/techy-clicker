@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 76" fill="none">
+  <path d="M115 5c-20 10-28 27-30 53" stroke="#83b987" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M99 21c-12-10-20-8-23 1 9 7 16 7 23-1Zm-9 18c11-9 19-7 21 2-9 6-16 6-21-2Z" fill="#91c99a"/>
+  <g transform="translate(73 15)">
+    <ellipse cx="0" cy="-8" rx="5" ry="8" fill="#f2b5c9"/><ellipse cx="8" cy="0" rx="5" ry="8" transform="rotate(90 8 0)" fill="#f7c5d4"/><ellipse cx="0" cy="8" rx="5" ry="8" fill="#eda9c1"/><ellipse cx="-8" cy="0" rx="5" ry="8" transform="rotate(90 -8 0)" fill="#f7c5d4"/><circle r="4" fill="#f2d477"/>
+  </g>
+  <g transform="translate(34 49) scale(.72)">
+    <ellipse cx="0" cy="-8" rx="5" ry="8" fill="#f4c2d4"/><ellipse cx="8" cy="0" rx="5" ry="8" transform="rotate(90 8 0)" fill="#f8d5df"/><ellipse cx="0" cy="8" rx="5" ry="8" fill="#efb3c9"/><ellipse cx="-8" cy="0" rx="5" ry="8" transform="rotate(90 -8 0)" fill="#f8d5df"/><circle r="4" fill="#f3d477"/>
+  </g>
+  <path d="M7 18c10 1 16 7 18 16-11 0-17-6-18-16Zm11 34c7-8 15-9 22-3-6 9-14 10-22 3Z" fill="#9bcf9b"/>
+  <circle cx="54" cy="13" r="2" fill="#f4d88b"/><circle cx="12" cy="42" r="2" fill="#f4d88b"/>
+</svg>

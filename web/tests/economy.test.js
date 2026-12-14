@@ -159,6 +159,30 @@ test('Save Rank normalization preserves bounded action progress and safe ledgers
   });
 });
 
+test('progression normalization rejects non-finite and unsafe numeric save values', () => {
+  const rank = normalizeSaveRank({
+    rank: Infinity, exp: Infinity, lifetimeExp: Number.MAX_VALUE,
+    tapProgress: NaN, activeSeconds: Infinity, lifetimeActiveSeconds: Infinity,
+    dailyAwards: { day: '2026-12-14', totals: { tap: Infinity, activeTime: Number.MAX_VALUE } }
+  });
+  assert.equal(rank.rank, 1);
+  assert.equal(rank.exp, 0);
+  assert.equal(rank.lifetimeExp, 0);
+  assert.equal(rank.tapProgress, 0);
+  assert.equal(rank.activeSeconds, 0);
+  assert.equal(rank.lifetimeActiveSeconds, 0);
+  assert.deepEqual(rank.dailyAwards.totals, { tap: 0, activeTime: 0 });
+
+  const slot = normalizeSaveSlotProgression({
+    level: Infinity, exp: Infinity, lifetimeExp: Number.MAX_VALUE,
+    dailyAwards: { totals: { tap: Infinity } }
+  });
+  assert.equal(slot.level, 1);
+  assert.equal(slot.exp, 0);
+  assert.equal(slot.lifetimeExp, 0);
+  assert.deepEqual(slot.dailyAwards.totals, { tap: 0 });
+});
+
 test('Prestige Save Rank reward scales with completed prestiges', () => {
   const state = fresh();
   assert.equal(getPrestigeSaveRankExp(state), 50);

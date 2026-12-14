@@ -10,8 +10,10 @@ test('account IDs expose compact copy actions in first launch and profile', asyn
   const profile = await read('../src/interactions/profile.js');
   assert.match(html, /id="launcher-account-id-copy"/);
   assert.match(html, /id="profile-account-id-copy"/);
-  assert.match(launcher, /navigator\.clipboard\?\.writeText\(id\)/);
-  assert.match(profile, /navigator\.clipboard\?\.writeText\(profile\.accountId/);
+  assert.ok(launcher.includes('navigator.clipboard?.writeText'));
+  assert.ok(launcher.includes('navigator.clipboard.writeText(id)'));
+  assert.ok(profile.includes('navigator.clipboard?.writeText'));
+  assert.ok(profile.includes('navigator.clipboard.writeText(profile.accountId'));
 });
 
 test('settings use vertical tabs and contextual Markdown help', async () => {

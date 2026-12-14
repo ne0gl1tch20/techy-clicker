@@ -838,13 +838,13 @@
   "Delete all resources": "Delete all resources",
   "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.": "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.",
   "DELETE ALL": "DELETE ALL",
-  "AMBIENT WORLD": "AMBIENT WORLD",
-  "3D background scene": "3D background scene",
-  "Animated sky and seasonal atmosphere behind the game interface.": "Animated sky and seasonal atmosphere behind the game interface.",
-  "Time source": "Time source",
-  "Follow your phone's local time or choose a fixed time.": "Follow your phone's local time or choose a fixed time.",
-  "Sync with phone": "Sync with phone",
-  "Manual time": "Manual time",
-  "Used when the time source is set to Manual time.": "Used when the time source is set to Manual time.",
-  "Ambient world time source": "Ambient world time source"
+  "AMBIENT WORLD": "Фоновий світ",
+  "3D background scene": "Фонова 3D-сцена",
+  "Animated sky and seasonal atmosphere behind the game interface.": "Анімоване небо та сезонна атмосфера позаду ігрового інтерфейсу.",
+  "Time source": "Джерело часу",
+  "Follow your phone's local time or choose a fixed time.": "Використовувати місцевий час телефона або вибрати фіксований час.",
+  "Sync with phone": "Синхронізувати з телефоном",
+  "Manual time": "Власний час",
+  "Used when the time source is set to Manual time.": "Використовується, коли вибрано власне джерело часу.",
+  "Ambient world time source": "Джерело часу фонового світу"
 }

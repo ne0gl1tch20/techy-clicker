@@ -88,6 +88,10 @@ export function createNavigationController({
       const target = document.querySelector('.achievement-row.claimable');
       if (target) target.scrollIntoView({ behavior: getSettings().reducedMotion ? 'instant' : 'smooth', block: 'center' });
     });
+    if (next === 'events') requestAnimationFrame(() => {
+      const target = document.querySelector('.beta-task.event-guided-target');
+      if (target) target.scrollIntoView({ behavior: getSettings().reducedMotion ? 'instant' : 'smooth', block: 'center' });
+    });
     document.querySelectorAll('.nav-item').forEach(node => node.classList.toggle('active', node.dataset.page === (['settings','about','licenses','stats','achievements','save-rank','worlds','wishes','events','profile','slots','music','developer','minigames','changelog','notifications'].includes(next) ? 'more' : next)));
     $('#screen').scrollTo({ top: 0, behavior: getSettings().reducedMotion ? 'instant' : 'smooth' });
     if (next === 'home') requestAnimationFrame(() => {

@@ -6,6 +6,7 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const bootstrapHtml = read('../bootstrap/index.html');
 const bootstrapJs = read('../bootstrap/bootstrap.js');
 const mainLauncher = read('../src/core/launcher.js');
+const mainHtml = read('../index.html');
 const mainStyles = read('../src/styles.css');
 const bootstrapStyles = read('../bootstrap/bootstrap.css');
 const publishScript = read('../scripts/publish-web-bundle.mjs');
@@ -104,7 +105,7 @@ test('ambient Three.js world follows phone time or manual time and live seasonal
   assert.match(ambientWorld, /reduced/);
   assert.match(defaults, /ambientEnabled: true/);
   assert.match(defaults, /ambientTimeMode: 'device'/);
-  assert.match(bootstrapHtml, /id="ambient-world-enabled"/);
+  assert.match(mainHtml, /id="ambient-world-enabled"/);
   assert.match(mainStyles, /ambient-world-canvas/);
   assert.match(mainStyles, /ambient-world-vignette/);
   assert.match(mainStyles, /pointer-events:none/);

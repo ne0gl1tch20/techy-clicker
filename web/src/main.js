@@ -299,8 +299,7 @@ function drawStage() { return stageController.drawStage(); }
 const { playUISound, playSoundTest, playWishSound, setupUISoundscape, playTapSfx } = createUISoundscape();
 async function doTap() {
   playTapSfx();
-  const previousPoints = Number(state.points) || 0;
-  const before=new Set(state.achievements||[]), earned=click(state);
+    const before=new Set(state.achievements||[]), earned=click(state);
   const unlocked=(state.achievements||[]).filter(id=>!before.has(id));
   render();persist();
   showTapFeedback(earned);

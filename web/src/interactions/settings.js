@@ -1,9 +1,111 @@
-// Owns preference form initialization and settings change handlers.
+// Owns preference form initialization, vertical settings tabs and contextual Markdown help.
+import { parseMarkdown } from '../core/markdown.js';
+
+function setupSettingsTabs(document) {
+  const screen = document.querySelector('.settings-screen');
+  if (!screen || screen.querySelector('.settings-tabs')) return;
+  const groups = [...screen.querySelectorAll(':scope > .settings-group')];
+  if (!groups.length) return;
+  const wrapper = document.createElement('div');
+  wrapper.className = 'settings-tabs';
+  const nav = document.createElement('div');
+  nav.className = 'settings-tab-nav';
+  nav.setAttribute('role', 'tablist');
+  nav.setAttribute('aria-label', 'Settings categories');
+  const content = document.createElement('div');
+  content.className = 'settings-tab-content';
+  const definitions = [
+    { id: 'general', label: 'General', test: /LANGUAGE|GAMEPLAY|AMBIENT WORLD|SOUND TEST/i },
+    { id: 'notifications', label: 'Notifications', test: /NOTIFICATIONS/i },
+    { id: 'system', label: 'Data & System', test: /DATA & SYSTEM/i }
+  ];
+  definitions.forEach((definition, index) => {
+    const panel = document.createElement('section');
+    panel.className = 'settings-tab-panel';
+    panel.id = 'settings-panel-' + definition.id;
+    panel.setAttribute('role', 'tabpanel');
+    panel.hidden = index !== 0;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'settings-tab' + (index === 0 ? ' is-active' : '');
+    button.id = 'settings-tab-' + definition.id;
+    button.setAttribute('role', 'tab');
+    button.setAttribute('aria-controls', panel.id);
+    button.setAttribute('aria-selected', String(index === 0));
+    button.textContent = definition.label;
+    button.addEventListener('click', () => {
+      [...nav.querySelectorAll('[role="tab"]')].forEach(tab => {
+        const active = tab === button;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+      [...content.querySelectorAll('[role="tabpanel"]')].forEach(item => { item.hidden = item !== panel; });
+      content.scrollTop = 0;
+    });
+    nav.append(button);
+    content.append(panel);
+  });
+  groups.forEach(group => {
+    const heading = group.querySelector('h3')?.textContent || '';
+    const definition = definitions.find(item => item.test.test(heading)) || definitions[0];
+    content.querySelector('#settings-panel-' + definition.id)?.append(group);
+  });
+  wrapper.append(nav, content);
+  screen.append(wrapper);
+}
+
+function setupContextualHelp(document) {
+  if (document.querySelector('.context-help-dialog')) return;
+  const dialog = document.createElement('div');
+  dialog.className = 'context-help-dialog hidden';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.setAttribute('aria-labelledby', 'context-help-title');
+  dialog.innerHTML = '<div class="context-help-sheet"><div class="context-help-heading"><h2 id="context-help-title">How this works</h2><button type="button" class="context-help-close" aria-label="Close help">×</button></div><div class="context-help-content"></div></div>';
+  document.body.append(dialog);
+  const close = () => dialog.classList.add('hidden');
+  dialog.querySelector('.context-help-close').addEventListener('click', close);
+  dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
+  const selectors = '.settings-group,.upgrade-card,.stat-card,.generator-card,.achievement-row,.team-card,.character-card,.seasonal-event-card,.beta-event-card,.event-empty-card,.save-rank-card,.wish-banner,.production-breakdown';
+  const attach = root => {
+    if (root.matches?.(selectors) && !root.querySelector(':scope > .card-help-button')) {
+      root.classList.add('card-help-host');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'card-help-button';
+      button.textContent = '?';
+      button.title = 'How this works';
+      button.setAttribute('aria-label', 'How this works');
+      button.addEventListener('click', event => {
+        event.preventDefault(); event.stopPropagation();
+        const title = root.querySelector('h1,h2,h3,strong,b')?.textContent?.trim() || 'About this section';
+        const summary = [...root.querySelectorAll(':scope > p,:scope > small,:scope > .setting-row small,:scope > .about-description')]
+          .map(node => node.textContent.trim()).filter(Boolean).slice(0, 3).join('\n\n');
+        const markdown = root.dataset.helpMarkdown || '## ' + title + '\n\n' + (summary || 'This card groups related information and actions.') + '\n\nUse the visible controls to review or change the options shown here.';
+        dialog.querySelector('.context-help-content').innerHTML = parseMarkdown(markdown);
+        dialog.querySelector('#context-help-title').textContent = title;
+        dialog.classList.remove('hidden');
+        dialog.querySelector('.context-help-close').focus();
+      });
+      root.append(button);
+    }
+    root.querySelectorAll?.(selectors).forEach(attach);
+  };
+  attach(document.body);
+  const Observer = document.defaultView?.MutationObserver;
+  if (Observer) new Observer(records => records.forEach(record => record.addedNodes.forEach(node => {
+    if (node.nodeType === 1) attach(node);
+  }))).observe(document.body, { childList: true, subtree: true });
+}
+
 export function setupSettingsInteractions({
   $, document, settings, getLanguages, t, setLanguage, saveSettings,
   setupProfileEditor, setupResourceStorage, ambientWorld, setTapPulse,
   getCoreVisual, getPixi, renderLive, drawStage, playSoundTest
 }) {
+  setupSettingsTabs(document);
+  setupContextualHelp(document);
   setupProfileEditor();
     const languageSelect = $('#language-select');
     if (languageSelect) {

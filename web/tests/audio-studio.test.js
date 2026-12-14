@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseEmbeddedTags } from '../src/core/audio-metadata.js';
+import { readStyles } from './helpers/styles.js';
 
 const source = path => readFileSync(resolve(path), 'utf8');
 
@@ -61,7 +62,7 @@ test('music library persists named playlists and uses Android audio focus', () =
 
 test('audio mixer volume controls stack title, description and full-width slider', () => {
   const html = source('index.html');
-  const styles = source('src/styles.css');
+  const styles = readStyles();
   assert.ok(html.includes('class="setting-row music-range-setting"><span><b>Background music volume</b><small>Music playback level</small></span><input id="music-volume"'));
   assert.ok(html.includes('class="setting-row music-range-setting"><span><b>Sound effects volume</b><small>Reserved mixer level for game effects</small></span><input id="sfx-volume"'));
   assert.ok(styles.includes('.music-range-setting{display:grid;grid-template-columns:minmax(0,1fr)'));

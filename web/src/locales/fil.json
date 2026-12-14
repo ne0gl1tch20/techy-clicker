@@ -838,13 +838,13 @@
   "Delete all resources": "Delete all resources",
   "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.": "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.",
   "DELETE ALL": "DELETE ALL",
-  "AMBIENT WORLD": "AMBIENT WORLD",
-  "3D background scene": "3D background scene",
-  "Animated sky and seasonal atmosphere behind the game interface.": "Animated sky and seasonal atmosphere behind the game interface.",
-  "Time source": "Time source",
-  "Follow your phone's local time or choose a fixed time.": "Follow your phone's local time or choose a fixed time.",
-  "Sync with phone": "Sync with phone",
-  "Manual time": "Manual time",
-  "Used when the time source is set to Manual time.": "Used when the time source is set to Manual time.",
-  "Ambient world time source": "Ambient world time source"
+  "AMBIENT WORLD": "MUNDONG PANGKAPALIGIRAN",
+  "3D background scene": "3D na eksena sa background",
+  "Animated sky and seasonal atmosphere behind the game interface.": "Animated na kalangitan at pana-panahong atmospera sa likod ng interface ng laro.",
+  "Time source": "Pinagmumulan ng oras",
+  "Follow your phone's local time or choose a fixed time.": "Sundin ang lokal na oras ng iyong telepono o pumili ng nakapirming oras.",
+  "Sync with phone": "I-sync sa telepono",
+  "Manual time": "Manu-manong oras",
+  "Used when the time source is set to Manual time.": "Gagamitin kapag Manu-manong oras ang piniling pinagmumulan.",
+  "Ambient world time source": "Pinagmumulan ng oras ng ambient world"
 }

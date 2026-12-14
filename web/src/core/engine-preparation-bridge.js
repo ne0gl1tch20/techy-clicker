@@ -34,9 +34,17 @@ export async function prepareStagedGameEngine({ document, window, Capacitor, sta
       try { onProgress(stage, detail); } catch {}
     };
 
+    const directReceiver = payload => receive({ data: payload, channel: 'direct' });
+    const previousDirectReceiver = window.__TC_ENGINE_PREPARATION_RECEIVE__;
+    window.__TC_ENGINE_PREPARATION_RECEIVE__ = directReceiver;
+
     const cleanup = () => {
       window.clearTimeout(timer);
       window.removeEventListener('message', receive);
+      if (window.__TC_ENGINE_PREPARATION_RECEIVE__ === directReceiver) {
+        if (previousDirectReceiver === undefined) delete window.__TC_ENGINE_PREPARATION_RECEIVE__;
+        else window.__TC_ENGINE_PREPARATION_RECEIVE__ = previousDirectReceiver;
+      }
       frame.removeEventListener('load', handleLoad);
       frame.removeEventListener('error', handleFrameError);
       frame.remove();
@@ -53,8 +61,7 @@ export async function prepareStagedGameEngine({ document, window, Capacitor, sta
     const handleLoad = () => {
       frameLoaded = true;
       report('frame-load', 'Staged index.html document loaded; waiting for JavaScript module preparation.');
-      // The staged document may be cross-origin in Android WebView. Observe it only
-      // through postMessage; never inspect properties on its WindowProxy.
+      // Prefer the same-origin parent callback; postMessage remains the cross-origin fallback.
     };
 
     const handleFrameError = () => {
@@ -64,15 +71,16 @@ export async function prepareStagedGameEngine({ document, window, Capacitor, sta
 
     let rejectedMessageReported = false;
     const receive = event => {
-      if (event.data?.type !== 'tc-engine-preparation') return;
-      if (event.data.token !== handshakeToken) {
+      const payload = event.data;
+      if (payload?.type !== 'tc-engine-preparation') return;
+      if (payload.token !== handshakeToken) {
         if (!rejectedMessageReported) {
           rejectedMessageReported = true;
           report('message-rejected', 'Ignored an engine-preparation message without the matching iframe handshake token.');
         }
         return;
       }
-      const { stage, detail } = event.data;
+      const { stage, detail } = payload;
       if (stage === 'javascript-ready') {
         report('javascript', detail || 'JavaScript module graph loaded and parsed.');
       } else if (stage === 'shaders-start') {

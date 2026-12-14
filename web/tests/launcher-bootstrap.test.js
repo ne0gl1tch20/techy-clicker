@@ -576,7 +576,7 @@ test('launcher releases its startup guard only after first-launch controls are w
 test('bootstrap native metadata and resource installation cannot block the launcher forever', () => {
   assert.match(bootstrap, /withTimeout\(Promise\.resolve\(\)\.then\(\(\) => BundleUpdater\.getAppInfo\(\)\), 2500/);
   assert.match(bootstrap, /Download progress listener registration/);
-  assert.match(bootstrap, /Game resource download and installation/);
+  assert.match(bootstrap, /Game resource download and verification/);
   assert.match(bootstrap, /Progress listener cleanup/);
 });
 

@@ -10,7 +10,6 @@
 .changelog-content li::marker{color:var(--mint)}
 .changelog-content code{font:10px 'SFMono-Regular',Consolas,monospace;color:#b6e9dc;background:#202d30;padding:2px 5px;border-radius:5px}
 .changelog-content pre{overflow:auto;padding:12px;background:#10171b;border:1px solid var(--line);border-radius:10px}
-.changelog-content pre code{padding:0;background:none}
 .changelog-content a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
 .changelog-content blockquote{margin:12px 0;padding:8px 13px;border-left:2px solid var(--mint);background:var(--panel);border-radius:0 9px 9px 0}
 .changelog-content hr{border:0;border-top:1px solid var(--line);margin:19px 0}

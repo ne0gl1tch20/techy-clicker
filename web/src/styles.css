@@ -1292,7 +1292,7 @@ body[data-season=winter] .event-empty-card,
 body[data-season=winter] .wish-banner,
 body[data-season=winter] .save-rank-card,
 body[data-season=winter] .profile-preview-card,
-body[data-season=winter] .more-action {
+body[data-season=winter] .more-screen > .settings-group {
   position: relative;
 }
 body[data-season=winter] .winter-snow-cap {

@@ -11,6 +11,7 @@ export function createSeasonalExperience({ document, $, getState, getEventConfig
     stage?.setAttribute('data-season', theme);
     if (!layer) return;
     layer.replaceChildren();
+    document.querySelectorAll('.winter-snow-cap').forEach((cap) => cap.remove());
     layer.classList.toggle('hidden', theme === 'none');
     if (theme === 'none') return;
     const symbols = {
@@ -22,15 +23,32 @@ export function createSeasonalExperience({ document, $, getState, getEventConfig
       autumn: ['🍂', '🍁', '✧']
     }[theme] || ['✧'];
     const fragment = document.createDocumentFragment();
-    const particleCount = theme === 'winter' ? 22 : theme === 'newyear' ? 8 : theme === 'halloween' ? 6 : 5;
+    const particleCount = theme === 'winter' ? 38 : theme === 'newyear' ? 8 : theme === 'halloween' ? 6 : 5;
+    const seeded = (n) => {
+      const value = Math.sin((n + 1) * 127.1 + 19.19) * 43758.5453;
+      return value - Math.floor(value);
+    };
     for (let i = 0; i < particleCount; i++) {
       const particle = document.createElement('span');
       particle.className = 'seasonal-particle season-' + theme;
       particle.textContent = symbols[i % symbols.length];
-      particle.style.left = (theme === 'winter' ? (i * 47 + 7) % 100 : i * 83 % 100) + '%';
-      particle.style.animationDelay = theme === 'winter' ? -(i * 1.37 % 18) + 's' : -((i * 3.7) % 18) + 's';
-      particle.style.animationDuration = (theme === 'winter' ? 12 + i % 7 * 1.4 : theme === 'summer' ? 10 + i % 4 * 2 : theme === 'newyear' ? 5 + i % 4 : 16 + i % 5 * 3) + 's';
-      particle.style.fontSize = (theme === 'winter' ? 9 + i % 5 * 2 : theme === 'newyear' ? 13 + i % 4 * 4 : 12 + i % 3 * 3) + 'px';
+      if (theme === 'winter') {
+        const size = 3 + seeded(i + 2) * 8;
+        particle.style.left = (seeded(i + 11) * 100) + '%';
+        particle.style.top = (-8 - seeded(i + 23) * 105) + 'vh';
+        particle.style.animationDelay = -(seeded(i + 31) * 22) + 's';
+        particle.style.animationDuration = (15 + seeded(i + 41) * 13) + 's';
+        particle.style.fontSize = size + 'px';
+        particle.style.setProperty('--snow-drift', ((seeded(i + 51) - .5) * 90).toFixed(1) + 'px');
+        particle.style.setProperty('--snow-sway', (8 + seeded(i + 61) * 24).toFixed(1) + 'px');
+        particle.style.setProperty('--snow-opacity', (.22 + seeded(i + 71) * .48).toFixed(2));
+        particle.style.filter = seeded(i + 81) > .72 ? 'blur(.45px)' : 'none';
+      } else {
+        particle.style.left = (i * 83 % 100) + '%';
+        particle.style.animationDelay = -((i * 3.7) % 18) + 's';
+        particle.style.animationDuration = (theme === 'summer' ? 10 + i % 4 * 2 : theme === 'newyear' ? 5 + i % 4 : 16 + i % 5 * 3) + 's';
+        particle.style.fontSize = (theme === 'newyear' ? 13 + i % 4 * 4 : 12 + i % 3 * 3) + 'px';
+      }
       fragment.append(particle);
     }
     if (theme === 'newyear') {
@@ -44,6 +62,19 @@ export function createSeasonalExperience({ document, $, getState, getEventConfig
       }
     }
     layer.append(fragment);
+    if (theme === 'winter') {
+      const frostedSurfaces = '.topbar, .bottom-nav, .balance-card, .quick-stats, .generator-card, .upgrade-card, .stat-card, .settings-group, .team-overview, .team-card, .team-slot-action, .achievement-row, .seasonal-event-card, .beta-event-card, .event-empty-card, .wish-banner, .save-rank-card, .profile-preview-card, .more-action';
+      document.querySelectorAll(frostedSurfaces).forEach((surface) => {
+        surface.querySelectorAll(':scope > .winter-snow-cap').forEach((cap) => cap.remove());
+        const topCap = document.createElement('span');
+        topCap.className = 'winter-snow-cap winter-snow-cap--top';
+        topCap.setAttribute('aria-hidden', 'true');
+        const cornerCap = document.createElement('span');
+        cornerCap.className = 'winter-snow-cap winter-snow-cap--corner';
+        cornerCap.setAttribute('aria-hidden', 'true');
+        surface.append(topCap, cornerCap);
+      });
+    }
   }
   return { applySeasonalExperience };
 }

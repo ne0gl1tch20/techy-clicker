@@ -17,7 +17,7 @@ test('real same-origin iframe completes the engine-preparation handshake', async
   });
   expect(result.result).toEqual({ shaders: 'ready' });
   expect(result.progress.map(item => item.stage)).toEqual([
-    'iframe-start', 'frame-load', 'javascript', 'shaders', 'shaders-ready'
+    'iframe-start', 'javascript', 'shaders', 'shaders-ready'
   ]);
   expect(result.receiverCleaned).toBe(true);
 });

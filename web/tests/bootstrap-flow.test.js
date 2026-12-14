@@ -93,6 +93,12 @@ test('verified bundles prepare JavaScript and GPU shaders before native activati
   assert.match(resourceUpdater, /ACTIVATING RESOURCES/);
   assert.match(engineBridge, /javascript-ready/);
   assert.match(engineBridge, /shaders-start/);
+  assert.match(engineBridge, /tc-engine-token/);
+  assert.match(engineBridge, /event\.data\.token !== handshakeToken/);
+  assert.doesNotMatch(engineBridge, /event\.source !== frame\.contentWindow/);
+  assert.match(mainHtml, /preparationToken/);
+  assert.match(mainHtml, /token: preparationToken/);
+  assert.match(mainRuntime, /token: preparationToken/);
   assert.match(mainRuntime, /notify\('javascript-ready'/);
   assert.match(mainRuntime, /notify\('shaders-start'/);
   assert.match(mainRuntime, /prepareAmbientWorldShaders/);

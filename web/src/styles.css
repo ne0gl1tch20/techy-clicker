@@ -1311,12 +1311,12 @@ body[data-season=winter] .profile-preview-card::before {
   height: 8px;
   border-radius: 7px;
   background:
-    radial-gradient(ellipse at 8% 100%, rgba(255,255,255,.98) 0 35%, transparent 72%),
-    radial-gradient(ellipse at 32% 100%, rgba(232,248,255,.96) 0 42%, transparent 74%),
-    radial-gradient(ellipse at 66% 100%, rgba(255,255,255,.96) 0 38%, transparent 72%),
-    linear-gradient(180deg, #f5fcff 0%, #d9eff9 58%, rgba(179,219,238,.8) 100%);
+    radial-gradient(ellipse at 10% 100%, rgba(244,249,250,.88) 0 34%, transparent 72%),
+    radial-gradient(ellipse at 38% 100%, rgba(225,236,240,.94) 0 40%, transparent 74%),
+    radial-gradient(ellipse at 72% 100%, rgba(238,245,247,.9) 0 36%, transparent 72%),
+    linear-gradient(180deg, #e9f0f2 0%, #dce7eb 58%, rgba(190,211,220,.88) 100%);
   clip-path: polygon(0 0,100% 0,100% 48%,94% 65%,88% 48%,81% 78%,73% 53%,66% 72%,57% 49%,49% 80%,40% 53%,31% 72%,22% 48%,14% 67%,7% 46%,0 62%);
-  box-shadow: 0 2px 7px rgba(166,218,243,.18);
+  box-shadow: 0 2px 7px rgba(150,184,198,.16);
   pointer-events: none;
 }
 body[data-season=winter] .topbar::before,
@@ -1324,6 +1324,38 @@ body[data-season=winter] .bottom-nav::before {
   left: 0;
   right: 0;
   border-radius: 0;
+}
+body[data-season=winter] .topbar::after,
+body[data-season=winter] .bottom-nav::after,
+body[data-season=winter] .balance-card::after,
+body[data-season=winter] .quick-stats::after,
+body[data-season=winter] .generator-card::after,
+body[data-season=winter] .upgrade-card::after,
+body[data-season=winter] .stat-card::after,
+body[data-season=winter] .settings-group::after,
+body[data-season=winter] .team-overview::after,
+body[data-season=winter] .seasonal-event-card::after,
+body[data-season=winter] .beta-event-card::after,
+body[data-season=winter] .event-empty-card::after,
+body[data-season=winter] .wish-banner::after,
+body[data-season=winter] .save-rank-card::after,
+body[data-season=winter] .profile-preview-card::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 9px;
+  width: 9px;
+  height: 25px;
+  background: linear-gradient(90deg, #dce7eb 0%, #e9f0f2 48%, #d3e0e5 100%);
+  clip-path: polygon(0 0,100% 0,100% 100%,68% 88%,52% 100%,35% 82%,0 92%);
+  border-radius: 0 0 5px 5px;
+  box-shadow: 2px 1px 5px rgba(150,184,198,.12);
+  pointer-events: none;
+}
+body[data-season=winter] .topbar::after,
+body[data-season=winter] .bottom-nav::after {
+  right: 0;
 }
 body[data-season=winter] .balance-card,
 body[data-season=winter] .generator-card,

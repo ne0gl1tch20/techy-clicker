@@ -16,7 +16,7 @@
     "test:android-updater": "node --test tests/native-updater-registration.test.js",
     "bundle:publish": "node scripts/publish-web-bundle.mjs",
     "build:bootstrap:check": "vite build bootstrap --config vite.config.js --outDir ../dist-bootstrap --emptyOutDir",
-    "test:bootstrap": "node --test tests/bootstrap-flow.test.js tests/launcher-bootstrap.test.js tests/native-updater-registration.test.js"
+    "test:bootstrap": "node --test tests/bootstrap-flow.test.js tests/engine-preparation-bridge.test.js tests/launcher-bootstrap.test.js tests/native-updater-registration.test.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",

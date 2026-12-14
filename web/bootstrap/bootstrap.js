@@ -218,8 +218,7 @@ async function downloadResources() {
     setProgress(-1);
     await withTimeout(BundleUpdater.activate({ version: manifest.version }), 10000, 'Game resource activation');
     setStatus('Loading main game…', 'Opening the installed game interface.');
-    setProgress(100, Number(manifest.sizeBytes || manifest.size || manifest.archiveSize) || 0,
-      Number(manifest.sizeBytes || manifest.size || manifest.archiveSize) || 0, 0);
+    setProgress(-1);
     log('SUCCESS', 'Verified game bundle prepared and activated; loading main HTML');
     setTimeout(() => location.reload(), 650);
   } catch (error) {

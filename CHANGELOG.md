@@ -1,5 +1,15 @@
 # Techy Clicker changelog
 
+## Recent additions and follow-up fixes
+- Added a Three.js ambient world behind the existing 2D game interface, with an animated sky, stars and seasonal atmosphere.
+- Added day/night control for the ambient scene, including phone-local time sync and a manually selected time.
+- Added a staged game-engine preparation step to both the first-launch bootstrap and the in-app resource updater. After download and integrity verification, the staged bundle is opened in an isolated frame to load JavaScript modules and warm up WebGL shaders where supported, then resources are activated and the main game is opened.
+- Improved resource cleanup so the active bundle, rollback bundle and newest previous game bundle are protected from accidental removal.
+- Replaced the browser prompt used for Base64 save imports with a scrollable, mobile-friendly import dialog and clearer confirmation controls.
+- Added standalone seasonal SVG artwork and anchored seasonal decorations to their individual cards and surfaces.
+- Added regression coverage for seasonal decoration positioning, save-import dialog behavior, resource retention and the staged update flow.
+- Extended locale packs with the ambient-world settings and time-source labels.
+
 ## Interface localization coverage
 - Expanded the English source dictionary with additional static interface labels, accessibility text, game data, minigame descriptions, team roles, seasonal event copy, dynamic dialogs and update-status messages.
 - Added every English dictionary key to all 23 locale packs so interface lookup has consistent key coverage and can no longer silently omit entries.
@@ -25,7 +35,6 @@
 - Fixed Thai locale metadata and added its native display name and localized locale-test sentence, restoring the 23-locale metadata validation.
 - Aligned the download-only bootstrap launcher with the main game's shared color, typography, brand-mark, panel, border and focus tokens while retaining its compact responsive download flow.
 - Added regression coverage to keep bootstrap styling synchronized with the main HTML application's design tokens and mobile behavior.
-
 
 ### Localization
 - Added consistent locale metadata to all 23 JSON packs: regional `locale_code`, English `locale_language`, native-language display name (`locale_native_name`) and a localized `test` string for the Dev menu.

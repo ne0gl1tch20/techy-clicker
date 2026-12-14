@@ -126,7 +126,7 @@ test('native resource storage inspection and safe old-bundle cleanup are package
 });
 
 
-test('native updater keeps the active bundle untouched until prepared resources are activated', () => {
+test('native updater keeps the active bundle untouched until verified resources are activated', () => {
   const installStart = java.indexOf('public void install(PluginCall call)');
   const activateStart = java.indexOf('public void activate(PluginCall call)');
   assert.ok(installStart >= 0 && activateStart > installStart);
@@ -138,6 +138,7 @@ test('native updater keeps the active bundle untouched until prepared resources 
   const activation = java.slice(activateStart, java.indexOf('public void prepareLaunch', activateStart));
   assert.match(activation, /Only the verified staged bundle can be activated/);
   assert.match(activation, /setServerBasePath/);
-  assert.match(resourceUpdates, /prepareStagedGameEngine/);
+  assert.doesNotMatch(resourceUpdates, /prepareStagedGameEngine|tc-engine-preparation/);
+  assert.match(resourceUpdates, /BundleUpdater\.install/);
   assert.match(resourceUpdates, /BundleUpdater\.activate/);
 });

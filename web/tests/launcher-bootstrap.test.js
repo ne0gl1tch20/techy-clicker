@@ -379,8 +379,8 @@ test('seasonal effects stay lightweight and My Profile leads the More menu', asy
   assert.match(styles, /body\[data-season=winter\] \.seasonal-effects \{\s*z-index: 6/);
   assert.match(styles, /\.winter-snow-cap--top/);
   assert.match(styles, /\.winter-snow-cap--corner/);
-  assert.match(styles, /body\[data-season=winter\] \.balance-card::before/);
-  assert.match(styles, /body\[data-season=winter\] \.generator-card::before/);
+  assert.match(styles, /body\[data-season=winter\] \.winter-snow-cap--top/);
+  assert.match(styles, /body\[data-season=winter\] \.winter-snow-cap--corner/);
   assert.match(styles, /body\[data-season=winter\] \.seasonal-particle \{\s*animation: none/);
   assert.match(styles, /\.seasonal-particle\{[^}]*animation:seasonal-fall 22s linear infinite/);
   assert.doesNotMatch(styles, /\.seasonal-particle\{[^}]*filter:/);

@@ -84,6 +84,10 @@ export function createNavigationController({
     }
     document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.achievements-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node => node.classList.add('hidden'));
     targetScreen.classList.remove('hidden');
+    if (next === 'achievements') requestAnimationFrame(() => {
+      const target = document.querySelector('.achievement-row.claimable');
+      if (target) target.scrollIntoView({ behavior: getSettings().reducedMotion ? 'instant' : 'smooth', block: 'center' });
+    });
     document.querySelectorAll('.nav-item').forEach(node => node.classList.toggle('active', node.dataset.page === (['settings','about','licenses','stats','achievements','save-rank','worlds','wishes','events','profile','slots','music','developer','minigames','changelog','notifications'].includes(next) ? 'more' : next)));
     $('#screen').scrollTo({ top: 0, behavior: getSettings().reducedMotion ? 'instant' : 'smooth' });
     if (next === 'home') requestAnimationFrame(() => {

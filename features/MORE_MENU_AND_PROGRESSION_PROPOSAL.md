@@ -544,3 +544,51 @@ The in-game notification center and Android system notifications are separate de
 ---
 
 **Implementation note:** This is a combined feature proposal, not authorization to silently change game balance or replace existing systems. Final formulas, character roster, banner schedule, rarity odds, pack contents, rank thresholds, and exact unlock order should be settled during implementation planning and testing.
+
+## 12. Guided Tutorials, Feature Archives and Contextual Help
+
+Make the Nimmy guide available throughout every page where guidance is useful, not only during first launch. Tutorials should be discoverable, optional to replay, and adapted to the current page and feature.
+
+- Add Nimmy-led tutorials to every applicable screen and feature. Guides may combine short explanations, highlighted controls/cards, directional arrows, scroll-to-target behavior and a small interaction the player can try.
+- When a guide points to content outside the current viewport, smoothly scroll the relevant page/container until the target is visible, then highlight the target and show a directional cue. Do not leave the player guessing where the next step is.
+- Keep the player in control: provide Next, Back, Skip and close actions where appropriate. Never trap scrolling or block unrelated controls after a guide is dismissed.
+- Add a new **Tutorials & Archives** destination in the More menu. It stores previously seen tutorials and introductions to newly added features, including what a feature does, where to find it and how to use it.
+- Record tutorial/feature introductions as seen per save where progress or unlock state matters; keep app-wide interface help separate from save-specific completion state.
+- Let players replay archived guides at any time. New or substantially changed features should receive a new or updated archive entry and a clear unread/new marker until opened.
+- Respect reduced-motion settings, keyboard/screen-reader access, localization and small-screen layouts.
+
+### Contextual help on cards and settings
+
+- Add a compact **(?)** help control to cards and grouped settings across the game wherever the purpose or behavior may not be obvious.
+- Activating the help control opens a concise guide explaining what the card/setting does, how to use it, and any important effect or limitation.
+- Author guide content in Markdown so explanations can include headings, lists, emphasis and links without hardcoding layout markup into every card.
+- Keep help content contextual to the exact card or setting. The help popup must not trigger the card's main action or change its setting.
+- Provide a consistent close action, accessible name and focus behavior. Avoid placing the help icon where it obscures existing actions.
+
+### Attention guidance and achievement discovery
+
+- When a player has a claimable achievement or another important action requiring attention, provide a clear in-context guide that takes them to the relevant page and scrolls to the exact card.
+- Use a visible directional arrow/cue and a temporary highlight around the target card. The cue should update if the target moves and should disappear once the player handles or dismisses the guidance.
+- Do not automatically claim rewards or perform consequential actions. The guide only navigates, scrolls and highlights.
+- Keep attention state tied to real persisted game state. Do not repeatedly replay the same guidance after the player has handled the item.
+
+## 13. Seasonal Event Missions
+
+Seasonal events should include themed missions so the event has meaningful objectives beyond visual effects and passive bonuses.
+
+- Each seasonal event defines a set of missions that fit its theme, with clear objectives, progress, completion states and claimable rewards.
+- Show mission progress and rewards in the Events page. Explain what actions count and whether progress is limited to the event period.
+- Missions and rewards must be tied to a stable event/theme identifier, not only the currently displayed theme colors.
+- When a developer changes the active seasonal theme instantly through the Dev Menu, initialize the selected event's mission/reward state for that event. Switching themes must not carry progress or claim flags from one event into another, and must not allow already-claimed rewards to be claimed again.
+- Preserve each event's mission history independently so switching away and back does not accidentally duplicate rewards or erase legitimate progress unless the developer explicitly uses a documented reset action.
+- Keep developer theme switching clearly identified as a test action. Production event schedules and player progress must not be modified by ordinary visual theme previews.
+- Add tests for switching between themes, switching back, repeated theme changes, partial mission progress, claimed rewards, reloads and save-slot isolation.
+
+## 14. Settings Navigation and Save Slot Actions
+
+- Organize Settings into vertically arranged tabs near the top of the screen. Selecting a tab switches the visible settings group/content below it; the content area remains vertically scrollable on mobile rather than using a desktop-style horizontal tab strip.
+- Keep the selected tab visible and clearly indicated. Preserve a sensible default tab and avoid resetting the player's scroll position unnecessarily when switching tabs.
+- In Save Slots, keep three primary actions visible on each slot: **Switch**, **Rename** and **More**. Represent these primary actions with compact, recognizable icons and accessible labels/tooltips rather than text labels.
+- The More action opens a popup/menu containing secondary save-slot actions such as duplicate, export, import, backup/restore and delete, subject to the slot's current state and safety rules.
+- Never hide the active slot's status or allow destructive actions to be mistaken for Switch or Rename.
+

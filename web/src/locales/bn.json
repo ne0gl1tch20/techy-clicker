@@ -838,13 +838,13 @@
   "Delete all resources": "Delete all resources",
   "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.": "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.",
   "DELETE ALL": "DELETE ALL",
-  "AMBIENT WORLD": "পরিবেষ্টিত জগৎ",
-  "3D background scene": "৩ডি ব্যাকগ্রাউন্ড দৃশ্য",
-  "Animated sky and seasonal atmosphere behind the game interface.": "গেম ইন্টারফেসের পেছনে চলমান আকাশ ও ঋতুভিত্তিক আবহ।",
+  "AMBIENT WORLD": "অ্যাম্বিয়েন্ট ওয়ার্ল্ড",
+  "3D background scene": "3D ব্যাকগ্রাউন্ড দৃশ্য",
+  "Animated sky and seasonal atmosphere behind the game interface.": "গেম ইন্টারফেসের পেছনে অ্যানিমেটেড আকাশ ও ঋতুভিত্তিক পরিবেশ।",
   "Time source": "সময়ের উৎস",
   "Follow your phone's local time or choose a fixed time.": "ফোনের স্থানীয় সময় অনুসরণ করুন অথবা নির্দিষ্ট সময় বেছে নিন।",
-  "Sync with phone": "ফোনের সঙ্গে সিঙ্ক করুন",
+  "Sync with phone": "ফোনের সাথে সিঙ্ক করুন",
   "Manual time": "ম্যানুয়াল সময়",
-  "Used when the time source is set to Manual time.": "ম্যানুয়াল সময় উৎস হিসেবে বেছে নিলে এটি ব্যবহৃত হবে।",
-  "Ambient world time source": "পরিবেষ্টিত জগতের সময়ের উৎস"
+  "Used when the time source is set to Manual time.": "সময়ের উৎস হিসেবে ম্যানুয়াল সময় বেছে নিলে এটি ব্যবহৃত হবে।",
+  "Ambient world time source": "অ্যাম্বিয়েন্ট ওয়ার্ল্ডের সময়ের উৎস"
 }

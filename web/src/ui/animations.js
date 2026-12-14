@@ -4,35 +4,66 @@ export function createUIAnimations({ $, format, getSettings }) {
   let tpCounterAnimating = false;
   let tpCounterAnimationFrame = 0;
   let tpCounterValue = null;
-  function animateTPCount(target, previousValue) {
+  let tpCounterTarget = null;
+  let tpCounterRun = 0;
+
+  // The saved game balance is authoritative. This only animates its presentation.
+  function animateTPCount(target) {
     const node = $('#points');
     if (!node) return;
-    const start = tpCounterValue == null ? previousValue : tpCounterValue;
-    const end = Number(target) || 0;
-    cancelAnimationFrame(tpCounterAnimationFrame);
-    if (settings.reducedMotion || !Number.isFinite(start) || end <= start) {
-      tpCounterAnimating = false;
-      tpCounterValue = end;
-      node.textContent = format(end);
+    const end = Number(target);
+    if (!Number.isFinite(end)) return;
+    const safeEnd = Math.max(0, end);
+
+    // First render establishes the baseline; loading a save should not count up from zero.
+    if (tpCounterValue == null) {
+      tpCounterValue = safeEnd;
+      tpCounterTarget = safeEnd;
+      node.textContent = format(safeEnd);
       return;
     }
+
+    // renderLive may run frequently. Do not restart an animation for an unchanged target.
+    if (safeEnd === tpCounterTarget) return;
+    tpCounterTarget = safeEnd;
+
+    const start = tpCounterValue;
+    const run = ++tpCounterRun;
+    cancelAnimationFrame(tpCounterAnimationFrame);
+
+    if (settings.reducedMotion || start === safeEnd) {
+      tpCounterAnimating = false;
+      tpCounterValue = safeEnd;
+      node.textContent = format(safeEnd);
+      return;
+    }
+
     tpCounterAnimating = true;
     const started = performance.now();
-    const duration = 460;
+    const distance = Math.abs(safeEnd - start);
+    const duration = Math.min(900, Math.max(240, 360 + Math.log10(distance + 1) * 65));
+
     const step = now => {
-      const progress = Math.min(1, (now - started) / duration);
+      if (run !== tpCounterRun) return;
+      const progress = Math.min(1, Math.max(0, (now - started) / duration));
       const eased = 1 - Math.pow(1 - progress, 3);
-      tpCounterValue = start + (end - start) * eased;
+      tpCounterValue = start + (safeEnd - start) * eased;
       node.textContent = format(tpCounterValue);
-      if (progress < 1) tpCounterAnimationFrame = requestAnimationFrame(step);
-      else {
-        tpCounterValue = end;
-        node.textContent = format(end);
+
+      if (progress < 1) {
+        tpCounterAnimationFrame = requestAnimationFrame(step);
+      } else {
+        tpCounterValue = safeEnd;
+        tpCounterTarget = safeEnd;
         tpCounterAnimating = false;
+        tpCounterAnimationFrame = 0;
+        node.textContent = format(safeEnd);
       }
     };
+
     tpCounterAnimationFrame = requestAnimationFrame(step);
   }
+
   function animateChangedText(node, value) {
     if (!node) return;
     const next = String(value);

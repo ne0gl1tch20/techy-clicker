@@ -4,8 +4,11 @@ export const SAVE_RANK_DAILY_CAPS = Object.freeze({
   dailyReward: 2, eventReward: 15, wish: 10
 });
 
+const finiteNumber = value => Number.isFinite(Number(value)) ? Number(value) : 0;
+const safeWholeNumber = value => Number.isSafeInteger(Math.floor(finiteNumber(value))) ? Math.max(0, Math.floor(finiteNumber(value))) : 0;
+
 export function saveRankThreshold(rank) {
-  const safeRank = Math.max(1, Math.floor(Number(rank) || 1));
+  const safeRank = Math.max(1, safeWholeNumber(rank) || 1);
   return 100 + (safeRank - 1) * 50;
 }
 
@@ -14,13 +17,13 @@ export function normalizeSaveRank(value = {}) {
   const daily = source.dailyAwards && typeof source.dailyAwards === 'object' ? source.dailyAwards : {};
   const totals = daily.totals && typeof daily.totals === 'object' ? daily.totals : {};
   return {
-    rank: Math.max(1, Math.floor(Number(source.rank) || 1)),
-    exp: Math.max(0, Math.floor(Number(source.exp) || 0)),
-    lifetimeExp: Math.max(0, Math.floor(Number(source.lifetimeExp) || 0)),
-    tapProgress: Math.max(0, Math.floor(Number(source.tapProgress) || 0)) % 25,
-    activeSeconds: Math.max(0, Number(source.activeSeconds) || 0) % 300,
-    lifetimeActiveSeconds: Math.max(0, Number(source.lifetimeActiveSeconds) || 0),
-    dailyAwards: { day: typeof daily.day === 'string' ? daily.day : '', totals: Object.fromEntries(Object.entries(totals).map(([key, amount]) => [key, Math.max(0, Math.floor(Number(amount) || 0))])) },
+    rank: Math.max(1, safeWholeNumber(source.rank) || 1),
+    exp: safeWholeNumber(source.exp),
+    lifetimeExp: safeWholeNumber(source.lifetimeExp),
+    tapProgress: safeWholeNumber(source.tapProgress) % 25,
+    activeSeconds: Math.max(0, finiteNumber(source.activeSeconds)) % 300,
+    lifetimeActiveSeconds: Math.max(0, finiteNumber(source.lifetimeActiveSeconds)),
+    dailyAwards: { day: typeof daily.day === 'string' ? daily.day : '', totals: Object.fromEntries(Object.entries(totals).map(([key, amount]) => [key, safeWholeNumber(amount)])) },
     awardKeys: Array.isArray(source.awardKeys) ? [...new Set(source.awardKeys.filter(key => typeof key === 'string'))].slice(-100) : []
   };
 }
@@ -87,12 +90,12 @@ export function normalizeSaveSlotProgression(value = {}) {
   const daily = source.dailyAwards && typeof source.dailyAwards === 'object' ? source.dailyAwards : {};
   const totals = daily.totals && typeof daily.totals === 'object' ? daily.totals : {};
   return {
-    level: Math.max(1, Math.floor(Number(source.level) || 1)),
-    exp: Math.max(0, Math.floor(Number(source.exp) || 0)),
-    lifetimeExp: Math.max(0, Math.floor(Number(source.lifetimeExp) || 0)),
+    level: Math.max(1, safeWholeNumber(source.level) || 1),
+    exp: safeWholeNumber(source.exp),
+    lifetimeExp: safeWholeNumber(source.lifetimeExp),
     dailyAwards: {
       day: typeof daily.day === 'string' ? daily.day : '',
-      totals: Object.fromEntries(Object.entries(totals).map(([key, amount]) => [key, Math.max(0, Math.floor(Number(amount) || 0))]))
+      totals: Object.fromEntries(Object.entries(totals).map(([key, amount]) => [key, safeWholeNumber(amount)]))
     },
     awardKeys: Array.isArray(source.awardKeys) ? [...new Set(source.awardKeys.filter(key => typeof key === 'string'))].slice(-100) : [],
     pendingReveals: normalizePendingSaveSlotReveals(source.pendingReveals)

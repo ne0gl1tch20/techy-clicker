@@ -177,6 +177,17 @@ test('taps and active play award small capped Save Rank EXP increments', () => {
   assert.equal(state.saveRank.dailyAwards.totals.activeTime, 1);
 });
 
+test('seasonal production multipliers do not accelerate active-playtime Save Rank EXP', () => {
+  const state = fresh();
+  state.perSecond = 10;
+  tick(state, 60, 1.1);
+  assert.equal(state.passiveProgress, 660);
+  assert.equal(state.saveRank.activeSeconds, 60);
+  assert.equal(state.saveRank.lifetimeActiveSeconds, 60);
+  for (let i = 0; i < 4; i++) tick(state, 60, 1.1);
+  assert.equal(state.saveRank.dailyAwards.totals.activeTime, 1);
+});
+
 
 test('Wishes use the shared Team character database and keep high-rarity characters rare', () => {
  assert.equal(CHARACTERS, CHARACTER_DATABASE);

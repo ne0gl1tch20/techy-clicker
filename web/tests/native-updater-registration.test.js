@@ -93,6 +93,20 @@ test('Generated Android installer copies native plugin before Capacitor sync', (
   assert.doesNotMatch(workflow, /android-emulator-runner|emulator-5554/i);
 });
 
+test('Android status bar overlays the themed, safe-area-aware game top bar', () => {
+  assert.match(config, /overlaysWebView:\s*true/);
+  assert.match(config, /backgroundColor:\s*'#00000000'/);
+  assert.match(mainActivity, /setStatusBarColor\(Color\.TRANSPARENT\)/);
+  assert.match(mainActivity, /SYSTEM_UI_FLAG_LAYOUT_STABLE/);
+  assert.match(mainActivity, /SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN/);
+  assert.match(css, /\.topbar\{[^}]*min-height:calc\(64px \+ env\(safe-area-inset-top,0px\)\)/);
+  assert.match(css, /padding:calc\(10px \+ env\(safe-area-inset-top,0px\)\) 20px 10px/);
+  assert.match(css, /background:color-mix\(in srgb,var\(--bg\) 96%,transparent\)/);
+  assert.match(css, /:root\[data-world="candy"\]\{--bg:/);
+  assert.match(css, /:root\[data-world="cosmic"\]\{--bg:/);
+  assert.doesNotMatch(css, /#app\{[^}]*padding-top:env\(safe-area-inset-top/);
+});
+
 const apkPath = process.env.ANDROID_UPDATER_APK;
 if (apkPath) {
   test('built APK contains the custom BundleUpdater native plugin', () => {

@@ -220,17 +220,23 @@ button:focus-visible, input:focus-visible {
 /* Contextual Markdown help on cards */
 .card-help-host{position:relative}
 .card-help-button{position:absolute;top:9px;right:9px;z-index:4;width:25px;height:25px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel-2);color:var(--muted);font-size:13px;font-weight:900;line-height:1}
-.context-help-dialog{position:fixed;inset:0;z-index:1800;display:flex;align-items:flex-end;justify-content:center;padding:14px;background:rgba(0,0,0,.62)}
+.context-help-dialog{position:fixed;inset:0;z-index:1800;display:flex;align-items:flex-end;justify-content:center;padding:14px;background:rgba(0,0,0,0);opacity:0;transition:background .24s ease,opacity .24s ease}
 .context-help-dialog.hidden{display:none}
-.context-help-sheet{width:min(100%,560px);max-height:min(76dvh,680px);overflow:auto;padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--text);box-shadow:0 20px 70px rgba(0,0,0,.42)}
-.context-help-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.context-help-dialog.is-open{background:rgba(0,0,0,.62);opacity:1}
+.context-help-dialog.is-closing{background:rgba(0,0,0,0);opacity:0}
+.context-help-sheet{display:flex;flex-direction:column;width:min(100%,560px);max-height:min(78dvh,700px);min-height:180px;overflow:hidden;padding:18px;border:1px solid var(--line);border-radius:20px 20px 14px 14px;background:var(--panel);color:var(--text);box-shadow:0 20px 70px rgba(0,0,0,.42);transform:translateY(28px);opacity:.92;transition:transform .28s cubic-bezier(.2,.75,.25,1),opacity .24s ease}
+.context-help-dialog.is-open .context-help-sheet{transform:translateY(0);opacity:1}
+.context-help-dialog.is-closing .context-help-sheet{transform:translateY(28px);opacity:.92}
+.context-help-heading{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .context-help-heading h2{margin:0;font-size:18px}
 .context-help-close{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--text);font-size:22px}
-.context-help-content{margin-top:12px;color:var(--muted);font-size:13px;line-height:1.6}
+.context-help-content{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 2px 4px;color:var(--muted);font-size:13px;line-height:1.6}
 .context-help-content h1,.context-help-content h2,.context-help-content h3{color:var(--text)}
 .context-help-content pre{overflow:auto;padding:10px;border-radius:10px;background:var(--panel-2)}
 .context-help-content table{display:block;max-width:100%;overflow:auto;border-collapse:collapse}
 .context-help-content th,.context-help-content td{padding:7px;border:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){.context-help-dialog,.context-help-sheet{transition:none!important}}
+@media(max-width:420px){.context-help-dialog{padding:8px}.context-help-sheet{max-height:82dvh;padding:15px;border-radius:18px 18px 12px 12px}}
 
 /* Save slot primary icon actions and secondary More popup */
 .slots-screen .save-slot-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}

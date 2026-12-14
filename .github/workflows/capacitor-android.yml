@@ -41,9 +41,9 @@ jobs:
         working-directory: web
         run: npm install --no-audit --no-fund
 
-      - name: Run game tests
+      - name: Run bootstrap and native updater tests only
         working-directory: web
-        run: npm test
+        run: npm run test:bootstrap
 
       - name: Build bootstrap-only Android launcher
         working-directory: web

@@ -20,6 +20,7 @@ export function createSeasonalExperience({ document, $, getState, getEventConfig
     if (!layer) return;
     layer.replaceChildren();
     document.querySelectorAll('.winter-snow-cap, .seasonal-surface-art').forEach((decoration) => decoration.remove());
+    document.querySelectorAll('.has-seasonal-surface-art').forEach((surface) => surface.classList.remove('has-seasonal-surface-art'));
     layer.classList.toggle('hidden', theme === 'none');
     if (theme === 'none') return;
     const symbols = {
@@ -89,6 +90,7 @@ export function createSeasonalExperience({ document, $, getState, getEventConfig
         art.alt = '';
         art.setAttribute('aria-hidden', 'true');
         art.draggable = false;
+        surface.classList.add('has-seasonal-surface-art');
         surface.append(art);
       });
     }

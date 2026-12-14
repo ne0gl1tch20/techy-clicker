@@ -60,15 +60,38 @@ function setupContextualHelp(document, t) {
   dialog.className = 'context-help-dialog hidden';
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
+  dialog.setAttribute('aria-hidden', 'true');
   dialog.setAttribute('aria-labelledby', 'context-help-title');
-  dialog.innerHTML = '<div class="context-help-sheet"><div class="context-help-heading"><h2 id="context-help-title">How this works</h2><button type="button" class="context-help-close" aria-label="Close help">×</button></div><div class="context-help-content"></div></div>';
+  dialog.innerHTML = '<div class="context-help-sheet" role="document"><div class="context-help-heading"><h2 id="context-help-title">How this works</h2><button type="button" class="context-help-close" aria-label="Close help">×</button></div><div class="context-help-content" tabindex="0"></div></div>';
   document.body.append(dialog);
-  const close = () => dialog.classList.add('hidden');
-  dialog.querySelector('.context-help-close').setAttribute('aria-label', t('Close'));
-  dialog.querySelector('.context-help-close').addEventListener('click', close);
+  const closeButton = dialog.querySelector('.context-help-close');
+  const content = dialog.querySelector('.context-help-content');
+  let previousFocus = null;
+  let closePending = false;
+  const finishClose = () => {
+    if (!closePending) return;
+    closePending = false;
+    dialog.classList.add('hidden');
+    dialog.setAttribute('aria-hidden', 'true');
+    previousFocus?.focus?.();
+    previousFocus = null;
+  };
+  const close = () => {
+    if (dialog.classList.contains('hidden') || closePending) return;
+    closePending = true;
+    dialog.classList.remove('is-open');
+    dialog.classList.add('is-closing');
+    dialog.addEventListener('transitionend', finishClose, { once: true });
+    if (document.documentElement.classList.contains('reduced-motion')) finishClose();
+  };
+  closeButton.setAttribute('aria-label', t('Close'));
+  closeButton.addEventListener('click', close);
   dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
-  const selectors = '.settings-group,.upgrade-card,.stat-card,.generator-card,.achievement-row,.team-card,.character-card,.seasonal-event-card,.beta-event-card,.event-empty-card,.save-rank-card,.wish-banner,.production-breakdown';
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !dialog.classList.contains('hidden')) close();
+  });
+  // Guides are deliberately opt-in: only major, handpicked cards receive a help control.
+  const selectors = '[data-help-guide="true"],#tap-upgrade,#prestige-card,#production-breakdown,.wish-banner,.save-rank-card,.seasonal-event-card,.beta-event-card,.event-empty-card,.ambient-world-settings,.language-settings-group';
   const attach = root => {
     if (root.matches?.(selectors) && !root.querySelector(':scope > .card-help-button')) {
       root.classList.add('card-help-host');
@@ -79,15 +102,22 @@ function setupContextualHelp(document, t) {
       button.title = t('About');
       button.setAttribute('aria-label', t('About'));
       button.addEventListener('click', event => {
-        event.preventDefault(); event.stopPropagation();
+        event.preventDefault();
+        event.stopPropagation();
         const title = root.querySelector('h1,h2,h3,strong,b')?.textContent?.trim() || 'About this section';
         const summary = [...root.querySelectorAll(':scope > p,:scope > small,:scope > .setting-row small,:scope > .about-description')]
           .map(node => node.textContent.trim()).filter(Boolean).slice(0, 3).join('\n\n');
-        const markdown = root.dataset.helpMarkdown || '## ' + title + '\n\n' + (summary || 'This card groups related information and actions.') + '\n\nUse the visible controls to review or change the options shown here.';
-        dialog.querySelector('.context-help-content').innerHTML = parseMarkdown(markdown);
+        const markdown = root.dataset.helpMarkdown || '## ' + title + '\n\n' + (summary || 'This section groups related information and actions.') + '\n\nUse the visible controls to review or change the options shown here.';
+        content.innerHTML = parseMarkdown(markdown);
+        content.scrollTop = 0;
         dialog.querySelector('#context-help-title').textContent = title;
-        dialog.classList.remove('hidden');
-        dialog.querySelector('.context-help-close').focus();
+        previousFocus = button;
+        dialog.classList.remove('hidden', 'is-closing');
+        dialog.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(() => {
+          dialog.classList.add('is-open');
+          closeButton.focus();
+        });
       });
       root.append(button);
     }

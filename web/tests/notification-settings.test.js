@@ -22,8 +22,8 @@ test('notification settings preserve permission checks, quiet hours and persiste
 });
 
 test('quiet hours expose editable start and end times and persist both values', () => {
-  assert.match(moduleSource, /notifications-quiet-start/);
-  assert.match(moduleSource, /notifications-quiet-end/);
-  assert.match(moduleSource, /prefs\\.quietHours\\[key\\] = input\\.value/);
-  assert.match(moduleSource, /await saveQuietHours\\(\\)/);
+  assert.ok(moduleSource.includes('notifications-quiet-start'));
+  assert.ok(moduleSource.includes('notifications-quiet-end'));
+  assert.ok(moduleSource.includes('prefs.quietHours[key] = input.value'));
+  assert.ok(moduleSource.includes('await saveQuietHours()'));
 });

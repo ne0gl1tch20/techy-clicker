@@ -20,7 +20,7 @@ test('settings use vertical tabs and curated contextual help in an animated scro
   const settings = await read('../src/interactions/settings.js');
   const styles = await read('../src/styles/02-interactions.css');
   assert.match(settings, /settings-tab-nav/);
-  assert.match(settings, /parseMarkdown\(markdown\)/);
+  assert.match(settings, /parseMarkdown\(t\(guide\[1\]\)\)/);
   assert.match(settings, /MutationObserver/);
   assert.match(settings, /data-help-guide="true"/);
   assert.match(settings, /\.wish-banner/);

@@ -838,13 +838,13 @@
   "Delete all resources": "Delete all resources",
   "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.": "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.",
   "DELETE ALL": "DELETE ALL",
-  "AMBIENT WORLD": "AMBIENT WORLD",
-  "3D background scene": "3D background scene",
-  "Animated sky and seasonal atmosphere behind the game interface.": "Animated sky and seasonal atmosphere behind the game interface.",
-  "Time source": "Time source",
-  "Follow your phone's local time or choose a fixed time.": "Follow your phone's local time or choose a fixed time.",
-  "Sync with phone": "Sync with phone",
-  "Manual time": "Manual time",
-  "Used when the time source is set to Manual time.": "Used when the time source is set to Manual time.",
-  "Ambient world time source": "Ambient world time source"
+  "AMBIENT WORLD": "アンビエントワールド",
+  "3D background scene": "3D背景シーン",
+  "Animated sky and seasonal atmosphere behind the game interface.": "ゲーム画面の背後に広がるアニメーションの空と季節の雰囲気。",
+  "Time source": "時刻の取得元",
+  "Follow your phone's local time or choose a fixed time.": "スマートフォンの現地時刻に合わせるか、固定時刻を選択します。",
+  "Sync with phone": "スマートフォンと同期",
+  "Manual time": "手動設定",
+  "Used when the time source is set to Manual time.": "時刻の取得元に手動設定を選んだ場合に使用します。",
+  "Ambient world time source": "アンビエントワールドの時刻設定"
 }

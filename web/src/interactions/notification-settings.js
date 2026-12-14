@@ -24,13 +24,36 @@ export function setupNotificationPreferencesInteractions({
       });
     }
     const quiet = $('#notifications-quiet-hours');
+    const quietStart = $('#notifications-quiet-start');
+    const quietEnd = $('#notifications-quiet-end');
+    const quietInputs = [quietStart, quietEnd].filter(Boolean);
+    const syncQuietControls = () => {
+      if (quietStart) quietStart.value = prefs.quietHours.start;
+      if (quietEnd) quietEnd.value = prefs.quietHours.end;
+      for (const input of quietInputs) input.disabled = !prefs.quietHours.enabled;
+    };
+    const saveQuietHours = async () => {
+      settings.notificationPreferences = normalizeNotificationPreferences(prefs);
+      await saveSettings(settings);
+      void syncAndroidNotificationDelivery();
+    };
     if (quiet) {
       quiet.checked = prefs.quietHours.enabled;
+      syncQuietControls();
       quiet.addEventListener('change', async () => {
         prefs.quietHours.enabled = quiet.checked;
-        settings.notificationPreferences = normalizeNotificationPreferences(prefs);
-        await saveSettings(settings);
-        void syncAndroidNotificationDelivery();
+        syncQuietControls();
+        await saveQuietHours();
+      });
+    }
+    for (const [input, key] of [[quietStart, 'start'], [quietEnd, 'end']]) {
+      input?.addEventListener('change', async () => {
+        if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(input.value)) {
+          input.value = prefs.quietHours[key];
+          return;
+        }
+        prefs.quietHours[key] = input.value;
+        await saveQuietHours();
       });
     }
     const android = $('#notifications-android');

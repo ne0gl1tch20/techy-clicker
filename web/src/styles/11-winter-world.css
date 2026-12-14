@@ -143,7 +143,12 @@ body[data-season=autumn] .seasonal-surface-art { filter: drop-shadow(0 2px 5px r
 
 /* Ambient Three.js scene stays behind the existing 2D interface. */
 html,body{background:var(--bg)}
-#app{background:transparent;z-index:2}
+#app{background:transparent!important;z-index:2}
+.quiet-hours-times{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 0 12px;border-top:1px solid rgba(255,255,255,.055)}
+.quiet-hours-times label{display:grid;gap:6px;min-width:0}
+.quiet-hours-times label>span{font:9px 'DM Mono',monospace;letter-spacing:1px;color:var(--muted)}
+.quiet-hours-times input{width:100%;min-width:0;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--text);font:12px 'JetBrains Mono',monospace}
+.quiet-hours-times input:disabled{opacity:.4}
 .ambient-world-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none;transition:opacity .4s ease}
 .ambient-world-vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(5,10,18,.13),rgba(5,10,18,.28) 62%,rgba(5,10,18,.5));backdrop-filter:blur(.5px) saturate(1.04);-webkit-backdrop-filter:blur(.5px) saturate(1.04)}
 .ambient-world-disabled .ambient-world-canvas{opacity:0}

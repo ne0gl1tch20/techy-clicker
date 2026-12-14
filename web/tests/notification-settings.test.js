@@ -20,3 +20,10 @@ test('notification settings preserve permission checks, quiet hours and persiste
   assert.match(moduleSource, /syncAndroidNotificationDelivery\(\)/);
   assert.match(moduleSource, /await disableAndroidNotifications\(\)/);
 });
+
+test('quiet hours expose editable start and end times and persist both values', () => {
+  assert.match(moduleSource, /notifications-quiet-start/);
+  assert.match(moduleSource, /notifications-quiet-end/);
+  assert.match(moduleSource, /prefs\\.quietHours\\[key\\] = input\\.value/);
+  assert.match(moduleSource, /await saveQuietHours\\(\\)/);
+});

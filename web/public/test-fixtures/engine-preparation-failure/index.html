@@ -1,0 +1,6 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body><script>
+const token = new URLSearchParams(location.search).get('tc-engine-token');
+const payload = { type: 'tc-engine-preparation', token, stage: 'failed', detail: 'Fixture startup failure' };
+try { window.parent.__TC_ENGINE_PREPARATION_RECEIVE__?.(payload); } catch {}
+window.parent.postMessage(payload, '*');
+</script></body></html>

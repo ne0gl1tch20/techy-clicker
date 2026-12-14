@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DAILY_GEM_REWARDS, dailyGemReward } from '../src/core/daily-rewards.js';
+import { readStyles } from './helpers/styles.js';
 
 test('daily gem schedule pays the agreed seven-day cycle', () => {
   assert.deepEqual(DAILY_GEM_REWARDS, [10, 15, 20, 25, 30, 40, 100]);
@@ -27,7 +28,7 @@ test('daily claim grants Gems directly without creating mailbox reward mail', ()
 });
 
 test('daily reward dialog uses a compact seven-day layout', () => {
-  const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const styles = readStyles();
   assert.match(styles, /\.daily-reward-card\{width:min\(100%,340px\)/);
   assert.match(styles, /\.daily-reward-schedule\{grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
 });

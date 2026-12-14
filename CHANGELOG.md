@@ -1,6 +1,7 @@
 # Techy Clicker changelog
 
 ## Recent additions and follow-up fixes
+- Enabled Android edge-to-edge status-bar rendering so the game top bar extends behind system icons, respects the top safe-area inset and follows the active world's theme color.
 - Serialized native Android resource installations so a timed-out or retried request cannot overwrite the same archive/staging paths concurrently; failed installs now remove partial download archives. Added native updater regression coverage.
 - Hardened Save Rank and Save Slot save normalization against non-finite and unsafe numeric values, preventing corrupted progression counters and daily ledgers from propagating into live state; added regression coverage.
 - Paused Crystal Breaker’s falling-crystal loop while the document is hidden, preventing background time from silently advancing the minigame.

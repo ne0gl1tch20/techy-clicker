@@ -161,6 +161,51 @@ public class BundleUpdaterPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void activate(PluginCall call) {
+        String version = call.getString("version");
+        if (version == null || !version.matches("[0-9]+\\.[0-9]+\\.[0-9]+")) {
+            call.reject("Staged resource version is invalid.");
+            return;
+        }
+        IO.execute(() -> {
+            try {
+                File root = new File(getContext().getFilesDir(), "web-bundles");
+                File target = new File(root, version);
+                String canonicalRoot = root.getCanonicalPath() + File.separator;
+                if (!target.getCanonicalPath().startsWith(canonicalRoot) || !target.isDirectory()) {
+                    throw new SecurityException("Prepared game bundle is missing or outside the resource directory.");
+                }
+                File index = new File(target, "index.html");
+                if (!index.isFile()) throw new IllegalStateException("Prepared game bundle has no index.html.");
+                validateBundleAssets(target, index);
+                SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+                if (!version.equals(prefs.getString(STAGED_VERSION, null))) {
+                    throw new SecurityException("Only the verified staged bundle can be activated.");
+                }
+                String previousPath = "public".equals(getBridge().getServerBasePath()) ? "builtin" : getBridge().getServerBasePath();
+                boolean saved = prefs.edit().putString(PREVIOUS_PATH, previousPath)
+                    .putString(PREVIOUS_VERSION, prefs.getString(ACTIVE, "builtin"))
+                    .putString(ACTIVE, version).putInt("installAttempts", 0)
+                    .remove(STAGED_VERSION).commit();
+                if (!saved) throw new IllegalStateException("Could not save the new active resource version.");
+                persistServerPath(target.getAbsolutePath());
+                getBridge().setServerBasePath(target.getAbsolutePath());
+                JSObject event = new JSObject();
+                event.put("phase", "activating");
+                event.put("percent", -1);
+                notifyListeners("downloadProgress", event);
+                JSObject result = new JSObject();
+                result.put("version", version);
+                result.put("path", target.getAbsolutePath());
+                result.put("activated", true);
+                call.resolve(result);
+            } catch (Exception error) {
+                call.reject("Could not activate prepared game resources: " + error.getMessage(), error);
+            }
+        });
+    }
+
+    @PluginMethod
     public void prepareLaunch(PluginCall call) {
         SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (prefs.contains(PREVIOUS_PATH)) {
@@ -169,7 +214,7 @@ public class BundleUpdaterPlugin extends Plugin {
                 String previous = prefs.getString(PREVIOUS_PATH, null);
                 if (previous != null) {
                     prefs.edit().putString(ACTIVE, prefs.getString(PREVIOUS_VERSION, "builtin"))
-                        .remove(PREVIOUS_PATH).remove(PREVIOUS_VERSION).remove("installAttempts").commit();
+                        .remove(PREVIOUS_PATH).remove(PREVIOUS_VERSION).remove(STAGED_VERSION).remove("installAttempts").commit();
                     if ("builtin".equals(previous)) {
                         getContext().getSharedPreferences(com.getcapacitor.plugin.WebView.WEBVIEW_PREFS_NAME, Context.MODE_PRIVATE)
                             .edit().remove(com.getcapacitor.plugin.WebView.CAP_SERVER_PATH).apply();
@@ -365,6 +410,7 @@ public class BundleUpdaterPlugin extends Plugin {
                     .remove(ACTIVE)
                     .remove(PREVIOUS_PATH)
                     .remove(PREVIOUS_VERSION)
+                    .remove(STAGED_VERSION)
                     .remove("installAttempts")
                     .commit();
                 if (!updaterReset) throw new IllegalStateException("Could not reset the native bundle state.");

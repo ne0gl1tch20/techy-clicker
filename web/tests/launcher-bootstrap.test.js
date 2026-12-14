@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { readStyles } from './helpers/styles.js';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
@@ -105,7 +106,7 @@ test('save slots support Base64 text export and import', async () => {
   assert.match(extra, /data-import-confirm/);
   assert.doesNotMatch(extra, /prompt\('Paste the Base64 save text/);
   assert.match(extra, /importSaveSlot\(id, decodeSaveFromBase64\(pasted\)\)/);
-  const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const styles = readStyles();
   assert.match(styles, /save-text-import-backdrop/);
   assert.match(styles, /save-text-import-actions/);
 });

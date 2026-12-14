@@ -9,7 +9,15 @@ export function createEventRenderer({ $, getState, getEventView, setLocalizedTex
       const claimed=view.tasks.filter(task=>task.claimed).reduce((sum,task)=>sum+task.reward,0);
       setLocalizedText($('#beta-event-summary'), '{claimed} / {total} rewards claimed · {remaining} Gems remaining', { claimed: view.claimedCount, total: view.tasks.length, remaining: view.betaRewardTotal-claimed });
       const list=$('#beta-task-list');if(!list)return;
-      list.innerHTML=view.tasks.map(task=>'<article class="beta-task"><div class="beta-task-top"><div><strong>'+task.title+'</strong><p>'+task.description+'</p></div><span class="beta-task-reward">+'+task.reward+' ◆</span></div><div class="beta-task-progress"><span style="width:'+task.percent+'%"></span></div><div class="beta-task-bottom"><small>'+(task.metric==='playSeconds'?Math.floor(task.progress/60)+' / 5 min':Math.floor(task.progress).toLocaleString()+' / '+task.target.toLocaleString())+'</small><button class="buy-button" data-claim-beta="'+task.id+'" '+(!task.complete||task.claimed?'disabled':'')+'>'+(task.claimed?'CLAIMED':task.complete?'CLAIM REWARD':'IN PROGRESS')+'</button></div></article>').join('');
+      list.innerHTML=view.tasks.map(task=>'<article class="beta-task '+(task.complete&&!task.claimed?'event-reward-ready':'')+'" data-event-task-ready="'+(task.complete&&!task.claimed?'true':'false')+'" data-event-task-id="'+task.id+'"><div class="beta-task-top"><div><strong>'+task.title+'</strong><p>'+task.description+'</p></div><span class="beta-task-reward">+'+task.reward+' ◆</span></div><div class="beta-task-progress"><span style="width:'+task.percent+'%"></span></div><div class="beta-task-bottom"><small>'+(task.metric==='playSeconds'?Math.floor(task.progress/60)+' / 5 min':Math.floor(task.progress).toLocaleString()+' / '+task.target.toLocaleString())+'</small><button class="buy-button" data-claim-beta="'+task.id+'" '+(!task.complete||task.claimed?'disabled':'')+'>'+(task.claimed?'CLAIMED':task.complete?'CLAIM REWARD':'IN PROGRESS')+'</button></div></article>').join('');
+      const readyTask = list.querySelector('.beta-task.event-reward-ready');
+      if (readyTask) {
+        const cue = document.createElement('div');
+        cue.className = 'event-attention-cue';
+        cue.textContent = '↓ REWARD READY · CLAIM YOUR EVENT REWARD';
+        readyTask.classList.add('event-guided-target');
+        readyTask.prepend(cue);
+      }
       for (const item of getVisibleEventContent()) markEventContentRead(state, item.id, item.contentVersion);
       persist();
       renderAttentionIndicators();

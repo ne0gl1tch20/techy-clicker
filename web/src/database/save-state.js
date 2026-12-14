@@ -220,7 +220,12 @@ export async function resetDatabase() {
     createdAt: current?.createdAt || Date.now()
   }, activeSlotId);
   await events.clear();
-  await legacyState.clear();
+  const [legacyKeys, legacyValues] = await Promise.all([legacyState.getAllKeys(), legacyState.getAll()]);
+  for (let index = 0; index < legacyKeys.length; index++) {
+    const value = legacyValues[index];
+    const isFutureSave = Number.isSafeInteger(value?.version) && value.version > CURRENT_SAVE_VERSION;
+    if (!isFutureSave) await legacyState.delete(legacyKeys[index]);
+  }
   await transaction.done;
   } catch (error) {
     try { transaction.abort(); } catch {}

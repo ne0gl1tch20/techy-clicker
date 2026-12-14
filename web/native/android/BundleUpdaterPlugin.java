@@ -280,6 +280,7 @@ public class BundleUpdaterPlugin extends Plugin {
                 SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
                 String active = prefs.getString(ACTIVE, "builtin");
                 String previous = prefs.getString(PREVIOUS_VERSION, "builtin");
+                String staged = prefs.getString(STAGED_VERSION, null);
                 File[] entries = root.listFiles();
                 String newestPastVersion = findNewestPastVersion(entries, active);
                 org.json.JSONArray items = new org.json.JSONArray();
@@ -296,13 +297,14 @@ public class BundleUpdaterPlugin extends Plugin {
                         boolean current = versionBundle && name.equals(active);
                         boolean rollback = versionBundle && name.equals(previous) && !current;
                         boolean retainedPast = versionBundle && name.equals(newestPastVersion) && !current;
-                        boolean protectedBundle = current || rollback || retainedPast;
+                        boolean stagedBundle = versionBundle && name.equals(staged) && !current;
+                        boolean protectedBundle = current || rollback || retainedPast || stagedBundle;
                         org.json.JSONObject item = new org.json.JSONObject();
                         item.put("version", versionBundle ? name : (name.startsWith("staging-") ? "Incomplete installation" : "Incomplete download"));
                         item.put("bytes", bytes);
                         item.put("megabytes", bytes / 1048576.0);
                         item.put("protected", protectedBundle);
-                        item.put("reason", current ? "Current game resources" : rollback ? "Rollback safety copy" : retainedPast ? "Newest past version · kept as a safety copy" : temporaryData ? "Temporary update data" : "Outdated version");
+                        item.put("reason", current ? "Current game resources" : rollback ? "Rollback safety copy" : stagedBundle ? "Verified resources awaiting activation" : retainedPast ? "Newest past version · kept as a safety copy" : temporaryData ? "Temporary update data" : "Outdated version");
                         items.put(item);
                         totalBytes += bytes;
                         if (!protectedBundle) removableBytes += bytes;
@@ -330,6 +332,7 @@ public class BundleUpdaterPlugin extends Plugin {
                 SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
                 String active = prefs.getString(ACTIVE, "builtin");
                 String previous = prefs.getString(PREVIOUS_VERSION, "builtin");
+                String staged = prefs.getString(STAGED_VERSION, null);
                 long deletedBytes = 0L;
                 int deletedBundles = 0;
                 File[] entries = root.listFiles();
@@ -341,7 +344,7 @@ public class BundleUpdaterPlugin extends Plugin {
                         boolean temporaryData = (entry.isDirectory() && name.startsWith("staging-"))
                             || (entry.isFile() && name.startsWith("download-") && name.endsWith(".zip"));
                         if (!versionBundle && !temporaryData) continue;
-                        if (versionBundle && (name.equals(active) || name.equals(previous) || name.equals(newestPastVersion))) continue;
+                        if (versionBundle && (name.equals(active) || name.equals(previous) || name.equals(newestPastVersion) || name.equals(staged))) continue;
                         long bytes = directorySize(entry);
                         deleteTreeStrict(entry);
                         deletedBytes += bytes;

@@ -842,9 +842,9 @@
   "3D background scene": "مشهد خلفية ثلاثي الأبعاد",
   "Animated sky and seasonal atmosphere behind the game interface.": "سماء متحركة وأجواء موسمية خلف واجهة اللعبة.",
   "Time source": "مصدر الوقت",
-  "Follow your phone's local time or choose a fixed time.": "اتبع الوقت المحلي لهاتفك أو اختر وقتًا ثابتًا.",
+  "Follow your phone's local time or choose a fixed time.": "اتبع التوقيت المحلي لهاتفك أو اختر وقتًا ثابتًا.",
   "Sync with phone": "مزامنة مع الهاتف",
-  "Manual time": "وقت يدوي",
+  "Manual time": "الوقت اليدوي",
   "Used when the time source is set to Manual time.": "يُستخدم عند اختيار الوقت اليدوي كمصدر للوقت.",
   "Ambient world time source": "مصدر وقت العالم المحيط"
 }

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 let shaderPreparation = null;
 const PALETTES = { winter:0xa9dfff,halloween:0xc39aff,summer:0xffd58b,spring:0xf2a9d0,autumn:0xe6a06c,newyear:0xffd98c,none:0x8bd9d2 };
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-function clockOf(settings){if(settings?.ambientTimeMode==='manual'){const m=String(settings.ambientManualTime||'').match(/^([01]\\d|2[0-3]):([0-5]\\d)$/);if(m)return Number(m[1])+Number(m[2])/60;}const d=new Date();return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;}
+function clockOf(settings){if(settings?.ambientTimeMode==='manual'){const m=String(settings.ambientManualTime||'').match(/^([01][0-9]|2[0-3]):([0-5][0-9])$/);if(m)return Number(m[1])+Number(m[2])/60;}const d=new Date();return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;}
 function daylightAt(hour){return clamp((Math.cos((hour-12)*Math.PI/12)+1)/2,0,1);}
 function skyMaterial(){return new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{uDay:{value:.5},uSeason:{value:new THREE.Color(PALETTES.none)}},vertexShader:`varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,fragmentShader:`uniform float uDay;uniform vec3 uSeason;varying vec3 vDir;void main(){float h=clamp(normalize(vDir).y*.5+.5,0.0,1.0);vec3 n=mix(vec3(.025,.04,.10),vec3(.008,.018,.06),h);vec3 d=mix(vec3(.30,.43,.52),vec3(.08,.25,.43),h);vec3 c=mix(n,d,uDay);float glow=pow(1.0-abs(h-.48)*2.0,3.0);c=mix(c,uSeason,glow*(.08+.08*(1.0-uDay)));gl_FragColor=vec4(c,1.0);}`});}
 function buildWorld(){const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(58,1,.1,100);camera.position.set(0,0,7);scene.add(new THREE.Mesh(new THREE.SphereGeometry(42,32,20),skyMaterial()));

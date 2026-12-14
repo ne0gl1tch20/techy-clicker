@@ -1,0 +1,91 @@
+/* Three.js wish cinematics: restrained starfield, close camera and layered card depth. */
+.wish-cinematic .wish-reveal-modal{width:min(100%,620px);min-height:min(88dvh,760px);grid-template-rows:auto auto auto minmax(330px,1fr) auto;padding:clamp(15px,4vw,24px);background:radial-gradient(ellipse at 50% 0%,#29375a 0%,#151d32 44%,#090f1c 100%);border-color:rgba(174,196,255,.48);box-shadow:0 35px 120px #000e,0 0 80px #5068a52b}
+.wish-cinematic .wish-reveal-stage{position:relative;min-height:330px;overflow:hidden;perspective:1100px}
+.wish-three-scene:not(.wish-three-fallback) .wish-scene-rings,.wish-three-scene:not(.wish-three-fallback) .wish-scene-crystal,.wish-three-scene:not(.wish-three-fallback) .wish-scene-horizon{display:none}
+.wish-three-scene{position:absolute;inset:0;overflow:hidden;border-radius:20px;background:radial-gradient(ellipse at 50% 85%,#51659a55,transparent 55%),linear-gradient(180deg,#101b37,#172541 68%,#1b2c46)}
+.wish-three-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wish-scene-rings{position:absolute;left:50%;top:48%;width:180px;height:180px;border:1px solid #a8c6ff66;border-radius:50%;transform:translate(-50%,-50%) rotateX(68deg);box-shadow:0 0 35px #8ab9ff33,inset 0 0 35px #8ab9ff22;animation:wish-ring-turn 12s linear infinite}
+.wish-scene-rings:before,.wish-scene-rings:after{content:"";position:absolute;inset:15px;border:1px solid #a8c6ff55;border-radius:50%;transform:rotate(55deg) scaleY(.45)}
+.wish-scene-rings:after{inset:-18px;transform:rotate(-35deg) scaleY(.4)}
+.wish-scene-crystal{position:absolute;left:50%;top:48%;display:grid;place-items:center;width:76px;height:76px;border:1px solid #dce8ffcc;border-radius:22px;background:linear-gradient(145deg,#f7e5b5,#7899d7 55%,#273b70);color:#fff;font-size:42px;text-shadow:0 0 24px #fff;box-shadow:0 0 30px #b8d1ff,0 0 90px #6d8bd9;transform:translate(-50%,-50%) rotate(45deg);animation:wish-crystal-float 2.4s ease-in-out infinite alternate}
+.wish-scene-crystal:after{content:"";position:absolute;inset:8px;border:1px solid #fff9;border-radius:14px}
+.wish-scene-horizon{position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(transparent,#0b1328b8);pointer-events:none}
+.wish-cinematic .wish-reveal-stage>p{position:relative;z-index:1;margin-top:auto;text-shadow:0 2px 12px #000}
+.wish-cinematic .wish-reveal-controls,.wish-cinematic .wish-reveal-progress{position:relative;z-index:2}
+.wish-card-3d{--tilt-x:0deg;--tilt-y:0deg;position:relative;isolation:isolate;overflow:hidden;transform-style:preserve-3d;transform:rotateX(var(--tilt-x)) rotateY(var(--tilt-y));transition:transform .18s ease,box-shadow .3s ease;width:min(86vw,340px);min-height:310px;padding:28px 22px;border-radius:25px;border:1px solid #a8bfff88;background:radial-gradient(ellipse at 50% 12%,#a7c5ff55,transparent 45%),linear-gradient(145deg,#29395f,#121c36 72%);box-shadow:0 25px 70px #0009,0 0 35px #819edb33;backface-visibility:hidden}
+.wish-card-3d:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 25%,#ffffff25 45%,transparent 62%);transform:translateX(-120%);animation:wish-card-shine 2.8s ease-in-out infinite}
+.wish-card-3d:after{content:"";position:absolute;inset:7px;border:1px solid #ffffff22;border-radius:19px;pointer-events:none}
+.wish-card-3d>*{position:relative;z-index:1;transform:translateZ(28px)}
+.wish-card-3d .wish-reveal-portrait{font-size:clamp(90px,22vw,126px);filter:drop-shadow(0 12px 20px #0008)}
+.wish-card-orbit{position:absolute!important;z-index:0!important;left:50%;top:50%;width:220px;height:220px;border:1px solid #d5e3ff44;border-radius:50%;transform:translate(-50%,-50%) translateZ(8px) rotateX(68deg)!important;pointer-events:none}
+.wish-card-orbit-front{width:250px;height:250px;transform:translate(-50%,-50%) translateZ(16px) rotateY(68deg) rotateX(18deg)!important}
+.wish-card-index{position:absolute!important;right:17px;bottom:14px;font:8px 'SFMono-Regular',Consolas,monospace;letter-spacing:1.3px;color:#b7c8ef}
+.wish-card-3d.rarity-5{border-color:#f3d58d;background:radial-gradient(ellipse at 50% 12%,#f3d58d66,transparent 48%),linear-gradient(145deg,#59452b,#211d2d 72%);box-shadow:0 25px 70px #0009,0 0 55px #e7c47755}
+.wish-card-3d.rarity-4{border-color:#d2b3ff;background:radial-gradient(ellipse at 50% 12%,#c4a1ff66,transparent 48%),linear-gradient(145deg,#44345f,#1c1b36 72%)}
+.wish-card-3d .wish-reveal-stars{font-size:15px}
+.wish-summary-3d{transform-style:preserve-3d;animation:wish-summary-arrive .55s cubic-bezier(.16,.8,.25,1) both;animation-delay:calc(var(--card-order)*45ms);box-shadow:0 10px 24px #0005,inset 0 1px #ffffff22}
+.wish-summary-3d .wish-summary-portrait{filter:drop-shadow(0 5px 8px #0008)}
+.wish-summary-3d.rarity-5{border-color:#d7b56e;background:linear-gradient(145deg,#574329,#332a25)}
+.wish-summary-3d.rarity-4{border-color:#a58ad5;background:linear-gradient(145deg,#49355e,#2b263d)}
+@keyframes wish-ring-turn{to{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(360deg)}}
+@keyframes wish-crystal-float{to{transform:translate(-50%,-58%) rotate(135deg) scale(1.12)}}
+@keyframes wish-card-shine{45%,100%{transform:translateX(120%)}}
+@keyframes wish-summary-arrive{from{opacity:0;transform:translateY(18px) rotateX(22deg) scale(.88)}to{opacity:1;transform:translateY(0) rotateX(0) scale(1)}}
+@media(max-width:420px){.wish-cinematic .wish-reveal-modal{min-height:min(90dvh,740px)}.wish-cinematic .wish-reveal-stage{min-height:300px}.wish-card-3d{min-height:280px}}
+@media(prefers-reduced-motion:reduce){.wish-scene-rings,.wish-scene-crystal,.wish-card-3d:before,.wish-summary-3d{animation:none!important;transition:none!important}}
+
+
+/* World identity is a persistent presentation layer, not a separate save economy. */
+:root[data-world="candy"]{--bg:#1a111b;--panel:#261a29;--panel-2:#332039;--line:#563653;--text:#fff1fa;--muted:#b99caf;--mint:#ff9acb;--mint-dim:#663b58;--danger:#ed8d9e}
+:root[data-world="candy"] .stage-wrap:before{background:radial-gradient(circle,#69375d 0%,rgba(105,55,93,.22) 48%,transparent 72%)}
+:root[data-world="candy"] .generator-icon,:root[data-world="candy"] .more-action-icon{background:#4a2a45;color:#ffacd4}
+:root[data-world="cosmic"]{--bg:#090e20;--panel:#121a32;--panel-2:#192342;--line:#2b3b69;--text:#edf2ff;--muted:#8d9bc1;--mint:#9abaff;--mint-dim:#2d426d;--danger:#e58baf}
+:root[data-world="cosmic"] .stage-wrap:before{background:radial-gradient(circle,#263d77 0%,rgba(38,61,119,.22) 48%,transparent 72%)}
+:root[data-world="cosmic"] .generator-icon,:root[data-world="cosmic"] .more-action-icon{background:#1e2b50;color:#a9c4ff}
+.world-teleport{flex:none;min-width:104px;padding:10px 12px;border:1px solid var(--mint);border-radius:10px;background:color-mix(in srgb,var(--mint) 15%,transparent);color:var(--mint);font:9px 'SFMono-Regular',Consolas,monospace;letter-spacing:.8px}
+.world-teleport:disabled{opacity:.7;cursor:default}
+.world-card.world-active{box-shadow:inset 0 0 0 1px var(--mint),0 10px 30px color-mix(in srgb,var(--mint) 10%,transparent)}
+.world-bonus{display:block;margin-top:8px;color:var(--mint);font:8px 'SFMono-Regular',Consolas,monospace;letter-spacing:.8px}
+.world-card.world-candy{background:linear-gradient(120deg,#38213a,#211a2b)}
+.world-card.world-cosmic{background:linear-gradient(120deg,#1a2850,#151c34)}
+
+
+/* Full-portrait, first-person Tech Core wish cutscene. */
+.wish-reveal-backdrop.wish-cinematic{padding:0;display:flex;justify-content:center;align-items:stretch;background:#030812;backdrop-filter:none;overflow:hidden}
+.wish-cinematic .wish-reveal-modal{position:relative;isolation:isolate;width:min(100%,560px);height:100dvh;min-height:100dvh;max-height:100dvh;margin:0;padding:calc(env(safe-area-inset-top,0px) + 18px) 20px calc(env(safe-area-inset-bottom,0px) + 18px);border:0;border-radius:0;box-shadow:none;background:linear-gradient(180deg,rgba(3,9,18,.84),rgba(3,9,18,.05) 28%,rgba(3,9,18,.08) 72%,rgba(3,9,18,.9));grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:12px;overflow:hidden}
+.wish-cinematic .wish-reveal-modal:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(2,8,16,.32),transparent 22%,transparent 78%,rgba(2,8,16,.32))}
+.wish-cinematic .wish-reveal-modal header,.wish-cinematic .wish-reveal-title,.wish-cinematic .wish-reveal-progress,.wish-cinematic .wish-reveal-controls{position:relative;z-index:3}
+.wish-cinematic .wish-reveal-modal header{min-height:38px}
+.wish-cinematic .wish-reveal-modal .kicker{color:#b7d9ef;text-shadow:0 1px 8px #000}
+.wish-cinematic .wish-reveal-modal h2{margin:8px 0 0;font-size:clamp(17px,4.5vw,22px);text-shadow:0 2px 18px #000;letter-spacing:.14em}
+.wish-cinematic .wish-reveal-progress{color:#d0dff0;text-shadow:0 1px 9px #000}
+.wish-cinematic .wish-reveal-stage{position:absolute;inset:0;z-index:0;min-height:0;display:block;overflow:hidden;perspective:none}
+.wish-cinematic .wish-three-scene{position:absolute;inset:0;border-radius:0;background:radial-gradient(ellipse at 50% 70%,#294c73 0%,transparent 42%),#050b17}
+.wish-cinematic .wish-three-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wish-cinematic .wish-reveal-stage>p{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);margin:0;color:#d8e8fa;font:10px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;text-align:center;text-shadow:0 2px 12px #000;pointer-events:none}
+.wish-cinematic .wish-reveal-controls{align-self:end;min-height:46px;text-shadow:0 1px 8px #000}
+.wish-cinematic .wish-countdown{color:#d5e7ff}
+.wish-cinematic .wish-reveal-card{position:relative;z-index:4;width:min(82vw,350px);min-height:min(58dvh,480px);margin:12dvh auto 0;padding:32px 24px;border-radius:28px;box-shadow:0 30px 100px #000c,0 0 75px #91baff55;transform-style:preserve-3d}
+.wish-cinematic .wish-reveal-card .wish-reveal-portrait{transform:translateZ(42px) scale(1.12);font-size:clamp(76px,22vw,112px)}
+.wish-cinematic .wish-reveal-card strong{transform:translateZ(28px);font-size:clamp(24px,7vw,32px)}
+.wish-cinematic .wish-reveal-card>*{position:relative}
+.wish-cinematic.is-summary .wish-reveal-modal{width:min(100%,560px);height:100dvh;min-height:100dvh}
+.wish-cinematic.is-summary .wish-reveal-stage{position:relative;inset:auto;display:grid;min-height:0;overflow:auto;z-index:2}
+.wish-cinematic.is-summary .wish-reveal-controls{z-index:3}
+.wish-cinematic.is-summary .wish-reveal-progress{z-index:3}
+.wish-cinematic.is-summary .wish-reveal-stage>p{display:none}
+.wish-cinematic.is-summary .wish-summary-grid{position:relative;z-index:4}
+@media(min-width:700px){
+  .wish-reveal-backdrop.wish-cinematic{align-items:center}
+  .wish-cinematic .wish-reveal-modal{height:min(100dvh,960px);min-height:min(100dvh,960px);border-left:1px solid #a8c9e933;border-right:1px solid #a8c9e933}
+}
+@media(prefers-reduced-motion:reduce){
+  .wish-cinematic .wish-reveal-card{animation:none}
+}
+
+/* Hexadecimal procedural sound tester */
+.sound-test-row{display:grid;grid-template-columns:44px minmax(72px,1fr) 44px 54px;align-items:center;gap:9px;padding:10px 0 13px}
+.sound-test-step,.sound-test-play{min-width:0;height:42px;border:1px solid var(--line);border-radius:10px;background:#172127;color:var(--text);font:700 18px 'JetBrains Mono',monospace}
+.sound-test-value{display:grid;place-items:center;min-width:0;height:42px;border:1px solid rgba(116,216,198,.35);border-radius:10px;background:#0c1217;color:var(--mint);font:700 18px 'JetBrains Mono',monospace;letter-spacing:2px;font-variant-numeric:tabular-nums}
+.sound-test-play{background:var(--mint);border-color:var(--mint);color:#10201d;font-size:15px}
+.sound-test-step:active,.sound-test-play:active{transform:scale(.97)}

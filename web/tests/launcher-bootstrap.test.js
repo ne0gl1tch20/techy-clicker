@@ -377,9 +377,9 @@ test('seasonal effects stay lightweight and My Profile leads the More menu', asy
   assert.match(seasonalExperience, /const frostedSurfaces = '\.bottom-nav/);
   assert.doesNotMatch(seasonalExperience, /frostedSurfaces = '[^']*\.topbar/);
   assert.match(seasonalExperience, /team-slot-action/);
-  assert.doesNotMatch(seasonalExperience, /frostedSurfaces = '[^']*\\.more-action/);
-  assert.match(seasonalExperience, /frostedSurfaces = '[^']*\\.settings-group/);
-  assert.match(styles, /body\\[data-season=winter\\] \\.more-screen > \\.settings-group \\{\\s*position: relative/);
+  assert.doesNotMatch(seasonalExperience, /frostedSurfaces = '[^']*\.more-action/);
+  assert.match(seasonalExperience, /frostedSurfaces = '[^']*\.settings-group/);
+  assert.match(styles, /body\[data-season=winter\] \.more-screen > \.settings-group \{\s*position: relative/);
   assert.match(styles, /\.seasonal-effects\{[^}]*contain:strict/);
   assert.match(styles, /body\[data-season=winter\] \.seasonal-effects \{\s*z-index: 6/);
   assert.match(styles, /\.winter-snow-cap--top/);

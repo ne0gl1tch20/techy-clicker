@@ -1,0 +1,71 @@
+/* Seasonal event presentation */
+.event-dev-controls{margin:14px 0;padding:14px;border:1px solid rgba(112,211,190,.22);border-radius:13px;background:rgba(17,31,34,.7)}
+.event-dev-select{display:grid;gap:8px;margin:14px 0;font:10px 'DM Mono',monospace;color:var(--muted)}
+.event-dev-select select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);color:var(--text);font:12px system-ui,sans-serif}
+.event-empty-card,.seasonal-event-card,.beta-event-card{margin:12px 0 16px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.event-empty-card{text-align:center;padding:32px 20px}.event-empty-card>span{font-size:32px;color:var(--mint)}
+.event-empty-card h2,.seasonal-event-card h2,.beta-event-card h2{margin:8px 0;font-size:21px}
+.event-empty-card p,.seasonal-event-card>p,.beta-event-card>p{color:var(--muted);font-size:13px;line-height:1.55}
+.seasonal-event-card{background:linear-gradient(145deg,rgba(41,91,91,.72),var(--panel) 72%)}
+.seasonal-event-hero{display:flex;align-items:center;gap:14px;margin:12px 0}.seasonal-event-hero>span{font-size:38px;filter:drop-shadow(0 0 14px var(--mint))}
+.seasonal-event-hero small{color:var(--muted);font:10px 'DM Mono',monospace}
+.event-feature-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.event-feature-tags span,.beta-event-mark{padding:6px 8px;border-radius:7px;background:rgba(116,216,198,.1);color:var(--mint);font:8px 'DM Mono',monospace;letter-spacing:.5px}
+.beta-event-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.beta-event-summary{margin:14px 0;padding:10px 12px;border-radius:9px;background:var(--panel-2);font:10px 'DM Mono',monospace;color:var(--mint)}
+.beta-task-list{display:grid;gap:10px}.beta-task{padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
+.beta-task-top,.beta-task-bottom{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.beta-task-top strong{font-size:13px}
+.beta-task-top p{margin:5px 0;color:var(--muted);font-size:11px;line-height:1.45}.beta-task-reward{flex:none;color:var(--mint);font:10px 'DM Mono',monospace}
+.beta-task-progress{height:6px;margin:10px 0;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.beta-task-progress span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#57bda6,#9ce6ca)}
+.beta-task-bottom{align-items:center}.beta-task-bottom small{color:var(--muted);font:9px 'DM Mono',monospace}.beta-task-bottom .buy-button{min-height:34px;padding:8px 10px;font-size:9px}
+.seasonal-effects{position:fixed;inset:0;z-index:4;overflow:hidden;pointer-events:none;contain:strict;isolation:isolate}
+.seasonal-particle{position:absolute;top:-8vh;opacity:.48;animation:seasonal-fall 22s linear infinite;backface-visibility:hidden}
+@keyframes seasonal-fall{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}15%{opacity:.48}85%{opacity:.32}100%{transform:translate3d(18px,112vh,0) rotate(180deg);opacity:0}}
+.stage-wrap[data-season=winter]:before{background:radial-gradient(circle,#a9eaff 0%,rgba(80,169,205,.24) 48%,transparent 72%)}
+.stage-wrap[data-season=halloween]:before{background:radial-gradient(circle,#a75b2b 0%,rgba(140,62,29,.25) 48%,transparent 72%)}
+.stage-wrap[data-season=summer]:before{background:radial-gradient(circle,#f5cf68 0%,rgba(229,160,58,.22) 48%,transparent 72%)}
+.stage-wrap[data-season=newyear]:before{background:radial-gradient(circle,#9d83e8 0%,rgba(117,84,193,.25) 48%,transparent 72%)}
+.stage-wrap[data-season=spring]:before{background:radial-gradient(circle,#8fce9c 0%,rgba(85,164,109,.22) 48%,transparent 72%)}
+.stage-wrap[data-season=autumn]:before{background:radial-gradient(circle,#d28a4e 0%,rgba(159,91,43,.24) 48%,transparent 72%)}
+body[data-season=winter]{--mint:#a7e7ee}body[data-season=halloween]{--mint:#f0a15a}body[data-season=summer]{--mint:#f6d16d}
+body[data-season=newyear]{--mint:#c9a8ff}body[data-season=spring]{--mint:#a9e4a6}body[data-season=autumn]{--mint:#e6a36c}
+@media(prefers-reduced-motion:reduce){.seasonal-particle{animation:none;opacity:.18;top:10vh}}
+
+/* Stronger in-game seasonal identity: tinted atmosphere, animated orbit and particles. */
+.seasonal-effects:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,var(--season-glow,transparent),transparent 68%);opacity:.24}
+.stage-wrap[data-season]:not([data-season=none]):after{content:"";position:absolute;width:208px;height:208px;border:1px dashed color-mix(in srgb,var(--mint),transparent 28%);border-radius:50%;opacity:.42;pointer-events:none;animation:season-orbit 38s linear infinite}
+.stage-wrap[data-season=halloween]:after{border-style:dotted;border-width:2px}
+.stage-wrap[data-season=newyear]:after{border-style:double;border-width:3px}
+@keyframes season-orbit{to{transform:rotate(360deg)}}
+body[data-season=winter]{--season-glow:rgba(107,207,244,.4)}
+body[data-season=halloween]{--season-glow:rgba(239,112,47,.4)}
+body[data-season=summer]{--season-glow:rgba(255,203,79,.38)}
+body[data-season=newyear]{--season-glow:rgba(173,127,255,.42)}
+body[data-season=spring]{--season-glow:rgba(115,220,148,.36)}
+body[data-season=autumn]{--season-glow:rgba(223,132,63,.38)}
+body[data-season=winter] #pixi-stage canvas{filter:saturate(.85) hue-rotate(12deg)}
+body[data-season=halloween] #pixi-stage canvas{filter:saturate(1.3) hue-rotate(18deg)}
+body[data-season=summer] #pixi-stage canvas{filter:saturate(1.25) sepia(.12)}
+body[data-season=newyear] #pixi-stage canvas{filter:saturate(1.2) hue-rotate(32deg)}
+body[data-season=spring] #pixi-stage canvas{filter:saturate(1.15) hue-rotate(-12deg)}
+body[data-season=autumn] #pixi-stage canvas{filter:saturate(1.2) sepia(.18)}
+@media(prefers-reduced-motion:reduce){.stage-wrap[data-season]:not([data-season=none]):after{animation:none}}
+
+html.reduced-motion .seasonal-particle,html.reduced-motion .stage-wrap[data-season]:not([data-season=none]):after{animation:none;}
+html.reduced-motion .seasonal-particle{opacity:.16;top:10vh}
+
+/* Ambient event visuals should yield immediately when the app is backgrounded. */
+body.app-backgrounded .seasonal-particle,body.app-backgrounded .stage-wrap[data-season]:after{animation-play-state:paused}
+
+/* AMOLED theme: true-black canvas with restrained green accents. */
+html.amoled-mode{--bg:#000000;--panel:#050505;--panel-2:#090909;--line:#202020;--text:#f2f5f3;--muted:#929a95;--mint:#4ade80;--mint-dim:#14532d;--danger:#f28b82}
+html.amoled-mode,html.amoled-mode body,html.amoled-mode #app{background:#000}
+html.amoled-mode .topbar,html.amoled-mode .bottom-nav{background:#000}
+html.amoled-mode .quick-stats,html.amoled-mode .settings-group,html.amoled-mode .balance-card,html.amoled-mode .generator-card,html.amoled-mode .upgrade-card,html.amoled-mode .event-empty-card,html.amoled-mode .seasonal-event-card,html.amoled-mode .beta-event-card,html.amoled-mode .save-slot-card{background:#050505}
+html.amoled-mode .nav-item.active,html.amoled-mode .balance-chip,html.amoled-mode .status-pill{background:#071b0e;color:var(--mint)}
+html.amoled-mode .setting-row input[type=checkbox]{accent-color:var(--mint)}
+html.amoled-mode input[type=range]{accent-color:var(--mint)!important}
+html.amoled-mode .stage-wrap:before{background:radial-gradient(circle,#082012 0%,rgba(8,32,18,.22) 48%,transparent 72%)}
+html.amoled-mode .tap-hint{color:#9cebb5}
+

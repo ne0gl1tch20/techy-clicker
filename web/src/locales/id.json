@@ -846,5 +846,15 @@
   "Sync with phone": "Sinkronkan dengan ponsel",
   "Manual time": "Waktu manual",
   "Used when the time source is set to Manual time.": "Digunakan saat sumber waktu diatur ke Waktu manual.",
-  "Ambient world time source": "Sumber waktu dunia sekitar"
+  "Ambient world time source": "Sumber waktu dunia sekitar",
+  "How this works": "Cara kerjanya",
+  "Guide: Tap Upgrade": "Gunakan Tech Points untuk meningkatkan kekuatan setiap ketukan manual. Upgrade langsung berlaku.",
+  "Guide: Prestige": "Prestige mengatur ulang produksi normal pada sesi ini sebagai imbalan Cores permanen. Periksa hadiah dan upgrade permanen sebelum mengonfirmasi.",
+  "Guide: Production Breakdown": "Lihat kontribusi generator, bonus tim, dan efek aktif terhadap Tech Points per detik. Nilainya berubah mengikuti pengaturanmu.",
+  "Guide: Character Wishes": "Gunakan Gems untuk melakukan wish karakter. Periksa peluang dan penghitung pity terlebih dahulu; karakter duplikat menjadi fragmen dan karakter aktif memberi bonus.",
+  "Guide: Save Rank": "Save Rank melacak kemajuan jangka panjang untuk save ini. Dapatkan EXP dari permainan dan pencapaian; EXP berlebih diteruskan ke rank berikutnya.",
+  "Guide: Seasonal Event": "Kartu ini menampilkan tema musiman yang aktif beserta efeknya. Bonus tema hanya berlaku selama event berlangsung.",
+  "Guide: Beta Testing Event": "Selesaikan target pengujian untuk membuka hadiah Gems. Klaim setiap hadiah secara manual; progres tersimpan di perangkat ini.",
+  "Guide: Ambient World": "Scene 3D berada di belakang antarmuka 2D. Matikan untuk mengurangi gerakan atau penggunaan sumber daya; pencahayaan dapat mengikuti waktu perangkat atau waktu tetap.",
+  "Guide: Interface Language": "Pilih bahasa antarmuka. Default mengikuti bahasa perangkat jika didukung; perubahan langsung diterapkan dan disimpan."
 }

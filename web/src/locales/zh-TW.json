@@ -846,5 +846,15 @@
   "Sync with phone": "與手機同步",
   "Manual time": "手動時間",
   "Used when the time source is set to Manual time.": "將時間來源設為手動時間時使用。",
-  "Ambient world time source": "環境世界時間來源"
+  "Ambient world time source": "環境世界時間來源",
+  "How this works": "使用說明",
+  "Guide: Tap Upgrade": "使用 Tech Points 提高手動點擊的威力。升級會立即生效。",
+  "Guide: Prestige": "聲望會重設本輪的常規產出，並換取永久 Cores。確認前請先查看獎勵和永久升級。",
+  "Guide: Production Breakdown": "查看產生器、團隊加成和啟用效果如何提高每秒 Tech Points。數值會隨目前配置變化。",
+  "Guide: Character Wishes": "使用 Gems 進行角色祈願。花費前請查看機率和保底計數；重複角色會轉換成碎片，目前角色會提供加成。",
+  "Guide: Save Rank": "Save Rank 記錄此存檔的長期進度。透過遊玩和成就獲得 EXP；多出的 EXP 會結轉到下一級。",
+  "Guide: Seasonal Event": "此卡片顯示目前啟用的季節主題及其效果。主題加成僅在活動期間生效。",
+  "Guide: Beta Testing Event": "完成測試里程碑以解鎖 Gems 獎勵。每項獎勵都需要手動領取；進度會儲存在此裝置上。",
+  "Guide: Ambient World": "3D 場景位於 2D 介面後方。關閉它可以減少動態效果或資源使用量；光線可跟隨裝置時間或固定時間。",
+  "Guide: Interface Language": "選擇介面語言。若裝置語言受支援，預設選項會跟隨裝置語言；變更會立即生效並儲存。"
 }

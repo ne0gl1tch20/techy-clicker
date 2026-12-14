@@ -846,5 +846,15 @@
   "Sync with phone": "Đồng bộ với điện thoại",
   "Manual time": "Thời gian thủ công",
   "Used when the time source is set to Manual time.": "Được dùng khi chọn Thời gian thủ công làm nguồn thời gian.",
-  "Ambient world time source": "Nguồn thời gian của thế giới nền"
+  "Ambient world time source": "Nguồn thời gian của thế giới nền",
+  "How this works": "Cách hoạt động",
+  "Guide: Tap Upgrade": "Dùng Tech Points để tăng sức mạnh cho mỗi lần chạm thủ công. Nâng cấp có hiệu lực ngay lập tức.",
+  "Guide: Prestige": "Prestige đặt lại sản lượng thông thường của lượt này để đổi lấy Cores vĩnh viễn. Hãy xem phần thưởng và các nâng cấp vĩnh viễn trước khi xác nhận.",
+  "Guide: Production Breakdown": "Xem máy phát, thưởng đội và hiệu ứng đang hoạt động đóng góp thế nào vào Tech Points mỗi giây. Giá trị thay đổi theo thiết lập của bạn.",
+  "Guide: Character Wishes": "Dùng Gems để ước nhân vật. Hãy xem tỷ lệ và bộ đếm bảo đảm trước khi dùng; nhân vật trùng trở thành mảnh và nhân vật đang dùng mang lại một lợi ích.",
+  "Guide: Save Rank": "Save Rank theo dõi tiến trình dài hạn của bản lưu này. Kiếm EXP qua chơi game và thành tựu; EXP dư được chuyển sang cấp tiếp theo.",
+  "Guide: Seasonal Event": "Thẻ này hiển thị chủ đề mùa đang hoạt động và các hiệu ứng của nó. Thưởng chủ đề chỉ áp dụng khi sự kiện đang diễn ra.",
+  "Guide: Beta Testing Event": "Hoàn thành các mốc thử nghiệm để mở khóa thưởng Gems. Tự nhận từng phần thưởng; tiến trình được lưu trên thiết bị này.",
+  "Guide: Ambient World": "Cảnh 3D nằm phía sau giao diện 2D. Tắt cảnh để giảm chuyển động hoặc mức dùng tài nguyên; ánh sáng có thể theo giờ thiết bị hoặc giờ cố định.",
+  "Guide: Interface Language": "Chọn ngôn ngữ giao diện. Mặc định dùng ngôn ngữ thiết bị nếu được hỗ trợ; thay đổi có hiệu lực ngay và được lưu."
 }

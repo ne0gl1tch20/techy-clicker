@@ -1,6 +1,6 @@
 // Coordinates full-screen and live HUD rendering without owning game state.
 export function createGameRenderer({
-  $, getState, format, formatRate, isTPCounterAnimating, animateChangedText,
+  $, getState, format, formatRate, animateTPCount, animateChangedText,
   renderSaveRank, renderGenerators, renderGemShop, renderCoreUpgrades, renderTeam,
   renderStatsDashboard, renderProductionBreakdown, getTeamBonuses,
   gemShopItems, coreUpgrades, coreUpgradeCost, dailyInfo, renderAchievements,
@@ -30,7 +30,7 @@ function render() {
 }
 function renderLive() {
   const state = getState();
-  if (!isTPCounterAnimating()) $('#points').textContent = format(state.points);
+  animateTPCount(state.points);
   animateChangedText($('#rate'), formatRate(state.perSecond));
   animateChangedText($('#gems'), format(state.gems||0));
   animateChangedText($('#gem-shop-balance'), format(state.gems||0));

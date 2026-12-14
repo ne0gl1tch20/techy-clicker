@@ -1,6 +1,7 @@
 # Techy Clicker changelog
 
 ## Recent additions and follow-up fixes
+- Hardened Save Rank and Save Slot save normalization against non-finite and unsafe numeric values, preventing corrupted progression counters and daily ledgers from propagating into live state; added regression coverage.
 - Paused Crystal Breaker’s falling-crystal loop while the document is hidden, preventing background time from silently advancing the minigame.
 - Fixed arcade medal accuracy: mistakes in Gem Rush, Number Sprint, Reaction Strike, Memory Grid and Crystal Breaker now count toward medal grading, including missed falling crystals and false starts. Added regression coverage for shared mistake counting.
 - Added a Three.js ambient world behind the existing 2D game interface, with an animated sky, stars and seasonal atmosphere.

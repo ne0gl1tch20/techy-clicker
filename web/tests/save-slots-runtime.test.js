@@ -599,7 +599,8 @@ test('resetDatabase clears every legacy state entry after saving its recovery ba
   await database.put('state', { extra: true }, 'old-cache');
   await saveState.resetDatabase();
   assert.equal(await database.count('state'), 0);
-  assert.equal((await slots.listSaveBackups('slot-1'))[0].save.points, DEFAULT_SAVE.points);
+  const resetBackup = (await slots.listSaveBackups('slot-1')).find(item => item.reason === 'before-reset');
+  assert.equal(resetBackup.save.points, DEFAULT_SAVE.points);
 });
 
 test('shared payload validator rejects invalid core save structures', async () => {

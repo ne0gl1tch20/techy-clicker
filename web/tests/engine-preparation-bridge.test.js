@@ -69,12 +69,14 @@ test('cross-origin staged iframe completes preparation through tokened postMessa
   assert.ok(h.frame.appended);
   h.frame.dispatch('load');
   assert.deepEqual(h.progress.map(item => item.stage), ['iframe-start', 'frame-load']);
+  h.sendPostMessage({ type: 'tc-engine-preparation', token: h.token, stage: 'document-ready', detail: 'Inline HTML executed' });
+  assert.deepEqual(h.progress.map(item => item.stage), ['iframe-start', 'frame-load', 'frame-document-ready']);
   h.sendPostMessage({ type: 'tc-engine-preparation', token: h.token, stage: 'javascript-ready' });
   h.sendPostMessage({ type: 'tc-engine-preparation', token: h.token, stage: 'shaders-start' });
   h.sendPostMessage({ type: 'tc-engine-preparation', token: h.token, stage: 'shaders-ready', detail: 'Shaders compiled' });
 
   await assert.doesNotReject(h.promise);
-  assert.deepEqual(h.progress.map(item => item.stage), ['iframe-start', 'frame-load', 'javascript', 'shaders', 'shaders-ready']);
+  assert.deepEqual(h.progress.map(item => item.stage), ['iframe-start', 'frame-load', 'frame-document-ready', 'javascript', 'shaders', 'shaders-ready']);
   assert.equal(h.frame.removed, true);
   assert.equal(h.window.__TC_ENGINE_PREPARATION_RECEIVE__, undefined);
   assert.equal(h.timers.size, 0);

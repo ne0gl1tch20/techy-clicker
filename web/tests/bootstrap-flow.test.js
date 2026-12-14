@@ -31,6 +31,7 @@ test('bootstrap is download-only and does not create profiles or save slots', ()
   assert.match(bootstrapJs, /BundleUpdater\.install/);
   assert.match(bootstrapJs, /downloadProgress/);
   assert.match(bootstrapJs, /bytesPerSecond/);
+  assert.match(bootstrapJs, /Manifest request or JSON parsing timed out after 32 seconds/);
 });
 
 test('main HTML owns profile, account ID and save-slot setup after bundle install', () => {

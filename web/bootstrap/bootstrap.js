@@ -106,8 +106,8 @@ async function loadManifest() {
     const timeout = new Promise((_, reject) => {
       timer = setTimeout(() => {
         controller.abort();
-        reject(new Error('Manifest request or JSON parsing timed out after 12 seconds. Check your connection and retry.'));
-      }, 12000);
+        reject(new Error('Manifest request or JSON parsing timed out after 32 seconds. Check your connection and retry.'));
+      }, 32000);
     });
     const data = await Promise.race([request, timeout]);
     if (data.enabled !== true || !data.version || !data.url || !/^[a-f0-9]{64}$/i.test(data.sha256 || '')) {

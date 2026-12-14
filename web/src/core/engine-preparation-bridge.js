@@ -72,7 +72,9 @@ export async function prepareStagedGameEngine({ document, window, Capacitor, sta
         return;
       }
       const { stage, detail } = payload;
-      if (stage === 'javascript-ready') {
+      if (stage === 'document-ready') {
+        report('frame-document-ready', detail || 'Staged HTML inline startup code executed.');
+      } else if (stage === 'javascript-ready') {
         report('javascript', detail || 'JavaScript module graph loaded and parsed.');
       } else if (stage === 'shaders-start') {
         report('shaders', detail || 'GPU shader preparation started.');

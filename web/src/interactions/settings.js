@@ -54,7 +54,7 @@ function setupSettingsTabs(document) {
   screen.append(wrapper);
 }
 
-function setupContextualHelp(document) {
+function setupContextualHelp(document, t) {
   if (document.querySelector('.context-help-dialog')) return;
   const dialog = document.createElement('div');
   dialog.className = 'context-help-dialog hidden';
@@ -64,6 +64,7 @@ function setupContextualHelp(document) {
   dialog.innerHTML = '<div class="context-help-sheet"><div class="context-help-heading"><h2 id="context-help-title">How this works</h2><button type="button" class="context-help-close" aria-label="Close help">×</button></div><div class="context-help-content"></div></div>';
   document.body.append(dialog);
   const close = () => dialog.classList.add('hidden');
+  dialog.querySelector('.context-help-close').setAttribute('aria-label', t('Close'));
   dialog.querySelector('.context-help-close').addEventListener('click', close);
   dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
@@ -75,8 +76,8 @@ function setupContextualHelp(document) {
       button.type = 'button';
       button.className = 'card-help-button';
       button.textContent = '?';
-      button.title = 'How this works';
-      button.setAttribute('aria-label', 'How this works');
+      button.title = t('About');
+      button.setAttribute('aria-label', t('About'));
       button.addEventListener('click', event => {
         event.preventDefault(); event.stopPropagation();
         const title = root.querySelector('h1,h2,h3,strong,b')?.textContent?.trim() || 'About this section';
@@ -105,7 +106,7 @@ export function setupSettingsInteractions({
   getCoreVisual, getPixi, renderLive, drawStage, playSoundTest
 }) {
   setupSettingsTabs(document);
-  setupContextualHelp(document);
+  setupContextualHelp(document, t);
   setupProfileEditor();
     const languageSelect = $('#language-select');
     if (languageSelect) {

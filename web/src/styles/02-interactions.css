@@ -37,7 +37,6 @@ button.is-checking::before {
 /* Premium interaction and surface polish */
 :root {
   --mint-glow: rgba(116,216,198,.16);
-  --surface-glass: rgba(25,34,39,.88);
 }
 body {
   background:

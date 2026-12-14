@@ -10,6 +10,41 @@
 - Added regression coverage for seasonal decoration positioning, save-import dialog behavior, resource retention and the staged update flow.
 - Extended locale packs with the ambient-world settings and time-source labels.
 
+## Additional gameplay, presentation and system work from the full history
+
+### Gameplay, worlds and progression
+- Added the Mailbox as a dedicated destination for player-facing messages, with localized navigation, unread-state indicators and a cleaner reward-claim experience.
+- Added character Wishes with cinematic reveal sequences, tappable result cards, procedural audio, reduced-motion handling and a shared character roster.
+- Expanded the character roster with three original starter characters and additional Wish recruits, while preserving existing employee data and starter ownership across save compatibility paths.
+- Added Save Rank progression, earned EXP, manual achievement rewards, rank-up reveals and world-unlock progression.
+- Added permanent world access, teleport navigation, distinct world themes and global Prestige bonuses.
+- Added Candy and Cosmic world themes and improved the full-screen portrait Wish cinematic.
+
+### Seasonal presentation, sound and interface
+- Added full-screen winter snowfall and layered snow caps across supported game surfaces, with seasonal artwork, more natural particle motion and reduced-motion handling.
+- Improved the Tech Point counter so it animates toward the latest balance in either direction and retargets from live HUD updates rather than jumping between stale values.
+- Increased procedural sound-effect output for clearer playback in noisy environments and added a dedicated Web Audio soundscape and hexadecimal sound audition controls.
+- Added bundled variable fonts with offline fallbacks, removing the runtime dependency on externally hosted Google Fonts.
+- Added team roster expand/collapse controls and grid/list presentation, plus layout and mobile interaction refinements.
+- Added UI and animation test launchers and an isolated first-launch UI preview for developer testing.
+
+### Save integrity and recovery
+- Hardened save-slot creation, duplication, switching, import, restore, reset and deletion with atomic IndexedDB transactions and rollback handling.
+- Added per-slot revisions and cross-tab conflict protection so stale tabs cannot overwrite newer progress.
+- Added portable save checksums, backup integrity states, backup import/export/deletion controls and indexed backup lookup.
+- Added strict live-save validation while retaining safe normalization for compatible legacy saves.
+- Added forward-compatibility guards for future-version saves and backups, preventing older app versions from overwriting or destructively resetting data they cannot understand.
+- Added bounded metadata normalization, identifier validation, safe revision arithmetic and payload-size limits for imported files and Base64 text.
+- Improved recovery of corrupted or stale active-slot pointers and preservation of distinct legacy progress during migration and reset.
+
+### Launcher, developer tools and resource management
+- Added a resource-storage manager that reports downloaded bundle usage and supports safe cleanup of outdated resource versions while retaining active and rollback resources.
+- Added a developer Files section with local file browsing, HTML editing and Android shared-folder export.
+- Improved the compact first-launch download screen, confirmation flow, progress reporting, bundled typography and actionable startup recovery dialogs.
+- Made optional native profile restoration non-blocking so Android storage cleanup or a delayed native callback cannot hold the first-launch setup hostage.
+- Refactored the game runtime, navigation, settings, notifications, events, team, shop, audio and rendering code into focused modules while preserving the existing game behavior.
+- Added local audio metadata parsing and improved playback queue, shuffle, Android audio-focus and background-resume handling.
+
 ## Interface localization coverage
 - Expanded the English source dictionary with additional static interface labels, accessibility text, game data, minigame descriptions, team roles, seasonal event copy, dynamic dialogs and update-status messages.
 - Added every English dictionary key to all 23 locale packs so interface lookup has consistent key coverage and can no longer silently omit entries.
@@ -20,7 +55,7 @@
 - Localization coverage now distinguishes genuinely translated entries from strings that silently fall back to English.
 - Coverage diagnostics report missing keys and English-identical fallback entries separately, preventing incomplete locale packs from appearing fully translated.
 
-**History reviewed:** 545 commits on main. The changelog scope begins at the Capacitor + PixiJS foundation commit (483e088330) and excludes Rust-only implementation and build commits. Related implementation commits, tests and follow-up fixes are grouped by feature so the player-facing changes are readable.
+**History reviewed:** 2,592 commits on main, retrieved in 100-commit pages (the final page contained 92). The changelog scope begins at the Capacitor + PixiJS foundation commit (483e088330) and excludes Rust-only implementation and build commits. Related implementation commits, tests and follow-up fixes are grouped by feature so the player-facing changes are readable.
 
 ## 0.3.0 · Team, seasons and expanded progression
 

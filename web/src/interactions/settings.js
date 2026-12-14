@@ -48,10 +48,10 @@ export function setupSettingsInteractions({
       });
     }
     if (ambientManualTime) {
-      ambientManualTime.value = /^([01]\\d|2[0-3]):[0-5]\\d$/.test(settings.ambientManualTime || '') ? settings.ambientManualTime : '12:00';
+      ambientManualTime.value = /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(settings.ambientManualTime || '') ? settings.ambientManualTime : '12:00';
       ambientManualTime.disabled = settings.ambientTimeMode !== 'manual';
       ambientManualTime.addEventListener('change', async () => {
-        if (/^([01]\\d|2[0-3]):[0-5]\\d$/.test(ambientManualTime.value)) {
+        if (/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(ambientManualTime.value)) {
           settings.ambientManualTime = ambientManualTime.value;
           await saveSettings(settings);
           ambientWorld?.refresh();

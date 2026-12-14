@@ -372,8 +372,13 @@ test('seasonal effects stay lightweight and My Profile leads the More menu', asy
   assert.ok(profileIndex >= 0 && eventsIndex >= 0 && profileIndex < eventsIndex);
   assert.match(seasonalExperience, /const particleCount\s*=\s*theme\s*===\s*'winter'\s*\?\s*22/);
   assert.match(seasonalExperience, /document\.createDocumentFragment\(\)/);
+  assert.match(seasonalExperience, /--snow-drift/);
+  assert.match(seasonalExperience, /winter-snow-cap--corner/);
+  assert.match(seasonalExperience, /team-slot-action/);
   assert.match(styles, /\.seasonal-effects\{[^}]*contain:strict/);
   assert.match(styles, /body\[data-season=winter\] \.seasonal-effects \{\s*z-index: 6/);
+  assert.match(styles, /\.winter-snow-cap--top/);
+  assert.match(styles, /\.winter-snow-cap--corner/);
   assert.match(styles, /body\[data-season=winter\] \.balance-card::before/);
   assert.match(styles, /body\[data-season=winter\] \.generator-card::before/);
   assert.match(styles, /body\[data-season=winter\] \.seasonal-particle \{\s*animation: none/);

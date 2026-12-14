@@ -630,6 +630,8 @@ test('seasonal surface ornaments use standalone SVG assets outside the seasonal 
   assert.match(seasonalExperience, /new URL\('\.\.\/assets\/seasonal\/autumn-harvest\.svg', import\.meta\.url\)/);
   assert.match(seasonalExperience, /seasonal-surface-art/);
   assert.match(seasonalExperience, /surface\.append\(art\)/);
+  assert.match(seasonalExperience, /has-seasonal-surface-art/);
+  assert.match(styles, /\.has-seasonal-surface-art \{ position: relative; \}/);
   assert.match(seasonalExperience, /seasonalSurfaceSelector/);
   assert.doesNotMatch(seasonalExperience, /\.topbar/);
   assert.match(styles, /\.seasonal-surface-art\s*\{/);

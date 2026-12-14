@@ -1376,3 +1376,7 @@ body[data-season=autumn] .seasonal-surface-art { filter: drop-shadow(0 2px 5px r
 @media(max-width:380px) {
   .seasonal-surface-art { width: 64px; height: 46px; }
 }
+
+
+/* Keep each ornament anchored to its own card instead of an outer screen. */
+.has-seasonal-surface-art { position: relative; }

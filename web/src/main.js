@@ -21,6 +21,7 @@ import { renderPersonPortrait } from './ui/team-portraits.js';
 import { createTeamRenderer } from './ui/team-renderer.js';
 import { createAttentionIndicators } from './ui/attention-indicators.js';
 import { createWishCinematic } from './ui/wish-cinematic.js';
+import { createAmbientWorld, prepareAmbientWorldShaders } from './ui/ambient-world.js';
 import { createWorldRenderer } from './ui/world-renderer.js';
 import { WORLDS, normalizeWorldState, setActiveWorld, getWorldProductionMultiplier } from './core/worlds.js';
 import { createSeasonalExperience } from './ui/seasonal-experience.js';
@@ -76,6 +77,7 @@ let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, toastTime
 let activeSaveSlotId = null;
 const { format, formatRate } = createFormatters({ getSettings: () => settings, getLanguage });
 const seasonalExperience = createSeasonalExperience({ document, $, getState: () => state, getEventConfig, getEventView });
+const ambientWorld = createAmbientWorld({ document, window, getSettings: () => settings, getSeasonalEvent: () => getEventView(state).seasonal });
 const stageController = createStageController({ $, window, getSettings: () => settings, getPixi: () => pixi, setPixi: value => { pixi = value; }, getProcessorTexture: () => processorTexture, getTapPulse: () => tapPulse, setTapPulse: value => { tapPulse = value; }, getCoreVisual: () => coreVisual, setCoreVisual: value => { coreVisual = value; } });
 const worldRenderer = createWorldRenderer({
   $, document, getState: () => state, translate: t, worlds: WORLDS,
@@ -286,7 +288,7 @@ const setupResourceStorage = () => resourceCleanup.setupResourceStorage();
 function setupSettings() {
   setupSettingsInteractions({
     $, document, settings, getLanguages, t, setLanguage, saveSettings,
-    setupProfileEditor, setupResourceStorage,
+    setupProfileEditor, setupResourceStorage, ambientWorld,
     setTapPulse: value => { tapPulse = value; },
     getCoreVisual: () => coreVisual, getPixi: () => pixi,
     renderLive, drawStage, playSoundTest
@@ -325,6 +327,8 @@ async function boot() {
     generators: GENERATORS, normalizeTeamState, recalculateRate, persist,
     applyOfflineProgress, translate: t, format
   });
+
+  ambientWorld.start();
 
   // Render and bind the core game before revealing it. Optional storage, audio,
   // update and Web Play services must never prevent navigation or the developer menu.
@@ -392,4 +396,13 @@ async function boot() {
     firstLaunchConfirmed
   });
 }
-boot().catch(showStartupFailure);
+if (new URLSearchParams(window.location.search).get('tc-engine-prepare') === '1') {
+  const notify = (stage, detail = '') => { try { window.parent.postMessage({ type: 'tc-engine-preparation', stage, detail }, '*'); } catch {} };
+  window.__TC_STARTUP_GUARD__?.mark('Preparing game engine modules');
+  window.__TC_STARTUP_GUARD__?.ready();
+  notify('javascript-ready', 'JavaScript module graph loaded and parsed.');
+  notify('shaders-start', 'Compiling WebGL shaders and warming graphics resources.');
+  prepareAmbientWorldShaders({ document, window })
+    .then(result => notify(result.supported ? 'shaders-ready' : 'shaders-skipped', result.reason || 'GPU preparation complete.'))
+    .catch(error => notify('failed', error?.message || String(error)));
+} else boot().catch(showStartupFailure);

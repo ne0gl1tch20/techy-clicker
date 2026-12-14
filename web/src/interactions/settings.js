@@ -1,7 +1,7 @@
 // Owns preference form initialization and settings change handlers.
 export function setupSettingsInteractions({
   $, document, settings, getLanguages, t, setLanguage, saveSettings,
-  setupProfileEditor, setupResourceStorage, setTapPulse,
+  setupProfileEditor, setupResourceStorage, ambientWorld, setTapPulse,
   getCoreVisual, getPixi, renderLive, drawStage, playSoundTest
 }) {
   setupProfileEditor();
@@ -27,6 +27,38 @@ export function setupSettingsInteractions({
     $('#sound-test-next')?.addEventListener('click', () => { soundTestCode = updateSoundTestValue(soundTestCode + 1); });
     $('#sound-test-play')?.addEventListener('click', () => playSoundTest?.(soundTestCode));
     setupResourceStorage?.();
+    const ambientEnabled = $('#ambient-world-enabled');
+    const ambientTimeMode = $('#ambient-time-mode');
+    const ambientManualTime = $('#ambient-manual-time');
+    if (ambientEnabled) {
+      ambientEnabled.checked = settings.ambientEnabled !== false;
+      ambientEnabled.addEventListener('change', async () => {
+        settings.ambientEnabled = ambientEnabled.checked;
+        await saveSettings(settings);
+        ambientWorld?.refresh();
+      });
+    }
+    if (ambientTimeMode) {
+      ambientTimeMode.value = settings.ambientTimeMode === 'manual' ? 'manual' : 'device';
+      ambientTimeMode.addEventListener('change', async () => {
+        settings.ambientTimeMode = ambientTimeMode.value === 'manual' ? 'manual' : 'device';
+        if (ambientManualTime) ambientManualTime.disabled = settings.ambientTimeMode !== 'manual';
+        await saveSettings(settings);
+        ambientWorld?.refresh();
+      });
+    }
+    if (ambientManualTime) {
+      ambientManualTime.value = /^([01]\\d|2[0-3]):[0-5]\\d$/.test(settings.ambientManualTime || '') ? settings.ambientManualTime : '12:00';
+      ambientManualTime.disabled = settings.ambientTimeMode !== 'manual';
+      ambientManualTime.addEventListener('change', async () => {
+        if (/^([01]\\d|2[0-3]):[0-5]\\d$/.test(ambientManualTime.value)) {
+          settings.ambientManualTime = ambientManualTime.value;
+          await saveSettings(settings);
+          ambientWorld?.refresh();
+        }
+      });
+    }
+
     document.documentElement.classList.toggle('amoled-mode', !!settings.amoled);
     for(const [key,id] of [['reducedMotion','reduced-motion'],['particles','particles'],['haptics','haptics'],['compact','compact'],['amoled','amoled']]){
       const input=$('#'+id);input.checked=!!settings[key];

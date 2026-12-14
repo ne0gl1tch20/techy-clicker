@@ -10,4 +10,4 @@ export const DEFAULT_SAVE = {
   team: { slots: 2, employees: [], levels: {} }, lastSeen: Date.now()
 };
 
-export const DEFAULT_SETTINGS = { reducedMotion: false, particles: true, haptics: true, compact: true, amoled: false, language: 'auto', notificationPreferences: { enabled: true, reminders: true, nudges: true, quietHours: { enabled: false, start: '22:00', end: '08:00' }, maxPerDay: 3 } };
+export const DEFAULT_SETTINGS = { reducedMotion: false, particles: true, haptics: true, compact: true, amoled: false, ambientEnabled: true, ambientTimeMode: 'device', ambientManualTime: '12:00', language: 'auto', notificationPreferences: { enabled: true, reminders: true, nudges: true, quietHours: { enabled: false, start: '22:00', end: '08:00' }, maxPerDay: 3 } };

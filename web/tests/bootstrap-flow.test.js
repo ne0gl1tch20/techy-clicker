@@ -9,6 +9,11 @@ const mainLauncher = read('../src/core/launcher.js');
 const mainStyles = read('../src/styles.css');
 const bootstrapStyles = read('../bootstrap/bootstrap.css');
 const publishScript = read('../scripts/publish-web-bundle.mjs');
+const mainRuntime = read('../src/main.js');
+const resourceUpdater = read('../src/core/resource-update-manager.js');
+const engineBridge = read('../src/core/engine-preparation-bridge.js');
+const ambientWorld = read('../src/ui/ambient-world.js');
+const defaults = read('../src/data/defaults.js');
 
 test('bootstrap is download-only and does not create profiles or save slots', () => {
   assert.match(bootstrapHtml, /id="confirm-dialog"/);
@@ -66,4 +71,41 @@ test('bootstrap receives an independent production build and is included in the 
   assert.match(publishWorkflow, /npm run build:bootstrap:check/);
   assert.match(publishWorkflow, /mkdir -p dist\/bootstrap/);
   assert.match(publishWorkflow, /cp -a dist-bootstrap\/\. dist\/bootstrap\//);
+});
+
+
+test('verified bundles prepare JavaScript and GPU shaders before native activation', () => {
+  const bootstrapInstall = bootstrapJs.indexOf('BundleUpdater.install(');
+  const bootstrapPrepare = bootstrapJs.indexOf('prepareStagedGameEngine(');
+  const bootstrapActivate = bootstrapJs.indexOf('BundleUpdater.activate(');
+  assert.ok(bootstrapInstall >= 0 && bootstrapInstall < bootstrapPrepare && bootstrapPrepare < bootstrapActivate);
+  assert.match(bootstrapJs, /Verifying file integrity/);
+  assert.match(bootstrapJs, /Preparing game engine/);
+  assert.match(bootstrapJs, /Activating resources/);
+  const updateInstall = resourceUpdater.indexOf('BundleUpdater.install(');
+  const updatePrepare = resourceUpdater.indexOf('prepareStagedGameEngine(');
+  const updateActivate = resourceUpdater.indexOf('BundleUpdater.activate(');
+  assert.ok(updateInstall >= 0 && updateInstall < updatePrepare && updatePrepare < updateActivate);
+  assert.match(resourceUpdater, /VERIFYING FILE INTEGRITY/);
+  assert.match(resourceUpdater, /PREPARING GAME ENGINE/);
+  assert.match(resourceUpdater, /ACTIVATING RESOURCES/);
+  assert.match(engineBridge, /javascript-ready/);
+  assert.match(engineBridge, /shaders-start/);
+  assert.match(mainRuntime, /notify\('javascript-ready'/);
+  assert.match(mainRuntime, /notify\('shaders-start'/);
+  assert.match(mainRuntime, /prepareAmbientWorldShaders/);
+});
+
+test('ambient Three.js world follows phone time or manual time and live seasonal events', () => {
+  assert.match(ambientWorld, /new THREE\.WebGLRenderer/);
+  assert.match(ambientWorld, /ShaderMaterial/);
+  assert.match(ambientWorld, /ambientTimeMode/);
+  assert.match(ambientWorld, /getSeasonalEvent/);
+  assert.match(ambientWorld, /reduced/);
+  assert.match(defaults, /ambientEnabled: true/);
+  assert.match(defaults, /ambientTimeMode: 'device'/);
+  assert.match(bootstrapHtml, /id="ambient-world-enabled"/);
+  assert.match(mainStyles, /ambient-world-canvas/);
+  assert.match(mainStyles, /ambient-world-vignette/);
+  assert.match(mainStyles, /pointer-events:none/);
 });

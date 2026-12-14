@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { readStyles } from './helpers/styles.js';
 
 const manager = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
-const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+const styles = readStyles();
 
 test('save manager imports backup listing and restore APIs', () => {
   assert.ok(manager.includes('listSaveBackups, createSaveBackup, restoreSaveBackup'));

@@ -101,10 +101,13 @@ export function click(state) {
   evaluateAchievements(state);
   return earned;
 }
-export function tick(state, seconds) {
+export function tick(state, seconds, productionMultiplier = 1) {
   const safeSeconds = Math.max(0, Math.min(Number(seconds) || 0, 60));
-  state.passiveProgress += state.perSecond * safeSeconds;
+  const safeProductionMultiplier = Number.isFinite(Number(productionMultiplier))
+    ? Math.max(0, Math.min(Number(productionMultiplier), 10)) : 1;
+  state.passiveProgress += state.perSecond * safeSeconds * safeProductionMultiplier;
   state.saveRank ||= {};
+  // Seasonal production bonuses must not accelerate real active-playtime rewards.
   state.saveRank.activeSeconds = (Number(state.saveRank.activeSeconds) || 0) + safeSeconds;
   state.saveRank.lifetimeActiveSeconds = Math.max(0, Number(state.saveRank.lifetimeActiveSeconds) || 0) + safeSeconds;
   while (state.saveRank.activeSeconds >= 300) {

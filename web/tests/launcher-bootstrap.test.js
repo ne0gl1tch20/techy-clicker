@@ -370,9 +370,13 @@ test('seasonal effects stay lightweight and My Profile leads the More menu', asy
   const profileIndex = html.indexOf('id="open-profile"');
   const eventsIndex = html.indexOf('id="open-events"');
   assert.ok(profileIndex >= 0 && eventsIndex >= 0 && profileIndex < eventsIndex);
-  assert.match(seasonalExperience, /const particleCount\s*=\s*theme\s*===\s*'newyear'\s*\?\s*8\s*:\s*theme\s*===\s*'halloween'\s*\?\s*6\s*:\s*5/);
+  assert.match(seasonalExperience, /const particleCount\s*=\s*theme\s*===\s*'winter'\s*\?\s*22/);
   assert.match(seasonalExperience, /document\.createDocumentFragment\(\)/);
   assert.match(styles, /\.seasonal-effects\{[^}]*contain:strict/);
+  assert.match(styles, /body\[data-season=winter\] \.seasonal-effects \{\s*z-index: 6/);
+  assert.match(styles, /body\[data-season=winter\] \.balance-card::before/);
+  assert.match(styles, /body\[data-season=winter\] \.generator-card::before/);
+  assert.match(styles, /body\[data-season=winter\] \.seasonal-particle \{\s*animation: none/);
   assert.match(styles, /\.seasonal-particle\{[^}]*animation:seasonal-fall 22s linear infinite/);
   assert.doesNotMatch(styles, /\.seasonal-particle\{[^}]*filter:/);
 });

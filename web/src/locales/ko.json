@@ -838,13 +838,13 @@
   "Delete all resources": "Delete all resources",
   "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.": "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.",
   "DELETE ALL": "DELETE ALL",
-  "AMBIENT WORLD": "AMBIENT WORLD",
-  "3D background scene": "3D background scene",
-  "Animated sky and seasonal atmosphere behind the game interface.": "Animated sky and seasonal atmosphere behind the game interface.",
-  "Time source": "Time source",
-  "Follow your phone's local time or choose a fixed time.": "Follow your phone's local time or choose a fixed time.",
-  "Sync with phone": "Sync with phone",
-  "Manual time": "Manual time",
-  "Used when the time source is set to Manual time.": "Used when the time source is set to Manual time.",
-  "Ambient world time source": "Ambient world time source"
+  "AMBIENT WORLD": "앰비언트 월드",
+  "3D background scene": "3D 배경 장면",
+  "Animated sky and seasonal atmosphere behind the game interface.": "게임 인터페이스 뒤에 표시되는 애니메이션 하늘과 계절 분위기입니다.",
+  "Time source": "시간 기준",
+  "Follow your phone's local time or choose a fixed time.": "휴대전화의 현지 시간을 따르거나 고정 시간을 선택하세요.",
+  "Sync with phone": "휴대전화와 동기화",
+  "Manual time": "수동 시간",
+  "Used when the time source is set to Manual time.": "시간 기준을 수동 시간으로 설정했을 때 사용됩니다.",
+  "Ambient world time source": "앰비언트 월드 시간 기준"
 }

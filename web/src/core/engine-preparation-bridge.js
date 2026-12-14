@@ -21,6 +21,10 @@ export async function prepareStagedGameEngine({ document, window, Capacitor, sta
 
   return new Promise((resolve, reject) => {
     const startedAt = Date.now();
+    const tokenBytes = new Uint8Array(16);
+    if (window.crypto?.getRandomValues) window.crypto.getRandomValues(tokenBytes);
+    else for (let i = 0; i < tokenBytes.length; i++) tokenBytes[i] = Math.floor(Math.random() * 256);
+    const handshakeToken = Array.from(tokenBytes, byte => byte.toString(16).padStart(2, '0')).join('');
     let settled = false;
     let frameLoaded = false;
     let lastStage = 'iframe-navigation';
@@ -58,8 +62,16 @@ export async function prepareStagedGameEngine({ document, window, Capacitor, sta
       finish(new Error('Could not load the staged game engine entry document.'));
     };
 
+    let rejectedMessageReported = false;
     const receive = event => {
-      if (event.source !== frame.contentWindow || event.data?.type !== 'tc-engine-preparation') return;
+      if (event.data?.type !== 'tc-engine-preparation') return;
+      if (event.data.token !== handshakeToken) {
+        if (!rejectedMessageReported) {
+          rejectedMessageReported = true;
+          report('message-rejected', 'Ignored an engine-preparation message without the matching iframe handshake token.');
+        }
+        return;
+      }
       const { stage, detail } = event.data;
       if (stage === 'javascript-ready') {
         report('javascript', detail || 'JavaScript module graph loaded and parsed.');
@@ -87,7 +99,10 @@ export async function prepareStagedGameEngine({ document, window, Capacitor, sta
     window.addEventListener('message', receive);
     frame.addEventListener('load', handleLoad);
     frame.addEventListener('error', handleFrameError, { once: true });
-    frame.src = entry + (entry.includes('?') ? '&' : '?') + 'tc-engine-prepare=1';
+    const stagedUrl = new URL(entry);
+    stagedUrl.searchParams.set('tc-engine-prepare', '1');
+    stagedUrl.searchParams.set('tc-engine-token', handshakeToken);
+    frame.src = stagedUrl.toString();
     document.body.append(frame);
     report('iframe-start', 'Opening staged entry document: ' + entry);
   });

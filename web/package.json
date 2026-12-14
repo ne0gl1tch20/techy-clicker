@@ -16,7 +16,8 @@
     "test:android-updater": "node --test tests/native-updater-registration.test.js",
     "bundle:publish": "node scripts/publish-web-bundle.mjs",
     "build:bootstrap:check": "vite build bootstrap --config vite.config.js --outDir ../dist-bootstrap --emptyOutDir",
-    "test:bootstrap": "node --test tests/bootstrap-flow.test.js tests/engine-preparation-bridge.test.js tests/launcher-bootstrap.test.js tests/native-updater-registration.test.js"
+    "test:bootstrap": "node --test tests/bootstrap-flow.test.js tests/engine-preparation-bridge.test.js tests/launcher-bootstrap.test.js tests/native-updater-registration.test.js",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
@@ -37,6 +38,7 @@
     "@capacitor/cli": "^7.4.3",
     "fake-indexeddb": "^6.2.4",
     "vite": "^6.4.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@playwright/test": "^1.57.0"
   }
 }

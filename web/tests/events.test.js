@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { addNotification } from '../src/core/notifications.js';
 import { hasUnreadEventContent, markEventContentRead } from '../src/core/notifications.js';
 import {
   getAutomaticSeason, getEventConfig, getEventView, saveEventConfig,
@@ -53,6 +55,23 @@ test('beta milestones create a pending reward for mailbox delivery exactly once'
   assert.equal(reward.taskTitle, 'Stress-test the tap core');
   assert.equal(claimBetaReward(state, 'beta-taps').ok, false);
   assert.equal(getEventView(state).claimedCount, 1);
+});
+
+test('claiming a beta milestone can create its reward mail beside the event-ready notice', () => {
+  const save = { notifications: [], notificationHistory: [] };
+  const notice = addNotification(save, {
+    type: 'event', title: 'Event reward ready', body: 'Open Events to claim it.',
+    dedupeKey: 'beta-reward:beta-taps'
+  }, { force: true });
+  assert.equal(notice.ok, true);
+  const mail = addNotification(save, {
+    type: 'reward', title: 'Beta reward claimed', body: 'Claim the attached Gems.',
+    dedupeKey: 'beta-reward-mail:beta-taps', rewards: { gems: 40, saveRankExp: 3 }
+  }, { force: true });
+  assert.equal(mail.ok, true);
+  assert.equal(save.notifications.length, 2);
+  const gameplay = readFileSync(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
+  assert.match(gameplay, /dedupeKey:'beta-reward-mail:'\+taskId/);
 });
 
 test('beta playtime only advances through recorded visible play seconds', () => {

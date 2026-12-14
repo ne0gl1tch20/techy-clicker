@@ -1,0 +1,200 @@
+/* Consistent tactile feedback for every real button */
+button {
+  transition: transform .14s ease, box-shadow .16s ease, border-color .16s ease,
+    background-color .16s ease, filter .16s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button:not(:disabled):active {
+  transform: translateY(1px) scale(.975);
+  filter: brightness(1.16);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.24);
+}
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover {
+    transform: translateY(-1px);
+    filter: brightness(1.12);
+    box-shadow: 0 5px 14px rgba(0,0,0,.2);
+    border-color: #72b9aa;
+  }
+  button:not(:disabled):active { transform: translateY(1px) scale(.975); }
+}
+button:disabled { cursor: not-allowed; }
+button.is-checking { opacity: .9; cursor: progress; position: relative; }
+button.is-checking::before {
+  content: ""; width: 11px; height: 11px; display: inline-block;
+  margin-right: 7px; vertical-align: -1px; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent;
+  animation: update-spin .7s linear infinite;
+}
+@keyframes update-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  button { transition-duration: .01ms; }
+  button.is-checking::before { animation-duration: 1.8s; }
+}
+
+
+/* Premium interaction and surface polish */
+:root {
+  --mint-glow: rgba(116,216,198,.16);
+  --surface-glass: rgba(25,34,39,.88);
+}
+body {
+  background:
+    radial-gradient(ellipse at 50% -18%, rgba(45,104,94,.22), transparent 48%),
+    var(--bg);
+}
+.topbar {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+}
+.brand-mark {
+  box-shadow: 0 0 22px rgba(116,216,198,.10), inset 0 1px rgba(255,255,255,.08);
+}
+.balance-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(31,47,51,.98), rgba(23,30,35,.98) 62%);
+  box-shadow: 0 12px 32px rgba(0,0,0,.16), inset 0 1px rgba(255,255,255,.035);
+}
+.balance-card:after {
+  content: "";
+  position: absolute;
+  width: 150px; height: 150px;
+  right: -68px; top: -92px;
+  border-radius: 50%;
+  background: var(--mint-glow);
+  filter: blur(12px);
+  pointer-events: none;
+}
+.balance-chip {
+  box-shadow: inset 0 1px rgba(255,255,255,.08), 0 0 24px rgba(116,216,198,.08);
+}
+.generator-card, .upgrade-card, .stat-card, .settings-group, .quick-stats {
+  box-shadow: 0 7px 20px rgba(0,0,0,.10), inset 0 1px rgba(255,255,255,.025);
+}
+.generator-card, .upgrade-card, .stat-card, .achievement-row {
+  transition: transform .18s ease, border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+.generator-card:active, .upgrade-card:active, .stat-card:active {
+  transform: scale(.992);
+}
+.generator-icon, .more-action-icon {
+  box-shadow: inset 0 1px rgba(255,255,255,.07);
+}
+.buy-button:not(:disabled) {
+  box-shadow: 0 3px 10px rgba(0,0,0,.12), inset 0 1px rgba(255,255,255,.07);
+}
+.buy-button:not(:disabled):active {
+  background: #2b514a;
+  box-shadow: inset 0 2px 7px rgba(0,0,0,.24);
+}
+.nav-item {
+  position: relative;
+  overflow: hidden;
+  transition: color .18s ease, background .18s ease, transform .14s ease;
+}
+.nav-item.active {
+  box-shadow: inset 0 1px rgba(255,255,255,.055);
+}
+.nav-item.active:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 22px;
+  height: 2px;
+  border-radius: 0 0 4px 4px;
+  background: var(--mint);
+  box-shadow: 0 0 10px var(--mint);
+}
+.nav-item:active { transform: scale(.94); }
+.text-button { transition: opacity .16s ease, transform .16s ease; }
+.text-button:active { transform: scale(.96); }
+.section-heading { gap: 12px; }
+.section-heading h2, .page-heading h1 { text-wrap: balance; }
+.eyebrow #save-status { transition: color .18s ease; }
+.toast {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+button:focus-visible, input:focus-visible {
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(116,216,198,.12);
+}
+@media (hover:hover) and (pointer:fine) {
+  .generator-card:hover, .upgrade-card:hover, .stat-card:hover {
+    transform: translateY(-2px);
+    border-color: #3b5556;
+    box-shadow: 0 11px 26px rgba(0,0,0,.18), inset 0 1px rgba(255,255,255,.035);
+  }
+  .achievement-row:not(.unlocked):hover { opacity: .78; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .generator-card, .upgrade-card, .stat-card, .achievement-row, .nav-item { transition: none; }
+}
+
+/* HTML-layer tap rewards */
+.stage-wrap{overflow:visible}
+.tap-feedback-layer{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:visible}
+.tap-feedback{position:absolute;left:50%;top:calc(50% - 54px);color:#a5f3df;font:700 13px 'DM Mono',monospace;letter-spacing:.25px;white-space:nowrap;text-shadow:0 2px 12px rgba(70,230,190,.48),0 2px 3px rgba(0,0,0,.8);animation:tap-feedback-float .82s cubic-bezier(.18,.72,.28,1) forwards;will-change:transform,opacity}
+@keyframes tap-feedback-float{0%{opacity:0;transform:translate3d(calc(-50% + var(--drift)),12px,0) scale(.82)}16%{opacity:1;transform:translate3d(calc(-50% + var(--drift)),0,0) scale(1.08)}100%{opacity:0;transform:translate3d(calc(-50% + var(--drift)), -54px,0) scale(.96)}}
+@media(prefers-reduced-motion:reduce){.tap-feedback{animation:none;display:none}}
+
+
+/* App-level reduced motion also suppresses tap reward overlays immediately. */
+.reduced-motion .tap-feedback-layer,
+.reduced-motion .tap-feedback{display:none!important;animation:none!important;will-change:auto!important}
+.reduced-motion .tap-hit.pressed{animation:none!important}
+
+/* About, updates and source licenses */
+.about-description{margin:0 0 12px;color:var(--muted);font-size:11px;line-height:1.6}
+.about-status{margin:0 0 10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#11181c;color:#b8d8d0;font:10px/1.5 'DM Mono',monospace;overflow-wrap:anywhere}
+.about-wide-button{width:100%;min-height:42px}
+.about-download{display:block;margin-top:9px;padding:12px;text-align:center;border:1px solid #47786f;border-radius:10px;background:#203c38;color:var(--mint);font:10px 'DM Mono',monospace;text-decoration:none;letter-spacing:.7px}
+.license-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;border-top:1px solid rgba(255,255,255,.055)}
+.license-row>span{display:grid;gap:4px;min-width:0}
+.license-row b{font-size:12px}
+.license-row small{font-size:10px;line-height:1.4;color:var(--muted)}
+.license-row a{flex:none;color:var(--mint);font:9px 'DM Mono',monospace;text-decoration:none}
+
+/* Startup update gate and real download progress */
+.startup-cover{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(20px + env(safe-area-inset-top,0px)) 22px calc(20px + env(safe-area-inset-bottom,0px));background:#101418;color:var(--text);transition:opacity .24s ease,visibility .24s ease}
+.startup-cover.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.startup-mark{width:58px;height:58px;display:grid;place-items:center;border:1px solid #4a9e91;border-radius:17px;color:var(--mint);font-size:30px;font-weight:800;box-shadow:0 0 35px rgba(116,216,198,.12)}
+.startup-title{font:700 12px 'DM Mono',monospace;letter-spacing:2px}
+.startup-spinner{width:22px;height:22px;border:2px solid #31433f;border-top-color:var(--mint);border-radius:50%;animation:update-spin .8s linear infinite}
+.startup-cover p{max-width:80%;color:var(--muted);font:10px 'DM Mono',monospace;text-align:center}
+.startup-cover.has-error{justify-content:center}.startup-error-detail{max-width:min(92%,520px)!important;max-height:30vh;overflow:auto;padding:12px;border:1px solid #714744;border-radius:10px;background:#2a1d20;color:#ffd0cc!important;line-height:1.55!important;overflow-wrap:anywhere}.startup-cover.has-error .startup-spinner{display:none}
+.resource-update-backdrop{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:22px;background:rgba(3,8,10,.78);backdrop-filter:blur(12px)}
+.resource-update-card{width:min(100%,390px);padding:22px;border:1px solid #38564f;border-radius:20px;background:linear-gradient(145deg,#1b2929,#151c21);box-shadow:0 24px 80px #0009}
+.resource-update-card h2{margin:8px 0;font-size:23px}
+.resource-update-card>p{color:var(--muted);font-size:12px;line-height:1.6}
+.resource-update-progress-wrap{margin:20px 0 10px}
+.resource-update-progress-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:9px;font:10px 'DM Mono',monospace;color:var(--mint)}
+.resource-update-progress{height:9px;overflow:hidden;border-radius:20px;background:#29363a;border:1px solid #3a4a4d}
+.resource-update-progress span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#4d9d8e,#8be6d2);transition:width .12s linear}
+.resource-update-detail-line{min-height:30px;overflow-wrap:anywhere;font:10px/1.5 'DM Mono',monospace!important;color:#b8d8d0!important}
+.resource-update-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+.resource-update-actions .buy-button{flex:1;min-height:44px}
+.resource-update-actions .text-button{padding:12px}
+
+
+/* Clear update states and animated download/install indicator */
+.resource-update-progress-head{align-items:center}
+.resource-update-live{display:inline-flex;align-items:center;gap:7px;color:var(--mint);font-weight:700}
+.resource-update-spinner{width:13px;height:13px;display:inline-block;border:2px solid rgba(139,230,210,.28);border-top-color:var(--mint);border-right-color:var(--mint);border-radius:50%;animation:update-spin .68s linear infinite}
+.resource-update-fill.is-indeterminate{width:34%!important;animation:update-progress-sweep 1.15s ease-in-out infinite alternate}
+@keyframes update-progress-sweep{from{transform:translateX(0)}to{transform:translateX(195%)}}
+.resource-update-progress-head strong{letter-spacing:.7px}
+@media(prefers-reduced-motion:reduce){.resource-update-spinner{animation-duration:1.8s}.resource-update-fill.is-indeterminate{animation:none;width:35%!important}}
+
+
+.production-breakdown{display:grid;gap:10px;margin:0 0 20px}.production-row{padding:13px 14px;background:var(--panel);border:1px solid var(--line);border-radius:13px;display:grid;gap:8px}.production-row-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.production-row-head strong{font-size:12px}.production-row-head span{font:10px 'DM Mono',monospace;color:var(--mint);white-space:nowrap}.production-track{height:7px;background:#29343a;border-radius:10px;overflow:hidden}.production-track span{display:block;height:100%;min-width:2px;border-radius:10px;background:linear-gradient(90deg,#397d71,var(--mint));transition:width .25s ease}.production-row small,.breakdown-empty{font-size:10px;color:var(--muted)}.breakdown-empty{padding:18px;background:var(--panel);border:1px dashed var(--line);border-radius:13px;line-height:1.6}
+
+.daily-reward-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:22px;background:rgba(3,8,10,.82);backdrop-filter:blur(13px)}
+.daily-reward-card{width:min(100%,360px);padding:24px 22px 20px;text-align:center;border:1px solid #47786f;border-radius:22px;background:radial-gradient(circle at 50% 0,rgba(86,174,153,.2),transparent 45%),linear-gradient(150deg,#1d302e,#151c21 70%);box-shadow:0 24px 90px #000b}
+.daily-reward-emblem{width:66px;height:66px;margin:17px auto 12px;display:grid;place-items:center;border:1px solid #70bca9;border-radius:20px;background:#23443d;color:#a5f3df;font-size:35px;box-shadow:0 0 34px #5bd5b333}
+.daily-reward-day{margin:0;color:var(--mint);font:11px 'DM Mono',monospace;letter-spacing:1.5px}.daily-reward-card h2{margin:8px 0 3px;font-size:22px}.daily-reward-amount{display:block;margin-top:8px;color:#a5f3df;font:700 36px 'DM Mono',monospace}.daily-reward-currency{font:9px 'DM Mono',monospace;color:var(--muted);letter-spacing:1.5px}.daily-reward-streak{margin:19px 0;padding:11px;border:1px solid var(--line);border-radius:10px;background:#111a1d;color:#c4ddd6;font:10px 'DM Mono',monospace;letter-spacing:.8px}.daily-reward-actions{display:grid;gap:7px}.daily-reward-actions .buy-button{min-height:46px}.daily-reward-actions .text-button{padding:10px;color:var(--muted)}
+.dev-save-json{display:block;width:100%;min-height:260px;resize:vertical;padding:12px;border:1px solid #39504e;border-radius:11px;background:#0d1316;color:#bde5d9;font:10px/1.55 'SFMono-Regular',Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}.dev-save-json:focus{outline:2px solid var(--mint);outline-offset:2px}
+\n\n/* Developer command line */\n.dev-command-input{display:block;width:100%;min-height:44px;padding:11px 12px;border:1px solid #39504e;border-radius:10px;background:#0d1316;color:var(--text);font:11px 'DM Mono',monospace;outline:none}.dev-command-input:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(116,216,198,.12)}.developer-menu .ota-test-status{margin-top:9px}\n

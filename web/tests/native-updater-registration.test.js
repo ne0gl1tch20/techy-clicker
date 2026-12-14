@@ -111,6 +111,8 @@ test('native resource storage inspection and safe old-bundle cleanup are package
   assert.match(java, /CAP_SERVER_PATH\)\.commit\(\)/);
   assert.match(java, /public void getResourceStorage\(PluginCall call\)/);
   assert.match(java, /public void deletePastResources\(PluginCall call\)/);
-  assert.match(java, /if \(versionBundle && \(name\.equals\(active\) \|\| name\.equals\(previous\)\)\) continue/);
+  assert.match(java, /name\.equals\(active\) \|\| name\.equals\(previous\) \|\| name\.equals\(newestPastVersion\)/);
+  assert.match(java, /findNewestPastVersion\(File\[\] entries, String activeVersion\)/);
+  assert.match(java, /Newest past version · kept as a safety copy/);
   assert.match(resourceCleanup, /await BundleUpdater\.deletePastResources\(\)/);
 });

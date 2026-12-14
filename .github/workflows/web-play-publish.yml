@@ -91,6 +91,12 @@ jobs:
       - name: Run game tests
         run: npm test
 
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser integration tests
+        run: npm run test:browser
+
       - name: Stamp Web Play build metadata
         env:
           BUILD_SHA: ${{ github.sha }}

@@ -201,3 +201,47 @@ button:focus-visible, input:focus-visible {
 /* Developer command line */
 .dev-command-input{display:block;width:100%;min-height:44px;padding:11px 12px;border:1px solid #39504e;border-radius:10px;background:#0d1316;color:var(--text);font:11px 'DM Mono',monospace;outline:none}.dev-command-input:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(116,216,198,.12)}.developer-menu .ota-test-status{margin-top:9px}
 
+
+
+/* Compact account ID copy controls */
+.account-id-inline{display:flex;align-items:center;gap:6px;min-width:0}
+.account-id-copy{width:25px;height:25px;flex:none;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--muted);font-size:13px;line-height:1}
+.account-id-inline p,.account-id-inline small{min-width:0;overflow-wrap:anywhere;margin:0}
+
+/* Mobile-first vertical Settings tabs with an independently scrollable panel */
+.settings-tabs{display:grid;gap:10px;margin-top:12px}
+.settings-tab-nav{display:grid;grid-template-columns:1fr;gap:6px}
+.settings-tab{width:100%;min-height:40px;padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--muted);text-align:left;font-weight:800}
+.settings-tab.is-active{border-color:var(--mint);background:var(--mint-dim);color:var(--text)}
+.settings-tab-content{max-height:min(58dvh,620px);overflow-y:auto;overscroll-behavior:contain;padding:1px 3px 8px 1px;scrollbar-width:thin}
+.settings-tab-panel[hidden]{display:none!important}
+.settings-tab-panel>.settings-group{margin-top:0;margin-bottom:10px}
+
+/* Contextual Markdown help on cards */
+.card-help-host{position:relative}
+.card-help-button{position:absolute;top:9px;right:9px;z-index:4;width:25px;height:25px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel-2);color:var(--muted);font-size:13px;font-weight:900;line-height:1}
+.context-help-dialog{position:fixed;inset:0;z-index:1800;display:flex;align-items:flex-end;justify-content:center;padding:14px;background:rgba(0,0,0,.62)}
+.context-help-dialog.hidden{display:none}
+.context-help-sheet{width:min(100%,560px);max-height:min(76dvh,680px);overflow:auto;padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--text);box-shadow:0 20px 70px rgba(0,0,0,.42)}
+.context-help-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.context-help-heading h2{margin:0;font-size:18px}
+.context-help-close{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--text);font-size:22px}
+.context-help-content{margin-top:12px;color:var(--muted);font-size:13px;line-height:1.6}
+.context-help-content h1,.context-help-content h2,.context-help-content h3{color:var(--text)}
+.context-help-content pre{overflow:auto;padding:10px;border-radius:10px;background:var(--panel-2)}
+.context-help-content table{display:block;max-width:100%;overflow:auto;border-collapse:collapse}
+.context-help-content th,.context-help-content td{padding:7px;border:1px solid var(--line)}
+
+/* Save slot primary icon actions and secondary More popup */
+.save-slot-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.save-slot-icon-action{width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:11px;background:var(--panel-2);color:var(--text);font-size:19px}
+.save-slot-more-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px;padding:10px;border:1px solid var(--line);border-radius:13px;background:var(--panel-2)}
+.save-slot-more-menu.hidden{display:none}
+.save-slot-more-menu button{min-width:0;padding:9px 7px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--muted);font-size:10px;font-weight:800;overflow-wrap:anywhere}
+
+/* Scroll-to-target achievement guidance */
+.achievement-row{position:relative;scroll-margin:30vh 0}
+.achievement-row.attention-guided-target{border-color:var(--mint);box-shadow:0 0 0 2px rgba(116,216,198,.24),0 0 24px rgba(116,216,198,.12)}
+.attention-guide-cue{margin:-2px 0 9px;padding:7px 10px;border-radius:9px;background:var(--mint-dim);color:var(--mint);font:800 10px 'DM Mono',monospace;letter-spacing:.04em}
+@media(prefers-reduced-motion:no-preference){.achievement-row.attention-guided-target{animation:attention-guide-pulse 1.8s ease-in-out infinite alternate}@keyframes attention-guide-pulse{from{box-shadow:0 0 0 1px rgba(116,216,198,.18)}to{box-shadow:0 0 0 3px rgba(116,216,198,.3),0 0 25px rgba(116,216,198,.16)}}}
+@media(max-width:420px){.context-help-dialog{padding:8px}.context-help-sheet{max-height:80dvh;padding:15px}.save-slot-more-menu{grid-template-columns:1fr 1fr}}

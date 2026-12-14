@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const read = path => readFile(new URL(path, import.meta.url), 'utf8');
+
+test('account IDs expose compact copy actions in first launch and profile', async () => {
+  const html = await read('../index.html');
+  const launcher = await read('../src/core/launcher.js');
+  const profile = await read('../src/interactions/profile.js');
+  assert.match(html, /id="launcher-account-id-copy"/);
+  assert.match(html, /id="profile-account-id-copy"/);
+  assert.match(launcher, /navigator\.clipboard\?\.writeText\(id\)/);
+  assert.match(profile, /navigator\.clipboard\?\.writeText\(profile\.accountId/);
+});
+
+test('settings use vertical tabs and contextual Markdown help', async () => {
+  const settings = await read('../src/interactions/settings.js');
+  const styles = await read('../src/styles/02-interactions.css');
+  assert.match(settings, /settings-tab-nav/);
+  assert.match(settings, /parseMarkdown\(markdown\)/);
+  assert.match(settings, /MutationObserver/);
+  assert.match(styles, /\.settings-tab-nav\{display:grid;grid-template-columns:1fr/);
+  assert.match(styles, /\.settings-tab-content\{[^}]*overflow-y:auto/);
+});
+
+test('save slots keep Switch, Rename and More visible while secondary actions live in the popup', async () => {
+  const manager = await read('../src/core/extra-managers.js');
+  assert.match(manager, /data-slot-switch=.*?aria-label="Switch save"/);
+  assert.match(manager, /data-slot-rename=.*?aria-label="Rename save"/);
+  assert.match(manager, /data-slot-more-toggle=.*?aria-label="More save actions"/);
+  assert.match(manager, /save-slot-more-menu hidden/);
+  assert.match(manager, /button\.dataset\.slotMoreToggle/);
+});
+
+test('claimable achievements expose a scroll target and directional guidance', async () => {
+  const renderer = await read('../src/ui/page-renderers.js');
+  const navigation = await read('../src/navigation/controller.js');
+  const styles = await read('../src/styles/02-interactions.css');
+  assert.match(renderer, /data-achievement-id=/);
+  assert.match(renderer, /attention-guide-cue/);
+  assert.match(renderer, /attention-guided-target/);
+  assert.match(navigation, /target\.scrollIntoView/);
+  assert.match(styles, /\.achievement-row\.attention-guided-target/);
+});

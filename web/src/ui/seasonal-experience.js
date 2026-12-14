@@ -22,15 +22,15 @@ export function createSeasonalExperience({ document, $, getState, getEventConfig
       autumn: ['🍂', '🍁', '✧']
     }[theme] || ['✧'];
     const fragment = document.createDocumentFragment();
-    const particleCount = theme === 'newyear' ? 8 : theme === 'halloween' ? 6 : 5;
+    const particleCount = theme === 'winter' ? 22 : theme === 'newyear' ? 8 : theme === 'halloween' ? 6 : 5;
     for (let i = 0; i < particleCount; i++) {
       const particle = document.createElement('span');
       particle.className = 'seasonal-particle season-' + theme;
       particle.textContent = symbols[i % symbols.length];
-      particle.style.left = (i * 83 % 100) + '%';
-      particle.style.animationDelay = -((i * 3.7) % 18) + 's';
-      particle.style.animationDuration = (theme === 'summer' ? 10 + i % 4 * 2 : theme === 'newyear' ? 5 + i % 4 : 16 + i % 5 * 3) + 's';
-      particle.style.fontSize = (theme === 'newyear' ? 13 + i % 4 * 4 : 12 + i % 3 * 3) + 'px';
+      particle.style.left = (theme === 'winter' ? (i * 47 + 7) % 100 : i * 83 % 100) + '%';
+      particle.style.animationDelay = theme === 'winter' ? -(i * 1.37 % 18) + 's' : -((i * 3.7) % 18) + 's';
+      particle.style.animationDuration = (theme === 'winter' ? 12 + i % 7 * 1.4 : theme === 'summer' ? 10 + i % 4 * 2 : theme === 'newyear' ? 5 + i % 4 : 16 + i % 5 * 3) + 's';
+      particle.style.fontSize = (theme === 'winter' ? 9 + i % 5 * 2 : theme === 'newyear' ? 13 + i % 4 * 4 : 12 + i % 3 * 3) + 'px';
       fragment.append(particle);
     }
     if (theme === 'newyear') {

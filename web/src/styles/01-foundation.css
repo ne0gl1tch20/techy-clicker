@@ -47,7 +47,6 @@
 #tap-button.is-pressing{transform:scale(.975)}
 @media(prefers-reduced-motion:reduce){.tap-hit.pressed{animation:none}}
 
-.reduced-motion .tap-hit.pressed{animation:none!important}
 
 
 /* Developer-only OTA diagnostics card */

@@ -22,7 +22,9 @@ test('settings use vertical tabs and curated contextual help in an animated scro
   assert.match(settings, /settings-tab-nav/);
   assert.match(settings, /parseMarkdown\(t\(guide\[1\]\)\)/);
   assert.match(settings, /MutationObserver/);
-  assert.match(settings, /data-help-guide="true"/);
+  assert.match(settings, /guideTargets = \[/);
+  assert.match(settings, /Guide: Tap Upgrade/);
+  assert.match(settings, /Guide: Interface Language/);
   assert.match(settings, /\.wish-banner/);
   assert.doesNotMatch(settings, /\.stat-card|\.team-card|\.character-card|\.achievement-row/);
   assert.match(settings, /requestAnimationFrame\(\(\) => \{/);

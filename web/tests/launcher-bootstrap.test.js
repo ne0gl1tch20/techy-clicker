@@ -229,7 +229,7 @@ test('delegated gameplay actions install exactly one document click listener', (
 });
 
 test('native game layout applies the bottom system inset only once', async () => {
-  const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const styles = readStyles();
   const bootstrapStyles = await readFile(new URL('../bootstrap/bootstrap.css', import.meta.url), 'utf8');
   const appRule = styles.match(/#app\{[^}]*\}/)?.[0] || '';
   const navRule = styles.match(/\.bottom-nav\{[^}]*\}/)?.[0] || '';
@@ -316,7 +316,7 @@ test('first-launch bootstrap bounds native status and the complete manifest requ
 
 test('first-launch setup is a viewport-contained three-step profile, slot and start flow', async () => {
   const slots = await readFile(new URL('../src/database/save-slots.js', import.meta.url), 'utf8');
-  const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const styles = readStyles();
   assert.match(launcher, /showStep\(1\)/);
   assert.match(launcher, /showStep\(2\)/);
   assert.match(launcher, /showStep\(3\)/);
@@ -334,7 +334,7 @@ test('first-launch setup is a viewport-contained three-step profile, slot and st
 
 test('first-launch setup has no live boot log panel and remains vertically scrollable', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const styles = readStyles();
   const setup = html.slice(html.indexOf('id="first-launch"'), html.indexOf('id="startup-cover"'));
   assert.doesNotMatch(setup, /launcher-debug-panel|launcher-live-logs|LIVE BOOT LOGS/);
   assert.match(styles, /\.first-launch\{[^}]*overflow-y:auto/);
@@ -344,7 +344,7 @@ test('first-launch setup has no live boot log panel and remains vertically scrol
 
 test('More menu exposes an editable local player profile with bio and picture', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const styles = readStyles();
   assert.match(html, /id="open-profile"/);
   assert.match(html, /class="profile-screen hidden"/);
   assert.match(html, /id="profile-bio"/);
@@ -374,7 +374,7 @@ test('Events entry is named Events, opens reliably and is enabled by default', a
 
 test('seasonal effects stay lightweight and My Profile leads the More menu', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const styles = readStyles();
   const seasonalExperience = await readFile(new URL('../src/ui/seasonal-experience.js', import.meta.url), 'utf8');
   const profileIndex = html.indexOf('id="open-profile"');
   const eventsIndex = html.indexOf('id="open-events"');
@@ -526,7 +526,7 @@ test('Tech Point compact formatting covers every supported magnitude and disable
 });
 
 test('home Tech Point balance reserves flexible space and prevents long-number overflow', async () => {
-  const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const styles = readStyles();
   assert.match(styles, /\.balance-card>div:first-child\{min-width:0;flex:1\}/);
   assert.match(styles, /\.balance-card h1\{[^}]*white-space:nowrap[^}]*overflow:hidden[^}]*text-overflow:ellipsis/);
 });
@@ -605,7 +605,7 @@ test('native profile restoration cannot overwrite a newer locally edited profile
 });
 
 test('first-launch save-slot cards keep action buttons inside a responsive grid', async () => {
-  const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const styles = readStyles();
   assert.match(styles, /\.launcher-slot-card \.save-slot-actions\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(styles, /\.launcher-slot-card \.save-slot-actions button\{width:100%;min-width:0/);
   assert.match(styles, /overflow-wrap:anywhere/);
@@ -628,7 +628,7 @@ test('the IndexedDB active save slot remains authoritative after game restarts',
 
 test('seasonal surface ornaments use standalone SVG assets outside the seasonal controller', async () => {
   const seasonalExperience = await readFile(new URL('../src/ui/seasonal-experience.js', import.meta.url), 'utf8');
-  const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const styles = readStyles();
   const assets = [
     'halloween.svg',
     'summer-splash.svg',

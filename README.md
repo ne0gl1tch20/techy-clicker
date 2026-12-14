@@ -1,52 +1,57 @@
 # Techy Clicker
 
-A mobile-first incremental clicker built with **Capacitor + PixiJS**. The same game engine powers the Android app and the browser build.
+A mobile-first incremental game for Android and the browser. Tap to earn Tech Points, build automated production, grow your team and keep progressing through Prestige.
 
-## Gameplay
+**Built with Capacitor, PixiJS and JavaScript.** The Android app and browser edition use the same game engine.
 
-- Tap to earn Tech Points, then automate production with six generator tiers.
-- Upgrade tap power and unlock permanent Core upgrades.
-- Prestige for Cores and permanent progression bonuses.
-- Claim daily rewards and unlock milestones.
-- Track lifetime production, taps, generators, employee contributions and progression.
-- Recruit six specialists, promote employees, expand the team to eight slots and keep the entire team through Prestige.
-- Celebrate six distinct seasonal events with unique visual effects, including New Year fireworks.
-- View a live production breakdown that includes generator output and team automation.
-- Automatic local saves and up to 8 hours of offline progress.
+## Play and progress
 
-## Major update 0.3.0
+- Tap to earn Tech Points, then buy generators to produce them automatically.
+- Improve tap power, unlock permanent upgrades and Prestige for long-term bonuses.
+- Recruit specialists, level up your team and expand your hiring slots.
+- Collect daily Gems, claim milestones and explore seasonal events.
+- Customize the game with settings such as language, reduced motion and AMOLED appearance.
+- Keep your progress in local save slots, with backups and up to 8 hours of offline progress.
 
-This update introduces the employee management system, permanent team progression, seasonal celebrations and a more complete production breakdown. Expanded hiring slots, employee levels and hires survive Prestige and are retained when saves are loaded. Statistics now live under More while Team has a dedicated primary navigation tab.
+The game also has an animated 3D ambient background. Its day/night cycle can follow your phone's local time or use a time you choose, while seasonal events can change the atmosphere behind the regular game interface.
 
-The browser edition is the primary release target for this update. No new APK is required because this release changes the web game only.
+## Where the game runs
 
-## App architecture
+| Version | What it does |
+| --- | --- |
+| **Android** | A small native Capacitor app hosts the game and handles Android features such as haptics, audio and resource updates. |
+| **Browser** | The same web game runs on the web without needing the Android wrapper. |
 
-- **PixiJS 8** renders the interactive processor stage.
-- **Capacitor 7** packages the web engine as a native Android app.
-- **IndexedDB** stores local game progress and settings.
-- **GitHub Pages** hosts the browser build.
-- **GitHub Actions** tests and builds the web engine, publishes checked Web Play builds and creates Android debug APKs.
-- **Capacitor Updater** downloads authenticated Android HTML/CSS/JavaScript bundles from GitHub Pages. Native plugin changes still require a new APK.
-- **Persistent APK signing** keeps the debug APK certificate stable across GitHub Actions builds, allowing future APKs to install as updates.
+## How updates work
 
-The app is offline-first. Browser builds check GitHub Pages for updates when the app starts, regains focus or reconnects to the internet. Android builds check a signed OTA manifest on startup, focus and reconnect, download an encrypted bundle, verify its signed checksum and queue it for the next app restart. The bundled app remains available offline. Native plugin, permission or Android code changes still require a new APK.
+The Android app starts with a lightweight bootstrap. On first launch, it guides you through your profile and save slot, asks before downloading the game resources, then downloads and verifies the bundle.
 
-See [web/OTA_UPDATES.md](web/OTA_UPDATES.md) for the Termux setup. APK signing uses a persistent JKS keystore stored as GitHub Actions secrets. OTA bundle signing uses a separate RSA key whose private half stays on your device and whose public half is embedded in the app.
+After verification, the app prepares the staged game engine by loading its JavaScript modules and warming up WebGL shaders when the device supports it. It then activates the resources and opens the main game.
 
-## Development
+Most game changes are web-resource updates, so they do not need a new APK. Changes to native Android code, plugins or permissions do need a new APK. The app keeps its current game available while an update is being prepared.
+
+For the Android updater setup, see [web/OTA_UPDATES.md](web/OTA_UPDATES.md).
+
+## Run the browser version locally
+
+You need Node.js and npm installed.
 
 ```sh
 cd web
 npm install
-npm test
-npm run build
 npm run dev
 ```
 
-## Android
+To run the tests and create a production build:
 
-The Android project is generated and synchronized from `web/` using Capacitor:
+```sh
+npm test
+npm run build
+```
+
+## Build the Android app
+
+Run these commands from the `web/` directory. If the Android platform has already been added to the project, skip the `npx cap add android` command.
 
 ```sh
 cd web
@@ -58,4 +63,25 @@ cd android
 ./gradlew assembleDebug
 ```
 
-The GitHub Actions workflow **Capacitor Android APK** builds and uploads a debug APK artifact for testing.
+The debug APK is created by Gradle. You can also use the **Capacitor Android APK** GitHub Actions workflow to build a test APK.
+
+## A quick look at the technology
+
+- **Capacitor 7** packages the web game as an Android app.
+- **PixiJS 8** renders the interactive processor stage.
+- **Three.js** renders the ambient 3D background.
+- **IndexedDB** stores local game progress and settings.
+- **GitHub Pages** hosts browser builds and downloadable game resources.
+- **GitHub Actions** runs tests, builds Web Play resources and creates Android debug APKs.
+
+The project is offline-first. Game progress and settings are stored locally, and the bundled game remains available without a network connection. Updates need an internet connection to download.
+
+## Project notes
+
+- [Changelog](CHANGELOG.md) for grouped feature updates and fixes.
+- [Android resource updater setup](web/OTA_UPDATES.md) for signing and publishing OTA bundles.
+- [Commit history](https://github.com/ne0gl1tch20/techy-clicker/commits/main) for the full source history.
+
+---
+
+Thanks for checking out Techy Clicker.

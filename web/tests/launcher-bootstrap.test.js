@@ -613,3 +613,30 @@ test('the IndexedDB active save slot remains authoritative after game restarts',
   assert.doesNotMatch(runtime, /setActiveSaveSlot\(launcherProfile\.activeSlotId\)/);
   assert.doesNotMatch(runtime, /const launcherProfile = getLauncherProfile\(\)/);
 });
+
+
+test('seasonal surface ornaments use standalone SVG assets outside the seasonal controller', async () => {
+  const seasonalExperience = await readFile(new URL('../src/ui/seasonal-experience.js', import.meta.url), 'utf8');
+  const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const assets = [
+    'halloween.svg',
+    'summer-splash.svg',
+    'spring-bloom.svg',
+    'autumn-harvest.svg'
+  ];
+  assert.match(seasonalExperience, /new URL\('\.\.\/assets\/seasonal\/halloween\.svg', import\.meta\.url\)/);
+  assert.match(seasonalExperience, /new URL\('\.\.\/assets\/seasonal\/summer-splash\.svg', import\.meta\.url\)/);
+  assert.match(seasonalExperience, /new URL\('\.\.\/assets\/seasonal\/spring-bloom\.svg', import\.meta\.url\)/);
+  assert.match(seasonalExperience, /new URL\('\.\.\/assets\/seasonal\/autumn-harvest\.svg', import\.meta\.url\)/);
+  assert.match(seasonalExperience, /seasonal-surface-art/);
+  assert.match(seasonalExperience, /surface\.append\(art\)/);
+  assert.match(seasonalExperience, /seasonalSurfaceSelector/);
+  assert.doesNotMatch(seasonalExperience, /\.topbar/);
+  assert.match(styles, /\.seasonal-surface-art\s*\{/);
+  assert.match(styles, /pointer-events:\s*none/);
+  for (const asset of assets) {
+    const svg = await readFile(new URL('../src/assets/seasonal/' + asset, import.meta.url), 'utf8');
+    assert.match(svg, /<svg[\s>]/);
+    assert.match(svg, /viewBox=/);
+  }
+});

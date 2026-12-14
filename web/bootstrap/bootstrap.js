@@ -206,11 +206,22 @@ async function downloadResources() {
     const preparation = await prepareStagedGameEngine({
       document, window, Capacitor, stagedPath: staged.path,
       onProgress: (stage, detail) => {
-        setStatus('Preparing game engine…', stage === 'javascript'
-          ? 'JavaScript modules loaded. Preparing GPU shaders…'
-          : 'Compiling WebGL shaders and warming graphics resources…');
+        const labels = {
+          'iframe-start': 'Opening staged game document…',
+          'frame-load': 'Staged document loaded. Waiting for JavaScript modules…',
+          'javascript': 'JavaScript modules loaded. Preparing optional GPU shaders…',
+          'shaders': 'Compiling WebGL shaders and warming graphics resources…',
+          'shaders-ready': 'GPU shader preparation completed.',
+          'shaders-skipped': 'GPU shader warm-up skipped.',
+          'frame-inspection-unavailable': 'Could not inspect staged frame runtime.',
+          'frame-runtime-error': 'Staged JavaScript runtime error.',
+          'frame-rejection': 'Staged JavaScript rejected during startup.',
+          'frame-error': 'Staged game document reported a loading error.',
+          'timeout': 'Preparation timed out. Inspect the last reported stage.'
+        };
+        setStatus('Preparing game engine…', labels[stage] || 'Preparing staged game resources…');
         setProgress(-1);
-        log('PREPARE', (stage === 'javascript' ? 'JavaScript: ' : 'GPU: ') + (detail || stage));
+        log('PREPARE', stage.toUpperCase() + (detail ? ' · ' + detail : ''));
       }
     });
     if (preparation.shaders === 'unsupported') log('WARN', 'GPU shader warm-up skipped: ' + preparation.reason);

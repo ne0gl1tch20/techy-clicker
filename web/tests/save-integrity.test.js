@@ -90,7 +90,8 @@ test('resetting a slot atomically backs up and resets the active slot while clea
   assert.ok(reset.includes('checksum: checksumSaveData(snapshot)'));
   assert.ok(reset.includes("await slots.put({"));
   assert.ok(reset.includes("await events.clear()"));
-  assert.ok(reset.includes("await legacyState.clear()"));
+  assert.ok(reset.includes("legacyState.getAllKeys()"));
+  assert.ok(reset.includes("legacyState.delete(legacyKeys[index])"));;
   assert.ok(reset.includes("await transaction.done"));
 });
 

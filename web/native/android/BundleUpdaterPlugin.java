@@ -237,10 +237,11 @@ public class BundleUpdaterPlugin extends Plugin {
                 SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
                 String active = prefs.getString(ACTIVE, "builtin");
                 String previous = prefs.getString(PREVIOUS_VERSION, "builtin");
+                File[] entries = root.listFiles();
+                String newestPastVersion = findNewestPastVersion(entries, active);
                 org.json.JSONArray items = new org.json.JSONArray();
                 long totalBytes = 0L;
                 long removableBytes = 0L;
-                File[] entries = root.listFiles();
                 if (entries != null) {
                     for (File entry : entries) {
                         String name = entry.getName();
@@ -251,13 +252,14 @@ public class BundleUpdaterPlugin extends Plugin {
                         long bytes = directorySize(entry);
                         boolean current = versionBundle && name.equals(active);
                         boolean rollback = versionBundle && name.equals(previous) && !current;
-                        boolean protectedBundle = current || rollback;
+                        boolean retainedPast = versionBundle && name.equals(newestPastVersion) && !current;
+                        boolean protectedBundle = current || rollback || retainedPast;
                         org.json.JSONObject item = new org.json.JSONObject();
                         item.put("version", versionBundle ? name : (name.startsWith("staging-") ? "Incomplete installation" : "Incomplete download"));
                         item.put("bytes", bytes);
                         item.put("megabytes", bytes / 1048576.0);
                         item.put("protected", protectedBundle);
-                        item.put("reason", current ? "Current game resources" : rollback ? "Rollback safety copy" : temporaryData ? "Temporary update data" : "Outdated version");
+                        item.put("reason", current ? "Current game resources" : rollback ? "Rollback safety copy" : retainedPast ? "Newest past version · kept as a safety copy" : temporaryData ? "Temporary update data" : "Outdated version");
                         items.put(item);
                         totalBytes += bytes;
                         if (!protectedBundle) removableBytes += bytes;
@@ -288,6 +290,7 @@ public class BundleUpdaterPlugin extends Plugin {
                 long deletedBytes = 0L;
                 int deletedBundles = 0;
                 File[] entries = root.listFiles();
+                String newestPastVersion = findNewestPastVersion(entries, active);
                 if (entries != null) {
                     for (File entry : entries) {
                         String name = entry.getName();
@@ -295,7 +298,7 @@ public class BundleUpdaterPlugin extends Plugin {
                         boolean temporaryData = (entry.isDirectory() && name.startsWith("staging-"))
                             || (entry.isFile() && name.startsWith("download-") && name.endsWith(".zip"));
                         if (!versionBundle && !temporaryData) continue;
-                        if (versionBundle && (name.equals(active) || name.equals(previous))) continue;
+                        if (versionBundle && (name.equals(active) || name.equals(previous) || name.equals(newestPastVersion))) continue;
                         long bytes = directorySize(entry);
                         deleteTreeStrict(entry);
                         deletedBytes += bytes;
@@ -313,6 +316,31 @@ public class BundleUpdaterPlugin extends Plugin {
                 call.reject("Could not delete past game resources.", error);
             }
         });
+    }
+
+    // Keep the newest installed version older than the active bundle even after
+    // markReady clears the one-time rollback marker. Older past versions are removable.
+    private static String findNewestPastVersion(File[] entries, String activeVersion) {
+        if (entries == null || activeVersion == null || !activeVersion.matches("[0-9]+\\.[0-9]+\\.[0-9]+")) return null;
+        String newest = null;
+        for (File entry : entries) {
+            if (!entry.isDirectory()) continue;
+            String candidate = entry.getName();
+            if (!candidate.matches("[0-9]+\\.[0-9]+\\.[0-9]+") || candidate.equals(activeVersion)) continue;
+            if (compareVersions(candidate, activeVersion) >= 0) continue;
+            if (newest == null || compareVersions(candidate, newest) > 0) newest = candidate;
+        }
+        return newest;
+    }
+
+    private static int compareVersions(String left, String right) {
+        String[] a = left.split("\\.");
+        String[] b = right.split("\\.");
+        for (int i = 0; i < 3; i++) {
+            int comparison = Long.compare(Long.parseLong(a[i]), Long.parseLong(b[i]));
+            if (comparison != 0) return comparison;
+        }
+        return 0;
     }
 
     private static long directorySize(File file) throws java.io.IOException {

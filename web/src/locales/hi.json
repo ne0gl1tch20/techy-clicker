@@ -840,11 +840,11 @@
   "DELETE ALL": "DELETE ALL",
   "AMBIENT WORLD": "परिवेशी दुनिया",
   "3D background scene": "3D पृष्ठभूमि दृश्य",
-  "Animated sky and seasonal atmosphere behind the game interface.": "गेम इंटरफ़ेस के पीछे चलता हुआ आसमान और मौसमी माहौल।",
-  "Time source": "समय स्रोत",
-  "Follow your phone's local time or choose a fixed time.": "अपने फ़ोन के स्थानीय समय का पालन करें या निश्चित समय चुनें।",
+  "Animated sky and seasonal atmosphere behind the game interface.": "गेम इंटरफ़ेस के पीछे एनिमेटेड आसमान और मौसमी माहौल।",
+  "Time source": "समय का स्रोत",
+  "Follow your phone's local time or choose a fixed time.": "अपने फ़ोन का स्थानीय समय अपनाएँ या एक निश्चित समय चुनें।",
   "Sync with phone": "फ़ोन से सिंक करें",
   "Manual time": "मैन्युअल समय",
-  "Used when the time source is set to Manual time.": "मैन्युअल समय स्रोत चुनने पर इसका उपयोग होगा।",
+  "Used when the time source is set to Manual time.": "समय के स्रोत के रूप में मैन्युअल समय चुनने पर इसका उपयोग होगा।",
   "Ambient world time source": "परिवेशी दुनिया का समय स्रोत"
 }

@@ -69,3 +69,9 @@ html.amoled-mode input[type=range]{accent-color:var(--mint)!important}
 html.amoled-mode .stage-wrap:before{background:radial-gradient(circle,#082012 0%,rgba(8,32,18,.22) 48%,transparent 72%)}
 html.amoled-mode .tap-hint{color:#9cebb5}
 
+
+
+/* Event reward guidance: direct the player to the first reward they can claim. */
+.beta-task.event-guided-target{border-color:var(--mint);box-shadow:0 0 0 2px rgba(116,216,198,.24),0 0 24px rgba(116,216,198,.12);scroll-margin:30vh 0}
+.event-attention-cue{margin:-2px 0 10px;padding:7px 10px;border-radius:9px;background:var(--mint-dim);color:var(--mint);font:800 10px 'DM Mono',monospace;letter-spacing:.04em}
+@media(prefers-reduced-motion:no-preference){.beta-task.event-guided-target{animation:event-reward-pulse 1.8s ease-in-out infinite alternate}@keyframes event-reward-pulse{from{box-shadow:0 0 0 1px rgba(116,216,198,.18)}to{box-shadow:0 0 0 3px rgba(116,216,198,.3),0 0 25px rgba(116,216,198,.16)}}}

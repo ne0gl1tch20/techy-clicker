@@ -95,7 +95,10 @@ export function bindGameplayInteractions({
       const result=performWishes(getState(),count);
       if(result.ok){
         evaluateAchievements(getState());
-        render();persist();renderWishes();startWishReveal(result.results,count);
+        // Open the cinematic immediately after the wish result is secured.
+        // Keep the underlying UI refresh and save work from delaying its first frame.
+        startWishReveal(result.results,count);
+        render();persist();renderWishes();
       }else toast(t('Not enough Gems for this Wish.'));
       return;
     }

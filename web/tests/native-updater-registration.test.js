@@ -14,6 +14,7 @@ const resourceUpdates = source('src/core/resource-update-manager.js');
 const resourceCleanup = source('src/core/resource-cleanup.js');
 const shell = source('src/interactions/shell.js');
 const config = source('capacitor.config.ts');
+const css = source('src/styles/01-foundation.css');
 const packageJson = JSON.parse(source('package.json'));
 
 test('Android app uses the custom unsigned bundle updater, not Capgo', () => {

@@ -28,7 +28,7 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
     if (guidedTarget) {
       const cue = target.ownerDocument.createElement('div');
       cue.className = 'attention-guide-cue';
-      cue.textContent = '↓ REWARD READY · CLAIM HERE';
+      cue.textContent = '↓ ' + t('REWARD READY') + ' · ' + t('Claim');
       guidedTarget.classList.add('attention-guided-target');
       guidedTarget.prepend(cue);
     }

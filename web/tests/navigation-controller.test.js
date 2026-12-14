@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { readStyles } from './helpers/styles.js';
 
 const navigation = await readFile(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
-const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+const styles = readStyles();
 
 test('Android page back uses an in-memory stack instead of WebView URL history', () => {
   assert.match(navigation, /const nativePageStack = \[getCurrentPage\(\)\]/);

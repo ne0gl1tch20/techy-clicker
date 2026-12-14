@@ -99,7 +99,15 @@ test('save slots support Base64 text export and import', async () => {
   assert.match(extra, /data-slot-export-text/);
   assert.match(extra, /data-slot-import-text/);
   assert.match(extra, /navigator\.clipboard\.writeText\(encoded\)/);
+  assert.match(extra, /function requestBase64SaveText\(\)/);
+  assert.match(extra, /const pasted = await requestBase64SaveText\(\)/);
+  assert.match(extra, /save-text-import-input/);
+  assert.match(extra, /data-import-confirm/);
+  assert.doesNotMatch(extra, /prompt\('Paste the Base64 save text/);
   assert.match(extra, /importSaveSlot\(id, decodeSaveFromBase64\(pasted\)\)/);
+  const styles = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  assert.match(styles, /save-text-import-backdrop/);
+  assert.match(styles, /save-text-import-actions/);
 });
 
 test('imports and resets create recoverable save backups', async () => {

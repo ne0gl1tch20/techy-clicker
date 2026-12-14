@@ -94,7 +94,7 @@ test('verified bundles prepare JavaScript and GPU shaders before native activati
   assert.match(engineBridge, /javascript-ready/);
   assert.match(engineBridge, /shaders-start/);
   assert.match(engineBridge, /tc-engine-token/);
-  assert.match(engineBridge, /event\.data\.token !== handshakeToken/);
+  assert.match(engineBridge, /payload\.token !== handshakeToken/);
   assert.doesNotMatch(engineBridge, /event\.source !== frame\.contentWindow/);
   assert.match(engineBridge, /window\.__TC_ENGINE_PREPARATION_RECEIVE__ = directReceiver/);
   assert.match(engineBridge, /window\.__TC_ENGINE_PREPARATION_RECEIVE__ === directReceiver/);

@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Engine preparation fixture</title></head>
+<body><script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const token = params.get('tc-engine-token');
+  const mode = params.get('mode') || 'success';
+  const send = (stage, detail) => {
+    const payload = { type: 'tc-engine-preparation', token, stage, detail };
+    try { window.parent.__TC_ENGINE_PREPARATION_RECEIVE__?.(payload); } catch {}
+    window.parent.postMessage(payload, '*');
+  };
+  if (mode === 'failure') {
+    send('failed', 'Fixture startup failure');
+    return;
+  }
+  send('javascript-ready');
+  send('shaders-start');
+  send('shaders-ready', 'Fixture shaders ready');
+})();
+</script></body></html>

@@ -42,6 +42,26 @@ export function createProfileInteractions({ $, document, FileReader, alert, getL
       avatar.textContent = profile.avatar || '◈';
       previewName.textContent = profile.displayName || 'Player';
       id.textContent = profile.accountId || '';
+      const copyButton = $('#profile-account-id-copy');
+      if (copyButton && !copyButton.dataset.bound) {
+        copyButton.dataset.bound = 'true';
+        copyButton.addEventListener('click', async () => {
+          try {
+            if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(profile.accountId || '');
+            else {
+              const field = document.createElement('textarea');
+              field.value = profile.accountId || ''; field.setAttribute('readonly', '');
+              document.body.append(field); field.select();
+              const copied = document.execCommand('copy'); field.remove();
+              if (!copied) throw new Error('Clipboard access is unavailable.');
+            }
+            copyButton.textContent = '✓';
+            copyButton.setAttribute('aria-label', 'Account ID copied');
+            copyButton.title = 'Copied';
+            toast('Account ID copied');
+          } catch (error) { alert('Could not copy account ID: ' + (error.message || String(error))); }
+        });
+      }
       preview.dataset.banner = profile.banner || 'aurora';
       if (photo) {
         photo.dataset.profilePicture = '';

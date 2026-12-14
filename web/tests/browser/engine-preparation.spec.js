@@ -30,7 +30,7 @@ test('real iframe startup failure is reported with its diagnostic', async ({ pag
       await prepareStagedGameEngine({
         document, window,
         Capacitor: { convertFileSrc: path => new URL(path, location.origin).href },
-        stagedPath: '/test-fixtures/engine-preparation?mode=failure',
+        stagedPath: '/test-fixtures/engine-preparation-failure',
         timeoutMs: 5000
       });
       return { rejected: false };

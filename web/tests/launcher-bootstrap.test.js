@@ -467,7 +467,9 @@ test('settings can inspect and remove only outdated OTA bundles while protecting
   assert.match(native, /put\("nextLaunch", "bootstrap"\)/);
   assert.match(native, /name\.equals\(active\)/);
   assert.match(native, /name\.equals\(previous\)/);
-  assert.match(native, /if \(versionBundle && \(name\.equals\(active\) \|\| name\.equals\(previous\)\)\) continue/);
+  assert.match(native, /name\.equals\(active\) \|\| name\.equals\(previous\) \|\| name\.equals\(newestPastVersion\)/);
+  assert.match(native, /findNewestPastVersion\(File\[\] entries, String activeVersion\)/);
+  assert.match(native, /Newest past version · kept as a safety copy/);
   assert.match(native, /removableMegabytes/);
   assert.match(native, /deletedMegabytes/);
   assert.match(native, /directorySize\(entry\)/);

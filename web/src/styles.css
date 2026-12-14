@@ -1253,22 +1253,26 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 @media(max-width:390px){.slot-perk-list{grid-template-columns:1fr}.save-slot-progression-card{padding:12px}.slot-level-up-card{padding:18px}}
 
 
-/* Winter Festival: frost the interface, not its hit targets. */
+/* Winter Festival: soft, hand-shaped snow resting on the interface. */
 body[data-season=winter] {
   --mint: #a8def4;
   --mint-dim: #294b5a;
   --mint-glow: rgba(168,222,244,.18);
 }
-body[data-season=winter] .seasonal-effects {
-  z-index: 6;
-}
+body[data-season=winter] .seasonal-effects { z-index: 6; }
 body[data-season=winter] .seasonal-particle {
-  color: #eaf8ff;
-  text-shadow: 0 1px 8px rgba(185,231,255,.75);
-  opacity: .72;
+  color: rgba(232,244,248,.88);
+  text-shadow: 0 1px 7px rgba(185,220,235,.36);
+  opacity: var(--snow-opacity, .4);
+  animation-name: season-snow-natural;
+  animation-timing-function: linear;
 }
-body[data-season=winter] .seasonal-particle.season-winter {
-  animation-name: season-snow;
+@keyframes season-snow-natural {
+  0% { transform: translate3d(0,-12vh,0) rotate(0deg); opacity: 0; }
+  9% { opacity: var(--snow-opacity,.4); }
+  48% { transform: translate3d(calc(var(--snow-drift,24px) * .42 + var(--snow-sway,14px)),48vh,0) rotate(145deg); }
+  91% { opacity: var(--snow-opacity,.4); }
+  100% { transform: translate3d(var(--snow-drift,24px),112vh,0) rotate(310deg); opacity: 0; }
 }
 body[data-season=winter] .topbar,
 body[data-season=winter] .bottom-nav,
@@ -1279,102 +1283,68 @@ body[data-season=winter] .upgrade-card,
 body[data-season=winter] .stat-card,
 body[data-season=winter] .settings-group,
 body[data-season=winter] .team-overview,
+body[data-season=winter] .team-card,
+body[data-season=winter] .team-slot-action,
+body[data-season=winter] .achievement-row,
 body[data-season=winter] .seasonal-event-card,
 body[data-season=winter] .beta-event-card,
 body[data-season=winter] .event-empty-card,
 body[data-season=winter] .wish-banner,
 body[data-season=winter] .save-rank-card,
-body[data-season=winter] .profile-preview-card {
+body[data-season=winter] .profile-preview-card,
+body[data-season=winter] .more-action {
   position: relative;
 }
-body[data-season=winter] .topbar::before,
-body[data-season=winter] .bottom-nav::before,
-body[data-season=winter] .balance-card::before,
-body[data-season=winter] .quick-stats::before,
-body[data-season=winter] .generator-card::before,
-body[data-season=winter] .upgrade-card::before,
-body[data-season=winter] .stat-card::before,
-body[data-season=winter] .settings-group::before,
-body[data-season=winter] .team-overview::before,
-body[data-season=winter] .seasonal-event-card::before,
-body[data-season=winter] .beta-event-card::before,
-body[data-season=winter] .event-empty-card::before,
-body[data-season=winter] .wish-banner::before,
-body[data-season=winter] .save-rank-card::before,
-body[data-season=winter] .profile-preview-card::before {
-  content: "";
+body[data-season=winter] .winter-snow-cap {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+body[data-season=winter] .winter-snow-cap--top {
   top: -1px;
-  left: 12px;
-  right: 12px;
-  height: 8px;
-  border-radius: 7px;
+  left: 8px;
+  right: 8px;
+  height: 7px;
+  border-radius: 7px 8px 5px 4px;
   background:
-    radial-gradient(ellipse at 10% 100%, rgba(244,249,250,.88) 0 34%, transparent 72%),
-    radial-gradient(ellipse at 38% 100%, rgba(225,236,240,.94) 0 40%, transparent 74%),
-    radial-gradient(ellipse at 72% 100%, rgba(238,245,247,.9) 0 36%, transparent 72%),
-    linear-gradient(180deg, #e9f0f2 0%, #dce7eb 58%, rgba(190,211,220,.88) 100%);
-  clip-path: polygon(0 0,100% 0,100% 48%,94% 65%,88% 48%,81% 78%,73% 53%,66% 72%,57% 49%,49% 80%,40% 53%,31% 72%,22% 48%,14% 67%,7% 46%,0 62%);
-  box-shadow: 0 2px 7px rgba(150,184,198,.16);
-  pointer-events: none;
+    radial-gradient(ellipse at 12% 100%, rgba(246,249,248,.68) 0 24%, transparent 68%),
+    radial-gradient(ellipse at 43% 100%, rgba(222,235,239,.88) 0 32%, transparent 72%),
+    radial-gradient(ellipse at 76% 100%, rgba(239,245,245,.76) 0 27%, transparent 68%),
+    linear-gradient(180deg,#e7eff0 0%,#d9e6e9 58%,rgba(176,202,212,.72) 100%);
+  clip-path: polygon(0 0,100% 0,100% 48%,94% 64%,88% 48%,81% 76%,73% 53%,66% 70%,57% 48%,49% 78%,40% 53%,31% 70%,22% 47%,14% 65%,7% 45%,0 60%);
+  box-shadow: 0 2px 5px rgba(139,174,188,.12);
 }
-body[data-season=winter] .topbar::before,
-body[data-season=winter] .bottom-nav::before {
-  left: 0;
-  right: 0;
-  border-radius: 0;
-}
-body[data-season=winter] .topbar::after,
-body[data-season=winter] .bottom-nav::after,
-body[data-season=winter] .balance-card::after,
-body[data-season=winter] .quick-stats::after,
-body[data-season=winter] .generator-card::after,
-body[data-season=winter] .upgrade-card::after,
-body[data-season=winter] .stat-card::after,
-body[data-season=winter] .settings-group::after,
-body[data-season=winter] .team-overview::after,
-body[data-season=winter] .seasonal-event-card::after,
-body[data-season=winter] .beta-event-card::after,
-body[data-season=winter] .event-empty-card::after,
-body[data-season=winter] .wish-banner::after,
-body[data-season=winter] .save-rank-card::after,
-body[data-season=winter] .profile-preview-card::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
+body[data-season=winter] .winter-snow-cap--corner {
   top: 0;
-  right: 9px;
-  width: 9px;
-  height: 25px;
-  background: linear-gradient(90deg, #dce7eb 0%, #e9f0f2 48%, #d3e0e5 100%);
-  clip-path: polygon(0 0,100% 0,100% 100%,68% 88%,52% 100%,35% 82%,0 92%);
-  border-radius: 0 0 5px 5px;
-  box-shadow: 2px 1px 5px rgba(150,184,198,.12);
-  pointer-events: none;
+  right: 7px;
+  width: 17px;
+  height: 22px;
+  border-radius: 0 0 7px 5px;
+  background:
+    radial-gradient(ellipse at 28% 0%,rgba(247,250,249,.72),transparent 68%),
+    linear-gradient(100deg,#dce8eb 0%,#edf3f3 52%,#cadde2 100%);
+  clip-path: polygon(0 0,100% 0,100% 100%,78% 88%,62% 100%,43% 82%,24% 96%,0 78%);
+  filter: drop-shadow(1px 2px 2px rgba(139,174,188,.12));
 }
-body[data-season=winter] .topbar::after,
-body[data-season=winter] .bottom-nav::after {
-  right: 0;
-}
+body[data-season=winter] .topbar > .winter-snow-cap--top,
+body[data-season=winter] .bottom-nav > .winter-snow-cap--top { left: 0; right: 0; border-radius: 0; }
+body[data-season=winter] .topbar > .winter-snow-cap--corner,
+body[data-season=winter] .bottom-nav > .winter-snow-cap--corner { right: 0; }
 body[data-season=winter] .balance-card,
 body[data-season=winter] .generator-card,
 body[data-season=winter] .upgrade-card,
 body[data-season=winter] .stat-card,
 body[data-season=winter] .settings-group,
-body[data-season=winter] .quick-stats {
-  border-color: rgba(168,214,237,.38);
+body[data-season=winter] .quick-stats,
+body[data-season=winter] .team-card,
+body[data-season=winter] .team-slot-action,
+body[data-season=winter] .achievement-row {
+  border-color: rgba(168,214,237,.3);
 }
-body[data-season=winter] .stage-wrap[data-season=winter]:after {
-  border-color: rgba(196,235,252,.5);
-}
-.reduced-motion body[data-season=winter] .seasonal-particle {
-  animation: none;
-  opacity: .16;
-}
+body[data-season=winter] .stage-wrap[data-season=winter]:after { border-color: rgba(196,235,252,.5); }
+.reduced-motion body[data-season=winter] .seasonal-particle,
 @media (prefers-reduced-motion: reduce) {
-  body[data-season=winter] .seasonal-particle {
-    animation: none;
-    opacity: .16;
-  }
+  body[data-season=winter] .seasonal-particle { animation: none; opacity: .16; }
 }

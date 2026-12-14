@@ -239,7 +239,7 @@ public class BundleUpdaterPlugin extends Plugin {
     @PluginMethod
     public void markReady(PluginCall call) {
         SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        prefs.edit().remove(PREVIOUS_PATH).remove(PREVIOUS_VERSION).remove("installAttempts").commit();
+        prefs.edit().remove(PREVIOUS_PATH).remove(PREVIOUS_VERSION).remove(STAGED_VERSION).remove("installAttempts").commit();
         JSObject result = new JSObject();
         result.put("version", prefs.getString(ACTIVE, "builtin"));
         call.resolve(result);

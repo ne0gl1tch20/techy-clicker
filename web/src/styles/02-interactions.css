@@ -233,7 +233,7 @@ button:focus-visible, input:focus-visible {
 .context-help-content th,.context-help-content td{padding:7px;border:1px solid var(--line)}
 
 /* Save slot primary icon actions and secondary More popup */
-.save-slot-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.slots-screen .save-slot-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .save-slot-icon-action{width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:11px;background:var(--panel-2);color:var(--text);font-size:19px}
 .save-slot-more-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px;padding:10px;border:1px solid var(--line);border-radius:13px;background:var(--panel-2)}
 .save-slot-more-menu.hidden{display:none}

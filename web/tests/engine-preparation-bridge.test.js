@@ -33,6 +33,13 @@ function createHarness({ timeoutMs = 40000, previousReceiver } = {}) {
 
   const frame = new FakeTarget();
   frame.style = {};
+  frame.contentWindow = {
+    __TC_STARTUP_GUARD__: {},
+    document: {
+      readyState: 'complete',
+      scripts: [{ type: 'module', src: 'https://localhost/assets/index-test.js' }]
+    }
+  };
   frame.attributes = {};
   frame.setAttribute = (name, value) => { frame.attributes[name] = value; };
   frame.remove = () => { frame.removed = true; };
@@ -62,6 +69,9 @@ test('same-origin parent callback completes preparation in an Android WebView-st
   const h = createHarness();
   assert.ok(h.frame.appended);
   h.frame.dispatch('load');
+  const inspection = h.progress.find(item => item.stage === 'frame-inspect');
+  assert.match(inspection.detail, /startupGuard=present/);
+  assert.match(inspection.detail, /assets\/index-test\.js/);
   h.sendDirect({ type: 'tc-engine-preparation', token: h.token, stage: 'javascript-ready' });
   h.sendDirect({ type: 'tc-engine-preparation', token: h.token, stage: 'shaders-start' });
   h.sendDirect({ type: 'tc-engine-preparation', token: h.token, stage: 'shaders-ready', detail: 'Shaders compiled' });

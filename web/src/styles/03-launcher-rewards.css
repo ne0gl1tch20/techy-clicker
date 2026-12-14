@@ -1,0 +1,120 @@
+/* GTN1-inspired daily login reward dialog */
+.daily-reward-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(3,5,14,.82);backdrop-filter:blur(12px)}
+.daily-reward-backdrop.hidden{display:none}
+.daily-reward-card{position:relative;isolation:isolate;overflow:hidden;width:min(100%,390px);max-height:min(92dvh,760px);overflow-y:auto;padding:0 22px 22px;border:1px solid var(--line);border-radius:25px;color:var(--text);background:var(--panel);box-shadow:0 18px 50px rgba(0,0,0,.42);text-align:center;animation:dailyRewardPop .28s cubic-bezier(.2,.8,.2,1)}
+.daily-reward-card:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:148px;background:linear-gradient(115deg,#e6a13b,#f5d46c);opacity:.17;border-bottom:1px solid rgba(245,212,108,.2)}
+.daily-reward-art{display:grid;place-items:center;width:76px;height:76px;margin:14px auto 8px;border:1px solid rgba(245,212,108,.38);border-radius:22px;color:#f3c75e;background:linear-gradient(145deg,#49361b,#28231d);box-shadow:inset 0 2px 0 rgba(255,255,255,.08)}
+.daily-reward-art svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.daily-reward-eyebrow{display:block;margin-top:5px;color:#e8bd5d;font:900 9px 'DM Mono',monospace;letter-spacing:.16em}
+#daily-reward-title{margin:7px 0 8px;color:var(--text);font-size:clamp(21px,6vw,27px);font-weight:900;line-height:1.08;letter-spacing:-.035em}
+#daily-reward-subtitle{margin:8px 0 12px;color:var(--muted);font-size:13px;line-height:1.5}
+.daily-reward-amount{display:block;margin:12px 0 10px;padding:15px 12px;border:1px solid rgba(245,212,108,.28);border-radius:17px;color:#f3c75e;background:linear-gradient(145deg,#29271f,#20231f);box-shadow:inset 0 2px 0 rgba(255,255,255,.06);font-size:clamp(27px,7vw,34px);font-weight:1000;letter-spacing:-.04em}
+.daily-reward-streak{margin:8px 0 12px;color:var(--muted);font-size:12px;font-weight:900}
+.daily-reward-schedule{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0 16px;text-align:center}
+.daily-reward-day{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 3px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);font-size:11px}
+.daily-reward-day span,.daily-reward-day small{color:var(--muted);font-size:9px;font-weight:700}
+.daily-reward-day strong{color:var(--text);font-size:12px;overflow-wrap:anywhere}
+.daily-reward-day.is-current{border-color:#e8bd5d;background:rgba(232,189,93,.12);box-shadow:inset 0 0 0 1px rgba(232,189,93,.12)}
+.daily-reward-day-gift{border-color:#e8bd5d;background:linear-gradient(145deg,rgba(232,189,93,.15),var(--panel-2))}
+.daily-reward-actions{display:grid;gap:8px}
+#daily-reward-claim{width:100%;min-height:50px;border:1px solid #d89b35;border-radius:15px;color:#241b0b;background:linear-gradient(115deg,#e6a13b,#f5d46c);box-shadow:0 4px 0 rgba(0,0,0,.24);font-weight:950}
+#daily-reward-claim:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.24)}
+#daily-reward-later{min-height:40px;color:var(--muted)}
+@keyframes dailyRewardPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:360px){.daily-reward-card{padding-right:16px;padding-left:16px}.daily-reward-art{width:66px;height:66px}.daily-reward-schedule{gap:5px}.daily-reward-day{padding:8px 2px}}
+@media(prefers-reduced-motion:reduce){.daily-reward-card{animation:none}}
+
+
+/* Gems wallet */
+.gem-wallet{display:flex;align-items:center;gap:7px;flex:none;margin:0;padding:6px 10px;border:1px solid rgba(91,174,225,.25);border-radius:12px;background:linear-gradient(110deg,rgba(27,54,69,.92),rgba(22,31,39,.96));box-shadow:inset 0 1px rgba(255,255,255,.035);min-width:0}.gem-wallet-icon{width:23px;height:23px;display:block;flex:none;filter:drop-shadow(0 1px 4px rgba(85,184,245,.28))}.gem-wallet strong{font:700 14px 'DM Mono',monospace;color:#9bdfff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.daily-reward-currency{display:block;margin:-5px 0 10px;color:#79d2ff;font:900 9px 'DM Mono',monospace;letter-spacing:.16em}
+
+
+/* Gem shop and wallet collection animation */
+.gem-store-balance{display:flex;align-items:center;gap:5px;color:#83d7ff;border-color:rgba(91,174,225,.28)}.gem-store-balance b{font:700 11px 'DM Mono',monospace}.gem-shop-icon{color:#83d7ff;background:rgba(45,119,160,.2);border:1px solid rgba(91,174,225,.24)}.gem-buy-button{color:#8bdcff;border-color:#397da0;background:linear-gradient(140deg,#193b4b,#172c38)}.gem-buy-button:disabled{opacity:.38}.gem-shop-card{border-color:rgba(80,157,194,.2)}
+.gem-wallet-receiving{animation:gemWalletReceive .62s cubic-bezier(.2,.8,.2,1)}@keyframes gemWalletReceive{0%{transform:scale(1);box-shadow:inset 0 1px rgba(255,255,255,.035)}35%{transform:scale(1.045);border-color:#9be4ff;box-shadow:0 0 0 4px rgba(99,197,245,.13),0 0 26px rgba(80,185,235,.24)}100%{transform:scale(1);box-shadow:inset 0 1px rgba(255,255,255,.035)}}
+.gem-flight{position:fixed;z-index:2000;pointer-events:none;color:#9be5ff;text-shadow:0 0 12px rgba(111,210,255,.95),0 0 22px rgba(70,166,230,.65);font-size:23px;line-height:1;will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){.gem-wallet-receiving{animation:none}}
+
+
+/* Keep the Gem wallet visible across every game page. */
+.topbar .gem-wallet{width:auto;min-width:126px;margin:0;padding:6px 10px;gap:8px;border-radius:11px}.topbar .gem-wallet-icon{width:29px;height:29px;border-radius:9px;font-size:20px}.topbar .gem-wallet>div:nth-child(2){gap:2px}.topbar .gem-wallet span{font-size:8px;letter-spacing:.8px}.topbar .gem-wallet strong{font-size:15px}.topbar .gem-wallet>small{display:none}
+@media(max-width:380px){.topbar{padding:0 10px}.brand{gap:7px}.brand strong{font-size:10px;letter-spacing:1px}.brand small{font-size:7px;letter-spacing:.7px}.topbar .gem-wallet{min-width:108px;padding:5px 7px;gap:6px}.topbar .gem-wallet-icon{width:26px;height:26px}}
+
+
+/* Bundled first-launch profile and download confirmation */
+.first-launch{position:fixed;inset:0;z-index:1200;overflow-y:auto;overflow-x:hidden;display:flex;align-items:flex-start;justify-content:center;padding:12px;background:radial-gradient(ellipse at 50% 0%,rgba(58,111,129,.2),transparent 55%),#0c1116;color:var(--text);transition:opacity .22s ease,visibility .22s ease}
+.first-launch.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.launcher-card{width:min(100%,520px);min-height:min(620px,calc(100dvh - 24px));height:auto;max-height:none;margin:auto 0;display:flex;flex-direction:column;overflow:visible;padding:clamp(14px,3.5vw,24px);border:1px solid rgba(137,187,204,.17);border-radius:24px;background:linear-gradient(155deg,#172129,#10161b 65%);box-shadow:0 24px 90px rgba(0,0,0,.48)}
+.launcher-brand{display:flex;align-items:center;gap:11px;margin-bottom:clamp(8px,2vh,18px);flex:none}.launcher-brand .startup-mark{width:34px;height:34px;border-radius:11px;font-size:19px}.launcher-brand .startup-title{font-size:11px}
+.launcher-progress{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}.launcher-progress>strong{font:10px 'DM Mono',monospace;color:var(--mint);letter-spacing:.8px}
+.launcher-card h1{margin:7px 0;font-size:clamp(23px,6vw,32px);letter-spacing:-1.2px}.launcher-intro,.launcher-id-note{color:var(--muted);font-size:12px;line-height:1.45;margin:6px 0 10px}
+#launcher-resource-status{font-size:10px;margin:5px 0 9px;flex:none}
+#launcher-profile-form{min-height:0;flex:1;display:flex;flex-direction:column}
+.launcher-step{min-height:0;flex:1;display:flex;flex-direction:column;overflow:visible}.launcher-step.hidden{display:none}
+.launcher-field{display:grid;gap:7px;margin:10px 0;color:var(--muted);font:10px 'DM Mono',monospace;letter-spacing:1px;flex:none}.launcher-field input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#0c1217;color:var(--text);font:15px system-ui,sans-serif;outline:none}.launcher-field input:focus{border-color:var(--mint)}
+.launcher-preview{min-height:68px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:10px 15px;border-radius:14px;background:linear-gradient(110deg,#286b70,#243e66);border:1px solid rgba(255,255,255,.12);flex:none}
+.launcher-preview[data-banner="nebula"]{background:linear-gradient(110deg,#5a397b,#203d69)}.launcher-preview[data-banner="circuit"]{background:linear-gradient(110deg,#254d43,#263a50)}
+.launcher-preview span{font-size:20px}.launcher-preview strong{font-size:15px}.launcher-preview small{font:9px 'DM Mono',monospace;opacity:.75}
+.launcher-choice-group{margin-top:10px;flex:none}.launcher-choices{display:flex;gap:8px;margin-top:7px}.launcher-choices button{min-width:44px;min-height:38px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:#111920;color:var(--text);font-weight:700}.launcher-choices button.selected{border-color:var(--mint);background:rgba(116,216,198,.13);box-shadow:inset 0 0 0 1px rgba(116,216,198,.25)}
+.launcher-banners button{flex:1;font:9px 'DM Mono',monospace}.launcher-id-note{font-size:10px;margin:9px 0}
+.launcher-start{width:100%;min-height:45px;font-weight:800;letter-spacing:.6px;flex:none}
+.launcher-slot-empty{display:grid;gap:4px;padding:16px;border:1px dashed rgba(137,187,204,.3);border-radius:13px;text-align:center;color:var(--muted);font-size:12px;flex:none}.launcher-slot-empty strong{color:var(--text);font-size:14px}.launcher-slot-empty-attention{border-color:var(--mint);background:rgba(116,216,198,.07)}
+.launcher-slot-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 3px 4px 0;margin:9px 0;flex:1}.launcher-slot-card{width:100%;min-width:0;padding:11px;overflow:hidden}.launcher-slot-card .save-slot-heading{align-items:flex-start;min-width:0}.launcher-slot-card .save-slot-heading>div{min-width:0;width:100%;overflow-wrap:anywhere}.launcher-slot-card .save-slot-heading b{display:block;max-width:100%;overflow-wrap:anywhere}.launcher-slot-card .save-slot-heading small{display:block;font-size:8px;line-height:1.45;overflow-wrap:anywhere}.launcher-slot-card .save-slot-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px;width:100%}.launcher-slot-card .save-slot-actions button{width:100%;min-width:0;min-height:34px;padding:7px 3px;font-size:clamp(8px,2.2vw,9px);line-height:1.2;text-align:center;white-space:normal;overflow-wrap:anywhere;word-break:break-word}.launcher-step{width:100%;min-width:0}.launcher-step>*{max-width:100%}.launcher-slot-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.launcher-slot-tools>*{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.launcher-slot-tools{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;flex:none}.launcher-slot-tools .buy-button{min-height:42px;font-size:10px}.launcher-slot-tools .text-button{font-size:9px}
+.launcher-step-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex:none}.launcher-step-actions .launcher-start{width:auto;min-width:48%;padding:0 14px}
+.launcher-final-card{display:flex;align-items:center;gap:13px;padding:18px;border:1px solid var(--line);border-radius:15px;background:var(--panel);margin:12px 0}.launcher-final-card>span{width:48px;height:48px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#286b70,#243e66);font-size:25px}.launcher-final-card>div{display:grid;gap:5px}.launcher-final-card strong{font-size:16px}.launcher-final-card small{font:10px 'DM Mono',monospace;color:var(--mint)}
+@media(max-height:680px){.launcher-card{padding:11px}.launcher-brand{margin-bottom:6px}.launcher-brand .startup-mark{width:29px;height:29px}.launcher-card h1{font-size:22px;margin:4px 0}.launcher-intro{font-size:11px;margin:3px 0 6px}.launcher-choice-group{margin-top:6px}.launcher-choices button{min-height:34px}.launcher-preview{min-height:56px}.launcher-id-note{margin:5px 0}}
+
+.resource-update-debug{margin-top:14px;padding:11px;border:1px solid rgba(116,216,198,.2);border-radius:10px;background:#090e12;text-align:left}
+.resource-update-debug-title{display:flex;justify-content:space-between;margin-bottom:7px;font:10px 'DM Mono',monospace;color:var(--mint)}
+.resource-update-debug-title span{color:var(--muted)}
+#resource-update-debug-logs{max-height:112px;overflow:auto;font:9px/1.7 'DM Mono',monospace;color:#a9c0c9;overflow-wrap:anywhere}
+
+
+/* Save slot manager */
+.save-slot-list{display:grid;gap:11px;margin:15px 0}.save-slot-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.save-slot-card.is-active{border-color:var(--mint);box-shadow:inset 0 0 0 1px rgba(116,216,198,.16)}.save-slot-card.is-unsupported{border-color:#8d5b55;background:linear-gradient(110deg,rgba(141,91,85,.09),transparent 65%)}.save-slot-card.is-unsupported .save-slot-heading small{color:#e5a09a}.save-slot-heading{display:flex;justify-content:space-between;gap:12px;align-items:center}.save-slot-heading>div{display:grid;gap:5px;min-width:0}.save-slot-heading b{font-size:13px}.save-slot-heading small{font-size:9px;color:var(--muted);line-height:1.5}.save-slot-heading>strong{font:11px 'DM Mono',monospace;color:var(--mint);white-space:nowrap}.save-slot-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.save-slot-actions button,.music-track button{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#172127;color:var(--text);font:9px 'DM Mono',monospace}.save-slot-actions button:disabled{opacity:.35}.save-slot-actions button[data-slot-delete]{color:#ff9b9b}
+.save-backup-list{display:grid;gap:7px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
+.save-backup-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#121a1e}
+.save-backup-row>span{display:grid;gap:4px;min-width:0}
+.save-backup-row b{font-size:10px;overflow-wrap:anywhere}
+.save-backup-row small{font-size:9px;color:var(--muted);line-height:1.4}
+.save-backup-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;flex:none}
+.save-backup-row button{flex:none;padding:8px 9px;border:1px solid #477e75;border-radius:8px;background:#203c38;color:var(--mint);font:9px 'DM Mono',monospace}
+.save-backup-row button[data-backup-delete]{border-color:#714744;background:#342322;color:var(--danger)}
+.save-backup-row button:disabled{opacity:.35;cursor:not-allowed}
+.save-backup-integrity{font:8px 'DM Mono',monospace;letter-spacing:.6px}
+.save-backup-integrity[data-integrity="verified"]{color:var(--mint)}
+.save-backup-integrity[data-integrity="legacy"]{color:var(--muted)}
+.save-backup-integrity[data-integrity="damaged"]{color:var(--danger)}
+.save-backup-empty{margin:0;padding:9px;color:var(--muted);font-size:10px}
+ .music-now-playing{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:800;overflow-wrap:anywhere;margin:8px 0 14px}.music-now-playing>div{display:grid;gap:4px;min-width:0}.music-now-playing b{overflow-wrap:anywhere}.music-now-playing small{font-size:10px;color:var(--muted);font-weight:500}.music-art{width:46px;height:46px;display:grid;place-items:center;flex:none;border:1px solid #37665f;border-radius:13px;background:linear-gradient(145deg,#234a43,#18252b);color:var(--mint)}.music-seeker{display:grid;gap:5px;margin:12px 0 14px}.music-seeker-times{display:flex;justify-content:space-between;font:10px 'DM Mono',monospace;color:var(--muted);font-variant-numeric:tabular-nums}.music-seeker input[type=range]{width:100%;height:26px;margin:0;accent-color:var(--mint);background:transparent}.music-transport{align-items:center;justify-content:center;gap:18px}.music-icon-button{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:#1a282d;color:var(--text)}.music-icon-button svg,.music-toggle svg{width:18px;height:18px}.music-play-button{width:54px;height:54px;background:var(--mint);border-color:var(--mint);color:#10201d}.music-controls{display:flex;gap:8px;margin-top:9px}.music-controls>*{flex:1}.music-toggle{min-height:40px;border:1px solid var(--line);border-radius:10px;background:#172127;color:var(--text);font:10px 'DM Mono',monospace}.music-toggle.selected{border-color:var(--mint);color:var(--mint)}.music-track-list{display:grid;gap:7px}.music-track{display:flex;align-items:center;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.music-track.is-active{border-color:var(--mint)}.music-track-meta{display:grid;gap:4px;flex:1;min-width:0}.music-track-meta b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.music-track-meta small{font-size:9px;color:var(--muted)}.music-track button{padding:7px 9px}.music-track-play{color:var(--mint)!important}.music-import-button{display:flex;align-items:center;justify-content:center;margin-top:12px;min-height:44px;cursor:pointer}
+
+
+/* Named playlists and richer track metadata */
+.music-playlist-tools{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);gap:6px;margin:0 0 12px}
+.music-playlist-tools select{min-width:0;width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);color:var(--text);font:10px 'DM Mono',monospace}
+.music-playlist-tools button{padding:8px 9px;font-size:8px}
+.music-track-meta small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:380px){.music-playlist-tools{grid-template-columns:1fr 1fr 1fr}.music-playlist-tools select{grid-column:1/-1}.music-playlist-tools button{min-height:36px}}
+
+.music-library-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin-top:11px}.music-library-add select{min-width:0;width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);color:var(--text);font:10px 'DM Mono',monospace}.music-library-add button{padding:9px 12px;font-size:9px}
+
+ .profile-screen{max-width:560px;margin:0 auto}.profile-screen .settings-group{padding:15px}.profile-screen .launcher-field{display:grid;gap:8px;font:10px 'DM Mono',monospace;color:var(--muted)}.profile-screen .launcher-field input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);color:var(--text);font:14px inherit}.profile-screen .launcher-preview{display:grid;gap:6px;margin:15px 0;padding:18px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(135deg,#21463e,#17252d);color:#fff}.profile-screen .launcher-preview[data-banner=nebula]{background:linear-gradient(135deg,#43346a,#1b2638)}.profile-screen .launcher-preview[data-banner=circuit]{background:linear-gradient(135deg,#24506a,#17252d)}.profile-screen .launcher-preview>span{font-size:27px}.profile-screen .launcher-preview small{font:9px 'DM Mono',monospace;color:#b8d2cc}.profile-screen .launcher-choice-group{display:grid;gap:8px;margin:14px 0}.profile-screen .launcher-choices{display:flex;gap:8px;flex-wrap:wrap}.profile-screen .launcher-choices button{min-width:42px;min-height:38px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);color:var(--text)}.profile-screen .launcher-choices button.selected{border-color:var(--mint);color:var(--mint);background:#203c38}.profile-screen .launcher-banners button{flex:1}.music-range-setting{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;justify-content:initial;gap:10px;min-height:0;padding:14px 0}.music-range-setting>span:first-child{display:grid;gap:5px}.music-range-setting input[type="range"]{appearance:auto;-webkit-appearance:slider-horizontal;width:100%;height:24px;margin:0;padding:0;position:static;flex:none;accent-color:var(--mint);background:transparent;border-radius:0}.music-range-setting input[type="range"]:before{content:none}
+
+.confirm-action-card .about-description{margin:12px 0 20px;line-height:1.65}.confirm-action-card .daily-reward-actions{margin-top:18px}.confirm-action-card #confirm-action-cancel{min-height:42px}
+
+
+.profile-preview-card{display:flex;align-items:center;gap:14px;margin:12px 0 16px;padding:20px;border:1px solid rgba(255,255,255,.13);border-radius:17px;background:linear-gradient(135deg,#286b70,#243e66);color:#fff}
+.profile-preview-card[data-banner=nebula]{background:linear-gradient(135deg,#5a397b,#203d69)}
+.profile-preview-card[data-banner=circuit]{background:linear-gradient(135deg,#254d43,#263a50)}
+.profile-preview-card>div:last-child{display:grid;gap:6px;min-width:0}
+.profile-preview-card strong{font-size:20px;overflow-wrap:anywhere}
+.profile-preview-card small{font:9px 'DM Mono',monospace;letter-spacing:1px;opacity:.8}
+.profile-photo-frame{width:68px;height:68px;flex:none;display:grid;place-items:center;border-radius:20px;background:rgba(8,15,20,.32);border:1px solid rgba(255,255,255,.22);overflow:hidden;font-size:32px}
+.profile-photo-frame img{width:100%;height:100%;object-fit:cover}
+.profile-picture-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.profile-upload-label{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:9px;color:var(--mint);cursor:pointer;font:9px 'DM Mono',monospace}
+#profile-bio{width:100%;min-height:88px;resize:vertical;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--text);font:13px/1.5 system-ui,sans-serif}
+#profile-avatar-choices{flex-wrap:wrap}
+

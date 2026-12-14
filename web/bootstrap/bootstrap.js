@@ -217,7 +217,7 @@ async function downloadResources() {
     setStatus('Activating resources…', 'Switching to the verified and prepared game bundle.');
     setProgress(-1);
     await withTimeout(BundleUpdater.activate({ version: manifest.version }), 10000, 'Game resource activation');
-    setStatus('Loading main game…', 'Opening the installed game interface.');
+    setStatus('Loading main.html…', 'Opening the installed game interface.');
     setProgress(-1);
     log('SUCCESS', 'Verified game bundle prepared and activated; loading main HTML');
     setTimeout(() => location.reload(), 650);

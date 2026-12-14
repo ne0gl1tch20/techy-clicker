@@ -557,13 +557,14 @@ Make the Nimmy guide available throughout every page where guidance is useful, n
 - Let players replay archived guides at any time. New or substantially changed features should receive a new or updated archive entry and a clear unread/new marker until opened.
 - Respect reduced-motion settings, keyboard/screen-reader access, localization and small-screen layouts.
 
-### Contextual help on cards and settings
+### Contextual help on handpicked major cards
 
-- Add a compact **(?)** help control to cards and grouped settings across the game wherever the purpose or behavior may not be obvious.
-- Activating the help control opens a concise guide explaining what the card/setting does, how to use it, and any important effect or limitation.
+- Do not add a **(?)** control to every card. Help controls are deliberately handpicked for major cards and important grouped settings across most relevant pages; small stat tiles, repeated list rows and ordinary decorative cards should remain uncluttered.
+- Use explicit opt-in markers or a curated allowlist for each major guide target. Do not attach help controls indiscriminately through broad selectors that match every card of a type.
+- Activating a help control opens that card's own contextual guide. Guide content explains what the feature does, how to use it, and important effects or limitations.
+- Present each guide in a dedicated bottom drawer with its own vertically scrollable content area, clear heading and close control. Opening and closing the drawer use a short slide-and-fade animation; reduced-motion preferences disable the animation.
+- Keep guide content contextual to the exact card or setting. Opening help must not trigger the card's main action or change its setting. Restore focus to the help control when the drawer closes and support Escape/backdrop dismissal.
 - Author guide content in Markdown so explanations can include headings, lists, emphasis and links without hardcoding layout markup into every card.
-- Keep help content contextual to the exact card or setting. The help popup must not trigger the card's main action or change its setting.
-- Provide a consistent close action, accessible name and focus behavior. Avoid placing the help icon where it obscures existing actions.
 
 ### Attention guidance and achievement discovery
 

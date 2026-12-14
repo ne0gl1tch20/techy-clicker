@@ -838,13 +838,13 @@
   "Delete all resources": "Delete all resources",
   "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.": "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.",
   "DELETE ALL": "DELETE ALL",
-  "AMBIENT WORLD": "AMBIENT WORLD",
-  "3D background scene": "3D background scene",
-  "Animated sky and seasonal atmosphere behind the game interface.": "Animated sky and seasonal atmosphere behind the game interface.",
-  "Time source": "Time source",
-  "Follow your phone's local time or choose a fixed time.": "Follow your phone's local time or choose a fixed time.",
-  "Sync with phone": "Sync with phone",
-  "Manual time": "Manual time",
-  "Used when the time source is set to Manual time.": "Used when the time source is set to Manual time.",
-  "Ambient world time source": "Ambient world time source"
+  "AMBIENT WORLD": "AMBIENTE-WELT",
+  "3D background scene": "3D-Hintergrundszene",
+  "Animated sky and seasonal atmosphere behind the game interface.": "Animierter Himmel und saisonale Atmosphäre hinter der Spieloberfläche.",
+  "Time source": "Zeitquelle",
+  "Follow your phone's local time or choose a fixed time.": "Folge der lokalen Zeit deines Telefons oder wähle eine feste Uhrzeit.",
+  "Sync with phone": "Mit dem Telefon synchronisieren",
+  "Manual time": "Manuelle Uhrzeit",
+  "Used when the time source is set to Manual time.": "Wird verwendet, wenn Manuelle Uhrzeit als Zeitquelle gewählt ist.",
+  "Ambient world time source": "Zeitquelle der Ambiente-Welt"
 }

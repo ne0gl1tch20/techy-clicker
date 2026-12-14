@@ -98,9 +98,10 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       const line = detail.phase === 'connecting' ? 'Connecting to update server…'
         : detail.phase === 'downloading'
         ? pct + ' · ' + mb(downloaded) + (total > 0 ? ' / ' + mb(total) : ' downloaded') + ' · ' + (speed / 1048576).toFixed(2) + ' MB/s'
-        : detail.phase === 'verifying' ? 'Download complete · Verifying files…'
-        : 'Installing update…';
-      updateResourceProgress(detail.phase, percent, line);
+        : detail.phase === 'verifying' ? 'Verifying file integrity…'
+        : detail.phase === 'preparing' ? 'Preparing game engine…'
+        : detail.phase === 'activating' ? 'Activating resources…' : 'Preparing game engine…';
+      updateResourceProgress(detail.phase, ['verifying', 'preparing', 'activating'].includes(detail.phase) ? -1 : percent, line);
       progress(line);
     });
     let installTimeout;
@@ -112,10 +113,31 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       });
       const timeoutRequest = new Promise((_, reject) => {
         installTimeout = setTimeout(() => reject(new Error(
-          'The update server did not respond within 60 seconds. Check your connection and try again.'
-        )), 60000);
+          'The update download or verification did not finish within 5 minutes. Your current game remains active.'
+        )), 300000);
       });
-      await Promise.race([installRequest, timeoutRequest]);
+      const staged = await Promise.race([installRequest, timeoutRequest]);
+      updateResourceProgress('preparing', -1, 'Preparing game engine · loading JavaScript modules…');
+      progress('Preparing game engine · loading JavaScript modules…');
+      const preparation = await prepareStagedGameEngine({
+        document, window, Capacitor, stagedPath: staged.path,
+        onProgress: (stage, detail) => {
+          const line = stage === 'javascript'
+            ? 'Preparing game engine · JavaScript modules loaded · compiling GPU shaders…'
+            : 'Preparing game engine · compiling WebGL shaders and warming graphics resources…';
+          updateResourceProgress('preparing', -1, line);
+          progress(line + (detail ? ' ' + detail : ''));
+        }
+      });
+      if (preparation.shaders === 'unsupported') {
+        const line = 'GPU shader warm-up skipped · ' + preparation.reason;
+        updateResourceProgress('preparing', -1, line);
+        progress(line);
+      }
+      updateResourceProgress('activating', -1, 'Activating resources…');
+      progress('Activating resources…');
+      await withStartupTimeout(BundleUpdater.activate({ version: manifest.version }), 10000, 'Game resource activation timed out.');
+
     } finally {
       clearTimeout(installTimeout);
       await listener.remove();
@@ -199,13 +221,14 @@ function updateResourceProgress(phase, percent, detail) {
     waiting: 'UPDATE AVAILABLE',
     connecting: 'CONNECTING',
     downloading: 'DOWNLOADING',
-    verifying: 'VERIFYING FILES',
-    installing: 'INSTALLING',
+    verifying: 'VERIFYING FILE INTEGRITY',
+    preparing: 'PREPARING GAME ENGINE',
+    activating: 'ACTIVATING RESOURCES',
     installed: 'COMPLETE',
     failed: 'UPDATE FAILED'
   };
   if (label) label.textContent = labels[phase] || 'CHECKING UPDATE';
-  const busy = ['connecting', 'downloading', 'verifying', 'installing'].includes(phase);
+  const busy = ['connecting', 'downloading', 'verifying', 'preparing', 'activating'].includes(phase);
   live?.classList.toggle('hidden', !busy);
   spinner?.classList.toggle('hidden', !busy);
   if (status) status.textContent = detail;

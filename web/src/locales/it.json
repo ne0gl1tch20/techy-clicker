@@ -846,5 +846,15 @@
   "Sync with phone": "Sincronizza con il telefono",
   "Manual time": "Ora manuale",
   "Used when the time source is set to Manual time.": "Usato quando la fonte dell’ora è impostata su Ora manuale.",
-  "Ambient world time source": "Fonte oraria del mondo ambientale"
+  "Ambient world time source": "Fonte oraria del mondo ambientale",
+  "How this works": "Come funziona",
+  "Guide: Tap Upgrade": "Usa Tech Points per aumentare la potenza di ogni tocco manuale. Il potenziamento è immediato.",
+  "Guide: Prestige": "Il Prestigio azzera la produzione normale di questa partita in cambio di Cores permanenti. Controlla la ricompensa e i potenziamenti permanenti prima di confermare.",
+  "Guide: Production Breakdown": "Scopri come generatori, bonus della squadra ed effetti attivi contribuiscono ai Tech Points al secondo. I valori cambiano con la tua configurazione.",
+  "Guide: Character Wishes": "Spendi Gems per esprimere desideri sui personaggi. Controlla prima probabilità e contatori garantiti; i doppioni diventano frammenti e il personaggio attivo offre un bonus.",
+  "Guide: Save Rank": "Save Rank tiene traccia dei progressi a lungo termine di questo salvataggio. Ottieni EXP giocando e completando obiettivi; l'EXP in eccesso passa al grado successivo.",
+  "Guide: Seasonal Event": "Questa scheda mostra il tema stagionale attivo e i suoi effetti. I bonus del tema si applicano solo durante l'evento.",
+  "Guide: Beta Testing Event": "Completa le tappe di test per sbloccare ricompense in Gems. Riscatta ogni ricompensa manualmente; i progressi sono salvati su questo dispositivo.",
+  "Guide: Ambient World": "La scena 3D si trova dietro l'interfaccia 2D. Disattivala per ridurre movimento o consumo di risorse; l'illuminazione può seguire l'ora del dispositivo o un orario fisso.",
+  "Guide: Interface Language": "Scegli la lingua dell'interfaccia. L'opzione predefinita segue la lingua del dispositivo se supportata; le modifiche sono immediate e vengono salvate."
 }

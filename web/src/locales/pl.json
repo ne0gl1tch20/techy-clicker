@@ -846,5 +846,15 @@
   "Sync with phone": "Synchronizuj z telefonem",
   "Manual time": "Czas ręczny",
   "Used when the time source is set to Manual time.": "Używane, gdy źródłem czasu jest Czas ręczny.",
-  "Ambient world time source": "Źródło czasu świata otoczenia"
+  "Ambient world time source": "Źródło czasu świata otoczenia",
+  "How this works": "Jak to działa",
+  "Guide: Tap Upgrade": "Wydawaj Tech Points, aby zwiększyć siłę każdego ręcznego kliknięcia. Ulepszenie działa natychmiast.",
+  "Guide: Prestige": "Prestiż resetuje zwykłą produkcję w tej rundzie w zamian za stałe Cores. Przed zatwierdzeniem sprawdź nagrodę i stałe ulepszenia.",
+  "Guide: Production Breakdown": "Sprawdź, jak generatory, premie zespołu i aktywne efekty wpływają na liczbę Tech Points na sekundę. Wartości zmieniają się wraz z konfiguracją.",
+  "Guide: Character Wishes": "Wydawaj Gems na życzenia postaci. Najpierw sprawdź szanse i liczniki gwarancji; duplikaty zamieniają się we fragmenty, a aktywna postać daje premię.",
+  "Guide: Save Rank": "Save Rank śledzi długoterminowy postęp tego zapisu. Zdobywaj EXP podczas gry i za osiągnięcia; nadmiar EXP przechodzi na kolejny poziom.",
+  "Guide: Seasonal Event": "Ta karta pokazuje aktywny motyw sezonowy i jego efekty. Premie motywu działają tylko podczas wydarzenia.",
+  "Guide: Beta Testing Event": "Ukończ kamienie milowe testów, aby odblokować nagrody Gems. Każdą nagrodę odbierasz ręcznie; postęp jest zapisywany na tym urządzeniu.",
+  "Guide: Ambient World": "Scena 3D znajduje się za interfejsem 2D. Wyłącz ją, aby ograniczyć ruch lub zużycie zasobów; oświetlenie może podążać za czasem urządzenia albo stałą godziną.",
+  "Guide: Interface Language": "Wybierz język interfejsu. Domyślnie używany jest język urządzenia, jeśli jest obsługiwany; zmiany są stosowane od razu i zapisywane."
 }

@@ -846,5 +846,15 @@
   "Sync with phone": "Synchroniseren met telefoon",
   "Manual time": "Handmatige tijd",
   "Used when the time source is set to Manual time.": "Wordt gebruikt wanneer Handmatige tijd als tijdbron is ingesteld.",
-  "Ambient world time source": "Tijdbron van de omgevingswereld"
+  "Ambient world time source": "Tijdbron van de omgevingswereld",
+  "How this works": "Zo werkt het",
+  "Guide: Tap Upgrade": "Gebruik Tech Points om elke handmatige tik sterker te maken. De upgrade werkt direct.",
+  "Guide: Prestige": "Prestige reset de gewone productie van deze run in ruil voor permanente Cores. Bekijk de beloning en permanente upgrades voordat je bevestigt.",
+  "Guide: Production Breakdown": "Bekijk hoe generators, teambonussen en actieve effecten bijdragen aan je Tech Points per seconde. De waarden veranderen met je instellingen.",
+  "Guide: Character Wishes": "Gebruik Gems voor karakterwensen. Bekijk eerst de kansen en garantietellers; dubbele personages worden fragmenten en je actieve personage geeft een bonus.",
+  "Guide: Save Rank": "Save Rank houdt de voortgang op lange termijn van deze opslag bij. Verdien EXP met spelen en prestaties; overtollige EXP gaat mee naar de volgende rang.",
+  "Guide: Seasonal Event": "Deze kaart toont het actieve seizoensthema en de effecten ervan. Themabonussen gelden alleen zolang het evenement actief is.",
+  "Guide: Beta Testing Event": "Voltooi testmijlpalen om Gem-beloningen vrij te spelen. Claim elke beloning zelf; de voortgang wordt op dit apparaat opgeslagen.",
+  "Guide: Ambient World": "De 3D-scène staat achter de 2D-interface. Schakel deze uit om beweging of resourcegebruik te verminderen; de verlichting kan de apparaattijd of een vaste tijd volgen.",
+  "Guide: Interface Language": "Kies de interfacetaal. Standaard volgt de taal van je apparaat als die wordt ondersteund; wijzigingen worden direct toegepast en opgeslagen."
 }

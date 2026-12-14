@@ -846,5 +846,15 @@
   "Sync with phone": "Telefonla senkronize et",
   "Manual time": "Manuel saat",
   "Used when the time source is set to Manual time.": "Zaman kaynağı Manuel saat olarak ayarlandığında kullanılır.",
-  "Ambient world time source": "Ortam dünyası zaman kaynağı"
+  "Ambient world time source": "Ortam dünyası zaman kaynağı",
+  "How this works": "Nasıl çalışır",
+  "Guide: Tap Upgrade": "Her manuel dokunuşun gücünü artırmak için Tech Points harca. Yükseltme hemen etkili olur.",
+  "Guide: Prestige": "Prestij, kalıcı Cores karşılığında bu turun normal üretimini sıfırlar. Onaylamadan önce ödülü ve kalıcı yükseltmeleri kontrol et.",
+  "Guide: Production Breakdown": "Jeneratörlerin, takım bonuslarının ve etkin efektlerin saniye başına Tech Points miktarına katkısını gör. Değerler kurulumun değiştikçe güncellenir.",
+  "Guide: Character Wishes": "Karakter dilekleri için Gems harca. Önce oranları ve garanti sayaçlarını kontrol et; kopyalar parçaya dönüşür ve aktif karakterin bonus sağlar.",
+  "Guide: Save Rank": "Save Rank bu kayıt için uzun vadeli ilerlemeyi takip eder. Oynayarak ve başarımlar kazanarak EXP topla; artan EXP sonraki rütbeye aktarılır.",
+  "Guide: Seasonal Event": "Bu kart etkin olan sezon temasını ve efektlerini gösterir. Tema bonusları yalnızca etkinlik sürerken geçerlidir.",
+  "Guide: Beta Testing Event": "Gem ödüllerini açmak için test aşamalarını tamamla. Her ödülü kendin talep et; ilerleme bu cihaza kaydedilir.",
+  "Guide: Ambient World": "3D sahne, 2D arayüzün arkasında yer alır. Hareketi veya kaynak kullanımını azaltmak için kapat; ışıklandırma cihaz saatini ya da sabit bir saati izleyebilir.",
+  "Guide: Interface Language": "Arayüz dilini seç. Destekleniyorsa Varsayılan cihaz dilini kullanır; değişiklikler hemen uygulanır ve kaydedilir."
 }

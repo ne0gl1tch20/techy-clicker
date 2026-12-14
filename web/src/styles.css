@@ -4,6 +4,9 @@
 @import "./styles/03-launcher-rewards.css";
 @import "./styles/04-seasonal.css";
 @import "./styles/05-home-gameplay.css";
-@import "./styles/06-progression-content.css";
-@import "./styles/07-cinematics-developer.css";
-@import "./styles/08-winter-world.css";
+@import "./styles/06-content-progression.css";
+@import "./styles/07-arcade-social.css";
+@import "./styles/08-typography.css";
+@import "./styles/09-cinematics-world.css";
+@import "./styles/10-developer-tools.css";
+@import "./styles/11-winter-world.css";

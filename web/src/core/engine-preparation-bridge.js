@@ -1,8 +1,9 @@
 // Loads the staged bundle in an isolated frame before native activation.
 export async function prepareStagedGameEngine({document,window,Capacitor,stagedPath,onProgress=()=>{},timeoutMs=40000}){
  if(!stagedPath||typeof Capacitor?.convertFileSrc!=='function')throw new Error('Capacitor cannot open the staged bundle for preparation.');
- const entry=Capacitor.convertFileSrc(stagedPath.replace(/\\/$/,'')+'/index.html');
- if(!/^https?:\\/\\//i.test(entry||''))throw new Error('Could not resolve the staged game entry point.');
+ const cleanPath=stagedPath.endsWith('/')?stagedPath.slice(0,-1):stagedPath;
+ const entry=Capacitor.convertFileSrc(cleanPath+'/index.html');
+ if(!(String(entry||'').startsWith('http://')||String(entry||'').startsWith('https://')))throw new Error('Could not resolve the staged game entry point.');
  const frame=document.createElement('iframe');frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;Object.assign(frame.style,{position:'fixed',left:'-2px',top:'-2px',width:'2px',height:'2px',opacity:'0',border:'0',pointerEvents:'none',contain:'strict'});
  return new Promise((resolve,reject)=>{let settled=false;const finish=(error,result)=>{if(settled)return;settled=true;window.clearTimeout(timer);window.removeEventListener('message',receive);frame.remove();error?reject(error):resolve(result);};const receive=event=>{if(event.source!==frame.contentWindow||event.data?.type!=='tc-engine-preparation')return;const stage=event.data.stage;if(stage==='javascript-ready')onProgress('javascript',event.data.detail);else if(stage==='shaders-start')onProgress('shaders',event.data.detail);else if(stage==='shaders-ready')finish(null,{shaders:'ready'});else if(stage==='shaders-skipped')finish(null,{shaders:'unsupported',reason:event.data.detail});else if(stage==='failed')finish(new Error(event.data.detail||'Engine preparation failed.'));};const timer=window.setTimeout(()=>finish(new Error('Game engine preparation timed out. Existing game resources remain active.')),timeoutMs);window.addEventListener('message',receive);frame.addEventListener('error',()=>finish(new Error('Could not load the staged game engine.')),{once:true});frame.src=entry+(entry.includes('?')?'&':'?')+'tc-engine-prepare=1';document.body.append(frame);});
 }

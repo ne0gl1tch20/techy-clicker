@@ -18,6 +18,9 @@
 - Expanded the character roster with three original starter characters and additional Wish recruits, while preserving existing employee data and starter ownership across save compatibility paths.
 - Added Save Rank progression, earned EXP, manual achievement rewards, rank-up reveals and world-unlock progression.
 - Added permanent world access, teleport navigation, distinct world themes and global Prestige bonuses.
+- Clarified the Prestige reset boundary: current-run Tech Points, tap strength, tap-upgrade levels, generator ownership and fractional passive progress reset, while lifetime history, Cores, permanent upgrades, team progression, collection and world progression remain.
+- Added wall-clock offline earnings based on the saved production rate, capped at eight hours per absence, with lifetime totals and achievement progress updated on return.
+- Added Save Rank EXP from active playtime in five-minute intervals, plus daily action caps and unique reward keys to limit repeatable progression.
 - Added Candy and Cosmic world themes and improved the full-screen portrait Wish cinematic.
 
 ### Seasonal presentation, sound and interface
@@ -31,7 +34,7 @@
 ### Save integrity and recovery
 - Hardened save-slot creation, duplication, switching, import, restore, reset and deletion with atomic IndexedDB transactions and rollback handling.
 - Added per-slot revisions and cross-tab conflict protection so stale tabs cannot overwrite newer progress.
-- Added portable save checksums, backup integrity states, backup import/export/deletion controls and indexed backup lookup.
+- Added portable FNV-1a save checksums for accidental corruption detection (not cryptographic authenticity), backup integrity states, backup import/export/deletion controls and indexed backup lookup.
 - Added strict live-save validation while retaining safe normalization for compatible legacy saves.
 - Added forward-compatibility guards for future-version saves and backups, preventing older app versions from overwriting or destructively resetting data they cannot understand.
 - Added bounded metadata normalization, identifier validation, safe revision arithmetic and payload-size limits for imported files and Base64 text.
@@ -123,6 +126,8 @@
 - Added automatic update checks on launch, app resume, focus and network reconnection.
 - Added versioned Web Play caching and GitHub Pages publishing for browser builds.
 - Added checksum-verified Android web-bundle updates, activation/reload handling and rollback-aware updater state.
+- Hardened native bundle installation with an approved HTTPS GitHub Pages host/path, SHA-256 verification, archive and extracted-size limits, ZIP path-traversal rejection, required entry-point and local-asset validation, and staged activation.
+- Added pre-WebView recovery for incomplete active bundles and automatic rollback to the previous usable bundle when the updated game fails to reach its ready state.
 - Kept native plugin, permission and Android code changes on the APK-build path while HTML, CSS and JavaScript game changes can ship as web resources.
 - Added app/resource update controls and version reporting in About.
 

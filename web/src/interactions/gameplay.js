@@ -131,7 +131,7 @@ export function bindGameplayInteractions({
           rewards:{gems:result.reward,saveRankExp:3}
         },{force:true});
         render();persist();renderEventsPage();renderNotificationCenter();renderAttentionIndicators();
-        toast(mail.ok?'Milestone complete · reward delivered to Mailbox':result.message);
+        toast('Beta reward claimed · +' + format(result.reward) + ' Gems');
       }else toast(result.message);
       return;
     }

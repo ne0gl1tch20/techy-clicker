@@ -8,6 +8,8 @@
 - Replaced the browser prompt used for Base64 save imports with a scrollable, mobile-friendly import dialog and clearer confirmation controls.
 - Added standalone seasonal SVG artwork and anchored seasonal decorations to their individual cards and surfaces.
 - Added regression coverage for seasonal decoration positioning, save-import dialog behavior, resource retention and the staged update flow.
+- Fixed beta milestone reward delivery so the Events-ready notice and its claimable Mailbox reward use separate deduplication keys; claiming a milestone no longer suppresses its reward letter.
+- Separated seasonal production scaling from real active-playtime accounting, keeping the seasonal 10% bonus on passive production without accelerating Save Rank active-time EXP.
 - Extended locale packs with the ambient-world settings and time-source labels.
 
 ## Additional gameplay, presentation and system work from the full history

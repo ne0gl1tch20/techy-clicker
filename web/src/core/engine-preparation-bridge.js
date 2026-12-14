@@ -24,7 +24,6 @@ export async function prepareStagedGameEngine({ document, window, Capacitor, sta
     let settled = false;
     let frameLoaded = false;
     let lastStage = 'iframe-navigation';
-    let frameWindow = null;
 
     const report = (stage, detail) => {
       lastStage = stage;
@@ -36,10 +35,6 @@ export async function prepareStagedGameEngine({ document, window, Capacitor, sta
       window.removeEventListener('message', receive);
       frame.removeEventListener('load', handleLoad);
       frame.removeEventListener('error', handleFrameError);
-      try {
-        frameWindow?.removeEventListener('error', handleRuntimeError, true);
-        frameWindow?.removeEventListener('unhandledrejection', handleRejection);
-      } catch {}
       frame.remove();
     };
 
@@ -54,30 +49,13 @@ export async function prepareStagedGameEngine({ document, window, Capacitor, sta
     const handleLoad = () => {
       frameLoaded = true;
       report('frame-load', 'Staged index.html document loaded; waiting for JavaScript module preparation.');
-      try {
-        frameWindow = frame.contentWindow;
-        frameWindow?.addEventListener('error', handleRuntimeError, true);
-        frameWindow?.addEventListener('unhandledrejection', handleRejection);
-      } catch (error) {
-        report('frame-inspection-unavailable', error?.message || String(error));
-      }
+      // The staged document may be cross-origin in Android WebView. Observe it only
+      // through postMessage; never inspect properties on its WindowProxy.
     };
 
     const handleFrameError = () => {
       report('frame-error', 'The staged iframe reported a navigation error.');
       finish(new Error('Could not load the staged game engine entry document.'));
-    };
-
-    const handleRuntimeError = event => {
-      const detail = event?.message || event?.error?.message || 'Unknown JavaScript module/runtime error.';
-      report('frame-runtime-error', detail);
-      finish(new Error('Staged game engine JavaScript failed: ' + detail));
-    };
-
-    const handleRejection = event => {
-      const detail = event?.reason?.message || String(event?.reason || 'Unknown rejected promise.');
-      report('frame-rejection', detail);
-      finish(new Error('Staged game engine initialization rejected: ' + detail));
     };
 
     const receive = event => {

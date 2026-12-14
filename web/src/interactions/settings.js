@@ -66,6 +66,7 @@ export function setupSettingsInteractions({
       input.addEventListener('change',async()=>{
         settings[key]=input.checked;
         await saveSettings(settings);
+        ambientWorld?.refresh();
         if(key==='amoled') document.documentElement.classList.toggle('amoled-mode', !!settings.amoled);
         if(key==='reducedMotion'){
           document.documentElement.classList.toggle('reduced-motion',!!settings.reducedMotion);

@@ -15,6 +15,9 @@
 ### Gameplay, worlds and progression
 - Added the Mailbox as a dedicated destination for player-facing messages, with localized navigation, unread-state indicators and a cleaner reward-claim experience.
 - Added character Wishes with cinematic reveal sequences, tappable result cards, procedural audio, reduced-motion handling and a shared character roster.
+- Documented the Wish economy: 160 Gems per pull, 1% five-star / 9% four-star / 90% three-star base rates, a 50-pull five-star pity limit, a ten-pull four-star guarantee, rarity-based duplicate fragments and character upgrades capped at level 10.
+- Added owned Wish characters as optional team recruits alongside the six legacy employees, with up to eight hiring slots, employee levels capped at 20, saved Chill-slot rehires and combined team/character production perks.
+- Set permanent world unlock milestones at Save Rank 1, 10 and 20; each Prestige adds a global 50% production multiplier while preserving unlocked worlds and the selected world.
 - Expanded the character roster with three original starter characters and additional Wish recruits, while preserving existing employee data and starter ownership across save compatibility paths.
 - Added Save Rank progression, earned EXP, manual achievement rewards, rank-up reveals and world-unlock progression.
 - Added permanent world access, teleport navigation, distinct world themes and global Prestige bonuses.

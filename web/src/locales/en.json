@@ -845,5 +845,6 @@
   "Follow your phone's local time or choose a fixed time.": "Follow your phone's local time or choose a fixed time.",
   "Sync with phone": "Sync with phone",
   "Manual time": "Manual time",
-  "Used when the time source is set to Manual time.": "Used when the time source is set to Manual time."
+  "Used when the time source is set to Manual time.": "Used when the time source is set to Manual time.",
+  "Ambient world time source": "Ambient world time source"
 }

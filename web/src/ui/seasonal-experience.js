@@ -1,5 +1,13 @@
 // Seasonal visual effects are isolated from the main game controller.
 export function createSeasonalExperience({ document, $, getState, getEventConfig, getEventView }) {
+  const seasonalSurfaceSelector = '.bottom-nav, .balance-card, .quick-stats, .generator-card, .upgrade-card, .stat-card, .settings-group, .team-overview, .team-card, .team-slot-action, .achievement-row, .seasonal-event-card, .beta-event-card, .event-empty-card, .wish-banner, .save-rank-card, .profile-preview-card';
+  const seasonalSurfaceArt = {
+    halloween: new URL('../assets/seasonal/halloween.svg', import.meta.url).href,
+    summer: new URL('../assets/seasonal/summer-splash.svg', import.meta.url).href,
+    spring: new URL('../assets/seasonal/spring-bloom.svg', import.meta.url).href,
+    autumn: new URL('../assets/seasonal/autumn-harvest.svg', import.meta.url).href
+  };
+
   function applySeasonalExperience() {
     const config = getEventConfig();
     const currentState = getState();
@@ -11,7 +19,7 @@ export function createSeasonalExperience({ document, $, getState, getEventConfig
     stage?.setAttribute('data-season', theme);
     if (!layer) return;
     layer.replaceChildren();
-    document.querySelectorAll('.winter-snow-cap').forEach((cap) => cap.remove());
+    document.querySelectorAll('.winter-snow-cap, .seasonal-surface-art').forEach((decoration) => decoration.remove());
     layer.classList.toggle('hidden', theme === 'none');
     if (theme === 'none') return;
     const symbols = {
@@ -63,8 +71,7 @@ export function createSeasonalExperience({ document, $, getState, getEventConfig
     }
     layer.append(fragment);
     if (theme === 'winter') {
-      const frostedSurfaces = '.bottom-nav, .balance-card, .quick-stats, .generator-card, .upgrade-card, .stat-card, .settings-group, .team-overview, .team-card, .team-slot-action, .achievement-row, .seasonal-event-card, .beta-event-card, .event-empty-card, .wish-banner, .save-rank-card, .profile-preview-card';
-      document.querySelectorAll(frostedSurfaces).forEach((surface) => {
+      document.querySelectorAll(seasonalSurfaceSelector).forEach((surface) => {
         surface.querySelectorAll(':scope > .winter-snow-cap').forEach((cap) => cap.remove());
         const topCap = document.createElement('span');
         topCap.className = 'winter-snow-cap winter-snow-cap--top';
@@ -73,6 +80,16 @@ export function createSeasonalExperience({ document, $, getState, getEventConfig
         cornerCap.className = 'winter-snow-cap winter-snow-cap--corner';
         cornerCap.setAttribute('aria-hidden', 'true');
         surface.append(topCap, cornerCap);
+      });
+    } else if (seasonalSurfaceArt[theme]) {
+      document.querySelectorAll(seasonalSurfaceSelector).forEach((surface) => {
+        const art = document.createElement('img');
+        art.className = 'seasonal-surface-art seasonal-surface-art--' + theme;
+        art.src = seasonalSurfaceArt[theme];
+        art.alt = '';
+        art.setAttribute('aria-hidden', 'true');
+        art.draggable = false;
+        surface.append(art);
       });
     }
   }

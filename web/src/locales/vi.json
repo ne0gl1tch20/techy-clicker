@@ -838,13 +838,13 @@
   "Delete all resources": "Delete all resources",
   "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.": "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.",
   "DELETE ALL": "DELETE ALL",
-  "AMBIENT WORLD": "AMBIENT WORLD",
-  "3D background scene": "3D background scene",
-  "Animated sky and seasonal atmosphere behind the game interface.": "Animated sky and seasonal atmosphere behind the game interface.",
-  "Time source": "Time source",
-  "Follow your phone's local time or choose a fixed time.": "Follow your phone's local time or choose a fixed time.",
-  "Sync with phone": "Sync with phone",
-  "Manual time": "Manual time",
-  "Used when the time source is set to Manual time.": "Used when the time source is set to Manual time.",
-  "Ambient world time source": "Ambient world time source"
+  "AMBIENT WORLD": "Thế giới nền",
+  "3D background scene": "Cảnh nền 3D",
+  "Animated sky and seasonal atmosphere behind the game interface.": "Bầu trời chuyển động và không khí theo mùa phía sau giao diện trò chơi.",
+  "Time source": "Nguồn thời gian",
+  "Follow your phone's local time or choose a fixed time.": "Dùng giờ địa phương trên điện thoại hoặc chọn một thời điểm cố định.",
+  "Sync with phone": "Đồng bộ với điện thoại",
+  "Manual time": "Thời gian thủ công",
+  "Used when the time source is set to Manual time.": "Được dùng khi chọn Thời gian thủ công làm nguồn thời gian.",
+  "Ambient world time source": "Nguồn thời gian của thế giới nền"
 }

@@ -143,8 +143,8 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       clearTimeout(installTimeout);
       await listener.remove();
     }
-    updateResourceProgress('loading', -1, 'Loading main game…');
-    progress('Loading main game…');
+    updateResourceProgress('loading', -1, 'Loading main.html…');
+    progress('Loading main.html…');
     await new Promise(resolve => setTimeout(resolve, 450));
     location.reload();
     return true;
@@ -225,7 +225,7 @@ function updateResourceProgress(phase, percent, detail) {
     verifying: 'VERIFYING FILE INTEGRITY',
     preparing: 'PREPARING GAME ENGINE',
     activating: 'ACTIVATING RESOURCES',
-    loading: 'LOADING MAIN GAME',
+    loading: 'LOADING MAIN.HTML',
     installed: 'COMPLETE',
     failed: 'UPDATE FAILED'
   };

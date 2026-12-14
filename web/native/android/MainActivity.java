@@ -116,12 +116,15 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void configureSystemBars() {
-        getWindow().setStatusBarColor(Color.rgb(16, 20, 24));
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
         getWindow().setNavigationBarColor(Color.rgb(16, 20, 24));
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             getWindow().setNavigationBarContrastEnforced(false);
         }
         View decor = getWindow().getDecorView();
+        decor.setSystemUiVisibility(decor.getSystemUiVisibility()
+            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
         decor.setSystemUiVisibility(decor.getSystemUiVisibility()
             & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
             & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);

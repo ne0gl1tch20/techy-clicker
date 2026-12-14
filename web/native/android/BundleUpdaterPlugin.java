@@ -31,6 +31,7 @@ public class BundleUpdaterPlugin extends Plugin {
     private static final String ACTIVE = "activeVersion";
     private static final String PREVIOUS_PATH = "previousServerPath";
     private static final String PREVIOUS_VERSION = "previousVersion";
+    private static final String STAGED_VERSION = "stagedVersion";
     private static final long MAX_ARCHIVE_BYTES = 80L * 1024L * 1024L;
     private static final ExecutorService IO = Executors.newCachedThreadPool();
 
@@ -109,7 +110,7 @@ public class BundleUpdaterPlugin extends Plugin {
                         complete.put("phase", "verifying");
                         complete.put("downloadedBytes", total);
                         complete.put("totalBytes", expectedBytes);
-                        complete.put("percent", 100);
+                        complete.put("percent", -1);
                         notifyListeners("downloadProgress", complete);
                     }
                 } finally { connection.disconnect(); }
@@ -118,17 +119,17 @@ public class BundleUpdaterPlugin extends Plugin {
                 verifying.put("phase", "verifying");
                 verifying.put("downloadedBytes", archive.length());
                 verifying.put("totalBytes", archive.length());
-                verifying.put("percent", 100);
+                verifying.put("percent", -1);
                 notifyListeners("downloadProgress", verifying);
                 String actual = sha256(archive);
                 if (!actual.equalsIgnoreCase(expected)) throw new SecurityException("SHA-256 checksum mismatch. Update was not installed.");
 
-                JSObject installing = new JSObject();
-                installing.put("phase", "installing");
-                installing.put("downloadedBytes", archive.length());
-                installing.put("totalBytes", archive.length());
-                installing.put("percent", 100);
-                notifyListeners("downloadProgress", installing);
+                JSObject preparing = new JSObject();
+                preparing.put("phase", "preparing");
+                preparing.put("downloadedBytes", archive.length());
+                preparing.put("totalBytes", archive.length());
+                preparing.put("percent", -1);
+                notifyListeners("downloadProgress", preparing);
                 staging = new File(root, "staging-" + version);
                 deleteTree(staging);
                 if (!staging.mkdirs()) throw new IllegalStateException("Cannot create staging directory.");
@@ -141,18 +142,15 @@ public class BundleUpdaterPlugin extends Plugin {
                 deleteTree(target);
                 if (!staging.renameTo(target)) throw new IllegalStateException("Could not activate staged web bundle.");
 
-                String previousPath = "public".equals(getBridge().getServerBasePath()) ? "builtin" : getBridge().getServerBasePath();
                 SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-                prefs.edit().putString(PREVIOUS_PATH, previousPath)
-                    .putString(PREVIOUS_VERSION, prefs.getString(ACTIVE, "builtin"))
-                    .putString(ACTIVE, version).putInt("installAttempts", 0).commit();
-                persistServerPath(target.getAbsolutePath());
-                getBridge().setServerBasePath(target.getAbsolutePath());
-
+                if (!prefs.edit().putString(STAGED_VERSION, version).commit()) {
+                    throw new IllegalStateException("Could not record the verified staged bundle.");
+                }
                 JSObject result = new JSObject();
                 result.put("version", version);
                 result.put("path", target.getAbsolutePath());
                 result.put("sha256", actual);
+                result.put("staged", true);
                 call.resolve(result);
                 archive.delete();
             } catch (Exception error) {

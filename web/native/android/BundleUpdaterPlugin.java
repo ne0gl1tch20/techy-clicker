@@ -22,6 +22,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -34,6 +35,7 @@ public class BundleUpdaterPlugin extends Plugin {
     private static final String STAGED_VERSION = "stagedVersion";
     private static final long MAX_ARCHIVE_BYTES = 80L * 1024L * 1024L;
     private static final ExecutorService IO = Executors.newCachedThreadPool();
+    private static final AtomicBoolean INSTALL_IN_PROGRESS = new AtomicBoolean(false);
 
     @PluginMethod
     public void install(PluginCall call) {
@@ -46,8 +48,13 @@ public class BundleUpdaterPlugin extends Plugin {
             call.reject("Update manifest fields are invalid.");
             return;
         }
+        if (!INSTALL_IN_PROGRESS.compareAndSet(false, true)) {
+            call.reject("Another game resource installation is already running. Wait for it to finish before retrying.");
+            return;
+        }
         IO.execute(() -> {
             File staging = null;
+            File archive = null;
             try {
                 URL parsed = new URL(url);
                 if (!"https".equalsIgnoreCase(parsed.getProtocol()) ||
@@ -57,7 +64,7 @@ public class BundleUpdaterPlugin extends Plugin {
                 }
                 File root = new File(getContext().getFilesDir(), "web-bundles");
                 if (!root.exists() && !root.mkdirs()) throw new IllegalStateException("Cannot create bundle directory.");
-                File archive = new File(root, "download-" + version + ".zip");
+                archive = new File(root, "download-" + version + ".zip");
                 HttpURLConnection connection = (HttpURLConnection) parsed.openConnection();
                 connection.setConnectTimeout(10000);
                 connection.setReadTimeout(20000);
@@ -155,7 +162,10 @@ public class BundleUpdaterPlugin extends Plugin {
                 archive.delete();
             } catch (Exception error) {
                 if (staging != null) deleteTree(staging);
+                if (archive != null && archive.exists()) archive.delete();
                 call.reject("Update installation failed: " + error.getMessage(), error);
+            } finally {
+                INSTALL_IN_PROGRESS.set(false);
             }
         });
     }

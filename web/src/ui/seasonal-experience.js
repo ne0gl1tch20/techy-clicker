@@ -63,7 +63,7 @@ export function createSeasonalExperience({ document, $, getState, getEventConfig
     }
     layer.append(fragment);
     if (theme === 'winter') {
-      const frostedSurfaces = '.bottom-nav, .balance-card, .quick-stats, .generator-card, .upgrade-card, .stat-card, .settings-group, .team-overview, .team-card, .team-slot-action, .achievement-row, .seasonal-event-card, .beta-event-card, .event-empty-card, .wish-banner, .save-rank-card, .profile-preview-card, .more-action';
+      const frostedSurfaces = '.bottom-nav, .balance-card, .quick-stats, .generator-card, .upgrade-card, .stat-card, .settings-group, .team-overview, .team-card, .team-slot-action, .achievement-row, .seasonal-event-card, .beta-event-card, .event-empty-card, .wish-banner, .save-rank-card, .profile-preview-card';
       document.querySelectorAll(frostedSurfaces).forEach((surface) => {
         surface.querySelectorAll(':scope > .winter-snow-cap').forEach((cap) => cap.remove());
         const topCap = document.createElement('span');

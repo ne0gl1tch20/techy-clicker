@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { readStyles } from './helpers/styles.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const bootstrapHtml = read('../bootstrap/index.html');
 const bootstrapJs = read('../bootstrap/bootstrap.js');
 const mainLauncher = read('../src/core/launcher.js');
 const mainHtml = read('../index.html');
-const mainStyles = read('../src/styles.css');
+const mainStyles = readStyles();
 const bootstrapStyles = read('../bootstrap/bootstrap.css');
 const publishScript = read('../scripts/publish-web-bundle.mjs');
 const mainRuntime = read('../src/main.js');

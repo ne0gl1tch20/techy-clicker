@@ -38,6 +38,10 @@
 - Improved recovery of corrupted or stale active-slot pointers and preservation of distinct legacy progress during migration and reset.
 
 ### Launcher, developer tools and resource management
+- Separated the download-only Android bootstrap from the actual game setup. The bootstrap handles resource delivery and verification, then hands off to a three-step in-game first-launch flow for profile creation, save-slot setup and starting the game.
+- Persisted the launcher profile in native Android storage so it can be restored independently of the downloaded web bundle and browser storage. Native profile restoration is kept non-blocking during startup.
+- Added a destructive **Delete downloaded game resources** action for returning to the lightweight bootstrap. It removes downloaded OTA bundles and updater routing metadata, preserves IndexedDB saves and launcher preferences, then closes the Android app so the next launch starts from bootstrap.
+- Added Base64 text save export and import alongside file-based save transfers, including UTF-8 encoding, whitespace normalization and validation of malformed input.
 - Added a resource-storage manager that reports downloaded bundle usage and supports safe cleanup of outdated resource versions while retaining active and rollback resources.
 - Added a developer Files section with local file browsing, HTML editing and Android shared-folder export.
 - Improved the compact first-launch download screen, confirmation flow, progress reporting, bundled typography and actionable startup recovery dialogs.
@@ -55,7 +59,7 @@
 - Localization coverage now distinguishes genuinely translated entries from strings that silently fall back to English.
 - Coverage diagnostics report missing keys and English-identical fallback entries separately, preventing incomplete locale packs from appearing fully translated.
 
-**History reviewed:** 2,592 commits on main, retrieved in 100-commit pages (the final page contained 92). The changelog scope begins at the Capacitor + PixiJS foundation commit (483e088330) and excludes Rust-only implementation and build commits. Related implementation commits, tests and follow-up fixes are grouped by feature so the player-facing changes are readable.
+**History reviewed:** 2,593 commits on main in the audited history snapshot, retrieved in 100-commit pages (the final page contained 93). The changelog scope begins at the Capacitor + PixiJS foundation commit (483e088330) and excludes Rust-only implementation and build commits. Related implementation commits, tests and follow-up fixes are grouped by feature so the player-facing changes are readable.
 
 ## 0.3.0 · Team, seasons and expanded progression
 

@@ -82,7 +82,7 @@ function setupContextualHelp(document, t) {
     dialog.classList.remove('is-open');
     dialog.classList.add('is-closing');
     dialog.addEventListener('transitionend', finishClose, { once: true });
-    if (document.documentElement.classList.contains('reduced-motion')) finishClose();
+    if (document.documentElement.classList.contains('reduced-motion') || document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches) finishClose();
   };
   closeButton.setAttribute('aria-label', t('Close'));
   closeButton.addEventListener('click', close);

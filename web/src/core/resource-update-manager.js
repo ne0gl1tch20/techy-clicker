@@ -1,3 +1,4 @@
+import { prepareStagedGameEngine } from './engine-preparation-bridge.js';
 // Native resource updates, Android app release checks and startup-cover state.
 // The manager receives platform and UI dependencies explicitly so main.js only coordinates it.
 export function createResourceUpdateManager({

@@ -180,6 +180,22 @@ export async function runFirstLaunchSetup() {
   let selectedSlot = null;
   const id = accountId();
   idLabel.textContent = id;
+  $('#launcher-account-id-copy')?.addEventListener('click', async event => {
+    const button = event.currentTarget;
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(id);
+      else {
+        const field = document.createElement('textarea');
+        field.value = id; field.setAttribute('readonly', '');
+        document.body.append(field); field.select();
+        const copied = document.execCommand('copy'); field.remove();
+        if (!copied) throw new Error('Clipboard access is unavailable.');
+      }
+      button.textContent = '✓';
+      button.setAttribute('aria-label', 'Account ID copied');
+      button.title = 'Copied';
+    } catch (error) { log('ERROR', 'Could not copy account ID: ' + (error.message || String(error))); }
+  });
 
   Promise.resolve().then(() => BundleUpdater.getStatus()).then(bundle => {
     const version = bundle?.version && bundle.version !== 'builtin' ? bundle.version : null;

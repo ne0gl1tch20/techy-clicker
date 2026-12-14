@@ -48,7 +48,7 @@ export function setupNotificationPreferencesInteractions({
     }
     for (const [input, key] of [[quietStart, 'start'], [quietEnd, 'end']]) {
       input?.addEventListener('change', async () => {
-        if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(input.value)) {
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(input.value)) {
           input.value = prefs.quietHours[key];
           return;
         }

@@ -838,13 +838,13 @@
   "Delete all resources": "Delete all resources",
   "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.": "Remove every downloaded game bundle and return to the built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close and resources can be downloaded again on the next launch.",
   "DELETE ALL": "DELETE ALL",
-  "AMBIENT WORLD": "DUNIA AMBIEN",
+  "AMBIENT WORLD": "Dunia sekitar",
   "3D background scene": "Latar belakang 3D",
-  "Animated sky and seasonal atmosphere behind the game interface.": "Langit bergerak dan suasana musiman di belakang antarmuka game.",
+  "Animated sky and seasonal atmosphere behind the game interface.": "Langit animasi dan suasana musiman di belakang antarmuka game.",
   "Time source": "Sumber waktu",
   "Follow your phone's local time or choose a fixed time.": "Ikuti waktu lokal ponsel atau pilih waktu tetap.",
   "Sync with phone": "Sinkronkan dengan ponsel",
   "Manual time": "Waktu manual",
-  "Used when the time source is set to Manual time.": "Digunakan saat sumber waktu Manual dipilih.",
-  "Ambient world time source": "Sumber waktu dunia ambient"
+  "Used when the time source is set to Manual time.": "Digunakan saat sumber waktu diatur ke Waktu manual.",
+  "Ambient world time source": "Sumber waktu dunia sekitar"
 }

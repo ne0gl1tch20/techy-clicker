@@ -66,6 +66,14 @@ test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
   assert.match(shell, /check-resource-update/);
 });
 
+test('Native bundle installation is single-flight and failed archives are cleaned', () => {
+  assert.match(java, /AtomicBoolean INSTALL_IN_PROGRESS/);
+  assert.match(java, /INSTALL_IN_PROGRESS\.compareAndSet\(false, true\)/);
+  assert.match(java, /Another game resource installation is already running/);
+  assert.match(java, /finally\s*\{\s*INSTALL_IN_PROGRESS\.set\(false\)/);
+  assert.match(java, /if \(archive != null && archive\.exists\(\)\) archive\.delete\(\)/);
+});
+
 test('Native installer validates HTTPS host, SHA-256 and archive paths', () => {
   assert.match(java, /MessageDigest\.getInstance\("SHA-256"\)/);
   assert.match(java, /checksum mismatch/i);

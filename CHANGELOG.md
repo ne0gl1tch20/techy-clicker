@@ -1,6 +1,7 @@
 # Techy Clicker changelog
 
 ## Recent additions and follow-up fixes
+- Fixed arcade medal accuracy: mistakes in Gem Rush, Number Sprint, Reaction Strike, Memory Grid and Crystal Breaker now count toward medal grading, including missed falling crystals and false starts. Added regression coverage for shared mistake counting.
 - Added a Three.js ambient world behind the existing 2D game interface, with an animated sky, stars and seasonal atmosphere.
 - Added day/night control for the ambient scene, including phone-local time sync and a manually selected time.
 - Added a staged game-engine preparation step to both the first-launch bootstrap and the in-app resource updater. After download and integrity verification, the staged bundle is opened in an isolated frame to load JavaScript modules and warm up WebGL shaders where supported, then resources are activated and the main game is opened.

@@ -123,7 +123,7 @@ test('native updater keeps the active bundle untouched until prepared resources 
   const activateStart = java.indexOf('public void activate(PluginCall call)');
   assert.ok(installStart >= 0 && activateStart > installStart);
   const staging = java.slice(installStart, activateStart);
-  assert.match(staging, /MessageDigest\.getInstance\("SHA-256"\)/);
+  assert.match(staging, /sha256\(archive\)/);
   assert.match(staging, /STAGED_VERSION/);
   assert.match(staging, /result\.put\("staged", true\)/);
   assert.doesNotMatch(staging, /setServerBasePath/);

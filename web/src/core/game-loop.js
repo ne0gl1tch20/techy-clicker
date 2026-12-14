@@ -12,7 +12,7 @@ export function startGameLoop({
     const now = performance.now();
     const before = (state.achievements || []).length;
     const delta = Math.min((now - lastFrame) / 1000, 1);
-    tick(state, delta * getSeasonalProductionMultiplier());
+    tick(state, delta, getSeasonalProductionMultiplier());
     if (!document.hidden && getEventConfig().enabled) {
       eventPlaytimeRemainder += delta;
       if (eventPlaytimeRemainder >= 1) {

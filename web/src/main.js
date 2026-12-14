@@ -105,7 +105,7 @@ let currentPage = 'home';
 let minigameDevLaunch = null;
 let backNavigationReady = false;
 
-const { animateTPCount, isTPCounterAnimating, animateChangedText, animatePurchase, animateGemsToWallet, showTapFeedback } = createUIAnimations({ $, format, getSettings: () => settings });
+const { animateTPCount, animateChangedText, animatePurchase, animateGemsToWallet, showTapFeedback } = createUIAnimations({ $, format, getSettings: () => settings });
 const toast = message => {
   const node = $('#toast'); node.textContent = message; node.classList.add('visible');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('visible'), 2100);
@@ -211,7 +211,7 @@ function teleportToWorld(worldId) {
 function renderStatsDashboard() { return pageRenderers.renderStatsDashboard(); }
 function renderProductionBreakdown() { return productionBreakdownRenderer.renderProductionBreakdown(); }
 const gameRenderer = createGameRenderer({
-  $, getState: () => state, format, formatRate, isTPCounterAnimating, animateChangedText,
+  $, getState: () => state, format, formatRate, animateTPCount, animateChangedText,
   renderSaveRank, renderGenerators, renderGemShop, renderCoreUpgrades, renderTeam,
   renderStatsDashboard, renderProductionBreakdown, getTeamBonuses,
   gemShopItems: GEM_SHOP_ITEMS, coreUpgrades: CORE_UPGRADES, coreUpgradeCost,
@@ -303,7 +303,6 @@ async function doTap() {
   const before=new Set(state.achievements||[]), earned=click(state);
   const unlocked=(state.achievements||[]).filter(id=>!before.has(id));
   render();persist();
-  animateTPCount(state.points, previousPoints);
   showTapFeedback(earned);
   tapPulse=settings.reducedMotion?0:1;
   const button=$('#tap-button');button.classList.remove('pressed');void button.offsetWidth;button.classList.add('pressed');

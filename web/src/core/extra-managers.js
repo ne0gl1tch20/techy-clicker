@@ -36,6 +36,47 @@ let shuffleOrder = [];
 let setupDone = false;
 
 function safeText(value) { return String(value ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function requestBase64SaveText() {
+  return new Promise(resolve => {
+    const backdrop = document.createElement('div');
+    backdrop.className = 'save-text-import-backdrop';
+    backdrop.innerHTML = `
+      <section class="save-text-import-dialog" role="dialog" aria-modal="true" aria-labelledby="save-text-import-title">
+        <header class="save-text-import-heading">
+          <div><span class="kicker">SAVE SLOT IMPORT</span><h2 id="save-text-import-title">Paste Base64 save text</h2></div>
+          <button type="button" class="text-button" data-import-cancel aria-label="Close">✕</button>
+        </header>
+        <p class="save-text-import-hint">Paste the complete exported text below. Long saves can scroll inside this field.</p>
+        <textarea class="save-text-import-input" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Paste Base64 save text here…" aria-label="Base64 save text"></textarea>
+        <footer class="save-text-import-actions">
+          <button type="button" class="text-button" data-import-cancel>CANCEL</button>
+          <button type="button" class="buy-button" data-import-confirm disabled>IMPORT SAVE</button>
+        </footer>
+      </section>`;
+    const textarea = backdrop.querySelector('.save-text-import-input');
+    const confirmButton = backdrop.querySelector('[data-import-confirm]');
+    let settled = false;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      document.removeEventListener('keydown', onKeyDown);
+      backdrop.remove();
+      resolve(value);
+    };
+    const onKeyDown = event => {
+      if (event.key === 'Escape') finish(null);
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !confirmButton.disabled) finish(textarea.value);
+    };
+    textarea.addEventListener('input', () => { confirmButton.disabled = !textarea.value.trim(); });
+    backdrop.addEventListener('click', event => {
+      if (event.target === backdrop || event.target.closest('[data-import-cancel]')) finish(null);
+      if (event.target.closest('[data-import-confirm]') && !confirmButton.disabled) finish(textarea.value);
+    });
+    document.addEventListener('keydown', onKeyDown);
+    document.body.append(backdrop);
+    requestAnimationFrame(() => textarea.focus());
+  });
+}
 function saveMusicPrefs() {
   localStorage.setItem(MUSIC_KEY, JSON.stringify({ activeTrackId, activePlaylistId, repeatMode, shuffle, musicVolume, sfxVolume, backgroundMute, position: audio?.currentTime || 0 }));
 }
@@ -371,7 +412,7 @@ function bindSlotActions(persist, reload) {
         }
       }
       else if (button.dataset.slotImportText) {
-        const pasted = prompt('Paste the Base64 save text to import into this slot:');
+        const pasted = await requestBase64SaveText();
         if (pasted === null) return;
         if (id === await getActiveSaveSlotId()) await persistRequired();
         await importSaveSlot(id, decodeSaveFromBase64(pasted));

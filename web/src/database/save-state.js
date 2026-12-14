@@ -220,7 +220,7 @@ export async function resetDatabase() {
     createdAt: current?.createdAt || Date.now()
   }, activeSlotId);
   await events.clear();
-  if (legacySupported) await legacyState.delete('current');
+  await legacyState.clear();
   await transaction.done;
   } catch (error) {
     try { transaction.abort(); } catch {}

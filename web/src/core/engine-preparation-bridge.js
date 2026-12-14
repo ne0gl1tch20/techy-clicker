@@ -34,17 +34,9 @@ export async function prepareStagedGameEngine({ document, window, Capacitor, sta
       try { onProgress(stage, detail); } catch {}
     };
 
-    const directReceiver = payload => receive({ data: payload, channel: 'direct' });
-    const previousDirectReceiver = window.__TC_ENGINE_PREPARATION_RECEIVE__;
-    window.__TC_ENGINE_PREPARATION_RECEIVE__ = directReceiver;
-
     const cleanup = () => {
       window.clearTimeout(timer);
       window.removeEventListener('message', receive);
-      if (window.__TC_ENGINE_PREPARATION_RECEIVE__ === directReceiver) {
-        if (previousDirectReceiver === undefined) delete window.__TC_ENGINE_PREPARATION_RECEIVE__;
-        else window.__TC_ENGINE_PREPARATION_RECEIVE__ = previousDirectReceiver;
-      }
       frame.removeEventListener('load', handleLoad);
       frame.removeEventListener('error', handleFrameError);
       frame.remove();
@@ -60,24 +52,7 @@ export async function prepareStagedGameEngine({ document, window, Capacitor, sta
 
     const handleLoad = () => {
       frameLoaded = true;
-      report('frame-load', 'Staged index.html document loaded; waiting for JavaScript module preparation.');
-      // Inspect the loaded document from the parent so failures before main.js executes are visible.
-      try {
-        const childWindow = frame.contentWindow;
-        const childDocument = childWindow?.document;
-        const scripts = Array.from(childDocument?.scripts || []).map(script => {
-          const source = script.src || '[inline]';
-          return (script.type || 'classic') + ': ' + source;
-        });
-        const guard = Boolean(childWindow?.__TC_STARTUP_GUARD__);
-        report('frame-inspect',
-          'Staged document inspection · readyState=' + (childDocument?.readyState || 'unknown') +
-          ' · startupGuard=' + (guard ? 'present' : 'missing') +
-          ' · scripts=' + (scripts.length ? scripts.join(' | ') : 'none'));
-      } catch (error) {
-        report('frame-inspect', 'Could not inspect staged document from parent · ' + (error?.message || String(error)));
-      }
-      // Prefer the same-origin parent callback; postMessage remains the cross-origin fallback.
+      report('frame-load', 'Staged index.html loaded; waiting for its tokened postMessage handshake.');
     };
 
     const handleFrameError = () => {

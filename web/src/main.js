@@ -401,7 +401,6 @@ if (preparationParams.get('tc-engine-prepare') === '1') {
   const preparationToken = preparationParams.get('tc-engine-token') || '';
   const notify = (stage, detail = '') => {
     const payload = { type: 'tc-engine-preparation', token: preparationToken, stage, detail };
-    try { window.parent.__TC_ENGINE_PREPARATION_RECEIVE__?.(payload); } catch {}
     try { window.parent.postMessage(payload, '*'); } catch {}
   };
   window.addEventListener('error', event => {

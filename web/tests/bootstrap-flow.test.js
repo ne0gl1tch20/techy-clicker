@@ -96,10 +96,9 @@ test('verified bundles prepare JavaScript and GPU shaders before native activati
   assert.match(engineBridge, /tc-engine-token/);
   assert.match(engineBridge, /payload\.token !== handshakeToken/);
   assert.doesNotMatch(engineBridge, /event\.source !== frame\.contentWindow/);
-  assert.match(engineBridge, /window\.__TC_ENGINE_PREPARATION_RECEIVE__ = directReceiver/);
-  assert.match(engineBridge, /window\.__TC_ENGINE_PREPARATION_RECEIVE__ === directReceiver/);
-  assert.match(mainHtml, /window\.parent\.__TC_ENGINE_PREPARATION_RECEIVE__\?\.\(payload\)/);
-  assert.match(mainRuntime, /window\.parent\.__TC_ENGINE_PREPARATION_RECEIVE__\?\.\(payload\)/);
+  assert.doesNotMatch(engineBridge, /frame\.contentWindow|frame-inspect/);
+  assert.doesNotMatch(mainHtml, /window\.parent\.__TC_ENGINE_PREPARATION_RECEIVE__/);
+  assert.doesNotMatch(mainRuntime, /window\.parent\.__TC_ENGINE_PREPARATION_RECEIVE__/);
   assert.match(mainHtml, /window\.parent\.postMessage\(payload, '\*'\)/);
   assert.match(mainRuntime, /window\.parent\.postMessage\(payload, '\*'\)/);
   assert.match(mainHtml, /preparationToken/);

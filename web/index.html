@@ -154,7 +154,6 @@
           const detail = document.getElementById('launcher-startup-recovery-detail');
           if (detail) detail.textContent = 'Stage: ' + stage + ' | ' + message;
           const payload = { type: 'tc-engine-preparation', token: preparationToken, stage: 'failed', detail: 'Startup guard · ' + stage + ': ' + message + (errorStack ? ' | ' + errorStack : '') };
-          try { window.parent.__TC_ENGINE_PREPARATION_RECEIVE__?.(payload); } catch {}
           try { window.parent.postMessage(payload, '*'); } catch {} 
           console.error('[Techy Clicker startup guard]', stage, reason);
         };

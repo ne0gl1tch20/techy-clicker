@@ -1,6 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { initI18n, setLocalizedText } from '../src/core/i18n.js';
+import { prepareStagedGameEngine } from '../src/core/engine-preparation-bridge.js';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/jetbrains-mono';
@@ -185,25 +186,41 @@ async function downloadResources() {
         setStatus('Downloading resources…', 'Downloading the game bundle.');
         setProgress(percent, downloaded, total, speed);
       } else if (phase === 'verifying') {
-        setStatus('Verifying resources…', 'Checking the downloaded files.');
-        setProgress(100, downloaded || total, total, speed);
-      } else if (phase === 'installing') {
-        setStatus('Installing resources…', 'Preparing the game for its first launch.');
-        setProgress(100, downloaded || total, total, speed);
+        setStatus('Verifying file integrity…', 'Checking the downloaded archive checksum.');
+        setProgress(-1, downloaded || total, total, speed);
+      } else if (phase === 'preparing') {
+        setStatus('Preparing game engine…', 'Extracting and validating verified resources.');
+        setProgress(-1, downloaded || total, total, speed);
       } else {
         setProgress(percent, downloaded, total, speed);
       }
       log(phase.toUpperCase(), $('#progress-meta').textContent);
     }), 5000, 'Download progress listener registration');
-    await withTimeout(BundleUpdater.install({
+    const staged = await withTimeout(BundleUpdater.install({
       url: manifest.url,
       version: manifest.version,
       sha256: manifest.sha256
-    }), 300000, 'Game resource download and installation');
+    }), 300000, 'Game resource download and verification');
+    setStatus('Preparing game engine…', 'Loading and parsing JavaScript modules.');
+    setProgress(-1);
+    const preparation = await prepareStagedGameEngine({
+      document, window, Capacitor, stagedPath: staged.path,
+      onProgress: (stage, detail) => {
+        setStatus('Preparing game engine…', stage === 'javascript'
+          ? 'JavaScript modules loaded. Preparing GPU shaders…'
+          : 'Compiling WebGL shaders and warming graphics resources…');
+        setProgress(-1);
+        log('PREPARE', (stage === 'javascript' ? 'JavaScript: ' : 'GPU: ') + (detail || stage));
+      }
+    });
+    if (preparation.shaders === 'unsupported') log('WARN', 'GPU shader warm-up skipped: ' + preparation.reason);
+    setStatus('Activating resources…', 'Switching to the verified and prepared game bundle.');
+    setProgress(-1);
+    await withTimeout(BundleUpdater.activate({ version: manifest.version }), 10000, 'Game resource activation');
+    setStatus('Loading main game…', 'Opening the installed game interface.');
     setProgress(100, Number(manifest.sizeBytes || manifest.size || manifest.archiveSize) || 0,
       Number(manifest.sizeBytes || manifest.size || manifest.archiveSize) || 0, 0);
-    setStatus('Resources installed', 'Opening the full game…');
-    log('SUCCESS', 'Game bundle installed; handing off to main HTML');
+    log('SUCCESS', 'Verified game bundle prepared and activated; loading main HTML');
     setTimeout(() => location.reload(), 650);
   } catch (error) {
     showFailure(error, 'download');

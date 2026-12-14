@@ -1336,7 +1336,10 @@ body[data-season=winter] .quick-stats {
 body[data-season=winter] .stage-wrap[data-season=winter]:after {
   border-color: rgba(196,235,252,.5);
 }
-.reduced-motion body[data-season=winter] .seasonal-particle,
+.reduced-motion body[data-season=winter] .seasonal-particle {
+  animation: none;
+  opacity: .16;
+}
 @media (prefers-reduced-motion: reduce) {
   body[data-season=winter] .seasonal-particle {
     animation: none;

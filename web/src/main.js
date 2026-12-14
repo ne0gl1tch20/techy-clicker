@@ -398,6 +398,12 @@ async function boot() {
 }
 if (new URLSearchParams(window.location.search).get('tc-engine-prepare') === '1') {
   const notify = (stage, detail = '') => { try { window.parent.postMessage({ type: 'tc-engine-preparation', stage, detail }, '*'); } catch {} };
+  window.addEventListener('error', event => {
+    notify('failed', event?.error?.message || event?.message || 'Unknown JavaScript runtime error during preparation.');
+  });
+  window.addEventListener('unhandledrejection', event => {
+    notify('failed', event?.reason?.message || String(event?.reason || 'Unhandled promise rejection during preparation.'));
+  });
   window.__TC_STARTUP_GUARD__?.mark('Preparing game engine modules');
   window.__TC_STARTUP_GUARD__?.ready();
   notify('javascript-ready', 'JavaScript module graph loaded and parsed.');

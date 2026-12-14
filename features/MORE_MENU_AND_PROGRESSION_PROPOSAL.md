@@ -592,3 +592,17 @@ Seasonal events should include themed missions so the event has meaningful objec
 - The More action opens a popup/menu containing secondary save-slot actions such as duplicate, export, import, backup/restore and delete, subject to the slot's current state and safety rules.
 - Never hide the active slot's status or allow destructive actions to be mistaken for Switch or Rename.
 
+
+
+## 15. Event Reward Guidance
+
+Events need their own attention guidance, especially when a mission reward is ready to claim.
+
+- When an event mission becomes claimable, show an attention indicator on the Events destination in More and a clear cue inside the Events page.
+- When the player opens Events with a claimable reward, automatically scroll the Events content to the first ready mission, show a directional arrow and temporarily highlight the exact mission/reward card.
+- If multiple event rewards are ready, make the first target obvious and provide a visible way to move between the remaining ready rewards. Do not hide the other claimable rewards.
+- Keep the guidance synchronized with mission state. After a reward is claimed, remove that mission's ready cue and guide to the next unclaimed reward if one exists.
+- Never claim rewards automatically. The player must activate the reward button themselves.
+- Use the same guidance pattern for seasonal missions and limited-time event tasks, including their progress, reward amount, eligibility and event-end information.
+- Respect reduced-motion settings, small screens, localization, accessibility labels and save-slot isolation.
+- Add tests for no ready rewards, one ready reward, multiple ready rewards, claiming the first reward, switching events and reloading with pending rewards.

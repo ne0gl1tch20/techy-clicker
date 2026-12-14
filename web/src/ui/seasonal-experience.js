@@ -1,6 +1,6 @@
 // Seasonal visual effects are isolated from the main game controller.
 export function createSeasonalExperience({ document, $, getState, getEventConfig, getEventView }) {
-  const seasonalSurfaceSelector = '.bottom-nav, .balance-card, .quick-stats, .generator-card, .upgrade-card, .stat-card, .settings-group, .team-overview, .team-card, .team-slot-action, .achievement-row, .seasonal-event-card, .beta-event-card, .event-empty-card, .wish-banner, .save-rank-card, .profile-preview-card';
+  const frostedSurfaces = '.bottom-nav, .balance-card, .quick-stats, .generator-card, .upgrade-card, .stat-card, .settings-group, .team-overview, .team-card, .team-slot-action, .achievement-row, .seasonal-event-card, .beta-event-card, .event-empty-card, .wish-banner, .save-rank-card, .profile-preview-card';
   const seasonalSurfaceArt = {
     halloween: new URL('../assets/seasonal/halloween.svg', import.meta.url).href,
     summer: new URL('../assets/seasonal/summer-splash.svg', import.meta.url).href,
@@ -72,7 +72,7 @@ export function createSeasonalExperience({ document, $, getState, getEventConfig
     }
     layer.append(fragment);
     if (theme === 'winter') {
-      document.querySelectorAll(seasonalSurfaceSelector).forEach((surface) => {
+      document.querySelectorAll(frostedSurfaces).forEach((surface) => {
         surface.querySelectorAll(':scope > .winter-snow-cap').forEach((cap) => cap.remove());
         const topCap = document.createElement('span');
         topCap.className = 'winter-snow-cap winter-snow-cap--top';
@@ -83,7 +83,7 @@ export function createSeasonalExperience({ document, $, getState, getEventConfig
         surface.append(topCap, cornerCap);
       });
     } else if (seasonalSurfaceArt[theme]) {
-      document.querySelectorAll(seasonalSurfaceSelector).forEach((surface) => {
+      document.querySelectorAll(frostedSurfaces).forEach((surface) => {
         const art = document.createElement('img');
         art.className = 'seasonal-surface-art seasonal-surface-art--' + theme;
         art.src = seasonalSurfaceArt[theme];

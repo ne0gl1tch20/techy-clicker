@@ -1380,3 +1380,17 @@ body[data-season=autumn] .seasonal-surface-art { filter: drop-shadow(0 2px 5px r
 
 /* Keep each ornament anchored to its own card instead of an outer screen. */
 .has-seasonal-surface-art { position: relative; }
+
+/* Base64 save import: keep actions visible while the pasted payload scrolls. */
+.save-text-import-backdrop{position:fixed;inset:0;z-index:14000;display:grid;place-items:center;padding:12px max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:rgba(2,7,10,.82);backdrop-filter:blur(12px)}
+.save-text-import-dialog{width:min(100%,560px);height:min(72dvh,620px);max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:260px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px;padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--panel);box-shadow:0 24px 90px #000b;overflow:hidden}
+.save-text-import-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.save-text-import-heading>div{min-width:0}
+.save-text-import-heading h2{margin:5px 0 0;font-size:clamp(17px,4vw,22px);overflow-wrap:anywhere}
+.save-text-import-hint{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.save-text-import-input{display:block;width:100%;height:100%;min-height:0;resize:none;overflow:auto;overscroll-behavior:contain;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#0a1013);color:var(--text);font:11px/1.55 'JetBrains Mono',monospace;overflow-wrap:anywhere}
+.save-text-import-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:10px;border-top:1px solid var(--line)}
+.save-text-import-actions button{min-height:42px;flex:0 0 auto}
+.save-text-import-actions [data-import-confirm]:disabled{opacity:.42;cursor:not-allowed}
+@media(max-width:600px){.save-text-import-backdrop{align-items:end;padding:8px max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}.save-text-import-dialog{width:100%;height:min(68dvh,560px);max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:14px;border-radius:18px}.save-text-import-actions{position:sticky;bottom:0;background:var(--panel)}.save-text-import-actions button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.save-text-import-backdrop{backdrop-filter:none}}

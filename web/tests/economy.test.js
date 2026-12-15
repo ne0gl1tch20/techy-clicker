@@ -48,12 +48,12 @@ test('Core upgrades spend Cores, improve stats and persist through prestige', ()
   state.points = 1_000_000; assert.equal(prestige(state), true);
   assert.equal(state.permanentClickLevel, 1);
 });
-test('Gem grant preflight rejects overflow before a reward can be claimed', () => {
+test('Gem grant preflight permits rewards beyond the former safe-integer wallet ceiling', () => {
   const state = fresh();
-  state.gems = MAX_GEM_BALANCE - 5;
+  state.gems = '90071992547409931234567890';
   assert.equal(canGrantGems(state, 5), true);
-  assert.equal(canGrantGems(state, 6), false);
-  assert.equal(state.gems, MAX_GEM_BALANCE - 5, 'preflight leaves the wallet unchanged');
+  assert.equal(canGrantGems(state, 6), true);
+  assert.equal(state.gems, '90071992547409931234567890', 'preflight leaves the wallet unchanged');
   assert.equal(state.lifetimeGemsEarned, 0);
 });
 
@@ -450,7 +450,7 @@ test('new achievements become claimable once and preserve the existing atomic re
 });
 
 
-test('central Gem grants update wallet and lifetime earnings exactly once with safe limits', () => {
+test('central Gem grants update wallet and lifetime earnings exactly once without a fixed ceiling', () => {
   const state = fresh();
   assert.deepEqual(grantGems(state, 12.9), { ok: true, amount: 12, balance: 12, lifetimeGemsEarned: 12 });
   assert.equal(grantGems(state, 0).ok, false);
@@ -459,13 +459,13 @@ test('central Gem grants update wallet and lifetime earnings exactly once with s
   assert.equal(state.gems, 12);
   assert.equal(state.lifetimeGemsEarned, 12);
 
-  state.gems = MAX_GEM_BALANCE - 2;
-  const capped = grantGems(state, 10);
-  assert.equal(capped.ok, true);
-  assert.equal(capped.amount, 2);
-  assert.equal(state.gems, MAX_GEM_BALANCE);
-  assert.equal(state.lifetimeGemsEarned, 14);
-  assert.equal(grantGems(state, 1).reason, 'balance-limit');
+  state.gems = '90071992547409931234567890';
+  const extended = grantGems(state, 10);
+  assert.equal(extended.ok, true);
+  assert.equal(extended.amount, 10);
+  assert.equal(state.gems, '90071992547409931234567900');
+  assert.equal(state.lifetimeGemsEarned, 24);
+  assert.equal(grantGems(state, 1).ok, true);
 });
 
 test('legacy save migration preserves wallet balance without inventing lifetime Gem history', () => {
@@ -474,10 +474,14 @@ test('legacy save migration preserves wallet balance without inventing lifetime 
   legacy.gems = 275;
   delete legacy.lifetimeGemsEarned;
   const migrated = normalizeSaveData(legacy);
-  assert.equal(CURRENT_SAVE_VERSION, 10);
-  assert.equal(migrated.version, 10);
+  assert.equal(CURRENT_SAVE_VERSION, 11);
+  assert.equal(migrated.version, 11);
   assert.equal(migrated.gems, 275);
   assert.equal(migrated.lifetimeGemsEarned, 0);
+
+  const huge = normalizeSaveData({ ...legacy, gems: '90071992547409931234567890', lifetimeGemsEarned: '90071992547409931234567895' });
+  assert.equal(huge.gems, '90071992547409931234567890');
+  assert.equal(huge.lifetimeGemsEarned, '90071992547409931234567895');
 
   const tracked = normalizeSaveData({ ...legacy, lifetimeGemsEarned: 430 });
   assert.equal(tracked.lifetimeGemsEarned, 430);

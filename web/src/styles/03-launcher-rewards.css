@@ -134,3 +134,9 @@
 #launcher-profile-form>.launcher-step{flex:0 0 auto}
 #launcher-profile-form>.launcher-step[data-launcher-step="2"]{min-height:0}
 .launcher-slot-list{flex:0 1 auto;max-height:min(32dvh,280px)}
+
+/* First-launch save-slot setup should size to its content, not fill the viewport. */
+.launcher-card{min-height:0}
+#launcher-profile-form{flex:0 0 auto}
+#launcher-profile-form>.launcher-step{flex:0 0 auto}
+.launcher-slot-list{flex:0 1 auto;max-height:min(32dvh,280px)}

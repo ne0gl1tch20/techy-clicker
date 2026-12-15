@@ -889,5 +889,7 @@
   "＋ CREATE SAVE SLOT": "＋ 저장 슬롯 만들기",
   "APP MANAGEMENT": "앱 관리",
   "AUDIO": "오디오",
-  "DEVELOPER": "개발자"
+  "DEVELOPER": "개발자",
+  "Disable 3D backgrounds outside Wishes": "Wishes 외부의 3D 배경 비활성화",
+  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "다른 화면의 Three.js 장면을 끕니다. Wishes 공개 연출 환경은 계속 활성화됩니다."
 }

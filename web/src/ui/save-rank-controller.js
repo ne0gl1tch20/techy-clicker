@@ -29,7 +29,6 @@ export function createSaveRankController({
     state.pendingSaveRankReveals = queued;
     if (!queued.length) return;
 
-    const rank = queued[0];
     let modal = $('#save-rank-up-modal');
     if (!modal) {
       document.body.insertAdjacentHTML('beforeend', '<div id="save-rank-up-modal" class="rank-up-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rank-up-title" aria-hidden="true"><section class="rank-up-card"><span class="kicker">PROGRESSION UNLOCKED</span><div class="rank-up-emblem">SR</div><h2 id="rank-up-title">SAVE RANK UP</h2><strong id="rank-up-value"></strong><p id="rank-up-description">Your progress carries forward. Keep building your network.</p><div id="rank-up-unlocks" class="slot-level-reveal-perks"></div><button type="button" class="buy-button" id="rank-up-continue"><b>CONTINUE</b></button><small class="rank-up-queue" id="rank-up-queue"></small></section></div>');

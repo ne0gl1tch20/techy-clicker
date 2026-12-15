@@ -1,4 +1,4 @@
-import { grantGems } from './currency.js';
+import { canGrantGems, grantGems } from './currency.js';
 // Developer console commands and local save JSON editor.
 export function createDeveloperTools({
   $, document, getState, setState, getSettings, format, awardSaveRankExp,
@@ -111,7 +111,7 @@ function runDevCommand(raw) {
   if ((name === 'give' && args[0]?.toLowerCase()==='gems') || name === 'gems+') {
     const amount = Number(args[name==='give'?1:0]);
     if ((name==='give'?args.length!==2:args.length!==1) || !Number.isFinite(amount) || amount<=0 || amount>1e12) { report('Usage: give gems <positive amount>'); return; }
-    const value=Math.floor(amount), sourceRect=$('#dev-command-input')?.getBoundingClientRect?.()||null; const result=grantGems(state,value); if(!result.ok||result.amount!==value){report('Gem wallet is full or the amount is invalid.');return;} render(); animateGemsToWallet(result.amount,sourceRect); persist();
+    const value=Math.floor(amount), sourceRect=$('#dev-command-input')?.getBoundingClientRect?.()||null; if(!canGrantGems(state,value)){report('Gem wallet is full or the amount is invalid.');return;} const result=grantGems(state,value); if(!result.ok){report('Gem grant failed.');return;} render(); animateGemsToWallet(result.amount,sourceRect); persist();
     report('Added '+format(value)+' Gems. Balance: '+format(state.gems)+'.'); toast('+'+format(value)+' Gems'); return;
   }
   if (name === 'take' && args[0]?.toLowerCase()==='gems') {

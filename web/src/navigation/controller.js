@@ -1,4 +1,4 @@
-import { grantGems } from '../core/currency.js';
+import { canGrantGems, grantGems } from '../core/currency.js';
 // Owns screen routing and Android back-stack integration. Game state remains in the main controller.
 export function createNavigationController({
   $, Capacitor, App, history, location, window, document, requestAnimationFrame,
@@ -59,8 +59,9 @@ export function createNavigationController({
           persist();
         },
         onReward: (amount, details) => {
+          if (!canGrantGems(getState(), amount)) { toast('Gem wallet is full. This run could not deliver its Gem reward.'); return; }
           const gemGrant = grantGems(getState(), amount);
-          if (!gemGrant.ok || gemGrant.amount !== amount) { toast('Gem wallet is full. This run could not deliver its Gem reward.'); return; }
+          if (!gemGrant.ok) return;
           awardSaveRankExp(getState(), 'minigame', { amount: 3 });
           render(); persist(); animateGemsToWallet(gemGrant.amount);
           toast('+' + gemGrant.amount + ' Gems · ' + details.game);

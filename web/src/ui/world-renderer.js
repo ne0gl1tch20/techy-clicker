@@ -7,8 +7,7 @@ export function createWorldRenderer({ $, document, getState, translate, worlds, 
 
   function renderWorlds() {
     const state = getState();
-    const rank = Math.max(1, Number(state?.saveRank?.rank) || 1);
-    state.worldState = normalizeWorldState(state.worldState, rank);
+    state.worldState = normalizeWorldState(state.worldState, state.prestige);
     applyWorldTheme();
     const target = $('#worlds-list');
     if (!target) return;
@@ -23,10 +22,11 @@ export function createWorldRenderer({ $, document, getState, translate, worlds, 
     target.innerHTML = worlds.map(world => {
       const unlocked = state.worldState.unlocked.includes(world.id);
       const active = state.worldState.activeWorldId === world.id;
+      const requirement = world.requiredPrestige ? world.requiredPrestige + ' Prestige in ' + (world.requiredInWorld === 'home' ? 'Techy World' : 'Candy World') : '';
       const action = !unlocked
-        ? '<span class="world-state">SR ' + world.rank + '</span>'
+        ? '<span class="world-state">' + requirement + '</span>'
         : '<button class="world-teleport" data-world-teleport="' + world.id + '" ' + (active ? 'disabled' : '') + '>' + (active ? translate('CURRENT WORLD') : translate('TELEPORT')) + '</button>';
-      return '<article class="world-card world-' + world.id + ' ' + (unlocked ? 'world-unlocked' : 'world-locked') + (active ? ' world-active' : '') + '"><div><span class="kicker">' + (unlocked ? (active ? translate('CURRENT WORLD') : translate('WORLD AVAILABLE')) : translate('LOCKED') + ' · SR ' + world.rank) + '</span><h2>' + translate(world.name) + '</h2><p>' + translate(world.description) + '</p>' + (unlocked ? '<small class="world-bonus">' + world.currency.toUpperCase() + ' · SEPARATE ECONOMY · GLOBAL PRESTIGE BONUS +' + globalBonus + '%</small>' : '') + '</div>' + action + '</article>';
+      return '<article class="world-card world-' + world.id + ' ' + (unlocked ? 'world-unlocked' : 'world-locked') + (active ? ' world-active' : '') + '"><div><span class="kicker">' + (unlocked ? (active ? translate('CURRENT WORLD') : translate('WORLD AVAILABLE')) : translate('LOCKED') + ' · ' + requirement) + '</span><h2>' + translate(world.name) + '</h2><p>' + translate(world.description) + '</p>' + (unlocked ? '<small class="world-bonus">' + world.currency.toUpperCase() + ' · SEPARATE ECONOMY · GLOBAL PRESTIGE BONUS +' + globalBonus + '%</small>' : '') + '</div>' + action + '</article>';
     }).join('');
   }
 

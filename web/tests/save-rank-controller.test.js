@@ -110,7 +110,7 @@ test('a failed Continue save keeps the same rank pending and allows retry', asyn
   await flush();
   await elements.get('#progression-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, [3]);
-  assert.equal(elements.get('#rank-up-description').textContent, 'Could not save this progression update. Please tap CONTINUE to retry.');
+  assert.equal(elements.get('#rank-up-description').textContent, 'Could not save this progression update. Tap CONTINUE to retry.');
   fail = false;
   await elements.get('#progression-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, []);
@@ -147,7 +147,7 @@ test('Save Slot reveal summarizes every level gained in one popup', async () => 
   controller.renderSaveRank();
   await flush();
   assert.deepEqual(writes[0], pending);
-  assert.equal(elements.get('#slot-level-up-value').textContent, 'Level 5 → Level 15');
+  assert.equal(elements.get('#slot-level-up-value').textContent, 'SAVE SLOT LEVEL 5 → 15');
   assert.match(elements.get('#slot-level-up-perks').innerHTML, /Level 8 · Precision Click/);
   assert.match(elements.get('#slot-level-up-perks').innerHTML, /Level 10 · Parallel Processing/);
   assert.doesNotMatch(elements.get('#slot-level-up-perks').innerHTML, /Level 2 ·/);

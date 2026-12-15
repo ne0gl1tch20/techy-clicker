@@ -98,10 +98,22 @@ const SUFFIXES = [
   [10n ** 9n, 'B'], [10n ** 6n, 'M'], [10n ** 3n, 'K']
 ];
 
+function extendedSuffix(group) {
+  let index = group - 22;
+  let letters = '';
+  do {
+    letters = String.fromCharCode(97 + (index % 26)) + letters;
+    index = Math.floor(index / 26) - 1;
+  } while (index >= 0);
+  return 'a' + letters;
+}
+
 export function formatCurrency(value, { compact = true, locale = 'en' } = {}) {
   const amount = toCurrencyBigInt(value);
   if (compact && amount >= 1000n) {
-    const [threshold, suffix] = SUFFIXES.find(([limit]) => amount >= limit) || [1n, ''];
+    const known = SUFFIXES.find(([limit]) => amount >= limit);
+    const group = Math.floor((amount.toString().length - 1) / 3);
+    const [threshold, suffix] = known || [10n ** BigInt(group * 3), extendedSuffix(group)];
     const whole = amount / threshold;
     const remainder = amount % threshold;
     const tenths = (remainder * 10n) / threshold;

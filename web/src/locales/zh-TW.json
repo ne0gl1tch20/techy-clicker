@@ -890,6 +890,6 @@
   "APP MANAGEMENT": "應用程式管理",
   "AUDIO": "音訊",
   "DEVELOPER": "開發者",
-  "Disable 3D backgrounds outside Wishes": "關閉 Wishes 以外的 3D 背景",
+  "Disable 3D backgrounds": "關閉 Wishes 以外的 3D 背景",
   "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "關閉其他畫面中的 Three.js 場景，以減少資源使用並幫助避免裝置過熱。Wishes 展示環境仍會保持啟用。"
 }

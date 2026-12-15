@@ -51,7 +51,7 @@ test('live Save Rank controller summarizes every queued rank and consumes the ra
   await flush();
   assert.equal(elements.get('#rank-up-value').textContent, 'SAVE RANK 2 → 5');
   assert.match(elements.get('#rank-up-description').textContent, /3 Save Ranks/);
-  assert.match(elements.get('#rank-up-unlocks').innerHTML, /Tap Calibration/);
+  assert.match(elements.get('#rank-up-unlocks').innerHTML, /Idle Optimizer/);
   assert.deepEqual(state.pendingSaveRankReveals, [3, 4, 5]);
 
   await elements.get('#rank-up-continue').dispatch('click');

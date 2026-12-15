@@ -1,4 +1,4 @@
-## Independent world economies
+## Handcrafted Save Rank world environments\n- Replaced the shared centered Save Rank stage with three separately composed Three.js environments: a detailed Techy research lab, an outdoor Candy valley and a Cosmic observatory.\n- Added deliberately offset foreground, middle-ground and distant landmarks, room architecture, windows, furniture, landscape elements and world-specific sky palettes.\n- Kept the center visually breathable for the Save Rank interface and preserved the existing low-power renderer, reduced-motion behavior and 2D overlay.\n\n## Independent world economies
 - Techy World, Candy World and Cosmic World now have separate balances: Tech Points, Candy Points and Cosmic Points.
 - Each world keeps its own generator counts, tap strength and tap-upgrade progression. First-time visits to Candy and Cosmic start at zero; returning restores that world's saved economy.
 - Save Rank, Gems, team progression, Prestige and permanent Core/Gem upgrades remain global.

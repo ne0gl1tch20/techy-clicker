@@ -256,7 +256,7 @@ test('save payload validation rejects negative points and invalid generator coun
   assert.ok(normalization.includes('export function isValidLiveSaveState(save)'));
   assert.ok(saveState.includes('isValidLiveSaveState(state)'));
   assert.ok(normalization.includes('value <= Number.MAX_SAFE_INTEGER'));
-  assert.ok(normalization.includes('Number.isFinite(points) && points >= 0 ? points : 0'));
+  assert.ok(normalization.includes('currencyStateValue(toCurrencyBigInt(merged.points))'));
 });
 
 test('imports and restores cap backup history at twenty entries per slot', () => {
@@ -747,7 +747,7 @@ test('achievement metadata keeps only supported statuses and bounded reward fiel
   const helper = normalization.slice(normalization.indexOf('export function normalizeAchievementStates'), normalization.indexOf('export function normalizeEventReadState'));
   assert.ok(helper.includes("['claimable', 'claimed'].includes(entry.status)"));
   assert.ok(helper.includes('Object.entries(value).slice(-500)'));
-  assert.ok(helper.includes('Number.isSafeInteger(Number(entry.reward.gems))'));
+  assert.ok(helper.includes('currencyStateValue(toCurrencyBigInt(entry.reward.gems))'));
   assert.ok(helper.includes('Number.isSafeInteger(Number(entry.reward.saveRankExp))'));
 });
 
@@ -765,7 +765,7 @@ test('notification normalization limits fields, action targets and reward values
   assert.ok(normalizer.includes('item.id.slice(0, 128)'));
   assert.ok(normalizer.includes("action: actionPage ? { page: actionPage } : null"));
   assert.ok(normalizer.includes('safeReward(item.rewards.gems)'));
-  assert.ok(normalizer.includes('safeReward(item.rewards.saveRankExp)'));
+  assert.ok(normalizer.includes('safeExp(item.rewards.saveRankExp)'));
 });
 
 

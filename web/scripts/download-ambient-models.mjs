@@ -11,7 +11,6 @@ const ASSETS=[
   {id:'postcard_set_01',page:'mailbox',position:[1.6,-.75,-9.4],size:1.65,motion:'float'},
   {id:'wooden_lantern_01',page:'events',position:[0,.1,-10.2],size:1.8,motion:'float'}
 ];
-const slug=value=>String(value).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
 const safePath=(root,relative)=>{
   const target=path.resolve(root,relative);
   if(target!==root&&!target.startsWith(root+path.sep))throw new Error('Unsafe asset path: '+relative);

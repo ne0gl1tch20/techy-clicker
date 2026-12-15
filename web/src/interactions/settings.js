@@ -238,6 +238,13 @@ export function setupSettingsInteractions({
     }
     const ambientEnabled = $('#ambient-world-enabled');
     const ambientBackgroundDisabled = $('#ambient-background-disabled');
+    if (ambientBackgroundDisabled) {
+      const row = ambientBackgroundDisabled.closest('.setting-row');
+      const title = row?.querySelector('b');
+      const description = row?.querySelector('small');
+      if (title) title.textContent = t('Disable 3D backgrounds outside Wishes');
+      if (description) description.textContent = t('Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.');
+    }
     const ambientTimeMode = $('#ambient-time-mode');
     const ambientManualTime = $('#ambient-manual-time');
     if (ambientEnabled) {

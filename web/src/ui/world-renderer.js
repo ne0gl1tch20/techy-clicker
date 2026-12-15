@@ -13,6 +13,13 @@ export function createWorldRenderer({ $, document, getState, translate, worlds, 
     const target = $('#worlds-list');
     if (!target) return;
     const globalBonus = Math.round((getWorldProductionMultiplier(state) - 1) * 100);
+    const activeWorld = worlds.find(world => world.id === state.worldState.activeWorldId) || worlds[0];
+    const balanceLabel = $('.balance-card .muted-label');
+    if (balanceLabel) balanceLabel.textContent = activeWorld.currency.toUpperCase();
+    const tapButton = $('#tap-button');
+    if (tapButton) tapButton.setAttribute('aria-label', 'Generate ' + activeWorld.currency);
+    const generatorHeading = document.querySelector('.shop-screen .section-heading h2');
+    if (generatorHeading) generatorHeading.textContent = activeWorld.currency + ' generators';
     target.innerHTML = worlds.map(world => {
       const unlocked = state.worldState.unlocked.includes(world.id);
       const active = state.worldState.activeWorldId === world.id;

@@ -881,5 +881,7 @@
   "Achievement metric: unique characters": "不同角色",
   "Achievement metric: 4-star characters": "四星角色",
   "Achievement metric: 5-star characters": "五星角色",
-  "Achievement metric: arcade stages": "已通關街機階段"
+  "Achievement metric: arcade stages": "已通關街機階段",
+  "Lifetime Gems Earned": "累計獲得的寶石",
+  "Achievement metric: lifetime Gems earned": "累計獲得的寶石"
 }

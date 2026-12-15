@@ -384,7 +384,6 @@
   "PixiJS + Capacitor hybrid": "PixiJS + Capacitor-hybride",
   "Play": "Spelen",
   "PLAY / PAUSE": "AFSPELEN / PAUZEREN",
-  "Play five arcade challenges and earn Gems": "Speel vijf arcade-uitdagingen en verdien edelstenen",
   "Play for 5 minutes while the game is open.": "Speel 5 minuten terwijl het spel geopend is.",
   "Player": "Speler",
   "PLAYER IDENTITY": "SPELERSIDENTITEIT",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "Totaal verdiende Gems",
   "Achievement metric: lifetime Gems earned": "totaal verdiende Gems",
   "CLAIM ALL": "ALLES CLAIMEN",
-  "CHECK RESOURCE UPDATES": "Controleren op resource-updates"
+  "CHECK RESOURCE UPDATES": "Controleren op resource-updates",
+  "Play arcade challenges and earn Gems": "Speel arcade-uitdagingen en verdien edelstenen"
 }

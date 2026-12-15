@@ -13,6 +13,8 @@ export async function initializeGameSession({
   generators, normalizeTeamState, recalculateRate, persist,
   applyOfflineProgress, translate, format
 }) {
+  const markStage = stage => window.__TC_STARTUP_DIAGNOSTICS__?.mark('session: ' + stage);
+  markStage('first-launch profile setup');
   window.__TC_STARTUP_GUARD__?.mark('Initializing first-launch profile setup');
   // First-launch HTML must become interactive before any optional WebView storage work.
   const firstLaunchConfirmed = await runFirstLaunchSetup();
@@ -20,10 +22,12 @@ export async function initializeGameSession({
   // On first launch, the profile wizard sits above this cover and remains usable.
   setStartupStatus('Loading your player profile…');
 
+  markStage('resource debug setup');
   setupResourceDebugLogs();
   installDeveloperLogging();
   applySeasonalExperience();
   mountIcons();
+  markStage('load settings');
   const settings = await loadSettings();
   setSettings(settings);
   setupNotificationPreferencesInteractions({
@@ -32,7 +36,9 @@ export async function initializeGameSession({
     saveSettings, syncAndroidNotificationDelivery, App,
     getAndroidNotificationPermission, toast
   });
+  markStage('initialize localization');
   initI18n(settings.language || 'auto');
+  markStage('load and normalize save session');
   const loaded = loadSaveSession ? await loadSaveSession() : { save: await loadSave(), slotId: null };
   const state = loaded.save;
   setState(state);
@@ -40,14 +46,18 @@ export async function initializeGameSession({
   if (loaded.unsupportedSlotId) toast('A newer-version save was preserved untouched in another slot. Open it with the app version that created it.');
   // The starter trio is part of the first playable save, not a separate shop card.
   let starterPackGranted = false;
+  markStage('starter character initialization');
   if (!normalizeCollection(state.collection).starterPackClaimed) {
     starterPackGranted = claimStarterCharacter(state, 'nova').ok;
   }
+  markStage('apply world theme');
   applyWorldTheme();
+  markStage('sync contextual notifications');
   syncContextualNotifications();
   renderAttentionIndicators();
 
 
+  markStage('load processor art');
   try {
     const assetUrl = new URL(`${baseUrl}resources/processor-core.svg`, document.baseURI).href;
     setProcessorTexture(await Assets.load(assetUrl));
@@ -55,6 +65,7 @@ export async function initializeGameSession({
     console.warn('Bundled processor art unavailable; using vector fallback.', error);
   }
 
+  markStage('normalize generator and team state');
   state.generatorCounts = Array.from({ length: generators.length }, (_, i) => Math.max(0, Number(state.generatorCounts?.[i]) || 0));
   normalizeTeamState(state);
   state.achievements = Array.isArray(state.achievements) ? state.achievements : [];
@@ -64,11 +75,14 @@ export async function initializeGameSession({
   for (const key of ['tap', 'income', 'discount']) state.gemUpgrades[key] = Math.max(0, Math.min(5, Math.floor(Number(state.gemUpgrades[key]) || 0)));
   state.permanentClickLevel = Number(state.permanentClickLevel) || 0;
   state.permanentIncomeLevel = Number(state.permanentIncomeLevel) || 0;
+  markStage('recalculate production rate');
   recalculateRate(state);
   if (starterPackGranted) await persist();
+  markStage('apply offline progress');
   const offline = applyOfflineProgress(state);
   if (offline.earned > 0) toast(translate('Welcome back · +{amount} offline TP', { amount: format(offline.earned) }));
 
 
+  markStage('session initialized');
   return firstLaunchConfirmed;
 }

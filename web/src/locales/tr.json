@@ -889,5 +889,7 @@
   "＋ CREATE SAVE SLOT": "＋ KAYIT YUVASI OLUŞTUR",
   "APP MANAGEMENT": "UYGULAMA YÖNETİMİ",
   "AUDIO": "SES",
-  "DEVELOPER": "GELİŞTİRİCİ"
+  "DEVELOPER": "GELİŞTİRİCİ",
+  "Disable 3D backgrounds outside Wishes": "Wishes dışındaki 3D arka planları devre dışı bırak",
+  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Diğer ekranlardaki Three.js sahnelerini kapat. Wishes açılış ortamı etkin kalır."
 }

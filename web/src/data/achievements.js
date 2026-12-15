@@ -63,5 +63,8 @@ export const ACHIEVEMENTS = [
   milestone('five-star-collection-5', 'Collection', 5, 'Achievement metric: 5-star characters', s => countOwned(s, 5), 90, 220),
   ...[
     [5, 30, 70], [15, 70, 160], [30, 130, 300]
-  ].map(([target, gems, exp]) => milestone('arcade-milestone-' + target, 'Challenges', target, 'Achievement metric: arcade stages', completedArcadeStages, gems, exp))
+  ].map(([target, gems, exp]) => milestone('arcade-milestone-' + target, 'Challenges', target, 'Achievement metric: arcade stages', completedArcadeStages, gems, exp)),
+  ...[
+    [100, 15, 35], [500, 30, 75], [2000, 60, 150], [10000, 120, 300]
+  ].map(([target, gems, exp]) => milestone('gem-earnings-' + target, 'Earnings', target, 'Achievement metric: lifetime Gems earned', s => s.lifetimeGemsEarned, gems, exp))
 ];

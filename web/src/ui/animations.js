@@ -13,7 +13,7 @@ export function createUIAnimations({ $, format, getSettings }) {
     if (!node) return;
     // Huge balances are formatted directly. Converting them to Number for a
     // visual tween would reintroduce precision loss into the presentation.
-    if (typeof target === 'bigint' || typeof target === 'string' && /^\\d+$/.test(target)) {
+    if (typeof target === 'bigint' || typeof target === 'string' && /^\d+$/.test(target)) {
       tpCounterRun++;
       cancelAnimationFrame(tpCounterAnimationFrame);
       tpCounterAnimating = false;

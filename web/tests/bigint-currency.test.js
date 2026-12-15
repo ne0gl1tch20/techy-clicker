@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   toCurrencyBigInt, serializeCurrency, addCurrency, subtractCurrency,
-  canAffordCurrency, compareCurrency, multiplyCurrency, formatCurrency, serializeCurrencyFields
+  canAffordCurrency, compareCurrency, multiplyCurrency, formatCurrency, serializeCurrencyFields, toScaledBigInt, multiplyScaled, formatScaledRate, RATE_SCALE
 } from '../src/core/bigint-currency.js';
 
 test('currency primitives preserve values beyond Number.MAX_SAFE_INTEGER', () => {

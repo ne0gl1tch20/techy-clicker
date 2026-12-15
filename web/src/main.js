@@ -39,7 +39,7 @@ import { createWebPlaySync } from './core/web-play-sync.js';
 import { createDeveloperConsole } from './core/developer-console.js';
 
 import { dailyDateKey } from './core/date-utils.js';
-import { grantGems } from './core/currency.js';
+import { canGrantGems, grantGems } from './core/currency.js';
 import { compareVersions } from './core/version-utils.js';
 
 import { Capacitor, registerPlugin } from '@capacitor/core';
@@ -248,8 +248,8 @@ async function claimDailyReward() {
   const reward=dailyGemReward(nextStreak);
   // Daily Gems are granted directly. The mailbox is reserved for separate
   // letters and milestone rewards, so claiming this never creates duplicate mail.
-  const gemGrant = grantGems(state, reward);
-  if (!gemGrant.ok || gemGrant.amount !== reward) { toast('Gem wallet is full. Spend some Gems before claiming the daily reward.'); return; }
+  if (!canGrantGems(state, reward)) { toast('Gem wallet is full. Spend some Gems before claiming the daily reward.'); return; }
+  grantGems(state, reward);
   state.dailyStreak=nextStreak;
   state.lastDailyClaim=Date.now(); state.lastDailyDay=info.today;
   render(); renderDailyPopup();

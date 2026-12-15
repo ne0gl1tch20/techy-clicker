@@ -37,9 +37,9 @@ test('each major game page has its own purpose-built environment', () => {
   assert.equal(new Set(modes).size, pages.length);
 });
 
-test('the 2D-to-3D middle overlay keeps 45% opacity and adds backdrop blur', async () => {
+test('the 2D-to-3D middle overlay uses 65% opacity and stronger backdrop blur', async () => {
   const css = await readFile(new URL('../src/styles/11-winter-world.css', import.meta.url), 'utf8');
-  assert.ok(css.includes('opacity:.45;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)'));
+  assert.ok(css.includes('opacity:.65;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)'));
 });
 
 test('curated ambient meshes are locally bundled from verified Poly Haven CC0 models', async () => {

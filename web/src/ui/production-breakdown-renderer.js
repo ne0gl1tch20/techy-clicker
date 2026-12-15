@@ -1,9 +1,11 @@
+import { WORLDS } from '../core/worlds.js';
 export function createProductionBreakdownRenderer({ $, getState, getProductionBreakdown, getTeamBonuses, formatRate }) {
   function renderProductionBreakdown() {
     const target = $('#production-breakdown');
     if (!target) return;
 
     const state = getState();
+    const currency = (WORLDS.find(world => world.id === state.worldState?.activeWorldId) || WORLDS[0]).shortCurrency;
     const rows = getProductionBreakdown(state);
     const totalScaled = rows.reduce((sum, item) => sum + BigInt(item.rateScaled || '0'), 0n);
     const team = getTeamBonuses ? getTeamBonuses(state) : { incomeMultiplier: 1, tapMultiplier: 1 };
@@ -17,7 +19,7 @@ export function createProductionBreakdownRenderer({ $, getState, getProductionBr
     const generatorCount = (state.generatorCounts || []).reduce((sum, count) => sum + Math.max(0, Number(count) || 0), 0);
 
     if (!rows.length || totalScaled <= 0n) {
-      target.innerHTML = '<div class="production-insights"><article><small>CURRENT AUTOMATION</small><strong>0 TP/s</strong></article><article><small>TAP POWER</small><strong>'+formatRate(tapPower)+' TP</strong></article><article><small>GENERATORS</small><strong>0</strong></article></div><p class="breakdown-empty">No automated production yet. Buy a generator or hire an automation specialist to see where your Tech Points come from.</p>';
+      target.innerHTML = '<div class="production-insights"><article><small>CURRENT AUTOMATION</small><strong>0 '+currency+'/s</strong></article><article><small>TAP POWER</small><strong>'+formatRate(tapPower)+' TP</strong></article><article><small>GENERATORS</small><strong>0</strong></article></div><p class="breakdown-empty">No automated production yet. Buy a generator or hire an automation specialist to see where your '+currency+' come from.</p>';
       return;
     }
 
@@ -26,7 +28,7 @@ export function createProductionBreakdownRenderer({ $, getState, getProductionBr
       const owned = item.id === 'team-automation' ? 'Automated taps' : item.owned + ' owned';
       return '<article class="production-row"><div class="production-row-head"><strong>' +
         item.name + '</strong><span>+' + formatRate(item.rateScaled, true) +
-        ' TP/s</span></div><div class="production-track"><span style="width:' +
+        ' '+currency+'/s</span></div><div class="production-track"><span style="width:' +
         share.toFixed(2) + '%"></span></div><small>' + owned + ' · ' +
         share.toFixed(1) + '% of automation</small></article>';
     }).join('');
@@ -38,7 +40,7 @@ export function createProductionBreakdownRenderer({ $, getState, getProductionBr
       ['Team income', teamIncome]
     ];
     target.innerHTML =
-      '<div class="production-insights"><article><small>CURRENT AUTOMATION</small><strong>'+formatRate(totalScaled.toString(), true)+' TP/s</strong></article><article><small>TAP POWER</small><strong>'+formatRate(tapPower)+' TP</strong></article><article><small>GENERATORS</small><strong>'+formatRate(generatorCount)+'</strong></article></div>' +
+      '<div class="production-insights"><article><small>CURRENT AUTOMATION</small><strong>'+formatRate(totalScaled.toString(), true)+' '+currency+'/s</strong></article><article><small>TAP POWER</small><strong>'+formatRate(tapPower)+' TP</strong></article><article><small>GENERATORS</small><strong>'+formatRate(generatorCount)+'</strong></article></div>' +
       '<div class="production-source-list">'+sourceRows+'</div>' +
       '<details class="production-formula"><summary>Production multipliers <span>How your rate is scaled</span></summary><div class="production-multiplier-list">'+multipliers.map(([label,value])=>'<div><span>'+label+'</span><strong>×'+value.toFixed(2)+'</strong></div>').join('')+'</div><p>Generator output is scaled by Prestige, Core income upgrades, Gem income upgrades and team bonuses. Automatic taps are shown as their own production source.</p></details>';
   }

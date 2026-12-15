@@ -889,5 +889,7 @@
   "＋ CREATE SAVE SLOT": "＋ CRÉER UN EMPLACEMENT DE SAUVEGARDE",
   "APP MANAGEMENT": "GESTION DE L’APPLICATION",
   "AUDIO": "AUDIO",
-  "DEVELOPER": "DÉVELOPPEUR"
+  "DEVELOPER": "DÉVELOPPEUR",
+  "Disable 3D backgrounds outside Wishes": "Désactiver les arrière-plans 3D hors des Wishes",
+  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Désactive les scènes Three.js sur les autres écrans. L’environnement de révélation des Wishes reste activé."
 }

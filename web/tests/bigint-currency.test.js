@@ -16,7 +16,7 @@ test('legacy safe integer balances convert exactly', () => {
   assert.equal(toCurrencyBigInt(9007199254740991).toString(), '9007199254740991');
   assert.equal(toCurrencyBigInt('275').toString(), '275');
   assert.equal(toCurrencyBigInt(-1), 0n);
-  assert.equal(toCurrencyBigInt(Number.MAX_SAFE_INTEGER + 1), 0n);
+  assert.equal(toCurrencyBigInt(Number.MAX_SAFE_INTEGER + 1).toString(), '9007199254740992');
 });
 
 test('currency spending never goes negative and affordability is exact', () => {

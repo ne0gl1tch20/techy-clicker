@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
-const indexHtml = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+const indexHtml = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const developerTools = await readFile(new URL('../src/core/developer-tools.js', import.meta.url), 'utf8');
 const developerConsole = await readFile(new URL('../src/core/developer-console.js', import.meta.url), 'utf8');
 const uiLab = await readFile(new URL('../src/core/ui-test-lab.js', import.meta.url), 'utf8');

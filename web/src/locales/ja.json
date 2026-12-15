@@ -384,7 +384,6 @@
   "PixiJS + Capacitor hybrid": "PixiJS + Capacitor hybrid",
   "Play": "プレイ",
   "PLAY / PAUSE": "再生 / 一時停止",
-  "Play five arcade challenges and earn Gems": "5つのアーケードチャレンジを遊んでジェムを獲得",
   "Play for 5 minutes while the game is open.": "ゲームを開いたまま5分間プレイする。",
   "Player": "プレイヤー",
   "PLAYER IDENTITY": "プレイヤー情報",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "累計獲得ジェム",
   "Achievement metric: lifetime Gems earned": "累計獲得ジェム",
   "CLAIM ALL": "すべて受け取る",
-  "CHECK RESOURCE UPDATES": "リソースの更新を確認"
+  "CHECK RESOURCE UPDATES": "リソースの更新を確認",
+  "Play arcade challenges and earn Gems": "アーケードチャレンジをプレイしてジェムを獲得"
 }

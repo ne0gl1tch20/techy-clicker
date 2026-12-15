@@ -27,8 +27,8 @@ function cloneEconomy(source = {}) {
     perClick: Math.max(1, Number(source.perClick) || 1),
     perSecond: Math.max(0, Number(source.perSecond) || 0),
     passiveProgress: Math.max(0, Number(source.passiveProgress) || 0),
-    productionRateScaled: typeof source.productionRateScaled === 'string' && /^\\d+$/.test(source.productionRateScaled) ? source.productionRateScaled : '0',
-    productionRemainder: typeof source.productionRemainder === 'string' && /^\\d+$/.test(source.productionRemainder) ? source.productionRemainder : '0',
+    productionRateScaled: typeof source.productionRateScaled === 'string' && /^\d+$/.test(source.productionRateScaled) ? source.productionRateScaled : '0',
+    productionRemainder: typeof source.productionRemainder === 'string' && /^\d+$/.test(source.productionRemainder) ? source.productionRemainder : '0',
     upgradeCost: Math.max(1, Number(source.upgradeCost) || 10),
     upgradeLevel: Math.max(0, Math.floor(Number(source.upgradeLevel) || 0)),
     generatorCounts: Array.from({ length: 6 }, (_, index) => Math.max(0, Math.floor(Number(source.generatorCounts?.[index]) || 0)))

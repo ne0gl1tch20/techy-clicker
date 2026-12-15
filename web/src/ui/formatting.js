@@ -11,7 +11,7 @@ const NUMBER_SUFFIXES = [
 export function createFormatters({ getSettings, getLanguage }) {
   const format = value => {
     const settings = getSettings();
-    if (typeof value === 'bigint' || (typeof value === 'string' && /^\d+$/.test(value)))
+    if (typeof value === 'bigint' || (typeof value === 'string' && /^\d+$/.test(value))) {
       return formatCurrency(value, { compact: settings?.compact !== false, locale: getLanguage() });
     }
     if (typeof value === 'number' && Number.isInteger(value) && value >= 0) {
@@ -22,7 +22,7 @@ export function createFormatters({ getSettings, getLanguage }) {
       const [threshold, suffix] = NUMBER_SUFFIXES.find(([limit]) => n >= limit) || [1, ''];
       const scaled = n / threshold;
       const digits = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
-      return scaled.toFixed(digits).replace(/\\.0+$|(?<=\\.[0-9]*)0+$/, '').replace(/\\.$/, '') + suffix;
+      return scaled.toFixed(digits).replace(/\.?0+$/, '') + suffix;
     }
     if (!Number.isFinite(n)) return '∞';
     return Math.floor(n).toLocaleString(getLanguage());

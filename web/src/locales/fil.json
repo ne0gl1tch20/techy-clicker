@@ -384,7 +384,6 @@
   "PixiJS + Capacitor hybrid": "Hybrid app na PixiJS + Capacitor",
   "Play": "Laruin",
   "PLAY / PAUSE": "I-PLAY / I-PAUSE",
-  "Play five arcade challenges and earn Gems": "Maglaro ng limang arcade challenge at kumita ng Gems",
   "Play for 5 minutes while the game is open.": "Maglaro nang 5 minuto habang bukas ang laro.",
   "Player": "Manlalaro",
   "PLAYER IDENTITY": "PAGKAKAKILANLAN NG MANLALARO",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "Kabuuang Gems na nakuha",
   "Achievement metric: lifetime Gems earned": "kabuuang Gems na nakuha",
   "CLAIM ALL": "KUNIN LAHAT",
-  "CHECK RESOURCE UPDATES": "Suriin ang mga update sa resources"
+  "CHECK RESOURCE UPDATES": "Suriin ang mga update sa resources",
+  "Play arcade challenges and earn Gems": "Maglaro ng mga arcade challenge at kumita ng Gems"
 }

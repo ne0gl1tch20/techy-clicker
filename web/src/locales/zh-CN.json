@@ -889,5 +889,7 @@
   "＋ CREATE SAVE SLOT": "＋ 创建存档槽",
   "APP MANAGEMENT": "应用管理",
   "AUDIO": "音频",
-  "DEVELOPER": "开发者"
+  "DEVELOPER": "开发者",
+  "Disable 3D backgrounds outside Wishes": "关闭 Wishes 以外的 3D 背景",
+  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "关闭其他屏幕中的 Three.js 场景。Wishes 展示环境仍会保持启用。"
 }

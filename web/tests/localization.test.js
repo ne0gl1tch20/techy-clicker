@@ -141,6 +141,15 @@ test('the complete English interface dictionary is present in every locale, with
 });
 
 
+test('achievement Claim All action is translated in all 23 locale packs', async () => {
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
+    assert.equal(typeof locale['CLAIM ALL'], 'string', file + ': missing CLAIM ALL');
+    assert.ok(locale['CLAIM ALL'].trim(), file + ': empty CLAIM ALL');
+    if (file !== 'en.json') assert.notEqual(locale['CLAIM ALL'], english['CLAIM ALL'], file + ': untranslated CLAIM ALL');
+  }
+});
+
 test('character collection filter labels are translated in all 23 locale packs', async () => {
   const keys = ['Search characters','All characters','All rarities','All roles','No characters match these filters.'];
   for (const file of localeFiles) {

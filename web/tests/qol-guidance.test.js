@@ -56,3 +56,22 @@ test('claimable achievements expose a scroll target and directional guidance', a
   assert.match(navigation, /target\.scrollIntoView/);
   assert.match(styles, /\.achievement-row\.attention-guided-target/);
 });
+
+
+test('all curated contextual guides have distinct translations in every shipped locale', async () => {
+  const guideKeys = [
+    'Guide: Tap Upgrade', 'Guide: Prestige', 'Guide: Production Breakdown',
+    'Guide: Character Wishes', 'Guide: Save Rank', 'Guide: Seasonal Event',
+    'Guide: Beta Testing Event', 'Guide: Ambient World', 'Guide: Interface Language'
+  ];
+  const english = JSON.parse(await read('../src/locales/en.json'));
+  const localeFiles = ['ar','bn','de','es','fil','fr','hi','id','it','ja','ko','ms','nl','pl','pt-BR','ru','th','tr','uk','vi','zh-CN','zh-TW'];
+  for (const locale of localeFiles) {
+    const dictionary = JSON.parse(await read('../src/locales/' + locale + '.json'));
+    for (const key of guideKeys) {
+      assert.equal(typeof dictionary[key], 'string', locale + ' is missing ' + key);
+      assert.ok(dictionary[key].trim(), locale + ' has an empty ' + key);
+      assert.notEqual(dictionary[key], english[key], locale + ' falls back to English for ' + key);
+    }
+  }
+});

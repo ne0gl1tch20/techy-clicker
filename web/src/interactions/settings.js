@@ -106,9 +106,8 @@ function setupContextualHelp(document, t) {
       button.addEventListener('click', event => {
         event.preventDefault();
         event.stopPropagation();
-        const title = root.querySelector('h1,h2,h3,strong,b')?.textContent?.trim() || 'About this section';
-        const summary = [...root.querySelectorAll(':scope > p,:scope > small,:scope > .setting-row small,:scope > .about-description')]
-          .map(node => node.textContent.trim()).filter(Boolean).slice(0, 3).join('\n\n');
+        const heading = root.querySelector('h1,h2,h3,strong,b')?.textContent?.trim();
+        const title = heading ? t(heading) : t('How this works');
         content.innerHTML = parseMarkdown(t(guide[1]));
         content.scrollTop = 0;
         dialog.querySelector('#context-help-title').textContent = title;

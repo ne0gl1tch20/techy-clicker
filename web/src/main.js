@@ -184,7 +184,7 @@ const teamRenderer = createTeamRenderer({
 });
 const renderTeam = () => teamRenderer.renderTeam();
 
-const attentionIndicators = createAttentionIndicators({ $, getState: () => state, hasUnreadEventContent, getNotifications, translate: t });
+const attentionIndicators = createAttentionIndicators({ $, getState: () => state, getEventView, hasUnreadEventContent, getNotifications, translate: t });
 const renderAttentionIndicators = () => attentionIndicators.renderAttentionIndicators();
 function syncContextualNotifications() { return notificationSync.syncContextualNotifications(); }
 function syncAndroidNotificationDelivery() { return notificationSync.syncAndroidNotificationDelivery(); }

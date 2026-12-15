@@ -83,6 +83,8 @@ test('Native installer validates HTTPS host, SHA-256 and archive paths', () => {
   assert.match(java, /approvedBundleUrl\(url\)/);
   assert.match(java, /URLDecoder\.decode\(candidate\.getPath\(\), "UTF-8"\)/);
   assert.match(java, /candidate\.getUserInfo\(\) == null/);
+  assert.match(java, /ne0gl1tch20\.github\.io/);
+  assert.match(java, /legacyPagesAsset/);
   assert.match(java, /release-assets\.githubusercontent\.com/);
   assert.match(java, /checksum mismatch/i);
   assert.match(java, /getCanonicalPath/);

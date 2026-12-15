@@ -1,5 +1,33 @@
 // Manages downloaded OTA bundle storage without touching saves or essential resources.
 export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toast }) {
+  const STORAGE_TIMEOUT_MS = 8000;
+  function confirmInApp(message, title, actionLabel = 'DELETE') {
+    const document = window.document;
+    return new Promise(resolve => {
+      const dialog = document.createElement('dialog');
+      dialog.className = 'resource-confirm-dialog';
+      const heading = document.createElement('h2'); heading.textContent = title;
+      const body = document.createElement('p'); body.textContent = message;
+      const actions = document.createElement('div'); actions.className = 'resource-confirm-actions';
+      const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'text-button'; cancel.textContent = 'CANCEL';
+      const confirm = document.createElement('button'); confirm.type = 'button'; confirm.className = 'danger-button'; confirm.textContent = actionLabel;
+      actions.append(cancel, confirm); dialog.append(heading, body, actions);
+      let settled = false;
+      const finish = value => { if (settled) return; settled = true; try { dialog.close(); } catch {} dialog.remove(); resolve(value); };
+      cancel.addEventListener('click', () => finish(false));
+      confirm.addEventListener('click', () => finish(true));
+      dialog.addEventListener('cancel', event => { event.preventDefault(); finish(false); });
+      dialog.addEventListener('click', event => { if (event.target === dialog) finish(false); });
+      document.body.append(dialog);
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else { dialog.setAttribute('open', ''); dialog.classList.add('resource-confirm-fallback-open'); }
+      cancel.focus();
+    });
+  }
+  const withTimeout = promise => Promise.race([
+    Promise.resolve(promise),
+    new Promise((_, reject) => window.setTimeout(() => reject(new Error('Resource storage scan timed out after 8 seconds. Tap REFRESH to try again.')), STORAGE_TIMEOUT_MS))
+  ]);
   const formatSize = bytes => {
     const value = Math.max(0, Number(bytes) || 0) / 1048576;
     return value.toFixed(2) + ' MB';
@@ -21,7 +49,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
     if (refreshButton) { refreshButton.disabled = true; refreshButton.textContent = 'CHECKING…'; }
     if (summary) summary.textContent = 'Scanning downloaded versions…';
     try {
-      const storage = await BundleUpdater.getResourceStorage();
+      const storage = await withTimeout(BundleUpdater.getResourceStorage());
       const items = Array.isArray(storage.items) ? storage.items : [];
       const total = Number(storage.totalBytes) || 0;
       const removableBytes = Number(storage.removableBytes) || 0;
@@ -81,9 +109,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
       toast('Resource cleanup is available in the installed Android app.');
       return;
     }
-    const confirmed = window.confirm(
-      'Delete ALL downloaded game resources and restart?\n\nThis removes every installed game bundle and resets the app entry point to the built-in bootstrap. Save slots, player profile, settings and imported music are stored separately and will stay untouched. The app will close. On the next launch, bootstrap will offer to download and install the game resources again.'
-    );
+    const confirmed = await confirmInApp('This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.', 'Delete all downloaded resources?', 'DELETE ALL');
     if (!confirmed) return;
     if (button) { button.disabled = true; button.textContent = 'RESTARTING…'; }
     try {
@@ -103,17 +129,16 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
       toast('Resource cleanup is available in the Android app.');
       return;
     }
-    const storage = await BundleUpdater.getResourceStorage().catch(() => null);
+    let storage = null;
+    try { storage = await withTimeout(BundleUpdater.getResourceStorage()); }
+    catch (error) { toast(error?.message || 'Could not inspect resource storage.'); await refreshResourceStorage(); return; }
     const removableBytes = Number(storage?.removableBytes) || 0;
     if (!removableBytes) {
       toast('There are no old resource versions to remove.');
       await refreshResourceStorage();
       return;
     }
-    const confirmed = window.confirm(
-      'Delete old game resource versions?\n\nThis will remove ' + formatSize(removableBytes) +
-      ' of outdated files. Your current game, rollback safety copy, save slots, player profile and settings will stay untouched.'
-    );
+    const confirmed = await confirmInApp('This removes ' + formatSize(removableBytes) + ' of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.', 'Delete old resource versions?', 'DELETE OLD DATA');
     if (!confirmed) return;
     if (button) { button.disabled = true; button.textContent = 'CLEANING…'; }
     try {

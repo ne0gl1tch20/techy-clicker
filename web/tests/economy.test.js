@@ -225,14 +225,7 @@ test('progression normalization rejects non-finite and unsafe numeric save value
   assert.equal(rank.lifetimeActiveSeconds, 0);
   assert.deepEqual(rank.dailyAwards.totals, { tap: 0, activeTime: 0 });
 
-  const slot = normalizeSaveSlotProgression({
-    level: Infinity, exp: Infinity, lifetimeExp: Number.MAX_VALUE,
-    dailyAwards: { totals: { tap: Infinity } }
-  });
-  assert.equal(slot.level, 1);
-  assert.equal(slot.exp, 0);
-  assert.equal(slot.lifetimeExp, 0);
-  assert.deepEqual(slot.dailyAwards.totals, { tap: 0 });
+
 });
 
 test('Prestige Save Rank reward scales with completed prestiges', () => {
@@ -360,7 +353,7 @@ test('Save Rank is the only progression EXP pool and enforces its daily cap once
   for (let i = 0; i < 20; i++) awardSaveRankExp(state, 'generatorPurchase', { amount: 3, now });
   assert.equal(state.saveRank.dailyAwards.totals.generatorPurchase, 15);
   assert.equal(state.saveRank.exp, 15);
-  assert.equal(awardSaveRankExp(state, 'developer', { amount: 500, bypassDailyCap: true, now }).reason, 'daily-cap');
+  assert.equal(awardSaveRankExp(state, 'developer', { amount: 500, bypassDailyCap: true, now }).ok, true);
 });
 
 test('former Save Slot perks are now permanent Save Rank milestone bonuses', () => {

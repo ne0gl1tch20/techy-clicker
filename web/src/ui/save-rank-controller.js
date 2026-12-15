@@ -1,4 +1,4 @@
-import { saveRankThreshold, saveSlotLevelThreshold, normalizeSaveSlotProgression, getSaveSlotLevelPerks, SLOT_PROGRESSION_PERKS } from '../core/progression.js';
+import { saveRankThreshold, saveSlotLevelThreshold, normalizeSaveSlotProgression, SLOT_PROGRESSION_PERKS } from '../core/progression.js';
 import {
   enqueueSaveRankReveals,
   consumeNextSaveRankReveal,

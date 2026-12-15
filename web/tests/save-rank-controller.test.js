@@ -30,7 +30,6 @@ function harness(state, persist = async () => {}) {
       if (!elements.has(selector)) elements.set(selector, makeElement());
     }
     elements.get('#progression-up-modal').classList.add('hidden');
-    elements.get('#progression-up-modal').classList.add('hidden');
   } } };
   for (const selector of ['#save-rank-level','#save-rank-progress-fill','#save-rank-exp','#save-rank-next','#save-rank-lifetime','#open-worlds','#save-rank-unlocks','#slot-level','#slot-level-progress-fill','#slot-level-exp','#slot-level-next','#slot-level-lifetime','#slot-level-perks']) {
     elements.set(selector, makeElement());
@@ -117,6 +116,28 @@ test('a failed Continue save keeps the same rank pending and allows retry', asyn
   assert.deepEqual(state.pendingSaveRankReveals, []);
 });
 
+
+test('Save Rank and Save Slot gains appear together in one shared popup', async () => {
+  const state = {
+    saveRank: { rank: 12, exp: 0, lifetimeExp: 1200 },
+    pendingSaveRankReveals: [10, 11, 12],
+    slotProgression: { level: 9, exp: 0, lifetimeExp: 900, pendingReveals: [8, 9] }
+  };
+  const { controller, elements } = harness(state);
+  controller.renderSaveRank();
+  await flush();
+
+  assert.equal(elements.get('#rank-up-value').textContent, 'SAVE RANK 9 → 12');
+  assert.equal(elements.get('#slot-level-up-value').textContent, 'SAVE SLOT LEVEL 7 → 9');
+  assert.equal(elements.get('#progression-rank-section').classList.contains('hidden'), false);
+  assert.equal(elements.get('#progression-slot-section').classList.contains('hidden'), false);
+  assert.equal(elements.get('#progression-up-modal').classList.contains('hidden'), false);
+
+  await elements.get('#progression-up-continue').dispatch('click');
+  assert.deepEqual(state.pendingSaveRankReveals, []);
+  assert.deepEqual(state.slotProgression.pendingReveals, []);
+  assert.equal(elements.get('#progression-up-modal').classList.contains('hidden'), true);
+});
 
 test('Save Slot reveal summarizes every level gained in one popup', async () => {
   const pending = Array.from({ length: 10 }, (_, index) => index + 6);

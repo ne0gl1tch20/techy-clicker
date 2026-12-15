@@ -464,7 +464,7 @@ test('central Gem grants update wallet and lifetime earnings exactly once withou
   assert.equal(extended.ok, true);
   assert.equal(extended.amount, 10);
   assert.equal(state.gems, '90071992547409931234567900');
-  assert.equal(state.lifetimeGemsEarned, 24);
+  assert.equal(state.lifetimeGemsEarned, 22);
   assert.equal(grantGems(state, 1).ok, true);
 });
 

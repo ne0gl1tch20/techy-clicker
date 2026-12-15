@@ -26,7 +26,7 @@ export function createWorldRenderer({ $, document, getState, translate, worlds, 
       const action = !unlocked
         ? '<span class="world-state">SR ' + world.rank + '</span>'
         : '<button class="world-teleport" data-world-teleport="' + world.id + '" ' + (active ? 'disabled' : '') + '>' + (active ? translate('CURRENT WORLD') : translate('TELEPORT')) + '</button>';
-      return '<article class="world-card world-' + world.id + ' ' + (unlocked ? 'world-unlocked' : 'world-locked') + (active ? ' world-active' : '') + '"><div><span class="kicker">' + (unlocked ? (active ? translate('CURRENT WORLD') : translate('WORLD AVAILABLE')) : translate('LOCKED') + ' · SR ' + world.rank) + '</span><h2>' + translate(world.name) + '</h2><p>' + translate(world.description) + '</p>' + (unlocked ? '<small class="world-bonus">GLOBAL PRESTIGE BONUS · +' + globalBonus + '% PRODUCTION</small>' : '') + '</div>' + action + '</article>';
+      return '<article class="world-card world-' + world.id + ' ' + (unlocked ? 'world-unlocked' : 'world-locked') + (active ? ' world-active' : '') + '"><div><span class="kicker">' + (unlocked ? (active ? translate('CURRENT WORLD') : translate('WORLD AVAILABLE')) : translate('LOCKED') + ' · SR ' + world.rank) + '</span><h2>' + translate(world.name) + '</h2><p>' + translate(world.description) + '</p>' + (unlocked ? '<small class="world-bonus">' + world.currency.toUpperCase() + ' · SEPARATE ECONOMY · GLOBAL PRESTIGE BONUS +' + globalBonus + '%</small>' : '') + '</div>' + action + '</article>';
     }).join('');
   }
 

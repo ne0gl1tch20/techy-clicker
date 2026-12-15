@@ -9,7 +9,7 @@ export function bindGameplayInteractions({
   snoozeNotification, setPage, claimStarterCharacter, setActiveCharacter,
   recalculateRate, t, WISH_TEN_COST, WISH_COST, format, performWishes,
   evaluateAchievements, renderWishes, startWishReveal, upgradeCharacter,
-  claimAchievementReward, claimBetaReward, addNotification, renderEventsPage,
+  claimAchievementReward, achievements, claimBetaReward, addNotification, renderEventsPage,
   teamRenderer, renderTeam, restEmployee, hireEmployee, upgradeEmployee,
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyCoreUpgrade,
   buyTapUpgrade, getPrestigeSaveRankExp, prestige, claimDailyReward
@@ -111,6 +111,27 @@ export function bindGameplayInteractions({
     if(activeCharacter){if(setActiveCharacter(getState(),activeCharacter.dataset.activeCharacter)){recalculateRate(getState());render();persist();renderWishes();toast(t('Active character updated'));}return;}
     const characterUpgrade=event.target.closest('[data-upgrade-character]');
     if(characterUpgrade){const result=upgradeCharacter(getState(),characterUpgrade.dataset.upgradeCharacter);if(result.ok){recalculateRate(getState());render();persist();renderWishes();toast(t('Character upgraded'));}else toast(t('Not enough fragments'));return;}
+    if (event.target.closest('#achievement-claim-all')) {
+      const state = getState();
+      const pending = achievements.filter(item => state.achievementStates?.[item.id]?.status === 'claimable');
+      if (!pending.length) return;
+      const totalGems = pending.reduce((sum, item) => sum + Math.max(0, Math.floor(Number(item.gems) || 0)), 0);
+      if (!canGrantGems(state, totalGems)) { toast('Gem wallet is full. Spend some Gems before claiming these rewards.'); return; }
+      let claimed = 0, gems = 0, saveRankExp = 0, rankUps = [];
+      for (const item of pending) {
+        const result = claimAchievementReward(state, item.id);
+        if (!result.ok) continue;
+        claimed++;
+        gems += result.rewards.gems;
+        saveRankExp += result.rewards.saveRankExp;
+        rankUps.push(...(result.rankUps || []));
+      }
+      if (claimed) {
+        render(); persist(); animateGemsToWallet(gems);
+        toast('Claimed ' + claimed + ' achievements · +' + format(gems) + ' Gems · +' + format(saveRankExp) + ' SR EXP' + (rankUps.length ? ' · SR ' + getState().saveRank.rank : ''));
+      }
+      return;
+    }
     const achievementClaim = event.target.closest('[data-claim-achievement]');
     if (achievementClaim) {
       const result = claimAchievementReward(getState(), achievementClaim.dataset.claimAchievement);

@@ -34,17 +34,18 @@ test('BigInt currency formatting supports existing suffixes and full values', ()
   assert.equal(formatCurrency('1500'), '1.5K');
   assert.equal(formatCurrency('1234567890123'), '1.23T');
   assert.equal(formatCurrency('900719925474099312345678901234567890'), '900Dc');
-  assert.equal(formatCurrency('1' + '0'.repeat(66)), '1aa');
-  assert.equal(formatCurrency('1' + '0'.repeat(69)), '1ab');
-  assert.equal(formatCurrency('1' + '0'.repeat(144)), '1aaa');
+  assert.equal(formatCurrency('1' + '0'.repeat(65)), '1000Vgn');
+  assert.equal(formatCurrency('1' + '0'.repeat(66)), '1.0e+66');
+  assert.equal(formatCurrency('1' + '0'.repeat(67)), '1.0e+67');
+  assert.equal(formatCurrency('1' + '0'.repeat(1000)), '1.0e+(1.0e+3)');
   assert.equal(formatCurrency('12345678901234567890', { compact: false }), '12,345,678,901,234,567,890');
 });
 
 test('scientific-notation display inputs are parsed into exact BigInt values', async () => {
   const { createFormatters } = await import('../src/ui/formatting.js');
   const format = createFormatters({ getSettings: () => ({ compact: true }), getLanguage: () => 'en' });
-  assert.equal(format.format('1e+68'), '100aa');
-  assert.doesNotMatch(format.format('1e+68'), /e[+-]?\\d/i);
+  assert.equal(format.format('1e+68'), '1.0e+68');
+  assert.match(format.format('1e+68'), /e\\+68/);
 });
 
 test('save currency serialization produces JSON-safe decimal strings', () => {

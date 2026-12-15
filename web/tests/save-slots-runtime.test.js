@@ -197,7 +197,7 @@ test('exportSaveSlot emits a normalized version-two envelope', async () => {
   assert.equal(envelope.format, 'techy-clicker-save');
   assert.equal(envelope.schemaVersion, 2);
   assert.equal(envelope.save.points, 1234);
-  assert.equal(envelope.save.version, 14);
+  assert.equal(envelope.save.version, 15);
 });
 
 test('importSaveSlot atomically backs up the old save and preserves slot identity', async () => {
@@ -871,7 +871,7 @@ test('normalizing an existing outdated slot advances its revision', async () => 
   await database.put('slots', { ...baseSave({ points: 77, saveRevision: 5 }), version: 8 }, 'slot-1');
   await saveState.loadSave();
   const migrated = await getSlot();
-  assert.equal(migrated.version, 14);
+  assert.equal(migrated.version, 15);
   assert.equal(migrated.saveRevision, 6);
 });
 
@@ -1224,8 +1224,8 @@ test('loadSaveSession still migrates supported older save versions', async () =>
   await database.put('slots', legacy, 'slot-1');
   const loaded = await saveState.loadSaveSession();
   assert.equal(loaded.save.points, 456);
-  assert.equal(loaded.save.version, 14);
-  assert.equal((await getSlot()).version, 14);
+  assert.equal(loaded.save.version, 15);
+  assert.equal((await getSlot()).version, 15);
 });
 
 
@@ -2918,8 +2918,11 @@ test('loadSaveSession preserves legacy progress when achievements differ', async
 
 test('loadSaveSession preserves legacy team progression when it differs from the active slot', async () => {
   const database = await fresh();
-  await database.put('slots', baseSave({ team: { employees: ['nova'], resting: [], slots: 2, levels: { nova: 1 } } }), 'slot-1');
-  const legacy = baseSave({ team: { employees: ['nova'], resting: [], slots: 2, levels: { nova: 4 } } });
+  const slot = baseSave({ team: { employees: ['alex'], resting: [], slots: 2, levels: { alex: 1 } } });
+  delete slot.worldState.teams;
+  await database.put('slots', slot, 'slot-1');
+  const legacy = baseSave({ team: { employees: ['alex'], resting: [], slots: 2, levels: { alex: 4 } } });
+  delete legacy.worldState.teams;
   await database.put('state', legacy, 'current');
   await saveState.loadSaveSession();
   assert.deepEqual(await database.get('state', 'current'), legacy);

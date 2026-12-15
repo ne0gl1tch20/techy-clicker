@@ -262,9 +262,9 @@ test('seasonal production multipliers do not accelerate active-playtime Save Ran
 test('Wishes use the shared Team character database and keep high-rarity characters rare', () => {
  assert.equal(CHARACTERS, CHARACTER_DATABASE);
  assert.deepEqual(WISH_RATES, { 5: 0.01, 4: 0.09, 3: 0.90 });
- assert.equal(CHARACTERS.length, 100);
- assert.equal(CHARACTERS.filter(item => !['nova','echo','orbit'].includes(item.id)).length, 97);
- assert.equal(CHARACTERS.filter(item => item.rarity === 5).length, 16);
+ assert.equal(CHARACTERS.length, 230);
+ assert.equal(CHARACTERS.filter(item => !['nova','echo','orbit'].includes(item.id)).length, 227);
+ assert.equal(CHARACTERS.filter(item => item.rarity === 5).length, 26);
  assert.equal(CHARACTERS.some(item => item.name.toLowerCase() === 'nimmy'), false);
  assert.equal(CHARACTERS.every(item => item.id && item.perk && Number.isFinite(item.bonus)), true);
 });
@@ -452,8 +452,8 @@ test('legacy save migration preserves wallet balance without inventing lifetime 
   legacy.gems = 275;
   delete legacy.lifetimeGemsEarned;
   const migrated = normalizeSaveData(legacy);
-  assert.equal(CURRENT_SAVE_VERSION, 14);
-  assert.equal(migrated.version, 14);
+  assert.equal(CURRENT_SAVE_VERSION, 15);
+  assert.equal(migrated.version, 15);
   assert.equal(migrated.gems, 275);
   assert.equal(migrated.lifetimeGemsEarned, 0);
 

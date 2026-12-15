@@ -45,9 +45,9 @@ test('pity limits remain aligned with the Wish Shop guarantee copy', () => {
 import { CHARACTERS, STARTER_CHARACTER_IDS, claimStarterCharacter, setActiveCharacter } from '../src/core/wishes.js';
 import { filterCharacterCollection } from '../src/ui/page-renderers.js';
 
-test('character collection contains 100 unique, valid entries and all starter choices', () => {
+test('character collection contains 230 unique, valid entries and all starter choices', () => {
   assert.equal(CHARACTERS.length, 230);
-  assert.equal(new Set(CHARACTERS.map(item => item.id)).size, 100);
+  assert.equal(new Set(CHARACTERS.map(item => item.id)).size, 230);
   assert.ok(CHARACTERS.every(item => [3, 4, 5].includes(item.rarity)));
   assert.ok(CHARACTERS.every(item => ['tap', 'income', 'discount', 'auto'].includes(item.perk)));
   assert.deepEqual(STARTER_CHARACTER_IDS, ['nova', 'echo', 'orbit']);
@@ -116,9 +116,9 @@ test('each world has a 60+ exclusive character pool and wishes stay inside the a
 test('orbital wish cutscene targets a planet and includes an impact burst', async () => {
   const { readFile } = await import('node:fs/promises');
   const source = await readFile(new URL('../src/ui/wish-cinematic.js', import.meta.url), 'utf8');
-  assert.ok(source.includes('const planet = new THREE.Group()'));
-  assert.ok(source.includes('const impactFlash ='));
-  assert.ok(source.includes('const shockwave ='));
-  assert.ok(source.includes('const burstCount = 180'));
+  assert.ok(source.includes('const planet=new THREE.Group()'));
+  assert.ok(source.includes('const flash=new THREE.Mesh'));
+  assert.ok(source.includes('const shock=new THREE.Mesh'));
+  assert.ok(source.includes('const count=180'));
   assert.ok(source.includes('A SHOOTING STAR IS APPROACHING'));
 });

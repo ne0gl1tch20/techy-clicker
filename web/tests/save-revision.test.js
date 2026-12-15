@@ -9,8 +9,8 @@ const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const session = await readFile(new URL('../src/core/game-session.js', import.meta.url), 'utf8');
 const managers = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
 
-test('save schema version advances to fourteen for independent world economies', () => {
-  assert.ok(normalization.includes('CURRENT_SAVE_VERSION = 14'));
+test('save schema version advances to fifteen for world-specific teams and Wish pools', () => {
+  assert.ok(normalization.includes('CURRENT_SAVE_VERSION = 15'));
 });
 
 test('normalization preserves a safe nonnegative integer revision', () => {

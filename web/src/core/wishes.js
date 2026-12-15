@@ -127,7 +127,10 @@ export function setActiveCharacter(state, characterId) {
 }
 
 export function upgradeCharacter(state, characterId) {
-  const collection = normalizeCollection(state.collection);
+  const worldId = state.worldState?.activeWorldId || 'home';
+  const character = CHARACTERS.find(item => item.id === characterId);
+  if (!character || character.world !== worldId) return { ok:false, reason:'wrong-world' };
+  const collection = normalizeCollection(state.collection, worldId);
   const entry = collection.characters[characterId];
   if (!entry) return { ok:false, reason:'not-owned' };
   if (entry.level >= 10) return { ok:false, reason:'max-level' };

@@ -122,6 +122,7 @@ test('each world keeps its own team and only accepts characters from its own poo
  assert.equal(setActiveWorld(state,'candy').ok,true);
  assert.deepEqual(state.team.employees,[]);
  const candyCharacter=CHARACTERS.find(item=>item.world==='candy');
+ state.points=100000;
  state.collection.characters[candyCharacter.id]={copies:1,level:0,fragments:0};
  assert.equal(hireEmployee(state,'nova').ok,false);
  assert.equal(hireEmployee(state,candyCharacter.id).ok,true);

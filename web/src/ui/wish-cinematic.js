@@ -159,8 +159,8 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
     closeWishReveal();
     activeReveal = { results, index: 0, summaryShown: false };
     const worldId = getWorldId() || 'home';
-    const worldNames = { home:'TECHY WORLD', candy:'CANDY WORLD', cosmic:'COSMIC WORLD' };
-    const worldName = worldNames[worldId] || worldNames.home;
+    const worldNames = { home:translate('Techy World'), candy:translate('Candy World'), cosmic:translate('Cosmic World') };
+    const worldName = (worldNames[worldId] || worldNames.home).toLocaleUpperCase();
     const overlay = document.createElement('div');
     overlay.className = 'wish-reveal-backdrop wish-cinematic wish-world-' + worldId;
     overlay.innerHTML = '<section class="wish-reveal-modal" role="dialog" aria-modal="true" aria-label="Wish reveal"><header><span class="kicker">'+worldName+' · ORBITAL WISH</span><button class="text-button" data-wish-reveal-skip>SKIP</button></header><h2 class="wish-reveal-title">A SHOOTING STAR IS APPROACHING</h2><div class="wish-reveal-progress">Tracking incoming wish…</div><div class="wish-reveal-stage"><div class="wish-three-scene" aria-hidden="true"><div class="wish-scene-rings"></div><div class="wish-scene-crystal">✦</div><div class="wish-scene-horizon"></div></div><p>Watching the wish descend toward '+worldName+'</p></div><div class="wish-reveal-controls"><span class="wish-countdown">TRACKING INCOMING STAR</span></div></section>';

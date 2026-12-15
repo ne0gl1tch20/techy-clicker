@@ -9,7 +9,14 @@ const ASSETS=[
   {id:'portable_cassette_player',page:'music',position:[0,-1.25,-9.4],size:2.2,motion:'float'},
   {id:'pocket_watch',page:'stats',position:[2.2,-.65,-9.7],size:1.15,motion:'rotate'},
   {id:'postcard_set_01',page:'mailbox',position:[1.6,-.75,-9.4],size:1.65,motion:'float'},
-  {id:'wooden_lantern_01',page:'events',position:[0,.1,-10.2],size:1.8,motion:'float'}
+  {id:'wooden_lantern_01',page:'events',position:[0,.1,-10.2],size:1.8,motion:'float'},
+  // Handpicked Save Rank props from Poly Haven, loaded only into their matching world.
+  {id:'industrial_microscope',page:'save-rank-home',position:[-5.05,-2.72,-9.15],size:1.55,motion:'rotate'},
+  {id:'circuit_board',page:'save-rank-home',position:[4.85,-2.0,-9.15],size:1.8,motion:''},
+  {id:'strawberry_chocolate_cake',page:'save-rank-candy',position:[5.05,-2.72,-7.55],size:1.55,motion:'float'},
+  {id:'food_pomegranate_01',page:'save-rank-candy',position:[-5.65,-2.55,-12.1],size:1.35,motion:'float'},
+  {id:'vintage_spacecraft_instrument',page:'save-rank-cosmic',position:[5.15,-1.75,-9.55],size:1.85,motion:''},
+  {id:'moon_rock_01',page:'save-rank-cosmic',position:[-5.15,-2.75,-9.2],size:1.75,motion:''}
 ];
 const safePath=(root,relative)=>{
   const target=path.resolve(root,relative);

@@ -153,7 +153,7 @@ function setupContextualHelp(document, t) {
 
 export function setupSettingsInteractions({
   $, document, settings, getLanguages, t, setLanguage, saveSettings,
-  setupProfileEditor, setupResourceStorage, refreshResourceStorage, ambientWorld, setTapPulse,
+  setupProfileEditor, setupResourceStorage, ambientWorld, setTapPulse,
   getCoreVisual, getPixi, renderLive, drawStage, playSoundTest, getWorldId=()=> 'home', getPage=()=> 'home'
 }) {
   setupSettingsCategories(document, t, setupResourceStorage);

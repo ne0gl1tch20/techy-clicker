@@ -1,3 +1,10 @@
+## Unified Save Rank progression
+- Removed the separate Save Slot Level track. Save Rank is now the single progression level and EXP pool.
+- Converted the former Save Slot permanent bonuses into Save Rank milestone rewards.
+- Migrated existing saves to schema version 13 without adding the duplicated EXP from the two former tracks together.
+- Existing saves retain the higher earned progression, lifetime EXP and pending level-up reveals.
+- Save slot management remains unchanged.
+
 # Techy Clicker changelog
 
 ## Character collection browsing

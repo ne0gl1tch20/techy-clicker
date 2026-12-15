@@ -1,59 +1,79 @@
 // Owns preference form initialization, vertical settings tabs and contextual Markdown help.
 import { parseMarkdown } from '../core/markdown.js';
 
-function setupSettingsTabs(document) {
+function setupSettingsCategories(document, t) {
   const screen = document.querySelector('.settings-screen');
-  if (!screen || screen.querySelector('.settings-tabs')) return;
+  if (!screen || screen.querySelector('.settings-category-menu')) return;
   const groups = [...screen.querySelectorAll(':scope > .settings-group')];
   if (!groups.length) return;
-  const wrapper = document.createElement('div');
-  wrapper.className = 'settings-tabs';
-  const nav = document.createElement('div');
-  nav.className = 'settings-tab-nav';
-  nav.setAttribute('role', 'tablist');
-  nav.setAttribute('aria-label', 'Settings categories');
-  const content = document.createElement('div');
-  content.className = 'settings-tab-content';
+
+  const general = document.createElement('div');
+  general.className = 'settings-general-content';
+  const menu = document.createElement('div');
+  menu.className = 'settings-category-menu settings-group';
+  menu.innerHTML = '<h3>MORE SETTINGS</h3>';
+
   const definitions = [
-    { id: 'general', label: 'General', test: /LANGUAGE|GAMEPLAY|AMBIENT WORLD|SOUND TEST/i },
-    { id: 'notifications', label: 'Notifications', test: /NOTIFICATIONS/i },
-    { id: 'system', label: 'Data & System', test: /DATA & SYSTEM/i }
+    { id: 'notifications', label: t('Notifications'), description: 'Manage in-game alerts, reminders and quiet hours.', test: /NOTIFICATIONS/i, icon: 'bell' },
+    { id: 'system', label: t('Data & System'), description: 'Review local storage, downloaded resources and system information.', test: /DATA & SYSTEM/i, icon: 'database' }
   ];
-  definitions.forEach((definition, index) => {
-    const panel = document.createElement('section');
-    panel.className = 'settings-tab-panel';
-    panel.id = 'settings-panel-' + definition.id;
-    panel.setAttribute('role', 'tabpanel');
-    panel.hidden = index !== 0;
+  const panels = new Map();
+  const detail = document.createElement('section');
+  detail.className = 'settings-category-detail hidden';
+  detail.setAttribute('aria-live', 'polite');
+
+  definitions.forEach(definition => {
+    const panel = document.createElement('div');
+    panel.className = 'settings-category-panel hidden';
+    panel.id = 'settings-category-' + definition.id;
+    panels.set(definition.id, panel);
+
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'settings-tab' + (index === 0 ? ' is-active' : '');
-    button.id = 'settings-tab-' + definition.id;
-    button.setAttribute('role', 'tab');
+    button.className = 'more-action settings-category-action';
     button.setAttribute('aria-controls', panel.id);
-    button.setAttribute('aria-selected', String(index === 0));
-    button.textContent = definition.label;
+    button.innerHTML = '<span class="more-action-icon" data-icon="' + definition.icon + '"></span><span><b></b><small></small></span><span class="more-chevron">›</span>';
+    button.querySelector('b').textContent = definition.label;
+    button.querySelector('small').textContent = definition.description;
     button.addEventListener('click', () => {
-      [...nav.querySelectorAll('[role="tab"]')].forEach(tab => {
-        const active = tab === button;
-        tab.classList.toggle('is-active', active);
-        tab.setAttribute('aria-selected', String(active));
-      });
-      [...content.querySelectorAll('[role="tabpanel"]')].forEach(item => { item.hidden = item !== panel; });
-      content.scrollTop = 0;
+      general.classList.add('hidden');
+      menu.classList.add('hidden');
+      detail.classList.remove('hidden');
+      detail.replaceChildren();
+      const heading = document.createElement('div');
+      heading.className = 'page-heading settings-category-heading';
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'text-button';
+      back.textContent = '‹ ' + t('BACK TO SETTINGS');
+      back.addEventListener('click', showGeneral);
+      const title = document.createElement('h2');
+      title.textContent = definition.label;
+      heading.append(back, title);
+      detail.append(heading, panel);
+      panel.classList.remove('hidden');
+      detail.scrollTop = 0;
+      back.focus();
     });
-    nav.append(button);
-    content.append(panel);
+    menu.append(button);
   });
+
+  function showGeneral() {
+    detail.classList.add('hidden');
+    detail.replaceChildren();
+    general.classList.remove('hidden');
+    menu.classList.remove('hidden');
+  }
+
   groups.forEach(group => {
     const heading = group.querySelector('h3')?.textContent || '';
-    const definition = definitions.find(item => item.test.test(heading)) || definitions[0];
-    content.querySelector('#settings-panel-' + definition.id)?.append(group);
+    const definition = definitions.find(item => item.test.test(heading));
+    if (definition) panels.get(definition.id).append(group);
+    else general.append(group);
   });
-  wrapper.append(nav, content);
-  screen.append(wrapper);
-}
 
+  screen.append(general, menu, detail);
+}
 function setupContextualHelp(document, t) {
   if (document.querySelector('.context-help-dialog')) return;
   const dialog = document.createElement('div');
@@ -135,7 +155,7 @@ export function setupSettingsInteractions({
   setupProfileEditor, setupResourceStorage, ambientWorld, setTapPulse,
   getCoreVisual, getPixi, renderLive, drawStage, playSoundTest, getWorldId=()=> 'home', getPage=()=> 'home'
 }) {
-  setupSettingsTabs(document);
+  setupSettingsCategories(document, t);
   setupContextualHelp(document, t);
   setupProfileEditor();
     const languageSelect = $('#language-select');

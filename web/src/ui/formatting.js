@@ -11,7 +11,7 @@ const NUMBER_SUFFIXES = [
 export function createFormatters({ getSettings, getLanguage }) {
   const format = value => {
     const settings = getSettings();
-    if (typeof value === 'bigint' || (typeof value === 'string' && /^\\d+$/.test(value))) {
+    if (typeof value === 'bigint' || (typeof value === 'string' && /^\d+$/.test(value)
       return formatCurrency(value, { compact: settings?.compact !== false, locale: getLanguage() });
     }
     if (typeof value === 'number' && Number.isInteger(value) && value >= 0) {

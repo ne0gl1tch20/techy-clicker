@@ -18,7 +18,21 @@ function runDevCommand(raw) {
   const report = message => { if(output) output.textContent = message; };
   if (!name) { report('Type a command. Try help.'); return; }
   if (name === 'help') {
-    report('Commands: money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · gems · daily · daily reset · testmail [reward|event|system|reminder] · testui · testminigames · testminigame <id> [stage] · help');
+    report('Commands: money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · unlockworld <home|candy|cosmic> · gems · daily · daily reset · testmail [reward|event|system|reminder] · testui · testminigames · testminigame <id> [stage] · help');
+    return;
+  }
+  if (name === 'unlockworld') {
+    const worldId = (args[0] || '').toLowerCase();
+    const worlds = ['home', 'candy', 'cosmic'];
+    if (args.length !== 1 || !worlds.includes(worldId)) {
+      report('Usage: unlockworld <home|candy|cosmic>');
+      return;
+    }
+    state.worldState ||= { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: { home: 0, candy: 0, cosmic: 0 }, economies: {} };
+    state.worldState.unlocked = [...new Set([...(state.worldState.unlocked || ['home']), worldId])];
+    state.worldState.prestigeCounts ||= { home: 0, candy: 0, cosmic: 0 };
+    persist(); render();
+    report('Unlocked ' + ({ home: 'Techy World', candy: 'Candy World', cosmic: 'Cosmic World' }[worldId]) + '. This developer override does not grant Prestige.');
     return;
   }
   if (name === 'addsr') {

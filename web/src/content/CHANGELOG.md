@@ -14,6 +14,12 @@
 
 # Techy Clicker changelog
 
+## Adaptive 3D environments
+- Upgraded the existing Three.js background to adapt its sky palette and distant environment landmarks to Techy, Candy and Cosmic worlds and the active game page.
+- Added a Settings preview with world and scene selectors, a clean-view mode and Escape-to-close. Previewing never teleports or changes save data.
+- Reused the existing low-power renderer, capped pixel ratio, limited geometry and retained reduced-motion, background-tab pause and WebGL fallback behavior.
+- Added tests for world palette and page environment selection.
+
 ## Character collection browsing
 - Added live character search plus ownership, rarity and role filters for the 100-character collection.
 - Added a localized empty state and translated all filter labels across the 23 supported languages.

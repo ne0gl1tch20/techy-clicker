@@ -1,4 +1,4 @@
-import { addCurrencyValue, compareCurrency, subtractCurrencyValue } from './bigint-currency.js';
+import { addCurrencyValue, compareCurrency, subtractCurrencyValue, toCurrencyBigInt, toScaledBigInt, multiplyScaled, scaledRateToNumber, RATE_SCALE, RATE_TIME_SCALE, RATE_DENOMINATOR } from './bigint-currency.js';
 import { DEFAULT_SAVE, GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from '../data/game-data.js';
 import { getTeamBonuses, normalizeTeamState } from './team.js';
 import { awardSaveRankExp, getPrestigeSaveRankExp, getSaveSlotProgressionBonuses } from './progression.js';
@@ -18,13 +18,27 @@ export const generatorCost = (index, owned, state = null) => {
 };
 export const coreUpgradeCost = (upgrade, level) => Math.floor(upgrade.baseCost * (upgrade.costGrowth ** Math.max(0, level)));
 export const recalculateRate = state => {
-  const base = GENERATORS.reduce((sum, item, index) => sum + (state.generatorCounts[index] || 0) * item.baseRate, 0);
   const team = getTeamBonuses(state);
   const core = 1 + (state.permanentIncomeLevel || 0) * 0.2;
   const gems = 1 + (state.gemUpgrades?.income || 0) * 0.08;
   const slot = getSaveSlotProgressionBonuses(state);
-  const tapValue = Math.max(1, state.perClick || 1) * state.prestigeMultiplier * (1 + (state.permanentClickLevel || 0) * 0.25) * (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier * slot.tapMultiplier;
-  state.perSecond = (base * state.prestigeMultiplier * core * gems * team.incomeMultiplier * slot.incomeMultiplier) + (team.autoRate * tapValue);
+  let generatorRate = GENERATORS.reduce((sum, item, index) =>
+    sum + BigInt(Math.max(0, Math.floor(Number(state.generatorCounts[index]) || 0))) * toScaledBigInt(item.baseRate), 0n);
+  for (const factor of [state.prestigeMultiplier, core, gems, team.incomeMultiplier, slot.incomeMultiplier]) {
+    generatorRate = multiplyScaled(generatorRate, toScaledBigInt(factor));
+  }
+  let tapRate = toCurrencyBigInt(state.perClick, 1n) * RATE_SCALE;
+  for (const factor of [
+    state.prestigeMultiplier,
+    1 + (state.permanentClickLevel || 0) * 0.25,
+    1 + (state.gemUpgrades?.tap || 0) * 0.1,
+    team.tapMultiplier,
+    slot.tapMultiplier
+  ]) tapRate = multiplyScaled(tapRate, toScaledBigInt(factor));
+  const automationRate = multiplyScaled(tapRate, toScaledBigInt(team.autoRate));
+  const totalRate = generatorRate + automationRate;
+  state.productionRateScaled = totalRate.toString();
+  state.perSecond = scaledRateToNumber(totalRate);
   return state.perSecond;
 };
 export function getProductionBreakdown(state) {
@@ -104,11 +118,32 @@ export function click(state) {
   evaluateAchievements(state);
   return earned;
 }
+function accrueProduction(state, elapsedMicros, productionMultiplier = 1) {
+  const rate = typeof state.productionRateScaled === 'string' && /^\\d+$/.test(state.productionRateScaled)
+    ? BigInt(state.productionRateScaled)
+    : toScaledBigInt(state.perSecond || 0);
+  const multiplier = toScaledBigInt(productionMultiplier);
+  const effectiveRate = multiplyScaled(rate, multiplier);
+  const previousRemainder = toCurrencyBigInt(state.productionRemainder);
+  const numerator = effectiveRate * elapsedMicros + previousRemainder;
+  const earned = numerator / RATE_DENOMINATOR;
+  const remainder = numerator % RATE_DENOMINATOR;
+  state.productionRemainder = remainder.toString();
+  state.passiveProgress = Number(remainder) / Number(RATE_DENOMINATOR);
+  if (earned > 0n) {
+    state.points = addCurrencyValue(state.points, earned);
+    state.lifetimePoints = addCurrencyValue(state.lifetimePoints, earned);
+    evaluateAchievements(state);
+  }
+  return earned;
+}
+
 export function tick(state, seconds, productionMultiplier = 1) {
   const safeSeconds = Math.max(0, Math.min(Number(seconds) || 0, 60));
   const safeProductionMultiplier = Number.isFinite(Number(productionMultiplier))
     ? Math.max(0, Math.min(Number(productionMultiplier), 10)) : 1;
-  state.passiveProgress += state.perSecond * safeSeconds * safeProductionMultiplier;
+  const elapsedMicros = BigInt(Math.max(0, Math.round(safeSeconds * Number(RATE_TIME_SCALE))));
+  const earned = accrueProduction(state, elapsedMicros, safeProductionMultiplier);
   state.saveRank ||= {};
   // Seasonal production bonuses must not accelerate real active-playtime rewards.
   state.saveRank.activeSeconds = (Number(state.saveRank.activeSeconds) || 0) + safeSeconds;
@@ -117,12 +152,7 @@ export function tick(state, seconds, productionMultiplier = 1) {
     state.saveRank.activeSeconds -= 300;
     awardSaveRankExp(state, 'activeTime', { amount: 1 });
   }
-  const earned = Math.floor(state.passiveProgress);
-  if (earned > 0) {
-    state.points = addCurrencyValue(state.points, earned); state.lifetimePoints = addCurrencyValue(state.lifetimePoints, earned); state.passiveProgress -= earned;
-    evaluateAchievements(state);
-  }
-  return earned;
+  return earned <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(earned) : earned.toString();
 }
 export function buyGenerator(state, index) {
   if (!GENERATORS[index]) return false;
@@ -171,7 +201,7 @@ export function prestige(state, now = Date.now()) {
   awardSaveRankExp(state, 'prestige', { amount: getPrestigeSaveRankExp(state), uniqueKey: 'prestige:' + nextPrestige, bypassDailyCap: true, now });
   state.prestige = nextPrestige; state.cores += 1; state.prestigeMultiplier = getWorldProductionMultiplier(state);
   state.points = 0; state.perClick = 1; state.upgradeCost = 10; state.upgradeLevel = 0;
-  state.generatorCounts = [0, 0, 0, 0, 0, 0]; state.passiveProgress = 0;
+  state.generatorCounts = [0, 0, 0, 0, 0, 0]; state.passiveProgress = 0; state.productionRemainder = '0';
   // Team roster, hiring slots, employee levels and permanent perks deliberately survive prestige.
   normalizeTeamState(state);
   recalculateRate(state); evaluateAchievements(state); return true;
@@ -179,9 +209,10 @@ export function prestige(state, now = Date.now()) {
 export function applyOfflineProgress(state, now = Date.now()) {
   const previous = Number(state.lastSeen) || now;
   const elapsed = Math.max(0, Math.min((now - previous) / 1000, 8 * 60 * 60));
-  const earned = Math.floor(elapsed * state.perSecond);
-  state.points = addCurrencyValue(state.points, earned); state.lifetimePoints = addCurrencyValue(state.lifetimePoints, earned); state.lastSeen = now;
+  const elapsedMicros = BigInt(Math.max(0, Math.round(elapsed * Number(RATE_TIME_SCALE))));
+  const earned = accrueProduction(state, elapsedMicros, 1);
+  state.lastSeen = now;
   evaluateAchievements(state);
-  return { elapsed, earned };
+  return { elapsed, earned: earned <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(earned) : earned.toString() };
 }
 export function newGame() { return cloneState(DEFAULT_SAVE); }

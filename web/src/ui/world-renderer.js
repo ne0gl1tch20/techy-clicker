@@ -18,8 +18,8 @@ export function createWorldRenderer({ $, document, getState, translate, worlds, 
     if (balanceLabel) balanceLabel.textContent = activeWorld.currency.toUpperCase();
     const tapButton = $('#tap-button');
     if (tapButton) tapButton.setAttribute('aria-label', 'Generate ' + activeWorld.currency);
-    const generatorHeading = document.querySelector('.shop-screen .section-heading h2');
-    if (generatorHeading) generatorHeading.textContent = activeWorld.currency + ' generators';
+    const generatorHeadings = document.querySelectorAll('.shop-screen .section-heading h2');
+    if (generatorHeadings[1]) generatorHeadings[1].textContent = activeWorld.currency + ' generators';
     target.innerHTML = worlds.map(world => {
       const unlocked = state.worldState.unlocked.includes(world.id);
       const active = state.worldState.activeWorldId === world.id;

@@ -889,5 +889,7 @@
   "＋ CREATE SAVE SLOT": "＋ СТВОРИТИ СЛОТ ЗБЕРЕЖЕННЯ",
   "APP MANAGEMENT": "КЕРУВАННЯ ЗАСТОСУНКОМ",
   "AUDIO": "АУДІО",
-  "DEVELOPER": "РОЗРОБНИК"
+  "DEVELOPER": "РОЗРОБНИК",
+  "Disable 3D backgrounds outside Wishes": "Вимкнути 3D-фони поза Wishes",
+  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Вимкніть сцени Three.js на інших екранах. Середовище показу Wishes залишиться активним."
 }

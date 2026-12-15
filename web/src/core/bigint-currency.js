@@ -76,3 +76,22 @@ export function serializeCurrencyFields(save, fields = ['points', 'lifetimePoint
   }
   return result;
 }
+
+export function currencyStateValue(value) {
+  const amount = toCurrencyBigInt(value);
+  return amount <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(amount) : amount.toString();
+}
+
+export function compareCurrency(a, b) {
+  const left = toCurrencyBigInt(a), right = toCurrencyBigInt(b);
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
+export function subtractCurrencyValue(balance, cost) {
+  const result = subtractCurrency(balance, cost);
+  return result === null ? null : currencyStateValue(result);
+}
+
+export function addCurrencyValue(balance, amount) {
+  return currencyStateValue(addCurrency(balance, amount));
+}

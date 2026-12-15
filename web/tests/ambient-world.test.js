@@ -23,7 +23,7 @@ test('Save Rank environments contain separately composed room, candy valley and 
   for (const landmark of ['Panoramic rear window','Lollipop trees','Broad observation window','Telescope']) {
     assert.ok(renderer.includes(landmark), 'missing scene landmark '+landmark);
   }
-  assert.ok(renderer.includes("if(!scene.mode.startsWith('save-rank-'))loadModelsForPage?.(scene.mode)"));
+  assert.ok(renderer.includes("loadModelsForPage?.(scene.mode)"), 'world-specific meshes should load for the active scene');
 });
 
 test('Save Rank downloads individually curated CC0 meshes for all three world scenes', async () => {

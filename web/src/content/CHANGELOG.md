@@ -1,3 +1,10 @@
+## Independent world economies
+- Techy World, Candy World and Cosmic World now have separate balances: Tech Points, Candy Points and Cosmic Points.
+- Each world keeps its own generator counts, tap strength and tap-upgrade progression. First-time visits to Candy and Cosmic start at zero; returning restores that world's saved economy.
+- Save Rank, Gems, team progression, Prestige and permanent Core/Gem upgrades remain global.
+- Existing shared-economy saves preserve their current progress in Techy World and start alternate worlds fresh.
+- Migrated saves to schema version 14 and added world-switching and migration regression tests.
+
 ## Unified Save Rank progression
 - Removed the separate Save Slot Level track. Save Rank is now the single progression level and EXP pool.
 - Converted the former Save Slot permanent bonuses into Save Rank milestone rewards.

@@ -861,5 +861,11 @@
   "All characters": "ตัวละครทั้งหมด",
   "All rarities": "ระดับความหายากทั้งหมด",
   "All roles": "บทบาททั้งหมด",
-  "No characters match these filters.": "ไม่มีตัวละครที่ตรงกับตัวกรองเหล่านี้"
+  "No characters match these filters.": "ไม่มีตัวละครที่ตรงกับตัวกรองเหล่านี้",
+  "First Signal": "สัญญาณแรก",
+  "Make your first Wish.": "ทำคำอธิษฐานครั้งแรก",
+  "Constellation Search": "ค้นหากลุ่มดาว",
+  "Make 10 Wishes.": "ทำคำอธิษฐาน 10 ครั้ง",
+  "Brightest Signal": "สัญญาณที่สว่างที่สุด",
+  "Collect a 5-star character.": "รับตัวละครระดับ 5 ดาว"
 }

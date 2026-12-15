@@ -1,12 +1,20 @@
 # Techy Clicker changelog
 
+## Fixed-point incremental production
+- Replaced floating-point production accrual with 9-decimal fixed-point BigInt rates and a persisted sub-point carry.
+- Generator production, team automation, prestige/core/Gem/slot multipliers, seasonal tick multipliers and offline earnings now use the same fixed-point calculation.
+- Large TP-per-second values are displayed from the authoritative scaled rate rather than a Number approximation.
+- Migrated legacy fractional passive progress into the new carry and bumped the save schema to version 12.
+- Fixed save validation so decimal-string Tech Point balances are validated independently of generator arrays.
+- Added regression coverage for rates above Number.MAX_SAFE_INTEGER, fractional accumulation and legacy fractional-progress migration.
+
 ## Arbitrary-precision currency migration
 - Added BigInt-backed exact arithmetic for Tech Points and Gems, with decimal-string values used when balances exceed JavaScript's safe integer range.
 - Updated tapping, passive balance accrual, offline rewards, generators, tap upgrades, Wishes, Gem shop purchases, team hiring and promotions to preserve large balances.
 - Updated mailbox reward storage and bulk claiming, achievement grants, developer currency commands, save normalization, save validation and the Dev JSON editor.
 - Updated currency formatting and the TP counter so large balances display without converting them through Number.
-- Bumped the save schema to version 11. Existing numeric saves remain readable; oversized balances are preserved as decimal strings.
-- Production rates and fractional progress still use Number. This migration removes the wallet ceiling and protects whole-number balances, but a separate fixed-point production-rate migration is still needed for fully exact rates at extreme magnitudes.
+- Bumped the save schema to version 12. Existing saves migrate their fractional passive progress into a persisted fixed-point carry.
+- Production rates now use 9-decimal fixed-point BigInt arithmetic. Active ticks and offline earnings share the same exact carry, so fractional production is not lost and huge rates do not pass through Number.
 - Added regression tests for large balances, spending, save migration, team purchases and mailbox bulk claims.
 
 ## Progression and achievement follow-up

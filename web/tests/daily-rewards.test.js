@@ -22,7 +22,7 @@ test('daily claim grants Gems directly without creating mailbox reward mail', ()
   const start = main.indexOf('async function claimDailyReward()');
   const end = main.indexOf('\nconst developerTools', start);
   const claim = main.slice(start, end);
-  assert.match(claim, /state\.gems=\(Number\(state\.gems\)\|\|0\)\+reward/);
+  assert.match(claim, /grantGems\(state, reward\)/);
   assert.doesNotMatch(claim, /addNotification|renderNotificationCenter|Mailbox/);
   assert.match(claim, /animateGemsToWallet\(reward\)/);
 });

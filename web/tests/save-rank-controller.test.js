@@ -60,14 +60,13 @@ test('live Save Rank controller summarizes every queued rank and consumes the ra
   assert.equal(elements.get('#save-rank-up-modal').classList.contains('hidden'), true);
 });
 
-test('multi-rank Save Rank summary lists every world milestone crossed', async () => {
+test('Save Rank summaries do not claim to unlock worlds', async () => {
   const state = { saveRank: { rank: 20, exp: 0, lifetimeExp: 5000 }, pendingSaveRankReveals: Array.from({ length: 14 }, (_, index) => index + 7) };
   const { controller, elements } = harness(state);
   controller.renderSaveRank();
   await flush();
   assert.equal(elements.get('#rank-up-value').textContent, 'SAVE RANK 6 → 20');
-  assert.match(elements.get('#rank-up-unlocks').innerHTML, /SR 10 · Worlds \+ Candy World/);
-  assert.match(elements.get('#rank-up-unlocks').innerHTML, /SR 20 · Cosmic World/);
+  assert.doesNotMatch(elements.get('#rank-up-unlocks').innerHTML, /Worlds|Candy World|Cosmic World/);
   await elements.get('#rank-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, []);
 });
@@ -118,3 +117,12 @@ test('a failed Continue save keeps the same rank pending and allows retry', asyn
 
 
 
+
+test('Worlds destination remains available below SR 10', () => {
+  const state = { saveRank: { rank: 1, exp: 0, lifetimeExp: 0 }, pendingSaveRankReveals: [], worldState: { unlocked: ['home'] } };
+  const { controller, elements } = harness(state);
+  elements.get('#open-worlds').classList.add('hidden');
+  controller.renderSaveRank();
+  assert.equal(elements.get('#open-worlds').classList.contains('hidden'), false);
+  assert.doesNotMatch(elements.get('#save-rank-unlocks').innerHTML, /Worlds|Candy World|Cosmic World/);
+});

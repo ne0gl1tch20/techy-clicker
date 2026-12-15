@@ -1,4 +1,4 @@
-import { formatCurrency } from '../core/bigint-currency.js';
+import { formatCurrency, formatScaledRate } from '../core/bigint-currency.js';
 
 const NUMBER_SUFFIXES = [
   [1e63, 'Vgn'], [1e60, 'Nod'], [1e57, 'Ocd'], [1e54, 'Spd'],
@@ -27,8 +27,9 @@ export function createFormatters({ getSettings, getLanguage }) {
     if (!Number.isFinite(n)) return '∞';
     return Math.floor(n).toLocaleString(getLanguage());
   };
-  const formatRate = value => {
+  const formatRate = (value, isScaled = false) => {
     const settings = getSettings();
+    if (isScaled) return formatScaledRate(value, { compact: settings?.compact !== false, locale: getLanguage() });
     const n = Math.max(0, Number(value) || 0);
     if (settings?.compact && n >= 1e3) return format(n);
     if (!Number.isFinite(n)) return '∞';

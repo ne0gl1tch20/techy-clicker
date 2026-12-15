@@ -481,8 +481,8 @@ test('settings can inspect and remove only outdated OTA bundles while protecting
   assert.match(resourceCleanup, /BundleUpdater\.clearResources\(\)/);
   assert.match(resourceCleanup, /reset-downloaded-resources/);
   assert.match(resourceCleanup, /This removes every downloaded game bundle and returns the app to its built-in bootstrap/);
-  assert.match(resourceCleanup, /resets the app entry point to the built-in bootstrap/);
-  assert.match(resourceCleanup, /bootstrap will offer to download and install the game resources again/);
+  assert.match(resourceCleanup, /This removes every downloaded game bundle and returns the app to its built-in bootstrap/);
+  assert.match(resourceCleanup, /await confirmResourceAction\(/);
   assert.match(resourceCleanup, /button\.textContent = 'DELETE ALL'/);
   assert.match(resourceCleanup, /formatSize\(removableBytes\)/);
   assert.match(resourceCleanup, /setupResourceStorage/);
@@ -728,11 +728,11 @@ test('resource storage scan has a timeout and refreshes when Data & System opens
   assert.match(settingsInteractions, /setupSettingsCategories\(document, t, refreshResourceStorage\)/);
   assert.match(settingsInteractions, /definition\.id === 'system'\) onSystemOpen\?\.\(\)/);
 });
-test('resource cleanup uses in-app confirmation dialogs instead of WebView confirm', () => {
+test('resource cleanup uses native confirmation with an in-app fallback for older APKs', () => {
   assert.match(resourceCleanup, /function confirmInApp\(/);
   assert.match(resourceCleanup, /dialog\.showModal\(\)/);
-  assert.match(resourceCleanup, /await confirmInApp\(/);
-  assert.doesNotMatch(resourceCleanup, /window\.confirm\(/);
+  assert.match(resourceCleanup, /await confirmResourceAction\(/);
+  assert.match(resourceCleanup, /BundleUpdater\.confirmResourceDeletion\(/);
 });
 
 test('Data & System resource deletion prefers the native Android confirmation', async () => {

@@ -889,5 +889,7 @@
   "＋ CREATE SAVE SLOT": "＋ إنشاء خانة حفظ",
   "APP MANAGEMENT": "إدارة التطبيق",
   "AUDIO": "الصوت",
-  "DEVELOPER": "المطور"
+  "DEVELOPER": "المطور",
+  "Disable 3D backgrounds outside Wishes": "تعطيل خلفيات 3D خارج الأمنيات",
+  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "أوقف مشاهد Three.js في الشاشات الأخرى. ستظل بيئة عرض الأمنيات مفعّلة."
 }

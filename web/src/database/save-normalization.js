@@ -3,7 +3,7 @@ import { DEFAULT_SAVE, GENERATORS } from '../data/game-data.js';
 import { normalizeNotificationState } from '../core/notifications.js';
 import { normalizeSaveRank } from '../core/progression.js';
 import { normalizeCollection } from '../core/wishes.js';
-import { normalizePendingSaveRankReveals } from '../core/save-rank-reveals.js';
+import { enqueueSaveRankReveals, normalizePendingSaveRankReveals } from '../core/save-rank-reveals.js';
 import { normalizeWorldState, getWorldProductionMultiplier } from '../core/worlds.js';
 
 const GENERATORS_COUNT = GENERATORS.length;
@@ -120,8 +120,12 @@ export function normalizeSaveData(saved) {
   // Both old systems earned EXP from the same eligible actions. Keep the
   // higher progression track rather than adding duplicated EXP together.
   if (legacySlotRank > rank.rank) {
+    const previousRank = rank.rank;
     rank.rank = legacySlotRank;
     rank.exp = Math.max(0, Math.floor(Number(legacySlot.exp) || 0));
+    merged.pendingSaveRankReveals = enqueueSaveRankReveals(
+      merged.pendingSaveRankReveals, previousRank, rank.rank
+    );
   }
   rank.lifetimeExp = Math.max(rank.lifetimeExp, Math.max(0, Math.floor(Number(legacySlot.lifetimeExp) || 0)));
   merged.saveRank = rank;

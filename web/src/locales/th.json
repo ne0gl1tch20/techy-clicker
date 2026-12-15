@@ -384,7 +384,6 @@
   "PixiJS + Capacitor hybrid": "แอปไฮบริด PixiJS + Capacitor",
   "Play": "เล่น",
   "PLAY / PAUSE": "เล่น / หยุดชั่วคราว",
-  "Play five arcade challenges and earn Gems": "เล่นความท้าทายอาร์เคด 5 รายการเพื่อรับอัญมณี",
   "Play for 5 minutes while the game is open.": "เล่นเกมเป็นเวลา 5 นาทีขณะที่เกมเปิดอยู่",
   "Player": "ผู้เล่น",
   "PLAYER IDENTITY": "ตัวตนผู้เล่น",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "จำนวน Gems ที่ได้รับทั้งหมด",
   "Achievement metric: lifetime Gems earned": "Gems ที่ได้รับทั้งหมด",
   "CLAIM ALL": "รับทั้งหมด",
-  "CHECK RESOURCE UPDATES": "ตรวจสอบการอัปเดตทรัพยากร"
+  "CHECK RESOURCE UPDATES": "ตรวจสอบการอัปเดตทรัพยากร",
+  "Play arcade challenges and earn Gems": "เล่นความท้าทายในอาร์เคดและรับอัญมณี"
 }

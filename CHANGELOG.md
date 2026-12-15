@@ -1,5 +1,5 @@
 ## Ambient 3D overlay and curated meshes
-- Preserved the middle plane's existing 45% opacity and enabled a 12px backdrop blur between the Three.js canvas and the 2D interface.
+- Increased the middle plane to 65% opacity with a 24px backdrop blur between the Three.js canvas and the 2D interface, reducing background distraction while keeping the 3D scene visible.
 - Added a build-time downloader for six curated Poly Haven CC0 1.0 glTF models: a potted plant, retail display shelves, portable cassette player, pocket watch, postcard set and wooden lantern.
 - Models are downloaded at 1K resolution, bundled with their glTF buffers and textures, and loaded locally. The running game does not hotlink third-party model servers.
 - Added a per-model manifest and source/license credits. Procedural objects remain as graceful fallbacks when downloaded assets are unavailable.

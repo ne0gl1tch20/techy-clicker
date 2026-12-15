@@ -208,14 +208,14 @@ button:focus-visible, input:focus-visible {
 .account-id-copy{width:25px;height:25px;flex:none;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--muted);font-size:13px;line-height:1}
 .account-id-inline p,.account-id-inline small{min-width:0;overflow-wrap:anywhere;margin:0}
 
-/* Mobile-first vertical Settings tabs with an independently scrollable panel */
-.settings-tabs{display:grid;gap:10px;margin-top:12px}
-.settings-tab-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.settings-tab{width:100%;min-width:0;min-height:36px;padding:7px 5px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);text-align:center;font-size:11px;line-height:1.2;font-weight:800;overflow-wrap:anywhere}
-.settings-tab.is-active{border-color:var(--mint);background:var(--mint-dim);color:var(--text)}
-.settings-tab-content{max-height:min(58dvh,620px);overflow-y:auto;overscroll-behavior:contain;padding:1px 3px 8px 1px;scrollbar-width:thin}
-.settings-tab-panel[hidden]{display:none!important}
-.settings-tab-panel>.settings-group{margin-top:0;margin-bottom:10px}
+/* Settings subcategories use the same compact navigation rows as the More hub. */
+.settings-category-menu{display:grid;gap:8px;margin-top:12px}
+.settings-category-menu>h3{margin-bottom:2px}
+.settings-category-action{width:100%;text-align:left}
+.settings-category-detail{display:grid;gap:10px;margin-top:12px;max-height:min(72dvh,760px);overflow-y:auto;overscroll-behavior:contain;padding:1px 3px 8px 1px;scrollbar-width:thin}
+.settings-category-heading{margin-bottom:2px}
+.settings-category-heading h2{margin:8px 0 0}
+.settings-category-panel>.settings-group{margin-top:0;margin-bottom:10px}
 
 /* Contextual Markdown help on cards */
 .card-help-host{position:relative}

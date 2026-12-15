@@ -41,3 +41,14 @@ test('pity limits remain aligned with the Wish Shop guarantee copy', () => {
   assert.equal(FOUR_STAR_PITY, 10);
   assert.equal(FIVE_STAR_PITY, 50);
 });
+
+import { CHARACTERS, STARTER_CHARACTER_IDS } from '../src/core/wishes.js';
+
+test('character collection contains 100 unique, valid entries and all starter choices', () => {
+  assert.equal(CHARACTERS.length, 100);
+  assert.equal(new Set(CHARACTERS.map(item => item.id)).size, 100);
+  assert.ok(CHARACTERS.every(item => [3, 4, 5].includes(item.rarity)));
+  assert.ok(CHARACTERS.every(item => ['tap', 'income', 'discount', 'auto'].includes(item.perk)));
+  assert.deepEqual(STARTER_CHARACTER_IDS, ['nova', 'echo', 'orbit']);
+  assert.ok(STARTER_CHARACTER_IDS.every(id => CHARACTERS.some(item => item.id === id)));
+});

@@ -2,6 +2,7 @@
 export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toast }) {
   const STORAGE_TIMEOUT_MS = 8000;
   let lastKnownRemovableBytes = 0;
+  const resourceStorageBoundButtons = new WeakSet();
   function confirmResourceAction(message, title) {
     // Match RESET LOCAL SAVE and RESET EVERYTHING: use the browser's native
     // JavaScript confirmation so Android WebView shows the website-address dialog.
@@ -152,10 +153,23 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
   }
 
   function setupResourceStorage() {
-    $('#refresh-resource-storage')?.addEventListener('click', refreshResourceStorage);
-    $('#delete-game-resources')?.addEventListener('click', deletePastResources);
-    $('#reset-downloaded-resources')?.addEventListener('click', deleteDownloadedResources);
+    const actions = [
+      ['#refresh-resource-storage', refreshResourceStorage],
+      ['#delete-game-resources', deletePastResources],
+      ['#reset-downloaded-resources', deleteDownloadedResources]
+    ];
+    let attached = false;
+    for (const [selector, handler] of actions) {
+      const button = $(selector);
+      if (!button || resourceStorageBoundButtons.has(button)) continue;
+      button.addEventListener('click', handler);
+      resourceStorageBoundButtons.add(button);
+      attached = true;
+    }
+    // The Data & System panel is detached until its category is opened.
+    // Bind once it is mounted, and refresh every time the page is revisited.
     void refreshResourceStorage();
+    return attached;
   }
 
   return { setupResourceStorage, refreshResourceStorage, deletePastResources, deleteDownloadedResources };

@@ -53,4 +53,5 @@ test('curated ambient meshes are locally bundled from verified Poly Haven CC0 mo
   assert.ok(downloader.includes("gltf?.['1k']?.gltf"));
   assert.ok(renderer.includes('GLTFLoader'));
   assert.ok(renderer.includes('assets/ambient/manifest.json'));
+  assert.ok(renderer.includes("asset.page===page"), 'meshes should load only for the active page');
 });

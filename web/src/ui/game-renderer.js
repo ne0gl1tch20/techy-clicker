@@ -6,7 +6,7 @@ export function createGameRenderer({
   renderStatsDashboard, renderProductionBreakdown, getTeamBonuses,
   gemShopItems, coreUpgrades, coreUpgradeCost, dailyInfo, renderAchievements,
   syncContextualNotifications, renderAttentionIndicators, getPrestigeSaveRankExp,
-  generatorCost, gemShopCost, recalculateRate, getSaveSlotProgressionBonuses, document
+  generatorCost, gemShopCost, recalculateRate, getSaveRankBonuses, document
 }) {
 const markStage = name => {
   const diagnostics = document?.defaultView?.__TC_STARTUP_DIAGNOSTICS__;
@@ -54,7 +54,7 @@ function renderLive() {
   animateChangedText($('#gems'), format(state.gems||0));
   animateChangedText($('#gem-shop-balance'), format(state.gems||0));
   markStage('renderLive: per-tap calculation');
-  animateChangedText($('#per-tap'), '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25)*(1+(state.gemUpgrades?.tap||0)*.1)*getTeamBonuses(state).tapMultiplier*(getSaveSlotProgressionBonuses?.(state).tapMultiplier||1)));
+  animateChangedText($('#per-tap'), '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25)*(1+(state.gemUpgrades?.tap||0)*.1)*getTeamBonuses(state).tapMultiplier*(getSaveRankBonuses?.(state).tapMultiplier||1)));
   markStage('renderLive: lifetime points');
   animateChangedText($('#lifetime'), format(state.lifetimePoints));
   animateChangedText($('#taps'), format(state.totalClicks));

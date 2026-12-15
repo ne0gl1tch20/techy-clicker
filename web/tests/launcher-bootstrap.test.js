@@ -718,4 +718,6 @@ test('Notifications and Data & System settings headings and resource actions hav
   assert.match(settings, /settings-heading-icon" data-icon="database"/);
   assert.match(settings, /settings-action-icon" data-icon="refresh-cw"/);
   assert.match(settings, /settings-action-icon" data-icon="trash-2"/);
+  assert.match(iconLibrary, /'refresh-cw':/);
+  assert.match(iconLibrary, /'trash-2':/);
 });

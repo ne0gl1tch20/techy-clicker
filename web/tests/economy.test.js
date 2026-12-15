@@ -557,3 +557,26 @@ test('legacy fractional passive progress migrates into the fixed-point carry', (
   assert.equal(migrated.passiveProgress, 0.375);
   assert.equal(migrated.productionRemainder, '375000000000000');
 });
+
+test('offline and active production share the same exact fractional carry', () => {
+  const state = fresh();
+  state.perSecond = 0.1;
+  state.lastSeen = 1000;
+  const offline = applyOfflineProgress(state, 2000);
+  assert.equal(offline.earned, 0);
+  assert.equal(state.productionRemainder, '100000000000000');
+  tick(state, 9);
+  assert.equal(state.points, 1);
+  assert.equal(state.productionRemainder, '0');
+});
+
+test('offline production preserves balances beyond Number.MAX_SAFE_INTEGER', () => {
+  const state = fresh();
+  state.generatorCounts[1] = Number.MAX_SAFE_INTEGER;
+  recalculateRate(state);
+  state.lastSeen = 1000;
+  const result = applyOfflineProgress(state, 2000);
+  const expected = (BigInt(Number.MAX_SAFE_INTEGER) * 4n).toString();
+  assert.equal(result.earned, expected);
+  assert.equal(state.points, expected);
+});

@@ -111,7 +111,7 @@ function runDevCommand(raw) {
   if ((name === 'give' && args[0]?.toLowerCase()==='gems') || name === 'gems+') {
     const amount = Number(args[name==='give'?1:0]);
     if ((name==='give'?args.length!==2:args.length!==1) || !Number.isFinite(amount) || amount<=0 || amount>1e12) { report('Usage: give gems <positive amount>'); return; }
-    const value=Math.floor(amount), sourceRect=$('#dev-command-input')?.getBoundingClientRect?.()||null; grantGems(state,value); render(); animateGemsToWallet(value,sourceRect); persist();
+    const value=Math.floor(amount), sourceRect=$('#dev-command-input')?.getBoundingClientRect?.()||null; const result=grantGems(state,value); if(!result.ok||result.amount!==value){report('Gem wallet is full or the amount is invalid.');return;} render(); animateGemsToWallet(result.amount,sourceRect); persist();
     report('Added '+format(value)+' Gems. Balance: '+format(state.gems)+'.'); toast('+'+format(value)+' Gems'); return;
   }
   if (name === 'take' && args[0]?.toLowerCase()==='gems') {

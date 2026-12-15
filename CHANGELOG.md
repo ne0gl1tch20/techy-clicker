@@ -1,5 +1,9 @@
 # Techy Clicker changelog
 
+## Achievement localization
+- Localized Wish-related achievement titles and descriptions across all 23 language dictionaries, and routed all achievement names and descriptions through the translation runtime.
+- Added regression coverage to ensure every shipped locale has real translations for all Wish achievement copy.
+
 ## Recent additions and follow-up fixes
 - Enabled Android edge-to-edge status-bar rendering so the game top bar extends behind system icons, respects the top safe-area inset and follows the active world's theme color.
 - Serialized native Android resource installations so a timed-out or retried request cannot overwrite the same archive/staging paths concurrently; failed installs now remove partial download archives. Added native updater regression coverage.

@@ -51,13 +51,13 @@ test('live Save Rank controller summarizes every queued rank and consumes the ra
   await flush();
   assert.equal(elements.get('#rank-up-value').textContent, 'SAVE RANK 2 → 5');
   assert.match(elements.get('#rank-up-description').textContent, /3 Save Ranks/);
-  assert.match(elements.get('#rank-up-unlocks').innerHTML, /No new milestone unlocks|^$/);
+  assert.match(elements.get('#rank-up-unlocks').innerHTML, /Tap Calibration/);
   assert.deepEqual(state.pendingSaveRankReveals, [3, 4, 5]);
 
   await elements.get('#rank-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, []);
   assert.deepEqual(writes[0], []);
-  assert.equal(elements.get('#progression-up-modal').classList.contains('hidden'), true);
+  assert.equal(elements.get('#save-rank-up-modal').classList.contains('hidden'), true);
 });
 
 test('multi-rank Save Rank summary lists every world milestone crossed', async () => {
@@ -68,7 +68,7 @@ test('multi-rank Save Rank summary lists every world milestone crossed', async (
   assert.equal(elements.get('#rank-up-value').textContent, 'SAVE RANK 6 → 20');
   assert.match(elements.get('#rank-up-unlocks').innerHTML, /SR 10 · Worlds \+ Candy World/);
   assert.match(elements.get('#rank-up-unlocks').innerHTML, /SR 20 · Cosmic World/);
-  await elements.get('#progression-up-continue').dispatch('click');
+  await elements.get('#rank-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, []);
 });
 
@@ -80,8 +80,8 @@ test('multi-rank summaries also work above all defined Save Rank milestones', as
 
   assert.equal(elements.get('#rank-up-value').textContent, 'SAVE RANK 23 → 27');
   assert.match(elements.get('#rank-up-description').textContent, /4 Save Ranks/);
-  assert.match(elements.get('#rank-up-unlocks').innerHTML, /No new milestone unlocks/);
-  await elements.get('#progression-up-continue').dispatch('click');
+  assert.match(elements.get('#rank-up-unlocks').innerHTML, /No new rank rewards/);
+  await elements.get('#rank-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, []);
 });
 
@@ -108,11 +108,11 @@ test('a failed Continue save keeps the same rank pending and allows retry', asyn
   });
   controller.renderSaveRank();
   await flush();
-  await elements.get('#progression-up-continue').dispatch('click');
+  await elements.get('#rank-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, [3]);
   assert.equal(elements.get('#rank-up-description').textContent, 'Could not save this progression update. Tap CONTINUE to retry.');
   fail = false;
-  await elements.get('#progression-up-continue').dispatch('click');
+  await elements.get('#rank-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, []);
 });
 

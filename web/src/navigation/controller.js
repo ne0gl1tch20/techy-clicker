@@ -1,3 +1,4 @@
+import { grantGems } from '../core/currency.js';
 // Owns screen routing and Android back-stack integration. Game state remains in the main controller.
 export function createNavigationController({
   $, Capacitor, App, history, location, window, document, requestAnimationFrame,
@@ -58,7 +59,7 @@ export function createNavigationController({
           persist();
         },
         onReward: (amount, details) => {
-          getState().gems = Math.max(0, Math.floor(Number(getState().gems) || 0)) + amount;
+          grantGems(getState(), amount);
           awardSaveRankExp(getState(), 'minigame', { amount: 3 });
           render(); persist(); animateGemsToWallet(amount);
           toast('+' + amount + ' Gems · ' + details.game);

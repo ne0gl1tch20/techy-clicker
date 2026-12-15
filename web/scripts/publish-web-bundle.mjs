@@ -14,7 +14,7 @@ if (!/^[a-f0-9]{40}$/i.test(commit)) throw new Error('COMMIT_SHA must be a full 
 if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(version)) throw new Error('UPDATE_VERSION must be semver.');
 if (!existsSync(join(dist, 'index.html'))) throw new Error('Run npm run build first.');
 mkdirSync(outDir, { recursive: true });
-const archiveName = 'techy-clicker-' + version + '.zip';
+const archiveName = 'techy-clicker-resources.zip';
 const archive = join(outDir, archiveName);
 if (existsSync(archive)) rmSync(archive);
 execFileSync('zip', ['-qr', archive, '.'], { cwd: dist });
@@ -31,7 +31,7 @@ const manifest = {
   version,
   buildNumber,
   commit,
-  url: 'https://ne0gl1tch20.github.io/techy-clicker/updates/' + archiveName,
+  url: 'https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/' + archiveName,
   sizeBytes,
   sha256: hash,
   algorithm: 'SHA-256',

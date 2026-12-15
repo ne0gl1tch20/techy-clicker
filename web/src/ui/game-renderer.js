@@ -19,8 +19,8 @@ function render() {
   const world = WORLDS.find(item => item.id === state.worldState?.activeWorldId) || WORLDS[0];
   const currency = world.currency;
   const shortCurrency = world.shortCurrency;
-  const generatorHeading = document.querySelector('.shop-screen .section-heading h2');
-  if (generatorHeading) generatorHeading.textContent = currency + ' generators';
+  const generatorHeadings = document.querySelectorAll('.shop-screen .section-heading h2');
+  if (generatorHeadings[1]) generatorHeadings[1].textContent = currency + ' generators';
   recalculateRate?.(state);
   markStage('render: live HUD');
   renderLive();

@@ -15,3 +15,10 @@ test('incremental ticking and lifecycle persistence are isolated from the main c
   assert.match(loop, /window\.addEventListener\('pagehide', persist\)/);
   assert.match(loop, /document\.addEventListener\('visibilitychange'/);
 });
+
+
+test('idle game loop reduces tick cadence and live DOM refreshes', async () => {
+  const loop = await readFile(new URL('../src/core/game-loop.js', import.meta.url), 'utf8');
+  assert.ok(loop.includes('now-lastInteraction<12000?250:1000'));
+  assert.ok(loop.includes('now-lastLiveRender>=1000'));
+});

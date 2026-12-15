@@ -28,12 +28,18 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
   async function confirmResourceAction(message, title, actionLabel) {
     if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')
       && typeof BundleUpdater.confirmResourceDeletion === 'function') {
-      const result = await BundleUpdater.confirmResourceDeletion({
-        title, message, confirmText: actionLabel, cancelText: 'CANCEL'
-      });
-      return result?.confirmed === true;
+      try {
+        const result = await BundleUpdater.confirmResourceDeletion({
+          title, message, confirmText: actionLabel, cancelText: 'CANCEL'
+        });
+        return result?.confirmed === true;
+      } catch (error) {
+        // Older installed APKs expose BundleUpdater but do not yet contain
+        // confirmResourceDeletion in their native plugin. Fall through to
+        // the WebView dialog instead of silently aborting the delete action.
+        console.warn('Native resource confirmation unavailable; using in-app dialog.', error);
+      }
     }
-    // Compatibility for APKs that predate the native confirmation method.
     return confirmInApp(message, title, actionLabel);
   }
 

@@ -16,7 +16,7 @@ test('account IDs expose compact copy actions in first launch and profile', asyn
   assert.ok(profile.includes('navigator.clipboard.writeText(profile.accountId'));
 });
 
-test('settings use vertical tabs and curated contextual help in an animated scrollable drawer', async () => {
+test('settings use compact three-column tabs and curated contextual help in an animated scrollable drawer', async () => {
   const settings = await read('../src/interactions/settings.js');
   const styles = await read('../src/styles/02-interactions.css');
   assert.match(settings, /settings-tab-nav/);
@@ -33,7 +33,7 @@ test('settings use vertical tabs and curated contextual help in an animated scro
   assert.match(styles, /\.context-help-dialog\.is-open \.context-help-sheet/);
   assert.match(styles, /\.context-help-dialog\.is-closing \.context-help-sheet/);
   assert.match(styles, /prefers-reduced-motion:reduce/);
-  assert.match(styles, /\.settings-tab-nav\{display:grid;grid-template-columns:1fr/);
+  assert.match(styles, /\.settings-tab-nav\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\);gap:6px\}/);
   assert.match(styles, /\.settings-tab-content\{[^}]*overflow-y:auto/);
 });
 

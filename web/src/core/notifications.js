@@ -1,4 +1,4 @@
-import { currencyStateValue, toCurrencyBigInt } from './bigint-currency.js';
+import { addCurrencyValue, currencyStateValue, toCurrencyBigInt } from './bigint-currency.js';
 const MAX_NOTIFICATIONS = 50;
 const MAX_HISTORY = 100;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -106,7 +106,7 @@ export function addNotification(save, input, { preferences = {}, now = Date.now(
     dedupeKey,
     priority: ['low', 'normal', 'high'].includes(input.priority) ? input.priority : 'normal',
     action: input.action && typeof input.action === 'object' ? input.action : null,
-    rewards: input.rewards && typeof input.rewards === 'object' ? { gems: Math.max(0, Math.floor(Number(input.rewards.gems) || 0)), saveRankExp: Math.max(0, Math.floor(Number(input.rewards.saveRankExp) || 0)) } : null,
+    rewards: input.rewards && typeof input.rewards === 'object' ? { gems: currencyStateValue(toCurrencyBigInt(input.rewards.gems)), saveRankExp: Math.max(0, Math.floor(Number(input.rewards.saveRankExp) || 0)) } : null,
     claimedAt: null
   };
   if (!notification.title || !notification.body) return { ok: false, reason: 'invalid' };
@@ -181,7 +181,7 @@ export function claimAllNotificationRewards(save, now = Date.now()) {
   const items = normalizeNotificationState(save?.notifications);
   const pending = items.filter(item => !item.dismissedAt && !item.claimedAt && item.rewards);
   const rewards = pending.reduce((total, item) => ({
-    gems: total.gems + item.rewards.gems,
+    gems: addCurrencyValue(total.gems, item.rewards.gems),
     saveRankExp: total.saveRankExp + item.rewards.saveRankExp
   }), { gems: 0, saveRankExp: 0 });
   for (const item of pending) { item.claimedAt = now; item.readAt ||= now; }

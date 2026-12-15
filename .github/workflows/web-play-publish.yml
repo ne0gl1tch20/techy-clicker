@@ -184,3 +184,34 @@ jobs:
       - name: Deploy Web Play
         id: deployment
         uses: actions/deploy-pages@v4
+
+  publish-android-release-assets:
+    name: Publish Android resources to the shared debug release
+    if: needs.detect-deploy-scope.outputs.deploy_web == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [detect-deploy-scope, validate-and-build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download checked Web Play build
+        uses: actions/download-artifact@v4
+        with:
+          name: web-play-site
+          path: site
+
+      - name: Verify release assets
+        run: |
+          test -s site/updates/manifest.json
+          test -s site/updates/techy-clicker-resources.zip
+          echo "Verified Android resource manifest and archive."
+
+      - name: Overwrite Android resource assets on the existing APK release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view debug-latest >/dev/null
+          gh release upload debug-latest \
+            site/updates/manifest.json \
+            site/updates/techy-clicker-resources.zip \
+            --clobber
+          echo "Updated only manifest.json and techy-clicker-resources.zip; existing APK assets were left untouched."

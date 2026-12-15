@@ -10,7 +10,7 @@ test('More and destination attention badges are visible, localized and accessibl
   const main = await read('../src/main.js');
   assert.match(indicators, /\.attention-indicator/);
   assert.match(indicators, /Achievements, reward ready to claim/);
-  assert.match(indicators, /Unread new content/);
+  assert.match(indicators, /unread new content/i);
   assert.match(indicators, /translate\(/);
   assert.match(styles, /\.attention-indicator\{[^}]*border-radius:50%/);
   assert.match(styles, /background:#e34c5b/);

@@ -501,3 +501,24 @@ test('lifetime Gem milestones progress from recorded earnings and claims add the
   assert.equal(state.gems, balanceBefore + result.rewards.gems);
   assert.equal(state.lifetimeGemsEarned, 500 + result.rewards.gems);
 });
+
+test('Tech Point earning and spending remain exact beyond Number.MAX_SAFE_INTEGER', () => {
+  const state = fresh();
+  state.points = '90071992547409931234567890';
+  state.lifetimePoints = '90071992547409931234567890';
+  assert.equal(click(state), 1);
+  assert.equal(state.points, '90071992547409931234567891');
+  assert.equal(state.lifetimePoints, '90071992547409931234567891');
+  assert.equal(buyGenerator(state, 0), true);
+  assert.equal(state.points, '90071992547409931234567866');
+});
+
+test('save migration preserves huge Tech Point balances and lifetime totals', () => {
+  const state = normalizeSaveData({
+    ...fresh(),
+    points: '90071992547409931234567890',
+    lifetimePoints: '90071992547409931234567999'
+  });
+  assert.equal(state.points, '90071992547409931234567890');
+  assert.equal(state.lifetimePoints, '90071992547409931234567999');
+});

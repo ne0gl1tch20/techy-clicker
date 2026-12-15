@@ -384,7 +384,6 @@
   "PixiJS + Capacitor hybrid": "PixiJS + Capacitor hybrid",
   "Play": "Jogar",
   "PLAY / PAUSE": "REPRODUZIR / PAUSAR",
-  "Play five arcade challenges and earn Gems": "Jogue cinco desafios de fliperama e ganhe gemas",
   "Play for 5 minutes while the game is open.": "Jogue por 5 minutos enquanto o jogo estiver aberto.",
   "Player": "Jogador",
   "PLAYER IDENTITY": "IDENTIDADE DO JOGADOR",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "Total de Gems obtidos",
   "Achievement metric: lifetime Gems earned": "Gems obtidos no total",
   "CLAIM ALL": "RESGATAR TUDO",
-  "CHECK RESOURCE UPDATES": "Verificar atualizações de recursos"
+  "CHECK RESOURCE UPDATES": "Verificar atualizações de recursos",
+  "Play arcade challenges and earn Gems": "Jogue desafios de arcade e ganhe Gemas"
 }

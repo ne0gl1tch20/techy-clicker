@@ -17,7 +17,9 @@ const PAGE_SCENES = Object.freeze({
   developer:'developer'
 });
 export function resolveAmbientScene(worldId='home', page='home') {
-  return { ...(WORLD_SCENES[worldId] || WORLD_SCENES.home), mode:PAGE_SCENES[page] || 'dashboard' };
+  const world = WORLD_SCENES[worldId] ? worldId : 'home';
+  const mode = page === 'save-rank' ? `save-rank-${world}` : (PAGE_SCENES[page] || 'dashboard');
+  return { ...WORLD_SCENES[world], mode };
 }
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function clockOf(settings) {
@@ -148,11 +150,96 @@ function buildPageLandmarks(scene) {
   }
   ring('stats',M.green,[2.15,-.55,-11.3],[.58,.58,.58],[Math.PI/2,0,0],'rotate');
   ring('stats',M.gold,[2.15,-.55,-11.27],[.38,.38,.38],[Math.PI/2,0,0]);
-  // SAVE RANK: ascending steps leading to a glowing rank crystal.
-  for(let i=0;i<6;i++)box('save-rank',i%2?M.steel:M.dark,[-3.1+i*1.05,-2.75+i*.34,-12],[1.15,.65+i*.34,1.05]);
-  crystal('save-rank',[2.2,.2,-10],.95,'pulse');
-  ring('save-rank',accent,[2.2,.2,-10],[1.35,1.35,1.35],[Math.PI/2,0,0],'rotate');
-  for(let i=0;i<4;i++)orb('save-rank',M.gold,[2.2+Math.cos(i*Math.PI/2)*1.65,.2+Math.sin(i*Math.PI/2)*1.65,-10],[.12,.12,.12],'orbit');
+  // SAVE RANK: three handcrafted environments with asymmetric, layered compositions.
+  // TECHY WORLD: a lived-in research lab. Keep the center relatively open for the UI.
+  const labWall=mat(0x203b50),labGlass=mat(0x2b7185,0x124b62,.38,.24),labFloor=mat(0x263d4d),labGlow=mat(0x59d9df,0x1a7e83,.42,.28);
+  box('save-rank-home',labWall,[0,1.65,-18],[15,5.2,.35]);
+  box('save-rank-home',labFloor,[0,-3.35,-12],[15,.22,14]);
+  box('save-rank-home',labWall,[-7.25,-.4,-12],[.3,6,12]);
+  box('save-rank-home',labWall,[7.25,-.4,-12],[.3,6,12]);
+  // Panoramic rear window and a distant city, deliberately offset to the left.
+  box('save-rank-home',M.dark,[-3.65,.75,-17.72],[5.25,3.35,.16]);
+  box('save-rank-home',labGlass,[-3.65,.75,-17.6],[4.92,3.02,.06]);
+  for(let i=0;i<8;i++){
+    const x=-5.85+i*.63,h=1.05+(i%4)*.42;
+    box('save-rank-home',M.blue,[x,-.6-h/2,-19.1],[.42,h,.35]);
+    for(let row=0;row<3;row++)box('save-rank-home',labGlow,[x,-.55-row*.42,-18.9],[.09,.08,.035]);
+  }
+  // Server rack at far left, with separate status lights and cooling vents.
+  box('save-rank-home',M.dark,[-6.0,-1.55,-10.2],[1.35,3.05,.9]);
+  for(let row=0;row<5;row++){
+    box('save-rank-home',M.steel,[-6,-.45-row*.48,-9.72],[1.12,.055,.08]);
+    orb('save-rank-home',row%2?M.green:labGlow,[-6.42,-.42-row*.48,-9.62],[.055,.055,.055], 'pulse');
+  }
+  // Workbench and angled monitor on the right, not centered beneath the overlay.
+  box('save-rank-home',M.wood,[4.8,-2.15,-9.6],[3.5,.28,1.35]);
+  for(const x of [3.35,6.25])box('save-rank-home',M.steel,[x,-2.8,-9.75],[.16,1.05,.18]);
+  box('save-rank-home',M.dark,[5.1,-.95,-10.1],[1.55,1.55,.18],[0,-.12,0]);
+  box('save-rank-home',labGlass,[5.1,-.95,-9.98],[1.34,1.32,.035]);
+  for(let i=0;i<4;i++)box('save-rank-home',labGlow,[4.68,-.55-i*.25,-9.92],[.48,.045,.025]);
+  // Ceiling conduits, hanging lamps and a small potted plant in the foreground.
+  box('save-rank-home',M.steel,[0,3.95,-13],[13,.16,.2]);
+  for(const x of [-4.8,.1,4.4]){
+    cyl('save-rank-home',M.steel,[x,3.25,-11.5],[.045,.9,.045]);
+    box('save-rank-home',labGlow,[x,2.78,-11.5],[.72,.1,.42]);
+  }
+  cyl('save-rank-home',M.wood,[-4.25,-2.85,-7.9],[.38,.48,.38]);
+  for(let i=0;i<5;i++)orb('save-rank-home',M.green,[-4.25+Math.cos(i*1.25)*.3,-2.25+Math.sin(i*1.25)*.22,-7.9],[.2,.34,.2]);
+  ring('save-rank-home',labGlow,[1.55,-.1,-13.4],[.82,.82,.82],[Math.PI/2,.2,0],'rotate');
+  crystal('save-rank-home',[1.55,-.1,-13.25],.38,'float');
+
+  // CANDY WORLD: an outdoor candy valley with a winding chocolate path and lollipop grove.
+  const candyGround=mat(0xd987b7,0x57213f,.08,.86),candyCream=mat(0xffe8d1),candyMint=mat(0x8ee5c7),candyBerry=mat(0xe85e9b),chocolate=mat(0x60364d,0x2c1420,.12,.38);
+  orb('save-rank-candy',candyGround,[-.5,-5.15,-16],[13,3.2,2.1]);
+  orb('save-rank-candy',mat(0xf2a6ce),[-6.3,-2.2,-20],[5.4,3.3,1.2]);
+  orb('save-rank-candy',mat(0xb66baf),[6.4,-2.5,-21],[6,3.5,1.3]);
+  // A curved-looking chocolate stream recedes into the valley.
+  for(let i=0;i<5;i++)orb('save-rank-candy',chocolate,[.1+i*.38,-3.42-i*.06,-10.5-i*1.65],[.62,.09,1.65],[0,0,-.12+i*.05]);
+  // Lollipop trees form two uneven groves, framing rather than crowding the center.
+  for(const [x,z,s] of [[-5.8,-12,.9],[-4.6,-16,1.15],[-6.5,-19,.72],[5.5,-13,1.05],[6.5,-18,.82],[4.6,-20,.68]]){
+    cyl('save-rank-candy',candyCream,[x,-1.85,z],[.16,2.15,.16],[0,0,(x<0?-.12:.12)]);
+    orb('save-rank-candy',x<0?candyBerry:candyMint,[x,-.55,z],[.86*s,.92*s,.55*s],'float');
+    orb('save-rank-candy',candyCream,[x+.28,-.42,z+.12],[.22*s,.22*s,.16*s]);
+  }
+  // Frosted candy-cane arches and scattered gumdrop stones.
+  for(const [x,z] of [[-2.9,-15.5],[3.1,-18.2]]){
+    ring('save-rank-candy',candyCream,[x,.15,z],[1.35,1.35,1.35],[Math.PI/2,0,0]);
+    for(let i=0;i<6;i++)box('save-rank-candy',i%2?candyBerry:candyMint,[x-1.1+i*.44,.15,-.02+z],[.2,2.25,.2],[0,0,(i-2.5)*.12]);
+  }
+  for(let i=0;i<9;i++)orb('save-rank-candy',i%2?candyMint:candyBerry,[-3.8+(i%5)*1.8,-3.05-(i%3)*.1,-8.8-Math.floor(i/5)*2.2],[.22,.17,.22]);
+  // Oversized wrapped sweet on the right foreground and a frosting-capped hill.
+  orb('save-rank-candy',candyBerry,[5.0,-2.65,-7.6],[.82,.58,.72]);
+  for(const side of [-1,1])add('save-rank-candy','cone',candyCream,[5+side*1.05,-2.65,-7.6],[.52,.65,.52],[0,0,side*.55]);
+  orb('save-rank-candy',candyCream,[-1.8,-1.15,-22],[2.2,.62,.8]);
+
+  // COSMIC WORLD: an observatory interior opening onto a huge planet and deep space.
+  const observatory=mat(0x20254f,0x10143b,.62,.3),obsMetal=mat(0x7782b8,0x252b68,.78,.26),obsGlass=mat(0x3e4b8d,0x252e83,.42,.18),nebula=mat(0x9a79db,0x3e2b80,.18,.65);
+  box('save-rank-cosmic',observatory,[0,1.55,-18],[15,5.1,.32]);
+  box('save-rank-cosmic',mat(0x24294f),[0,-3.35,-12],[15,.2,14]);
+  box('save-rank-cosmic',observatory,[-7.25,-.3,-12],[.3,6.1,12]);
+  box('save-rank-cosmic',observatory,[7.25,-.3,-12],[.3,6.1,12]);
+  // Broad observation window with an off-center planet and layered orbital rings.
+  box('save-rank-cosmic',M.dark,[2.25,.8,-17.7],[7.6,4.15,.2]);
+  box('save-rank-cosmic',obsGlass,[2.25,.8,-17.55],[7.25,3.82,.045]);
+  orb('save-rank-cosmic',mat(0x7f8de1,0x343e9c,.22,.5),[3.7,1.05,-19.1],[1.85,1.85,.65]);
+  ring('save-rank-cosmic',M.paper,[3.7,1.05,-18.8],[2.5,2.5,1],[.55,.28,.12],'rotate');
+  orb('save-rank-cosmic',nebula,[-1.25,1.45,-19.3],[1.5,.75,.18]);
+  // Telescope on the left and a bank of instruments on the right.
+  cyl('save-rank-cosmic',obsMetal,[-5.15,-1.15,-9.5],[.3,2.1,.3],[0,0,-.48]);
+  cyl('save-rank-cosmic',M.dark,[-5.15,-.22,-9.5],[.48,.25,.48],[0,0,-.48]);
+  for(let i=0;i<3;i++)cyl('save-rank-cosmic',obsMetal,[-5.15+(i-1)*.7,-2.45,-9.5],[.06,1.25,.06],[0,0,(i-1)*.5]);
+  box('save-rank-cosmic',observatory,[5.25,-1.95,-9.6],[3.2,.32,1.2]);
+  box('save-rank-cosmic',M.dark,[5.25,-.95,-10.0],[2.7,1.55,.18]);
+  box('save-rank-cosmic',obsGlass,[5.25,-.95,-9.88],[2.48,1.32,.035]);
+  for(let i=0;i<5;i++){
+    box('save-rank-cosmic',i%2?M.purple:M.blue,[4.35+i*.43,-.58,-9.8],[.28,.045,.025]);
+    orb('save-rank-cosmic',i%2?M.gold:accent,[4.35+i*.43,-1.35,-9.78],[.07,.07,.07],'pulse');
+  }
+  // Foreground rail, illuminated floor inlays and a floating holographic rank seal.
+  box('save-rank-cosmic',obsMetal,[-.2,-2.95,-7.9],[5.8,.16,.22]);
+  for(let i=0;i<7;i++)box('save-rank-cosmic',nebula,[-2.5+i*.78,-3.22,-9.2],[.42,.035,.06]);
+  ring('save-rank-cosmic',accent,[-1.55,.15,-13.5],[.9,.9,.9],[Math.PI/2,.4,0],'rotate');
+  crystal('save-rank-cosmic',[-1.55,.15,-13.3],.42,'pulse');
 
   // WISHES: a wishing altar, capsules and a star suspended above it.
   cyl('wishes',M.dark,[0,-2.8,-11],[2.8,.42,2.2]);
@@ -376,7 +463,7 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     const settings=getSettings()||{},hour=clockOf(settings),day=daylightAt(hour),season=getSeasonalEvent?.()?.id||'none';
     const color=new THREE.Color(PALETTES[season]||PALETTES.none);
     const scene=resolveAmbientScene(preview?.worldId||getWorldId(),preview?.page||getPage());
-    loadModelsForPage?.(scene.mode);
+    if(!scene.mode.startsWith('save-rank-'))loadModelsForPage?.(scene.mode);
     const sky=world.scene.children[0].material;
     sky.uniforms.uDay.value=day;sky.uniforms.uSeason.value.copy(color);
     sky.uniforms.uWorldTop.value.setHex(scene.top);sky.uniforms.uWorldBottom.value.setHex(scene.bottom);

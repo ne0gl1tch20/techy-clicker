@@ -1,7 +1,6 @@
 import { saveRankThreshold, saveSlotLevelThreshold, normalizeSaveSlotProgression, SLOT_PROGRESSION_PERKS } from '../core/progression.js';
 import {
   enqueueSaveRankReveals,
-  consumeNextSaveRankReveal,
   normalizePendingSaveRankReveals
 } from '../core/save-rank-reveals.js';
 

@@ -99,9 +99,9 @@ test('legacy shared balances migrate to Techy World and unlocked alternate world
     upgradeLevel: 4,
     generatorCounts: [3, 2, 1, 0, 0, 0],
     saveRank: { rank: 20, exp: 0 },
-    worldState: { unlocked: ['home'], activeWorldId: 'home' }
+    worldState: { unlocked: ['home', 'candy'], activeWorldId: 'candy', prestigeCounts: { home: 10, candy: 0, cosmic: 0 } }
   });
-  assert.equal(state.worldState.activeWorldId, 'home');
+  assert.equal(state.worldState.activeWorldId, 'candy');
   assert.equal(state.points, 0);
   assert.equal(state.perClick, 1);
   assert.deepEqual(state.generatorCounts, [0, 0, 0, 0, 0, 0]);

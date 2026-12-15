@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+const indexHtml = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
 const developerTools = await readFile(new URL('../src/core/developer-tools.js', import.meta.url), 'utf8');
 const developerConsole = await readFile(new URL('../src/core/developer-console.js', import.meta.url), 'utf8');
 const uiLab = await readFile(new URL('../src/core/ui-test-lab.js', import.meta.url), 'utf8');
@@ -46,4 +47,12 @@ test('developer Files opens the custom in-app explorer and HTML editor', () => {
 test('minigame list does not render a redundant stage button when only stage one is unlocked', () => {
   assert.match(minigames, /unlocked>1\?/);
   assert.match(minigames, /mini-stage-list/);
+});
+
+test('developer world unlock command is available without typing suggestions', () => {
+  assert.match(developerTools, /name === 'unlockworld'/);
+  assert.match(developerTools, /unlockworld <home\|candy\|cosmic>/);
+  assert.match(developerTools, /state\.worldState\.unlocked = \[\.\.\.new Set/);
+  assert.match(indexHtml, /Enter a developer command and run it manually/);
+  assert.doesNotMatch(indexHtml, /dev-command-suggestions|list="dev-command-suggestions"/);
 });

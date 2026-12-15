@@ -59,10 +59,11 @@ export function createNavigationController({
           persist();
         },
         onReward: (amount, details) => {
-          grantGems(getState(), amount);
+          const gemGrant = grantGems(getState(), amount);
+          if (!gemGrant.ok || gemGrant.amount !== amount) { toast('Gem wallet is full. This run could not deliver its Gem reward.'); return; }
           awardSaveRankExp(getState(), 'minigame', { amount: 3 });
-          render(); persist(); animateGemsToWallet(amount);
-          toast('+' + amount + ' Gems · ' + details.game);
+          render(); persist(); animateGemsToWallet(gemGrant.amount);
+          toast('+' + gemGrant.amount + ' Gems · ' + details.game);
         }
       });
       setMinigameDevLaunch(null);

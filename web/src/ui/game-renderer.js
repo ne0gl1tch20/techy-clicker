@@ -16,8 +16,8 @@ function render() {
   renderGenerators($('#home-generators'),3);
   renderGenerators($('#shop-generators'));
   renderGemShop();
-  $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(state.points<state.upgradeCost?'disabled':'')+'><b>'+format(state.upgradeCost)+'</b><small>UPGRADE</small></button>';
-  $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Requirement '+format(state.points)+' / '+format(state.prestigeCost)+' TP · Gain +'+format(getPrestigeSaveRankExp(state))+' Save Rank EXP and +1 Core.</p></div><button class="buy-button" id="prestige" '+(state.points<state.prestigeCost?'disabled':'')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
+  $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(compareCurrency(state.points,state.upgradeCost)<0?'disabled':'')+'><b>'+format(state.upgradeCost)+'</b><small>UPGRADE</small></button>';
+  $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Requirement '+format(state.points)+' / '+format(state.prestigeCost)+' TP · Gain +'+format(getPrestigeSaveRankExp(state))+' Save Rank EXP and +1 Core.</p></div><button class="buy-button" id="prestige" '+(compareCurrency(state.points,state.prestigeCost)<0?'disabled':'')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
   renderCoreUpgrades();
   renderTeam();
   renderSaveRank();
@@ -39,10 +39,10 @@ function renderLive() {
   animateChangedText($('#lifetime'), format(state.lifetimePoints));
   animateChangedText($('#taps'), format(state.totalClicks));
   renderSaveRank();
-  document.querySelectorAll('[data-buy]').forEach(button => { const i=Number(button.dataset.buy); button.disabled=state.points<generatorCost(i,state.generatorCounts[i]||0,state); });
+  document.querySelectorAll('[data-buy]').forEach(button => { const i=Number(button.dataset.buy); button.disabled=compareCurrency(state.points,generatorCost(i,state.generatorCounts[i]||0,state))<0; });
   document.querySelectorAll('[data-gem-buy]').forEach(button=>{const item=gemShopItems.find(x=>x.id===button.dataset.gemBuy);const level=Number(state.gemUpgrades?.[item?.effect])||0;button.disabled=!item||level>=item.maxLevel||compareCurrency(state.gems,gemShopCost(item,level))<0;});
-  const tap=$('#buy-tap'); if(tap) tap.disabled=state.points<state.upgradeCost;
-  const prestigeButton=$('#prestige'); if(prestigeButton) prestigeButton.disabled=state.points<state.prestigeCost;
+  const tap=$('#buy-tap'); if(tap) tap.disabled=compareCurrency(state.points,state.upgradeCost)<0;
+  const prestigeButton=$('#prestige'); if(prestigeButton) prestigeButton.disabled=compareCurrency(state.points,state.prestigeCost)<0;
   document.querySelectorAll('[data-core]').forEach(button => {
     const item=coreUpgrades.find(x=>x.id===button.dataset.core);
     const key=item.effect==='tap'?'permanentClickLevel':item.effect==='income'?'permanentIncomeLevel':'permanentDiscountLevel';

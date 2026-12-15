@@ -26,11 +26,11 @@ function harness(state, persist = async () => {}) {
   const elements = new Map();
   const $ = selector => elements.get(selector) || null;
   const document = { body: { insertAdjacentHTML: () => {
-    for (const selector of ['#save-rank-up-modal','#rank-up-continue','#rank-up-value','#rank-up-description','#rank-up-unlocks','#rank-up-queue','#slot-level-up-modal','#slot-level-up-continue','#slot-level-up-value','#slot-level-up-description','#slot-level-up-perks','#slot-level-up-queue','#slot-level-up-kicker','#slot-level-up-title','#slot-level-up-close-label']) {
+    for (const selector of ['#progression-up-modal','#progression-up-continue','#rank-up-value','#rank-up-description','#rank-up-unlocks','#rank-up-queue','#progression-up-modal','#progression-up-continue','#progression-rank-section','#progression-slot-section','#slot-level-up-value','#slot-level-up-description','#slot-level-up-perks','#slot-level-up-queue','#slot-level-up-kicker','#slot-level-up-title','#slot-level-up-close-label']) {
       if (!elements.has(selector)) elements.set(selector, makeElement());
     }
-    elements.get('#save-rank-up-modal').classList.add('hidden');
-    elements.get('#slot-level-up-modal').classList.add('hidden');
+    elements.get('#progression-up-modal').classList.add('hidden');
+    elements.get('#progression-up-modal').classList.add('hidden');
   } } };
   for (const selector of ['#save-rank-level','#save-rank-progress-fill','#save-rank-exp','#save-rank-next','#save-rank-lifetime','#open-worlds','#save-rank-unlocks','#slot-level','#slot-level-progress-fill','#slot-level-exp','#slot-level-next','#slot-level-lifetime','#slot-level-perks']) {
     elements.set(selector, makeElement());
@@ -55,10 +55,10 @@ test('live Save Rank controller summarizes every queued rank and consumes the ra
   assert.match(elements.get('#rank-up-unlocks').innerHTML, /No new milestone unlocks/);
   assert.deepEqual(state.pendingSaveRankReveals, [3, 4, 5]);
 
-  await elements.get('#rank-up-continue').dispatch('click');
+  await elements.get('#progression-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, []);
   assert.deepEqual(writes[0], []);
-  assert.equal(elements.get('#save-rank-up-modal').classList.contains('hidden'), true);
+  assert.equal(elements.get('#progression-up-modal').classList.contains('hidden'), true);
 });
 
 test('multi-rank Save Rank summary lists every world milestone crossed', async () => {
@@ -69,7 +69,7 @@ test('multi-rank Save Rank summary lists every world milestone crossed', async (
   assert.equal(elements.get('#rank-up-value').textContent, 'SAVE RANK 6 → 20');
   assert.match(elements.get('#rank-up-unlocks').innerHTML, /SR 10 · Worlds \+ Candy World/);
   assert.match(elements.get('#rank-up-unlocks').innerHTML, /SR 20 · Cosmic World/);
-  await elements.get('#rank-up-continue').dispatch('click');
+  await elements.get('#progression-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, []);
 });
 
@@ -82,7 +82,7 @@ test('multi-rank summaries also work above all defined Save Rank milestones', as
   assert.equal(elements.get('#rank-up-value').textContent, 'SAVE RANK 23 → 27');
   assert.match(elements.get('#rank-up-description').textContent, /4 Save Ranks/);
   assert.match(elements.get('#rank-up-unlocks').innerHTML, /No new milestone unlocks/);
-  await elements.get('#rank-up-continue').dispatch('click');
+  await elements.get('#progression-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, []);
 });
 
@@ -109,11 +109,11 @@ test('a failed Continue save keeps the same rank pending and allows retry', asyn
   });
   controller.renderSaveRank();
   await flush();
-  await elements.get('#rank-up-continue').dispatch('click');
+  await elements.get('#progression-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, [3]);
   assert.equal(elements.get('#rank-up-description').textContent, 'Could not save this progression update. Please tap CONTINUE to retry.');
   fail = false;
-  await elements.get('#rank-up-continue').dispatch('click');
+  await elements.get('#progression-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, []);
 });
 
@@ -132,10 +132,10 @@ test('Save Slot reveal summarizes every level gained in one popup', async () => 
   assert.doesNotMatch(elements.get('#slot-level-up-perks').innerHTML, /Level 2 ·/);
   assert.deepEqual(state.slotProgression.pendingReveals, pending);
 
-  await elements.get('#slot-level-up-continue').dispatch('click');
+  await elements.get('#progression-up-continue').dispatch('click');
   assert.deepEqual(state.slotProgression.pendingReveals, []);
   assert.deepEqual(writes[1], []);
-  assert.equal(elements.get('#slot-level-up-modal').classList.contains('hidden'), true);
+  assert.equal(elements.get('#progression-up-modal').classList.contains('hidden'), true);
 });
 
 test('failed Save Slot reveal dismissal keeps the same level queued for retry', async () => {
@@ -147,10 +147,10 @@ test('failed Save Slot reveal dismissal keeps the same level queued for retry', 
   controller.renderSaveRank();
   await flush();
   fail = true;
-  await elements.get('#slot-level-up-continue').dispatch('click');
+  await elements.get('#progression-up-continue').dispatch('click');
   assert.deepEqual(state.slotProgression.pendingReveals, [2]);
-  assert.equal(elements.get('#slot-level-up-description').textContent, 'Could not save this progression update. Tap to close to retry.');
+  assert.equal(elements.get('#slot-level-up-description').textContent, 'Could not save this progression update. Tap CONTINUE to retry.');
   fail = false;
-  await elements.get('#slot-level-up-continue').dispatch('click');
+  await elements.get('#progression-up-continue').dispatch('click');
   assert.deepEqual(state.slotProgression.pendingReveals, []);
 });

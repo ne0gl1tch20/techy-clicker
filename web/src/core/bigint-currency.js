@@ -2,6 +2,51 @@
 // separate so legacy Number-based saves can be migrated without a mixed-type state.
 export const CURRENCY_SCALE = 1_000_000n;
 
+export const RATE_SCALE = 1_000_000_000n;
+export const RATE_TIME_SCALE = 1_000_000n;
+export const RATE_DENOMINATOR = RATE_SCALE * RATE_TIME_SCALE;
+
+// Convert a finite non-negative decimal into fixed-point units without routing
+// large integer portions through floating-point arithmetic.
+export function toScaledBigInt(value, scale = RATE_SCALE) {
+  if (typeof value === 'bigint') return value * scale;
+  if (typeof value !== 'number' && typeof value !== 'string') return 0n;
+  if (typeof value === 'number' && (!Number.isFinite(value) || value < 0)) return 0n;
+  const source = String(value).trim();
+  const match = source.match(/^(\d+)(?:\.(\d*))?(?:e([+-]?\d+))?$/i);
+  if (!match) return 0n;
+  const fraction = match[2] || '';
+  const exponent = Number(match[3] || 0);
+  if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > 10000) return 0n;
+  let numerator = BigInt(match[1] + fraction) * scale;
+  const decimalPlaces = fraction.length - exponent;
+  if (decimalPlaces <= 0) return numerator * (10n ** BigInt(-decimalPlaces));
+  const denominator = 10n ** BigInt(decimalPlaces);
+  return (numerator + denominator / 2n) / denominator;
+}
+
+export function multiplyScaled(valueScaled, factorScaled, scale = RATE_SCALE) {
+  return (valueScaled * factorScaled + scale / 2n) / scale;
+}
+
+export function scaledRateToNumber(value) {
+  const scaled = typeof value === 'bigint' ? value : toCurrencyBigInt(value);
+  const integer = scaled / RATE_SCALE;
+  if (integer > BigInt(Number.MAX_VALUE)) return Infinity;
+  return Number(scaled) / Number(RATE_SCALE);
+}
+
+export function formatScaledRate(value, { compact = true, locale = 'en' } = {}) {
+  const scaled = typeof value === 'bigint' ? value : toCurrencyBigInt(value);
+  const whole = scaled / RATE_SCALE;
+  const fraction = scaled % RATE_SCALE;
+  const base = formatCurrency(whole, { compact, locale });
+  if (whole >= 1000n || fraction === 0n) return base;
+  const decimals = (fraction * 100n / RATE_SCALE).toString().padStart(2, '0').replace(/0+$/, '');
+  return decimals ? base + (locale === 'en' ? '.' : '.') + decimals : base;
+}
+
+
 export function toCurrencyBigInt(value, fallback = 0n) {
   if (typeof value === 'bigint') return value >= 0n ? value : fallback;
   if (typeof value === 'number') {

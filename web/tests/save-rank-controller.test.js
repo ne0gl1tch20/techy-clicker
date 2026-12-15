@@ -95,19 +95,24 @@ test('a failed Continue save keeps the same rank pending and allows retry', asyn
 });
 
 
-test('Save Slot reveal is persisted before display and consumed only by Tap to close', async () => {
-  const state = { saveRank: { rank: 1, exp: 0, lifetimeExp: 0 }, pendingSaveRankReveals: [], slotProgression: { level: 2, exp: 0, lifetimeExp: 100, pendingReveals: [2, 3] } };
+test('Save Slot reveal summarizes every level gained in one popup', async () => {
+  const pending = Array.from({ length: 10 }, (_, index) => index + 6);
+  const state = { saveRank: { rank: 1, exp: 0, lifetimeExp: 0 }, pendingSaveRankReveals: [], slotProgression: { level: 15, exp: 0, lifetimeExp: 1500, pendingReveals: pending } };
   const writes = [];
   const { controller, elements } = harness(state, async () => writes.push([...state.slotProgression.pendingReveals]));
   controller.renderSaveRank();
   await flush();
-  assert.deepEqual(writes[0], [2, 3]);
-  assert.equal(elements.get('#slot-level-up-value').textContent, 'SAVE SLOT LEVEL 2');
-  assert.deepEqual(state.slotProgression.pendingReveals, [2, 3]);
+  assert.deepEqual(writes[0], pending);
+  assert.equal(elements.get('#slot-level-up-value').textContent, 'Level 5 → Level 15');
+  assert.match(elements.get('#slot-level-up-perks').innerHTML, /Level 8 · Precision Click/);
+  assert.match(elements.get('#slot-level-up-perks').innerHTML, /Level 10 · Parallel Processing/);
+  assert.doesNotMatch(elements.get('#slot-level-up-perks').innerHTML, /Level 2 ·/);
+  assert.deepEqual(state.slotProgression.pendingReveals, pending);
+
   await elements.get('#slot-level-up-continue').dispatch('click');
-  assert.deepEqual(state.slotProgression.pendingReveals, [3]);
-  assert.deepEqual(writes[1], [3]);
-  assert.equal(elements.get('#slot-level-up-value').textContent, 'SAVE SLOT LEVEL 3');
+  assert.deepEqual(state.slotProgression.pendingReveals, []);
+  assert.deepEqual(writes[1], []);
+  assert.equal(elements.get('#slot-level-up-modal').classList.contains('hidden'), true);
 });
 
 test('failed Save Slot reveal dismissal keeps the same level queued for retry', async () => {

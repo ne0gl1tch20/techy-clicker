@@ -37,7 +37,12 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
     let manifestTimeout;
     let manifest;
     try {
-      const request = BundleUpdater.getManifest();
+      const request = typeof BundleUpdater.getManifest === 'function'
+        ? BundleUpdater.getManifest()
+        : fetch('https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json', { cache: 'no-store', headers: { Accept: 'application/json' } }).then(response => {
+          if (!response.ok) throw new Error('Update manifest returned HTTP ' + response.status);
+          return response.json();
+        });
       const timeout = new Promise((_, reject) => {
         manifestTimeout = setTimeout(() => {
           reject(new Error('GitHub Releases manifest request timed out after 32 seconds. The installed game remains available.'));
@@ -54,8 +59,11 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       throw new Error('Update manifest is missing version, URL or SHA-256 checksum.');
     }
     const bundleUrl = new URL(manifest.url);
-    if (bundleUrl.protocol !== 'https:' || bundleUrl.hostname !== 'github.com' ||
-        bundleUrl.pathname !== '/ne0gl1tch20/techy-clicker/releases/download/debug-latest/techy-clicker-resources.zip') {
+    const isReleaseAsset = bundleUrl.protocol === 'https:' && bundleUrl.hostname === 'github.com' &&
+      bundleUrl.pathname === '/ne0gl1tch20/techy-clicker/releases/download/debug-latest/techy-clicker-resources.zip';
+    const isLegacyPagesAsset = bundleUrl.protocol === 'https:' && bundleUrl.hostname === 'ne0gl1tch20.github.io' &&
+      bundleUrl.pathname === '/techy-clicker/updates/techy-clicker-resources.zip';
+    if (!isReleaseAsset && !isLegacyPagesAsset) {
       throw new Error('Update archive is outside the trusted GitHub Releases asset location.');
     }
     progress('Comparing installed version with published version…');

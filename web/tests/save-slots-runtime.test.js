@@ -197,7 +197,7 @@ test('exportSaveSlot emits a normalized version-two envelope', async () => {
   assert.equal(envelope.format, 'techy-clicker-save');
   assert.equal(envelope.schemaVersion, 2);
   assert.equal(envelope.save.points, 1234);
-  assert.equal(envelope.save.version, 12);
+  assert.equal(envelope.save.version, 13);
 });
 
 test('importSaveSlot atomically backs up the old save and preserves slot identity', async () => {
@@ -871,7 +871,7 @@ test('normalizing an existing outdated slot advances its revision', async () => 
   await database.put('slots', { ...baseSave({ points: 77, saveRevision: 5 }), version: 8 }, 'slot-1');
   await saveState.loadSave();
   const migrated = await getSlot();
-  assert.equal(migrated.version, 12);
+  assert.equal(migrated.version, 13);
   assert.equal(migrated.saveRevision, 6);
 });
 

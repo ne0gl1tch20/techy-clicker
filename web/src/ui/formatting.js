@@ -1,4 +1,4 @@
-import { formatCurrency, formatScaledRate } from '../core/bigint-currency.js';
+import { formatCurrency, formatScaledRate, toScaledBigInt } from '../core/bigint-currency.js';
 
 const NUMBER_SUFFIXES = [
   [1e63, 'Vgn'], [1e60, 'Nod'], [1e57, 'Ocd'], [1e54, 'Spd'],

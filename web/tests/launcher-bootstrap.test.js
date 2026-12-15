@@ -728,17 +728,9 @@ test('resource storage scan has a timeout and refreshes when Data & System opens
   assert.match(settingsInteractions, /setupSettingsCategories\(document, t, refreshResourceStorage\)/);
   assert.match(settingsInteractions, /definition\.id === 'system'\) onSystemOpen\?\.\(\)/);
 });
-test('resource cleanup uses native confirmation with an in-app fallback for older APKs', () => {
-  assert.match(resourceCleanup, /function confirmInApp\(/);
-  assert.match(resourceCleanup, /dialog\.showModal\(\)/);
-  assert.match(resourceCleanup, /await confirmResourceAction\(/);
-  assert.match(resourceCleanup, /BundleUpdater\.confirmResourceDeletion\(/);
-});
-
-test('Data & System resource deletion prefers the native Android confirmation', async () => {
-  const native = await readFile(new URL('../native/android/BundleUpdaterPlugin.java', import.meta.url), 'utf8');
-  assert.match(native, /public void confirmResourceDeletion\(PluginCall call\)/);
-  assert.match(native, /new AlertDialog\.Builder\(current\)/);
-  assert.match(resourceCleanup, /await confirmResourceAction\(/);
-  assert.match(resourceCleanup, /BundleUpdater\.confirmResourceDeletion\(/);
+test('resource deletion uses the same browser confirmation popup as save resets', () => {
+  assert.match(resourceCleanup, /function confirmResourceAction\(message, title\)/);
+  assert.match(resourceCleanup, /window\.confirm\(title \+ '\\n\\n' \+ message\)/);
+  assert.match(resourceCleanup, /confirmResourceAction\(/);
+  assert.doesNotMatch(resourceCleanup, /confirmInApp|BundleUpdater\.confirmResourceDeletion/);
 });

@@ -474,7 +474,7 @@ test('settings can inspect and remove only outdated OTA bundles while protecting
   assert.match(settings, /id="delete-game-resources"/);
   assert.match(settings, /id="reset-downloaded-resources"/);
   assert.match(settings, /Remove every downloaded game bundle and return to the built-in bootstrap/i);
-  assert.match(settings, /id="reset-downloaded-resources">DELETE ALL<\/button>/);
+  assert.match(settings, /id="reset-downloaded-resources">[\s\S]*?DELETE ALL<\/button>/);
   assert.match(settings, /current game version and its rollback safety copy are protected/i);
   assert.match(resourceCleanup, /BundleUpdater\.getResourceStorage\(\)/);
   assert.match(resourceCleanup, /BundleUpdater\.deletePastResources\(\)/);
@@ -697,7 +697,7 @@ test('developer menu is grouped under Settings and remains debug-build-only', as
   assert.match(settings, /id="open-developer"/);
   assert.match(sync, /\$\('#developer-settings-category'\)\?\.classList\.toggle\('hidden', !debug\)/);
 });test('Settings keeps General visible and opens Notifications and Data & System as More-style pages', () => {
-  assert.match(settingsInteractions, /setupSettingsCategories\(document, t\)/);
+  assert.match(settingsInteractions, /setupSettingsCategories\(document, t, refreshResourceStorage\)/);
   assert.match(settingsInteractions, /settings-category-menu/);
   assert.match(settingsInteractions, /settings-category-action/);
   assert.match(settingsInteractions, /BACK TO SETTINGS/);

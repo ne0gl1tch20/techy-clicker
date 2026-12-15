@@ -1,4 +1,5 @@
 import { canGrantGems, grantGems } from './currency.js';
+import { addCurrencyValue, compareCurrency, currencyStateValue, subtractCurrencyValue, toCurrencyBigInt } from './bigint-currency.js';
 // Developer console commands and local save JSON editor.
 export function createDeveloperTools({
   $, document, getState, setState, getSettings, format, awardSaveRankExp,
@@ -117,8 +118,8 @@ function runDevCommand(raw) {
   if (name === 'take' && args[0]?.toLowerCase()==='gems') {
     const amount=Number(args[1]);
     if(args.length!==2||!Number.isFinite(amount)||amount<=0||amount>1e12){report('Usage: take gems <positive amount>');return;}
-    const value=Math.floor(amount); if((Number(state.gems)||0)<value){report('Not enough Gems. Balance: '+format(state.gems||0)+'.');return;}
-    state.gems-=value; render(); persist(); report('Removed '+format(value)+' Gems. Balance: '+format(state.gems)+'.'); toast('-'+format(value)+' Gems'); return;
+    const value=Math.floor(amount); if(compareCurrency(state.gems,value)<0){report('Not enough Gems. Balance: '+format(state.gems||0)+'.');return;}
+    state.gems=subtractCurrencyValue(state.gems,value); render(); persist(); report('Removed '+format(value)+' Gems. Balance: '+format(state.gems)+'.'); toast('-'+format(value)+' Gems'); return;
   }
   if (name === 'money' || name === 'give' || name === 'points') {
     const amount = name==='give' ? Number(args[0]) : (args.length ? Number(args[0]) : 1000);
@@ -127,8 +128,8 @@ function runDevCommand(raw) {
       return;
     }
     const value = Math.floor(amount);
-    state.points += value;
-    state.lifetimePoints += value;
+    state.points = addCurrencyValue(state.points,value);
+    state.lifetimePoints = addCurrencyValue(state.lifetimePoints,value);
     render(); persist();
     report('Added ' + format(value) + ' Tech Points. Balance: ' + format(state.points) + '.');
     toast('+' + format(value) + ' Tech Points');
@@ -167,7 +168,9 @@ async function applySaveEditor() {
     const bad=new Set(['__proto__','prototype','constructor']);
     const scan=v=>{if(!v||typeof v!=='object')return;for(const k of Object.keys(v)){if(bad.has(k))throw new Error('Unsafe property: '+k);scan(v[k]);}};
     scan(parsed);
-    const numeric=['points','gems','perClick','perSecond','passiveProgress','upgradeCost','upgradeLevel','prestige','prestigeCost','prestigeMultiplier','cores','permanentClickLevel','permanentIncomeLevel','permanentDiscountLevel','lifetimePoints','totalClicks','lastDailyClaim','dailyStreak'];
+    const currencyKeys=['points','gems','lifetimePoints','lifetimeGemsEarned'];
+    for(const key of currencyKeys)if(parsed[key]!==undefined&&!((typeof parsed[key]==='string'&&/^\\d+$/.test(parsed[key]))||(typeof parsed[key]==='number'&&Number.isFinite(parsed[key])&&Number.isInteger(parsed[key])&&parsed[key]>=0)))throw new Error(key+' must be a non-negative whole-number balance or decimal string.');
+    const numeric=['perClick','perSecond','passiveProgress','upgradeCost','upgradeLevel','prestige','prestigeCost','prestigeMultiplier','cores','permanentClickLevel','permanentIncomeLevel','permanentDiscountLevel' ,'totalClicks','lastDailyClaim','dailyStreak'];
     for(const key of numeric)if(parsed[key]!==undefined&&(!Number.isFinite(Number(parsed[key]))||Number(parsed[key])<0))throw new Error(key+' must be a non-negative number.');
     if(parsed.generatorCounts!==undefined&&(!Array.isArray(parsed.generatorCounts)||parsed.generatorCounts.length>GENERATORS.length||parsed.generatorCounts.some(v=>!Number.isFinite(Number(v))||Number(v)<0)))throw new Error('Invalid generatorCounts array.');
     if(parsed.achievements!==undefined&&(!Array.isArray(parsed.achievements)||parsed.achievements.some(v=>typeof v!=='string')))throw new Error('Invalid achievements array.');
@@ -175,7 +178,7 @@ async function applySaveEditor() {
     const next={...state,...parsed,version:4};
     next.generatorCounts=Array.from({length:GENERATORS.length},(_,i)=>Math.floor(Number(next.generatorCounts?.[i])||0));
     for(const key of numeric)next[key]=Math.max(0,Number(next[key])||0);
-    next.gems=Math.floor(next.gems||0);
+    for(const key of currencyKeys)if(next[key]!==undefined)next[key]=currencyStateValue(toCurrencyBigInt(next[key]));
     next.gemUpgrades={tap:0,income:0,discount:0,...(next.gemUpgrades||{})};
     for(const key of ['tap','income','discount'])next.gemUpgrades[key]=Math.max(0,Math.min(5,Math.floor(Number(next.gemUpgrades[key])||0)));
     next.achievements=Array.isArray(next.achievements)?next.achievements:[];

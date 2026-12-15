@@ -890,6 +890,6 @@
   "APP MANAGEMENT": "GERENCIAMENTO DO APP",
   "AUDIO": "ÁUDIO",
   "DEVELOPER": "DESENVOLVEDOR",
-  "Disable 3D backgrounds": "Desativar fundos 3D fora de Wishes",
+  "Disable 3D backgrounds": "Desativar fundos 3D",
   "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Desative as cenas Three.js em outras telas para reduzir o uso de recursos e ajudar a evitar o superaquecimento. O ambiente de revelação de Wishes continuará ativado."
 }

@@ -384,7 +384,6 @@
   "PixiJS + Capacitor hybrid": "PixiJS + Capacitor হাইব্রিড অ্যাপ",
   "Play": "খেলুন",
   "PLAY / PAUSE": "খেলুন / বিরতি",
-  "Play five arcade challenges and earn Gems": "পাঁচটি আর্কেড চ্যালেঞ্জ খেলুন এবং রত্ন অর্জন করুন",
   "Play for 5 minutes while the game is open.": "গেম খোলা রেখে ৫ মিনিট খেলুন।",
   "Player": "খেলোয়াড়",
   "PLAYER IDENTITY": "খেলোয়াড়ের পরিচয়",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "মোট অর্জিত জেমস",
   "Achievement metric: lifetime Gems earned": "মোট অর্জিত জেমস",
   "CLAIM ALL": "সব সংগ্রহ করুন",
-  "CHECK RESOURCE UPDATES": "রিসোর্স আপডেট পরীক্ষা করুন"
+  "CHECK RESOURCE UPDATES": "রিসোর্স আপডেট পরীক্ষা করুন",
+  "Play arcade challenges and earn Gems": "আর্কেড চ্যালেঞ্জ খেলুন এবং জেমস অর্জন করুন"
 }

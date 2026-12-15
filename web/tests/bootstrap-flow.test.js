@@ -91,5 +91,5 @@ test('verified bundles activate directly without a separate game-engine preparat
   assert.match(resourceUpdater, /ACTIVATING RESOURCES/);
   assert.doesNotMatch(mainHtml, /tc-engine-prepare|tc-engine-token|tc-engine-preparation/);
   assert.doesNotMatch(mainRuntime, /tc-engine-prepare|tc-engine-token|tc-engine-preparation|prepareAmbientWorldShaders/);
-  assert.match(mainRuntime, /boot\(\)\.catch\(showStartupFailure\)/);
+  assert.match(mainRuntime, /boot\(\)\.catch\(error\s*=>/);\n  assert.match(mainRuntime, /startupDiagnostics\.capture\('boot\.catch', error\)/);\n  assert.match(mainRuntime, /showStartupFailure\(error\)/);
 });

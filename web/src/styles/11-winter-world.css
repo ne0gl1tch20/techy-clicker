@@ -151,7 +151,7 @@ html,body{background:var(--bg)}
 .quiet-hours-times input:disabled{opacity:.4}
 .ambient-world-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none;transition:opacity .4s ease}
 /* Theme-tinted middle plane: Three.js < overlay < 2D app. */
-.ambient-world-vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:var(--bg);opacity:.45;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.ambient-world-vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:var(--bg);opacity:.65;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
 .ambient-world-disabled .ambient-world-canvas{opacity:0}
 .ambient-world-settings input[type=time],.ambient-world-settings select{width:auto;max-width:150px;min-height:38px;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--text);font:12px 'JetBrains Mono',monospace}
 .ambient-world-settings input:disabled{opacity:.4}

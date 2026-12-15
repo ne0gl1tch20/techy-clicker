@@ -22,7 +22,8 @@ export function grantGems(state, amount) {
   if (!state || typeof state !== 'object' || Array.isArray(state)) {
     return { ok: false, reason: 'invalid-state', amount: 0 };
   }
-  const requested = toCurrencyBigInt(amount, -1n);
+  const normalizedAmount = typeof amount === 'number' && Number.isFinite(amount) && amount >= 0 ? Math.floor(amount) : amount;
+  const requested = toCurrencyBigInt(normalizedAmount, -1n);
   if (requested <= 0n) return { ok: false, reason: 'invalid-amount', amount: 0 };
   const balance = toCurrencyBigInt(state.gems);
   const lifetime = toCurrencyBigInt(state.lifetimeGemsEarned);

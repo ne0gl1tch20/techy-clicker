@@ -384,7 +384,6 @@
   "PixiJS + Capacitor hybrid": "PixiJS + Capacitor 混合架构",
   "Play": "开始游戏",
   "PLAY / PAUSE": "播放 / 暂停",
-  "Play five arcade challenges and earn Gems": "完成五个街机挑战并获得宝石",
   "Play for 5 minutes while the game is open.": "在游戏开启时游玩 5 分钟。",
   "Player": "玩家",
   "PLAYER IDENTITY": "玩家身份",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "累计获得的宝石",
   "Achievement metric: lifetime Gems earned": "累计获得的宝石",
   "CLAIM ALL": "全部领取",
-  "CHECK RESOURCE UPDATES": "检查资源更新"
+  "CHECK RESOURCE UPDATES": "检查资源更新",
+  "Play arcade challenges and earn Gems": "游玩街机挑战并赚取宝石"
 }

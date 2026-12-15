@@ -64,18 +64,12 @@ export function createSaveRankController({
       : 'SAVE RANK ' + to;
     $('#rank-up-description').textContent = count > 1
       ? 'You gained ' + count + ' Save Ranks. All EXP overflow is preserved.'
-      : to === 10
-        ? 'Worlds and Candy World are now unlocked.'
-        : to === 20
-          ? 'Cosmic World is now unlocked.'
-          : 'Your Save Rank increased. EXP overflow is preserved.';
+      : 'Your Save Rank increased. EXP overflow is preserved.';
 
     const unlocked = SAVE_RANK_PERKS.filter(perk => perk.rank > from && perk.rank <= to);
     const milestoneCards = unlocked.map(perk =>
       '<article><strong>SR ' + perk.rank + ' · ' + translate(perk.name) + '</strong><small>' + translate(perk.description) + '</small></article>'
     );
-    if (from < 10 && to >= 10) milestoneCards.push('<article><strong>SR 10 · Worlds + Candy World</strong><small>Worlds destination and Candy World unlocked permanently.</small></article>');
-    if (from < 20 && to >= 20) milestoneCards.push('<article><strong>SR 20 · Cosmic World</strong><small>Cosmic World unlocked permanently.</small></article>');
     $('#rank-up-unlocks').innerHTML = milestoneCards.length
       ? '<strong class="slot-level-reveal-heading">RANK REWARDS</strong>' + milestoneCards.join('')
       : '<small>No new rank rewards in this range.</small>';
@@ -131,14 +125,12 @@ export function createSaveRankController({
     const total = $('#save-rank-lifetime');
     if (total) total.textContent = format(rankState.lifetimeExp || 0);
     const worlds = $('#open-worlds');
-    if (worlds) worlds.classList.toggle('hidden', rank < 10);
+    if (worlds) worlds.classList.remove('hidden');
     const unlocks = $('#save-rank-unlocks');
     if (unlocks) {
       const perkCards = SAVE_RANK_PERKS.map(perk =>
         '<article class="world-card ' + (rank >= perk.rank ? 'world-unlocked' : 'world-locked') + '"><strong>SR ' + perk.rank + ' · ' + translate(perk.name) + '</strong><small>' + translate(perk.description) + ' · ' + (rank >= perk.rank ? translate('UNLOCKED') : translate('Reach Save Rank {rank} to unlock', { rank: perk.rank })) + '</small></article>'
       );
-      perkCards.push('<article class="world-card ' + (rank >= 10 ? 'world-unlocked' : 'world-locked') + '"><strong>SR 10 · Worlds + Candy World</strong><small>' + (rank >= 10 ? translate('UNLOCKED') : translate('Reach Save Rank 10 to unlock')) + '</small></article>');
-      perkCards.push('<article class="world-card ' + (rank >= 20 ? 'world-unlocked' : 'world-locked') + '"><strong>SR 20 · Cosmic World</strong><small>' + (rank >= 20 ? translate('UNLOCKED') : translate('Reach Save Rank 20 to unlock')) + '</small></article>');
       unlocks.innerHTML = perkCards.join('');
     }
   }

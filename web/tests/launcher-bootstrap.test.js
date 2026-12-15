@@ -733,4 +733,6 @@ test('resource deletion uses the same browser confirmation popup as save resets'
   assert.match(resourceCleanup, /window\.confirm\(title \+ '\\n\\n' \+ message\)/);
   assert.match(resourceCleanup, /confirmResourceAction\(/);
   assert.doesNotMatch(resourceCleanup, /confirmInApp|BundleUpdater\.confirmResourceDeletion/);
+  const oldDataCleanup = resourceCleanup.slice(resourceCleanup.indexOf('async function deletePastResources'));
+  assert.ok(oldDataCleanup.indexOf('confirmResourceAction(') < oldDataCleanup.indexOf('await withTimeout('));
 });

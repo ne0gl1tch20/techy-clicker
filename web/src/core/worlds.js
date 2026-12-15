@@ -2,8 +2,8 @@
 // while prestige, Gems, Save Rank and permanent upgrades remain global.
 export const WORLDS = Object.freeze([
   Object.freeze({ id: 'home', name: 'Techy World', currency: 'Tech Points', shortCurrency: 'TP', rank: 1, theme: 'techy', description: 'The original network hub and home of your growing operation.' }),
-  Object.freeze({ id: 'candy', name: 'Candy World', currency: 'Candy Points', shortCurrency: 'CP', rank: 10, theme: 'candy', description: 'A bright world of sweets, colorful production and new discoveries.' }),
-  Object.freeze({ id: 'cosmic', name: 'Cosmic World', currency: 'Cosmic Points', shortCurrency: 'Cosmic', rank: 20, theme: 'cosmic', description: 'A distant cosmic frontier wrapped in starlight and deep-space energy.' })
+  Object.freeze({ id: 'candy', name: 'Candy World', currency: 'Candy Points', shortCurrency: 'CP', requiredPrestige: 10, requiredInWorld: 'home', theme: 'candy', description: 'A bright world of sweets, colorful production and new discoveries.' }),
+  Object.freeze({ id: 'cosmic', name: 'Cosmic World', currency: 'Cosmic Points', shortCurrency: 'Cosmic', requiredPrestige: 25, requiredInWorld: 'candy', theme: 'cosmic', description: 'A distant cosmic frontier wrapped in starlight and deep-space energy.' })
 ]);
 
 export const PRESTIGE_WORLD_BONUS = 0.5;
@@ -40,20 +40,31 @@ export function getWorldProductionMultiplier(state = {}) {
   return 1 + prestigeCount * PRESTIGE_WORLD_BONUS;
 }
 
-export function normalizeWorldState(value = {}, saveRank = 1) {
+export function getWorldPrestige(state = {}, worldId = 'home') {
+  return Math.max(0, Math.floor(Number(state?.worldState?.prestigeCounts?.[worldId]) || 0));
+}
+
+export function getWorldUnlockProgress(worldState = {}, world) {
+  if (!world || !world.requiredPrestige) return { current: 0, required: 0, sourceWorld: null, unlocked: true };
+  const current = Math.max(0, Math.floor(Number(worldState?.prestigeCounts?.[world.requiredInWorld]) || 0));
+  return { current, required: world.requiredPrestige, sourceWorld: world.requiredInWorld, unlocked: current >= world.requiredPrestige };
+}
+
+export function normalizeWorldState(value = {}, legacyHomePrestige = 0) {
   const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
-  const rank = Math.max(1, Math.floor(Number(saveRank) || 1));
   const stored = Array.isArray(source.unlocked) ? source.unlocked.filter(id => WORLDS.some(world => world.id === id)) : [];
-  const unlocked = [...new Set(['home', ...stored, ...WORLDS.filter(world => rank >= world.rank).map(world => world.id)])];
+  const rawCounts = source.prestigeCounts && typeof source.prestigeCounts === 'object' && !Array.isArray(source.prestigeCounts) ? source.prestigeCounts : {};
+  const prestigeCounts = Object.fromEntries(WORLDS.map(world => [world.id, Math.max(0, Math.floor(Number(rawCounts[world.id]) || 0))]));
+  if (source.prestigeCounts === undefined) prestigeCounts.home = Math.max(prestigeCounts.home, Math.max(0, Math.floor(Number(legacyHomePrestige) || 0)));
+  const unlocked = [...new Set(['home', ...stored, ...WORLDS.filter(world => getWorldUnlockProgress({ prestigeCounts }, world).unlocked).map(world => world.id)])];
   const activeWorldId = unlocked.includes(source.activeWorldId) ? source.activeWorldId : 'home';
   const rawEconomies = source.economies && typeof source.economies === 'object' && !Array.isArray(source.economies) ? source.economies : {};
   const economies = Object.fromEntries(WORLDS.map(world => [world.id, cloneEconomy(rawEconomies[world.id])]));
-  return { unlocked, activeWorldId, economies };
+  return { unlocked, activeWorldId, prestigeCounts, economies };
 }
 
 export function setActiveWorld(state, worldId) {
-  const rank = state?.saveRank?.rank || 1;
-  const worldState = normalizeWorldState(state?.worldState, rank);
+  const worldState = normalizeWorldState(state?.worldState, state?.prestige);
   if (!worldState.unlocked.includes(worldId)) return { ok: false, reason: 'world-locked' };
   if (worldState.activeWorldId === worldId) return { ok: true, world: WORLDS.find(world => world.id === worldId), changed: false };
 

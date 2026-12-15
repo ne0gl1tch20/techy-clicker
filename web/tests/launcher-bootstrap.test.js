@@ -697,7 +697,7 @@ test('developer menu is grouped under Settings and remains debug-build-only', as
   assert.match(settings, /id="open-developer"/);
   assert.match(sync, /\$\('#developer-settings-category'\)\?\.classList\.toggle\('hidden', !debug\)/);
 });test('Settings keeps General visible and opens Notifications and Data & System as More-style pages', () => {
-  assert.match(settingsInteractions, /setupSettingsCategories\(document, t, refreshResourceStorage\)/);
+  assert.match(settingsInteractions, /setupSettingsCategories\(document, t, setupResourceStorage\)/);
   assert.match(settingsInteractions, /settings-category-menu/);
   assert.match(settingsInteractions, /settings-category-action/);
   assert.match(settingsInteractions, /BACK TO SETTINGS/);
@@ -725,8 +725,11 @@ test('Notifications and Data & System settings headings and resource actions hav
 test('resource storage scan has a timeout and refreshes when Data & System opens', () => {
   assert.match(resourceCleanup, /STORAGE_TIMEOUT_MS = 8000/);
   assert.match(resourceCleanup, /withTimeout\(BundleUpdater\.getResourceStorage\(\)\)/);
-  assert.match(settingsInteractions, /setupSettingsCategories\(document, t, refreshResourceStorage\)/);
+  assert.match(settingsInteractions, /setupSettingsCategories\(document, t, setupResourceStorage\)/);
   assert.match(settingsInteractions, /definition\.id === 'system'\) onSystemOpen\?\.\(\)/);
+  assert.doesNotMatch(settingsInteractions, /setupResourceStorage\?\.\(\);/);
+  assert.match(resourceCleanup, /resourceStorageBoundButtons = new WeakSet/);
+  assert.match(resourceCleanup, /resourceStorageBoundButtons\.has\(button\)/);
 });
 test('resource deletion uses the same browser confirmation popup as save resets', () => {
   assert.match(resourceCleanup, /function confirmResourceAction\(message, title\)/);

@@ -24,9 +24,9 @@ const bootstrap = await readFile(new URL('../bootstrap/bootstrap.js', import.met
 test('first-launch save-slot setup shrink-wraps its content without a forced blank card area', () => {
   const styles = readStyles();
   assert.match(styles, /\.launcher-card\{min-height:0\}/);
-  assert.match(styles, /#launcher-profile-form\\{flex:0 0 auto\\}/);
-  assert.match(styles, /#launcher-profile-form>\\.launcher-step\\{flex:0 0 auto\\}/);
-  assert.match(styles, /\\.launcher-slot-list\\{flex:0 1 auto;max-height:min\\(32dvh,280px\\)\\}/);
+  assert.match(styles, /#launcher-profile-form\{flex:0 0 auto\}/);
+  assert.match(styles, /#launcher-profile-form>\.launcher-step\{flex:0 0 auto\}/);
+  assert.match(styles, /\.launcher-slot-list\{flex:0 1 auto;max-height:min\(32dvh,280px\)\}/);
 });
 
 test('first-launch bootstrap is bundled before the game interface', () => {

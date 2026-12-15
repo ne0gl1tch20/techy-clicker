@@ -8,9 +8,28 @@ const NUMBER_SUFFIXES = [
   [1e15, 'Qa'], [1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']
 ];
 
+function parseScientificInteger(value) {
+  if (typeof value !== 'string') return null;
+  const match = value.trim().match(/^(\d+)(?:\.(\d+))?[eE]([+-]?\d+)$/);
+  if (!match) return null;
+  const exponent = Number(match[3]);
+  if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > 10000) return null;
+  const fraction = match[2] || '';
+  const digits = match[1] + fraction;
+  const shift = exponent - fraction.length;
+  if (shift >= 0) return BigInt(digits) * (10n ** BigInt(shift));
+  const divisor = 10n ** BigInt(-shift);
+  const numerator = BigInt(digits);
+  return numerator % divisor === 0n ? numerator / divisor : null;
+}
+
 export function createFormatters({ getSettings, getLanguage }) {
   const format = value => {
     const settings = getSettings();
+    const scientificInteger = parseScientificInteger(value);
+    if (scientificInteger !== null) {
+      return formatCurrency(scientificInteger, { compact: settings?.compact !== false, locale: getLanguage() });
+    }
     if (typeof value === 'bigint' || (typeof value === 'string' && /^\d+$/.test(value))) {
       return formatCurrency(value, { compact: settings?.compact !== false, locale: getLanguage() });
     }

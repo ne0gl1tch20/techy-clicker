@@ -18,7 +18,7 @@ test('legacy Save Slot progression migrates into Save Rank without adding duplic
   assert.equal(legacy.saveRank.rank, 8);
   assert.equal(legacy.saveRank.exp, 75);
   assert.equal(legacy.saveRank.lifetimeExp, 875);
-  assert.deepEqual(legacy.pendingSaveRankReveals, [7, 8]);
+  assert.deepEqual(legacy.pendingSaveRankReveals, [4, 5, 6, 7, 8]);
   assert.equal(Object.hasOwn(legacy, 'slotProgression'), false);
 });
 

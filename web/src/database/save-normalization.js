@@ -42,9 +42,9 @@ export function isSupportedSavePayloadVersion(save) {
 }
 
 export function isValidSavePayload(save) {
-  const validPoints = typeof save?.points === 'number'
+  const validPoints = !!save && (typeof save.points === 'number'
     ? Number.isFinite(save.points) && save.points >= 0
-    : typeof save?.points === 'string' && /^\d+$/.test(save.points);
+    : typeof save.points === 'string' && /^\d+$/.test(save.points));
   return !!save && typeof save === 'object' && !Array.isArray(save)
     && validPoints
     && Array.isArray(save.generatorCounts)

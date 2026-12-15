@@ -45,7 +45,7 @@ test('scientific-notation display inputs are parsed into exact BigInt values', a
   const { createFormatters } = await import('../src/ui/formatting.js');
   const format = createFormatters({ getSettings: () => ({ compact: true }), getLanguage: () => 'en' });
   assert.equal(format.format('1e+68'), '1.0e+68');
-  assert.match(format.format('1e+68'), /e\\+68/);
+  assert.ok(format.format('1e+68').includes('e+68'));
 });
 
 test('save currency serialization produces JSON-safe decimal strings', () => {

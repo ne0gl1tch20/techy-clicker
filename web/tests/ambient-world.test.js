@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { resolveAmbientScene } from '../src/ui/ambient-world.js';
 
 test('world identity selects a distinct 3D environment palette', () => {
@@ -34,4 +35,24 @@ test('each major game page has its own purpose-built environment', () => {
   const pages = ['home','shop','team','worlds','achievements','stats','save-rank','wishes','events','notifications','more','settings','profile','slots','music','minigames','changelog','about','licenses','developer'];
   const modes = pages.map(page => resolveAmbientScene('home', page).mode);
   assert.equal(new Set(modes).size, pages.length);
+});
+
+test('the 2D-to-3D middle overlay keeps 45% opacity and adds backdrop blur', async () => {
+  const css = await readFile(new URL('../src/styles/11-winter-world.css', import.meta.url), 'utf8');
+  assert.match(css, /\.ambient-world-vignette\\{[^}]*opacity:\\.45/);
+  assert.match(css, /backdrop-filter:blur\\(12px\\)/);
+  assert.match(css, /-webkit-backdrop-filter:blur\\(12px\\)/);
+});
+
+test('curated ambient meshes are locally bundled from verified Poly Haven CC0 models', async () => {
+  const downloader = await readFile(new URL('../scripts/download-ambient-models.mjs', import.meta.url), 'utf8');
+  const renderer = await readFile(new URL('../src/ui/ambient-world.js', import.meta.url), 'utf8');
+  for (const id of ['potted_plant_01','wooden_display_shelves_01','portable_cassette_player','pocket_watch','postcard_set_01','wooden_lantern_01']) {
+    assert.ok(downloader.includes(id), 'missing curated model '+id);
+  }
+  assert.match(downloader, /api\\.polyhaven\\.com\\/files\\//);
+  assert.match(downloader, /CC0 1\\.0/);
+  assert.match(downloader, /gltf\\?\\.\\['1k'\\]\\?\\.gltf/);
+  assert.match(renderer, /GLTFLoader/);
+  assert.match(renderer, /assets\\/ambient\\/manifest\\.json/);
 });

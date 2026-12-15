@@ -183,6 +183,13 @@ test('Android APK build uses the bootstrap entrypoint instead of the full game e
 });
 
 
+test('main game entrypoint intentionally rejects ordinary browsers and non-native WebViews', () => {
+  assert.match(main, /if \(!Capacitor\.isNativePlatform\(\)\)/);
+  assert.match(main, /Unsupported environment/);
+  assert.match(main, /throw new Error\(message\)/);
+  assert.ok(main.indexOf('if (!Capacitor.isNativePlatform())') < main.indexOf('async function boot()'));
+});
+
 test('main entrypoint imports registerPlugin before registering BundleUpdater', () => {
   assert.match(main, /import \{ Capacitor, registerPlugin \} from ['"]@capacitor\/core['"]/);
   assert.match(main, /const BundleUpdater = registerPlugin\('BundleUpdater'\)/);

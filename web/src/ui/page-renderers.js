@@ -70,8 +70,9 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
     const guidedTarget = target.querySelector('.achievement-row.claimable');
     if (guidedTarget) {
       const cue = target.ownerDocument.createElement('div');
+      const guidedAchievement = achievements.find(item => item.id === guidedTarget.dataset.achievementId);
       cue.className = 'attention-guide-cue';
-      cue.textContent = '↓ ' + t('REWARD READY') + ' · ' + t('Claim');
+      cue.textContent = '↓ ' + t('REWARD READY') + ' · ' + t(guidedAchievement?.name || 'Claim', guidedAchievement?.nameValues) + ' · +' + format(guidedAchievement?.gems || 0) + ' ◆ · +' + format(guidedAchievement?.saveRankExp || 0) + ' ' + t('SR EXP');
       guidedTarget.classList.add('attention-guided-target');
       guidedTarget.prepend(cue);
     }

@@ -1,3 +1,4 @@
+import { compareCurrency } from '../core/bigint-currency.js';
 // Coordinates full-screen and live HUD rendering without owning game state.
 export function createGameRenderer({
   $, getState, format, formatRate, animateTPCount, animateChangedText,
@@ -39,7 +40,7 @@ function renderLive() {
   animateChangedText($('#taps'), format(state.totalClicks));
   renderSaveRank();
   document.querySelectorAll('[data-buy]').forEach(button => { const i=Number(button.dataset.buy); button.disabled=state.points<generatorCost(i,state.generatorCounts[i]||0,state); });
-  document.querySelectorAll('[data-gem-buy]').forEach(button=>{const item=gemShopItems.find(x=>x.id===button.dataset.gemBuy);const level=Number(state.gemUpgrades?.[item?.effect])||0;button.disabled=!item||level>=item.maxLevel||(state.gems||0)<gemShopCost(item,level);});
+  document.querySelectorAll('[data-gem-buy]').forEach(button=>{const item=gemShopItems.find(x=>x.id===button.dataset.gemBuy);const level=Number(state.gemUpgrades?.[item?.effect])||0;button.disabled=!item||level>=item.maxLevel||compareCurrency(state.gems,gemShopCost(item,level))<0;});
   const tap=$('#buy-tap'); if(tap) tap.disabled=state.points<state.upgradeCost;
   const prestigeButton=$('#prestige'); if(prestigeButton) prestigeButton.disabled=state.points<state.prestigeCost;
   document.querySelectorAll('[data-core]').forEach(button => {

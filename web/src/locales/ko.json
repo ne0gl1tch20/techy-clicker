@@ -867,5 +867,19 @@
   "Constellation Search": "별자리 탐색",
   "Make 10 Wishes.": "소원을 10회 진행하세요.",
   "Brightest Signal": "가장 밝은 신호",
-  "Collect a 5-star character.": "5성 캐릭터를 획득하세요."
+  "Collect a 5-star character.": "5성 캐릭터를 획득하세요.",
+  "Achievement milestone {target}": "마일스톤 {target}",
+  "Reach {target} {metric}.": "{metric} {target} 달성하기.",
+  "Achievement metric: total taps": "총 탭 횟수",
+  "Achievement metric: lifetime Tech Points": "누적 획득 Tech Point",
+  "Achievement metric: TP per second": "초당 TP",
+  "Achievement metric: generators": "생성기",
+  "Achievement metric: tap upgrades": "탭 업그레이드",
+  "Achievement metric: active teammates": "활성 팀원",
+  "Achievement metric: combined team levels": "팀 총 레벨",
+  "Achievement metric: Wishes": "소원",
+  "Achievement metric: unique characters": "고유 캐릭터",
+  "Achievement metric: 4-star characters": "4성 캐릭터",
+  "Achievement metric: 5-star characters": "5성 캐릭터",
+  "Achievement metric: arcade stages": "완료한 아케이드 스테이지"
 }

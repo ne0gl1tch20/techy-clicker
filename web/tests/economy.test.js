@@ -4,7 +4,7 @@ import { DEFAULT_SAVE, CORE_UPGRADES, ACHIEVEMENTS, CHARACTER_DATABASE } from '.
 import { buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, click, generatorCost, prestige, recalculateRate, getProductionBreakdown, tick, applyOfflineProgress, evaluateAchievements, claimAchievementReward, getAchievementProgress } from '../src/core/economy.js';
 import { GEM_SHOP_ITEMS } from '../src/data/game-data.js';
 import { canGrantGems, grantGems, MAX_GEM_BALANCE } from '../src/core/currency.js';
-import { normalizeSaveData, CURRENT_SAVE_VERSION } from '../src/database/save-normalization.js';
+import { normalizeSaveData, isValidSavePayload, CURRENT_SAVE_VERSION } from '../src/database/save-normalization.js';
 import { CHARACTERS, performWishes, claimStarterCharacter, upgradeCharacter, normalizeCollection, WISH_COST, WISH_TEN_COST, WISH_RATES } from '../src/core/wishes.js';
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp, normalizeSaveRank, saveSlotLevelThreshold, normalizeSaveSlotProgression, getSaveSlotProgressionBonuses } from '../src/core/progression.js';
 const fresh = () => structuredClone(DEFAULT_SAVE);
@@ -521,4 +521,13 @@ test('save migration preserves huge Tech Point balances and lifetime totals', ()
   });
   assert.equal(state.points, '90071992547409931234567890');
   assert.equal(state.lifetimePoints, '90071992547409931234567999');
+});
+
+test('save validation accepts decimal-string currency balances without Number coercion', () => {
+  const save = normalizeSaveData({
+    ...fresh(),
+    points: '90071992547409931234567890',
+    lifetimePoints: '90071992547409931234567899'
+  });
+  assert.equal(isValidSavePayload(save), true);
 });

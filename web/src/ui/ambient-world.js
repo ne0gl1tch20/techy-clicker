@@ -651,7 +651,7 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     if(!reduced())frame=window.requestAnimationFrame(draw);
   };
   const start=()=>{
-    if(started||(getSettings()?.ambientEnabled===false&&!preview))return;
+    if(started||ambientOff())return;
     started=true;
     try{
       const canvas=document.createElement('canvas'),veil=document.createElement('div');
@@ -677,7 +677,7 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     }
   };
   const refresh=()=>{
-    if(getSettings()?.ambientEnabled===false&&!preview){
+    if(ambientOff()){
       document.body.classList.add('ambient-world-disabled');window.cancelAnimationFrame(frame);frame=0;return;
     }
     start();update();resize();
@@ -686,6 +686,7 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
   const renderNow=()=>{
     if(!renderer||!world)return;
     update();
+    if(ambientOff()){window.cancelAnimationFrame(frame);frame=0;return;}
     if(reduced()||idle)renderer.render(world.scene,world.camera);
     else if(!frame&&!document.hidden)frame=window.requestAnimationFrame(draw);
   };

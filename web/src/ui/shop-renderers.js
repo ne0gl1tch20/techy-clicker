@@ -1,3 +1,4 @@
+import { compareCurrency } from '../core/bigint-currency.js';
 // Shop and production catalog renderers. Game state and actions remain owned by main.js.
 export function createShopRenderers({
   $, getState, format, formatRate, generatorCost, gemShopCost, coreUpgradeCost,
@@ -25,7 +26,7 @@ export function createShopRenderers({
     target.innerHTML=gemShopItems.map(item=>{
       const level=Math.max(0,Math.floor(Number(state.gemUpgrades?.[item.effect])||0));
       const maxed=level>=item.maxLevel, cost=gemShopCost(item,level);
-      return '<article class="generator-card gem-shop-card"><div class="generator-icon gem-shop-icon">'+icon(item.icon,22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>LEVEL · '+level+' / '+item.maxLevel+'</span></div><button class="buy-button gem-buy-button" data-gem-buy="'+item.id+'" '+(maxed||(state.gems||0)<cost?'disabled':'')+'><b>'+(maxed?'MAX':format(cost)+' ◆')+'</b><small>'+(maxed?'OWNED':'BUY')+'</small></button></article>';
+      return '<article class="generator-card gem-shop-card"><div class="generator-icon gem-shop-icon">'+icon(item.icon,22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>LEVEL · '+level+' / '+item.maxLevel+'</span></div><button class="buy-button gem-buy-button" data-gem-buy="'+item.id+'" '+(maxed||compareCurrency(state.gems, cost)<0?'disabled':'')+'><b>'+(maxed?'MAX':format(cost)+' ◆')+'</b><small>'+(maxed?'OWNED':'BUY')+'</small></button></article>';
     }).join('');
     const balance=$('#gem-shop-balance'); if(balance)balance.textContent=format(state.gems||0);
   };

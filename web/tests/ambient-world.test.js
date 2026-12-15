@@ -87,3 +87,19 @@ test('all non-Save-Rank pages receive layered architectural environments', async
   assert.ok(renderer.includes("if (style==='vault')"));
   assert.ok(renderer.includes("if (style==='arcade')"));
 });
+
+
+test('ambient 3D rendering pauses after 12 seconds without interaction and redraws on demand', async () => {
+  const renderer = await readFile(new URL('../src/ui/ambient-world.js', import.meta.url), 'utf8');
+  assert.ok(renderer.includes('window.setTimeout(()=>{idle=true;window.cancelAnimationFrame(frame);frame=0;},12000)'));
+  assert.ok(renderer.includes("['pointerdown','keydown','wheel','touchstart']"));
+  assert.ok(renderer.includes('if(reduced()||idle)renderer.render(world.scene,world.camera)'));
+});
+
+test('Pixi ticker is capped and stopped while the player is idle', async () => {
+  const stage = await readFile(new URL('../src/ui/stage-controller.js', import.meta.url), 'utf8');
+  assert.ok(stage.includes('pixi.ticker.maxFPS=30'));
+  assert.ok(stage.includes('setTimeout(()=>pixiRef?.ticker.stop(),12000)'));
+  assert.ok(stage.includes('pixiRef?.ticker.start()'));
+});
+

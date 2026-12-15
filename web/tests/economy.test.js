@@ -362,3 +362,61 @@ test('Save Slot progression normalization safely restores pending reveals and aw
   assert.deepEqual(normalized.awardKeys, ['one']);
   assert.deepEqual(normalized.dailyAwards.totals, { tap: 4, generatorPurchase: 0 });
 });
+
+
+test('expanded achievement milestones cover the major gameplay systems with unique stable IDs', () => {
+  const ids = ACHIEVEMENTS.map(item => item.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(ACHIEVEMENTS.length >= 40);
+  for (const category of ['Clicking','Earnings','Production','Upgrades','Team','Wishes','Collection','Challenges']) {
+    assert.ok(ACHIEVEMENTS.some(item => item.category === category), 'missing ' + category);
+  }
+  for (const item of ACHIEVEMENTS) {
+    assert.ok(item.gems > 0 && item.saveRankExp > 0, item.id + ' must grant both reward types');
+    assert.equal(typeof item.test, 'function');
+    assert.equal(typeof item.progress, 'function');
+  }
+});
+
+test('new achievement milestone progress reads saved gameplay records without inventing lifetime data', () => {
+  const state = fresh();
+  state.totalClicks = 12000;
+  state.lifetimePoints = 1500000;
+  state.perSecond = 120;
+  state.generatorCounts = [10,10,10,10,10,10];
+  state.upgradeLevel = 25;
+  state.team = { slots: 8, employees: ['alex','mira','daniel'], levels: { alex: 4, mira: 3, daniel: 3 } };
+  state.collection = normalizeCollection({
+    characters: Object.fromEntries(CHARACTER_DATABASE.slice(0, 30).map(item => [item.id, { copies: 1 }])),
+    wish: { totalWishes: 120 }
+  });
+  state.minigameRecords = {
+    'signal-sequence': { completedStages: [1,2,3,4,5] },
+    'factory-flow': { completedStages: [1,2] }
+  };
+  const progress = id => getAchievementProgress(ACHIEVEMENTS.find(item => item.id === id), state);
+  assert.equal(progress('tap-milestone-10000').current, 10000);
+  assert.equal(progress('earnings-milestone-1000000').current, 1000000);
+  assert.equal(progress('production-milestone-100').current, 100);
+  assert.equal(progress('generator-milestone-50').current, 50);
+  assert.equal(progress('tap-upgrade-milestone-25').current, 25);
+  assert.equal(progress('team-roster-milestone-3').current, 3);
+  assert.equal(progress('team-level-milestone-10').current, 10);
+  assert.equal(progress('wish-milestone-100').current, 100);
+  assert.equal(progress('collection-milestone-25').current, 25);
+  assert.equal(progress('arcade-milestone-5').current, 5);
+  assert.equal(state.gems, 0, 'progress checks must not award rewards');
+});
+
+test('new achievements become claimable once and preserve the existing atomic reward claim path', () => {
+  const state = fresh();
+  state.totalClicks = 1000;
+  const unlocked = evaluateAchievements(state, 1234);
+  assert.ok(unlocked.some(item => item.id === 'tap-milestone-1000'));
+  const before = state.gems;
+  const claim = claimAchievementReward(state, 'tap-milestone-1000', 2345);
+  assert.equal(claim.ok, true);
+  assert.equal(state.gems, before + claim.rewards.gems);
+  assert.equal(state.achievementStates['tap-milestone-1000'].status, 'claimed');
+  assert.equal(claimAchievementReward(state, 'tap-milestone-1000').reason, 'not-claimable');
+});

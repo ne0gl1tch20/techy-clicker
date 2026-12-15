@@ -78,7 +78,7 @@ export function createSaveRankController({
     if (from < 20 && to >= 20) milestoneCards.push('<article><strong>SR 20 · Cosmic World</strong><small>Cosmic World unlocked permanently.</small></article>');
     $('#rank-up-unlocks').innerHTML = milestoneCards.length
       ? '<strong class="slot-level-reveal-heading">RANK REWARDS</strong>' + milestoneCards.join('')
-      : '';
+      : '<small>No new rank rewards in this range.</small>';
     $('#rank-up-queue').textContent = count > 1 ? count + ' Save Rank increases · one confirmation' : 'Save Rank increased';
 
     modal.classList.remove('hidden');

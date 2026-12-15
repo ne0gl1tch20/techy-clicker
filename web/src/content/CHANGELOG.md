@@ -14,6 +14,13 @@
 
 # Techy Clicker changelog
 
+## Purpose-built 3D page environments
+- Replaced generic decorative shapes with distinct procedural environments for Home, Shop, Team, Worlds, Achievements, Statistics, Save Rank, Wishes, Events, Mailbox, More, Settings, Profile, Save Slots, Music, Minigames, Changelog, About, Licenses and Developer.
+- Added recognizable page-specific objects and subtle idle animations such as rotating world gates, floating wish capsules, moving shop displays, character podiums, mailbox letters, chart elements, arcade cabinets and turning book pages.
+- Preserved world-specific atmosphere and lighting while keeping each page's object materials and visual identity intact.
+- Reuses shared low-poly geometry and materials, keeps only the active page environment visible, avoids runtime asset downloads and retains reduced-motion and background-tab pause behavior.
+- Added coverage asserting every major page resolves to a unique environment.
+
 ## Adaptive 3D environments
 - Upgraded the existing Three.js background to adapt its sky palette and distant environment landmarks to Techy, Candy and Cosmic worlds and the active game page.
 - Added a Settings preview with world and scene selectors, a clean-view mode and Escape-to-close. Previewing never teleports or changes save data.

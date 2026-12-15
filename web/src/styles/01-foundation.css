@@ -67,3 +67,6 @@
 .attention-indicator{position:absolute;top:9px;right:9px;z-index:4;width:17px;height:17px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.24);border-radius:50%;background:#e34c5b;color:#fff;font:900 11px/1 Inter,system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
 .attention-indicator.hidden{display:none}
 .nav-item .attention-indicator{top:5px;right:calc(50% - 23px)}
+
+/* Achievement bulk-claim action */
+.achievement-claim-all{margin-top:12px;min-width:112px;min-height:38px;padding:8px 12px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font:10px 'DM Mono',monospace;letter-spacing:.6px}

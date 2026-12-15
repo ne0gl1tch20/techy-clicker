@@ -1,3 +1,4 @@
+import { compareCurrency, subtractCurrencyValue } from './bigint-currency.js';
 import { getActiveCharacterBonus, CHARACTERS, normalizeCollection } from './wishes.js';
 export const EMPLOYEES = [
   { id:'alex', name:'Alex Rivera', role:'Developer', specialty:'Tap power', portrait:'👨🏻‍💻', color:'mint', cost:250, essential:false, description:'Turns every tap into a stronger signal.', perk:'Tap power +15%', tap:0.15 },
@@ -56,8 +57,8 @@ export function hireEmployee(state,id) {
  if(member.isCharacter&&!normalizeCollection(state.collection).characters[id])return{ok:false,message:'Wish for this character before hiring them.'};
  if(team.employees.length>=team.slots)return{ok:false,message:'No hiring slots available. Expand your team first.'};
  const isRehire=team.resting.includes(id);
- if(!isRehire&&state.points<member.cost)return{ok:false,message:'Not enough Tech Points.'};
- if(!isRehire)state.points-=member.cost;
+ if(!isRehire&&compareCurrency(state.points,member.cost)<0)return{ok:false,message:'Not enough Tech Points.'};
+ if(!isRehire)state.points=subtractCurrencyValue(state.points,member.cost);
  team.resting=team.resting.filter(restingId=>restingId!==id);
  team.employees.push(id);
  team.levels[id]=Math.max(0,Math.min(20,Math.floor(Number(team.levels[id])||0)));
@@ -65,14 +66,14 @@ export function hireEmployee(state,id) {
 }
 export function expandTeam(state) {
  const team=normalizeTeamState(state);if(team.slots>=MAX_TEAM_SLOTS)return{ok:false,message:'Your team is already at maximum capacity.'};
- const cost=Math.floor(2500*Math.pow(2.15,team.slots-2));if(state.points<cost)return{ok:false,message:'Not enough Tech Points.'};
- state.points-=cost;team.slots+=1;return{ok:true,cost,message:'A new hiring slot is ready.'};
+ const cost=Math.floor(2500*Math.pow(2.15,team.slots-2));if(compareCurrency(state.points,cost)<0)return{ok:false,message:'Not enough Tech Points.'};
+ state.points=subtractCurrencyValue(state.points,cost);team.slots+=1;return{ok:true,cost,message:'A new hiring slot is ready.'};
 }
 export function upgradeEmployee(state,id) {
  const team=normalizeTeamState(state),member=resolveMember(id);
  if(!team.employees.includes(id)||!member)return{ok:false,message:'Hire this team member first.'};
  const level=team.levels[id]||0;if(level>=20)return{ok:false,message:'This team member has reached the maximum level.'};
- const cost=Math.floor(500*Math.pow(level+1,2)*(1+member.cost/12000));if(state.points<cost)return{ok:false,message:'Not enough Tech Points.'};
- state.points-=cost;team.levels[id]=level+1;return{ok:true,cost,message:member.name+' was promoted to level '+(level+1)+'.'};
+ const cost=Math.floor(500*Math.pow(level+1,2)*(1+member.cost/12000));if(compareCurrency(state.points,cost)<0)return{ok:false,message:'Not enough Tech Points.'};
+ state.points=subtractCurrencyValue(state.points,cost);team.levels[id]=level+1;return{ok:true,cost,message:member.name+' was promoted to level '+(level+1)+'.'};
 }
 export function nextSlotCost(state){const slots=normalizeTeamState(state).slots;return slots>=MAX_TEAM_SLOTS?Infinity:Math.floor(2500*Math.pow(2.15,slots-2));}

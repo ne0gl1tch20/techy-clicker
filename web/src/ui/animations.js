@@ -11,6 +11,18 @@ export function createUIAnimations({ $, format, getSettings }) {
   function animateTPCount(target) {
     const node = $('#points');
     if (!node) return;
+    // Huge balances are formatted directly. Converting them to Number for a
+    // visual tween would reintroduce precision loss into the presentation.
+    if (typeof target === 'bigint' || typeof target === 'string' && /^\\d+$/.test(target)) {
+      tpCounterRun++;
+      cancelAnimationFrame(tpCounterAnimationFrame);
+      tpCounterAnimating = false;
+      tpCounterAnimationFrame = 0;
+      tpCounterValue = null;
+      tpCounterTarget = String(target);
+      node.textContent = format(target);
+      return;
+    }
     const end = Number(target);
     if (!Number.isFinite(end)) return;
     const safeEnd = Math.max(0, end);

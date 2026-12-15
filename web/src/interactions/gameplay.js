@@ -1,3 +1,4 @@
+import { WORLDS } from '../core/worlds.js';
 import { canGrantGems, grantGems } from '../core/currency.js';
 import { addCurrencyValue } from '../core/bigint-currency.js';
 // Delegated gameplay actions. State and game services are injected by the main controller.
@@ -16,6 +17,7 @@ export function bindGameplayInteractions({
   buyTapUpgrade, getPrestigeSaveRankExp, prestige, claimDailyReward
 }) {
   document.addEventListener('click', event => {
+    const activeCurrency = (WORLDS.find(world => world.id === getState().worldState?.activeWorldId) || WORLDS[0]).currency;
     const worldTeleport = event.target.closest('[data-world-teleport]');
     if (worldTeleport) {
       const result = teleportToWorld(worldTeleport.dataset.worldTeleport);
@@ -184,7 +186,7 @@ export function bindGameplayInteractions({
     if (buy) {
       const generatorIndex = Number(buy.dataset.buy);
       if (buyGenerator(getState(), generatorIndex)) { render(); persist(); animatePurchase('[data-buy="'+generatorIndex+'"]'); }
-      else toast('Not enough Tech Points');
+      else toast('Not enough ' + activeCurrency);
       return;
     }
     const core = event.target.closest('[data-core]');
@@ -195,16 +197,16 @@ export function bindGameplayInteractions({
       return;
     }
     if (event.target.closest('#buy-tap')) {
-      if (buyTapUpgrade(getState())) { render(); persist(); animatePurchase('#tap-upgrade'); } else toast('Not enough Tech Points');
+      if (buyTapUpgrade(getState())) { render(); persist(); animatePurchase('#tap-upgrade'); } else toast('Not enough ' + activeCurrency);
       return;
     }
     if (event.target.closest('#prestige')) {
-      if (getState().points < getState().prestigeCost) { toast('You need '+format(getState().prestigeCost)+' Tech Points'); return; }
+      if (getState().points < getState().prestigeCost) { toast('You need '+format(getState().prestigeCost)+' '+activeCurrency); return; }
       const exp = getPrestigeSaveRankExp(getState());
-      $('#prestige-confirm-requirement').textContent = format(getState().points)+' / '+format(getState().prestigeCost)+' Tech Points';
+      $('#prestige-confirm-requirement').textContent = format(getState().points)+' / '+format(getState().prestigeCost)+' '+activeCurrency;
       $('#prestige-confirm-reward').textContent = '+'+format(exp)+' Save Rank EXP and +1 Core';
       $('#prestige-confirm-retain').textContent = t('Kept: Gems, Cores, permanent upgrades, team, Save Rank and all Save Rank EXP.');
-      $('#prestige-confirm-reset').textContent = t('Reset: current Tech Points, tap upgrade level, generators and fractional passive production.');
+      $('#prestige-confirm-reset').textContent = t('Reset: current '+activeCurrency+', tap upgrade level, generators and fractional passive production.');
       const modal=$('#prestige-confirm-modal');modal.classList.remove('hidden');modal.setAttribute('aria-hidden','false');
       return;
     }

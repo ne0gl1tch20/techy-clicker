@@ -867,5 +867,19 @@
   "Constellation Search": "Takımyıldız Arayışı",
   "Make 10 Wishes.": "10 Dilek yap.",
   "Brightest Signal": "En Parlak Sinyal",
-  "Collect a 5-star character.": "5 yıldızlı bir karakter edin."
+  "Collect a 5-star character.": "5 yıldızlı bir karakter edin.",
+  "Achievement milestone {target}": "Kilometre taşı {target}",
+  "Reach {target} {metric}.": "{target} {metric} hedefine ulaş.",
+  "Achievement metric: total taps": "toplam dokunuş",
+  "Achievement metric: lifetime Tech Points": "ömür boyu kazanılan Tech Points",
+  "Achievement metric: TP per second": "saniye başına TP",
+  "Achievement metric: generators": "jeneratörler",
+  "Achievement metric: tap upgrades": "dokunma yükseltmeleri",
+  "Achievement metric: active teammates": "aktif takım üyeleri",
+  "Achievement metric: combined team levels": "takımın toplam seviyeleri",
+  "Achievement metric: Wishes": "Dilek",
+  "Achievement metric: unique characters": "benzersiz karakterler",
+  "Achievement metric: 4-star characters": "4 yıldızlı karakterler",
+  "Achievement metric: 5-star characters": "5 yıldızlı karakterler",
+  "Achievement metric: arcade stages": "tamamlanan arcade aşamaları"
 }

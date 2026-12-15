@@ -113,7 +113,9 @@ export function formatCurrency(value, { compact = true, locale = 'en' } = {}) {
   if (compact && amount >= 1000n) {
     const known = SUFFIXES.find(([limit]) => amount >= limit);
     const group = Math.floor((amount.toString().length - 1) / 3);
-    const [threshold, suffix] = known || [10n ** BigInt(group * 3), extendedSuffix(group)];
+    const [threshold, suffix] = group > 21
+      ? [10n ** BigInt(group * 3), extendedSuffix(group)]
+      : known;
     const whole = amount / threshold;
     const remainder = amount % threshold;
     const tenths = (remainder * 10n) / threshold;

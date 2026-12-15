@@ -326,7 +326,7 @@ const setupResourceStorage = () => resourceCleanup.setupResourceStorage();
 function setupSettings() {
   setupSettingsInteractions({
     $, document, settings, getLanguages, t, setLanguage, saveSettings,
-    setupProfileEditor, setupResourceStorage, ambientWorld,
+    setupProfileEditor, setupResourceStorage, refreshResourceStorage: resourceCleanup.refreshResourceStorage, ambientWorld,
     setTapPulse: value => { tapPulse = value; },
     getCoreVisual: () => coreVisual, getPixi: () => pixi,
     renderLive, drawStage, playSoundTest,

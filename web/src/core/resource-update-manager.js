@@ -35,6 +35,7 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
   try {
     progress('Checking GitHub Releases for the latest build…');
     let manifestTimeout;
+    let manifest;
     try {
       const request = BundleUpdater.getManifest();
       const timeout = new Promise((_, reject) => {

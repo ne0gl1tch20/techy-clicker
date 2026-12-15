@@ -66,5 +66,11 @@ export const ACHIEVEMENTS = [
   ].map(([target, gems, exp]) => milestone('arcade-milestone-' + target, 'Challenges', target, 'Achievement metric: arcade stages', completedArcadeStages, gems, exp)),
   ...[
     [100, 15, 35], [500, 30, 75], [2000, 60, 150], [10000, 120, 300]
-  ].map(([target, gems, exp]) => milestone('gem-earnings-' + target, 'Earnings', target, 'Achievement metric: lifetime Gems earned', s => s.lifetimeGemsEarned, gems, exp))
+  ].map(([target, gems, exp]) => milestone('gem-earnings-' + target, 'Earnings', target, 'Achievement metric: lifetime Gems earned', s => s.lifetimeGemsEarned, gems, exp)),
+  ...[
+    [5, 60, 140], [10, 120, 280]
+  ].map(([target, gems, exp]) => milestone('prestige-milestone-' + target, 'Progression', target, 'Prestiges', s => s.prestige, gems, exp)),
+  ...[
+    [5, 40, 100], [10, 80, 180], [20, 150, 350]
+  ].map(([target, gems, exp]) => milestone('save-rank-milestone-' + target, 'Progression', target, 'Save Rank', s => s.saveRank?.rank, gems, exp))
 ];

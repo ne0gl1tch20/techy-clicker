@@ -867,5 +867,19 @@
   "Constellation Search": "Поиск созвездия",
   "Make 10 Wishes.": "Совершите 10 желаний.",
   "Brightest Signal": "Самый яркий сигнал",
-  "Collect a 5-star character.": "Получите персонажа с 5 звёздами."
+  "Collect a 5-star character.": "Получите персонажа с 5 звёздами.",
+  "Achievement milestone {target}": "Рубеж {target}",
+  "Reach {target} {metric}.": "Достигните {target}: {metric}.",
+  "Achievement metric: total taps": "всего нажатий",
+  "Achievement metric: lifetime Tech Points": "всего заработано Tech Points",
+  "Achievement metric: TP per second": "TP в секунду",
+  "Achievement metric: generators": "генераторы",
+  "Achievement metric: tap upgrades": "улучшения нажатий",
+  "Achievement metric: active teammates": "активные участники команды",
+  "Achievement metric: combined team levels": "суммарные уровни команды",
+  "Achievement metric: Wishes": "желания",
+  "Achievement metric: unique characters": "уникальные персонажи",
+  "Achievement metric: 4-star characters": "персонажи с 4 звёздами",
+  "Achievement metric: 5-star characters": "персонажи с 5 звёздами",
+  "Achievement metric: arcade stages": "пройденные аркадные этапы"
 }

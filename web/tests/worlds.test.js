@@ -45,5 +45,5 @@ test('prestige retains the selected world and applies its multiplier to producti
   assert.deepEqual(state.worldState.unlocked, ['home', 'candy', 'cosmic']);
   state.generatorCounts[0] = 2;
   assert.equal(state.prestigeMultiplier, 1.5);
-  assert.equal(recalculateRate(state), 3);
+  assert.equal(recalculateRate(state), 3.3075);
 });

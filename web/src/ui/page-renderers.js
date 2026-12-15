@@ -48,6 +48,8 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
     const states = state.achievementStates || {};
     const unlocked = achievements.filter(item => ['claimable','claimed'].includes(states[item.id]?.status)).length;
     const claimable = achievements.filter(item => states[item.id]?.status === 'claimable').length;
+    const claimAll = $('#achievement-claim-all');
+    if (claimAll) { claimAll.disabled = claimable === 0; claimAll.textContent = t('CLAIM ALL') + (claimable ? ' · ' + claimable : ''); }
     const count = $('#achievement-count');
     if (count) count.textContent = unlocked+' / '+achievements.length+' · '+claimable+' '+t('READY');
     const groups = [...new Set(achievements.map(item => item.category || 'Progression'))];

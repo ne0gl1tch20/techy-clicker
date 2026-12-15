@@ -1,0 +1,75 @@
+// Exact whole-number currency primitives. Gameplay integration is intentionally
+// separate so legacy Number-based saves can be migrated without a mixed-type state.
+export const CURRENCY_SCALE = 1_000_000n;
+
+export function toCurrencyBigInt(value, fallback = 0n) {
+  if (typeof value === 'bigint') return value >= 0n ? value : fallback;
+  if (typeof value === 'number') {
+    return Number.isSafeInteger(value) && value >= 0 ? BigInt(value) : fallback;
+  }
+  if (typeof value === 'string' && /^\d+$/.test(value)) {
+    try { return BigInt(value); } catch { return fallback; }
+  }
+  return fallback;
+}
+
+export function serializeCurrency(value) {
+  return toCurrencyBigInt(value).toString();
+}
+
+export function addCurrency(balance, amount) {
+  const current = toCurrencyBigInt(balance);
+  const addition = toCurrencyBigInt(amount);
+  return current + addition;
+}
+
+export function subtractCurrency(balance, amount) {
+  const current = toCurrencyBigInt(balance);
+  const cost = toCurrencyBigInt(amount);
+  return cost > current ? null : current - cost;
+}
+
+export function canAffordCurrency(balance, cost) {
+  return toCurrencyBigInt(balance) >= toCurrencyBigInt(cost);
+}
+
+export function multiplyCurrency(value, multiplier) {
+  const current = toCurrencyBigInt(value);
+  const factor = toCurrencyBigInt(multiplier);
+  return current * factor;
+}
+
+const SUFFIXES = [
+  [10n ** 63n, 'Vgn'], [10n ** 60n, 'Nod'], [10n ** 57n, 'Ocd'],
+  [10n ** 54n, 'Spd'], [10n ** 51n, 'Sxd'], [10n ** 48n, 'Qid'],
+  [10n ** 45n, 'Qad'], [10n ** 42n, 'Td'], [10n ** 39n, 'Dd'],
+  [10n ** 36n, 'Ud'], [10n ** 33n, 'Dc'], [10n ** 30n, 'No'],
+  [10n ** 27n, 'Oc'], [10n ** 24n, 'Sp'], [10n ** 21n, 'Sx'],
+  [10n ** 18n, 'Qi'], [10n ** 15n, 'Qa'], [10n ** 12n, 'T'],
+  [10n ** 9n, 'B'], [10n ** 6n, 'M'], [10n ** 3n, 'K']
+];
+
+export function formatCurrency(value, { compact = true, locale = 'en' } = {}) {
+  const amount = toCurrencyBigInt(value);
+  if (compact && amount >= 1000n) {
+    const [threshold, suffix] = SUFFIXES.find(([limit]) => amount >= limit) || [1n, ''];
+    const whole = amount / threshold;
+    const remainder = amount % threshold;
+    const tenths = (remainder * 10n) / threshold;
+    const hundredths = (remainder * 100n) / threshold;
+    const scaled = whole < 100n
+      ? (whole < 10n ? whole.toString() + (hundredths ? '.' + hundredths.toString().padStart(2, '0').replace(/0+$/, '') : '') : whole.toString() + (tenths ? '.' + tenths.toString() : ''))
+      : whole.toString();
+    return scaled + suffix;
+  }
+  return amount.toLocaleString(locale);
+}
+
+// JSON-safe conversion for save payloads, backups and exports.
+export function serializeCurrencyFields(save, fields = ['points', 'lifetimePoints', 'gems', 'lifetimeGemsEarned']) {
+  const result = { ...save };
+  for (const field of fields) {
+    if (result[field] !== undefined) result[field] = serializeCurrency(result[field]);
+  }
+  return result;
+}

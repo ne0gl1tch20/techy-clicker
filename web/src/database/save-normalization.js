@@ -7,7 +7,7 @@ import { normalizeWorldState, getWorldProductionMultiplier } from '../core/world
 
 const GENERATORS_COUNT = GENERATORS.length;
 
-export const CURRENT_SAVE_VERSION = 9;
+export const CURRENT_SAVE_VERSION = 10;
 
 const RESERVED_SAVE_RECORD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 
@@ -121,6 +121,8 @@ export function normalizeSaveData(saved) {
   merged.permanentIncomeLevel = safeLevel(merged.permanentIncomeLevel);
   merged.permanentDiscountLevel = safeLevel(merged.permanentDiscountLevel);
   merged.gems = safeLevel(merged.gems);
+  // Legacy saves cannot reconstruct already-spent historical Gems. Start an honest counter at zero.
+  merged.lifetimeGemsEarned = safeLevel(merged.lifetimeGemsEarned);
   return merged;
 }
 

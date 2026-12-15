@@ -17,6 +17,6 @@ test('ambient scene has a 65 percent blurred theme-tinted middle plane beneath t
   const styles = await import('node:fs/promises');
   const css = await styles.readFile(new URL('../src/styles/11-winter-world.css', import.meta.url), 'utf8');
   assert.match(css, /\.ambient-world-canvas\{[^}]*z-index:0/);
-  assert.match(css, /\.ambient-world-vignette\{[^}]*z-index:1[^}]*background:var\(--bg\)[^}]*opacity:\.45/);
+  assert.match(css, /\.ambient-world-vignette\{[^}]*z-index:1[^}]*background:var\(--bg\)[^}]*opacity:\.65/);
   assert.match(css, /#app\{[^}]*z-index:2/);
 });

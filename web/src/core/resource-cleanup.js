@@ -24,10 +24,17 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
       cancel.focus();
     });
   }
-  const withTimeout = promise => Promise.race([
-    Promise.resolve(promise),
-    new Promise((_, reject) => window.setTimeout(() => reject(new Error('Resource storage scan timed out after 8 seconds. Tap REFRESH to try again.')), STORAGE_TIMEOUT_MS))
-  ]);
+  async function withTimeout(promise) {
+    let timer;
+    try {
+      return await Promise.race([
+        Promise.resolve(promise),
+        new Promise((_, reject) => { timer = window.setTimeout(() => reject(new Error('Resource storage scan timed out after 8 seconds. Tap REFRESH to try again.')), STORAGE_TIMEOUT_MS); })
+      ]);
+    } finally {
+      if (timer) window.clearTimeout(timer);
+    }
+  }
   const formatSize = bytes => {
     const value = Math.max(0, Number(bytes) || 0) / 1048576;
     return value.toFixed(2) + ' MB';

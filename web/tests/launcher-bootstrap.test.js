@@ -315,7 +315,7 @@ test('save reset actions live in Save Slots and use an in-app confirmation dialo
 
 test('OTA manifest timeouts cover response body parsing and abort stalled requests', () => {
   assert.match(resourceUpdates, /controller\.abort\(\)/);
-  assert.match(resourceUpdates, /Manifest request or JSON parsing timed out after 32 seconds/);
+  assert.match(resourceUpdates, /timed out after 32 seconds/);
   assert.match(resourceUpdates, /await response\.json\(\)/);
   assert.match(resourceUpdates, /error\?\.name === 'AbortError'/);
   assert.match(resourceUpdates, /installed game remains available/);

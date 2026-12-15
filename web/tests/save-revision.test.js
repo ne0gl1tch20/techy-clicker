@@ -130,7 +130,7 @@ test('developer JSON imports serialize behind pending autosaves and refresh acti
   assert.ok(main.includes('activeSaveSlotId = loaded.slotId'));
 });
 
-test('autosaves wait for an active developer import instead of writing a stale snapshot', () => {
+test('Save Data Editor JSON cannot overwrite the live storage revision with a stale exported value', () => {\n  const developerTools = readFile(new URL('../src/core/developer-tools.js', import.meta.url), 'utf8');\n  return developerTools.then(source => {\n    assert.ok(source.includes('saveRevision:state.saveRevision'));\n    assert.ok(source.includes('The editor JSON is a gameplay-data payload, not an authority for the storage revision.'));\n  });\n});\n\ntest('autosaves wait for an active developer import instead of writing a stale snapshot', () => {
   const persist = main.slice(main.indexOf('async function persist()'), main.indexOf('const shopRenderers'));
   assert.ok(persist.includes('if (devSaveImportPromise)'));
   assert.ok(persist.includes('await devSaveImportPromise.catch(() => {})'));

@@ -103,3 +103,10 @@ test('database save normalization preserves chill slots and employee levels',()=
  const saved=normalizeTeamSave({slots:3,employees:['mira'],resting:['alex','alex','mira'],levels:{alex:4,mira:2}});
  assert.deepEqual(saved,{slots:3,employees:['mira'],resting:['alex'],levels:{alex:4,mira:2}});
 });
+
+test('team purchases deduct exact Tech Points from balances beyond the safe integer range',()=>{
+ const state={...structuredClone(DEFAULT_SAVE),points:'90071992547409931234567890'};
+ const hired=hireEmployee(state,'alex');
+ assert.equal(hired.ok,true);
+ assert.equal(state.points,'90071992547409931234567640');
+});

@@ -26,7 +26,7 @@ function harness(state, persist = async () => {}) {
   const elements = new Map();
   const $ = selector => elements.get(selector) || null;
   const document = { body: { insertAdjacentHTML: () => {
-    for (const selector of ['#save-rank-up-modal','#rank-up-continue','#rank-up-value','#rank-up-description','#rank-up-queue','#slot-level-up-modal','#slot-level-up-continue','#slot-level-up-value','#slot-level-up-description','#slot-level-up-perks','#slot-level-up-queue','#slot-level-up-kicker','#slot-level-up-title','#slot-level-up-close-label']) {
+    for (const selector of ['#save-rank-up-modal','#rank-up-continue','#rank-up-value','#rank-up-description','#rank-up-unlocks','#rank-up-queue','#slot-level-up-modal','#slot-level-up-continue','#slot-level-up-value','#slot-level-up-description','#slot-level-up-perks','#slot-level-up-queue','#slot-level-up-kicker','#slot-level-up-title','#slot-level-up-close-label']) {
       if (!elements.has(selector)) elements.set(selector, makeElement());
     }
     elements.get('#save-rank-up-modal').classList.add('hidden');
@@ -44,23 +44,33 @@ function harness(state, persist = async () => {}) {
 }
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 
-test('live Save Rank controller presents queued ranks one at a time and consumes only on Continue', async () => {
-  const state = { saveRank: { rank: 4, exp: 0, lifetimeExp: 300 }, pendingSaveRankReveals: [3, 4, 5] };
+test('live Save Rank controller summarizes every queued rank and consumes the range on Continue', async () => {
+  const state = { saveRank: { rank: 5, exp: 0, lifetimeExp: 500 }, pendingSaveRankReveals: [3, 4, 5] };
   const writes = [];
   const { controller, elements } = harness(state, async () => writes.push([...state.pendingSaveRankReveals]));
   controller.renderSaveRank();
   await flush();
-  assert.equal(elements.get('#rank-up-value').textContent, 'SAVE RANK 3');
+  assert.equal(elements.get('#rank-up-value').textContent, 'SAVE RANK 2 → 5');
+  assert.match(elements.get('#rank-up-description').textContent, /3 Save Ranks/);
+  assert.match(elements.get('#rank-up-unlocks').innerHTML, /No new milestone unlocks/);
   assert.deepEqual(state.pendingSaveRankReveals, [3, 4, 5]);
 
   await elements.get('#rank-up-continue').dispatch('click');
-  assert.deepEqual(state.pendingSaveRankReveals, [4, 5]);
-  assert.deepEqual(writes[0], [4, 5]);
-  assert.equal(elements.get('#rank-up-value').textContent, 'SAVE RANK 4');
+  assert.deepEqual(state.pendingSaveRankReveals, []);
+  assert.deepEqual(writes[0], []);
+  assert.equal(elements.get('#save-rank-up-modal').classList.contains('hidden'), true);
+});
 
+test('multi-rank Save Rank summary lists every world milestone crossed', async () => {
+  const state = { saveRank: { rank: 20, exp: 0, lifetimeExp: 5000 }, pendingSaveRankReveals: Array.from({ length: 14 }, (_, index) => index + 7) };
+  const { controller, elements } = harness(state);
+  controller.renderSaveRank();
+  await flush();
+  assert.equal(elements.get('#rank-up-value').textContent, 'SAVE RANK 6 → 20');
+  assert.match(elements.get('#rank-up-unlocks').innerHTML, /SR 10 · Worlds \+ Candy World/);
+  assert.match(elements.get('#rank-up-unlocks').innerHTML, /SR 20 · Cosmic World/);
   await elements.get('#rank-up-continue').dispatch('click');
-  assert.deepEqual(state.pendingSaveRankReveals, [5]);
-  assert.equal(elements.get('#rank-up-value').textContent, 'SAVE RANK 5');
+  assert.deepEqual(state.pendingSaveRankReveals, []);
 });
 
 test('a restored controller resumes the pending reveal without consuming it during initialization', async () => {

@@ -881,5 +881,7 @@
   "Achievement metric: unique characters": "unikalne postacie",
   "Achievement metric: 4-star characters": "postacie 4-gwiazdkowe",
   "Achievement metric: 5-star characters": "postacie 5-gwiazdkowe",
-  "Achievement metric: arcade stages": "ukończone etapy arcade"
+  "Achievement metric: arcade stages": "ukończone etapy arcade",
+  "Lifetime Gems Earned": "Łącznie zdobyte Gems",
+  "Achievement metric: lifetime Gems earned": "łącznie zdobyte Gems"
 }

@@ -8,7 +8,7 @@ import { normalizeWorldState, getWorldProductionMultiplier } from '../core/world
 
 const GENERATORS_COUNT = GENERATORS.length;
 
-export const CURRENT_SAVE_VERSION = 13;
+export const CURRENT_SAVE_VERSION = 14;
 
 const RESERVED_SAVE_RECORD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 
@@ -139,7 +139,26 @@ export function normalizeSaveData(saved) {
     ]);
   }
   delete merged.slotProgression;
+  const hadWorldEconomies = !!(source.worldState && typeof source.worldState === 'object'
+    && source.worldState.economies && typeof source.worldState.economies === 'object');
   merged.worldState = normalizeWorldState(merged.worldState, merged.saveRank.rank);
+  const worldEconomy = () => Object.fromEntries([
+    'points', 'perClick', 'perSecond', 'passiveProgress', 'productionRateScaled',
+    'productionRemainder', 'upgradeCost', 'upgradeLevel', 'generatorCounts'
+  ].map(key => [key, key === 'generatorCounts' ? [...merged[key]] : merged[key]]));
+  if (!hadWorldEconomies) {
+    // Existing shared-economy saves are preserved as Techy World progress.
+    // Candy and Cosmic begin fresh on their first visit, as intended.
+    merged.worldState.economies.home = worldEconomy();
+    const active = merged.worldState.activeWorldId;
+    if (active !== 'home') {
+      const destination = merged.worldState.economies[active];
+      for (const key of Object.keys(destination)) merged[key] = key === 'generatorCounts' ? [...destination[key]] : destination[key];
+    }
+  } else {
+    // The live root fields are authoritative for the currently active world.
+    merged.worldState.economies[merged.worldState.activeWorldId] = worldEconomy();
+  }
   // Recompute the multiplier from prestige so old saves receive the global world bonus consistently.
   merged.prestigeMultiplier = getWorldProductionMultiplier(merged);
   merged.pendingSaveRankReveals = normalizePendingSaveRankReveals(merged.pendingSaveRankReveals);

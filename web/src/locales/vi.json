@@ -867,5 +867,19 @@
   "Constellation Search": "Tìm Kiếm Chòm Sao",
   "Make 10 Wishes.": "Thực hiện 10 Điều Ước.",
   "Brightest Signal": "Tín Hiệu Rực Sáng Nhất",
-  "Collect a 5-star character.": "Nhận một nhân vật 5 sao."
+  "Collect a 5-star character.": "Nhận một nhân vật 5 sao.",
+  "Achievement milestone {target}": "Cột mốc {target}",
+  "Reach {target} {metric}.": "Đạt {target} {metric}.",
+  "Achievement metric: total taps": "tổng số lần chạm",
+  "Achievement metric: lifetime Tech Points": "tổng Tech Points đã kiếm",
+  "Achievement metric: TP per second": "TP mỗi giây",
+  "Achievement metric: generators": "máy phát",
+  "Achievement metric: tap upgrades": "nâng cấp chạm",
+  "Achievement metric: active teammates": "đồng đội đang hoạt động",
+  "Achievement metric: combined team levels": "tổng cấp độ đội",
+  "Achievement metric: Wishes": "Điều Ước",
+  "Achievement metric: unique characters": "nhân vật độc nhất",
+  "Achievement metric: 4-star characters": "nhân vật 4 sao",
+  "Achievement metric: 5-star characters": "nhân vật 5 sao",
+  "Achievement metric: arcade stages": "màn arcade đã hoàn thành"
 }

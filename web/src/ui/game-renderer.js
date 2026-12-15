@@ -32,7 +32,7 @@ function render() {
 function renderLive() {
   const state = getState();
   animateTPCount(state.points);
-  animateChangedText($('#rate'), formatRate(state.perSecond));
+  animateChangedText($('#rate'), formatRate(state.productionRateScaled || state.perSecond, true));
   animateChangedText($('#gems'), format(state.gems||0));
   animateChangedText($('#gem-shop-balance'), format(state.gems||0));
   animateChangedText($('#per-tap'), '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25)*(1+(state.gemUpgrades?.tap||0)*.1)*getTeamBonuses(state).tapMultiplier*(getSaveSlotProgressionBonuses?.(state).tapMultiplier||1)));

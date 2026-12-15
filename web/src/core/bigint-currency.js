@@ -108,8 +108,22 @@ function extendedSuffix(group) {
   return 'a' + letters;
 }
 
+function scientificExponentLabel(exponent) {
+  if (exponent < 1000) return String(exponent);
+  const digits = String(exponent);
+  return '(' + digits[0] + '.' + (digits[1] || '0') + 'e+' + (digits.length - 1) + ')';
+}
+
+function formatScientificCurrency(amount) {
+  const digits = amount.toString();
+  const exponent = digits.length - 1;
+  return digits[0] + '.' + (digits[1] || '0') + 'e+' + scientificExponentLabel(exponent);
+}
+
 export function formatCurrency(value, { compact = true, locale = 'en' } = {}) {
   const amount = toCurrencyBigInt(value);
+  // Switch beyond 1000 Vgn (10^66) to scientific notation for every currency.
+  if (compact && amount >= 10n ** 66n) return formatScientificCurrency(amount);
   if (compact && amount >= 1000n) {
     const known = SUFFIXES.find(([limit]) => amount >= limit);
     const group = Math.floor((amount.toString().length - 1) / 3);

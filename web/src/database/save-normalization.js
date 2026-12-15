@@ -98,8 +98,8 @@ export function normalizeSaveData(saved) {
   const remainder = savedRemainder >= 0n && savedRemainder < RATE_DENOMINATOR ? savedRemainder : legacyFraction % RATE_DENOMINATOR;
   merged.productionRemainder = remainder.toString();
   merged.passiveProgress = Number(remainder) / Number(RATE_DENOMINATOR);
-  merged.productionRateScaled = typeof merged.productionRateScaled === 'string' && /^\d+$/.test(merged.productionRateScaled)
-    ? merged.productionRateScaled
+  merged.productionRateScaled = typeof source.productionRateScaled === 'string' && /^\d+$/.test(source.productionRateScaled)
+    ? source.productionRateScaled
     : toScaledBigInt(merged.perSecond || 0).toString();
   merged.generatorCounts = Array.from({ length: GENERATORS_COUNT }, (_, i) => {
     const count = Number(merged.generatorCounts?.[i]);

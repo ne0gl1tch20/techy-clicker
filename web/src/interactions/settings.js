@@ -133,7 +133,7 @@ function setupContextualHelp(document, t) {
 export function setupSettingsInteractions({
   $, document, settings, getLanguages, t, setLanguage, saveSettings,
   setupProfileEditor, setupResourceStorage, ambientWorld, setTapPulse,
-  getCoreVisual, getPixi, renderLive, drawStage, playSoundTest
+  getCoreVisual, getPixi, renderLive, drawStage, playSoundTest, getWorldId=()=> 'home', getPage=()=> 'home'
 }) {
   setupSettingsTabs(document);
   setupContextualHelp(document, t);
@@ -160,6 +160,60 @@ export function setupSettingsInteractions({
     $('#sound-test-next')?.addEventListener('click', () => { soundTestCode = updateSoundTestValue(soundTestCode + 1); });
     $('#sound-test-play')?.addEventListener('click', () => playSoundTest?.(soundTestCode));
     setupResourceStorage?.();
+    const ambientSettings = document.querySelector('.ambient-world-settings');
+    if (ambientSettings && !$('#ambient-preview-open')) {
+      const previewButton = document.createElement('button');
+      previewButton.type = 'button';
+      previewButton.id = 'ambient-preview-open';
+      previewButton.className = 'buy-button ambient-preview-open';
+      previewButton.textContent = t('PREVIEW 3D BACKGROUND');
+      ambientSettings.append(previewButton);
+    }
+    if (!$('#ambient-preview-backdrop')) {
+      const backdrop = document.createElement('section');
+      backdrop.id = 'ambient-preview-backdrop';
+      backdrop.className = 'ambient-preview-backdrop hidden';
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+      backdrop.setAttribute('aria-labelledby', 'ambient-preview-title');
+      backdrop.innerHTML = '<div class="ambient-preview-toolbar"><div><span class="kicker">3D ENVIRONMENT</span><h2 id="ambient-preview-title">Background Preview</h2><p>Preview scenes without teleporting or changing your save.</p></div><div class="ambient-preview-selects"><label>WORLD<select id="ambient-preview-world"><option value="home">Techy World</option><option value="candy">Candy World</option><option value="cosmic">Cosmic World</option></select></label><label>SCENE<select id="ambient-preview-page"><option value="home">Home · Sky</option><option value="shop">Shop</option><option value="team">Team</option><option value="worlds">Worlds · Portal</option><option value="achievements">Achievements</option><option value="stats">Statistics</option><option value="settings">Settings</option><option value="music">Studio</option></select></label></div><div class="ambient-preview-actions"><button type="button" class="buy-button" id="ambient-preview-clean">CLEAN VIEW</button><button type="button" class="text-button" id="ambient-preview-close">CLOSE PREVIEW</button></div></div><button type="button" id="ambient-preview-exit-clean" class="ambient-preview-exit-clean hidden">EXIT CLEAN VIEW</button>';
+      document.body.append(backdrop);
+      const worldSelect = $('#ambient-preview-world'), pageSelect = $('#ambient-preview-page');
+      const applyPreview = () => ambientWorld?.setPreview({ worldId: worldSelect.value, page: pageSelect.value });
+      const openPreview = () => {
+        worldSelect.value = getWorldId() || 'home';
+        pageSelect.value = ['home','shop','team','worlds','achievements','stats','settings','music'].includes(getPage()) ? getPage() : 'home';
+        backdrop.classList.remove('hidden');
+        document.body.classList.add('ambient-preview-open');
+        backdrop.classList.remove('is-clean');
+        $('#ambient-preview-exit-clean')?.classList.add('hidden');
+        applyPreview();
+        $('#ambient-preview-close')?.focus();
+      };
+      const closePreview = () => {
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('is-clean');
+        document.body.classList.remove('ambient-preview-open','ambient-preview-clean');
+        ambientWorld?.clearPreview();
+      };
+      $('#ambient-preview-open')?.addEventListener('click', openPreview);
+      worldSelect.addEventListener('change', applyPreview);
+      pageSelect.addEventListener('change', applyPreview);
+      $('#ambient-preview-clean')?.addEventListener('click', () => {
+        backdrop.classList.add('is-clean');
+        document.body.classList.add('ambient-preview-clean');
+        $('#ambient-preview-exit-clean')?.classList.remove('hidden');
+      });
+      $('#ambient-preview-exit-clean')?.addEventListener('click', () => {
+        backdrop.classList.remove('is-clean');
+        document.body.classList.remove('ambient-preview-clean');
+      });
+      $('#ambient-preview-close')?.addEventListener('click', closePreview);
+      backdrop.addEventListener('click', event => { if (event.target === backdrop) closePreview(); });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !backdrop.classList.contains('hidden')) closePreview();
+      });
+    }
     const ambientEnabled = $('#ambient-world-enabled');
     const ambientTimeMode = $('#ambient-time-mode');
     const ambientManualTime = $('#ambient-manual-time');

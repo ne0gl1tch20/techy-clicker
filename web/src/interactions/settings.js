@@ -156,7 +156,7 @@ export function setupSettingsInteractions({
   setupProfileEditor, setupResourceStorage, refreshResourceStorage, ambientWorld, setTapPulse,
   getCoreVisual, getPixi, renderLive, drawStage, playSoundTest, getWorldId=()=> 'home', getPage=()=> 'home'
 }) {
-  setupSettingsCategories(document, t, refreshResourceStorage);
+  setupSettingsCategories(document, t, setupResourceStorage);
   setupContextualHelp(document, t);
   setupProfileEditor();
     const languageSelect = $('#language-select');
@@ -180,7 +180,6 @@ export function setupSettingsInteractions({
     $('#sound-test-prev')?.addEventListener('click', () => { soundTestCode = updateSoundTestValue(soundTestCode - 1); });
     $('#sound-test-next')?.addEventListener('click', () => { soundTestCode = updateSoundTestValue(soundTestCode + 1); });
     $('#sound-test-play')?.addEventListener('click', () => playSoundTest?.(soundTestCode));
-    setupResourceStorage?.();
     const ambientSettings = document.querySelector('.ambient-world-settings');
     if (ambientSettings && !$('#ambient-preview-open')) {
       const previewButton = document.createElement('button');

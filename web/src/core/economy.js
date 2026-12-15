@@ -2,7 +2,7 @@ import { addCurrencyValue, compareCurrency, subtractCurrencyValue, toCurrencyBig
 import { DEFAULT_SAVE, GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from '../data/game-data.js';
 import { getTeamBonuses, normalizeTeamState } from './team.js';
 import { awardSaveRankExp, getPrestigeSaveRankExp, getSaveRankBonuses } from './progression.js';
-import { getWorldProductionMultiplier } from './worlds.js';
+import { getWorldProductionMultiplier, normalizeWorldState, WORLDS } from './worlds.js';
 import { grantGems } from './currency.js';
 
 export const cloneState = state => structuredClone(state);
@@ -203,6 +203,11 @@ export function buyCoreUpgrade(state, id) {
 }
 export function prestige(state, now = Date.now()) {
   if (compareCurrency(state.points, state.prestigeCost) < 0) return false;
+  const worldState = normalizeWorldState(state.worldState, state.prestige);
+  const activeWorldId = worldState.activeWorldId || 'home';
+  worldState.prestigeCounts[activeWorldId] = (worldState.prestigeCounts[activeWorldId] || 0) + 1;
+  worldState.unlocked = [...new Set(['home', ...worldState.unlocked, ...WORLDS.filter(world => !world.requiredPrestige || worldState.prestigeCounts[world.requiredInWorld] >= world.requiredPrestige).map(world => world.id)])];
+  state.worldState = worldState;
   const nextPrestige = (Number(state.prestige) || 0) + 1;
   awardSaveRankExp(state, 'prestige', { amount: getPrestigeSaveRankExp(state), uniqueKey: 'prestige:' + nextPrestige, bypassDailyCap: true, now });
   state.prestige = nextPrestige; state.cores += 1; state.prestigeMultiplier = getWorldProductionMultiplier(state);

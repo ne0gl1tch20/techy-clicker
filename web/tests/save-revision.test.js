@@ -120,3 +120,19 @@ test('active file imports reload the running game after updating its stored save
 test('active Base64 imports also reload the running game after updating its stored save', () => {
   assert.ok(managers.includes('Save imported from Base64 text. The game will reload to apply it.'));
 });
+
+test('developer JSON imports serialize behind pending autosaves and refresh active save state', () => {
+  assert.ok(main.includes('importSaveSlot: importDevSaveSlot'));
+  assert.ok(main.includes('const operation = saveQueue.catch(() => {}).then(async () => {'));
+  assert.ok(main.includes('if (slotId === activeSaveSlotId)'));
+  assert.ok(main.includes('const loaded = await loadSaveSession()'));
+  assert.ok(main.includes('state = loaded.save'));
+  assert.ok(main.includes('activeSaveSlotId = loaded.slotId'));
+});
+
+test('autosaves wait for an active developer import instead of writing a stale snapshot', () => {
+  const persist = main.slice(main.indexOf('async function persist()'), main.indexOf('const shopRenderers'));
+  assert.ok(persist.includes('if (devSaveImportPromise)'));
+  assert.ok(persist.includes('await devSaveImportPromise.catch(() => {})'));
+  assert.ok(persist.includes('return persist()'));
+});

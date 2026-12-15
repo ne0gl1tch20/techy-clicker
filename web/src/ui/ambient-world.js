@@ -64,7 +64,7 @@ function buildPageLandmarks(scene) {
   const add=(mode,shape,material,position,scale=[1,1,1],rotation=[0,0,0],motion='')=>{
     const mesh=new THREE.Mesh(geo[shape],material);
     mesh.position.set(...position);mesh.scale.set(...scale);mesh.rotation.set(...rotation);
-    mesh.userData.motion=motion;mesh.userData.baseY=position[1];mesh.userData.phase=Math.random()*Math.PI*2;
+    mesh.userData.motion=motion;mesh.userData.baseY=position[1];mesh.userData.baseX=position[0];mesh.userData.baseRotationX=rotation[0];mesh.userData.phase=Math.random()*Math.PI*2;
     groupFor(mode).add(mesh);
     if(motion)groupFor(mode).userData.animated.push(mesh);
     return mesh;
@@ -347,9 +347,9 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
       if(motion==='rotate'||motion==='spin')item.rotation.y=phase;
       else if(motion==='float'||motion==='orbit')item.position.y=item.userData.baseY+Math.sin(phase)*.16;
       else if(motion==='pulse'){const pulse=1+Math.sin(phase*1.8)*.07;item.scale.setScalar(pulse);}
-      else if(motion==='slide')item.position.x=item.position.x+Math.sin(phase)*.0015;
+      else if(motion==='slide')item.position.x=item.userData.baseX+Math.sin(phase)*.16;
       else if(motion==='flip')item.rotation.y=Math.sin(phase*.35)*.055;
-      else if(motion==='roll')item.rotation.x= Math.sin(phase)*.12;
+      else if(motion==='roll')item.rotation.x=item.userData.baseRotationX+Math.sin(phase)*.12;
     }}
     if(!reduced()){
       const attr=world.geo.attributes.position;

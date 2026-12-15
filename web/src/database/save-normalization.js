@@ -44,7 +44,7 @@ export function isSupportedSavePayloadVersion(save) {
 export function isValidSavePayload(save) {
   const validPoints = typeof save?.points === 'number'
     ? Number.isFinite(save.points) && save.points >= 0
-    : typeof save?.points === 'string' && /^\\d+$/.test(save.points);
+    : typeof save?.points === 'string' && /^\d+$/.test(save.points);
   return !!save && typeof save === 'object' && !Array.isArray(save)
     && validPoints
     && Array.isArray(save.generatorCounts)
@@ -98,7 +98,7 @@ export function normalizeSaveData(saved) {
   const remainder = savedRemainder >= 0n && savedRemainder < RATE_DENOMINATOR ? savedRemainder : legacyFraction % RATE_DENOMINATOR;
   merged.productionRemainder = remainder.toString();
   merged.passiveProgress = Number(remainder) / Number(RATE_DENOMINATOR);
-  merged.productionRateScaled = typeof merged.productionRateScaled === 'string' && /^\\d+$/.test(merged.productionRateScaled)
+  merged.productionRateScaled = typeof merged.productionRateScaled === 'string' && /^\d+$/.test(merged.productionRateScaled)
     ? merged.productionRateScaled
     : toScaledBigInt(merged.perSecond || 0).toString();
   merged.generatorCounts = Array.from({ length: GENERATORS_COUNT }, (_, i) => {

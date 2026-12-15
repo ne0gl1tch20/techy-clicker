@@ -867,5 +867,19 @@
   "Constellation Search": "星座の探索",
   "Make 10 Wishes.": "ウィッシュを10回行う。",
   "Brightest Signal": "最も輝くシグナル",
-  "Collect a 5-star character.": "星5キャラクターを獲得する。"
+  "Collect a 5-star character.": "星5キャラクターを獲得する。",
+  "Achievement milestone {target}": "マイルストーン {target}",
+  "Reach {target} {metric}.": "{metric}を{target}達成する。",
+  "Achievement metric: total taps": "合計タップ数",
+  "Achievement metric: lifetime Tech Points": "累計Tech Point",
+  "Achievement metric: TP per second": "毎秒TP",
+  "Achievement metric: generators": "ジェネレーター",
+  "Achievement metric: tap upgrades": "タップ強化",
+  "Achievement metric: active teammates": "チームの稼働メンバー",
+  "Achievement metric: combined team levels": "チームの合計レベル",
+  "Achievement metric: Wishes": "ウィッシュ",
+  "Achievement metric: unique characters": "所持キャラクター数",
+  "Achievement metric: 4-star characters": "星4キャラクター",
+  "Achievement metric: 5-star characters": "星5キャラクター",
+  "Achievement metric: arcade stages": "クリアしたアーケードステージ"
 }

@@ -1,7 +1,7 @@
 import { currencyStateValue, toCurrencyBigInt, toScaledBigInt, RATE_DENOMINATOR, RATE_TIME_SCALE } from '../core/bigint-currency.js';
 import { DEFAULT_SAVE, GENERATORS } from '../data/game-data.js';
 import { normalizeNotificationState } from '../core/notifications.js';
-import { normalizeSaveRank, normalizeSaveSlotProgression } from '../core/progression.js';
+import { normalizeSaveRank } from '../core/progression.js';
 import { normalizeCollection } from '../core/wishes.js';
 import { normalizePendingSaveRankReveals } from '../core/save-rank-reveals.js';
 import { normalizeWorldState, getWorldProductionMultiplier } from '../core/worlds.js';
@@ -114,8 +114,27 @@ export function normalizeSaveData(saved) {
       merged.achievementStates[id] = { status: 'claimed', completedAt: null, claimedAt: null, legacy: true };
     }
   }
-  merged.saveRank = normalizeSaveRank(merged.saveRank);
-  merged.slotProgression = normalizeSaveSlotProgression(merged.slotProgression);
+  const legacySlot = merged.slotProgression && typeof merged.slotProgression === 'object' ? merged.slotProgression : {};
+  const rank = normalizeSaveRank(merged.saveRank);
+  const legacySlotRank = Number.isSafeInteger(Number(legacySlot.level)) ? Math.max(1, Number(legacySlot.level)) : 1;
+  // Both old systems earned EXP from the same eligible actions. Keep the
+  // higher progression track rather than adding duplicated EXP together.
+  if (legacySlotRank > rank.rank) {
+    rank.rank = legacySlotRank;
+    rank.exp = Math.max(0, Math.floor(Number(legacySlot.exp) || 0));
+  }
+  rank.lifetimeExp = Math.max(rank.lifetimeExp, Math.max(0, Math.floor(Number(legacySlot.lifetimeExp) || 0)));
+  merged.saveRank = rank;
+  if (Array.isArray(legacySlot.pendingReveals)) {
+    const converted = legacySlot.pendingReveals
+      .map(level => Math.floor(Number(level)))
+      .filter(level => Number.isSafeInteger(level) && level >= 2);
+    merged.pendingSaveRankReveals = normalizePendingSaveRankReveals([
+      ...merged.pendingSaveRankReveals,
+      ...converted.filter(level => level <= rank.rank)
+    ]);
+  }
+  delete merged.slotProgression;
   merged.worldState = normalizeWorldState(merged.worldState, merged.saveRank.rank);
   // Recompute the multiplier from prestige so old saves receive the global world bonus consistently.
   merged.prestigeMultiplier = getWorldProductionMultiplier(merged);

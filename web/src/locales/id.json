@@ -867,5 +867,19 @@
   "Constellation Search": "Pencarian Konstelasi",
   "Make 10 Wishes.": "Lakukan 10 Wish.",
   "Brightest Signal": "Sinyal Paling Terang",
-  "Collect a 5-star character.": "Dapatkan karakter bintang 5."
+  "Collect a 5-star character.": "Dapatkan karakter bintang 5.",
+  "Achievement milestone {target}": "Tonggak {target}",
+  "Reach {target} {metric}.": "Capai {target} {metric}.",
+  "Achievement metric: total taps": "total ketukan",
+  "Achievement metric: lifetime Tech Points": "total Tech Points sepanjang permainan",
+  "Achievement metric: TP per second": "TP per detik",
+  "Achievement metric: generators": "generator",
+  "Achievement metric: tap upgrades": "peningkatan ketukan",
+  "Achievement metric: active teammates": "anggota tim aktif",
+  "Achievement metric: combined team levels": "total level tim",
+  "Achievement metric: Wishes": "Wish",
+  "Achievement metric: unique characters": "karakter unik",
+  "Achievement metric: 4-star characters": "karakter bintang 4",
+  "Achievement metric: 5-star characters": "karakter bintang 5",
+  "Achievement metric: arcade stages": "tahap arcade yang diselesaikan"
 }

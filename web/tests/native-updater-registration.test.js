@@ -166,5 +166,5 @@ test('native resource deletion confirmation uses an Android AlertDialog and reso
   assert.match(java, /result\.put\("confirmed", true\)/);
   assert.match(java, /result\.put\("confirmed", false\)/);
   assert.match(resourceCleanup, /BundleUpdater\.confirmResourceDeletion\(/);
-  assert.match(resourceCleanup, /Compatibility for APKs that predate the native confirmation method/);
+  assert.match(resourceCleanup, /Native resource confirmation unavailable; using in-app dialog/);
 });

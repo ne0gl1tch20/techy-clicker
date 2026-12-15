@@ -889,5 +889,7 @@
   "＋ CREATE SAVE SLOT": "＋ नया सेव स्लॉट बनाएँ",
   "APP MANAGEMENT": "ऐप प्रबंधन",
   "AUDIO": "ऑडियो",
-  "DEVELOPER": "डेवलपर"
+  "DEVELOPER": "डेवलपर",
+  "Disable 3D backgrounds outside Wishes": "Wishes के अलावा 3D बैकग्राउंड बंद करें",
+  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "अन्य स्क्रीन पर Three.js दृश्य बंद करें। Wishes का reveal environment चालू रहेगा।"
 }

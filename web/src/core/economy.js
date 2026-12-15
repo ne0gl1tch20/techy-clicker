@@ -13,7 +13,7 @@ export const generatorCost = (index, owned, state = null) => {
   const gemDiscount = state ? Math.max(0.75, 1 - (state.gemUpgrades?.discount || 0) * 0.05) : 1;
   const teamDiscount = state ? getTeamBonuses(state).discountMultiplier : 1;
   const rankDiscount = state ? getSaveRankBonuses(state).generatorCostMultiplier : 1;
-  const discount = Math.max(0.5, coreDiscount * gemDiscount * teamDiscount * slotDiscount);
+  const discount = Math.max(0.5, coreDiscount * gemDiscount * teamDiscount * rankDiscount);
   return Math.max(1, Math.floor(item.baseCost * (item.growth ** Math.max(0, owned)) * discount));
 };
 export const coreUpgradeCost = (upgrade, level) => Math.floor(upgrade.baseCost * (upgrade.costGrowth ** Math.max(0, level)));
@@ -45,8 +45,8 @@ export function getProductionBreakdown(state) {
   const team = getTeamBonuses(state);
   const core = 1 + (state.permanentIncomeLevel || 0) * 0.2;
   const gems = 1 + (state.gemUpgrades?.income || 0) * 0.08;
-  const slot = getSaveRankBonuses(state);
-  const generatorFactors = [state.prestigeMultiplier, core, gems, team.incomeMultiplier, slot.incomeMultiplier].map(value => toScaledBigInt(value));
+  const rankPerks = getSaveRankBonuses(state);
+  const generatorFactors = [state.prestigeMultiplier, core, gems, team.incomeMultiplier, rankPerks.incomeMultiplier].map(value => toScaledBigInt(value));
   const rows = GENERATORS.map((item, index) => {
     let rateScaled = BigInt(Math.max(0, Math.floor(Number(state.generatorCounts[index]) || 0))) * toScaledBigInt(item.baseRate);
     for (const factor of generatorFactors) rateScaled = multiplyScaled(rateScaled, factor);
@@ -58,7 +58,7 @@ export function getProductionBreakdown(state) {
     1 + (state.permanentClickLevel || 0) * 0.25,
     1 + (state.gemUpgrades?.tap || 0) * 0.1,
     team.tapMultiplier,
-    slot.tapMultiplier
+    rankPerks.tapMultiplier
   ]) tapRate = multiplyScaled(tapRate, toScaledBigInt(factor));
   const automationRate = multiplyScaled(tapRate, toScaledBigInt(team.autoRate));
   if (automationRate > 0n) rows.push({ id: 'team-automation', name: 'Team automation', rate: scaledRateToNumber(automationRate), rateScaled: automationRate.toString(), owned: 1 });

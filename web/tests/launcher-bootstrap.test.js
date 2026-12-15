@@ -707,3 +707,14 @@ test('developer menu is grouped under Settings and remains debug-build-only', as
 });
 
 
+
+
+test('Notifications and Data & System settings headings and resource actions have icons', () => {
+  const settingsStart = html.indexOf('<section class="settings-screen hidden">');
+  const settingsEnd = html.indexOf('</section>', settingsStart);
+  const settings = html.slice(settingsStart, settingsEnd);
+  assert.match(settings, /settings-heading-icon" data-icon="bell"/);
+  assert.match(settings, /settings-heading-icon" data-icon="database"/);
+  assert.match(settings, /settings-action-icon" data-icon="refresh-cw"/);
+  assert.match(settings, /settings-action-icon" data-icon="trash-2"/);
+});

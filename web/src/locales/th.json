@@ -867,5 +867,19 @@
   "Constellation Search": "ค้นหากลุ่มดาว",
   "Make 10 Wishes.": "ทำคำอธิษฐาน 10 ครั้ง",
   "Brightest Signal": "สัญญาณที่สว่างที่สุด",
-  "Collect a 5-star character.": "รับตัวละครระดับ 5 ดาว"
+  "Collect a 5-star character.": "รับตัวละครระดับ 5 ดาว",
+  "Achievement milestone {target}": "เป้าหมาย {target}",
+  "Reach {target} {metric}.": "ทำ {metric} ให้ถึง {target}",
+  "Achievement metric: total taps": "จำนวนการแตะทั้งหมด",
+  "Achievement metric: lifetime Tech Points": "Tech Points ที่ได้รับทั้งหมด",
+  "Achievement metric: TP per second": "TP ต่อวินาที",
+  "Achievement metric: generators": "เครื่องกำเนิด",
+  "Achievement metric: tap upgrades": "การอัปเกรดการแตะ",
+  "Achievement metric: active teammates": "สมาชิกทีมที่ทำงานอยู่",
+  "Achievement metric: combined team levels": "เลเวลรวมของทีม",
+  "Achievement metric: Wishes": "คำอธิษฐาน",
+  "Achievement metric: unique characters": "ตัวละครที่ไม่ซ้ำกัน",
+  "Achievement metric: 4-star characters": "ตัวละคร 4 ดาว",
+  "Achievement metric: 5-star characters": "ตัวละคร 5 ดาว",
+  "Achievement metric: arcade stages": "ด่านอาร์เคดที่ผ่านแล้ว"
 }

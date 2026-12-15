@@ -1224,8 +1224,8 @@ test('loadSaveSession still migrates supported older save versions', async () =>
   await database.put('slots', legacy, 'slot-1');
   const loaded = await saveState.loadSaveSession();
   assert.equal(loaded.save.points, 456);
-  assert.equal(loaded.save.version, 12);
-  assert.equal((await getSlot()).version, 12);
+  assert.equal(loaded.save.version, 13);
+  assert.equal((await getSlot()).version, 13);
 });
 
 

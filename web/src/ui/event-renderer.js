@@ -1,32 +1,18 @@
 // Seasonal and beta event page renderer.
 export function createEventRenderer({ $, getState, getEventView, setLocalizedText, getVisibleEventContent, hasUnreadEventContent, markEventContentRead, persist, renderAttentionIndicators, translate = value => value }) {
-  const eventsRoot = $('.events-screen');
-  eventsRoot?.addEventListener('click', event => {
-    const acknowledge = event.target.closest('#acknowledge-events');
-    if (!acknowledge) return;
-    const state = getState();
-    const items = getVisibleEventContent();
-    let changed = false;
-    for (const item of items) {
-      if (!hasUnreadEventContent(state, [item])) continue;
-      changed = markEventContentRead(state, item.id, item.contentVersion) || changed;
-    }
-    if (!changed) return;
-    void persist();
-    renderEventsPage();
-  });
-
   const renderEventsPage = () => {
     const state = getState();
     const view=getEventView(state), disabled=$('#events-disabled-card'), seasonal=$('#seasonal-event-card'), beta=$('#beta-event-card');
       disabled?.classList.toggle('hidden',view.enabled);seasonal?.classList.toggle('hidden',!view.enabled||!view.seasonal);beta?.classList.toggle('hidden',!view.enabled);
-      const acknowledge = $('#acknowledge-events');
-      const visibleContent = getVisibleEventContent();
-      if (acknowledge) {
-        acknowledge.hidden = !view.enabled || !hasUnreadEventContent(state, visibleContent);
-        acknowledge.setAttribute('aria-label', translate('Events, new content unread'));
-        acknowledge.title = translate('Events, new content unread');
+      // Opening the Events page is the acknowledgement. Mark only the content
+      // currently visible for this event configuration, and persist once.
+      const visibleContent = view.enabled ? getVisibleEventContent() : [];
+      let readStateChanged = false;
+      for (const item of visibleContent) {
+        if (!hasUnreadEventContent(state, [item])) continue;
+        readStateChanged = markEventContentRead(state, item.id, item.contentVersion) || readStateChanged;
       }
+      if (readStateChanged) void persist();
       if(!view.enabled){ renderAttentionIndicators(); return; }
       if(view.seasonal){$('#seasonal-event-icon').textContent=view.seasonal.icon;$('#seasonal-event-name').textContent=view.seasonal.name;$('#seasonal-event-dates').textContent=view.seasonal.dates;$('#seasonal-event-description').textContent=view.seasonal.subtitle;}
       const claimed=view.tasks.filter(task=>task.claimed).reduce((sum,task)=>sum+task.reward,0);

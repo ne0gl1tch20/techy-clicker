@@ -7,13 +7,13 @@ const WORLD_SCENES = Object.freeze({
   cosmic: { top:0x443d91, bottom:0x090d2b, accent:0x9b9aff, particle:0xd1d0ff }
 });
 const PAGE_SCENES = Object.freeze({
-  home:'sky', shop:'shop', team:'team', worlds:'portal',
-  achievements:'showcase', stats:'dashboard', 'save-rank':'showcase',
-  wishes:'portal', events:'showcase', notifications:'dashboard',
-  more:'dashboard', settings:'dashboard', profile:'dashboard',
-  slots:'dashboard', music:'studio', minigames:'studio',
-  changelog:'dashboard', about:'dashboard', licenses:'dashboard',
-  developer:'studio'
+  home:'sky', shop:'shop', team:'team', worlds:'worlds',
+  achievements:'achievements', stats:'stats', 'save-rank':'save-rank',
+  wishes:'wishes', events:'events', notifications:'mailbox',
+  more:'more', settings:'settings', profile:'profile',
+  slots:'slots', music:'music', minigames:'arcade',
+  changelog:'changelog', about:'about', licenses:'library',
+  developer:'developer'
 });
 export function resolveAmbientScene(worldId='home', page='home') {
   return { ...(WORLD_SCENES[worldId] || WORLD_SCENES.home), mode:PAGE_SCENES[page] || 'dashboard' };
@@ -41,34 +41,228 @@ function skyMaterial() {
   });
 }
 function buildPageLandmarks(scene) {
-  const group=new THREE.Group();
-  const material=(color,opacity=.7)=>new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.22,metalness:.28,roughness:.5,transparent:opacity<1,opacity});
-  const add=(geometry,mat,position,rotation,mode)=>{
-    const mesh=new THREE.Mesh(geometry,mat);
-    mesh.position.set(...position);
-    if(rotation)mesh.rotation.set(...rotation);
-    mesh.userData.scene=mode;
-    group.add(mesh);
+  const root=new THREE.Group(),groups={},animated=[];
+  const accent=new THREE.MeshStandardMaterial({color:0x62d9df,emissive:0x62d9df,emissiveIntensity:.28,metalness:.32,roughness:.42});
+  const mat=(color,emissive=0x000000,metalness=.18,roughness=.58)=>new THREE.MeshStandardMaterial({color,emissive,emissiveIntensity:emissive? .18:0,metalness,roughness});
+  const M={
+    dark:mat(0x172b40),steel:mat(0x66849a,0x142b3d,.72,.32),white:mat(0xe7f1f5),
+    gold:mat(0xf4bd59,0x654016,.58,.3),pink:mat(0xf28dbb,0x54233c,.22,.48),
+    purple:mat(0x7969cb,0x28204d,.35,.4),green:mat(0x70c8a1,0x173d30,.25,.48),
+    paper:mat(0xffe7bd),screen:mat(0x17394c,0x0b5265,.25,.3),wood:mat(0x79543e),
+    cloud:mat(0xd6edf5),blue:mat(0x4f9fc4,0x163b5a,.32,.38)
   };
+  const geo={
+    box:new THREE.BoxGeometry(1,1,1),sphere:new THREE.SphereGeometry(1,18,12),
+    cylinder:new THREE.CylinderGeometry(.5,.5,1,16),cone:new THREE.ConeGeometry(.5,1,6),
+    octa:new THREE.OctahedronGeometry(1,0),torus:new THREE.TorusGeometry(1,.08,8,32),
+    plane:new THREE.PlaneGeometry(1,1)
+  };
+  const groupFor=mode=>{
+    if(!groups[mode]){groups[mode]=new THREE.Group();groups[mode].userData.animated=[];groups[mode].visible=false;root.add(groups[mode]);}
+    return groups[mode];
+  };
+  const add=(mode,shape,material,position,scale=[1,1,1],rotation=[0,0,0],motion='')=>{
+    const mesh=new THREE.Mesh(geo[shape],material);
+    mesh.position.set(...position);mesh.scale.set(...scale);mesh.rotation.set(...rotation);
+    mesh.userData.motion=motion;mesh.userData.baseY=position[1];mesh.userData.phase=Math.random()*Math.PI*2;
+    groupFor(mode).add(mesh);
+    if(motion)groupFor(mode).userData.animated.push(mesh);
+    return mesh;
+  };
+  const box=(mode,material,p,s=[1,1,1],r=[0,0,0],motion='')=>add(mode,'box',material,p,s,r,motion);
+  const orb=(mode,material,p,s=[1,1,1],motion='')=>add(mode,'sphere',material,p,s,[0,0,0],motion);
+  const cyl=(mode,material,p,s=[1,1,1],r=[0,0,0],motion='')=>add(mode,'cylinder',material,p,s,r,motion);
+  const ring=(mode,material,p,s=[1,1,1],r=[0,0,0],motion='')=>add(mode,'torus',material,p,s,r,motion);
+  const crystal=(mode,p,s=1,motion='float')=>add(mode,'octa',accent,p,[s,s*1.35,s], [0,0,0],motion);
+
+  // HOME: a quiet digital skyline, floating islands and slow-moving cloud banks.
+  for(let i=0;i<7;i++){
+    const x=(i-3)*2.1,h=1.4+(i%3)*.55;
+    box('sky',M.dark,[x,-3.25-(i%2)*.2,-13-Math.abs(i-3)*.45],[1.65,h,.9],[0,0,(i%2?.04:-.04)]);
+    box('sky',M.steel,[x,-2.35-(i%3)*.18,-12.7-Math.abs(i-3)*.45],[1.18,.08,.7]);
+    if(i%2===0)orb('sky',M.cloud,[x*.72,2.4+(i%3)*.25,-15],[1.1,.3,.55],'float');
+  }
+  for(let i=0;i<3;i++){ring('sky',accent,[(i-1)*3.2,1.35,-12],[.62,.62,.62],[Math.PI/2,.25*i,0],'rotate');crystal('sky',[(i-1)*3.2,-1.2,-10],.35);}
+  orb('sky',M.gold,[3.8,2.7,-18],[.52,.52,.52],'float');
+
+  // SHOP: a real display counter, lit shelves, product crates, coins and gems.
+  box('shop',M.wood,[0,-2.55,-10],[7,.38,1.2]);
+  for(let side of [-1,1]){
+    box('shop',M.steel,[side*3.05,-.45,-11],[.22,3.7,.55]);
+    for(let row=0;row<3;row++)box('shop',M.wood,[side*2.35,-1.55+row*1.05,-11],[1.35,.09,.62]);
+  }
   for(let i=0;i<5;i++){
-    const x=(i-2)*2.25;
-    add(new THREE.BoxGeometry(1.25,2.2+(i%3)*.65,.38),material(0x62d9df,.48),[x,-1.9,-12-Math.abs(i-2)*.7],[0,0,i%2?.08:-.08],'shop');
+    const x=(i-2)*1.05;
+    if(i%2===0){cyl('shop',M.gold,[x,-1.05,-9.6],[.48,.12,.48],[Math.PI/2,0,0],'spin');crystal('shop',[x,-.22,-9.5],.38,'float');}
+    else{box('shop',M.dark,[x,-1.15,-9.6],[.62,.72,.6]);orb('shop',accent,[x,-.25,-9.5],[.28,.28,.28],'pulse');}
   }
+  box('shop',M.screen,[0,.45,-11.7],[2.1,1.05,.12]);
+
+  // TEAM: three character busts displayed on individual podiums.
   for(let i=0;i<3;i++){
-    add(new THREE.IcosahedronGeometry(.62+i*.12,1),material(0xffb7d5),[(i-1)*2.3,.2+i*.45,-11],[.2*i,.35*i,0],'team');
+    const x=(i-1)*2.45,body=[M.blue,M.pink,M.green][i];
+    cyl('team',M.steel,[x,-2.65,-10],[1.35,.42,1.35]);
+    cyl('team',accent,[x,-2.39,-10],[.86,.08,.86]);
+    cyl('team',body,[x,-1.25,-10],[.72,1.25,.58]);
+    orb('team',M.paper,[x,-.32,-10],[.46,.48,.42],'float');
+    orb('team',body,[x,-.12,-10.02],[.48,.2,.44]);
+    box('team',body,[x-.55,-1.15,-10],[.25,.85,.3],[0,0,-.22]);
+    box('team',body,[x+.55,-1.15,-10],[.25,.85,.3],[0,0,.22]);
   }
-  add(new THREE.TorusGeometry(2.45,.11,8,72),material(0x9b9aff,.8),[0,.1,-12],null,'portal');
-  for(let i=0;i<4;i++){
-    add(new THREE.BoxGeometry(1.05,.7+i*.48,.55),material(0xffd58b),[(i-1.5)*1.35,-2.2+i*.05,-12],null,'showcase');
-  }
-  for(let i=0;i<4;i++){
-    add(new THREE.BoxGeometry(.08,1.1,.08),material(0x9b9aff,.58),[(i-1.5)*1.3,.2,-13],[0,0,i%2?.14:-.14],'dashboard');
-  }
+
+  // WORLDS: three distinct dimensional gateways with a small planet in each.
   for(let i=0;i<3;i++){
-    add(new THREE.TorusGeometry(.9+i*.48,.025,5,64),material(0x62d9df,.5),[0,0,-13-i],[.9,.4*i,0],'studio');
+    const x=(i-1)*3.15,colors=[M.blue,M.pink,M.purple];
+    ring('worlds',colors[i],[x,.15,-12],[1.12,1.12,1.12],[0,0,0],'rotate');
+    orb('worlds',colors[i],[x,.15,-12.2],[.68,.68,.42],'float');
+    ring('worlds',accent,[x,.15,-11.8],[1.32,1.32,1.32],[.9,.35*i,0],'rotate');
+    for(let j=0;j<3;j++)orb('worlds',M.gold,[x+Math.cos(j*2.1)*1.45,.15+Math.sin(j*2.1)*1.45,-11],[.09,.09,.09],'orbit');
   }
-  scene.add(group);
-  return group;
+
+  // ACHIEVEMENTS: trophy cup, medals and a display plinth.
+  cyl('achievements',M.dark,[0,-2.8,-11],[2.5,.35,2.1]);
+  cyl('achievements',M.gold,[0,-1.65,-11],[.62,1.25,.62]);
+  orb('achievements',M.gold,[0,-.72,-11],[.92,.68,.72],'float');
+  ring('achievements',M.gold,[-1.15,-.72,-11],[.48,.48,.48],[0,0,0]);
+  ring('achievements',M.gold,[1.15,-.72,-11],[.48,.48,.48],[0,0,0]);
+  for(let i=0;i<5;i++){const x=(i-2)*1.25;ring('achievements',accent,[x,1.35+(i%2)*.3,-12],[.32,.32,.32],[Math.PI/2,0,0],'rotate');}
+  for(let i=0;i<3;i++)crystal('achievements',[(i-1)*2.1,-2.05,-9.7],.3);
+
+  // SAVE RANK: ascending steps leading to a glowing rank crystal.
+  for(let i=0;i<6;i++)box('save-rank',i%2?M.steel:M.dark,[-3.1+i*1.05,-2.75+i*.34,-12],[1.15,.65+i*.34,1.05]);
+  crystal('save-rank',[2.2,.2,-10],.95,'pulse');
+  ring('save-rank',accent,[2.2,.2,-10],[1.35,1.35,1.35],[Math.PI/2,0,0],'rotate');
+  for(let i=0;i<4;i++)orb('save-rank',M.gold,[2.2+Math.cos(i*Math.PI/2)*1.65,.2+Math.sin(i*Math.PI/2)*1.65,-10],[.12,.12,.12],'orbit');
+
+  // WISHES: a wishing altar, capsules and a star suspended above it.
+  cyl('wishes',M.dark,[0,-2.8,-11],[2.8,.42,2.2]);
+  cyl('wishes',M.purple,[0,-2.42,-11],[1.75,.35,1.45]);
+  ring('wishes',accent,[0,-1.9,-11],[1.15,1.15,1.15],[Math.PI/2,0,0],'rotate');
+  crystal('wishes',[0,.15,-11],.85,'pulse');
+  for(let i=0;i<5;i++){
+    const x=(i-2)*1.3;
+    orb('wishes',i%2?M.pink:M.blue,[x,-1.25,-9.5],[.34,.48,.34],'float');
+    ring('wishes',M.gold,[x,-1.25,-9.45],[.34,.34,.34],[Math.PI/2,0,0]);
+  }
+  for(let i=0;i<7;i++)orb('wishes',M.gold,[(i-3)*.9,1.65+(i%3)*.35,-13],[.07,.07,.07],'orbit');
+
+  // EVENTS: festival lanterns, bunting and gift boxes.
+  for(let i=0;i<5;i++){
+    const x=(i-2)*1.55;
+    box('events',i%2?M.pink:M.blue,[x,2.35-(i%2)*.45,-12],[.72,.42,.12],[0,0,(i-2)*.12],'float');
+    cyl('events',M.gold,[x,1.15-(i%2)*.4,-12],[.34,.78,.34]);
+    orb('events',i%2?M.pink:M.gold,[x,.72-(i%2)*.4,-12],[.42,.42,.42],'pulse');
+    box('events',M.wood,[x,-2.35,-11],[.92,.85,.82]);
+    box('events',M.gold,[x,-2.35,-10.55],[.12,.9,.06]);
+  }
+
+  // MAILBOX: a recognizable post box with a slot, post and drifting envelopes.
+  cyl('mailbox',M.dark,[-2.2,-2.55,-11],[.45,.45,.45]);
+  box('mailbox',M.blue,[-2.2,-1.15,-11],[1.45,2.05,1.05]);
+  box('mailbox',M.dark,[-2.2,-.55,-10.42],[.88,.12,.05]);
+  box('mailbox',M.gold,[-2.2,-.22,-10.38],[.32,.12,.05]);
+  orb('mailbox',M.pink,[-2.2,.05,-10.38],[.12,.12,.12],'pulse');
+  for(let i=0;i<4;i++){
+    const x=.2+i*1.15;
+    box('mailbox',M.paper,[x,-.8+(i%2)*1.1,-10],[.88,.58,.08],[0,0,(i%2?.16:-.12)],'float');
+    box('mailbox',M.pink,[x,-.8+(i%2)*1.1,-9.94],[.08,.42,.04],[0,0,(i%2?.16:-.12)]);
+  }
+
+  // MORE: a tidy utility kiosk with folders and tool drawers.
+  box('more',M.dark,[0,-.35,-12],[5.6,3.2,.48]);
+  for(let i=0;i<4;i++){
+    const x=(i-1.5)*1.22;
+    box('more',M.steel,[x,-.25,-11.65],[.92,1.5,.2]);
+    box('more',[M.blue,M.gold,M.green,M.pink][i],[x,-.25,-11.5],[.52,.08,.08]);
+    orb('more',M.paper,[x,.25,-11.48],[.12,.12,.08]);
+  }
+  for(let i=0;i<3;i++)box('more',M.wood,[-2+i*2,-2.35,-11],[1.45,.38,.75]);
+
+  // SETTINGS: control desk with physical sliders, dials and toggle switches.
+  box('settings',M.dark,[0,-1.1,-11],[6.4,2.3,.7]);
+  box('settings',M.screen,[0,-.75,-10.6],[5.5,1.05,.08]);
+  for(let i=0;i<5;i++){
+    const x=-2.1+i*1.05;
+    box('settings',M.steel,[x,-.45,-10.48],[.72,.08,.08]);
+    cyl('settings',i%2?M.gold:accent,[x-.18+((i%3)*.12),-.23,-10.4],[.18,.18,.18],[Math.PI/2,0,0],'slide');
+    cyl('settings',M.dark,[x,-1.35,-10.45],[.28,.12,.28],[Math.PI/2,0,0]);
+  }
+
+  // PROFILE: portrait frame, avatar bust and a small collection of profile badges.
+  box('profile',M.gold,[-1.45,-.45,-11],[2.25,2.8,.22]);
+  box('profile',M.dark,[-1.45,-.45,-10.82],[1.92,2.48,.12]);
+  orb('profile',M.paper,[-1.45,.15,-10.55],[.55,.58,.35],'float');
+  cyl('profile',M.blue,[-1.45,-1.05,-10.55],[1.12,.95,.52]);
+  for(let i=0;i<4;i++){const x=1.0+(i%2)*1.15,y=.4-Math.floor(i/2)*1.25;ring('profile',i%2?M.gold:accent,[x,y,-11],[.32,.32,.32],[Math.PI/2,0,0],'rotate');}
+  box('profile',M.steel,[1.55,-2.35,-11],[2.8,.24,.8]);
+
+  // SAVE SLOTS: a row of secure save vaults with illuminated slot indicators.
+  for(let i=0;i<4;i++){
+    const x=(i-1.5)*1.75;
+    box('slots',M.steel,[x,-.7,-11],[1.38,2.3,.9]);
+    box('slots',M.dark,[x,-.7,-10.5],[1.05,1.85,.12]);
+    ring('slots',i%2?M.gold:accent,[x,-.45,-10.38],[.27,.27,.27],[Math.PI/2,0,0],'rotate');
+    orb('slots',M.green,[x,-1.65,-10.35],[.1,.1,.1],'pulse');
+  }
+  box('slots',M.dark,[0,-2.2,-11],[7,.3,1.1]);
+
+  // MUSIC: a compact piano keyboard, music stand and floating note-like forms.
+  box('music',M.dark,[0,-2.45,-11],[6.8,.5,1.4]);
+  for(let i=0;i<14;i++)box('music',M.paper,[-3.05+i*.47,-2.12,-10.25],[.43,.16,.82]);
+  for(let i=0;i<9;i++)if(i%7!==2&&i%7!==6)box('music',M.dark,[-2.82+i*.47,-2.0,-9.8],[.23,.18,.48]);
+  box('music',M.wood,[1.8,-.45,-12],[.12,2.5,.12],[0,0,-.12]);
+  box('music',M.dark,[1.25,.45,-12],[1.35,1.35,.12],[0,0,-.08]);
+  for(let i=0;i<4;i++){cyl('music',accent,[-2.5+i*1.35,.65+(i%2)*.55,-11],[.09,.55,.09],[0,0,.25],'float');orb('music',M.gold,[-2.5+i*1.35,.95+(i%2)*.55,-11],[.18,.18,.18],'float');}
+
+  // MINIGAMES: three arcade cabinets with lit screens and controls.
+  for(let i=0;i<3;i++){
+    const x=(i-1)*2.55;
+    box('arcade',i===1?M.pink:M.blue,[x,-.55,-11],[1.75,2.9,.9]);
+    box('arcade',M.dark,[x,.05,-10.5],[1.35,1.05,.1]);
+    box('arcade',i===1?M.gold:accent,[x,.05,-10.42],[.94,.68,.04]);
+    cyl('arcade',M.pink,[x-.35,-1.25,-10.38],[.14,.12,.14],[Math.PI/2,0,0]);
+    cyl('arcade',M.gold,[x,-1.25,-10.38],[.14,.12,.14],[Math.PI/2,0,0]);
+    cyl('arcade',M.green,[x+.35,-1.25,-10.38],[.14,.12,.14],[Math.PI/2,0,0]);
+  }
+
+  // CHANGELOG: an open book with pages that gently turn.
+  box('changelog',M.wood,[-.05,-1.25,-11],[3.2,.22,2.1],[0,0,0]);
+  box('changelog',M.paper,[-.86,-.95,-10.88],[1.42,.12,1.85],[0,0,-.08],'flip');
+  box('changelog',M.paper,[.78,-.95,-10.88],[1.42,.12,1.85],[0,0,.08],'flip');
+  for(let i=0;i<4;i++){box('changelog',M.blue,[-1.05,-.92+i*.24,-10.78],[.72,.035,.035]);box('changelog',M.pink,[.55,-.92+i*.24,-10.78],[.72,.035,.035]);}
+  ring('changelog',M.gold,[0,-.7,-11],[.22,.22,.22],[Math.PI/2,0,0],'rotate');
+
+  // ABOUT: a small, slowly turning globe on a physical pedestal.
+  cyl('about',M.dark,[0,-2.45,-11],[1.75,.42,1.5]);
+  cyl('about',M.gold,[0,-2.12,-11],[.75,.28,.75]);
+  orb('about',M.blue,[0,-.55,-11],[1.15,1.15,1.15],'rotate');
+  ring('about',accent,[0,-.55,-11],[1.42,1.42,1.42],[.4,.2,0],'rotate');
+  ring('about',M.paper,[0,-.55,-11],[1.52,1.52,1.52],[1.1,.8,0],'rotate');
+  for(let i=0;i<4;i++)orb('about',M.green,[(i-1.5)*.42,-.4+(i%2)*.48,-9.95],[.18,.12,.12]);
+
+  // LICENSES: organized library shelves, stacked books and a scroll.
+  box('library',M.wood,[0,-2.55,-11],[6.8,.35,1]);
+  for(let i=0;i<9;i++){
+    const x=-3+i*.75,h=.9+(i%3)*.25;
+    box('library',[M.blue,M.pink,M.green,M.gold][i%4],[x,-2.0+h/2,-11],[.58,h,.78],[0,0,(i%2?.035:-.035)]);
+    box('library',M.paper,[x,-2.0+h/2,-10.57],[.42,.07,.04]);
+  }
+  cyl('library',M.paper,[2.35,.1,-11],[.32,1.1,.32],[0,0,Math.PI/2],'roll');
+  ring('library',M.gold,[2.35,.1,-11],[.34,.34,.34],[Math.PI/2,0,0]);
+
+  // DEVELOPER: a workstation with terminal, code panes and animated activity lights.
+  box('developer',M.dark,[0,-1.2,-11],[6.2,2.5,.65]);
+  box('developer',M.steel,[0,.05,-11],[4.5,2.15,.18]);
+  box('developer',M.screen,[0,.05,-10.88],[4.18,1.82,.06]);
+  for(let row=0;row<5;row++){
+    box('developer',row%2?M.green:accent,[-1.35,.62-row*.29,-10.82],[.85+(row%3)*.38,.055,.025]);
+    box('developer',M.paper,[.2,.62-row*.29,-10.82],[1.45-(row%2)*.25,.045,.025]);
+  }
+  cyl('developer',M.gold,[2.2,-.45,-10.6],[.12,.12,.12],[Math.PI/2,0,0],'pulse');
+  box('developer',M.dark,[0,-2.55,-11],[7,.3,1.1]);
+
+  scene.add(root);
+  return {root,groups,accent,animated};
 }
 function buildWorld() {
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(58,1,.1,100);
@@ -104,7 +298,7 @@ function buildWorld() {
   const pageProps=buildPageLandmarks(scene);
   const hemi=new THREE.HemisphereLight(0x9bc8ec,0x101522,1),key=new THREE.DirectionalLight(0xffe4bd,1.2);
   key.position.set(-4,5,3);scene.add(hemi,key);
-  return{scene,camera,stars,sun,moon,halo,orbit,particles,geo,pos,seeds,hemi,key,pageProps};
+  return{scene,camera,stars,sun,moon,halo,orbit,particles,geo,pos,seeds,hemi,key,pageProps,accentMaterial:pageProps.accent};
 }
 export function createAmbientWorld({document,window,getSettings,getSeasonalEvent,getWorldId=()=> 'home',getPage=()=> 'home'}) {
   let renderer=null,world=null,frame=0,started=false,elapsed=0,lastFrame=0,timer=0,lastSeason='',preview=null;
@@ -117,10 +311,8 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     const sky=world.scene.children[0].material;
     sky.uniforms.uDay.value=day;sky.uniforms.uSeason.value.copy(color);
     sky.uniforms.uWorldTop.value.setHex(scene.top);sky.uniforms.uWorldBottom.value.setHex(scene.bottom);
-    world.pageProps.children.forEach(item=>{
-      item.visible=item.userData.scene===scene.mode;
-      if(item.material?.color){item.material.color.setHex(scene.accent);item.material.emissive.setHex(scene.accent);}
-    });
+    world.pageProps.root.children.forEach((item,index)=>{item.visible=Object.keys(world.pageProps.groups)[index]===scene.mode;});
+    world.accentMaterial.color.setHex(scene.accent);world.accentMaterial.emissive.setHex(scene.accent);
     world.stars.visible=scene.mode==='sky'||scene.mode==='portal';
     world.sun.visible=scene.mode==='sky'&&day>.08;
     world.moon.visible=scene.mode==='sky'&&day<.72;
@@ -129,8 +321,8 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     world.sun.position.set(Math.cos((hour-6)/24*Math.PI*2)*14,Math.sin((hour-6)/24*Math.PI*2)*5.5,-24);
     world.moon.position.set(-world.sun.position.x,-world.sun.position.y,-23);
     world.halo.position.copy(world.sun.position);
-    world.hemi.intensity=.4+day*.9;world.key.intensity=.25+day*1.2;
-    world.key.color.set(day>.45?0xffe5c2:0x9dbdff);
+    world.hemi.intensity=.48+day*.72;world.hemi.color.setHex(scene.top);world.hemi.groundColor.setHex(scene.bottom);world.key.intensity=.22+day*.88;
+    world.key.color.setHex(scene.accent);
     world.particles.material.color.setHex(scene.particle);
     world.particles.material.opacity=season==='none'?.22:.58;
     if(lastSeason!==season){lastSeason=season;document.body.dataset.ambientSeason=season;}
@@ -148,6 +340,17 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     const dt=Math.min(.05,Math.max(0,(now-(lastFrame||now))/1000));lastFrame=now;
     if(!reduced())elapsed+=dt;
     world.orbit.rotation.y=elapsed*.018;world.stars.rotation.y=elapsed*.0015;
+    const activeGroup=world.pageProps.root.children.find(group=>group.visible);
+    if(activeGroup){for(const item of activeGroup.userData.animated){
+      const phase=elapsed*(item.userData.motion==='rotate'||item.userData.motion==='spin'? .48:.8)+item.userData.phase;
+      const motion=item.userData.motion;
+      if(motion==='rotate'||motion==='spin')item.rotation.y=phase;
+      else if(motion==='float'||motion==='orbit')item.position.y=item.userData.baseY+Math.sin(phase)*.16;
+      else if(motion==='pulse'){const pulse=1+Math.sin(phase*1.8)*.07;item.scale.setScalar(pulse);}
+      else if(motion==='slide')item.position.x=item.position.x+Math.sin(phase)*.0015;
+      else if(motion==='flip')item.rotation.y=Math.sin(phase*.35)*.055;
+      else if(motion==='roll')item.rotation.x= Math.sin(phase)*.12;
+    }}
     if(!reduced()){
       const attr=world.geo.attributes.position;
       for(let i=0;i<world.seeds.length;i++){

@@ -584,7 +584,7 @@ function buildWorld() {
 export function createAmbientWorld({document,window,getSettings,getSeasonalEvent,getWorldId=()=> 'home',getPage=()=> 'home'}) {
   let renderer=null,world=null,frame=0,started=false,elapsed=0,lastFrame=0,timer=0,idleTimer=0,idle=false,lastSeason='',preview=null,loadModelsForPage=null,activityAttached=false;
   const reduced=()=>!!(getSettings()?.reducedMotion||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-  const ambientOff=()=>!preview&&(getSettings()?.ambientEnabled===false||(getSettings()?.ambientBackgroundDisabled===true&&getPage()!=='wishes'));
+  const ambientOff=()=>!preview&&(getSettings()?.ambientEnabled===false||getSettings()?.ambientBackgroundDisabled===true);
   const armIdlePause=()=>{window.clearTimeout(idleTimer);idleTimer=window.setTimeout(()=>{idle=true;window.cancelAnimationFrame(frame);frame=0;},12000);};
   const noteActivity=()=>{if(document.hidden)return;idle=false;armIdlePause();if(renderer&&world&&!reduced()&&!frame){lastFrame=0;frame=window.requestAnimationFrame(draw);}};
   const attachActivityListeners=()=>{if(activityAttached)return;activityAttached=true;for(const event of ['pointerdown','keydown','wheel','touchstart'])document.addEventListener(event,noteActivity,{passive:true,capture:true});};

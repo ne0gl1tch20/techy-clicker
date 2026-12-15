@@ -8,37 +8,59 @@ export function createGameRenderer({
   syncContextualNotifications, renderAttentionIndicators, getPrestigeSaveRankExp,
   generatorCost, gemShopCost, recalculateRate, getSaveSlotProgressionBonuses, document
 }) {
+const markStage = name => {
+  const diagnostics = document?.defaultView?.__TC_STARTUP_DIAGNOSTICS__;
+  if (diagnostics) diagnostics.mark(name);
+};
 function render() {
+  markStage('render: recalculateRate');
   const state = getState();
   recalculateRate?.(state);
+  markStage('render: live HUD');
   renderLive();
+  markStage('render: Save Rank and save-slot progression');
   renderSaveRank();
+  markStage('render: home generators');
   renderGenerators($('#home-generators'),3);
+  markStage('render: shop generators');
   renderGenerators($('#shop-generators'));
+  markStage('render: Gem Shop');
   renderGemShop();
   $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(compareCurrency(state.points,state.upgradeCost)<0?'disabled':'')+'><b>'+format(state.upgradeCost)+'</b><small>UPGRADE</small></button>';
   $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Requirement '+format(state.points)+' / '+format(state.prestigeCost)+' TP · Gain +'+format(getPrestigeSaveRankExp(state))+' Save Rank EXP and +1 Core.</p></div><button class="buy-button" id="prestige" '+(compareCurrency(state.points,state.prestigeCost)<0?'disabled':'')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
+  markStage('render: core upgrades');
   renderCoreUpgrades();
+  markStage('render: team');
   renderTeam();
   renderSaveRank();
+  markStage('render: stats dashboard');
   renderStatsDashboard();
+  markStage('render: production breakdown');
   renderProductionBreakdown();
   const info=dailyInfo();
   $('#daily-card').innerHTML = '<div><span class="kicker">DAILY GEM DROP</span><h3>Day '+info.day+' reward</h3><p>'+(info.claimed?'Come back tomorrow for your next reward.':'Claim '+format(info.reward)+' Gems. Miss a full day and your streak restarts.')+'</p></div><button class="buy-button" id="daily-claim" '+(info.claimed?'disabled':'')+'><b>'+(info.claimed?'CLAIMED':'CLAIM')+'</b><small>DAILY</small></button>';
+  markStage('render: achievements');
   renderAchievements();
+  markStage('render: contextual notifications');
   syncContextualNotifications();
+  markStage('render: attention indicators');
   renderAttentionIndicators();
 }
 function renderLive() {
+  markStage('renderLive: TP counter');
   const state = getState();
   animateTPCount(state.points);
   animateChangedText($('#rate'), formatRate(state.productionRateScaled || state.perSecond, true));
   animateChangedText($('#gems'), format(state.gems||0));
   animateChangedText($('#gem-shop-balance'), format(state.gems||0));
+  markStage('renderLive: per-tap calculation');
   animateChangedText($('#per-tap'), '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25)*(1+(state.gemUpgrades?.tap||0)*.1)*getTeamBonuses(state).tapMultiplier*(getSaveSlotProgressionBonuses?.(state).tapMultiplier||1)));
+  markStage('renderLive: lifetime points');
   animateChangedText($('#lifetime'), format(state.lifetimePoints));
   animateChangedText($('#taps'), format(state.totalClicks));
+  markStage('renderLive: Save Rank');
   renderSaveRank();
+  markStage('renderLive: purchase button states');
   document.querySelectorAll('[data-buy]').forEach(button => { const i=Number(button.dataset.buy); button.disabled=compareCurrency(state.points,generatorCost(i,state.generatorCounts[i]||0,state))<0; });
   document.querySelectorAll('[data-gem-buy]').forEach(button=>{const item=gemShopItems.find(x=>x.id===button.dataset.gemBuy);const level=Number(state.gemUpgrades?.[item?.effect])||0;button.disabled=!item||level>=item.maxLevel||compareCurrency(state.gems,gemShopCost(item,level))<0;});
   const tap=$('#buy-tap'); if(tap) tap.disabled=compareCurrency(state.points,state.upgradeCost)<0;

@@ -1,3 +1,5 @@
+import { formatCurrency } from '../core/bigint-currency.js';
+
 const NUMBER_SUFFIXES = [
   [1e63, 'Vgn'], [1e60, 'Nod'], [1e57, 'Ocd'], [1e54, 'Spd'],
   [1e51, 'Sxd'], [1e48, 'Qid'], [1e45, 'Qad'], [1e42, 'Td'],
@@ -9,12 +11,18 @@ const NUMBER_SUFFIXES = [
 export function createFormatters({ getSettings, getLanguage }) {
   const format = value => {
     const settings = getSettings();
+    if (typeof value === 'bigint' || (typeof value === 'string' && /^\\d+$/.test(value))) {
+      return formatCurrency(value, { compact: settings?.compact !== false, locale: getLanguage() });
+    }
+    if (typeof value === 'number' && Number.isInteger(value) && value >= 0) {
+      return formatCurrency(value, { compact: settings?.compact !== false, locale: getLanguage() });
+    }
     const n = Math.max(0, Number(value) || 0);
     if (settings?.compact && n >= 1e3) {
       const [threshold, suffix] = NUMBER_SUFFIXES.find(([limit]) => n >= limit) || [1, ''];
       const scaled = n / threshold;
       const digits = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
-      return scaled.toFixed(digits).replace(/\.0+$|(?<=\.[0-9]*)0+$/, '').replace(/\.$/, '') + suffix;
+      return scaled.toFixed(digits).replace(/\\.0+$|(?<=\\.[0-9]*)0+$/, '').replace(/\\.$/, '') + suffix;
     }
     if (!Number.isFinite(n)) return '∞';
     return Math.floor(n).toLocaleString(getLanguage());

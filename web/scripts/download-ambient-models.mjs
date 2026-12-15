@@ -43,7 +43,7 @@ for(const asset of ASSETS){
   const [id,info]=match;
   const files=await getJson(API+'/files/'+encodeURIComponent(id));
   const model=files?.gltf?.['1k']?.gltf;
-  if(!model?.url)throw new Error('No 1k glTF download for '+asset.name);
+  if(!model?.url)throw new Error('No 1k glTF download for '+asset.id);
   const mainName=path.basename(new URL(model.url).pathname);
   const downloads=[{url:model.url,relative:path.posix.join('models',id,mainName)}];
   for(const [relative,file] of Object.entries(model.include||{})){
@@ -54,7 +54,7 @@ for(const asset of ASSETS){
     totalBytes+=await download(item.url,destination);
   }
   manifest.models.push({
-    id,name:info?.name||asset.name,author:Object.keys(info?.authors||{})[0]||'Unknown',
+    id,name:info?.name||asset.id,author:Object.keys(info?.authors||{})[0]||'Unknown',
     source:'https://polyhaven.com/a/'+id,license:'CC0 1.0',
     entry:path.posix.join('models',id,mainName),page:asset.page,
     position:asset.position,size:asset.size,motion:asset.motion||''

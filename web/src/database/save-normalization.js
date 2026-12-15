@@ -43,7 +43,7 @@ export function isSupportedSavePayloadVersion(save) {
 
 export function isValidSavePayload(save) {
   return !!save && typeof save === 'object' && !Array.isArray(save)
-    && typeof save.points === 'number' && Number.isFinite(save.points) && save.points >= 0
+    && (typeof save.points === 'number' && Number.isFinite(save.points) && save.points >= 0 || typeof save.points === 'string' && /^\\d+$/.test(save.points))
     && Array.isArray(save.generatorCounts)
     && save.generatorCounts.length > 0 && save.generatorCounts.length <= GENERATORS_COUNT
     && save.generatorCounts.every(value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER);
@@ -87,8 +87,9 @@ export function normalizeSaveData(saved) {
   const merged = { ...structuredClone(DEFAULT_SAVE), ...structuredClone(source) };
   merged.version = CURRENT_SAVE_VERSION;
   merged.saveRevision = normalizeSaveRevision(merged.saveRevision);
-  const points = Number(merged.points);
-  merged.points = Number.isFinite(points) && points >= 0 ? points : 0;
+  // Keep legacy Number saves readable while preserving arbitrary-size decimal balances.
+  merged.points = currencyStateValue(toCurrencyBigInt(merged.points));
+  merged.lifetimePoints = currencyStateValue(toCurrencyBigInt(merged.lifetimePoints));
   merged.generatorCounts = Array.from({ length: GENERATORS_COUNT }, (_, i) => {
     const count = Number(merged.generatorCounts?.[i]);
     return Number.isFinite(count) && count >= 0 ? Math.floor(count) : 0;

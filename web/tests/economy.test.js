@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DEFAULT_SAVE, CORE_UPGRADES, ACHIEVEMENTS, CHARACTER_DATABASE } from '../src/data/game-data.js';
 import { buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, click, generatorCost, prestige, recalculateRate, getProductionBreakdown, tick, applyOfflineProgress, evaluateAchievements, claimAchievementReward, getAchievementProgress } from '../src/core/economy.js';
 import { GEM_SHOP_ITEMS } from '../src/data/game-data.js';
-import { grantGems, MAX_GEM_BALANCE } from '../src/core/currency.js';
+import { canGrantGems, grantGems, MAX_GEM_BALANCE } from '../src/core/currency.js';
 import { normalizeSaveData, CURRENT_SAVE_VERSION } from '../src/database/save-normalization.js';
 import { CHARACTERS, performWishes, claimStarterCharacter, upgradeCharacter, normalizeCollection, WISH_COST, WISH_TEN_COST, WISH_RATES } from '../src/core/wishes.js';
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp, normalizeSaveRank, saveSlotLevelThreshold, normalizeSaveSlotProgression, getSaveSlotProgressionBonuses } from '../src/core/progression.js';
@@ -49,7 +49,6 @@ test('Core upgrades spend Cores, improve stats and persist through prestige', ()
   assert.equal(state.permanentClickLevel, 1);
 });
 test('Gem grant preflight rejects overflow before a reward can be claimed', () => {
-  const { canGrantGems } = await import('../src/core/currency.js');
   const state = fresh();
   state.gems = MAX_GEM_BALANCE - 5;
   assert.equal(canGrantGems(state, 5), true);

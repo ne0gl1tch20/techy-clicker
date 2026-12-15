@@ -76,3 +76,14 @@ test('curated ambient meshes are locally bundled from verified Poly Haven CC0 mo
   assert.ok(renderer.includes('assets/ambient/manifest.json'));
   assert.ok(renderer.includes("asset.page===page"), 'meshes should load only for the active page');
 });
+
+test('all non-Save-Rank pages receive layered architectural environments', async () => {
+  const renderer = await readFile(new URL('../src/ui/ambient-world.js', import.meta.url), 'utf8');
+  const expected = ['shop','team','worlds','achievements','stats','wishes','events','mailbox','more','settings','profile','slots','music','arcade','changelog','about','library','developer'];
+  assert.ok(renderer.includes('SECONDARY ARCHITECTURE'));
+  for (const mode of expected) assert.ok(renderer.includes(`['${mode}'`), 'missing layered environment '+mode);
+  assert.ok(renderer.includes('Recessed rear bays'));
+  assert.ok(renderer.includes('Rear architecture, a grounded floor plane and side framing'));
+  assert.ok(renderer.includes("if (style==='vault')"));
+  assert.ok(renderer.includes("if (style==='arcade')"));
+});

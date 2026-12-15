@@ -33,7 +33,7 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
     return false;
   }
   try {
-    progress('Checking GitHub Pages for the latest build…');
+    progress('Checking GitHub Releases for the latest build…');
     const controller = new AbortController();
     let manifestTimeout;
     let manifest;
@@ -67,9 +67,9 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       throw new Error('Update manifest is missing version, URL or SHA-256 checksum.');
     }
     const bundleUrl = new URL(manifest.url);
-    if (bundleUrl.protocol !== 'https:' || bundleUrl.hostname !== 'ne0gl1tch20.github.io' ||
-        !bundleUrl.pathname.startsWith('/techy-clicker/updates/')) {
-      throw new Error('Update archive is outside the trusted GitHub Pages location.');
+    if (bundleUrl.protocol !== 'https:' || bundleUrl.hostname !== 'github.com' ||
+        bundleUrl.pathname !== '/ne0gl1tch20/techy-clicker/releases/download/debug-latest/techy-clicker-resources.zip') {
+      throw new Error('Update archive is outside the trusted GitHub Releases asset location.');
     }
     progress('Comparing installed version with published version…');
     const status = await withStartupTimeout(BundleUpdater.getStatus(), 4000, 'Native updater status check timed out. The installed game remains available.');

@@ -8,7 +8,7 @@ import { normalizeWorldState, getWorldProductionMultiplier } from '../core/world
 
 const GENERATORS_COUNT = GENERATORS.length;
 
-export const CURRENT_SAVE_VERSION = 12;
+export const CURRENT_SAVE_VERSION = 13;
 
 const RESERVED_SAVE_RECORD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 

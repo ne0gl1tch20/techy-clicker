@@ -232,3 +232,19 @@ test('notification IDs that collide after truncation are deduplicated safely', (
   assert.equal(normalized.length, 1);
   assert.equal(normalized[0].title, 'New');
 });
+
+test('mailbox attachments and claim-all totals preserve arbitrary-size Gem values', () => {
+  const save = fresh(), huge = '90071992547409931234567890';
+  const first = addNotification(save, {
+    type: 'reward', title: 'Large delivery', body: 'Exact large Gem attachment.', rewards: { gems: huge, saveRankExp: 1 }
+  }, { force: true, now: 5000000 });
+  const second = addNotification(save, {
+    type: 'reward', title: 'Second delivery', body: 'Another exact attachment.', rewards: { gems: '10', saveRankExp: 2 }
+  }, { force: true, now: 5000001 });
+  assert.equal(first.ok, true);
+  assert.equal(second.ok, true);
+  const claimed = claimAllNotificationRewards(save, 5000002);
+  assert.equal(claimed.count, 2);
+  assert.equal(claimed.rewards.gems, '90071992547409931234567900');
+  assert.equal(claimed.rewards.saveRankExp, 3);
+});

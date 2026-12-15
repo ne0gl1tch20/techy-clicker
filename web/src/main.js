@@ -78,7 +78,7 @@ let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, toastTime
 let activeSaveSlotId = null;
 const { format, formatRate } = createFormatters({ getSettings: () => settings, getLanguage });
 const seasonalExperience = createSeasonalExperience({ document, $, getState: () => state, getEventConfig, getEventView });
-const ambientWorld = createAmbientWorld({ document, window, getSettings: () => settings, getSeasonalEvent: () => getEventView(state).seasonal });
+const ambientWorld = createAmbientWorld({ document, window, getSettings: () => settings, getSeasonalEvent: () => getEventView(state).seasonal, getWorldId: () => state?.worldState?.activeWorldId || 'home', getPage: () => currentPage || 'home' });
 const stageController = createStageController({ $, window, getSettings: () => settings, getPixi: () => pixi, setPixi: value => { pixi = value; }, getProcessorTexture: () => processorTexture, getTapPulse: () => tapPulse, setTapPulse: value => { tapPulse = value; }, getCoreVisual: () => coreVisual, setCoreVisual: value => { coreVisual = value; } });
 const worldRenderer = createWorldRenderer({
   $, document, getState: () => state, translate: t, worlds: WORLDS,
@@ -296,7 +296,8 @@ function setupSettings() {
     setupProfileEditor, setupResourceStorage, ambientWorld,
     setTapPulse: value => { tapPulse = value; },
     getCoreVisual: () => coreVisual, getPixi: () => pixi,
-    renderLive, drawStage, playSoundTest
+    renderLive, drawStage, playSoundTest,
+    getWorldId: () => state?.worldState?.activeWorldId || 'home', getPage: () => currentPage || 'home'
   });
 }
 

@@ -38,7 +38,8 @@ const manifest = {
   builtAt: new Date().toISOString()
 };
 writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-const releaseManifest = { ...manifest, url: 'https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/' + archiveName };\nwriteFileSync(join(outDir, 'release-manifest.json'), JSON.stringify(releaseManifest, null, 2) + '\n');
+const releaseManifest = { ...manifest, url: 'https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/' + archiveName };
+writeFileSync(join(outDir, 'release-manifest.json'), JSON.stringify(releaseManifest, null, 2) + '\n');
 console.log('Unsigned web bundle created:', archive);
 console.log('Archive size:', sizeBytes, 'bytes');
 console.log('SHA-256:', hash);

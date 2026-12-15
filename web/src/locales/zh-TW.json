@@ -384,7 +384,6 @@
   "PixiJS + Capacitor hybrid": "PixiJS + Capacitor 混合架構",
   "Play": "開始遊戲",
   "PLAY / PAUSE": "播放 / 暫停",
-  "Play five arcade challenges and earn Gems": "完成五個街機挑戰並獲得寶石",
   "Play for 5 minutes while the game is open.": "在遊戲開啟時遊玩 5 分鐘。",
   "Player": "玩家",
   "PLAYER IDENTITY": "玩家身分",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "累計獲得的寶石",
   "Achievement metric: lifetime Gems earned": "累計獲得的寶石",
   "CLAIM ALL": "全部領取",
-  "CHECK RESOURCE UPDATES": "檢查資源更新"
+  "CHECK RESOURCE UPDATES": "檢查資源更新",
+  "Play arcade challenges and earn Gems": "遊玩街機挑戰並賺取寶石"
 }

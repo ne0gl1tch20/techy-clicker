@@ -9,6 +9,19 @@ import { CHARACTERS, performWishes, claimStarterCharacter, upgradeCharacter, nor
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp, normalizeSaveRank, getSaveRankBonuses } from '../src/core/progression.js';
 const fresh = () => structuredClone(DEFAULT_SAVE);
 
+test('legacy Save Slot progression migrates into Save Rank without adding duplicated EXP', () => {
+  const legacy = normalizeSaveData({
+    ...structuredClone(DEFAULT_SAVE),
+    saveRank: { rank: 3, exp: 40, lifetimeExp: 340 },
+    slotProgression: { level: 8, exp: 75, lifetimeExp: 875, pendingReveals: [7, 8] }
+  });
+  assert.equal(legacy.saveRank.rank, 8);
+  assert.equal(legacy.saveRank.exp, 75);
+  assert.equal(legacy.saveRank.lifetimeExp, 875);
+  assert.deepEqual(legacy.pendingSaveRankReveals, [7, 8]);
+  assert.equal(Object.hasOwn(legacy, 'slotProgression'), false);
+});
+
 test('manual tap increments points, lifetime and tap count without auto-claiming achievements', () => {
   const state = fresh(); assert.equal(click(state), 1);
   assert.equal(state.points, 1); assert.equal(state.lifetimePoints, 1); assert.equal(state.totalClicks, 1);

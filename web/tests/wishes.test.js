@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DEFAULT_SAVE } from '../src/data/game-data.js';
+import {
+  WISH_COST, WISH_TEN_COST, WISH_RATES, FIVE_STAR_PITY, FOUR_STAR_PITY,
+  performWishes
+} from '../src/core/wishes.js';
+
+test('published rarity odds match the actual wish engine rates', () => {
+  assert.deepEqual(WISH_RATES, { 5: 0.01, 4: 0.09, 3: 0.90 });
+  assert.equal(WISH_COST, 160);
+  assert.equal(WISH_TEN_COST, 1600);
+});
+
+test('Wish x1 and Wish x10 charge the exact displayed costs', () => {
+  const one = { ...structuredClone(DEFAULT_SAVE), gems: WISH_COST };
+  const ten = { ...structuredClone(DEFAULT_SAVE), gems: WISH_TEN_COST };
+  assert.equal(performWishes(one, 1, { rng: () => 0.999 }).ok, true);
+  assert.equal(one.gems, 0);
+  assert.equal(performWishes(ten, 10, { rng: () => 0.999 }).ok, true);
+  assert.equal(ten.gems, 0);
+});
+
+test('ten-pull guarantee awards a four-star-or-higher character by pull ten', () => {
+  const state = { ...structuredClone(DEFAULT_SAVE), gems: WISH_TEN_COST };
+  const result = performWishes(state, 10, { rng: () => 0.999 });
+  assert.equal(result.ok, true);
+  assert.equal(result.results.length, 10);
+  assert.ok(result.results[9].character.rarity >= 4);
+  assert.equal(result.pity.pity4, 0);
+});
+
+test('wish engine rejects unaffordable or unsupported pull counts without spending Gems', () => {
+  const state = { ...structuredClone(DEFAULT_SAVE), gems: WISH_COST - 1 };
+  assert.equal(performWishes(state, 1).reason, 'insufficient-gems');
+  assert.equal(performWishes(state, 2).reason, 'invalid-count');
+  assert.equal(state.gems, WISH_COST - 1);
+});
+
+test('pity limits remain aligned with the Wish Shop guarantee copy', () => {
+  assert.equal(FOUR_STAR_PITY, 10);
+  assert.equal(FIVE_STAR_PITY, 50);
+});

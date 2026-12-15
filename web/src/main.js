@@ -71,6 +71,14 @@ import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/jetbrains-mono';
 import './styles.css';
 
+// Techy Clicker is a native Capacitor app, not a supported browser game.
+// Fail closed before initializing storage, gameplay, or optional web services.
+if (!Capacitor.isNativePlatform()) {
+  const message = 'Techy Clicker must be launched from its official Capacitor app.';
+  document.documentElement.innerHTML = `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsupported environment · Techy Clicker</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#101418;color:#e8f1f7;font:16px system-ui,sans-serif"><main style="max-width:30rem;padding:2rem;text-align:center"><h1>Unsupported environment</h1><p>${message}</p><p>Please open Techy Clicker using the installed Android app.</p></main></body></html>`;
+  throw new Error(message);
+}
+
 const $ = selector => document.querySelector(selector);
 
 let saveQueue = Promise.resolve();

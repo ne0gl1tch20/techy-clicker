@@ -881,5 +881,7 @@
   "Achievement metric: unique characters": "benzersiz karakterler",
   "Achievement metric: 4-star characters": "4 yıldızlı karakterler",
   "Achievement metric: 5-star characters": "5 yıldızlı karakterler",
-  "Achievement metric: arcade stages": "tamamlanan arcade aşamaları"
+  "Achievement metric: arcade stages": "tamamlanan arcade aşamaları",
+  "Lifetime Gems Earned": "Toplam kazanılan Mücevher",
+  "Achievement metric: lifetime Gems earned": "toplam kazanılan Mücevher"
 }

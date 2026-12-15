@@ -237,12 +237,21 @@ export function setupSettingsInteractions({
       });
     }
     const ambientEnabled = $('#ambient-world-enabled');
+    const ambientBackgroundDisabled = $('#ambient-background-disabled');
     const ambientTimeMode = $('#ambient-time-mode');
     const ambientManualTime = $('#ambient-manual-time');
     if (ambientEnabled) {
       ambientEnabled.checked = settings.ambientEnabled !== false;
       ambientEnabled.addEventListener('change', async () => {
         settings.ambientEnabled = ambientEnabled.checked;
+        await saveSettings(settings);
+        ambientWorld?.refresh();
+      });
+    }
+    if (ambientBackgroundDisabled) {
+      ambientBackgroundDisabled.checked = settings.ambientBackgroundDisabled === true;
+      ambientBackgroundDisabled.addEventListener('change', async () => {
+        settings.ambientBackgroundDisabled = ambientBackgroundDisabled.checked;
         await saveSettings(settings);
         ambientWorld?.refresh();
       });

@@ -38,6 +38,24 @@ test('world teleport rejects locked worlds and accepts permanently unlocked worl
   assert.equal(state.worldState.activeWorldId, 'cosmic');
 });
 
+test('Prestige only advances the active world counter and unlocks the next world at its own threshold', () => {
+  const state = normalizeSaveData({
+    ...structuredClone(DEFAULT_SAVE),
+    worldState: { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: { home: 9, candy: 24, cosmic: 0 } }
+  });
+  state.points = state.prestigeCost;
+  assert.equal(prestige(state), true);
+  assert.equal(state.worldState.prestigeCounts.home, 10);
+  assert.deepEqual(state.worldState.unlocked, ['home', 'candy']);
+  assert.equal(state.worldState.prestigeCounts.candy, 24);
+  assert.equal(setActiveWorld(state, 'candy').ok, true);
+  state.points = state.prestigeCost;
+  assert.equal(prestige(state), true);
+  assert.equal(state.worldState.prestigeCounts.candy, 25);
+  assert.deepEqual(state.worldState.unlocked, ['home', 'candy', 'cosmic']);
+  assert.equal(state.worldState.prestigeCounts.home, 10);
+});
+
 test('world economies start independently and restore their own upgrades and generators', () => {
   const state = normalizeSaveData({
     ...structuredClone(DEFAULT_SAVE),

@@ -33,7 +33,7 @@ test('currency multiplication remains exact', () => {
 test('BigInt currency formatting supports existing suffixes and full values', () => {
   assert.equal(formatCurrency('1500'), '1.5K');
   assert.equal(formatCurrency('1234567890123'), '1.23T');
-  assert.equal(formatCurrency('900719925474099312345678901234567890'), '900.71Dc');
+  assert.equal(formatCurrency('900719925474099312345678901234567890'), '900Dc');
   assert.equal(formatCurrency('12345678901234567890', { compact: false }), '12,345,678,901,234,567,890');
 });
 

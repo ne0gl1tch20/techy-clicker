@@ -25,7 +25,7 @@ export function createProductionBreakdownRenderer({ $, getState, getProductionBr
       const share = Number(BigInt(item.rateScaled || '0') * 10000n / totalScaled) / 100;
       const owned = item.id === 'team-automation' ? 'Automated taps' : item.owned + ' owned';
       return '<article class="production-row"><div class="production-row-head"><strong>' +
-        item.name + '</strong><span>+' + formatRate(item.rate) +
+        item.name + '</strong><span>+' + formatRate(item.rateScaled, true) +
         ' TP/s</span></div><div class="production-track"><span style="width:' +
         share.toFixed(2) + '%"></span></div><small>' + owned + ' · ' +
         share.toFixed(1) + '% of automation</small></article>';
@@ -38,7 +38,7 @@ export function createProductionBreakdownRenderer({ $, getState, getProductionBr
       ['Team income', teamIncome]
     ];
     target.innerHTML =
-      '<div class="production-insights"><article><small>CURRENT AUTOMATION</small><strong>'+formatRate(total)+' TP/s</strong></article><article><small>TAP POWER</small><strong>'+formatRate(tapPower)+' TP</strong></article><article><small>GENERATORS</small><strong>'+formatRate(generatorCount)+'</strong></article></div>' +
+      '<div class="production-insights"><article><small>CURRENT AUTOMATION</small><strong>'+formatRate(totalScaled.toString(), true)+' TP/s</strong></article><article><small>TAP POWER</small><strong>'+formatRate(tapPower)+' TP</strong></article><article><small>GENERATORS</small><strong>'+formatRate(generatorCount)+'</strong></article></div>' +
       '<div class="production-source-list">'+sourceRows+'</div>' +
       '<details class="production-formula"><summary>Production multipliers <span>How your rate is scaled</span></summary><div class="production-multiplier-list">'+multipliers.map(([label,value])=>'<div><span>'+label+'</span><strong>×'+value.toFixed(2)+'</strong></div>').join('')+'</div><p>Generator output is scaled by Prestige, Core income upgrades, Gem income upgrades and team bonuses. Automatic taps are shown as their own production source.</p></details>';
   }

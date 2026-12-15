@@ -13,7 +13,7 @@ test('stylesheet manifest includes every CSS module exactly once', () => {
   assert.equal(new Set(importedModules).size, importedModules.length, 'stylesheet modules must not be imported more than once');
   assert.deepEqual([...importedModules].sort(), diskModules, 'every CSS module must be included in the central manifest');
 });
-test('ambient scene has a 45 percent theme-tinted middle plane beneath the 2D app', async () => {
+test('ambient scene has a 65 percent blurred theme-tinted middle plane beneath the 2D app', async () => {
   const styles = await import('node:fs/promises');
   const css = await styles.readFile(new URL('../src/styles/11-winter-world.css', import.meta.url), 'utf8');
   assert.match(css, /\.ambient-world-canvas\{[^}]*z-index:0/);

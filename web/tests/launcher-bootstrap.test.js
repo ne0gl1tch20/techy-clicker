@@ -695,4 +695,15 @@ test('developer menu is grouped under Settings and remains debug-build-only', as
   assert.match(settings, /id="developer-settings-category"/);
   assert.match(settings, /id="open-developer"/);
   assert.match(sync, /\$\('#developer-settings-category'\)\?\.classList\.toggle\('hidden', !debug\)/);
+});test('Settings keeps General visible and opens Notifications and Data & System as More-style pages', () => {
+  assert.match(settingsInteractions, /setupSettingsCategories\(document, t\)/);
+  assert.match(settingsInteractions, /settings-category-menu/);
+  assert.match(settingsInteractions, /settings-category-action/);
+  assert.match(settingsInteractions, /BACK TO SETTINGS/);
+  assert.doesNotMatch(settingsInteractions, /settings-tab-nav|role', 'tablist/);
+  const styles = readStyles();
+  assert.match(styles, /\.settings-category-action/);
+  assert.doesNotMatch(styles, /\.settings-tab-nav/);
 });
+
+

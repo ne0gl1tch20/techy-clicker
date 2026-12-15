@@ -312,7 +312,35 @@ async function doTap() {
   if(settings.haptics){try{const {Haptics}=await import('@capacitor/haptics');await Haptics.impact({style:'LIGHT'});}catch{}}
   if(unlocked.length) toast(unlocked.map(id=>ACHIEVEMENTS.find(a=>a.id===id)?.name).join(' · '));
 }
+const startupDiagnostics = window.__TC_STARTUP_DIAGNOSTICS__ = {
+  currentStage: 'module initialization',
+  startedAt: Date.now(),
+  breadcrumbs: [],
+  mark(stage) {
+    this.currentStage = stage;
+    this.breadcrumbs.push({ stage, at: Date.now() - this.startedAt });
+    if (this.breadcrumbs.length > 80) this.breadcrumbs.shift();
+  },
+  capture(kind, error, extra = {}) {
+    const detail = {
+      kind, stage: this.currentStage, message: error?.message || String(error),
+      stack: error?.stack || null, at: new Date().toISOString(),
+      breadcrumbs: [...this.breadcrumbs], ...extra
+    };
+    console.error('[Techy Clicker startup diagnostic]', detail);
+    try { localStorage.setItem('tc-last-startup-error', JSON.stringify(detail)); } catch {}
+    return detail;
+  }
+};
+window.addEventListener('error', event => {
+  startupDiagnostics.capture('window.error', event.error || new Error(event.message || 'Unknown window error'), { filename: event.filename, line: event.lineno, column: event.colno });
+});
+window.addEventListener('unhandledrejection', event => {
+  const reason = event.reason instanceof Error ? event.reason : new Error(String(event.reason));
+  startupDiagnostics.capture('unhandledrejection', reason);
+});
 async function boot() {
+  startupDiagnostics.mark('initializeGameSession');
   const firstLaunchConfirmed = await initializeGameSession({
     $, window, runFirstLaunchSetup, setStartupStatus, setupResourceDebugLogs,
     installDeveloperLogging, applySeasonalExperience, mountIcons, loadSettings,
@@ -330,12 +358,15 @@ async function boot() {
     applyOfflineProgress, translate: t, format
   });
 
+  startupDiagnostics.mark('ambientWorld.start');
   ambientWorld.start();
 
   // Render and bind the core game before revealing it. Optional storage, audio,
   // update and Web Play services must never prevent navigation or the developer menu.
   setStartupStatus('Preparing your game screen…');
+  startupDiagnostics.mark('first game render');
   render();
+  startupDiagnostics.mark('setupUISoundscape');
   setupUISoundscape();
   bindGameplayInteractions({
   document, window, $, getState: () => state, getMailFilter: () => activeMailFilter,
@@ -352,9 +383,11 @@ async function boot() {
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyCoreUpgrade,
   buyTapUpgrade, getPrestigeSaveRankExp, prestige, claimDailyReward, teleportToWorld
 });
+  startupDiagnostics.mark('setupSettings');
   setupSettings();
   // Allow the browser to paint the completed home screen before fading the cover.
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  startupDiagnostics.mark('hideStartupCover and navigation setup');
   hideStartupCover();
   setupAndroidBackNavigation();
   addAndroidNotificationActionListener(async extra => {
@@ -386,16 +419,21 @@ async function boot() {
 
   bindTapInteraction({ $, doTap });
 
+  startupDiagnostics.mark('startGameLoop');
   startGameLoop({
     state, tick, getSeasonalProductionMultiplier, document, window, $,
     getEventConfig, recordEventPlaytime, renderEventsPage, render, persist,
     renderLive, drawStage
   });
 
+  startupDiagnostics.mark('startOptionalServices');
   startOptionalServices({
     setupStage, emitLauncherLog, setupWebPlaySync, setupExtraManagers,
     persist, setPage, Capacitor, BundleUpdater, setupNativeUpdates,
     firstLaunchConfirmed
   });
 }
-boot().catch(showStartupFailure);
+boot().catch(error => {
+  startupDiagnostics.capture('boot.catch', error);
+  showStartupFailure(error);
+});

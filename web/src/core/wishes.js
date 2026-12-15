@@ -1,3 +1,4 @@
+import { compareCurrency, subtractCurrencyValue } from './bigint-currency.js';
 import { awardSaveRankExp } from './progression.js';
 import { CHARACTER_DATABASE } from '../data/game-data.js';
 
@@ -52,7 +53,7 @@ export function performWishes(state, count = 1, options = {}) {
   const amount = Number(count);
   if (amount !== 1 && amount !== 10) return { ok:false, reason:'invalid-count', results:[] };
   const cost = amount === 10 ? WISH_TEN_COST : WISH_COST;
-  if (Math.max(0, Math.floor(Number(state.gems) || 0)) < cost) return { ok:false, reason:'insufficient-gems', cost, results:[] };
+  if (compareCurrency(state.gems, cost) < 0) return { ok:false, reason:'insufficient-gems', cost, results:[] };
   const rng = typeof options.rng === 'function' ? options.rng : Math.random;
   const collection = normalizeCollection(state.collection);
   const results = [];
@@ -81,7 +82,7 @@ export function performWishes(state, count = 1, options = {}) {
     results.push({ character, duplicate, fragments });
   }
   collection.lastResults = results.map(item => ({ characterId:item.character.id, rarity:item.character.rarity, duplicate:item.duplicate, fragments:item.fragments }));
-  state.gems = Math.max(0, Math.floor(Number(state.gems) || 0)) - cost;
+  state.gems = subtractCurrencyValue(state.gems, cost);
   state.collection = collection;
   const rankAward = awardSaveRankExp(state, 'wish', { amount });
   return { ok:true, cost, results, remainingGems:state.gems, pity: { ...collection.wish }, rankAward };

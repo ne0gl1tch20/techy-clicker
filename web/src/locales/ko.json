@@ -384,7 +384,6 @@
   "PixiJS + Capacitor hybrid": "PixiJS + Capacitor 하이브리드",
   "Play": "플레이",
   "PLAY / PAUSE": "재생 / 일시정지",
-  "Play five arcade challenges and earn Gems": "아케이드 도전 5개를 플레이하고 보석을 획득하세요",
   "Play for 5 minutes while the game is open.": "게임을 켜 둔 상태로 5분 동안 플레이하세요.",
   "Player": "플레이어",
   "PLAYER IDENTITY": "플레이어 정보",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "누적 획득 젬",
   "Achievement metric: lifetime Gems earned": "누적 획득 젬",
   "CLAIM ALL": "모두 받기",
-  "CHECK RESOURCE UPDATES": "리소스 업데이트 확인"
+  "CHECK RESOURCE UPDATES": "리소스 업데이트 확인",
+  "Play arcade challenges and earn Gems": "아케이드 챌린지를 플레이하고 보석을 획득하세요"
 }

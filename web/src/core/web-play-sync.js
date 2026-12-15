@@ -16,6 +16,7 @@ async function setupWebPlaySync() {
   $('#developer-menu')?.classList.toggle('hidden', !debug);
   $('#ota-test-card')?.classList.toggle('hidden', !debug);
   $('#open-developer')?.classList.toggle('hidden', !debug);
+  $('#developer-settings-category')?.classList.toggle('hidden', !debug);
   if (debug) {
     const eventConfig=getEventConfig();
     const eventToggle=$('#events-enabled'), seasonSelect=$('#seasonal-event-select'), effectsToggle=$('#seasonal-effects-enabled');

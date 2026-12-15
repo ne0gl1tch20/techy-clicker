@@ -1,3 +1,4 @@
+import { grantGems } from './currency.js';
 // Developer console commands and local save JSON editor.
 export function createDeveloperTools({
   $, document, getState, setState, getSettings, format, awardSaveRankExp,
@@ -110,7 +111,7 @@ function runDevCommand(raw) {
   if ((name === 'give' && args[0]?.toLowerCase()==='gems') || name === 'gems+') {
     const amount = Number(args[name==='give'?1:0]);
     if ((name==='give'?args.length!==2:args.length!==1) || !Number.isFinite(amount) || amount<=0 || amount>1e12) { report('Usage: give gems <positive amount>'); return; }
-    const value=Math.floor(amount), sourceRect=$('#dev-command-input')?.getBoundingClientRect?.()||null; state.gems=(Number(state.gems)||0)+value; render(); animateGemsToWallet(value,sourceRect); persist();
+    const value=Math.floor(amount), sourceRect=$('#dev-command-input')?.getBoundingClientRect?.()||null; grantGems(state,value); render(); animateGemsToWallet(value,sourceRect); persist();
     report('Added '+format(value)+' Gems. Balance: '+format(state.gems)+'.'); toast('+'+format(value)+' Gems'); return;
   }
   if (name === 'take' && args[0]?.toLowerCase()==='gems') {

@@ -19,6 +19,7 @@ test('worlds unlock from Prestige earned in their required source world, not Sav
   assert.deepEqual(migrated.worldState.unlocked, ['home', 'candy', 'cosmic']);
   assert.equal(getWorldUnlockProgress(migrated.worldState, WORLDS[1]).current, 10);
   assert.equal(getWorldPrestige(migrated, 'candy'), 25);
+  assert.equal(getWorldUnlockProgress(migrated.worldState, WORLDS[2]).unlocked, true);
   assert.equal(migrated.worldState.activeWorldId, 'home');
   migrated.worldState.activeWorldId = 'cosmic';
   const afterPrestige = normalizeSaveData({ ...migrated, prestige: 4, points: 0 });
@@ -41,6 +42,7 @@ test('world economies start independently and restore their own upgrades and gen
   const state = normalizeSaveData({
     ...structuredClone(DEFAULT_SAVE),
     saveRank: { rank: 99, exp: 0 },
+    worldState: { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: { home: 10, candy: 0, cosmic: 0 } },
     points: 1234,
     perClick: 8,
     upgradeCost: 640,
@@ -101,13 +103,13 @@ test('each prestige adds a global 50 percent production bonus for every world', 
 
 test('prestige retains the selected world and applies its multiplier to production', () => {
   const state = structuredClone(DEFAULT_SAVE);
-  state.saveRank.rank = 20;
-  state.worldState = normalizeWorldState(state.worldState, 20);
+  state.worldState = normalizeWorldState({ ...state.worldState, prestigeCounts: { home: 10, candy: 25, cosmic: 0 } }, state.prestige);
   setActiveWorld(state, 'cosmic');
   state.points = state.prestigeCost;
   state.generatorCounts[0] = 2;
   assert.equal(prestige(state), true);
   assert.equal(state.worldState.activeWorldId, 'cosmic');
+  assert.equal(state.worldState.prestigeCounts.cosmic, 1);
   assert.deepEqual(state.worldState.unlocked, ['home', 'candy', 'cosmic']);
   state.generatorCounts[0] = 2;
   assert.equal(state.prestigeMultiplier, 1.5);

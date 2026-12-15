@@ -143,7 +143,7 @@ export function normalizeAchievementStates(value) {
     if (!status) continue;
     const reward = entry.reward && typeof entry.reward === 'object' && !Array.isArray(entry.reward)
       ? {
-          gems: Number.isSafeInteger(Number(entry.reward.gems)) && Number(entry.reward.gems) >= 0 ? Number(entry.reward.gems) : 0,
+          gems: currencyStateValue(toCurrencyBigInt(entry.reward.gems)),
           saveRankExp: Number.isSafeInteger(Number(entry.reward.saveRankExp)) && Number(entry.reward.saveRankExp) >= 0 ? Number(entry.reward.saveRankExp) : 0
         }
       : undefined;

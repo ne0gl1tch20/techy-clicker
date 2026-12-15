@@ -1,5 +1,11 @@
 # Techy Clicker changelog
 
+## Progression and achievement follow-up
+- Audited Gem grant paths: daily rewards, mailbox rewards, minigame rewards, achievement claims and developer grants use the shared lifetime-aware grant helper; Wish and shop spending remain deductions only.
+- Added five progression achievements for 5/10 Prestiges and Save Rank 5/10/20, bringing the catalog from 46 to 51.
+- Improved the achievement attention cue so it names the exact ready achievement and displays both reward amounts before the player claims it.
+- Added regression coverage for progression thresholds, reward claims and the expanded achievement catalog.
+
 ## Lifetime Gem earnings
 - Added a centralized, safe Gem grant service and a persisted `lifetimeGemsEarned` statistic. Daily rewards, achievement claims, mailbox claims and minigame rewards now update the same counter; purchases and Wishes do not.
 - Added four lifetime Gem milestones at 100, 500, 2,000 and 10,000 Gems, each with one-time Gems and Save Rank EXP rewards.

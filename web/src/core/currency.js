@@ -6,6 +6,15 @@ export function normalizeLifetimeGemsEarned(value) {
   return Number.isSafeInteger(amount) && amount >= 0 ? amount : 0;
 }
 
+export function canGrantGems(state, amount) {
+  if (!state || typeof state !== 'object' || Array.isArray(state)) return false;
+  const numeric = Number(amount);
+  if (!Number.isFinite(numeric) || numeric <= 0 || numeric > MAX_GEM_BALANCE) return false;
+  const requested = Math.floor(numeric);
+  const balance = normalizeLifetimeGemsEarned(state.gems);
+  return requested > 0 && requested <= MAX_GEM_BALANCE - balance;
+}
+
 export function grantGems(state, amount) {
   if (!state || typeof state !== 'object' || Array.isArray(state)) {
     return { ok: false, reason: 'invalid-state', amount: 0 };

@@ -284,45 +284,54 @@ function buildPageLandmarks(scene) {
   scene.add(root);
   return {root,groups,accent,animated};
 }
-async function loadBundledAmbientModels(world,document) {
+function createBundledAmbientModelLoader(world,document) {
   const base=import.meta.env?.BASE_URL||'./';
   const manifestUrl=new URL(`${base}assets/ambient/manifest.json`,document.baseURI).href;
-  try{
-    const response=await fetch(manifestUrl,{cache:'force-cache'});
-    if(!response.ok)return;
-    const manifest=await response.json();
-    const loader=new GLTFLoader();
-    await Promise.all((manifest.models||[]).map(async asset=>{
-      const target=world.pageProps.groups[asset.page];
-      if(!target||!asset.entry)return;
-      try{
-        const gltf=await loader.loadAsync(new URL(asset.entry,manifestUrl).href);
-        const model=gltf.scene;
-        const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-        const maxDimension=Math.max(size.x,size.y,size.z)||1,scale=(Number(asset.size)||1.8)/maxDimension;
-        model.scale.setScalar(scale);
-        model.position.set(
-          (Number(asset.position?.[0])||0)-center.x*scale,
-          (Number(asset.position?.[1])||0)-bounds.min.y*scale,
-          (Number(asset.position?.[2])||-10)-center.z*scale
-        );
-        model.traverse(node=>{
-          if(node.isMesh){node.castShadow=false;node.receiveShadow=false;}
-        });
-        model.userData.motion=asset.motion||'';
-        model.userData.baseY=model.position.y;
-        model.userData.baseX=model.position.x;
-        model.userData.baseRotationX=model.rotation.x;
-        model.userData.phase=Math.random()*Math.PI*2;
-        target.add(model);
-        if(model.userData.motion)target.userData.animated.push(model);
-      }catch(error){console.warn('Ambient model unavailable:',asset.id,error);}
-    }));
-  }catch(error){
-    // Local development and offline builds retain the procedural fallback scenes.
-    console.info('Bundled ambient meshes are not installed; using procedural scene objects.');
-  }
+  let manifestPromise=null;
+  const attempted=new Set();
+  const loader=new GLTFLoader();
+  return async page=>{
+    try{
+      manifestPromise??=fetch(manifestUrl,{cache:'force-cache'}).then(response=>{
+        if(!response.ok)throw new Error('Ambient model manifest unavailable');
+        return response.json();
+      });
+      const manifest=await manifestPromise;
+      const assets=(manifest.models||[]).filter(asset=>asset.page===page&&!attempted.has(asset.id));
+      assets.forEach(asset=>attempted.add(asset.id));
+      await Promise.all(assets.map(async asset=>{
+        const target=world.pageProps.groups[asset.page];
+        if(!target||!asset.entry)return;
+        try{
+          const gltf=await loader.loadAsync(new URL(asset.entry,manifestUrl).href);
+          const model=gltf.scene;
+          const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+          const maxDimension=Math.max(size.x,size.y,size.z)||1,scale=(Number(asset.size)||1.8)/maxDimension;
+          model.scale.setScalar(scale);
+          model.position.set(
+            (Number(asset.position?.[0])||0)-center.x*scale,
+            (Number(asset.position?.[1])||0)-bounds.min.y*scale,
+            (Number(asset.position?.[2])||-10)-center.z*scale
+          );
+          model.traverse(node=>{
+            if(node.isMesh){node.castShadow=false;node.receiveShadow=false;}
+          });
+          model.userData.motion=asset.motion||'';
+          model.userData.baseY=model.position.y;
+          model.userData.baseX=model.position.x;
+          model.userData.baseRotationX=model.rotation.x;
+          model.userData.phase=Math.random()*Math.PI*2;
+          target.add(model);
+          if(model.userData.motion)target.userData.animated.push(model);
+        }catch(error){console.warn('Ambient model unavailable:',asset.id,error);}
+      }));
+    }catch(error){
+      // Local development and offline builds retain the procedural fallback scenes.
+      console.info('Bundled ambient meshes are not installed; using procedural scene objects.');
+    }
+  };
 }
+
 function buildWorld() {
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(58,1,.1,100);
   camera.position.set(0,0,7);
@@ -360,13 +369,14 @@ function buildWorld() {
   return{scene,camera,stars,sun,moon,halo,orbit,particles,geo,pos,seeds,hemi,key,pageProps,accentMaterial:pageProps.accent};
 }
 export function createAmbientWorld({document,window,getSettings,getSeasonalEvent,getWorldId=()=> 'home',getPage=()=> 'home'}) {
-  let renderer=null,world=null,frame=0,started=false,elapsed=0,lastFrame=0,timer=0,lastSeason='',preview=null;
+  let renderer=null,world=null,frame=0,started=false,elapsed=0,lastFrame=0,timer=0,lastSeason='',preview=null,loadModelsForPage=null;
   const reduced=()=>!!(getSettings()?.reducedMotion||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const update=()=>{
     if(!world)return;
     const settings=getSettings()||{},hour=clockOf(settings),day=daylightAt(hour),season=getSeasonalEvent?.()?.id||'none';
     const color=new THREE.Color(PALETTES[season]||PALETTES.none);
     const scene=resolveAmbientScene(preview?.worldId||getWorldId(),preview?.page||getPage());
+    loadModelsForPage?.(scene.mode);
     const sky=world.scene.children[0].material;
     sky.uniforms.uDay.value=day;sky.uniforms.uSeason.value.copy(color);
     sky.uniforms.uWorldTop.value.setHex(scene.top);sky.uniforms.uWorldBottom.value.setHex(scene.bottom);
@@ -433,7 +443,7 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
       document.body.prepend(canvas);document.body.insertBefore(veil,canvas.nextSibling);
       renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'low-power'});
       renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));renderer.setClearColor(0,0);
-      world=buildWorld();loadBundledAmbientModels(world,document);resize();update();
+      world=buildWorld();loadModelsForPage=createBundledAmbientModelLoader(world,document);resize();update();
       if(reduced())renderer.render(world.scene,world.camera);
       else frame=window.requestAnimationFrame(draw);
       window.addEventListener('resize',resize,{passive:true});
@@ -476,7 +486,7 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
         if(Array.isArray(node.material))node.material.forEach(material=>material.dispose());
         else node.material?.dispose();
       });
-      renderer?.dispose();renderer=null;world=null;started=false;
+      renderer?.dispose();renderer=null;world=null;loadModelsForPage=null;started=false;
       document.querySelectorAll('.ambient-world-canvas,.ambient-world-vignette').forEach(node=>node.remove());
     }
   };

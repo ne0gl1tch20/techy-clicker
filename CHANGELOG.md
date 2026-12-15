@@ -1,3 +1,9 @@
+## Handcrafted 3D environments across the app
+- Expanded the ambient scene system beyond Save Rank: Shop, Team, Worlds, Achievements, Statistics, Wishes, Events, Mailbox, More, Settings, Profile, Save Slots, Music, Arcade, Changelog, About, Licenses and Developer now receive layered architectural backdrops.
+- Added grounded floor planes, rear architecture, recessed display bays, side framing, overhead structure and page-specific set pieces such as market awnings, studio partitions, world gates, trophy galleries, control walls, festival lanterns, post counters, vault doors, arcade cabinets and library stacks.
+- Kept Save Rank's Techy, Candy and Cosmic environments individually composed and untouched. Only the active page's scene remains visible.
+- Reuses shared geometry and materials, keeps ambient motion subtle, and retains the existing low-power renderer, reduced-motion handling and 65% UI overlay with 24px blur.
+
 ## Ambient 3D overlay and curated meshes
 - Increased the middle plane to 65% opacity with a 24px backdrop blur between the Three.js canvas and the 2D interface, reducing background distraction while keeping the 3D scene visible.
 - Added a build-time downloader for six curated Poly Haven CC0 1.0 glTF models: a potted plant, retail display shelves, portable cassette player, pocket watch, postcard set and wooden lantern.

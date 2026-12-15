@@ -70,11 +70,13 @@ test('gameplay autosaves commit the active slot payload in a single IndexedDB tr
   assert.match(save, /await transaction\.done/);
 });
 
-test('save normalization preserves independent Save Rank and Slot Progression records', () => {
-  assert.match(normalization, /merged\.saveRank = normalizeSaveRank\(merged\.saveRank\)/);
-  assert.match(normalization, /merged\.slotProgression = normalizeSaveSlotProgression\(merged\.slotProgression\)/);
+test('save normalization merges legacy Save Slot progression into the single Save Rank record', () => {
+  assert.match(normalization, /const legacySlot = merged\.slotProgression/);
+  assert.match(normalization, /rank\.rank = legacySlotRank/);
+  assert.match(normalization, /rank\.lifetimeExp = Math\.max/);
+  assert.match(normalization, /delete merged\.slotProgression/);
   assert.match(progression, /export function normalizeSaveRank/);
-  assert.match(progression, /export function normalizeSaveSlotProgression/);
+  assert.match(progression, /export function getSaveRankBonuses/);
 });
 
 test('resetting a slot atomically backs up and resets the active slot while clearing events', () => {

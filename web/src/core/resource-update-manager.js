@@ -34,29 +34,15 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
   }
   try {
     progress('Checking GitHub Releases for the latest build…');
-    const controller = new AbortController();
     let manifestTimeout;
-    let manifest;
     try {
-      const request = (async () => {
-        const response = await fetch('https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json', {
-          cache: 'no-store',
-          headers: { Accept: 'application/json' },
-          signal: controller.signal
-        });
-        if (!response.ok) throw new Error('Update manifest returned HTTP ' + response.status);
-        return await response.json();
-      })();
+      const request = BundleUpdater.getManifest();
       const timeout = new Promise((_, reject) => {
         manifestTimeout = setTimeout(() => {
-          controller.abort();
-          reject(new Error('Manifest request or JSON parsing timed out after 32 seconds. The installed game remains available.'));
+          reject(new Error('GitHub Releases manifest request timed out after 32 seconds. The installed game remains available.'));
         }, 32000);
       });
       manifest = await Promise.race([request, timeout]);
-    } catch (error) {
-      if (error?.name === 'AbortError') throw new Error('Manifest request was interrupted or timed out. The installed game remains available.');
-      throw error;
     } finally { clearTimeout(manifestTimeout); }
     if (manifest.enabled !== true) {
       progress('No update is currently published.');

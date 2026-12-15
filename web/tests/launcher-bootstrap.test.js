@@ -721,3 +721,16 @@ test('Notifications and Data & System settings headings and resource actions hav
   assert.match(iconLibrary, /'refresh-cw':/);
   assert.match(iconLibrary, /'trash-2':/);
 });
+
+test('resource storage scan has a timeout and refreshes when Data & System opens', () => {
+  assert.match(resourceCleanup, /STORAGE_TIMEOUT_MS = 8000/);
+  assert.match(resourceCleanup, /withTimeout\(BundleUpdater\.getResourceStorage\(\)\)/);
+  assert.match(settingsInteractions, /setupSettingsCategories\(document, t, refreshResourceStorage\)/);
+  assert.match(settingsInteractions, /definition\.id === 'system'\) onSystemOpen\?\.\(\)/);
+});
+test('resource cleanup uses in-app confirmation dialogs instead of WebView confirm', () => {
+  assert.match(resourceCleanup, /function confirmInApp\(/);
+  assert.match(resourceCleanup, /dialog\.showModal\(\)/);
+  assert.match(resourceCleanup, /await confirmInApp\(/);
+  assert.doesNotMatch(resourceCleanup, /window\.confirm\(/);
+});

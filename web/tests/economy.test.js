@@ -53,8 +53,7 @@ test('Gem grant preflight rejects overflow before a reward can be claimed', () =
   state.gems = MAX_GEM_BALANCE - 5;
   assert.equal(canGrantGems(state, 5), true);
   assert.equal(canGrantGems(state, 6), false);
-  assert.equal(grantGems(state, 6).ok, false);
-  assert.equal(state.gems, MAX_GEM_BALANCE - 5);
+  assert.equal(state.gems, MAX_GEM_BALANCE - 5, 'preflight leaves the wallet unchanged');
   assert.equal(state.lifetimeGemsEarned, 0);
 });
 

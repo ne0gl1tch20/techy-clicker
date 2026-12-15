@@ -1,4 +1,4 @@
-import { compareCurrency, subtractCurrencyValue } from './bigint-currency.js';
+import { addCurrencyValue, compareCurrency, subtractCurrencyValue } from './bigint-currency.js';
 import { DEFAULT_SAVE, GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from '../data/game-data.js';
 import { getTeamBonuses, normalizeTeamState } from './team.js';
 import { awardSaveRankExp, getPrestigeSaveRankExp, getSaveSlotProgressionBonuses } from './progression.js';
@@ -97,7 +97,7 @@ export function click(state) {
   const team = getTeamBonuses(state);
   const slot = getSaveSlotProgressionBonuses(state);
   const earned = Math.max(1, Math.floor(state.perClick * state.prestigeMultiplier * (1 + (state.permanentClickLevel || 0) * 0.25) * (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier * slot.tapMultiplier));
-  state.points += earned; state.lifetimePoints += earned; state.totalClicks += 1;
+  state.points = addCurrencyValue(state.points, earned); state.lifetimePoints = addCurrencyValue(state.lifetimePoints, earned); state.totalClicks += 1;
   const rank = state.saveRank || (state.saveRank = {});
   rank.tapProgress = (Number(rank.tapProgress) || 0) + 1;
   if (rank.tapProgress >= 25) { rank.tapProgress -= 25; awardSaveRankExp(state, 'tap', { amount: 1 }); }
@@ -119,7 +119,7 @@ export function tick(state, seconds, productionMultiplier = 1) {
   }
   const earned = Math.floor(state.passiveProgress);
   if (earned > 0) {
-    state.points += earned; state.lifetimePoints += earned; state.passiveProgress -= earned;
+    state.points = addCurrencyValue(state.points, earned); state.lifetimePoints = addCurrencyValue(state.lifetimePoints, earned); state.passiveProgress -= earned;
     evaluateAchievements(state);
   }
   return earned;
@@ -127,13 +127,13 @@ export function tick(state, seconds, productionMultiplier = 1) {
 export function buyGenerator(state, index) {
   if (!GENERATORS[index]) return false;
   const cost = generatorCost(index, state.generatorCounts[index] || 0, state);
-  if (state.points < cost) return false;
-  state.points -= cost; state.generatorCounts[index] = (state.generatorCounts[index] || 0) + 1;
+  if (compareCurrency(state.points, cost) < 0) return false;
+  state.points = subtractCurrencyValue(state.points, cost); state.generatorCounts[index] = (state.generatorCounts[index] || 0) + 1;
   recalculateRate(state); awardSaveRankExp(state, 'generatorPurchase', { amount: 3 }); evaluateAchievements(state); return true;
 }
 export function buyTapUpgrade(state) {
-  if (state.points < state.upgradeCost) return false;
-  state.points -= state.upgradeCost; state.upgradeLevel += 1; state.perClick *= 2;
+  if (compareCurrency(state.points, state.upgradeCost) < 0) return false;
+  state.points = subtractCurrencyValue(state.points, state.upgradeCost); state.upgradeLevel += 1; state.perClick *= 2;
   state.upgradeCost = Math.floor(state.upgradeCost * 2.35); awardSaveRankExp(state, 'tapUpgrade', { amount: 2 }); return true;
 }
 export function gemShopCost(item, level = 0) {
@@ -166,7 +166,7 @@ export function buyCoreUpgrade(state, id) {
   recalculateRate(state); awardSaveRankExp(state, 'coreUpgrade', { amount: 5 }); evaluateAchievements(state); return true;
 }
 export function prestige(state, now = Date.now()) {
-  if (state.points < state.prestigeCost) return false;
+  if (compareCurrency(state.points, state.prestigeCost) < 0) return false;
   const nextPrestige = (Number(state.prestige) || 0) + 1;
   awardSaveRankExp(state, 'prestige', { amount: getPrestigeSaveRankExp(state), uniqueKey: 'prestige:' + nextPrestige, bypassDailyCap: true, now });
   state.prestige = nextPrestige; state.cores += 1; state.prestigeMultiplier = getWorldProductionMultiplier(state);
@@ -180,7 +180,7 @@ export function applyOfflineProgress(state, now = Date.now()) {
   const previous = Number(state.lastSeen) || now;
   const elapsed = Math.max(0, Math.min((now - previous) / 1000, 8 * 60 * 60));
   const earned = Math.floor(elapsed * state.perSecond);
-  state.points += earned; state.lifetimePoints += earned; state.lastSeen = now;
+  state.points = addCurrencyValue(state.points, earned); state.lifetimePoints = addCurrencyValue(state.lifetimePoints, earned); state.lastSeen = now;
   evaluateAchievements(state);
   return { elapsed, earned };
 }

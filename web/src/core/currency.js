@@ -6,6 +6,7 @@ export function normalizeLifetimeGemsEarned(value) {
   return Number.isSafeInteger(amount) && amount >= 0 ? amount : 0;
 }
 
+/** Check the full reward fits before marking an external claim as consumed. */
 export function canGrantGems(state, amount) {
   if (!state || typeof state !== 'object' || Array.isArray(state)) return false;
   const numeric = Number(amount);

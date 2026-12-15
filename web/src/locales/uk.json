@@ -384,7 +384,6 @@
   "PixiJS + Capacitor hybrid": "PixiJS + Capacitor hybrid",
   "Play": "Грати",
   "PLAY / PAUSE": "ГРАТИ / ПАУЗА",
-  "Play five arcade challenges and earn Gems": "Зіграйте в п’ять аркадних випробувань і отримайте самоцвіти",
   "Play for 5 minutes while the game is open.": "Грайте 5 хвилин, поки гра відкрита.",
   "Player": "Гравець",
   "PLAYER IDENTITY": "ІДЕНТИЧНІСТЬ ГРАВЦЯ",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "Усього зароблено самоцвітів",
   "Achievement metric: lifetime Gems earned": "усього зароблено самоцвітів",
   "CLAIM ALL": "ОТРИМАТИ ВСЕ",
-  "CHECK RESOURCE UPDATES": "Перевірити оновлення ресурсів"
+  "CHECK RESOURCE UPDATES": "Перевірити оновлення ресурсів",
+  "Play arcade challenges and earn Gems": "Грайте в аркадні випробування та заробляйте самоцвіти"
 }

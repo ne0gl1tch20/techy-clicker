@@ -46,16 +46,20 @@ test('save slots keep Switch, Rename and More visible while secondary actions li
   assert.match(manager, /button\.dataset\.slotMoreToggle/);
 });
 
-test('claimable achievements expose a scroll target and directional guidance', async () => {
+test('claimable achievements expose a scroll target and keep reward-ready cards readable', async () => {
   const renderer = await read('../src/ui/page-renderers.js');
   const navigation = await read('../src/navigation/controller.js');
   const styles = await read('../src/styles/02-interactions.css');
+  const layout = await read('../src/styles/01-foundation.css');
   assert.match(renderer, /data-achievement-id=/);
-  assert.match(renderer, /attention-guide-cue/);
+  assert.match(renderer, /ready\?'<span class="attention-guide-cue">/);
+  assert.doesNotMatch(renderer, /guidedTarget\.prepend\(cue\)/);
   assert.match(renderer, /attention-guided-target/);
   assert.match(navigation, /target\.scrollIntoView/);
   assert.match(styles, /\.achievement-row\.attention-guided-target/);
-});
+  assert.match(layout, /\.achievement-row\.claimable\{display:grid;grid-template-columns:28px minmax\(0,1fr\) auto/);
+  assert.match(layout, /\.achievement-row>\.achievement-reward\{flex:0 0 auto/);
+});;
 
 
 test('all curated contextual guides have distinct translations in every shipped locale', async () => {

@@ -1,4 +1,4 @@
-import { grantGems } from '../core/currency.js';
+import { canGrantGems, grantGems } from '../core/currency.js';
 // Delegated gameplay actions. State and game services are injected by the main controller.
 export function bindGameplayInteractions({
   document, window, $, getState, getMailFilter, setMailFilter, getActiveWishReveal,
@@ -24,6 +24,8 @@ export function bindGameplayInteractions({
     }
     const mailClaim = event.target.closest('[data-mail-claim]');
     if (mailClaim) {
+      const pending = getNotifications(getState()).find(item => item.id === mailClaim.dataset.mailClaim && !item.dismissedAt && !item.claimedAt && item.rewards);
+      if (pending?.rewards?.gems > 0 && !canGrantGems(getState(), pending.rewards.gems)) { toast('Gem wallet is full. Spend some Gems before claiming this reward.'); return; }
       const result = claimNotificationRewards(getState(), mailClaim.dataset.mailClaim);
       if (result.ok) {
         if (result.rewards.gems) grantGems(getState(), result.rewards.gems);
@@ -35,6 +37,8 @@ export function bindGameplayInteractions({
       return;
     }
     if (event.target.closest('#mail-claim-all')) {
+      const pendingGems = getNotifications(getState()).filter(item => !item.dismissedAt && !item.claimedAt && item.rewards).reduce((sum, item) => sum + Math.max(0, Number(item.rewards.gems) || 0), 0);
+      if (pendingGems > 0 && !canGrantGems(getState(), pendingGems)) { toast('Gem wallet is full. Spend some Gems before claiming these rewards.'); return; }
       const result = claimAllNotificationRewards(getState());
       if (result.count) {
         if (result.rewards.gems) grantGems(getState(), result.rewards.gems);

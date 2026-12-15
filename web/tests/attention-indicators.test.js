@@ -19,14 +19,14 @@ test('More and destination attention badges are visible, localized and accessibl
   assert.match(main, /createAttentionIndicators\(\{[^}]*translate: t/);
 });
 
-test('opening Events does not clear unread content until explicit acknowledgement', async () => {
+test('opening Events automatically marks currently visible content as read', async () => {
   const renderer = await read('../src/ui/event-renderer.js');
   const html = await read('../index.html');
-  assert.match(html, /id="acknowledge-events"[^>]*hidden/);
-  assert.match(renderer, /addEventListener\('click'/);
-  assert.match(renderer, /closest\('#acknowledge-events'\)/);
+  assert.doesNotMatch(html, /id="acknowledge-events"/);
+  assert.doesNotMatch(renderer, /acknowledge-events/);
+  assert.match(renderer, /view\.enabled \? getVisibleEventContent\(\) : \[\]/);
   assert.match(renderer, /hasUnreadEventContent\(state, \[item\]\)/);
   assert.match(renderer, /markEventContentRead\(state, item\.id, item\.contentVersion\)/);
-  assert.doesNotMatch(renderer, /for \(const item of getVisibleEventContent\(\)\) markEventContentRead/);
-  assert.doesNotMatch(renderer, /void persist\(\);\s*renderAttentionIndicators\(\);\s*};/);
-});
+  assert.match(renderer, /if \(readStateChanged\) void persist\(\)/);
+  assert.match(renderer, /if\(!view\.enabled\)\{ renderAttentionIndicators\(\); return; \}/);
+});;

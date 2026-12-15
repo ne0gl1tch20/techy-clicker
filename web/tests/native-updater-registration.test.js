@@ -62,7 +62,7 @@ test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
   assert.match(resourceUpdates, /BundleUpdater\.install/);
   assert.match(resourceUpdates, /Loading main.html/);
   assert.match(resourceUpdates, /location\.reload\(\)/);
-  assert.match(resourceUpdates, /releases\/tags\/\x27\+channel\+\x27-latest/);
+  assert.match(resourceUpdates, /releases\/download\/debug-latest\/techy-clicker-resources\\.zip/);
   assert.match(resourceUpdates, /techy-clicker-android-v/);
   assert.match(shell, /check-resource-update/);
 });
@@ -76,7 +76,7 @@ test('Native bundle installation is single-flight and failed archives are cleane
 });
 
 test('Native installer validates HTTPS host, SHA-256 and archive paths', () => {
-  assert.match(java, /MessageDigest\.getInstance\("SHA-256"\)/);
+  assert.match(java, /MessageDigest\.getInstance\("SHA-256"\)/);\n  assert.match(java, /releases\\/download\\/debug-latest\\/techy-clicker-resources\\.zip/);\n  assert.match(java, /release-assets\\.githubusercontent\\.com/);
   assert.match(java, /checksum mismatch/i);
   assert.match(java, /getCanonicalPath/);
   assert.match(java, /MAX_ARCHIVE_BYTES/);

@@ -60,9 +60,9 @@ public class BundleUpdaterPlugin extends Plugin {
             try {
                 URL parsed = new URL(url);
                 if (!"https".equalsIgnoreCase(parsed.getProtocol()) ||
-                    !"ne0gl1tch20.github.io".equalsIgnoreCase(parsed.getHost()) ||
-                    !parsed.getPath().startsWith("/techy-clicker/updates/")) {
-                    throw new IllegalArgumentException("Update URL is not an approved HTTPS GitHub Pages URL.");
+                    !"github.com".equalsIgnoreCase(parsed.getHost()) ||
+                    !parsed.getPath().equals("/ne0gl1tch20/techy-clicker/releases/download/debug-latest/techy-clicker-resources.zip")) {
+                    throw new IllegalArgumentException("Update URL is not an approved HTTPS GitHub Releases asset URL.");
                 }
                 File root = new File(getContext().getFilesDir(), "web-bundles");
                 if (!root.exists() && !root.mkdirs()) throw new IllegalStateException("Cannot create bundle directory.");
@@ -84,9 +84,12 @@ public class BundleUpdaterPlugin extends Plugin {
                     int status = connection.getResponseCode();
                     if (status != 200) throw new IllegalStateException("Bundle download returned HTTP " + status);
                     URL finalUrl = connection.getURL();
-                    if (!"https".equalsIgnoreCase(finalUrl.getProtocol()) ||
-                        !"ne0gl1tch20.github.io".equalsIgnoreCase(finalUrl.getHost())) {
-                        throw new SecurityException("Bundle redirect left the approved HTTPS host.");
+                    String finalHost = finalUrl.getHost() == null ? "" : finalUrl.getHost().toLowerCase(Locale.US);
+                    boolean approvedReleaseHost = "github.com".equals(finalHost)
+                        || "release-assets.githubusercontent.com".equals(finalHost)
+                        || "objects.githubusercontent.com".equals(finalHost);
+                    if (!"https".equalsIgnoreCase(finalUrl.getProtocol()) || !approvedReleaseHost) {
+                        throw new SecurityException("Bundle redirect left the approved HTTPS GitHub Releases download hosts.");
                     }
                     long declared = connection.getContentLengthLong();
                     if (declared > MAX_ARCHIVE_BYTES) throw new IllegalStateException("Bundle archive is too large.");

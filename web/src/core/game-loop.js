@@ -7,8 +7,13 @@ export function startGameLoop({
   let eventPlaytimeRemainder = 0;
   let lastEventRender = 0;
   let lastFrame = performance.now();
+  let lastInteraction = lastFrame;
+  let lastLiveRender = 0;
+  let gameTimer = 0;
+  const noteActivity = () => {lastInteraction=performance.now();window.clearTimeout(gameTimer);gameTimer=window.setTimeout(runTick,250);};
+  for(const event of ['pointerdown','keydown','wheel','touchstart'])document.addEventListener(event,noteActivity,{passive:true,capture:true});
 
-  setInterval(() => {
+  const runTick = () => {
     const now = performance.now();
     const before = (state.achievements || []).length;
     const delta = Math.min((now - lastFrame) / 1000, 1);
@@ -29,10 +34,14 @@ export function startGameLoop({
     if ((state.achievements || []).length !== before) {
       render();
       persist();
-    } else {
+      lastLiveRender=now;
+    } else if(now-lastInteraction<12000||now-lastLiveRender>=1000) {
       renderLive();
+      lastLiveRender=now;
     }
-  }, 250);
+    gameTimer=window.setTimeout(runTick,now-lastInteraction<12000?250:1000);
+  };
+  gameTimer=window.setTimeout(runTick,250);
 
   setInterval(persist, 10000);
   document.addEventListener('visibilitychange', () => {

@@ -119,7 +119,7 @@ export function click(state) {
   return earned;
 }
 function accrueProduction(state, elapsedMicros, productionMultiplier = 1) {
-  const rate = typeof state.productionRateScaled === 'string' && /^\\d+$/.test(state.productionRateScaled)
+  const rate = typeof state.productionRateScaled === 'string' && /^\d+$/.test(state.productionRateScaled)
     ? BigInt(state.productionRateScaled)
     : toScaledBigInt(state.perSecond || 0);
   const multiplier = toScaledBigInt(productionMultiplier);

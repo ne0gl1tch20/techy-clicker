@@ -10,6 +10,7 @@ export function createSaveRankController({
 }) {
   let lastObservedSaveRank = null;
   let activeReveal = false;
+  let activeRevealThrough = null;
   let queueWrite = Promise.resolve();
   let activeSlotReveal = false;
   let slotRevealPending = false;
@@ -32,7 +33,7 @@ export function createSaveRankController({
     const rank = queued[0];
     let modal = $('#save-rank-up-modal');
     if (!modal) {
-      document.body.insertAdjacentHTML('beforeend', '<div id="save-rank-up-modal" class="rank-up-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rank-up-title" aria-hidden="true"><section class="rank-up-card"><span class="kicker">PROGRESSION UNLOCKED</span><div class="rank-up-emblem">SR</div><h2 id="rank-up-title">SAVE RANK UP</h2><strong id="rank-up-value"></strong><p id="rank-up-description">Your progress carries forward. Keep building your network.</p><button type="button" class="buy-button" id="rank-up-continue"><b>CONTINUE</b></button><small class="rank-up-queue" id="rank-up-queue"></small></section></div>');
+      document.body.insertAdjacentHTML('beforeend', '<div id="save-rank-up-modal" class="rank-up-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rank-up-title" aria-hidden="true"><section class="rank-up-card"><span class="kicker">PROGRESSION UNLOCKED</span><div class="rank-up-emblem">SR</div><h2 id="rank-up-title">SAVE RANK UP</h2><strong id="rank-up-value"></strong><p id="rank-up-description">Your progress carries forward. Keep building your network.</p><div id="rank-up-unlocks" class="slot-level-reveal-perks"></div><button type="button" class="buy-button" id="rank-up-continue"><b>CONTINUE</b></button><small class="rank-up-queue" id="rank-up-queue"></small></section></div>');
       modal = $('#save-rank-up-modal');
       $('#rank-up-continue').addEventListener('click', async () => {
         const button = $('#rank-up-continue');
@@ -40,20 +41,24 @@ export function createSaveRankController({
         button.disabled = true;
         const currentState = getState();
         const before = normalizePendingSaveRankReveals(currentState.pendingSaveRankReveals);
-        const consumed = consumeNextSaveRankReveal(before);
-        if (consumed.rank === null) {
+        const throughRank = activeRevealThrough;
+        if (throughRank === null || throughRank === undefined || !before.length) {
           activeReveal = false;
+          activeRevealThrough = null;
           modal.classList.add('hidden');
           modal.setAttribute('aria-hidden', 'true');
           button.disabled = false;
           return;
         }
-        currentState.pendingSaveRankReveals = consumed.remaining;
+        // Consume the complete range represented by this summary. Ranks added
+        // while the popup is open remain queued for the next summary.
+        currentState.pendingSaveRankReveals = before.filter(rank => rank > throughRank);
         try {
           await persist();
           modal.classList.add('hidden');
           modal.setAttribute('aria-hidden', 'true');
           activeReveal = false;
+          activeRevealThrough = null;
           button.disabled = false;
           await showNextSaveRankReveal();
         } catch (error) {
@@ -70,16 +75,28 @@ export function createSaveRankController({
     const latestQueue = normalizePendingSaveRankReveals(getState()?.pendingSaveRankReveals);
     if (activeReveal || !latestQueue.length) return;
     activeReveal = true;
-    const nextRank = latestQueue[0];
-    $('#rank-up-value').textContent = 'SAVE RANK ' + nextRank;
-    $('#rank-up-description').textContent = nextRank === 10
-      ? 'Worlds and Candy World are now unlocked.'
-      : nextRank === 20
-        ? 'Cosmic World is now unlocked.'
-        : 'Your Save Rank increased. EXP overflow is preserved.';
-    $('#rank-up-queue').textContent = latestQueue.length > 1
-      ? '+' + (latestQueue.length - 1) + ' more rank-up' + (latestQueue.length === 2 ? '' : 's') + ' queued'
+    const fromRank = Math.max(1, latestQueue[0] - 1);
+    const throughRank = latestQueue[latestQueue.length - 1];
+    const rankUps = latestQueue.length;
+    activeRevealThrough = throughRank;
+    const unlocks = [];
+    if (fromRank < 10 && throughRank >= 10) unlocks.push('<article><strong>SR 10 · Worlds + Candy World</strong><small>Worlds destination and Candy World unlocked permanently.</small></article>');
+    if (fromRank < 20 && throughRank >= 20) unlocks.push('<article><strong>SR 20 · Cosmic World</strong><small>Cosmic World unlocked permanently.</small></article>');
+    $('#rank-up-value').textContent = rankUps > 1
+      ? 'SAVE RANK ' + fromRank + ' → ' + throughRank
+      : 'SAVE RANK ' + throughRank;
+    $('#rank-up-description').textContent = rankUps > 1
+      ? 'You gained ' + rankUps + ' Save Ranks. All progression and EXP overflow are preserved.'
+      : throughRank === 10
+        ? 'Worlds and Candy World are now unlocked.'
+        : throughRank === 20
+          ? 'Cosmic World is now unlocked.'
+          : 'Your Save Rank increased. EXP overflow is preserved.';
+    const unlockList = $('#rank-up-unlocks');
+    if (unlockList) unlockList.innerHTML = rankUps > 1
+      ? '<strong class="slot-level-reveal-heading">UNLOCKS & PERKS</strong>' + (unlocks.length ? unlocks.join('') : '<small>No new milestone unlocks in this rank range.</small>')
       : '';
+    $('#rank-up-queue').textContent = rankUps > 1 ? rankUps + ' rank-ups summarized' : '';
     modal.classList.remove('hidden');
     modal.setAttribute('aria-hidden', 'false');
 

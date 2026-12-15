@@ -48,6 +48,17 @@ test('Core upgrades spend Cores, improve stats and persist through prestige', ()
   state.points = 1_000_000; assert.equal(prestige(state), true);
   assert.equal(state.permanentClickLevel, 1);
 });
+test('Gem grant preflight rejects overflow before a reward can be claimed', () => {
+  const { canGrantGems } = await import('../src/core/currency.js');
+  const state = fresh();
+  state.gems = MAX_GEM_BALANCE - 5;
+  assert.equal(canGrantGems(state, 5), true);
+  assert.equal(canGrantGems(state, 6), false);
+  assert.equal(grantGems(state, 6).ok, false);
+  assert.equal(state.gems, MAX_GEM_BALANCE - 5);
+  assert.equal(state.lifetimeGemsEarned, 0);
+});
+
 test('Gem shop purchases deduct Gems, persist upgrade levels and improve tap power', () => {
   const state=fresh(); state.gems=25; state.perClick=10;
   assert.equal(gemShopCost(GEM_SHOP_ITEMS[0],0),25);

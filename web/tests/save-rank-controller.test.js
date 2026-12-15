@@ -73,6 +73,19 @@ test('multi-rank Save Rank summary lists every world milestone crossed', async (
   assert.deepEqual(state.pendingSaveRankReveals, []);
 });
 
+test('multi-rank summaries also work above all defined Save Rank milestones', async () => {
+  const state = { saveRank: { rank: 27, exp: 0, lifetimeExp: 9000 }, pendingSaveRankReveals: [24, 25, 26, 27] };
+  const { controller, elements } = harness(state);
+  controller.renderSaveRank();
+  await flush();
+
+  assert.equal(elements.get('#rank-up-value').textContent, 'SAVE RANK 23 → 27');
+  assert.match(elements.get('#rank-up-description').textContent, /4 Save Ranks/);
+  assert.match(elements.get('#rank-up-unlocks').innerHTML, /No new milestone unlocks/);
+  await elements.get('#rank-up-continue').dispatch('click');
+  assert.deepEqual(state.pendingSaveRankReveals, []);
+});
+
 test('a restored controller resumes the pending reveal without consuming it during initialization', async () => {
   const state = { saveRank: { rank: 8, exp: 0, lifetimeExp: 900 }, pendingSaveRankReveals: [7, 8] };
   const first = harness(state);

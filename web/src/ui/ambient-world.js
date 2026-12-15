@@ -582,8 +582,11 @@ function buildWorld() {
   return{scene,camera,stars,sun,moon,halo,orbit,particles,geo,pos,seeds,hemi,key,pageProps,accentMaterial:pageProps.accent};
 }
 export function createAmbientWorld({document,window,getSettings,getSeasonalEvent,getWorldId=()=> 'home',getPage=()=> 'home'}) {
-  let renderer=null,world=null,frame=0,started=false,elapsed=0,lastFrame=0,timer=0,lastSeason='',preview=null,loadModelsForPage=null;
+  let renderer=null,world=null,frame=0,started=false,elapsed=0,lastFrame=0,timer=0,idleTimer=0,idle=false,lastSeason='',preview=null,loadModelsForPage=null,activityAttached=false;
   const reduced=()=>!!(getSettings()?.reducedMotion||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const armIdlePause=()=>{window.clearTimeout(idleTimer);idleTimer=window.setTimeout(()=>{idle=true;window.cancelAnimationFrame(frame);frame=0;},12000);};
+  const noteActivity=()=>{if(document.hidden)return;idle=false;armIdlePause();if(renderer&&world&&!reduced()&&!frame){lastFrame=0;frame=window.requestAnimationFrame(draw);}};
+  const attachActivityListeners=()=>{if(activityAttached)return;activityAttached=true;for(const event of ['pointerdown','keydown','wheel','touchstart'])document.addEventListener(event,noteActivity,{passive:true,capture:true});};
   const update=()=>{
     if(!world)return;
     const settings=getSettings()||{},hour=clockOf(settings),day=daylightAt(hour),season=getSeasonalEvent?.()?.id||'none';
@@ -657,13 +660,14 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
       renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'low-power'});
       renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));renderer.setClearColor(0,0);
       world=buildWorld();loadModelsForPage=createBundledAmbientModelLoader(world,document);resize();update();
+      attachActivityListeners();idle=false;armIdlePause();
       if(reduced())renderer.render(world.scene,world.camera);
       else frame=window.requestAnimationFrame(draw);
       window.addEventListener('resize',resize,{passive:true});
       timer=window.setInterval(update,60000);
       document.addEventListener('visibilitychange',()=>{
-        if(document.hidden){window.cancelAnimationFrame(frame);frame=0;}
-        else{lastFrame=0;update();if(reduced())renderer.render(world.scene,world.camera);else frame=window.requestAnimationFrame(draw);}
+        if(document.hidden){idle=true;window.clearTimeout(idleTimer);window.cancelAnimationFrame(frame);frame=0;}
+        else{idle=true;lastFrame=0;update();renderer.render(world.scene,world.camera);}
       });
     }catch(error){
       console.warn('Ambient background unavailable; keeping the existing interface.',error);
@@ -676,12 +680,12 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
       document.body.classList.add('ambient-world-disabled');window.cancelAnimationFrame(frame);frame=0;return;
     }
     start();update();resize();
-    if(renderer&&world){if(reduced())renderer.render(world.scene,world.camera);else if(!frame&&!document.hidden)frame=window.requestAnimationFrame(draw);}
+    if(renderer&&world){if(reduced()||idle)renderer.render(world.scene,world.camera);else if(!frame&&!document.hidden)frame=window.requestAnimationFrame(draw);}
   };
   const renderNow=()=>{
     if(!renderer||!world)return;
     update();
-    if(reduced())renderer.render(world.scene,world.camera);
+    if(reduced()||idle)renderer.render(world.scene,world.camera);
     else if(!frame&&!document.hidden)frame=window.requestAnimationFrame(draw);
   };
   return{
@@ -693,7 +697,9 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     },
     clearPreview(){preview=null;renderNow();},
     dispose(){
-      window.cancelAnimationFrame(frame);window.clearInterval(timer);
+      window.cancelAnimationFrame(frame);window.clearInterval(timer);window.clearTimeout(idleTimer);
+      if(activityAttached)for(const event of ['pointerdown','keydown','wheel','touchstart'])document.removeEventListener(event,noteActivity,true);
+      activityAttached=false;
       if(world)world.scene.traverse(node=>{
         node.geometry?.dispose();
         if(Array.isArray(node.material))node.material.forEach(material=>material.dispose());

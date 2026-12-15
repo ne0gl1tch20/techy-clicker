@@ -124,3 +124,13 @@
 .startup-error-actions{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}
 .startup-error-actions .buy-button{min-height:42px;padding:0 15px}
 .startup-error-actions .buy-button:disabled{opacity:.55;cursor:wait}
+
+
+/* First-launch setup should hug its content instead of stretching to the
+   launcher's old 620px minimum. The slot list scrolls only when it has enough
+   entries to need it; action rows remain directly below the slot cards. */
+.launcher-card{min-height:0}
+#launcher-profile-form{flex:0 0 auto}
+#launcher-profile-form>.launcher-step{flex:0 0 auto}
+#launcher-profile-form>.launcher-step[data-launcher-step="2"]{min-height:0}
+.launcher-slot-list{flex:0 1 auto;max-height:min(32dvh,280px)}

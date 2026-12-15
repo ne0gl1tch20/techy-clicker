@@ -1,3 +1,9 @@
+## Adaptive 3D environments
+- Upgraded the existing Three.js background to adapt its sky palette and distant environment landmarks to Techy, Candy and Cosmic worlds and the active game page.
+- Added a Settings preview with world and scene selectors, a clean-view mode and Escape-to-close. Previewing never teleports or changes save data.
+- Reused the existing low-power renderer, capped pixel ratio, limited geometry and retained reduced-motion, background-tab pause and WebGL fallback behavior.
+- Added tests for world palette and page environment selection.
+
 ## Independent world economies
 - Techy World, Candy World and Cosmic World now have separate balances: Tech Points, Candy Points and Cosmic Points.
 - Each world keeps its own generator counts, tap strength and tap-upgrade progression. First-time visits to Candy and Cosmic start at zero; returning restores that world's saved economy.

@@ -187,6 +187,23 @@ function showStartupFailure(error) {
   if (detailRecord) emitLauncherLog('DEBUG', 'Startup diagnostics saved in local storage as tc-last-startup-error.');
   console.error('Local game engine startup failed at stage "' + stage + '".', error, detailRecord);
   $('#startup-retry')?.addEventListener('click', () => location.reload(), { once: true });
+  const updateButton = $('#startup-check-updates');
+  if (updateButton) {
+    updateButton.classList.remove('hidden');
+    updateButton.disabled = false;
+    updateButton.textContent = 'CHECK RESOURCE UPDATES';
+    updateButton.onclick = async () => {
+      updateButton.disabled = true;
+      updateButton.textContent = 'CHECKING…';
+      setStartupStatus('Checking for game resource updates…');
+      try {
+        await checkBundleUpdate(true, message => setStartupStatus(message));
+      } finally {
+        updateButton.disabled = false;
+        updateButton.textContent = 'CHECK RESOURCE UPDATES';
+      }
+    };
+  }
 }
 function withStartupTimeout(promise, milliseconds, message) {
   let timer;

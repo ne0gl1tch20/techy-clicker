@@ -1,4 +1,5 @@
 import { compareCurrency } from '../core/bigint-currency.js';
+import { WORLDS } from '../core/worlds.js';
 // Shop and production catalog renderers. Game state and actions remain owned by main.js.
 export function createShopRenderers({
   $, getState, format, formatRate, generatorCost, gemShopCost, coreUpgradeCost,
@@ -6,6 +7,7 @@ export function createShopRenderers({
 }) {
   const renderGenerators = (target, limit = Infinity) => {
     const state = getState();
+    const world = WORLDS.find(item => item.id === state.worldState?.activeWorldId) || WORLDS[0];
     target.innerHTML = generators.slice(0, limit).map((item, index) => {
       const owned = state.generatorCounts[index] || 0, cost = generatorCost(index, owned, state);
       const art = generatorArt[item.id];

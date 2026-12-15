@@ -79,7 +79,7 @@ test('Native bundle installation is single-flight and failed archives are cleane
 test('Native installer validates HTTPS host, SHA-256 and archive paths', () => {
   assert.match(java, /MessageDigest\.getInstance\("SHA-256"\)/);
   assert.match(java, /public void getManifest\(PluginCall call\)/);
-  assert.match(java, /releases\\/download\\/debug-latest\\/manifest\.json/);
+  assert.ok(java.includes('/releases/download/debug-latest/manifest.json'));
   assert.match(java, /release-assets\.githubusercontent\.com/);
   assert.match(java, /checksum mismatch/i);
   assert.match(java, /getCanonicalPath/);

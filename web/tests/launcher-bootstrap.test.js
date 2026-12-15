@@ -700,6 +700,8 @@ test('developer menu is grouped under Settings and remains debug-build-only', as
   assert.match(settingsInteractions, /setupSettingsCategories\(document, t, setupResourceStorage\)/);
   assert.match(settingsInteractions, /settings-category-menu/);
   assert.match(settingsInteractions, /settings-category-action/);
+  assert.match(settingsInteractions, /import \{ mountIcons \} from '..\/ui\/icons\.js'/);
+  assert.match(settingsInteractions, /mountIcons\(button\)/);
   assert.match(settingsInteractions, /BACK TO SETTINGS/);
   assert.doesNotMatch(settingsInteractions, /settings-tab-nav|role', 'tablist/);
   const styles = readStyles();

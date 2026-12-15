@@ -37,8 +37,9 @@ test('settings use More-style category navigation and curated contextual help in
   assert.match(styles, /\.context-help-dialog\.is-open \.context-help-sheet/);
   assert.match(styles, /\.context-help-dialog\.is-closing \.context-help-sheet/);
   assert.match(styles, /prefers-reduced-motion:reduce/);
-  assert.match(styles, /\.settings-tab-nav\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\);gap:6px\}/);
-  assert.match(styles, /\.settings-tab-content\{[^}]*overflow-y:auto/);
+  assert.match(styles, /\.settings-category-action/);
+  assert.match(styles, /\.settings-category-detail\{[^}]*overflow-y:auto/);
+  assert.doesNotMatch(styles, /\.settings-tab-nav/);
 });
 
 test('save slots keep Switch, Rename and More visible while secondary actions live in the popup', async () => {

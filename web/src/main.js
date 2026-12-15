@@ -59,7 +59,7 @@ import { mountMinigames, createMinigameDevSuite, ARCADE_GAME_IDS } from './core/
 import { addNotification, getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences, claimNotificationRewards, claimAllNotificationRewards, markClaimedEventNotificationsRead } from './core/notifications.js';
 import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications, syncAndroidNotifications, addAndroidNotificationActionListener } from './core/android-notifications.js';
 import { parseMarkdown } from './core/markdown.js';
-import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp, getSaveSlotProgressionBonuses } from './core/progression.js';
+import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp, getSaveRankBonuses } from './core/progression.js';
 import { CHARACTERS, WISH_COST, WISH_TEN_COST, WISH_RATES, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection } from './core/wishes.js';
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
 import { createAnimationLab } from './core/animation-lab.js';
@@ -219,7 +219,7 @@ const gameRenderer = createGameRenderer({
   renderStatsDashboard, renderProductionBreakdown, getTeamBonuses,
   gemShopItems: GEM_SHOP_ITEMS, coreUpgrades: CORE_UPGRADES, coreUpgradeCost,
   dailyInfo, renderAchievements, syncContextualNotifications, renderAttentionIndicators,
-  getPrestigeSaveRankExp, generatorCost, gemShopCost, recalculateRate, getSaveSlotProgressionBonuses, document
+  getPrestigeSaveRankExp, generatorCost, gemShopCost, recalculateRate, getSaveRankBonuses, document
 });
 function render() { return gameRenderer.render(); }
 function renderLive() { return gameRenderer.renderLive(); }

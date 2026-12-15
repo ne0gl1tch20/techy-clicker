@@ -1,5 +1,14 @@
 # Techy Clicker changelog
 
+## Arbitrary-precision currency migration
+- Added BigInt-backed exact arithmetic for Tech Points and Gems, with decimal-string values used when balances exceed JavaScript's safe integer range.
+- Updated tapping, passive balance accrual, offline rewards, generators, tap upgrades, Wishes, Gem shop purchases, team hiring and promotions to preserve large balances.
+- Updated mailbox reward storage and bulk claiming, achievement grants, developer currency commands, save normalization, save validation and the Dev JSON editor.
+- Updated currency formatting and the TP counter so large balances display without converting them through Number.
+- Bumped the save schema to version 11. Existing numeric saves remain readable; oversized balances are preserved as decimal strings.
+- Production rates and fractional progress still use Number. This migration removes the wallet ceiling and protects whole-number balances, but a separate fixed-point production-rate migration is still needed for fully exact rates at extreme magnitudes.
+- Added regression tests for large balances, spending, save migration, team purchases and mailbox bulk claims.
+
 ## Progression and achievement follow-up
 - Audited Gem grant paths: daily rewards, mailbox rewards, minigame rewards, achievement claims and developer grants use the shared lifetime-aware grant helper; Wish and shop spending remain deductions only.
 - Added five progression achievements for 5/10 Prestiges and Save Rank 5/10/20, bringing the catalog from 46 to 51.

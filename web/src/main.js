@@ -84,7 +84,7 @@ const worldRenderer = createWorldRenderer({
   $, document, getState: () => state, translate: t, worlds: WORLDS,
   normalizeWorldState, getWorldProductionMultiplier
 });
-const applyWorldTheme = () => worldRenderer.applyWorldTheme();
+const applyWorldTheme = () => { worldRenderer.applyWorldTheme(); ambientWorld.refresh(); };
 const renderWorlds = () => worldRenderer.renderWorlds();
 const pageRenderers = createPageRenderers({ $, getState: () => state, format, formatRate, t, achievements: ACHIEVEMENTS, getAchievementProgress, normalizeCollection, characters: CHARACTERS, fiveStarPity: FIVE_STAR_PITY, fourStarPity: FOUR_STAR_PITY });
 const notificationRenderer = createNotificationRenderer({ $, getState: () => state, format, t, getNotifications, getFilter: () => activeMailFilter, setFilter: value => { activeMailFilter = value; } });
@@ -233,7 +233,7 @@ function renderChangelog() {
   target.innerHTML = parseMarkdown(CHANGELOG);
   target.dataset.rendered = 'true';
 }
-function setPage(next, options = {}) { return navigationController.setPage(next, options); }
+function setPage(next, options = {}) { const result = navigationController.setPage(next, options); ambientWorld.refresh(); return result; }
 function setupAndroidBackNavigation() { return navigationController.setupAndroidBackNavigation(); }
 
 function dailyInfo() {

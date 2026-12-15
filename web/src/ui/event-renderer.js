@@ -24,8 +24,8 @@ export function createEventRenderer({ $, getState, getEventView, setLocalizedTex
       const visibleContent = getVisibleEventContent();
       if (acknowledge) {
         acknowledge.hidden = !view.enabled || !hasUnreadEventContent(state, visibleContent);
-        acknowledge.setAttribute('aria-label', translate('Events') + ' ✓');
-        acknowledge.title = translate('Events');
+        acknowledge.setAttribute('aria-label', translate('Events, new content unread'));
+        acknowledge.title = translate('Events, new content unread');
       }
       if(!view.enabled){ renderAttentionIndicators(); return; }
       if(view.seasonal){$('#seasonal-event-icon').textContent=view.seasonal.icon;$('#seasonal-event-name').textContent=view.seasonal.name;$('#seasonal-event-dates').textContent=view.seasonal.dates;$('#seasonal-event-description').textContent=view.seasonal.subtitle;}

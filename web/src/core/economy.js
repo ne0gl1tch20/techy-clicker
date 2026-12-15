@@ -46,19 +46,26 @@ export function getProductionBreakdown(state) {
   const core = 1 + (state.permanentIncomeLevel || 0) * 0.2;
   const gems = 1 + (state.gemUpgrades?.income || 0) * 0.08;
   const slot = getSaveSlotProgressionBonuses(state);
-  const generatorMultiplier = state.prestigeMultiplier * core * gems * team.incomeMultiplier * slot.incomeMultiplier;
-  const rows = GENERATORS.map((item, index) => ({
-    id: item.id,
-    name: item.name,
-    rate: (state.generatorCounts[index] || 0) * item.baseRate * generatorMultiplier,
-    owned: state.generatorCounts[index] || 0
-  })).filter(item => item.owned > 0);
-  const tapValue = Math.max(1, state.perClick || 1) * state.prestigeMultiplier *
-    (1 + (state.permanentClickLevel || 0) * 0.25) *
-    (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier * slot.tapMultiplier;
-  const automationRate = team.autoRate * tapValue;
-  if (automationRate > 0) rows.push({ id: 'team-automation', name: 'Team automation', rate: automationRate, owned: 1 });
-  return rows.sort((a, b) => b.rate - a.rate);
+  const generatorFactors = [state.prestigeMultiplier, core, gems, team.incomeMultiplier, slot.incomeMultiplier].map(toScaledBigInt);
+  const rows = GENERATORS.map((item, index) => {
+    let rateScaled = BigInt(Math.max(0, Math.floor(Number(state.generatorCounts[index]) || 0))) * toScaledBigInt(item.baseRate);
+    for (const factor of generatorFactors) rateScaled = multiplyScaled(rateScaled, factor);
+    return { id: item.id, name: item.name, rate: scaledRateToNumber(rateScaled), rateScaled: rateScaled.toString(), owned: state.generatorCounts[index] || 0 };
+  }).filter(item => item.owned > 0);
+  let tapRate = toCurrencyBigInt(state.perClick, 1n) * RATE_SCALE;
+  for (const factor of [
+    state.prestigeMultiplier,
+    1 + (state.permanentClickLevel || 0) * 0.25,
+    1 + (state.gemUpgrades?.tap || 0) * 0.1,
+    team.tapMultiplier,
+    slot.tapMultiplier
+  ]) tapRate = multiplyScaled(tapRate, toScaledBigInt(factor));
+  const automationRate = multiplyScaled(tapRate, toScaledBigInt(team.autoRate));
+  if (automationRate > 0n) rows.push({ id: 'team-automation', name: 'Team automation', rate: scaledRateToNumber(automationRate), rateScaled: automationRate.toString(), owned: 1 });
+  return rows.sort((a, b) => {
+    const left = BigInt(a.rateScaled), right = BigInt(b.rateScaled);
+    return left > right ? -1 : left < right ? 1 : 0;
+  });
 }
 
 export function getAchievementProgress(achievement, state) {

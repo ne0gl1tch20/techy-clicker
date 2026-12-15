@@ -1,7 +1,7 @@
 // Owns preference form initialization, vertical settings tabs and contextual Markdown help.
 import { parseMarkdown } from '../core/markdown.js';
 
-function setupSettingsCategories(document, t) {
+function setupSettingsCategories(document, t, onSystemOpen) {
   const screen = document.querySelector('.settings-screen');
   if (!screen || screen.querySelector('.settings-category-menu')) return;
   const groups = [...screen.querySelectorAll(':scope > .settings-group')];
@@ -52,6 +52,7 @@ function setupSettingsCategories(document, t) {
       heading.append(back, title);
       detail.append(heading, panel);
       panel.classList.remove('hidden');
+      if (definition.id === 'system') onSystemOpen?.();
       detail.scrollTop = 0;
       back.focus();
     });
@@ -152,10 +153,10 @@ function setupContextualHelp(document, t) {
 
 export function setupSettingsInteractions({
   $, document, settings, getLanguages, t, setLanguage, saveSettings,
-  setupProfileEditor, setupResourceStorage, ambientWorld, setTapPulse,
+  setupProfileEditor, setupResourceStorage, refreshResourceStorage, ambientWorld, setTapPulse,
   getCoreVisual, getPixi, renderLive, drawStage, playSoundTest, getWorldId=()=> 'home', getPage=()=> 'home'
 }) {
-  setupSettingsCategories(document, t);
+  setupSettingsCategories(document, t, refreshResourceStorage);
   setupContextualHelp(document, t);
   setupProfileEditor();
     const languageSelect = $('#language-select');

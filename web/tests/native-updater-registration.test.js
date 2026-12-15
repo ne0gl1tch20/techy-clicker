@@ -157,3 +157,14 @@ test('native updater keeps the active bundle untouched until verified resources 
   assert.match(resourceUpdates, /BundleUpdater\.install/);
   assert.match(resourceUpdates, /BundleUpdater\.activate/);
 });
+
+test('native resource deletion confirmation uses an Android AlertDialog and resolves the user choice', () => {
+  assert.match(java, /public void confirmResourceDeletion\(PluginCall call\)/);
+  assert.match(java, /new AlertDialog\.Builder\(current\)/);
+  assert.match(java, /setPositiveButton\(confirmText/);
+  assert.match(java, /setNegativeButton\(cancelText/);
+  assert.match(java, /result\.put\("confirmed", true\)/);
+  assert.match(java, /result\.put\("confirmed", false\)/);
+  assert.match(resourceCleanup, /BundleUpdater\.confirmResourceDeletion\(/);
+  assert.match(resourceCleanup, /Compatibility for APKs that predate the native confirmation method/);
+});

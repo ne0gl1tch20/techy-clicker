@@ -1,3 +1,4 @@
+import { compareCurrency } from '../core/bigint-currency.js';
 // Team roster presentation. Hiring, leveling and rest actions remain in the game controller.
 export function createTeamRenderer({
   $, getState, normalizeTeamState, getTeamBonuses, getTeamRoster,
@@ -24,7 +25,7 @@ export function createTeamRenderer({
   const renderPeople=(items,section,renderCard)=>items.slice(0,teamExpandedSections.has(section)?items.length:8).map(renderCard).join('')+(items.length>8?'<button type="button" class="team-expand-toggle" data-team-expand-section="'+section+'" aria-expanded="'+teamExpandedSections.has(section)+'">'+(teamExpandedSections.has(section)?'SHOW LESS':'SHOW ALL · '+(items.length-8)+' MORE')+'</button>':'');
   if(roster)roster.innerHTML=hired.length?renderPeople(hired,'hired',item=>{
     const level=team.levels[item.id]||0,cost=Math.floor(500*Math.pow(level+1,2)*(1+item.cost/12000));
-    return '<article class="team-card">'+cardTop(item)+'<p class="team-card-description">'+item.description+'</p><div class="team-perk">'+item.perk+'</div><div class="team-card-actions"><button class="buy-button" data-level-employee="'+item.id+'" '+(level>=20||state.points<cost?'disabled':'')+'><b>'+(level>=20?'MAX LEVEL':format(cost)+' TP')+'</b><small>'+(level>=20?'MAXED':'PROMOTE')+'</small></button><button class="team-rest-button" data-rest-employee="'+item.id+'" aria-label="Send '+item.name+' to the Chill slots">☕ Take a break</button></div></article>';
+    return '<article class="team-card">'+cardTop(item)+'<p class="team-card-description">'+item.description+'</p><div class="team-perk">'+item.perk+'</div><div class="team-card-actions"><button class="buy-button" data-level-employee="'+item.id+'" '+(level>=20||compareCurrency(state.points,cost)<0?'disabled':'')+'><b>'+(level>=20?'MAX LEVEL':format(cost)+' TP')+'</b><small>'+(level>=20?'MAXED':'PROMOTE')+'</small></button><button class="team-rest-button" data-rest-employee="'+item.id+'" aria-label="Send '+item.name+' to the Chill slots">☕ Take a break</button></div></article>';
   }):'<div class="team-empty"><span>◈</span><strong>Your company is waiting for its first hire.</strong><small>Recruit a specialist below to unlock your first team perk.</small></div>';
   const resting=getTeamChillRoster(state);
   if(chill)chill.innerHTML=resting.length?renderPeople(resting,'break',item=>{
@@ -35,10 +36,10 @@ export function createTeamRenderer({
   const available=getTeamCandidates(state);
   if(candidates)candidates.innerHTML=available.length?renderPeople(available,'inventory',item=>{
     const full=team.employees.length>=team.slots;
-    return '<article class="team-card">'+cardTop(item)+'<p class="team-card-description">'+item.description+'</p><div class="team-perk">'+item.perk+'</div><button class="buy-button" data-hire-employee="'+item.id+'" '+(full||state.points<item.cost?'disabled':'')+'><b>'+format(item.cost)+' TP</b><small>'+(full?'NO OPEN SLOT':'HIRE')+'</small></button></article>';
+    return '<article class="team-card">'+cardTop(item)+'<p class="team-card-description">'+item.description+'</p><div class="team-perk">'+item.perk+'</div><button class="buy-button" data-hire-employee="'+item.id+'" '+(full||compareCurrency(state.points,item.cost)<0?'disabled':'')+'><b>'+format(item.cost)+' TP</b><small>'+(full?'NO OPEN SLOT':'HIRE')+'</small></button></article>';
   }):'<p class="team-footnote">Every available specialist has joined your company or is taking a break.</p>';
   const expand=$('#team-expand'),cost=nextSlotCost(state);
-  if(expand){expand.disabled=!Number.isFinite(cost)||state.points<cost;$('#team-expand-cost').textContent=Number.isFinite(cost)?format(cost)+' TP':'MAX';$('#team-slot-description').textContent=team.slots>=8?'Maximum hiring capacity reached.':'Unlock a permanent hiring slot ('+team.slots+' / 8).';}
+  if(expand){expand.disabled=!Number.isFinite(cost)||compareCurrency(state.points,cost)<0;$('#team-expand-cost').textContent=Number.isFinite(cost)?format(cost)+' TP':'MAX';$('#team-slot-description').textContent=team.slots>=8?'Maximum hiring capacity reached.':'Unlock a permanent hiring slot ('+team.slots+' / 8).';}
   }
   function setLayoutMode(mode) { teamLayoutMode = mode === 'list' ? 'list' : 'grid'; }
   function toggleExpandedSection(section) {

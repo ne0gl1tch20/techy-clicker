@@ -93,7 +93,7 @@ export function normalizeSaveData(saved) {
   // Keep legacy Number saves readable while preserving arbitrary-size decimal balances.
   merged.points = currencyStateValue(toCurrencyBigInt(merged.points));
   merged.lifetimePoints = currencyStateValue(toCurrencyBigInt(merged.lifetimePoints));
-  const savedRemainder = toCurrencyBigInt(merged.productionRemainder, -1n);
+  const savedRemainder = source.productionRemainder === undefined ? -1n : toCurrencyBigInt(source.productionRemainder, -1n);
   const legacyFraction = toScaledBigInt(Math.max(0, Number(merged.passiveProgress) || 0)) * RATE_TIME_SCALE;
   const remainder = savedRemainder >= 0n && savedRemainder < RATE_DENOMINATOR ? savedRemainder : legacyFraction % RATE_DENOMINATOR;
   merged.productionRemainder = remainder.toString();

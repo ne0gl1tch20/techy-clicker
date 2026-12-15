@@ -251,3 +251,11 @@ button:focus-visible, input:focus-visible {
 .attention-guide-cue{margin:-2px 0 9px;padding:7px 10px;border-radius:9px;background:var(--mint-dim);color:var(--mint);font:800 10px 'DM Mono',monospace;letter-spacing:.04em}
 @media(prefers-reduced-motion:no-preference){.achievement-row.attention-guided-target{animation:attention-guide-pulse 1.8s ease-in-out infinite alternate}@keyframes attention-guide-pulse{from{box-shadow:0 0 0 1px rgba(116,216,198,.18)}to{box-shadow:0 0 0 3px rgba(116,216,198,.3),0 0 25px rgba(116,216,198,.16)}}}
 @media(max-width:420px){.context-help-dialog{padding:8px}.context-help-sheet{max-height:80dvh;padding:15px}.save-slot-more-menu{grid-template-columns:1fr 1fr}}
+
+
+/* Small semantic icons for Notifications and Data & System settings. */
+.settings-icon-heading{display:flex;align-items:center;gap:8px}
+.settings-heading-icon{display:inline-flex;flex:0 0 17px;width:17px;height:17px;align-items:center;justify-content:center;color:var(--mint)}
+.settings-heading-icon svg{width:16px;height:16px;stroke:currentColor}
+.settings-action-icon{display:inline-flex;width:13px;height:13px;align-items:center;justify-content:center;margin-right:6px;vertical-align:-2px}
+.settings-action-icon svg{width:13px;height:13px;stroke:currentColor}

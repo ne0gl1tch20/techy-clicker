@@ -83,6 +83,10 @@ export function currencyStateValue(value) {
 }
 
 export function compareCurrency(a, b) {
+  // Costs may be Infinity when an item is unavailable or its price overflows.
+  // Never coerce that sentinel to zero through the general currency parser.
+  if (b === Infinity) return a === Infinity ? 0 : -1;
+  if (a === Infinity) return 1;
   const left = toCurrencyBigInt(a), right = toCurrencyBigInt(b);
   return left < right ? -1 : left > right ? 1 : 0;
 }

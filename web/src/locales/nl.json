@@ -881,5 +881,7 @@
   "Achievement metric: unique characters": "unieke personages",
   "Achievement metric: 4-star characters": "4-sterrenpersonages",
   "Achievement metric: 5-star characters": "5-sterrenpersonages",
-  "Achievement metric: arcade stages": "voltooide arcadestadia"
+  "Achievement metric: arcade stages": "voltooide arcadestadia",
+  "Lifetime Gems Earned": "Totaal verdiende Gems",
+  "Achievement metric: lifetime Gems earned": "totaal verdiende Gems"
 }

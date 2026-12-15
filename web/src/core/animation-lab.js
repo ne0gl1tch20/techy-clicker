@@ -1,5 +1,5 @@
 export const ANIMATION_CATALOG = [
-  { id:'slot-level-up', category:'Progression', title:'Save-slot level-up', description:'A queued level reveal with perk details.', className:'preview-level-up' },
+  { id:'save-rank-up', category:'Progression', title:'Save Rank level-up', description:'A queued rank reveal with permanent milestone rewards.', className:'preview-level-up' },
   { id:'save-rank-up', category:'Progression', title:'Save Rank reveal', description:'Rank badge and progress celebration.', className:'preview-rank-up' },
   { id:'prestige', category:'Progression', title:'Prestige reset', description:'Reset confirmation and permanent reward reveal.', className:'preview-prestige' },
   { id:'achievement', category:'Rewards', title:'Achievement unlock', description:'Milestone unlock and claim-ready state.', className:'preview-achievement' },

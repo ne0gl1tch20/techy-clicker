@@ -1,5 +1,5 @@
 export const DEFAULT_SAVE = {
-  version: 13, points: 0, gems: 0, lifetimeGemsEarned: 0, gemUpgrades: {}, perClick: 1, perSecond: 0, passiveProgress: 0, productionRateScaled: '0', productionRemainder: '0',
+  version: 14, points: 0, gems: 0, lifetimeGemsEarned: 0, gemUpgrades: {}, perClick: 1, perSecond: 0, passiveProgress: 0, productionRateScaled: '0', productionRemainder: '0',
   upgradeCost: 10, upgradeLevel: 0, generatorCounts: [0, 0, 0, 0, 0, 0],
   prestige: 0, prestigeCost: 1000000, prestigeMultiplier: 1, cores: 0, worldState: { unlocked: ['home'], activeWorldId: 'home' },
   permanentClickLevel: 0, permanentIncomeLevel: 0, permanentDiscountLevel: 0,

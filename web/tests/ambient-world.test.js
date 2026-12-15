@@ -3,16 +3,27 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolveAmbientScene } from '../src/ui/ambient-world.js';
 
-test('world identity selects a distinct 3D environment palette', () => {
-  const techy = resolveAmbientScene('home', 'home');
-  const candy = resolveAmbientScene('candy', 'home');
-  const cosmic = resolveAmbientScene('cosmic', 'home');
-  assert.equal(techy.mode, 'sky');
-  assert.equal(candy.mode, 'sky');
-  assert.equal(cosmic.mode, 'sky');
+test('world identity selects distinct Save Rank 3D scene layouts and palettes', () => {
+  const techy = resolveAmbientScene('home', 'save-rank');
+  const candy = resolveAmbientScene('candy', 'save-rank');
+  const cosmic = resolveAmbientScene('cosmic', 'save-rank');
+  assert.equal(techy.mode, 'save-rank-home');
+  assert.equal(candy.mode, 'save-rank-candy');
+  assert.equal(cosmic.mode, 'save-rank-cosmic');
   assert.notEqual(techy.top, candy.top);
   assert.notEqual(candy.top, cosmic.top);
   assert.notEqual(techy.accent, cosmic.accent);
+});
+
+test('Save Rank environments contain separately composed room, candy valley and observatory scenes', async () => {
+  const renderer = await readFile(new URL('../src/ui/ambient-world.js', import.meta.url), 'utf8');
+  for (const mode of ['save-rank-home','save-rank-candy','save-rank-cosmic']) {
+    assert.ok(renderer.includes(`'${mode}'`), 'missing handcrafted scene '+mode);
+  }
+  for (const landmark of ['Panoramic rear window','Lollipop trees','Broad observation window','Telescope']) {
+    assert.ok(renderer.includes(landmark), 'missing scene landmark '+landmark);
+  }
+  assert.ok(renderer.includes("if(!scene.mode.startsWith('save-rank-'))loadModelsForPage?.(scene.mode)"));
 });
 
 test('page identity selects the matching environment family', () => {

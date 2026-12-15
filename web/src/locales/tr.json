@@ -384,7 +384,6 @@
   "PixiJS + Capacitor hybrid": "PixiJS + Capacitor hibrit uygulaması",
   "Play": "Oyna",
   "PLAY / PAUSE": "OYNA / DURAKLAT",
-  "Play five arcade challenges and earn Gems": "Beş arcade mücadelesini tamamla ve Cevher kazan",
   "Play for 5 minutes while the game is open.": "Oyun açıkken 5 dakika oyna.",
   "Player": "Oyuncu",
   "PLAYER IDENTITY": "OYUNCU KİMLİĞİ",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "Toplam kazanılan Mücevher",
   "Achievement metric: lifetime Gems earned": "toplam kazanılan Mücevher",
   "CLAIM ALL": "TÜMÜNÜ AL",
-  "CHECK RESOURCE UPDATES": "Kaynak güncellemelerini kontrol et"
+  "CHECK RESOURCE UPDATES": "Kaynak güncellemelerini kontrol et",
+  "Play arcade challenges and earn Gems": "Arcade mücadelelerini oyna ve Cevher kazan"
 }

@@ -16,10 +16,14 @@ test('account IDs expose compact copy actions in first launch and profile', asyn
   assert.ok(profile.includes('navigator.clipboard.writeText(profile.accountId'));
 });
 
-test('settings use compact three-column tabs and curated contextual help in an animated scrollable drawer', async () => {
+test('settings use More-style category navigation and curated contextual help in an animated scrollable drawer', async () => {
   const settings = await read('../src/interactions/settings.js');
   const styles = await read('../src/styles/02-interactions.css');
-  assert.match(settings, /settings-tab-nav/);
+  assert.match(settings, /settings-category-menu/);
+  assert.match(settings, /settings-category-action/);
+  assert.match(settings, /settings-category-detail/);
+  assert.match(settings, /BACK TO SETTINGS/);
+  assert.doesNotMatch(settings, /settings-tab-nav|role', 'tablist/);
   assert.match(settings, /parseMarkdown\(t\(guide\[1\]\)\)/);
   assert.match(settings, /MutationObserver/);
   assert.match(settings, /guideTargets = \[/);

@@ -890,6 +890,6 @@
   "APP MANAGEMENT": "PAMAMAHALA NG APP",
   "AUDIO": "AUDIO",
   "DEVELOPER": "DEVELOPER",
-  "Disable 3D backgrounds outside Wishes": "I-disable ang 3D background maliban sa Wishes",
+  "Disable 3D backgrounds": "I-disable ang 3D background maliban sa Wishes",
   "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "I-off ang mga Three.js scene sa ibang screen para bawasan ang paggamit ng resources at makatulong maiwasan ang sobrang pag-init. Mananatiling naka-enable ang Wishes reveal environment."
 }

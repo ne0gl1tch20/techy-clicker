@@ -35,6 +35,16 @@ let focusPauseTimer = null;
 let shuffleOrder = [];
 let setupDone = false;
 
+function logMusicDiagnostic(event, details = {}) {
+  console.info('[BackgroundMusic]', event, {
+    trackId: activeTrackId,
+    paused: audio?.paused ?? null,
+    currentTime: Number.isFinite(audio?.currentTime) ? Number(audio.currentTime.toFixed(2)) : null,
+    visibility: document.visibilityState,
+    ...details
+  });
+}
+
 function safeText(value) { return String(value ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function requestBase64SaveText() {
   return new Promise(resolve => {
@@ -136,10 +146,11 @@ async function setupAudioFocus() {
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) return;
   try {
     focusListener = await SharedAudio.addListener('audioFocusChanged', event => {
+      logMusicDiagnostic('audio-focus-change', { change: event.change, event });
       if (event.change === 'duck') { audioDucked = true; if (!audio.paused) audio.volume = Math.min(audio.volume, musicVolume * 0.22); }
       else if (event.change === 'transient-loss' || event.change === 'loss') {
         resumeAfterFocus = !audio.paused;
-        if (resumeAfterFocus) { clearTimeout(focusPauseTimer); fadeTo(0, 120); focusPauseTimer = setTimeout(() => audio.pause(), 140); }
+        if (resumeAfterFocus) { clearTimeout(focusPauseTimer); fadeTo(0, 120); focusPauseTimer = setTimeout(() => { logMusicDiagnostic('pause-after-transient-focus-loss'); audio.pause(); }, 140); }
         if (event.change === 'loss') resumeAfterFocus = false;
       } else if (event.change === 'gain') {
         audioDucked = false;
@@ -152,8 +163,16 @@ async function setupAudioFocus() {
 }
 async function requestMusicFocus() {
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) return true;
-  try { const result = await SharedAudio.requestAudioFocus(); focusReady = !!result.granted; if (focusReady) audioDucked = false; return focusReady; }
-  catch { return false; }
+  try {
+    const result = await SharedAudio.requestAudioFocus();
+    focusReady = !!result.granted;
+    if (focusReady) audioDucked = false;
+    logMusicDiagnostic('audio-focus-request', { granted: focusReady, result });
+    return focusReady;
+  } catch (error) {
+    logMusicDiagnostic('audio-focus-request-error', { error: String(error) });
+    return false;
+  }
 }
 async function releaseMusicFocus() {
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) return;
@@ -208,7 +227,8 @@ async function importPendingSharedAudio() {
 async function playTrack(id, resume = false) {
   const track = tracks.find(item => item.id === id);
   if (!track) return;
-  if (!(await requestMusicFocus())) { alert(t('Android audio focus is currently unavailable.')); return; }
+  logMusicDiagnostic('play-track-requested', { requestedTrackId: id, resume });
+  if (!(await requestMusicFocus())) { logMusicDiagnostic('play-blocked-no-audio-focus', { requestedTrackId: id }); alert(t('Android audio focus is currently unavailable.')); return; }
   const previous = activeTrack();
   if (previous?.id === id && audio.src) {
     if (!audio.paused) { audio.pause(); await releaseMusicFocus(); }
@@ -224,7 +244,12 @@ async function playTrack(id, resume = false) {
     audio.onloadedmetadata = () => {
       if (!resume) audio.currentTime = 0;
       audio.volume = 0;
-      audio.play().then(() => fadeTo(musicVolume, 500)).catch(() => {});
+      audio.play().then(() => {
+        logMusicDiagnostic('play-promise-resolved');
+        fadeTo(musicVolume, 500);
+      }).catch(error => {
+        logMusicDiagnostic('play-promise-rejected', { error: String(error), name: error?.name });
+      });
       renderTracks();
       saveMusicPrefs();
     };
@@ -487,7 +512,22 @@ export async function setupExtraManagers({ persist, setPage }) {
   const database = await db();
   if (!database.objectStoreNames.contains('musicTracks')) return;
   audio = new Audio(); audio.preload = 'metadata'; audio.loop = false;
-  audio.addEventListener('error', () => alert('This audio file could not be played. It may be damaged or use an unsupported codec.'));
+  for (const eventName of ['play', 'playing', 'pause', 'waiting', 'stalled', 'suspend', 'ended', 'emptied']) {
+    audio.addEventListener(eventName, () => logMusicDiagnostic('media-' + eventName, {
+      readyState: audio.readyState,
+      networkState: audio.networkState,
+      errorCode: audio.error?.code ?? null
+    }));
+  }
+  audio.addEventListener('error', () => {
+    logMusicDiagnostic('media-error', {
+      readyState: audio.readyState,
+      networkState: audio.networkState,
+      errorCode: audio.error?.code ?? null,
+      errorMessage: audio.error?.message ?? null
+    });
+    alert('This audio file could not be played. It may be damaged or use an unsupported codec.');
+  });
   let prefs = {}; try { prefs = JSON.parse(localStorage.getItem(MUSIC_KEY) || '{}'); } catch {}
   activeTrackId=prefs.activeTrackId||null; activePlaylistId=prefs.activePlaylistId||null; repeatMode=prefs.repeatMode||'all'; shuffle=!!prefs.shuffle;
   musicVolume=Number.isFinite(prefs.musicVolume)?prefs.musicVolume:.65;

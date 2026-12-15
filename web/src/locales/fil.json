@@ -856,5 +856,10 @@
   "Guide: Seasonal Event": "Ipinapakita ng card na ito ang kasalukuyang seasonal theme at mga effect nito. Gumagana lang ang theme bonuses habang aktibo ang event.",
   "Guide: Beta Testing Event": "Kumpletuhin ang testing milestones para mag-unlock ng Gem rewards. Ikaw mismo ang mag-claim sa bawat reward; naka-save sa device na ito ang progreso.",
   "Guide: Ambient World": "Nasa likod ng 2D interface ang 3D scene. I-off ito para bawasan ang galaw o paggamit ng resources; maaaring sumunod ang ilaw sa oras ng device o sa itinakdang oras.",
-  "Guide: Interface Language": "Piliin ang wika ng interface. Susunod ang Default sa wika ng device kung suportado; agad na ia-apply at ise-save ang pagbabago."
+  "Guide: Interface Language": "Piliin ang wika ng interface. Susunod ang Default sa wika ng device kung suportado; agad na ia-apply at ise-save ang pagbabago.",
+  "Search characters": "Maghanap ng mga karakter",
+  "All characters": "Lahat ng karakter",
+  "All rarities": "Lahat ng antas ng rarity",
+  "All roles": "Lahat ng role",
+  "No characters match these filters.": "Walang karakter na tumutugma sa mga filter na ito."
 }

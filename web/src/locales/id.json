@@ -856,5 +856,10 @@
   "Guide: Seasonal Event": "Kartu ini menampilkan tema musiman yang aktif beserta efeknya. Bonus tema hanya berlaku selama event berlangsung.",
   "Guide: Beta Testing Event": "Selesaikan target pengujian untuk membuka hadiah Gems. Klaim setiap hadiah secara manual; progres tersimpan di perangkat ini.",
   "Guide: Ambient World": "Scene 3D berada di belakang antarmuka 2D. Matikan untuk mengurangi gerakan atau penggunaan sumber daya; pencahayaan dapat mengikuti waktu perangkat atau waktu tetap.",
-  "Guide: Interface Language": "Pilih bahasa antarmuka. Default mengikuti bahasa perangkat jika didukung; perubahan langsung diterapkan dan disimpan."
+  "Guide: Interface Language": "Pilih bahasa antarmuka. Default mengikuti bahasa perangkat jika didukung; perubahan langsung diterapkan dan disimpan.",
+  "Search characters": "Cari karakter",
+  "All characters": "Semua karakter",
+  "All rarities": "Semua tingkat kelangkaan",
+  "All roles": "Semua peran",
+  "No characters match these filters.": "Tidak ada karakter yang cocok dengan filter ini."
 }

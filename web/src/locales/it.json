@@ -856,5 +856,10 @@
   "Guide: Seasonal Event": "Questa scheda mostra il tema stagionale attivo e i suoi effetti. I bonus del tema si applicano solo durante l'evento.",
   "Guide: Beta Testing Event": "Completa le tappe di test per sbloccare ricompense in Gems. Riscatta ogni ricompensa manualmente; i progressi sono salvati su questo dispositivo.",
   "Guide: Ambient World": "La scena 3D si trova dietro l'interfaccia 2D. Disattivala per ridurre movimento o consumo di risorse; l'illuminazione può seguire l'ora del dispositivo o un orario fisso.",
-  "Guide: Interface Language": "Scegli la lingua dell'interfaccia. L'opzione predefinita segue la lingua del dispositivo se supportata; le modifiche sono immediate e vengono salvate."
+  "Guide: Interface Language": "Scegli la lingua dell'interfaccia. L'opzione predefinita segue la lingua del dispositivo se supportata; le modifiche sono immediate e vengono salvate.",
+  "Search characters": "Cerca personaggi",
+  "All characters": "Tutti i personaggi",
+  "All rarities": "Tutte le rarità",
+  "All roles": "Tutti i ruoli",
+  "No characters match these filters.": "Nessun personaggio corrisponde a questi filtri."
 }

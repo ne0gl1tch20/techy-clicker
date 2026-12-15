@@ -856,5 +856,10 @@
   "Guide: Seasonal Event": "Ta karta pokazuje aktywny motyw sezonowy i jego efekty. Premie motywu działają tylko podczas wydarzenia.",
   "Guide: Beta Testing Event": "Ukończ kamienie milowe testów, aby odblokować nagrody Gems. Każdą nagrodę odbierasz ręcznie; postęp jest zapisywany na tym urządzeniu.",
   "Guide: Ambient World": "Scena 3D znajduje się za interfejsem 2D. Wyłącz ją, aby ograniczyć ruch lub zużycie zasobów; oświetlenie może podążać za czasem urządzenia albo stałą godziną.",
-  "Guide: Interface Language": "Wybierz język interfejsu. Domyślnie używany jest język urządzenia, jeśli jest obsługiwany; zmiany są stosowane od razu i zapisywane."
+  "Guide: Interface Language": "Wybierz język interfejsu. Domyślnie używany jest język urządzenia, jeśli jest obsługiwany; zmiany są stosowane od razu i zapisywane.",
+  "Search characters": "Szukaj postaci",
+  "All characters": "Wszystkie postacie",
+  "All rarities": "Wszystkie poziomy rzadkości",
+  "All roles": "Wszystkie role",
+  "No characters match these filters.": "Żadna postać nie pasuje do tych filtrów."
 }

@@ -856,5 +856,10 @@
   "Guide: Seasonal Event": "此卡片顯示目前啟用的季節主題及其效果。主題加成僅在活動期間生效。",
   "Guide: Beta Testing Event": "完成測試里程碑以解鎖 Gems 獎勵。每項獎勵都需要手動領取；進度會儲存在此裝置上。",
   "Guide: Ambient World": "3D 場景位於 2D 介面後方。關閉它可以減少動態效果或資源使用量；光線可跟隨裝置時間或固定時間。",
-  "Guide: Interface Language": "選擇介面語言。若裝置語言受支援，預設選項會跟隨裝置語言；變更會立即生效並儲存。"
+  "Guide: Interface Language": "選擇介面語言。若裝置語言受支援，預設選項會跟隨裝置語言；變更會立即生效並儲存。",
+  "Search characters": "搜尋角色",
+  "All characters": "所有角色",
+  "All rarities": "所有稀有度",
+  "All roles": "所有定位",
+  "No characters match these filters.": "沒有符合這些篩選條件的角色。"
 }

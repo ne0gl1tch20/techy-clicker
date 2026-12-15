@@ -856,5 +856,10 @@
   "Guide: Seasonal Event": "Kad ini menunjukkan tema bermusim yang aktif serta kesannya. Bonus tema hanya berfungsi semasa acara berlangsung.",
   "Guide: Beta Testing Event": "Lengkapkan pencapaian ujian untuk membuka ganjaran Gems. Tuntut setiap ganjaran secara manual; kemajuan disimpan pada peranti ini.",
   "Guide: Ambient World": "Babak 3D berada di belakang antara muka 2D. Matikannya untuk mengurangkan gerakan atau penggunaan sumber; pencahayaan boleh mengikut masa peranti atau masa tetap.",
-  "Guide: Interface Language": "Pilih bahasa antara muka. Tetapan Default mengikut bahasa peranti jika disokong; perubahan digunakan serta-merta dan disimpan."
+  "Guide: Interface Language": "Pilih bahasa antara muka. Tetapan Default mengikut bahasa peranti jika disokong; perubahan digunakan serta-merta dan disimpan.",
+  "Search characters": "Cari watak",
+  "All characters": "Semua watak",
+  "All rarities": "Semua tahap kelangkaan",
+  "All roles": "Semua peranan",
+  "No characters match these filters.": "Tiada watak yang sepadan dengan penapis ini."
 }

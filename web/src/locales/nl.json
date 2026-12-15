@@ -856,5 +856,10 @@
   "Guide: Seasonal Event": "Deze kaart toont het actieve seizoensthema en de effecten ervan. Themabonussen gelden alleen zolang het evenement actief is.",
   "Guide: Beta Testing Event": "Voltooi testmijlpalen om Gem-beloningen vrij te spelen. Claim elke beloning zelf; de voortgang wordt op dit apparaat opgeslagen.",
   "Guide: Ambient World": "De 3D-scène staat achter de 2D-interface. Schakel deze uit om beweging of resourcegebruik te verminderen; de verlichting kan de apparaattijd of een vaste tijd volgen.",
-  "Guide: Interface Language": "Kies de interfacetaal. Standaard volgt de taal van je apparaat als die wordt ondersteund; wijzigingen worden direct toegepast en opgeslagen."
+  "Guide: Interface Language": "Kies de interfacetaal. Standaard volgt de taal van je apparaat als die wordt ondersteund; wijzigingen worden direct toegepast en opgeslagen.",
+  "Search characters": "Personages zoeken",
+  "All characters": "Alle personages",
+  "All rarities": "Alle zeldzaamheidsniveaus",
+  "All roles": "Alle rollen",
+  "No characters match these filters.": "Geen personages komen overeen met deze filters."
 }

@@ -1,5 +1,48 @@
 // Page-level renderers. Game state and domain logic remain owned by the controller.
+export function filterCharacterCollection(characters, collection, filters = {}, t = value => value) {
+  const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+  const query = normalize(filters.query);
+  return characters.filter(item => {
+    const owned = Boolean(collection.characters?.[item.id]);
+    if (filters.ownership === 'owned' && !owned) return false;
+    if (filters.ownership === 'unowned' && owned) return false;
+    if (filters.rarity && filters.rarity !== 'all' && String(item.rarity) !== String(filters.rarity)) return false;
+    if (filters.role && filters.role !== 'all' && item.role !== filters.role) return false;
+    if (query) {
+      const searchable = normalize([item.id, item.name, t(item.name), item.role, t(item.role), item.description, t(item.description)].join(' '));
+      if (!searchable.includes(query)) return false;
+    }
+    return true;
+  });
+}
 export function createPageRenderers({ $, getState, format, formatRate, t, achievements, getAchievementProgress, normalizeCollection, characters, fiveStarPity, fourStarPity }) {
+  const characterFilters = { query:'', ownership:'all', rarity:'all', role:'all' };
+  const bindCharacterFilters = () => {
+    const search = $('#character-search');
+    if (search && search.dataset.filterBound !== 'true') {
+      search.dataset.filterBound = 'true';
+      search.addEventListener('input', () => { characterFilters.query = search.value; renderCharacterCollection(); });
+    }
+    for (const [selector,key] of [['#character-ownership-filter','ownership'],['#character-rarity-filter','rarity'],['#character-role-filter','role']]) {
+      const control = $(selector);
+      if (control && control.dataset.filterBound !== 'true') {
+        control.dataset.filterBound = 'true';
+        control.addEventListener('change', () => { characterFilters[key] = control.value; renderCharacterCollection(); });
+      }
+    }
+  };
+  const renderCharacterCollection = () => {
+    const list = $('#character-collection');
+    if (!list) return;
+    const collection = normalizeCollection(getState().collection);
+    const visible = filterCharacterCollection(characters, collection, characterFilters, t);
+    if (!visible.length) { list.innerHTML = '<p class="character-collection-empty">'+t('No characters match these filters.')+'</p>'; return; }
+    list.innerHTML = visible.map(item => {
+      const owned=collection.characters[item.id],active=collection.activeCharacterId===item.id;
+      const level=owned?.level||0,fragments=owned?.fragments||0;
+      return '<article class="character-card rarity-'+item.rarity+' '+(owned?'is-owned':'is-locked')+'"><div class="character-card-top"><span class="character-portrait">'+item.portrait+'</span><div><span class="kicker">'+t('RARITY')+' '+item.rarity+'★</span><strong>'+t(item.name)+'</strong><small>'+t(item.role)+'</small></div><span class="character-level">'+(owned?'LV '+(level+1):t('NOT OWNED'))+'</span></div><p>'+t(item.description)+'</p><div class="character-perk">'+t(item.perk)+' · +'+Math.round(item.bonus*(1+level*.1)*100)+'%</div>'+(owned?'<small>'+format(fragments)+' / 50 '+t('FRAGMENTS')+'</small><div class="character-actions"><button class="text-button" data-active-character="'+item.id+'" '+(active?'disabled':'')+'>'+(active?t('ACTIVE'):t('SET ACTIVE'))+'</button><button class="text-button" data-upgrade-character="'+item.id+'" '+(level>=10||fragments<50?'disabled':'')+'>'+t('UPGRADE')+'</button></div>':'<small>'+t('Collect through Wishes or the Starter Character Pack.')+'</small>')+'</article>';
+    }).join('');
+  };
   const renderAchievements = () => {
     const state = getState();
     const states = state.achievementStates || {};
@@ -47,12 +90,8 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
           results.innerHTML='<div class="wish-result-heading"><strong>'+t('Wish results')+'</strong><small>'+format(collection.lastResults.length)+' '+t('recent results')+'</small></div><div class="wish-result-grid">'+collection.lastResults.map(entry=>{const character=characters.find(item=>item.id===entry.characterId);return '<article class="wish-result rarity-'+entry.rarity+'"><span>'+character.portrait+'</span><strong>'+t(character.name)+'</strong><small>'+entry.rarity+'★ · '+(entry.duplicate?'+'+entry.fragments+' '+t('Fragments'):t('New character'))+'</small></article>';}).join('')+'</div>';
         }else{results.dataset.hasResults='';results.innerHTML='<p class="team-footnote">'+t('Your wish results will appear here.')+'</p>';}
       }
-      const list=$('#character-collection');
-      if(list)list.innerHTML=characters.map(item=>{
-        const owned=collection.characters[item.id],active=collection.activeCharacterId===item.id;
-        const level=owned?.level||0,fragments=owned?.fragments||0;
-        return '<article class="character-card rarity-'+item.rarity+' '+(owned?'is-owned':'is-locked')+'"><div class="character-card-top"><span class="character-portrait">'+item.portrait+'</span><div><span class="kicker">'+t('RARITY')+' '+item.rarity+'★</span><strong>'+t(item.name)+'</strong><small>'+t(item.role)+'</small></div><span class="character-level">'+(owned?'LV '+(level+1):t('NOT OWNED'))+'</span></div><p>'+t(item.description)+'</p><div class="character-perk">'+t(item.perk)+' · +'+Math.round(item.bonus*(1+level*.1)*100)+'%</div>'+(owned?'<small>'+format(fragments)+' / 50 '+t('FRAGMENTS')+'</small><div class="character-actions"><button class="text-button" data-active-character="'+item.id+'" '+(active?'disabled':'')+'>'+(active?t('ACTIVE'):t('SET ACTIVE'))+'</button><button class="text-button" data-upgrade-character="'+item.id+'" '+(level>=10||fragments<50?'disabled':'')+'>'+t('UPGRADE')+'</button></div>':'<small>'+t('Collect through Wishes or the Starter Character Pack.')+'</small>')+'</article>';
-      }).join('');
+      bindCharacterFilters();
+      renderCharacterCollection();
   };
   const renderStatsDashboard = () => {
     const state = getState();

@@ -856,5 +856,10 @@
   "Guide: Seasonal Event": "Diese Karte zeigt das aktive saisonale Thema und seine Effekte. Themenboni gelten nur während des aktiven Events.",
   "Guide: Beta Testing Event": "Schließe Test-Meilensteine ab, um Gem-Belohnungen freizuschalten. Fordere jede Belohnung selbst an; dein Fortschritt wird auf diesem Gerät gespeichert.",
   "Guide: Ambient World": "Die 3D-Szene liegt hinter der 2D-Oberfläche. Schalte sie aus, um Bewegung oder Ressourcenverbrauch zu verringern; die Beleuchtung kann der Gerätezeit oder einer festen Uhrzeit folgen.",
-  "Guide: Interface Language": "Wähle die Sprache der Oberfläche. Standard verwendet eine unterstützte Gerätesprache; Änderungen gelten sofort und werden gespeichert."
+  "Guide: Interface Language": "Wähle die Sprache der Oberfläche. Standard verwendet eine unterstützte Gerätesprache; Änderungen gelten sofort und werden gespeichert.",
+  "Search characters": "Charaktere suchen",
+  "All characters": "Alle Charaktere",
+  "All rarities": "Alle Seltenheitsstufen",
+  "All roles": "Alle Rollen",
+  "No characters match these filters.": "Keine Charaktere entsprechen diesen Filtern."
 }

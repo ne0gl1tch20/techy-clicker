@@ -856,5 +856,10 @@
   "Guide: Seasonal Event": "Thẻ này hiển thị chủ đề mùa đang hoạt động và các hiệu ứng của nó. Thưởng chủ đề chỉ áp dụng khi sự kiện đang diễn ra.",
   "Guide: Beta Testing Event": "Hoàn thành các mốc thử nghiệm để mở khóa thưởng Gems. Tự nhận từng phần thưởng; tiến trình được lưu trên thiết bị này.",
   "Guide: Ambient World": "Cảnh 3D nằm phía sau giao diện 2D. Tắt cảnh để giảm chuyển động hoặc mức dùng tài nguyên; ánh sáng có thể theo giờ thiết bị hoặc giờ cố định.",
-  "Guide: Interface Language": "Chọn ngôn ngữ giao diện. Mặc định dùng ngôn ngữ thiết bị nếu được hỗ trợ; thay đổi có hiệu lực ngay và được lưu."
+  "Guide: Interface Language": "Chọn ngôn ngữ giao diện. Mặc định dùng ngôn ngữ thiết bị nếu được hỗ trợ; thay đổi có hiệu lực ngay và được lưu.",
+  "Search characters": "Tìm kiếm nhân vật",
+  "All characters": "Tất cả nhân vật",
+  "All rarities": "Tất cả mức độ hiếm",
+  "All roles": "Tất cả vai trò",
+  "No characters match these filters.": "Không có nhân vật nào phù hợp với bộ lọc này."
 }

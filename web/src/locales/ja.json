@@ -856,5 +856,10 @@
   "Guide: Seasonal Event": "このカードには現在開催中のシーズンテーマと効果が表示されます。テーマボーナスはイベント開催中のみ有効です。",
   "Guide: Beta Testing Event": "テスト目標を達成してGem報酬を獲得しましょう。報酬はそれぞれ手動で受け取ります。進行状況はこの端末に保存されます。",
   "Guide: Ambient World": "3Dシーンは2Dインターフェースの背後に表示されます。動きやリソース使用を減らすにはオフにしてください。照明は端末時刻または固定時刻に合わせられます。",
-  "Guide: Interface Language": "インターフェースの言語を選択します。Defaultは対応していれば端末の言語を使用します。変更はすぐに反映され、保存されます。"
+  "Guide: Interface Language": "インターフェースの言語を選択します。Defaultは対応していれば端末の言語を使用します。変更はすぐに反映され、保存されます。",
+  "Search characters": "キャラクターを検索",
+  "All characters": "すべてのキャラクター",
+  "All rarities": "すべてのレア度",
+  "All roles": "すべての役割",
+  "No characters match these filters.": "条件に一致するキャラクターはいません。"
 }

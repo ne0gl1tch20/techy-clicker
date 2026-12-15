@@ -856,5 +856,10 @@
   "Guide: Seasonal Event": "Cette carte présente le thème saisonnier actif et ses effets. Les bonus du thème ne s'appliquent que pendant l'événement.",
   "Guide: Beta Testing Event": "Terminez les objectifs de test pour débloquer des récompenses en Gems. Réclamez chaque récompense manuellement ; la progression est enregistrée sur cet appareil.",
   "Guide: Ambient World": "La scène 3D se trouve derrière l'interface 2D. Désactivez-la pour réduire les mouvements ou l'utilisation des ressources ; l'éclairage peut suivre l'heure de l'appareil ou une heure fixe.",
-  "Guide: Interface Language": "Choisissez la langue de l'interface. Par défaut, la langue de l'appareil est utilisée si elle est prise en charge ; les changements sont immédiats et enregistrés."
+  "Guide: Interface Language": "Choisissez la langue de l'interface. Par défaut, la langue de l'appareil est utilisée si elle est prise en charge ; les changements sont immédiats et enregistrés.",
+  "Search characters": "Rechercher des personnages",
+  "All characters": "Tous les personnages",
+  "All rarities": "Toutes les raretés",
+  "All roles": "Tous les rôles",
+  "No characters match these filters.": "Aucun personnage ne correspond à ces filtres."
 }

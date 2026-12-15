@@ -43,6 +43,7 @@ test('pity limits remain aligned with the Wish Shop guarantee copy', () => {
 });
 
 import { CHARACTERS, STARTER_CHARACTER_IDS, claimStarterCharacter } from '../src/core/wishes.js';
+import { filterCharacterCollection } from '../src/ui/page-renderers.js';
 
 test('character collection contains 100 unique, valid entries and all starter choices', () => {
   assert.equal(CHARACTERS.length, 100);
@@ -69,4 +70,18 @@ test('starter pack rejects invalid choices without consuming the one-time claim'
   assert.equal(claimStarterCharacter(state, 'unknown').reason, 'invalid-character');
   assert.notEqual(state.collection?.starterPackClaimed, true);
   assert.equal(claimStarterCharacter(state, 'nova').ok, true);
+});
+
+
+test('character collection filters search, ownership, rarity and role without mutating saved collection data', () => {
+  const collection = { characters: { nova:{level:0,fragments:0}, echo:{level:0,fragments:0} }, activeCharacterId:'nova' };
+  const before = structuredClone(collection);
+  assert.equal(filterCharacterCollection(CHARACTERS, collection).length, 100);
+  assert.equal(filterCharacterCollection(CHARACTERS, collection, { ownership:'owned' }).length, 2);
+  assert.equal(filterCharacterCollection(CHARACTERS, collection, { ownership:'unowned' }).length, 98);
+  assert.ok(filterCharacterCollection(CHARACTERS, collection, { rarity:'5' }).every(item => item.rarity === 5));
+  assert.ok(filterCharacterCollection(CHARACTERS, collection, { role:'Efficiency' }).every(item => item.role === 'Efficiency'));
+  assert.ok(filterCharacterCollection(CHARACTERS, collection, { query:'nova' }).some(item => item.id === 'nova'));
+  assert.equal(filterCharacterCollection(CHARACTERS, collection, { query:'no-match-character' }).length, 0);
+  assert.deepEqual(collection, before);
 });

@@ -1,5 +1,10 @@
 # Techy Clicker changelog
 
+## Character collection browsing
+- Added live character search plus ownership, rarity and role filters for the 100-character collection.
+- Added a localized empty state and translated all filter labels across the 23 supported languages.
+- Kept collection filters session-only; character ownership, Wish economy and save data are unchanged.
+
 ## Wish collection expansion
 - Expanded the character database from 63 to 100 unique characters across 3★, 4★ and 5★ rarities.
 - Added regression coverage for character ID uniqueness, valid rarity/perk types, starter selection membership and the starter pack's one-time claim behavior.

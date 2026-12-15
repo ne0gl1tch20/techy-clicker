@@ -856,5 +856,10 @@
   "Guide: Seasonal Event": "이 카드는 현재 활성화된 시즌 테마와 효과를 보여줍니다. 테마 보너스는 이벤트가 진행 중일 때만 적용됩니다.",
   "Guide: Beta Testing Event": "테스트 목표를 완료해 Gem 보상을 잠금 해제하세요. 각 보상은 직접 수령해야 하며 진행 상황은 이 기기에 저장됩니다.",
   "Guide: Ambient World": "3D 장면은 2D 인터페이스 뒤에 표시됩니다. 움직임이나 리소스 사용량을 줄이려면 끄세요. 조명은 기기 시간 또는 고정 시간에 맞출 수 있습니다.",
-  "Guide: Interface Language": "인터페이스 언어를 선택하세요. 기본값은 지원되는 경우 기기 언어를 따릅니다. 변경 사항은 즉시 적용되고 저장됩니다."
+  "Guide: Interface Language": "인터페이스 언어를 선택하세요. 기본값은 지원되는 경우 기기 언어를 따릅니다. 변경 사항은 즉시 적용되고 저장됩니다.",
+  "Search characters": "캐릭터 검색",
+  "All characters": "모든 캐릭터",
+  "All rarities": "모든 희귀도",
+  "All roles": "모든 역할",
+  "No characters match these filters.": "필터와 일치하는 캐릭터가 없습니다."
 }

@@ -139,3 +139,16 @@ test('the complete English interface dictionary is present in every locale, with
   assert.match(i18n, /fallback = code === 'en' \? \[\] : keys\.filter/);
   assert.match(i18n, /translated = keys\.length - missing\.length - fallback\.length/);
 });
+
+
+test('character collection filter labels are translated in all 23 locale packs', async () => {
+  const keys = ['Search characters','All characters','All rarities','All roles','No characters match these filters.'];
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
+    for (const key of keys) {
+      assert.equal(typeof locale[key], 'string', file + ': missing ' + key);
+      assert.ok(locale[key].trim(), file + ': empty ' + key);
+      if (file !== 'en.json') assert.notEqual(locale[key], english[key], file + ': untranslated ' + key);
+    }
+  }
+});

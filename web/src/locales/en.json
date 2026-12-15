@@ -856,5 +856,10 @@
   "Guide: Seasonal Event": "This card shows the active seasonal theme and its effects. Theme bonuses apply only while the event is active.",
   "Guide: Beta Testing Event": "Complete testing milestones to unlock Gem rewards. Claim each reward manually; progress is saved on this device.",
   "Guide: Ambient World": "The 3D scene sits behind the 2D interface. Turn it off to reduce motion or resource use; lighting can follow device time or a fixed time.",
-  "Guide: Interface Language": "Choose the interface language. Default follows your device when supported; changes apply immediately and are saved."
+  "Guide: Interface Language": "Choose the interface language. Default follows your device when supported; changes apply immediately and are saved.",
+  "Search characters": "Search characters",
+  "All characters": "All characters",
+  "All rarities": "All rarities",
+  "All roles": "All roles",
+  "No characters match these filters.": "No characters match these filters."
 }

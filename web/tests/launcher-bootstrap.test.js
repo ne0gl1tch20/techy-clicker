@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { readStyles } from './helpers/styles.js';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const iconLibrary = await readFile(new URL('../src/ui/icons.js', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const resourceUpdates = await readFile(new URL('../src/core/resource-update-manager.js', import.meta.url), 'utf8');
 const optionalServices = await readFile(new URL('../src/core/optional-services.js', import.meta.url), 'utf8');

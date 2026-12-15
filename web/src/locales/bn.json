@@ -889,5 +889,7 @@
   "＋ CREATE SAVE SLOT": "＋ নতুন সেভ স্লট তৈরি করুন",
   "APP MANAGEMENT": "অ্যাপ পরিচালনা",
   "AUDIO": "অডিও",
-  "DEVELOPER": "ডেভেলপার"
+  "DEVELOPER": "ডেভেলপার",
+  "Disable 3D backgrounds outside Wishes": "Wishes ছাড়া 3D ব্যাকগ্রাউন্ড বন্ধ করুন",
+  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "অন্য স্ক্রিনে Three.js দৃশ্য বন্ধ করুন। Wishes-এর রিভিল পরিবেশ চালু থাকবে।"
 }

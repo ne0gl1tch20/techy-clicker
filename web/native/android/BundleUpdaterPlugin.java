@@ -17,6 +17,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLDecoder;
 import java.security.MessageDigest;
 import java.util.Locale;
 import java.nio.charset.StandardCharsets;
@@ -87,6 +88,20 @@ public class BundleUpdaterPlugin extends Plugin {
         });
     }
 
+    private static URL approvedBundleUrl(String value) throws Exception {
+        if (value == null) return null;
+        URL candidate = new URL(value.trim());
+        String decodedPath = URLDecoder.decode(candidate.getPath(), "UTF-8");
+        boolean approvedOrigin = "https".equalsIgnoreCase(candidate.getProtocol())
+            && "github.com".equalsIgnoreCase(candidate.getHost())
+            && (candidate.getPort() == -1 || candidate.getPort() == 443)
+            && candidate.getUserInfo() == null
+            && candidate.getQuery() == null
+            && candidate.getRef() == null;
+        String expectedPath = "/ne0gl1tch20/techy-clicker/releases/download/debug-latest/techy-clicker-resources.zip";
+        return approvedOrigin && expectedPath.equals(decodedPath) ? candidate : null;
+    }
+
     @PluginMethod
     public void install(PluginCall call) {
         String url = call.getString("url");
@@ -106,10 +121,8 @@ public class BundleUpdaterPlugin extends Plugin {
             File staging = null;
             File archive = null;
             try {
-                URL parsed = new URL(url);
-                if (!"https".equalsIgnoreCase(parsed.getProtocol()) ||
-                    !"github.com".equalsIgnoreCase(parsed.getHost()) ||
-                    !parsed.getPath().equals("/ne0gl1tch20/techy-clicker/releases/download/debug-latest/techy-clicker-resources.zip")) {
+                URL parsed = approvedBundleUrl(url);
+                if (parsed == null) {
                     throw new IllegalArgumentException("Update URL is not an approved HTTPS GitHub Releases asset URL.");
                 }
                 File root = new File(getContext().getFilesDir(), "web-bundles");

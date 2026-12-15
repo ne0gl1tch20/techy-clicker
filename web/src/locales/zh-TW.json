@@ -867,5 +867,19 @@
   "Constellation Search": "星座探索",
   "Make 10 Wishes.": "進行10次祈願。",
   "Brightest Signal": "最耀眼的訊號",
-  "Collect a 5-star character.": "獲得一名五星角色。"
+  "Collect a 5-star character.": "獲得一名五星角色。",
+  "Achievement milestone {target}": "里程碑 {target}",
+  "Reach {target} {metric}.": "達成{target}{metric}。",
+  "Achievement metric: total taps": "總點擊次數",
+  "Achievement metric: lifetime Tech Points": "累計獲得的Tech Point",
+  "Achievement metric: TP per second": "每秒TP",
+  "Achievement metric: generators": "發電機",
+  "Achievement metric: tap upgrades": "點擊升級",
+  "Achievement metric: active teammates": "活躍團隊成員",
+  "Achievement metric: combined team levels": "團隊總等級",
+  "Achievement metric: Wishes": "祈願",
+  "Achievement metric: unique characters": "不同角色",
+  "Achievement metric: 4-star characters": "四星角色",
+  "Achievement metric: 5-star characters": "五星角色",
+  "Achievement metric: arcade stages": "已通關街機階段"
 }

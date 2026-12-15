@@ -881,5 +881,7 @@
   "Achievement metric: unique characters": "ตัวละครที่ไม่ซ้ำกัน",
   "Achievement metric: 4-star characters": "ตัวละคร 4 ดาว",
   "Achievement metric: 5-star characters": "ตัวละคร 5 ดาว",
-  "Achievement metric: arcade stages": "ด่านอาร์เคดที่ผ่านแล้ว"
+  "Achievement metric: arcade stages": "ด่านอาร์เคดที่ผ่านแล้ว",
+  "Lifetime Gems Earned": "จำนวน Gems ที่ได้รับทั้งหมด",
+  "Achievement metric: lifetime Gems earned": "Gems ที่ได้รับทั้งหมด"
 }

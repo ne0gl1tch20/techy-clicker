@@ -19,6 +19,7 @@ export function normalizeNotificationState(value) {
     .map(item => {
       const safeTimestamp = value => value === null || value === undefined || value === '' ? null : Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
       const safeReward = value => currencyStateValue(toCurrencyBigInt(value));
+      const safeExp = value => Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : 0;
       const actionPage = ['home', 'shop', 'team', 'more', 'events', 'minigames', 'achievements', 'wishes'].includes(item.action?.page)
         ? item.action.page : null;
       return {
@@ -34,7 +35,7 @@ export function normalizeNotificationState(value) {
         priority: ['low', 'normal', 'high'].includes(item.priority) ? item.priority : 'normal',
         action: actionPage ? { page: actionPage } : null,
         rewards: item.rewards && typeof item.rewards === 'object' && !Array.isArray(item.rewards)
-          ? { gems: safeReward(item.rewards.gems), saveRankExp: safeReward(item.rewards.saveRankExp) } : null,
+          ? { gems: safeReward(item.rewards.gems), saveRankExp: safeExp(item.rewards.saveRankExp) } : null,
         claimedAt: safeTimestamp(item.claimedAt)
       };
     });
@@ -106,7 +107,7 @@ export function addNotification(save, input, { preferences = {}, now = Date.now(
     dedupeKey,
     priority: ['low', 'normal', 'high'].includes(input.priority) ? input.priority : 'normal',
     action: input.action && typeof input.action === 'object' ? input.action : null,
-    rewards: input.rewards && typeof input.rewards === 'object' ? { gems: currencyStateValue(toCurrencyBigInt(input.rewards.gems)), saveRankExp: Math.max(0, Math.floor(Number(input.rewards.saveRankExp) || 0)) } : null,
+    rewards: input.rewards && typeof input.rewards === 'object' ? { gems: currencyStateValue(toCurrencyBigInt(input.rewards.gems)), saveRankExp: Number.isSafeInteger(Number(input.rewards.saveRankExp)) && Number(input.rewards.saveRankExp) >= 0 ? Number(input.rewards.saveRankExp) : 0 } : null,
     claimedAt: null
   };
   if (!notification.title || !notification.body) return { ok: false, reason: 'invalid' };

@@ -1,10 +1,12 @@
 # Techy Clicker changelog
 
-## Batched Save Slot level-up reveals
-- Replaced one-popup-per-level queues with a single summary when multiple Save Slot levels are gained together.
-- A jump such as Level 5 → Level 15 now shows the full range and every perk unlocked between those levels, then clears the displayed batch with one Continue action.
-- Levels gained while a summary is open remain queued for the next reveal; save persistence and retry behavior are preserved.
-- Added regression coverage for multi-level jumps and one-action dismissal.
+## Unified Save Rank progression
+- Retired Save Slot Level as a separate progression system. Save Rank is now the single progression level and the only EXP pool.
+- Moved the former Save Slot permanent bonuses into Save Rank milestones, preserving their original unlock ranks.
+- Migrated existing saves to schema version 13. Legacy slot progress is merged into Save Rank without double-counting duplicated EXP, and newly gained ranks receive one consolidated reveal.
+- The Save Rank screen and level-up popup now show one progression track, one reward list and one Continue action.
+- Save slots remain available for creating, switching, backing up and restoring separate saves.
+- Added regression coverage for migration, perk retention, multi-rank jumps and single-track EXP awards..
 
 ## Fixed-point incremental production
 - Replaced floating-point production accrual with 9-decimal fixed-point BigInt rates and a persisted sub-point carry.

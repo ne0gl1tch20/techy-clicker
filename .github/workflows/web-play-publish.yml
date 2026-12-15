@@ -201,9 +201,11 @@ jobs:
 
       - name: Verify release assets
         run: |
-          test -s site/updates/manifest.json
+          test -s site/updates/release-manifest.json
           test -s site/updates/techy-clicker-resources.zip
-          echo "Verified Android resource manifest and archive."
+          mkdir -p release-assets
+          cp site/updates/release-manifest.json release-assets/manifest.json
+          echo "Verified Android Release manifest and archive."
 
       - name: Overwrite Android resource assets on the existing APK release
         env:
@@ -211,7 +213,7 @@ jobs:
         run: |
           gh release view debug-latest >/dev/null
           gh release upload debug-latest \
-            site/updates/manifest.json \
+            release-assets/manifest.json \
             site/updates/techy-clicker-resources.zip \
             --clobber
           echo "Updated only manifest.json and techy-clicker-resources.zip; existing APK assets were left untouched."

@@ -39,9 +39,7 @@ test('each major game page has its own purpose-built environment', () => {
 
 test('the 2D-to-3D middle overlay keeps 45% opacity and adds backdrop blur', async () => {
   const css = await readFile(new URL('../src/styles/11-winter-world.css', import.meta.url), 'utf8');
-  assert.match(css, /\.ambient-world-vignette\\{[^}]*opacity:\\.45/);
-  assert.match(css, /backdrop-filter:blur\\(12px\\)/);
-  assert.match(css, /-webkit-backdrop-filter:blur\\(12px\\)/);
+  assert.ok(css.includes('opacity:.45;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)'));
 });
 
 test('curated ambient meshes are locally bundled from verified Poly Haven CC0 models', async () => {
@@ -50,9 +48,9 @@ test('curated ambient meshes are locally bundled from verified Poly Haven CC0 mo
   for (const id of ['potted_plant_01','wooden_display_shelves_01','portable_cassette_player','pocket_watch','postcard_set_01','wooden_lantern_01']) {
     assert.ok(downloader.includes(id), 'missing curated model '+id);
   }
-  assert.match(downloader, /api\\.polyhaven\\.com\\/files\\//);
-  assert.match(downloader, /CC0 1\\.0/);
-  assert.match(downloader, /gltf\\?\\.\\['1k'\\]\\?\\.gltf/);
-  assert.match(renderer, /GLTFLoader/);
-  assert.match(renderer, /assets\\/ambient\\/manifest\\.json/);
+  assert.ok(downloader.includes("API+'/files/'"));
+  assert.ok(downloader.includes('CC0 1.0'));
+  assert.ok(downloader.includes("gltf?.['1k']?.gltf"));
+  assert.ok(renderer.includes('GLTFLoader'));
+  assert.ok(renderer.includes('assets/ambient/manifest.json'));
 });

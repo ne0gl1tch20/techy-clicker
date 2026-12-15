@@ -112,7 +112,9 @@ test('achievement milestone templates and metric labels are translated in all 23
     'Achievement metric: unique characters',
     'Achievement metric: 4-star characters',
     'Achievement metric: 5-star characters',
-    'Achievement metric: arcade stages'
+    'Achievement metric: arcade stages',
+    'Achievement metric: lifetime Gems earned',
+    'Lifetime Gems Earned'
   ];
   const english = JSON.parse(await read('../src/locales/en.json'));
   const localeFiles = ['ar','bn','de','es','fil','fr','hi','id','it','ja','ko','ms','nl','pl','pt-BR','ru','th','tr','uk','vi','zh-CN','zh-TW'];

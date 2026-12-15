@@ -2,7 +2,7 @@
 import { toCurrencyBigInt, currencyStateValue, addCurrency, canAffordCurrency } from './bigint-currency.js';
 
 // Retained as a compatibility export for older UI/tests. There is no longer a wallet cap.
-export const MAX_GEM_BALANCE = null;
+export const MAX_GEM_BALANCE = Number.MAX_SAFE_INTEGER; // Legacy reference only; no longer enforced.
 
 export function normalizeLifetimeGemsEarned(value) {
   return currencyStateValue(toCurrencyBigInt(value));

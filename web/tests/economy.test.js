@@ -217,9 +217,9 @@ test('seasonal production multipliers do not accelerate active-playtime Save Ran
 test('Wishes use the shared Team character database and keep high-rarity characters rare', () => {
  assert.equal(CHARACTERS, CHARACTER_DATABASE);
  assert.deepEqual(WISH_RATES, { 5: 0.01, 4: 0.09, 3: 0.90 });
- assert.equal(CHARACTERS.length, 63);
- assert.equal(CHARACTERS.filter(item => !['nova','echo','orbit'].includes(item.id)).length, 60);
- assert.equal(CHARACTERS.filter(item => item.rarity === 5).length, 11);
+ assert.equal(CHARACTERS.length, 100);
+ assert.equal(CHARACTERS.filter(item => !['nova','echo','orbit'].includes(item.id)).length, 97);
+ assert.equal(CHARACTERS.filter(item => item.rarity === 5).length, 16);
  assert.equal(CHARACTERS.some(item => item.name.toLowerCase() === 'nimmy'), false);
  assert.equal(CHARACTERS.every(item => item.id && item.perk && Number.isFinite(item.bonus)), true);
 });

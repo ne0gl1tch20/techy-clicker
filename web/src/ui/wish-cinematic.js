@@ -332,7 +332,9 @@ export function createWishCinematic({ document, window, getSettings, translate, 
     stage.classList.add('wish-stage-impact');
     overlay.querySelector('.wish-reveal-title').textContent = 'OBTAINED · ' + (activeReveal.index + 1) + ' / ' + activeReveal.results.length;
     overlay.querySelector('.wish-reveal-progress').textContent = (activeReveal.index + 1) + ' of ' + activeReveal.results.length;
-    overlay.querySelector('.wish-reveal-controls').innerHTML = '<button class="buy-button" data-wish-reveal-next>' + (activeReveal.index + 1 === activeReveal.results.length ? 'VIEW SUMMARY' : 'NEXT · TAP TO REVEAL') + '</button><button class="text-button" data-wish-reveal-skip>SKIP REVEAL</button>';
+    const isFinalCard = activeReveal.index + 1 === activeReveal.results.length;
+    if (isFinalCard) overlay.querySelector('header [data-wish-reveal-skip]')?.remove();
+    overlay.querySelector('.wish-reveal-controls').innerHTML = '<button class="buy-button" data-wish-reveal-next>' + (isFinalCard ? 'VIEW SUMMARY' : 'NEXT · TAP TO REVEAL') + '</button>' + (isFinalCard ? '' : '<button class="text-button" data-wish-reveal-skip>SKIP REVEAL</button>');
   }
 
   async function startWishReveal(results) {

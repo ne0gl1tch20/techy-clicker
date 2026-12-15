@@ -1,4 +1,5 @@
 import { canGrantGems, grantGems } from '../core/currency.js';
+import { addCurrencyValue } from '../core/bigint-currency.js';
 // Delegated gameplay actions. State and game services are injected by the main controller.
 export function bindGameplayInteractions({
   document, window, $, getState, getMailFilter, setMailFilter, getActiveWishReveal,
@@ -37,7 +38,7 @@ export function bindGameplayInteractions({
       return;
     }
     if (event.target.closest('#mail-claim-all')) {
-      const pendingGems = getNotifications(getState()).filter(item => !item.dismissedAt && !item.claimedAt && item.rewards).reduce((sum, item) => sum + Math.max(0, Number(item.rewards.gems) || 0), 0);
+      const pendingGems = getNotifications(getState()).filter(item => !item.dismissedAt && !item.claimedAt && item.rewards).reduce((sum, item) => addCurrencyValue(sum, item.rewards.gems), 0);
       if (pendingGems > 0 && !canGrantGems(getState(), pendingGems)) { toast('Gem wallet is full. Spend some Gems before claiming these rewards.'); return; }
       const result = claimAllNotificationRewards(getState());
       if (result.count) {
@@ -115,14 +116,14 @@ export function bindGameplayInteractions({
       const state = getState();
       const pending = achievements.filter(item => state.achievementStates?.[item.id]?.status === 'claimable');
       if (!pending.length) return;
-      const totalGems = pending.reduce((sum, item) => sum + Math.max(0, Math.floor(Number(item.gems) || 0)), 0);
+      const totalGems = pending.reduce((sum, item) => addCurrencyValue(sum, item.gems), 0);
       if (!canGrantGems(state, totalGems)) { toast('Gem wallet is full. Spend some Gems before claiming these rewards.'); return; }
       let claimed = 0, gems = 0, saveRankExp = 0, rankUps = [];
       for (const item of pending) {
         const result = claimAchievementReward(state, item.id);
         if (!result.ok) continue;
         claimed++;
-        gems += result.rewards.gems;
+        gems = addCurrencyValue(gems, result.rewards.gems);
         saveRankExp += result.rewards.saveRankExp;
         rankUps.push(...(result.rankUps || []));
       }

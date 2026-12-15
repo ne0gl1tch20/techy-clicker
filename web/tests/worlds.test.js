@@ -1,13 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_SAVE } from '../src/data/game-data.js';
-import { getWorldProductionMultiplier, normalizeWorldState, setActiveWorld, WORLDS } from '../src/core/worlds.js';
+import { getWorldProductionMultiplier, getWorldUnlockProgress, getWorldPrestige, normalizeWorldState, setActiveWorld, WORLDS } from '../src/core/worlds.js';
 import { normalizeSaveData } from '../src/database/save-normalization.js';
 import { recalculateRate, prestige } from '../src/core/economy.js';
 
-test('Save Rank unlocks worlds permanently and restores the saved active world', () => {
-  const migrated = normalizeSaveData({ ...structuredClone(DEFAULT_SAVE), saveRank: { rank: 20, exp: 0 } });
+test('worlds unlock from Prestige earned in their required source world, not Save Rank', () => {
+  const migrated = normalizeSaveData({ ...structuredClone(DEFAULT_SAVE), saveRank: { rank: 99, exp: 0 } });
+  assert.deepEqual(migrated.worldState.unlocked, ['home']);
+  migrated.worldState.prestigeCounts.home = 10;
+  migrated.worldState = normalizeWorldState(migrated.worldState, migrated.prestige);
+  assert.deepEqual(migrated.worldState.unlocked, ['home', 'candy']);
+  migrated.worldState.prestigeCounts.candy = 24;
+  migrated.worldState = normalizeWorldState(migrated.worldState, migrated.prestige);
+  assert.deepEqual(migrated.worldState.unlocked, ['home', 'candy']);
+  migrated.worldState.prestigeCounts.candy = 25;
+  migrated.worldState = normalizeWorldState(migrated.worldState, migrated.prestige);
   assert.deepEqual(migrated.worldState.unlocked, ['home', 'candy', 'cosmic']);
+  assert.equal(getWorldUnlockProgress(migrated.worldState, WORLDS[1]).current, 10);
+  assert.equal(getWorldPrestige(migrated, 'candy'), 25);
   assert.equal(migrated.worldState.activeWorldId, 'home');
   migrated.worldState.activeWorldId = 'cosmic';
   const afterPrestige = normalizeSaveData({ ...migrated, prestige: 4, points: 0 });
@@ -18,8 +29,8 @@ test('Save Rank unlocks worlds permanently and restores the saved active world',
 test('world teleport rejects locked worlds and accepts permanently unlocked worlds', () => {
   const state = structuredClone(DEFAULT_SAVE);
   assert.equal(setActiveWorld(state, 'cosmic').reason, 'world-locked');
-  state.saveRank.rank = 20;
-  state.worldState = normalizeWorldState(state.worldState, state.saveRank.rank);
+  state.worldState.unlocked.push('cosmic');
+  state.worldState = normalizeWorldState(state.worldState, state.prestige);
   const result = setActiveWorld(state, 'cosmic');
   assert.equal(result.ok, true);
   assert.equal(result.world.name, 'Cosmic World');
@@ -29,7 +40,7 @@ test('world teleport rejects locked worlds and accepts permanently unlocked worl
 test('world economies start independently and restore their own upgrades and generators', () => {
   const state = normalizeSaveData({
     ...structuredClone(DEFAULT_SAVE),
-    saveRank: { rank: 20, exp: 0 },
+    saveRank: { rank: 99, exp: 0 },
     points: 1234,
     perClick: 8,
     upgradeCost: 640,
@@ -68,9 +79,9 @@ test('legacy shared balances migrate to Techy World and unlocked alternate world
     upgradeLevel: 4,
     generatorCounts: [3, 2, 1, 0, 0, 0],
     saveRank: { rank: 20, exp: 0 },
-    worldState: { unlocked: ['home', 'candy', 'cosmic'], activeWorldId: 'candy' }
+    worldState: { unlocked: ['home'], activeWorldId: 'home' }
   });
-  assert.equal(state.worldState.activeWorldId, 'candy');
+  assert.equal(state.worldState.activeWorldId, 'home');
   assert.equal(state.points, 0);
   assert.equal(state.perClick, 1);
   assert.deepEqual(state.generatorCounts, [0, 0, 0, 0, 0, 0]);

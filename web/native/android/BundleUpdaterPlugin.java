@@ -40,6 +40,54 @@ public class BundleUpdaterPlugin extends Plugin {
     private static final AtomicBoolean INSTALL_IN_PROGRESS = new AtomicBoolean(false);
 
     @PluginMethod
+    public void getManifest(PluginCall call) {
+        IO.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                URL manifestUrl = new URL("https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/manifest.json");
+                connection = (HttpURLConnection) manifestUrl.openConnection();
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(20000);
+                connection.setInstanceFollowRedirects(true);
+                connection.setUseCaches(false);
+                connection.setRequestMethod("GET");
+                connection.setRequestProperty("Accept", "application/json");
+                int status = connection.getResponseCode();
+                if (status != 200) throw new IllegalStateException("Release manifest returned HTTP " + status);
+                URL finalUrl = connection.getURL();
+                String finalHost = finalUrl.getHost() == null ? "" : finalUrl.getHost().toLowerCase(Locale.US);
+                boolean approvedReleaseHost = "github.com".equals(finalHost)
+                    || "release-assets.githubusercontent.com".equals(finalHost)
+                    || "objects.githubusercontent.com".equals(finalHost);
+                if (!"https".equalsIgnoreCase(finalUrl.getProtocol()) || !approvedReleaseHost) {
+                    throw new SecurityException("Manifest redirect left the approved HTTPS GitHub Releases download hosts.");
+                }
+                try (InputStream input = new BufferedInputStream(connection.getInputStream());
+                     ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                    byte[] buffer = new byte[4096];
+                    int count;
+                    while ((count = input.read(buffer)) != -1) {
+                        if (output.size() + count > 65536) throw new IllegalStateException("Release manifest is too large.");
+                        output.write(buffer, 0, count);
+                    }
+                    org.json.JSONObject manifest = new org.json.JSONObject(output.toString("UTF-8"));
+                    JSObject result = new JSObject();
+                    java.util.Iterator<String> keys = manifest.keys();
+                    while (keys.hasNext()) {
+                        String key = keys.next();
+                        result.put(key, manifest.get(key));
+                    }
+                    call.resolve(result);
+                }
+            } catch (Exception error) {
+                call.reject("Could not read the Android resource manifest from GitHub Releases.", error);
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        });
+    }
+
+    @PluginMethod
     public void install(PluginCall call) {
         String url = call.getString("url");
         String version = call.getString("version");

@@ -1,6 +1,7 @@
 // Manages downloaded OTA bundle storage without touching saves or essential resources.
 export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toast }) {
   const STORAGE_TIMEOUT_MS = 8000;
+  let lastKnownRemovableBytes = 0;
   function confirmResourceAction(message, title) {
     // Match RESET LOCAL SAVE and RESET EVERYTHING: use the browser's native
     // JavaScript confirmation so Android WebView shows the website-address dialog.
@@ -33,6 +34,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
       if (summary) summary.textContent = 'Available in the installed Android app';
       if (list) list.textContent = 'Resource storage inspection requires Android native storage access.';
       if (removable) removable.textContent = 'Removable: unavailable';
+      lastKnownRemovableBytes = 0;
       if (deleteButton) deleteButton.disabled = true;
       return;
     }
@@ -43,6 +45,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
       const items = Array.isArray(storage.items) ? storage.items : [];
       const total = Number(storage.totalBytes) || 0;
       const removableBytes = Number(storage.removableBytes) || 0;
+      lastKnownRemovableBytes = removableBytes;
       if (summary) summary.textContent = items.length
         ? items.length + ' stored version' + (items.length === 1 ? '' : 's') + ' · ' + formatSize(total) + ' total'
         : 'No downloaded game versions found';
@@ -86,6 +89,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
       if (summary) summary.textContent = 'Could not read resource storage';
       if (list) list.textContent = error?.message || 'Resource storage is unavailable.';
       if (removable) removable.textContent = 'Removable: unavailable';
+      lastKnownRemovableBytes = 0;
       if (deleteButton) deleteButton.disabled = true;
     } finally {
       if (refreshButton) { refreshButton.disabled = false; refreshButton.textContent = 'REFRESH'; }
@@ -119,19 +123,24 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
       toast('Resource cleanup is available in the Android app.');
       return;
     }
-    let storage = null;
-    try { storage = await withTimeout(BundleUpdater.getResourceStorage()); }
-    catch (error) { toast(error?.message || 'Could not inspect resource storage.'); await refreshResourceStorage(); return; }
-    const removableBytes = Number(storage?.removableBytes) || 0;
+    const removableBytes = lastKnownRemovableBytes;
     if (!removableBytes) {
       toast('There are no old resource versions to remove.');
-      await refreshResourceStorage();
+      void refreshResourceStorage();
       return;
     }
-    const confirmed = await confirmResourceAction('This removes ' + formatSize(removableBytes) + ' of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.', 'Delete old resource versions?');
+    // Ask immediately in the click handler, before awaiting native storage I/O.
+    // This preserves the browser's transient user activation for window.confirm().
+    const confirmed = confirmResourceAction('This removes ' + formatSize(removableBytes) + ' of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.', 'Delete old resource versions?');
     if (!confirmed) return;
     if (button) { button.disabled = true; button.textContent = 'CLEANING…'; }
     try {
+      const storage = await withTimeout(BundleUpdater.getResourceStorage());
+      if (!(Number(storage?.removableBytes) > 0)) {
+        toast('There are no old resource versions to remove.');
+        await refreshResourceStorage();
+        return;
+      }
       const result = await BundleUpdater.deletePastResources();
       toast('Removed ' + Number(result.deletedBundles || 0) + ' old version(s) · freed ' + formatSize(result.deletedBytes));
       await refreshResourceStorage();

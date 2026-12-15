@@ -115,7 +115,7 @@ const toast = message => {
 };
 const developerConsole = createDeveloperConsole({
   $, document, window, db, loadSettings, saveSettings, listSaveSlots,
-  exportSaveSlot, importSaveSlot, listSaveBackups, getLauncherProfile,
+  exportSaveSlot, importSaveSlot: importDevSaveSlot, listSaveBackups, getLauncherProfile,
   updateLauncherProfile, getLauncherProfilePicture, loadSave,
   getState: () => state, setState: value => { state = value; },
   getSettings: () => settings, setSettings: value => { settings = value; },
@@ -149,7 +149,31 @@ const navigationController = createNavigationController({
   renderDeveloperLogs, renderSaveEditor, drawStage, persist, awardSaveRankExp,
   render, animateGemsToWallet, toast
 });
+let devSaveImportPromise = null;
+async function importDevSaveSlot(slotId, json) {
+  const operation = saveQueue.catch(() => {}).then(async () => {
+    await importSaveSlot(slotId, json);
+    if (slotId === activeSaveSlotId) {
+      const loaded = await loadSaveSession();
+      state = loaded.save;
+      activeSaveSlotId = loaded.slotId;
+      render();
+      renderLive();
+    }
+  });
+  devSaveImportPromise = operation;
+  saveQueue = operation;
+  try {
+    await operation;
+  } finally {
+    if (devSaveImportPromise === operation) devSaveImportPromise = null;
+  }
+}
 async function persist() {
+  if (devSaveImportPromise) {
+    await devSaveImportPromise.catch(() => {});
+    return persist();
+  }
   const snapshot = structuredClone(state);
   const expectedSlotId = activeSaveSlotId || await getActiveSaveSlotId();
   $('#save-status').textContent = 'SAVING';

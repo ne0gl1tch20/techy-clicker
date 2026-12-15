@@ -24,6 +24,19 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
       cancel.focus();
     });
   }
+
+  async function confirmResourceAction(message, title, actionLabel) {
+    if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')
+      && typeof BundleUpdater.confirmResourceDeletion === 'function') {
+      const result = await BundleUpdater.confirmResourceDeletion({
+        title, message, confirmText: actionLabel, cancelText: 'CANCEL'
+      });
+      return result?.confirmed === true;
+    }
+    // Compatibility for APKs that predate the native confirmation method.
+    return confirmInApp(message, title, actionLabel);
+  }
+
   async function withTimeout(promise) {
     let timer;
     try {
@@ -116,7 +129,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
       toast('Resource cleanup is available in the installed Android app.');
       return;
     }
-    const confirmed = await confirmInApp('This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.', 'Delete all downloaded resources?', 'DELETE ALL');
+    const confirmed = await confirmResourceAction('This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.', 'Delete all downloaded resources?', 'DELETE ALL');
     if (!confirmed) return;
     if (button) { button.disabled = true; button.textContent = 'RESTARTING…'; }
     try {
@@ -145,7 +158,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
       await refreshResourceStorage();
       return;
     }
-    const confirmed = await confirmInApp('This removes ' + formatSize(removableBytes) + ' of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.', 'Delete old resource versions?', 'DELETE OLD DATA');
+    const confirmed = await confirmResourceAction('This removes ' + formatSize(removableBytes) + ' of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.', 'Delete old resource versions?', 'DELETE OLD DATA');
     if (!confirmed) return;
     if (button) { button.disabled = true; button.textContent = 'CLEANING…'; }
     try {

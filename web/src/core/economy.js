@@ -46,7 +46,7 @@ export function getProductionBreakdown(state) {
   const core = 1 + (state.permanentIncomeLevel || 0) * 0.2;
   const gems = 1 + (state.gemUpgrades?.income || 0) * 0.08;
   const slot = getSaveSlotProgressionBonuses(state);
-  const generatorFactors = [state.prestigeMultiplier, core, gems, team.incomeMultiplier, slot.incomeMultiplier].map(toScaledBigInt);
+  const generatorFactors = [state.prestigeMultiplier, core, gems, team.incomeMultiplier, slot.incomeMultiplier].map(value => toScaledBigInt(value));
   const rows = GENERATORS.map((item, index) => {
     let rateScaled = BigInt(Math.max(0, Math.floor(Number(state.generatorCounts[index]) || 0))) * toScaledBigInt(item.baseRate);
     for (const factor of generatorFactors) rateScaled = multiplyScaled(rateScaled, factor);

@@ -891,5 +891,5 @@
   "AUDIO": "AUDIO",
   "DEVELOPER": "PEMBANGUN",
   "Disable 3D backgrounds outside Wishes": "Nyahaktifkan latar 3D selain Wishes",
-  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Matikan adegan Three.js pada skrin lain. Persekitaran paparan Wishes akan kekal aktif."
+  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Matikan babak Three.js pada skrin lain untuk mengurangkan penggunaan sumber dan membantu mencegah pemanasan melampau. Persekitaran paparan Wishes kekal aktif."
 }

@@ -2,7 +2,7 @@ import { DEFAULT_SAVE, GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS }
 import { getTeamBonuses, normalizeTeamState } from './team.js';
 import { awardSaveRankExp, getPrestigeSaveRankExp, getSaveSlotProgressionBonuses } from './progression.js';
 import { getWorldProductionMultiplier } from './worlds.js';
-import { grantGems, MAX_GEM_BALANCE } from './currency.js';
+import { grantGems } from './currency.js';
 
 export const cloneState = state => structuredClone(state);
 export const generatorCost = (index, owned, state = null) => {
@@ -83,8 +83,6 @@ export function claimAchievementReward(state, achievementId, now = Date.now()) {
   const gems = Math.max(0, Math.floor(Number(achievement.gems) || 0));
   const exp = Math.max(0, Math.floor(Number(achievement.saveRankExp) || 0));
   if (gems <= 0 || exp <= 0) return { ok: false, reason: 'invalid-reward' };
-  const currentBalance = Number.isSafeInteger(state.gems) && state.gems >= 0 ? state.gems : 0;
-  if (currentBalance > MAX_GEM_BALANCE - gems) return { ok: false, reason: 'balance-limit' };
   const rankAward = awardSaveRankExp(state, 'achievement', {
     amount: exp, uniqueKey: 'achievement:' + achievementId, bypassDailyCap: true, now
   });

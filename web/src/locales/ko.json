@@ -890,6 +890,6 @@
   "APP MANAGEMENT": "앱 관리",
   "AUDIO": "오디오",
   "DEVELOPER": "개발자",
-  "Disable 3D backgrounds": "Wishes 외부의 3D 배경 비활성화",
+  "Disable 3D backgrounds": "3D 배경 비활성화",
   "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "리소스 사용량을 줄이고 과열을 방지하는 데 도움이 되도록 다른 화면의 Three.js 장면을 끕니다. Wishes 공개 연출 환경은 계속 활성화됩니다."
 }

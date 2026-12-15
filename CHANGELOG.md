@@ -1,5 +1,13 @@
 # Techy Clicker changelog
 
+## Lifetime Gem earnings
+- Added a centralized, safe Gem grant service and a persisted `lifetimeGemsEarned` statistic. Daily rewards, achievement claims, mailbox claims and minigame rewards now update the same counter; purchases and Wishes do not.
+- Added four lifetime Gem milestones at 100, 500, 2,000 and 10,000 Gems, each with one-time Gems and Save Rank EXP rewards.
+- Added the statistic to the Stats overview and localized its label and achievement metric across all 23 locales.
+- Bumped the save schema to version 10. Existing wallet balances are preserved; old saves start the new lifetime counter at zero because spent historical Gems cannot be reconstructed reliably.
+- Added regression coverage for grant limits, migration behavior, achievement progress and reward claims.
+
+
 ## Achievement expansion
 - Added 32 long-term milestones across Clicking, Earnings, Production, Upgrades, Team, Wishes, Collection and Challenges, bringing the achievement catalog to 42.
 - Milestones read existing saved counters and arcade completion records; no new save fields or migrations are required. Every reward remains an explicit, one-time Gems + Save Rank EXP claim.

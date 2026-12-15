@@ -118,3 +118,9 @@
 #profile-bio{width:100%;min-height:88px;resize:vertical;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--text);font:13px/1.5 system-ui,sans-serif}
 
 
+
+
+/* Actions available when the main game bundle fails to start. */
+.startup-error-actions{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}
+.startup-error-actions .buy-button{min-height:42px;padding:0 15px}
+.startup-error-actions .buy-button:disabled{opacity:.55;cursor:wait}

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const PALETTES = { winter:0xa9dfff,halloween:0xc39aff,summer:0xffd58b,spring:0xf2a9d0,autumn:0xe6a06c,newyear:0xffd98c,none:0x8bd9d2 };
 const WORLD_SCENES = Object.freeze({
@@ -264,6 +265,45 @@ function buildPageLandmarks(scene) {
   scene.add(root);
   return {root,groups,accent,animated};
 }
+async function loadBundledAmbientModels(world,document) {
+  const base=import.meta.env?.BASE_URL||'./';
+  const manifestUrl=new URL(`${base}assets/ambient/manifest.json`,document.baseURI).href;
+  try{
+    const response=await fetch(manifestUrl,{cache:'force-cache'});
+    if(!response.ok)return;
+    const manifest=await response.json();
+    const loader=new GLTFLoader();
+    await Promise.all((manifest.models||[]).map(async asset=>{
+      const target=world.pageProps.groups[asset.page];
+      if(!target||!asset.entry)return;
+      try{
+        const gltf=await loader.loadAsync(new URL(asset.entry,manifestUrl).href);
+        const model=gltf.scene;
+        const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+        const maxDimension=Math.max(size.x,size.y,size.z)||1,scale=(Number(asset.size)||1.8)/maxDimension;
+        model.scale.setScalar(scale);
+        model.position.set(
+          (Number(asset.position?.[0])||0)-center.x*scale,
+          (Number(asset.position?.[1])||0)-bounds.min.y*scale,
+          (Number(asset.position?.[2])||-10)-center.z*scale
+        );
+        model.traverse(node=>{
+          if(node.isMesh){node.castShadow=false;node.receiveShadow=false;}
+        });
+        model.userData.motion=asset.motion||'';
+        model.userData.baseY=model.position.y;
+        model.userData.baseX=model.position.x;
+        model.userData.baseRotationX=model.rotation.x;
+        model.userData.phase=Math.random()*Math.PI*2;
+        target.add(model);
+        if(model.userData.motion)target.userData.animated.push(model);
+      }catch(error){console.warn('Ambient model unavailable:',asset.id,error);}
+    }));
+  }catch(error){
+    // Local development and offline builds retain the procedural fallback scenes.
+    console.info('Bundled ambient meshes are not installed; using procedural scene objects.');
+  }
+}
 function buildWorld() {
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(58,1,.1,100);
   camera.position.set(0,0,7);
@@ -374,7 +414,7 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
       document.body.prepend(canvas);document.body.insertBefore(veil,canvas.nextSibling);
       renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'low-power'});
       renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));renderer.setClearColor(0,0);
-      world=buildWorld();resize();update();
+      world=buildWorld();loadBundledAmbientModels(world,document);resize();update();
       if(reduced())renderer.render(world.scene,world.camera);
       else frame=window.requestAnimationFrame(draw);
       window.addEventListener('resize',resize,{passive:true});

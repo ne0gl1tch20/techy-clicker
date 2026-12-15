@@ -16,9 +16,9 @@ function installDeveloperLogging() {
     if (devLogs.length > 150) devLogs.shift();
     if (!$('#developer-screen')?.classList.contains('hidden')) renderDeveloperLogs();
   };
-  for (const level of ['warn', 'error']) {
+  for (const level of ['log', 'info', 'warn', 'error']) {
     const original = console[level].bind(console);
-    console[level] = (...args) => { push(level, args.map(value => value instanceof Error ? value.stack || value.message : typeof value === 'string' ? value : (() => { try { return JSON.stringify(value); } catch { return String(value); } })()).join(' ')); original(...args); };
+    console[level] = (...args) => { push(level === 'log' ? 'info' : level, args.map(value => value instanceof Error ? value.stack || value.message : typeof value === 'string' ? value : (() => { try { return JSON.stringify(value); } catch { return String(value); } })()).join(' ')); original(...args); };
   }
   window.addEventListener('error', event => push('error', event.message + (event.filename ? ' · ' + event.filename.split('/').pop() + ':' + event.lineno : '')));
   window.addEventListener('unhandledrejection', event => push('error', 'Unhandled promise: ' + (event.reason?.stack || event.reason?.message || String(event.reason))));
@@ -54,7 +54,7 @@ function renderDeveloperLogs() {
   if (count) count.textContent = devLogs.length ? '· ' + devLogs.length : '· 0';
   target.innerHTML = devLogs.length ? devLogs.slice().reverse().map(entry =>
     '<div class="dev-log-entry ' + entry.level + '"><span>' + entry.time + ' · ' + entry.level.toUpperCase() + '</span><code></code></div>'
-  ).join('') : '<p class="dev-empty">No runtime warnings or errors captured.</p>';
+  ).join('') : '<p class="dev-empty">No runtime logs captured.</p>';
   const rows = target.querySelectorAll('.dev-log-entry code');
   devLogs.slice().reverse().forEach((entry, index) => { if (rows[index]) rows[index].textContent = entry.message; });
 }

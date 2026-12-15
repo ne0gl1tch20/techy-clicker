@@ -1,5 +1,11 @@
 # Techy Clicker changelog
 
+## Batched Save Slot level-up reveals
+- Replaced one-popup-per-level queues with a single summary when multiple Save Slot levels are gained together.
+- A jump such as Level 5 → Level 15 now shows the full range and every perk unlocked between those levels, then clears the displayed batch with one Continue action.
+- Levels gained while a summary is open remain queued for the next reveal; save persistence and retry behavior are preserved.
+- Added regression coverage for multi-level jumps and one-action dismissal.
+
 ## Fixed-point incremental production
 - Replaced floating-point production accrual with 9-decimal fixed-point BigInt rates and a persisted sub-point carry.
 - Generator production, team automation, prestige/core/Gem/slot multipliers, seasonal tick multipliers and offline earnings now use the same fixed-point calculation.

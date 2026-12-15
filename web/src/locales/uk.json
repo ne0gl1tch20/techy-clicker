@@ -867,5 +867,19 @@
   "Constellation Search": "Пошук сузір'я",
   "Make 10 Wishes.": "Здійсніть 10 бажань.",
   "Brightest Signal": "Найяскравіший сигнал",
-  "Collect a 5-star character.": "Отримайте персонажа з 5 зірками."
+  "Collect a 5-star character.": "Отримайте персонажа з 5 зірками.",
+  "Achievement milestone {target}": "Досягнення {target}",
+  "Reach {target} {metric}.": "Досягніть {target}: {metric}.",
+  "Achievement metric: total taps": "усього натискань",
+  "Achievement metric: lifetime Tech Points": "усього зароблено Tech Points",
+  "Achievement metric: TP per second": "TP за секунду",
+  "Achievement metric: generators": "генератори",
+  "Achievement metric: tap upgrades": "покращення натискання",
+  "Achievement metric: active teammates": "активні учасники команди",
+  "Achievement metric: combined team levels": "сумарні рівні команди",
+  "Achievement metric: Wishes": "бажання",
+  "Achievement metric: unique characters": "унікальні персонажі",
+  "Achievement metric: 4-star characters": "персонажі з 4 зірками",
+  "Achievement metric: 5-star characters": "персонажі з 5 зірками",
+  "Achievement metric: arcade stages": "пройдені аркадні етапи"
 }

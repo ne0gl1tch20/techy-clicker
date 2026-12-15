@@ -205,10 +205,13 @@ function renderWishes() { return pageRenderers.renderWishes(); }
 
 function teleportToWorld(worldId) {
   const result = setActiveWorld(state, worldId);
-  if (!result.ok) return result;
+  if (!result.ok || result.changed === false) return result;
   applyWorldTheme();
+  recalculateRate(state);
+  render();
   renderWorlds();
   void persist();
+  toast('Entered ' + result.world.name + ' · ' + result.world.currency);
   return result;
 }
 function renderStatsDashboard() { return pageRenderers.renderStatsDashboard(); }

@@ -1,3 +1,9 @@
+## Mobile idle-performance and Settings icon polish
+- Added a 12-second inactivity pause for the Three.js ambient scene. Static scenes render only when needed and resume animation on user interaction.
+- Capped the PixiJS stage ticker at 30 FPS and stop it after 12 seconds without interaction; it resumes when the player interacts.
+- Reduced idle game-loop ticks from 4 Hz to 1 Hz and throttled live DOM refreshes to once per second while idle. Passive production and periodic autosave remain enabled.
+- Added semantic icons to the Notifications and Data & System Settings headings and resource-management actions.
+
 ## Wish reveal final-card controls
 - On the tenth card of a ten-pull, remove the header Skip action and hide Skip Reveal.
 - Leave only the View Summary button on the final wish card. Earlier cards retain Skip Reveal.

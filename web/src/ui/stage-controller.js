@@ -1,6 +1,6 @@
 // Pixi stage lifecycle and drawing live outside the main game controller.
 import { Application, Container, Graphics, Sprite } from 'pixi.js';
-export function createStageController({ $, window, getSettings, getPixi, setPixi, getProcessorTexture, getTapPulse, setTapPulse, getCoreVisual, setCoreVisual }) {
+export function createStageController({ $, window, document=window.document, getSettings, getPixi, setPixi, getProcessorTexture, getTapPulse, setTapPulse, getCoreVisual, setCoreVisual }) {
   let ringRoot,idleTimer=0,pixiRef=null,activityAttached=false;
   const armIdlePause=()=>{window.clearTimeout(idleTimer);idleTimer=window.setTimeout(()=>pixiRef?.ticker.stop(),12000);};
   const noteActivity=()=>{if(document.hidden)return;window.clearTimeout(idleTimer);if(!getSettings().reducedMotion)pixiRef?.ticker.start();armIdlePause();};

@@ -1,4 +1,5 @@
 import { compareCurrency } from '../core/bigint-currency.js';
+import { WORLDS } from '../core/worlds.js';
 // Coordinates full-screen and live HUD rendering without owning game state.
 export function createGameRenderer({
   $, getState, format, formatRate, animateTPCount, animateChangedText,
@@ -15,6 +16,9 @@ const markStage = name => {
 function render() {
   markStage('render: recalculateRate');
   const state = getState();
+  const world = WORLDS.find(item => item.id === state.worldState?.activeWorldId) || WORLDS[0];
+  const currency = world.currency;
+  const shortCurrency = world.shortCurrency;
   recalculateRate?.(state);
   markStage('render: live HUD');
   renderLive();
@@ -26,8 +30,8 @@ function render() {
   renderGenerators($('#shop-generators'));
   markStage('render: Gem Shop');
   renderGemShop();
-  $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(compareCurrency(state.points,state.upgradeCost)<0?'disabled':'')+'><b>'+format(state.upgradeCost)+'</b><small>UPGRADE</small></button>';
-  $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Requirement '+format(state.points)+' / '+format(state.prestigeCost)+' TP · Gain +'+format(getPrestigeSaveRankExp(state))+' Save Rank EXP and +1 Core.</p></div><button class="buy-button" id="prestige" '+(compareCurrency(state.points,state.prestigeCost)<0?'disabled':'')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
+  $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(compareCurrency(state.points,state.upgradeCost)<0?'disabled':'')+'><b>'+format(state.upgradeCost)+' '+shortCurrency+'</b><small>UPGRADE</small></button>';
+  $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Requirement '+format(state.points)+' / '+format(state.prestigeCost)+' '+currency+' · Gain +'+format(getPrestigeSaveRankExp(state))+' Save Rank EXP and +1 Core.</p></div><button class="buy-button" id="prestige" '+(compareCurrency(state.points,state.prestigeCost)<0?'disabled':'')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
   markStage('render: core upgrades');
   renderCoreUpgrades();
   markStage('render: team');
@@ -49,6 +53,11 @@ function render() {
 function renderLive() {
   markStage('renderLive: TP counter');
   const state = getState();
+  const world = WORLDS.find(item => item.id === state.worldState?.activeWorldId) || WORLDS[0];
+  const currencyLabel = document.querySelector('.balance-card .muted-label');
+  if (currencyLabel) currencyLabel.textContent = world.currency.toUpperCase();
+  const tapButton = $('#tap-button');
+  if (tapButton) tapButton.setAttribute('aria-label', 'Generate ' + world.currency);
   animateTPCount(state.points);
   animateChangedText($('#rate'), formatRate(state.productionRateScaled || state.perSecond, true));
   animateChangedText($('#gems'), format(state.gems||0));

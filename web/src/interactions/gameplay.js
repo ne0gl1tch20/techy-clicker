@@ -37,7 +37,7 @@ export function bindGameplayInteractions({
     if (event.target.closest('#mail-claim-all')) {
       const result = claimAllNotificationRewards(getState());
       if (result.count) {
-        if (result.rewards.gems) getState().gems = (Number(getState().gems) || 0) + result.rewards.gems;
+        if (result.rewards.gems) grantGems(getState(), result.rewards.gems);
         if (result.rewards.saveRankExp) awardSaveRankExp(getState(), 'mailReward', { amount: result.rewards.saveRankExp, bypassDailyCap: true });
         render(); renderNotificationCenter(); renderAttentionIndicators(); persist();
         if (result.rewards.gems) animateGemsToWallet(result.rewards.gems);

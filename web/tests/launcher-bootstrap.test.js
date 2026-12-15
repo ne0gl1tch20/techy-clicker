@@ -573,7 +573,9 @@ test('launcher releases its startup guard only after first-launch controls are w
   assert.ok(ready > showStep);
   assert.ok(ready < submit);
   assert.match(gameSession, /window\.__TC_STARTUP_GUARD__\?\.mark\('Initializing first-launch profile setup'\)/);
-  assert.match(resourceUpdates, /window\.__TC_STARTUP_GUARD__\?\.fail\('Game initialization failed at '/);\n  assert.match(resourceUpdates, /diagnostics\?\.currentStage/);\n  assert.match(resourceUpdates, /diagnostics\?\.capture\('startup-failure-screen', error\)/);
+  assert.match(resourceUpdates, /window\.__TC_STARTUP_GUARD__\?\.fail\('Game initialization failed at '/);
+  assert.match(resourceUpdates, /diagnostics\?\.currentStage/);
+  assert.match(resourceUpdates, /diagnostics\?\.capture\('startup-failure-screen', error\)/);
 });
 
 test('bootstrap native metadata and resource installation cannot block the launcher forever', () => {

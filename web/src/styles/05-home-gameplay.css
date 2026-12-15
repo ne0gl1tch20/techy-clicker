@@ -190,6 +190,7 @@ html.reduced-motion *, html.reduced-motion *::before, html.reduced-motion *::aft
 .team-view-button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 .team-chill-heading{margin-top:18px}
 .team-avatar-svg{display:block;width:100%;height:100%;border-radius:13px}
+.character-avatar-svg{display:block;width:100%;height:100%;border-radius:13px}
 .team-portrait{overflow:hidden;padding:0}
 .team-card-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:stretch}
 .team-rest-button{padding:8px 10px;border:1px solid #47645f;border-radius:10px;background:rgba(116,216,198,.08);color:var(--mint);font-size:10px;font-weight:800;white-space:nowrap}

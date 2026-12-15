@@ -474,8 +474,8 @@ test('legacy save migration preserves wallet balance without inventing lifetime 
   legacy.gems = 275;
   delete legacy.lifetimeGemsEarned;
   const migrated = normalizeSaveData(legacy);
-  assert.equal(CURRENT_SAVE_VERSION, 11);
-  assert.equal(migrated.version, 11);
+  assert.equal(CURRENT_SAVE_VERSION, 12);
+  assert.equal(migrated.version, 12);
   assert.equal(migrated.gems, 275);
   assert.equal(migrated.lifetimeGemsEarned, 0);
 
@@ -530,4 +530,30 @@ test('save validation accepts decimal-string currency balances without Number co
     lifetimePoints: '90071992547409931234567899'
   });
   assert.equal(isValidSavePayload(save), true);
+});
+
+test('fixed-point production earns exact Tech Points above Number.MAX_SAFE_INTEGER', () => {
+  const state = fresh();
+  state.generatorCounts[1] = Number.MAX_SAFE_INTEGER;
+  recalculateRate(state);
+  const expected = (BigInt(Number.MAX_SAFE_INTEGER) * 4n).toString();
+  assert.equal(state.productionRateScaled, (BigInt(expected) * 1_000_000_000n).toString());
+  tick(state, 1);
+  assert.equal(state.points, expected);
+  assert.equal(state.lifetimePoints, expected);
+});
+
+test('fixed-point production carries fractional earnings across ticks without floating drift', () => {
+  const state = fresh();
+  state.perSecond = 0.1;
+  for (let i = 0; i < 10; i++) tick(state, 1);
+  assert.equal(state.points, 1);
+  assert.equal(state.lifetimePoints, 1);
+  assert.equal(state.productionRemainder, '0');
+});
+
+test('legacy fractional passive progress migrates into the fixed-point carry', () => {
+  const migrated = normalizeSaveData({ ...fresh(), passiveProgress: 0.375, productionRemainder: undefined });
+  assert.equal(migrated.passiveProgress, 0.375);
+  assert.equal(migrated.productionRemainder, '375000000000000');
 });

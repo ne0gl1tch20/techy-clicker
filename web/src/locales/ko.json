@@ -881,5 +881,7 @@
   "Achievement metric: unique characters": "고유 캐릭터",
   "Achievement metric: 4-star characters": "4성 캐릭터",
   "Achievement metric: 5-star characters": "5성 캐릭터",
-  "Achievement metric: arcade stages": "완료한 아케이드 스테이지"
+  "Achievement metric: arcade stages": "완료한 아케이드 스테이지",
+  "Lifetime Gems Earned": "누적 획득 젬",
+  "Achievement metric: lifetime Gems earned": "누적 획득 젬"
 }

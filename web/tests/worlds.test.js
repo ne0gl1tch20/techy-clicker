@@ -121,6 +121,7 @@ test('each prestige adds a global 50 percent production bonus for every world', 
 
 test('prestige retains the selected world and applies its multiplier to production', () => {
   const state = structuredClone(DEFAULT_SAVE);
+  state.saveRank.rank = 20;
   state.worldState = normalizeWorldState({ ...state.worldState, prestigeCounts: { home: 10, candy: 25, cosmic: 0 } }, state.prestige);
   setActiveWorld(state, 'cosmic');
   state.points = state.prestigeCost;

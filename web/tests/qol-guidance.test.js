@@ -133,3 +133,19 @@ test('achievement milestone templates and metric labels are translated in all 23
     }
   }
 });
+
+
+test('Achievements offers a localized bulk-claim action for all ready rewards', async () => {
+  const html = await read('../index.html');
+  const renderer = await read('../src/ui/page-renderers.js');
+  const gameplay = await read('../src/interactions/gameplay.js');
+  const main = await read('../src/main.js');
+  assert.match(html, /id="achievement-claim-all"/);
+  assert.match(renderer, /claimAll\.disabled = claimable === 0/);
+  assert.match(renderer, /t\('CLAIM ALL'\)/);
+  assert.match(gameplay, /event\.target\.closest\('#achievement-claim-all'\)/);
+  assert.match(gameplay, /state\.achievementStates\?\.\[item\.id\]\?\.status === 'claimable'/);
+  assert.match(gameplay, /claimAchievementReward\(state, item\.id\)/);
+  assert.match(gameplay, /canGrantGems\(state, totalGems\)/);
+  assert.match(main, /achievements: ACHIEVEMENTS/);
+});

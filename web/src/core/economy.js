@@ -1,7 +1,7 @@
 import { addCurrencyValue, compareCurrency, subtractCurrencyValue, toCurrencyBigInt, toScaledBigInt, multiplyScaled, scaledRateToNumber, RATE_SCALE, RATE_TIME_SCALE, RATE_DENOMINATOR } from './bigint-currency.js';
 import { DEFAULT_SAVE, GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from '../data/game-data.js';
 import { getTeamBonuses, normalizeTeamState } from './team.js';
-import { awardSaveRankExp, getPrestigeSaveRankExp, getSaveSlotProgressionBonuses } from './progression.js';
+import { awardSaveRankExp, getPrestigeSaveRankExp, getSaveRankBonuses } from './progression.js';
 import { getWorldProductionMultiplier } from './worlds.js';
 import { grantGems } from './currency.js';
 
@@ -12,7 +12,7 @@ export const generatorCost = (index, owned, state = null) => {
   const coreDiscount = state ? Math.max(0.7, 1 - (state.permanentDiscountLevel || 0) * 0.03) : 1;
   const gemDiscount = state ? Math.max(0.75, 1 - (state.gemUpgrades?.discount || 0) * 0.05) : 1;
   const teamDiscount = state ? getTeamBonuses(state).discountMultiplier : 1;
-  const slotDiscount = state ? getSaveSlotProgressionBonuses(state).generatorCostMultiplier : 1;
+  const rankDiscount = state ? getSaveRankBonuses(state).generatorCostMultiplier : 1;
   const discount = Math.max(0.5, coreDiscount * gemDiscount * teamDiscount * slotDiscount);
   return Math.max(1, Math.floor(item.baseCost * (item.growth ** Math.max(0, owned)) * discount));
 };
@@ -21,10 +21,10 @@ export const recalculateRate = state => {
   const team = getTeamBonuses(state);
   const core = 1 + (state.permanentIncomeLevel || 0) * 0.2;
   const gems = 1 + (state.gemUpgrades?.income || 0) * 0.08;
-  const slot = getSaveSlotProgressionBonuses(state);
+  const rankPerks = getSaveRankBonuses(state);
   let generatorRate = GENERATORS.reduce((sum, item, index) =>
     sum + BigInt(Math.max(0, Math.floor(Number(state.generatorCounts[index]) || 0))) * toScaledBigInt(item.baseRate), 0n);
-  for (const factor of [state.prestigeMultiplier, core, gems, team.incomeMultiplier, slot.incomeMultiplier]) {
+  for (const factor of [state.prestigeMultiplier, core, gems, team.incomeMultiplier, rankPerks.incomeMultiplier]) {
     generatorRate = multiplyScaled(generatorRate, toScaledBigInt(factor));
   }
   let tapRate = toCurrencyBigInt(state.perClick, 1n) * RATE_SCALE;
@@ -33,7 +33,7 @@ export const recalculateRate = state => {
     1 + (state.permanentClickLevel || 0) * 0.25,
     1 + (state.gemUpgrades?.tap || 0) * 0.1,
     team.tapMultiplier,
-    slot.tapMultiplier
+    rankPerks.tapMultiplier
   ]) tapRate = multiplyScaled(tapRate, toScaledBigInt(factor));
   const automationRate = multiplyScaled(tapRate, toScaledBigInt(team.autoRate));
   const totalRate = generatorRate + automationRate;
@@ -45,7 +45,7 @@ export function getProductionBreakdown(state) {
   const team = getTeamBonuses(state);
   const core = 1 + (state.permanentIncomeLevel || 0) * 0.2;
   const gems = 1 + (state.gemUpgrades?.income || 0) * 0.08;
-  const slot = getSaveSlotProgressionBonuses(state);
+  const slot = getSaveRankBonuses(state);
   const generatorFactors = [state.prestigeMultiplier, core, gems, team.incomeMultiplier, slot.incomeMultiplier].map(value => toScaledBigInt(value));
   const rows = GENERATORS.map((item, index) => {
     let rateScaled = BigInt(Math.max(0, Math.floor(Number(state.generatorCounts[index]) || 0))) * toScaledBigInt(item.baseRate);
@@ -116,7 +116,7 @@ export function claimAchievementReward(state, achievementId, now = Date.now()) {
 }
 export function click(state) {
   const team = getTeamBonuses(state);
-  const slot = getSaveSlotProgressionBonuses(state);
+  const slot = getSaveRankBonuses(state);
   const earned = Math.max(1, Math.floor(state.perClick * state.prestigeMultiplier * (1 + (state.permanentClickLevel || 0) * 0.25) * (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier * slot.tapMultiplier));
   state.points = addCurrencyValue(state.points, earned); state.lifetimePoints = addCurrencyValue(state.lifetimePoints, earned); state.totalClicks += 1;
   const rank = state.saveRank || (state.saveRank = {});

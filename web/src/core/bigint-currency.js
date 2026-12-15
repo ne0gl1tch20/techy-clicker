@@ -42,7 +42,7 @@ export function formatScaledRate(value, { compact = true, locale = 'en' } = {}) 
   const whole = scaled / RATE_SCALE;
   const fraction = scaled % RATE_SCALE;
   const base = formatCurrency(whole, { compact, locale });
-  if (whole >= 1000n || fraction === 0n) return base;
+  if (compact && whole >= 1000n || fraction === 0n) return base;
   const decimals = (fraction * 100n / RATE_SCALE).toString().padStart(2, '0').replace(/0+$/, '');
   return decimals ? base + (locale === 'en' ? '.' : '.') + decimals : base;
 }

@@ -26,6 +26,61 @@ test('world teleport rejects locked worlds and accepts permanently unlocked worl
   assert.equal(state.worldState.activeWorldId, 'cosmic');
 });
 
+test('world economies start independently and restore their own upgrades and generators', () => {
+  const state = normalizeSaveData({
+    ...structuredClone(DEFAULT_SAVE),
+    saveRank: { rank: 20, exp: 0 },
+    points: 1234,
+    perClick: 8,
+    upgradeCost: 640,
+    upgradeLevel: 3,
+    generatorCounts: [2, 1, 0, 0, 0, 0]
+  });
+  assert.equal(setActiveWorld(state, 'candy').ok, true);
+  assert.equal(state.points, 0);
+  assert.equal(state.perClick, 1);
+  assert.equal(state.upgradeLevel, 0);
+  assert.deepEqual(state.generatorCounts, [0, 0, 0, 0, 0, 0]);
+
+  state.points = 555;
+  state.perClick = 4;
+  state.upgradeCost = 40;
+  state.upgradeLevel = 2;
+  state.generatorCounts[0] = 4;
+  assert.equal(setActiveWorld(state, 'home').ok, true);
+  assert.equal(state.points, 1234);
+  assert.equal(state.perClick, 8);
+  assert.equal(state.upgradeLevel, 3);
+  assert.deepEqual(state.generatorCounts, [2, 1, 0, 0, 0, 0]);
+
+  assert.equal(setActiveWorld(state, 'candy').ok, true);
+  assert.equal(state.points, 555);
+  assert.equal(state.perClick, 4);
+  assert.equal(state.upgradeLevel, 2);
+  assert.deepEqual(state.generatorCounts, [4, 0, 0, 0, 0, 0]);
+});
+
+test('legacy shared balances migrate to Techy World and unlocked alternate worlds start at zero', () => {
+  const state = normalizeSaveData({
+    ...structuredClone(DEFAULT_SAVE),
+    points: 987,
+    perClick: 16,
+    upgradeLevel: 4,
+    generatorCounts: [3, 2, 1, 0, 0, 0],
+    saveRank: { rank: 20, exp: 0 },
+    worldState: { unlocked: ['home', 'candy', 'cosmic'], activeWorldId: 'candy' }
+  });
+  assert.equal(state.worldState.activeWorldId, 'candy');
+  assert.equal(state.points, 0);
+  assert.equal(state.perClick, 1);
+  assert.deepEqual(state.generatorCounts, [0, 0, 0, 0, 0, 0]);
+  assert.equal(setActiveWorld(state, 'home').ok, true);
+  assert.equal(state.points, 987);
+  assert.equal(state.perClick, 16);
+  assert.equal(state.upgradeLevel, 4);
+  assert.deepEqual(state.generatorCounts, [3, 2, 1, 0, 0, 0]);
+});
+
 test('each prestige adds a global 50 percent production bonus for every world', () => {
   assert.equal(getWorldProductionMultiplier({ prestige: 0 }), 1);
   assert.equal(getWorldProductionMultiplier({ prestige: 1 }), 1.5);

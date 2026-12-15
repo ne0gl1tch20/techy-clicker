@@ -867,5 +867,19 @@
   "Constellation Search": "Sterrenbeeldzoektocht",
   "Make 10 Wishes.": "Doe 10 wensen.",
   "Brightest Signal": "Helderste signaal",
-  "Collect a 5-star character.": "Verkrijg een personage van 5 sterren."
+  "Collect a 5-star character.": "Verkrijg een personage van 5 sterren.",
+  "Achievement milestone {target}": "Mijlpaal {target}",
+  "Reach {target} {metric}.": "Bereik {target} {metric}.",
+  "Achievement metric: total taps": "totaal aantal tikken",
+  "Achievement metric: lifetime Tech Points": "totaal verdiende Tech Points",
+  "Achievement metric: TP per second": "TP per seconde",
+  "Achievement metric: generators": "generatoren",
+  "Achievement metric: tap upgrades": "tikupgrades",
+  "Achievement metric: active teammates": "actieve teamleden",
+  "Achievement metric: combined team levels": "gezamenlijke teamniveaus",
+  "Achievement metric: Wishes": "wensen",
+  "Achievement metric: unique characters": "unieke personages",
+  "Achievement metric: 4-star characters": "4-sterrenpersonages",
+  "Achievement metric: 5-star characters": "5-sterrenpersonages",
+  "Achievement metric: arcade stages": "voltooide arcadestadia"
 }

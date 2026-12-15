@@ -1,3 +1,7 @@
+## Wish reveal final-card controls
+- On the tenth card of a ten-pull, remove the header Skip action and hide Skip Reveal.
+- Leave only the View Summary button on the final wish card. Earlier cards retain Skip Reveal.
+
 ## Handcrafted 3D environments across the app
 - Expanded the ambient scene system beyond Save Rank: Shop, Team, Worlds, Achievements, Statistics, Wishes, Events, Mailbox, More, Settings, Profile, Save Slots, Music, Arcade, Changelog, About, Licenses and Developer now receive layered architectural backdrops.
 - Added grounded floor planes, rear architecture, recessed display bays, side framing, overhead structure and page-specific set pieces such as market awnings, studio partitions, world gates, trophy galleries, control walls, festival lanterns, post counters, vault doors, arcade cabinets and library stacks.

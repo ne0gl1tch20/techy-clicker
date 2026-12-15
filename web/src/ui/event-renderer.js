@@ -1,9 +1,32 @@
 // Seasonal and beta event page renderer.
-export function createEventRenderer({ $, getState, getEventView, setLocalizedText, getVisibleEventContent, markEventContentRead, persist, renderAttentionIndicators }) {
+export function createEventRenderer({ $, getState, getEventView, setLocalizedText, getVisibleEventContent, hasUnreadEventContent, markEventContentRead, persist, renderAttentionIndicators, translate = value => value }) {
+  const eventsRoot = $('.events-screen');
+  eventsRoot?.addEventListener('click', event => {
+    const acknowledge = event.target.closest('#acknowledge-events');
+    if (!acknowledge) return;
+    const state = getState();
+    const items = getVisibleEventContent();
+    let changed = false;
+    for (const item of items) {
+      if (!hasUnreadEventContent(state, [item])) continue;
+      changed = markEventContentRead(state, item.id, item.contentVersion) || changed;
+    }
+    if (!changed) return;
+    void persist();
+    renderEventsPage();
+  });
+
   const renderEventsPage = () => {
     const state = getState();
     const view=getEventView(state), disabled=$('#events-disabled-card'), seasonal=$('#seasonal-event-card'), beta=$('#beta-event-card');
       disabled?.classList.toggle('hidden',view.enabled);seasonal?.classList.toggle('hidden',!view.enabled||!view.seasonal);beta?.classList.toggle('hidden',!view.enabled);
+      const acknowledge = $('#acknowledge-events');
+      const visibleContent = getVisibleEventContent();
+      if (acknowledge) {
+        acknowledge.hidden = !view.enabled || !hasUnreadEventContent(state, visibleContent);
+        acknowledge.setAttribute('aria-label', translate('Events') + ' · ' + translate('0 unread'));
+        acknowledge.title = translate('Events');
+      }
       if(!view.enabled){ renderAttentionIndicators(); return; }
       if(view.seasonal){$('#seasonal-event-icon').textContent=view.seasonal.icon;$('#seasonal-event-name').textContent=view.seasonal.name;$('#seasonal-event-dates').textContent=view.seasonal.dates;$('#seasonal-event-description').textContent=view.seasonal.subtitle;}
       const claimed=view.tasks.filter(task=>task.claimed).reduce((sum,task)=>sum+task.reward,0);
@@ -18,8 +41,6 @@ export function createEventRenderer({ $, getState, getEventView, setLocalizedTex
         readyTask.classList.add('event-guided-target');
         readyTask.prepend(cue);
       }
-      for (const item of getVisibleEventContent()) markEventContentRead(state, item.id, item.contentVersion);
-      persist();
       renderAttentionIndicators();
   };
   return { renderEventsPage };

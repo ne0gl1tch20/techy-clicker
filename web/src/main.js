@@ -102,7 +102,7 @@ const notificationSync = createNotificationSync({
 const productionBreakdownRenderer = createProductionBreakdownRenderer({
   $, getState: () => state, getProductionBreakdown, getTeamBonuses, formatRate
 });
-const eventRenderer = createEventRenderer({ $, getState: () => state, getEventView, setLocalizedText, getVisibleEventContent: () => getVisibleEventContent(state), markEventContentRead, persist, renderAttentionIndicators: () => renderAttentionIndicators() });
+const eventRenderer = createEventRenderer({ $, getState: () => state, getEventView, setLocalizedText, getVisibleEventContent: () => getVisibleEventContent(state), hasUnreadEventContent, markEventContentRead, persist, renderAttentionIndicators: () => renderAttentionIndicators(), translate: t });
 let currentPage = 'home';
 let minigameDevLaunch = null;
 let backNavigationReady = false;
@@ -184,7 +184,7 @@ const teamRenderer = createTeamRenderer({
 });
 const renderTeam = () => teamRenderer.renderTeam();
 
-const attentionIndicators = createAttentionIndicators({ $, getState: () => state, getEventView, hasUnreadEventContent, getNotifications });
+const attentionIndicators = createAttentionIndicators({ $, getState: () => state, hasUnreadEventContent, getNotifications, translate: t });
 const renderAttentionIndicators = () => attentionIndicators.renderAttentionIndicators();
 function syncContextualNotifications() { return notificationSync.syncContextualNotifications(); }
 function syncAndroidNotificationDelivery() { return notificationSync.syncAndroidNotificationDelivery(); }

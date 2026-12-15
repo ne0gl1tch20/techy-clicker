@@ -672,3 +672,27 @@ test('seasonal surface ornaments use standalone SVG assets outside the seasonal 
     assert.match(svg, /viewBox=/);
   }
 });
+
+
+test('About, save slots and music studio live in Settings with matching navigation scale', async () => {
+  const more = html.slice(html.indexOf('<section class="more-screen'), html.indexOf('</section>', html.indexOf('<section class="more-screen')));
+  const settings = html.slice(html.indexOf('<section class="settings-screen'), html.indexOf('</section>', html.indexOf('<section class="settings-screen')));
+  for (const id of ['open-about', 'open-save-slots', 'open-music-studio']) {
+    assert.doesNotMatch(more, new RegExp('id="' + id + '"'));
+    assert.match(settings, new RegExp('id="' + id + '"'));
+  }
+  assert.match(settings, /settings-navigation-group/);
+  assert.match(settings, /<h3>APP MANAGEMENT<\/h3>/);
+  assert.match(settings, /<h3>AUDIO<\/h3>/);
+  assert.match(html, /class="about-screen hidden"[\s\S]*?data-nav="settings">‹ BACK TO SETTINGS/);
+  assert.match(html, /class="slots-screen hidden"[\s\S]*?data-nav="settings">‹ BACK TO SETTINGS/);
+  assert.match(html, /class="music-screen hidden"[\s\S]*?data-nav="settings">‹ BACK TO SETTINGS/);
+});
+
+test('developer menu is grouped under Settings and remains debug-build-only', async () => {
+  const settings = html.slice(html.indexOf('<section class="settings-screen'), html.indexOf('</section>', html.indexOf('<section class="settings-screen')));
+  const sync = await readFile(new URL('../src/core/web-play-sync.js', import.meta.url), 'utf8');
+  assert.match(settings, /id="developer-settings-category"/);
+  assert.match(settings, /id="open-developer"/);
+  assert.match(sync, /\$\('#developer-settings-category'\)\?\.classList\.toggle\('hidden', !debug\)/);
+});

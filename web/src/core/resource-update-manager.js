@@ -166,7 +166,10 @@ function setStartupStatus(message) {
 function hideStartupCover() { $('#startup-cover')?.classList.add('is-hidden'); }
 function showStartupFailure(error) {
   const message = error?.message || String(error || 'Unknown startup error');
-  window.__TC_STARTUP_GUARD__?.fail('Game initialization failed: ' + message);
+  const diagnostics = window.__TC_STARTUP_DIAGNOSTICS__;
+  const stage = diagnostics?.currentStage || 'unknown startup stage';
+  const detailRecord = diagnostics?.capture('startup-failure-screen', error) || null;
+  window.__TC_STARTUP_GUARD__?.fail('Game initialization failed at ' + stage + ': ' + message);
   const launcherStatus = $('#launcher-resource-status');
   if (launcherStatus) launcherStatus.textContent = 'Game initialization failed. Reload to retry.';
   const cover = $('#startup-cover');
@@ -176,12 +179,13 @@ function showStartupFailure(error) {
   setStartupStatus('Could not load local game engine');
   const detail = $('#startup-error-detail');
   if (detail) {
-    detail.textContent = message;
+    detail.textContent = '[Startup stage: ' + stage + ']\\n' + message + (error?.stack ? '\\n\\n' + error.stack : '');
     detail.classList.remove('hidden');
   }
   $('#startup-retry')?.classList.remove('hidden');
-  emitLauncherLog('ERROR', 'Local game engine startup failed: ' + message);
-  console.error('Local game engine startup failed.', error);
+  emitLauncherLog('ERROR', 'Local game engine startup failed at ' + stage + ': ' + message);
+  if (detailRecord) emitLauncherLog('DEBUG', 'Startup diagnostics saved in local storage as tc-last-startup-error.');
+  console.error('Local game engine startup failed at stage "' + stage + '".', error, detailRecord);
   $('#startup-retry')?.addEventListener('click', () => location.reload(), { once: true });
 }
 function withStartupTimeout(promise, milliseconds, message) {

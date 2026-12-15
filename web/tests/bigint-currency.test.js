@@ -47,3 +47,10 @@ test('infinite prices remain unaffordable instead of becoming zero-cost', () => 
   assert.equal(compareCurrency('999999999999999999999', Infinity), -1);
   assert.equal(compareCurrency(Infinity, 10), 1);
 });
+
+test('fixed-point rate helpers preserve decimal multipliers and format huge rates', () => {
+  assert.equal(toScaledBigInt(0.1), 100000000n);
+  assert.equal(multiplyScaled(2500000000n, toScaledBigInt(1.2)), 3000000000n);
+  assert.equal(formatScaledRate('2500000000'), '2.5');
+  assert.equal(formatScaledRate((BigInt('9007199254740992') * RATE_SCALE).toString()), '9Qa');
+});

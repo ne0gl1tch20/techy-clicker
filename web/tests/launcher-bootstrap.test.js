@@ -244,7 +244,9 @@ test('game startup exposes the actual local engine error and a retry action', ()
   assert.match(resourceUpdates, /function showStartupFailure\(error\)/);
   assert.match(resourceUpdates, /startup-error-detail/);
   assert.match(resourceUpdates, /startup-retry/);
-  assert.match(main, /boot\(\)\.catch\(error\s*=>/);\n  assert.match(main, /startupDiagnostics\.capture\('boot\.catch', error\)/);\n  assert.match(main, /showStartupFailure\(error\)/);
+  assert.match(main, /boot\(\)\.catch\(error\s*=>/);
+  assert.match(main, /startupDiagnostics\.capture\('boot\.catch', error\)/);
+  assert.match(main, /showStartupFailure\(error\)/);
 });
 
 test('settings controls are delegated to the dedicated settings interactions module', () => {

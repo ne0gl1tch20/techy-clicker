@@ -63,19 +63,12 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
         const ready = status === 'claimable', claimed = status === 'claimed';
         const progress = getAchievementProgress(item, state);
         const percent = Math.round((claimed || ready ? 1 : progress.ratio) * 100);
-        return '<article id="achievement-'+item.id+'" data-achievement-id="'+item.id+'" class="achievement-row '+(ready?'claimable':claimed?'unlocked':'')+'"><span class="achievement-mark">'+(claimed?'✓':ready?'!':'·')+'</span><div><strong>'+t(item.name, item.nameValues)+'</strong><small>'+t(item.description, { ...item.descriptionValues, metric: t(item.descriptionValues?.metric || '') })+'</small><small class="achievement-state">'+(claimed?t('CLAIMED'):ready?t('REWARD READY'):t('IN PROGRESS'))+' · '+format(progress.current)+' / '+format(progress.target)+'</small><span class="achievement-progress-track"><span style="width:'+percent+'%"></span></span></div><div class="achievement-reward"><span>+'+format(item.gems)+' ◆</span><small>+'+format(item.saveRankExp)+' '+t('SR EXP')+'</small>'+(ready?'<button class="buy-button achievement-claim" data-claim-achievement="'+item.id+'">'+t('Claim')+'</button>':'')+'</div></article>';
+        return '<article id="achievement-'+item.id+'" data-achievement-id="'+item.id+'" class="achievement-row '+(ready?'claimable':claimed?'unlocked':'')+'"><span class="achievement-mark">'+(claimed?'✓':ready?'!':'·')+'</span><div>'+(ready?'<span class="attention-guide-cue">↓ '+t('REWARD READY')+'</span>':'')+'<strong>'+t(item.name, item.nameValues)+'</strong><small>'+t(item.description, { ...item.descriptionValues, metric: t(item.descriptionValues?.metric || '') })+'</small><small class="achievement-state">'+(claimed?t('CLAIMED'):ready?t('REWARD READY'):t('IN PROGRESS'))+' · '+format(progress.current)+' / '+format(progress.target)+'</small><span class="achievement-progress-track"><span style="width:'+percent+'%"></span></span></div><div class="achievement-reward"><span>+'+format(item.gems)+' ◆</span><small>+'+format(item.saveRankExp)+' '+t('SR EXP')+'</small>'+(ready?'<button class="buy-button achievement-claim" data-claim-achievement="'+item.id+'">'+t('Claim')+'</button>':'')+'</div></article>';
       }).join('');
       return '<details class="achievement-category" open><summary class="achievement-category-toggle"><span class="achievement-category-title"><span class="kicker">'+t('CATEGORY')+'</span><strong>'+t(category)+'</strong></span><span class="achievement-category-meta"><span class="achievement-category-count">'+completedCount+' / '+entries.length+'</span>'+(readyCount?'<span class="achievement-ready-count">'+readyCount+' '+t('READY')+'</span>':'')+'<span class="achievement-category-chevron" aria-hidden="true">⌄</span></span></summary><div class="achievement-category-entries">'+rows+'</div></details>';
     }).join('');
     const guidedTarget = target.querySelector('.achievement-row.claimable');
-    if (guidedTarget) {
-      const cue = target.ownerDocument.createElement('div');
-      const guidedAchievement = achievements.find(item => item.id === guidedTarget.dataset.achievementId);
-      cue.className = 'attention-guide-cue';
-      cue.textContent = '↓ ' + t('REWARD READY') + ' · ' + t(guidedAchievement?.name || 'Claim', guidedAchievement?.nameValues) + ' · +' + format(guidedAchievement?.gems || 0) + ' ◆ · +' + format(guidedAchievement?.saveRankExp || 0) + ' ' + t('SR EXP');
-      guidedTarget.classList.add('attention-guided-target');
-      guidedTarget.prepend(cue);
-    }
+    if (guidedTarget) guidedTarget.classList.add('attention-guided-target');
   };
   const renderWishes = () => {
     const state = getState();

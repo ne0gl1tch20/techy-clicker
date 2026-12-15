@@ -32,8 +32,9 @@ export function multiplyScaled(valueScaled, factorScaled, scale = RATE_SCALE) {
 export function scaledRateToNumber(value) {
   const scaled = typeof value === 'bigint' ? value : toCurrencyBigInt(value);
   const integer = scaled / RATE_SCALE;
-  if (integer > BigInt(Number.MAX_VALUE)) return Infinity;
-  return Number(scaled) / Number(RATE_SCALE);
+  if (integer > BigInt(Number.MAX_VALUE)) return Number.MAX_VALUE;
+  const numeric = Number(scaled) / Number(RATE_SCALE);
+  return Number.isFinite(numeric) ? numeric : Number.MAX_VALUE;
 }
 
 export function formatScaledRate(value, { compact = true, locale = 'en' } = {}) {

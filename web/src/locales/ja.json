@@ -881,5 +881,7 @@
   "Achievement metric: unique characters": "所持キャラクター数",
   "Achievement metric: 4-star characters": "星4キャラクター",
   "Achievement metric: 5-star characters": "星5キャラクター",
-  "Achievement metric: arcade stages": "クリアしたアーケードステージ"
+  "Achievement metric: arcade stages": "クリアしたアーケードステージ",
+  "Lifetime Gems Earned": "累計獲得ジェム",
+  "Achievement metric: lifetime Gems earned": "累計獲得ジェム"
 }

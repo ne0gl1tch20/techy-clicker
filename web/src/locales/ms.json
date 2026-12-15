@@ -867,5 +867,19 @@
   "Constellation Search": "Pencarian Buruj",
   "Make 10 Wishes.": "Buat 10 Wish.",
   "Brightest Signal": "Isyarat Paling Terang",
-  "Collect a 5-star character.": "Dapatkan watak 5 bintang."
+  "Collect a 5-star character.": "Dapatkan watak 5 bintang.",
+  "Achievement milestone {target}": "Pencapaian {target}",
+  "Reach {target} {metric}.": "Capai {target} {metric}.",
+  "Achievement metric: total taps": "jumlah ketikan",
+  "Achievement metric: lifetime Tech Points": "jumlah Tech Points terkumpul",
+  "Achievement metric: TP per second": "TP sesaat",
+  "Achievement metric: generators": "penjana",
+  "Achievement metric: tap upgrades": "naik taraf ketikan",
+  "Achievement metric: active teammates": "ahli pasukan aktif",
+  "Achievement metric: combined team levels": "jumlah tahap pasukan",
+  "Achievement metric: Wishes": "Wish",
+  "Achievement metric: unique characters": "watak unik",
+  "Achievement metric: 4-star characters": "watak 4 bintang",
+  "Achievement metric: 5-star characters": "watak 5 bintang",
+  "Achievement metric: arcade stages": "peringkat arked yang diselesaikan"
 }

@@ -11,7 +11,8 @@ export function normalizeLifetimeGemsEarned(value) {
 /** Exact preflight check. Rewards are no longer rejected at Number.MAX_SAFE_INTEGER. */
 export function canGrantGems(state, amount) {
   if (!state || typeof state !== 'object' || Array.isArray(state)) return false;
-  const requested = toCurrencyBigInt(amount, -1n);
+  const normalizedAmount = typeof amount === 'number' && Number.isFinite(amount) && amount >= 0 ? Math.floor(amount) : amount;
+  const requested = toCurrencyBigInt(normalizedAmount, -1n);
   if (requested <= 0n) return false;
   // BigInt has no application-defined maximum balance.
   return true;

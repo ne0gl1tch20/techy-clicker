@@ -96,3 +96,34 @@ test('achievement titles and descriptions are localized in every supported local
     }
   }
 });
+
+
+test('achievement milestone templates and metric labels are translated in all 23 locales', async () => {
+  const keys = [
+    'Achievement milestone {target}', 'Reach {target} {metric}.',
+    'Achievement metric: total taps',
+    'Achievement metric: lifetime Tech Points',
+    'Achievement metric: TP per second',
+    'Achievement metric: generators',
+    'Achievement metric: tap upgrades',
+    'Achievement metric: active teammates',
+    'Achievement metric: combined team levels',
+    'Achievement metric: Wishes',
+    'Achievement metric: unique characters',
+    'Achievement metric: 4-star characters',
+    'Achievement metric: 5-star characters',
+    'Achievement metric: arcade stages'
+  ];
+  const english = JSON.parse(await read('../src/locales/en.json'));
+  const localeFiles = ['ar','bn','de','es','fil','fr','hi','id','it','ja','ko','ms','nl','pl','pt-BR','ru','th','tr','uk','vi','zh-CN','zh-TW'];
+  const renderer = await read('../src/ui/page-renderers.js');
+  assert.match(renderer, /t\(item\.name, item\.nameValues\)/);
+  assert.match(renderer, /metric: t\(item\.descriptionValues\?\.metric/);
+  for (const locale of localeFiles) {
+    const dictionary = JSON.parse(await read('../src/locales/' + locale + '.json'));
+    for (const key of keys) {
+      assert.ok(dictionary[key] && dictionary[key].trim(), locale + ' is missing ' + key);
+      assert.notEqual(dictionary[key], english[key], locale + ' has untranslated achievement copy: ' + key);
+    }
+  }
+});

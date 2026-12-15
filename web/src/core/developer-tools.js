@@ -18,7 +18,37 @@ function runDevCommand(raw) {
   const report = message => { if(output) output.textContent = message; };
   if (!name) { report('Type a command. Try help.'); return; }
   if (name === 'help') {
-    report('Commands: money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · unlockworld <home|candy|cosmic> · gems · daily · daily reset · testmail [reward|event|system|reminder] · testui · testminigames · testminigame <id> [stage] · help');
+    report('Commands: cheat <unlimited-gems|all-world-points> · money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · unlockworld <home|candy|cosmic> · gems · daily · daily reset · testmail [reward|event|system|reminder] · testui · testminigames · testminigame <id> [stage] · help');
+    return;
+  }
+  if (name === 'cheat') {
+    const code = (args[0] || '').toLowerCase();
+    if (args.length !== 1 || !['unlimited-gems', 'all-world-points'].includes(code)) {
+      report('Usage: cheat <unlimited-gems|all-world-points>');
+      return;
+    }
+    // BigInt-backed currency supports arbitrary-size decimal strings. This
+    // 1,000-digit balance behaves as unlimited in normal gameplay without
+    // overflowing JavaScript Number precision.
+    const unlimited = '1' + '0'.repeat(1000);
+    if (code === 'unlimited-gems') {
+      state.gems = unlimited;
+      render(); persist();
+      report('Unlimited Gems enabled. Your Gem wallet now holds 10^1000 Gems. Lifetime earnings were left unchanged.');
+      toast('Unlimited Gems enabled');
+      return;
+    }
+    const worldIds = ['home', 'candy', 'cosmic'];
+    state.worldState ||= { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: { home: 0, candy: 0, cosmic: 0 }, economies: {} };
+    state.worldState.economies ||= {};
+    for (const worldId of worldIds) {
+      state.worldState.economies[worldId] ||= {};
+      state.worldState.economies[worldId].points = unlimited;
+    }
+    state.points = unlimited;
+    render(); persist();
+    report('All-world points enabled. Techy World, Candy World and Cosmic World each now hold 10^1000 points. World unlocks and lifetime stats were left unchanged.');
+    toast('All worlds maxed');
     return;
   }
   if (name === 'unlockworld') {

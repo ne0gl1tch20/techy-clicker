@@ -244,7 +244,7 @@ test('game startup exposes the actual local engine error and a retry action', ()
   assert.match(resourceUpdates, /function showStartupFailure\(error\)/);
   assert.match(resourceUpdates, /startup-error-detail/);
   assert.match(resourceUpdates, /startup-retry/);
-  assert.match(main, /boot\(\)\.catch\(showStartupFailure\)/);
+  assert.match(main, /boot\(\)\.catch\(error\s*=>/);\n  assert.match(main, /startupDiagnostics\.capture\('boot\.catch', error\)/);\n  assert.match(main, /showStartupFailure\(error\)/);
 });
 
 test('settings controls are delegated to the dedicated settings interactions module', () => {
@@ -571,7 +571,7 @@ test('launcher releases its startup guard only after first-launch controls are w
   assert.ok(ready > showStep);
   assert.ok(ready < submit);
   assert.match(gameSession, /window\.__TC_STARTUP_GUARD__\?\.mark\('Initializing first-launch profile setup'\)/);
-  assert.match(resourceUpdates, /window\.__TC_STARTUP_GUARD__\?\.fail\('Game initialization failed:/);
+  assert.match(resourceUpdates, /window\.__TC_STARTUP_GUARD__\?\.fail\('Game initialization failed at '/);\n  assert.match(resourceUpdates, /diagnostics\?\.currentStage/);\n  assert.match(resourceUpdates, /diagnostics\?\.capture\('startup-failure-screen', error\)/);
 });
 
 test('bootstrap native metadata and resource installation cannot block the launcher forever', () => {

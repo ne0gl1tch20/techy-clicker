@@ -384,7 +384,6 @@
   "PixiJS + Capacitor hybrid": "Aplicación híbrida de PixiJS + Capacitor",
   "Play": "Jugar",
   "PLAY / PAUSE": "REPRODUCIR / PAUSAR",
-  "Play five arcade challenges and earn Gems": "Juega cinco desafíos arcade y gana gemas",
   "Play for 5 minutes while the game is open.": "Juega durante 5 minutos con el juego abierto.",
   "Player": "Jugador",
   "PLAYER IDENTITY": "IDENTIDAD DEL JUGADOR",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "Gemas obtenidas en total",
   "Achievement metric: lifetime Gems earned": "gemas obtenidas en total",
   "CLAIM ALL": "RECLAMAR TODO",
-  "CHECK RESOURCE UPDATES": "Buscar actualizaciones de recursos"
+  "CHECK RESOURCE UPDATES": "Buscar actualizaciones de recursos",
+  "Play arcade challenges and earn Gems": "Juega a desafíos arcade y gana Gemas"
 }

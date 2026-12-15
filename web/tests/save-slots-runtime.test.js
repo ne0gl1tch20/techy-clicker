@@ -197,7 +197,7 @@ test('exportSaveSlot emits a normalized version-two envelope', async () => {
   assert.equal(envelope.format, 'techy-clicker-save');
   assert.equal(envelope.schemaVersion, 2);
   assert.equal(envelope.save.points, 1234);
-  assert.equal(envelope.save.version, 10);
+  assert.equal(envelope.save.version, 12);
 });
 
 test('importSaveSlot atomically backs up the old save and preserves slot identity', async () => {
@@ -904,9 +904,10 @@ test('active-slot file imports reload the game after replacing the live save', a
 });
 
 
-test('strict save validation rejects numeric strings and null point values', async () => {
+test('strict save validation accepts decimal currency strings but rejects null point values', async () => {
   const { isValidSavePayload } = await import('../src/database/save-normalization.js');
-  assert.equal(isValidSavePayload(baseSave({ points: '12' })), false);
+  assert.equal(isValidSavePayload(baseSave({ points: '12' })), true);
+  assert.equal(isValidSavePayload(baseSave({ points: '900719925474099312345' })), true);
   assert.equal(isValidSavePayload(baseSave({ points: null })), false);
   assert.equal(isValidSavePayload(baseSave({ points: true })), false);
 });
@@ -998,10 +999,10 @@ test('permanent upgrade levels reject non-finite and fractional values', async (
   assert.equal(normalized.permanentDiscountLevel, 0);
 });
 
-test('gem currency rejects non-finite and unsafe values', async () => {
+test('gem currency rejects non-finite values and preserves oversized legacy balances', async () => {
   const { normalizeSaveData } = await import('../src/database/save-normalization.js');
   assert.equal(normalizeSaveData(baseSave({ gems: Infinity })).gems, 0);
-  assert.equal(normalizeSaveData(baseSave({ gems: Number.MAX_SAFE_INTEGER + 1 })).gems, 0);
+  assert.equal(normalizeSaveData(baseSave({ gems: Number.MAX_SAFE_INTEGER + 1 })).gems, '9007199254740992');
   assert.equal(normalizeSaveData(baseSave({ gems: 15 })).gems, 15);
 });
 
@@ -1043,11 +1044,11 @@ test('backup ordering remains deterministic when legacy timestamps are absent or
   assert.deepEqual(listed.map(item => item.id), [third, second, first]);
 });
 
-test('save import rejects numeric strings instead of silently converting them', async () => {
+test('save import preserves arbitrary-precision decimal-string currency balances', async () => {
   await fresh();
-  const invalid = baseSave({ points: '100' });
-  await assert.rejects(() => slots.importSaveSlot('slot-1', JSON.stringify(invalid)), /not a valid Techy Clicker save/);
-  assert.equal((await getSlot()).points, DEFAULT_SAVE.points);
+  const valid = baseSave({ points: '900719925474099312345' });
+  await slots.importSaveSlot('slot-1', JSON.stringify(valid));
+  assert.equal((await getSlot()).points, '900719925474099312345');
 });
 
 
@@ -1223,8 +1224,8 @@ test('loadSaveSession still migrates supported older save versions', async () =>
   await database.put('slots', legacy, 'slot-1');
   const loaded = await saveState.loadSaveSession();
   assert.equal(loaded.save.points, 456);
-  assert.equal(loaded.save.version, 10);
-  assert.equal((await getSlot()).version, 10);
+  assert.equal(loaded.save.version, 12);
+  assert.equal((await getSlot()).version, 12);
 });
 
 

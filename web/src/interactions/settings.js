@@ -15,7 +15,7 @@ function setupSettingsCategories(document, t) {
 
   const definitions = [
     { id: 'notifications', label: t('Notifications'), description: 'Manage in-game alerts, reminders and quiet hours.', test: /NOTIFICATIONS/i, icon: 'bell' },
-    { id: 'system', label: t('Data & System'), description: 'Review local storage, downloaded resources and system information.', test: /DATA & SYSTEM/i, icon: 'database' }
+    { id: 'system', label: t('DATA & SYSTEM'), description: 'Review local storage, downloaded resources and system information.', test: /DATA & SYSTEM/i, icon: 'database' }
   ];
   const panels = new Map();
   const detail = document.createElement('section');
@@ -45,7 +45,7 @@ function setupSettingsCategories(document, t) {
       const back = document.createElement('button');
       back.type = 'button';
       back.className = 'text-button';
-      back.textContent = '‹ ' + t('BACK TO SETTINGS');
+      back.textContent = t('‹ BACK TO SETTINGS');
       back.addEventListener('click', showGeneral);
       const title = document.createElement('h2');
       title.textContent = definition.label;

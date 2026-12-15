@@ -93,13 +93,17 @@ public class BundleUpdaterPlugin extends Plugin {
         URL candidate = new URL(value.trim());
         String decodedPath = URLDecoder.decode(candidate.getPath(), "UTF-8");
         boolean approvedOrigin = "https".equalsIgnoreCase(candidate.getProtocol())
-            && "github.com".equalsIgnoreCase(candidate.getHost())
             && (candidate.getPort() == -1 || candidate.getPort() == 443)
             && candidate.getUserInfo() == null
             && candidate.getQuery() == null
             && candidate.getRef() == null;
-        String expectedPath = "/ne0gl1tch20/techy-clicker/releases/download/debug-latest/techy-clicker-resources.zip";
-        return approvedOrigin && expectedPath.equals(decodedPath) ? candidate : null;
+        boolean releaseAsset = approvedOrigin
+            && "github.com".equalsIgnoreCase(candidate.getHost())
+            && "/ne0gl1tch20/techy-clicker/releases/download/debug-latest/techy-clicker-resources.zip".equals(decodedPath);
+        boolean legacyPagesAsset = approvedOrigin
+            && "ne0gl1tch20.github.io".equalsIgnoreCase(candidate.getHost())
+            && "/techy-clicker/updates/techy-clicker-resources.zip".equals(decodedPath);
+        return releaseAsset || legacyPagesAsset ? candidate : null;
     }
 
     @PluginMethod
@@ -148,7 +152,8 @@ public class BundleUpdaterPlugin extends Plugin {
                     String finalHost = finalUrl.getHost() == null ? "" : finalUrl.getHost().toLowerCase(Locale.US);
                     boolean approvedReleaseHost = "github.com".equals(finalHost)
                         || "release-assets.githubusercontent.com".equals(finalHost)
-                        || "objects.githubusercontent.com".equals(finalHost);
+                        || "objects.githubusercontent.com".equals(finalHost)
+                        || "ne0gl1tch20.github.io".equals(finalHost);
                     if (!"https".equalsIgnoreCase(finalUrl.getProtocol()) || !approvedReleaseHost) {
                         throw new SecurityException("Bundle redirect left the approved HTTPS GitHub Releases download hosts.");
                     }

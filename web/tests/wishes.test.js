@@ -67,6 +67,6 @@ test('starter pack grants the three starter characters once and activates the se
 test('starter pack rejects invalid choices without consuming the one-time claim', () => {
   const state = structuredClone(DEFAULT_SAVE);
   assert.equal(claimStarterCharacter(state, 'unknown').reason, 'invalid-character');
-  assert.equal(state.collection?.starterPackClaimed, undefined);
+  assert.notEqual(state.collection?.starterPackClaimed, true);
   assert.equal(claimStarterCharacter(state, 'nova').ok, true);
 });

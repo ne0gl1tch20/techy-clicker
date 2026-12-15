@@ -867,5 +867,19 @@
   "Constellation Search": "तारामंडल की खोज",
   "Make 10 Wishes.": "10 Wish करें।",
   "Brightest Signal": "सबसे चमकीला संकेत",
-  "Collect a 5-star character.": "5-स्टार चरित्र प्राप्त करें."
+  "Collect a 5-star character.": "5-स्टार चरित्र प्राप्त करें.",
+  "Achievement milestone {target}": "उपलब्धि {target}",
+  "Reach {target} {metric}.": "{metric} की संख्या {target} तक पहुँचाएँ।",
+  "Achievement metric: total taps": "कुल टैप",
+  "Achievement metric: lifetime Tech Points": "कुल अर्जित Tech Points",
+  "Achievement metric: TP per second": "प्रति सेकंड TP",
+  "Achievement metric: generators": "जनरेटर",
+  "Achievement metric: tap upgrades": "टैप अपग्रेड",
+  "Achievement metric: active teammates": "सक्रिय टीम सदस्य",
+  "Achievement metric: combined team levels": "टीम के कुल स्तर",
+  "Achievement metric: Wishes": "Wish",
+  "Achievement metric: unique characters": "अलग-अलग पात्र",
+  "Achievement metric: 4-star characters": "4-स्टार पात्र",
+  "Achievement metric: 5-star characters": "5-स्टार पात्र",
+  "Achievement metric: arcade stages": "पूरे किए गए आर्केड चरण"
 }

@@ -891,5 +891,5 @@
   "AUDIO": "ÂM THANH",
   "DEVELOPER": "NHÀ PHÁT TRIỂN",
   "Disable 3D backgrounds outside Wishes": "Tắt nền 3D ngoài Wishes",
-  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Tắt các cảnh Three.js ở những màn hình khác. Môi trường hiệu ứng Wishes vẫn được bật."
+  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Tắt các cảnh Three.js trên những màn hình khác để giảm mức sử dụng tài nguyên và giúp hạn chế quá nhiệt. Môi trường hiển thị Wishes vẫn được bật."
 }

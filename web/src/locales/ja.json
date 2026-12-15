@@ -861,5 +861,11 @@
   "All characters": "すべてのキャラクター",
   "All rarities": "すべてのレア度",
   "All roles": "すべての役割",
-  "No characters match these filters.": "条件に一致するキャラクターはいません。"
+  "No characters match these filters.": "条件に一致するキャラクターはいません。",
+  "First Signal": "最初のシグナル",
+  "Make your first Wish.": "初めてのウィッシュを行う。",
+  "Constellation Search": "星座の探索",
+  "Make 10 Wishes.": "ウィッシュを10回行う。",
+  "Brightest Signal": "最も輝くシグナル",
+  "Collect a 5-star character.": "星5キャラクターを獲得する。"
 }

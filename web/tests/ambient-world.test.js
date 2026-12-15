@@ -26,6 +26,16 @@ test('Save Rank environments contain separately composed room, candy valley and 
   assert.ok(renderer.includes("if(!scene.mode.startsWith('save-rank-'))loadModelsForPage?.(scene.mode)"));
 });
 
+test('Save Rank downloads individually curated CC0 meshes for all three world scenes', async () => {
+  const downloader = await readFile(new URL('../scripts/download-ambient-models.mjs', import.meta.url), 'utf8');
+  for (const id of ['industrial_microscope','circuit_board','strawberry_chocolate_cake','food_pomegranate_01','vintage_spacecraft_instrument','moon_rock_01']) {
+    assert.ok(downloader.includes(`id:'${id}'`), 'missing Save Rank mesh '+id);
+  }
+  assert.ok(downloader.includes("page:'save-rank-home'"));
+  assert.ok(downloader.includes("page:'save-rank-candy'"));
+  assert.ok(downloader.includes("page:'save-rank-cosmic'"));
+});
+
 test('page identity selects the matching environment family', () => {
   assert.equal(resolveAmbientScene('home', 'home').mode, 'sky');
   assert.equal(resolveAmbientScene('candy', 'shop').mode, 'shop');

@@ -1,5 +1,6 @@
 // Owns preference form initialization, vertical settings tabs and contextual Markdown help.
 import { parseMarkdown } from '../core/markdown.js';
+import { mountIcons } from '../ui/icons.js';
 
 function setupSettingsCategories(document, t, onSystemOpen) {
   const screen = document.querySelector('.settings-screen');
@@ -33,6 +34,7 @@ function setupSettingsCategories(document, t, onSystemOpen) {
     button.className = 'more-action settings-category-action';
     button.setAttribute('aria-controls', panel.id);
     button.innerHTML = '<span class="more-action-icon" data-icon="' + definition.icon + '"></span><span><b></b><small></small></span><span class="more-chevron">›</span>';
+    mountIcons(button);
     button.querySelector('b').textContent = definition.label;
     button.querySelector('small').textContent = definition.description;
     button.addEventListener('click', () => {

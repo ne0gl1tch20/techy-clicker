@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   toCurrencyBigInt, serializeCurrency, addCurrency, subtractCurrency,
-  canAffordCurrency, multiplyCurrency, formatCurrency, serializeCurrencyFields
+  canAffordCurrency, compareCurrency, multiplyCurrency, formatCurrency, serializeCurrencyFields
 } from '../src/core/bigint-currency.js';
 
 test('currency primitives preserve values beyond Number.MAX_SAFE_INTEGER', () => {
@@ -41,4 +41,9 @@ test('save currency serialization produces JSON-safe decimal strings', () => {
   const result = serializeCurrencyFields({ points: 10n, gems: 20n, name: 'slot' });
   assert.deepEqual(result, { points: '10', gems: '20', name: 'slot' });
   assert.doesNotThrow(() => JSON.stringify(result));
+});
+
+test('infinite prices remain unaffordable instead of becoming zero-cost', () => {
+  assert.equal(compareCurrency('999999999999999999999', Infinity), -1);
+  assert.equal(compareCurrency(Infinity, 10), 1);
 });

@@ -53,6 +53,6 @@ test('developer world unlock command is available without typing suggestions', (
   assert.match(developerTools, /name === 'unlockworld'/);
   assert.match(developerTools, /unlockworld <home\|candy\|cosmic>/);
   assert.match(developerTools, /state\.worldState\.unlocked = \[\.\.\.new Set/);
-  assert.match(indexHtml, /Enter a developer command and run it manually/);
+  assert.doesNotMatch(indexHtml, /Suggestions appear as you type|Enter a developer command/);
   assert.doesNotMatch(indexHtml, /dev-command-suggestions|list="dev-command-suggestions"/);
 });

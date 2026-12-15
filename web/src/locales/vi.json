@@ -384,7 +384,6 @@
   "PixiJS + Capacitor hybrid": "Ứng dụng lai PixiJS + Capacitor",
   "Play": "Chơi",
   "PLAY / PAUSE": "CHƠI / TẠM DỪNG",
-  "Play five arcade challenges and earn Gems": "Chơi năm thử thách arcade và nhận Đá quý",
   "Play for 5 minutes while the game is open.": "Chơi trong 5 phút khi trò chơi đang mở.",
   "Player": "Người chơi",
   "PLAYER IDENTITY": "THÔNG TIN NGƯỜI CHƠI",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "Tổng Gems đã kiếm",
   "Achievement metric: lifetime Gems earned": "tổng Gems đã kiếm",
   "CLAIM ALL": "NHẬN TẤT CẢ",
-  "CHECK RESOURCE UPDATES": "Kiểm tra cập nhật tài nguyên"
+  "CHECK RESOURCE UPDATES": "Kiểm tra cập nhật tài nguyên",
+  "Play arcade challenges and earn Gems": "Chơi các thử thách arcade và kiếm Ngọc"
 }

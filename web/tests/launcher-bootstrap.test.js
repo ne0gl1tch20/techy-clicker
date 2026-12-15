@@ -480,7 +480,7 @@ test('settings can inspect and remove only outdated OTA bundles while protecting
   assert.match(resourceCleanup, /BundleUpdater\.deletePastResources\(\)/);
   assert.match(resourceCleanup, /BundleUpdater\.clearResources\(\)/);
   assert.match(resourceCleanup, /reset-downloaded-resources/);
-  assert.match(resourceCleanup, /Delete ALL downloaded game resources and restart/);
+  assert.match(resourceCleanup, /This removes every downloaded game bundle and returns the app to its built-in bootstrap/);
   assert.match(resourceCleanup, /resets the app entry point to the built-in bootstrap/);
   assert.match(resourceCleanup, /bootstrap will offer to download and install the game resources again/);
   assert.match(resourceCleanup, /button\.textContent = 'DELETE ALL'/);
@@ -733,4 +733,12 @@ test('resource cleanup uses in-app confirmation dialogs instead of WebView confi
   assert.match(resourceCleanup, /dialog\.showModal\(\)/);
   assert.match(resourceCleanup, /await confirmInApp\(/);
   assert.doesNotMatch(resourceCleanup, /window\.confirm\(/);
+});
+
+test('Data & System resource deletion prefers the native Android confirmation', async () => {
+  const native = await readFile(new URL('../native/android/BundleUpdaterPlugin.java', import.meta.url), 'utf8');
+  assert.match(native, /public void confirmResourceDeletion\(PluginCall call\)/);
+  assert.match(native, /new AlertDialog\.Builder\(current\)/);
+  assert.match(resourceCleanup, /await confirmResourceAction\(/);
+  assert.match(resourceCleanup, /BundleUpdater\.confirmResourceDeletion\(/);
 });

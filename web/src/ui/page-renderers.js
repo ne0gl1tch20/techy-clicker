@@ -1,8 +1,10 @@
+import { renderCharacterPortrait } from './team-portraits.js';
 // Page-level renderers. Game state and domain logic remain owned by the controller.
 export function filterCharacterCollection(characters, collection, filters = {}, t = value => value) {
   const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
   const query = normalize(filters.query);
   return characters.filter(item => {
+    if (filters.worldId && item.world !== filters.worldId) return false;
     const owned = Boolean(collection.characters?.[item.id]);
     if (filters.ownership === 'owned' && !owned) return false;
     if (filters.ownership === 'unowned' && owned) return false;
@@ -34,13 +36,15 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
   const renderCharacterCollection = () => {
     const list = $('#character-collection');
     if (!list) return;
-    const collection = normalizeCollection(getState().collection);
-    const visible = filterCharacterCollection(characters, collection, characterFilters, t);
+    const state = getState();
+    const worldId = state.worldState?.activeWorldId || 'home';
+    const collection = normalizeCollection(state.collection, worldId);
+    const visible = filterCharacterCollection(characters, collection, { ...characterFilters, worldId }, t);
     if (!visible.length) { list.innerHTML = '<p class="character-collection-empty">'+t('No characters match these filters.')+'</p>'; return; }
     list.innerHTML = visible.map(item => {
       const owned=collection.characters[item.id],active=collection.activeCharacterId===item.id;
       const level=owned?.level||0,fragments=owned?.fragments||0;
-      return '<article class="character-card rarity-'+item.rarity+' '+(owned?'is-owned':'is-locked')+'"><div class="character-card-top"><span class="character-portrait">'+item.portrait+'</span><div><span class="kicker">'+t('RARITY')+' '+item.rarity+'★</span><strong>'+t(item.name)+'</strong><small>'+t(item.role)+'</small></div><span class="character-level">'+(owned?'LV '+(level+1):t('NOT OWNED'))+'</span></div><p>'+t(item.description)+'</p><div class="character-perk">'+t(item.perk)+' · +'+Math.round(item.bonus*(1+level*.1)*100)+'%</div>'+(owned?'<small>'+format(fragments)+' / 50 '+t('FRAGMENTS')+'</small><div class="character-actions"><button class="text-button" data-active-character="'+item.id+'" '+(active?'disabled':'')+'>'+(active?t('ACTIVE'):t('SET ACTIVE'))+'</button><button class="text-button" data-upgrade-character="'+item.id+'" '+(level>=10||fragments<50?'disabled':'')+'>'+t('UPGRADE')+'</button></div>':'<small>'+t('Collect through Wishes or the Starter Character Pack.')+'</small>')+'</article>';
+      return '<article class="character-card rarity-'+item.rarity+' '+(owned?'is-owned':'is-locked')+'"><div class="character-card-top"><span class="character-portrait">'+renderCharacterPortrait(item)+'</span><div><span class="kicker">'+t('RARITY')+' '+item.rarity+'★</span><strong>'+t(item.name)+'</strong><small>'+t(item.role)+'</small></div><span class="character-level">'+(owned?'LV '+(level+1):t('NOT OWNED'))+'</span></div><p>'+t(item.description)+'</p><div class="character-perk">'+t(item.perk)+' · +'+Math.round(item.bonus*(1+level*.1)*100)+'%</div>'+(owned?'<small>'+format(fragments)+' / 50 '+t('FRAGMENTS')+'</small><div class="character-actions"><button class="text-button" data-active-character="'+item.id+'" '+(active?'disabled':'')+'>'+(active?t('ACTIVE'):t('SET ACTIVE'))+'</button><button class="text-button" data-upgrade-character="'+item.id+'" '+(level>=10||fragments<50?'disabled':'')+'>'+t('UPGRADE')+'</button></div>':'<small>'+t('Collect through Wishes or the Starter Character Pack.')+'</small>')+'</article>';
     }).join('');
   };
   const renderAchievements = () => {
@@ -74,7 +78,8 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
   };
   const renderWishes = () => {
     const state = getState();
-    const collection=normalizeCollection(state.collection);
+    const worldId=state.worldState?.activeWorldId || 'home';
+    const collection=normalizeCollection(state.collection, worldId);
       const balance=$('#wishes-balance');if(balance)balance.textContent=format(state.gems||0);
       const pity5=$('#wishes-pity-five');if(pity5)pity5.textContent=String(Math.max(0,fiveStarPity-collection.wish.pity5));
       const pity4=$('#wishes-pity-four');if(pity4)pity4.textContent=String(Math.max(0,fourStarPity-collection.wish.pity4));
@@ -83,7 +88,7 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
       if(results){
         if(collection.lastResults.length){
           results.dataset.hasResults='true';
-          results.innerHTML='<div class="wish-result-heading"><strong>'+t('Wish results')+'</strong><small>'+format(collection.lastResults.length)+' '+t('recent results')+'</small></div><div class="wish-result-grid">'+collection.lastResults.map(entry=>{const character=characters.find(item=>item.id===entry.characterId);return '<article class="wish-result rarity-'+entry.rarity+'"><span>'+character.portrait+'</span><strong>'+t(character.name)+'</strong><small>'+entry.rarity+'★ · '+(entry.duplicate?'+'+entry.fragments+' '+t('Fragments'):t('New character'))+'</small></article>';}).join('')+'</div>';
+          results.innerHTML='<div class="wish-result-heading"><strong>'+t('Wish results')+'</strong><small>'+format(collection.lastResults.length)+' '+t('recent results')+'</small></div><div class="wish-result-grid">'+collection.lastResults.filter(entry=>entry.worldId===worldId).map(entry=>{const character=characters.find(item=>item.id===entry.characterId);return '<article class="wish-result rarity-'+entry.rarity+'"><span>'+renderCharacterPortrait(character)+'</span><strong>'+t(character.name)+'</strong><small>'+entry.rarity+'★ · '+(entry.duplicate?'+'+entry.fragments+' '+t('Fragments'):t('New character'))+'</small></article>';}).join('')+'</div>';
         }else{results.dataset.hasResults='';results.innerHTML='<p class="team-footnote">'+t('Your wish results will appear here.')+'</p>';}
       }
       bindCharacterFilters();

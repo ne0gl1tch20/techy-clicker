@@ -18,6 +18,15 @@
 - Existing saves retain the higher earned progression, lifetime EXP and pending level-up reveals.
 - Save slot management remains unchanged.
 
+## World-exclusive teams, Wish pools and orbital reveal
+- Each world now stores its own team roster, levels, resting members and hiring slots. Existing team progress migrates to Techy World and remains protected through Prestige.
+- Added 65 Candy World and 65 Cosmic World characters alongside the existing Techy World collection, giving every world its own 60+ character Wish pool.
+- Wish pulls, pity counters, active character bonuses and team eligibility are world-scoped. Characters cannot be wished for, activated or hired outside their home world.
+- Added individual world-themed character emblems for Wish cards, collection entries, result summaries and team portraits.
+- Rebuilt the Wish reveal as a fixed orbital viewpoint: a shooting star crosses the starfield, strikes the active world's planet and triggers a surface flash, expanding shockwave and particle burst before the character reveal.
+- Added separate Techy, Candy and Cosmic planet palettes, atmosphere, surface detail, rings and companion moons. The scene keeps a reduced-motion path and WebGL fallback.
+- Migrated saves to schema version 15 and added world-team, character-pool and wish-isolation regression coverage.
+
 # Techy Clicker changelog
 
 ## Ambient 3D overlay and curated meshes

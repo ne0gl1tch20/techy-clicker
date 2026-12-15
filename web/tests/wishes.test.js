@@ -42,11 +42,11 @@ test('pity limits remain aligned with the Wish Shop guarantee copy', () => {
   assert.equal(FIVE_STAR_PITY, 50);
 });
 
-import { CHARACTERS, STARTER_CHARACTER_IDS, claimStarterCharacter } from '../src/core/wishes.js';
+import { CHARACTERS, STARTER_CHARACTER_IDS, claimStarterCharacter, setActiveCharacter } from '../src/core/wishes.js';
 import { filterCharacterCollection } from '../src/ui/page-renderers.js';
 
 test('character collection contains 100 unique, valid entries and all starter choices', () => {
-  assert.equal(CHARACTERS.length, 100);
+  assert.equal(CHARACTERS.length, 230);
   assert.equal(new Set(CHARACTERS.map(item => item.id)).size, 100);
   assert.ok(CHARACTERS.every(item => [3, 4, 5].includes(item.rarity)));
   assert.ok(CHARACTERS.every(item => ['tap', 'income', 'discount', 'auto'].includes(item.perk)));
@@ -76,9 +76,9 @@ test('starter pack rejects invalid choices without consuming the one-time claim'
 test('character collection filters search, ownership, rarity and role without mutating saved collection data', () => {
   const collection = { characters: { nova:{level:0,fragments:0}, echo:{level:0,fragments:0} }, activeCharacterId:'nova' };
   const before = structuredClone(collection);
-  assert.equal(filterCharacterCollection(CHARACTERS, collection).length, 100);
+  assert.equal(filterCharacterCollection(CHARACTERS, collection).length, 230);
   assert.equal(filterCharacterCollection(CHARACTERS, collection, { ownership:'owned' }).length, 2);
-  assert.equal(filterCharacterCollection(CHARACTERS, collection, { ownership:'unowned' }).length, 98);
+  assert.equal(filterCharacterCollection(CHARACTERS, collection, { ownership:'unowned' }).length, 228);
   assert.ok(filterCharacterCollection(CHARACTERS, collection, { rarity:'5' }).every(item => item.rarity === 5));
   assert.ok(filterCharacterCollection(CHARACTERS, collection, { role:'Efficiency' }).every(item => item.role === 'Efficiency'));
   assert.ok(filterCharacterCollection(CHARACTERS, collection, { query:'nova' }).some(item => item.id === 'nova'));
@@ -94,4 +94,31 @@ test('final card removes both skip controls and leaves only the summary action',
   assert.ok(source.includes("if (isFinalCard) overlay.querySelector('header [data-wish-reveal-skip]')?.remove();"));
   assert.ok(source.includes("(isFinalCard ? '' : '<button class=\"text-button\" data-wish-reveal-skip>SKIP REVEAL</button>')"));
   assert.ok(source.includes("(isFinalCard ? 'VIEW SUMMARY' : 'NEXT · TAP TO REVEAL')"));
+});
+
+
+test('each world has a 60+ exclusive character pool and wishes stay inside the active world', () => {
+  assert.ok(['home','candy','cosmic'].every(world => CHARACTERS.filter(item => item.world === world).length >= 60));
+  const state = structuredClone(DEFAULT_SAVE);
+  state.worldState.activeWorldId = 'candy';
+  state.worldState.unlocked = ['home','candy'];
+  state.gems = WISH_COST;
+  const result = performWishes(state, 1, { rng: () => 0.999 });
+  assert.equal(result.ok, true);
+  assert.equal(result.results[0].worldId, 'candy');
+  assert.equal(result.results[0].character.world, 'candy');
+  assert.equal(setActiveCharacter(state, 'nova'), false);
+  assert.equal(setActiveCharacter(state, result.results[0].character.id), true);
+  assert.equal(state.collection.wish.byWorld.candy.pity5, state.collection.wish.pity5);
+  assert.equal(state.collection.wish.byWorld.home.pity5, 0);
+});
+
+test('orbital wish cutscene targets a planet and includes an impact burst', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../src/ui/wish-cinematic.js', import.meta.url), 'utf8');
+  assert.ok(source.includes('const planet = new THREE.Group()'));
+  assert.ok(source.includes('const impactFlash ='));
+  assert.ok(source.includes('const shockwave ='));
+  assert.ok(source.includes('const burstCount = 180'));
+  assert.ok(source.includes('A SHOOTING STAR IS APPROACHING'));
 });

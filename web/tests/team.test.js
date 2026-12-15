@@ -4,7 +4,8 @@ import { DEFAULT_SAVE } from '../src/data/game-data.js';
 import { normalizeTeamSave } from '../src/core/database.js';
 import { getTeamBonuses, normalizeTeamState, hireEmployee, restEmployee, getTeamChillRoster, getTeamCandidates, expandTeam, upgradeEmployee } from '../src/core/team.js';
 import { prestige, recalculateRate, click } from '../src/core/economy.js';
-import { claimStarterCharacter, setActiveCharacter } from '../src/core/wishes.js';
+import { claimStarterCharacter, setActiveCharacter, CHARACTERS } from '../src/core/wishes.js';
+import { setActiveWorld } from '../src/core/worlds.js';
 
 test('legacy saves receive a safe empty team with two slots',()=>{
  const state=structuredClone(DEFAULT_SAVE); delete state.team;
@@ -109,4 +110,24 @@ test('team purchases deduct exact Tech Points from balances beyond the safe inte
  const hired=hireEmployee(state,'alex');
  assert.equal(hired.ok,true);
  assert.equal(state.points,'90071992547409931234567640');
+});
+
+
+test('each world keeps its own team and only accepts characters from its own pool', () => {
+ const state=structuredClone(DEFAULT_SAVE);
+ state.worldState.unlocked=['home','candy'];
+ state.points=100000;
+ assert.equal(hireEmployee(state,'alex').ok,true);
+ assert.deepEqual(state.team.employees,['alex']);
+ assert.equal(setActiveWorld(state,'candy').ok,true);
+ assert.deepEqual(state.team.employees,[]);
+ const candyCharacter=CHARACTERS.find(item=>item.world==='candy');
+ state.collection.characters[candyCharacter.id]={copies:1,level:0,fragments:0};
+ assert.equal(hireEmployee(state,'nova').ok,false);
+ assert.equal(hireEmployee(state,candyCharacter.id).ok,true);
+ assert.deepEqual(state.team.employees,[candyCharacter.id]);
+ assert.equal(setActiveWorld(state,'home').ok,true);
+ assert.deepEqual(state.team.employees,['alex']);
+ assert.equal(setActiveWorld(state,'candy').ok,true);
+ assert.deepEqual(state.team.employees,[candyCharacter.id]);
 });

@@ -8,7 +8,7 @@ import { normalizeWorldState, getWorldProductionMultiplier } from '../core/world
 
 const GENERATORS_COUNT = GENERATORS.length;
 
-export const CURRENT_SAVE_VERSION = 14;
+export const CURRENT_SAVE_VERSION = 15;
 
 const RESERVED_SAVE_RECORD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 
@@ -170,7 +170,10 @@ export function normalizeSaveData(saved) {
     ? merged.notificationHistory.filter(item => item && typeof item === 'object' && !Array.isArray(item) && item.createdAt !== null && item.createdAt !== undefined && item.createdAt !== '' && Number.isFinite(Number(item.createdAt)) && Number(item.createdAt) >= 0).slice(-100)
       .map(item => ({ type: ['reminder', 'event', 'achievement', 'reward', 'nudge', 'system'].includes(item.type) ? item.type : 'system', createdAt: Number(item.createdAt) }))
     : [];
-  merged.team = normalizeTeamSave(merged.team);
+  const legacyTeam = normalizeTeamSave(merged.team);
+  const hadWorldTeams = !!(source.worldState && typeof source.worldState === 'object' && source.worldState.teams && typeof source.worldState.teams === 'object');
+  merged.worldState.teams = Object.fromEntries(['home','candy','cosmic'].map(id => [id, normalizeTeamSave(hadWorldTeams ? source.worldState.teams[id] : id === 'home' ? legacyTeam : {})]));
+  merged.team = normalizeTeamSave(merged.worldState.teams[merged.worldState.activeWorldId]);
   const safeLevel = value => Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : 0;
   merged.permanentClickLevel = safeLevel(merged.permanentClickLevel);
   merged.permanentIncomeLevel = safeLevel(merged.permanentIncomeLevel);

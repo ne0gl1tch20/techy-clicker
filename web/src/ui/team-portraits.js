@@ -1,4 +1,17 @@
+export function renderCharacterPortrait(item) {
+  const palettes = {
+    home: ['#173c55','#8edfff','#e8faff'],
+    candy: ['#63345f','#ffb6dc','#fff0f8'],
+    cosmic: ['#30265e','#c6a5ff','#f4edff']
+  };
+  const [base, accent, glow] = palettes[item.world] || palettes.home;
+  const glyph = String(item.portrait || '✦').replace(/[<>&]/g, '');
+  const label = String(item.name || 'Character').replace(/["<&>]/g, '');
+  return '<svg class="character-avatar-svg" viewBox="0 0 80 80" role="img" aria-label="'+label+' portrait" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="char-'+item.id+'" cx="35%" cy="25%"><stop stop-color="'+accent+'" stop-opacity=".95"/><stop offset="1" stop-color="'+base+'"/></radialGradient><filter id="glow-'+item.id+'"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect x="2" y="2" width="76" height="76" rx="23" fill="url(#char-'+item.id+')" stroke="'+glow+'" stroke-opacity=".58"/><circle cx="40" cy="40" r="25" fill="none" stroke="'+glow+'" stroke-opacity=".34" stroke-width="1.5" stroke-dasharray="3 5"/><path d="M40 8 44 25 61 18 54 35 72 40 54 45 61 62 44 55 40 72 36 55 19 62 26 45 8 40 26 35 19 18 36 25Z" fill="'+accent+'" opacity=".24"/><text x="40" y="49" text-anchor="middle" font-size="29" filter="url(#glow-'+item.id+')">'+glyph+'</text></svg>';
+}
+
 export function renderPersonPortrait(item) {
+  if (item?.isCharacter) return renderCharacterPortrait(item);
   const palettes={mint:['#1d514a','#8ce0c7'],violet:['#40305e','#c7a8ff'],gold:['#5b4825','#f2d38a'],pink:['#5a3347','#f0a8c6'],blue:['#29465f','#9bcfff'],orange:['#5c4029','#ffc18b']};
   const palette=palettes[item.color]||palettes.violet;
   const seed=String(item.id||item.name).split('').reduce((sum,char)=>sum+char.charCodeAt(0),0);

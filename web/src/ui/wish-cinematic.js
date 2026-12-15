@@ -1,258 +1,76 @@
 // Three.js-powered, in-world Tech Core wish sequence. Wish results remain owned by core/wishes.js.
 import * as THREE from 'three';
-export function createWishCinematic({ document, window, getSettings, translate, playSound }) {
+import { renderCharacterPortrait } from './team-portraits.js';
+export function createWishCinematic({ document, window, getSettings, getWorldId = () => 'home', translate, playSound }) {
   let activeReveal = null;
   let renderer = null;
   let animationFrame = 0;
   let fallbackTimer = 0;
   let sceneCleanup = null;
 
-  async function mountThreeScene(host, rarity) {
-    let partialScene = null;
-    let partialRenderer = null;
-    let partialObserver = null;
-    let visibilityHandler = null;
+  async function mountThreeScene(host, rarity, worldId) {
+    let scene=null, webgl=null, observer=null, visibilityHandler=null;
     try {
-      if (!host.isConnected || host.closest('.wish-reveal-backdrop')?.classList.contains('is-summary')) return;
-
-      const scene = new THREE.Scene();
-      partialScene = scene;
-      scene.background = new THREE.Color(0x050b17);
-      scene.fog = new THREE.FogExp2(0x07101e, 0.027);
-      const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 100);
-      camera.position.set(0, 1.55, 7.8);
-      const webgl = new THREE.WebGLRenderer({ alpha: false, antialias: (window.devicePixelRatio || 1) <= 1.5, powerPreference: 'low-power' });
-      partialRenderer = webgl;
-      webgl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
-      webgl.setSize(host.clientWidth || 320, host.clientHeight || 600);
-      webgl.outputColorSpace = THREE.SRGBColorSpace;
-      webgl.toneMapping = THREE.ACESFilmicToneMapping;
-      webgl.toneMappingExposure = 1.25;
-      webgl.domElement.className = 'wish-three-canvas';
-      host.prepend(webgl.domElement);
-      // Keep the fallback intact until the complete 3D scene has rendered successfully.
-      renderer = webgl;
-
-      const gold = rarity >= 5 ? 0xf4c978 : rarity === 4 ? 0xc4a1ff : 0x82cfff;
-      scene.add(new THREE.HemisphereLight(0x9bbfff, 0x101522, 1.65));
-      const coreLight = new THREE.PointLight(gold, 115, 20, 1.7);
-      coreLight.position.set(0, 0.25, -1.2);
-      scene.add(coreLight);
-      const windowLight = new THREE.PointLight(0x668fff, 34, 24);
-      windowLight.position.set(0, 2.5, -7);
-      scene.add(windowLight);
-
-      const room = new THREE.Group();
-      scene.add(room);
-      const metal = new THREE.MeshStandardMaterial({ color: 0x172638, metalness: 0.78, roughness: 0.34, side: THREE.DoubleSide });
-      const darkMetal = new THREE.MeshStandardMaterial({ color: 0x09121e, metalness: 0.68, roughness: 0.46, side: THREE.DoubleSide });
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 24), new THREE.MeshStandardMaterial({ color: 0x101d2b, metalness: 0.55, roughness: 0.48 }));
-      floor.rotation.x = -Math.PI / 2;
-      floor.position.set(0, -1.15, -3);
-      room.add(floor);
-      const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(12, 24), darkMetal);
-      ceiling.rotation.x = Math.PI / 2;
-      ceiling.position.set(0, 4.2, -3);
-      room.add(ceiling);
-      for (const side of [-1, 1]) {
-        const wall = new THREE.Mesh(new THREE.PlaneGeometry(24, 5.35), metal);
-        wall.rotation.y = side * Math.PI / 2;
-        wall.position.set(side * 5.3, 1.5, -3);
-        room.add(wall);
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 15), new THREE.MeshStandardMaterial({ color: 0x3b6885, emissive: 0x173d5a, emissiveIntensity: 1.3, metalness: 0.8 }));
-        rail.position.set(side * 4.92, -0.82, -3);
-        room.add(rail);
-      }
-
-      // A large observation window: the star begins beyond this glass and flies through it.
-      const windowFrame = new THREE.Group();
-      windowFrame.position.set(0, 1.85, -6.25);
-      room.add(windowFrame);
-      const frameMaterial = new THREE.MeshStandardMaterial({ color: 0x263d56, metalness: 0.88, roughness: 0.22 });
-      const frameParts = [
-        [4.8, 0.16, 0.22, 0, 2.08, 0], [4.8, 0.16, 0.22, 0, -2.08, 0],
-        [0.16, 4.3, 0.22, -2.32, 0, 0], [0.16, 4.3, 0.22, 2.32, 0, 0],
-        [0.09, 4.05, 0.12, 0, 0, 0]
-      ];
-      for (const [w,h,d,x,y,z] of frameParts) {
-        const part = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), frameMaterial);
-        part.position.set(x,y,z);
-        windowFrame.add(part);
-      }
-      const glass = new THREE.Mesh(new THREE.PlaneGeometry(4.55, 4.05), new THREE.MeshPhysicalMaterial({ color: 0x4776aa, transparent: true, opacity: 0.12, roughness: 0.08, metalness: 0.25, transmission: 0.35, side: THREE.DoubleSide }));
-      glass.position.z = -0.08;
-      windowFrame.add(glass);
-      const skyline = new THREE.Group();
-      skyline.position.set(0, 1.8, -12.5);
-      scene.add(skyline);
-      for (let i = 0; i < 34; i++) {
-        const h = 0.5 + (i * 17 % 13) * 0.16;
-        const building = new THREE.Mesh(new THREE.BoxGeometry(0.22 + (i % 3) * 0.12, h, 0.35), new THREE.MeshStandardMaterial({ color: 0x15294a, emissive: 0x1c3768, emissiveIntensity: 0.45 }));
-        building.position.set((i - 17) * 0.34, h / 2 - 2.1, -((i * 7) % 5) * 0.16);
-        skyline.add(building);
-      }
-
-      // The central Tech Core sits in the same room as the camera.
-      const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.38, 0.34, 8), metal);
-      pedestal.position.set(0, -0.78, -1.25);
-      room.add(pedestal);
-      const coreGroup = new THREE.Group();
-      coreGroup.position.set(0, 0.12, -1.25);
-      room.add(coreGroup);
-      const coreShell = new THREE.Mesh(new THREE.OctahedronGeometry(0.78, 1), new THREE.MeshPhysicalMaterial({ color: gold, metalness: 0.55, roughness: 0.12, transmission: 0.24, thickness: 1.4, emissive: gold, emissiveIntensity: 0.55 }));
-      coreGroup.add(coreShell);
-      const coreRing = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.025, 10, 100), new THREE.MeshBasicMaterial({ color: gold, transparent: true, opacity: 0.8 }));
-      coreRing.rotation.x = 0.9;
-      coreGroup.add(coreRing);
-      const coreRing2 = coreRing.clone();
-      coreRing2.scale.setScalar(1.2);
-      coreRing2.rotation.y = 0.8;
-      coreGroup.add(coreRing2);
-      const coreBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.4, 12), new THREE.MeshBasicMaterial({ color: gold, transparent: true, opacity: 0.35 }));
-      coreBeam.position.y = 1.45;
-      coreGroup.add(coreBeam);
-
-      const star = new THREE.Group();
-      const starMaterial = new THREE.MeshStandardMaterial({ color: 0xfff2c0, emissive: gold, emissiveIntensity: 4.2, metalness: 0.25, roughness: 0.18 });
-      const starMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 1), starMaterial);
-      star.add(starMesh);
-      const starHalo = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.018, 8, 48), new THREE.MeshBasicMaterial({ color: gold, transparent: true, opacity: 0.9 }));
-      starHalo.rotation.x = Math.PI / 2;
-      star.add(starHalo);
-      const starGlow = new THREE.PointLight(gold, 48, 9);
-      star.add(starGlow);
-      scene.add(star);
-
-      const trailPositions = new Float32Array(90 * 3);
-      const trailGeometry = new THREE.BufferGeometry();
-      trailGeometry.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
-      const trail = new THREE.Line(trailGeometry, new THREE.LineBasicMaterial({ color: gold, transparent: true, opacity: 0.65 }));
-      scene.add(trail);
-      const trailPoints = [];
-      const impactRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.72, 0.035, 8, 64),
-        new THREE.MeshBasicMaterial({ color: gold, transparent: true, opacity: 0 })
-      );
-      impactRing.position.set(0, 0.25, -1.25);
-      impactRing.rotation.x = Math.PI / 2;
-      scene.add(impactRing);
-      const dustGeometry = new THREE.BufferGeometry();
-      const dustPositions = new Float32Array(240 * 3);
-      for (let i = 0; i < 240; i++) {
-        const a = i * 2.399;
-        const radius = 2.5 + (i % 19) * 0.25;
-        dustPositions[i*3] = Math.cos(a) * radius;
-        dustPositions[i*3+1] = Math.sin(a) * radius * 0.7;
-        dustPositions[i*3+2] = -8 - (i % 13) * 0.9;
-      }
-      dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
-      const dust = new THREE.Points(dustGeometry, new THREE.PointsMaterial({ color: 0x9dcaff, size: 0.035, transparent: true, opacity: 0.72 }));
-      scene.add(dust);
-
-      const clock = new THREE.Clock();
-      const start = clock.getElapsedTime();
-      const smooth = value => { const t = THREE.MathUtils.clamp(value, 0, 1); return t*t*(3-2*t); };
-      const resize = () => {
-        if (!host.isConnected) return;
-        const width = Math.max(1, host.clientWidth);
-        const height = Math.max(1, host.clientHeight);
-        camera.aspect = width / height;
-        camera.updateProjectionMatrix();
-        webgl.setSize(width, height);
+      if(!host.isConnected||host.closest('.wish-reveal-backdrop')?.classList.contains('is-summary'))return;
+      const themes={home:{surface:0x245c78,land:0x4b9d9c,light:0x75dcff,haze:0x24658e,ring:0x8cecff},candy:{surface:0xa94d82,land:0xf3a7b9,light:0xffc0e0,haze:0x8f3d82,ring:0xffd4e8},cosmic:{surface:0x403b83,land:0x8c78c9,light:0xbca5ff,haze:0x493b8e,ring:0xe0c6ff}};
+      const theme=themes[worldId]||themes.home,glow=rarity>=5?0xffdf9a:rarity===4?theme.ring:theme.light;
+      scene=new THREE.Scene();scene.background=new THREE.Color(0x02040d);scene.fog=new THREE.FogExp2(0x050817,.012);
+      const camera=new THREE.PerspectiveCamera(46,1,.1,120);camera.position.set(0,.25,8.8);camera.lookAt(0,0,-3.6);
+      webgl=new THREE.WebGLRenderer({alpha:false,antialias:(window.devicePixelRatio||1)<=1.5,powerPreference:'low-power'});
+      webgl.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));webgl.setSize(host.clientWidth||320,host.clientHeight||600);
+      webgl.outputColorSpace=THREE.SRGBColorSpace;webgl.toneMapping=THREE.ACESFilmicToneMapping;webgl.toneMappingExposure=1.18;
+      webgl.domElement.className='wish-three-canvas';host.prepend(webgl.domElement);renderer=webgl;
+      scene.add(new THREE.HemisphereLight(0xaacaff,0x080b1a,1.15));
+      const key=new THREE.PointLight(theme.light,105,35,1.8);key.position.set(-4,4,4);scene.add(key);
+      const rim=new THREE.PointLight(theme.haze,135,24,1.5);rim.position.set(4,-1,-1);scene.add(rim);
+      const stars=new Float32Array(720*3);
+      for(let i=0;i<720;i++){const a=i*2.399963,r=2+(i%31)*.34;stars[i*3]=Math.cos(a)*r*2.8;stars[i*3+1]=Math.sin(a*1.17)*r*1.8;stars[i*3+2]=-1-(i%47)*.62;}
+      const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.BufferAttribute(stars,3));
+      const starfield=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xc8dcff,size:.025,transparent:true,opacity:.78}));scene.add(starfield);
+      const planet=new THREE.Group();planet.position.set(0,-.05,-4.2);scene.add(planet);
+      planet.add(new THREE.Mesh(new THREE.SphereGeometry(2.05,56,40),new THREE.MeshStandardMaterial({color:theme.surface,roughness:.92,emissive:theme.haze,emissiveIntensity:.13})));
+      const landMat=new THREE.MeshStandardMaterial({color:theme.land,roughness:1,transparent:true,opacity:.9});
+      for(const [x,y,z,sx,sy] of [[-.72,.88,.28,.66,.34],[.74,.52,.25,.52,.3],[-.15,-.72,.33,.42,.24],[.95,-.4,.2,.35,.24],[-1.05,-.22,.18,.3,.22]]){const patch=new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),landMat);patch.position.set(x,y,z).normalize().multiplyScalar(2.025);patch.scale.set(sx,sy,.12);planet.add(patch);}
+      const cloud=new THREE.Mesh(new THREE.SphereGeometry(2.09,48,32),new THREE.MeshStandardMaterial({color:0xe3efff,transparent:true,opacity:.1,roughness:1,depthWrite:false}));planet.add(cloud);
+      planet.add(new THREE.Mesh(new THREE.SphereGeometry(2.19,48,32),new THREE.MeshBasicMaterial({color:theme.light,transparent:true,opacity:.16,side:THREE.BackSide,depthWrite:false})));
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(worldId==='cosmic'?2.65:2.42,worldId==='cosmic'?.075:.035,8,120),new THREE.MeshBasicMaterial({color:theme.ring,transparent:true,opacity:worldId==='home'?.18:.42}));ring.rotation.set(1.16,.12,-.25);planet.add(ring);
+      if(worldId!=='home'){const moon=new THREE.Mesh(new THREE.SphereGeometry(worldId==='candy'?.34:.27,20,16),new THREE.MeshStandardMaterial({color:worldId==='candy'?0xffc5df:0xb4a8e8}));moon.position.set(worldId==='candy'?3.45:-3.25,1.45,-.8);planet.add(moon);}
+      const hit=new THREE.Vector3(-.78,.82,-2.43),from=new THREE.Vector3(-5.4,3.6,-3.3),control=new THREE.Vector3(-3.2,3.2,-2.4);
+      const wish=new THREE.Group();wish.add(new THREE.Mesh(new THREE.IcosahedronGeometry(.19,1),new THREE.MeshStandardMaterial({color:0xffffff,emissive:glow,emissiveIntensity:5,roughness:.15})));
+      const halo=new THREE.Mesh(new THREE.TorusGeometry(.34,.018,8,48),new THREE.MeshBasicMaterial({color:glow,transparent:true,opacity:.9}));halo.rotation.x=Math.PI/2;wish.add(halo);wish.add(new THREE.PointLight(glow,42,8,1.6));scene.add(wish);
+      const trailArray=new Float32Array(48*3),trailGeo=new THREE.BufferGeometry();trailGeo.setAttribute('position',new THREE.BufferAttribute(trailArray,3));
+      const trail=new THREE.Line(trailGeo,new THREE.LineBasicMaterial({color:glow,transparent:true,opacity:.78}));scene.add(trail);const trailPoints=[];
+      const flash=new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));flash.position.copy(hit);scene.add(flash);
+      const shock=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,8,72),new THREE.MeshBasicMaterial({color:glow,transparent:true,opacity:0,depthWrite:false}));shock.position.copy(hit);shock.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(-.38,.4,.83).normalize());scene.add(shock);
+      const count=180,burstPositions=new Float32Array(count*3),directions=[];
+      for(let i=0;i<count;i++){const y=1-i/(count-1)*2,r=Math.sqrt(1-y*y),a=i*2.399963;directions.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r).normalize());}
+      const burstGeo=new THREE.BufferGeometry();burstGeo.setAttribute('position',new THREE.BufferAttribute(burstPositions,3));
+      const burst=new THREE.Points(burstGeo,new THREE.PointsMaterial({color:glow,size:.055,transparent:true,opacity:0,depthWrite:false}));scene.add(burst);
+      const clock=new THREE.Clock(),smooth=v=>{const t=THREE.MathUtils.clamp(v,0,1);return t*t*(3-2*t);};
+      const resize=()=>{if(!host.isConnected)return;const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();webgl.setSize(w,h);};
+      observer=window.ResizeObserver?new window.ResizeObserver(resize):null;observer?.observe(host);
+      const render=()=>{
+        if(!host.isConnected||renderer!==webgl)return;if(document.hidden){animationFrame=0;return;}
+        const elapsed=clock.getElapsedTime(),flight=smooth(elapsed/3.9),inv=1-flight,u=flight;
+        wish.position.set(inv*inv*from.x+2*inv*u*control.x+u*u*hit.x,inv*inv*from.y+2*inv*u*control.y+u*u*hit.y,inv*inv*from.z+2*inv*u*control.z+u*u*hit.z);
+        wish.rotation.set(elapsed*2.4,elapsed*3.2,elapsed*1.8);wish.scale.setScalar(.7+flight*.65);
+        planet.rotation.y=elapsed*.035;cloud.rotation.y=-elapsed*.048;ring.rotation.z=-.25+elapsed*.025;key.intensity=95+Math.sin(elapsed*1.8)*8;
+        trailPoints.push(wish.position.clone());if(trailPoints.length>48)trailPoints.shift();trailArray.fill(0);trailPoints.forEach((point,index)=>point.toArray(trailArray,index*3));trailGeo.attributes.position.needsUpdate=true;trailGeo.setDrawRange(0,trailPoints.length);
+        const impact=THREE.MathUtils.clamp((elapsed-3.82)/1.05,0,1),blast=smooth((elapsed-3.82)/.3);wish.visible=elapsed<3.96;
+        flash.material.opacity=Math.max(0,1-impact)*.88;flash.scale.setScalar(.6+impact*8.5);shock.scale.setScalar(.2+impact*7.5);shock.material.opacity=Math.max(0,Math.sin(impact*Math.PI))*.85;
+        directions.forEach((dir,index)=>hit.clone().addScaledVector(dir,blast*(.35+(index%17)*.075)).toArray(burstPositions,index*3));burstGeo.attributes.position.needsUpdate=true;
+        burst.material.opacity=Math.min(.95,blast*1.15)*(1-impact*.45);burst.material.size=.035+blast*.035;
+        const shake=elapsed>3.82&&elapsed<4.35?1-(elapsed-3.82)/.53:0;camera.position.x=Math.sin(elapsed*65)*.07*shake;camera.position.y=.25+Math.cos(elapsed*59)*.055*shake;starfield.rotation.z=elapsed*.0015;
+        webgl.render(scene,camera);animationFrame=window.requestAnimationFrame(render);
       };
-      const observer = window.ResizeObserver ? new window.ResizeObserver(resize) : null;
-      partialObserver = observer;
-      observer?.observe(host);
-      const from = new THREE.Vector3(2.7, 2.5, -11.2);
-      const through = new THREE.Vector3(0.25, 1.75, -5.8);
-      const destination = new THREE.Vector3(0, 0.25, -1.25);
-      const starPosition = new THREE.Vector3();
-      const target = new THREE.Vector3();
-      const targetStart = new THREE.Vector3(0, 1.2, -5.4);
-      const render = () => {
-        if (!host.isConnected || renderer !== webgl) return;
-        if (document.hidden) { animationFrame = 0; return; }
-        const elapsed = clock.getElapsedTime() - start;
-        const flight = smooth(elapsed / 4.15);
-        // Outside the window -> through the glass -> directly into the Core.
-        if (elapsed < 2.25) starPosition.lerpVectors(from, through, smooth(elapsed / 2.25));
-        else starPosition.lerpVectors(through, destination, smooth((elapsed - 2.25) / 1.9));
-        star.position.copy(starPosition);
-        star.rotation.set(elapsed * 1.8, elapsed * 2.2, elapsed * 1.25);
-        star.scale.setScalar(0.65 + flight * 0.8);
-        coreGroup.rotation.y = elapsed * 0.18;
-        coreShell.rotation.x = elapsed * 0.24;
-        coreShell.rotation.y = -elapsed * 0.32;
-        coreRing.rotation.z = elapsed * 0.38;
-        coreRing2.rotation.x = 0.8 + elapsed * -0.26;
-        coreLight.intensity = 85 + Math.sin(elapsed * 3.4) * 12 + flight * 35;
-        const impact = THREE.MathUtils.clamp((elapsed - 3.85) / 0.9, 0, 1);
-        impactRing.scale.setScalar(0.75 + impact * 4.2);
-        impactRing.material.opacity = Math.sin(impact * Math.PI) * 0.72;
-        coreShell.material.emissiveIntensity = 0.55 + Math.sin(impact * Math.PI) * 1.5;
-        dust.rotation.y = elapsed * 0.012;
-
-        trailPoints.push(starPosition.clone());
-        if (trailPoints.length > 30) trailPoints.shift();
-        const positions = trailGeometry.attributes.position.array;
-        positions.fill(0);
-        trailPoints.forEach((point, index) => point.toArray(positions, index * 3));
-        trailGeometry.attributes.position.needsUpdate = true;
-        trailGeometry.setDrawRange(0, trailPoints.length);
-
-        // Camera follows the star, then rushes toward the Core at the point of contact.
-        const follow = smooth(elapsed / 2.7);
-        target.lerpVectors(targetStart, starPosition, 0.72 * follow);
-        target.lerp(destination, smooth((elapsed - 3.1) / 1.05) * 0.8);
-        camera.lookAt(target);
-        camera.position.x = THREE.MathUtils.lerp(0, starPosition.x * 0.12, follow);
-        camera.position.y = THREE.MathUtils.lerp(1.55, 1.5 + starPosition.y * 0.08, follow);
-        camera.position.z = 7.8 - smooth((elapsed - 3.25) / 1.0) * 3.5;
-        webgl.render(scene, camera);
-        animationFrame = window.requestAnimationFrame(render);
-      };
-      visibilityHandler = () => {
-        if (!document.hidden && host.isConnected && renderer === webgl && !animationFrame) {
-          animationFrame = window.requestAnimationFrame(render);
-        }
-      };
-      document.addEventListener('visibilitychange', visibilityHandler);
-      render();
-      // The fallback is removed only after the first successful WebGL frame.
-      host.querySelectorAll('.wish-scene-rings, .wish-scene-crystal, .wish-scene-horizon').forEach(node => node.remove());
-      host.classList.add('wish-three-ready');
-      sceneCleanup = () => {
-        observer?.disconnect();
-        if (visibilityHandler) document.removeEventListener('visibilitychange', visibilityHandler);
-        window.cancelAnimationFrame(animationFrame);
-        scene.traverse(object => {
-          object.geometry?.dispose?.();
-          if (Array.isArray(object.material)) object.material.forEach(material => material.dispose());
-          else object.material?.dispose?.();
-        });
-        webgl.dispose();
-        webgl.domElement.remove();
-        if (renderer === webgl) renderer = null;
-      };
-    } catch (error) {
-      partialObserver?.disconnect();
-      if (visibilityHandler) document.removeEventListener('visibilitychange', visibilityHandler);
-      if (animationFrame) window.cancelAnimationFrame(animationFrame);
-      if (partialScene) {
-        partialScene.traverse(object => {
-          object.geometry?.dispose?.();
-          if (Array.isArray(object.material)) object.material.forEach(material => material.dispose());
-          else object.material?.dispose?.();
-        });
-      }
-      partialRenderer?.dispose?.();
-      partialRenderer?.domElement?.remove?.();
-      if (renderer === partialRenderer) renderer = null;
-      animationFrame = 0;
-      sceneCleanup = null;
-      host.classList.remove('wish-three-ready');
-      host.classList.add('wish-three-fallback');
-      console.warn('3D Tech Core wish scene unavailable; using the CSS fallback.', error);
+      visibilityHandler=()=>{if(!document.hidden&&host.isConnected&&renderer===webgl&&!animationFrame)animationFrame=window.requestAnimationFrame(render);};
+      document.addEventListener('visibilitychange',visibilityHandler);render();
+      host.querySelectorAll('.wish-scene-rings,.wish-scene-crystal,.wish-scene-horizon').forEach(node=>node.remove());host.classList.add('wish-three-ready');
+      sceneCleanup=()=>{observer?.disconnect();if(visibilityHandler)document.removeEventListener('visibilitychange',visibilityHandler);window.cancelAnimationFrame(animationFrame);scene.traverse(object=>{object.geometry?.dispose?.();if(Array.isArray(object.material))object.material.forEach(material=>material.dispose());else object.material?.dispose?.();});webgl.dispose();webgl.domElement.remove();if(renderer===webgl)renderer=null;};
+    } catch(error) {
+      observer?.disconnect();if(visibilityHandler)document.removeEventListener('visibilitychange',visibilityHandler);if(animationFrame)window.cancelAnimationFrame(animationFrame);
+      scene?.traverse(object=>{object.geometry?.dispose?.();if(Array.isArray(object.material))object.material.forEach(material=>material.dispose());else object.material?.dispose?.();});webgl?.dispose?.();webgl?.domElement?.remove?.();if(renderer===webgl)renderer=null;animationFrame=0;sceneCleanup=null;
+      host.classList.remove('wish-three-ready');host.classList.add('wish-three-fallback');console.warn('3D orbital wish scene unavailable; using the CSS fallback.',error);
     }
   }
 
@@ -283,7 +101,7 @@ export function createWishCinematic({ document, window, getSettings, translate, 
     card.tabIndex = 0;
     card.setAttribute('role', 'button');
     card.setAttribute('aria-label', 'Continue to next wish');
-    card.innerHTML = '<span class="wish-card-orbit wish-card-orbit-back"></span><span class="wish-card-orbit wish-card-orbit-front"></span><span class="wish-reveal-stars">' + '★'.repeat(item.rarity) + '</span><span class="wish-reveal-portrait">' + item.portrait + '</span><strong>' + translate(item.name) + '</strong><small>' + translate(item.role) + '</small><span class="wish-reveal-detail">' + (entry.duplicate ? 'DUPLICATE · +' + entry.fragments + ' FRAGMENTS' : 'NEW CHARACTER') + '</span><span class="wish-card-index">WISH ' + (index + 1) + '</span>';
+    card.innerHTML = '<span class="wish-card-orbit wish-card-orbit-back"></span><span class="wish-card-orbit wish-card-orbit-front"></span><span class="wish-reveal-stars">' + '★'.repeat(item.rarity) + '</span><span class="wish-reveal-portrait">' + renderCharacterPortrait(item) + '</span><strong>' + translate(item.name) + '</strong><small>' + translate(item.role) + '</small><span class="wish-reveal-detail">' + (entry.duplicate ? 'DUPLICATE · +' + entry.fragments + ' FRAGMENTS' : 'NEW CHARACTER') + '</span><span class="wish-card-index">WISH ' + (index + 1) + '</span>';
     const tilt = event => {
       const bounds = card.getBoundingClientRect();
       const x = (event.clientX - bounds.left) / Math.max(1, bounds.width) - 0.5;
@@ -311,7 +129,7 @@ export function createWishCinematic({ document, window, getSettings, translate, 
     const stage = overlay.querySelector('.wish-reveal-stage');
     stage.innerHTML = '<div class="wish-summary-grid">' + activeReveal.results.map((entry, index) => {
       const item = entry.character;
-      return '<article class="wish-summary-item wish-summary-3d rarity-' + item.rarity + '" style="--card-order:' + index + '"><span class="wish-summary-index">' + (index + 1) + '</span><span class="wish-summary-portrait">' + item.portrait + '</span><strong>' + translate(item.name) + '</strong><small>' + item.rarity + '★ · ' + (entry.duplicate ? '+' + entry.fragments + ' fragments' : 'NEW') + '</small></article>';
+      return '<article class="wish-summary-item wish-summary-3d rarity-' + item.rarity + '" style="--card-order:' + index + '"><span class="wish-summary-index">' + (index + 1) + '</span><span class="wish-summary-portrait">' + renderCharacterPortrait(item) + '</span><strong>' + translate(item.name) + '</strong><small>' + item.rarity + '★ · ' + (entry.duplicate ? '+' + entry.fragments + ' fragments' : 'NEW') + '</small></article>';
     }).join('') + '</div>';
     overlay.querySelector('.wish-reveal-progress').textContent = activeReveal.results.length + ' characters obtained';
     overlay.querySelector('.wish-reveal-controls').innerHTML = '<button class="buy-button" data-wish-reveal-close>CONTINUE</button>';
@@ -340,15 +158,18 @@ export function createWishCinematic({ document, window, getSettings, translate, 
   async function startWishReveal(results) {
     closeWishReveal();
     activeReveal = { results, index: 0, summaryShown: false };
+    const worldId = getWorldId() || 'home';
+    const worldNames = { home:'TECHY WORLD', candy:'CANDY WORLD', cosmic:'COSMIC WORLD' };
+    const worldName = worldNames[worldId] || worldNames.home;
     const overlay = document.createElement('div');
-    overlay.className = 'wish-reveal-backdrop wish-cinematic';
-    overlay.innerHTML = '<section class="wish-reveal-modal" role="dialog" aria-modal="true" aria-label="Wish reveal"><header><span class="kicker">TECH CORE · OBSERVATION CHAMBER</span><button class="text-button" data-wish-reveal-skip>SKIP</button></header><h2 class="wish-reveal-title">A STAR IS APPROACHING</h2><div class="wish-reveal-progress">Tracking incoming signal…</div><div class="wish-reveal-stage"><div class="wish-three-scene" aria-hidden="true"><div class="wish-scene-rings"></div><div class="wish-scene-crystal">✦</div><div class="wish-scene-horizon"></div></div><p>Inside the Tech Core · Incoming wish signal</p></div><div class="wish-reveal-controls"><span class="wish-countdown">FOLLOWING STAR</span></div></section>';
+    overlay.className = 'wish-reveal-backdrop wish-cinematic wish-world-' + worldId;
+    overlay.innerHTML = '<section class="wish-reveal-modal" role="dialog" aria-modal="true" aria-label="Wish reveal"><header><span class="kicker">'+worldName+' · ORBITAL WISH</span><button class="text-button" data-wish-reveal-skip>SKIP</button></header><h2 class="wish-reveal-title">A SHOOTING STAR IS APPROACHING</h2><div class="wish-reveal-progress">Tracking incoming wish…</div><div class="wish-reveal-stage"><div class="wish-three-scene" aria-hidden="true"><div class="wish-scene-rings"></div><div class="wish-scene-crystal">✦</div><div class="wish-scene-horizon"></div></div><p>Watching the wish descend toward '+worldName+'</p></div><div class="wish-reveal-controls"><span class="wish-countdown">TRACKING INCOMING STAR</span></div></section>';
     document.body.append(overlay);
     playSound('launch');
     const host = overlay.querySelector('.wish-three-scene');
     const reduceMotion = Boolean(getSettings()?.reducedMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-    if (!reduceMotion) void mountThreeScene(host, Math.max(...results.map(entry => entry.character.rarity || 3)));
-    const revealDelay = reduceMotion ? 100 : 4650;
+    if (!reduceMotion) void mountThreeScene(host, Math.max(...results.map(entry => entry.character.rarity || 3)), worldId);
+    const revealDelay = reduceMotion ? 100 : 5000;
     fallbackTimer = window.setTimeout(() => {
       if (!activeReveal || activeReveal.summaryShown || !overlay.isConnected) return;
       overlay.classList.add('sky-complete');

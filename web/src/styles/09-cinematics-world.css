@@ -89,3 +89,16 @@
 .sound-test-value{display:grid;place-items:center;min-width:0;height:42px;border:1px solid rgba(116,216,198,.35);border-radius:10px;background:#0c1217;color:var(--mint);font:700 18px 'JetBrains Mono',monospace;letter-spacing:2px;font-variant-numeric:tabular-nums}
 .sound-test-play{background:var(--mint);border-color:var(--mint);color:#10201d;font-size:15px}
 .sound-test-step:active,.sound-test-play:active{transform:scale(.97)}
+
+/* World-specific wish arrival and collectible character emblems. */
+.character-avatar-svg{display:block;width:54px;height:54px;flex:none;filter:drop-shadow(0 5px 12px #0006)}
+.character-portrait{display:grid;place-items:center;width:58px;height:58px;flex:none}
+.wish-result .character-avatar-svg{width:46px;height:46px}
+.wish-reveal-portrait .character-avatar-svg{width:clamp(100px,26vw,142px);height:clamp(100px,26vw,142px);margin:0 auto;filter:drop-shadow(0 12px 25px #0009)}
+.wish-summary-portrait .character-avatar-svg{width:48px;height:48px;margin:0 auto}
+.wish-three-scene{background:radial-gradient(ellipse at 50% 65%,#27476b 0%,#111b35 42%,#02040d 100%)}
+.wish-world-candy .wish-three-scene{background:radial-gradient(ellipse at 50% 65%,#82456f 0%,#291b39 43%,#08040f 100%)}
+.wish-world-cosmic .wish-three-scene{background:radial-gradient(ellipse at 50% 65%,#473d89 0%,#171a3e 43%,#03040f 100%)}
+.wish-cinematic .wish-reveal-stage{isolation:isolate}
+.wish-cinematic .wish-reveal-stage>p{z-index:2;align-self:center;text-align:center;padding:6px 12px;border:1px solid #ffffff20;border-radius:99px;background:#05081488;backdrop-filter:blur(8px);font-size:10px;letter-spacing:.06em}
+@media(prefers-reduced-motion:reduce){.wish-cinematic .wish-three-scene{background:#080d1c}}

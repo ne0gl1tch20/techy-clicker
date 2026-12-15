@@ -21,6 +21,13 @@ export const EMPTY_WORLD_ECONOMY = Object.freeze({
   upgradeCost: 10, upgradeLevel: 0, generatorCounts: [0, 0, 0, 0, 0, 0]
 });
 
+function cloneTeam(source = {}) {
+  const employees = Array.isArray(source.employees) ? [...new Set(source.employees.filter(id => typeof id === 'string'))].slice(0, 8) : [];
+  const resting = Array.isArray(source.resting) ? [...new Set(source.resting.filter(id => typeof id === 'string' && !employees.includes(id)))].slice(0, 8) : [];
+  const levels = Object.fromEntries(Object.entries(source.levels || {}).filter(([id, value]) => typeof id === 'string' && Number.isFinite(Number(value)) && Number(value) >= 0).slice(0, 64).map(([id, value]) => [id, Math.min(20, Math.floor(Number(value)))]));
+  return { slots: Math.max(2, Math.min(8, Math.max(Math.floor(Number(source.slots) || 2), employees.length))), employees, resting, levels };
+}
+
 function cloneEconomy(source = {}) {
   return {
     points: source.points ?? EMPTY_WORLD_ECONOMY.points,
@@ -60,7 +67,9 @@ export function normalizeWorldState(value = {}, legacyHomePrestige = 0) {
   const activeWorldId = unlocked.includes(source.activeWorldId) ? source.activeWorldId : 'home';
   const rawEconomies = source.economies && typeof source.economies === 'object' && !Array.isArray(source.economies) ? source.economies : {};
   const economies = Object.fromEntries(WORLDS.map(world => [world.id, cloneEconomy(rawEconomies[world.id])]));
-  return { unlocked, activeWorldId, prestigeCounts, economies };
+  const rawTeams = source.teams && typeof source.teams === 'object' && !Array.isArray(source.teams) ? source.teams : {};
+  const teams = Object.fromEntries(WORLDS.map(world => [world.id, cloneTeam(rawTeams[world.id])]));
+  return { unlocked, activeWorldId, prestigeCounts, economies, teams };
 }
 
 export function setActiveWorld(state, worldId) {
@@ -70,12 +79,15 @@ export function setActiveWorld(state, worldId) {
 
   const currentId = worldState.activeWorldId;
   worldState.economies[currentId] = cloneEconomy(state);
+  worldState.teams[currentId] = cloneTeam(state.team);
   const destination = cloneEconomy(worldState.economies[worldId]);
   for (const key of WORLD_ECONOMY_KEYS) {
     state[key] = key === 'generatorCounts' ? [...destination[key]] : destination[key];
   }
   worldState.economies[worldId] = destination;
+  state.team = cloneTeam(worldState.teams[worldId]);
   worldState.activeWorldId = worldId;
   state.worldState = worldState;
+  if (state.collection) state.collection.activeCharacterId = state.collection.activeCharacterIds?.[worldId] || null;
   return { ok: true, world: WORLDS.find(world => world.id === worldId), changed: true };
 }

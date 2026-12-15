@@ -134,3 +134,21 @@ test('prestige retains the selected world and applies its multiplier to producti
   assert.equal(state.prestigeMultiplier, 1.5);
   assert.equal(recalculateRate(state), 3.3075);
 });
+
+
+test('world teams survive migration and switching independently', () => {
+ const legacy=structuredClone(DEFAULT_SAVE);
+ delete legacy.worldState.teams;
+ legacy.team={slots:3,employees:['alex'],resting:[],levels:{alex:4}};
+ const state=normalizeSaveData(legacy);
+ state.worldState.unlocked=['home','candy'];
+ assert.deepEqual(state.team.employees,['alex']);
+ assert.equal(setActiveWorld(state,'candy').ok,true);
+ assert.deepEqual(state.team.employees,[]);
+ state.team.employees=['mira'];
+ state.worldState.teams.candy=state.team;
+ assert.equal(setActiveWorld(state,'home').ok,true);
+ assert.deepEqual(state.team.employees,['alex']);
+ assert.equal(setActiveWorld(state,'candy').ok,true);
+ assert.deepEqual(state.team.employees,['mira']);
+});

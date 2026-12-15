@@ -195,6 +195,7 @@ function renderNotificationCenter() { return notificationRenderer.renderNotifica
 function renderAchievements() { return pageRenderers.renderAchievements(); }
 const wishCinematic = createWishCinematic({
   document, window, getSettings: () => settings, translate: t,
+  getWorldId: () => state?.worldState?.activeWorldId || 'home',
   playSound: (...args) => playWishSound(...args)
 });
 const closeWishReveal = () => wishCinematic.closeWishReveal();

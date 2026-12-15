@@ -1,4 +1,6 @@
-export const CHARACTER_DATABASE = Object.freeze([
+import { WORLD_CHARACTER_DATABASE } from './world-characters.js';
+
+const CORE_CHARACTER_DATABASE = [
 { id:'bitling', name:'Bitling', rarity:3, role:'Tap', description:'A compact companion that boosts manual tapping.', perk:'tap', bonus:0.03, portrait:'◈' },
   { id:'pixel', name:'Pixel', rarity:3, role:'Production', description:'A tiny helper that improves passive production.', perk:'income', bonus:0.03, portrait:'▦' },
   { id:'nova', name:'Nova', rarity:4, role:'Tap', description:'A focused signal that strengthens every tap.', perk:'tap', bonus:0.08, portrait:'✦' },
@@ -100,4 +102,9 @@ export const CHARACTER_DATABASE = Object.freeze([
   { id:'tempora', name:'Tempora', rarity:5, role:'Efficiency', description:'A precise orbit that reduces generator costs.', perk:'discount', bonus:0.105, portrait:'⌛' },
   { id:'polaris', name:'Polaris', rarity:5, role:'Automation', description:'A stellar engine that adds automatic tapping.', perk:'auto', bonus:0.16, portrait:'✦' },
   { id:'everest', name:'Everest', rarity:5, role:'Production', description:'A radiant core that greatly improves passive production.', perk:'income', bonus:0.16, portrait:'♜' }
+];
+
+export const CHARACTER_DATABASE = Object.freeze([
+  ...CORE_CHARACTER_DATABASE.map(item => ({ ...item, world: 'home' })),
+  ...WORLD_CHARACTER_DATABASE
 ]);

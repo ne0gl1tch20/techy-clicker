@@ -13,31 +13,40 @@ function asTeamCharacter(item) {
  const cost=item.rarity===5?30000:item.rarity===4?12000:5000, amount=Math.round(item.bonus*100);
  return {id:item.id,name:item.name,role:item.role,specialty:item.role,portrait:item.portrait,color:'violet',cost,essential:false,isCharacter:true,rarity:item.rarity,description:item.description,perk:item.perk==='tap'?'Tap power +'+amount+'%':item.perk==='income'?'Passive production +'+amount+'%':item.perk==='discount'?'Generator costs -'+amount+'%':'Automatic tapping +'+amount+'%',tap:item.perk==='tap'?item.bonus:0,income:item.perk==='income'?item.bonus:0,discount:item.perk==='discount'?item.bonus:0,auto:item.perk==='auto'?item.bonus:0};
 }
-function resolveMember(id) { const employee=EMPLOYEES.find(item=>item.id===id); if(employee)return employee; const character=CHARACTERS.find(item=>item.id===id); return character?asTeamCharacter(character):null; }
-export function getTeamRoster(state) { return normalizeTeamState(state).employees.map(resolveMember).filter(Boolean); }
+function activeWorldId(state) { return state?.worldState?.activeWorldId || 'home'; }
+function resolveMember(id, worldId = 'home') {
+ const employee=EMPLOYEES.find(item=>item.id===id); if(employee)return employee;
+ const character=CHARACTERS.find(item=>item.id===id && item.world===worldId);
+ return character?asTeamCharacter(character):null;
+}
+export function getTeamRoster(state) { const worldId=activeWorldId(state); return normalizeTeamState(state).employees.map(id=>resolveMember(id,worldId)).filter(Boolean); }
 export function getTeamCandidates(state) {
  const team=normalizeTeamState(state), owned=normalizeCollection(state.collection).characters;
- return [...EMPLOYEES.filter(item=>!team.employees.includes(item.id)&&!team.resting.includes(item.id)),...CHARACTERS.filter(item=>owned[item.id]&&!team.employees.includes(item.id)&&!team.resting.includes(item.id)).map(asTeamCharacter)];
+ return [...EMPLOYEES.filter(item=>!team.employees.includes(item.id)&&!team.resting.includes(item.id)),...CHARACTERS.filter(item=>item.world===activeWorldId(state)&&owned[item.id]&&!team.employees.includes(item.id)&&!team.resting.includes(item.id)).map(asTeamCharacter)];
 }
-export function getTeamChillRoster(state) { return normalizeTeamState(state).resting.map(resolveMember).filter(Boolean); }
+export function getTeamChillRoster(state) { const worldId=activeWorldId(state); return normalizeTeamState(state).resting.map(id=>resolveMember(id,worldId)).filter(Boolean); }
 export function restEmployee(state,id) {
- const team=normalizeTeamState(state),member=resolveMember(id);
+ const team=normalizeTeamState(state),member=resolveMember(id,activeWorldId(state));
  if(!member||!team.employees.includes(id))return{ok:false,message:'This person is not currently working.'};
  team.employees=team.employees.filter(employeeId=>employeeId!==id);
  if(!team.resting.includes(id))team.resting.push(id);
  return{ok:true,message:member.name+' moved to the Chill slots. Their level and perks are saved.'};
 }
 export function normalizeTeamState(state) {
- const team=state.team&&typeof state.team==='object'?state.team:{};
+ const worldId=activeWorldId(state);
+ const worldTeams=state.worldState?.teams;
+ const team=state.team&&typeof state.team==='object'?state.team:(worldTeams?.[worldId]&&typeof worldTeams[worldId]==='object'?worldTeams[worldId]:{});
  const owned=normalizeCollection(state.collection).characters;
- const valid=id=>EMPLOYEES.some(item=>item.id===id)||(CHARACTERS.some(item=>item.id===id)&&Boolean(owned[id]));
+ const valid=id=>EMPLOYEES.some(item=>item.id===id)||(CHARACTERS.some(item=>item.id===id&&item.world===worldId)&&Boolean(owned[id]));
  const employees=Array.isArray(team.employees)?[...new Set(team.employees.filter(valid))]:[];
  const resting=Array.isArray(team.resting)?[...new Set(team.resting.filter(id=>valid(id)&&!employees.includes(id)))]:[];
  const levels={}; for(const id of [...employees,...resting])levels[id]=Math.max(0,Math.min(20,Math.floor(Number(team.levels?.[id])||0)));
- state.team={slots:Math.max(2,Math.min(MAX_TEAM_SLOTS,Math.max(Math.floor(Number(team.slots)||2),employees.length))),employees,resting,levels}; return state.team;
+ state.team={slots:Math.max(2,Math.min(MAX_TEAM_SLOTS,Math.max(Math.floor(Number(team.slots)||2),employees.length))),employees,resting,levels};
+ if(state.worldState){state.worldState.teams ||= {};state.worldState.teams[worldId]=state.team;}
+ return state.team;
 }
 export function getTeamBonuses(state) {
- const team=normalizeTeamState(state),hired=team.employees.map(resolveMember).filter(Boolean);
+ const worldId=activeWorldId(state),team=normalizeTeamState(state),hired=team.employees.map(id=>resolveMember(id,worldId)).filter(Boolean);
  const aura=team.employees.includes('daniel')?0.10*(1+(team.levels.daniel||0)*0.05):0;
  let tap=0,income=0,discount=0,auto=0;
  for(const member of hired){const scale=1+(team.levels[member.id]||0)*0.08;tap+=(member.tap||0)*scale;income+=(member.income||0)*scale;discount+=(member.discount||0)*scale;auto+=(member.auto||0)*scale;}
@@ -51,7 +60,7 @@ export function getTeamBonuses(state) {
  * returning an existing teammate from the Chill slots is always free.
  */
 export function hireEmployee(state,id) {
- const member=resolveMember(id),team=normalizeTeamState(state);
+ const member=resolveMember(id,activeWorldId(state)),team=normalizeTeamState(state);
  if(!member)return{ok:false,message:'Team member not found.'};
  if(team.employees.includes(id))return{ok:false,message:'This team member is already hired.'};
  if(member.isCharacter&&!normalizeCollection(state.collection).characters[id])return{ok:false,message:'Wish for this character before hiring them.'};
@@ -70,7 +79,7 @@ export function expandTeam(state) {
  state.points=subtractCurrencyValue(state.points,cost);team.slots+=1;return{ok:true,cost,message:'A new hiring slot is ready.'};
 }
 export function upgradeEmployee(state,id) {
- const team=normalizeTeamState(state),member=resolveMember(id);
+ const team=normalizeTeamState(state),member=resolveMember(id,activeWorldId(state));
  if(!team.employees.includes(id)||!member)return{ok:false,message:'Hire this team member first.'};
  const level=team.levels[id]||0;if(level>=20)return{ok:false,message:'This team member has reached the maximum level.'};
  const cost=Math.floor(500*Math.pow(level+1,2)*(1+member.cost/12000));if(compareCurrency(state.points,cost)<0)return{ok:false,message:'Not enough Tech Points.'};

@@ -867,5 +867,19 @@
   "Constellation Search": "Constellation Search",
   "Make 10 Wishes.": "Make 10 Wishes.",
   "Brightest Signal": "Brightest Signal",
-  "Collect a 5-star character.": "Collect a 5-star character."
+  "Collect a 5-star character.": "Collect a 5-star character.",
+  "Achievement milestone {target}": "Milestone {target}",
+  "Reach {target} {metric}.": "Reach {target} {metric}.",
+  "Achievement metric: total taps": "total taps",
+  "Achievement metric: lifetime Tech Points": "lifetime Tech Points",
+  "Achievement metric: TP per second": "TP per second",
+  "Achievement metric: generators": "generators",
+  "Achievement metric: tap upgrades": "tap upgrades",
+  "Achievement metric: active teammates": "active teammates",
+  "Achievement metric: combined team levels": "combined team levels",
+  "Achievement metric: Wishes": "Wishes",
+  "Achievement metric: unique characters": "unique characters",
+  "Achievement metric: 4-star characters": "4-star characters",
+  "Achievement metric: 5-star characters": "5-star characters",
+  "Achievement metric: arcade stages": "arcade stages"
 }

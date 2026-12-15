@@ -1,5 +1,10 @@
 # Techy Clicker changelog
 
+## Achievement expansion
+- Added 32 long-term milestones across Clicking, Earnings, Production, Upgrades, Team, Wishes, Collection and Challenges, bringing the achievement catalog to 42.
+- Milestones read existing saved counters and arcade completion records; no new save fields or migrations are required. Every reward remains an explicit, one-time Gems + Save Rank EXP claim.
+- Expanded five-star collection tracking to the full character database and added regression coverage for milestone progress, stable IDs and atomic claims.
+
 ## Achievement localization
 - Localized Wish-related achievement titles and descriptions across all 23 language dictionaries, and routed all achievement names and descriptions through the translation runtime.
 - Added regression coverage to ensure every shipped locale has real translations for all Wish achievement copy.

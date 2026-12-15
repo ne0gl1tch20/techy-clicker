@@ -1,3 +1,9 @@
+## World-specific Prestige progression
+- Candy World unlocks at 10 Prestige earned in Techy World; Cosmic World unlocks at 25 Prestige earned in Candy World.
+- Prestige earned in one world never advances another world's unlock requirement. Save Rank no longer unlocks worlds.
+- Added the `unlockworld <home|candy|cosmic>` developer command for isolated world-access testing without granting Prestige.
+- Removed command typeahead suggestions so the command field stays clear while the mobile keyboard is open.
+
 ## Handcrafted Save Rank world environments\n- Replaced the shared centered Save Rank stage with three separately composed Three.js environments: a detailed Techy research lab, an outdoor Candy valley and a Cosmic observatory.\n- Added deliberately offset foreground, middle-ground and distant landmarks, room architecture, windows, furniture, landscape elements and world-specific sky palettes.\n- Kept the center visually breathable for the Save Rank interface and preserved the existing low-power renderer, reduced-motion behavior and 2D overlay.\n\n## Independent world economies
 - Techy World, Candy World and Cosmic World now have separate balances: Tech Points, Candy Points and Cosmic Points.
 - Each world keeps its own generator counts, tap strength and tap-upgrade progression. First-time visits to Candy and Cosmic start at zero; returning restores that world's saved economy.

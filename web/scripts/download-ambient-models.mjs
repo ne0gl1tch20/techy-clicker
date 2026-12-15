@@ -4,13 +4,12 @@ import path from 'node:path';
 const API='https://api.polyhaven.com';
 const OUT=path.resolve('public/assets/ambient');
 const ASSETS=[
-  {name:'Potted Plant 01',page:'sky',position:[-4.1,-2.45,-11],size:2.25,motion:'float'},
-  {name:'Wooden Display Shelves 01',page:'shop',position:[0,-2.65,-12.4],size:4.1,motion:''},
-  {name:'Gamepad',page:'arcade',position:[0,-1.55,-9.2],size:1.55,motion:'float'},
-  {name:'Classic Laptop',page:'developer',position:[0,-1.45,-9.25],size:2.15,motion:''},
-  {name:'Book Encyclopedia Set 01',page:'changelog',position:[0,-1.55,-9.6],size:2.5,motion:'float'},
-  {name:'Lantern 01',page:'events',position:[0,.15,-10.2],size:1.8,motion:'float'},
-  {name:'Metal Office Desk',page:'settings',position:[0,-2.25,-12.1],size:4.2,motion:''}
+  {id:'potted_plant_01',page:'sky',position:[-4.1,-2.45,-11],size:2.25,motion:'float'},
+  {id:'wooden_display_shelves_01',page:'shop',position:[0,-2.65,-12.4],size:4.1,motion:''},
+  {id:'portable_cassette_player',page:'music',position:[0,-1.25,-9.4],size:2.2,motion:'float'},
+  {id:'pocket_watch',page:'stats',position:[2.2,-.65,-9.7],size:1.15,motion:'rotate'},
+  {id:'postcard_set_01',page:'mailbox',position:[1.6,-.75,-9.4],size:1.65,motion:'float'},
+  {id:'wooden_lantern_01',page:'events',position:[0,.1,-10.2],size:1.8,motion:'float'}
 ];
 const slug=value=>String(value).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
 const safePath=(root,relative)=>{
@@ -40,9 +39,8 @@ const entries=Object.entries(catalogue);
 const manifest={version:1,source:'Poly Haven',license:'CC0 1.0',models:[]};
 let totalBytes=0;
 for(const asset of ASSETS){
-  const wanted=slug(asset.name);
-  const match=entries.find(([id,info])=>slug(info?.name||id)===wanted)||entries.find(([id])=>slug(id)===wanted);
-  if(!match)throw new Error('Could not find Poly Haven model: '+asset.name);
+  const match=entries.find(([id])=>id===asset.id);
+  if(!match)throw new Error('Could not find Poly Haven model id: '+asset.id);
   const [id,info]=match;
   const files=await getJson(API+'/files/'+encodeURIComponent(id));
   const model=files?.gltf?.['1k']?.gltf;
@@ -62,7 +60,7 @@ for(const asset of ASSETS){
     entry:path.posix.join('models',id,mainName),page:asset.page,
     position:asset.position,size:asset.size,motion:asset.motion||''
   });
-  console.log('Downloaded '+(info?.name||asset.name)+' ('+downloads.length+' files)');
+  console.log('Downloaded '+(info?.name||id)+' ('+downloads.length+' files)');
 }
 await writeFile(path.join(OUT,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
 const credits=[

@@ -891,5 +891,5 @@
   "AUDIO": "AUDIO",
   "DEVELOPER": "SVILUPPATORE",
   "Disable 3D backgrounds outside Wishes": "Disattiva gli sfondi 3D fuori da Wishes",
-  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Disattiva le scene Three.js nelle altre schermate. L'ambiente di rivelazione di Wishes resterà attivo."
+  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Disattiva le scene Three.js nelle altre schermate per ridurre l’uso delle risorse e aiutare a prevenire il surriscaldamento. L’ambiente di rivelazione di Wishes resta attivo."
 }

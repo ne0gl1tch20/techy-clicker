@@ -189,7 +189,9 @@ async function applySaveEditor() {
     if(parsed.generatorCounts!==undefined&&(!Array.isArray(parsed.generatorCounts)||parsed.generatorCounts.length>GENERATORS.length||parsed.generatorCounts.some(v=>!Number.isFinite(Number(v))||Number(v)<0)))throw new Error('Invalid generatorCounts array.');
     if(parsed.achievements!==undefined&&(!Array.isArray(parsed.achievements)||parsed.achievements.some(v=>typeof v!=='string')))throw new Error('Invalid achievements array.');
     if(parsed.gemUpgrades!==undefined&&(!parsed.gemUpgrades||typeof parsed.gemUpgrades!=='object'||Array.isArray(parsed.gemUpgrades)||Object.entries(parsed.gemUpgrades).some(([k,v])=>!['tap','income','discount'].includes(k)||!Number.isInteger(Number(v))||Number(v)<0||Number(v)>5)))throw new Error('gemUpgrades must contain valid tap, income and discount levels from 0 to 5.');
-    const next={...state,...parsed,version:4};
+    // The editor JSON is a gameplay-data payload, not an authority for the storage revision.
+    // Keep the live revision so applying an older editor snapshot cannot impersonate an external write.
+    const next={...state,...parsed,version:4,saveRevision:state.saveRevision};
     next.generatorCounts=Array.from({length:GENERATORS.length},(_,i)=>Math.floor(Number(next.generatorCounts?.[i])||0));
     for(const key of numeric)next[key]=Math.max(0,Number(next[key])||0);
     for(const key of currencyKeys)if(next[key]!==undefined)next[key]=currencyStateValue(toCurrencyBigInt(next[key]));

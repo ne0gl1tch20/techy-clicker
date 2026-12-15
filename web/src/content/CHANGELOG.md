@@ -1,5 +1,11 @@
 # Techy Clicker changelog
 
+## Wish collection expansion
+- Expanded the character database from 63 to 100 unique characters across 3★, 4★ and 5★ rarities.
+- Added regression coverage for character ID uniqueness, valid rarity/perk types, starter selection membership and the starter pack's one-time claim behavior.
+- Corrected the Wish Shop's displayed rarity odds to match the wish engine: 3★ 90%, 4★ 9%, 5★ 1%.
+- Added economy and pity regression checks for Wish ×1 / ×10 costs, the ten-pull 4★ guarantee, pity limits and insufficient-Gem handling.
+
 ## Interface localization coverage
 - Expanded the English source dictionary with additional static interface labels, accessibility text, game data, minigame descriptions, team roles, seasonal event copy, dynamic dialogs and update-status messages.
 - Added every English dictionary key to all 23 locale packs so interface lookup has consistent key coverage and can no longer silently omit entries.

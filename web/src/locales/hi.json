@@ -384,7 +384,6 @@
   "PixiJS + Capacitor hybrid": "PixiJS + Capacitor हाइब्रिड ऐप",
   "Play": "खेलें",
   "PLAY / PAUSE": "चलाएँ / रोकें",
-  "Play five arcade challenges and earn Gems": "पाँच आर्केड चुनौतियाँ खेलें और रत्न कमाएँ",
   "Play for 5 minutes while the game is open.": "गेम खुला रखकर 5 मिनट खेलें।",
   "Player": "खिलाड़ी",
   "PLAYER IDENTITY": "खिलाड़ी की पहचान",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "कुल अर्जित Gems",
   "Achievement metric: lifetime Gems earned": "कुल अर्जित Gems",
   "CLAIM ALL": "सभी प्राप्त करें",
-  "CHECK RESOURCE UPDATES": "संसाधन अपडेट जांचें"
+  "CHECK RESOURCE UPDATES": "संसाधन अपडेट जांचें",
+  "Play arcade challenges and earn Gems": "आर्केड चुनौतियाँ खेलें और रत्न कमाएँ"
 }

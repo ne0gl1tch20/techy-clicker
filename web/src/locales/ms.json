@@ -384,7 +384,6 @@
   "PixiJS + Capacitor hybrid": "Aplikasi hibrid PixiJS + Capacitor",
   "Play": "Main",
   "PLAY / PAUSE": "MAIN / JEDA",
-  "Play five arcade challenges and earn Gems": "Mainkan lima cabaran arked dan dapatkan Permata",
   "Play for 5 minutes while the game is open.": "Main selama 5 minit ketika permainan dibuka.",
   "Player": "Pemain",
   "PLAYER IDENTITY": "IDENTITI PEMAIN",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "Jumlah Gems diperoleh",
   "Achievement metric: lifetime Gems earned": "jumlah Gems yang diperoleh",
   "CLAIM ALL": "TUNTUT SEMUA",
-  "CHECK RESOURCE UPDATES": "Semak kemas kini sumber"
+  "CHECK RESOURCE UPDATES": "Semak kemas kini sumber",
+  "Play arcade challenges and earn Gems": "Mainkan cabaran arked dan dapatkan Permata"
 }

@@ -871,7 +871,7 @@ test('normalizing an existing outdated slot advances its revision', async () => 
   await database.put('slots', { ...baseSave({ points: 77, saveRevision: 5 }), version: 8 }, 'slot-1');
   await saveState.loadSave();
   const migrated = await getSlot();
-  assert.equal(migrated.version, 11);
+  assert.equal(migrated.version, 12);
   assert.equal(migrated.saveRevision, 6);
 });
 

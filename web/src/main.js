@@ -248,7 +248,8 @@ async function claimDailyReward() {
   const reward=dailyGemReward(nextStreak);
   // Daily Gems are granted directly. The mailbox is reserved for separate
   // letters and milestone rewards, so claiming this never creates duplicate mail.
-  grantGems(state, reward);
+  const gemGrant = grantGems(state, reward);
+  if (!gemGrant.ok || gemGrant.amount !== reward) { toast('Gem wallet is full. Spend some Gems before claiming the daily reward.'); return; }
   state.dailyStreak=nextStreak;
   state.lastDailyClaim=Date.now(); state.lastDailyDay=info.today;
   render(); renderDailyPopup();

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { DEFAULT_SAVE, CORE_UPGRADES, ACHIEVEMENTS, CHARACTER_DATABASE } from '../src/data/game-data.js';
 import { buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, click, generatorCost, prestige, recalculateRate, getProductionBreakdown, tick, applyOfflineProgress, evaluateAchievements, claimAchievementReward, getAchievementProgress } from '../src/core/economy.js';
 import { GEM_SHOP_ITEMS } from '../src/data/game-data.js';
+import { grantGems, MAX_GEM_BALANCE } from '../src/core/currency.js';
+import { normalizeSaveData, CURRENT_SAVE_VERSION } from '../src/database/save-normalization.js';
 import { CHARACTERS, performWishes, claimStarterCharacter, upgradeCharacter, normalizeCollection, WISH_COST, WISH_TEN_COST, WISH_RATES } from '../src/core/wishes.js';
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp, normalizeSaveRank, saveSlotLevelThreshold, normalizeSaveSlotProgression, getSaveSlotProgressionBonuses } from '../src/core/progression.js';
 const fresh = () => structuredClone(DEFAULT_SAVE);
@@ -419,4 +421,53 @@ test('new achievements become claimable once and preserve the existing atomic re
   assert.equal(state.gems, before + claim.rewards.gems);
   assert.equal(state.achievementStates['tap-milestone-1000'].status, 'claimed');
   assert.equal(claimAchievementReward(state, 'tap-milestone-1000').reason, 'not-claimable');
+});
+
+
+test('central Gem grants update wallet and lifetime earnings exactly once with safe limits', () => {
+  const state = fresh();
+  assert.deepEqual(grantGems(state, 12.9), { ok: true, amount: 12, balance: 12, lifetimeGemsEarned: 12 });
+  assert.equal(grantGems(state, 0).ok, false);
+  assert.equal(grantGems(state, -5).ok, false);
+  assert.equal(grantGems(state, Infinity).ok, false);
+  assert.equal(state.gems, 12);
+  assert.equal(state.lifetimeGemsEarned, 12);
+
+  state.gems = MAX_GEM_BALANCE - 2;
+  const capped = grantGems(state, 10);
+  assert.equal(capped.ok, true);
+  assert.equal(capped.amount, 2);
+  assert.equal(state.gems, MAX_GEM_BALANCE);
+  assert.equal(state.lifetimeGemsEarned, 14);
+  assert.equal(grantGems(state, 1).reason, 'balance-limit');
+});
+
+test('legacy save migration preserves wallet balance without inventing lifetime Gem history', () => {
+  const legacy = fresh();
+  legacy.version = 9;
+  legacy.gems = 275;
+  delete legacy.lifetimeGemsEarned;
+  const migrated = normalizeSaveData(legacy);
+  assert.equal(CURRENT_SAVE_VERSION, 10);
+  assert.equal(migrated.version, 10);
+  assert.equal(migrated.gems, 275);
+  assert.equal(migrated.lifetimeGemsEarned, 0);
+
+  const tracked = normalizeSaveData({ ...legacy, lifetimeGemsEarned: 430 });
+  assert.equal(tracked.lifetimeGemsEarned, 430);
+  assert.equal(normalizeSaveData({ ...legacy, lifetimeGemsEarned: -1 }).lifetimeGemsEarned, 0);
+});
+
+test('lifetime Gem milestones progress from recorded earnings and claims add their own reward', () => {
+  const state = fresh();
+  state.lifetimeGemsEarned = 500;
+  const achievement = ACHIEVEMENTS.find(item => item.id === 'gem-earnings-500');
+  assert.ok(achievement);
+  assert.equal(getAchievementProgress(achievement, state).current, 500);
+  evaluateAchievements(state, 3000);
+  const balanceBefore = state.gems;
+  const result = claimAchievementReward(state, achievement.id, 4000);
+  assert.equal(result.ok, true);
+  assert.equal(state.gems, balanceBefore + result.rewards.gems);
+  assert.equal(state.lifetimeGemsEarned, 500 + result.rewards.gems);
 });

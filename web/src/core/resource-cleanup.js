@@ -1,46 +1,10 @@
 // Manages downloaded OTA bundle storage without touching saves or essential resources.
 export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toast }) {
   const STORAGE_TIMEOUT_MS = 8000;
-  function confirmInApp(message, title, actionLabel = 'DELETE') {
-    const document = window.document;
-    return new Promise(resolve => {
-      const dialog = document.createElement('dialog');
-      dialog.className = 'resource-confirm-dialog';
-      const heading = document.createElement('h2'); heading.textContent = title;
-      const body = document.createElement('p'); body.textContent = message;
-      const actions = document.createElement('div'); actions.className = 'resource-confirm-actions';
-      const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'text-button'; cancel.textContent = 'CANCEL';
-      const confirm = document.createElement('button'); confirm.type = 'button'; confirm.className = 'danger-button'; confirm.textContent = actionLabel;
-      actions.append(cancel, confirm); dialog.append(heading, body, actions);
-      let settled = false;
-      const finish = value => { if (settled) return; settled = true; try { dialog.close(); } catch {} dialog.remove(); resolve(value); };
-      cancel.addEventListener('click', () => finish(false));
-      confirm.addEventListener('click', () => finish(true));
-      dialog.addEventListener('cancel', event => { event.preventDefault(); finish(false); });
-      dialog.addEventListener('click', event => { if (event.target === dialog) finish(false); });
-      document.body.append(dialog);
-      if (typeof dialog.showModal === 'function') dialog.showModal();
-      else { dialog.setAttribute('open', ''); dialog.classList.add('resource-confirm-fallback-open'); }
-      cancel.focus();
-    });
-  }
-
-  async function confirmResourceAction(message, title, actionLabel) {
-    if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')
-      && typeof BundleUpdater.confirmResourceDeletion === 'function') {
-      try {
-        const result = await BundleUpdater.confirmResourceDeletion({
-          title, message, confirmText: actionLabel, cancelText: 'CANCEL'
-        });
-        return result?.confirmed === true;
-      } catch (error) {
-        // Older installed APKs expose BundleUpdater but do not yet contain
-        // confirmResourceDeletion in their native plugin. Fall through to
-        // the WebView dialog instead of silently aborting the delete action.
-        console.warn('Native resource confirmation unavailable; using in-app dialog.', error);
-      }
-    }
-    return confirmInApp(message, title, actionLabel);
+  function confirmResourceAction(message, title) {
+    // Match RESET LOCAL SAVE and RESET EVERYTHING: use the browser's native
+    // JavaScript confirmation so Android WebView shows the website-address dialog.
+    return window.confirm(title + '\n\n' + message);
   }
 
   async function withTimeout(promise) {

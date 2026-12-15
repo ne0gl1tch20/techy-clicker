@@ -5,7 +5,10 @@ export const CURRENCY_SCALE = 1_000_000n;
 export function toCurrencyBigInt(value, fallback = 0n) {
   if (typeof value === 'bigint') return value >= 0n ? value : fallback;
   if (typeof value === 'number') {
-    return Number.isSafeInteger(value) && value >= 0 ? BigInt(value) : fallback;
+    // Preserve the integer value JavaScript currently holds, even if legacy arithmetic
+    // already lost precision above MAX_SAFE_INTEGER. The original exact value cannot
+    // be reconstructed, but converting it must never silently reset the balance.
+    return Number.isFinite(value) && Number.isInteger(value) && value >= 0 ? BigInt(value) : fallback;
   }
   if (typeof value === 'string' && /^\d+$/.test(value)) {
     try { return BigInt(value); } catch { return fallback; }

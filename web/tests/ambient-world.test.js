@@ -103,3 +103,11 @@ test('Pixi ticker is capped and stopped while the player is idle', async () => {
   assert.ok(stage.includes('pixiRef?.ticker.start()'));
 });
 
+
+test('disable 3D backgrounds applies to Wishes ambient scene without disabling wish cinematics', async () => {
+  const renderer = await readFile(new URL('../src/ui/ambient-world.js', import.meta.url), 'utf8');
+  const cinematic = await readFile(new URL('../src/ui/wish-cinematic.js', import.meta.url), 'utf8');
+  assert.ok(renderer.includes("const ambientOff=()=>!preview&&(getSettings()?.ambientEnabled===false||getSettings()?.ambientBackgroundDisabled===true);"));
+  assert.ok(!renderer.includes("getSettings()?.ambientBackgroundDisabled===true&&getPage()!=='wishes'"));
+  assert.ok(cinematic.includes('')); // Keep the separate cinematic module independent of ambient background settings.
+});

@@ -193,6 +193,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Check out repository for GitHub CLI release context
+        uses: actions/checkout@v4
+
       - name: Download checked Web Play build
         uses: actions/download-artifact@v4
         with:

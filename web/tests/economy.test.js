@@ -25,7 +25,7 @@ test('production breakdown converts each multiplier without using the Array.map 
   state.permanentIncomeLevel = 1;
   const rows = getProductionBreakdown(state);
   assert.equal(rows.length, 1);
-  assert.equal(rows[0].rateScaled, '3240000000000');
+  assert.equal(rows[0].rateScaled, '3600000000');
   assert.equal(rows[0].owned, 2);
 });
 

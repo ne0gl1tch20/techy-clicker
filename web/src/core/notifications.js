@@ -1,3 +1,4 @@
+import { currencyStateValue, toCurrencyBigInt } from './bigint-currency.js';
 const MAX_NOTIFICATIONS = 50;
 const MAX_HISTORY = 100;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -17,7 +18,7 @@ export function normalizeNotificationState(value) {
     .filter(item => item && typeof item === 'object' && !Array.isArray(item) && typeof item.id === 'string' && item.id.length > 0 && !item.id.split('').some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127))
     .map(item => {
       const safeTimestamp = value => value === null || value === undefined || value === '' ? null : Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
-      const safeReward = value => Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= Number.MAX_SAFE_INTEGER ? Math.floor(Number(value)) : 0;
+      const safeReward = value => currencyStateValue(toCurrencyBigInt(value));
       const actionPage = ['home', 'shop', 'team', 'more', 'events', 'minigames', 'achievements', 'wishes'].includes(item.action?.page)
         ? item.action.page : null;
       return {

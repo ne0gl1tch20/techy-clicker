@@ -514,7 +514,6 @@
   "Play": "تشغيل",
   "PLAY / PAUSE": "تشغيل / إيقاف مؤقت",
   "Play a little longer or score higher to earn Gems.": "العب مدة أطول أو حقق نتيجة أعلى لكسب الجواهر.",
-  "Play five arcade challenges and earn Gems": "العب خمسة تحديات أركيد واكسب الجواهر",
   "Play for 5 minutes while the game is open.": "العب لمدة 5 دقائق أثناء فتح اللعبة.",
   "Player": "اللاعب",
   "PLAYER IDENTITY": "هوية اللاعب",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "إجمالي الجواهر المكتسبة",
   "Achievement metric: lifetime Gems earned": "الجواهر المكتسبة طوال اللعب",
   "CLAIM ALL": "المطالبة بالكل",
-  "CHECK RESOURCE UPDATES": "تحقق من تحديثات الموارد"
+  "CHECK RESOURCE UPDATES": "تحقق من تحديثات الموارد",
+  "Play arcade challenges and earn Gems": "العب تحديات الأركيد واكسب الجواهر"
 }

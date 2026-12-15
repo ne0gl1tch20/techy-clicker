@@ -42,7 +42,7 @@ test('pity limits remain aligned with the Wish Shop guarantee copy', () => {
   assert.equal(FIVE_STAR_PITY, 50);
 });
 
-import { CHARACTERS, STARTER_CHARACTER_IDS } from '../src/core/wishes.js';
+import { CHARACTERS, STARTER_CHARACTER_IDS, claimStarterCharacter } from '../src/core/wishes.js';
 
 test('character collection contains 100 unique, valid entries and all starter choices', () => {
   assert.equal(CHARACTERS.length, 100);
@@ -51,4 +51,22 @@ test('character collection contains 100 unique, valid entries and all starter ch
   assert.ok(CHARACTERS.every(item => ['tap', 'income', 'discount', 'auto'].includes(item.perk)));
   assert.deepEqual(STARTER_CHARACTER_IDS, ['nova', 'echo', 'orbit']);
   assert.ok(STARTER_CHARACTER_IDS.every(id => CHARACTERS.some(item => item.id === id)));
+});
+
+test('starter pack grants the three starter characters once and activates the selected choice', () => {
+  const state = structuredClone(DEFAULT_SAVE);
+  const result = claimStarterCharacter(state, 'echo');
+  assert.equal(result.ok, true);
+  assert.equal(result.characters.length, 3);
+  assert.equal(state.collection.activeCharacterId, 'echo');
+  assert.deepEqual(Object.keys(state.collection.characters).sort(), ['echo', 'nova', 'orbit']);
+  assert.equal(claimStarterCharacter(state, 'nova').reason, 'already-claimed');
+  assert.equal(Object.keys(state.collection.characters).length, 3);
+});
+
+test('starter pack rejects invalid choices without consuming the one-time claim', () => {
+  const state = structuredClone(DEFAULT_SAVE);
+  assert.equal(claimStarterCharacter(state, 'unknown').reason, 'invalid-character');
+  assert.equal(state.collection?.starterPackClaimed, undefined);
+  assert.equal(claimStarterCharacter(state, 'nova').ok, true);
 });

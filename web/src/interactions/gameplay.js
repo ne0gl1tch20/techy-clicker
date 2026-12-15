@@ -1,3 +1,4 @@
+import { grantGems } from '../core/currency.js';
 // Delegated gameplay actions. State and game services are injected by the main controller.
 export function bindGameplayInteractions({
   document, window, $, getState, getMailFilter, setMailFilter, getActiveWishReveal,
@@ -25,7 +26,7 @@ export function bindGameplayInteractions({
     if (mailClaim) {
       const result = claimNotificationRewards(getState(), mailClaim.dataset.mailClaim);
       if (result.ok) {
-        if (result.rewards.gems) getState().gems = (Number(getState().gems) || 0) + result.rewards.gems;
+        if (result.rewards.gems) grantGems(getState(), result.rewards.gems);
         if (result.rewards.saveRankExp) awardSaveRankExp(getState(), 'mailReward', { amount: result.rewards.saveRankExp, bypassDailyCap: true });
         render(); renderNotificationCenter(); renderAttentionIndicators(); persist();
         if (result.rewards.gems) animateGemsToWallet(result.rewards.gems);

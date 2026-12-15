@@ -1,5 +1,5 @@
 // Centralized Gem grants. Spending Gems must never affect lifetime earnings.
-import { toCurrencyBigInt, currencyStateValue, addCurrency, canAffordCurrency } from './bigint-currency.js';
+import { toCurrencyBigInt, currencyStateValue, addCurrency } from './bigint-currency.js';
 
 // Retained as a compatibility export for older UI/tests. There is no longer a wallet cap.
 export const MAX_GEM_BALANCE = Number.MAX_SAFE_INTEGER; // Legacy reference only; no longer enforced.
@@ -13,12 +13,8 @@ export function canGrantGems(state, amount) {
   if (!state || typeof state !== 'object' || Array.isArray(state)) return false;
   const requested = toCurrencyBigInt(amount, -1n);
   if (requested <= 0n) return false;
-  return canAffordCurrency(
-    // BigInt comparison against the theoretical representable range is unnecessary:
-    // arbitrary precision has no application-defined wallet ceiling.
-    requested,
-    requested
-  );
+  // BigInt has no application-defined maximum balance.
+  return true;
 }
 
 export function grantGems(state, amount) {

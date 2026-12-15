@@ -1,6 +1,8 @@
 package com.ne0gl1tch.techyclicker;
 
 import android.content.Context;
+import android.app.AlertDialog;
+import android.app.Activity;
 import android.content.SharedPreferences;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -280,6 +282,45 @@ public class BundleUpdaterPlugin extends Plugin {
         result.put("serverPath", getBridge().getServerBasePath());
         result.put("rollbackAvailable", prefs.contains(PREVIOUS_PATH));
         call.resolve(result);
+    }
+
+    @PluginMethod
+    public void confirmResourceDeletion(PluginCall call) {
+        String title = call.getString("title", "Delete downloaded resources?");
+        String message = call.getString("message", "This action removes downloaded game resources.");
+        String confirmText = call.getString("confirmText", "DELETE");
+        String cancelText = call.getString("cancelText", "CANCEL");
+        Activity activity = getActivity();
+        if (activity == null || activity.isFinishing()) {
+            call.reject("Cannot show the native confirmation while the app is closing.");
+            return;
+        }
+        activity.runOnUiThread(() -> {
+            Activity current = getActivity();
+            if (current == null || current.isFinishing()) {
+                call.reject("Cannot show the native confirmation while the app is closing.");
+                return;
+            }
+            new AlertDialog.Builder(current)
+                .setTitle(title)
+                .setMessage(message)
+                .setNegativeButton(cancelText, (dialog, which) -> {
+                    JSObject result = new JSObject();
+                    result.put("confirmed", false);
+                    call.resolve(result);
+                })
+                .setPositiveButton(confirmText, (dialog, which) -> {
+                    JSObject result = new JSObject();
+                    result.put("confirmed", true);
+                    call.resolve(result);
+                })
+                .setOnCancelListener(dialog -> {
+                    JSObject result = new JSObject();
+                    result.put("confirmed", false);
+                    call.resolve(result);
+                })
+                .show();
+        });
     }
 
     @PluginMethod

@@ -6,7 +6,7 @@ import { GEM_SHOP_ITEMS } from '../src/data/game-data.js';
 import { canGrantGems, grantGems, MAX_GEM_BALANCE } from '../src/core/currency.js';
 import { normalizeSaveData, isValidSavePayload, CURRENT_SAVE_VERSION } from '../src/database/save-normalization.js';
 import { CHARACTERS, performWishes, claimStarterCharacter, upgradeCharacter, normalizeCollection, WISH_COST, WISH_TEN_COST, WISH_RATES } from '../src/core/wishes.js';
-import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp, normalizeSaveRank, saveSlotLevelThreshold, normalizeSaveSlotProgression, getSaveSlotProgressionBonuses } from '../src/core/progression.js';
+import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp, normalizeSaveRank, getSaveRankBonuses } from '../src/core/progression.js';
 const fresh = () => structuredClone(DEFAULT_SAVE);
 
 test('manual tap increments points, lifetime and tap count without auto-claiming achievements', () => {
@@ -336,36 +336,24 @@ test('legacy Team employees remain and owned Wish characters become hireable',()
 test('legacy Team saves preserve all six employee identities',()=>{const state=fresh();state.team={slots:6,employees:['alex','mira','daniel','zoe','leo','ivy'],levels:{alex:2}};assert.deepEqual(normalizeTeamState(state).employees,['alex','mira','daniel','zoe','leo','ivy']);});
 
 
-test('Save Slot progression mirrors eligible Save Rank actions with its own EXP and daily ledger', () => {
+test('Save Rank is the only progression EXP pool and enforces its daily cap once', () => {
   const state = fresh();
   const now = new Date(2026, 11, 14, 12).getTime();
   const first = awardSaveRankExp(state, 'generatorPurchase', { amount: 3, now });
-  assert.equal(first.slotAward.ok, true);
-  assert.equal(state.slotProgression.exp, 3);
+  assert.equal(first.ok, true);
+  assert.equal(first.awarded, 3);
   assert.equal(state.saveRank.exp, 3);
+  assert.equal('slotProgression' in state, false);
   for (let i = 0; i < 20; i++) awardSaveRankExp(state, 'generatorPurchase', { amount: 3, now });
-  assert.equal(state.slotProgression.dailyAwards.totals.generatorPurchase, 15);
   assert.equal(state.saveRank.dailyAwards.totals.generatorPurchase, 15);
-  assert.equal(state.slotProgression.exp, 15);
-  assert.equal(awardSaveRankExp(state, 'developer', { amount: 500, bypassDailyCap: true, now }).slotAward.reason, 'ineligible-action');
-  assert.equal(state.slotProgression.exp, 15);
+  assert.equal(state.saveRank.exp, 15);
+  assert.equal(awardSaveRankExp(state, 'developer', { amount: 500, bypassDailyCap: true, now }).reason, 'daily-cap');
 });
 
-test('Save Slot level-ups preserve overflow and queue every crossed level', () => {
+test('former Save Slot perks are now permanent Save Rank milestone bonuses', () => {
   const state = fresh();
-  state.slotProgression = { level: 1, exp: 99, lifetimeExp: 99 };
-  const result = awardSaveRankExp(state, 'generatorPurchase', { amount: 3, now: 1000 });
-  assert.deepEqual(result.slotAward.levelUps, [2]);
-  assert.equal(state.slotProgression.level, 2);
-  assert.equal(state.slotProgression.exp, 2);
-  assert.deepEqual(state.slotProgression.pendingReveals, [2]);
-  assert.equal(saveSlotLevelThreshold(2), 150);
-});
-
-test('Save Slot perks affect tap power, passive production and generator prices', () => {
-  const state = fresh();
-  state.slotProgression = { level: 10 };
-  assert.deepEqual(getSaveSlotProgressionBonuses(state), {
+  state.saveRank.rank = 10;
+  assert.deepEqual(getSaveRankBonuses(state), {
     tapMultiplier: 1.1025, incomeMultiplier: 1.1025, generatorCostMultiplier: 0.97
   });
   state.perClick = 20;
@@ -375,33 +363,6 @@ test('Save Slot perks affect tap power, passive production and generator prices'
   assert.ok(state.perSecond > 1);
   assert.ok(generatorCost(0, 0, state) < generatorCost(0, 0, fresh()));
 });
-
-test('Save Slot progression and perks survive Prestige', () => {
-  const state = fresh();
-  state.points = 1_000_000;
-  state.slotProgression = { level: 5, exp: 17, lifetimeExp: 617, pendingReveals: [5] };
-  assert.equal(prestige(state), true);
-  assert.equal(state.slotProgression.level, 5);
-  assert.equal(state.slotProgression.exp, 67);
-  assert.equal(state.slotProgression.lifetimeExp, 667);
-  assert.deepEqual(state.slotProgression.pendingReveals, [5]);
-});
-
-test('Save Slot progression normalization safely restores pending reveals and award history', () => {
-  const normalized = normalizeSaveSlotProgression({
-    level: 0, exp: -3, lifetimeExp: 40,
-    pendingReveals: [5, 4, 5, '6', 1, -1, 'bad'],
-    awardKeys: ['one', 'one', 4],
-    dailyAwards: { day: '2026-12-14', totals: { tap: 4, generatorPurchase: -2 } }
-  });
-  assert.equal(normalized.level, 1);
-  assert.equal(normalized.exp, 0);
-  assert.equal(normalized.lifetimeExp, 40);
-  assert.deepEqual(normalized.pendingReveals, [4, 5, 6]);
-  assert.deepEqual(normalized.awardKeys, ['one']);
-  assert.deepEqual(normalized.dailyAwards.totals, { tap: 4, generatorPurchase: 0 });
-});
-
 
 test('expanded achievement milestones cover the major gameplay systems with unique stable IDs', () => {
   const ids = ACHIEVEMENTS.map(item => item.id);

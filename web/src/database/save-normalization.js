@@ -43,7 +43,7 @@ export function isSupportedSavePayloadVersion(save) {
 
 export function isValidSavePayload(save) {
   return !!save && typeof save === 'object' && !Array.isArray(save)
-    && (typeof save.points === 'number' && Number.isFinite(save.points) && save.points >= 0 || typeof save.points === 'string' && /^\\d+$/.test(save.points))
+    && (typeof save.points === 'number' && Number.isFinite(save.points) && save.points >= 0 || typeof save.points === 'string' && /^\d+$/.test(save.points)
     && Array.isArray(save.generatorCounts)
     && save.generatorCounts.length > 0 && save.generatorCounts.length <= GENERATORS_COUNT
     && save.generatorCounts.every(value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER);

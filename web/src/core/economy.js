@@ -1,3 +1,4 @@
+import { compareCurrency, subtractCurrencyValue } from './bigint-currency.js';
 import { DEFAULT_SAVE, GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from '../data/game-data.js';
 import { getTeamBonuses, normalizeTeamState } from './team.js';
 import { awardSaveRankExp, getPrestigeSaveRankExp, getSaveSlotProgressionBonuses } from './progression.js';
@@ -146,9 +147,8 @@ export function buyGemShopItem(state, id) {
   const level = Math.max(0, Math.floor(Number(state.gemUpgrades[item.effect]) || 0));
   if (level >= item.maxLevel) return false;
   const cost = gemShopCost(item, level);
-  const gems = Math.max(0, Math.floor(Number(state.gems) || 0));
-  if (gems < cost) return false;
-  state.gems = gems - cost;
+  if (compareCurrency(state.gems, cost) < 0) return false;
+  state.gems = subtractCurrencyValue(state.gems, cost);
   state.gemUpgrades[item.effect] = level + 1;
   if (item.effect === 'income') recalculateRate(state);
   awardSaveRankExp(state, 'gemUpgrade', { amount: 2 });

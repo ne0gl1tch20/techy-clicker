@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  toCurrencyBigInt, serializeCurrency, addCurrency, subtractCurrency,
+  canAffordCurrency, multiplyCurrency, formatCurrency, serializeCurrencyFields
+} from '../src/core/bigint-currency.js';
+
+test('currency primitives preserve values beyond Number.MAX_SAFE_INTEGER', () => {
+  const huge = '900719925474099312345678901234567890';
+  assert.equal(toCurrencyBigInt(huge).toString(), huge);
+  assert.equal(addCurrency(huge, 10n).toString(), '900719925474099312345678901234567900');
+  assert.equal(serializeCurrency(huge), huge);
+});
+
+test('legacy safe integer balances convert exactly', () => {
+  assert.equal(toCurrencyBigInt(9007199254740991).toString(), '9007199254740991');
+  assert.equal(toCurrencyBigInt('275').toString(), '275');
+  assert.equal(toCurrencyBigInt(-1), 0n);
+  assert.equal(toCurrencyBigInt(Number.MAX_SAFE_INTEGER + 1), 0n);
+});
+
+test('currency spending never goes negative and affordability is exact', () => {
+  assert.equal(subtractCurrency('100000000000000000000', '99999999999999999999').toString(), '1');
+  assert.equal(subtractCurrency(5, 6), null);
+  assert.equal(canAffordCurrency('100000000000000000000', '99999999999999999999'), true);
+  assert.equal(canAffordCurrency('99', '100'), false);
+});
+
+test('currency multiplication remains exact', () => {
+  assert.equal(multiplyCurrency('12345678901234567890', 12).toString(), '148148146814814814680');
+});
+
+test('BigInt currency formatting supports existing suffixes and full values', () => {
+  assert.equal(formatCurrency('1500'), '1.5K');
+  assert.equal(formatCurrency('1234567890123'), '1.23T');
+  assert.equal(formatCurrency('900719925474099312345678901234567890'), '900.71Dc');
+  assert.equal(formatCurrency('12345678901234567890', { compact: false }), '12,345,678,901,234,567,890');
+});
+
+test('save currency serialization produces JSON-safe decimal strings', () => {
+  const result = serializeCurrencyFields({ points: 10n, gems: 20n, name: 'slot' });
+  assert.deepEqual(result, { points: '10', gems: '20', name: 'slot' });
+  assert.doesNotThrow(() => JSON.stringify(result));
+});

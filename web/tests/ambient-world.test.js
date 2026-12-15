@@ -109,5 +109,6 @@ test('disable 3D backgrounds applies to Wishes ambient scene without disabling w
   const cinematic = await readFile(new URL('../src/ui/wish-cinematic.js', import.meta.url), 'utf8');
   assert.ok(renderer.includes("const ambientOff=()=>!preview&&(getSettings()?.ambientEnabled===false||getSettings()?.ambientBackgroundDisabled===true);"));
   assert.ok(!renderer.includes("getSettings()?.ambientBackgroundDisabled===true&&getPage()!=='wishes'"));
-  assert.ok(cinematic.includes('')); // Keep the separate cinematic module independent of ambient background settings.
+  assert.ok(cinematic.includes('export function createWishCinematic'));
+  assert.ok(!cinematic.includes('ambientBackgroundDisabled'), 'the reveal cinematic must remain independent of the page-background toggle');
 });

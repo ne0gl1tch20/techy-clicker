@@ -867,5 +867,19 @@
   "Constellation Search": "البحث عن الكوكبة",
   "Make 10 Wishes.": "قم بـ 10 أمنيات.",
   "Brightest Signal": "ألمع إشارة",
-  "Collect a 5-star character.": "اجمع شخصية من فئة 5 نجوم."
+  "Collect a 5-star character.": "اجمع شخصية من فئة 5 نجوم.",
+  "Achievement milestone {target}": "إنجاز {target}",
+  "Reach {target} {metric}.": "حقق {target} من {metric}.",
+  "Achievement metric: total taps": "إجمالي النقرات",
+  "Achievement metric: lifetime Tech Points": "إجمالي نقاط التقنية المكتسبة",
+  "Achievement metric: TP per second": "نقطة تقنية في الثانية",
+  "Achievement metric: generators": "المولدات",
+  "Achievement metric: tap upgrades": "ترقيات النقر",
+  "Achievement metric: active teammates": "أعضاء الفريق النشطون",
+  "Achievement metric: combined team levels": "مستويات الفريق الإجمالية",
+  "Achievement metric: Wishes": "الأمنيات",
+  "Achievement metric: unique characters": "الشخصيات الفريدة",
+  "Achievement metric: 4-star characters": "شخصيات 4 نجوم",
+  "Achievement metric: 5-star characters": "شخصيات 5 نجوم",
+  "Achievement metric: arcade stages": "مراحل الأركيد المكتملة"
 }

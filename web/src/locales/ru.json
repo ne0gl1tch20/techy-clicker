@@ -384,7 +384,6 @@
   "PixiJS + Capacitor hybrid": "Гибридное приложение PixiJS + Capacitor",
   "Play": "Играть",
   "PLAY / PAUSE": "ИГРАТЬ / ПАУЗА",
-  "Play five arcade challenges and earn Gems": "Пройдите пять аркадных испытаний и получите самоцветы",
   "Play for 5 minutes while the game is open.": "Играйте 5 минут, пока игра открыта.",
   "Player": "Игрок",
   "PLAYER IDENTITY": "ПРОФИЛЬ ИГРОКА",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "Всего заработано самоцветов",
   "Achievement metric: lifetime Gems earned": "всего заработано самоцветов",
   "CLAIM ALL": "ЗАБРАТЬ ВСЁ",
-  "CHECK RESOURCE UPDATES": "Проверить обновления ресурсов"
+  "CHECK RESOURCE UPDATES": "Проверить обновления ресурсов",
+  "Play arcade challenges and earn Gems": "Играйте в аркадные испытания и зарабатывайте самоцветы"
 }

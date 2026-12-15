@@ -867,5 +867,19 @@
   "Constellation Search": "Paghahanap sa Konstelasyon",
   "Make 10 Wishes.": "Gumawa ng 10 Wish.",
   "Brightest Signal": "Pinakamaliwanag na Senyas",
-  "Collect a 5-star character.": "Kumuha ng 5-star na karakter."
+  "Collect a 5-star character.": "Kumuha ng 5-star na karakter.",
+  "Achievement milestone {target}": "Yugto {target}",
+  "Reach {target} {metric}.": "Abutin ang {target} na {metric}.",
+  "Achievement metric: total taps": "kabuuang tap",
+  "Achievement metric: lifetime Tech Points": "habambuhay na Tech Points",
+  "Achievement metric: TP per second": "TP bawat segundo",
+  "Achievement metric: generators": "mga generator",
+  "Achievement metric: tap upgrades": "mga tap upgrade",
+  "Achievement metric: active teammates": "aktibong kasamahan sa team",
+  "Achievement metric: combined team levels": "pinagsamang level ng team",
+  "Achievement metric: Wishes": "Wish",
+  "Achievement metric: unique characters": "natatanging karakter",
+  "Achievement metric: 4-star characters": "4-star na karakter",
+  "Achievement metric: 5-star characters": "5-star na karakter",
+  "Achievement metric: arcade stages": "mga natapos na arcade stage"
 }

@@ -124,6 +124,23 @@ test('configured progression identifiers are unique', () => {
 });
 
 
+test('prestige and Save Rank milestones unlock at their exact progression thresholds', () => {
+  const state = fresh();
+  const milestones = ACHIEVEMENTS.filter(item => item.id.startsWith('prestige-milestone-') || item.id.startsWith('save-rank-milestone-'));
+  assert.equal(milestones.length, 5);
+  for (const item of milestones) assert.equal(item.test(state), false, item.id + ' starts locked');
+  state.prestige = 5;
+  state.saveRank.rank = 10;
+  assert.equal(ACHIEVEMENTS.find(item => item.id === 'prestige-milestone-5').test(state), true);
+  assert.equal(ACHIEVEMENTS.find(item => item.id === 'prestige-milestone-10').test(state), false);
+  assert.equal(ACHIEVEMENTS.find(item => item.id === 'save-rank-milestone-5').test(state), true);
+  assert.equal(ACHIEVEMENTS.find(item => item.id === 'save-rank-milestone-10').test(state), true);
+  assert.equal(ACHIEVEMENTS.find(item => item.id === 'save-rank-milestone-20').test(state), false);
+  state.prestige = 10;
+  state.saveRank.rank = 20;
+  assert.equal(milestones.every(item => item.test(state)), true);
+});
+
 test('achievement progress is clamped and reflects each milestone target', () => {
   const state = fresh(); state.totalClicks = 42;
   const taps = getAchievementProgress(ACHIEVEMENTS.find(item => item.id === 'hundred-taps'), state);

@@ -85,3 +85,13 @@ test('character collection filters search, ownership, rarity and role without mu
   assert.equal(filterCharacterCollection(CHARACTERS, collection, { query:'no-match-character' }).length, 0);
   assert.deepEqual(collection, before);
 });
+
+
+test('final card removes both skip controls and leaves only the summary action', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../src/ui/wish-cinematic.js', import.meta.url), 'utf8');
+  assert.ok(source.includes('const isFinalCard = activeReveal.index + 1 === activeReveal.results.length;'));
+  assert.ok(source.includes("if (isFinalCard) overlay.querySelector('header [data-wish-reveal-skip]')?.remove();"));
+  assert.ok(source.includes("(isFinalCard ? '' : '<button class=\"text-button\" data-wish-reveal-skip>SKIP REVEAL</button>')"));
+  assert.ok(source.includes("(isFinalCard ? 'VIEW SUMMARY' : 'NEXT · TAP TO REVEAL')"));
+});

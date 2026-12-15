@@ -463,7 +463,7 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     const settings=getSettings()||{},hour=clockOf(settings),day=daylightAt(hour),season=getSeasonalEvent?.()?.id||'none';
     const color=new THREE.Color(PALETTES[season]||PALETTES.none);
     const scene=resolveAmbientScene(preview?.worldId||getWorldId(),preview?.page||getPage());
-    if(!scene.mode.startsWith('save-rank-'))loadModelsForPage?.(scene.mode);
+    loadModelsForPage?.(scene.mode);
     const sky=world.scene.children[0].material;
     sky.uniforms.uDay.value=day;sky.uniforms.uSeason.value.copy(color);
     sky.uniforms.uWorldTop.value.setHex(scene.top);sky.uniforms.uWorldBottom.value.setHex(scene.bottom);

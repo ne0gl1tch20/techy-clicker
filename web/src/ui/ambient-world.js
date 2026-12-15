@@ -368,6 +368,132 @@ function buildPageLandmarks(scene) {
   cyl('developer',M.gold,[2.2,-.45,-10.6],[.12,.12,.12],[Math.PI/2,0,0],'pulse');
   box('developer',M.dark,[0,-2.55,-11],[7,.3,1.1]);
 
+
+  // SECONDARY ARCHITECTURE: every major page is staged as a place, not a
+  // floating-object vignette. Shared low-poly primitives keep the GPU budget low.
+  const environments = [
+    ['shop',0x203b50,0x3b5260,0xffc66e,'market'],
+    ['team',0x1c3d50,0x314d59,0x7fd8c8,'studio'],
+    ['worlds',0x202c54,0x30365d,0x9b9aff,'gate'],
+    ['achievements',0x3b2c45,0x54404e,0xf4bd59,'gallery'],
+    ['stats',0x182f43,0x263f50,0x62d9df,'control'],
+    ['wishes',0x33264f,0x45345f,0xf28dbb,'sanctum'],
+    ['events',0x49304d,0x604257,0xffc66e,'festival'],
+    ['mailbox',0x24465b,0x385b69,0xffd6a0,'post'],
+    ['more',0x26394c,0x35495a,0x83c8e0,'utility'],
+    ['settings',0x1c3447,0x2b4655,0x62d9df,'control'],
+    ['profile',0x382d4b,0x4c3b5a,0xf28dbb,'portrait'],
+    ['slots',0x1b3044,0x2d4252,0x75d7d0,'vault'],
+    ['music',0x302947,0x493c54,0xf0b8d2,'studio'],
+    ['arcade',0x242b50,0x38375c,0xffa6c8,'arcade'],
+    ['changelog',0x3d3042,0x55434c,0xf0c98b,'library'],
+    ['about',0x203c50,0x345467,0x82d6dc,'gallery'],
+    ['library',0x3a3040,0x54454a,0xe5bd82,'library'],
+    ['developer',0x192f40,0x293f50,0x69d9c8,'control']
+  ];
+  for (const [mode,wallColor,floorColor,glowColor,style] of environments) {
+    const wall=mat(wallColor),floor=mat(floorColor),glow=mat(glowColor,glowColor,.35,.32);
+    // Rear architecture, a grounded floor plane and side framing establish scale.
+    box(mode,wall,[0,1.25,-20.5],[15,5.7,.28]);
+    box(mode,floor,[0,-3.42,-13.1],[15,.18,15]);
+    for (const x of [-7.0,7.0]) {
+      box(mode,M.steel,[x,-.25,-13.2],[.24,6.0,.34]);
+      box(mode,glow,[x,-.25,-13.0],[.055,5.35,.04]);
+    }
+    box(mode,M.steel,[0,3.95,-14.2],[13.8,.13,.24]);
+    for (const x of [-5.7,-2.85,0,2.85,5.7]) {
+      box(mode,glow,[x,-3.28,-9.2],[1.45,.035,.07]);
+    }
+    // Recessed rear bays and a pair of offset display alcoves add depth.
+    for (const x of [-4.65,4.65]) {
+      box(mode,M.dark,[x,.55,-20.28],[3.15,3.55,.12]);
+      box(mode,glow,[x,.55,-20.18],[2.88,3.28,.035]);
+      box(mode,M.steel,[x,-1.35,-20.08],[3.0,.09,.09]);
+    }
+    if (style==='market') {
+      box(mode,M.gold,[0,2.55,-17.5],[8.8,.22,.65],[0,0,-.025]);
+      for (const x of [-3.4,-1.7,0,1.7,3.4]) {
+        box(mode,M.pink,[x,2.05,-17.45],[.11,.8,.52]);
+        box(mode,M.wood,[x,-1.75,-8.9],[1.05,.12,.72]);
+        orb(mode,x%2?M.green:M.gold,[x,-1.28,-8.9],[.23,.23,.23],'float');
+      }
+    } else if (style==='studio') {
+      for (const x of [-4.2,0,4.2]) {
+        box(mode,M.steel,[x,.25,-16.2],[.12,3.0,.2]);
+        box(mode,glow,[x,.95,-16.0],[1.8,.055,.08]);
+        cyl(mode,M.gold,[x,-2.55,-9.1],[.48,.16,.48]);
+      }
+      for (const x of [-2.1,2.1]) box(mode,M.dark,[x,-.25,-15.8],[1.75,2.25,.12]);
+    } else if (style==='gate') {
+      for (const x of [-4.7,0,4.7]) {
+        box(mode,M.steel,[x,.1,-16.5],[.22,4.1,.3]);
+        ring(mode,glow,[x,.35,-16.2],[1.25,1.25,1.25],[0,0,0],'rotate');
+        orb(mode,x===0?M.pink:M.blue,[x,.35,-16.0],[.68,.68,.22],'float');
+      }
+    } else if (style==='gallery') {
+      for (const x of [-4.5,-1.5,1.5,4.5]) {
+        box(mode,M.steel,[x,.3,-16.6],[.14,3.8,.2]);
+        box(mode,M.gold,[x,2.25,-16.4],[1.5,.12,.3]);
+        cyl(mode,M.gold,[x,-2.45,-9.2],[.42,.22,.42]);
+      }
+    } else if (style==='control') {
+      for (let i=0;i<6;i++) {
+        const x=-4.2+i*1.68;
+        box(mode,M.dark,[x,.9,-17.2],[1.25,1.85,.14]);
+        box(mode,glow,[x,.9,-17.08],[.92,1.42,.035]);
+        for (let j=0;j<3;j++) orb(mode,j===1?M.gold:M.green,[x-.3+j*.3,-.05,-16.98],[.055,.055,.055],'pulse');
+      }
+    } else if (style==='sanctum') {
+      ring(mode,glow,[0,.65,-17.0],[3.0,3.0,3.0],[0,0,0],'rotate');
+      ring(mode,M.pink,[0,.65,-16.8],[2.35,2.35,2.35],[0,0,0]);
+      for (const x of [-5.1,5.1]) cyl(mode,M.purple,[x,-.35,-15.8],[.38,4.2,.38]);
+    } else if (style==='festival') {
+      for (let i=0;i<7;i++) {
+        const x=-5.4+i*1.8;
+        box(mode,i%2?M.pink:M.gold,[x,2.65,-16.8],[1.0,.45,.1],[0,0,(i%2?.12:-.12)]);
+        cyl(mode,M.gold,[x,.75,-16.7],[.07,2.7,.07]);
+        orb(mode,i%2?M.pink:M.blue,[x,-.55,-16.5],[.28,.42,.28],'pulse');
+      }
+    } else if (style==='post') {
+      box(mode,M.wood,[0,-1.95,-9.0],[8.2,.3,1.2]);
+      for (let i=0;i<6;i++) {
+        const x=-3.5+i*1.4;
+        box(mode,M.blue,[x,.45,-17.0],[.9,1.45,.2]);
+        box(mode,M.paper,[x,.55,-16.85],[.62,.88,.06]);
+        box(mode,M.pink,[x,.75,-16.78],[.38,.045,.025]);
+      }
+    } else if (style==='utility') {
+      for (const x of [-4.4,-1.5,1.5,4.4]) {
+        box(mode,M.wood,[x,.25,-16.8],[1.45,3.4,.28]);
+        for (let row=0;row<3;row++) box(mode,M.steel,[x,.0+row*.9,-16.58],[1.25,.07,.12]);
+      }
+    } else if (style==='portrait') {
+      box(mode,M.gold,[-3.1,.45,-17.0],[3.0,4.0,.18]);
+      box(mode,M.dark,[-3.1,.45,-16.86],[2.65,3.65,.08]);
+      for (let i=0;i<4;i++) ring(mode,glow,[2.2+(i%2)*1.35,.95-Math.floor(i/2)*1.45,-16.7],[.42,.42,.42],[Math.PI/2,0,0],'rotate');
+    } else if (style==='vault') {
+      cyl(mode,M.steel,[0,.45,-17.2],[3.2,.35,3.2],[Math.PI/2,0,0]);
+      ring(mode,glow,[0,.45,-16.9],[2.55,2.55,2.55],[Math.PI/2,0,0],'rotate');
+      for (let i=0;i<8;i++) {
+        const a=i*Math.PI/4;
+        orb(mode,M.gold,[Math.cos(a)*1.8,.45+Math.sin(a)*1.8,-16.7],[.13,.13,.13]);
+      }
+    } else if (style==='arcade') {
+      for (let i=0;i<5;i++) {
+        const x=-5.0+i*2.5;
+        box(mode,M.dark,[x,-.2,-16.5],[1.65,2.8,.4]);
+        box(mode,glow,[x,.35,-16.25],[1.25,1.0,.05]);
+        box(mode,M.gold,[x,-1.15,-16.2],[.85,.08,.08]);
+      }
+    } else if (style==='library') {
+      for (let i=0;i<8;i++) {
+        const x=-5.3+i*1.5,h=1.2+(i%3)*.45;
+        box(mode,[M.blue,M.pink,M.green,M.gold][i%4],[x,-2.0+h/2,-16.5],[.92,h,.58]);
+        box(mode,M.paper,[x,-1.85+h/2,-16.15],[.62,.055,.035]);
+      }
+    }
+  }
+
   scene.add(root);
   return {root,groups,accent,animated};
 }

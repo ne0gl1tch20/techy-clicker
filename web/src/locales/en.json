@@ -515,7 +515,6 @@
   "Play": "Play",
   "PLAY / PAUSE": "PLAY / PAUSE",
   "Play a little longer or score higher to earn Gems.": "Play a little longer or score higher to earn Gems.",
-  "Play five arcade challenges and earn Gems": "Play five arcade challenges and earn Gems",
   "Play for 5 minutes while the game is open.": "Play for 5 minutes while the game is open.",
   "Player": "Player",
   "PLAYER IDENTITY": "PLAYER IDENTITY",
@@ -885,5 +884,6 @@
   "Lifetime Gems Earned": "Lifetime Gems Earned",
   "Achievement metric: lifetime Gems earned": "lifetime Gems earned",
   "CLAIM ALL": "CLAIM ALL",
-  "CHECK RESOURCE UPDATES": "CHECK RESOURCE UPDATES"
+  "CHECK RESOURCE UPDATES": "CHECK RESOURCE UPDATES",
+  "Play arcade challenges and earn Gems": "Play arcade challenges and earn Gems"
 }

@@ -867,5 +867,19 @@
   "Constellation Search": "Ricerca della costellazione",
   "Make 10 Wishes.": "Esprimi 10 Desideri.",
   "Brightest Signal": "Segnale più luminoso",
-  "Collect a 5-star character.": "Ottieni un personaggio a 5 stelle."
+  "Collect a 5-star character.": "Ottieni un personaggio a 5 stelle.",
+  "Achievement milestone {target}": "Traguardo {target}",
+  "Reach {target} {metric}.": "Raggiungi {target} {metric}.",
+  "Achievement metric: total taps": "tocchi totali",
+  "Achievement metric: lifetime Tech Points": "Tech Points totali guadagnati",
+  "Achievement metric: TP per second": "TP al secondo",
+  "Achievement metric: generators": "generatori",
+  "Achievement metric: tap upgrades": "potenziamenti del tocco",
+  "Achievement metric: active teammates": "membri attivi del team",
+  "Achievement metric: combined team levels": "livelli totali del team",
+  "Achievement metric: Wishes": "Desideri",
+  "Achievement metric: unique characters": "personaggi unici",
+  "Achievement metric: 4-star characters": "personaggi a 4 stelle",
+  "Achievement metric: 5-star characters": "personaggi a 5 stelle",
+  "Achievement metric: arcade stages": "livelli arcade completati"
 }

@@ -129,6 +129,25 @@ function buildPageLandmarks(scene) {
   for(let i=0;i<5;i++){const x=(i-2)*1.25;ring('achievements',accent,[x,1.35+(i%2)*.3,-12],[.32,.32,.32],[Math.PI/2,0,0],'rotate');}
   for(let i=0;i<3;i++)crystal('achievements',[(i-1)*2.1,-2.05,-9.7],.3);
 
+  // STATS: a dashboard of real chart bars, trend line, data points and a metric dial.
+  box('stats',M.dark,[0,-.15,-12],[6.4,3.1,.42]);
+  box('stats',M.screen,[0,-.15,-11.75],[6.05,2.75,.08]);
+  for(let i=0;i<7;i++){
+    const x=-2.55+i*.84,h=.55+(i%4)*.42;
+    box('stats',[M.blue,M.green,M.pink,M.gold][i%4],[x,-1.25+h/2,-11.55],[.42,h,.16]);
+    box('stats',M.steel,[x,-1.65,-11.53],[.52,.045,.05]);
+  }
+  const trendPoints=[[-2.4,.25],[-1.5,.72],[-.6,.48],[.25,1.12],[1.15,.92],[2.35,1.55]];
+  for(let i=0;i<trendPoints.length;i++){
+    const [x,y]=trendPoints[i];
+    orb('stats',M.gold,[x,y,-11.35],[.105,.105,.105],'pulse');
+    if(i<trendPoints.length-1){
+      const [nx,ny]=trendPoints[i+1],dx=nx-x,dy=ny-y,length=Math.hypot(dx,dy);
+      box('stats',accent,[(x+nx)/2,(y+ny)/2,-11.38],[length,.055,.055],[0,0,Math.atan2(dy,dx)]);
+    }
+  }
+  ring('stats',M.green,[2.15,-.55,-11.3],[.58,.58,.58],[Math.PI/2,0,0],'rotate');
+  ring('stats',M.gold,[2.15,-.55,-11.27],[.38,.38,.38],[Math.PI/2,0,0]);
   // SAVE RANK: ascending steps leading to a glowing rank crystal.
   for(let i=0;i<6;i++)box('save-rank',i%2?M.steel:M.dark,[-3.1+i*1.05,-2.75+i*.34,-12],[1.15,.65+i*.34,1.05]);
   crystal('save-rank',[2.2,.2,-10],.95,'pulse');

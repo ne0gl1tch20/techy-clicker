@@ -24,7 +24,7 @@ export function createEventRenderer({ $, getState, getEventView, setLocalizedTex
       const visibleContent = getVisibleEventContent();
       if (acknowledge) {
         acknowledge.hidden = !view.enabled || !hasUnreadEventContent(state, visibleContent);
-        acknowledge.setAttribute('aria-label', translate('Events') + ' · ' + translate('0 unread'));
+        acknowledge.setAttribute('aria-label', translate('Events') + ' ✓');
         acknowledge.title = translate('Events');
       }
       if(!view.enabled){ renderAttentionIndicators(); return; }

@@ -1,3 +1,4 @@
+import { currencyStateValue, toCurrencyBigInt } from './bigint-currency.js';
 // Loads the local player session and normalizes it before the game UI is mounted.
 export async function initializeGameSession({
   $, window, runFirstLaunchSetup, setStartupStatus, setupResourceDebugLogs,
@@ -58,7 +59,7 @@ export async function initializeGameSession({
   normalizeTeamState(state);
   state.achievements = Array.isArray(state.achievements) ? state.achievements : [];
   state.permanentDiscountLevel = Number(state.permanentDiscountLevel) || 0;
-  state.gems = Math.max(0, Math.floor(Number(state.gems) || 0));
+  state.gems = currencyStateValue(toCurrencyBigInt(state.gems));
   state.gemUpgrades = { tap: 0, income: 0, discount: 0, ...(state.gemUpgrades || {}) };
   for (const key of ['tap', 'income', 'discount']) state.gemUpgrades[key] = Math.max(0, Math.min(5, Math.floor(Number(state.gemUpgrades[key]) || 0)));
   state.permanentClickLevel = Number(state.permanentClickLevel) || 0;

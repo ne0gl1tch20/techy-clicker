@@ -1,12 +1,16 @@
 // Pixi stage lifecycle and drawing live outside the main game controller.
 import { Application, Container, Graphics, Sprite } from 'pixi.js';
 export function createStageController({ $, window, getSettings, getPixi, setPixi, getProcessorTexture, getTapPulse, setTapPulse, getCoreVisual, setCoreVisual }) {
-  let ringRoot;
+  let ringRoot,idleTimer=0,pixiRef=null,activityAttached=false;
+  const armIdlePause=()=>{window.clearTimeout(idleTimer);idleTimer=window.setTimeout(()=>pixiRef?.ticker.stop(),12000);};
+  const noteActivity=()=>{if(document.hidden)return;window.clearTimeout(idleTimer);if(!getSettings().reducedMotion)pixiRef?.ticker.start();armIdlePause();};
   async function setupStage() {
     const pixi = new Application();
-    setPixi(pixi);
+    setPixi(pixi);pixiRef=pixi;
     await pixi.init({backgroundAlpha:0,antialias:true,resolution:Math.min(window.devicePixelRatio||1,2),autoDensity:true,resizeTo:$('#pixi-stage')});
     $('#pixi-stage').appendChild(pixi.canvas);pixi.canvas.setAttribute('aria-hidden','true');drawStage();
+    pixi.ticker.maxFPS=30;
+    if(!activityAttached){activityAttached=true;for(const event of ['pointerdown','keydown','wheel','touchstart'])document.addEventListener(event,noteActivity,{passive:true,capture:true});document.addEventListener('visibilitychange',()=>{if(document.hidden){window.clearTimeout(idleTimer);pixi.ticker.stop();}else pixi.ticker.stop();});}
     pixi.ticker.add(ticker=>{
       const settings=getSettings();
       if(!settings.reducedMotion&&ringRoot)ringRoot.rotation+=ticker.deltaTime*0.0008;
@@ -18,7 +22,7 @@ export function createStageController({ $, window, getSettings, getPixi, setPixi
         if(tapPulse===0)getCoreVisual().scale.set(1);
       }
     });
-    if(getSettings().reducedMotion)pixi.ticker.stop();
+    if(getSettings().reducedMotion)pixi.ticker.stop();else{pixi.ticker.start();armIdlePause();}
   }
   function drawStage() {
     const pixi=getPixi(), settings=getSettings();

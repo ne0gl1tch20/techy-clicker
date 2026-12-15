@@ -1,4 +1,4 @@
-import { currencyStateValue, toCurrencyBigInt } from '../core/bigint-currency.js';
+import { currencyStateValue, toCurrencyBigInt, toScaledBigInt, RATE_DENOMINATOR, RATE_TIME_SCALE } from '../core/bigint-currency.js';
 import { DEFAULT_SAVE, GENERATORS } from '../data/game-data.js';
 import { normalizeNotificationState } from '../core/notifications.js';
 import { normalizeSaveRank, normalizeSaveSlotProgression } from '../core/progression.js';
@@ -8,7 +8,7 @@ import { normalizeWorldState, getWorldProductionMultiplier } from '../core/world
 
 const GENERATORS_COUNT = GENERATORS.length;
 
-export const CURRENT_SAVE_VERSION = 11;
+export const CURRENT_SAVE_VERSION = 12;
 
 const RESERVED_SAVE_RECORD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 
@@ -42,8 +42,11 @@ export function isSupportedSavePayloadVersion(save) {
 }
 
 export function isValidSavePayload(save) {
+  const validPoints = typeof save?.points === 'number'
+    ? Number.isFinite(save.points) && save.points >= 0
+    : typeof save?.points === 'string' && /^\\d+$/.test(save.points);
   return !!save && typeof save === 'object' && !Array.isArray(save)
-    && (typeof save.points === 'number' && Number.isFinite(save.points) && save.points >= 0 || typeof save.points === 'string' && /^\d+$/.test(save.points)
+    && validPoints
     && Array.isArray(save.generatorCounts)
     && save.generatorCounts.length > 0 && save.generatorCounts.length <= GENERATORS_COUNT
     && save.generatorCounts.every(value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER);
@@ -90,6 +93,14 @@ export function normalizeSaveData(saved) {
   // Keep legacy Number saves readable while preserving arbitrary-size decimal balances.
   merged.points = currencyStateValue(toCurrencyBigInt(merged.points));
   merged.lifetimePoints = currencyStateValue(toCurrencyBigInt(merged.lifetimePoints));
+  const savedRemainder = toCurrencyBigInt(merged.productionRemainder, -1n);
+  const legacyFraction = toScaledBigInt(Math.max(0, Number(merged.passiveProgress) || 0)) * RATE_TIME_SCALE;
+  const remainder = savedRemainder >= 0n && savedRemainder < RATE_DENOMINATOR ? savedRemainder : legacyFraction % RATE_DENOMINATOR;
+  merged.productionRemainder = remainder.toString();
+  merged.passiveProgress = Number(remainder) / Number(RATE_DENOMINATOR);
+  merged.productionRateScaled = typeof merged.productionRateScaled === 'string' && /^\\d+$/.test(merged.productionRateScaled)
+    ? merged.productionRateScaled
+    : toScaledBigInt(merged.perSecond || 0).toString();
   merged.generatorCounts = Array.from({ length: GENERATORS_COUNT }, (_, i) => {
     const count = Number(merged.generatorCounts?.[i]);
     return Number.isFinite(count) && count >= 0 ? Math.floor(count) : 0;

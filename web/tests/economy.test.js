@@ -18,6 +18,17 @@ test('generator purchase uses geometric cost and adds production without auto-gr
   assert.equal(generatorCost(0, 0, state), 25); assert.equal(buyGenerator(state, 0), true);
   assert.equal(state.points, 0); assert.equal(state.generatorCounts[0], 1); assert.equal(state.achievementStates['first-machine'].status, 'claimable'); assert.equal(state.perSecond, 1); assert.equal(state.saveRank.exp, 3);
 });
+test('production breakdown converts each multiplier without using the Array.map index as a scale', () => {
+  const state = fresh();
+  state.generatorCounts[0] = 2;
+  state.prestigeMultiplier = 1.5;
+  state.permanentIncomeLevel = 1;
+  const rows = getProductionBreakdown(state);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].rateScaled, '3240000000000');
+  assert.equal(rows[0].owned, 2);
+});
+
 test('passive income preserves fractional progress', () => {
   const state = fresh(); state.perSecond = 2.5;
   tick(state, 1); tick(state, 1); assert.equal(state.points, 5); assert.equal(state.passiveProgress, 0);

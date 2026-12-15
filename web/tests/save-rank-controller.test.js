@@ -78,13 +78,13 @@ test('a restored controller resumes the pending reveal without consuming it duri
   const first = harness(state);
   first.controller.renderSaveRank();
   await flush();
-  assert.equal(first.elements.get('#rank-up-value').textContent, 'SAVE RANK 7');
+  assert.equal(first.elements.get('#rank-up-value').textContent, 'SAVE RANK 6 → 8');
   assert.deepEqual(state.pendingSaveRankReveals, [7, 8]);
 
   const restored = harness(state);
   restored.controller.renderSaveRank();
   await flush();
-  assert.equal(restored.elements.get('#rank-up-value').textContent, 'SAVE RANK 7');
+  assert.equal(restored.elements.get('#rank-up-value').textContent, 'SAVE RANK 6 → 8');
   assert.deepEqual(state.pendingSaveRankReveals, [7, 8]);
 });
 

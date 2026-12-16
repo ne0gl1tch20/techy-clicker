@@ -224,3 +224,9 @@ A release changes the app version only when the product release changes. Every C
 - Added layered 2.5D playfield surfaces, tactile raised controls, distinct color treatments for circuit, factory, signal, data-sort and Core Keeper boards, and stronger success/failure feedback.
 - Kept gameplay DOM-driven and the existing shared Three.js renderer intact; no additional WebGL contexts, renderers or heavy per-frame effects were introduced.
 - Added responsive sizing and reduced-motion fallbacks for the new presentation layer.
+
+
+## Arcade interaction feedback pass
+- Added compact floating score/action callouts and arena-level success/failure pulses across the ten Arcade games.
+- Added optional light device vibration on successful actions where the browser supports it, with reduced-motion and unsupported-device fallbacks.
+- Improved visible keyboard focus and disabled-control states for touch and keyboard accessibility.

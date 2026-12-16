@@ -898,5 +898,7 @@
   "Grid": "그리드",
   "Explore planets, unlock new worlds and travel between their independent economies": "행성을 탐험하고 새로운 세계를 잠금 해제하여 각자의 독립적인 경제권 사이를 여행하세요",
   "Wi-Fi only downloads": "Wi-Fi에서만 다운로드",
-  "Automatically check app updates": "앱 업데이트 자동 확인"
+  "Automatically check app updates": "앱 업데이트 자동 확인",
+  "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "이 환경설정은 내장 부트스트랩 및 설정과 공유됩니다. 변경 사항은 즉시 적용됩니다.",
+  "Require Wi-Fi before downloading app updates.": "앱 업데이트를 다운로드하기 전에 Wi-Fi 연결을 필수로 설정합니다."
 }

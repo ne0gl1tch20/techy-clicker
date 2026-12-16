@@ -894,5 +894,6 @@
   "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Отключите сцены Three.js на других экранах, чтобы снизить расход ресурсов и помочь предотвратить перегрев. Среда показа Wishes останется включённой.",
   "LAYOUT": "Макет",
   "List": "Список",
-  "Grid": "Сетка"
+  "Grid": "Сетка",
+  "Explore planets, unlock new worlds and travel between their independent economies": "Исследуйте планеты, открывайте новые миры и путешествуйте между их независимыми экономиками"
 }

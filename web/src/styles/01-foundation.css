@@ -70,3 +70,10 @@
 
 /* Achievement bulk-claim action */
 .achievement-claim-all{margin-top:12px;min-width:112px;min-height:38px;padding:8px 12px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font:10px 'DM Mono',monospace;letter-spacing:.6px}
+
+.apk-update-actions{display:grid;grid-template-columns:1fr;gap:9px;padding:10px 0}
+.apk-update-actions .buy-button{width:100%;min-height:42px}
+#apk-update-progress .progress-track{height:7px;margin:14px 0 8px;background:#2a363d}
+#apk-progress-fill{display:block;width:0;height:100%;border-radius:99px;background:var(--mint);transition:width .15s}
+#apk-progress-fill.indeterminate{width:32%;animation:indeterminate 1.15s ease-in-out infinite}
+#apk-progress-meta{margin:0 0 12px;color:#b9d2cd;font:10px 'DM Mono',monospace;font-variant-numeric:tabular-nums}

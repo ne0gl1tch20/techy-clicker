@@ -1,26 +1,25 @@
 import { saveRankThreshold, SAVE_RANK_PERKS } from '../core/progression.js';
+import { WORLDS, getWorldUnlockProgress, normalizeWorldState } from '../core/worlds.js';
 import {
   enqueueSaveRankReveals,
   normalizePendingSaveRankReveals
 } from '../core/save-rank-reveals.js';
 
-const ROADMAP_WORLD_MILESTONES = Object.freeze({
-  10: { name: 'Candy World', description: 'Unlock a new world with its own progression and economy.' },
-  20: { name: 'Cosmic World', description: 'Unlock a new world with its own progression and economy.' }
-});
+const ROADMAP_WORLD_MILESTONES = Object.freeze({ 10: 'candy', 20: 'cosmic' });
 
-export function buildSaveRankRoadmap({ rank = 1, exp = 0, format = value => String(value), translate = value => value } = {}) {
+export function buildSaveRankRoadmap({ rank = 1, exp = 0, worldState = {}, format = value => String(value), translate = value => value } = {}) {
   const currentRank = Math.max(1, Math.floor(Number(rank) || 1));
   const currentExp = Math.max(0, Number(exp) || 0);
   const lastRank = Math.max(20, currentRank + 4);
   return Array.from({ length: lastRank }, (_, index) => {
     const level = index + 1;
     const perks = SAVE_RANK_PERKS.filter(perk => perk.rank === level);
-    const world = ROADMAP_WORLD_MILESTONES[level] || null;
+    const worldId = ROADMAP_WORLD_MILESTONES[level] || null;
+    const world = worldId ? WORLDS.find(item => item.id === worldId) : null;
     const status = level < currentRank ? 'complete' : level === currentRank ? 'current' : level === currentRank + 1 ? 'next' : 'locked';
     const rewardMarkup = [
       ...perks.map(perk => '<span class="save-rank-node-reward">' + translate(perk.name) + '</span>'),
-      ...(world ? ['<span class="save-rank-node-reward is-world">' + translate(world.name) + '</span>'] : [])
+      ...(world ? ['<span class="save-rank-node-reward is-world">' + translate(world.name) + ' · ' + translate('WORLD ACCESS') + '</span>'] : [])
     ];
     const title = rewardMarkup.length ? rewardMarkup.join('') : '<span class="save-rank-node-reward is-generic">' + translate('Rank milestone') + '</span>';
     return '<button type="button" class="save-rank-node is-' + status + '" data-save-rank-node="' + level + '" aria-label="' +
@@ -59,13 +58,17 @@ export function createSaveRankController({
     const content = $('#save-rank-detail-content');
     if (!detail || !title || !content) return;
     const perks = SAVE_RANK_PERKS.filter(perk => perk.rank === rank);
-    const world = ROADMAP_WORLD_MILESTONES[rank] || null;
+    const worldId = ROADMAP_WORLD_MILESTONES[rank] || null;
+    const world = worldId ? WORLDS.find(item => item.id === worldId) : null;
+    const normalizedWorldState = normalizeWorldState(state?.worldState, state?.prestige);
+    const worldProgress = world ? getWorldUnlockProgress(normalizedWorldState, world) : null;
+    const worldUnlocked = Boolean(world && normalizedWorldState.unlocked.includes(world.id));
     const earned = rank <= currentRank;
     const current = rank === currentRank;
     const threshold = saveRankThreshold(rank);
     const rewardCards = [
       ...perks.map(perk => '<article class="save-rank-detail-reward"><span class="save-rank-detail-icon" aria-hidden="true">✦</span><div><strong>' + translate(perk.name) + '</strong><small>' + translate(perk.description) + '</small><span class="save-rank-reward-state">' + (earned ? translate('PERMANENT · UNLOCKED') : translate('LOCKED PREVIEW')) + '</span></div></article>'),
-      ...(world ? ['<article class="save-rank-detail-reward is-world"><span class="save-rank-detail-icon" aria-hidden="true">◉</span><div><strong>' + translate(world.name) + '</strong><small>' + translate(world.description) + '</small><span class="save-rank-reward-state">' + (earned ? translate('WORLD UNLOCKED') : translate('LOCKED PREVIEW')) + '</span></div></article>'] : [])
+      ...(world ? ['<article class="save-rank-detail-reward is-world"><span class="save-rank-detail-icon" aria-hidden="true">◉</span><div><strong>' + translate(world.name) + '</strong><small>' + translate(world.description) + '</small><span class="save-rank-reward-state">' + (worldUnlocked ? translate('WORLD UNLOCKED') : translate('WORLD ACCESS LOCKED')) + '</span>' + (!worldUnlocked && worldProgress ? '<small>' + translate('Requires {count} Prestige in {world}.', { count: worldProgress.required, world: translate(WORLDS.find(item => item.id === worldProgress.sourceWorld)?.name || worldProgress.sourceWorld) }) + '</small>' : '') + '</div></article>'] : [])
     ];
     title.textContent = translate('Save Rank {rank}', { rank });
     const status = earned ? translate('UNLOCKED') : translate('Reach Save Rank {rank} to unlock', { rank });
@@ -218,7 +221,7 @@ export function createSaveRankController({
     const screen = document.querySelector?.('.save-rank-screen');
     if (screen) screen.classList.toggle('is-reduced-motion', reducedMotion());
     if (unlocks) {
-      unlocks.innerHTML = buildSaveRankRoadmap({ rank, exp, format, translate });
+      unlocks.innerHTML = buildSaveRankRoadmap({ rank, exp, worldState: state?.worldState, format, translate });
       unlocks.setAttribute('aria-label', translate('Save Rank roadmap, current rank {rank}', { rank }));
     }
     bindRoadmap();

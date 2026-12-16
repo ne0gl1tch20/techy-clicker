@@ -90,10 +90,10 @@ export function nextSlotCost(state){const slots=normalizeTeamState(state).slots;
 
 export function saveTeamPreset(state, name, presetId = null) {
  const team=normalizeTeamState(state);
- const cleanName=String(name||'').trim().slice(0,32);
- if(!cleanName)return{ok:false,message:'Enter a name for this preset.'};
  const presets=Array.isArray(team.presets)?team.presets:[];
  const existing=presetId?presets.find(item=>item.id===presetId):null;
+ const cleanName=String(name??existing?.name??'').trim().slice(0,32);
+ if(!cleanName)return{ok:false,message:'Enter a name for this preset.'};
  if(existing){existing.name=cleanName;existing.employees=[...team.employees];existing.resting=[...team.resting];return{ok:true,preset:existing,message:'Team preset updated.'};}
  if(presets.length>=12)return{ok:false,message:'You can save up to 12 team presets per world.'};
  const preset={id:'team-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name:cleanName,employees:[...team.employees],resting:[...team.resting]};

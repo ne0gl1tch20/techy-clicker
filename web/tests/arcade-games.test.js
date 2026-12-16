@@ -162,6 +162,8 @@ test('Core Keeper allows reaching the exit before collecting both cores',()=>{
   run=applyArcadeAction(run,{type:'move',direction:'right'}).run;
   assert.equal(run.cores.length,0);
   run=applyArcadeAction(run,{type:'move',direction:'left'}).run;
+  assert.equal(run.status,'playing');
+  run=applyArcadeAction(run,{type:'move',direction:'left'}).run;
   assert.equal(run.status,'complete');
   assert.equal(validateArcadeCompletion(run),true);
 });

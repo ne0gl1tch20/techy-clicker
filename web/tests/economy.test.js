@@ -9,6 +9,11 @@ import { CHARACTERS, performWishes, claimStarterCharacter, upgradeCharacter, nor
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp, normalizeSaveRank, getSaveRankBonuses } from '../src/core/progression.js';
 const fresh = () => structuredClone(DEFAULT_SAVE);
 
+test('save normalization preserves valid purchase quantity and repairs invalid values', () => {
+  assert.equal(normalizeSaveData({ ...fresh(), purchaseQuantity: 100 }).purchaseQuantity, 100);
+  assert.equal(normalizeSaveData({ ...fresh(), purchaseQuantity: 'MAX' }).purchaseQuantity, 'MAX');
+  assert.equal(normalizeSaveData({ ...fresh(), purchaseQuantity: 7 }).purchaseQuantity, 1);
+});
 test('legacy Save Slot progression migrates into Save Rank without adding duplicated EXP', () => {
   const legacy = normalizeSaveData({
     ...structuredClone(DEFAULT_SAVE),

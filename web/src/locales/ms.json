@@ -898,5 +898,7 @@
   "Grid": "Grid",
   "Explore planets, unlock new worlds and travel between their independent economies": "Terokai planet, buka dunia baharu dan mengembara antara ekonomi masing-masing yang tersendiri",
   "Wi-Fi only downloads": "Muat turun melalui Wi-Fi sahaja",
-  "Automatically check app updates": "Semak kemas kini aplikasi secara automatik"
+  "Automatically check app updates": "Semak kemas kini aplikasi secara automatik",
+  "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "Keutamaan ini dikongsi dengan bootstrap terbina dalam dan Tetapan. Perubahan digunakan serta-merta.",
+  "Require Wi-Fi before downloading app updates.": "Wajibkan Wi-Fi sebelum memuat turun kemas kini aplikasi."
 }

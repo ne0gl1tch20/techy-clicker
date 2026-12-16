@@ -193,8 +193,10 @@ public class BundleUpdaterPlugin extends Plugin {
                     String expected = digest.substring("sha256:".length());
                     if (!sha256(target).equalsIgnoreCase(expected)) throw new SecurityException("APK SHA-256 checksum mismatch.");
                 }
+                boolean pathSaved = getContext().getSharedPreferences(APK_PREFS, Context.MODE_PRIVATE)
+                    .edit().putString("downloadedApkPath", target.getAbsolutePath()).commit();
+                if (!pathSaved) throw new IllegalStateException("Could not persist the downloaded APK path.");
                 DOWNLOADED_APK = target;
-                getContext().getSharedPreferences(APK_PREFS, Context.MODE_PRIVATE).edit().putString("downloadedApkPath", target.getAbsolutePath()).apply();
                 JSObject result = new JSObject(); result.put("downloaded", true);
                 result.put("name", fileName); result.put("sizeBytes", target.length());
                 result.put("verified", !digest.isEmpty());

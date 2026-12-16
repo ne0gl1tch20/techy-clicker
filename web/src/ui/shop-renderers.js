@@ -14,7 +14,7 @@ export function createShopRenderers({
       const selectedQuantity = state.purchaseQuantity === 'MAX' ? 'MAX' : Math.max(1, Number(state.purchaseQuantity) || 1);
       let purchaseCost = 0n, purchaseCount = 0;
       const wallet = BigInt(String(state.points || 0));
-      const wanted = selectedQuantity === 'MAX' ? 10000 : selectedQuantity;
+      const wanted = shopTarget ? (selectedQuantity === 'MAX' ? 10000 : selectedQuantity) : 1;
       while (purchaseCount < wanted) { const next = BigInt(generatorCost(index, owned + purchaseCount, state)); if (selectedQuantity === 'MAX' && purchaseCost + next > wallet) break; purchaseCost += next; purchaseCount++; }
       const purchaseAffordable = purchaseCount > 0 && purchaseCost <= wallet;
       const purchaseLabel = purchaseCount ? format(purchaseCost.toString()) + ' ' + world.shortCurrency : 'NOT ENOUGH';

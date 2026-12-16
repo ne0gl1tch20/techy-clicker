@@ -37,6 +37,12 @@ export function buildMinigameEnvironment({ accent, secondary, floor = 0x101a2b, 
   if(style==='data'){ for(let i=0;i<9;i++){box([((i%3)-1)*2,-.25+Math.floor(i/3)*1.15,-10],[1.1,.22,1.05],i%2?a:b,'roll');orb([((i%3)-1)*2,.18+Math.floor(i/3)*1.15,-9.8],.16,glow,'pulse');} }
   if(style==='maze'){ for(let i=0;i<12;i++){const x=((i%4)-1.5)*1.55,z=-8-Math.floor(i/4)*1.55;box([x,-.55,z],[.22,1.25,1.25],i%3?a:dark,'');} crystal([0,.25,-11],.5,b); }
 
+  root.userData.onGameEvent = event => {
+    const kind = event?.kind === 'bad' ? 'bad' : 'good';
+    root.userData.eventPulse = { kind, startedAt: performance.now() };
+    root.userData.eventCount = (root.userData.eventCount || 0) + 1;
+  };
+
   return root;
 }
 

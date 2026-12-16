@@ -205,6 +205,126 @@ async function downloadResources() {
     $('#confirm-download').disabled = false;
   }
 }
+
+const UPDATE_PREFS_KEY = 'techy-clicker-update-preferences';
+let apkUpdate = null;
+let apkDownloading = false;
+let apkDownloaded = false;
+function readUpdatePrefs() {
+  try { return { wifiOnly: false, autoAppCheck: false, ...JSON.parse(localStorage.getItem(UPDATE_PREFS_KEY) || '{}') }; }
+  catch { return { wifiOnly: false, autoAppCheck: false }; }
+}
+function writeUpdatePrefs(prefs) {
+  try { localStorage.setItem(UPDATE_PREFS_KEY, JSON.stringify(prefs)); } catch (error) { log('WARN', 'Could not save updater preferences: ' + error.message); }
+}
+function openBootstrapSettings() {
+  const prefs = readUpdatePrefs();
+  $('#bootstrap-wifi-only').checked = !!prefs.wifiOnly;
+  $('#bootstrap-auto-app-check').checked = !!prefs.autoAppCheck;
+  $('#bootstrap-settings-dialog').classList.remove('hidden');
+}
+async function ensureWifiForDownload() {
+  if (!readUpdatePrefs().wifiOnly) return true;
+  if (!Capacitor.isNativePlatform() || typeof BundleUpdater.getNetworkStatus !== 'function') {
+    setStatus('Wi-Fi required', 'Connect to Wi-Fi or turn off Wi-Fi only in Bootstrap Settings.');
+    return false;
+  }
+  const network = await BundleUpdater.getNetworkStatus();
+  if (network.wifi) return true;
+  setStatus('Waiting for Wi-Fi', 'Connect to Wi-Fi or change Bootstrap Settings before downloading.');
+  return false;
+}
+function formatApkProgress(event) {
+  const bytes = Number(event.downloadedBytes) || 0;
+  const total = Number(event.totalBytes) || 0;
+  const speed = Number(event.bytesPerSecond) || 0;
+  const format = value => value < 1048576 ? Math.round(value / 1024) + ' KB' : (value / 1048576).toFixed(2) + ' MB';
+  const rate = format(speed) + '/s';
+  const percent = Number(event.percent);
+  const known = Number.isFinite(percent) && percent >= 0 && total > 0;
+  $('#apk-progress-fill').style.width = (known ? Math.min(100, percent) : 0) + '%';
+  $('#apk-progress-fill').classList.toggle('indeterminate', !known);
+  $('#apk-progress-meta').textContent = (known ? Math.round(percent) + '%' : '—') + ' • ' + format(bytes) + ' / ' + (total ? format(total) : '—') + ' • ' + rate;
+}
+function openApkDialog() {
+  $('#apk-update-dialog').classList.remove('hidden');
+  $('#apk-update-dialog').setAttribute('aria-hidden', 'false');
+}
+function closeApkDialog() {
+  $('#apk-update-dialog').classList.add('hidden');
+  $('#apk-update-dialog').setAttribute('aria-hidden', 'true');
+  if (apkDownloading && typeof BundleUpdater.cancelApkDownload === 'function') {
+    void BundleUpdater.cancelApkDownload();
+    apkDownloading = false;
+  }
+}
+async function checkDebugApk() {
+  const status = $('#apk-update-status'), action = $('#apk-update-action');
+  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
+    status.textContent = 'APK updates require the installed Android app.'; action.disabled = true; action.textContent = 'UNAVAILABLE'; return;
+  }
+  status.textContent = 'Checking GitHub Releases for the latest Debug APK…';
+  action.disabled = true; action.textContent = 'CHECKING…';
+  try {
+    apkUpdate = await BundleUpdater.checkAppUpdate();
+    if (!apkUpdate.updateAvailable) {
+      status.textContent = 'You already have the latest Debug build · v' + apkUpdate.installedVersion + ' · build #' + apkUpdate.installedBuildNumber + '.';
+      action.disabled = true; action.textContent = 'UP TO DATE'; return;
+    }
+    status.textContent = 'Debug update available · v' + apkUpdate.version + ' · build #' + apkUpdate.buildNumber + ' · ' + (Number(apkUpdate.sizeBytes) ? (apkUpdate.sizeBytes / 1048576).toFixed(2) + ' MB' : 'size unavailable') + '.';
+    action.disabled = false; action.textContent = 'DOWNLOAD UPDATE';
+  } catch (error) {
+    status.textContent = error?.message || String(error);
+    action.disabled = false; action.textContent = 'RETRY CHECK';
+  }
+}
+async function startApkDownload() {
+  const action = $('#apk-update-action'), status = $('#apk-update-status');
+  if (!apkUpdate) { await checkDebugApk(); return; }
+  if (apkDownloaded) {
+    action.disabled = true; action.textContent = 'OPENING INSTALLER…';
+    try {
+      const result = await BundleUpdater.installApk();
+      if (result.needsPermission) {
+        status.textContent = 'Allow Techy Clicker to install unknown apps in Android Settings, return here, then tap INSTALL UPDATE again.';
+        action.disabled = false; action.textContent = 'INSTALL UPDATE';
+      } else {
+        status.textContent = 'Android package installer opened. Confirm the update in Android.';
+        action.disabled = true; action.textContent = 'INSTALLER OPENED';
+      }
+    } catch (error) { status.textContent = error?.message || String(error); action.disabled = false; action.textContent = 'INSTALL UPDATE'; }
+    return;
+  }
+  if (!(await ensureWifiForDownload())) { action.disabled = false; action.textContent = 'RETRY DOWNLOAD'; return; }
+  apkDownloading = true; action.disabled = true; action.textContent = 'DOWNLOADING…';
+  $('#apk-update-progress').classList.remove('hidden');
+  let listener;
+  try {
+    listener = await BundleUpdater.addListener('apkDownloadProgress', event => {
+      formatApkProgress(event);
+      if (event.phase === 'connecting') status.textContent = 'Connecting to GitHub…';
+      else status.textContent = 'Downloading Debug APK…';
+    });
+    await BundleUpdater.downloadApk({ url: apkUpdate.url, name: apkUpdate.name, digest: apkUpdate.digest || '' });
+    apkDownloaded = true;
+    status.textContent = 'Download complete. Android will ask you to confirm installation.';
+    action.disabled = false; action.textContent = 'INSTALL UPDATE';
+  } catch (error) {
+    status.textContent = error?.message || String(error);
+    action.disabled = false; action.textContent = 'RETRY DOWNLOAD';
+  } finally {
+    apkDownloading = false;
+    try { await listener?.remove(); } catch {}
+  }
+}
+$('#bootstrap-settings-open').addEventListener('click', openBootstrapSettings);
+$('#bootstrap-settings-close').addEventListener('click', () => $('#bootstrap-settings-dialog').classList.add('hidden'));
+$('#bootstrap-wifi-only').addEventListener('change', event => writeUpdatePrefs({ ...readUpdatePrefs(), wifiOnly: event.target.checked }));
+$('#bootstrap-auto-app-check').addEventListener('change', event => writeUpdatePrefs({ ...readUpdatePrefs(), autoAppCheck: event.target.checked }));
+$('#open-apk-updater').addEventListener('click', () => { openApkDialog(); void checkDebugApk(); });
+$('#apk-update-close').addEventListener('click', closeApkDialog);
+$('#apk-update-action').addEventListener('click', startApkDownload);
+
 $('#confirm-download').addEventListener('click', downloadResources);
 $('#cancel-download').addEventListener('click', () => {
   closeConfirmation();
@@ -215,7 +335,7 @@ $('#cancel-download').addEventListener('click', () => {
 $('#open-confirmation').addEventListener('click', showConfirmation);
 $('#error-retry').addEventListener('click', () => {
   closeFailure();
-  if (failureRetryAction === 'check') void prepareDownload();
+  if (failureRetryAction === 'check') void prepareDownload();\nif (readUpdatePrefs().autoAppCheck) setTimeout(() => { openApkDialog(); void checkDebugApk(); }, 900);
   else void downloadResources();
 });
 $('#dismiss-failure').addEventListener('click', async () => {

@@ -901,5 +901,7 @@
   "Automatically check app updates": "自動檢查應用程式更新",
   "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "這些偏好設定會與內建啟動程式及設定共用。變更會立即生效。",
   "Require Wi-Fi before downloading app updates.": "下載應用程式更新前必須連線至 Wi-Fi。",
-  "Check for Debug app updates automatically when the bootstrap starts.": "在 bootstrap 啟動時自動檢查 Debug 應用程式更新。"
+  "Check for Debug app updates automatically when the bootstrap starts.": "在 bootstrap 啟動時自動檢查 Debug 應用程式更新。",
+  "BUY": "購買",
+  "MAX": "最大"
 }

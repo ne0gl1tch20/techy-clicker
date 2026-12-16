@@ -259,3 +259,10 @@ button:focus-visible, input:focus-visible {
 .settings-heading-icon svg{width:16px;height:16px;stroke:currentColor}
 .settings-action-icon{display:inline-flex;width:13px;height:13px;align-items:center;justify-content:center;margin-right:6px;vertical-align:-2px}
 .settings-action-icon svg{width:13px;height:13px;stroke:currentColor}
+
+
+/* Fast, accessible filtering for the Settings screen. */
+.settings-search{position:relative;margin:0 0 14px}
+.settings-search input{width:100%;min-height:46px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--panel-2);color:var(--text);font:inherit;outline:none}
+.settings-search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.settings-search-empty{margin:16px 0;padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center}

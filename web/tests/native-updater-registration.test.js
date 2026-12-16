@@ -184,3 +184,27 @@ test('Android native manifest lookup tries GitHub Releases before GitHub Pages',
   assert.match(java, /Manifest resource URL does not match its publishing source/);
   assert.match(java, /approvedBundleUrl\(bundleUrl\)/);
 });
+
+test('Debug APK updater downloads verified APKs with real progress and Android installer consent', () => {
+  assert.match(java, /releases\/tags\/debug-latest/);
+  assert.match(java, /public void checkAppUpdate\(PluginCall call\)/);
+  assert.match(java, /public void downloadApk\(PluginCall call\)/);
+  assert.match(java, /public void cancelApkDownload\(PluginCall call\)/);
+  assert.match(java, /public void installApk\(PluginCall call\)/);
+  assert.match(java, /notifyListeners\("apkDownloadProgress"/);
+  assert.match(java, /downloadedBytes/);
+  assert.match(java, /bytesPerSecond/);
+  assert.match(java, /getContentLengthLong\(\)/);
+  assert.match(java, /sha256\(target\)/);
+  assert.match(java, /Settings\.ACTION_MANAGE_UNKNOWN_APP_SOURCES/);
+  assert.match(java, /canRequestPackageInstalls\(\)/);
+  assert.match(java, /FileProvider\.getUriForFile/);
+  assert.match(java, /Intent\.ACTION_INSTALL_PACKAGE/);
+  assert.match(java, /release-assets\.githubusercontent\.com/);
+  assert.doesNotMatch(java.slice(java.indexOf('public void checkAppUpdate'), java.indexOf('public void getManifest')), /stable-latest|release channel/);
+  assert.match(nativeInstaller, /REQUEST_INSTALL_PACKAGES/);
+  assert.match(nativeInstaller, /ACCESS_NETWORK_STATE/);
+  assert.match(nativeInstaller, /techy_clicker_file_paths/);
+  assert.match(nativeInstaller, /\\$\{applicationId\\}\.fileprovider/);
+  assert.match(nativeInstaller, /apk-downloads\\//);
+});

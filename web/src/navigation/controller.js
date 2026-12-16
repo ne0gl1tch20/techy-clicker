@@ -43,6 +43,7 @@ export function createNavigationController({
         testMode: Boolean(getMinigameDevLaunch()),
         testLaunch: getMinigameDevLaunch(),
         records: getState().minigameRecords || {},
+        ambientWorld: getAmbientWorld?.(),
         onResult: details => {
           if (details.testMode) return;
           getState().minigameRecords = getState().minigameRecords && typeof getState().minigameRecords === 'object' ? getState().minigameRecords : {};

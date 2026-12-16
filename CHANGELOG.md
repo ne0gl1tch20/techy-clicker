@@ -1,3 +1,9 @@
+## Core Keeper procedural stage puzzles
+- Replaced the repeated fixed maze with seeded, stage-specific layouts. Wall placement, both core locations and the exit route vary across stages.
+- Generated mazes are checked for a valid route through both cores to the exit, with a small move allowance for player navigation.
+- Added rotating puzzle labels (Switchback, Crossroads, Core Circuit and Vault Maze) and displayed the current puzzle identity in the game.
+- Replaying a stage recreates its same layout. Added regression coverage across all 20 stages for deterministic layouts, route solvability and wall collision.
+
 ## Ten-game Three.js Arcade visual overhaul
 - Added a lazy-loaded Three.js scene for all ten minigames, with distinct crystal, holographic number, reactor, memory-grid, falling-crystal, circuit, factory, signal, data-sorting and maze environments.
 - Kept all gameplay rules, scoring, medals, rewards, touch controls and save records in the existing JavaScript/DOM game systems; Three.js is a decorative rendering layer only.

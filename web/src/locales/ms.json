@@ -901,5 +901,7 @@
   "Automatically check app updates": "Semak kemas kini aplikasi secara automatik",
   "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "Keutamaan ini dikongsi dengan bootstrap terbina dalam dan Tetapan. Perubahan digunakan serta-merta.",
   "Require Wi-Fi before downloading app updates.": "Wajibkan Wi-Fi sebelum memuat turun kemas kini aplikasi.",
-  "Check for Debug app updates automatically when the bootstrap starts.": "Semak kemas kini aplikasi Debug secara automatik apabila bootstrap bermula."
+  "Check for Debug app updates automatically when the bootstrap starts.": "Semak kemas kini aplikasi Debug secara automatik apabila bootstrap bermula.",
+  "BUY": "BELI",
+  "MAX": "MAKS"
 }

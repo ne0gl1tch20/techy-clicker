@@ -208,7 +208,11 @@ public class BundleUpdaterPlugin extends Plugin {
     @PluginMethod
     public void installApk(PluginCall call) {
         File apk = DOWNLOADED_APK;
-        if (apk == null) {\n            String savedPath = getContext().getSharedPreferences(APK_PREFS, Context.MODE_PRIVATE).getString("downloadedApkPath", null);\n            if (savedPath != null) apk = new File(savedPath);\n        }\n        if (apk == null || !apk.isFile()) { call.reject("Download the APK before installing it."); return; }
+        if (apk == null) {
+            String savedPath = getContext().getSharedPreferences(APK_PREFS, Context.MODE_PRIVATE).getString("downloadedApkPath", null);
+            if (savedPath != null) apk = new File(savedPath);
+        }
+        if (apk == null || !apk.isFile()) { call.reject("Download the APK before installing it."); return; }
         if (Build.VERSION.SDK_INT >= 26 && !getContext().getPackageManager().canRequestPackageInstalls()) {
             Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                 Uri.parse("package:" + getContext().getPackageName()));

@@ -50,12 +50,11 @@ test('Wish cinematic schedules layered energy, portal, approach and reveal sound
   assert.match(wish, /cinematicAudio\?\.stop\?\./);
 });
 
-test('main flow keeps locked-world validation and skips 3D when ambient 3D is disabled', async () => {
+test('main flow keeps locked-world validation and always runs travel cinematic independently of ambient backgrounds', async () => {
   const main = await read('../src/main.js');
   assert.match(main, /if \(!initial\.unlocked\.includes\(worldId\)\)/);
   assert.match(main, /if \(!latest\.unlocked\.includes\(worldId\)\)/);
   assert.match(main, /worldTravelCinematic\.play/);
   assert.match(main, /setPage\('home'\)/);
   assert.doesNotMatch(main, /threeDisabled|ambientBackgroundDisabled.*completeArrival/);
-  assert.match(main, /const threeDisabled = settings\?\.ambientEnabled === false \|\| settings\?\.ambientBackgroundDisabled === true/);
 });

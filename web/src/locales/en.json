@@ -892,5 +892,6 @@
   "DEVELOPER": "DEVELOPER",
   "Disable 3D backgrounds": "Disable 3D backgrounds",
   "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Turn off Three.js scenes on other screens to reduce resource use and help prevent overheating. The Wishes reveal environment stays enabled.",
-  "LAYOUT": "Layout"
+  "LAYOUT": "Layout",
+  "List": "List"
 }

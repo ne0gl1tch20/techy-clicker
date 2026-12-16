@@ -160,12 +160,26 @@ export function tick(state, seconds, productionMultiplier = 1) {
   }
   return earned <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(earned) : earned.toString();
 }
-export function buyGenerator(state, index) {
+export function buyGenerator(state, index, requestedQuantity = 1) {
   if (!GENERATORS[index]) return false;
-  const cost = generatorCost(index, state.generatorCounts[index] || 0, state);
-  if (compareCurrency(state.points, cost) < 0) return false;
-  state.points = subtractCurrencyValue(state.points, cost); state.generatorCounts[index] = (state.generatorCounts[index] || 0) + 1;
-  recalculateRate(state); awardSaveRankExp(state, 'generatorPurchase', { amount: 3 }); evaluateAchievements(state); return true;
+  const owned = Math.max(0, Number(state.generatorCounts[index]) || 0);
+  const available = toCurrencyBigInt(state.points);
+  const maxMode = requestedQuantity === 'MAX';
+  const quantity = maxMode ? 10000 : Math.max(1, Math.min(100, Math.floor(Number(requestedQuantity) || 1)));
+  let totalCost = 0n, count = 0;
+  while (count < quantity) {
+    const cost = BigInt(generatorCost(index, owned + count, state));
+    if (totalCost + cost > available) break;
+    totalCost += cost;
+    count++;
+  }
+  if (!count) return false;
+  state.points = subtractCurrencyValue(state.points, totalCost);
+  state.generatorCounts[index] = owned + count;
+  recalculateRate(state);
+  for (let i = 0; i < count; i++) awardSaveRankExp(state, 'generatorPurchase', { amount: 3 });
+  evaluateAchievements(state);
+  return true;
 }
 export function buyTapUpgrade(state) {
   if (compareCurrency(state.points, state.upgradeCost) < 0) return false;

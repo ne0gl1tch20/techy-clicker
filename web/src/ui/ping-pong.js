@@ -178,6 +178,9 @@ export function launchPingPongDemo({ document, window }) {
     };
     const rivalPaddle = makePaddle('rival-paddle', rivalMat);
     const playerPaddle = makePaddle('player-paddle', playerMat);
+    // The rival stands on the opposite end of the table, so show the reverse
+    // face of its paddle and keep its handle pointing toward its own side.
+    rivalPaddle.rotation.y = Math.PI;
     rivalPaddle.position.set(0, .36, -5.75);
     playerPaddle.position.set(0, .36, 5.75);
     const ballMesh = mesh('ball', geometry(new THREE.SphereGeometry(.22, 20, 14)), ballMat, [0, 1.25, 0]);

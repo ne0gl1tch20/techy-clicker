@@ -70,8 +70,8 @@ public class BundleUpdaterPlugin extends Plugin {
         try {
             URL url = new URL(manifestUrl);
             connection = (HttpURLConnection) url.openConnection();
-            connection.setConnectTimeout(10000);
-            connection.setReadTimeout(20000);
+            connection.setConnectTimeout(5000);
+            connection.setReadTimeout(10000);
             connection.setInstanceFollowRedirects(true);
             connection.setUseCaches(false);
             connection.setRequestMethod("GET");

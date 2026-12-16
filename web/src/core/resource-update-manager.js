@@ -451,7 +451,7 @@ async function checkApkUpdate(){
   finally{button.disabled=false;button.classList.remove('is-checking');button.textContent='CHECK FOR APP UPDATES';}
 }
 async function downloadApkUpdate(){
-  const output=$('#apk-update-status'),button=$('#apk-update-download'),install=$('#apk-update-install');
+  const output=$('#apk-update-status'),button=$('#apk-update-download'),install=$('#apk-update-install'),checkButton=$('#check-apk-update');
   if(!apkUpdateCandidate||!button||button.disabled)return;
   try{
     const prefs=readUpdaterPreferences();
@@ -459,7 +459,7 @@ async function downloadApkUpdate(){
       const network=await BundleUpdater.getNetworkStatus();
       if(!network.wifi){output.textContent='Wi-Fi only is enabled. Connect to Wi-Fi before downloading.';return;}
     }
-    button.disabled=true;button.textContent='DOWNLOADING…';
+    button.disabled=true;if(checkButton)checkButton.disabled=true;button.textContent='DOWNLOADING…';
     output.textContent='Preparing Debug APK download…';
     $('#apk-update-progress')?.classList.remove('hidden');
     const listener=await BundleUpdater.addListener('apkDownloadProgress',event=>{
@@ -478,7 +478,7 @@ async function downloadApkUpdate(){
       output.textContent='APK downloaded. Android will ask you to confirm installation.';
       button.classList.add('hidden');
       install?.classList.remove('hidden');if(install)install.disabled=false;
-    }finally{await listener.remove();}
+    }finally{await listener.remove();if(checkButton)checkButton.disabled=false;}
   }catch(error){output.textContent=error.message||String(error);button.disabled=false;button.textContent='RETRY DOWNLOAD';}
 }
 async function installApkUpdate(){

@@ -1,3 +1,9 @@
+## Planetary roadmap, rocket travel and Wish cinematic polish
+- Rebuilt Worlds as a zoomable and pannable 2D planetary roadmap with bounded camera movement, locked/unlocked planet states, contextual details and direct travel actions.
+- Added a skippable 8-second Three.js rocket journey between unlocked planets, with origin/destination planet detail, engine effects, starfield travel and layered launch/cruise/arrival audio. Successful travel returns to the Home screen.
+- Added a reduced-motion path and direct handoff when ambient 3D backgrounds are disabled. World unlock checks remain based on the existing Prestige-in-source-world rules.
+- Enriched the 3D Wish reveal with orbiting planetary shards, an expanding energy portal and layered charge, portal, approach, impact, reveal and summary audio.
+
 ## Mobile idle-performance and Settings icon polish
 - Added a 12-second inactivity pause for the Three.js ambient scene. Static scenes render only when needed and resume animation on user interaction.
 - Capped the PixiJS stage ticker at 30 FPS and stop it after 12 seconds without interaction; it resumes when the player interacts.

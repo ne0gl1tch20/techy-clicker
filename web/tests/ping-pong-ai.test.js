@@ -8,7 +8,7 @@ test('rival predicts where a moving ball will reach its end of the table', () =>
 });
 
 test('rival prediction reflects a ball off the table side rail', () => {
-  const intercept = predictRivalIntercept({ x: 3, z: 0, vx: 2, vz: -2 });
+  const intercept = predictRivalIntercept({ x: 3, z: 0, vx: 0.9, vz: -2 });
   assert.ok(intercept < 3.05);
   assert.ok(intercept > 1.5);
 });

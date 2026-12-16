@@ -261,21 +261,39 @@ function closeApkDialog() {
 async function checkDebugApk({ quiet = false } = {}) {
   const status = $('#apk-update-status'), action = $('#apk-update-action');
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
-    if (!quiet) { status.textContent = 'APK updates require the installed Android app.'; action.disabled = true; action.textContent = 'UNAVAILABLE'; }\n    return;
+    if (!quiet) {
+      status.textContent = 'APK updates require the installed Android app.';
+      action.disabled = true;
+      action.textContent = 'UNAVAILABLE';
+    }
+    return;
   }
-  status.textContent = 'Checking GitHub Releases for the latest Debug APK…';
-  action.disabled = true; action.textContent = 'CHECKING…';
+  if (!quiet) {
+    status.textContent = 'Checking GitHub Releases for the latest Debug APK…';
+    action.disabled = true;
+    action.textContent = 'Checking…';
+  }
   try {
     apkUpdate = await BundleUpdater.checkAppUpdate();
     if (!apkUpdate.updateAvailable) {
-      status.textContent = 'You already have the latest Debug build · v' + apkUpdate.installedVersion + ' · build #' + apkUpdate.installedBuildNumber + '.';
-      action.disabled = true; action.textContent = 'UP TO DATE'; return;
+      if (!quiet) {
+        status.textContent = 'You already have the latest Debug build · v' + apkUpdate.installedVersion + ' · build #' + apkUpdate.installedBuildNumber + '.';
+        action.disabled = true;
+        action.textContent = 'UP TO DATE';
+      }
+      return;
     }
+    if (quiet) openApkDialog();
     status.textContent = 'Debug update available · v' + apkUpdate.version + ' · build #' + apkUpdate.buildNumber + ' · ' + (Number(apkUpdate.sizeBytes) ? (apkUpdate.sizeBytes / 1048576).toFixed(2) + ' MB' : 'size unavailable') + '.';
-    action.disabled = false; action.textContent = 'DOWNLOAD UPDATE';
+    action.disabled = false;
+    action.textContent = 'DOWNLOAD UPDATE';
   } catch (error) {
-    status.textContent = error?.message || String(error);
-    action.disabled = false; action.textContent = 'RETRY CHECK';
+    if (quiet) log('WARN', 'Automatic Debug APK check failed: ' + (error?.message || String(error)));
+    else {
+      status.textContent = error?.message || String(error);
+      action.disabled = false;
+      action.textContent = 'RETRY CHECK';
+    }
   }
 }
 async function startApkDownload() {

@@ -901,5 +901,7 @@
   "Automatically check app updates": "Автоматически проверять обновления приложения",
   "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "Эти настройки используются совместно со встроенным загрузчиком и разделом настроек. Изменения применяются сразу.",
   "Require Wi-Fi before downloading app updates.": "Требовать подключение к Wi-Fi перед загрузкой обновлений приложения.",
-  "Check for Debug app updates automatically when the bootstrap starts.": "Автоматически проверять обновления приложения Debug при запуске загрузчика."
+  "Check for Debug app updates automatically when the bootstrap starts.": "Автоматически проверять обновления приложения Debug при запуске загрузчика.",
+  "BUY": "КУПИТЬ",
+  "MAX": "МАКС."
 }

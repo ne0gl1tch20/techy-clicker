@@ -60,3 +60,28 @@ test('Arcade difficulty clamps invalid stage values safely', () => {
   assert.equal(getMinigameDifficulty(999).stage, 20);
   assert.equal(getMinigameDifficulty('bad').stage, 1);
 });
+
+
+test('minigame scenes expose a lightweight gameplay-event hook for the shared ambient renderer', async () => {
+  const module = await import('../src/minigames/gem-rush.js');
+  const scene = module.createScene();
+  assert.equal(typeof scene.userData.onGameEvent, 'function');
+  scene.userData.onGameEvent({ kind: 'good' });
+  assert.equal(scene.userData.eventPulse.kind, 'good');
+  assert.equal(scene.userData.eventCount, 1);
+  scene.userData.onGameEvent({ kind: 'bad' });
+  assert.equal(scene.userData.eventPulse.kind, 'bad');
+  assert.equal(scene.userData.eventCount, 2);
+  const fs = await import('node:fs/promises');
+  const ambient = await fs.readFile(new URL('../src/ui/ambient-world.js', import.meta.url), 'utf8');
+  assert.match(ambient, /triggerMinigameEvent\(kind = 'good'\)/);
+  assert.match(ambient, /activeMinigameScene\.userData\.onGameEvent/);
+  assert.match(ambient, /new THREE\.WebGLRenderer/);
+  assert.equal((ambient.match(/new THREE\.WebGLRenderer/g) || []).length, 1);
+  scene.traverse(node => {
+    if (!node.isMesh) return;
+    node.geometry?.dispose();
+    const materials = Array.isArray(node.material) ? node.material : [node.material];
+    materials.forEach(material => material?.dispose());
+  });
+});

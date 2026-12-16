@@ -98,10 +98,11 @@ test('verified bundles activate directly without a separate game-engine preparat
 
 
 test('bootstrap prioritizes GitHub Releases and falls back to GitHub Pages', () => {
-  assert.ok(bootstrapJs.indexOf("name: 'GitHub Releases'") < bootstrapJs.indexOf("name: 'GitHub Pages'"));
-  assert.match(bootstrapJs, /Trying ' \+ source\.name|source\.name \+ ' first-priority order/);
-  assert.match(bootstrapJs, /unavailable; trying the next source/);
-  assert.match(bootstrapJs, /releases\/download\/debug-latest\/manifest\.json/);
-  assert.match(bootstrapJs, /updates\/manifest\.json/);
+  assert.match(bootstrapJs, /BundleUpdater\.getManifest\(\)/);
+  assert.match(bootstrapJs, /Native updater selected verified manifest/);
+  assert.match(bootstrapJs, /GitHub Releases/);
+  assert.match(bootstrapJs, /GitHub Pages fallback/);
+  assert.match(bootstrapJs, /releases\/download\/debug-latest\/techy-clicker-resources\.zip/);
+  assert.match(bootstrapJs, /updates\/techy-clicker-resources\.zip/);
   assert.match(bootstrapJs, /SHA-256/);
 });

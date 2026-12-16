@@ -66,7 +66,7 @@ export function createWorldMapController({ target, worlds, getState, translate =
     target.innerHTML='<div class="world-map-toolbar"><div><span class="kicker">'+translate('PLANETARY NETWORK')+'</span><p>'+translate('Explore unlocked worlds and preview what lies beyond.')+'</p></div><div class="world-map-controls"><button type="button" data-world-map-zoom="-1" aria-label="'+translate('Zoom out')+'">−</button><span data-world-zoom-value>100%</span><button type="button" data-world-map-zoom="1" aria-label="'+translate('Zoom in')+'">+</button><button type="button" data-world-map-reset aria-label="'+translate('Recenter map')+'">◎</button></div></div><div class="world-map-viewport" aria-label="'+translate('Zoomable planetary roadmap')+'"><div class="world-map-canvas"><svg class="world-map-route" viewBox="0 0 930 410" aria-hidden="true"><defs><linearGradient id="world-route-gradient"><stop stop-color="#72dfe0"/><stop offset="1" stop-color="#b69cff"/></linearGradient></defs><path d="M145 225 Q300 15 470 125 T785 235" fill="none" stroke="url(#world-route-gradient)" stroke-width="3" stroke-dasharray="8 12" opacity=".55"/></svg>'+nodes+'</div></div><section class="world-map-details" aria-live="polite"></section><p class="world-map-hint">'+translate('Drag to explore · pinch or use + / − to zoom')+'</p>';
     target.querySelectorAll('[data-world-node]').forEach(node=>node.addEventListener('click',()=>select(node.dataset.worldNode)));
     target.querySelectorAll('[data-world-map-zoom]').forEach(button=>button.addEventListener('click',()=>zoomAt(zoom+Number(button.dataset.worldMapZoom)*.16)));
-    target.querySelector('[data-world-map-reset]')?.addEventListener('click',()=>{zoom=1;panX=0;panY=0;applyCamera();});
+    target.querySelector('[data-world-map-reset]')?.addEventListener('click',()=>{zoom=1;const p=positions[selectedId]||positions.home,v=target.querySelector('.world-map-viewport');panX=(v?.clientWidth||320)/2-p[0];panY=(v?.clientHeight||360)/2-p[1];applyCamera();});
     const viewport=target.querySelector('.world-map-viewport');
     viewport?.addEventListener('wheel',event=>{event.preventDefault();zoomAt(zoom+(event.deltaY<0?.08:-.08));},{passive:false});
     viewport?.addEventListener('pointerdown',event=>{
@@ -91,5 +91,5 @@ export function createWorldMapController({ target, worlds, getState, translate =
     applyCamera();renderDetails();
   }
   function zoomAt(next){zoom=clamp(next,minZoom,maxZoom);applyCamera();}
-  return { render, select, reset(){zoom=1;panX=0;panY=0;applyCamera();}, get camera(){return {zoom,x:panX,y:panY,minZoom,maxZoom};} };
+  return { render, select, reset(){zoom=1;const p=positions[selectedId]||positions.home,v=target.querySelector('.world-map-viewport');panX=(v?.clientWidth||320)/2-p[0];panY=(v?.clientHeight||360)/2-p[1];applyCamera();}, get camera(){return {zoom,x:panX,y:panY,minZoom,maxZoom};} };
 }

@@ -1,3 +1,8 @@
+## Three-dimensional ping pong Easter egg
+- Added a lazy-loaded, fully playable Three.js ping pong match from About → App version → Preview 3D Ping Pong.
+- Includes a detailed 3D table and arena, draggable player paddle, rival AI, ball/table/net collision, scoring, pause/resume and first-to-seven matches.
+- Optimized for mobile with capped pixel ratio, low-power rendering, responsive camera framing and background pause. No player save data is changed.
+
 ## Save Rank vertical progression roadmap\n- Replaced the flat milestone list with a vertically connected, scrollable rank path showing earned, current, next and future ranks.\n- Added selectable milestone details with permanent perk states, locked previews, Candy/Cosmic World previews at SR 10 and SR 20, and current-rank EXP progress. Actual world access continues to use the existing per-world Prestige requirements.\n- Added restrained node/detail entrance animations and disabled roadmap motion when the in-game reduced-motion setting or the device preference requests it.\n- Kept progression read-only: selecting roadmap nodes never grants EXP or unlocks, and the roadmap reads the active save's current Save Rank.\n\n## Planetary roadmap, rocket travel and Wish cinematic polish
 - Rebuilt Worlds as a zoomable and pannable 2D planetary roadmap with bounded camera movement, locked/unlocked planet states, contextual details and direct travel actions.
 - Added a skippable 8-second Three.js rocket journey between unlocked planets, with origin/destination planet detail, engine effects, starfield travel and layered launch/cruise/arrival audio. Successful travel returns to the Home screen.

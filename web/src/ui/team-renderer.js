@@ -1,5 +1,6 @@
 import { compareCurrency } from '../core/bigint-currency.js';
-function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[char]));}\n// Team roster presentation. Hiring, leveling and rest actions remain in the game controller.
+function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[char]));}
+// Team roster presentation. Hiring, leveling and rest actions remain in the game controller.
 export function createTeamRenderer({
   $, getState, normalizeTeamState, getTeamBonuses, getTeamRoster,
   getTeamChillRoster, getTeamCandidates, getTeamPresets, renderPersonPortrait, format, nextSlotCost

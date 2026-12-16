@@ -124,6 +124,7 @@ public class BundleUpdaterPlugin extends Plugin {
         if (fileName == null || fileName.isEmpty()) fileName = "techy-clicker-debug-update.apk";
         String digest = call.getString("digest");
         if (digest == null || "null".equals(digest)) digest = "";
+        long apiSize = call.getData().optLong("sizeBytes", 0);
         if (urlValue == null || !fileName.matches("(?i)techy-clicker-android-v[0-9]+\\.[0-9]+\\.[0-9]+-build-[0-9]+-[a-f0-9]+\\.apk")
             || (!digest.isEmpty() && !digest.matches("(?i)sha256:[a-f0-9]{64}"))) {
             call.reject("Debug APK download details are invalid."); return;
@@ -162,7 +163,9 @@ public class BundleUpdaterPlugin extends Plugin {
                     throw new SecurityException("APK download redirected to an untrusted host.");
                 }
                 long total = connection.getContentLengthLong();
+                if (total <= 0) total = apiSize;
                 if (total <= 0 || total > 250L * 1024L * 1024L) throw new IllegalStateException("APK size is missing or exceeds 250 MB.");
+                if (apiSize > 0 && total != apiSize) throw new IllegalStateException("APK size does not match the GitHub release metadata.");
                 File directory = new File(getContext().getFilesDir(), "apk-downloads");
                 if (!directory.exists() && !directory.mkdirs()) throw new IllegalStateException("Cannot create APK download folder.");
                 target = new File(directory, fileName);

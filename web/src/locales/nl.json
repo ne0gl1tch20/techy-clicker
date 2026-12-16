@@ -891,5 +891,6 @@
   "AUDIO": "AUDIO",
   "DEVELOPER": "ONTWIKKELAAR",
   "Disable 3D backgrounds": "3D-achtergronden uitschakelen",
-  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Schakel Three.js-scènes op andere schermen uit om het resourcegebruik te verminderen en oververhitting te helpen voorkomen. De Wishes-onthullingsomgeving blijft ingeschakeld."
+  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Schakel Three.js-scènes op andere schermen uit om het resourcegebruik te verminderen en oververhitting te helpen voorkomen. De Wishes-onthullingsomgeving blijft ingeschakeld.",
+  "LAYOUT": "Indeling"
 }

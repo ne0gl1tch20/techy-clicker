@@ -8,7 +8,7 @@ test('More menu restores the Worlds description and defaults to List layout', as
   const html = await read('../index.html');
   const shell = await read('../src/interactions/shell.js');
   const styles = await read('../src/styles/06-content-progression.css');
-  assert.match(html, /id="open-worlds"[^>]*>[\s\S]*?<b>Worlds<\/b><small(?:\\s[^>]*)?>Explore planets, unlock new worlds and travel between their independent economies<\/small>/);
+  assert.match(html, /id="open-worlds"[^>]*>[\s\S]*?<b>Worlds<\/b><small(?:\s[^>]*)?>Explore planets, unlock new worlds and travel between their independent economies<\/small>/);
   assert.match(html, /data-more-layout="list" aria-pressed="true">List/);
   assert.match(html, /data-more-layout="grid" aria-pressed="false">Grid/);
   assert.match(shell, /savedMoreLayout = 'list'/);

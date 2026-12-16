@@ -4,6 +4,37 @@ import {
   normalizePendingSaveRankReveals
 } from '../core/save-rank-reveals.js';
 
+const ROADMAP_WORLD_MILESTONES = Object.freeze({
+  10: { name: 'Candy World', description: 'Unlock a new world with its own progression and economy.' },
+  20: { name: 'Cosmic World', description: 'Unlock a new world with its own progression and economy.' }
+});
+
+export function buildSaveRankRoadmap({ rank = 1, exp = 0, format = value => String(value), translate = value => value } = {}) {
+  const currentRank = Math.max(1, Math.floor(Number(rank) || 1));
+  const currentExp = Math.max(0, Number(exp) || 0);
+  const lastRank = Math.max(20, currentRank + 4);
+  return Array.from({ length: lastRank }, (_, index) => {
+    const level = index + 1;
+    const perks = SAVE_RANK_PERKS.filter(perk => perk.rank === level);
+    const world = ROADMAP_WORLD_MILESTONES[level] || null;
+    const status = level < currentRank ? 'complete' : level === currentRank ? 'current' : level === currentRank + 1 ? 'next' : 'locked';
+    const rewardMarkup = [
+      ...perks.map(perk => '<span class="save-rank-node-reward">' + translate(perk.name) + '</span>'),
+      ...(world ? ['<span class="save-rank-node-reward is-world">' + translate(world.name) + '</span>'] : [])
+    ];
+    const title = rewardMarkup.length ? rewardMarkup.join('') : '<span class="save-rank-node-reward is-generic">' + translate('Rank milestone') + '</span>';
+    return '<button type="button" class="save-rank-node is-' + status + '" data-save-rank-node="' + level + '" aria-label="' +
+      translate('Save Rank {rank}', { rank: level }) + ', ' +
+      (status === 'complete' ? translate('UNLOCKED') : status === 'current' ? translate('CURRENT RANK') : translate('LOCKED')) +
+      '" ' + (status === 'current' ? 'aria-current="step"' : '') + ' style="--roadmap-index:' + index + '">' +
+      '<span class="save-rank-node-rail" aria-hidden="true"><span class="save-rank-node-dot">' +
+      (status === 'complete' ? '✓' : level) + '</span></span><span class="save-rank-node-card">' +
+      '<span class="save-rank-node-top"><strong>SR ' + level + '</strong><small>' +
+      (status === 'complete' ? translate('EARNED') : status === 'current' ? translate('YOU ARE HERE') : status === 'next' ? translate('NEXT RANK') : translate('UPCOMING')) +
+      '</small></span><span class="save-rank-node-rewards">' + title + '</span></span></button>';
+  }).join('');
+}
+
 export function createSaveRankController({
   $, document, getState, getSettings, format, translate, persist
 }) {
@@ -11,6 +42,60 @@ export function createSaveRankController({
   let activeReveal = false;
   let activeRevealThrough = null;
   let queueWrite = Promise.resolve();
+
+  function reducedMotion() {
+    if (getSettings()?.reducedMotion) return true;
+    try { return Boolean(document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches); }
+    catch { return false; }
+  }
+
+  function showRankDetails(level) {
+    const rank = Math.max(1, Math.floor(Number(level) || 1));
+    const state = getState();
+    const rankState = state?.saveRank || { rank: 1, exp: 0 };
+    const currentRank = Math.max(1, Number(rankState.rank) || 1);
+    const detail = $('#save-rank-detail');
+    const title = $('#save-rank-detail-title');
+    const content = $('#save-rank-detail-content');
+    if (!detail || !title || !content) return;
+    const perks = SAVE_RANK_PERKS.filter(perk => perk.rank === rank);
+    const world = ROADMAP_WORLD_MILESTONES[rank] || null;
+    const earned = rank <= currentRank;
+    const current = rank === currentRank;
+    const threshold = saveRankThreshold(rank);
+    const rewardCards = [
+      ...perks.map(perk => '<article class="save-rank-detail-reward"><span class="save-rank-detail-icon" aria-hidden="true">✦</span><div><strong>' + translate(perk.name) + '</strong><small>' + translate(perk.description) + '</small><span class="save-rank-reward-state">' + (earned ? translate('PERMANENT · UNLOCKED') : translate('LOCKED PREVIEW')) + '</span></div></article>'),
+      ...(world ? ['<article class="save-rank-detail-reward is-world"><span class="save-rank-detail-icon" aria-hidden="true">◉</span><div><strong>' + translate(world.name) + '</strong><small>' + translate(world.description) + '</small><span class="save-rank-reward-state">' + (earned ? translate('WORLD UNLOCKED') : translate('LOCKED PREVIEW')) + '</span></div></article>'] : [])
+    ];
+    title.textContent = translate('Save Rank {rank}', { rank });
+    const status = earned ? translate('UNLOCKED') : translate('Reach Save Rank {rank} to unlock', { rank });
+    const progress = current
+      ? '<div class="save-rank-detail-progress"><div><span>' + translate('CURRENT EXP') + '</span><strong>' + format(rankState.exp || 0) + ' / ' + format(threshold) + '</strong></div><div class="save-rank-track"><span style="width:' + Math.min(100, Math.max(0, Number(rankState.exp) || 0) / threshold * 100).toFixed(2) + '%"></span></div><small>' + format(Math.max(0, threshold - (Number(rankState.exp) || 0))) + ' ' + translate('EXP to SR {rank}', { rank: rank + 1 }) + '</small></div>'
+      : '';
+    content.innerHTML = '<p class="save-rank-detail-status">' + status + (current ? ' · ' + translate('CURRENT RANK') : '') + '</p>' +
+      (rewardCards.length ? '<div class="save-rank-detail-rewards">' + rewardCards.join('') + '</div>' : '<p class="save-rank-detail-empty">' + (earned ? translate('No additional reward is assigned to this rank.') : translate('No additional reward has been announced for this rank yet.')) + '</p>') + progress;
+    detail.hidden = false;
+    detail.classList.toggle('is-reduced-motion', reducedMotion());
+  }
+
+  function bindRoadmap() {
+    const roadmap = $('#save-rank-unlocks');
+    const close = $('#save-rank-detail-close');
+    if (roadmap && roadmap.dataset.roadmapBound !== 'true') {
+      roadmap.dataset.roadmapBound = 'true';
+      roadmap.addEventListener('click', event => {
+        const node = event.target?.closest?.('[data-save-rank-node]');
+        if (node && roadmap.contains(node)) showRankDetails(node.dataset.saveRankNode);
+      });
+    }
+    if (close && close.dataset.bound !== 'true') {
+      close.dataset.bound = 'true';
+      close.addEventListener('click', () => {
+        const detail = $('#save-rank-detail');
+        if (detail) detail.hidden = true;
+      });
+    }
+  }
 
   async function showNextSaveRankReveal() {
     if (activeReveal) return;
@@ -73,11 +158,12 @@ export function createSaveRankController({
     $('#rank-up-unlocks').innerHTML = milestoneCards.length
       ? '<strong class="slot-level-reveal-heading">RANK REWARDS</strong>' + milestoneCards.join('')
       : '<small>No new rank rewards in this range.</small>';
+
     $('#rank-up-queue').textContent = count > 1 ? count + ' Save Rank increases · one confirmation' : 'Save Rank increased';
 
     modal.classList.remove('hidden');
     modal.setAttribute('aria-hidden', 'false');
-    if (!getSettings()?.reducedMotion) {
+    if (!reducedMotion()) {
       const card = modal.querySelector('.rank-up-card');
       card.classList.remove('rank-up-enter');
       void card.offsetWidth;
@@ -127,12 +213,13 @@ export function createSaveRankController({
     const worlds = $('#open-worlds');
     if (worlds) worlds.classList.remove('hidden');
     const unlocks = $('#save-rank-unlocks');
+    const screen = document.querySelector?.('.save-rank-screen');
+    if (screen) screen.classList.toggle('is-reduced-motion', reducedMotion());
     if (unlocks) {
-      const perkCards = SAVE_RANK_PERKS.map(perk =>
-        '<article class="world-card ' + (rank >= perk.rank ? 'world-unlocked' : 'world-locked') + '"><strong>SR ' + perk.rank + ' · ' + translate(perk.name) + '</strong><small>' + translate(perk.description) + ' · ' + (rank >= perk.rank ? translate('UNLOCKED') : translate('Reach Save Rank {rank} to unlock', { rank: perk.rank })) + '</small></article>'
-      );
-      unlocks.innerHTML = perkCards.join('');
+      unlocks.innerHTML = buildSaveRankRoadmap({ rank, exp, format, translate });
+      unlocks.setAttribute('aria-label', translate('Save Rank roadmap, current rank {rank}', { rank }));
     }
+    bindRoadmap();
   }
 
   return {

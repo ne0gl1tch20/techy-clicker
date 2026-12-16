@@ -155,8 +155,7 @@ public class BundleUpdaterPlugin extends Plugin {
                 }
                 long total = connection.getContentLengthLong();
                 if (total <= 0 || total > 250L * 1024L * 1024L) throw new IllegalStateException("APK size is missing or exceeds 250 MB.");
-                File directory = getContext().getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
-                if (directory == null) directory = getContext().getFilesDir();
+                File directory = new File(getContext().getFilesDir(), "apk-downloads");
                 if (!directory.exists() && !directory.mkdirs()) throw new IllegalStateException("Cannot create APK download folder.");
                 target = new File(directory, fileName);
                 try (InputStream input = new BufferedInputStream(connection.getInputStream()); FileOutputStream output = new FileOutputStream(target)) {

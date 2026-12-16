@@ -38,6 +38,8 @@ export function createSaveRankController({
   $, document, getState, getSettings, format, translate, persist
 }) {
   let lastObservedSaveRank = null;
+  let lastRoadmapElement = null;
+  let lastRoadmapMarkup = null;
   let activeReveal = false;
   let activeRevealThrough = null;
   let queueWrite = Promise.resolve();
@@ -219,8 +221,18 @@ export function createSaveRankController({
     const screen = document.querySelector?.('.save-rank-screen');
     if (screen) screen.classList.toggle('is-reduced-motion', reducedMotion());
     if (unlocks) {
-      unlocks.innerHTML = buildSaveRankRoadmap({ rank, exp, worldState: state?.worldState, format, translate });
-      unlocks.setAttribute('aria-label', translate('Save Rank roadmap, current rank {rank}', { rank }));
+      const roadmapMarkup = buildSaveRankRoadmap({ rank, exp, worldState: state?.worldState, format, translate });
+      // Live HUD renders frequently. Preserve existing nodes and their animation/interaction
+      // state unless the actual roadmap content or its host element has changed.
+      if (unlocks !== lastRoadmapElement || roadmapMarkup !== lastRoadmapMarkup || !unlocks.childElementCount) {
+        unlocks.innerHTML = roadmapMarkup;
+        lastRoadmapElement = unlocks;
+        lastRoadmapMarkup = roadmapMarkup;
+      }
+      const roadmapLabel = translate('Save Rank roadmap, current rank {rank}', { rank });
+      if (unlocks.getAttribute('aria-label') !== roadmapLabel) {
+        unlocks.setAttribute('aria-label', roadmapLabel);
+      }
     }
     bindRoadmap();
   }

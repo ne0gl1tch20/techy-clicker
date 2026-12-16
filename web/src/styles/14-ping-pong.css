@@ -17,3 +17,6 @@
 .tc-pingpong-footnote{flex:0 0 auto;margin:0;text-align:center;color:#7897a5;font-size:10px}
 @media(min-width:700px){.tc-pingpong-overlay{padding-left:clamp(24px,6vw,80px);padding-right:clamp(24px,6vw,80px);gap:14px}.tc-pingpong-stage{min-height:280px}.tc-pingpong-scoreboard{gap:14px}.tc-pingpong-controls button{min-height:50px}}
 @media(max-height:620px) and (orientation:landscape){.tc-pingpong-overlay{gap:7px;padding-top:calc(7px + env(safe-area-inset-top,0px));padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}.tc-pingpong-header{align-items:center}.tc-pingpong-heading h2{font-size:19px}.tc-pingpong-heading p{font-size:10px}.tc-pingpong-scoreboard{max-width:450px}.tc-pingpong-score,.tc-pingpong-match{min-height:42px}.tc-pingpong-score strong{font-size:20px}.tc-pingpong-stage{min-height:130px;max-height:none;max-width:650px}.tc-pingpong-controls{max-width:450px}.tc-pingpong-controls button{min-height:38px}.tc-pingpong-footnote{font-size:9px}}
+
+.tc-pingpong-preview-button{flex:0 0 100%;width:100%;min-height:38px;margin-top:8px;border:1px solid #3b8f91;border-radius:10px;background:linear-gradient(110deg,#153e4a,#135b59);color:#bdf8e9;font-size:10px;font-weight:900;letter-spacing:.1em;touch-action:manipulation}
+.tc-pingpong-preview-button:disabled{opacity:.55}

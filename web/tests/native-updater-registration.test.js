@@ -173,3 +173,14 @@ test('native resource deletion cleanup remains independent of the browser confir
   assert.match(resourceCleanup, /window\.confirm\(/);
   assert.doesNotMatch(resourceCleanup, /BundleUpdater\.confirmResourceDeletion/);
 });
+
+
+test('Android native manifest lookup tries GitHub Releases before GitHub Pages', () => {
+  const releaseIndex = java.indexOf('releases/download/debug-latest/manifest.json');
+  const pagesIndex = java.indexOf('updates/manifest.json');
+  assert.ok(releaseIndex >= 0 && pagesIndex > releaseIndex);
+  assert.match(java, /readManifest\([\s\S]*?true[\s\S]*?\);[\s\S]*?readManifest\([\s\S]*?false/);
+  assert.match(java, /GitHub Releases or GitHub Pages/);
+  assert.match(java, /Manifest resource URL does not match its publishing source/);
+  assert.match(java, /approvedBundleUrl\(bundleUrl\)/);
+});

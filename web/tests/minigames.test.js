@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getMinigameMistakeCount } from '../src/core/minigames.js';
+import { getMinigameMistakeCount, getMinigameDifficulty } from '../src/core/minigames.js';
 
 test('medal mistake counting includes legacy minigame errors', () => {
   assert.equal(getMinigameMistakeCount({ mistakes: 3 }), 3);
@@ -36,4 +36,27 @@ test('each minigame owns a Three.js scene module that reuses the shared renderer
   assert.match(ambient, /new THREE\.WebGLRenderer/);
   assert.match(ambient, /setMinigameScene/);
   assert.match(ambient, /activeMinigameScene/);
+});
+
+
+test('Arcade stages scale challenge fairly and stay inside mobile-friendly bounds', () => {
+  const first = getMinigameDifficulty(1);
+  const middle = getMinigameDifficulty(10);
+  const final = getMinigameDifficulty(20);
+  assert.equal(first.gemTrapChance, 0.2);
+  assert.ok(middle.gemTrapChance > first.gemTrapChance);
+  assert.ok(final.gemTrapChance <= 0.39);
+  assert.ok(middle.numberBonusLevel >= first.numberBonusLevel);
+  assert.ok(final.reactionWaitMin < first.reactionWaitMin);
+  assert.ok(final.reactionWaitRange < first.reactionWaitRange);
+  assert.ok(final.memoryStartingLength > first.memoryStartingLength);
+  assert.ok(final.memoryStartingLength <= 4);
+  assert.ok(final.crystalInitialSpeed > first.crystalInitialSpeed);
+  assert.ok(final.crystalInitialSpeed <= 1.6);
+});
+
+test('Arcade difficulty clamps invalid stage values safely', () => {
+  assert.equal(getMinigameDifficulty(0).stage, 1);
+  assert.equal(getMinigameDifficulty(999).stage, 20);
+  assert.equal(getMinigameDifficulty('bad').stage, 1);
 });

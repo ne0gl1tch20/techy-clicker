@@ -54,7 +54,7 @@ import { listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups, getActi
 import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
 import { getEventConfig, saveEventConfig, getEventView, getVisibleEventContent, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
-import { EMPLOYEES, normalizeTeamState, getTeamBonuses, getTeamRoster, getTeamCandidates, getTeamChillRoster, restEmployee, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
+import { EMPLOYEES, normalizeTeamState, getTeamBonuses, getTeamRoster, getTeamCandidates, getTeamChillRoster, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset, restEmployee, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
 import { getProductionBreakdown, click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate, claimAchievementReward, getAchievementProgress, evaluateAchievements } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames, createMinigameDevSuite, ARCADE_GAME_IDS } from './core/minigames.js';
@@ -224,7 +224,7 @@ function renderGemShop() { return shopRenderers.renderGemShop(); }
 function renderCoreUpgrades() { return shopRenderers.renderCoreUpgrades(); }
 const teamRenderer = createTeamRenderer({
   $, getState: () => state, normalizeTeamState, getTeamBonuses, getTeamRoster,
-  getTeamChillRoster, getTeamCandidates, renderPersonPortrait, format, nextSlotCost
+  getTeamChillRoster, getTeamCandidates, getTeamPresets, renderPersonPortrait, format, nextSlotCost
 });
 const renderTeam = () => teamRenderer.renderTeam();
 
@@ -447,7 +447,7 @@ async function boot() {
   recalculateRate, t, WISH_TEN_COST, WISH_COST, format, performWishes,
   evaluateAchievements, renderWishes, startWishReveal, upgradeCharacter,
   claimAchievementReward, achievements: ACHIEVEMENTS, claimBetaReward, addNotification, renderEventsPage,
-  teamRenderer, renderTeam, restEmployee, hireEmployee, upgradeEmployee,
+  teamRenderer, renderTeam, restEmployee, hireEmployee, upgradeEmployee, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset,
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyCoreUpgrade,
   buyTapUpgrade, getPrestigeSaveRankExp, prestige, claimDailyReward, teleportToWorld
 });

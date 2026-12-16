@@ -325,8 +325,9 @@ test('OTA manifest timeouts cover response body parsing and abort stalled reques
 test('first-launch bootstrap bounds native status and the complete manifest request', () => {
   assert.match(bootstrap, /withTimeout\(BundleUpdater\.getStatus\(\), 5000, 'Native updater status check'\)/);
   assert.match(bootstrap, /Manifest request or JSON parsing timed out after 32 seconds/);
-  assert.match(bootstrap, /await response\.json\(\)/);
-  assert.match(bootstrap, /controller\.abort\(\)/);
+  assert.match(bootstrap, /BundleUpdater\.getManifest\(\)/);
+  assert.match(bootstrap, /data\.sha256/);
+  assert.doesNotMatch(bootstrap, /fetch\(MANIFEST_URL/);
   assert.match(bootstrap, /showFailure\(error, 'check'\)/);
   assert.match(bootstrap, /failureRetryAction === 'check'/);
 });

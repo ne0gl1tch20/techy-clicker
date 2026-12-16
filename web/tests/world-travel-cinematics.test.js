@@ -34,7 +34,7 @@ test('world travel cinematic is eight seconds, skippable and validates arrival t
   assert.match(travel, /rocket\.scale\.setScalar\(1\.55\)/);
   const styles = await read('../src/styles/13-world-map-travel.css');
   assert.match(styles, /\.world-travel-stage\{position:absolute;inset:0/);
-  assert.match(styles, /\.world-travel-fallback \\.world-travel-fallback-rocket/);
+  assert.match(styles, /\.world-travel-fallback \.world-travel-fallback-rocket/);
   assert.match(styles, /\.world-travel-overlay\{display:block;padding:0/);
 });
 

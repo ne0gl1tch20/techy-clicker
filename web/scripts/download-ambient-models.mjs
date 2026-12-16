@@ -23,20 +23,38 @@ const safePath=(root,relative)=>{
   if(target!==root&&!target.startsWith(root+path.sep))throw new Error('Unsafe asset path: '+relative);
   return target;
 };
-const getJson=async url=>{
-  const response=await fetch(url,{headers:{'User-Agent':'TechyClicker-AmbientAssets/1.0'},signal:AbortSignal.timeout(25000)});
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const withRetry=async(label,operation,{attempts=4,baseDelay=1200}={})=>{
+  let lastError;
+  for(let attempt=1;attempt<=attempts;attempt++){
+    try{return await operation();}
+    catch(error){
+      lastError=error;
+      if(attempt===attempts)break;
+      const delay=baseDelay*2**(attempt-1);
+      console.warn(label+' failed (attempt '+attempt+'/'+attempts+'): '+error.message+'; retrying in '+(delay/1000)+'s');
+      await sleep(delay);
+    }
+  }
+  throw new Error(label+' failed after '+attempts+' attempts: '+lastError?.message,{cause:lastError});
+};
+const getJson=async url=>withRetry('Poly Haven API request',async()=>{
+  const response=await fetch(url,{headers:{'User-Agent':'TechyClicker-AmbientAssets/1.0'},signal:AbortSignal.timeout(60000)});
   if(!response.ok)throw new Error('Poly Haven API returned '+response.status+' for '+url);
   return response.json();
-};
+});
 const download=async(url,destination)=>{
   const parsed=new URL(url);
   if(parsed.protocol!=='https:'||!['dl.polyhaven.org','cdn.polyhaven.com'].includes(parsed.hostname))throw new Error('Unexpected Poly Haven asset host: '+parsed.hostname);
-  const response=await fetch(url,{headers:{'User-Agent':'TechyClicker-AmbientAssets/1.0'},signal:AbortSignal.timeout(60000)});
-  if(!response.ok)throw new Error('Asset download failed ('+response.status+'): '+url);
-  const bytes=Buffer.from(await response.arrayBuffer());
-  await mkdir(path.dirname(destination),{recursive:true});
-  await writeFile(destination,bytes);
-  return bytes.length;
+  return withRetry('Ambient asset download',async()=>{
+    const response=await fetch(url,{headers:{'User-Agent':'TechyClicker-AmbientAssets/1.0'},signal:AbortSignal.timeout(120000)});
+    if(!response.ok)throw new Error('Asset download failed ('+response.status+'): '+url);
+    const bytes=Buffer.from(await response.arrayBuffer());
+    if(!bytes.length)throw new Error('Asset download returned an empty file: '+url);
+    await mkdir(path.dirname(destination),{recursive:true});
+    await writeFile(destination,bytes);
+    return bytes.length;
+  },{attempts:3,baseDelay:2000});
 };
 
 await mkdir(OUT,{recursive:true});

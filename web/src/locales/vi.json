@@ -901,5 +901,7 @@
   "Automatically check app updates": "Tự động kiểm tra bản cập nhật ứng dụng",
   "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "Các tùy chọn này được dùng chung với bootstrap tích hợp và phần Cài đặt. Thay đổi được áp dụng ngay lập tức.",
   "Require Wi-Fi before downloading app updates.": "Yêu cầu Wi-Fi trước khi tải xuống bản cập nhật ứng dụng.",
-  "Check for Debug app updates automatically when the bootstrap starts.": "Tự động kiểm tra bản cập nhật ứng dụng Debug khi bootstrap khởi động."
+  "Check for Debug app updates automatically when the bootstrap starts.": "Tự động kiểm tra bản cập nhật ứng dụng Debug khi bootstrap khởi động.",
+  "BUY": "MUA",
+  "MAX": "TỐI ĐA"
 }

@@ -892,5 +892,6 @@
   "DEVELOPER": "РОЗРОБНИК",
   "Disable 3D backgrounds": "Вимкнути 3D-фони",
   "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Вимкніть сцени Three.js на інших екранах, щоб зменшити використання ресурсів і допомогти запобігти перегріванню. Середовище показу Wishes залишиться активним.",
-  "LAYOUT": "Макет"
+  "LAYOUT": "Макет",
+  "List": "Список"
 }

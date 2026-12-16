@@ -104,11 +104,20 @@ test('Pixi ticker is capped and stopped while the player is idle', async () => {
 });
 
 
-test('disable 3D backgrounds applies to Wishes ambient scene without disabling wish cinematics', async () => {
+test('Settings exposes one 3D background toggle while preserving legacy saved preferences', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const settings = await readFile(new URL('../src/interactions/settings.js', import.meta.url), 'utf8');
   const renderer = await readFile(new URL('../src/ui/ambient-world.js', import.meta.url), 'utf8');
+  assert.equal((html.match(/id="ambient-world-enabled"/g) || []).length, 1);
+  assert.equal((html.match(/id="ambient-background-disabled"/g) || []).length, 0);
+  assert.equal((html.match(/<b>3D background scene<\/b>/g) || []).length, 1);
+  assert.ok(settings.includes("const ambientEnabled = $('#ambient-world-enabled');"));
+  assert.ok(!settings.includes("$('#ambient-background-disabled')"));
+  assert.ok(renderer.includes("getSettings()?.ambientBackgroundDisabled===true"), 'older saves that used the removed toggle should retain their disabled preference');
+});
+
+test('the single 3D background toggle does not disable Wish reveal cinematics', async () => {
   const cinematic = await readFile(new URL('../src/ui/wish-cinematic.js', import.meta.url), 'utf8');
-  assert.ok(renderer.includes("const ambientOff=()=>!preview&&(getSettings()?.ambientEnabled===false||getSettings()?.ambientBackgroundDisabled===true);"));
-  assert.ok(!renderer.includes("getSettings()?.ambientBackgroundDisabled===true&&getPage()!=='wishes'"));
   assert.ok(cinematic.includes('export function createWishCinematic'));
-  assert.ok(!cinematic.includes('ambientBackgroundDisabled'), 'the reveal cinematic must remain independent of the page-background toggle');
+  assert.ok(!cinematic.includes('ambientBackgroundDisabled'), 'the reveal cinematic remains independent of page-background preferences');
 });

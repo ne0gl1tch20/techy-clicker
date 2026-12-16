@@ -901,5 +901,7 @@
   "Automatically check app updates": "App-updates automatisch controleren",
   "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "Deze voorkeuren worden gedeeld met de ingebouwde bootstrap en Instellingen. Wijzigingen worden direct toegepast.",
   "Require Wi-Fi before downloading app updates.": "Vereis wifi voordat app-updates worden gedownload.",
-  "Check for Debug app updates automatically when the bootstrap starts.": "Controleer automatisch op updates voor de Debug-app wanneer de bootstrap start."
+  "Check for Debug app updates automatically when the bootstrap starts.": "Controleer automatisch op updates voor de Debug-app wanneer de bootstrap start.",
+  "BUY": "KOPEN",
+  "MAX": "MAX"
 }

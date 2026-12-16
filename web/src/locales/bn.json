@@ -891,5 +891,6 @@
   "AUDIO": "অডিও",
   "DEVELOPER": "ডেভেলপার",
   "Disable 3D backgrounds": "3D ব্যাকগ্রাউন্ড বন্ধ করুন",
-  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "সম্পদের ব্যবহার কমাতে এবং অতিরিক্ত গরম হওয়া রোধে সাহায্য করতে অন্য স্ক্রিনে Three.js দৃশ্য বন্ধ করুন। Wishes-এর রিভিল পরিবেশ চালু থাকবে।"
+  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "সম্পদের ব্যবহার কমাতে এবং অতিরিক্ত গরম হওয়া রোধে সাহায্য করতে অন্য স্ক্রিনে Three.js দৃশ্য বন্ধ করুন। Wishes-এর রিভিল পরিবেশ চালু থাকবে।",
+  "LAYOUT": "লেআউট"
 }

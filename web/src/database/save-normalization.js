@@ -90,6 +90,7 @@ export function normalizeSaveData(saved) {
   const source = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
   const merged = { ...structuredClone(DEFAULT_SAVE), ...structuredClone(source) };
   merged.version = CURRENT_SAVE_VERSION;
+  merged.purchaseQuantity = ['MAX', 1, 10, 100].includes(merged.purchaseQuantity) ? merged.purchaseQuantity : 1;
   merged.saveRevision = normalizeSaveRevision(merged.saveRevision);
   // Keep legacy Number saves readable while preserving arbitrary-size decimal balances.
   merged.points = currencyStateValue(toCurrencyBigInt(merged.points));

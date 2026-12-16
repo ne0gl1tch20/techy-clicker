@@ -88,3 +88,14 @@
 }
 .team-expand-toggle:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
 
+
+
+/* Ten-game Three.js visual layer: decorative only, gameplay stays DOM-driven. */
+.mini-arena.has-3d-visuals{position:relative;isolation:isolate;overflow:hidden;min-height:260px;background:radial-gradient(ellipse at 50% 10%,rgba(75,140,170,.13),transparent 68%),linear-gradient(160deg,rgba(9,20,31,.96),rgba(12,17,29,.96));border:1px solid rgba(110,190,205,.2);box-shadow:inset 0 0 44px rgba(56,151,164,.08),0 16px 36px rgba(0,0,0,.14)}
+.mini-arena.has-3d-visuals .minigame-three-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.88}
+.mini-arena.has-3d-visuals>*:not(.minigame-three-canvas){position:relative;z-index:1}
+.mini-arena.has-3d-visuals .mini-instruction,.mini-arena.has-3d-visuals .mini-reaction-state,.mini-arena.has-3d-visuals .mini-memory-status,.mini-arena.has-3d-visuals .mini-lane-status{ text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.mini-arena.has-3d-visuals .mini-tile,.mini-arena.has-3d-visuals .mini-answer,.mini-arena.has-3d-visuals .mini-memory-tile,.mini-arena.has-3d-visuals .arcade-circuit-tile,.mini-arena.has-3d-visuals .core-cell{backdrop-filter:blur(8px);box-shadow:0 8px 22px rgba(0,0,0,.2)}
+.mini-arena.has-3d-visuals .mini-reaction-button{box-shadow:0 0 26px rgba(105,205,220,.18)}
+.mini-arena.has-3d-visuals.three-fallback{background:radial-gradient(ellipse at 50% 25%,rgba(79,196,185,.22),transparent 62%),linear-gradient(160deg,#0b1b29,#111827)}
+@media(prefers-reduced-motion:reduce){.mini-arena.has-3d-visuals .minigame-three-canvas{opacity:.55}}

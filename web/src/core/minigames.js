@@ -20,9 +20,25 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
   const previousRoot = root;
   root = previousRoot.cloneNode(false);
   previousRoot.replaceWith(root);
-  let game = null, timer = null, animation = null, roundTimer = null;
+  let game = null, timer = null, animation = null, roundTimer = null, visuals = null, visualToken = 0;
   let gameSuccess = true, gameId = '', gameStage = 1;
-  const clearTimers = () => { clearInterval(timer); clearInterval(animation); clearTimeout(roundTimer); timer = animation = roundTimer = null; };
+  const clearVisuals = () => { visualToken++; visuals?.dispose(); visuals = null; };
+  const mountVisuals = async id => {
+    clearVisuals();
+    const token = visualToken;
+    const arena = root.querySelector('#mini-arena');
+    if (!arena) return;
+    arena.classList.add('has-3d-visuals');
+    try {
+      const [{ createMinigameScene }] = await Promise.all([import('../javascripts/minigames/scene.js')]);
+      if (token !== visualToken || !arena.isConnected || root.querySelector('#mini-arena') !== arena) return;
+      visuals = await createMinigameScene(arena, id, { reducedMotion });
+      if (token !== visualToken) visuals?.dispose();
+    } catch (error) {
+      arena.classList.add('three-fallback');
+    }
+  };
+  const clearTimers = () => { clearInterval(timer); clearInterval(animation); clearTimeout(roundTimer); timer = animation = roundTimer = null; clearVisuals(); };
   const menu = () => {
     clearTimers(); game = null;
     root.innerHTML = `
@@ -36,6 +52,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
       <div class="mini-hud"><div><small>SCORE</small><strong id="mini-score">0</strong></div><div><small>TIME</small><strong id="mini-time">45s</strong></div><div><small>BEST STREAK</small><strong id="mini-streak">0</strong></div></div>
       <div class="mini-arena" id="mini-arena">${body}</div><p class="mini-hint" id="mini-hint">${sub || g.hint}</p>
       <button class="text-button mini-quit" data-mini-menu>END SESSION</button>`;
+    mountVisuals(gameId);
   };
   const hud = () => {
     const score = root.querySelector('#mini-score'), time = root.querySelector('#mini-time'), streak = root.querySelector('#mini-streak');

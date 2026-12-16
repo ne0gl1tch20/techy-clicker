@@ -900,5 +900,6 @@
   "Wi-Fi only downloads": "ดาวน์โหลดผ่าน Wi-Fi เท่านั้น",
   "Automatically check app updates": "ตรวจสอบการอัปเดตแอปอัตโนมัติ",
   "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "การตั้งค่าเหล่านี้ใช้ร่วมกับบูตสแตรปในตัวและหน้าการตั้งค่า การเปลี่ยนแปลงมีผลทันที",
-  "Require Wi-Fi before downloading app updates.": "กำหนดให้ใช้ Wi-Fi ก่อนดาวน์โหลดการอัปเดตแอป"
+  "Require Wi-Fi before downloading app updates.": "กำหนดให้ใช้ Wi-Fi ก่อนดาวน์โหลดการอัปเดตแอป",
+  "Check for Debug app updates automatically when the bootstrap starts.": "ตรวจสอบการอัปเดตแอป Debug โดยอัตโนมัติเมื่อเริ่มต้น bootstrap"
 }

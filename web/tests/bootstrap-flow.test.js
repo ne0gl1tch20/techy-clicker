@@ -107,3 +107,26 @@ test('bootstrap prioritizes GitHub Releases and falls back to GitHub Pages', () 
   assert.match(bootstrapJs, /data\.sha256/);
   assert.match(bootstrapJs, /\[a-f0-9\]\{64\}/i);
 });
+
+test('bootstrap app updater is independent from resource downloads and uses shared preferences', () => {
+  assert.match(bootstrapHtml, /id="bootstrap-settings-open"/);
+  assert.match(bootstrapHtml, /id="open-apk-updater"/);
+  assert.match(bootstrapHtml, /id="apk-update-dialog"/);
+  assert.match(bootstrapHtml, /id="apk-update-close"/);
+  assert.match(bootstrapHtml, /id="bootstrap-wifi-only"/);
+  assert.match(bootstrapHtml, /id="bootstrap-auto-app-check"/);
+  assert.match(bootstrapJs, /techy-clicker-update-preferences/);
+  assert.match(bootstrapJs, /BundleUpdater\.checkAppUpdate\(\)/);
+  assert.match(bootstrapJs, /BundleUpdater\.downloadApk/);
+  assert.match(bootstrapJs, /BundleUpdater\.cancelApkDownload/);
+  assert.match(bootstrapJs, /BundleUpdater\.installApk/);
+  assert.match(bootstrapJs, /ensureWifiForDownload/);
+  assert.match(bootstrapJs, /apkDownloadProgress/);
+  assert.match(bootstrapJs, /INSTALL UPDATE/);
+  assert.match(bootstrapJs, /closeApkDialog/);
+  assert.match(mainHtml, /id="main-wifi-only"/);
+  assert.match(mainHtml, /id="main-auto-app-check"/);
+  assert.match(mainHtml, /id="apk-update-download"/);
+  assert.match(resourceUpdater, /techy-clicker-update-preferences/);
+  assert.match(resourceUpdater, /BundleUpdater\.getNetworkStatus/);
+});

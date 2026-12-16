@@ -1,7 +1,7 @@
 // Owns top-level page, event, update and developer-menu DOM interactions.
 export function bindShellInteractions({
   $, document, window, setPage, refreshAboutVersions, renderProfileEditor,
-  saveEventConfig, applySeasonalExperience, renderEventsPage, checkApkUpdate,
+  saveEventConfig, applySeasonalExperience, renderEventsPage, checkApkUpdate, downloadApkUpdate, installApkUpdate,
   closeResourceUpdateDialog, checkBundleUpdate, renderSaveEditor, applySaveEditor,
   runDevCommand, devLogs, renderDeveloperLogs, claimDailyReward,
   openDevFileExplorer = () => {}
@@ -37,8 +37,16 @@ export function bindShellInteractions({
     $('#seasonal-event-select')?.addEventListener('change', event => { saveEventConfig({ seasonalEvent: event.target.value }); applySeasonalExperience(); renderEventsPage(); });
     $('#seasonal-effects-enabled')?.addEventListener('change', event => { saveEventConfig({ effectsEnabled: event.target.checked }); applySeasonalExperience(); });
     $('#check-apk-update')?.addEventListener('click', checkApkUpdate);
+    $('#apk-update-download')?.addEventListener('click', downloadApkUpdate);
+    $('#apk-update-install')?.addEventListener('click', installApkUpdate);
+    const updatePrefsKey = 'techy-clicker-update-preferences';
+    const readUpdatePrefs = () => { try { return { wifiOnly: false, autoAppCheck: false, ...JSON.parse(window.localStorage.getItem(updatePrefsKey) || '{}') }; } catch { return { wifiOnly: false, autoAppCheck: false }; } };
+    const saveUpdatePrefs = changes => { try { window.localStorage.setItem(updatePrefsKey, JSON.stringify({ ...readUpdatePrefs(), ...changes })); } catch {} };
+    const updatePrefs = readUpdatePrefs();
+    const wifiToggle = $('#main-wifi-only'), autoToggle = $('#main-auto-app-check');
+    if (wifiToggle) { wifiToggle.checked = !!updatePrefs.wifiOnly; wifiToggle.addEventListener('change', event => saveUpdatePrefs({ wifiOnly: event.target.checked })); }
+    if (autoToggle) { autoToggle.checked = !!updatePrefs.autoAppCheck; autoToggle.addEventListener('change', event => saveUpdatePrefs({ autoAppCheck: event.target.checked })); }
     $('#resource-update-close')?.addEventListener('click', closeResourceUpdateDialog);
-    $('#apk-download')?.addEventListener('click', event => { event.preventDefault(); window.open(event.currentTarget.href, '_system'); });
     $('#check-resource-update')?.addEventListener('click', async () => {
       const output = $('#resource-update-status'), button = $('#check-resource-update');
       if (!button || button.disabled) return;

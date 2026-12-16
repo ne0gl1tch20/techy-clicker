@@ -4,7 +4,7 @@ Techy Clicker uses its own Capacitor 7 native `BundleUpdater` plugin. No Capgo d
 
 ## How updates work
 
-1. GitHub Pages hosts `updates/manifest.json` and versioned ZIP files.
+1. GitHub Releases hosts the current `debug-latest/manifest.json` and resource ZIP; GitHub Pages is the fallback.
 2. The Android app downloads the manifest over HTTPS.
 3. The native plugin downloads the ZIP and verifies its SHA-256 hash.
 4. It rejects unsafe ZIP paths, oversized archives and archives without a root `index.html`.
@@ -39,3 +39,13 @@ The Web Play GitHub Actions workflow also creates the versioned archive after it
 This update channel changes HTML, CSS, JavaScript and other files in the Vite web build. A new APK is still required for native Java/Kotlin changes, Capacitor plugin changes, Android permissions, package identity or APK signing changes.
 
 The Android debug APK's persistent signing key is separate from this update mechanism. It only determines whether Android permits a new APK to install over an existing installation.
+
+## Debug APK updates
+
+The bootstrap confirmation dialog offers a separate **Check for app updates** action. It checks only the GitHub Release tag `debug-latest` and selects the published `techy-clicker-android-v…-build-…-….apk` asset. This flow is separate from the web-resource ZIP updater.
+
+The native plugin downloads the APK into app-private storage and reports byte count, total size and measured transfer speed. Closing the APK dialog cancels that download without closing or changing the resource confirmation dialog. When GitHub provides an asset SHA-256 digest, the downloaded APK is checked against it.
+
+Installation is handed to Android's package installer through a `FileProvider` content URI. On Android 8 and later, the app first checks the per-app **Install unknown apps** permission and opens Android Settings if it is not granted. Android still presents its own install confirmation; the app never silently installs or bypasses the system installer.
+
+Bootstrap Settings and the main game's **App Updates** preferences share the same local preference record. **Wi-Fi only downloads** applies to resource and APK downloads. **Automatically check app updates** checks quietly and opens the APK dialog only when a newer Debug build is available.

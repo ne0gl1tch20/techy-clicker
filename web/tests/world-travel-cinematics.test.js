@@ -28,7 +28,14 @@ test('world travel cinematic is eight seconds, skippable and validates arrival t
   assert.match(travel, /playTravel\?\.\('approach'\)/);
   assert.match(travel, /new THREE\.WebGLRenderer/);
   assert.match(travel, /flame\.rotation\.x=Math\.PI\/2/);
-  assert.match(travel, /world-travel-fallback/);\n  assert.doesNotMatch(travel, /🚀/);\n  assert.match(travel, /fallback-rocket-nose/);\n  assert.match(travel, /rocket\.scale\.setScalar\(1\.55\)/);\n  const styles = await read('../src/styles/13-world-map-travel.css');\n  assert.match(styles, /\.world-travel-stage\{position:absolute;inset:0/);\n  assert.match(styles, /\.world-travel-fallback \\.world-travel-fallback-rocket/);\n  assert.match(styles, /\.world-travel-overlay\{display:block;padding:0/);
+  assert.match(travel, /world-travel-fallback/);
+  assert.doesNotMatch(travel, /🚀/);
+  assert.match(travel, /fallback-rocket-nose/);
+  assert.match(travel, /rocket\.scale\.setScalar\(1\.55\)/);
+  const styles = await read('../src/styles/13-world-map-travel.css');
+  assert.match(styles, /\.world-travel-stage\{position:absolute;inset:0/);
+  assert.match(styles, /\.world-travel-fallback \\.world-travel-fallback-rocket/);
+  assert.match(styles, /\.world-travel-overlay\{display:block;padding:0/);
 });
 
 test('cinematic audio has distinct travel and Wish layers and obeys SFX volume', async () => {

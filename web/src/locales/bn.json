@@ -901,5 +901,7 @@
   "Automatically check app updates": "অ্যাপ আপডেট স্বয়ংক্রিয়ভাবে পরীক্ষা করুন",
   "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "এই পছন্দগুলো বিল্ট-ইন বুটস্ট্র্যাপ ও সেটিংসের সঙ্গে শেয়ার করা হয়। পরিবর্তন সঙ্গে সঙ্গে কার্যকর হয়।",
   "Require Wi-Fi before downloading app updates.": "অ্যাপের আপডেট ডাউনলোড করার আগে Wi-Fi সংযোগ বাধ্যতামূলক করুন।",
-  "Check for Debug app updates automatically when the bootstrap starts.": "বুটস্ট্র্যাপ চালু হলে স্বয়ংক্রিয়ভাবে Debug অ্যাপের আপডেট পরীক্ষা করুন।"
+  "Check for Debug app updates automatically when the bootstrap starts.": "বুটস্ট্র্যাপ চালু হলে স্বয়ংক্রিয়ভাবে Debug অ্যাপের আপডেট পরীক্ষা করুন।",
+  "BUY": "কিনুন",
+  "MAX": "সর্বোচ্চ"
 }

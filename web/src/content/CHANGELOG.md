@@ -236,3 +236,9 @@ A release changes the app version only when the product release changes. Every C
 - Made the five original Arcade games scale with their unlocked stage: Gem Rush gains a controlled shard increase, Number Sprint introduces larger arithmetic earlier, Reaction Strike tightens its randomized signal window, Memory Grid starts later stages with longer patterns, and Crystal Breaker starts faster.
 - Kept all difficulty values bounded for mobile play and added regression tests for stage progression and invalid stage inputs.
 - Crystal Breaker now gives explicit feedback when a falling crystal is missed, not only when the player taps the wrong lane.
+
+
+## Arcade reactive 3D environments
+- Connected gameplay feedback to each minigame's existing Three.js scene: successful and failed actions now trigger a brief scene pulse and directional tilt.
+- Kept the effect on the shared ambient renderer with no extra WebGL context, renderer or per-game animation loop; the scene returns to rest automatically.
+- Added regression coverage for scene event hooks and the single-renderer architecture.

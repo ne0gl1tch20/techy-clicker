@@ -206,5 +206,5 @@ test('Debug APK updater downloads verified APKs with real progress and Android i
   assert.match(nativeInstaller, /ACCESS_NETWORK_STATE/);
   assert.match(nativeInstaller, /techy_clicker_file_paths/);
   assert.match(nativeInstaller, /applicationId.*fileprovider/);
-  assert.match(nativeInstaller, /apk-downloads\\//);
+  assert.ok(nativeInstaller.includes('apk-downloads/'));
 });

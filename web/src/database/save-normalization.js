@@ -117,11 +117,6 @@ export function normalizeSaveData(saved) {
   }
   const legacySlot = merged.slotProgression && typeof merged.slotProgression === 'object' ? merged.slotProgression : {};
   const rank = normalizeSaveRank(merged.saveRank);
-  if (rank.rank >= MAX_SAVE_RANK && rank.exp >= SAVE_RANK_GEM_CONVERSION_RATE) {
-    const convertedGems = Math.floor(rank.exp / SAVE_RANK_GEM_CONVERSION_RATE);
-    rank.exp %= SAVE_RANK_GEM_CONVERSION_RATE;
-    grantGems(merged, convertedGems);
-  }
   const legacySlotRank = Number.isSafeInteger(Number(legacySlot.level)) ? Math.min(MAX_SAVE_RANK, Math.max(1, Number(legacySlot.level))) : 1;
   // Both old systems earned EXP from the same eligible actions. Keep the
   // higher progression track rather than adding duplicated EXP together.
@@ -132,6 +127,11 @@ export function normalizeSaveData(saved) {
     merged.pendingSaveRankReveals = enqueueSaveRankReveals(
       merged.pendingSaveRankReveals, previousRank, rank.rank
     );
+  }
+  if (rank.rank >= MAX_SAVE_RANK && rank.exp >= SAVE_RANK_GEM_CONVERSION_RATE) {
+    const convertedGems = Math.floor(rank.exp / SAVE_RANK_GEM_CONVERSION_RATE);
+    rank.exp %= SAVE_RANK_GEM_CONVERSION_RATE;
+    grantGems(merged, convertedGems);
   }
   rank.lifetimeExp = Math.max(rank.lifetimeExp, Math.max(0, Math.floor(Number(legacySlot.lifetimeExp) || 0)));
   merged.saveRank = rank;

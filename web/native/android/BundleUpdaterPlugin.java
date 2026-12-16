@@ -79,6 +79,7 @@ public class BundleUpdaterPlugin extends Plugin {
                 connection.setReadTimeout(12000);
                 connection.setUseCaches(false);
                 connection.setRequestProperty("Accept", "application/vnd.github+json");
+                connection.setRequestProperty("User-Agent", "Techy-Clicker-Android-Updater");
                 connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
                 int status = connection.getResponseCode();
                 if (status == 404) throw new IllegalStateException("No Debug APK is published yet.");

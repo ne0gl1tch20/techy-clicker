@@ -161,6 +161,29 @@ export function setupSettingsInteractions({
   setupSettingsCategories(document, t, setupResourceStorage);
   setupContextualHelp(document, t);
   setupProfileEditor();
+
+  // Lazy-load the Three.js Easter egg only when the About preview is tapped.
+  const aboutVersionRow = $('#about-app-version')?.closest('.setting-row');
+  if (aboutVersionRow && !$('#about-pingpong-preview')) {
+    const previewButton = document.createElement('button');
+    previewButton.type = 'button';
+    previewButton.id = 'about-pingpong-preview';
+    previewButton.className = 'tc-pingpong-preview-button';
+    previewButton.textContent = 'PREVIEW 3D PING PONG';
+    previewButton.setAttribute('aria-label', 'Preview 3D ping pong mini-game');
+    previewButton.addEventListener('click', async () => {
+      previewButton.disabled = true;
+      try {
+        const { launchPingPongDemo } = await import('../ui/ping-pong.js');
+        launchPingPongDemo({ document, window });
+      } catch (error) {
+        console.error('Could not open ping pong preview:', error);
+      } finally {
+        previewButton.disabled = false;
+      }
+    });
+    aboutVersionRow.append(previewButton);
+  }
     const languageSelect = $('#language-select');
     if (languageSelect) {
       languageSelect.innerHTML = '<option value="auto">' + t('Default') + '</option>' +

@@ -12,6 +12,7 @@ const mainStyles = readStyles();
 const bootstrapStyles = read('../bootstrap/bootstrap.css');
 const publishScript = read('../scripts/publish-web-bundle.mjs');
 const mainRuntime = read('../src/main.js');
+const shellInteractions = read('../src/interactions/shell.js');
 const resourceUpdater = read('../src/core/resource-update-manager.js');
 const ambientWorld = read('../src/ui/ambient-world.js');
 const defaults = read('../src/data/defaults.js');

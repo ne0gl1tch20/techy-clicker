@@ -47,3 +47,16 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 .failure-dialog h2{margin-top:12px}
 .failure-message{margin:0;color:#d7c5c3;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
 .failure-actions{grid-template-columns:1fr 1.3fr}
+
+.bootstrap-settings-button{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:16px;z-index:8;width:42px;height:42px;border:1px solid var(--line);border-radius:13px;background:#172127;color:var(--mint);font-size:20px}
+.updater-link{display:block;width:100%;margin-top:8px;padding:13px;border-top:1px solid var(--line);text-align:center}
+.bootstrap-setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 0;border-top:1px solid var(--line)}
+.bootstrap-setting-row>span{display:grid;gap:5px;text-align:left}
+.bootstrap-setting-row b{font-size:12px}
+.bootstrap-setting-row small{max-width:270px;color:var(--muted);font-size:10px;line-height:1.5}
+.bootstrap-setting-row input{appearance:none;width:42px;height:24px;flex:none;border-radius:99px;background:#364148;position:relative}
+.bootstrap-setting-row input:before{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#d5dfdc;transition:transform .18s}
+.bootstrap-setting-row input:checked{background:#387b70}
+.bootstrap-setting-row input:checked:before{transform:translateX(18px);background:#fff}
+.apk-update-progress .progress-track{margin:20px 0 10px}
+.apk-actions{margin-top:18px}

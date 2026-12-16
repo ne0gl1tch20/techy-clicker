@@ -105,6 +105,15 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       return false;
     }
     const accepted = autoAccept ? true : await showResourceUpdateDialog(manifest, progress);
+    const updatePrefs = readUpdaterPreferences();
+    if (updatePrefs.wifiOnly) {
+      const network = await BundleUpdater.getNetworkStatus();
+      if (!network.wifi) {
+        progress('Wi-Fi only is enabled. Connect to Wi-Fi before downloading game resources.');
+        if (showFeedback) toast('Connect to Wi-Fi to download resources');
+        return false;
+      }
+    }
     if (autoAccept) {
       showResourceDownloadProgressDialog(manifest);
       progress('Initial setup confirmed · starting required resource download…');
@@ -418,38 +427,78 @@ async function refreshAboutVersions(){
     }else resource.textContent=BUILD_INFO.resourceVersion&&BUILD_INFO.resourceVersion!=='local'?'v'+BUILD_INFO.resourceVersion:'Managed by browser cache';
   }
 }
+
+let apkUpdateCandidate = null;
+let apkUpdateReady = false;
 async function checkApkUpdate(){
-  const output=$('#apk-update-status'),button=$('#check-apk-update'),download=$('#apk-download');
-  if(!output||button.disabled)return;
-  download?.classList.add('hidden');button.disabled=true;button.classList.add('is-checking');button.textContent='CHECKING…';output.textContent='Checking the app release channel…';
+  const output=$('#apk-update-status'),button=$('#check-apk-update');
+  const download=$('#apk-update-download'),install=$('#apk-update-install');
+  if(!output||button?.disabled)return;
+  download?.classList.add('hidden');install?.classList.add('hidden');
+  button.disabled=true;button.classList.add('is-checking');button.textContent='CHECKING…';
+  output.textContent='Checking GitHub Releases for the latest Debug APK…';
   try{
-    if(!Capacitor.isNativePlatform()||!Capacitor.isPluginAvailable('BundleUpdater'))throw new Error('App updates are available only in the installed Android app.');
-    const info=await BundleUpdater.getAppInfo();
-    const channel=info.channel==='debug'?'debug':'stable';
-    const response=await fetch('https://api.github.com/repos/ne0gl1tch20/techy-clicker/releases/tags/'+channel+'-latest',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
-    if(response.status===404){setLocalizedText(output, 'No app release is published for the {channel} channel yet.', { channel });return;}
-    if(!response.ok)throw new Error('Release check returned HTTP '+response.status);
-    const release=await response.json();
-    const asset=(release.assets||[]).find(item=>/^techy-clicker-android-v\d+\.\d+\.\d+(?:-build-\d+-[a-f0-9]+)?\.apk$/i.test(item.name));
-    if(!asset){output.textContent='No compatible Android app package is attached to the '+channel+' release yet.';return;}
-    const assetMatch=asset.name.match(/-v(\d+\.\d+\.\d+)(?:-build-(\d+)-[a-f0-9]+)?\.apk$/i);
-    const latestVersion=assetMatch?.[1]||'';
-    const notesBuild=String(release.body||'').match(/Build number:\s*(\d+)/i);
-    const latestBuildNumber=Number(notesBuild?.[1]||assetMatch?.[2]||0);
-    const installedVersion=info.versionName||BUILD_INFO.app;
-    const installedBuildNumber=Number(info.versionCode||0);
-    const newerVersion=compareVersions(latestVersion,installedVersion)>0;
-    const newerBuild=latestBuildNumber>0&&latestBuildNumber>installedBuildNumber;
-    if(!newerVersion&&!newerBuild){
-      output.textContent='You have the latest '+channel+' app · v'+installedVersion+' · build #'+(installedBuildNumber||'unknown');
+    if(!Capacitor.isNativePlatform()||!Capacitor.isPluginAvailable('BundleUpdater'))throw new Error('Debug APK updates require the installed Android app.');
+    apkUpdateCandidate=await BundleUpdater.checkAppUpdate();
+    if(!apkUpdateCandidate.updateAvailable){
+      output.textContent='You have the latest Debug app · v'+apkUpdateCandidate.installedVersion+' · build #'+apkUpdateCandidate.installedBuildNumber+'.';
       return;
     }
-    output.textContent='App update available · v'+latestVersion+' · build #'+(latestBuildNumber||'unknown')+' ('+channel+'). Installed: v'+installedVersion+' · build #'+(installedBuildNumber||'unknown')+'.';
-    download.href=asset.browser_download_url;
-    download.textContent='DOWNLOAD v'+latestVersion+(latestBuildNumber?' · BUILD #'+latestBuildNumber:'');
-    download.classList.remove('hidden');
-  }catch(error){output.textContent='Could not check app updates · '+(error.message||String(error));console.warn('App update check failed.',error);}
+    output.textContent='Debug update available · v'+apkUpdateCandidate.version+' · build #'+apkUpdateCandidate.buildNumber+'.';
+    download?.classList.remove('hidden');
+    if(download)download.disabled=false;
+  }catch(error){output.textContent='Could not check app updates · '+(error.message||String(error));console.warn('Debug APK update check failed.',error);}
   finally{button.disabled=false;button.classList.remove('is-checking');button.textContent='CHECK FOR APP UPDATES';}
+}
+async function downloadApkUpdate(){
+  const output=$('#apk-update-status'),button=$('#apk-update-download'),install=$('#apk-update-install');
+  if(!apkUpdateCandidate||!button||button.disabled)return;
+  try{
+    const prefs=readUpdaterPreferences();
+    if(prefs.wifiOnly){
+      const network=await BundleUpdater.getNetworkStatus();
+      if(!network.wifi){output.textContent='Wi-Fi only is enabled. Connect to Wi-Fi before downloading.';return;}
+    }
+    button.disabled=true;button.textContent='DOWNLOADING…';
+    output.textContent='Preparing Debug APK download…';
+    $('#apk-update-progress')?.classList.remove('hidden');
+    const listener=await BundleUpdater.addListener('apkDownloadProgress',event=>{
+      const bytes=Number(event.downloadedBytes)||0,total=Number(event.totalBytes)||0,speed=Number(event.bytesPerSecond)||0;
+      const format=value=>value<1048576?Math.round(value/1024)+' KB':(value/1048576).toFixed(2)+' MB';
+      const percent=Number(event.percent),known=Number.isFinite(percent)&&percent>=0&&total>0;
+      const fill=$('#apk-progress-fill');
+      if(fill){fill.style.width=(known?Math.min(100,percent):0)+'%';fill.classList.toggle('indeterminate',!known);}
+      const meta=$('#apk-progress-meta');
+      if(meta)meta.textContent=(known?Math.round(percent)+'%':'—')+' • '+format(bytes)+' / '+(total?format(total):'—')+' • '+format(speed)+'/s';
+      output.textContent=event.phase==='connecting'?'Connecting to GitHub…':'Downloading Debug APK…';
+    });
+    try{
+      await BundleUpdater.downloadApk({url:apkUpdateCandidate.url,name:apkUpdateCandidate.name,digest:apkUpdateCandidate.digest||''});
+      apkUpdateReady=true;
+      output.textContent='APK downloaded. Android will ask you to confirm installation.';
+      button.classList.add('hidden');
+      install?.classList.remove('hidden');if(install)install.disabled=false;
+    }finally{await listener.remove();}
+  }catch(error){output.textContent=error.message||String(error);button.disabled=false;button.textContent='RETRY DOWNLOAD';}
+}
+async function installApkUpdate(){
+  const output=$('#apk-update-status'),button=$('#apk-update-install');
+  if(!apkUpdateReady||!button)return;
+  button.disabled=true;button.textContent='OPENING…';
+  try{
+    const result=await BundleUpdater.installApk();
+    if(result.needsPermission){
+      output.textContent='Allow Techy Clicker to install unknown apps in Android Settings, return to the game, then tap INSTALL UPDATE again.';
+      button.disabled=false;button.textContent='INSTALL UPDATE';
+    }else{
+      output.textContent='Android package installer opened. Review and confirm the update there.';
+      button.textContent='INSTALLER OPENED';
+    }
+  }catch(error){output.textContent=error.message||String(error);button.disabled=false;button.textContent='INSTALL UPDATE';}
+}
+function readUpdaterPreferences(){
+  try{return {wifiOnly:false,autoAppCheck:false,...JSON.parse(localStorage.getItem('techy-clicker-update-preferences')||'{}')};}
+  catch{return {wifiOnly:false,autoAppCheck:false};}
 }
 
 async function refreshWebCacheStatus() {

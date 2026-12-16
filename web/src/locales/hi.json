@@ -900,5 +900,6 @@
   "Wi-Fi only downloads": "केवल Wi-Fi पर डाउनलोड",
   "Automatically check app updates": "ऐप अपडेट अपने आप जांचें",
   "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "ये प्राथमिकताएँ बिल्ट-इन बूटस्ट्रैप और सेटिंग्स के साथ साझा की जाती हैं। बदलाव तुरंत लागू होते हैं।",
-  "Require Wi-Fi before downloading app updates.": "ऐप अपडेट डाउनलोड करने से पहले Wi-Fi अनिवार्य करें।"
+  "Require Wi-Fi before downloading app updates.": "ऐप अपडेट डाउनलोड करने से पहले Wi-Fi अनिवार्य करें।",
+  "Check for Debug app updates automatically when the bootstrap starts.": "बूटस्ट्रैप शुरू होने पर Debug ऐप के अपडेट अपने आप जाँचें।"
 }

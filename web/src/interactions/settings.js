@@ -162,39 +162,51 @@ export function setupSettingsInteractions({
   setupContextualHelp(document, t);
   setupProfileEditor();
 
-  // Lazy-load the Three.js Easter egg only when the About preview is tapped.
-  const aboutVersionRow = $('#about-app-version')?.closest('.setting-row');
-  if (aboutVersionRow && !$('#about-pingpong-preview')) {
-    const previewButton = document.createElement('button');
-    previewButton.type = 'button';
-    previewButton.id = 'about-pingpong-preview';
-    previewButton.className = 'tc-pingpong-preview-button';
+  // The existing PREVIEW channel pill in About is the ten-tap Easter egg trigger.
+  const previewTrigger = $('#about-channel');
+  if (previewTrigger && !previewTrigger.dataset.pingPongBound) {
     let pingPongPreviewTaps = 0;
     const requiredPreviewTaps = 10;
+    previewTrigger.dataset.pingPongBound = 'true';
+    previewTrigger.setAttribute('role', 'button');
+    previewTrigger.setAttribute('tabindex', '0');
+    previewTrigger.style.cursor = 'pointer';
     const updatePreviewLabel = () => {
-      previewButton.textContent = 'PREVIEW 3D PING PONG · ' + pingPongPreviewTaps + '/' + requiredPreviewTaps;
-      previewButton.setAttribute('aria-label', 'Tap ' + (requiredPreviewTaps - pingPongPreviewTaps) + ' more times to unlock the 3D ping pong mini-game');
+      previewTrigger.textContent = pingPongPreviewTaps
+        ? 'PREVIEW · ' + pingPongPreviewTaps + '/' + requiredPreviewTaps
+        : 'PREVIEW';
+      previewTrigger.setAttribute('aria-label', pingPongPreviewTaps
+        ? 'Preview channel. ' + (requiredPreviewTaps - pingPongPreviewTaps) + ' more taps to unlock ping pong.'
+        : 'Preview channel. Tap 10 times to unlock ping pong.');
     };
-    updatePreviewLabel();
-    previewButton.addEventListener('click', async () => {
-      if (previewButton.disabled) return;
+    const handlePreviewTap = async () => {
+      if (previewTrigger.dataset.pingPongLoading === 'true') return;
       pingPongPreviewTaps = Math.min(requiredPreviewTaps, pingPongPreviewTaps + 1);
       updatePreviewLabel();
       if (pingPongPreviewTaps < requiredPreviewTaps) return;
-      previewButton.disabled = true;
-      previewButton.textContent = 'UNLOCKED · LOADING…';
+      previewTrigger.dataset.pingPongLoading = 'true';
+      previewTrigger.textContent = 'PREVIEW · UNLOCKING…';
       try {
         const { launchPingPongDemo } = await import('../ui/ping-pong.js');
         launchPingPongDemo({ document, window });
+        previewTrigger.textContent = 'PREVIEW · UNLOCKED';
+        previewTrigger.setAttribute('aria-label', 'Ping pong mini-game unlocked.');
       } catch (error) {
         console.error('Could not open ping pong preview:', error);
         pingPongPreviewTaps = 0;
         updatePreviewLabel();
       } finally {
-        previewButton.disabled = false;
+        delete previewTrigger.dataset.pingPongLoading;
+      }
+    };
+    previewTrigger.addEventListener('click', handlePreviewTap);
+    previewTrigger.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        handlePreviewTap();
       }
     });
-    aboutVersionRow.append(previewButton);
+    updatePreviewLabel();
   }
     const languageSelect = $('#language-select');
     if (languageSelect) {

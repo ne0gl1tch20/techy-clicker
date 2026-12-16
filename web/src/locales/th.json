@@ -894,5 +894,6 @@
   "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "ปิดฉาก Three.js ในหน้าจออื่นเพื่อลดการใช้ทรัพยากรและช่วยป้องกันความร้อนสูงเกินไป โดยสภาพแวดล้อมการแสดง Wishes จะยังเปิดใช้งานอยู่",
   "LAYOUT": "รูปแบบ",
   "List": "รายการ",
-  "Grid": "ตาราง"
+  "Grid": "ตาราง",
+  "Explore planets, unlock new worlds and travel between their independent economies": "สำรวจดาวเคราะห์ ปลดล็อกโลกใหม่ และเดินทางระหว่างระบบเศรษฐกิจที่แยกจากกัน"
 }

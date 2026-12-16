@@ -901,5 +901,6 @@
   "Automatically check app updates": "Automatically check app updates",
   "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.",
   "Require Wi-Fi before downloading app updates.": "Require Wi-Fi before downloading app updates.",
-  "Check for Debug app updates automatically when the bootstrap starts.": "Check for Debug app updates automatically when the bootstrap starts."
+  "Check for Debug app updates automatically when the bootstrap starts.": "Check for Debug app updates automatically when the bootstrap starts.",
+  "BUY": "BUY"
 }

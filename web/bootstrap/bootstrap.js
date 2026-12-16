@@ -258,10 +258,10 @@ function closeApkDialog() {
     apkDownloading = false;
   }
 }
-async function checkDebugApk() {
+async function checkDebugApk({ quiet = false } = {}) {
   const status = $('#apk-update-status'), action = $('#apk-update-action');
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
-    status.textContent = 'APK updates require the installed Android app.'; action.disabled = true; action.textContent = 'UNAVAILABLE'; return;
+    if (!quiet) { status.textContent = 'APK updates require the installed Android app.'; action.disabled = true; action.textContent = 'UNAVAILABLE'; }\n    return;
   }
   status.textContent = 'Checking GitHub Releases for the latest Debug APK…';
   action.disabled = true; action.textContent = 'CHECKING…';
@@ -336,7 +336,7 @@ $('#open-confirmation').addEventListener('click', showConfirmation);
 $('#error-retry').addEventListener('click', () => {
   closeFailure();
   if (failureRetryAction === 'check') void prepareDownload();
-if (readUpdatePrefs().autoAppCheck) setTimeout(() => { openApkDialog(); void checkDebugApk(); }, 900);
+if (readUpdatePrefs().autoAppCheck) setTimeout(() => { void checkDebugApk({ quiet: true }); }, 900);
   else void downloadResources();
 });
 $('#dismiss-failure').addEventListener('click', async () => {

@@ -1,3 +1,4 @@
+import { fitCounterText } from './animations.js';
 import { saveRankThreshold, SAVE_RANK_PERKS, MAX_SAVE_RANK, SAVE_RANK_GEM_CONVERSION_RATE } from '../core/progression.js';
 import { WORLDS, getWorldUnlockProgress, normalizeWorldState } from '../core/worlds.js';
 import {
@@ -204,7 +205,7 @@ export function createSaveRankController({
     const progress = $('#save-rank-progress-fill');
     const expLabel = $('#save-rank-exp');
     const next = $('#save-rank-next');
-    if (level) level.textContent = translate('SR {rank}', { rank });
+    if (level) { level.textContent = translate('SR {rank}', { rank }); fitCounterText(level); }
     if (progress) progress.style.width = percent.toFixed(2) + '%';
     if (expLabel) expLabel.textContent = translate('{current} / {target} EXP', {
       current: format(exp), target: format(threshold)
@@ -213,7 +214,7 @@ export function createSaveRankController({
       translate(rank >= MAX_SAVE_RANK ? 'EXP to +1 Gem' : 'EXP to SR {rank}', { rank: rank + 1 });
 
     const total = $('#save-rank-lifetime');
-    if (total) total.textContent = format(rankState.lifetimeExp || 0);
+    if (total) { total.textContent = format(rankState.lifetimeExp || 0); fitCounterText(total); }
     const worlds = $('#open-worlds');
     if (worlds) worlds.classList.remove('hidden');
     const unlocks = $('#save-rank-unlocks');

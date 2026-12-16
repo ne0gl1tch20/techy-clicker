@@ -64,7 +64,7 @@ test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
   assert.match(resourceUpdates, /Loading main.html/);
   assert.match(resourceUpdates, /location\.reload\(\)/);
   assert.match(resourceUpdates, /releases\/download\/debug-latest\/techy-clicker-resources\.zip/);
-  assert.match(resourceUpdates, /techy-clicker-android-v/);
+  assert.match(java, /techy-clicker-android-v/);
   assert.match(shell, /check-resource-update/);
 });
 

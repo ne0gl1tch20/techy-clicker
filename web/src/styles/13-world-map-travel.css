@@ -1,0 +1,57 @@
+/* Interactive planetary roadmap */
+.world-map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 12px}
+.world-map-toolbar>div:first-child{min-width:0}.world-map-toolbar p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.world-map-controls{display:flex;align-items:center;gap:6px;flex:none}
+.world-map-controls button{width:38px;height:38px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);font-size:21px;font-weight:700}
+.world-map-controls span{min-width:43px;text-align:center;color:var(--muted);font:10px 'JetBrains Mono',monospace}
+.world-map-viewport{position:relative;height:370px;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at 48% 48%,#1c344b 0%,#101b2b 48%,#090f1b 100%);touch-action:none;overscroll-behavior:contain;cursor:grab}
+.world-map-viewport:active{cursor:grabbing}
+.world-map-viewport:before,.world-map-viewport:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1}
+.world-map-viewport:before{opacity:.24;background-image:radial-gradient(#b9d9ff 1px,transparent 1px);background-size:31px 31px}
+.world-map-viewport:after{background:linear-gradient(90deg,#080e1a66,transparent 18%,transparent 82%,#080e1a66)}
+.world-map-canvas{position:absolute;left:0;top:0;width:930px;height:410px;transform-origin:top left;will-change:transform}
+.world-map-route{position:absolute;inset:0;width:930px;height:410px;overflow:visible;pointer-events:none}
+.world-map-node{position:absolute;left:var(--node-x);top:var(--node-y);z-index:2;display:flex;flex-direction:column;align-items:center;gap:7px;width:150px;min-height:124px;padding:0 8px;border:0;background:transparent;color:#eef7ff;transform:translate(-50%,-50%);text-align:center;cursor:pointer}
+.world-map-node strong{font:700 13px 'Space Grotesk',sans-serif;text-shadow:0 2px 10px #000}
+.world-map-node small{font:9px 'JetBrains Mono',monospace;letter-spacing:.07em;color:#b8c9df;text-shadow:0 2px 8px #000}
+.world-map-planet-art{position:relative;display:block;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 30% 24%,#a5f0f3 0%,#3e9ca9 22%,#15516e 65%,#091d37 100%);box-shadow:inset -13px -9px 19px #020b1caa,0 0 0 2px #b3f4f044,0 0 28px #58d6e255}
+.world-map-planet-art:before{content:"";position:absolute;inset:8px 13px 19px 10px;border-radius:48% 52% 44% 56%;background:#78c5a5;opacity:.72;clip-path:polygon(9% 8%,62% 0,90% 22%,74% 49%,98% 69%,55% 100%,22% 76%,0 42%)}
+.world-map-planet-art:after{content:"";position:absolute;inset:-7px;border:1px solid #a9eaff55;border-radius:50%;transform:rotate(-18deg) scaleY(.42);box-shadow:0 0 16px #80d9ff33}
+.world-map-planet-art i{position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,#fff6,transparent 35%,#020b1c88 88%)}
+.world-map-planet-art b{position:absolute;width:9px;height:9px;left:18px;top:20px;border-radius:50%;background:#fff;filter:blur(7px);opacity:.75}
+.world-node-candy .world-map-planet-art{background:radial-gradient(circle at 30% 24%,#ffe1ed,#e77ab1 30%,#8a3f7c 70%,#291a42);box-shadow:inset -13px -9px 19px #1c0b27aa,0 0 0 2px #ffd4e866,0 0 30px #f29bc455}
+.world-node-candy .world-map-planet-art:before{background:#ffc6d8}
+.world-node-candy .world-map-planet-art:after{border-color:#ffd4e899;transform:rotate(24deg) scaleY(.52)}
+.world-node-cosmic .world-map-planet-art{background:radial-gradient(circle at 30% 24%,#d9d0ff,#8276d1 30%,#39316f 70%,#151633);box-shadow:inset -13px -9px 19px #09091daa,0 0 0 2px #d2c8ff66,0 0 34px #9a8cff55}
+.world-node-cosmic .world-map-planet-art:before{background:#b7a8ee}
+.world-node-cosmic .world-map-planet-art:after{border-color:#d2c8ff99;transform:rotate(-32deg) scaleY(.5)}
+.world-map-node.is-locked .world-map-planet-art{filter:grayscale(.8) brightness(.55);box-shadow:inset -13px -9px 19px #000a,0 0 0 2px #aab6c044}
+.world-map-node.is-locked .world-map-planet-art:before{opacity:.28}
+.world-map-node.is-locked:after{content:"🔒";position:absolute;top:26px;left:calc(50% + 19px);font-size:15px;filter:drop-shadow(0 2px 5px #000)}
+.world-map-node.is-current .world-map-planet-art{box-shadow:inset -13px -9px 19px #020b1caa,0 0 0 2px var(--mint),0 0 35px #72e8d577}
+.world-map-node.is-selected .world-map-planet-art{outline:2px solid #fff;outline-offset:7px}
+.world-map-node:focus-visible{outline:2px solid var(--mint);outline-offset:4px;border-radius:14px}
+.world-map-details{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px;padding:16px;border:1px solid var(--line);border-radius:17px;background:var(--panel)}
+.world-map-detail-copy{min-width:0}.world-map-detail-copy h2{margin:4px 0;font:700 20px 'Space Grotesk',sans-serif}.world-map-detail-copy p{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.5}.world-map-detail-copy small{display:block;color:var(--muted);font:10px 'JetBrains Mono',monospace;line-height:1.6}
+.world-map-detail-copy .world-map-economy{margin-top:5px;color:var(--mint)}
+.world-map-travel{flex:none;min-width:116px;padding:12px 14px}
+.world-map-lock-note{flex:none;max-width:120px;color:var(--muted);font-size:10px;text-align:right}
+.world-map-hint{margin:9px 2px 0;color:var(--muted);font:9px 'JetBrains Mono',monospace;text-align:center;letter-spacing:.04em}
+.world-travel-overlay{position:fixed;inset:0;z-index:10000;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 20px) 18px calc(env(safe-area-inset-bottom,0px) + 18px);overflow:hidden;background:radial-gradient(ellipse at 50% 65%,#17385a,#050a18 68%);color:#f1f7ff}
+.world-travel-hud{position:relative;z-index:2;display:grid;gap:8px;text-align:center}
+.world-travel-hud .kicker{color:#8de3f0;letter-spacing:.2em}.world-travel-hud strong{font:700 clamp(19px,5vw,27px) 'Space Grotesk',sans-serif}.world-travel-hud strong i{padding:0 8px;color:#8de3f0;font-style:normal}.world-travel-hud small{color:#b6cce3;font:10px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
+.world-travel-stage{position:relative;min-height:0;overflow:hidden;border:1px solid #8fc8ee22;border-radius:24px;background:radial-gradient(ellipse at 50% 55%,#183b60,#080f20 70%)}
+.world-travel-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.world-travel-fallback-stars{position:absolute;inset:0;background-image:radial-gradient(#d9eeff 1px,transparent 1px),radial-gradient(#a8caff 1px,transparent 1px);background-size:47px 47px,83px 83px;animation:travel-stars 5s linear infinite}
+.world-travel-fallback-planet{position:absolute;width:190px;height:190px;top:42%;border-radius:50%;box-shadow:inset -35px -25px 45px #020716aa,0 0 42px #70dfff55}
+.world-travel-origin{left:-90px;background:radial-gradient(circle at 32% 25%,#a5eff0,#398a9e 42%,#102a50 80%)}
+.world-travel-destination{right:-100px;top:35%;background:radial-gradient(circle at 32% 25%,#f5d6ed,#b06ba9 42%,#271a50 80%);transform:scale(.5);animation:travel-destination 8s ease-in-out forwards}
+.world-travel-fallback-rocket{position:absolute;left:50%;top:52%;z-index:1;font-size:48px;filter:drop-shadow(0 0 20px #8cecff);transform:translate(-50%,-50%);animation:travel-rocket 8s ease-in-out forwards}
+.world-travel-skip{justify-self:center;min-width:120px;min-height:42px;border:1px solid #a6d8f866;border-radius:12px;background:#132b43;color:#eef8ff;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.12em}
+.world-travel-fallback .world-travel-stage canvas{display:none}
+.world-travel-reduced .world-travel-fallback-rocket,.world-travel-reduced .world-travel-fallback-planet{animation-duration:1.8s}
+@keyframes travel-stars{to{background-position:0 180px,0 -120px}}
+@keyframes travel-rocket{0%{left:24%;top:65%;transform:translate(-50%,-50%) rotate(-20deg)}20%{left:40%;top:49%;transform:translate(-50%,-50%) rotate(0)}72%{left:65%;top:48%;transform:translate(-50%,-50%) rotate(0)}100%{left:78%;top:45%;transform:translate(-50%,-50%) rotate(0) scale(.72)}}
+@keyframes travel-destination{0%{transform:scale(.5)}70%{transform:scale(.85)}100%{transform:scale(1.2)}}
+@media(max-width:520px){.world-map-toolbar{align-items:flex-start;flex-direction:column}.world-map-controls{align-self:flex-end}.world-map-viewport{height:330px}.world-map-details{align-items:flex-start;flex-direction:column}.world-map-travel{width:100%}.world-map-lock-note{max-width:none;text-align:left}}
+@media(prefers-reduced-motion:reduce){.world-map-canvas,.world-travel-fallback-stars,.world-travel-fallback-planet,.world-travel-fallback-rocket{animation:none!important;transition:none!important}}

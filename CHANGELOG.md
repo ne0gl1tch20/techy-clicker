@@ -317,3 +317,7 @@ A release changes the app version only when the product release changes. Every C
 - Moved the ten game-specific Three.js environments into `web/src/minigames/`, with one scene module per minigame and shared geometry helpers.
 - Minigames now mount their scene groups into the already-running ambient Three.js world. Switching from the ambient background to a minigame reuses the existing WebGL renderer and context instead of creating a second renderer or canvas; gameplay controls and scoring remain DOM/JavaScript-driven.
 - Added regression coverage for all ten scene modules and the shared-renderer handoff.
+
+## Settings background toggle cleanup
+- Removed the duplicate “Disable 3D backgrounds” switch from Ambient World settings. The existing “3D background scene” toggle is now the single player-facing control for ambient backgrounds.
+- Kept compatibility with previously saved `ambientBackgroundDisabled` preferences so existing players do not unexpectedly re-enable backgrounds after updating. Wish reveal cinematics remain independent.

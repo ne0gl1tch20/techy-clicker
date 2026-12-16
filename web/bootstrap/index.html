@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./bootstrap.css">
 </head>
 <body>
-  <button id="bootstrap-settings-open" class="bootstrap-settings-button" type="button" aria-label="Bootstrap settings" title="Settings">⚙</button>
+  <button id="bootstrap-settings-open" class="bootstrap-settings-button" type="button" aria-label="Settings" title="Settings">⚙</button>
   <main class="bootstrap-screen" aria-live="polite">
     <div class="bootstrap-mark" aria-hidden="true">T</div>
     <p class="brand-name">TECHY CLICKER</p>
@@ -40,16 +40,16 @@
 
 
   <section id="apk-update-dialog" class="dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="apk-update-title">
-    <div class="confirm-dialog"><span class="dialog-kicker">ANDROID APP UPDATE · DEBUG</span><h2 id="apk-update-title">Check for app updates</h2>
-      <p id="apk-update-status" class="dialog-copy" role="status">Checking the latest Debug build…</p>
+    <div class="confirm-dialog"><span class="dialog-kicker">APP UPDATES</span><h2 id="apk-update-title">CHECK FOR APP UPDATES</h2>
+      <p id="apk-update-status" class="dialog-copy" role="status">Checking…</p>
       <div id="apk-update-progress" class="apk-update-progress hidden"><div class="progress-track"><span id="apk-progress-fill"></span></div><p id="apk-progress-meta" class="progress-meta">0% • 0 KB / — • 0 KB/s</p></div>
-      <div class="dialog-actions apk-actions"><button id="apk-update-close" class="secondary-button" type="button">CLOSE</button><button id="apk-update-action" class="action-button" type="button" disabled>CHECKING…</button></div>
+      <div class="dialog-actions apk-actions"><button id="apk-update-close" class="secondary-button" type="button">NOT NOW</button><button id="apk-update-action" class="action-button" type="button" disabled>Checking…</button></div>
     </div></section>
   <section id="bootstrap-settings-dialog" class="dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bootstrap-settings-title">
-    <div class="confirm-dialog"><span class="dialog-kicker">BOOTSTRAP PREFERENCES</span><h2 id="bootstrap-settings-title">Bootstrap settings</h2>
-      <label class="bootstrap-setting-row"><span><b>Wi-Fi only downloads</b><small>Pause resource and APK downloads unless connected to Wi-Fi.</small></span><input id="bootstrap-wifi-only" type="checkbox"></label>
-      <label class="bootstrap-setting-row"><span><b>Automatically check app updates</b><small>Check the latest Debug APK when the bootstrap opens.</small></span><input id="bootstrap-auto-app-check" type="checkbox"></label>
-      <div class="dialog-actions"><button id="bootstrap-settings-close" class="action-button" type="button">DONE</button></div>
+    <div class="confirm-dialog"><span class="dialog-kicker">Settings</span><h2 id="bootstrap-settings-title">Bootstrap settings</h2>
+      <label class="bootstrap-setting-row"><span><b>Wi-Fi only downloads</b></span><input id="bootstrap-wifi-only" type="checkbox"></label>
+      <label class="bootstrap-setting-row"><span><b>Automatically check app updates</b></span><input id="bootstrap-auto-app-check" type="checkbox"></label>
+      <div class="dialog-actions"><button id="bootstrap-settings-close" class="action-button" type="button">NOT NOW</button></div>
     </div></section>
   <section id="failure-dialog" class="dialog-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="failure-title" aria-describedby="failure-message">
     <div class="confirm-dialog failure-dialog">

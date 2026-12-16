@@ -1,9 +1,14 @@
 // Shrink dense numeric labels only when their own box cannot contain the value.
 const counterFitObservers = new WeakMap();
 export function fitCounterText(node) {
-  if (!node || node.isConnected === false) return;
+  if (!node || node.isConnected === false || !node.dataset || !node.style ||
+      typeof node.clientWidth !== 'number' || typeof node.scrollWidth !== 'number') return;
   if (!node.dataset.counterFitBaseSize) {
-    const base = Number.parseFloat(getComputedStyle(node).fontSize);
+    const view = node.ownerDocument?.defaultView;
+    const computed = view?.getComputedStyle?.(node) ||
+      (typeof getComputedStyle === 'function' ? getComputedStyle(node) : null);
+    if (!computed) return;
+    const base = Number.parseFloat(computed.fontSize);
     if (!Number.isFinite(base) || base <= 0) return;
     node.dataset.counterFitBaseSize = String(base);
   }

@@ -891,5 +891,6 @@
   "AUDIO": "音频",
   "DEVELOPER": "开发者",
   "Disable 3D backgrounds": "关闭 3D 背景",
-  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "关闭其他页面中的 Three.js 场景，以减少资源占用并帮助防止设备过热。Wishes 展示环境仍会保持启用。"
+  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "关闭其他页面中的 Three.js 场景，以减少资源占用并帮助防止设备过热。Wishes 展示环境仍会保持启用。",
+  "LAYOUT": "布局"
 }

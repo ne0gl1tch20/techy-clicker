@@ -219,7 +219,7 @@ const shopRenderers = createShopRenderers({
   icon, generators: GENERATORS, generatorArt: GENERATOR_ART, gemShopItems: GEM_SHOP_ITEMS,
   coreUpgrades: CORE_UPGRADES, baseUrl: import.meta.env.BASE_URL
 });
-function renderGenerators(target, limit = Infinity) { const result = shopRenderers.renderGenerators(target, limit); const quantity = $('#purchase-quantity'); if (target?.id === 'shop-generators' && quantity) quantity.value = state.purchaseQuantity === 'MAX' ? 'MAX' : String(Math.max(1, Number(state.purchaseQuantity) || 1)); return result; }
+function renderGenerators(target, limit = Infinity) { const result = shopRenderers.renderGenerators(target, limit); const selected = state.purchaseQuantity === 'MAX' ? 'MAX' : String(Math.max(1, Number(state.purchaseQuantity) || 1)); document.querySelectorAll('[data-purchase-quantity]').forEach(quantity => { quantity.value = selected; }); return result; }
 function renderGemShop() { return shopRenderers.renderGemShop(); }
 function renderCoreUpgrades() { return shopRenderers.renderCoreUpgrades(); }
 const teamRenderer = createTeamRenderer({

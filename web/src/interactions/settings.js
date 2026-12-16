@@ -294,14 +294,6 @@ export function setupSettingsInteractions({
         ambientWorld?.refresh();
       });
     }
-    if (ambientBackgroundDisabled) {
-      ambientBackgroundDisabled.checked = settings.ambientBackgroundDisabled === true;
-      ambientBackgroundDisabled.addEventListener('change', async () => {
-        settings.ambientBackgroundDisabled = ambientBackgroundDisabled.checked;
-        await saveSettings(settings);
-        ambientWorld?.refresh();
-      });
-    }
     if (ambientTimeMode) {
       ambientTimeMode.value = settings.ambientTimeMode === 'manual' ? 'manual' : 'device';
       ambientTimeMode.addEventListener('change', async () => {

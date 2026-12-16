@@ -892,5 +892,6 @@
   "DEVELOPER": "DESARROLLADOR",
   "Disable 3D backgrounds": "Desactivar fondos 3D",
   "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Desactiva las escenas de Three.js en otras pantallas para reducir el uso de recursos y ayudar a evitar el sobrecalentamiento. El entorno de revelación de Wishes seguirá activado.",
-  "LAYOUT": "Diseño"
+  "LAYOUT": "Diseño",
+  "List": "Lista"
 }

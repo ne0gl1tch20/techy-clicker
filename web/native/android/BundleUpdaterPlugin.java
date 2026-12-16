@@ -48,6 +48,7 @@ public class BundleUpdaterPlugin extends Plugin {
     private static final ExecutorService IO = Executors.newCachedThreadPool();
     private static final AtomicBoolean INSTALL_IN_PROGRESS = new AtomicBoolean(false);
     private static final AtomicBoolean APK_CANCELLED = new AtomicBoolean(false);
+    private static final AtomicBoolean APK_DOWNLOAD_IN_PROGRESS = new AtomicBoolean(false);
     private static volatile File DOWNLOADED_APK = null;
 
 
@@ -129,12 +130,16 @@ public class BundleUpdaterPlugin extends Plugin {
         }
         try {
             URL parsed = new URL(urlValue);
+            String expectedPath = "/ne0gl1tch20/techy-clicker/releases/download/debug-latest/" + fileName;
             if (!"https".equalsIgnoreCase(parsed.getProtocol()) || !"github.com".equalsIgnoreCase(parsed.getHost())
-                || !parsed.getPath().contains("/releases/download/debug-latest/") || parsed.getUserInfo() != null) {
+                || !expectedPath.equals(parsed.getPath()) || parsed.getUserInfo() != null
+                || parsed.getQuery() != null || parsed.getRef() != null) {
                 throw new SecurityException("APK URL is not the approved Debug release asset.");
             }
         } catch (Exception error) { call.reject("APK URL is not trusted.", error); return; }
-        if (!APK_CANCELLED.compareAndSet(false, false)) { call.reject("Could not initialize APK download."); return; }
+        if (!APK_DOWNLOAD_IN_PROGRESS.compareAndSet(false, true)) {
+            call.reject("An APK download is already running."); return;
+        }
         APK_CANCELLED.set(false);
         IO.execute(() -> {
             HttpURLConnection connection = null;
@@ -195,7 +200,10 @@ public class BundleUpdaterPlugin extends Plugin {
                 if (target != null && target.exists()) target.delete();
                 if (error instanceof InterruptedException) call.reject("APK download cancelled.");
                 else call.reject("APK download failed: " + error.getMessage(), error);
-            } finally { if (connection != null) connection.disconnect(); }
+            } finally {
+                if (connection != null) connection.disconnect();
+                APK_DOWNLOAD_IN_PROGRESS.set(false);
+            }
         });
     }
 

@@ -15,20 +15,15 @@
 
 The game also has a background, and yeah, day/night cycle can follow your clock or use a time you choose, while seasonal events can change the atmosphere behind the regular game interface!
 
-## Where the game runs
-
-| Version | What it does |
-| --- | --- |
-| **Android** | A small native Capacitor app hosts the game and handles Android features such as haptics, audio and resource updates. |
-| **Browser** | The same web game runs on the web without needing the Android wrapper. |
-
 ## How updates work
 
 The Android app starts with a very small size with no resources, or as you can call a **game**. On first launch, it guides you through your profile and save slot, asks before downloading the game resources, then downloads and verifies the resources.
 
 Most game changes are web-resource updates, so they do not need an an app update.  However, any updates that updates its in-app code needs to update.
 
-## A quick look at the technology 👩‍💻
+**In short, it's very similar to some of the games you can imagine!**
+
+## A quick look at the technology (peeks!) 👩‍💻
 
 - **Capacitor 7** packages the web game as an Android app.
 - **PixiJS 8** renders the interactive processor stage.
@@ -51,6 +46,11 @@ The project is played without internet. Game progress and settings are stored in
 - Background Music Studio!
 - Seasonal Content!
 - LOTS OF PROGRESSION YOU MIGHT DISCOVER.
+- More very soon!
+
+**Watch out for resource updates! These might be new features, just as you wish!**
+
+Suggest a new feature, mechanic or getting an error? Drop them in **Issues** section since my game is currently on beta-testing! LOVE!
 
 ---
 

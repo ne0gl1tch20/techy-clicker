@@ -892,5 +892,6 @@
   "DEVELOPER": "GELİŞTİRİCİ",
   "Disable 3D backgrounds": "3D arka planları devre dışı bırak",
   "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Kaynak kullanımını azaltmak ve aşırı ısınmayı önlemeye yardımcı olmak için diğer ekranlardaki Three.js sahnelerini kapatın. Wishes gösterim ortamı açık kalır.",
-  "LAYOUT": "Düzen"
+  "LAYOUT": "Düzen",
+  "List": "Liste"
 }

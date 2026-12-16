@@ -473,7 +473,7 @@ async function downloadApkUpdate(){
       output.textContent=event.phase==='connecting'?'Connecting to GitHub…':'Downloading Debug APK…';
     });
     try{
-      await BundleUpdater.downloadApk({url:apkUpdateCandidate.url,name:apkUpdateCandidate.name,digest:apkUpdateCandidate.digest||''});
+      await BundleUpdater.downloadApk({url:apkUpdateCandidate.url,name:apkUpdateCandidate.name,digest:apkUpdateCandidate.digest||'',sizeBytes:apkUpdateCandidate.sizeBytes});
       apkUpdateReady=true;
       output.textContent='APK downloaded. Android will ask you to confirm installation.';
       button.classList.add('hidden');

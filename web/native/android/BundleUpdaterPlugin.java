@@ -39,6 +39,7 @@ import java.util.zip.ZipInputStream;
 @CapacitorPlugin(name = "BundleUpdater")
 public class BundleUpdaterPlugin extends Plugin {
     private static final String PREFS = "TechyClickerBundleUpdates";
+    private static final String APK_PREFS = "TechyClickerApkUpdates";
     private static final String ACTIVE = "activeVersion";
     private static final String PREVIOUS_PATH = "previousServerPath";
     private static final String PREVIOUS_VERSION = "previousVersion";
@@ -185,6 +186,7 @@ public class BundleUpdaterPlugin extends Plugin {
                     if (!sha256(target).equalsIgnoreCase(expected)) throw new SecurityException("APK SHA-256 checksum mismatch.");
                 }
                 DOWNLOADED_APK = target;
+                getContext().getSharedPreferences(APK_PREFS, Context.MODE_PRIVATE).edit().putString("downloadedApkPath", target.getAbsolutePath()).apply();
                 JSObject result = new JSObject(); result.put("downloaded", true);
                 result.put("name", fileName); result.put("sizeBytes", target.length());
                 result.put("verified", !digest.isEmpty());
@@ -206,7 +208,7 @@ public class BundleUpdaterPlugin extends Plugin {
     @PluginMethod
     public void installApk(PluginCall call) {
         File apk = DOWNLOADED_APK;
-        if (apk == null || !apk.isFile()) { call.reject("Download the APK before installing it."); return; }
+        if (apk == null) {\n            String savedPath = getContext().getSharedPreferences(APK_PREFS, Context.MODE_PRIVATE).getString("downloadedApkPath", null);\n            if (savedPath != null) apk = new File(savedPath);\n        }\n        if (apk == null || !apk.isFile()) { call.reject("Download the APK before installing it."); return; }
         if (Build.VERSION.SDK_INT >= 26 && !getContext().getPackageManager().canRequestPackageInstalls()) {
             Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                 Uri.parse("package:" + getContext().getPackageName()));

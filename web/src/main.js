@@ -160,7 +160,7 @@ const navigationController = createNavigationController({
   getCurrentPage: () => currentPage, setCurrentPage: value => { currentPage = value; },
   getBackNavigationReady: () => backNavigationReady, setBackNavigationReady: value => { backNavigationReady = value; },
   getMinigameDevLaunch: () => minigameDevLaunch, setMinigameDevLaunch: value => { minigameDevLaunch = value; },
-  getSettings: () => settings, getState: () => state, getPixi: () => pixi,
+  getSettings: () => settings, getState: () => state, getPixi: () => pixi, getAmbientWorld: () => ambientWorld,
   mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements,
   renderSaveRank, renderWorlds, renderWishes, renderChangelog,
   // renderTeam is declared below; defer its lookup until a navigation event invokes it.

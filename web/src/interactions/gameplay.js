@@ -20,9 +20,7 @@ export function bindGameplayInteractions({
     const activeCurrency = (WORLDS.find(world => world.id === getState().worldState?.activeWorldId) || WORLDS[0]).currency;
     const worldTeleport = event.target.closest('[data-world-teleport]');
     if (worldTeleport) {
-      const result = teleportToWorld(worldTeleport.dataset.worldTeleport);
-      if (result.ok) toast('Now visiting ' + result.world.name);
-      else toast('That world is still locked.');
+      void teleportToWorld(worldTeleport.dataset.worldTeleport);
       return;
     }
     const mailClaim = event.target.closest('[data-mail-claim]');

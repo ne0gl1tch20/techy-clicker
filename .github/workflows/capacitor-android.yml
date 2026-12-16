@@ -117,6 +117,7 @@ jobs:
           TECHY_CLICKER_DEBUG_KEY_ALIAS: ${{ secrets.TECHY_CLICKER_DEBUG_KEY_ALIAS }}
           TECHY_CLICKER_DEBUG_KEY_PASSWORD: ${{ secrets.TECHY_CLICKER_DEBUG_KEY_PASSWORD }}
         run: |
+          set -o pipefail
           chmod +x gradlew
 
           # Retry transient repository/network failures (not source or build errors).
@@ -124,6 +125,7 @@ jobs:
           for attempt in 1 2 3; do
             echo "Android debug build attempt ${attempt}/3"
             if ./gradlew --no-daemon --stacktrace --max-workers=2 assembleDebug 2>&1 | tee "/tmp/gradle-assemble-${attempt}.log"; then
+              test -s app/build/outputs/apk/debug/app-debug.apk
               echo "Android debug APK assembled successfully."
               exit 0
             fi

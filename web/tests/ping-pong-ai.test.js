@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRivalAI, predictRivalIntercept, stepRivalAI } from '../src/ui/ping-pong-ai.js';
+
+test('rival predicts where a moving ball will reach its end of the table', () => {
+  const intercept = predictRivalIntercept({ x: 0, z: 0, vx: 1, vz: -5 });
+  assert.ok(intercept > 0.9 && intercept < 1.2);
+});
+
+test('rival prediction reflects a ball off the table side rail', () => {
+  const intercept = predictRivalIntercept({ x: 3, z: 0, vx: 2, vz: -2 });
+  assert.ok(intercept < 3.05);
+  assert.ok(intercept > 1.5);
+});
+
+test('rival movement accelerates smoothly instead of snapping to the ball', () => {
+  const ai = createRivalAI();
+  ai.targetX = 2.5;
+  const ball = { x: 2, z: -2, vx: 0, vz: -7 };
+  const first = stepRivalAI(ai, ball, 1 / 60, () => 0.5);
+  assert.ok(first > 0);
+  assert.ok(first < 0.02);
+  for (let i = 0; i < 30; i++) stepRivalAI(ai, ball, 1 / 60, () => 0.5);
+  assert.ok(ai.x > first);
+  assert.ok(ai.x < 2.5);
+});
+
+test('rival remains within legal paddle movement limits', () => {
+  const ai = createRivalAI();
+  const ball = { x: 3.6, z: -5, vx: 8, vz: -7 };
+  for (let i = 0; i < 600; i++) {
+    stepRivalAI(ai, ball, 1 / 60, () => 0.75);
+    assert.ok(ai.x >= -3.05 && ai.x <= 3.05);
+  }
+});

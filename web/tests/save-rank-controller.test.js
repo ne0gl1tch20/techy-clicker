@@ -8,6 +8,7 @@ function makeElement() {
   const attributes = {};
   return {
     textContent: '', innerHTML: '', style: {}, dataset: {}, disabled: false, offsetWidth: 1,
+    get childElementCount() { return this.innerHTML ? 1 : 0; },
     attributes,
     classList: {
       add: value => classes.add(value),
@@ -128,4 +129,29 @@ test('Worlds destination remains available below SR 10', () => {
   assert.match(elements.get('#save-rank-unlocks').innerHTML, /Candy World/);
   assert.match(elements.get('#save-rank-unlocks').innerHTML, /Cosmic World/);
   assert.match(elements.get('#save-rank-unlocks').innerHTML, /WORLD ACCESS/);
+});
+
+
+test('live HUD refreshes do not replace an unchanged Save Rank roadmap', () => {
+  const state = { saveRank: { rank: 1, exp: 0, lifetimeExp: 0 }, pendingSaveRankReveals: [], worldState: { unlocked: ['home'] } };
+  const { controller, elements } = harness(state);
+  const roadmap = elements.get('#save-rank-unlocks');
+  let html = '';
+  let writes = 0;
+  Object.defineProperty(roadmap, 'innerHTML', {
+    configurable: true,
+    get: () => html,
+    set: value => { html = value; writes += 1; }
+  });
+
+  controller.renderSaveRank();
+  const initialMarkup = html;
+  controller.renderSaveRank();
+  assert.equal(writes, 1, 'unchanged live refresh must preserve existing roadmap nodes');
+  assert.equal(html, initialMarkup);
+
+  state.saveRank.rank = 2;
+  controller.renderSaveRank();
+  assert.equal(writes, 2, 'a real rank change must refresh roadmap status');
+  assert.match(html, /SR 2/);
 });

@@ -12,7 +12,7 @@ test('legacy saves receive a safe empty team with two slots',()=>{
  assert.deepEqual(normalizeTeamState(state),{slots:2,employees:[],resting:[],levels:{}});
 });
 test('database migration preserves expanded empty hiring slots',()=>{
- assert.deepEqual(normalizeTeamSave({slots:5,employees:[],levels:{}}),{slots:5,employees:[],resting:[],levels:{}});
+ assert.deepEqual(normalizeTeamSave({slots:5,employees:[],levels:{}}),{slots:5,employees:[],resting:[],levels:{},presets:[]});
  assert.equal(normalizeTeamSave({slots:3,employees:['alex','mira','zoe','leo'],levels:{}}).slots,4);
  assert.equal(normalizeTeamSave({slots:99,employees:[],levels:{}}).slots,8);
 });
@@ -131,4 +131,36 @@ test('each world keeps its own team and only accepts characters from its own poo
  assert.deepEqual(state.team.employees,['alex']);
  assert.equal(setActiveWorld(state,'candy').ok,true);
  assert.deepEqual(state.team.employees,[candyCharacter.id]);
+});
+
+import { saveTeamPreset, getTeamPresets, applyTeamPreset, renameTeamPreset, deleteTeamPreset } from '../src/core/team.js';
+
+test('team presets save, rename, overwrite, switch and delete independently',()=>{
+ const state={...structuredClone(DEFAULT_SAVE),points:10000};
+ hireEmployee(state,'alex'); hireEmployee(state,'mira');
+ const saved=saveTeamPreset(state,'Production');
+ assert.equal(saved.ok,true);
+ const id=saved.preset.id;
+ restEmployee(state,'alex');
+ assert.deepEqual(state.team.employees,['mira']);
+ assert.equal(applyTeamPreset(state,id).ok,true);
+ assert.deepEqual(state.team.employees,['alex','mira']);
+ assert.equal(renameTeamPreset(state,id,'Tap squad').ok,true);
+ assert.equal(getTeamPresets(state)[0].name,'Tap squad');
+ restEmployee(state,'mira');
+ assert.equal(saveTeamPreset(state,'Overwritten',id).ok,true);
+ assert.deepEqual(getTeamPresets(state)[0].employees,['alex']);
+ assert.equal(deleteTeamPreset(state,id).ok,true);
+ assert.equal(getTeamPresets(state).length,0);
+});
+
+test('team presets are normalized safely and unavailable members are skipped',()=>{
+ const normalized=normalizeTeamSave({slots:2,employees:[],levels:{},presets:[{id:'p',name:'  Home  ',employees:['alex','alex','bad'],resting:['mira']},{id:'',name:3}]});
+ assert.equal(normalized.presets.length,1);
+ assert.equal(normalized.presets[0].name,'Home');
+ const state={...structuredClone(DEFAULT_SAVE),team:normalized,teamPresets:{home:normalized.presets}};
+ const result=applyTeamPreset(state,'p');
+ assert.equal(result.ok,true);
+ assert.deepEqual(state.team.employees,['alex']);
+ assert.deepEqual(state.team.resting,['mira']);
 });

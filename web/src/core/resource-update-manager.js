@@ -105,6 +105,14 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       return false;
     }
     const accepted = autoAccept ? true : await showResourceUpdateDialog(manifest, progress);
+    if (autoAccept) {
+      showResourceDownloadProgressDialog(manifest);
+      progress('Initial setup confirmed · starting required resource download…');
+    }
+    if (!accepted) {
+      progress('Update available · v' + manifest.version);
+      return false;
+    }
     const updatePrefs = readUpdaterPreferences();
     if (updatePrefs.wifiOnly) {
       const network = await BundleUpdater.getNetworkStatus();
@@ -113,14 +121,6 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
         if (showFeedback) toast('Connect to Wi-Fi to download resources');
         return false;
       }
-    }
-    if (autoAccept) {
-      showResourceDownloadProgressDialog(manifest);
-      progress('Initial setup confirmed · starting required resource download…');
-    }
-    if (!accepted) {
-      progress('Update available · v' + manifest.version);
-      return false;
     }
     const listener = await BundleUpdater.addListener('downloadProgress', detail => {
       const downloaded = Number(detail.downloadedBytes) || 0;

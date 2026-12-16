@@ -898,5 +898,7 @@
   "Grid": "شبكة",
   "Explore planets, unlock new worlds and travel between their independent economies": "استكشف الكواكب وافتح عوالم جديدة وسافر بينها، ولكل عالم اقتصاده المستقل",
   "Wi-Fi only downloads": "التنزيل عبر Wi-Fi فقط",
-  "Automatically check app updates": "التحقق تلقائيًا من تحديثات التطبيق"
+  "Automatically check app updates": "التحقق تلقائيًا من تحديثات التطبيق",
+  "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "تتم مشاركة هذه التفضيلات مع أداة التمهيد المدمجة والإعدادات. تُطبّق التغييرات فورًا.",
+  "Require Wi-Fi before downloading app updates.": "اشترط الاتصال بشبكة Wi-Fi قبل تنزيل تحديثات التطبيق."
 }

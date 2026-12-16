@@ -3,7 +3,7 @@ import { canGrantGems, grantGems } from '../core/currency.js';
 export function createNavigationController({
   $, Capacitor, App, history, location, window, document, requestAnimationFrame,
   getCurrentPage, setCurrentPage, getBackNavigationReady, setBackNavigationReady,
-  getMinigameDevLaunch, setMinigameDevLaunch, getSettings, getState, getPixi,
+  getMinigameDevLaunch, setMinigameDevLaunch, getSettings, getState, getPixi, getAmbientWorld,
   mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements,
   renderSaveRank, renderWorlds, renderWishes, renderChangelog, renderTeam,
   renderDeveloperLogs, renderSaveEditor, drawStage, persist, awardSaveRankExp,

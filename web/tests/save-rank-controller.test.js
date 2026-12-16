@@ -7,7 +7,7 @@ function makeElement() {
   const listeners = {};
   const attributes = {};
   return {
-    textContent: '', innerHTML: '', style: {}, disabled: false, offsetWidth: 1,
+    textContent: '', innerHTML: '', style: {}, dataset: {}, disabled: false, offsetWidth: 1,
     attributes,
     classList: {
       add: value => classes.add(value),

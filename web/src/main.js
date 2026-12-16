@@ -149,7 +149,7 @@ const resourceUpdateManager = createResourceUpdateManager({
 const {
   checkBundleUpdate, setupResourceDebugLogs, setStartupStatus, hideStartupCover,
   showStartupFailure, closeResourceUpdateDialog, setupNativeUpdates,
-  refreshAboutVersions, checkApkUpdate, refreshWebCacheStatus
+  refreshAboutVersions, checkApkUpdate, downloadApkUpdate, installApkUpdate, refreshWebCacheStatus
 } = resourceUpdateManager;
 const profileInteractions = createProfileInteractions({
   $, document, FileReader: window.FileReader, alert: message => window.alert(message),
@@ -479,7 +479,7 @@ async function boot() {
   }
   bindShellInteractions({
     $, document, window, setPage, refreshAboutVersions, renderProfileEditor,
-    saveEventConfig, applySeasonalExperience, renderEventsPage, checkApkUpdate,\n    downloadApkUpdate: updates.downloadApkUpdate, installApkUpdate: updates.installApkUpdate,
+    saveEventConfig, applySeasonalExperience, renderEventsPage, checkApkUpdate, downloadApkUpdate, installApkUpdate,
     closeResourceUpdateDialog, checkBundleUpdate, renderSaveEditor, applySaveEditor,
     runDevCommand, devLogs, renderDeveloperLogs, claimDailyReward,
     openDevFileExplorer

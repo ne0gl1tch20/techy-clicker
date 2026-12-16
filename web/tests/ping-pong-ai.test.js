@@ -18,8 +18,7 @@ test('rival movement accelerates smoothly instead of snapping to the ball', () =
   ai.targetX = 2.5;
   const ball = { x: 2, z: -2, vx: 0, vz: -7 };
   const first = stepRivalAI(ai, ball, 1 / 60, () => 0.5);
-  assert.ok(first > 0);
-  assert.ok(first < 0.02);
+  assert.equal(first, 0, 'the rival should show a short human reaction delay');
   for (let i = 0; i < 30; i++) stepRivalAI(ai, ball, 1 / 60, () => 0.5);
   assert.ok(ai.x > first);
   assert.ok(ai.x < 2.5);

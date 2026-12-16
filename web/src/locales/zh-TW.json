@@ -894,5 +894,6 @@
   "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "關閉其他畫面中的 Three.js 場景，以減少資源使用並幫助避免裝置過熱。Wishes 展示環境仍會保持啟用。",
   "LAYOUT": "版面配置",
   "List": "清單",
-  "Grid": "格狀"
+  "Grid": "格狀",
+  "Explore planets, unlock new worlds and travel between their independent economies": "探索行星、解鎖新世界，並在各自獨立的經濟體系之間旅行"
 }

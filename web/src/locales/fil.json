@@ -900,5 +900,6 @@
   "Wi-Fi only downloads": "Mga download sa Wi-Fi lang",
   "Automatically check app updates": "Awtomatikong tingnan ang mga update ng app",
   "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "Ibinabahagi ang mga kagustuhang ito sa built-in na bootstrap at Settings. Agad na magkakabisa ang mga pagbabago.",
-  "Require Wi-Fi before downloading app updates.": "Kailangan ng Wi-Fi bago mag-download ng mga update ng app."
+  "Require Wi-Fi before downloading app updates.": "Kailangan ng Wi-Fi bago mag-download ng mga update ng app.",
+  "Check for Debug app updates automatically when the bootstrap starts.": "Awtomatikong tingnan ang mga update ng Debug app kapag nagsimula ang bootstrap."
 }

@@ -230,3 +230,9 @@ A release changes the app version only when the product release changes. Every C
 - Added compact floating score/action callouts and arena-level success/failure pulses across the ten Arcade games.
 - Added optional light device vibration on successful actions where the browser supports it, with reduced-motion and unsupported-device fallbacks.
 - Improved visible keyboard focus and disabled-control states for touch and keyboard accessibility.
+
+
+## Arcade stage difficulty progression
+- Made the five original Arcade games scale with their unlocked stage: Gem Rush gains a controlled shard increase, Number Sprint introduces larger arithmetic earlier, Reaction Strike tightens its randomized signal window, Memory Grid starts later stages with longer patterns, and Crystal Breaker starts faster.
+- Kept all difficulty values bounded for mobile play and added regression tests for stage progression and invalid stage inputs.
+- Crystal Breaker now gives explicit feedback when a falling crystal is missed, not only when the player taps the wrong lane.

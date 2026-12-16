@@ -901,5 +901,7 @@
   "Automatically check app updates": "Uygulama güncellemelerini otomatik kontrol et",
   "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "Bu tercihler yerleşik önyükleyici ve Ayarlar ile paylaşılır. Değişiklikler hemen uygulanır.",
   "Require Wi-Fi before downloading app updates.": "Uygulama güncellemelerini indirmeden önce Wi-Fi bağlantısı gerektir.",
-  "Check for Debug app updates automatically when the bootstrap starts.": "Bootstrap başladığında Debug uygulaması güncellemelerini otomatik olarak kontrol et."
+  "Check for Debug app updates automatically when the bootstrap starts.": "Bootstrap başladığında Debug uygulaması güncellemelerini otomatik olarak kontrol et.",
+  "BUY": "SATIN AL",
+  "MAX": "MAKS"
 }

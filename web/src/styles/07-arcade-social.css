@@ -160,3 +160,15 @@
 @keyframes arcadeWrong{0%,100%{translate:0 0}25%{translate:-3px 0}75%{translate:3px 0}}
 @media(max-width:420px){.mini-hud>div{padding:10px 9px}.mini-hud small{font-size:8px}.mini-arena{min-height:260px;padding:13px}.arcade-circuit{gap:8px}.core-keeper-grid{gap:4px}}
 @media(prefers-reduced-motion:reduce){.mini-arena,.mini-hud>div{transform:none!important}.mini-falling-crystal,.mini-tile.is-wrong{animation:none!important}.mini-tile,.mini-memory-tile,.mini-answer,.mini-lane-controls button,.arcade-circuit-tile,.core-cell{transition:none!important}}
+
+
+/* Responsive arcade feedback layer: short, readable feedback instead of noisy particles. */
+.mini-arena{transition:border-color .16s ease,box-shadow .16s ease}
+.mini-feedback-pop{position:absolute;z-index:5;left:50%;top:42%;pointer-events:none;white-space:nowrap;padding:8px 13px;border:1px solid rgba(151,245,221,.42);border-radius:999px;background:rgba(5,24,32,.9);color:#a8ffe5;font-size:12px;font-weight:850;letter-spacing:.1em;text-shadow:0 0 14px rgba(91,255,209,.38);box-shadow:0 8px 25px rgba(0,0,0,.28);animation:miniFeedbackRise .62s cubic-bezier(.18,.7,.2,1) both}
+.mini-feedback-pop.is-bad{border-color:rgba(255,135,151,.48);color:#ffb2bd;text-shadow:0 0 14px rgba(255,96,125,.35)}
+.mini-arena.has-feedback-good{border-color:rgba(108,238,197,.5);box-shadow:0 0 0 1px rgba(108,238,197,.08),0 18px 36px rgba(0,0,0,.23),inset 0 0 35px rgba(71,211,173,.055)}
+.mini-arena.has-feedback-bad{border-color:rgba(255,115,135,.5);box-shadow:0 0 0 1px rgba(255,115,135,.07),0 18px 36px rgba(0,0,0,.23),inset 0 0 35px rgba(255,85,111,.055)}
+.mini-answer:focus-visible,.mini-tile:focus-visible,.mini-memory-tile:focus-visible,.mini-lane-controls button:focus-visible,.arcade-circuit-tile:focus-visible,.core-keeper-controls button:focus-visible{outline:3px solid #b9fff0;outline-offset:3px}
+.mini-answer:disabled,.mini-lane-controls button:disabled,.arcade-circuit-tile:disabled{opacity:.48;filter:saturate(.55);cursor:default}
+@keyframes miniFeedbackRise{0%{opacity:0;transform:translate(-50%,12px) scale(.82)}18%{opacity:1;transform:translate(-50%,0) scale(1.04)}75%{opacity:1;transform:translate(-50%,-17px) scale(1)}100%{opacity:0;transform:translate(-50%,-30px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){.mini-feedback-pop{animation:none;opacity:1;transform:translate(-50%,-8px)}}

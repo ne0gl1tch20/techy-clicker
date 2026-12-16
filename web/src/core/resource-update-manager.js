@@ -488,13 +488,13 @@ async function installApkUpdate(){
   try{
     const result=await BundleUpdater.installApk();
     if(result.needsPermission){
-      output.textContent='Allow Techy Clicker to install unknown apps in Android Settings, return to the game, then tap INSTALL UPDATE again.';
-      button.disabled=false;button.textContent='INSTALL UPDATE';
+      output.textContent='Allow Techy Clicker to install unknown apps in Android Settings, return to the game, then tap CHECK & INSTALL again.';
+      button.disabled=false;button.textContent='CHECK & INSTALL';
     }else{
       output.textContent='Android package installer opened. Review and confirm the update there.';
       button.textContent='INSTALLER OPENED';
     }
-  }catch(error){output.textContent=error.message||String(error);button.disabled=false;button.textContent='INSTALL UPDATE';}
+  }catch(error){output.textContent=error.message||String(error);button.disabled=false;button.textContent='CHECK & INSTALL';}
 }
 function readUpdaterPreferences(){
   try{return {wifiOnly:false,autoAppCheck:false,...JSON.parse(localStorage.getItem('techy-clicker-update-preferences')||'{}')};}

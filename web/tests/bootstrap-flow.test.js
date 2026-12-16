@@ -95,3 +95,13 @@ test('verified bundles activate directly without a separate game-engine preparat
   assert.match(mainRuntime, /startupDiagnostics\.capture\('boot\.catch', error\)/);
   assert.match(mainRuntime, /showStartupFailure\(error\)/);
 });
+
+
+test('bootstrap prioritizes GitHub Releases and falls back to GitHub Pages', () => {
+  assert.ok(bootstrapJs.indexOf("name: 'GitHub Releases'") < bootstrapJs.indexOf("name: 'GitHub Pages'"));
+  assert.match(bootstrapJs, /Trying ' \+ source\.name|source\.name \+ ' first-priority order/);
+  assert.match(bootstrapJs, /unavailable; trying the next source/);
+  assert.match(bootstrapJs, /releases\/download\/debug-latest\/manifest\.json/);
+  assert.match(bootstrapJs, /updates\/manifest\.json/);
+  assert.match(bootstrapJs, /SHA-256/);
+});

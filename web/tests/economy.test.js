@@ -31,6 +31,29 @@ test('generator purchase uses geometric cost and adds production without auto-gr
   assert.equal(generatorCost(0, 0, state), 25); assert.equal(buyGenerator(state, 0), true);
   assert.equal(state.points, 0); assert.equal(state.generatorCounts[0], 1); assert.equal(state.achievementStates['first-machine'].status, 'claimable'); assert.equal(state.perSecond, 1); assert.equal(state.saveRank.exp, 3);
 });
+test('bulk generator purchases buy the selected amount and deduct the geometric total', () => {
+  const state = fresh(); state.points = 10000;
+  const first = generatorCost(0, 0, state);
+  const second = generatorCost(0, 1, state);
+  assert.equal(buyGenerator(state, 0, 2), true);
+  assert.equal(state.generatorCounts[0], 2);
+  assert.equal(state.points, 10000 - first - second);
+});
+test('MAX generator purchase buys only the currently affordable amount', () => {
+  const state = fresh(); state.points = 100;
+  assert.equal(buyGenerator(state, 0, 'MAX'), true);
+  assert.equal(state.generatorCounts[0], 2);
+  assert.equal(state.points, 25);
+});
+test('offline earnings include per-source attribution and active income bonuses', () => {
+  const state = fresh(); state.generatorCounts[0] = 2; state.lastSeen = 1000;
+  const result = applyOfflineProgress(state, 11000);
+  assert.equal(result.elapsed, 10);
+  assert.equal(result.earned, 20);
+  assert.deepEqual(result.sources.map(item => item.name), ['Basic Processor']);
+  assert.equal(result.sources[0].earned, '20');
+  assert.ok(result.bonuses.some(([name]) => name === 'Prestige'));
+});
 test('production breakdown converts each multiplier without using the Array.map index as a scale', () => {
   const state = fresh();
   state.generatorCounts[0] = 2;

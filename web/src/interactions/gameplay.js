@@ -221,7 +221,7 @@ export function bindGameplayInteractions({
     if (event.target.closest('#daily-claim')) { claimDailyReward(event.target.closest('#daily-claim')); return; }
   });
   document.addEventListener('change', event => {
-    if (event.target?.id !== 'purchase-quantity') return;
+    if (!event.target?.matches?.('[data-purchase-quantity]')) return;
     const value = event.target.value;
     getState().purchaseQuantity = value === 'MAX' ? 'MAX' : Math.max(1, Math.min(100, Number(value) || 1));
     render();

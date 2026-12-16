@@ -146,3 +146,22 @@ test('Arcade medals reward clean fast runs more highly',()=>{
   assert.equal(getArcadeMedal(true,2,15),'bronze');
   assert.equal(getArcadeMedal(true,0,90),'bronze');
 });
+
+test('Core Keeper allows reaching the exit before collecting both cores',()=>{
+  let run={
+    id:'core-keeper',stage:1,status:'playing',score:0,moves:0,
+    position:[0,0],cores:[[0,2],[0,3]],exit:[0,1],walls:[],
+    movesLeft:8,actions:[]
+  };
+  run=applyArcadeAction(run,{type:'move',direction:'right'}).run;
+  assert.equal(run.position[0],0);
+  assert.equal(run.position[1],1);
+  assert.equal(run.status,'playing');
+  run=applyArcadeAction(run,{type:'move',direction:'right'}).run;
+  assert.equal(run.cores.length,1);
+  run=applyArcadeAction(run,{type:'move',direction:'right'}).run;
+  assert.equal(run.cores.length,0);
+  run=applyArcadeAction(run,{type:'move',direction:'left'}).run;
+  assert.equal(run.status,'complete');
+  assert.equal(validateArcadeCompletion(run),true);
+});

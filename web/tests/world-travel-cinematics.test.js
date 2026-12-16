@@ -23,7 +23,7 @@ test('world travel cinematic is eight seconds, skippable and validates arrival t
   assert.match(travel, /reducedMotion\?1800:8000/);
   assert.match(travel, /data-travel-status/);
   assert.match(travel, /world-travel-skip/);
-  assert.match(travel, /onArrival\?\(\)/);
+  assert.match(travel, /onArrival\?\.\(\)/);
   assert.match(travel, /playTravel\?\.\('launch'\)/);
   assert.match(travel, /playTravel\?\.\('approach'\)/);
   assert.match(travel, /new THREE\.WebGLRenderer/);

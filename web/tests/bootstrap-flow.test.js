@@ -126,6 +126,11 @@ test('bootstrap app updater is independent from resource downloads and uses shar
   assert.match(bootstrapJs, /closeApkDialog/);
   assert.match(mainHtml, /id="main-wifi-only"/);
   assert.match(mainHtml, /id="main-auto-app-check"/);
+  assert.match(mainHtml, /id="about-bootstrap-wifi-only"/);
+  assert.match(mainHtml, /id="about-bootstrap-auto-app-check"/);
+  assert.match(shellInteractions, /about-bootstrap-wifi-only/);
+  assert.match(shellInteractions, /about-bootstrap-auto-app-check/);
+  assert.match(shellInteractions, /syncUpdatePrefsControls/);
   assert.match(mainHtml, /id="apk-update-download"/);
   assert.match(resourceUpdater, /techy-clicker-update-preferences/);
   assert.match(resourceUpdater, /BundleUpdater\.getNetworkStatus/);

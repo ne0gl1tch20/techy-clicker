@@ -1,3 +1,7 @@
+## Shared bootstrap settings in About
+- Added Wi-Fi-only downloads and automatic app-update checks to About.
+- About, regular Settings and the built-in bootstrap now use the same updater preference record. Controls synchronize when About opens and whenever a preference changes.
+
 ## Planetary roadmap, rocket travel and Wish cinematic polish
 - Rebuilt Worlds as a zoomable and pannable 2D planetary roadmap with bounded camera movement, locked/unlocked planet states, contextual details and direct travel actions.
 - Added a skippable 8-second Three.js rocket journey between unlocked planets, with origin/destination planet detail, engine effects, starfield travel and layered launch/cruise/arrival audio. Successful travel returns to the Home screen.

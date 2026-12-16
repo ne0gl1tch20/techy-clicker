@@ -2,6 +2,15 @@
 import { parseMarkdown } from '../core/markdown.js';
 import { mountIcons } from '../ui/icons.js';
 
+export function normalizeSettingsSearchText(value) {
+  return String(value ?? '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase().trim();
+}
+
+export function matchesSettingsSearch(text, query) {
+  const normalizedQuery = normalizeSettingsSearchText(query);
+  return !normalizedQuery || normalizeSettingsSearchText(text).includes(normalizedQuery);
+}
+
 function setupSettingsCategories(document, t, onSystemOpen) {
   const screen = document.querySelector('.settings-screen');
   if (!screen || screen.querySelector('.settings-category-menu')) return;
@@ -19,6 +28,7 @@ function setupSettingsCategories(document, t, onSystemOpen) {
     { id: 'system', label: t('DATA & SYSTEM'), description: 'Review local storage, downloaded resources and system information.', test: /DATA & SYSTEM/i, icon: 'database' }
   ];
   const panels = new Map();
+  const categoryButtons = new Map();
   const detail = document.createElement('section');
   detail.className = 'settings-category-detail hidden';
   detail.setAttribute('aria-live', 'polite');
@@ -58,6 +68,7 @@ function setupSettingsCategories(document, t, onSystemOpen) {
       detail.scrollTop = 0;
       back.focus();
     });
+    categoryButtons.set(definition.id, button);
     menu.append(button);
   });
 
@@ -75,7 +86,49 @@ function setupSettingsCategories(document, t, onSystemOpen) {
     else general.append(group);
   });
 
-  screen.append(general, menu, detail);
+  const searchContainer = document.createElement('div');
+  searchContainer.className = 'settings-search';
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.id = 'settings-search-input';
+  search.placeholder = t('Search settings...');
+  search.setAttribute('aria-label', t('Search settings'));
+  search.autocomplete = 'off';
+  search.spellcheck = false;
+  searchContainer.append(search);
+
+  const emptyState = document.createElement('p');
+  emptyState.className = 'settings-search-empty hidden';
+  emptyState.setAttribute('role', 'status');
+  emptyState.textContent = t('No settings match your search.');
+
+  const applySearch = () => {
+    const query = search.value;
+    if (query && !detail.classList.contains('hidden')) showGeneral();
+
+    let visibleCount = 0;
+    groups.forEach(group => {
+      const matches = matchesSettingsSearch(group.textContent, query);
+      group.classList.toggle('hidden', !matches);
+      if (matches) visibleCount++;
+    });
+
+    let visibleCategories = 0;
+    definitions.forEach(definition => {
+      const panel = panels.get(definition.id);
+      const matches = matchesSettingsSearch(
+        [definition.label, definition.description, panel.textContent].join(' '),
+        query
+      );
+      categoryButtons.get(definition.id)?.classList.toggle('hidden', !matches);
+      if (matches) visibleCategories++;
+    });
+
+    emptyState.classList.toggle('hidden', !query || visibleCount + visibleCategories > 0);
+  };
+  search.addEventListener('input', applySearch);
+
+  screen.append(searchContainer, general, menu, emptyState, detail);
 }
 function setupContextualHelp(document, t) {
   if (document.querySelector('.context-help-dialog')) return;

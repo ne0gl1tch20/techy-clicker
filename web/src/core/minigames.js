@@ -16,26 +16,44 @@ export function getMinigameMistakeCount(game) {
 const random = max => Math.floor(Math.random() * max);
 const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-export function mountMinigames(root, { onReward, onResult, reducedMotion = false, testMode = false, testLaunch = null, records = {} } = {}) {
+const MINIGAME_SCENE_LOADERS = {
+  'gem-rush': () => import('../minigames/gem-rush.js'),
+  'number-sprint': () => import('../minigames/number-sprint.js'),
+  'reaction-strike': () => import('../minigames/reaction-strike.js'),
+  'memory-grid': () => import('../minigames/memory-grid.js'),
+  'crystal-breaker': () => import('../minigames/crystal-breaker.js'),
+  'circuit-connect': () => import('../minigames/circuit-connect.js'),
+  'factory-flow': () => import('../minigames/factory-flow.js'),
+  'signal-sequence': () => import('../minigames/signal-sequence.js'),
+  'data-sort': () => import('../minigames/data-sort.js'),
+  'core-keeper': () => import('../minigames/core-keeper.js')
+};
+
+export function mountMinigames(root, { onReward, onResult, reducedMotion = false, testMode = false, testLaunch = null, records = {}, ambientWorld = null } = {}) {
   const previousRoot = root;
   root = previousRoot.cloneNode(false);
   previousRoot.replaceWith(root);
-  let game = null, timer = null, animation = null, roundTimer = null, visuals = null, visualToken = 0;
+  let game = null, timer = null, animation = null, roundTimer = null, visualToken = 0;
   let gameSuccess = true, gameId = '', gameStage = 1;
-  const clearVisuals = () => { visualToken++; visuals?.dispose(); visuals = null; };
+  const clearVisuals = () => { visualToken++; ambientWorld?.clearMinigameScene?.(); };
   const mountVisuals = async id => {
     clearVisuals();
     const token = visualToken;
-    const arena = root.querySelector('#mini-arena');
-    if (!arena) return;
-    arena.classList.add('has-3d-visuals');
+    if (!ambientWorld || !MINIGAME_SCENE_LOADERS[id]) return;
     try {
-      const [{ createMinigameScene }] = await Promise.all([import('../javascripts/minigames/scene.js')]);
-      if (token !== visualToken || !arena.isConnected || root.querySelector('#mini-arena') !== arena) return;
-      visuals = await createMinigameScene(arena, id, { reducedMotion });
-      if (token !== visualToken) visuals?.dispose();
+      const module = await MINIGAME_SCENE_LOADERS[id]();
+      if (token !== visualToken) return;
+      const scene = module.createScene();
+      if (token !== visualToken || !ambientWorld.setMinigameScene(scene)) {
+        scene.traverse(node => {
+          if (!node.isMesh) return;
+          node.geometry?.dispose();
+          const materials = Array.isArray(node.material) ? node.material : [node.material];
+          materials.forEach(material => material?.dispose());
+        });
+      }
     } catch (error) {
-      arena.classList.add('three-fallback');
+      console.warn('Minigame scene unavailable; keeping the 2D game controls.', error);
     }
   };
   const clearTimers = () => { clearInterval(timer); clearInterval(animation); clearTimeout(roundTimer); timer = animation = roundTimer = null; clearVisuals(); };

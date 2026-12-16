@@ -109,9 +109,9 @@ function extendedSuffix(group) {
 }
 
 function scientificExponentLabel(exponent) {
-  if (exponent < 1000) return String(exponent);
-  const digits = String(exponent);
-  return '(' + digits[0] + '.' + (digits[1] || '0') + 'e+' + (digits.length - 1) + ')';
+  // The exponent is already an integer count of decimal places. Formatting it
+  // as scientific notation again creates invalid nested output such as e+(1.0e+3).
+  return String(exponent);
 }
 
 function formatScientificCurrency(amount) {

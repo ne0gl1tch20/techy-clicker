@@ -9,7 +9,7 @@ export function createShopRenderers({
     const state = getState();
     const world = WORLDS.find(item => item.id === state.worldState?.activeWorldId) || WORLDS[0];
     target.innerHTML = generators.slice(0, limit).map((item, index) => {
-      const owned = state.generatorCounts[index] || 0, cost = generatorCost(index, owned, state);
+      const owned = state.generatorCounts[index] || 0, cost = generatorCost(index, owned, state);\n      const shopTarget = target.id === 'shop-generators';\n      const selectedQuantity = state.purchaseQuantity === 'MAX' ? 'MAX' : Math.max(1, Number(state.purchaseQuantity) || 1);\n      let purchaseCost = 0n, purchaseCount = 0;\n      const wallet = BigInt(String(state.points || 0));\n      const wanted = selectedQuantity === 'MAX' ? 10000 : selectedQuantity;\n      while (purchaseCount < wanted) { const next = BigInt(generatorCost(index, owned + purchaseCount, state)); if (selectedQuantity === 'MAX' && purchaseCost + next > wallet) break; purchaseCost += next; purchaseCount++; }\n      const purchaseLabel = purchaseCount ? format(purchaseCost.toString()) + ' ' + world.shortCurrency : 'NOT ENOUGH';
       const art = generatorArt[item.id];
       const vector = baseUrl + 'resources/ui/' + art + '.svg';
       const raster = baseUrl + 'resources/assets/' + art + '.png';
@@ -19,7 +19,7 @@ export function createShopRenderers({
       if (target.id === 'home-generators') {
         return '<article class="generator-card home-generator-card"><div class="home-generator-top"><div class="generator-icon home-generator-icon">'+visual+'</div><span class="home-generator-tag">GENERATOR</span></div><div class="generator-copy home-generator-copy"><strong>'+item.name+'</strong><span class="home-generator-stats"><span>Owned '+owned+'</span><span>+'+formatRate(item.baseRate*state.prestigeMultiplier)+'/s</span></span></div><button class="buy-button home-generator-buy" data-buy="'+index+'" aria-label="Buy '+item.name+' for '+format(cost)+' '+world.currency+'" '+(compareCurrency(state.points,cost)<0?'disabled':'')+'><b>'+format(cost)+' '+world.shortCurrency+'</b><small>BUY</small></button></article>';
       }
-      return '<article class="generator-card"><div class="generator-icon">'+visual+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · +'+formatRate(item.baseRate*state.prestigeMultiplier)+'/SEC</span></div><button class="buy-button" data-buy="'+index+'" '+(compareCurrency(state.points,cost)<0?'disabled':'')+'><b>'+format(cost)+' '+world.shortCurrency+'</b><small>BUY</small></button></article>';
+      return '<article class="generator-card"><div class="generator-icon">'+visual+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · +'+formatRate(item.baseRate*state.prestigeMultiplier)+'/SEC</span></div><button class="buy-button" data-buy="'+index+'" data-buy-quantity="'+(shopTarget?selectedQuantity:1)+'" '+(purchaseCount===0?'disabled':'')+'><b>'+(shopTarget?purchaseLabel:format(cost)+' '+world.shortCurrency)+'</b><small>'+(shopTarget?'BUY ×'+purchaseCount:'BUY')+'</small></button></article>';
     }).join('');
   };
   const renderGemShop = () => {

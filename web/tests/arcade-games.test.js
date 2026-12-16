@@ -94,9 +94,7 @@ test('circuit connect can be solved within its move budget',()=>{
 });
 
 test('Core Keeper remains solvable at the highest supported stage',()=>{
-  let run=createArcadeRun('core-keeper',20,9);
-  for(let i=0;i<4;i++)run=applyArcadeAction(run,{type:'move',direction:'right'}).run;
-  for(let i=0;i<4;i++)run=applyArcadeAction(run,{type:'move',direction:'down'}).run;
+  const run=solveCoreKeeper(createArcadeRun('core-keeper',20,9));
   assert.equal(run.status,'complete');
   assert.equal(validateArcadeCompletion(run),true);
 });

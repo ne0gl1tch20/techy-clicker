@@ -84,8 +84,6 @@ export function createSaveRankController({
   function bindRoadmap() {
     const roadmap = $('#save-rank-unlocks');
     const close = $('#save-rank-detail-close');
-    if (roadmap) roadmap.dataset = roadmap.dataset || {};
-    if (close) close.dataset = close.dataset || {};
     if (roadmap && roadmap.dataset.roadmapBound !== 'true') {
       roadmap.dataset.roadmapBound = 'true';
       roadmap.addEventListener('click', event => {

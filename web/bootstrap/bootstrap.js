@@ -286,13 +286,13 @@ async function startApkDownload() {
     try {
       const result = await BundleUpdater.installApk();
       if (result.needsPermission) {
-        status.textContent = 'Allow Techy Clicker to install unknown apps in Android Settings, return here, then tap INSTALL UPDATE again.';
-        action.disabled = false; action.textContent = 'INSTALL UPDATE';
+        status.textContent = 'Allow Techy Clicker to install unknown apps in Android Settings, return here, then tap CHECK & INSTALL again.';
+        action.disabled = false; action.textContent = 'CHECK & INSTALL';
       } else {
         status.textContent = 'Android package installer opened. Confirm the update in Android.';
         action.disabled = true; action.textContent = 'INSTALLER OPENED';
       }
-    } catch (error) { status.textContent = error?.message || String(error); action.disabled = false; action.textContent = 'INSTALL UPDATE'; }
+    } catch (error) { status.textContent = error?.message || String(error); action.disabled = false; action.textContent = 'CHECK & INSTALL'; }
     return;
   }
   if (!(await ensureWifiForDownload())) { action.disabled = false; action.textContent = 'RETRY DOWNLOAD'; return; }
@@ -308,7 +308,7 @@ async function startApkDownload() {
     await BundleUpdater.downloadApk({ url: apkUpdate.url, name: apkUpdate.name, digest: apkUpdate.digest || '' });
     apkDownloaded = true;
     status.textContent = 'Download complete. Android will ask you to confirm installation.';
-    action.disabled = false; action.textContent = 'INSTALL UPDATE';
+    action.disabled = false; action.textContent = 'CHECK & INSTALL';
   } catch (error) {
     status.textContent = error?.message || String(error);
     action.disabled = false; action.textContent = 'RETRY DOWNLOAD';

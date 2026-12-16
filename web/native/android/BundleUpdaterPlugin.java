@@ -126,6 +126,9 @@ public class BundleUpdaterPlugin extends Plugin {
         String digest = call.getString("digest");
         if (digest == null || "null".equals(digest)) digest = "";
         long apiSize = call.getData().optLong("sizeBytes", 0);
+        final String apkFileName = fileName;
+        final String apkDigest = digest;
+        final long apkApiSize = apiSize;
         if (urlValue == null || !fileName.matches("(?i)techy-clicker-android-v[0-9]+\\.[0-9]+\\.[0-9]+-build-[0-9]+-[a-f0-9]+\\.apk")
             || (!digest.isEmpty() && !digest.matches("(?i)sha256:[a-f0-9]{64}"))) {
             call.reject("Debug APK download details are invalid."); return;
@@ -164,12 +167,12 @@ public class BundleUpdaterPlugin extends Plugin {
                     throw new SecurityException("APK download redirected to an untrusted host.");
                 }
                 long total = connection.getContentLengthLong();
-                if (total <= 0) total = apiSize;
+                if (total <= 0) total = apkApiSize;
                 if (total <= 0 || total > 250L * 1024L * 1024L) throw new IllegalStateException("APK size is missing or exceeds 250 MB.");
-                if (apiSize > 0 && total != apiSize) throw new IllegalStateException("APK size does not match the GitHub release metadata.");
+                if (apkApiSize > 0 && total != apkApiSize) throw new IllegalStateException("APK size does not match the GitHub release metadata.");
                 File directory = new File(getContext().getFilesDir(), "apk-downloads");
                 if (!directory.exists() && !directory.mkdirs()) throw new IllegalStateException("Cannot create APK download folder.");
-                target = new File(directory, fileName);
+                target = new File(directory, apkFileName);
                 try (InputStream input = new BufferedInputStream(connection.getInputStream()); FileOutputStream output = new FileOutputStream(target)) {
                     byte[] buffer = new byte[32768]; int count; long done = 0, lastDone = 0;
                     long lastAt = android.os.SystemClock.elapsedRealtime();
@@ -190,8 +193,8 @@ public class BundleUpdaterPlugin extends Plugin {
                     }
                     if (done != total) throw new IllegalStateException("APK download ended before all declared bytes arrived.");
                 }
-                if (!digest.isEmpty()) {
-                    String expected = digest.substring("sha256:".length());
+                if (!apkDigest.isEmpty()) {
+                    String expected = apkDigest.substring("sha256:".length());
                     if (!sha256(target).equalsIgnoreCase(expected)) throw new SecurityException("APK SHA-256 checksum mismatch.");
                 }
                 boolean pathSaved = getContext().getSharedPreferences(APK_PREFS, Context.MODE_PRIVATE)
@@ -199,8 +202,8 @@ public class BundleUpdaterPlugin extends Plugin {
                 if (!pathSaved) throw new IllegalStateException("Could not persist the downloaded APK path.");
                 DOWNLOADED_APK = target;
                 JSObject result = new JSObject(); result.put("downloaded", true);
-                result.put("name", fileName); result.put("sizeBytes", target.length());
-                result.put("verified", !digest.isEmpty());
+                result.put("name", apkFileName); result.put("sizeBytes", target.length());
+                result.put("verified", !apkDigest.isEmpty());
                 call.resolve(result);
             } catch (Exception error) {
                 if (target != null && target.exists()) target.delete();

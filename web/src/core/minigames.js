@@ -66,10 +66,17 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
   };
   const shell = (g, body, sub='') => {
     root.innerHTML = `
-      <div class="page-heading"><button class="text-button" data-mini-menu>‹ ARCADE</button><span class="kicker">MINIGAME SESSION · STAGE <b>${gameStage}</b></span><h1>${g.icon} ${g.name}</h1><p>${g.description}</p></div>
-      <div class="mini-hud"><div><small>SCORE</small><strong id="mini-score">0</strong></div><div><small>TIME</small><strong id="mini-time">45s</strong></div><div><small>BEST STREAK</small><strong id="mini-streak">0</strong></div></div>
-      <div class="mini-arena" id="mini-arena">${body}</div><p class="mini-hint" id="mini-hint">${sub || g.hint}</p>
-      <button class="text-button mini-quit" data-mini-menu>END SESSION</button>`;
+      <section class="mini-session" data-mini-session="${gameId}">
+        <div class="page-heading mini-session-heading"><button class="text-button" data-mini-menu>‹ ARCADE</button><span class="kicker">ARCADE CHALLENGE · STAGE <b>${gameStage}</b></span><h1>${g.icon} ${g.name}</h1><p>${g.description}</p></div>
+        <div class="mini-hud" aria-live="polite">
+          <div class="mini-hud-score"><small>SCORE</small><strong id="mini-score">0</strong><span class="mini-hud-accent"></span></div>
+          <div class="mini-hud-time"><small>TIME</small><strong id="mini-time">45s</strong><span class="mini-hud-accent"></span></div>
+          <div class="mini-hud-streak"><small>BEST STREAK</small><strong id="mini-streak">0</strong><span class="mini-hud-accent"></span></div>
+        </div>
+        <div class="mini-arena mini-arena-${gameId}" id="mini-arena" data-game="${gameId}" data-stage="${gameStage}">${body}</div>
+        <p class="mini-hint" id="mini-hint">${sub || g.hint}</p>
+        <button class="text-button mini-quit" data-mini-menu>END SESSION</button>
+      </section>`;
     mountVisuals(gameId);
   };
   const hud = () => {

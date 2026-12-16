@@ -892,5 +892,6 @@
   "DEVELOPER": "นักพัฒนา",
   "Disable 3D backgrounds": "ปิดพื้นหลัง 3D",
   "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "ปิดฉาก Three.js ในหน้าจออื่นเพื่อลดการใช้ทรัพยากรและช่วยป้องกันความร้อนสูงเกินไป โดยสภาพแวดล้อมการแสดง Wishes จะยังเปิดใช้งานอยู่",
-  "LAYOUT": "รูปแบบ"
+  "LAYOUT": "รูปแบบ",
+  "List": "รายการ"
 }

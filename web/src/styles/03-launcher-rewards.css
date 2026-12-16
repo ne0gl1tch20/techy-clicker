@@ -140,3 +140,14 @@
 #launcher-profile-form{flex:0 0 auto}
 #launcher-profile-form>.launcher-step{flex:0 0 auto}
 .launcher-slot-list{flex:0 1 auto;max-height:min(32dvh,280px)}
+
+
+.save-backup-row{flex-wrap:wrap}
+.save-backup-preview{flex:0 0 100%;width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#0e171b}
+.save-backup-preview>strong{display:block;font-size:11px;margin-bottom:5px}
+.save-backup-preview>small,.save-backup-preview>p{display:block;color:var(--muted);font-size:9px;line-height:1.5;margin:5px 0}
+.save-backup-preview dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0}
+.save-backup-preview dl div{min-width:0;padding:7px;border-radius:7px;background:#182329}
+.save-backup-preview dt{color:var(--muted);font-size:8px}
+.save-backup-preview dd{margin:3px 0 0;font-size:11px;font-weight:800;overflow-wrap:anywhere}
+@media(max-width:420px){.save-backup-preview dl{grid-template-columns:1fr 1fr}.save-backup-actions{justify-content:flex-start}}

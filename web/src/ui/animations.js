@@ -19,7 +19,7 @@ export function fitCounterText(node) {
     const available = node.clientWidth;
     const needed = node.scrollWidth;
     if (available > 0 && needed > available + 1) {
-      node.style.fontSize = Math.max(base * 0.62, base * available / needed) + 'px';
+      node.style.fontSize = Math.max(base * 0.72, base * available / needed) + 'px';
     }
   };
   fit();

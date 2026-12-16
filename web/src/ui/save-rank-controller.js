@@ -1,4 +1,4 @@
-import { saveRankThreshold, SAVE_RANK_PERKS } from '../core/progression.js';
+import { saveRankThreshold, SAVE_RANK_PERKS, MAX_SAVE_RANK, SAVE_RANK_GEM_CONVERSION_RATE } from '../core/progression.js';
 import { WORLDS, getWorldUnlockProgress, normalizeWorldState } from '../core/worlds.js';
 import {
   enqueueSaveRankReveals,
@@ -8,9 +8,8 @@ import {
 const ROADMAP_WORLD_MILESTONES = Object.freeze({ 10: 'candy', 20: 'cosmic' });
 
 export function buildSaveRankRoadmap({ rank = 1, exp = 0, worldState = {}, format = value => String(value), translate = value => value } = {}) {
-  const currentRank = Math.max(1, Math.floor(Number(rank) || 1));
-  const currentExp = Math.max(0, Number(exp) || 0);
-  const lastRank = Math.max(20, currentRank + 4);
+  const currentRank = Math.min(MAX_SAVE_RANK, Math.max(1, Math.floor(Number(rank) || 1)));
+  const lastRank = Math.max(20, Math.min(MAX_SAVE_RANK, currentRank + 4));
   return Array.from({ length: lastRank }, (_, index) => {
     const level = index + 1;
     const perks = SAVE_RANK_PERKS.filter(perk => perk.rank === level);
@@ -67,7 +66,7 @@ export function createSaveRankController({
     const worldUnlocked = Boolean(world && normalizedWorldState.unlocked.includes(world.id));
     const earned = rank <= currentRank;
     const current = rank === currentRank;
-    const threshold = saveRankThreshold(rank);
+    const threshold = rank >= MAX_SAVE_RANK ? SAVE_RANK_GEM_CONVERSION_RATE : saveRankThreshold(rank);
     const rewardCards = [
       ...perks.map(perk => '<article class="save-rank-detail-reward"><span class="save-rank-detail-icon" aria-hidden="true">✦</span><div><strong>' + translate(perk.name) + '</strong><small>' + translate(perk.description) + '</small><span class="save-rank-reward-state">' + (earned ? translate('PERMANENT · UNLOCKED') : translate('LOCKED PREVIEW')) + '</span></div></article>'),
       ...(world ? ['<article class="save-rank-detail-reward is-world"><span class="save-rank-detail-icon" aria-hidden="true">◉</span><div><strong>' + translate(world.name) + '</strong><small>' + translate(world.description) + '</small><span class="save-rank-reward-state">' + (worldUnlocked ? translate('WORLD UNLOCKED') : translate('WORLD ACCESS LOCKED')) + '</span>' + (!worldUnlocked && worldProgress ? '<small>' + translate('Requires {count} Prestige in {world}.', { count: worldProgress.required, world: translate(WORLDS.find(item => item.id === worldProgress.sourceWorld)?.name || worldProgress.sourceWorld) }) + '</small>' : '') + '</div></article>'] : [])
@@ -75,7 +74,7 @@ export function createSaveRankController({
     title.textContent = translate('Save Rank {rank}', { rank });
     const status = earned ? translate('UNLOCKED') : translate('Reach Save Rank {rank} to unlock', { rank });
     const progress = current
-      ? '<div class="save-rank-detail-progress"><div><span>' + translate('CURRENT EXP') + '</span><strong>' + format(rankState.exp || 0) + ' / ' + format(threshold) + '</strong></div><div class="save-rank-track"><span style="width:' + Math.min(100, Math.max(0, Number(rankState.exp) || 0) / threshold * 100).toFixed(2) + '%"></span></div><small>' + format(Math.max(0, threshold - (Number(rankState.exp) || 0))) + ' ' + translate('EXP to SR {rank}', { rank: rank + 1 }) + '</small></div>'
+      ? '<div class="save-rank-detail-progress"><div><span>' + translate('CURRENT EXP') + '</span><strong>' + format(rankState.exp || 0) + ' / ' + format(threshold) + '</strong></div><div class="save-rank-track"><span style="width:' + Math.min(100, Math.max(0, Number(rankState.exp) || 0) / threshold * 100).toFixed(2) + '%"></span></div><small>' + format(Math.max(0, threshold - (Number(rankState.exp) || 0))) + ' ' + translate(rank >= MAX_SAVE_RANK ? 'EXP to +1 Gem' : 'EXP to SR {rank}', { rank: rank + 1 }) + '</small></div>'
       : '';
     content.innerHTML = '<p class="save-rank-detail-status">' + status + (current ? ' · ' + translate('CURRENT RANK') : '') + '</p>' +
       (rewardCards.length ? '<div class="save-rank-detail-rewards">' + rewardCards.join('') + '</div>' : '<p class="save-rank-detail-empty">' + (earned ? translate('No additional reward is assigned to this rank.') : translate('No additional reward has been announced for this rank yet.')) + '</p>') + progress;
@@ -196,7 +195,7 @@ export function createSaveRankController({
     const state = getState();
     const rankState = state?.saveRank || { rank: 1, exp: 0, lifetimeExp: 0 };
     const rank = Math.max(1, Number(rankState.rank) || 1);
-    const threshold = saveRankThreshold(rank);
+    const threshold = rank >= MAX_SAVE_RANK ? SAVE_RANK_GEM_CONVERSION_RATE : saveRankThreshold(rank);
     enqueue(rank);
 
     const exp = Math.max(0, Number(rankState.exp) || 0);
@@ -211,7 +210,7 @@ export function createSaveRankController({
       current: format(exp), target: format(threshold)
     });
     if (next) next.textContent = format(Math.max(0, threshold - exp)) + ' ' +
-      translate('EXP to SR {rank}', { rank: rank + 1 });
+      translate(rank >= MAX_SAVE_RANK ? 'EXP to +1 Gem' : 'EXP to SR {rank}', { rank: rank + 1 });
 
     const total = $('#save-rank-lifetime');
     if (total) total.textContent = format(rankState.lifetimeExp || 0);

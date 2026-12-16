@@ -1,7 +1,7 @@
 // Three.js-powered, in-world Tech Core wish sequence. Wish results remain owned by core/wishes.js.
 import * as THREE from 'three';
 import { renderCharacterPortrait } from './team-portraits.js';
-export function createWishCinematic({ document, window, getSettings, getWorldId = () => 'home', translate, playSound }) {
+export function createWishCinematic({ document, window, getSettings, getWorldId = () => 'home', translate, playSound, cinematicAudio }) {
   let activeReveal = null;
   let renderer = null;
   let animationFrame = 0;
@@ -89,6 +89,7 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
   }
 
   function closeWishReveal() {
+    cinematicAudio?.stop?.();
     stopScene();
     document.querySelector('.wish-reveal-backdrop')?.remove();
     activeReveal = null;
@@ -123,7 +124,10 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
     if (!overlay) return;
     activeReveal.summaryShown = true;
     stopScene();
-    playSound('summary', Math.max(...activeReveal.results.map(entry => entry.character.rarity || 3)));
+    const summaryRarity = Math.max(...activeReveal.results.map(entry => entry.character.rarity || 3));
+    cinematicAudio?.stop?.();
+    cinematicAudio?.playWish?.('summary', summaryRarity);
+    playSound('summary', summaryRarity);
     overlay.classList.add('is-summary');
     overlay.querySelector('.wish-reveal-title').textContent = 'WISHES OBTAINED';
     const stage = overlay.querySelector('.wish-reveal-stage');
@@ -135,13 +139,15 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
     overlay.querySelector('.wish-reveal-controls').innerHTML = '<button class="buy-button" data-wish-reveal-close>CONTINUE</button>';
   }
 
-  function revealNextWish() {
+  function revealNextWish({ keepImpact = false } = {}) {
     if (!activeReveal) return;
     const overlay = document.querySelector('.wish-reveal-backdrop');
     if (!overlay) return;
     if (activeReveal.index >= activeReveal.results.length) { showWishSummary(); return; }
     stopScene();
     const entry = activeReveal.results[activeReveal.index];
+    if (!keepImpact) cinematicAudio?.stop?.();
+    cinematicAudio?.playWish?.('reveal', entry.character.rarity);
     playSound('reveal', entry.character.rarity);
     const stage = overlay.querySelector('.wish-reveal-stage');
     stage.classList.remove('wish-stage-impact');
@@ -165,6 +171,9 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
     overlay.className = 'wish-reveal-backdrop wish-cinematic wish-world-' + worldId;
     overlay.innerHTML = '<section class="wish-reveal-modal" role="dialog" aria-modal="true" aria-label="Wish reveal"><header><span class="kicker">'+worldName+' · ORBITAL WISH</span><button class="text-button" data-wish-reveal-skip>SKIP</button></header><h2 class="wish-reveal-title">A SHOOTING STAR IS APPROACHING</h2><div class="wish-reveal-progress">Tracking incoming wish…</div><div class="wish-reveal-stage"><div class="wish-three-scene" aria-hidden="true"><div class="wish-scene-rings"></div><div class="wish-scene-crystal">✦</div><div class="wish-scene-horizon"></div></div><p>Watching the wish descend toward '+worldName+'</p></div><div class="wish-reveal-controls"><span class="wish-countdown">TRACKING INCOMING STAR</span></div></section>';
     document.body.append(overlay);
+    const maxRarity = Math.max(...results.map(entry => entry.character.rarity || 3));
+    cinematicAudio?.stop?.();
+    cinematicAudio?.scheduleWishSequence?.(maxRarity);
     playSound('launch');
     const host = overlay.querySelector('.wish-three-scene');
     const reduceMotion = Boolean(getSettings()?.reducedMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -173,8 +182,10 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
     fallbackTimer = window.setTimeout(() => {
       if (!activeReveal || activeReveal.summaryShown || !overlay.isConnected) return;
       overlay.classList.add('sky-complete');
+      cinematicAudio?.stop?.();
+      cinematicAudio?.playWish?.('impact', maxRarity);
       playSound('impact');
-      revealNextWish();
+      revealNextWish({ keepImpact: true });
     }, revealDelay);
   }
 

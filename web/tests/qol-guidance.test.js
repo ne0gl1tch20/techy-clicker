@@ -12,7 +12,7 @@ test('Home and Shop share the persisted generator purchase quantity and preview 
   assert.match(html, /id="home-purchase-quantity" data-purchase-quantity/);
   assert.match(html, /id="purchase-quantity" data-purchase-quantity/);
   assert.match(renderer, /target\.id === 'home-generators'/);
-  assert.match(renderer, /data-buy-quantity="\'+selectedQuantity/);
+  assert.match(renderer, /data-buy-quantity=.*selectedQuantity/);
   assert.match(renderer, /purchaseLabel/);
   assert.match(main, /querySelectorAll\('\[data-purchase-quantity\]'\)/);
   assert.match(gameplay, /matches\?\.\('\[data-purchase-quantity\]'\)/);

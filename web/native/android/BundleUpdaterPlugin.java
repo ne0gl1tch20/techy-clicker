@@ -43,49 +43,84 @@ public class BundleUpdaterPlugin extends Plugin {
     @PluginMethod
     public void getManifest(PluginCall call) {
         IO.execute(() -> {
-            HttpURLConnection connection = null;
+            Exception releaseError = null;
             try {
-                URL manifestUrl = new URL("https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/manifest.json");
-                connection = (HttpURLConnection) manifestUrl.openConnection();
-                connection.setConnectTimeout(10000);
-                connection.setReadTimeout(20000);
-                connection.setInstanceFollowRedirects(true);
-                connection.setUseCaches(false);
-                connection.setRequestMethod("GET");
-                connection.setRequestProperty("Accept", "application/json");
-                int status = connection.getResponseCode();
-                if (status != 200) throw new IllegalStateException("Release manifest returned HTTP " + status);
-                URL finalUrl = connection.getURL();
-                String finalHost = finalUrl.getHost() == null ? "" : finalUrl.getHost().toLowerCase(Locale.US);
-                boolean approvedReleaseHost = "github.com".equals(finalHost)
-                    || "release-assets.githubusercontent.com".equals(finalHost)
-                    || "objects.githubusercontent.com".equals(finalHost);
-                if (!"https".equalsIgnoreCase(finalUrl.getProtocol()) || !approvedReleaseHost) {
-                    throw new SecurityException("Manifest redirect left the approved HTTPS GitHub Releases download hosts.");
-                }
-                try (InputStream input = new BufferedInputStream(connection.getInputStream());
-                     ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-                    byte[] buffer = new byte[4096];
-                    int count;
-                    while ((count = input.read(buffer)) != -1) {
-                        if (output.size() + count > 65536) throw new IllegalStateException("Release manifest is too large.");
-                        output.write(buffer, 0, count);
-                    }
-                    org.json.JSONObject manifest = new org.json.JSONObject(output.toString("UTF-8"));
-                    JSObject result = new JSObject();
-                    java.util.Iterator<String> keys = manifest.keys();
-                    while (keys.hasNext()) {
-                        String key = keys.next();
-                        result.put(key, manifest.get(key));
-                    }
-                    call.resolve(result);
-                }
+                call.resolve(readManifest(
+                    "https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/manifest.json",
+                    true
+                ));
+                return;
             } catch (Exception error) {
-                call.reject("Could not read the Android resource manifest from GitHub Releases.", error);
-            } finally {
-                if (connection != null) connection.disconnect();
+                releaseError = error;
+            }
+            try {
+                call.resolve(readManifest(
+                    "https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json",
+                    false
+                ));
+            } catch (Exception pagesError) {
+                pagesError.addSuppressed(releaseError);
+                call.reject("Could not read the resource manifest from GitHub Releases or GitHub Pages.", pagesError);
             }
         });
+    }
+
+    private static JSObject readManifest(String manifestUrl, boolean releaseSource) throws Exception {
+        HttpURLConnection connection = null;
+        try {
+            URL url = new URL(manifestUrl);
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setConnectTimeout(10000);
+            connection.setReadTimeout(20000);
+            connection.setInstanceFollowRedirects(true);
+            connection.setUseCaches(false);
+            connection.setRequestMethod("GET");
+            connection.setRequestProperty("Accept", "application/json");
+            int status = connection.getResponseCode();
+            if (status != 200) throw new IllegalStateException("Manifest returned HTTP " + status);
+            URL finalUrl = connection.getURL();
+            String finalHost = finalUrl.getHost() == null ? "" : finalUrl.getHost().toLowerCase(Locale.US);
+            boolean approvedHost = releaseSource
+                ? ("github.com".equals(finalHost) || "release-assets.githubusercontent.com".equals(finalHost)
+                    || "objects.githubusercontent.com".equals(finalHost))
+                : "ne0gl1tch20.github.io".equals(finalHost);
+            if (!"https".equalsIgnoreCase(finalUrl.getProtocol()) || !approvedHost) {
+                throw new SecurityException("Manifest redirect left its approved HTTPS source.");
+            }
+            try (InputStream input = new BufferedInputStream(connection.getInputStream());
+                 ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[4096];
+                int count;
+                while ((count = input.read(buffer)) != -1) {
+                    if (output.size() + count > 65536) throw new IllegalStateException("Manifest is too large.");
+                    output.write(buffer, 0, count);
+                }
+                org.json.JSONObject manifest = new org.json.JSONObject(output.toString("UTF-8"));
+                String version = manifest.optString("version", "");
+                String bundleUrl = manifest.optString("url", "");
+                String checksum = manifest.optString("sha256", "");
+                if (!manifest.optBoolean("enabled", false) || version.isEmpty() || bundleUrl.isEmpty()
+                    || !version.matches("[0-9]+\\.[0-9]+\\.[0-9]+")
+                    || !checksum.matches("(?i)[a-f0-9]{64}")) {
+                    throw new IllegalStateException("Manifest is disabled or missing valid version, URL or SHA-256 fields.");
+                }
+                URL approved = approvedBundleUrl(bundleUrl);
+                if (approved == null) throw new SecurityException("Manifest contains an untrusted resource URL.");
+                boolean releaseAsset = "github.com".equalsIgnoreCase(approved.getHost());
+                if (releaseSource != releaseAsset) {
+                    throw new SecurityException("Manifest resource URL does not match its publishing source.");
+                }
+                JSObject result = new JSObject();
+                java.util.Iterator<String> keys = manifest.keys();
+                while (keys.hasNext()) {
+                    String key = keys.next();
+                    result.put(key, manifest.get(key));
+                }
+                return result;
+            }
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
     }
 
     private static URL approvedBundleUrl(String value) throws Exception {

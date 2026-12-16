@@ -112,3 +112,5 @@
   #gem-wallet{gap:5px}
   #gem-wallet strong{font-size:11px}
 }
+
+.purchase-quantity-control{display:flex;align-items:center;gap:8px;color:var(--muted);font:9px 'DM Mono',monospace;letter-spacing:1px}.purchase-quantity-control select{border:1px solid var(--line);border-radius:9px;background:var(--panel-2);color:var(--mint);padding:8px 10px;font:11px 'DM Mono',monospace}.shop-generator-heading{align-items:center}

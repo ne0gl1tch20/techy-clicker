@@ -901,5 +901,7 @@
   "Automatically check app updates": "Automatycznie sprawdzaj aktualizacje aplikacji",
   "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "Te preferencje są współdzielone z wbudowanym bootstrapem i Ustawieniami. Zmiany są stosowane natychmiast.",
   "Require Wi-Fi before downloading app updates.": "Wymagaj połączenia Wi-Fi przed pobraniem aktualizacji aplikacji.",
-  "Check for Debug app updates automatically when the bootstrap starts.": "Automatycznie sprawdzaj aktualizacje aplikacji Debug podczas uruchamiania bootstrapu."
+  "Check for Debug app updates automatically when the bootstrap starts.": "Automatycznie sprawdzaj aktualizacje aplikacji Debug podczas uruchamiania bootstrapu.",
+  "BUY": "KUP",
+  "MAX": "MAKS"
 }

@@ -1,4 +1,7 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+i
+if (!xml.includes('android.permission.ACCESS_NETWORK_STATE')) {
+  xml = xml.replace(/(<application[\\s>])/, '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\\n$1');
+}mport { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const root = process.cwd();

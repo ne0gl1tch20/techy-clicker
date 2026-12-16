@@ -19,7 +19,7 @@ The game also has a background, and yeah, day/night cycle can follow your clock 
 
 The Android app starts with a very small size with no resources, or as you can call a **game**. On first launch, it guides you through your profile and save slot, asks before downloading the game resources, then downloads and verifies the resources.
 
-Most game changes are web-resource updates, so they do not need an an app update.  However, any updates that updates its in-app code needs to update.
+Most game changes are web-resource updates, so they do not need an app update.  However, any updates that changes its in-app code (thats not part of resources) needs **YOU!** to check for updates in Settings > About page!
 
 **In short, it's very similar to some of the games you can imagine!**
 
@@ -32,7 +32,7 @@ Most game changes are web-resource updates, so they do not need an an app update
 - **GitHub Pages** hosts browser builds and downloadable game resources.
 - **GitHub Actions** runs tests, builds resources and makes any apps!
 
-The project is played without internet. Game progress and settings are stored in your device, and the bundled resource you download remains there without a internet! connection. Please note that any resource updates need an active internet connection to download!
+The project is played without internet. Game progress and settings are stored in your device, and the bundled resource you download remains there without an internet! connection. Please note that any resource updates need an active internet connection to download!
 
 ## Project notes! 📝
 

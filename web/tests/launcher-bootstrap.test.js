@@ -548,8 +548,8 @@ test('home Tech Point balance reserves flexible space and adapts long-number tex
   const styles = readStyles();
   assert.match(styles, /\.balance-card>div:first-child\{min-width:0;flex:1\}/);
   assert.match(styles, /\.balance-card h1\{[^}]*white-space:nowrap[^}]*overflow:visible[^}]*text-overflow:clip/);
-  assert.match(styles, /\.balance-card h1\{[^}]*font-size:clamp\(24px,6\.5vw,36px\)/);
-  assert.match(styles, /\.balance-card h1\{[^}]*letter-spacing:-1\.5px/);
+  assert.match(styles, /\.balance-card h1\{[^}]*font-size:clamp\(20px,5\.2vw,28px\)/);
+  assert.match(styles, /\.balance-card h1\{[^}]*letter-spacing:-\.8px/);
 });
 
 

@@ -1,8 +1,8 @@
 import { compareCurrency } from '../core/bigint-currency.js';
-// Team roster presentation. Hiring, leveling and rest actions remain in the game controller.
+function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[char]));}\n// Team roster presentation. Hiring, leveling and rest actions remain in the game controller.
 export function createTeamRenderer({
   $, getState, normalizeTeamState, getTeamBonuses, getTeamRoster,
-  getTeamChillRoster, getTeamCandidates, renderPersonPortrait, format, nextSlotCost
+  getTeamChillRoster, getTeamCandidates, getTeamPresets, renderPersonPortrait, format, nextSlotCost
 }) {
   let teamLayoutMode = 'grid';
   const teamExpandedSections = new Set();
@@ -38,6 +38,17 @@ export function createTeamRenderer({
     const full=team.employees.length>=team.slots;
     return '<article class="team-card">'+cardTop(item)+'<p class="team-card-description">'+item.description+'</p><div class="team-perk">'+item.perk+'</div><button class="buy-button" data-hire-employee="'+item.id+'" '+(full||compareCurrency(state.points,item.cost)<0?'disabled':'')+'><b>'+format(item.cost)+' TP</b><small>'+(full?'NO OPEN SLOT':'HIRE')+'</small></button></article>';
   }):'<p class="team-footnote">Every available specialist has joined your company or is taking a break.</p>';
+  const presetHost=$('#team-presets');
+  if(presetHost){
+    const presets=getTeamPresets(state);
+    presetHost.innerHTML=presets.length?presets.map(preset=>{
+      const previewState=structuredClone(state);
+      previewState.team={...structuredClone(team),employees:[...preset.employees],resting:[...preset.resting]};
+      const preview=getTeamBonuses(previewState);
+      const active=preset.employees.length===team.employees.length&&preset.employees.every(id=>team.employees.includes(id));
+      return '<article class="team-preset-card"><div><strong>'+escapeHtml(preset.name)+'</strong><small>'+preset.employees.length+' active · '+preset.resting.length+' resting · +'+Math.round((preview.tapMultiplier-1)*100)+'% tap · +'+Math.round((preview.incomeMultiplier-1)*100)+'% production</small></div><div class="team-preset-actions"><button type="button" data-team-preset-load="'+escapeHtml(preset.id)+'" '+(active?'disabled':'')+'>'+(active?'ACTIVE':'APPLY')+'</button><button type="button" data-team-preset-rename="'+escapeHtml(preset.id)+'">RENAME</button><button type="button" data-team-preset-update="'+escapeHtml(preset.id)+'">UPDATE</button><button type="button" data-team-preset-delete="'+escapeHtml(preset.id)+'">DELETE</button></div></article>';
+    }).join(''):'<p class="team-footnote">No saved setups yet. Save your current roster to build your first preset.</p>';
+  }
   const expand=$('#team-expand'),cost=nextSlotCost(state);
   if(expand){expand.disabled=!Number.isFinite(cost)||compareCurrency(state.points,cost)<0;$('#team-expand-cost').textContent=Number.isFinite(cost)?format(cost)+' TP':'MAX';$('#team-slot-description').textContent=team.slots>=8?'Maximum hiring capacity reached.':'Unlock a permanent hiring slot ('+team.slots+' / 8).';}
   }

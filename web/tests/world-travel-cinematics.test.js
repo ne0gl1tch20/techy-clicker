@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const read = path => readFile(new URL(path, import.meta.url), 'utf8');
+
+test('Worlds page uses a constrained, interactive 2D planetary roadmap', async () => {
+  const map = await read('../src/ui/world-map-controller.js');
+  const renderer = await read('../src/ui/world-renderer.js');
+  assert.match(map, /minZoom\s*=\s*0\.72/);
+  assert.match(map, /maxZoom\s*=\s*1\.65/);
+  assert.match(map, /cameraLimits/);
+  assert.match(map, /pointerdown/);
+  assert.match(map, /pinchDistance/);
+  assert.match(map, /data-world-map-reset/);
+  assert.match(map, /is-locked/);
+  assert.match(map, /Requires \{count\} Prestige in \{world\}/);
+  assert.match(renderer, /createWorldMapController/);
+});
+
+test('world travel cinematic is eight seconds, skippable and validates arrival through its caller', async () => {
+  const travel = await read('../src/ui/world-travel-cinematic.js');
+  assert.match(travel, /reducedMotion\?1800:8000/);
+  assert.match(travel, /data-travel-status/);
+  assert.match(travel, /world-travel-skip/);
+  assert.match(travel, /onArrival\?\(\)/);
+  assert.match(travel, /playTravel\?\.\('launch'\)/);
+  assert.match(travel, /playTravel\?\.\('approach'\)/);
+  assert.match(travel, /new THREE\.WebGLRenderer/);
+  assert.match(travel, /world-travel-fallback/);
+});
+
+test('cinematic audio has distinct travel and Wish layers and obeys SFX volume', async () => {
+  const audio = await read('../src/ui/cinematic-audio.js');
+  assert.match(audio, /getVolume/);
+  for (const phase of ['launch','cruise','approach','arrival','charge','portal','impact','reveal','summary']) {
+    assert.ok(audio.includes("phase==='"+phase+"'"), 'missing audio phase: '+phase);
+  }
+  assert.match(audio, /createStereoPanner/);
+  assert.match(audio, /scheduleWishSequence/);
+});
+
+test('Wish cinematic schedules layered energy, portal, approach and reveal sounds', async () => {
+  const wish = await read('../src/ui/wish-cinematic.js');
+  assert.match(wish, /cinematicAudio\?\.scheduleWishSequence/);
+  assert.match(wish, /cinematicAudio\?\.playWish\?\.\('impact'/);
+  assert.match(wish, /cinematicAudio\?\.playWish\?\.\('reveal'/);
+  assert.match(wish, /cinematicAudio\?\.playWish\?\.\('summary'/);
+  assert.match(wish, /cinematicAudio\?\.stop\?\./);
+});
+
+test('main flow keeps locked-world validation and skips 3D when ambient 3D is disabled', async () => {
+  const main = await read('../src/main.js');
+  assert.match(main, /if \(!initial\.unlocked\.includes\(worldId\)\)/);
+  assert.match(main, /if \(!latest\.unlocked\.includes\(worldId\)\)/);
+  assert.match(main, /worldTravelCinematic\.play/);
+  assert.match(main, /const threeDisabled = settings\?\.ambientEnabled === false \|\| settings\?\.ambientBackgroundDisabled === true/);
+});

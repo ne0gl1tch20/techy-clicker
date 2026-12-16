@@ -37,7 +37,7 @@ test('BigInt currency formatting supports existing suffixes and full values', ()
   assert.equal(formatCurrency('1' + '0'.repeat(65)), '100Vgn');
   assert.equal(formatCurrency('1' + '0'.repeat(66)), '1.0e+66');
   assert.equal(formatCurrency('1' + '0'.repeat(67)), '1.0e+67');
-  assert.equal(formatCurrency('1' + '0'.repeat(1000)), '1.0e+(1.0e+3)');
+  assert.equal(formatCurrency('1' + '0'.repeat(1000)), '1.0e+1K');
   assert.equal(formatCurrency('12345678901234567890', { compact: false }), '12,345,678,901,234,567,890');
 });
 

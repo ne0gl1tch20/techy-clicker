@@ -2,6 +2,29 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { NEW_ARCADE_GAMES, createArcadeRun, applyArcadeAction, startSignalInput, validateArcadeCompletion, getUnlockedArcadeStage, getArcadeMedal } from '../src/core/arcade-games.js';
 
+function pathBetween(start,target,walls){
+  const queue=[{position:start,path:[]}],seen=new Set([start.join(',')]);
+  const directions=[['up',-1,0],['right',0,1],['down',1,0],['left',0,-1]];
+  for(let i=0;i<queue.length;i++){
+    const current=queue[i], [r,c]=current.position;
+    if(r===target[0]&&c===target[1])return current.path;
+    for(const [direction,dr,dc] of directions){
+      const nr=r+dr,nc=c+dc,key=nr+','+nc;
+      if(nr<0||nr>4||nc<0||nc>4||seen.has(key)||walls.some(([wr,wc])=>wr===nr&&wc===nc))continue;
+      seen.add(key);queue.push({position:[nr,nc],path:[...current.path,direction]});
+    }
+  }
+  return null;
+}
+function solveCoreKeeper(run){
+  for(const target of [...run.cores,run.exit]){
+    const path=pathBetween(run.position,target,run.walls);
+    assert.ok(path,'generated puzzle has a route to every objective');
+    for(const direction of path){const result=applyArcadeAction(run,{type:'move',direction});assert.equal(result.ok,true);run=result.run;}
+  }
+  return run;
+}
+
 test('five new Arcade games have unique catalogue entries',()=>{
   assert.equal(NEW_ARCADE_GAMES.length,5);
   assert.equal(new Set(NEW_ARCADE_GAMES.map(game=>game.id)).size,5);
@@ -32,14 +55,29 @@ test('data sort records correct and incorrect decisions and ends at queue bounda
   assert.equal(validateArcadeCompletion(run),true);
 });
 
-test('core keeper rejects walls and completes only after collecting every core',()=>{
-  let run=createArcadeRun('core-keeper',1,1);
-  const blocked=applyArcadeAction({...run,position:[0,1]},{type:'move',direction:'down'});
-  assert.equal(blocked.ok,false);
-  for(let i=0;i<4;i++)run=applyArcadeAction(run,{type:'move',direction:'right'}).run;
-  for(let i=0;i<4;i++)run=applyArcadeAction(run,{type:'move',direction:'down'}).run;
-  assert.equal(run.status,'complete');
-  assert.equal(validateArcadeCompletion(run),true);
+test('Core Keeper generates distinct, deterministic and solvable stage puzzles',()=>{
+  const layouts=new Set();
+  for(let stage=1;stage<=20;stage++){
+    const run=createArcadeRun('core-keeper',stage,stage*31+13);
+    assert.deepEqual(createArcadeRun('core-keeper',stage,stage*31+13),run,'replaying a stage recreates the same puzzle');
+    assert.equal(run.puzzleLabel,['Switchback','Crossroads','Core circuit','Vault maze'][(stage-1)%4]);
+    layouts.add(JSON.stringify({walls:run.walls,cores:run.cores,exit:run.exit}));
+    const completed=solveCoreKeeper(run);
+    assert.equal(completed.status,'complete');
+    assert.equal(validateArcadeCompletion(completed),true);
+  }
+  assert.ok(layouts.size>=15,'stages should not recycle the same maze layouts');
+});
+
+test('Core Keeper rejects moves into generated walls',()=>{
+  const run=createArcadeRun('core-keeper',1,44);
+  const wall=run.walls[0];
+  const adjacent=wall[0]===0?[wall[0],wall[1]-1]:[wall[0]-1,wall[1]];
+  if(adjacent[0]>=0&&adjacent[1]>=0&&adjacent[0]<=4&&adjacent[1]<=4){
+    const positioned={...run,position:adjacent};
+    const direction=wall[0]>adjacent[0]?'down':wall[0]<adjacent[0]?'up':wall[1]>adjacent[1]?'right':'left';
+    assert.equal(applyArcadeAction(positioned,{type:'move',direction}).ok,false);
+  }
 });
 
 test('invalid actions and forged completion states are rejected',()=>{

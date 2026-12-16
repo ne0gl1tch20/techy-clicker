@@ -312,3 +312,8 @@ A release changes the app version only when the product release changes. Every C
 
 - [Complete commit history on main](https://github.com/ne0gl1tch20/techy-clicker/commits/main)
 - [Capacitor + PixiJS foundation commit](https://github.com/ne0gl1tch20/techy-clicker/commit/483e088330)
+
+## Arcade scene architecture correction
+- Moved the ten game-specific Three.js environments into `web/src/minigames/`, with one scene module per minigame and shared geometry helpers.
+- Minigames now mount their scene groups into the already-running ambient Three.js world. Switching from the ambient background to a minigame reuses the existing WebGL renderer and context instead of creating a second renderer or canvas; gameplay controls and scoring remain DOM/JavaScript-driven.
+- Added regression coverage for all ten scene modules and the shared-renderer handoff.

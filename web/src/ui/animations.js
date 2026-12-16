@@ -77,6 +77,7 @@ export function createUIAnimations({ $, format, getSettings }) {
       tpCounterAnimating = false;
       tpCounterValue = safeEnd;
       node.textContent = format(safeEnd);
+      fitCounterText(node);
       return;
     }
 
@@ -101,6 +102,7 @@ export function createUIAnimations({ $, format, getSettings }) {
         tpCounterAnimating = false;
         tpCounterAnimationFrame = 0;
         node.textContent = format(safeEnd);
+        fitCounterText(node);
       }
     };
 

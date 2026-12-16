@@ -227,3 +227,22 @@ test('duplicating the active slot persists the latest in-memory save before copy
   assert.ok(duplicate.includes('if (id === await getActiveSaveSlotId()) await persistRequired()'));
   assert.ok(duplicate.indexOf('await persistRequired()') < duplicate.indexOf('await duplicateSaveSlot(id,name)'));
 });
+
+
+test('backup rows offer a collapsed, accessible metadata preview', () => {
+  const render = manager.slice(manager.indexOf('async function renderSaveSlots'), manager.indexOf('function bindSlotActions'));
+  assert.ok(render.includes('data-backup-preview='));
+  assert.ok(render.includes('aria-expanded="false"'));
+  assert.ok(render.includes('class="save-backup-preview hidden"'));
+  assert.ok(render.includes("t('Generators owned')"));
+  assert.ok(render.includes("t('Lifetime TP')"));
+  assert.ok(render.includes("t('vs current slot')"));
+});
+
+test('backup preview toggles without restoring or mutating save data', () => {
+  const bind = manager.slice(manager.indexOf('function bindSlotActions'), manager.indexOf('export async function setupExtraManagers'));
+  assert.ok(bind.includes('if (button.dataset.backupPreview)'));
+  assert.ok(bind.includes("preview.classList.toggle('hidden', !opening)"));
+  assert.ok(bind.includes("button.setAttribute('aria-expanded', String(opening))"));
+  assert.ok(!bind.slice(bind.indexOf('if (button.dataset.backupPreview)'), bind.indexOf('else if (button.dataset.slotBackups)')).includes('restoreSaveBackup'));
+});

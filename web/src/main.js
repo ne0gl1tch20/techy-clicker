@@ -500,6 +500,13 @@ async function boot() {
     persist, setPage, Capacitor, BundleUpdater, setupNativeUpdates,
     firstLaunchConfirmed
   });
+  try {
+    const updatePreferences = JSON.parse(localStorage.getItem('techy-clicker-update-preferences') || '{}');
+    if (updatePreferences.autoAppCheck && Capacitor.isNativePlatform()) {
+      void checkApkUpdate();
+    }
+  } catch {}
+
 }
 boot().catch(error => {
   startupDiagnostics.capture('boot.catch', error);

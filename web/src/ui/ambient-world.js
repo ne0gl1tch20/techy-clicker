@@ -638,6 +638,22 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
       else if(motion==='flip')item.rotation.y=Math.sin(phase*.35)*.055;
       else if(motion==='roll')item.rotation.x=item.userData.baseRotationX+Math.sin(phase)*.12;
     }}
+    if(activeMinigameScene){
+      const pulse=activeMinigameScene.userData.eventPulse;
+      if(pulse){
+        const age=Math.max(0,(now-pulse.startedAt)/1000);
+        if(age<.46){
+          const strength=Math.sin(Math.PI*age/.46);
+          const direction=pulse.kind==='bad'?-1:1;
+          activeMinigameScene.scale.setScalar(1+strength*.035);
+          activeMinigameScene.rotation.z=direction*strength*(pulse.kind==='bad'?.035:.018);
+        }else{
+          activeMinigameScene.scale.setScalar(1);
+          activeMinigameScene.rotation.set(0,0,0);
+          activeMinigameScene.userData.eventPulse=null;
+        }
+      }
+    }
     if(!reduced()){
       const attr=world.geo.attributes.position;
       for(let i=0;i<world.seeds.length;i++){
@@ -700,6 +716,13 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
       if(!world)return false;
       if(activeMinigameScene){world.scene.remove(activeMinigameScene);activeMinigameScene.traverse(node=>{if(node.isMesh){node.geometry?.dispose();const materials=Array.isArray(node.material)?node.material:[node.material];materials.forEach(material=>material?.dispose());}});}
       activeMinigameScene=group;activeMinigameScene.visible=true;world.scene.add(activeMinigameScene);
+      renderNow();
+      return true;
+    },
+    triggerMinigameEvent(kind = 'good'){
+      if(!activeMinigameScene?.visible)return false;
+      activeMinigameScene.userData.onGameEvent?.({kind:kind==='bad'?'bad':'good'});
+      noteActivity();
       renderNow();
       return true;
     },

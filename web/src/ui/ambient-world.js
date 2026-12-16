@@ -695,11 +695,11 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     start,refresh,
     setMinigameScene(group){
       if(!group)return false;
+      preview={worldId:getWorldId()||'home',page:'minigame'};
       start();
       if(!world)return false;
       if(activeMinigameScene){world.scene.remove(activeMinigameScene);activeMinigameScene.traverse(node=>{if(node.isMesh){node.geometry?.dispose();const materials=Array.isArray(node.material)?node.material:[node.material];materials.forEach(material=>material?.dispose());}});}
       activeMinigameScene=group;activeMinigameScene.visible=true;world.scene.add(activeMinigameScene);
-      preview={worldId:getWorldId()||'home',page:'minigame'};
       renderNow();
       return true;
     },

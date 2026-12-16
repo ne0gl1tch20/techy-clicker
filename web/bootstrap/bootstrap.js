@@ -10,10 +10,6 @@ initI18n('auto');
 const BundleUpdater = registerPlugin('BundleUpdater');
 const $ = selector => document.querySelector(selector);
 const DEBUG_KEY = 'techy-clicker-debug';
-const MANIFEST_URLS = [
-  { name: 'GitHub Releases', url: 'https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/manifest.json' },
-  { name: 'GitHub Pages', url: 'https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json' }
-];
 const logs = [];
 let debug = new URLSearchParams(location.search).get('debug') === '1';
 try { debug = debug || localStorage.getItem(DEBUG_KEY) === 'true'; } catch {}

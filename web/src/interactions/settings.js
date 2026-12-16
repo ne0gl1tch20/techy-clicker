@@ -3,7 +3,7 @@ import { parseMarkdown } from '../core/markdown.js';
 import { mountIcons } from '../ui/icons.js';
 
 export function normalizeSettingsSearchText(value) {
-  return String(value ?? '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase().trim();
+  return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().trim();
 }
 
 export function matchesSettingsSearch(text, query) {

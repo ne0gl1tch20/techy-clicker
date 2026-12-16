@@ -48,7 +48,8 @@ export function createUIAnimations({ $, format, getSettings }) {
       tpCounterAnimationFrame = 0;
       tpCounterValue = null;
       tpCounterTarget = String(target);
-      node.textContent = format(target);\n      fitCounterText(node);
+      node.textContent = format(target);
+      fitCounterText(node);
       return;
     }
     const end = Number(target);
@@ -59,7 +60,8 @@ export function createUIAnimations({ $, format, getSettings }) {
     if (tpCounterValue == null) {
       tpCounterValue = safeEnd;
       tpCounterTarget = safeEnd;
-      node.textContent = format(safeEnd);\n      fitCounterText(node);
+      node.textContent = format(safeEnd);
+      fitCounterText(node);
       return;
     }
 
@@ -88,7 +90,8 @@ export function createUIAnimations({ $, format, getSettings }) {
       const progress = Math.min(1, Math.max(0, (now - started) / duration));
       const eased = 1 - Math.pow(1 - progress, 3);
       tpCounterValue = start + (safeEnd - start) * eased;
-      node.textContent = format(tpCounterValue);\n      fitCounterText(node);
+      node.textContent = format(tpCounterValue);
+      fitCounterText(node);
 
       if (progress < 1) {
         tpCounterAnimationFrame = requestAnimationFrame(step);
@@ -108,7 +111,8 @@ export function createUIAnimations({ $, format, getSettings }) {
     if (!node) return;
     const next = String(value);
     if (node.textContent === next) return;
-    node.textContent = next;\n    fitCounterText(node);
+    node.textContent = next;
+    fitCounterText(node);
     if (settings.reducedMotion) return;
     node.classList.remove('text-value-change');
     void node.offsetWidth;

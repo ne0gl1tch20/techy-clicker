@@ -57,7 +57,7 @@ export function createWorldMapController({ target, worlds, getState, translate =
   }
   function render() {
     const state=getState(), worldState=state.worldState||{};
-    if(!worlds.some(world=>world.id===selectedId))selectedId=worldState.activeWorldId||'home';
+    selectedId=worldState.activeWorldId||selectedId||'home';
     const nodes=worlds.map(world=>{
       const [x,y]=positions[world.id]||[460,200],unlocked=worldState.unlocked?.includes(world.id),active=worldState.activeWorldId===world.id;
       const requirement=world.requiredPrestige?translate('PRESTIGE')+' '+world.requiredPrestige:translate('START');
@@ -84,6 +84,10 @@ export function createWorldMapController({ target, worlds, getState, translate =
     const endPointer=event=>{pointers.delete(event.pointerId);if(pointer?.id===event.pointerId)pointer=null;if(pointers.size<2)pinchDistance=0;};
     viewport?.addEventListener('pointerup',endPointer);viewport?.addEventListener('pointercancel',endPointer);viewport?.addEventListener('lostpointercapture',endPointer);
     window.removeEventListener('resize',applyCamera);window.addEventListener('resize',applyCamera,{passive:true});
+    const selectedPosition=positions[selectedId]||positions.home;
+    const viewportSize=target.querySelector('.world-map-viewport');
+    panX=(viewportSize?.clientWidth||320)/2-selectedPosition[0]*zoom;
+    panY=(viewportSize?.clientHeight||360)/2-selectedPosition[1]*zoom;
     applyCamera();renderDetails();
   }
   function zoomAt(next){zoom=clamp(next,minZoom,maxZoom);applyCamera();}

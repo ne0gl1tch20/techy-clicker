@@ -11,13 +11,15 @@ export function createShopRenderers({
     target.innerHTML = generators.slice(0, limit).map((item, index) => {
       const owned = state.generatorCounts[index] || 0, cost = generatorCost(index, owned, state);
       const shopTarget = target.id === 'shop-generators';
+      const quantityTarget = shopTarget || target.id === 'home-generators';
       const selectedQuantity = state.purchaseQuantity === 'MAX' ? 'MAX' : Math.max(1, Number(state.purchaseQuantity) || 1);
       let purchaseCost = 0n, purchaseCount = 0;
       const wallet = BigInt(String(state.points || 0));
-      const wanted = shopTarget ? (selectedQuantity === 'MAX' ? 10000 : selectedQuantity) : 1;
+      const wanted = quantityTarget ? (selectedQuantity === 'MAX' ? 10000 : selectedQuantity) : 1;
       while (purchaseCount < wanted) { const next = BigInt(generatorCost(index, owned + purchaseCount, state)); if (selectedQuantity === 'MAX' && purchaseCost + next > wallet) break; purchaseCost += next; purchaseCount++; }
       const purchaseAffordable = purchaseCount > 0 && purchaseCost <= wallet;
       const purchaseLabel = purchaseCount ? format(purchaseCost.toString()) + ' ' + world.shortCurrency : 'NOT ENOUGH';
+      const purchaseActionLabel = selectedQuantity === 'MAX' ? 'MAX' : '×' + purchaseCount;
       const art = generatorArt[item.id];
       const vector = baseUrl + 'resources/ui/' + art + '.svg';
       const raster = baseUrl + 'resources/assets/' + art + '.png';
@@ -25,9 +27,9 @@ export function createShopRenderers({
         ? '<picture class="generator-art"><source type="image/svg+xml" srcset="'+vector+'"><img src="'+raster+'" alt="" loading="lazy" decoding="async"></picture>'
         : icon(item.icon,22);
       if (target.id === 'home-generators') {
-        return '<article class="generator-card home-generator-card"><div class="home-generator-top"><div class="generator-icon home-generator-icon">'+visual+'</div><span class="home-generator-tag">GENERATOR</span></div><div class="generator-copy home-generator-copy"><strong>'+item.name+'</strong><span class="home-generator-stats"><span>Owned '+owned+'</span><span>+'+formatRate(item.baseRate*state.prestigeMultiplier)+'/s</span></span></div><button class="buy-button home-generator-buy" data-buy="'+index+'" aria-label="Buy '+item.name+' for '+format(cost)+' '+world.currency+'" '+(compareCurrency(state.points,cost)<0?'disabled':'')+'><b>'+format(cost)+' '+world.shortCurrency+'</b><small>BUY</small></button></article>';
+        return '<article class="generator-card home-generator-card"><div class="home-generator-top"><div class="generator-icon home-generator-icon">'+visual+'</div><span class="home-generator-tag">GENERATOR</span></div><div class="generator-copy home-generator-copy"><strong>'+item.name+'</strong><span class="home-generator-stats"><span>Owned '+owned+'</span><span>+'+formatRate(item.baseRate*state.prestigeMultiplier)+'/s</span></span></div><button class="buy-button home-generator-buy" data-buy="'+index+'" data-buy-quantity="'+selectedQuantity+'" aria-label="Buy '+purchaseCount+' '+item.name+' for '+purchaseLabel+'" '+(!purchaseAffordable?'disabled':'')+'><b>'+purchaseLabel+'</b><small>BUY '+purchaseActionLabel+'</small></button></article>';
       }
-      return '<article class="generator-card"><div class="generator-icon">'+visual+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · +'+formatRate(item.baseRate*state.prestigeMultiplier)+'/SEC</span></div><button class="buy-button" data-buy="'+index+'" data-buy-quantity="'+(shopTarget?selectedQuantity:1)+'" '+(!purchaseAffordable?'disabled':'')+'><b>'+(shopTarget?purchaseLabel:format(cost)+' '+world.shortCurrency)+'</b><small>'+(shopTarget?'BUY ×'+purchaseCount:'BUY')+'</small></button></article>';
+      return '<article class="generator-card"><div class="generator-icon">'+visual+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · +'+formatRate(item.baseRate*state.prestigeMultiplier)+'/SEC</span></div><button class="buy-button" data-buy="'+index+'" data-buy-quantity="'+(quantityTarget?selectedQuantity:1)+'" '+(!purchaseAffordable?'disabled':'')+'><b>'+(quantityTarget?purchaseLabel:format(cost)+' '+world.shortCurrency)+'</b><small>'+(quantityTarget?'BUY ×'+purchaseCount:'BUY')+'</small></button></article>';
     }).join('');
   };
   const renderGemShop = () => {

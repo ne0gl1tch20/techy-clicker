@@ -1,8 +1,13 @@
+export const MAX_SAVE_RANK = 120;
+export const SAVE_RANK_GEM_CONVERSION_RATE = 1000;
+
 export const SAVE_RANK_DAILY_CAPS = Object.freeze({
   tap: 10, activeTime: 5, generatorPurchase: 15, tapUpgrade: 10,
   gemUpgrade: 10, coreUpgrade: 20, teamAction: 15, minigame: 15,
   dailyReward: 2, eventReward: 15, wish: 10
 });
+
+import { grantGems } from './currency.js';
 
 const finiteNumber = value => Number.isFinite(Number(value)) ? Number(value) : 0;
 const safeWholeNumber = value => Number.isSafeInteger(Math.floor(finiteNumber(value))) ? Math.max(0, Math.floor(finiteNumber(value))) : 0;
@@ -17,7 +22,7 @@ export function normalizeSaveRank(value = {}) {
   const daily = source.dailyAwards && typeof source.dailyAwards === 'object' ? source.dailyAwards : {};
   const totals = daily.totals && typeof daily.totals === 'object' ? daily.totals : {};
   return {
-    rank: Math.max(1, safeWholeNumber(source.rank) || 1),
+    rank: Math.min(MAX_SAVE_RANK, Math.max(1, safeWholeNumber(source.rank) || 1)),
     exp: safeWholeNumber(source.exp),
     lifetimeExp: safeWholeNumber(source.lifetimeExp),
     tapProgress: safeWholeNumber(source.tapProgress) % 25,
@@ -54,13 +59,23 @@ export function awardSaveRankExp(state, action, options = {}) {
   rank.exp += awarded;
   rank.lifetimeExp += awarded;
   const rankUps = [];
-  while (rank.exp >= saveRankThreshold(rank.rank)) {
+  while (rank.rank < MAX_SAVE_RANK && rank.exp >= saveRankThreshold(rank.rank)) {
     rank.exp -= saveRankThreshold(rank.rank);
     rank.rank += 1;
     rankUps.push(rank.rank);
   }
+  let convertedGems = 0;
+  if (rank.rank >= MAX_SAVE_RANK && rank.exp >= SAVE_RANK_GEM_CONVERSION_RATE) {
+    convertedGems = Math.floor(rank.exp / SAVE_RANK_GEM_CONVERSION_RATE);
+    rank.exp %= SAVE_RANK_GEM_CONVERSION_RATE;
+    grantGems(state, convertedGems);
+  }
   state.saveRank = rank;
-  return { ok: true, awarded, rankUps, rank: rank.rank, exp: rank.exp, nextThreshold: saveRankThreshold(rank.rank) };
+  return {
+    ok: true, awarded, rankUps, rank: rank.rank, exp: rank.exp,
+    convertedGems, maxRank: rank.rank >= MAX_SAVE_RANK,
+    nextThreshold: rank.rank >= MAX_SAVE_RANK ? SAVE_RANK_GEM_CONVERSION_RATE : saveRankThreshold(rank.rank)
+  };
 }
 
 

@@ -120,7 +120,7 @@ export function renameTeamPreset(state,presetId,name) {
  preset.name=cleanName;return{ok:true,message:'Preset renamed.'};
 }
 export function deleteTeamPreset(state,presetId) {
- const team=normalizeTeamState(state),presets=getTeamPresets(state),next=presets.filter(item=>item.id!==presetId);
+ const team=normalizeTeamState(state),presets=Array.isArray(team.presets)?team.presets:[],next=presets.filter(item=>item.id!==presetId);
  if(next.length===presets.length)return{ok:false,message:'Team preset not found.'};
  team.presets=next;return{ok:true,message:'Team preset deleted.'};
 }

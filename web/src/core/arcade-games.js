@@ -35,9 +35,46 @@ export function createArcadeRun(id, stage=1, seed=1) {
     return {id,stage:level,status:'playing',score:0,moves:0,tiles,index:0,mistakes:0,mistakeLimit:3,actions:[],rule:'Sort by parity'};
   }
   if (id==='core-keeper') {
-    return {id,stage:level,status:'playing',score:0,moves:0,position:[0,0],cores:[[0,2],[2,4]],exit:[4,4],walls:[[1,1],[1,3],[2,1],[3,1],[3,3]],movesLeft:Math.max(8,12-Math.floor(level/2)),actions:[]};
+    const puzzle=createCoreKeeperPuzzle(rng,level);
+    return {id,stage:level,status:'playing',score:0,moves:0,position:[0,0],...puzzle,actions:[]};
   }
   return null;
+}
+
+export function createCoreKeeperPuzzle(rng, stage=1) {
+  const start=[0,0];
+  const distance=(from,to,walls)=>{
+    const queue=[[from[0],from[1],0]],seen=new Set([from.join(',')]);
+    for(let i=0;i<queue.length;i++){
+      const [r,c,d]=queue[i];
+      if(r===to[0]&&c===to[1])return d;
+      for(const [dr,dc] of Object.values(DIRECTIONS)){
+        const nr=r+dr,nc=c+dc,key=nr+','+nc;
+        if(nr<0||nr>4||nc<0||nc>4||seen.has(key)||walls.some(([wr,wc])=>wr===nr&&wc===nc))continue;
+        seen.add(key);queue.push([nr,nc,d+1]);
+      }
+    }
+    return Infinity;
+  };
+  for(let attempt=0;attempt<160;attempt++){
+    const wallCount=5+rng(4),walls=[];
+    while(walls.length<wallCount){
+      const cell=1+rng(23),point=[Math.floor(cell/5),cell%5];
+      if(!walls.some(([r,c])=>r===point[0]&&c===point[1]))walls.push(point);
+    }
+    const open=Array.from({length:25},(_,i)=>[Math.floor(i/5),i%5])
+      .filter(([r,c])=>!(r===0&&c===0)&&!walls.some(([wr,wc])=>wr===r&&wc===c));
+    for(let i=open.length-1;i>0;i--){const j=rng(i+1);[open[i],open[j]]=[open[j],open[i]];}
+    if(open.length<3)continue;
+    const cores=[open[0],open[1]],exit=open[2];
+    const first=distance(start,cores[0],walls),second=distance(cores[0],cores[1],walls),last=distance(cores[1],exit,walls);
+    const route=first+second+last;
+    if(Number.isFinite(route)&&route>=8&&route<=20){
+      return {cores,exit,walls,movesLeft:route+3,puzzleLabel:['Switchback','Crossroads','Core circuit','Vault maze'][(Math.max(1,stage)-1)%4],solutionMoves:route};
+    }
+  }
+  // Safe connected fallback, used only if a seeded layout cannot be generated.
+  return {cores:[[0,2],[2,4]],exit:[4,4],walls:[[1,1],[1,3],[2,1],[3,1],[3,3]],movesLeft:15,puzzleLabel:'Classic vault',solutionMoves:12};
 }
 
 function makeRng(seed) {

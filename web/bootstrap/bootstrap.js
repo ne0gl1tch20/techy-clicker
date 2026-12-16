@@ -10,7 +10,10 @@ initI18n('auto');
 const BundleUpdater = registerPlugin('BundleUpdater');
 const $ = selector => document.querySelector(selector);
 const DEBUG_KEY = 'techy-clicker-debug';
-const MANIFEST_URL = 'https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json';
+const MANIFEST_URLS = [
+  { name: 'GitHub Releases', url: 'https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/manifest.json' },
+  { name: 'GitHub Pages', url: 'https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json' }
+];
 const logs = [];
 let debug = new URLSearchParams(location.search).get('debug') === '1';
 try { debug = debug || localStorage.getItem(DEBUG_KEY) === 'true'; } catch {}
@@ -94,35 +97,47 @@ async function withTimeout(promise, milliseconds, stage) {
 }
 async function loadManifest() {
   if (!navigator.onLine) throw new Error('No internet connection. Connect to Wi-Fi or mobile data and retry.');
-  const controller = new AbortController();
-  let timer;
-  try {
-    const request = (async () => {
-      const response = await fetch(MANIFEST_URL, { cache: 'no-store', headers: { Accept: 'application/json' }, signal: controller.signal });
-      if (!response.ok) throw new Error('Update manifest returned HTTP ' + response.status);
-      return await response.json();
-    })();
-    const timeout = new Promise((_, reject) => {
-      timer = setTimeout(() => {
-        controller.abort();
-        reject(new Error('Manifest request or JSON parsing timed out after 32 seconds. Check your connection and retry.'));
-      }, 32000);
-    });
-    const data = await Promise.race([request, timeout]);
-    if (data.enabled !== true || !data.version || !data.url || !/^[a-f0-9]{64}$/i.test(data.sha256 || '')) {
-      throw new Error('The published game bundle is not ready or its manifest is invalid.');
+  const errors = [];
+  for (const source of MANIFEST_URLS) {
+    const controller = new AbortController();
+    let timer;
+    try {
+      log('MANIFEST', 'Trying ' + source.name + ' first-priority order.');
+      const request = (async () => {
+        const response = await fetch(source.url, { cache: 'no-store', headers: { Accept: 'application/json' }, signal: controller.signal });
+        if (!response.ok) throw new Error(source.name + ' manifest returned HTTP ' + response.status);
+        const data = await response.json();
+        if (data.enabled !== true || !data.version || !data.url || !/^[a-f0-9]{64}$/i.test(data.sha256 || '')) {
+          throw new Error(source.name + ' manifest is disabled, incomplete or has an invalid SHA-256 checksum.');
+        }
+        const url = new URL(data.url);
+        const releaseAsset = url.protocol === 'https:' && url.hostname === 'github.com' &&
+          url.pathname === '/ne0gl1tch20/techy-clicker/releases/download/debug-latest/techy-clicker-resources.zip';
+        const pagesAsset = url.protocol === 'https:' && url.hostname === 'ne0gl1tch20.github.io' &&
+          url.pathname === '/techy-clicker/updates/techy-clicker-resources.zip';
+        if (!releaseAsset && !pagesAsset) throw new Error(source.name + ' manifest contains an untrusted resource URL.');
+        return data;
+      })();
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          controller.abort();
+          reject(new Error(source.name + ' manifest request or JSON parsing timed out after 32 seconds.'));
+        }, 32000);
+      });
+      const data = await Promise.race([request, timeout]);
+      log('MANIFEST', 'Using ' + source.name + ' manifest · v' + data.version);
+      return data;
+    } catch (error) {
+      const message = error?.name === 'AbortError'
+        ? source.name + ' manifest request was interrupted or timed out.'
+        : (error?.message || String(error));
+      errors.push(source.name + ': ' + message);
+      log('WARN', source.name + ' unavailable; trying the next source. ' + message);
+    } finally {
+      clearTimeout(timer);
     }
-    const url = new URL(data.url);
-    if (url.protocol !== 'https:' || url.hostname !== 'ne0gl1tch20.github.io' || !url.pathname.startsWith('/techy-clicker/updates/')) {
-      throw new Error('The game resource URL is not trusted.');
-    }
-    return data;
-  } catch (error) {
-    if (error?.name === 'AbortError') throw new Error('Manifest request was interrupted or timed out. Check your connection and retry.');
-    throw error;
-  } finally {
-    clearTimeout(timer);
   }
+  throw new Error('Could not load game resources from GitHub Releases or GitHub Pages. ' + errors.join(' | '));
 }
 async function prepareDownload() {
   if (downloadInProgress) return;

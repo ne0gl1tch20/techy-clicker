@@ -121,3 +121,62 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 .more-grid-mode .more-menu-items .more-action small{font-size:9px;line-height:1.4}
 .more-grid-mode .more-menu-items .more-chevron{position:absolute;right:2px;top:12px;font-size:18px}
 @media(max-width:360px){.more-grid-mode .more-menu-items{grid-template-columns:1fr}}
+
+
+/* Save Rank vertical roadmap */
+.save-rank-roadmap-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:22px 0 12px}
+.save-rank-roadmap-heading h2{margin:4px 0;font-size:19px;letter-spacing:-.45px}
+.save-rank-roadmap-heading p{margin:5px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
+.save-rank-roadmap-key{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;color:var(--muted);font-size:8px;white-space:nowrap}
+.roadmap-key-dot{width:7px;height:7px;border-radius:50%;background:#536168;margin-left:5px}
+.roadmap-key-dot.is-complete{background:#78d7bd}.roadmap-key-dot.is-current{background:#f0ce82;box-shadow:0 0 0 3px #f0ce8222}
+.save-rank-roadmap{position:relative;display:grid;gap:0;margin:12px 0 20px;padding:4px 0}
+.save-rank-node{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;width:100%;min-height:75px;padding:0 0 9px;border:0;background:transparent;color:var(--text);text-align:left;cursor:pointer;animation:save-rank-node-in .36s both;animation-delay:calc(var(--roadmap-index,0)*22ms)}
+.save-rank-node:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:12px}
+.save-rank-node-rail{position:relative;display:flex;justify-content:center;min-height:100%;padding-top:12px}
+.save-rank-node-rail:before{content:"";position:absolute;top:0;bottom:-10px;left:50%;width:2px;transform:translateX(-50%);background:#35464a}
+.save-rank-node:last-child .save-rank-node-rail:before{bottom:calc(100% - 25px)}
+.save-rank-node-dot{position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;border:1px solid #536168;border-radius:50%;background:#182328;color:#aab9b5;font:700 10px 'DM Mono',monospace;transition:background .2s,border-color .2s,box-shadow .2s}
+.save-rank-node-card{display:grid;gap:6px;min-width:0;padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(115deg,#172126,#151d22);transition:border-color .2s,background .2s,transform .2s}
+.save-rank-node:active .save-rank-node-card{transform:scale(.99)}
+.save-rank-node-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.save-rank-node-top strong{font:700 12px 'DM Mono',monospace;letter-spacing:.3px}
+.save-rank-node-top small{font:8px 'DM Mono',monospace;letter-spacing:.7px;color:var(--muted)}
+.save-rank-node-rewards{display:flex;flex-wrap:wrap;gap:5px}
+.save-rank-node-reward{display:inline-flex;align-items:center;padding:4px 7px;border-radius:6px;background:#253832;color:#a9e5d2;font-size:9px;font-weight:650}
+.save-rank-node-reward.is-world{background:#302b42;color:#d2b8ff}
+.save-rank-node-reward.is-generic{background:#202a30;color:#82928f;font-weight:500}
+.save-rank-node.is-complete .save-rank-node-dot{border-color:#68c9aa;background:#23483d;color:#c4ffea}
+.save-rank-node.is-complete .save-rank-node-rail:before{background:linear-gradient(#68c9aa 0 85%,#35464a 100%)}
+.save-rank-node.is-complete .save-rank-node-card{border-color:#365b50;background:linear-gradient(115deg,#192b28,#151e22)}
+.save-rank-node.is-complete .save-rank-node-top small{color:#78d7bd}
+.save-rank-node.is-current .save-rank-node-dot{width:32px;height:32px;margin-top:-2px;border:2px solid #f0ce82;background:#55472c;color:#fff1c8;box-shadow:0 0 0 5px #f0ce8218}
+.save-rank-node.is-current .save-rank-node-card{border-color:#a58a4f;background:linear-gradient(110deg,#342f22,#1b2425);box-shadow:0 7px 24px #0002}
+.save-rank-node.is-current .save-rank-node-top small{color:#f0ce82}
+.save-rank-node.is-next .save-rank-node-dot{border-color:#78b9ad;color:#a9e5d2}
+.save-rank-node.is-next .save-rank-node-card{border-color:#47786f;border-style:dashed}
+.save-rank-node.is-locked .save-rank-node-card{background:#141c20}
+.save-rank-node.is-locked .save-rank-node-reward{opacity:.72}
+.save-rank-detail{display:grid;gap:12px;margin:8px 0 20px;padding:15px;border:1px solid #47786f;border-radius:16px;background:linear-gradient(145deg,#1b302d,#151d22);animation:save-rank-detail-in .22s ease-out}
+.save-rank-detail[hidden]{display:none}
+.save-rank-detail-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.save-rank-detail-heading h3{margin:4px 0 0;font-size:17px}
+.save-rank-detail-status{margin:0;color:var(--mint);font-size:10px;font-weight:700}
+.save-rank-detail-rewards{display:grid;gap:8px}
+.save-rank-detail-reward{display:grid;grid-template-columns:30px minmax(0,1fr);gap:9px;padding:10px;border:1px solid var(--line);border-radius:11px;background:#182328}
+.save-rank-detail-reward.is-world{border-color:#54466f}
+.save-rank-detail-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#29443c;color:#a9e5d2}
+.save-rank-detail-reward>div{display:grid;gap:4px}
+.save-rank-detail-reward strong{font-size:11px}
+.save-rank-detail-reward small,.save-rank-detail-empty{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+.save-rank-reward-state{color:#91b9ad;font:8px 'DM Mono',monospace;letter-spacing:.5px}
+.save-rank-detail-progress{display:grid;gap:7px;padding-top:10px;border-top:1px solid var(--line)}
+.save-rank-detail-progress>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:9px;color:var(--muted)}
+.save-rank-detail-progress>div:first-child strong{color:var(--text)}
+.save-rank-detail-progress .save-rank-track{height:7px}
+.save-rank-detail-progress>small{font-size:9px;color:var(--muted)}
+@keyframes save-rank-node-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes save-rank-detail-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.save-rank-screen.is-reduced-motion .save-rank-node,.save-rank-screen.is-reduced-motion .save-rank-detail,.save-rank-screen.is-reduced-motion .save-rank-node-dot,.save-rank-screen.is-reduced-motion .save-rank-node-card{animation:none!important;transition:none!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){.save-rank-node,.save-rank-detail,.save-rank-node-dot,.save-rank-node-card{animation:none!important;transition:none!important;transform:none!important}}
+@media(max-width:430px){.save-rank-roadmap-heading{align-items:flex-start;flex-direction:column}.save-rank-roadmap-key{justify-content:flex-start}.save-rank-node{grid-template-columns:35px minmax(0,1fr);gap:8px}.save-rank-node-card{padding:10px}.save-rank-node-top small{font-size:7px}}

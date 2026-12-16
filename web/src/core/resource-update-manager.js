@@ -38,12 +38,40 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
     let manifest;
     const controller = new AbortController();
     try {
-      const request = typeof BundleUpdater.getManifest === 'function'
-        ? BundleUpdater.getManifest()
-        : fetch('https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json', { cache: 'no-store', headers: { Accept: 'application/json' }, signal: controller.signal }).then(response => {
-          if (!response.ok) throw new Error('Update manifest returned HTTP ' + response.status);
-          return response.json();
-        });
+      const request = (async () => {
+        const sources = [
+          { name: 'GitHub Releases', url: 'https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/manifest.json' },
+          { name: 'GitHub Pages', url: 'https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json' }
+        ];
+        const errors = [];
+        if (typeof BundleUpdater.getManifest === 'function') {
+          try {
+            const nativeManifest = await BundleUpdater.getManifest();
+            if (nativeManifest && nativeManifest.version && nativeManifest.url && /^[a-f0-9]{64}$/i.test(nativeManifest.sha256 || '')) {
+              return nativeManifest;
+            }
+            throw new Error('Native manifest response is incomplete.');
+          } catch (error) {
+            errors.push('Native Releases-first lookup: ' + (error?.message || String(error)));
+            progress('GitHub Releases unavailable through native updater · trying web fallback…');
+          }
+        }
+        for (const source of sources) {
+          try {
+            progress('Checking ' + source.name + '…');
+            const response = await fetch(source.url, { cache: 'no-store', headers: { Accept: 'application/json' }, signal: controller.signal });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            const candidate = await response.json();
+            if (candidate.enabled !== true || !candidate.version || !candidate.url || !/^[a-f0-9]{64}$/i.test(candidate.sha256 || '')) {
+              throw new Error('Manifest is disabled or invalid.');
+            }
+            return candidate;
+          } catch (error) {
+            errors.push(source.name + ': ' + (error?.message || String(error)));
+          }
+        }
+        throw new Error('GitHub Releases and GitHub Pages manifest checks failed. ' + errors.join(' | '));
+      })();
       const timeout = new Promise((_, reject) => {
         manifestTimeout = setTimeout(() => {
           controller.abort();

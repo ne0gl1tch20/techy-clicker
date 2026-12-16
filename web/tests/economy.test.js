@@ -558,3 +558,40 @@ test('offline production preserves balances beyond Number.MAX_SAFE_INTEGER', () 
   assert.equal(result.earned, expected);
   assert.equal(state.points, expected);
 });
+
+
+test('Save Rank caps at SR 120 and converts every 1000 overflow EXP into Gems', () => {
+  const state = fresh();
+  state.saveRank = { ...normalizeSaveRank(), rank: 119, exp: 0 };
+  const result = awardSaveRankExp(state, 'developer', { amount: saveRankThreshold(119) + 2500, bypassDailyCap: true, now: 1000 });
+  assert.equal(state.saveRank.rank, 120);
+  assert.equal(state.saveRank.exp, 500);
+  assert.equal(state.gems, 2);
+  assert.equal(state.lifetimeGemsEarned, 2);
+  assert.deepEqual(result.rankUps, [120]);
+  assert.equal(result.convertedGems, 2);
+  assert.equal(result.maxRank, true);
+  const next = awardSaveRankExp(state, 'developer', { amount: 500, bypassDailyCap: true, now: 1001 });
+  assert.equal(state.saveRank.rank, 120);
+  assert.equal(state.saveRank.exp, 0);
+  assert.equal(state.gems, 3);
+  assert.equal(next.convertedGems, 1);
+});
+
+test('Save Rank normalization clamps ranks above the new maximum', () => {
+  assert.equal(normalizeSaveRank({ rank: 999 }).rank, 120);
+});
+
+test('save migration converts stored SR 120 overflow EXP into Gems exactly once', () => {
+  const saved = normalizeSaveData({
+    ...fresh(),
+    saveRank: { rank: 120, exp: 2500, lifetimeExp: 50000 }
+  });
+  assert.equal(saved.saveRank.rank, 120);
+  assert.equal(saved.saveRank.exp, 500);
+  assert.equal(saved.gems, 2);
+  assert.equal(saved.lifetimeGemsEarned, 2);
+  const loadedAgain = normalizeSaveData(saved);
+  assert.equal(loadedAgain.gems, 2);
+  assert.equal(loadedAgain.saveRank.exp, 500);
+});

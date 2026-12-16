@@ -50,6 +50,22 @@ public class BundleUpdaterPlugin extends Plugin {
     private static volatile File DOWNLOADED_APK = null;
 
 
+
+    @PluginMethod
+    public void getNetworkStatus(PluginCall call) {
+        try {
+            android.net.ConnectivityManager manager = (android.net.ConnectivityManager) getContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+            android.net.Network network = manager == null ? null : manager.getActiveNetwork();
+            android.net.NetworkCapabilities capabilities = network == null ? null : manager.getNetworkCapabilities(network);
+            JSObject result = new JSObject();
+            result.put("wifi", capabilities != null && capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI));
+            result.put("connected", capabilities != null && (capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)
+                || capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR)
+                || capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET)));
+            call.resolve(result);
+        } catch (Exception error) { call.reject("Could not read network status.", error); }
+    }
+
     @PluginMethod
     public void checkAppUpdate(PluginCall call) {
         IO.execute(() -> {

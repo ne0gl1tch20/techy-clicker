@@ -1,3 +1,9 @@
+## Ten-game Three.js Arcade visual overhaul
+- Added a lazy-loaded Three.js scene for all ten minigames, with distinct crystal, holographic number, reactor, memory-grid, falling-crystal, circuit, factory, signal, data-sorting and maze environments.
+- Kept all gameplay rules, scoring, medals, rewards, touch controls and save records in the existing JavaScript/DOM game systems; Three.js is a decorative rendering layer only.
+- Added mobile-conscious low-power rendering, a capped pixel ratio, responsive resizing, reduced-motion support, background-tab pause and WebGL resource cleanup on exit.
+- Added a CSS fallback when WebGL is unavailable and a regression test covering all ten scene themes.
+
 ## Three-dimensional ping pong Easter egg
 - Added a lazy-loaded, fully playable Three.js ping pong match from About → App version → Preview 3D Ping Pong.
 - Includes a detailed 3D table and arena, draggable player paddle, rival AI, ball/table/net collision, scoring, pause/resume and first-to-seven matches.

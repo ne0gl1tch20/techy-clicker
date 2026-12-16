@@ -21,6 +21,8 @@ import { renderPersonPortrait } from './ui/team-portraits.js';
 import { createTeamRenderer } from './ui/team-renderer.js';
 import { createAttentionIndicators } from './ui/attention-indicators.js';
 import { createWishCinematic } from './ui/wish-cinematic.js';
+import { createCinematicAudio } from './ui/cinematic-audio.js';
+import { createWorldTravelCinematic } from './ui/world-travel-cinematic.js';
 import { createAmbientWorld } from './ui/ambient-world.js';
 import { createWorldRenderer } from './ui/world-renderer.js';
 import { WORLDS, normalizeWorldState, setActiveWorld, getWorldProductionMultiplier } from './core/worlds.js';
@@ -80,6 +82,15 @@ if (!Capacitor.isNativePlatform()) {
 }
 
 const $ = selector => document.querySelector(selector);
+const cinematicAudio = createCinematicAudio({
+  window,
+  getVolume: () => {
+    try {
+      const value = JSON.parse(localStorage.getItem('techy-clicker-music-v1') || '{}').sfxVolume;
+      return Number.isFinite(value) ? value : 0.55;
+    } catch { return 0.55; }
+  }
+});
 
 let saveQueue = Promise.resolve();
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, toastTimer;
@@ -90,7 +101,7 @@ const ambientWorld = createAmbientWorld({ document, window, getSettings: () => s
 const stageController = createStageController({ $, window, getSettings: () => settings, getPixi: () => pixi, setPixi: value => { pixi = value; }, getProcessorTexture: () => processorTexture, getTapPulse: () => tapPulse, setTapPulse: value => { tapPulse = value; }, getCoreVisual: () => coreVisual, setCoreVisual: value => { coreVisual = value; } });
 const worldRenderer = createWorldRenderer({
   $, document, getState: () => state, translate: t, worlds: WORLDS,
-  normalizeWorldState, getWorldProductionMultiplier
+  normalizeWorldState, getWorldProductionMultiplier, onTravel: worldId => teleportToWorld(worldId)
 });
 const applyWorldTheme = () => { worldRenderer.applyWorldTheme(); ambientWorld.refresh(); };
 const renderWorlds = () => worldRenderer.renderWorlds();
@@ -228,24 +239,45 @@ function renderAchievements() { return pageRenderers.renderAchievements(); }
 const wishCinematic = createWishCinematic({
   document, window, getSettings: () => settings, translate: t,
   getWorldId: () => state?.worldState?.activeWorldId || 'home',
-  playSound: (...args) => playWishSound(...args)
+  playSound: (...args) => playWishSound(...args), cinematicAudio
 });
+const worldTravelCinematic = createWorldTravelCinematic({ document, window, audio: cinematicAudio, translate: t });
 const closeWishReveal = () => wishCinematic.closeWishReveal();
 const showWishSummary = () => wishCinematic.showWishSummary();
 const revealNextWish = () => wishCinematic.revealNextWish();
 const startWishReveal = (results, count) => wishCinematic.startWishReveal(results);
 function renderWishes() { return pageRenderers.renderWishes(); }
 
-function teleportToWorld(worldId) {
-  const result = setActiveWorld(state, worldId);
-  if (!result.ok || result.changed === false) return result;
-  applyWorldTheme();
-  recalculateRate(state);
-  render();
-  renderWorlds();
-  void persist();
-  toast('Entered ' + result.world.name + ' · ' + result.world.currency);
-  return result;
+async function teleportToWorld(worldId) {
+  const initial = normalizeWorldState(state?.worldState, state?.prestige);
+  if (!initial.unlocked.includes(worldId)) {
+    toast('That world is still locked.');
+    return { ok: false, reason: 'world-locked' };
+  }
+  if (initial.activeWorldId === worldId) return { ok: true, changed: false, world: WORLDS.find(world => world.id === worldId) };
+  const from = initial.activeWorldId;
+  const completeArrival = async () => {
+    const latest = normalizeWorldState(state?.worldState, state?.prestige);
+    if (!latest.unlocked.includes(worldId)) {
+      toast('That world is still locked.');
+      return { ok: false, reason: 'world-locked' };
+    }
+    const result = setActiveWorld(state, worldId);
+    if (!result.ok) return result;
+    applyWorldTheme();
+    recalculateRate(state);
+    render();
+    renderWorlds();
+    const saved = await persist();
+    toast('Entered ' + result.world.name + ' · ' + result.world.currency);
+    return { ...result, saved };
+  };
+  const threeDisabled = settings?.ambientEnabled === false || settings?.ambientBackgroundDisabled === true;
+  if (threeDisabled) return completeArrival();
+  return worldTravelCinematic.play({
+    from, to: worldId, reducedMotion: Boolean(settings?.reducedMotion),
+    onArrival: completeArrival
+  });
 }
 function renderStatsDashboard() { return pageRenderers.renderStatsDashboard(); }
 function renderProductionBreakdown() { return productionBreakdownRenderer.renderProductionBreakdown(); }

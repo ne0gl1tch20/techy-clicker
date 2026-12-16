@@ -898,5 +898,7 @@
   "Grid": "Grade",
   "Explore planets, unlock new worlds and travel between their independent economies": "Explore planetas, desbloqueie novos mundos e viaje entre suas economias independentes",
   "Wi-Fi only downloads": "Downloads somente por Wi-Fi",
-  "Automatically check app updates": "Verificar atualizações do app automaticamente"
+  "Automatically check app updates": "Verificar atualizações do app automaticamente",
+  "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "Estas preferências são compartilhadas com o bootstrap integrado e as Configurações. As alterações são aplicadas imediatamente.",
+  "Require Wi-Fi before downloading app updates.": "Exigir Wi-Fi antes de baixar atualizações do aplicativo."
 }

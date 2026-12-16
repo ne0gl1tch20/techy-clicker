@@ -10,6 +10,19 @@ const GAMES = [
 export const ARCADE_GAME_IDS = GAMES.map(game => game.id);
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
+export function getMinigameDifficulty(stage = 1) {
+  const level = clamp(Math.floor(Number(stage) || 1), 1, 20);
+  return {
+    stage: level,
+    gemTrapChance: clamp(0.2 + (level - 1) * 0.01, 0.2, 0.39),
+    numberBonusLevel: Math.floor((level - 1) * 12 / 50),
+    reactionWaitMin: Math.max(480, 900 - (level - 1) * 20),
+    reactionWaitRange: Math.max(760, 2400 - (level - 1) * 55),
+    memoryStartingLength: 1 + Math.floor((level - 1) / 5),
+    crystalInitialSpeed: Math.min(1.6, 1 + (level - 1) * 0.03)
+  };
+}
+
 export function getMinigameMistakeCount(game) {
   return Math.max(0, Math.floor(Number(game?.mistakes) || 0), Math.floor(Number(game?.engine?.mistakes) || 0));
 }
@@ -137,19 +150,20 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     const def = GAMES.find(g=>g.id===id); if (!def) return;
     gameId=id; gameStage=Math.max(1,Math.min(20,Math.floor(Number(stage)||1))); gameSuccess=true;
     game = { id, name:def.name, score:0, streak:0, bestStreak:0, mistakes:0, finished:false, activeSeconds:0, remaining:45 };
+    const difficulty = getMinigameDifficulty(gameStage);
     if (id==='gem-rush') {
       shell(def, '<div class="mini-instruction">Tap gems. Skip unstable shards.</div><div class="mini-choice-grid" id="gem-rush-grid"></div>');
       const grid=root.querySelector('#gem-rush-grid');
-      const next=()=>{ const cells=Array.from({length:9},(_,i)=>({i,trap:Math.random()<.24})); if(cells.filter(cell=>!cell.trap).length<5)cells.slice(0,5).forEach(cell=>cell.trap=false); grid.innerHTML=cells.map(({i,trap})=>{return `<button class="mini-tile" data-gem-tile="${trap?'trap':'gem'}" aria-label="${trap?'Unstable shard':'Gem'}">${trap?'✕':'✦'}</button>`;}).join(''); };
+      const next=()=>{ const cells=Array.from({length:9},(_,i)=>({i,trap:Math.random()<difficulty.gemTrapChance})); if(cells.filter(cell=>!cell.trap).length<5)cells.slice(0,5).forEach(cell=>cell.trap=false); grid.innerHTML=cells.map(({i,trap})=>{return `<button class="mini-tile" data-gem-tile="${trap?'trap':'gem'}" aria-label="${trap?'Unstable shard':'Gem'}">${trap?'✕':'✦'}</button>`;}).join(''); };
       next(); grid.addEventListener('click',e=>{const b=e.target.closest('[data-gem-tile]');if(!b||game.finished)return;activity();if(b.dataset.gemTile==='gem'){game.score+=10+Math.min(20,game.streak*2);game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);b.classList.add('is-correct');feedback('+'+(10+Math.min(20,(game.streak-1)*2))+' PTS');}else{game.mistakes++;game.score=Math.max(0,game.score-8);game.streak=0;b.classList.add('is-wrong');feedback('SHARD!','bad');}hud();next();});
     } else if(id==='number-sprint') {
       shell(def, '<div class="mini-equation" id="mini-equation"></div><div class="mini-answer-grid" id="mini-answers"></div>');
-      const question=()=>{const level=1+Math.floor(game.score/50),a=1+random(9*level),b=1+random(9*level),op=random(3),answer=op===0?a+b:op===1?a*b:a-b;game.answer=answer;root.querySelector('#mini-equation').textContent=`${a} ${op===0?'+':op===1?'×':'−'} ${b} = ?`;const opts=new Set([answer]);while(opts.size<4)opts.add(answer+random(15)-7);root.querySelector('#mini-answers').innerHTML=[...opts].sort(()=>Math.random()-.5).map(n=>`<button class="mini-answer" data-answer="${n}">${n}</button>`).join('');};
+      const question=()=>{const level=1+difficulty.numberBonusLevel+Math.floor(game.score/50),a=1+random(9*level),b=1+random(9*level),op=random(3),answer=op===0?a+b:op===1?a*b:a-b;game.answer=answer;root.querySelector('#mini-equation').textContent=`${a} ${op===0?'+':op===1?'×':'−'} ${b} = ?`;const opts=new Set([answer]);while(opts.size<4)opts.add(answer+random(15)-7);root.querySelector('#mini-answers').innerHTML=[...opts].sort(()=>Math.random()-.5).map(n=>`<button class="mini-answer" data-answer="${n}">${n}</button>`).join('');};
       question();root.querySelector('#mini-answers').addEventListener('click',e=>{const b=e.target.closest('[data-answer]');if(!b)return;activity();if(Number(b.dataset.answer)===game.answer){game.score+=10+Math.min(20,game.streak*2);game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);feedback('CORRECT','good');}else{game.mistakes++;game.streak=0;game.remaining=Math.max(0,game.remaining-3);feedback('−3 SECONDS','bad');}hud();question();});
     } else if(id==='reaction-strike') {
       shell(def, '<div class="mini-reaction-state" id="mini-reaction-state">Wait for the signal…</div><button class="mini-reaction-button" id="mini-reaction" disabled>WAIT</button>');
       game.round=0;game.waiting=false;game.signalAt=0;
-      const next=()=>{game.round++;game.waiting=false;const b=root.querySelector('#mini-reaction');b.disabled=false;b.textContent='WAIT';root.querySelector('#mini-reaction-state').textContent=`Round ${game.round} of 5 · Stay ready`;roundTimer=setTimeout(()=>{if(!game||game.finished)return;game.waiting=true;game.signalAt=performance.now();b.disabled=false;b.textContent='STRIKE!';root.querySelector('#mini-reaction-state').textContent='NOW!';},900+random(2400));};
+      const next=()=>{game.round++;game.waiting=false;const b=root.querySelector('#mini-reaction');b.disabled=false;b.textContent='WAIT';root.querySelector('#mini-reaction-state').textContent=`Round ${game.round} of 5 · Stay ready`;roundTimer=setTimeout(()=>{if(!game||game.finished)return;game.waiting=true;game.signalAt=performance.now();b.disabled=false;b.textContent='STRIKE!';root.querySelector('#mini-reaction-state').textContent='NOW!';},difficulty.reactionWaitMin+random(difficulty.reactionWaitRange));};
       root.querySelector('#mini-reaction').addEventListener('click',()=>{if(!game||game.finished)return;activity();if(!game.waiting){game.mistakes++;game.score=Math.max(0,game.score-10);game.streak=0;root.querySelector('#mini-reaction-state').textContent='False start!';feedback('FALSE START','bad');clearTimeout(roundTimer);roundTimer=setTimeout(next,700);return;}const ms=performance.now()-game.signalAt;game.score+=Math.max(5,Math.round(100-ms/8));game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);game.waiting=false;feedback(Math.round(ms)+' MS','good');hud();if(game.round>=5){finish();return;}root.querySelector('#mini-reaction-state').textContent=Math.round(ms)+' ms';roundTimer=setTimeout(next,700);});
       next(); game.remaining=null;
     } else if(id==='memory-grid') {
@@ -157,14 +171,14 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
       game.sequence=[];game.inputIndex=0;game.showing=false;const grid=root.querySelector('#mini-memory-grid');
       grid.innerHTML=Array.from({length:9},(_,i)=>`<button class="mini-memory-tile" data-memory="${i}" aria-label="Tile ${i+1}"></button>`).join('');
       const flash=()=>{game.showing=true;game.inputIndex=0;root.querySelector('#mini-memory-status').textContent='Memorize…';let i=0;const step=()=>{if(!game||game.finished)return;grid.querySelectorAll('button').forEach(x=>x.classList.remove('is-lit'));if(i>=game.sequence.length){game.showing=false;root.querySelector('#mini-memory-status').textContent='Your turn';return;}const tile=grid.querySelector('[data-memory="'+game.sequence[i]+'"]');tile.classList.add('is-lit');i++;roundTimer=setTimeout(step, reducedMotion?650:430);};step();};
-      const next=()=>{game.sequence.push(random(9));flash();};next();
+      const next=()=>{game.sequence.push(random(9));flash();};for(let i=0;i<difficulty.memoryStartingLength;i++)game.sequence.push(random(9));flash();
       grid.addEventListener('click',e=>{const b=e.target.closest('[data-memory]');if(!b||game.showing)return;activity();const n=Number(b.dataset.memory);if(n===game.sequence[game.inputIndex]){b.classList.add('is-lit');roundTimer=setTimeout(()=>b.classList.remove('is-lit'),180);game.inputIndex++;if(game.inputIndex===game.sequence.length){game.score+=game.sequence.length*12;game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);game.showing=true;feedback('SEQUENCE CLEAR','good');hud();roundTimer=setTimeout(next,450);}}else{game.mistakes++;game.streak=0;game.score=Math.max(0,game.score-5);hud();game.sequence=[];game.showing=true;feedback('SEQUENCE BROKEN','bad');roundTimer=setTimeout(next,650);}});
     } else if(id==='crystal-breaker') {
       shell(def, '<div class="mini-lane-status" id="mini-lane-status">Catch the falling crystal</div><div class="mini-lanes" id="mini-lanes"></div><div class="mini-lane-controls" id="mini-lane-controls"></div>');
-      game.lane=random(5);game.fall=0;game.speed=1;const lanes=root.querySelector('#mini-lanes'),controls=root.querySelector('#mini-lane-controls');
+      game.lane=random(5);game.fall=0;game.speed=difficulty.crystalInitialSpeed;const lanes=root.querySelector('#mini-lanes'),controls=root.querySelector('#mini-lane-controls');
       lanes.innerHTML='<div class="mini-falling-crystal" id="mini-falling-crystal">✦</div>';
       controls.innerHTML=Array.from({length:5},(_,i)=>`<button data-lane="${i}">${i+1}</button>`).join('');
-      const drop=()=>{if(!game||game.finished||document.hidden)return;game.fall+=game.speed;const crystal=root.querySelector('#mini-falling-crystal');crystal.style.left=(game.lane*20+10)+'%';crystal.style.top=game.fall+'%';if(game.fall>=85){game.mistakes++;game.score=Math.max(0,game.score-5);game.streak=0;game.fall=0;game.lane=random(5);game.speed=Math.min(3.8,1+game.score/160);hud();}};
+      const drop=()=>{if(!game||game.finished||document.hidden)return;game.fall+=game.speed;const crystal=root.querySelector('#mini-falling-crystal');crystal.style.left=(game.lane*20+10)+'%';crystal.style.top=game.fall+'%';if(game.fall>=85){game.mistakes++;game.score=Math.max(0,game.score-5);game.streak=0;game.fall=0;game.lane=random(5);game.speed=Math.min(3.8,difficulty.crystalInitialSpeed+game.score/160);root.querySelector('#mini-lane-status').textContent='Missed! Watch the next crystal.';feedback('MISSED','bad');hud();}};
       animation=setInterval(drop,70);
       controls.addEventListener('click',e=>{const b=e.target.closest('[data-lane]');if(!b)return;activity();const lane=Number(b.dataset.lane);if(lane===game.lane&&game.fall>45){game.score+=15+Math.min(25,game.streak*2);game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);game.fall=0;game.lane=random(5);game.speed=Math.min(3.8,1+game.score/160);root.querySelector('#mini-lane-status').textContent='Crystal caught!';feedback('CRYSTAL +PTS','good');}else{game.mistakes++;game.score=Math.max(0,game.score-3);game.streak=0;root.querySelector('#mini-lane-status').textContent='Missed. Track the falling crystal.';feedback('MISS','bad');}hud();});
     } else if(id==='circuit-connect') {

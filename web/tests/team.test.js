@@ -9,7 +9,7 @@ import { setActiveWorld } from '../src/core/worlds.js';
 
 test('legacy saves receive a safe empty team with two slots',()=>{
  const state=structuredClone(DEFAULT_SAVE); delete state.team;
- assert.deepEqual(normalizeTeamState(state),{slots:2,employees:[],resting:[],levels:{}});
+ assert.deepEqual(normalizeTeamState(state),{slots:2,employees:[],resting:[],levels:{},presets:[]});
 });
 test('database migration preserves expanded empty hiring slots',()=>{
  assert.deepEqual(normalizeTeamSave({slots:5,employees:[],levels:{}}),{slots:5,employees:[],resting:[],levels:{},presets:[]});
@@ -102,7 +102,7 @@ test('sending an employee to Chill slots frees capacity and preserves level for 
 });
 test('database save normalization preserves chill slots and employee levels',()=>{
  const saved=normalizeTeamSave({slots:3,employees:['mira'],resting:['alex','alex','mira'],levels:{alex:4,mira:2}});
- assert.deepEqual(saved,{slots:3,employees:['mira'],resting:['alex'],levels:{alex:4,mira:2}});
+ assert.deepEqual(saved,{slots:3,employees:['mira'],resting:['alex'],levels:{alex:4,mira:2},presets:[]});
 });
 
 test('team purchases deduct exact Tech Points from balances beyond the safe integer range',()=>{

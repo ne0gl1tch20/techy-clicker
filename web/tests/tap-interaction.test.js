@@ -13,10 +13,20 @@ test('primary tap button behavior is isolated and keeps pointer feedback', () =>
   assert.ok(tap.includes("addEventListener('click'"));
 });
 
-test('primary tap button supports hold-to-repeat without double-counting release', () => {
-  assert.ok(tap.includes('HOLD_DELAY_MS = 280'));
-  assert.ok(tap.includes('REPEAT_INTERVAL_MS = 90'));
-  assert.ok(tap.includes('setInterval(doTap, REPEAT_INTERVAL_MS)'));
-  assert.ok(tap.includes('repeatedDuringHold'));
+test('pointer-down triggers the first tap immediately without double-counting click', () => {
+  assert.ok(tap.includes('// The first tap happens on pointer-down, with no hold timer or artificial delay.'));
+  assert.ok(tap.includes('doTap();\n    scheduleRepeat(FIRST_REPEAT_DELAY_MS)'));
+  assert.ok(tap.includes('if (event.detail > 0)'));
+});
+
+test('hold-to-repeat smoothly accelerates from normal to rapid and stops on release', () => {
+  assert.ok(tap.includes('FIRST_REPEAT_DELAY_MS = 220'));
+  assert.ok(tap.includes('START_REPEAT_INTERVAL_MS = 150'));
+  assert.ok(tap.includes('MIN_REPEAT_INTERVAL_MS = 32'));
+  assert.ok(tap.includes('ACCELERATION_DURATION_MS = 1400'));
+  assert.ok(tap.includes('easedProgress'));
+  assert.ok(tap.includes('scheduleRepeat(interval)'));
+  assert.ok(tap.includes("addEventListener('pointerup'"));
   assert.ok(tap.includes("'lostpointercapture'"));
+  assert.ok(tap.includes('clearTimeout(repeatTimer)'));
 });

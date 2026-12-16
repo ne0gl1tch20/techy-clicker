@@ -1,3 +1,9 @@
+## Three-dimensional ping pong Easter egg
+- Added a lazy-loaded, fully playable Three.js ping pong match from About → App version → Preview 3D Ping Pong.
+- Built a detailed table, net, paddles, ball, arena lighting, score display, rival paddle AI, rally physics, pause/resume and first-to-seven matches.
+- Added touch and mouse drag controls for the player's paddle, responsive portrait/landscape camera framing, capped pixel ratio, low-power rendering and automatic pause when the app is backgrounded.
+- The mini-game is isolated from the player's save data and is loaded only when Preview is tapped.
+
 ## Shared bootstrap settings in About
 - Added Wi-Fi-only downloads and automatic app-update checks to About.
 - About, regular Settings and the built-in bootstrap now use the same updater preference record. Controls synchronize when About opens and whenever a preference changes.

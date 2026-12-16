@@ -121,3 +121,10 @@ test('the single 3D background toggle does not disable Wish reveal cinematics', 
   assert.ok(cinematic.includes('export function createWishCinematic'));
   assert.ok(!cinematic.includes('ambientBackgroundDisabled'), 'the reveal cinematic remains independent of page-background preferences');
 });
+
+
+test('Settings initialization does not reference the removed duplicate background toggle', async () => {
+  const settings = await readFile(new URL('../src/interactions/settings.js', import.meta.url), 'utf8');
+  assert.ok(!settings.includes('ambientBackgroundDisabled'));
+  assert.ok(settings.includes("const ambientEnabled = $('#ambient-world-enabled');"));
+});

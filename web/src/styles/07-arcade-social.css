@@ -172,3 +172,19 @@
 .mini-answer:disabled,.mini-lane-controls button:disabled,.arcade-circuit-tile:disabled{opacity:.48;filter:saturate(.55);cursor:default}
 @keyframes miniFeedbackRise{0%{opacity:0;transform:translate(-50%,12px) scale(.82)}18%{opacity:1;transform:translate(-50%,0) scale(1.04)}75%{opacity:1;transform:translate(-50%,-17px) scale(1)}100%{opacity:0;transform:translate(-50%,-30px) scale(.96)}}
 @media(prefers-reduced-motion:reduce){.mini-feedback-pop{animation:none;opacity:1;transform:translate(-50%,-8px)}}
+
+
+.team-presets-panel{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(20,31,36,.72)}
+.team-preset-save{display:flex;gap:8px;align-items:stretch;margin:10px 0}
+.team-preset-save input{min-width:0;flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#10191d;color:var(--text);font:11px 'DM Mono',monospace}
+.team-preset-save .buy-button{flex:none}
+.team-presets-list{display:grid;gap:8px}
+.team-preset-card{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#121a1e}
+.team-preset-card>div:first-child{display:grid;gap:4px;min-width:0}
+.team-preset-card strong{font-size:11px;overflow-wrap:anywhere}
+.team-preset-card small{font-size:9px;color:var(--muted);line-height:1.4}
+.team-preset-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;flex:none}
+.team-preset-actions button{padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:#203c38;color:var(--mint);font:8px 'DM Mono',monospace}
+.team-preset-actions button:disabled{opacity:.45;cursor:not-allowed}
+.team-preset-actions button[data-team-preset-delete]{border-color:#714744;background:#342322;color:var(--danger)}
+@media(max-width:520px){.team-preset-card{align-items:flex-start;flex-direction:column}.team-preset-actions{justify-content:flex-start}.team-preset-save{flex-wrap:wrap}.team-preset-save input{flex-basis:100%}}

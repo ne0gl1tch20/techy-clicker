@@ -900,5 +900,6 @@
   "Wi-Fi only downloads": "Downloads nur über WLAN",
   "Automatically check app updates": "App-Updates automatisch prüfen",
   "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "Diese Einstellungen werden mit dem integrierten Bootstrap und den Einstellungen geteilt. Änderungen werden sofort übernommen.",
-  "Require Wi-Fi before downloading app updates.": "Vor dem Herunterladen von App-Updates eine WLAN-Verbindung voraussetzen."
+  "Require Wi-Fi before downloading app updates.": "Vor dem Herunterladen von App-Updates eine WLAN-Verbindung voraussetzen.",
+  "Check for Debug app updates automatically when the bootstrap starts.": "Beim Start des Bootstraps automatisch nach Debug-App-Updates suchen."
 }

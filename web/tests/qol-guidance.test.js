@@ -4,6 +4,20 @@ import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 
+test('Home and Shop share the persisted generator purchase quantity and preview the bulk cost', async () => {
+  const html = await read('../index.html');
+  const renderer = await read('../src/ui/shop-renderers.js');
+  const main = await read('../src/main.js');
+  const gameplay = await read('../src/interactions/gameplay.js');
+  assert.match(html, /id="home-purchase-quantity" data-purchase-quantity/);
+  assert.match(html, /id="purchase-quantity" data-purchase-quantity/);
+  assert.match(renderer, /target\.id === 'home-generators'/);
+  assert.match(renderer, /data-buy-quantity="\'+selectedQuantity/);
+  assert.match(renderer, /purchaseLabel/);
+  assert.match(main, /querySelectorAll\('\[data-purchase-quantity\]'\)/);
+  assert.match(gameplay, /matches\?\.\('\[data-purchase-quantity\]'\)/);
+});
+
 test('account IDs expose compact copy actions in first launch and profile', async () => {
   const html = await read('../index.html');
   const launcher = await read('../src/core/launcher.js');

@@ -1,6 +1,13 @@
 package com.ne0gl1tch.techyclicker;
 
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.Settings;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import androidx.core.content.FileProvider;
 import android.app.AlertDialog;
 import android.app.Activity;
 import android.content.SharedPreferences;
@@ -39,6 +46,192 @@ public class BundleUpdaterPlugin extends Plugin {
     private static final long MAX_ARCHIVE_BYTES = 80L * 1024L * 1024L;
     private static final ExecutorService IO = Executors.newCachedThreadPool();
     private static final AtomicBoolean INSTALL_IN_PROGRESS = new AtomicBoolean(false);
+    private static final AtomicBoolean APK_CANCELLED = new AtomicBoolean(false);
+    private static volatile File DOWNLOADED_APK = null;
+
+
+    @PluginMethod
+    public void checkAppUpdate(PluginCall call) {
+        IO.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL("https://api.github.com/repos/ne0gl1tch20/techy-clicker/releases/tags/debug-latest");
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setConnectTimeout(8000);
+                connection.setReadTimeout(12000);
+                connection.setUseCaches(false);
+                connection.setRequestProperty("Accept", "application/vnd.github+json");
+                connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
+                int status = connection.getResponseCode();
+                if (status == 404) throw new IllegalStateException("No Debug APK is published yet.");
+                if (status != 200) throw new IllegalStateException("GitHub release check returned HTTP " + status);
+                org.json.JSONObject release = new org.json.JSONObject(readStream(connection.getInputStream(), 1024 * 1024));
+                org.json.JSONArray assets = release.optJSONArray("assets");
+                org.json.JSONObject apk = null;
+                if (assets != null) for (int i = 0; i < assets.length(); i++) {
+                    org.json.JSONObject candidate = assets.optJSONObject(i);
+                    String name = candidate == null ? "" : candidate.optString("name", "");
+                    if (name.matches("(?i)techy-clicker-android-v[0-9]+\\.[0-9]+\\.[0-9]+-build-[0-9]+-[a-f0-9]+\\.apk")) { apk = candidate; break; }
+                }
+                if (apk == null) throw new IllegalStateException("The Debug release does not contain a compatible APK asset.");
+                String name = apk.getString("name");
+                Matcher matcher = Pattern.compile("(?i)-v([0-9]+\\.[0-9]+\\.[0-9]+)-build-([0-9]+)-").matcher(name);
+                if (!matcher.find()) throw new IllegalStateException("APK filename does not contain version and build metadata.");
+                long latestBuild = Long.parseLong(matcher.group(2));
+                PackageInfo installed = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+                long installedBuild = Build.VERSION.SDK_INT >= 28 ? installed.getLongVersionCode() : installed.versionCode;
+                String installedVersion = installed.versionName == null ? "0.0.0" : installed.versionName;
+                boolean newer = latestBuild > installedBuild || compareVersion(matcher.group(1), installedVersion) > 0;
+                JSObject result = new JSObject();
+                result.put("updateAvailable", newer);
+                result.put("version", matcher.group(1));
+                result.put("buildNumber", latestBuild);
+                result.put("installedVersion", installedVersion);
+                result.put("installedBuildNumber", installedBuild);
+                result.put("name", name);
+                result.put("url", apk.getString("browser_download_url"));
+                result.put("sizeBytes", apk.optLong("size", 0));
+                result.put("digest", apk.optString("digest", ""));
+                result.put("htmlUrl", release.optString("html_url", ""));
+                call.resolve(result);
+            } catch (Exception error) { call.reject("Could not check the latest Debug app update: " + error.getMessage(), error); }
+            finally { if (connection != null) connection.disconnect(); }
+        });
+    }
+
+    @PluginMethod
+    public void downloadApk(PluginCall call) {
+        String urlValue = call.getString("url");
+        String fileName = call.getString("name", "techy-clicker-debug-update.apk");
+        String digest = call.getString("digest", "");
+        if (urlValue == null || !fileName.matches("(?i)techy-clicker-android-v[0-9]+\\.[0-9]+\\.[0-9]+-build-[0-9]+-[a-f0-9]+\\.apk")
+            || (!digest.isEmpty() && !digest.matches("(?i)sha256:[a-f0-9]{64}"))) {
+            call.reject("Debug APK download details are invalid."); return;
+        }
+        try {
+            URL parsed = new URL(urlValue);
+            if (!"https".equalsIgnoreCase(parsed.getProtocol()) || !"github.com".equalsIgnoreCase(parsed.getHost())
+                || !parsed.getPath().contains("/releases/download/debug-latest/") || parsed.getUserInfo() != null) {
+                throw new SecurityException("APK URL is not the approved Debug release asset.");
+            }
+        } catch (Exception error) { call.reject("APK URL is not trusted.", error); return; }
+        if (!APK_CANCELLED.compareAndSet(false, false)) { call.reject("Could not initialize APK download."); return; }
+        APK_CANCELLED.set(false);
+        IO.execute(() -> {
+            HttpURLConnection connection = null;
+            File target = null;
+            try {
+                URL parsed = new URL(urlValue);
+                connection = (HttpURLConnection) parsed.openConnection();
+                connection.setConnectTimeout(12000); connection.setReadTimeout(30000);
+                connection.setInstanceFollowRedirects(true); connection.setUseCaches(false);
+                connection.setRequestProperty("Accept", "application/vnd.android.package-archive");
+                JSObject connecting = new JSObject(); connecting.put("phase", "connecting");
+                connecting.put("downloadedBytes", 0); connecting.put("totalBytes", -1); connecting.put("bytesPerSecond", 0); connecting.put("percent", -1);
+                notifyListeners("apkDownloadProgress", connecting);
+                int status = connection.getResponseCode();
+                if (status != 200) throw new IllegalStateException("APK download returned HTTP " + status);
+                URL finalUrl = connection.getURL();
+                String host = finalUrl.getHost() == null ? "" : finalUrl.getHost().toLowerCase(Locale.US);
+                if (!"https".equalsIgnoreCase(finalUrl.getProtocol()) ||
+                    !(host.equals("github.com") || host.equals("release-assets.githubusercontent.com") || host.equals("objects.githubusercontent.com"))) {
+                    throw new SecurityException("APK download redirected to an untrusted host.");
+                }
+                long total = connection.getContentLengthLong();
+                if (total <= 0 || total > 250L * 1024L * 1024L) throw new IllegalStateException("APK size is missing or exceeds 250 MB.");
+                File directory = getContext().getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
+                if (directory == null) directory = getContext().getFilesDir();
+                if (!directory.exists() && !directory.mkdirs()) throw new IllegalStateException("Cannot create APK download folder.");
+                target = new File(directory, fileName);
+                try (InputStream input = new BufferedInputStream(connection.getInputStream()); FileOutputStream output = new FileOutputStream(target)) {
+                    byte[] buffer = new byte[32768]; int count; long done = 0, lastDone = 0;
+                    long lastAt = android.os.SystemClock.elapsedRealtime();
+                    while ((count = input.read(buffer)) != -1) {
+                        if (APK_CANCELLED.get()) throw new InterruptedException("APK download cancelled.");
+                        done += count;
+                        if (done > total || done > 250L * 1024L * 1024L) throw new IllegalStateException("APK size exceeded the declared download size.");
+                        output.write(buffer, 0, count);
+                        long now = android.os.SystemClock.elapsedRealtime();
+                        if (now - lastAt >= 120 || done == total) {
+                            double speed = (done - lastDone) / Math.max(0.001, (now - lastAt) / 1000.0);
+                            JSObject progress = new JSObject(); progress.put("phase", "downloading");
+                            progress.put("downloadedBytes", done); progress.put("totalBytes", total);
+                            progress.put("bytesPerSecond", speed); progress.put("percent", done * 100.0 / total);
+                            notifyListeners("apkDownloadProgress", progress);
+                            lastAt = now; lastDone = done;
+                        }
+                    }
+                    if (done != total) throw new IllegalStateException("APK download ended before all declared bytes arrived.");
+                }
+                if (!digest.isEmpty()) {
+                    String expected = digest.substring("sha256:".length());
+                    if (!sha256(target).equalsIgnoreCase(expected)) throw new SecurityException("APK SHA-256 checksum mismatch.");
+                }
+                DOWNLOADED_APK = target;
+                JSObject result = new JSObject(); result.put("downloaded", true);
+                result.put("name", fileName); result.put("sizeBytes", target.length());
+                result.put("verified", !digest.isEmpty());
+                call.resolve(result);
+            } catch (Exception error) {
+                if (target != null && target.exists()) target.delete();
+                if (error instanceof InterruptedException) call.reject("APK download cancelled.");
+                else call.reject("APK download failed: " + error.getMessage(), error);
+            } finally { if (connection != null) connection.disconnect(); }
+        });
+    }
+
+    @PluginMethod
+    public void cancelApkDownload(PluginCall call) {
+        APK_CANCELLED.set(true);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void installApk(PluginCall call) {
+        File apk = DOWNLOADED_APK;
+        if (apk == null || !apk.isFile()) { call.reject("Download the APK before installing it."); return; }
+        if (Build.VERSION.SDK_INT >= 26 && !getContext().getPackageManager().canRequestPackageInstalls()) {
+            Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:" + getContext().getPackageName()));
+            settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(settings);
+            JSObject result = new JSObject(); result.put("needsPermission", true);
+            call.resolve(result); return;
+        }
+        try {
+            Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", apk);
+            Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
+            intent.setData(uri);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            intent.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true);
+            intent.putExtra(Intent.EXTRA_RETURN_RESULT, true);
+            getContext().startActivity(intent);
+            JSObject result = new JSObject(); result.put("installerOpened", true);
+            call.resolve(result);
+        } catch (Exception error) { call.reject("Could not open Android's package installer: " + error.getMessage(), error); }
+    }
+
+    private static String readStream(InputStream input, int limit) throws Exception {
+        try (InputStream in = input; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192]; int count;
+            while ((count = in.read(buffer)) != -1) {
+                if (out.size() + count > limit) throw new IllegalStateException("GitHub API response is too large.");
+                out.write(buffer, 0, count);
+            }
+            return out.toString("UTF-8");
+        }
+    }
+
+    private static int compareVersion(String left, String right) {
+        try {
+            String[] a = left.split("\\."); String[] b = right.split("\\.");
+            for (int i = 0; i < 3; i++) {
+                int x = Integer.parseInt(a[i]); int y = Integer.parseInt(b[i]);
+                if (x != y) return x > y ? 1 : -1;
+            }
+        } catch (Exception ignored) { return left.compareTo(right); }
+        return 0;
+    }
 
     @PluginMethod
     public void getManifest(PluginCall call) {

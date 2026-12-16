@@ -607,3 +607,53 @@ Events need their own attention guidance, especially when a mission reward is re
 - Use the same guidance pattern for seasonal missions and limited-time event tasks, including their progress, reward amount, eligibility and event-end information.
 - Respect reduced-motion settings, small screens, localization, accessibility labels and save-slot isolation.
 - Add tests for no ready rewards, one ready reward, multiple ready rewards, claiming the first reward, switching events and reloading with pending rewards.
+
+## 16. Interactive Worlds Map & Save Rank Roadmap
+
+Turn the Worlds and Save Rank pages into two connected, visual progression maps. Both pages should make future content visible so players can understand where they are, what is already unlocked, and what lies ahead without opening a sequence of separate menus.
+
+### Worlds: zoomable 2D planetary roadmap
+
+Replace or evolve the Worlds page into a navigable **2D roadmap of planets**.
+
+- Present each world as a distinct planet node placed across a 2D space map. Use the existing world order and progression requirements; do not invent unlock ranks or make future worlds accessible early.
+- Show unlocked, currently available, and locked planets simultaneously. Locked planets remain visible with a clear lock treatment and their required Save Rank. Unlocked planets have a distinct visual state, and the current world should be easy to identify.
+- The map supports smooth **zoom in and zoom out** controls, plus intuitive touch gestures where supported (pinch to zoom and drag to pan). Provide accessible on-screen zoom controls so gestures are never the only way to navigate.
+- Constrain zoom to a defined minimum and maximum scale. Constrain map panning to defined horizontal and vertical position limits so the player cannot drag the map into empty space and lose the planetary roadmap. Clamp the camera after zooming or panning, including when the viewport changes size.
+- Keep planet nodes readable and tappable at supported zoom levels. Avoid allowing zoom to make the map unusable or hide important progression information. Provide a recenter/reset-view control.
+- Tapping any planet opens a focused planet detail panel or drawer. This applies to both locked and unlocked planets:
+  - For a locked planet, show its name, lock state, exact Save Rank requirement, and a concise preview of what the world contains or what makes it different. Do not offer an active travel action.
+  - For an unlocked planet, show its name, world description, relevant resources or mechanics, and an explicit **Travel / Enter World** action. The current world should be identified clearly.
+- Locked planets are informational and previewable, not selectable as travel destinations. Tapping a locked planet must never bypass the unlock check.
+- Preserve permanent world unlocks across normal Prestige resets. The map must derive lock state from the selected save's persisted Save Rank unlocks, not temporary page state.
+- The existing progression milestones remain authoritative: **Save Rank 10 unlocks Candy World** and **Save Rank 20 unlocks Cosmic World**. Future planet nodes may be shown as locked placeholders only when their names, order, and requirements are intentionally defined.
+- Use a lightweight 2D rendering approach. This roadmap is not a Three.js scene and must remain usable with 3D backgrounds disabled, reduced motion enabled, or on lower-power devices. Keep camera movement and planet effects efficient.
+- Support small screens, safe-area insets, portrait layouts, keyboard navigation where available, screen readers, and reduced-motion preferences. Do not make essential planet names or lock requirements available only through color or animation.
+
+### Save Rank: vertical perk and unlock roadmap
+
+Redesign the Save Rank page as a **vertical progression roadmap** with level/rank boxes connected along a clear path.
+
+- Display past, current, next, and future Save Rank milestones in one vertically scrollable roadmap. Keep the current rank visually anchored and make the next milestone easy to find.
+- Each rank box must visibly communicate its state: unlocked/claimed or achieved milestones, the current rank, the next reachable milestone, and locked future milestones. Locked boxes remain visible rather than disappearing.
+- Show the Save Rank requirement on locked milestones and a concise preview of the perk, feature, or destination associated with that milestone when such content is defined.
+- Tapping any rank box, whether locked or unlocked, opens a detail panel or drawer listing the perks and unlocks associated with that level:
+  - Unlocked levels show the perks already earned, their effects, and whether they are permanent.
+  - Locked levels show the exact requirement and a preview of the perks or features that will unlock. Clearly label these as locked previews, not active benefits.
+  - The current and next levels should show current EXP, the next threshold, and remaining EXP where relevant.
+- If a rank has multiple perks or unlocks, show all of them in the detail view with clear names, descriptions, and effect values where those values are finalized. Do not hide secondary rewards behind an ambiguous single icon.
+- Include milestone types such as permanent perks, new systems, and world unlocks. Reuse the same source of truth as the actual unlock system so the roadmap cannot disagree with gameplay.
+- Keep the roadmap navigable on mobile. Selecting a rank should open its details without unexpectedly jumping the page or losing the player's scroll position. Provide clear close/back behavior.
+- Save Rank still increases only when earned Save Rank EXP reaches the next threshold. Viewing or tapping roadmap boxes never grants EXP, rank levels, perks, or unlocks.
+- Preserve permanent unlocks and earned perks through normal Prestige resets. Keep save-slot isolation intact.
+
+### Shared roadmap interaction and visual rules
+
+- Use consistent visual language across both roadmaps for locked, unlocked, current, and upcoming states, while giving planets and rank milestones their own distinct visual identities.
+- Make every node a real interactive target with an accessible name and state. Support touch, mouse, and keyboard interaction where available.
+- Detail panels must be contextual to the selected node and update correctly when another node is selected. Tapping outside or using the close/back control dismisses the panel without changing progression.
+- Show exact requirements and perk descriptions in text. Icons, planet art, connector lines, and color are supplementary rather than the only source of meaning.
+- Do not reveal unreleased or undefined content as though its balance or rewards are finalized. A future node may show a generic locked placeholder until its content is approved.
+- Keep both roadmaps synchronized with the selected save slot. Switching save slots must refresh current rank, EXP, planet locks, unlocked perks, and current-world state without stale details from the previous save.
+- Localize all planet names, world descriptions, lock messages, rank labels, perk names/descriptions, EXP labels, detail-panel actions, zoom controls, recenter controls, and accessibility labels in every supported locale.
+- Add automated browser tests for zoom limits, pan-position limits, viewport resizing, recentering, planet selection, locked-world travel rejection, unlocked-world travel, rank-box selection, locked and unlocked perk details, save-slot switching, Prestige persistence, and reduced-motion behavior.

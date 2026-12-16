@@ -217,3 +217,10 @@ A release changes the app version only when the product release changes. Every C
 
 - [Complete commit history on main](https://github.com/ne0gl1tch20/techy-clicker/commits/main)
 - [Capacitor + PixiJS foundation commit](https://github.com/ne0gl1tch20/techy-clicker/commit/483e088330)
+
+
+## Arcade 2.5D presentation pass
+- Reworked the shared minigame session shell with clearer score/time/streak panels and game-specific arena identity across all ten Arcade titles.
+- Added layered 2.5D playfield surfaces, tactile raised controls, distinct color treatments for circuit, factory, signal, data-sort and Core Keeper boards, and stronger success/failure feedback.
+- Kept gameplay DOM-driven and the existing shared Three.js renderer intact; no additional WebGL contexts, renderers or heavy per-frame effects were introduced.
+- Added responsive sizing and reduced-motion fallbacks for the new presentation layer.

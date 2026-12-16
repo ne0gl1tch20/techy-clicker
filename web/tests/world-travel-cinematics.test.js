@@ -56,5 +56,6 @@ test('main flow keeps locked-world validation and skips 3D when ambient 3D is di
   assert.match(main, /if \(!latest\.unlocked\.includes\(worldId\)\)/);
   assert.match(main, /worldTravelCinematic\.play/);
   assert.match(main, /setPage\('home'\)/);
+  assert.doesNotMatch(main, /threeDisabled|ambientBackgroundDisabled.*completeArrival/);
   assert.match(main, /const threeDisabled = settings\?\.ambientEnabled === false \|\| settings\?\.ambientBackgroundDisabled === true/);
 });

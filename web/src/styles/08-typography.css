@@ -23,3 +23,18 @@
   html { font-optical-sizing: auto; }
 }
 
+
+
+/* Numeric HUD values scale down before they are clipped. JS measures the rendered text and restores the base size when it fits again. */
+.balance-card h1,
+.quick-stats strong,
+.stat-card strong,
+#save-rank-level,
+#save-rank-exp,
+#save-rank-next,
+#save-rank-lifetime {
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

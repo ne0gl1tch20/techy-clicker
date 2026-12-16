@@ -891,5 +891,6 @@
   "AUDIO": "АУДИО",
   "DEVELOPER": "РАЗРАБОТЧИК",
   "Disable 3D backgrounds": "Отключить 3D-фоны",
-  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Отключите сцены Three.js на других экранах, чтобы снизить расход ресурсов и помочь предотвратить перегрев. Среда показа Wishes останется включённой."
+  "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Отключите сцены Three.js на других экранах, чтобы снизить расход ресурсов и помочь предотвратить перегрев. Среда показа Wishes останется включённой.",
+  "LAYOUT": "Макет"
 }

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createRivalAI, stepRivalAI } from './ping-pong-ai.js';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -69,6 +70,7 @@ export function launchPingPongDemo({ document, window }) {
   let aiScore = 0;
   let playerX = 0;
   let aiX = 0;
+  const rivalAI = createRivalAI();
   let dragging = false;
   let lastTouchAt = 0;
   const targetScore = 7;
@@ -370,8 +372,8 @@ export function launchPingPongDemo({ document, window }) {
             finishPoint('ai'); break;
           }
         }
-        // Rival paddle follows the ball with a readable, beatable delay.
-        aiX += clamp(ball.x - aiX, -2.4 * step, 2.4 * step);
+        // Rival predicts the intercept, reacts with a human delay and moves with inertia.
+        aiX = stepRivalAI(rivalAI, ball, step);
         updatePaddle(rivalPaddle, aiX, -5.75);
         if (ball.vz < 0 && ball.z < -5.35 && ball.z > -6.0 && ball.y < 1.45 && ball.y > .34) {
           if (Math.abs(ball.x - aiX) < .95) {

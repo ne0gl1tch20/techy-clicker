@@ -544,10 +544,10 @@ test('Tech Point compact formatting covers every supported magnitude and disable
   assert.match(gameRenderer, /animateTPCount\(state\.points\)/);
 });
 
-test('home Tech Point balance reserves flexible space and prevents long-number overflow', async () => {
+test('home Tech Point balance reserves flexible space and adapts long-number text instead of truncating', async () => {
   const styles = readStyles();
   assert.match(styles, /\.balance-card>div:first-child\{min-width:0;flex:1\}/);
-  assert.match(styles, /\.balance-card h1\{[^}]*white-space:nowrap[^}]*overflow:hidden[^}]*text-overflow:ellipsis/);
+  assert.match(styles, /\.balance-card h1\{[^}]*white-space:nowrap[^}]*overflow:visible[^}]*text-overflow:clip/);
 });
 
 

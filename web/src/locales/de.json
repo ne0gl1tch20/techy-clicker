@@ -893,5 +893,6 @@
   "Disable 3D backgrounds": "3D-Hintergründe deaktivieren",
   "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Deaktiviere Three.js-Szenen auf anderen Bildschirmen, um Ressourcenverbrauch zu senken und Überhitzung vorzubeugen. Die Wishes-Enthüllungsumgebung bleibt aktiviert.",
   "LAYOUT": "Layout",
-  "List": "Liste"
+  "List": "Liste",
+  "Grid": "Raster"
 }

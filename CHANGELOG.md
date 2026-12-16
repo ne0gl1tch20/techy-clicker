@@ -1,3 +1,7 @@
+## Core Keeper early-exit handling
+- Reaching the exit before collecting both energy cores no longer fails the run. The exit activates only after both cores are collected, allowing valid routes that pass through it early.
+- Added a regression test for crossing the exit, collecting both cores and returning to complete the stage.
+
 ## Core Keeper procedural stage puzzles
 - Replaced the repeated fixed maze with seeded, stage-specific layouts. Wall placement, both core locations and the exit route vary across stages.
 - Generated mazes are checked for a valid route through both cores to the exit, with a small move allowance for player navigation.

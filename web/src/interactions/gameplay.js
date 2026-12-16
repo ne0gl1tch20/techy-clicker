@@ -183,7 +183,7 @@ export function bindGameplayInteractions({
     const buy = event.target.closest('[data-buy]');
     if (buy) {
       const generatorIndex = Number(buy.dataset.buy);
-      if (buyGenerator(getState(), generatorIndex)) { render(); persist(); animatePurchase('[data-buy="'+generatorIndex+'"]'); }
+      if (buyGenerator(getState(), generatorIndex, buy.dataset.buyQuantity || 1)) { render(); persist(); animatePurchase('[data-buy="'+generatorIndex+'"]'); }
       else toast('Not enough ' + activeCurrency);
       return;
     }
@@ -219,5 +219,12 @@ export function bindGameplayInteractions({
       return;
     }
     if (event.target.closest('#daily-claim')) { claimDailyReward(event.target.closest('#daily-claim')); return; }
+  });
+  document.addEventListener('change', event => {
+    if (event.target?.id !== 'purchase-quantity') return;
+    const value = event.target.value;
+    getState().purchaseQuantity = value === 'MAX' ? 'MAX' : Math.max(1, Math.min(100, Number(value) || 1));
+    render();
+    persist();
   });
 }

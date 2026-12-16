@@ -335,7 +335,8 @@ $('#cancel-download').addEventListener('click', () => {
 $('#open-confirmation').addEventListener('click', showConfirmation);
 $('#error-retry').addEventListener('click', () => {
   closeFailure();
-  if (failureRetryAction === 'check') void prepareDownload();\nif (readUpdatePrefs().autoAppCheck) setTimeout(() => { openApkDialog(); void checkDebugApk(); }, 900);
+  if (failureRetryAction === 'check') void prepareDownload();
+if (readUpdatePrefs().autoAppCheck) setTimeout(() => { openApkDialog(); void checkDebugApk(); }, 900);
   else void downloadResources();
 });
 $('#dismiss-failure').addEventListener('click', async () => {

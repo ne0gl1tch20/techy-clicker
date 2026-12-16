@@ -25,7 +25,7 @@ export function buildSaveRankRoadmap({ rank = 1, exp = 0, format = value => Stri
     const title = rewardMarkup.length ? rewardMarkup.join('') : '<span class="save-rank-node-reward is-generic">' + translate('Rank milestone') + '</span>';
     return '<button type="button" class="save-rank-node is-' + status + '" data-save-rank-node="' + level + '" aria-label="' +
       translate('Save Rank {rank}', { rank: level }) + ', ' +
-      (status === 'complete' ? translate('UNLOCKED') : status === 'current' ? translate('CURRENT RANK') : translate('LOCKED')) +
+      (status === 'complete' ? translate('UNLOCKED') : status === 'current' ? translate('CURRENT RANK') : status === 'next' ? translate('NEXT RANK') : translate('LOCKED')) +
       '" ' + (status === 'current' ? 'aria-current="step"' : '') + ' style="--roadmap-index:' + index + '">' +
       '<span class="save-rank-node-rail" aria-hidden="true"><span class="save-rank-node-dot">' +
       (status === 'complete' ? '✓' : level) + '</span></span><span class="save-rank-node-card">' +
@@ -81,6 +81,8 @@ export function createSaveRankController({
   function bindRoadmap() {
     const roadmap = $('#save-rank-unlocks');
     const close = $('#save-rank-detail-close');
+    if (roadmap) roadmap.dataset = roadmap.dataset || {};
+    if (close) close.dataset = close.dataset || {};
     if (roadmap && roadmap.dataset.roadmapBound !== 'true') {
       roadmap.dataset.roadmapBound = 'true';
       roadmap.addEventListener('click', event => {

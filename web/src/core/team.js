@@ -86,3 +86,43 @@ export function upgradeEmployee(state,id) {
  state.points=subtractCurrencyValue(state.points,cost);team.levels[id]=level+1;return{ok:true,cost,message:member.name+' was promoted to level '+(level+1)+'.'};
 }
 export function nextSlotCost(state){const slots=normalizeTeamState(state).slots;return slots>=MAX_TEAM_SLOTS?Infinity:Math.floor(2500*Math.pow(2.15,slots-2));}
+
+
+export function saveTeamPreset(state, name, presetId = null) {
+ const team=normalizeTeamState(state);
+ const cleanName=String(name||'').trim().slice(0,32);
+ if(!cleanName)return{ok:false,message:'Enter a name for this preset.'};
+ const worldId=activeWorldId(state);
+ state.teamPresets ||= {};
+ const presets=Array.isArray(state.teamPresets[worldId])?state.teamPresets[worldId]:[];
+ const existing=presetId?presets.find(item=>item.id===presetId):null;
+ if(existing){existing.name=cleanName;existing.employees=[...team.employees];existing.resting=[...team.resting];return{ok:true,preset:existing,message:'Team preset updated.'};}
+ if(presets.length>=12)return{ok:false,message:'You can save up to 12 team presets per world.'};
+ const preset={id:'team-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name:cleanName,employees:[...team.employees],resting:[...team.resting]};
+ presets.push(preset);state.teamPresets[worldId]=presets;
+ return{ok:true,preset,message:'Team preset saved.'};
+}
+export function getTeamPresets(state) {
+ const worldId=activeWorldId(state),presets=state.teamPresets?.[worldId];
+ return Array.isArray(presets)?presets.filter(item=>item&&typeof item.id==='string'&&typeof item.name==='string').slice(0,12):[];
+}
+export function applyTeamPreset(state,presetId) {
+ const preset=getTeamPresets(state).find(item=>item.id===presetId);
+ if(!preset)return{ok:false,message:'Team preset not found in this world.'};
+ const team=normalizeTeamState(state),owned=normalizeCollection(state.collection).characters,worldId=activeWorldId(state);
+ const valid=id=>EMPLOYEES.some(item=>item.id===id)||(CHARACTERS.some(item=>item.id===id&&item.world===worldId)&&Boolean(owned[id]));
+ const employees=[...new Set(preset.employees.filter(valid))].slice(0,team.slots);
+ const resting=[...new Set(preset.resting.filter(id=>valid(id)&&!employees.includes(id)))].slice(0,8);
+ team.employees=employees;team.resting=resting;
+ return{ok:true,skipped:preset.employees.length-employees.length,message:employees.length+' team members activated'+(preset.employees.length>employees.length?'; unavailable members were skipped.':'.')};
+}
+export function renameTeamPreset(state,presetId,name) {
+ const preset=getTeamPresets(state).find(item=>item.id===presetId),cleanName=String(name||'').trim().slice(0,32);
+ if(!preset||!cleanName)return{ok:false,message:'Preset or name is invalid.'};
+ preset.name=cleanName;return{ok:true,message:'Preset renamed.'};
+}
+export function deleteTeamPreset(state,presetId) {
+ const worldId=activeWorldId(state),presets=getTeamPresets(state),next=presets.filter(item=>item.id!==presetId);
+ if(next.length===presets.length)return{ok:false,message:'Team preset not found.'};
+ state.teamPresets[worldId]=next;return{ok:true,message:'Team preset deleted.'};
+}

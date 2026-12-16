@@ -18,6 +18,7 @@ function makeElement() {
     },
     addEventListener: (name, callback) => { listeners[name] = callback; },
     dispatch: async name => listeners[name]?.(),
+    getAttribute: name => Object.prototype.hasOwnProperty.call(attributes, name) ? attributes[name] : null,
     setAttribute: (name, value) => { attributes[name] = value; },
     querySelector: () => makeElement()
   };

@@ -14,8 +14,7 @@ mkdirSync(xmlRoot, { recursive: true });
 writeFileSync(join(xmlRoot, 'techy_clicker_file_paths.xml'),
   '<?xml version="1.0" encoding="utf-8"?>\n' +
   '<paths xmlns:android="http://schemas.android.com/apk/res/android">' +
-  '<external-files-path name="apk_downloads" path="Download/" />' +
-  '<files-path name="private_downloads" path="." />' +
+  '<files-path name="apk_downloads" path="apk-downloads/" />' +
   '</paths>\n');
 
 const manifest = join(app, 'AndroidManifest.xml');

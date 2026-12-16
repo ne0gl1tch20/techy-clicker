@@ -112,6 +112,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
   const feedback = (label, kind = 'good') => {
     const arena = root.querySelector('#mini-arena');
     if (!arena) return;
+    ambientWorld?.triggerMinigameEvent?.(kind === 'bad' ? 'bad' : 'good');
     const pop = document.createElement('span');
     pop.className = 'mini-feedback-pop is-' + kind;
     pop.setAttribute('aria-hidden', 'true');

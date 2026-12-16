@@ -479,7 +479,7 @@ async function boot() {
   }
   bindShellInteractions({
     $, document, window, setPage, refreshAboutVersions, renderProfileEditor,
-    saveEventConfig, applySeasonalExperience, renderEventsPage, checkApkUpdate,
+    saveEventConfig, applySeasonalExperience, renderEventsPage, checkApkUpdate,\n    downloadApkUpdate: updates.downloadApkUpdate, installApkUpdate: updates.installApkUpdate,
     closeResourceUpdateDialog, checkBundleUpdate, renderSaveEditor, applySaveEditor,
     runDevCommand, devLogs, renderDeveloperLogs, claimDailyReward,
     openDevFileExplorer

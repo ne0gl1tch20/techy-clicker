@@ -657,3 +657,46 @@ Redesign the Save Rank page as a **vertical progression roadmap** with level/ran
 - Keep both roadmaps synchronized with the selected save slot. Switching save slots must refresh current rank, EXP, planet locks, unlocked perks, and current-world state without stale details from the previous save.
 - Localize all planet names, world descriptions, lock messages, rank labels, perk names/descriptions, EXP labels, detail-panel actions, zoom controls, recenter controls, and accessibility labels in every supported locale.
 - Add automated browser tests for zoom limits, pan-position limits, viewport resizing, recentering, planet selection, locked-world travel rejection, unlocked-world travel, rank-box selection, locked and unlocked perk details, save-slot switching, Prestige persistence, and reduced-motion behavior.
+
+
+## 17. 3D World Travel Cinematic & Wish Cutscene Audio Detail
+
+Expand the world-travel and Wish cutscenes with deliberate audiovisual detail. These are short presentation sequences that should feel polished without turning routine navigation into a long wait.
+
+### World travel: planet-to-planet rocket cinematic
+
+When the player chooses **Travel / Enter World** on an unlocked planet in the Worlds roadmap, play a fully 3D, approximately **8-second** rocket journey from the current planet to the selected destination. The sequence must communicate departure, the journey, arrival, and the transition back to the normal home screen.
+
+**Eight-second sequence (timing is the target total runtime):**
+
+1. **0.0–1.0s — Departure framing:** Briefly establish the current planet in the 3D scene. The camera eases toward the launch area while the destination planet appears in the distance, with a subtle route indicator or starfield alignment. The rocket is visible before ignition; avoid an unexplained pop-in.
+2. **1.0–2.0s — Rocket ignition and launch:** Engine lights build, small launch lights illuminate, and the rocket lifts off with controlled acceleration. Add a short ignition swell, a low engine rumble, a crisp ignition transient, and a restrained exhaust/air-rush layer. Use a small amount of exhaust particles and light bloom, not a large opaque smoke cloud.
+3. **2.0–5.5s — Space travel:** The rocket travels visibly toward the destination. Use camera tracking and parallax to make forward motion legible. The origin planet recedes behind the rocket while the destination grows gradually in frame. Add sparse stars, subtle distant celestial details, a restrained engine loop, soft passing-particle/whoosh accents, and a gentle musical transition layer. Avoid clutter that obscures the rocket or destination.
+4. **5.5–7.0s — Destination approach:** The destination planet becomes the clear focal point. The rocket slows and aligns with the arrival point; show a small atmospheric glow, orbital detail, or landing/arrival marker appropriate to that world's art direction. The engine sound winds down with a soft deceleration sweep.
+5. **7.0–8.0s — Arrival and handoff:** Complete the arrival with a concise confirmation sound and a brief camera settle. Transition cleanly out of the cinematic and return to the normal home screen with the selected world active. Do not leave the player stranded in a separate cutscene scene or require an extra confirmation tap.
+
+**Presentation, audio, and behavior requirements:**
+
+- Use a dedicated lightweight 3D travel scene with a rocket, origin planet, destination planet, starfield, and a small number of purposeful environmental details. Give the rocket readable silhouette, animated engine/exhaust, subtle body lighting, and consistent scale/perspective throughout the shot.
+- Add fine details that reward attention without overwhelming the eight-second pacing: planet surface features, soft atmospheric rims, tiny distant stars, restrained particle trails, engine glow, and subtle camera easing. Keep effects sparse and performant.
+- Build the soundscape from distinct, mixed layers: launch ignition/transient, low engine body, higher engine/exhaust texture, travel ambience, occasional soft pass-by accents, destination approach/deceleration, and arrival confirmation. Use smooth gain envelopes and crossfades; avoid abrupt starts/stops, harsh square-wave-like tones, clipping, or excessive bass.
+- Keep the total sequence close to eight seconds, including the transition back to the home screen. Load or prepare required assets before starting so the cinematic does not stall midway.
+- The cinematic is only available for unlocked destinations. Locked planet previews must never launch the rocket or change the active world. Reject invalid or stale travel requests and verify the unlock against the selected save before changing worlds.
+- Update the active world only as part of a successful arrival/handoff. If loading or scene initialization fails, recover to the normal home screen safely and keep the previous world active; do not corrupt or partially update save data.
+- Provide a skip control and allow the player to skip immediately. Skipping must complete the same validated world switch and home-screen handoff, rather than bypassing unlock or save checks.
+- Prevent repeated activation while travel is in progress. Handle app backgrounding, interruption, reduced motion, audio disabled, and low-power devices gracefully. Reduced-motion mode should use a shorter or simplified transition while preserving clear departure/arrival feedback.
+- Keep the travel scene separate from the 2D Worlds roadmap. Do not make Three.js a prerequisite for browsing the map, and respect any setting that disables 3D backgrounds outside Wishes. If 3D backgrounds are disabled, use a lightweight fallback transition or direct handoff rather than forcing the 3D scene on.
+- Localize skip/accessibility labels and any on-screen destination text. Add browser tests for the eight-second sequence lifecycle, skip behavior, locked-destination rejection, successful arrival, failed-load recovery, audio-disabled/reduced-motion behavior, backgrounding, and save-slot isolation.
+
+### Wish 3D cutscene: richer sound design
+
+Improve the existing 3D Wish reveal cutscene with a more detailed, layered soundscape that follows the visual stages of the reveal.
+
+- Give the sequence distinct audio moments for the wish activation, energy gathering, portal/core formation, travel or camera movement, reveal impact, and final character/item presentation. Each sound should reinforce the corresponding visual event rather than playing as an unrelated continuous effect.
+- Layer soft tonal energy, airy movement, subtle mechanical/electronic textures, sparkle or particle accents, and a satisfying reveal accent. Keep the sound identity cohesive across the sequence while allowing rarity or reveal tiers to have appropriately distinct intensity and timbre.
+- Use controlled pitch movement, short delays, stereo positioning where supported, reverb tails, and smooth volume envelopes to create depth. Keep the main reveal transient clear without making it painfully sharp or startling.
+- Balance all layers so music and sound effects remain intelligible together. Avoid clipping, harsh high-frequency spikes, excessive sub-bass, repetitive loud impacts, or sudden volume jumps. Provide sensible master/effect levels and respect the user's sound and music settings.
+- Start sounds in sync with their visual events, preload or decode assets before playback where practical, and prevent duplicate overlapping playback when the player taps quickly or skips.
+- Skip and tap-to-advance behavior must not leave audio loops running or cut off with an ugly click. Fade or stop each layer cleanly when advancing, skipping, closing, or leaving the scene.
+- Respect muted audio, reduced motion, device audio interruptions, backgrounding, and lower-power devices. The cutscene must remain understandable without sound, and sound must never be required to complete a Wish.
+- Add browser-side checks for event-to-sound synchronization, volume bounds, skip/tap cleanup, no duplicate loops, mute behavior, and graceful handling when an audio asset fails to load.

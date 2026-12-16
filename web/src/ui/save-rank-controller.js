@@ -207,11 +207,11 @@ export function createSaveRankController({
     const next = $('#save-rank-next');
     if (level) { level.textContent = translate('SR {rank}', { rank }); fitCounterText(level); }
     if (progress) progress.style.width = percent.toFixed(2) + '%';
-    if (expLabel) expLabel.textContent = translate('{current} / {target} EXP', {
+    if (expLabel) { expLabel.textContent = translate('{current} / {target} EXP', {
       current: format(exp), target: format(threshold)
-    });
-    if (next) next.textContent = format(Math.max(0, threshold - exp)) + ' ' +
-      translate(rank >= MAX_SAVE_RANK ? 'EXP to +1 Gem' : 'EXP to SR {rank}', { rank: rank + 1 });
+    }); fitCounterText(expLabel); }
+    if (next) { next.textContent = format(Math.max(0, threshold - exp)) + ' ' +
+      translate(rank >= MAX_SAVE_RANK ? 'EXP to +1 Gem' : 'EXP to SR {rank}', { rank: rank + 1 }); fitCounterText(next); }
 
     const total = $('#save-rank-lifetime');
     if (total) { total.textContent = format(rankState.lifetimeExp || 0); fitCounterText(total); }

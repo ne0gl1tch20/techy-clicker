@@ -305,7 +305,7 @@ async function startApkDownload() {
       if (event.phase === 'connecting') status.textContent = 'Connecting to GitHub…';
       else status.textContent = 'Downloading Debug APK…';
     });
-    await BundleUpdater.downloadApk({ url: apkUpdate.url, name: apkUpdate.name, digest: apkUpdate.digest || '' });
+    await BundleUpdater.downloadApk({ url: apkUpdate.url, name: apkUpdate.name, digest: apkUpdate.digest || '', sizeBytes: apkUpdate.sizeBytes });
     apkDownloaded = true;
     status.textContent = 'Download complete. Android will ask you to confirm installation.';
     action.disabled = false; action.textContent = 'CHECK & INSTALL';

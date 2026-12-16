@@ -224,7 +224,7 @@ export function createSaveRankController({
       const roadmapMarkup = buildSaveRankRoadmap({ rank, exp, worldState: state?.worldState, format, translate });
       // Live HUD renders frequently. Preserve existing nodes and their animation/interaction
       // state unless the actual roadmap content or its host element has changed.
-      if (unlocks !== lastRoadmapElement || roadmapMarkup !== lastRoadmapMarkup || !unlocks.childElementCount) {
+      if (unlocks !== lastRoadmapElement || roadmapMarkup !== lastRoadmapMarkup || unlocks.childElementCount === 0) {
         unlocks.innerHTML = roadmapMarkup;
         lastRoadmapElement = unlocks;
         lastRoadmapMarkup = roadmapMarkup;

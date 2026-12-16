@@ -235,9 +235,29 @@ export function applyOfflineProgress(state, now = Date.now()) {
   const previous = Number(state.lastSeen) || now;
   const elapsed = Math.max(0, Math.min((now - previous) / 1000, 8 * 60 * 60));
   const elapsedMicros = BigInt(Math.max(0, Math.round(elapsed * Number(RATE_TIME_SCALE))));
+  const sources = getProductionBreakdown(state);
+  const totalRate = sources.reduce((sum, item) => sum + BigInt(item.rateScaled || '0'), 0n);
+  const team = getTeamBonuses(state);
+  const bonuses = [
+    ['Prestige', Number(state.prestigeMultiplier) || 1],
+    ['Core income', 1 + (Number(state.permanentIncomeLevel) || 0) * 0.2],
+    ['Gem income', 1 + (Number(state.gemUpgrades?.income) || 0) * 0.08],
+    ['Team income', Number(team.incomeMultiplier) || 1],
+    ['Save Rank income', Number(getSaveRankBonuses(state).incomeMultiplier) || 1]
+  ];
   const earned = accrueProduction(state, elapsedMicros, 1);
+  const sourceEarnings = sources.map(item => ({
+    name: item.name,
+    rate: item.rateScaled,
+    earned: totalRate > 0n ? (earned * BigInt(item.rateScaled || '0') / totalRate).toString() : '0'
+  }));
   state.lastSeen = now;
   evaluateAchievements(state);
-  return { elapsed, earned: earned <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(earned) : earned.toString() };
+  return {
+    elapsed,
+    earned: earned <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(earned) : earned.toString(),
+    sources: sourceEarnings,
+    bonuses
+  };
 }
 export function newGame() { return cloneState(DEFAULT_SAVE); }

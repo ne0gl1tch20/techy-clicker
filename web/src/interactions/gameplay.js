@@ -162,6 +162,21 @@ export function bindGameplayInteractions({
       }else toast(result.message);
       return;
     }
+    const savePresetButton=event.target.closest('#team-preset-save');
+    if(savePresetButton){
+      const input=$('#team-preset-name'),name=input?.value?.trim();
+      const result=saveTeamPreset(getState(),name);
+      if(result.ok){if(input)input.value='';renderTeam();persist();toast(result.message);}else toast(result.message);
+      return;
+    }
+    const loadPreset=event.target.closest('[data-team-preset-load]');
+    if(loadPreset){const result=applyTeamPreset(getState(),loadPreset.dataset.teamPresetLoad);if(result.ok){recalculateRate(getState());render();persist();toast(result.message);}else toast(result.message);return;}
+    const renamePreset=event.target.closest('[data-team-preset-rename]');
+    if(renamePreset){const preset=getTeamPresets(getState()).find(item=>item.id===renamePreset.dataset.teamPresetRename);if(!preset)return;const name=window.prompt('Rename team preset',preset.name);if(name===null)return;const result=renameTeamPreset(getState(),preset.id,name);if(result.ok){renderTeam();persist();}toast(result.message);return;}
+    const updatePreset=event.target.closest('[data-team-preset-update]');
+    if(updatePreset){const result=saveTeamPreset(getState(),null,updatePreset.dataset.teamPresetUpdate);if(result.ok){renderTeam();persist();}toast(result.message);return;}
+    const deletePreset=event.target.closest('[data-team-preset-delete]');
+    if(deletePreset){if(!window.confirm('Delete this team preset? Your active team will not change.'))return;const result=deleteTeamPreset(getState(),deletePreset.dataset.teamPresetDelete);if(result.ok){renderTeam();persist();}toast(result.message);return;}
     const layoutButton=event.target.closest('[data-team-layout]');
     if(layoutButton){teamRenderer.setLayoutMode(layoutButton.dataset.teamLayout);renderTeam();return;}
     const teamExpandButton=event.target.closest('[data-team-expand-section]');

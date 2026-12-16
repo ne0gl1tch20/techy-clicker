@@ -1,7 +1,8 @@
 import { currencyStateValue, toCurrencyBigInt, toScaledBigInt, RATE_DENOMINATOR, RATE_TIME_SCALE } from '../core/bigint-currency.js';
 import { DEFAULT_SAVE, GENERATORS } from '../data/game-data.js';
 import { normalizeNotificationState } from '../core/notifications.js';
-import { normalizeSaveRank } from '../core/progression.js';
+import { normalizeSaveRank, MAX_SAVE_RANK, SAVE_RANK_GEM_CONVERSION_RATE } from '../core/progression.js';
+import { grantGems } from '../core/currency.js';
 import { normalizeCollection } from '../core/wishes.js';
 import { enqueueSaveRankReveals, normalizePendingSaveRankReveals } from '../core/save-rank-reveals.js';
 import { normalizeWorldState, getWorldProductionMultiplier } from '../core/worlds.js';
@@ -116,7 +117,12 @@ export function normalizeSaveData(saved) {
   }
   const legacySlot = merged.slotProgression && typeof merged.slotProgression === 'object' ? merged.slotProgression : {};
   const rank = normalizeSaveRank(merged.saveRank);
-  const legacySlotRank = Number.isSafeInteger(Number(legacySlot.level)) ? Math.max(1, Number(legacySlot.level)) : 1;
+  if (rank.rank >= MAX_SAVE_RANK && rank.exp >= SAVE_RANK_GEM_CONVERSION_RATE) {
+    const convertedGems = Math.floor(rank.exp / SAVE_RANK_GEM_CONVERSION_RATE);
+    rank.exp %= SAVE_RANK_GEM_CONVERSION_RATE;
+    grantGems(merged, convertedGems);
+  }
+  const legacySlotRank = Number.isSafeInteger(Number(legacySlot.level)) ? Math.min(MAX_SAVE_RANK, Math.max(1, Number(legacySlot.level))) : 1;
   // Both old systems earned EXP from the same eligible actions. Keep the
   // higher progression track rather than adding duplicated EXP together.
   if (legacySlotRank > rank.rank) {

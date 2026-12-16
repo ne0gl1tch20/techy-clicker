@@ -21,6 +21,8 @@ test('English is the single authoritative source dictionary', () => {
   assert.equal(new Set(Object.keys(english).map(normalize)).size, Object.keys(english).length,
     'English dictionary contains keys that collide after HTML entity and whitespace normalization');
   assert.ok(Object.hasOwn(english, 'CHECK & INSTALL'));
+  assert.equal(english.BUY, 'BUY');
+  assert.equal(english.MAX, 'MAX');
 });
 
 test('all locale dictionaries have the same keys and valid metadata', async () => {

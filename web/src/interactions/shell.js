@@ -14,6 +14,21 @@ export function bindShellInteractions({
     });
     document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => setPage(button.dataset.page)));
     document.querySelectorAll('[data-nav]').forEach(button => button.addEventListener('click', () => setPage(button.dataset.nav)));
+    const moreScreen = $('.more-screen');
+    const applyMoreLayout = mode => {
+      const layout = mode === 'grid' ? 'grid' : 'list';
+      moreScreen?.classList.toggle('more-grid-mode', layout === 'grid');
+      document.querySelectorAll('[data-more-layout]').forEach(button => {
+        const active = button.dataset.moreLayout === layout;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      try { window.localStorage.setItem('techy-clicker-more-layout', layout); } catch {}
+    };
+    let savedMoreLayout = 'list';
+    try { savedMoreLayout = window.localStorage.getItem('techy-clicker-more-layout') || 'list'; } catch {}
+    applyMoreLayout(savedMoreLayout);
+    document.querySelectorAll('[data-more-layout]').forEach(button => button.addEventListener('click', () => applyMoreLayout(button.dataset.moreLayout)));
     $('#open-settings')?.addEventListener('click', () => setPage('settings'));
     $('#open-about')?.addEventListener('click', async () => { setPage('about'); await refreshAboutVersions(); });
     $('#open-licenses')?.addEventListener('click', () => setPage('licenses'));

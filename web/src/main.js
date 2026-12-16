@@ -273,8 +273,6 @@ async function teleportToWorld(worldId) {
     toast('Entered ' + result.world.name + ' · ' + result.world.currency);
     return { ...result, saved };
   };
-  const threeDisabled = settings?.ambientEnabled === false || settings?.ambientBackgroundDisabled === true;
-  if (threeDisabled) return completeArrival();
   return worldTravelCinematic.play({
     from, to: worldId, reducedMotion: Boolean(settings?.reducedMotion),
     onArrival: completeArrival

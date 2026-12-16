@@ -268,6 +268,7 @@ async function teleportToWorld(worldId) {
     recalculateRate(state);
     render();
     renderWorlds();
+    setPage('home');
     const saved = await persist();
     toast('Entered ' + result.world.name + ' · ' + result.world.currency);
     return { ...result, saved };

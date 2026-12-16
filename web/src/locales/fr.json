@@ -894,5 +894,6 @@
   "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Désactivez les scènes Three.js sur les autres écrans pour réduire l’utilisation des ressources et aider à éviter la surchauffe. L’environnement de révélation des Wishes reste activé.",
   "LAYOUT": "Disposition",
   "List": "Liste",
-  "Grid": "Grille"
+  "Grid": "Grille",
+  "Explore planets, unlock new worlds and travel between their independent economies": "Explorez des planètes, débloquez de nouveaux mondes et voyagez entre leurs économies indépendantes"
 }

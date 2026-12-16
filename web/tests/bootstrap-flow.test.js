@@ -104,5 +104,6 @@ test('bootstrap prioritizes GitHub Releases and falls back to GitHub Pages', () 
   assert.match(bootstrapJs, /GitHub Pages fallback/);
   assert.match(bootstrapJs, /releases\/download\/debug-latest\/techy-clicker-resources\.zip/);
   assert.match(bootstrapJs, /updates\/techy-clicker-resources\.zip/);
-  assert.match(bootstrapJs, /SHA-256/);
+  assert.match(bootstrapJs, /data\.sha256/);
+  assert.match(bootstrapJs, /\[a-f0-9\]\{64\}/i);
 });

@@ -41,9 +41,10 @@ test('bulk generator purchases buy the selected amount and deduct the geometric 
 });
 test('MAX generator purchase buys only the currently affordable amount', () => {
   const state = fresh(); state.points = 100;
+  const first = generatorCost(0, 0, state), second = generatorCost(0, 1, state);
   assert.equal(buyGenerator(state, 0, 'MAX'), true);
   assert.equal(state.generatorCounts[0], 2);
-  assert.equal(state.points, 25);
+  assert.equal(state.points, 100 - first - second);
 });
 test('offline earnings include per-source attribution and active income bonuses', () => {
   const state = fresh(); state.generatorCounts[0] = 2; state.lastSeen = 1000;

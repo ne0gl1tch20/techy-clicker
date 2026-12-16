@@ -109,9 +109,11 @@ function extendedSuffix(group) {
 }
 
 function scientificExponentLabel(exponent) {
-  // The exponent is already an integer count of decimal places. Formatting it
-  // as scientific notation again creates invalid nested output such as e+(1.0e+3).
-  return String(exponent);
+  // Keep smaller exponents exact; compact very large exponent counts with the
+  // same suffix system used by currency (1000 -> 1K).
+  return exponent >= 1000
+    ? formatCurrency(BigInt(exponent), { compact: true })
+    : String(exponent);
 }
 
 function formatScientificCurrency(amount) {

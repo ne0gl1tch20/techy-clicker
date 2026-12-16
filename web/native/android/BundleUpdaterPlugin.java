@@ -107,7 +107,7 @@ public class BundleUpdaterPlugin extends Plugin {
                 result.put("name", name);
                 result.put("url", apk.getString("browser_download_url"));
                 result.put("sizeBytes", apk.optLong("size", 0));
-                result.put("digest", apk.optString("digest", ""));
+                result.put("digest", apk.isNull("digest") ? "" : apk.optString("digest", ""));
                 result.put("htmlUrl", release.optString("html_url", ""));
                 call.resolve(result);
             } catch (Exception error) { call.reject("Could not check the latest Debug app update: " + error.getMessage(), error); }
@@ -118,8 +118,10 @@ public class BundleUpdaterPlugin extends Plugin {
     @PluginMethod
     public void downloadApk(PluginCall call) {
         String urlValue = call.getString("url");
-        String fileName = call.getString("name", "techy-clicker-debug-update.apk");
-        String digest = call.getString("digest", "");
+        String fileName = call.getString("name");
+        if (fileName == null || fileName.isEmpty()) fileName = "techy-clicker-debug-update.apk";
+        String digest = call.getString("digest");
+        if (digest == null || "null".equals(digest)) digest = "";
         if (urlValue == null || !fileName.matches("(?i)techy-clicker-android-v[0-9]+\\.[0-9]+\\.[0-9]+-build-[0-9]+-[a-f0-9]+\\.apk")
             || (!digest.isEmpty() && !digest.matches("(?i)sha256:[a-f0-9]{64}"))) {
             call.reject("Debug APK download details are invalid."); return;

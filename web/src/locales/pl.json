@@ -892,5 +892,6 @@
   "DEVELOPER": "PROGRAMISTA",
   "Disable 3D backgrounds": "Wyłącz tła 3D",
   "Turn off Three.js scenes on other screens. The Wishes reveal environment stays enabled.": "Wyłącz sceny Three.js na pozostałych ekranach, aby ograniczyć zużycie zasobów i pomóc zapobiegać przegrzewaniu. Środowisko prezentacji Wishes pozostanie włączone.",
-  "LAYOUT": "Układ"
+  "LAYOUT": "Układ",
+  "List": "Lista"
 }

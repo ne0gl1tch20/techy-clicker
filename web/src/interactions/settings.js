@@ -169,15 +169,27 @@ export function setupSettingsInteractions({
     previewButton.type = 'button';
     previewButton.id = 'about-pingpong-preview';
     previewButton.className = 'tc-pingpong-preview-button';
-    previewButton.textContent = 'PREVIEW 3D PING PONG';
-    previewButton.setAttribute('aria-label', 'Preview 3D ping pong mini-game');
+    let pingPongPreviewTaps = 0;
+    const requiredPreviewTaps = 10;
+    const updatePreviewLabel = () => {
+      previewButton.textContent = 'PREVIEW 3D PING PONG · ' + pingPongPreviewTaps + '/' + requiredPreviewTaps;
+      previewButton.setAttribute('aria-label', 'Tap ' + (requiredPreviewTaps - pingPongPreviewTaps) + ' more times to unlock the 3D ping pong mini-game');
+    };
+    updatePreviewLabel();
     previewButton.addEventListener('click', async () => {
+      if (previewButton.disabled) return;
+      pingPongPreviewTaps = Math.min(requiredPreviewTaps, pingPongPreviewTaps + 1);
+      updatePreviewLabel();
+      if (pingPongPreviewTaps < requiredPreviewTaps) return;
       previewButton.disabled = true;
+      previewButton.textContent = 'UNLOCKED · LOADING…';
       try {
         const { launchPingPongDemo } = await import('../ui/ping-pong.js');
         launchPingPongDemo({ document, window });
       } catch (error) {
         console.error('Could not open ping pong preview:', error);
+        pingPongPreviewTaps = 0;
+        updatePreviewLabel();
       } finally {
         previewButton.disabled = false;
       }

@@ -124,5 +124,8 @@ test('Worlds destination remains available below SR 10', () => {
   elements.get('#open-worlds').classList.add('hidden');
   controller.renderSaveRank();
   assert.equal(elements.get('#open-worlds').classList.contains('hidden'), false);
-  assert.doesNotMatch(elements.get('#save-rank-unlocks').innerHTML, /Worlds|Candy World|Cosmic World/);
+  assert.match(elements.get('#save-rank-unlocks').innerHTML, /data-save-rank-node="10"/);
+  assert.match(elements.get('#save-rank-unlocks').innerHTML, /Candy World/);
+  assert.match(elements.get('#save-rank-unlocks').innerHTML, /Cosmic World/);
+  assert.match(elements.get('#save-rank-unlocks').innerHTML, /WORLD ACCESS/);
 });

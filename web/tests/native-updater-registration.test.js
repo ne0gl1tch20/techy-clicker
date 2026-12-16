@@ -99,6 +99,8 @@ test('Native installer validates HTTPS host, SHA-256 and archive paths', () => {
 test('Generated Android installer copies native plugin before Capacitor sync', () => {
   const workflow = source('../.github/workflows/capacitor-android.yml');
   assert.ok(workflow.indexOf('install-native-updater.mjs') < workflow.indexOf('npx cap sync android'));
+  assert.ok(workflow.includes('set -o pipefail'));
+  assert.ok(workflow.includes('test -s app/build/outputs/apk/debug/app-debug.apk'));
   assert.ok(workflow.indexOf('npx cap sync android') < workflow.indexOf('ensure-android-notification-permission.mjs'));
   assert.doesNotMatch(workflow, /android-emulator-runner|emulator-5554/i);
 });
@@ -188,6 +190,9 @@ test('Android native manifest lookup tries GitHub Releases before GitHub Pages',
 test('Debug APK updater downloads verified APKs with real progress and Android installer consent', () => {
   assert.match(java, /releases\/tags\/debug-latest/);
   assert.match(java, /public void checkAppUpdate\(PluginCall call\)/);
+  assert.match(java, /final String apkFileName = fileName/);
+  assert.match(java, /final String apkDigest = digest/);
+  assert.match(java, /final long apkApiSize = apiSize/);
   assert.match(java, /public void downloadApk\(PluginCall call\)/);
   assert.match(java, /public void cancelApkDownload\(PluginCall call\)/);
   assert.match(java, /public void installApk\(PluginCall call\)/);

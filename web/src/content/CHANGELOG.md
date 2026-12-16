@@ -1,3 +1,9 @@
+## Planetary roadmap, rocket travel and Wish cinematic polish
+- Rebuilt Worlds as a zoomable and pannable 2D planetary roadmap with bounded camera movement, locked/unlocked planet states, contextual details and direct travel actions.
+- Added a skippable 8-second Three.js rocket journey between unlocked planets, with origin/destination planet detail, engine effects, starfield travel and layered launch/cruise/arrival audio. Successful travel returns to the Home screen.
+- Added a reduced-motion path and direct handoff when ambient 3D backgrounds are disabled. World unlock checks remain based on the existing Prestige-in-source-world rules.
+- Enriched the 3D Wish reveal with orbiting planetary shards, an expanding energy portal and layered charge, portal, approach, impact, reveal and summary audio.
+
 ## World-specific Prestige progression
 - Candy World unlocks at 10 Prestige earned in Techy World; Cosmic World unlocks at 25 Prestige earned in Candy World.
 - Prestige earned in one world never advances another world's unlock requirement. Save Rank no longer unlocks worlds.

@@ -151,23 +151,16 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Deploy only from trusted branch pushes or manual runs. Pull-request builds stay validation-only.
-  publish:
-    name: Publish GitHub Pages
+  # Upload the Pages artifact in its own job. The job boundary gives GitHub's
+  # artifact service time to register it before actions/deploy-pages reads metadata.
+  upload-pages-artifact:
+    name: Prepare GitHub Pages artifact
     if: needs.detect-deploy-scope.outputs.deploy_web == 'true' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/android-ota-signed-updates'))
     needs: [detect-deploy-scope, validate-and-build]
     runs-on: ubuntu-latest
     permissions:
-      pages: write
-      id-token: write
       actions: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
       - name: Download checked Web Play build
         uses: actions/download-artifact@v4
         with:
@@ -186,6 +179,22 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
+  # Deploy in a separate job so the Pages artifact is fully registered first.
+  publish:
+    name: Publish GitHub Pages
+    if: needs.detect-deploy-scope.outputs.deploy_web == 'true' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/android-ota-signed-updates'))
+    needs: [detect-deploy-scope, validate-and-build, upload-pages-artifact]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
 
       - name: Deploy Web Play
         id: deployment

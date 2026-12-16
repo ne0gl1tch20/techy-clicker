@@ -1,4 +1,4 @@
-# Techy Clicker
+# Techy Clicker!
 
 🎮 Techy clicker is a mobile-first incremental game for Android. You can tap to earn Tech Points, build automated production, grow your team and keep progressing through Prestige!
 

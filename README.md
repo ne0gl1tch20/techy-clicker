@@ -52,6 +52,8 @@ The project is played without internet. Game progress and settings are stored in
 
 Suggest a new feature, mechanic or getting an error? Drop them in **Issues** section since my game is currently on beta-testing! LOVE!
 
+If you encounter any signs of very non-cheerful tone in my documents, I am **VERY SORRY!!!** 😭
+
 ---
 
 Thanks for checking out Techy Clicker! Enjoy! 🥰

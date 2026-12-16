@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_SAVE } from '../src/data/game-data.js';
 import { normalizeTeamSave } from '../src/core/database.js';
-import { getTeamBonuses, normalizeTeamState, hireEmployee, restEmployee, getTeamChillRoster, getTeamCandidates, expandTeam, upgradeEmployee } from '../src/core/team.js';
+import { getTeamBonuses, normalizeTeamState, hireEmployee, restEmployee, getTeamChillRoster, getTeamCandidates, expandTeam, upgradeEmployee, saveTeamPreset, getTeamPresets, applyTeamPreset, renameTeamPreset, deleteTeamPreset } from '../src/core/team.js';
 import { prestige, recalculateRate, click } from '../src/core/economy.js';
 import { claimStarterCharacter, setActiveCharacter, CHARACTERS } from '../src/core/wishes.js';
 import { setActiveWorld } from '../src/core/worlds.js';
@@ -133,7 +133,6 @@ test('each world keeps its own team and only accepts characters from its own poo
  assert.deepEqual(state.team.employees,[candyCharacter.id]);
 });
 
-import { saveTeamPreset, getTeamPresets, applyTeamPreset, renameTeamPreset, deleteTeamPreset } from '../src/core/team.js';
 
 test('team presets save, rename, overwrite, switch and delete independently',()=>{
  const state={...structuredClone(DEFAULT_SAVE),points:10000};
@@ -163,4 +162,20 @@ test('team presets are normalized safely and unavailable members are skipped',()
  assert.equal(result.ok,true);
  assert.deepEqual(state.team.employees,['alex']);
  assert.deepEqual(state.team.resting,['mira']);
+});
+
+
+test('team presets remain isolated between worlds',()=>{
+ const state=structuredClone(DEFAULT_SAVE);
+ state.worldState.unlocked=['home','candy'];
+ const home=saveTeamPreset(state,'Home setup');
+ assert.equal(home.ok,true);
+ assert.equal(setActiveWorld(state,'candy').ok,true);
+ assert.equal(getTeamPresets(state).length,0);
+ const candy=saveTeamPreset(state,'Candy setup');
+ assert.equal(candy.ok,true);
+ assert.equal(setActiveWorld(state,'home').ok,true);
+ assert.deepEqual(getTeamPresets(state).map(item=>item.name),['Home setup']);
+ assert.equal(setActiveWorld(state,'candy').ok,true);
+ assert.deepEqual(getTeamPresets(state).map(item=>item.name),['Candy setup']);
 });

@@ -1,7 +1,4 @@
-i
-if (!xml.includes('android.permission.ACCESS_NETWORK_STATE')) {
-  xml = xml.replace(/(<application[\\s>])/, '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\\n$1');
-}mport { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const root = process.cwd();
@@ -12,16 +9,25 @@ copyFileSync(resolve(root, 'native/android/BundleUpdaterPlugin.java'), join(java
 copyFileSync(resolve(root, 'native/android/SharedAudioPlugin.java'), join(javaRoot, 'SharedAudioPlugin.java'));
 copyFileSync(resolve(root, 'native/android/MainActivity.java'), join(javaRoot, 'MainActivity.java'));
 
-
 const xmlRoot = join(app, 'res/xml');
 mkdirSync(xmlRoot, { recursive: true });
 writeFileSync(join(xmlRoot, 'techy_clicker_file_paths.xml'),
-  '<?xml version="1.0" encoding="utf-8"?>\\n<paths xmlns:android="http://schemas.android.com/apk/res/android"><external-files-path name="apk_downloads" path="Download/" /><files-path name="private_downloads" path="." /></paths>\\n');
+  '<?xml version="1.0" encoding="utf-8"?>\n' +
+  '<paths xmlns:android="http://schemas.android.com/apk/res/android">' +
+  '<external-files-path name="apk_downloads" path="Download/" />' +
+  '<files-path name="private_downloads" path="." />' +
+  '</paths>\n');
 
 const manifest = join(app, 'AndroidManifest.xml');
 let xml = readFileSync(manifest, 'utf8');
-if (!xml.includes('android.permission.INTERNET')) {
-  xml = xml.replace(/(<application[\s>])/, '    <uses-permission android:name="android.permission.INTERNET" />\n$1');
+for (const permission of [
+  'android.permission.INTERNET',
+  'android.permission.REQUEST_INSTALL_PACKAGES',
+  'android.permission.ACCESS_NETWORK_STATE'
+]) {
+  if (!xml.includes(permission)) {
+    xml = xml.replace(/(<application[\s>])/, '    <uses-permission android:name="' + permission + '" />\n$1');
+  }
 }
 
 if (!xml.includes('androidx.core.content.FileProvider')) {
@@ -36,10 +42,11 @@ if (!xml.includes('androidx.core.content.FileProvider')) {
     '            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/techy_clicker_file_paths" />',
     '        </provider>',
     ''
-  ].join('\\n');
+  ].join('\n');
   xml = xml.slice(0, applicationClose) + provider + xml.slice(applicationClose);
 }
-\nif (!xml.includes('android.intent.action.SEND_MULTIPLE')) {
+
+if (!xml.includes('android.intent.action.SEND_MULTIPLE')) {
   const activity = xml.match(/<activity\b(?=[^>]*android:name="[^"]*MainActivity")[\s\S]*?<\/activity>/);
   if (!activity) throw new Error('Could not find MainActivity in generated Android manifest.');
   const shareFilters = [

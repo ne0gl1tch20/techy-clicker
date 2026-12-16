@@ -898,5 +898,7 @@
   "Grid": "Сетка",
   "Explore planets, unlock new worlds and travel between their independent economies": "Исследуйте планеты, открывайте новые миры и путешествуйте между их независимыми экономиками",
   "Wi-Fi only downloads": "Загрузка только по Wi-Fi",
-  "Automatically check app updates": "Автоматически проверять обновления приложения"
+  "Automatically check app updates": "Автоматически проверять обновления приложения",
+  "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "Эти настройки используются совместно со встроенным загрузчиком и разделом настроек. Изменения применяются сразу.",
+  "Require Wi-Fi before downloading app updates.": "Требовать подключение к Wi-Fi перед загрузкой обновлений приложения."
 }

@@ -901,5 +901,7 @@
   "Automatically check app updates": "Автоматично перевіряти оновлення застосунку",
   "These preferences are shared with the built-in bootstrap and Settings. Changes apply immediately.": "Ці параметри спільні для вбудованого завантажувача та налаштувань. Зміни застосовуються негайно.",
   "Require Wi-Fi before downloading app updates.": "Вимагати Wi-Fi перед завантаженням оновлень застосунку.",
-  "Check for Debug app updates automatically when the bootstrap starts.": "Автоматично перевіряти оновлення Debug-застосунку під час запуску bootstrap."
+  "Check for Debug app updates automatically when the bootstrap starts.": "Автоматично перевіряти оновлення Debug-застосунку під час запуску bootstrap.",
+  "BUY": "КУПИТИ",
+  "MAX": "МАКС."
 }

@@ -1,3 +1,31 @@
+// Shrink dense numeric labels only when their own box cannot contain the value.
+const counterFitObservers = new WeakMap();
+function fitCounterText(node) {
+  if (!node || !node.isConnected) return;
+  if (!node.dataset.counterFitBaseSize) {
+    const base = Number.parseFloat(getComputedStyle(node).fontSize);
+    if (!Number.isFinite(base) || base <= 0) return;
+    node.dataset.counterFitBaseSize = String(base);
+  }
+  const fit = () => {
+    const base = Number(node.dataset.counterFitBaseSize);
+    if (!Number.isFinite(base) || base <= 0) return;
+    node.style.fontSize = base + 'px';
+    const available = node.clientWidth;
+    const needed = node.scrollWidth;
+    if (available > 0 && needed > available + 1) {
+      node.style.fontSize = Math.max(base * 0.62, base * available / needed) + 'px';
+    }
+  };
+  fit();
+  if (typeof ResizeObserver === 'function' && !counterFitObservers.has(node)) {
+    const observer = new ResizeObserver(fit);
+    observer.observe(node);
+    if (node.parentElement) observer.observe(node.parentElement);
+    counterFitObservers.set(node, observer);
+  }
+}
+
 // Shared UI motion helpers. Reduced-motion preferences are read at call time.
 export function createUIAnimations({ $, format, getSettings }) {
   const settings = { get reducedMotion() { return Boolean(getSettings()?.reducedMotion); } };
@@ -20,7 +48,7 @@ export function createUIAnimations({ $, format, getSettings }) {
       tpCounterAnimationFrame = 0;
       tpCounterValue = null;
       tpCounterTarget = String(target);
-      node.textContent = format(target);
+      node.textContent = format(target);\n      fitCounterText(node);
       return;
     }
     const end = Number(target);
@@ -31,7 +59,7 @@ export function createUIAnimations({ $, format, getSettings }) {
     if (tpCounterValue == null) {
       tpCounterValue = safeEnd;
       tpCounterTarget = safeEnd;
-      node.textContent = format(safeEnd);
+      node.textContent = format(safeEnd);\n      fitCounterText(node);
       return;
     }
 
@@ -60,7 +88,7 @@ export function createUIAnimations({ $, format, getSettings }) {
       const progress = Math.min(1, Math.max(0, (now - started) / duration));
       const eased = 1 - Math.pow(1 - progress, 3);
       tpCounterValue = start + (safeEnd - start) * eased;
-      node.textContent = format(tpCounterValue);
+      node.textContent = format(tpCounterValue);\n      fitCounterText(node);
 
       if (progress < 1) {
         tpCounterAnimationFrame = requestAnimationFrame(step);
@@ -80,7 +108,7 @@ export function createUIAnimations({ $, format, getSettings }) {
     if (!node) return;
     const next = String(value);
     if (node.textContent === next) return;
-    node.textContent = next;
+    node.textContent = next;\n    fitCounterText(node);
     if (settings.reducedMotion) return;
     node.classList.remove('text-value-change');
     void node.offsetWidth;

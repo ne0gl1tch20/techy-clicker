@@ -128,7 +128,7 @@ export function applyArcadeAction(run, action) {
     next.position=[row,col];next.moves++;next.movesLeft--;
     const coreIndex=next.cores.findIndex(([r,c])=>r===row&&c===col);
     if(coreIndex>=0){next.cores.splice(coreIndex,1);next.score+=30;}
-    if(row===next.exit[0]&&col===next.exit[1])next.status=next.cores.length===0?'complete':'failed';
+    if(row===next.exit[0]&&col===next.exit[1]&&next.cores.length===0)next.status='complete';
     else if(next.movesLeft===0)next.status='failed';
   } else return {ok:false,run};
   next.actions=next.actions||[];

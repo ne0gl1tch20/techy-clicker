@@ -15,12 +15,25 @@ test('medal mistake counting safely handles missing and malformed counters', () 
 });
 
 
-test('all ten minigames have a dedicated Three.js visual theme', async () => {
-  const fs = await import('node:fs/promises');
-  const source = await fs.readFile(new URL('../src/javascripts/minigames/scene.js', import.meta.url), 'utf8');
-  for (const id of ['gem-rush','number-sprint','reaction-strike','memory-grid','crystal-breaker','circuit-connect','factory-flow','signal-sequence','data-sort','core-keeper']) {
-    assert.match(source, new RegExp("'" + id + "'\\s*:"));
+test('each minigame owns a Three.js scene module that reuses the shared renderer', async () => {
+  const games = ['gem-rush','number-sprint','reaction-strike','memory-grid','crystal-breaker','circuit-connect','factory-flow','signal-sequence','data-sort','core-keeper'];
+  for (const id of games) {
+    const module = await import('../src/minigames/' + id + '.js');
+    const scene = module.createScene();
+    assert.equal(scene.isGroup, true, id + ' exports a scene group');
+    assert.equal(scene.userData.gameId, id);
+    assert.ok(scene.children.length > 0, id + ' has visible scene objects');
+    assert.ok(Array.isArray(scene.userData.animated));
+    scene.traverse(node => {
+      if (!node.isMesh) return;
+      node.geometry?.dispose();
+      const materials = Array.isArray(node.material) ? node.material : [node.material];
+      materials.forEach(material => material?.dispose());
+    });
   }
-  assert.match(source, /WebGLRenderer/);
-  assert.match(source, /forceContextLoss/);
+  const fs = await import('node:fs/promises');
+  const ambient = await fs.readFile(new URL('../src/ui/ambient-world.js', import.meta.url), 'utf8');
+  assert.match(ambient, /new THREE\.WebGLRenderer/);
+  assert.match(ambient, /setMinigameScene/);
+  assert.match(ambient, /activeMinigameScene/);
 });

@@ -910,5 +910,13 @@
   "Team presets": "พรีเซ็ตทีม",
   "UP TO 12": "สูงสุด 12 ชุด",
   "Generator Encyclopedia": "สารานุกรมเครื่องกำเนิด",
-  "Browse generator tiers, ownership and live production": "ดูระดับเครื่องกำเนิด จำนวนที่เป็นเจ้าของ และการผลิตแบบเรียลไทม์"
+  "Browse generator tiers, ownership and live production": "ดูระดับเครื่องกำเนิด จำนวนที่เป็นเจ้าของ และการผลิตแบบเรียลไทม์",
+  "PRODUCTION DATABASE": "ฐานข้อมูลการผลิต",
+  "Inspect every generator tier, what you own and how much production it contributes right now.": "ตรวจสอบระดับเครื่องกำเนิดทั้งหมด จำนวนที่คุณมี และปริมาณการผลิตที่แต่ละเครื่องสร้างได้ในขณะนี้",
+  "6 TIERS": "6 ระดับ",
+  "All six tiers are currently available in the Shop.": "ขณะนี้เครื่องกำเนิดทั้งหกระดับมีให้ซื้อในร้านค้า",
+  "‹ BACK TO EVENTS": "‹ กลับไปที่อีเวนต์",
+  "PAST CELEBRATIONS": "เทศกาลที่ผ่านมา",
+  "Event Archive": "คลังอีเวนต์",
+  "Revisit seasonal events that have already ended.": "กลับไปชมอีเวนต์ตามฤดูกาลที่สิ้นสุดไปแล้ว"
 }

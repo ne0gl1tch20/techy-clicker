@@ -298,7 +298,7 @@ async function teleportToWorld(worldId) {
   });
 }
 function renderStatsDashboard() { return pageRenderers.renderStatsDashboard(); }
-function renderProductionBreakdown() { return productionBreakdownRenderer.renderProductionBreakdown(); }
+function renderProductionBreakdown() { productionBreakdownRenderer.renderProductionBreakdown(); productionBreakdownRenderer.renderProductionHistory(); }
 const gameRenderer = createGameRenderer({
   $, getState: () => state, format, formatRate, animateTPCount, animateChangedText,
   renderSaveRank, renderGenerators, renderGemShop, renderCoreUpgrades, renderTeam,

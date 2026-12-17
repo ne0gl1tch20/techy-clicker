@@ -37,5 +37,5 @@ test('React migration stays outside gameplay, persistence, rendering and native 
   const changelogRenderer = main.slice(main.indexOf('function renderChangelog()'), main.indexOf('function setPage(', main.indexOf('function renderChangelog()')));
   assert.ok(changelogRenderer.includes("$('#changelog-content')"));
   assert.ok(changelogRenderer.includes("target.dataset.rendered === 'true'"));
-  assert.ok(changelogRenderer.includes('target.dataset.rendered = true'));
+  assert.ok(changelogRenderer.includes("target.dataset.rendered = 'true'"));
 });

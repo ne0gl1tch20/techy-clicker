@@ -4,9 +4,11 @@ import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 
-const [main, view, packageJson, html, bootstrap] = await Promise.all([
+const [main, changelogView, licensesView, controller, packageJson, html, bootstrap] = await Promise.all([
   read('../src/main.js'),
   read('../src/ui/react/changelog-view.js'),
+  read('../src/ui/react/source-licenses-view.js'),
+  read('../src/navigation/controller.js'),
   read('../package.json').then(JSON.parse),
   read('../index.html'),
   read('../bootstrap/index.html')
@@ -18,12 +20,31 @@ test('React is installed for UI islands without replacing the game runtime', () 
   assert.ok(main.includes("import { createElement } from 'react';"));
   assert.ok(main.includes("import { createRoot } from 'react-dom/client';"));
   assert.ok(main.includes("import { ChangelogView } from './ui/react/changelog-view.js';"));
-  assert.ok(main.includes('const root = createRoot(target);'));
-  assert.ok(main.includes('root.render(createElement(ChangelogView, { html: parseMarkdown(CHANGELOG) }));'));
-  assert.ok(view.includes("className: 'changelog-react-view'"));
-  assert.ok(view.includes('dangerouslySetInnerHTML: { __html: html }'));
+  assert.ok(main.includes("import { SourceLicensesView } from './ui/react/source-licenses-view.js';"));
+  assert.ok(main.includes('createRoot(target)'));
+  assert.ok(main.includes('createElement(ChangelogView, { html: parseMarkdown(CHANGELOG) })'));
+  assert.ok(main.includes('createElement(SourceLicensesView)'));
+  assert.ok(changelogView.includes("className: 'changelog-react-view'"));
+  assert.ok(changelogView.includes('dangerouslySetInnerHTML: { __html: html }'));
   assert.ok(html.includes('id="changelog-content" class="changelog-content"'));
+  assert.ok(html.includes('<div id="licenses-content"></div>'));
   assert.doesNotMatch(bootstrap, /react-dom|from ['"]react['"]/);
+});
+
+test('source licenses are React-rendered with the original entries and links', () => {
+  for (const value of [
+    'APP RUNTIME', 'BUILD TOOLS', 'Capacitor', 'PixiJS', 'idb', 'Vite', 'TypeScript',
+    'https://github.com/ionic-team/capacitor/blob/main/LICENSE',
+    'https://github.com/pixijs/pixijs/blob/dev/LICENSE',
+    'https://github.com/jakearchibald/idb/blob/main/LICENSE',
+    'https://github.com/vitejs/vite/blob/main/LICENSE',
+    'https://github.com/microsoft/TypeScript/blob/main/LICENSE.txt',
+    'noopener noreferrer'
+  ]) assert.ok(licensesView.includes(value), 'Missing source license content: ' + value);
+  assert.doesNotMatch(html, /<div class="license-row">/);
+  assert.ok(controller.includes("if (next === 'licenses') renderLicenses();"));
+  assert.ok(main.includes("const target = $('#licenses-content')"));
+  assert.ok(main.includes("target.dataset.rendered === 'true'"));
 });
 
 test('React migration stays outside gameplay, persistence, rendering and native systems', () => {
@@ -34,7 +55,7 @@ test('React migration stays outside gameplay, persistence, rendering and native 
   assert.ok(main.includes("const BundleUpdater = registerPlugin('BundleUpdater')"));
   assert.ok(main.includes('bindGameplayInteractions({'));
   assert.ok(main.includes('startGameLoop({'));
-  const changelogRenderer = main.slice(main.indexOf('function renderChangelog()'), main.indexOf('function setPage(', main.indexOf('function renderChangelog()')));
+  const changelogRenderer = main.slice(main.indexOf('function renderChangelog()'), main.indexOf('function renderLicenses()'));
   assert.ok(changelogRenderer.includes("$('#changelog-content')"));
   assert.ok(changelogRenderer.includes("target.dataset.rendered === 'true'"));
   assert.ok(changelogRenderer.includes("target.dataset.rendered = 'true'"));

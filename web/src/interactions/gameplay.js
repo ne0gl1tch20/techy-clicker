@@ -14,7 +14,7 @@ export function bindGameplayInteractions({
   claimAchievementReward, achievements, claimBetaReward, addNotification, renderEventsPage,
   teamRenderer, renderTeam, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset,
   restEmployee, hireEmployee, upgradeEmployee,
-  animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyCoreUpgrade,
+  animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyGeneratorUpgrade, buyCoreUpgrade,
   buyTapUpgrade, getPrestigeSaveRankExp, prestige, recordObjectiveProgress, claimObjective, claimObjectiveLevel
 }) {
   document.addEventListener('click', event => {
@@ -198,6 +198,13 @@ export function bindGameplayInteractions({
       const gemId = gemBuy.dataset.gemBuy;
       if(buyGemShopItem(getState(),gemId)){render();persist();animatePurchase('[data-gem-buy="'+gemId+'"]');toast('Gem upgrade purchased');}
       else toast('Not enough Gems or upgrade already maxed');
+      return;
+    }
+    const generatorUpgrade = event.target.closest('[data-generator-upgrade]');
+    if (generatorUpgrade) {
+      const index = Number(generatorUpgrade.dataset.generatorUpgrade);
+      if (buyGeneratorUpgrade(getState(), index)) { render(); persist(); animatePurchase('[data-generator-upgrade="'+index+'"]'); toast('Generator production multiplied by ×1.5'); }
+      else toast('Not enough ' + activeCurrency + ' or upgrade limit reached');
       return;
     }
     const buy = event.target.closest('[data-buy]');

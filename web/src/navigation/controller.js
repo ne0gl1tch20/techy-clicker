@@ -90,7 +90,7 @@ export function createNavigationController({
       renderDeveloperLogs();
       renderSaveEditor();
     }
-    document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.achievements-screen,.objectives-screen,.generator-encyclopedia-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.event-archive-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node => node.classList.add('hidden'));
+    document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.achievements-screen,.objectives-screen,.generator-encyclopedia-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.event-archive-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen,.privacy-policy-screen').forEach(node => node.classList.add('hidden'));
     targetScreen.classList.remove('hidden');
     document.querySelector('.event-archive-launcher')?.classList.toggle('hidden', next !== 'events');
     if (next === 'achievements') requestAnimationFrame(() => {
@@ -101,7 +101,7 @@ export function createNavigationController({
       const target = document.querySelector('.beta-task.event-guided-target');
       if (target) target.scrollIntoView({ behavior: getSettings().reducedMotion ? 'instant' : 'smooth', block: 'center' });
     });
-    document.querySelectorAll('.nav-item').forEach(node => node.classList.toggle('active', node.dataset.page === (['settings','about','licenses','stats','achievements','objectives','generator-encyclopedia','save-rank','worlds','wishes','events','profile','slots','music','developer','minigames','changelog','notifications'].includes(next) ? 'more' : next)));
+    document.querySelectorAll('.nav-item').forEach(node => node.classList.toggle('active', node.dataset.page === (['settings','about','licenses','stats','achievements','objectives','generator-encyclopedia','save-rank','worlds','wishes','events','profile','slots','music','developer','minigames','changelog','notifications','privacy-policy'].includes(next) ? 'more' : next)));
     $('#screen').scrollTo({ top: 0, behavior: getSettings().reducedMotion ? 'instant' : 'smooth' });
     if (next === 'home') requestAnimationFrame(() => {
       drawStage();

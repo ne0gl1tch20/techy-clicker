@@ -1,4 +1,4 @@
-import { createElement as h } from 'react';
+import { createElement as h, useEffect, useState } from 'react';
 import { OBJECTIVE_MAX_LEVEL, OBJECTIVE_LEVEL_EXP, OBJECTIVE_TRACK_REWARDS } from '../../core/objectives.js';
 
 const fragment = (...children) => h('div', { style: { display: 'contents' } }, ...children);
@@ -280,5 +280,55 @@ export function NotificationCenterView({ model = {}, t = value => value }) {
     h('div', { className: 'notification-list', id: 'notification-list' },
       ...(cards.length ? cards : [h('p', { className: 'notification-empty', key: 'empty' }, model.emptyText || 'Your mailbox is empty.')])
     )
+  );
+}
+
+export function ProfileEditorView({ model = {}, onSave, onPicture, onCopy }) {
+  const profile = model.profile || {};
+  const [displayName, setDisplayName] = useState(profile.displayName || '');
+  const [bio, setBio] = useState(profile.bio || '');
+  const [avatar, setAvatar] = useState(profile.avatar || '◈');
+  const [banner, setBanner] = useState(profile.banner || 'aurora');
+  const [picture, setPicture] = useState(model.picture || '');
+  useEffect(() => {
+    setDisplayName(profile.displayName || '');
+    setBio(profile.bio || '');
+    setAvatar(profile.avatar || '◈');
+    setBanner(profile.banner || 'aurora');
+    setPicture(model.picture || '');
+  }, [profile.accountId, profile.displayName, profile.bio, profile.avatar, profile.banner, model.picture]);
+  const values = () => ({ displayName, bio, avatar, banner, profilePicture: picture });
+  const avatars = ['◈','✦','⬡','⚡','☄','✿'];
+  const banners = ['aurora','nebula','circuit'];
+  return h('form', { id: 'profile-edit-form', onSubmit: event => { event.preventDefault(); onSave?.(values()); } },
+    h('div', { className: 'profile-preview-card', id: 'profile-preview', 'data-banner': banner },
+      h('div', { className: 'profile-photo-frame' },
+        picture ? h('img', { id: 'profile-photo-preview', src: picture, alt: 'Your profile picture' }) : null,
+        !picture ? h('span', { id: 'profile-preview-avatar' }, avatar) : null
+      ),
+      h('div', null, h('strong', { id: 'profile-preview-name' }, displayName.trim() || 'Player'), h('small', null, 'TECHY CLICKER PLAYER'))
+    ),
+    h('div', { className: 'settings-group' },
+      h('h3', null, 'PROFILE DETAILS'),
+      h('label', { className: 'launcher-field', htmlFor: 'profile-display-name' }, 'DISPLAY NAME', h('input', { id: 'profile-display-name', maxLength: 24, required: true, placeholder: 'Your player name', value: displayName, onChange: event => setDisplayName(event.target.value) })),
+      h('label', { className: 'launcher-field', htmlFor: 'profile-bio' }, 'BIO', h('textarea', { id: 'profile-bio', maxLength: 160, rows: 3, placeholder: 'Write a little about yourself...', value: bio, onChange: event => setBio(event.target.value) })),
+      h('div', { className: 'profile-picture-tools' },
+        h('label', { className: 'text-button profile-upload-label', htmlFor: 'profile-picture-input' }, 'CHANGE PROFILE PICTURE'),
+        h('input', { id: 'profile-picture-input', type: 'file', accept: 'image/*', hidden: true, onChange: event => { const file = event.target.files?.[0]; if (file) onPicture?.(file, values()); event.target.value = ''; } }),
+        h('button', { className: 'text-button', id: 'profile-picture-remove', type: 'button', onClick: () => setPicture('') }, 'REMOVE PICTURE')
+      ),
+      h('p', { className: 'about-description' }, 'Choose an image up to 10 MB. Your picture is stored on this device.')
+    ),
+    h('div', { className: 'settings-group' }, h('h3', null, 'AVATAR'),
+      h('div', { className: 'launcher-choices', id: 'profile-avatar-choices' }, ...avatars.map(value => h('button', { type: 'button', 'data-profile-avatar': value, className: avatar === value ? 'selected' : '', 'aria-pressed': String(avatar === value), onClick: () => setAvatar(value), key: value }, value)))
+    ),
+    h('div', { className: 'settings-group' }, h('h3', null, 'PROFILE BANNER'),
+      h('div', { className: 'launcher-choices launcher-banners' }, ...banners.map(value => h('button', { type: 'button', 'data-profile-banner': value, className: banner === value ? 'selected' : '', 'aria-pressed': String(banner === value), onClick: () => setBanner(value), key: value }, value.toUpperCase())))
+    ),
+    h('div', { className: 'settings-group' }, h('h3', null, 'ACCOUNT ID'),
+      h('div', { className: 'account-id-inline' }, h('button', { type: 'button', className: 'account-id-copy', id: 'profile-account-id-copy', 'aria-label': 'Copy account ID', title: 'Copy account ID', onClick: onCopy }, '⧉'), h('p', { id: 'profile-account-id', className: 'about-description' }, profile.accountId || '')),
+      h('p', { className: 'about-description' }, 'Your account ID is generated locally and stays on this device.')
+    ),
+    h('button', { className: 'buy-button launcher-start', type: 'submit' }, 'SAVE PROFILE CHANGES')
   );
 }

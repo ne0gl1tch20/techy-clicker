@@ -903,5 +903,10 @@
   "Require Wi-Fi before downloading app updates.": "Yêu cầu Wi-Fi trước khi tải xuống bản cập nhật ứng dụng.",
   "Check for Debug app updates automatically when the bootstrap starts.": "Tự động kiểm tra bản cập nhật ứng dụng Debug khi bootstrap khởi động.",
   "BUY": "MUA",
-  "MAX": "TỐI ĐA"
+  "MAX": "TỐI ĐA",
+  "CURRENT ROSTER": "ĐỘI HÌNH HIỆN TẠI",
+  "SAVE SETUP": "LƯU ĐỘI HÌNH",
+  "SAVED SETUPS": "ĐỘI HÌNH ĐÃ LƯU",
+  "Team presets": "Thiết lập đội hình",
+  "UP TO 12": "TỐI ĐA 12"
 }

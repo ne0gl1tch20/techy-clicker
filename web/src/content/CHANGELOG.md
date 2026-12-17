@@ -1,3 +1,9 @@
+## Debug build and About screen reliability
+- Resolve the installed Android APK channel through the native BundleUpdater before game-session diagnostics initialize. Debug APKs now keep the developer menu and updater diagnostics available even when the shared OTA game resources are stamped as Web.
+- Reuse the resolved native build identity during Web Play sync so a second, delayed native bridge lookup cannot hide the developer entry again.
+- Bound About version metadata lookups and fetch native app/resource status concurrently, so a stalled WebView bridge cannot leave the version panel waiting indefinitely.
+- Ignore stale About refresh responses and avoid remounting static About React groups every time the screen is opened.
+
 ## About app updater React migration
 - Migrated Debug APK update status, download progress, download and install actions into a React-owned About panel.
 - The resource manager publishes app-update view models; APK checking, download progress events and Android package installation remain in the updater controller.

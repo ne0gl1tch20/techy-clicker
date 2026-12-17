@@ -73,43 +73,38 @@ export function createSaveRankController({
     const state = getState();
     const rankState = state?.saveRank || { rank: 1, exp: 0 };
     const currentRank = Math.max(1, Number(rankState.rank) || 1);
-    const detail = $('#save-rank-detail');
-    const title = $('#save-rank-detail-title');
-    const content = $('#save-rank-detail-content');
-    if (!detail || !title || !content) return;
     const perks = SAVE_RANK_PERKS.filter(perk => perk.rank === rank);
     const worldId = ROADMAP_WORLD_MILESTONES[rank] || null;
     const world = worldId ? WORLDS.find(item => item.id === worldId) : null;
     const normalizedWorldState = normalizeWorldState(state?.worldState, state?.prestige);
     const worldProgress = world ? getWorldUnlockProgress(normalizedWorldState, world) : null;
     const worldUnlocked = Boolean(world && normalizedWorldState.unlocked.includes(world.id));
-    const earned = rank <= currentRank;
-    const current = rank === currentRank;
+    const earned = rank <= currentRank, current = rank === currentRank;
     const threshold = rank >= MAX_SAVE_RANK ? SAVE_RANK_GEM_CONVERSION_RATE : saveRankThreshold(rank);
-    const rewardCards = [
-      ...perks.map(perk => '<article class="save-rank-detail-reward"><span class="save-rank-detail-icon" aria-hidden="true">✦</span><div><strong>' + translate(perk.name) + '</strong><small>' + translate(perk.description) + '</small><span class="save-rank-reward-state">' + (earned ? translate('PERMANENT · UNLOCKED') : translate('LOCKED PREVIEW')) + '</span></div></article>'),
-      ...(world ? ['<article class="save-rank-detail-reward is-world"><span class="save-rank-detail-icon" aria-hidden="true">◉</span><div><strong>' + translate(world.name) + '</strong><small>' + translate(world.description) + '</small><span class="save-rank-reward-state">' + (worldUnlocked ? translate('WORLD UNLOCKED') : translate('WORLD ACCESS LOCKED')) + '</span>' + (!worldUnlocked && worldProgress ? '<small>' + translate('Requires {count} Prestige in {world}.', { count: worldProgress.required, world: translate(WORLDS.find(item => item.id === worldProgress.sourceWorld)?.name || worldProgress.sourceWorld) }) + '</small>' : '') + '</div></article>'] : [])
+    const rewards = [
+      ...perks.map(perk => ({ name:translate(perk.name), description:translate(perk.description), status:earned?translate('PERMANENT · UNLOCKED'):translate('LOCKED PREVIEW'), world:false })),
+      ...(world ? [{ name:translate(world.name), description:translate(world.description), status:worldUnlocked?translate('WORLD UNLOCKED'):translate('WORLD ACCESS LOCKED'), world:true,
+        requirement:!worldUnlocked&&worldProgress?translate('Requires {count} Prestige in {world}.',{count:worldProgress.required,world:translate(WORLDS.find(item=>item.id===worldProgress.sourceWorld)?.name||worldProgress.sourceWorld)}):'' }] : [])
     ];
-    title.textContent = translate('Save Rank {rank}', { rank });
-    const status = earned ? translate('UNLOCKED') : translate('Reach Save Rank {rank} to unlock', { rank });
-    const progress = current
-      ? '<div class="save-rank-detail-progress"><div><span>' + translate('CURRENT EXP') + '</span><strong>' + format(rankState.exp || 0) + ' / ' + format(threshold) + '</strong></div><div class="save-rank-track"><span style="width:' + Math.min(100, Math.max(0, Number(rankState.exp) || 0) / threshold * 100).toFixed(2) + '%"></span></div><small>' + format(Math.max(0, threshold - (Number(rankState.exp) || 0))) + ' ' + translate(rank >= MAX_SAVE_RANK ? 'EXP to +1 Gem' : 'EXP to SR {rank}', { rank: rank + 1 }) + '</small></div>'
-      : '';
-    content.innerHTML = '<p class="save-rank-detail-status">' + status + (current ? ' · ' + translate('CURRENT RANK') : '') + '</p>' +
-      (rewardCards.length ? '<div class="save-rank-detail-rewards">' + rewardCards.join('') + '</div>' : '<p class="save-rank-detail-empty">' + (earned ? translate('No additional reward is assigned to this rank.') : translate('No additional reward has been announced for this rank yet.')) + '</p>') + progress;
-    detail.hidden = false;
-    detail.classList.toggle('is-reduced-motion', reducedMotion());
+    onDetail?.({
+      title:translate('Save Rank {rank}',{rank}),
+      status:earned?translate('UNLOCKED'):translate('Reach Save Rank {rank} to unlock',{rank}),
+      current,
+      rewards,
+      emptyText:earned?translate('No additional reward is assigned to this rank.'):translate('No additional reward has been announced for this rank yet.'),
+      progress:current?{
+        current:format(rankState.exp||0),target:format(threshold),
+        percent:Math.min(100,Math.max(0,Number(rankState.exp)||0)/threshold*100),
+        next:format(Math.max(0,threshold-(Number(rankState.exp)||0)))+' '+translate(rank>=MAX_SAVE_RANK?'EXP to +1 Gem':'EXP to SR {rank}',{rank:rank+1})
+      }:null
+    });
+    const detail=$('#save-rank-detail');
+    if(detail){detail.hidden=false;detail.classList.toggle('is-reduced-motion',reducedMotion());}
   }
 
   function bindRoadmap() {
     const roadmap = $('#save-rank-unlocks');
-    const close = $('#save-rank-detail-close');
-    if (roadmap && roadmap.dataset.roadmapBound !== 'true') {
-      roadmap.dataset.roadmapBound = 'true';
-      roadmap.addEventListener('click', event => {
-        const node = event.target?.closest?.('[data-save-rank-node]');
-        if (node && roadmap.contains(node)) showRankDetails(node.dataset.saveRankNode);
-      });
+  });
     }
     if (close && close.dataset.bound !== 'true') {
       close.dataset.bound = 'true';

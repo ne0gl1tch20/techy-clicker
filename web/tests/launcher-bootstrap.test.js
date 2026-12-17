@@ -703,7 +703,7 @@ test('developer menu is grouped under Settings and remains debug-build-only', as
 });test('Settings keeps General visible and opens Notifications and Data & System as More-style pages', () => {
   assert.match(settingsInteractions, /setupSettingsCategories\(document, t, setupResourceStorage\)/);
   assert.match(settingsInteractions, /settings-category-menu/);
-  assert.match(settingsInteractions, /settings-category-action/);
+  assert.match(settingsInteractions, /renderCategoryMenu/);
   assert.match(settingsInteractions, /import \{ mountIcons \} from '..\/ui\/icons\.js'/);
   assert.match(settingsInteractions, /mountIcons\(button\)/);
   assert.match(settingsInteractions, /BACK TO SETTINGS/);

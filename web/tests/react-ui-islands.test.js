@@ -38,6 +38,7 @@ test('Settings category menu is React-owned while category selection and panel s
   assert.ok(settingsInteractions.includes('renderCategoryMenu({ definitions:'));
   assert.ok(settingsInteractions.includes('onSelect: id => categoryButtons.get(id)?.()'));
   assert.ok(main.includes('createElement(SettingsCategoryMenuView, model)'));
+  assert.ok(main.includes('renderCategoryMenu: model =>'));
   assert.ok(screenViews.includes('export function SettingsCategoryMenuView'));
 });
 

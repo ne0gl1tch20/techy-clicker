@@ -455,7 +455,9 @@ const setupResourceStorage = () => resourceCleanup.setupResourceStorage();
 function setupSettings() {
   setupSettingsInteractions({
     $, document, settings, getLanguages, t, setLanguage, saveSettings,
-    setupProfileEditor, setupResourceStorage, refreshResourceStorage: resourceCleanup.refreshResourceStorage, ambientWorld,
+    setupProfileEditor, setupResourceStorage, refreshResourceStorage: resourceCleanup.refreshResourceStorage,
+    renderCategoryMenu: model => { const target = $('.settings-category-menu'); if (!target) return; settingsCategoryRoot ||= createRoot(target); settingsCategoryRoot.render(createElement(SettingsCategoryMenuView, model)); },
+    ambientWorld,
     setTapPulse: value => { tapPulse = value; },
     getCoreVisual: () => coreVisual, getPixi: () => pixi,
     renderLive, drawStage, playSoundTest,

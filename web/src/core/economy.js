@@ -6,6 +6,19 @@ import { getWorldProductionMultiplier, normalizeWorldState, WORLDS } from './wor
 import { grantGems } from './currency.js';
 
 export const cloneState = state => structuredClone(state);
+export const GENERATOR_UPGRADE_MULTIPLIER = 1.5;
+export function generatorUpgradeCost(index, level, state = null) {
+  const item = GENERATORS[index];
+  const safeLevel = Math.max(0, Math.floor(Number(level) || 0));
+  if (!item || safeLevel >= 100) return Infinity;
+  const coreDiscount = state ? Math.max(0.7, 1 - (state.permanentDiscountLevel || 0) * 0.03) : 1;
+  const gemDiscount = state ? Math.max(0.75, 1 - (state.gemUpgrades?.discount || 0) * 0.05) : 1;
+  const teamDiscount = state ? getTeamBonuses(state).discountMultiplier : 1;
+  const rankDiscount = state ? getSaveRankBonuses(state).generatorCostMultiplier : 1;
+  const discount = Math.max(0.5, coreDiscount * gemDiscount * teamDiscount * rankDiscount);
+  const raw = item.baseCost * 12 * Math.pow(2, safeLevel) * discount;
+  return Number.isSafeInteger(Math.floor(raw)) && raw >= 1 ? Math.floor(raw) : Infinity;
+}
 export const generatorCost = (index, owned, state = null) => {
   const item = GENERATORS[index];
   if (!item) return Infinity;
@@ -32,7 +45,7 @@ export const recalculateRate = state => {
   const gems = 1 + (state.gemUpgrades?.income || 0) * 0.08;
   const rankPerks = getSaveRankBonuses(state);
   let generatorRate = GENERATORS.reduce((sum, item, index) =>
-    sum + BigInt(Math.max(0, Math.floor(Number(state.generatorCounts[index]) || 0))) * toScaledBigInt(item.baseRate), 0n);
+    sum + BigInt(Math.max(0, Math.floor(Number(state.generatorCounts[index]) || 0))) * multiplyScaled(toScaledBigInt(item.baseRate), toScaledBigInt(Math.pow(GENERATOR_UPGRADE_MULTIPLIER, Math.min(100, Math.max(0, Number(state.generatorUpgradeLevels?.[index]) || 0))))), 0n);
   for (const factor of [state.prestigeMultiplier, core, gems, team.incomeMultiplier, rankPerks.incomeMultiplier]) {
     generatorRate = multiplyScaled(generatorRate, toScaledBigInt(factor));
   }
@@ -57,7 +70,7 @@ export function getProductionBreakdown(state) {
   const rankPerks = getSaveRankBonuses(state);
   const generatorFactors = [state.prestigeMultiplier, core, gems, team.incomeMultiplier, rankPerks.incomeMultiplier].map(value => toScaledBigInt(value));
   const rows = GENERATORS.map((item, index) => {
-    let rateScaled = BigInt(Math.max(0, Math.floor(Number(state.generatorCounts[index]) || 0))) * toScaledBigInt(item.baseRate);
+    let rateScaled = BigInt(Math.max(0, Math.floor(Number(state.generatorCounts[index]) || 0))) * multiplyScaled(toScaledBigInt(item.baseRate), toScaledBigInt(Math.pow(GENERATOR_UPGRADE_MULTIPLIER, Math.min(100, Math.max(0, Number(state.generatorUpgradeLevels?.[index]) || 0)))));
     for (const factor of generatorFactors) rateScaled = multiplyScaled(rateScaled, factor);
     return { id: item.id, name: item.name, rate: scaledRateToNumber(rateScaled), rateScaled: rateScaled.toString(), owned: state.generatorCounts[index] || 0 };
   }).filter(item => item.owned > 0);
@@ -216,6 +229,19 @@ export function buyGenerator(state, index, requestedQuantity = 1) {
   evaluateAchievements(state);
   return true;
 }
+export function buyGeneratorUpgrade(state, index) {
+  if (!GENERATORS[index]) return false;
+  state.generatorUpgradeLevels ||= Array(GENERATORS.length).fill(0);
+  const level = Math.max(0, Math.floor(Number(state.generatorUpgradeLevels[index]) || 0));
+  const cost = generatorUpgradeCost(index, level, state);
+  if (!Number.isSafeInteger(cost) || compareCurrency(state.points, cost) < 0) return false;
+  state.points = subtractCurrencyValue(state.points, cost);
+  state.generatorUpgradeLevels[index] = level + 1;
+  recalculateRate(state);
+  awardSaveRankExp(state, 'generatorUpgrade', { amount: 4 });
+  evaluateAchievements(state);
+  return true;
+}
 export function buyTapUpgrade(state) {
   if (compareCurrency(state.points, state.upgradeCost) < 0) return false;
   state.points = subtractCurrencyValue(state.points, state.upgradeCost); state.upgradeLevel += 1; state.perClick *= 2;
@@ -261,7 +287,7 @@ export function prestige(state, now = Date.now()) {
   awardSaveRankExp(state, 'prestige', { amount: getPrestigeSaveRankExp(state), uniqueKey: 'prestige:' + nextPrestige, bypassDailyCap: true, now });
   state.prestige = nextPrestige; state.cores += 1; state.prestigeMultiplier = getWorldProductionMultiplier(state);
   state.points = 0; state.perClick = 1; state.upgradeCost = 10; state.upgradeLevel = 0;
-  state.generatorCounts = [0, 0, 0, 0, 0, 0]; state.passiveProgress = 0; state.productionRemainder = '0';
+  state.generatorCounts = [0, 0, 0, 0, 0, 0]; state.generatorUpgradeLevels = [0, 0, 0, 0, 0, 0]; state.passiveProgress = 0; state.productionRemainder = '0';
   // Team roster, hiring slots, employee levels and permanent perks deliberately survive prestige.
   normalizeTeamState(state);
   recalculateRate(state); evaluateAchievements(state); return true;

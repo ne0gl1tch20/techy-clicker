@@ -205,7 +205,8 @@ Section 4 is **complete**. Resource cleanup cannot race an active update, reclai
 - [x] Keep the existing Markdown parser and its HTML escaping behavior. React receives only the parser output; no gameplay data or save state is moved into React.
 - [x] Mount React only inside the existing `#changelog-content` element. The surrounding navigation shell and page visibility remain unchanged.
 - [x] Add regression tests that enforce the React boundary and protect the existing game runtime imports and startup hooks.
-- [ ] Run the complete Node test suite, production build, bootstrap build and browser integration suite on the updated commit.
+- [x] Run the complete Node test suite (919 passed), production build and bootstrap build. Web engine validation run `50012524529` passed.
+- [ ] Run the Playwright browser integration suite and verify the Web Play deployment. Web Play workflow run `50012524659` is queued; no browser-test result is claimed yet.
 
 ## 5.2 Migration rules
 

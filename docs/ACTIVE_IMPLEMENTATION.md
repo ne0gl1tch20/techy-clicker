@@ -1,0 +1,86 @@
+# Active Implementation Plan
+
+**Repository:** ne0gl1tch20/techy-clicker  
+**Working branch:** main  
+**Status:** Section 1 in progress  
+**Purpose:** Track the agreed architecture and resource-system improvements. This is the active checklist; it does not authorize unrelated feature work.
+
+## Agreed implementation order
+
+1. **Audit and clean up the existing architecture.** Establish accurate module boundaries, remove stale documentation and make the current codebase easier to change without rewriting working systems.
+2. **Improve the existing resource updater.** Build on the current manifest, SHA-256, staging, activation and rollback flow.
+3. **Add file-level resource updates.** Replace only changed assets where safe, reducing duplicate storage during updates.
+4. **Improve download efficiency and cleanup.** Add manifest comparison, optional compression improvements and safe removal of obsolete resources.
+5. **Introduce React UI incrementally.** Keep PixiJS, Three.js, Capacitor, game logic and saves independent from React.
+6. **Improve update experience and live UI behavior.** Add background download/apply handling and focused UI refreshes where they provide a real benefit.
+
+Do not start a later section until its prerequisites and exit gate are satisfied.
+
+---
+
+# Section 1. Audit and clean up the existing architecture
+
+**Status:** In progress  
+**Scope:** Inspection, accurate documentation and low-risk structural cleanup. No broad rewrite.
+
+## 1.1 Verified repository baseline
+
+- The active Android/Web client is under web/ and uses Capacitor 7, Vite 6, JavaScript ES modules and PixiJS 8.
+- Three.js is also installed for 3D scenes.
+- The interface is currently HTML/CSS with JavaScript DOM rendering and event handling. React and React DOM are not dependencies.
+- src/main.js is the application composition root. It imports and connects many existing modules.
+- Existing code is already separated into areas including core/, data/, ui/, navigation/, interactions/ and database/.
+- Save persistence uses IndexedDB through the database modules. Save schema metadata currently reports version 6.
+- The Android resource updater already supports a manifest, ZIP download, SHA-256 verification, staging, activation and startup rollback.
+- Resource bundles are currently stored in versioned directories. The updater does not yet perform changed-file-only replacement.
+- Automated tests use Node's built-in test runner. Browser tests use Playwright.
+
+## 1.2 Findings to address
+
+- [x] Confirm the actual runtime stack and current module layout.
+- [x] Confirm React is not currently installed or bootstrapped.
+- [x] Confirm the existing updater's install and rollback model before proposing a replacement.
+- [x] Identify stale documentation that describes an older implementation.
+- [ ] Review the application composition root and identify responsibilities that can be moved without changing behavior.
+- [ ] Check for duplicate, unused or obsolete modules before deleting anything.
+- [ ] Record the boundaries between UI, game logic, persistence, native services and resource management.
+- [ ] Add or adjust focused tests for any structural changes.
+
+## 1.3 Documentation cleanup
+
+The existing web/README.md contains outdated descriptions of the runtime, save schema, resource delivery and game structure. Replace those descriptions with the verified current architecture and keep the setup instructions aligned with the actual package scripts.
+
+## 1.4 Architecture cleanup rules
+
+- Keep the current game playable throughout this section.
+- Do not change save formats or migrate save data as part of a cosmetic refactor.
+- Do not replace the updater while auditing it.
+- Do not move PixiJS or Three.js rendering into React.
+- Do not introduce React dependencies in this section.
+- Do not delete a module until references and tests have been checked.
+- Prefer small, independently testable changes.
+- Run the relevant tests and production build after code changes. Report only checks that actually ran and passed.
+
+## 1.5 Section 1 exit gate
+
+Section 1 is complete only when:
+
+1. The repository documentation describes the current implementation accurately.
+2. The main application composition root and module responsibilities have been reviewed.
+3. Any agreed low-risk cleanup is complete, with no known behavior regression.
+4. Relevant automated tests and the production build pass.
+5. Remaining architectural debt is written down as explicit follow-up work rather than silently folded into later sections.
+
+**Section 1 is not permission to rewrite the application.** If a proposed cleanup risks gameplay, saves, startup or updates, stop and document the issue before changing it.
+
+### End of Section 1
+
+No work in Section 2 or later begins until the Section 1 exit gate above is met.
+
+---
+
+## Work log
+
+- Initial repository inspection completed against main at commit 4b360390fad8c604bb6b6e642f7a7028073ac883.
+- Confirmed existing modular structure and updater behavior.
+- Identified web/README.md as stale and scheduled it for correction.

@@ -166,3 +166,18 @@ export function SaveRankRoadmapView({ nodes = [] }) {
     )
   )));
 }
+
+export function WorldMapNodesView({ nodes = [] }) {
+  return fragment(...nodes.map(node => h('button', {
+    type: 'button',
+    className: 'world-map-node world-node-' + node.id + (node.unlocked ? ' is-unlocked' : ' is-locked') + (node.active ? ' is-current' : '') + (node.selected ? ' is-selected' : ''),
+    'data-world-node': node.id,
+    'aria-pressed': String(node.selected),
+    style: { '--node-x': node.x + 'px', '--node-y': node.y + 'px' },
+    key: node.id
+  },
+    h('span', { className: 'world-map-planet-art', 'aria-hidden': 'true' }, h('i'), h('b')),
+    h('strong', null, node.name),
+    h('small', null, node.status)
+  )));
+}

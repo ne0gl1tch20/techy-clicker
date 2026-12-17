@@ -21,7 +21,7 @@ const DAY = 86400000;
 const whole = value => Number.isFinite(Number(value)) ? Math.max(0, Math.floor(Number(value))) : 0;
 const dayKey = value => { const d=new Date(value); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'); };
 const weekKey = value => { const d=new Date(value); d.setDate(d.getDate()-((d.getDay()+6)%7)); return dayKey(d.getTime()); };
-const keys = value => Array.isArray(value) ? [...new Set(value.filter(item=>typeof item==='string'&&/^\\d{1,3}$/.test(item)&&Number(item)>=1&&Number(item)<=MAX_SAVE_RANK))].slice(-MAX_SAVE_RANK) : [];
+const keys = value => Array.isArray(value) ? [...new Set(value.filter(item=>typeof item==='string'&&/^\d{1,3}$/.test(item)&&Number(item)>=1&&Number(item)<=MAX_SAVE_RANK))].slice(-MAX_SAVE_RANK) : [];
 const progress = value => ({taps:Math.min(1e9,whole(value?.taps)),generators:Math.min(1e9,whole(value?.generators))});
 
 export function getObjectiveLevelRewards(level) {

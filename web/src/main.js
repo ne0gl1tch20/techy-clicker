@@ -99,7 +99,9 @@ function mountStaticReactGroups(selector, skipSelector = '') {
     if (staticReactRoots.has(target)) return;
     const root = createRoot(target);
     staticReactRoots.set(target, root);
-    root.render(createElement(ReactMarkupFragment, { html: target.innerHTML }));
+    // Commit the replacement DOM before legacy controllers attach native listeners.
+    // A deferred createRoot().render() would replace those nodes after listeners bind.
+    flushSync(() => root.render(createElement(ReactMarkupFragment, { html: target.innerHTML })));
   });
 }
 const cinematicAudio = createCinematicAudio({
@@ -575,6 +577,10 @@ async function boot() {
     generators: GENERATORS, normalizeTeamState, recalculateRate, persist,
     applyOfflineProgress, translate: t, format
   });
+
+  // Retry after profile/session initialization in case the native plugin bridge
+  // was not ready during the first, non-blocking debug-channel probe.
+  void resolveLauncherDebugMode();
 
   const objectiveInit = ensureObjectives(state);
   if (objectiveInit.changed) await persist();

@@ -390,6 +390,21 @@ async function setupNativeUpdates(initialDownloadConfirmed = false) {
   try { await withStartupTimeout(BundleUpdater.markReady(), 5000, 'Native updater readiness check timed out.'); }
   catch (error) { console.warn('Could not confirm the active web bundle; continuing startup.', error); }
 
+  // Keep the active bundle and one rollback copy, but reclaim obsolete versions
+  // automatically after this game has booted successfully. Unchanged files are
+  // hard-linked between versions, so cleanup only frees bytes no longer shared.
+  if (typeof BundleUpdater.deletePastResources === 'function') {
+    try {
+      const cleanup = await withStartupTimeout(BundleUpdater.deletePastResources(), 12000, 'Old resource cleanup timed out.');
+      if (Number(cleanup?.deletedBytes) > 0) {
+        emitLauncherLog('RESOURCE', 'Removed obsolete resource versions · reclaimed ' + (cleanup.deletedBytes / 1048576).toFixed(2) + ' MB.');
+      }
+    } catch (error) {
+      console.warn('Automatic cleanup of obsolete resource versions failed; the active game remains available.', error);
+      emitLauncherLog('WARN', 'Old resource cleanup was skipped: ' + (error?.message || String(error)));
+    }
+  }
+
   // The bootstrap already downloaded, verified and installed the first bundle.
   // Do not run a second auto-accept update check during profile creation.
   if (initialDownloadConfirmed) {

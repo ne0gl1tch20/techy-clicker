@@ -4,7 +4,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
-import { AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, WorldMapNodesView, EventsView, EventArchiveView } from './ui/react/screen-views.js';
+import { AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -171,7 +171,7 @@ function claimObjectiveLevel(level) {
   toast('Level ' + result.level + ' reward · +' + format(result.gems) + ' Gems');
   return result;
 }
-const notificationRenderer = createNotificationRenderer({ $, getState: () => state, format, t, getNotifications, getFilter: () => activeMailFilter, setFilter: value => { activeMailFilter = value; } });
+let mailboxRoot = null;\nconst notificationRenderer = createNotificationRenderer({ getState: () => state, format, t, getNotifications, getFilter: () => activeMailFilter, onModel: model => { const target = $('.notifications-screen'); if (!target) return; mailboxRoot ||= createRoot(target); mailboxRoot.render(createElement(NotificationCenterView, { model, t })); } });
 const saveRankController = createSaveRankController({
   $, document, getState: () => state, getSettings: () => settings, format, translate: t, persist
 });

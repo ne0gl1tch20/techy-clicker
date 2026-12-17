@@ -22,7 +22,12 @@ const formatBytes = bytes => {
   if (value < 1048576) return Math.round(value / 1024) + ' KB';
   return (value / 1048576).toFixed(2) + ' MB';
 };
-const formatRate = bytes => formatBytes(bytes) + '/s';
+const formatRate = bytes => {
+  const value = Math.max(0, Number(bytes) || 0);
+  if (value >= 1048576) return (value / 1048576).toFixed(2) + ' MB/s';
+  if (value >= 1024) return (value / 1024).toFixed(1) + ' KB/s';
+  return Math.round(value) + ' B/s';
+};
 const log = (level, message) => {
   const row = { time: new Date().toLocaleTimeString(), level, message: String(message) };
   logs.push(row);

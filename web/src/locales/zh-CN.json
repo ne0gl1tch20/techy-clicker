@@ -903,5 +903,10 @@
   "Require Wi-Fi before downloading app updates.": "下载应用更新前必须连接 Wi-Fi。",
   "Check for Debug app updates automatically when the bootstrap starts.": "在 bootstrap 启动时自动检查 Debug 应用更新。",
   "BUY": "购买",
-  "MAX": "最大"
+  "MAX": "最大",
+  "CURRENT ROSTER": "当前团队",
+  "SAVE SETUP": "保存阵容",
+  "SAVED SETUPS": "已保存阵容",
+  "Team presets": "团队预设",
+  "UP TO 12": "最多 12 组"
 }

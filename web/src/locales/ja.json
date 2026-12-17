@@ -910,5 +910,13 @@
   "Team presets": "チームプリセット",
   "UP TO 12": "最大12件",
   "Generator Encyclopedia": "ジェネレーター図鑑",
-  "Browse generator tiers, ownership and live production": "ジェネレーターのティア、所有数、リアルタイム生産を確認"
+  "Browse generator tiers, ownership and live production": "ジェネレーターのティア、所有数、リアルタイム生産を確認",
+  "PRODUCTION DATABASE": "生産データベース",
+  "Inspect every generator tier, what you own and how much production it contributes right now.": "すべてのジェネレーターのティア、所持数、現在の生産への貢献度を確認できます。",
+  "6 TIERS": "全6ティア",
+  "All six tiers are currently available in the Shop.": "現在、6つすべてのティアがショップで利用できます。",
+  "‹ BACK TO EVENTS": "‹ イベントに戻る",
+  "PAST CELEBRATIONS": "過去のイベント",
+  "Event Archive": "イベントアーカイブ",
+  "Revisit seasonal events that have already ended.": "終了した季節イベントをもう一度確認できます。"
 }

@@ -64,6 +64,19 @@ test('generator purchase preview matches the authoritative purchase result witho
   assert.equal(preview.cost, String(Number(state.points) - Number(purchased.points)));
 });
 
+test('generator price overflow is treated as unavailable without crashing preview or purchase', () => {
+  const state = fresh();
+  state.points = 999999;
+  state.generatorCounts[0] = 100000;
+  assert.equal(generatorCost(0, 100000, state), Infinity);
+  const before = structuredClone(state);
+  const preview = getGeneratorPurchasePreview(state, 0, 1);
+  assert.equal(preview.affordable, false);
+  assert.equal(preview.count, 0);
+  assert.equal(buyGenerator(state, 0), false);
+  assert.deepEqual(state, before, 'an unavailable price must not mutate the save');
+});
+
 test('generator purchase preview handles MAX, unaffordable quantities and zero baseline safely', () => {
   const state = fresh(); state.points = 100;
   const maxPreview = getGeneratorPurchasePreview(state, 0, 'MAX');

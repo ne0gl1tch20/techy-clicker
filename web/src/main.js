@@ -594,6 +594,11 @@ async function boot() {
   setStartupStatus('Preparing your game screen…');
   startupDiagnostics.mark('first game render');
   render();
+  // The local game engine and first UI render succeeded. Only now may a
+  // previously calculated offline-earnings summary be shown.
+  const showPendingOfflineSummary = window.__TC_PENDING_OFFLINE_SUMMARY__;
+  delete window.__TC_PENDING_OFFLINE_SUMMARY__;
+  if (typeof showPendingOfflineSummary === 'function') showPendingOfflineSummary();
   startupDiagnostics.mark('setupUISoundscape');
   setupUISoundscape();
   bindGameplayInteractions({

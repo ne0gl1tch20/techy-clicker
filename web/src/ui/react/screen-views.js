@@ -441,6 +441,13 @@ export function AboutVersionsView({ appVersion, channel, buildNumber, commitLabe
 
 
 export function SettingsCategoryMenuView({ definitions = [], onSelect }) {
+  const categoryIcon = item => item.icon === 'bell'
+    ? h('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
+        h('path', { d: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9' }),
+        h('path', { d: 'M10 21h4' }))
+    : h('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
+        h('ellipse', { cx: 12, cy: 5, rx: 8, ry: 3 }),
+        h('path', { d: 'M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3' }));
   return h('div', null,
     h('h3', null, 'MORE SETTINGS'),
     ...definitions.map(item => h('button', {
@@ -450,7 +457,7 @@ export function SettingsCategoryMenuView({ definitions = [], onSelect }) {
       onClick: () => onSelect?.(item.id),
       key: item.id
     },
-      h('span', { className: 'more-action-icon', 'data-icon': item.icon }),
+      h('span', { className: 'more-action-icon settings-category-inline-icon' }, categoryIcon(item)),
       h('span', null, h('b', null, item.label), h('small', null, item.description)),
       h('span', { className: 'more-chevron' }, '›')
     ))

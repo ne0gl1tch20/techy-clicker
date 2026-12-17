@@ -134,3 +134,46 @@ test('Generator Encyclopedia React island keeps search and economy calculations 
   assert.ok(screenViews.includes('encyclopedia-generator-card'));
   assert.ok(screenViews.includes('card.iconMarkup'));
 });
+
+test('Save Rank roadmap is a React-owned display-only subtree with controller-driven detail actions', () => {
+  const controller = readFileSync(new URL('../src/ui/save-rank-controller.js', import.meta.url), 'utf8');
+  assert.ok(controller.includes('buildSaveRankRoadmapModel'));
+  assert.ok(controller.includes('onRoadmap?.'));
+  assert.ok(controller.includes('bindRoadmap()'));
+  assert.ok(screenViews.includes('SaveRankRoadmapView'));
+  assert.ok(main.includes('createElement(SaveRankRoadmapView, { nodes })'));
+  assert.ok(main.includes('saveRankRoadmapRoot ||= createRoot(target)'));
+});
+
+test('World map nodes are React-owned while map camera, travel and selection controller remain external', () => {
+  const worldController = await read('../src/ui/world-map-controller.js');
+  assert.ok(worldController.includes('onNodes?.(buildNodeModel())'));
+  assert.ok(worldController.includes('world-map-nodes'));
+  assert.ok(worldController.includes('onTravel?.(world.id)'));
+  assert.ok(screenViews.includes('WorldMapNodesView'));
+  assert.ok(main.includes('createElement(WorldMapNodesView, { nodes })'));
+  assert.ok(main.includes('onTravel: worldId => teleportToWorld(worldId)'));
+});
+
+test('Events and Event Archive are React-owned and keep event acknowledgement and claims in the event controller', () => {
+  const eventRenderer = await read('../src/ui/event-renderer.js');
+  assert.ok(eventRenderer.includes('markEventContentRead'));
+  assert.ok(eventRenderer.includes('onEvents?.'));
+  assert.ok(eventRenderer.includes('onArchive?.'));
+  assert.ok(screenViews.includes('EventsView'));
+  assert.ok(screenViews.includes('EventArchiveView'));
+  assert.ok(screenViews.includes('data-claim-beta'));
+  assert.ok(main.includes('createElement(EventsView, { model, t })'));
+  assert.ok(main.includes('createElement(EventArchiveView, { items, t })'));
+});
+
+test('Mailbox is React-owned while notification rewards and read state remain in gameplay handlers', () => {
+  const notificationRenderer = await read('../src/ui/notification-renderer.js');
+  assert.ok(notificationRenderer.includes('onModel?.'));
+  assert.ok(notificationRenderer.includes('getNotifications(getState())'));
+  assert.ok(screenViews.includes('NotificationCenterView'));
+  assert.ok(screenViews.includes('data-mail-claim'));
+  assert.ok(screenViews.includes('data-notification-read'));
+  assert.ok(main.includes('createElement(NotificationCenterView, { model, t })'));
+  assert.ok(main.includes('claimNotificationRewards(getState(), mailClaim.dataset.mailClaim)'));
+});

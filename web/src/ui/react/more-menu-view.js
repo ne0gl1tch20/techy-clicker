@@ -24,7 +24,7 @@ export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings }) {
       type: 'button', key: page, id: id || undefined,
       className: 'more-action' + (page === 'worlds' ? ' hidden' : ''),
       'data-nav': ['profile','events','settings'].includes(page) ? undefined : page,
-      onClick: page === 'profile' ? onProfile : page === 'events' ? onEvents : page === 'settings' ? onSettings : () => onNavigate(page)
+      onClick: page === 'profile' ? onProfile : page === 'events' ? undefined : page === 'settings' ? onSettings : () => onNavigate(page)
     },
       h('span', { className: 'more-action-icon', dangerouslySetInnerHTML: { __html: icon(iconName, 20) } }),
       h('span', null, h('b', null, title), h('small', null, description)),

@@ -213,7 +213,7 @@
   "CLAIM ALL": "KUNIN LAHAT",
   "CLAIM REWARD": "I-CLAIM ANG REWARD",
   "Claim your reward today and keep your streak alive.": "I-claim ang reward mo ngayon para magpatuloy ang iyong streak.",
-  "CLAIMED": "NA-CLAIM NA",
+  "CLAIMED": "NA-CLAIM",
   "Classify each tile correctly. Accuracy matters more than speed.": "Iuri nang tama ang bawat tile. Mas mahalaga ang katumpakan kaysa bilis.",
   "CLEAR LOGS": "I-clear ang mga Log",
   "Clicking": "Pag-click",
@@ -918,5 +918,15 @@
   "‹ BACK TO EVENTS": "‹ BUMALIK SA EVENTS",
   "PAST CELEBRATIONS": "MGA NAKARAANG PAGDIRIWANG",
   "Event Archive": "Archive ng Events",
-  "Revisit seasonal events that have already ended.": "Balikan ang mga seasonal event na natapos na."
+  "Revisit seasonal events that have already ended.": "Balikan ang mga seasonal event na natapos na.",
+  "COMPLETED EVENT": "TAPOS NA EVENT",
+  "Archived": "Naka-archive",
+  "EVENT BADGE": "EVENT BADGE",
+  "SEASONAL DECORATION SAVED": "NAITABI ANG SEASONAL DECORATION",
+  "REWARD HISTORY": "HISTORY NG REWARD",
+  "EARNED · NOT CLAIMED": "NAKUHA · HINDI NA-CLAIM",
+  "MISSED": "NA-MISS",
+  "No reward records were available for this event.": "Walang reward record para sa event na ito.",
+  "No completed events yet": "Wala pang natatapos na event",
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Kapag natapos o nagbago ang seasonal event, mase-save ito rito para mabalikan mo."
 }

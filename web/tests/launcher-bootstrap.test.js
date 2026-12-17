@@ -747,8 +747,7 @@ test('resource deletion uses the same browser confirmation popup as save resets'
 
 
 test('team preset actions receive their injected services in gameplay interactions', () => {
-  const gameplay = readFileSync(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
-  const signature = gameplay.slice(gameplay.indexOf('export function bindGameplayInteractions({'), gameplay.indexOf('}) {'));
+  const signature = gameplayInteractions.slice(gameplayInteractions.indexOf('export function bindGameplayInteractions({'), gameplayInteractions.indexOf('}) {'));
   for (const dependency of ['getTeamPresets', 'saveTeamPreset', 'applyTeamPreset', 'renameTeamPreset', 'deleteTeamPreset']) {
     assert.match(signature, new RegExp('\\b' + dependency + '\\b'));
   }

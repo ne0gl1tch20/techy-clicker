@@ -437,3 +437,11 @@ The Objectives system and Gem-popup replacement should be designed and tested to
 **Make the game worth returning to, not difficult to leave.**
 
 A player should come back because the game feels satisfying, expressive, generous with information, and full of worthwhile goals. Depth comes from interconnected systems and thoughtful details, not from adding clutter.
+
+
+### QoL completion follow-up: recovery, team presets and archive history
+
+- Save recovery now snapshots the current slot in the same IndexedDB transaction as restore, before the replacement write. A failed restore rolls back both operations.
+- Team preset snapshots include the active character as well as active and resting team members. Older presets without that field retain the current active character; unavailable owned characters are skipped instead of being force-equipped.
+- Completed event archive entries retain their event icon/theme and a reward outcome snapshot. The archive distinguishes claimed, earned-but-unclaimed and missed rewards.
+- All new visible labels and empty-state copy are included in the 23 locale dictionaries and covered by localization regression tests.

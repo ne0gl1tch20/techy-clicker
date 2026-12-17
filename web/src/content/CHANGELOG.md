@@ -1,3 +1,9 @@
+## Objectives vertical Save Rank roadmap
+- Rebuilt the Objectives reward track as a compact vertical three-lane roadmap: free rewards on the left, connected Save Rank nodes in the middle and paid rewards on the right.
+- Roadmap levels now follow the active save's Save Rank progression rather than the old 12-level Objective EXP track.
+- Added a one-time 1,000,000-Gem paid pass per save, with separate paid reward claims for every unlocked and future level.
+- Preserved daily and weekly Objective EXP as a separate task progression system.
+
 - Made resource transfer speed visible in the bootstrap with readable B/s, KB/s and MB/s values instead of rounded zeroes.
 - Automatically remove obsolete resource versions after a successful game startup, retaining the active bundle and one rollback copy. Unchanged files remain shared through hard links.
 

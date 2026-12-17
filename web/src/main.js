@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ChangelogView } from './ui/react/changelog-view.js';
+import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -183,7 +184,7 @@ const navigationController = createNavigationController({
   getMinigameDevLaunch: () => minigameDevLaunch, setMinigameDevLaunch: value => { minigameDevLaunch = value; },
   getSettings: () => settings, getState: () => state, getPixi: () => pixi, getAmbientWorld: () => ambientWorld,
   mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements, renderObjectives, renderGeneratorEncyclopedia, renderEventArchive: (...args) => eventRenderer.renderEventArchive(...args),
-  renderSaveRank, renderWorlds, renderWishes, renderChangelog,
+  renderSaveRank, renderWorlds, renderWishes, renderChangelog, renderLicenses,
   // renderTeam is declared below; defer its lookup until a navigation event invokes it.
   renderTeam: (...args) => renderTeam(...args),
   renderDeveloperLogs, renderSaveEditor, drawStage, persist, awardSaveRankExp,
@@ -317,6 +318,13 @@ function renderChangelog() {
   if (!target || target.dataset.rendered === 'true') return;
   const root = createRoot(target);
   root.render(createElement(ChangelogView, { html: parseMarkdown(CHANGELOG) }));
+  target.dataset.rendered = 'true';
+}
+function renderLicenses() {
+  const target = $('#licenses-content');
+  if (!target || target.dataset.rendered === 'true') return;
+  const root = createRoot(target);
+  root.render(createElement(SourceLicensesView));
   target.dataset.rendered = 'true';
 }
 function setPage(next, options = {}) { const result = navigationController.setPage(next, options); ambientWorld.refresh(); return result; }

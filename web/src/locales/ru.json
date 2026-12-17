@@ -928,5 +928,7 @@
   "MISSED": "ПРОПУЩЕНО",
   "No reward records were available for this event.": "Для этого события нет записей о наградах.",
   "No completed events yet": "Завершённых событий пока нет",
-  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "После завершения или смены сезонное событие будет сохранено здесь, чтобы вы могли вернуться к нему."
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "После завершения или смены сезонное событие будет сохранено здесь, чтобы вы могли вернуться к нему.",
+  "Active character": "Активный персонаж",
+  "No active character": "Нет активного персонажа"
 }

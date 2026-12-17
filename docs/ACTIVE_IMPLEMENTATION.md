@@ -182,7 +182,7 @@ Section 3 is **complete**. The complete file index is published, changed files a
 
 ### End of Section 4
 
-Section 4 is **complete**. Resource cleanup cannot race an active update, reclaimable-byte estimates account for shared hard links, and protected bundles remain untouched. No save data or existing source modules were deleted. Section 5 has not been started.
+Section 4 is **complete**. Resource cleanup cannot race an active update, reclaimable-byte estimates account for shared hard links, and protected bundles remain untouched. No save data or existing source modules were deleted. Section 5 is tracked separately below and is not part of Section 4.
 
 - Section 4 implementation: `726f05b7ca29c05764de8b0139bb928c787bd623`; regression-test correction: `8e4d50ce900d92118eb16589425991ab469a84b2`.
 - Engine validation run `50006288117` passed: 915 tests, production build and bootstrap build.

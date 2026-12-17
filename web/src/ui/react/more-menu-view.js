@@ -1,4 +1,4 @@
-import { createElement as h } from 'react';
+import { createElement as h, Fragment } from 'react';
 
 const entries = [
   ['open-profile', 'user-round', 'My Profile', 'View and edit your player identity, picture and bio', 'profile'],
@@ -17,8 +17,8 @@ const entries = [
 ];
 
 export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings }) {
-  return h('div', { className: 'more-menu-react-view' },
-    h('h3', null, 'GAME & APP'),
+  return h(Fragment, null,
+    h('h3', { key: 'heading' }, 'GAME & APP'),
     ...entries.map(([id, icon, title, description, page]) => h('button', {
       type: 'button', key: page, id: id || undefined,
       className: 'more-action' + (page === 'worlds' ? ' hidden' : ''),

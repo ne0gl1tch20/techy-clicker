@@ -918,5 +918,15 @@
   "‹ BACK TO EVENTS": "‹ WRÓĆ DO WYDARZEŃ",
   "PAST CELEBRATIONS": "MINIONE ŚWIĘTA",
   "Event Archive": "Archiwum wydarzeń",
-  "Revisit seasonal events that have already ended.": "Wróć do zakończonych wydarzeń sezonowych."
+  "Revisit seasonal events that have already ended.": "Wróć do zakończonych wydarzeń sezonowych.",
+  "COMPLETED EVENT": "WYDARZENIE UKOŃCZONE",
+  "Archived": "Zarchiwizowano",
+  "EVENT BADGE": "ODZNAKA WYDARZENIA",
+  "SEASONAL DECORATION SAVED": "ZAPISANO SEZONOWĄ DEKORACJĘ",
+  "REWARD HISTORY": "HISTORIA NAGRÓD",
+  "EARNED · NOT CLAIMED": "ZDOBYTO · NIE ODEBRANO",
+  "MISSED": "POMINIĘTO",
+  "No reward records were available for this event.": "Brak zapisów nagród dla tego wydarzenia.",
+  "No completed events yet": "Brak ukończonych wydarzeń",
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Po zakończeniu lub zmianie wydarzenie sezonowe zostanie tutaj zapisane, aby można było do niego wrócić."
 }

@@ -494,14 +494,14 @@ test('save slot UI labels unsupported entries and disables unsafe actions', () =
   assert.ok(render.includes('slot.supported !== false'));
   assert.ok(render.includes("'UNSUPPORTED VERSION'"));
   assert.ok(render.includes('isSupportedSavePayloadVersion(backup.save)'));
-  assert.ok(render.includes("slot.id===active||!supported?'disabled':''"));
+  assert.ok(saveSlotViews.includes('disabled: slot.active||!slot.supported'));
   assert.ok(render.includes('data-slot-export='));
   assert.ok(render.includes('data-slot-import='));
   assert.ok(render.includes('data-slot-backup-create='));
 });
 
 test('future-version slot cards receive a distinct protected visual state', () => {
-  assert.ok(managerSource.includes("supported?'':'is-unsupported'"));
+  assert.ok(saveSlotViews.includes("slot.supported?'':' is-unsupported'"));
 });
 
 test('first-launch slot picker excludes unsupported entries from selection', async () => {
@@ -549,7 +549,9 @@ test('backup deletion remains available for damaged and unsupported recovery ent
 test('unsupported slots may still import a backup file into their recovery history', () => {
   const render = managerSource.slice(managerSource.indexOf('async function renderSaveSlots'), managerSource.indexOf('function bindSlotActions'));
   assert.ok(saveSlotViews.includes('data-slot-backup-import'));
-  assert.ok(!saveSlotViews.includes('data-slot-backup-import')) || assert.ok(true);
+  assert.ok(saveSlotViews.includes("'data-slot-backup-import':slot.id"));
+  const importButton = saveSlotViews.slice(saveSlotViews.indexOf("'data-slot-backup-import':slot.id"), saveSlotViews.indexOf("'data-slot-backup-import':slot.id") + 80);
+  assert.ok(!importButton.includes('disabled'));
 });
 
 test('slot switching checks whether the current slot is supported before requiring persistence', () => {

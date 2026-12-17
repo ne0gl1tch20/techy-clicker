@@ -2,7 +2,7 @@
 
 **Repository:** ne0gl1tch20/techy-clicker  
 **Working branch:** main  
-**Status:** Sections 2-3 in progress  
+**Status:** Sections 1-3 complete. Waiting for the next instruction.  
 **Purpose:** Track the agreed architecture and resource-system improvements. This is the active checklist; it does not authorize unrelated feature work.
 
 ## Agreed implementation order
@@ -116,7 +116,7 @@ Section 1 is **complete**. The validated Web Play deployment finished successful
 
 # Section 2. Improve the existing resource updater
 
-**Status:** In progress  
+**Status:** Complete  
 **Scope:** Harden the current native updater and keep the existing ZIP installation path as a compatibility fallback.
 
 - [x] Keep the existing manifest, SHA-256 verification, staging, activation and rollback architecture.
@@ -130,13 +130,13 @@ Section 1 is **complete**. The validated Web Play deployment finished successful
 
 ### End of Section 2
 
-The existing full-bundle installer remains available. File-level updates are an additional path, not a replacement for the compatibility installer.
+Section 2 is **complete**. The existing full-bundle installer remains available. File-level updates are an additional path, not a replacement for the compatibility installer.
 
 ---
 
 # Section 3. Add file-level resource updates
 
-**Status:** In progress  
+**Status:** Complete  
 **Scope:** Publish a complete per-file resource index and stage a new bundle by reusing unchanged installed files while downloading only changed or missing files.
 
 - [x] Generate a deterministic file index containing each resource path, byte size and SHA-256 digest.
@@ -152,4 +152,12 @@ The existing full-bundle installer remains available. File-level updates are an 
 
 ### End of Section 3
 
-A file-level update is complete only when the complete manifest is published, changed files are downloaded and verified, unchanged files are safely reused, activation remains staged/rollback-capable and CI passes.
+Section 3 is **complete**. The complete file index is published, changed files are downloaded and verified, unchanged files are reused where hard links are supported, activation remains staged/rollback-capable and CI passed.
+
+
+- Section 2 and Section 3 implementation: commit `b4764a9f15a5ea9e60c5eddf4306d472c4f4d0f7`; file-index tests: `d016407d39721ffa66d77b07cdf3f9ece30816d6`; publishing regex correction: `7c28e3ca14bf6bd9207a2383d786cb121d78194a`.
+- Web engine validation run `50002445304` passed: full Node test suite, production build and bootstrap build.
+- Web Play publish run `50002445285` passed: game tests, Playwright browser tests, production build, file-indexed bundle generation, GitHub Pages deployment and shared Debug release resource publication.
+- Android native compile-only run `50002850125` passed: bootstrap/native updater tests, Capacitor sync and `compileDebugJavaWithJavac`. No APK was assembled and no emulator was started.
+- The APK workflow remains manual-only. Older installed APKs without the new native `installFiles` method continue using the full ZIP updater; file-level downloads become available after installing an APK containing this native plugin.
+- No existing project modules were deleted. Section 4 has not been started.

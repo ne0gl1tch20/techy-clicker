@@ -28,5 +28,5 @@ test('opening Events automatically marks currently visible content as read', asy
   assert.match(renderer, /hasUnreadEventContent\(state, \[item\]\)/);
   assert.match(renderer, /markEventContentRead\(state, item\.id, item\.contentVersion\)/);
   assert.match(renderer, /if \(readStateChanged\) void persist\(\)/);
-  assert.match(renderer, /if\(!view\.enabled\)\{ renderAttentionIndicators\(\); return; \}/);
+  assert.match(renderer, /const visibleContent = view\.enabled \? getVisibleEventContent\(\) : \[\]/);\n  assert.match(renderer, /markEventContentRead\(state, item\.id, item\.contentVersion\)/);\n  assert.match(renderer, /onEvents\?\.\(\{/);
 });;

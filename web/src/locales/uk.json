@@ -903,5 +903,10 @@
   "Require Wi-Fi before downloading app updates.": "Вимагати Wi-Fi перед завантаженням оновлень застосунку.",
   "Check for Debug app updates automatically when the bootstrap starts.": "Автоматично перевіряти оновлення Debug-застосунку під час запуску bootstrap.",
   "BUY": "КУПИТИ",
-  "MAX": "МАКС."
+  "MAX": "МАКС.",
+  "CURRENT ROSTER": "ПОТОЧНА КОМАНДА",
+  "SAVE SETUP": "ЗБЕРЕГТИ СКЛАД",
+  "SAVED SETUPS": "ЗБЕРЕЖЕНІ СКЛАДИ",
+  "Team presets": "Пресети команди",
+  "UP TO 12": "ДО 12"
 }

@@ -257,7 +257,7 @@ export function normalizeTeamSave(team) {
   const presets = Array.isArray(source.presets) ? source.presets.slice(0,12).flatMap(item => {
     if (!item || typeof item !== 'object' || Array.isArray(item) || typeof item.id !== 'string' || !item.id || typeof item.name !== 'string') return [];
     const safeIds = value => Array.isArray(value) ? [...new Set(value.filter(id => typeof id === 'string' && id.length > 0 && id.length <= 96))].slice(0,8) : [];
-    return [{id:item.id.slice(0,96),name:item.name.trim().slice(0,32) || 'Team preset',employees:safeIds(item.employees),resting:safeIds(item.resting),activeCharacterId:typeof item.activeCharacterId==='string'&&item.activeCharacterId.length<=96?item.activeCharacterId:null}];
+    return [{id:item.id.slice(0,96),name:item.name.trim().slice(0,32) || 'Team preset',employees:safeIds(item.employees),resting:safeIds(item.resting),...(Object.hasOwn(item,'activeCharacterId')?{activeCharacterId:typeof item.activeCharacterId==='string'&&item.activeCharacterId.length<=96?item.activeCharacterId:null}:{})}];
   }) : [];
   return {
     slots: Math.max(2, Math.min(8, Math.max(requestedSlots, employees.length))),

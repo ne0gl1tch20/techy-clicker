@@ -208,9 +208,9 @@ Section 4 is **complete**. Resource cleanup cannot race an active update, reclai
 - [x] Mount React only inside the existing `#changelog-content` element. The surrounding navigation shell and page visibility remain unchanged.
 - [x] Add regression tests that enforce the React boundary and protect the existing game runtime imports and startup hooks.
 - [x] Run the complete Node test suite (920 passed), production build and bootstrap build. Web engine validation run `50013176097` passed.
-- [x] Run the complete Node test suite (921 passed, 0 failed), production build and bootstrap build. Web engine validation run `50013945255` passed.
-- [x] Playwright browser integration tests passed in Web Play run `50013945548`.
-- [x] Production web build, checksum bundle publishing, Web Play upload and GitHub Pages artifact preparation passed in run `50013945548`.
+- [x] Run the complete Node test suite (921 passed, 0 failed), production build and bootstrap build. Web engine validation run `50014335879` passed.
+- [x] Playwright browser integration tests passed in Web Play run `50014335904`.
+- [x] Production web build, checksum bundle publishing, Web Play upload and GitHub Pages artifact preparation passed in run `50014335904`.
 
 ## 5.2 Migration rules
 
@@ -230,4 +230,4 @@ Section 5 is complete only when the agreed UI surfaces have been migrated increm
 
 ### End of Section 5
 
-Section 5 remains **in progress**. The Changelog, Source Licenses and Statistics dashboard are the first three React-owned islands. Statistics values remain controller-owned display data. Gameplay, save systems, native services, PixiJS/Three.js rendering and the main navigation shell remain on their existing implementation.
+Section 5 remains **in progress**. The Changelog, Source Licenses and Statistics dashboard are the first three React-owned islands. Statistics values remain controller-owned display data, and the original statistics grid layout and accessible region semantics are preserved. Gameplay, save systems, native services, PixiJS/Three.js rendering and the main navigation shell remain on their existing implementation.

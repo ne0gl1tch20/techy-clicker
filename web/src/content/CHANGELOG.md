@@ -285,3 +285,11 @@ A release changes the app version only when the product release changes. Every C
 ## Main-screen localization coverage
 - Added the missing Production Database and Event Archive interface copy to the English source dictionary and all 22 other locale packs.
 - Extended localization regression coverage to require actual translations for the generator catalog and event archive copy, not just the presence of dictionary keys.
+
+
+## Save recovery, complete team presets and event archive history
+- Kept backup restore and its automatic pre-restore safety snapshot in one IndexedDB read/write transaction. A failed or interrupted restore aborts both writes, leaving the current slot untouched.
+- Added regression coverage that checks backup validation, checksum capture, transaction ordering, rollback and error propagation.
+- Team presets now capture the active owned character alongside active and resting members. Applying a preset restores only characters still owned in the current world, skips unavailable entries safely and preserves legacy presets that predate character snapshots.
+- The Event Archive now records the event badge, seasonal decoration and a reward snapshot with claimed, earned-but-unclaimed and missed outcomes. Archive history is bounded to the latest 60 completed events.
+- Added translated archive labels and reward-status copy to all 23 locale packs, with regression checks for complete translated coverage.

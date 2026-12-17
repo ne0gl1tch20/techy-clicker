@@ -1,5 +1,6 @@
 const CONFIG_KEY = 'techy-clicker-events-config-v1';
 const META_KEY = 'techy-clicker-events-meta-v1';
+const ARCHIVE_KEY = 'techy-clicker-event-archive-v1';
 
 export const SEASONAL_EVENTS = {
   winter: { id: 'winter', name: 'Winter Festival', subtitle: 'Frost, falling snow and a little seasonal sparkle.', dates: 'December to February', icon: '❄️', theme: 'winter' },
@@ -74,6 +75,26 @@ export function getSeasonalProductionMultiplier(config = getEventConfig(), now =
   return getSeasonalEvent(config, now) ? 1.1 : 1;
 }
 
+function readArchive() {
+  try { const data = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || 'null'); return Array.isArray(data?.completed) ? data : { completed: [], lastActiveId: null }; }
+  catch { return { completed: [], lastActiveId: null }; }
+}
+function writeArchive(data) { try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(data)); } catch {} }
+function syncArchive(seasonal, now) {
+  const data = readArchive(), nextId = seasonal?.id || null;
+  if (data.lastActiveId && data.lastActiveId !== nextId) {
+    const previous = SEASONAL_EVENTS[data.lastActiveId];
+    if (previous && !data.completed.some(item => item.id === previous.id)) data.completed.push({
+      id: previous.id, name: previous.name, subtitle: previous.subtitle, dates: previous.dates,
+      icon: previous.icon, completedAt: now.toISOString()
+    });
+  }
+  data.lastActiveId = nextId; writeArchive(data);
+  return data.completed.slice().sort((a,b) => String(b.completedAt).localeCompare(String(a.completedAt)));
+}
+export function getCompletedEventArchive() {
+  return readArchive().completed.slice().sort((a,b) => String(b.completedAt).localeCompare(String(a.completedAt)));
+}
 function readMeta() {
   return readJson(META_KEY, { playSeconds: 0, claimed: [] });
 }
@@ -93,6 +114,7 @@ export function getEventView(state, now = new Date()) {
   const config = getEventConfig();
   const seasonal = getSeasonalEvent(config, now);
   const meta = readMeta();
+  const completedEvents = syncArchive(seasonal, now);
   const generators = (state?.generatorCounts || []).reduce((sum, count) => sum + Math.max(0, Number(count) || 0), 0);
   const metrics = {
     playSeconds: meta.playSeconds,
@@ -105,7 +127,7 @@ export function getEventView(state, now = new Date()) {
     const claimed = meta.claimed.includes(task.id);
     return { ...task, progress, claimed, complete: progress >= task.target, percent: Math.min(100, Math.floor(progress / task.target * 100)) };
   });
-  return { enabled: config.enabled, effectsEnabled: config.effectsEnabled, seasonal, tasks, betaRewardTotal: tasks.reduce((sum, task) => sum + task.reward, 0), claimedCount: tasks.filter(task => task.claimed).length };
+  return { enabled: config.enabled, effectsEnabled: config.effectsEnabled, seasonal, completedEvents, tasks, betaRewardTotal: tasks.reduce((sum, task) => sum + task.reward, 0), claimedCount: tasks.filter(task => task.claimed).length };
 }
 
 // The same versioned content list drives both the Events screen read action and its attention badge.

@@ -231,3 +231,47 @@ Section 5 is complete only when the agreed UI surfaces have been migrated increm
 ### End of Section 5
 
 Section 5 remains **in progress**. The Changelog, Source Licenses and Statistics dashboard are the first three React-owned islands. Statistics values remain controller-owned display data, and the original statistics grid layout and accessible region semantics are preserved. Gameplay, save systems, native services, PixiJS/Three.js rendering and the main navigation shell remain on their existing implementation.
+
+## 5.4 Full-repository migration inventory and remaining sequence
+
+A repository-wide pass of `web/index.html`, `web/src/main.js`, navigation, interaction modules, page renderers, specialized UI controllers, styles and tests found 23 top-level screens. The current three React islands cover Changelog content, Source Licenses content and the Statistics dashboard. The remaining migration is deliberately screen-by-screen, not a rewrite of the application shell.
+
+**Fixed plan: 22 steps total. Steps 1-3 are complete; 19 remain.**
+
+- [x] **1. Changelog content** — React renders the parsed changelog inside its existing mount point.
+- [x] **2. Source Licenses content** — React renders the five existing license entries and links.
+- [x] **3. Statistics dashboard** — React renders the controller-provided statistics view model.
+- [ ] **4. More menu** — migrate the navigation-card content; keep page routing and the bottom navigation controller-owned.
+- [ ] **5. Achievements** — migrate categories, progress rows and claim controls; reward claims remain controller callbacks.
+- [ ] **6. Objectives** — migrate daily/weekly objective cards and progression presentation; claim and persistence logic stay in core.
+- [ ] **7. Generator Encyclopedia** — migrate searchable generator cards; world/economy calculations stay in existing modules.
+- [ ] **8. Save Rank** — migrate rank progress, milestone roadmap and detail presentation; reveal queue and progression remain external.
+- [ ] **9. Worlds** — migrate world cards and selection UI; keep world rules, map controller, travel cinematic and world switching external.
+- [ ] **10. Events** — migrate seasonal and beta event presentation; event configuration, read acknowledgement and reward claims remain callbacks.
+- [ ] **11. Event Archive** — migrate the read-only archive list using a supplied view model.
+- [ ] **12. Notifications / Mailbox** — migrate filters, message cards and claim/read controls; notification state and reward delivery remain external.
+- [ ] **13. Profile** — migrate profile form and preview; image processing and profile persistence stay in the profile controller.
+- [ ] **14. Save Slots** — migrate slot and backup cards; IndexedDB, import/export, restore and reset operations stay in database/controller modules.
+- [ ] **15. Music Studio** — migrate library and player controls; audio playback, decoding and imported-file handling remain in the audio subsystem.
+- [ ] **16. About and updater panel** — migrate version/status/progress presentation; APK and resource update operations remain in native/resource controllers.
+- [ ] **17. Settings** — migrate settings groups incrementally; preference persistence, notification permissions, ambient preview and destructive resource actions remain external.
+- [ ] **18. Developer menu** — migrate diagnostics and command presentation; developer commands, file explorer, save editor and test labs remain specialized controllers.
+- [ ] **19. Team** — migrate roster, candidates, presets and layout presentation; hiring, upgrades, rest and team calculations remain in core.
+- [ ] **20. Wishes** — migrate wish balances, filters, collection and result cards; wish rolls stay in core and the Three.js reveal stays in its cinematic module.
+- [ ] **21. Shop** — migrate generator, gem-shop and upgrade cards; purchase validation, costs, economy and live game state stay in core/controller callbacks.
+- [ ] **22. Home screen UI** — migrate only suitable low-frequency page presentation. Keep the PixiJS stage, tap handling, game loop and high-frequency counters outside React unless profiling proves a safe approach.
+
+### Explicit non-migration boundaries
+
+- The launcher/bootstrap flow remains independent of React.
+- The bottom navigation, screen routing, Android back stack and modal/native lifecycle remain controller-owned.
+- PixiJS stage rendering, Three.js ambient scenes and wish cinematics, minigame runtime, audio playback, game loop, economy, progression, save/database systems, resource updater and Capacitor services are not React responsibilities.
+- A React island may host a dedicated imperative mount point, but React and the imperative controller must never mutate the same DOM subtree.
+- Existing CSS contracts, IDs used by external controllers, accessibility labels, localization and reduced-motion behavior must be retained.
+- Each step requires a view-model/callback boundary, focused regression tests, full Node tests, production and bootstrap builds, then Playwright browser validation. Keep APK builds manual-only and do not use emulators.
+
+### Final Section 5 exit gate
+
+After Step 22, audit every screen and mount point again. Confirm no migrated subtree is still mutated by an imperative renderer, no duplicate state source exists, every intentionally external engine has a stable mount boundary, all screen navigation and Android back behavior work, and all automated/browser/build checks pass. Only then mark Section 5 complete.
+
+**Current position:** Steps 1-3 complete. Next is Step 4, More menu.

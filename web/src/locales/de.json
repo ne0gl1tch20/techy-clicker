@@ -213,7 +213,7 @@
   "CLAIM ALL": "ALLE ABHOLEN",
   "CLAIM REWARD": "BELOHNUNG ABHOLEN",
   "Claim your reward today and keep your streak alive.": "Hole dir heute deine Belohnung und halte deine Serie aufrecht.",
-  "CLAIMED": "EINGELÖST",
+  "CLAIMED": "ABGEHOLT",
   "Classify each tile correctly. Accuracy matters more than speed.": "Ordne jede Kachel richtig zu. Genauigkeit ist wichtiger als Tempo.",
   "CLEAR LOGS": "Protokolle löschen",
   "Clicking": "Klicken",
@@ -918,5 +918,15 @@
   "‹ BACK TO EVENTS": "‹ ZURÜCK ZU EVENTS",
   "PAST CELEBRATIONS": "VERGANGENE FEIERN",
   "Event Archive": "Eventarchiv",
-  "Revisit seasonal events that have already ended.": "Besuche bereits beendete saisonale Events erneut."
+  "Revisit seasonal events that have already ended.": "Besuche bereits beendete saisonale Events erneut.",
+  "COMPLETED EVENT": "EVENT ABGESCHLOSSEN",
+  "Archived": "Archiviert",
+  "EVENT BADGE": "EVENT-ABZEICHEN",
+  "SEASONAL DECORATION SAVED": "SAISONDEKORATION GESPEICHERT",
+  "REWARD HISTORY": "BELOHNUNGSVERLAUF",
+  "EARNED · NOT CLAIMED": "ERREICHT · NICHT ABGEHOLT",
+  "MISSED": "VERPASST",
+  "No reward records were available for this event.": "Für dieses Event sind keine Belohnungsdaten verfügbar.",
+  "No completed events yet": "Noch keine abgeschlossenen Events",
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Wenn ein saisonales Event endet oder wechselt, wird es hier gespeichert, damit du es erneut ansehen kannst."
 }

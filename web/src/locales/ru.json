@@ -910,5 +910,13 @@
   "Team presets": "Пресеты команды",
   "UP TO 12": "ДО 12",
   "Generator Encyclopedia": "Энциклопедия генераторов",
-  "Browse generator tiers, ownership and live production": "Просмотр уровней генераторов, количества и текущего производства"
+  "Browse generator tiers, ownership and live production": "Просмотр уровней генераторов, количества и текущего производства",
+  "PRODUCTION DATABASE": "БАЗА ДАННЫХ ПРОИЗВОДСТВА",
+  "Inspect every generator tier, what you own and how much production it contributes right now.": "Изучите все уровни генераторов, свои покупки и их текущий вклад в производство.",
+  "6 TIERS": "6 УРОВНЕЙ",
+  "All six tiers are currently available in the Shop.": "Все шесть уровней сейчас доступны в магазине.",
+  "‹ BACK TO EVENTS": "‹ НАЗАД К СОБЫТИЯМ",
+  "PAST CELEBRATIONS": "ПРОШЕДШИЕ ПРАЗДНИКИ",
+  "Event Archive": "Архив событий",
+  "Revisit seasonal events that have already ended.": "Возвращайтесь к сезонным событиям, которые уже завершились."
 }

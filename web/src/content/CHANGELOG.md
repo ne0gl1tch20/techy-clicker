@@ -1,4 +1,4 @@
-## Debug build and About screen reliability
+- Moved the Event Archive shortcut to a fixed top-right position directly below the app topbar, keeping it clear of the title and navigation controls.\n\n## Debug build and About screen reliability
 - Resolve the installed Android APK channel through the native BundleUpdater before game-session diagnostics initialize. Debug APKs now keep the developer menu and updater diagnostics available even when the shared OTA game resources are stamped as Web.
 - Reuse the resolved native build identity during Web Play sync so a second, delayed native bridge lookup cannot hide the developer entry again.
 - Bound About version metadata lookups and fetch native app/resource status concurrently, so a stalled WebView bridge cannot leave the version panel waiting indefinitely.

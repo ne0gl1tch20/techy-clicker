@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
+import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -300,7 +301,13 @@ async function teleportToWorld(worldId) {
     onArrival: completeArrival
   });
 }
-function renderStatsDashboard() { return pageRenderers.renderStatsDashboard(); }
+let statsDashboardRoot = null;
+function renderStatsDashboard() {
+  const target = $('#stats-grid');
+  if (!target) return;
+  statsDashboardRoot ||= createRoot(target);
+  statsDashboardRoot.render(createElement(StatsDashboardView, pageRenderers.getStatsDashboardModel()));
+}
 function renderProductionBreakdown() { productionBreakdownRenderer.renderProductionBreakdown(); productionBreakdownRenderer.renderProductionHistory(); }
 const gameRenderer = createGameRenderer({
   $, getState: () => state, format, formatRate, animateTPCount, animateChangedText,

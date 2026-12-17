@@ -1,5 +1,6 @@
 import { t } from './i18n.js';
-import { parseEmbeddedTags } from './audio-metadata.js';\nimport { getLauncherProfile } from './launcher.js';
+import { parseEmbeddedTags } from './audio-metadata.js';
+import { getLauncherProfile } from './launcher.js';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import {
   listSaveSlots, createSaveSlot, renameSaveSlot, setActiveSaveSlot,

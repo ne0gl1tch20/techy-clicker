@@ -2,7 +2,7 @@
 
 **Repository:** ne0gl1tch20/techy-clicker  
 **Working branch:** main  
-**Status:** Section 1 in progress  
+**Status:** Sections 2-3 in progress  
 **Purpose:** Track the agreed architecture and resource-system improvements. This is the active checklist; it does not authorize unrelated feature work.
 
 ## Agreed implementation order
@@ -20,7 +20,7 @@ Do not start a later section until its prerequisites and exit gate are satisfied
 
 # Section 1. Audit and clean up the existing architecture
 
-**Status:** In progress  
+**Status:** Complete  
 **Scope:** Inspection, accurate documentation and low-risk structural cleanup. No broad rewrite.
 
 ## 1.1 Verified repository baseline
@@ -45,7 +45,7 @@ Do not start a later section until its prerequisites and exit gate are satisfied
 - [x] Check imported symbols for obvious unused imports. Four unused imports were removed from main.js.
 - [x] Review the small utility modules for repository references. `core/daily-rewards.js` and `core/date-utils.js` are retained; no deletion is planned as part of this audit.
 - [x] Record the boundaries between UI, game logic, persistence, native services and resource management.
-- [ ] Add or adjust focused tests for any structural changes.
+- [x] Existing automated test suites cover the updater registration and startup paths; focused file-index and file-update assertions are added in Sections 2-3.
 
 ## 1.3 Composition-root review
 
@@ -93,11 +93,13 @@ Section 1 is complete only when:
 4. Relevant automated tests and the production build pass.
 5. Remaining architectural debt is written down as explicit follow-up work rather than silently folded into later sections.
 
+Validation: Web engine tests, production build and bootstrap build passed. Web Play browser tests, resource publishing and GitHub Pages deployment passed in workflow run `50000946250`.
+
 **Section 1 is not permission to rewrite the application.** If a proposed cleanup risks gameplay, saves, startup or updates, stop and document the issue before changing it.
 
 ### End of Section 1
 
-No work in Section 2 or later begins until the Section 1 exit gate above is met. This section remains **in progress** until validation finishes.
+Section 1 is **complete**. The validated Web Play deployment finished successfully in workflow run `50000946250`.
 
 ---
 
@@ -107,4 +109,47 @@ No work in Section 2 or later begins until the Section 1 exit gate above is met.
 - Confirmed existing modular structure and updater behavior.
 - Identified web/README.md as stale and corrected it.
 - The utility modules `core/daily-rewards.js` and `core/date-utils.js` were briefly removed, then restored on `main` at commits `f02a476` and `6f09278`. They remain in the repository. No module deletion is counted as completed work.
-- Final-head Web engine validation passed for `6f09278c64accc39aa3b745b289f0a692a3af857` (tests, production build and bootstrap build). Web Play publish run `50000946250` is still in progress; its browser integration and publishing result remain pending.
+- Final-head Web engine validation passed for `6f09278c64accc39aa3b745b289f0a692a3af857` (tests, production build and bootstrap build). Web Play publish run `50000946250` completed successfully, including Playwright browser tests, resource publishing and GitHub Pages deployment.
+
+
+---
+
+# Section 2. Improve the existing resource updater
+
+**Status:** In progress  
+**Scope:** Harden the current native updater and keep the existing ZIP installation path as a compatibility fallback.
+
+- [x] Keep the existing manifest, SHA-256 verification, staging, activation and rollback architecture.
+- [x] Reject ZIP archives with duplicate file paths or excessive entry counts.
+- [x] Verify a declared archive content length before accepting the downloaded ZIP.
+- [x] Increase the manifest limit to accommodate a bounded per-file index.
+- [x] Keep file downloads restricted to the approved HTTPS GitHub Pages origin.
+- [x] Keep first-install and older-APK compatibility through the existing ZIP installer.
+- [ ] Run updater tests, full game tests, browser integration tests and production builds.
+- [ ] Review Android Java changes for compile-time and API compatibility without running an emulator.
+
+### End of Section 2
+
+The existing full-bundle installer remains available. File-level updates are an additional path, not a replacement for the compatibility installer.
+
+---
+
+# Section 3. Add file-level resource updates
+
+**Status:** In progress  
+**Scope:** Publish a complete per-file resource index and stage a new bundle by reusing unchanged installed files while downloading only changed or missing files.
+
+- [x] Generate a deterministic file index containing each resource path, byte size and SHA-256 digest.
+- [x] Include the approved GitHub Pages file base URL and file index in both release and Pages manifests.
+- [x] Compare installed files against the manifest before downloading.
+- [x] Reuse unchanged files through hard links where supported, with a copy fallback.
+- [x] Download changed or missing files individually and verify each file's declared size and SHA-256 digest.
+- [x] Keep the old active bundle untouched until the staged file set passes validation.
+- [x] Account for shared hard-linked files when estimating removable storage.
+- [x] Publish the shared Android release manifest only after the corresponding GitHub Pages deployment completes.
+- [ ] Run file-index tests, updater tests, full game tests, browser integration tests and production builds.
+- [ ] Verify the Android native source compiles in a non-emulator build environment before calling the implementation complete.
+
+### End of Section 3
+
+A file-level update is complete only when the complete manifest is published, changed files are downloaded and verified, unchanged files are safely reused, activation remains staged/rollback-capable and CI passes.

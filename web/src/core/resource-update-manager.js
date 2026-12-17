@@ -140,15 +140,20 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
     });
     let installTimeout;
     try {
-      const installRequest = BundleUpdater.install({
-        url: manifest.url,
-        version: manifest.version,
-        sha256: manifest.sha256
-      });
+      const useFileUpdates = activeVersion !== '0.0.0'
+        && Array.isArray(manifest.files)
+        && manifest.files.length > 0
+        && typeof BundleUpdater.installFiles === 'function';
+      progress(useFileUpdates
+        ? 'Preparing file-level update · unchanged resources will be reused…'
+        : 'Preparing full resource bundle download…');
+      const installRequest = useFileUpdates
+        ? BundleUpdater.installFiles({ manifest })
+        : BundleUpdater.install({ url: manifest.url, version: manifest.version, sha256: manifest.sha256 });
       const timeoutRequest = new Promise((_, reject) => {
         installTimeout = setTimeout(() => reject(new Error(
-          'The update download or verification did not finish within 5 minutes. Your current game remains active.'
-        )), 300000);
+          'The update download or verification did not finish within 10 minutes. Your current game remains active.'
+        )), 600000);
       });
       await Promise.race([installRequest, timeoutRequest]);
       updateResourceProgress('activating', -1, 'Activating resources…');

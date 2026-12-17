@@ -203,7 +203,7 @@ jobs:
   publish-android-release-assets:
     name: Publish Android resources to the shared debug release
     if: needs.detect-deploy-scope.outputs.deploy_web == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    needs: [detect-deploy-scope, validate-and-build]
+    needs: [detect-deploy-scope, validate-and-build, publish]
     runs-on: ubuntu-latest
     permissions:
       contents: write

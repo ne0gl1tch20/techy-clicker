@@ -213,3 +213,16 @@ test('Debug APK updater downloads verified APKs with real progress and Android i
   assert.match(nativeInstaller, /applicationId.*fileprovider/);
   assert.ok(nativeInstaller.includes('apk-downloads/'));
 });
+
+
+test('file-level resource updater validates manifest entries and reuses unchanged bundle files', () => {
+  assert.ok(java.includes('public void installFiles(PluginCall call)'));
+  assert.ok(java.includes('Os.link('));
+  assert.ok(java.includes('sha256(current).equalsIgnoreCase(digest)'));
+  assert.ok(java.includes('approvedFileBaseUrl(baseUrlValue)'));
+  assert.ok(java.includes('Resource SHA-256 mismatch'));
+  assert.ok(java.includes('File update is missing root index.html'));
+  assert.ok(java.includes('directoryExclusiveSize'));
+  assert.ok(resourceUpdates.includes('BundleUpdater.installFiles({ manifest })'));
+  assert.ok(resourceUpdates.includes('Array.isArray(manifest.files)'));
+});

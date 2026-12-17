@@ -1,6 +1,8 @@
 package com.ne0gl1tch.techyclicker;
 
 import android.content.Context;
+import android.system.Os;
+import android.system.StructStat;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -25,8 +27,11 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLDecoder;
+import java.net.URLEncoder;
 import java.security.MessageDigest;
 import java.util.Locale;
+import java.util.HashSet;
+import java.util.Set;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -325,7 +330,7 @@ public class BundleUpdaterPlugin extends Plugin {
                 byte[] buffer = new byte[4096];
                 int count;
                 while ((count = input.read(buffer)) != -1) {
-                    if (output.size() + count > 65536) throw new IllegalStateException("Manifest is too large.");
+                    if (output.size() + count > 2 * 1024 * 1024) throw new IllegalStateException("Manifest is too large.");
                     output.write(buffer, 0, count);
                 }
                 org.json.JSONObject manifest = new org.json.JSONObject(output.toString("UTF-8"));
@@ -452,6 +457,7 @@ public class BundleUpdaterPlugin extends Plugin {
                                 lastEventBytes = total;
                             }
                         }
+                        if (expectedBytes > 0 && total != expectedBytes) throw new IllegalStateException("Bundle download ended before the declared content length.");
                         JSObject complete = new JSObject();
                         complete.put("phase", "verifying");
                         complete.put("downloadedBytes", total);
@@ -507,6 +513,247 @@ public class BundleUpdaterPlugin extends Plugin {
                 INSTALL_IN_PROGRESS.set(false);
             }
         });
+    }
+
+
+    @PluginMethod
+    public void installFiles(PluginCall call) {
+        org.json.JSONObject manifest = call.getData().optJSONObject("manifest");
+        if (manifest == null) { call.reject("File update manifest is missing."); return; }
+        String version = manifest.optString("version", "");
+        String baseUrlValue = manifest.optString("fileBaseUrl", "");
+        org.json.JSONArray files = manifest.optJSONArray("files");
+        if (!version.matches("[0-9]+\\.[0-9]+\\.[0-9]+") || files == null
+            || files.length() < 1 || files.length() > 10000 || !approvedFileBaseUrl(baseUrlValue)) {
+            call.reject("File update manifest is invalid or incomplete."); return;
+        }
+        if (!INSTALL_IN_PROGRESS.compareAndSet(false, true)) {
+            call.reject("Another game resource installation is already running. Wait for it to finish before retrying."); return;
+        }
+        IO.execute(() -> {
+            File staging = null;
+            try {
+                File root = new File(getContext().getFilesDir(), "web-bundles");
+                if (!root.exists() && !root.mkdirs()) throw new IllegalStateException("Cannot create bundle directory.");
+                SharedPreferences prefs = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+                String activeVersion = prefs.getString(ACTIVE, "builtin");
+                File active = activeVersion.matches("[0-9]+\\.[0-9]+\\.[0-9]+") ? new File(root, activeVersion) : null;
+                if (active != null && !active.isDirectory()) active = null;
+
+                Set<String> seen = new HashSet<>();
+                java.util.ArrayList<org.json.JSONObject> changed = new java.util.ArrayList<>();
+                long totalBundleBytes = 0L;
+                long totalDownloadBytes = 0L;
+                for (int i = 0; i < files.length(); i++) {
+                    org.json.JSONObject entry = files.optJSONObject(i);
+                    if (entry == null) throw new IllegalStateException("File manifest contains an invalid entry.");
+                    String path = entry.optString("path", "");
+                    String digest = entry.optString("sha256", "");
+                    long size = entry.optLong("size", -1);
+                    if (!isSafeResourcePath(path) || !seen.add(path) || !digest.matches("(?i)[a-f0-9]{64}")
+                        || size < 0 || size > MAX_ARCHIVE_BYTES) {
+                        throw new SecurityException("File manifest contains an unsafe or invalid resource entry.");
+                    }
+                    totalBundleBytes += size;
+                    if (totalBundleBytes > 160L * 1024L * 1024L) throw new IllegalStateException("Game resource set exceeds 160 MB.");
+                    File current = active == null ? null : safeBundleFile(active, path);
+                    boolean unchanged = current != null && current.isFile() && current.length() == size
+                        && sha256(current).equalsIgnoreCase(digest);
+                    if (!unchanged) {
+                        totalDownloadBytes += size;
+                        if (totalDownloadBytes > 160L * 1024L * 1024L) throw new IllegalStateException("Changed game resources exceed 160 MB.");
+                        changed.add(entry);
+                    }
+                }
+                if (!seen.contains("index.html")) throw new IllegalStateException("File manifest does not contain root index.html.");
+
+                staging = new File(root, "staging-" + version);
+                deleteTreeStrict(staging);
+                if (!staging.mkdirs()) throw new IllegalStateException("Cannot create file-update staging directory.");
+
+                long downloadedBytes = 0L;
+                long reusedBytes = 0L;
+                int linkedFiles = 0;
+                int copiedFiles = 0;
+                int changedIndex = 0;
+                URL baseUrl = new URL(baseUrlValue);
+                for (int i = 0; i < files.length(); i++) {
+                    org.json.JSONObject entry = files.getJSONObject(i);
+                    String path = entry.getString("path");
+                    String digest = entry.getString("sha256");
+                    long size = entry.getLong("size");
+                    File destination = safeBundleFile(staging, path);
+                    File parent = destination.getParentFile();
+                    if (parent != null && !parent.mkdirs() && !parent.isDirectory()) {
+                        throw new IllegalStateException("Cannot create resource folder for " + path);
+                    }
+                    File current = active == null ? null : safeBundleFile(active, path);
+                    boolean unchanged = current != null && current.isFile() && current.length() == size
+                        && sha256(current).equalsIgnoreCase(digest);
+                    if (unchanged) {
+                        try {
+                            Os.link(current.getAbsolutePath(), destination.getAbsolutePath());
+                            linkedFiles++;
+                        } catch (Exception linkError) {
+                            copyFile(current, destination);
+                            copiedFiles++;
+                        }
+                        reusedBytes += size;
+                        continue;
+                    }
+
+                    URL resourceUrl = new URL(baseUrl, encodeResourcePath(path));
+                    if (!"https".equalsIgnoreCase(resourceUrl.getProtocol())
+                        || !"ne0gl1tch20.github.io".equalsIgnoreCase(resourceUrl.getHost())
+                        || !resourceUrl.getPath().startsWith("/techy-clicker/")) {
+                        throw new SecurityException("Resource URL is outside the approved GitHub Pages location.");
+                    }
+                    HttpURLConnection connection = (HttpURLConnection) resourceUrl.openConnection();
+                    connection.setConnectTimeout(10000);
+                    connection.setReadTimeout(20000);
+                    connection.setInstanceFollowRedirects(true);
+                    connection.setUseCaches(false);
+                    changedIndex++;
+                    try {
+                        int status = connection.getResponseCode();
+                        if (status != 200) throw new IllegalStateException("Resource download returned HTTP " + status + " for " + path);
+                        URL finalUrl = connection.getURL();
+                        if (!"https".equalsIgnoreCase(finalUrl.getProtocol())
+                            || !"ne0gl1tch20.github.io".equalsIgnoreCase(finalUrl.getHost())
+                            || !finalUrl.getPath().startsWith("/techy-clicker/")) {
+                            throw new SecurityException("Resource download redirected outside the approved GitHub Pages location.");
+                        }
+                        long declared = connection.getContentLengthLong();
+                        if (declared >= 0 && declared != size) throw new IllegalStateException("Resource size does not match its manifest entry: " + path);
+                        try (InputStream input = new BufferedInputStream(connection.getInputStream());
+                             FileOutputStream output = new FileOutputStream(destination)) {
+                            byte[] buffer = new byte[32768];
+                            int count;
+                            long fileBytes = 0L;
+                            while ((count = input.read(buffer)) != -1) {
+                                fileBytes += count;
+                                downloadedBytes += count;
+                                if (fileBytes > size || downloadedBytes > totalDownloadBytes) {
+                                    throw new IllegalStateException("Resource download exceeded its declared size: " + path);
+                                }
+                                output.write(buffer, 0, count);
+                                JSObject progress = new JSObject();
+                                progress.put("phase", "downloading");
+                                progress.put("file", path);
+                                progress.put("fileIndex", changedIndex);
+                                progress.put("fileCount", changed.size());
+                                progress.put("downloadedBytes", downloadedBytes);
+                                progress.put("totalBytes", totalDownloadBytes);
+                                progress.put("bytesPerSecond", 0);
+                                progress.put("percent", totalDownloadBytes > 0 ? downloadedBytes * 100.0 / totalDownloadBytes : 100);
+                                notifyListeners("downloadProgress", progress);
+                            }
+                            if (fileBytes != size) throw new IllegalStateException("Resource download ended before the declared size: " + path);
+                        }
+                    } finally { connection.disconnect(); }
+                    if (!sha256(destination).equalsIgnoreCase(digest)) {
+                        throw new SecurityException("Resource SHA-256 mismatch: " + path);
+                    }
+                }
+
+                JSObject preparing = new JSObject();
+                preparing.put("phase", "preparing");
+                preparing.put("downloadedBytes", downloadedBytes);
+                preparing.put("totalBytes", totalDownloadBytes);
+                preparing.put("percent", -1);
+                notifyListeners("downloadProgress", preparing);
+                File index = new File(staging, "index.html");
+                if (!index.isFile()) throw new IllegalStateException("File update is missing root index.html.");
+                validateBundleAssets(staging, index);
+
+                File target = new File(root, version);
+                if (active != null && target.getCanonicalFile().equals(active.getCanonicalFile())) {
+                    throw new SecurityException("The active resource version cannot be replaced in place.");
+                }
+                deleteTreeStrict(target);
+                if (!staging.renameTo(target)) throw new IllegalStateException("Could not finalize file-update staging directory.");
+                if (!prefs.edit().putString(STAGED_VERSION, version).commit()) {
+                    throw new IllegalStateException("Could not record the verified file-update bundle.");
+                }
+                JSObject result = new JSObject();
+                result.put("version", version);
+                result.put("path", target.getAbsolutePath());
+                result.put("staged", true);
+                result.put("fileLevel", true);
+                result.put("changedFiles", changed.size());
+                result.put("unchangedFiles", files.length() - changed.size());
+                result.put("hardLinkedFiles", linkedFiles);
+                result.put("copiedFiles", copiedFiles);
+                result.put("downloadedBytes", downloadedBytes);
+                result.put("reusedBytes", reusedBytes);
+                call.resolve(result);
+            } catch (Exception error) {
+                if (staging != null) deleteTree(staging);
+                call.reject("File-level resource update failed: " + error.getMessage(), error);
+            } finally { INSTALL_IN_PROGRESS.set(false); }
+        });
+    }
+
+    private static boolean approvedFileBaseUrl(String value) {
+        try {
+            URL url = new URL(value);
+            return "https".equalsIgnoreCase(url.getProtocol())
+                && "ne0gl1tch20.github.io".equalsIgnoreCase(url.getHost())
+                && (url.getPort() == -1 || url.getPort() == 443)
+                && url.getUserInfo() == null && url.getQuery() == null && url.getRef() == null
+                && "/techy-clicker/".equals(url.getPath());
+        } catch (Exception ignored) { return false; }
+    }
+
+    private static boolean isSafeResourcePath(String path) {
+        if (path == null || path.isEmpty() || path.startsWith("/") || path.startsWith("\\")
+            || path.contains("\\") || path.contains(":") || path.contains("?") || path.contains("#")) return false;
+        for (String part : path.split("/", -1)) {
+            if (part.isEmpty() || ".".equals(part) || "..".equals(part)) return false;
+        }
+        return true;
+    }
+
+    private static String encodeResourcePath(String path) throws Exception {
+        String[] parts = path.split("/");
+        StringBuilder encoded = new StringBuilder();
+        for (String part : parts) {
+            if (encoded.length() > 0) encoded.append('/');
+            encoded.append(URLEncoder.encode(part, "UTF-8").replace("+", "%20"));
+        }
+        return encoded.toString();
+    }
+
+    private static File safeBundleFile(File root, String path) throws Exception {
+        if (!isSafeResourcePath(path)) throw new SecurityException("Unsafe resource path.");
+        File file = new File(root, path);
+        String canonicalRoot = root.getCanonicalPath() + File.separator;
+        if (!file.getCanonicalPath().startsWith(canonicalRoot)) throw new SecurityException("Resource path escaped the bundle directory.");
+        return file;
+    }
+
+    private static void copyFile(File source, File destination) throws Exception {
+        try (InputStream input = new BufferedInputStream(new FileInputStream(source));
+             FileOutputStream output = new FileOutputStream(destination)) {
+            byte[] buffer = new byte[32768];
+            int count;
+            while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+        }
+    }
+
+    private static long directoryExclusiveSize(File file) throws Exception {
+        if (file == null || !file.exists()) return 0L;
+        if (file.isDirectory()) {
+            File[] children = file.listFiles();
+            if (children == null) throw new java.io.IOException("Cannot inspect resource folder: " + file);
+            long total = 0L;
+            for (File child : children) total += directoryExclusiveSize(child);
+            return total;
+        }
+        try {
+            StructStat stat = Os.stat(file.getAbsolutePath());
+            return stat.st_nlink <= 1 ? file.length() : 0L;
+        } catch (Exception ignored) { return file.length(); }
     }
 
     @PluginMethod
@@ -695,7 +942,7 @@ public class BundleUpdaterPlugin extends Plugin {
                         item.put("reason", current ? "Current game resources" : rollback ? "Rollback safety copy" : stagedBundle ? "Verified resources awaiting activation" : retainedPast ? "Newest past version · kept as a safety copy" : temporaryData ? "Temporary update data" : "Outdated version");
                         items.put(item);
                         totalBytes += bytes;
-                        if (!protectedBundle) removableBytes += bytes;
+                        if (!protectedBundle) removableBytes += directoryExclusiveSize(entry);
                     }
                 }
                 JSObject result = new JSObject();
@@ -733,7 +980,7 @@ public class BundleUpdaterPlugin extends Plugin {
                             || (entry.isFile() && name.startsWith("download-") && name.endsWith(".zip"));
                         if (!versionBundle && !temporaryData) continue;
                         if (versionBundle && (name.equals(active) || name.equals(previous) || name.equals(newestPastVersion) || name.equals(staged))) continue;
-                        long bytes = directorySize(entry);
+                        long bytes = directoryExclusiveSize(entry);
                         deleteTreeStrict(entry);
                         deletedBytes += bytes;
                         deletedBundles++;
@@ -893,15 +1140,18 @@ public class BundleUpdaterPlugin extends Plugin {
 
     private static void unzipSafely(File archive, File destination) throws Exception {
         String root = destination.getCanonicalPath() + File.separator;
+        Set<String> seenFiles = new HashSet<>();
         try (ZipInputStream zip = new ZipInputStream(new FileInputStream(archive))) {
-            ZipEntry entry; byte[] buffer = new byte[32768]; long total = 0;
+            ZipEntry entry; byte[] buffer = new byte[32768]; long total = 0; int entryCount = 0;
             while ((entry = zip.getNextEntry()) != null) {
+                if (++entryCount > 20000) throw new IllegalStateException("Bundle archive contains too many entries.");
                 File output = new File(destination, entry.getName());
                 String canonical = output.getCanonicalPath();
                 if (!canonical.startsWith(root)) throw new SecurityException("Archive contains an unsafe path.");
                 if (entry.isDirectory()) {
                     if (!output.mkdirs() && !output.isDirectory()) throw new IllegalStateException("Cannot create bundle folder.");
                 } else {
+                    if (!seenFiles.add(entry.getName())) throw new SecurityException("Bundle archive contains duplicate file paths.");
                     File parent = output.getParentFile();
                     if (parent != null && !parent.mkdirs() && !parent.isDirectory()) throw new IllegalStateException("Cannot create bundle folder.");
                     try (FileOutputStream out = new FileOutputStream(output)) {

@@ -6,10 +6,10 @@ Techy Clicker uses its own Capacitor 7 native `BundleUpdater` plugin. No Capgo d
 
 1. GitHub Releases hosts the current `debug-latest/manifest.json` and resource ZIP; GitHub Pages is the fallback.
 2. The Android app downloads the manifest over HTTPS.
-3. The native plugin downloads the ZIP and verifies its SHA-256 hash.
-4. It rejects unsafe ZIP paths, oversized archives and archives without a root `index.html`.
-5. It extracts into app-private storage and switches Capacitor's local WebView server to that directory.
-6. The previous server path remains available until the updated game finishes booting. If boot fails on a subsequent launch, the plugin rolls back.
+3. For an existing compatible install, the native plugin reads the manifest's complete file index, hashes installed files and downloads only changed or missing files from the approved GitHub Pages origin. Unchanged files are hard-linked into the staged version when the filesystem supports it, with a safe copy fallback.
+4. First installs and older APKs without file-index support use the verified ZIP fallback. ZIP paths, archive size, entry count and the root `index.html` are validated.
+5. Both paths build a separate app-private staged directory. The active bundle is not changed until staging and asset validation succeed.
+6. Activation switches Capacitor's local WebView server path. The previous server path remains available until the updated game finishes booting. If boot fails on a subsequent launch, the plugin rolls back. Shared hard-linked files are accounted for when estimating removable storage.
 
 SHA-256 is an integrity check, not a digital signature. Anyone able to replace both the manifest and archive at the hosting origin could publish a different build. HTTPS protects the connection in transit, but this design intentionally does not provide cryptographic publisher authentication.
 
@@ -32,7 +32,7 @@ git commit -m "Publish web bundle update"
 git push
 ~~~
 
-The Web Play GitHub Actions workflow also creates the versioned archive after its production build and includes it in the Pages deployment. The Android app polls the manifest at launch, on foreground, when connectivity returns and every ten minutes.
+The Web Play GitHub Actions workflow creates the ZIP fallback plus a per-file SHA-256 index after its production build. It publishes the file index in both manifests and deploys the corresponding files to GitHub Pages before updating the shared Android release manifest. The Android app polls the manifest at launch, on foreground, when connectivity returns and every ten minutes.
 
 ## APK versus web updates
 

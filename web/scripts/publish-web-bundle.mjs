@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
+import { buildResourceFileIndex } from './resource-index.mjs';
 
 const root = process.cwd();
 const dist = resolve(root, 'dist');
@@ -11,7 +12,7 @@ const buildNumber = Number(process.env.BUILD_NUMBER || process.env.GITHUB_RUN_NU
 const commit = String(process.env.COMMIT_SHA || process.env.GITHUB_SHA || '').trim();
 if (!Number.isSafeInteger(buildNumber) || buildNumber < 1) throw new Error('BUILD_NUMBER must be a positive integer.');
 if (!/^[a-f0-9]{40}$/i.test(commit)) throw new Error('COMMIT_SHA must be a full 40-character Git commit SHA.');
-if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(version)) throw new Error('UPDATE_VERSION must be semver.');
+if (!/^[0-9]+\\.[0-9]+\\.[0-9]+$/.test(version)) throw new Error('UPDATE_VERSION must be semver.');
 if (!existsSync(join(dist, 'index.html'))) throw new Error('Run npm run build first.');
 mkdirSync(outDir, { recursive: true });
 const archiveName = 'techy-clicker-resources.zip';
@@ -26,12 +27,17 @@ if (Number(buildMeta.buildNumber) !== buildNumber || String(buildMeta.commit || 
 }
 const sizeBytes = statSync(archive).size;
 const hash = createHash('sha256').update(readFileSync(archive)).digest('hex');
+const fileIndex = buildResourceFileIndex(dist, 'https://ne0gl1tch20.github.io/techy-clicker/');
 const manifest = {
   enabled: true,
   version,
   buildNumber,
   commit,
   url: 'https://ne0gl1tch20.github.io/techy-clicker/updates/' + archiveName,
+  fileBaseUrl: fileIndex.baseUrl,
+  files: fileIndex.files,
+  fileCount: fileIndex.files.length,
+  totalFileBytes: fileIndex.totalBytes,
   sizeBytes,
   sha256: hash,
   algorithm: 'SHA-256',
@@ -42,5 +48,6 @@ const releaseManifest = { ...manifest, url: 'https://github.com/ne0gl1tch20/tech
 writeFileSync(join(outDir, 'release-manifest.json'), JSON.stringify(releaseManifest, null, 2) + '\n');
 console.log('Unsigned web bundle created:', archive);
 console.log('Archive size:', sizeBytes, 'bytes');
+console.log('Indexed resources:', fileIndex.files.length, 'files /', fileIndex.totalBytes, 'bytes');
 console.log('SHA-256:', hash);
 console.log('Manifest:', join(outDir, 'manifest.json'));

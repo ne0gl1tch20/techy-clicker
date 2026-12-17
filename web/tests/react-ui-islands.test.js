@@ -138,7 +138,7 @@ test('Generator Encyclopedia React island keeps search and economy calculations 
 test('Save Rank roadmap is a React-owned display-only subtree with controller-driven detail actions', () => {
   const controller = readFileSync(new URL('../src/ui/save-rank-controller.js', import.meta.url), 'utf8');
   assert.ok(controller.includes('buildSaveRankRoadmapModel'));
-  assert.ok(controller.includes('onRoadmap?.'));
+  assert.ok(controller.includes("if (typeof onRoadmap === 'function') onRoadmap(roadmapModel)"));
   assert.ok(controller.includes('bindRoadmap()'));
   assert.ok(screenViews.includes('SaveRankRoadmapView'));
   assert.ok(main.includes('createElement(SaveRankRoadmapView, { nodes })'));
@@ -176,4 +176,43 @@ test('Mailbox is React-owned while notification rewards and read state remain in
   assert.ok(screenViews.includes('data-notification-read'));
   assert.ok(main.includes('createElement(NotificationCenterView, { model, t })'));
   assert.ok(main.includes('claimNotificationRewards(getState(), mailClaim.dataset.mailClaim)'));
+});
+
+test('Profile form and preview are React-owned while image processing and profile persistence remain in the profile controller', async () => {
+  const profileController = await read('../src/interactions/profile.js');
+  assert.ok(profileController.includes('onModel?.({ profile: { ...profile }, picture: picture ||'));
+  assert.ok(profileController.includes('compressProfileImage(file'));
+  assert.ok(profileController.includes('updateLauncherProfile'));
+  assert.ok(screenViews.includes('ProfileEditorView'));
+  for (const id of ['profile-edit-form','profile-display-name','profile-bio','profile-picture-input','profile-avatar-choices','profile-account-id-copy']) assert.ok(screenViews.includes(id));
+  assert.ok(main.includes('createElement(ProfileEditorView'));
+  assert.ok(main.includes('profileInteractions.saveProfile(values)'));
+  assert.ok(main.includes('profileInteractions.setProfilePicture(file, values)'));
+});
+
+test('Save Slots cards are React-owned while IndexedDB slot and backup actions remain in the existing manager', async () => {
+  const manager = await read('../src/core/extra-managers.js');
+  assert.ok(manager.includes('onSaveSlotsCallback({ slots:model'));
+  assert.ok(manager.includes('listSaveBackups(slot.id)'));
+  assert.ok(manager.includes('await restoreSaveBackup(slotId, backupId)'));
+  assert.ok(manager.includes('await createSaveBackup(id, \'manual\')'));
+  assert.ok(screenViews.includes('SaveSlotsView'));
+  for (const action of ['data-slot-switch','data-slot-rename','data-slot-duplicate','data-slot-backup-create','data-backup-restore','data-backup-export','data-backup-delete']) assert.ok(screenViews.includes(action));
+  assert.ok(main.includes('createElement(SaveSlotsView, model)'));
+  assert.ok(main.includes('onSaveSlots: model =>'));
+});
+
+test('Music Studio track library and player controls are React-owned while playback and file handling stay external', async () => {
+  const manager = await read('../src/core/extra-managers.js');
+  assert.ok(manager.includes('onMusicTracksCallback?.({'));
+  assert.ok(manager.includes('audio.addEventListener(\'ended\',nextTrack)'));
+  assert.ok(manager.includes('SharedAudio.requestAudioFocus()'));
+  assert.ok(manager.includes('saveMusicTrack(track)'));
+  assert.ok(screenViews.includes('MusicTrackListView'));
+  assert.ok(screenViews.includes('MusicControlsView'));
+  assert.ok(main.includes('createElement(MusicTrackListView, model)'));
+  assert.ok(main.includes('createElement(MusicControlsView, model)'));
+  assert.ok(main.includes('onMusicTracks: model =>'));
+  assert.ok(html.includes('id="music-controls-react-root"'));
+  assert.doesNotMatch(bootstrap, /react-dom|from ['"]react['"]/);
 });

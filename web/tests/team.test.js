@@ -203,3 +203,14 @@ test('save normalization preserves a bounded active character ID in team presets
  assert.equal(normalized.presets[0].activeCharacterId,'nova');
  assert.equal(normalizeTeamSave({presets:[{id:'p',name:'Setup',activeCharacterId:'x'.repeat(120)}]}).presets[0].activeCharacterId,null);
 });
+
+test('legacy team presets without a character snapshot preserve the current active character',()=>{
+ const state=structuredClone(DEFAULT_SAVE);
+ assert.equal(claimStarterCharacter(state,'nova').ok,true);
+ assert.equal(setActiveCharacter(state,'nova'),true);
+ const legacy=normalizeTeamSave({slots:2,employees:[],resting:[],levels:{},presets:[{id:'legacy',name:'Legacy',employees:[],resting:[]}]});
+ assert.equal(Object.hasOwn(legacy.presets[0],'activeCharacterId'),false);
+ state.team=legacy;
+ assert.equal(applyTeamPreset(state,'legacy').ok,true);
+ assert.equal(state.collection.activeCharacterId,'nova');
+});

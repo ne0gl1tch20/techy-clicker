@@ -910,5 +910,13 @@
   "Team presets": "隊伍預設",
   "UP TO 12": "最多 12 組",
   "Generator Encyclopedia": "發電機百科",
-  "Browse generator tiers, ownership and live production": "瀏覽發電機階級、持有數量與即時產量"
+  "Browse generator tiers, ownership and live production": "瀏覽發電機階級、持有數量與即時產量",
+  "PRODUCTION DATABASE": "生產資料庫",
+  "Inspect every generator tier, what you own and how much production it contributes right now.": "查看所有發電機階級、你的持有數量，以及它們目前帶來的產量。",
+  "6 TIERS": "6 個階級",
+  "All six tiers are currently available in the Shop.": "目前商店已開放全部六個階級。",
+  "‹ BACK TO EVENTS": "‹ 返回活動",
+  "PAST CELEBRATIONS": "過往慶典",
+  "Event Archive": "活動典藏",
+  "Revisit seasonal events that have already ended.": "重新查看已經結束的季節活動。"
 }

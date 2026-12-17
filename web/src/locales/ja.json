@@ -918,5 +918,15 @@
   "‹ BACK TO EVENTS": "‹ イベントに戻る",
   "PAST CELEBRATIONS": "過去のイベント",
   "Event Archive": "イベントアーカイブ",
-  "Revisit seasonal events that have already ended.": "終了した季節イベントをもう一度確認できます。"
+  "Revisit seasonal events that have already ended.": "終了した季節イベントをもう一度確認できます。",
+  "COMPLETED EVENT": "イベント完了",
+  "Archived": "アーカイブ済み",
+  "EVENT BADGE": "イベントバッジ",
+  "SEASONAL DECORATION SAVED": "季節のデコレーションを保存",
+  "REWARD HISTORY": "報酬履歴",
+  "EARNED · NOT CLAIMED": "獲得・未受け取り",
+  "MISSED": "未達成",
+  "No reward records were available for this event.": "このイベントの報酬記録はありません。",
+  "No completed events yet": "完了したイベントはまだありません",
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "シーズンイベントが終了または変更されると、ここに保存され、いつでも見返せます。"
 }

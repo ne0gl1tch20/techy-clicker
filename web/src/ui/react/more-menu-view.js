@@ -1,4 +1,5 @@
 import { createElement as h, Fragment } from 'react';
+import { icon } from '../icons.js';
 
 const entries = [
   ['open-profile', 'user-round', 'My Profile', 'View and edit your player identity, picture and bio', 'profile'],
@@ -25,7 +26,7 @@ export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings }) {
       'data-nav': ['profile','events','settings'].includes(page) ? undefined : page,
       onClick: page === 'profile' ? onProfile : page === 'events' ? onEvents : page === 'settings' ? onSettings : () => onNavigate(page)
     },
-      h('span', { className: 'more-action-icon', 'data-icon': icon }),
+      h('span', { className: 'more-action-icon', dangerouslySetInnerHTML: { __html: icon(icon, 20) } }),
       h('span', null, h('b', null, title), h('small', null, description)),
       h('span', { className: 'more-chevron' }, '›')
     ))

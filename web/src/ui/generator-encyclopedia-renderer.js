@@ -1,5 +1,5 @@
 import { WORLDS } from '../core/worlds.js';
-export function createGeneratorEncyclopediaRenderer({ $, getState, generators, getProductionBreakdown, generatorCost, format, formatRate, icon }) {
+export function createGeneratorEncyclopediaRenderer({ $, getState, generators, getProductionBreakdown, generatorCost, format, formatRate, icon, onSearch }) {
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   function renderGeneratorEncyclopedia(targetOverride = null) {
     const target = targetOverride || $('#generator-encyclopedia-list'); if (!target) return;
@@ -14,5 +14,7 @@ export function createGeneratorEncyclopediaRenderer({ $, getState, generators, g
     target.querySelectorAll('[data-generator-card]').forEach(card=>{card.hidden=Boolean(query)&&!card.dataset.generatorName.includes(query)});
     const count=$('#generator-encyclopedia-count'); if(count)count.textContent=generators.length+' TIERS';
   }
+  const search=$('#generator-encyclopedia-search');
+  if(search&&!search.dataset.bound){search.dataset.bound='true';search.addEventListener('input',()=>onSearch?onSearch():renderGeneratorEncyclopedia())}
   return {renderGeneratorEncyclopedia};
 }

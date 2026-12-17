@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { readStyles } from './helpers/styles.js';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const moreMenuView = await readFile(new URL('../src/ui/react/more-menu-view.js', import.meta.url), 'utf8');
 const iconLibrary = await readFile(new URL('../src/ui/icons.js', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const resourceUpdates = await readFile(new URL('../src/core/resource-update-manager.js', import.meta.url), 'utf8');
@@ -364,7 +365,7 @@ test('first-launch setup has no live boot log panel and remains vertically scrol
 test('More menu exposes an editable local player profile with bio and picture', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const styles = readStyles();
-  assert.match(html, /id="open-profile"/);
+  assert.match(moreMenuView, /open-profile/);
   assert.match(html, /class="profile-screen hidden"/);
   assert.match(html, /id="profile-bio"/);
   assert.match(html, /id="profile-picture-input"/);
@@ -378,8 +379,8 @@ test('More menu exposes an editable local player profile with bio and picture', 
 
 test('Events entry is named Events, opens reliably and is enabled by default', async () => {
   const eventModule = await readFile(new URL('../src/core/events.js', import.meta.url), 'utf8');
-  assert.ok(html.includes('id="open-events"'));
-  assert.ok(html.includes('<b>Events</b>'));
+  assert.ok(moreMenuView.includes('open-events'));
+  assert.ok(moreMenuView.includes("'Events'"));
   assert.doesNotMatch(html, /<b>Seasonal Events<\/b>/);
   assert.ok(gameplayInteractions.includes("event.target.closest('#open-events')"));
   assert.ok(gameplayInteractions.includes("setPage('events')"));
@@ -395,8 +396,8 @@ test('seasonal effects stay lightweight and My Profile leads the More menu', asy
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const styles = readStyles();
   const seasonalExperience = await readFile(new URL('../src/ui/seasonal-experience.js', import.meta.url), 'utf8');
-  const profileIndex = html.indexOf('id="open-profile"');
-  const eventsIndex = html.indexOf('id="open-events"');
+  const profileIndex = moreMenuView.indexOf('open-profile');
+  const eventsIndex = moreMenuView.indexOf('open-events');
   assert.ok(profileIndex >= 0 && eventsIndex >= 0 && profileIndex < eventsIndex);
   assert.match(seasonalExperience, /const particleCount\s*=\s*theme\s*===\s*'winter'\s*\?\s*38/);
   assert.match(seasonalExperience, /document\.createDocumentFragment\(\)/);
@@ -423,10 +424,7 @@ test('seasonal effects stay lightweight and My Profile leads the More menu', asy
 test('More menu actions use distinct icons from each other and the main navigation', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const icons = await readFile(new URL('../src/ui/icons.js', import.meta.url), 'utf8');
-  const moreStart = html.indexOf('<section class="more-screen hidden">');
-  const moreEnd = html.indexOf('</section>', moreStart);
-  const more = html.slice(moreStart, moreEnd);
-  const moreIcons = [...more.matchAll(/class="more-action-icon" data-icon="([^"]+)"/g)].map(match => match[1]);
+  const moreIcons = [...moreMenuView.matchAll(/(?:'[^']+'|null), '([^']+)',/g)].map(match => match[1]);
   const navStart = html.indexOf('<nav class="bottom-nav"');
   const navEnd = html.indexOf('</nav>', navStart);
   const nav = html.slice(navStart, navEnd);
@@ -556,7 +554,8 @@ test('home Tech Point balance reserves flexible space and adapts long-number tex
 test('More menu opens a rendered Markdown changelog', async () => {
   const changelog = await readFile(new URL('../src/content/CHANGELOG.md', import.meta.url), 'utf8');
   const parser = await readFile(new URL('../src/core/markdown.js', import.meta.url), 'utf8');
-  assert.match(html, /id="open-changelog" data-nav="changelog"/);
+  assert.match(moreMenuView, /open-changelog/);
+  assert.match(moreMenuView, /'changelog'/);
   assert.match(html, /class="changelog-screen hidden"/);
   assert.match(navigation, /if \(next === 'changelog'\) renderChangelog\(\)/);
   assert.match(navigation, /\.changelog-screen/);

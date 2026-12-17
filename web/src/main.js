@@ -114,7 +114,7 @@ const applyWorldTheme = () => { worldRenderer.applyWorldTheme(); ambientWorld.re
 const renderWorlds = () => worldRenderer.renderWorlds();
 const pageRenderers = createPageRenderers({ $, getState: () => state, format, formatRate, t, achievements: ACHIEVEMENTS, getAchievementProgress, normalizeCollection, characters: CHARACTERS, fiveStarPity: FIVE_STAR_PITY, fourStarPity: FOUR_STAR_PITY });
 const objectivesRenderer = createObjectivesRenderer({ $, getState: () => state, format });
-const generatorEncyclopediaRenderer = createGeneratorEncyclopediaRenderer({ $, getState: () => state, generators: GENERATORS, getProductionBreakdown, generatorCost, format, formatRate, icon });
+const generatorEncyclopediaRenderer = createGeneratorEncyclopediaRenderer({ $, getState: () => state, generators: GENERATORS, getProductionBreakdown, generatorCost, format, formatRate, icon, onSearch: () => renderGeneratorEncyclopedia() });
 let moreMenuRoot = null;
 let achievementsRoot = null;
 let objectivesRoot = null;
@@ -138,11 +138,6 @@ function renderGeneratorEncyclopedia() {
   generatorEncyclopediaRenderer.renderGeneratorEncyclopedia(buffer);
   generatorEncyclopediaRoot ||= createRoot(target);
   generatorEncyclopediaRoot.render(createElement(GeneratorEncyclopediaView, { html: buffer.innerHTML }));
-  const search = $('#generator-encyclopedia-search');
-  if (search && search.dataset.reactBound !== 'true') {
-    search.dataset.reactBound = 'true';
-    search.addEventListener('input', renderGeneratorEncyclopedia);
-  }
 }
 function renderObjectives() {
   const target = $('#objectives-content');

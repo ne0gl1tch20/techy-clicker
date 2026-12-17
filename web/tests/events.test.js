@@ -168,3 +168,13 @@ test('event archive preserves claimed, earned-unclaimed and missed reward histor
   assert.equal(archived.rewards.find(item => item.id === 'beta-build').status, 'missed');
   assert.equal(archived.rewards.find(item => item.id === 'beta-play').progress, 300);
 });
+
+test('Event Archive renders badge, decoration and all reward outcome states', () => {
+  const renderer = readFileSync(new URL('../src/ui/event-renderer.js', import.meta.url), 'utf8');
+  assert.match(renderer, /EVENT BADGE/);
+  assert.match(renderer, /SEASONAL DECORATION SAVED/);
+  assert.match(renderer, /REWARD HISTORY/);
+  assert.match(renderer, /EARNED · NOT CLAIMED/);
+  assert.match(renderer, /event-archive-reward-claimed/);
+  assert.match(renderer, /event-archive-reward-missed/);
+});

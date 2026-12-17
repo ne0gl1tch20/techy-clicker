@@ -700,3 +700,54 @@ Improve the existing 3D Wish reveal cutscene with a more detailed, layered sound
 - Skip and tap-to-advance behavior must not leave audio loops running or cut off with an ugly click. Fade or stop each layer cleanly when advancing, skipping, closing, or leaving the scene.
 - Respect muted audio, reduced motion, device audio interruptions, backgrounding, and lower-power devices. The cutscene must remain understandable without sound, and sound must never be required to complete a Wish.
 - Add browser-side checks for event-to-sound synchronization, volume bounds, skip/tap cleanup, no duplicate loops, mute behavior, and graceful handling when an audio asset fails to load.
+
+## 18. Tutorials Menu & Nimmy Interactive Tutorial
+
+Add **Tutorials** as a new destination inside the **More** menu. This is a dedicated home for optional, replayable tutorials and guided walkthroughs. It must remain separate from Settings: More is where players discover and launch tutorials, while Settings provides the preference and replay controls.
+
+### Tutorials destination
+
+- Add a **Tutorials** card/entry to More with a recognizable icon, concise description, and a compact layout that fits narrow phone screens.
+- Open a Tutorials page listing available walkthroughs, including **Nimmy Tutorial**. Each entry should show a short summary and whether it is available or completed.
+- Tutorials are optional and must not block normal gameplay, progression, navigation, or access to other menus.
+- Keep tutorial completion/replay state scoped to the selected save where appropriate, and persist it safely across reloads and app restarts.
+- Localize every title, description, action, status, tooltip, and accessibility label in all supported locales.
+
+### Nimmy Tutorial: interactive guided walkthrough
+
+Create a guided tutorial hosted by **Nimmy**, using three coordinated elements:
+
+- **Highlight:** visually emphasize the exact UI element or area being explained. The highlight must track the target if its position changes and must not permanently cover, disable, or obstruct the control.
+- **Pointer:** show a clear directional pointer/arrow that points toward the highlighted target. Reposition it responsively for narrow screens, scrolling, and viewport changes.
+- **Dialogue:** show Nimmy's short contextual explanation in a compact dialogue bubble/panel. Dialogue should explain what the highlighted feature does and what the player can do next, using concise, natural language.
+
+The tutorial interaction should be lightweight and compact:
+- Keep the Nimmy character, dialogue, pointer, and highlight visually coordinated without occupying excessive screen space. On narrow phones, avoid covering the target or essential controls; reposition the dialogue or use a compact bottom/top anchored bubble as needed.
+- Provide clear **Next**, **Back** (when applicable), **Skip tutorial**, and **Close** actions. The player should be able to advance at their own pace; do not force timed progression.
+- Where a step asks the player to interact with a real game control, wait for that interaction before advancing. Do not simulate purchases, claims, navigation choices, or other consequential actions on the player's behalf.
+- Support both guided navigation steps and hands-on steps. A step may navigate to a relevant screen and highlight its target, but it must not silently change gameplay settings or grant rewards.
+- Keep the tutorial usable with touch, mouse, keyboard where available, screen readers, and reduced-motion preferences. Provide accessible names for controls and do not rely on color alone.
+- If a target is unavailable because the relevant feature is locked, hidden, or not present in the current state, explain the requirement or safely skip that step rather than pointing at an unrelated element.
+- Closing or skipping must clean up all overlays, pointer effects, focus changes, and temporary navigation state, returning the player to a stable screen.
+
+### First-run behavior, update behavior, and preferences
+
+- On a genuinely new setup, offer the Nimmy Tutorial as part of the initial setup/onboarding flow. Make the choice explicit; do not assume every player wants a walkthrough.
+- After the initial setup has been completed, **do not automatically start Nimmy Tutorial on subsequent launches or after an app/resource update**, even if the tutorial has never been completed or the tutorial content has changed.
+- Updates must not reset the player's setup-completed state or silently re-trigger onboarding. Existing players should continue directly into the game as usual.
+- Add a tutorial preference that lets the player choose whether the initial setup should offer/start the tutorial. Store this preference persistently and respect it during setup.
+- Provide a **Replay Nimmy Tutorial** action in **Settings** so players can start it whenever they want. Also make it launchable from the Tutorials destination in More.
+- Replaying must be intentional and user-triggered. It must not reset tutorial preferences, setup state, save progress, or previously completed tutorial records.
+- If the tutorial is updated, optionally show a small informational note in Tutorials or Settings that a revised walkthrough is available. Never auto-launch the revised tutorial after an update.
+- Keep first-run detection separate from app version, resource version, and tutorial content version. A version change alone must never be interpreted as a first-time setup.
+
+### Tutorial state and acceptance criteria
+
+- Persist setup completion, the player's tutorial preference, and Nimmy Tutorial completion/progress independently so updates cannot accidentally conflate them.
+- Make starting, advancing, backing up, skipping, closing, and replaying deterministic and safe across navigation and reloads.
+- Verify that completing setup once prevents automatic tutorial launch on later launches and updates, including when the player has already completed Nimmy Tutorial.
+- Verify that a player can replay Nimmy from Settings and More without changing setup state or resetting unrelated save data.
+- Verify highlights and pointers remain attached to the correct targets during scrolling, responsive layout changes, and screen transitions.
+- Verify hands-on steps advance only after the intended player interaction, and no consequential action is performed automatically.
+- Verify locked or unavailable targets fail gracefully, and closing/skipping always removes tutorial UI cleanly.
+- Add browser tests for first-run setup, existing-player updates, preference enabled/disabled behavior, replay from Settings, launch from More, completion persistence, save-slot switching, narrow-screen layout, reduced motion, and interrupted tutorial recovery.

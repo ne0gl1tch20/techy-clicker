@@ -903,5 +903,10 @@
   "Require Wi-Fi before downloading app updates.": "Uygulama güncellemelerini indirmeden önce Wi-Fi bağlantısı gerektir.",
   "Check for Debug app updates automatically when the bootstrap starts.": "Bootstrap başladığında Debug uygulaması güncellemelerini otomatik olarak kontrol et.",
   "BUY": "SATIN AL",
-  "MAX": "MAKS"
+  "MAX": "MAKS",
+  "CURRENT ROSTER": "MEVCUT EKİP",
+  "SAVE SETUP": "DÜZENİ KAYDET",
+  "SAVED SETUPS": "KAYITLI DÜZENLER",
+  "Team presets": "Takım ön ayarları",
+  "UP TO 12": "EN FAZLA 12"
 }

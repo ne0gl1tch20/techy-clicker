@@ -1,7 +1,7 @@
 // Starts optional platform services only after the core game UI and controls are live.
 export function startOptionalServices({
   setupStage, emitLauncherLog, setupWebPlaySync, setupExtraManagers,
-  persist, setPage, Capacitor, BundleUpdater, setupNativeUpdates,
+  persist, setPage, onSaveSlots, onMusicTracks, Capacitor, BundleUpdater, setupNativeUpdates,
   firstLaunchConfirmed
 }) {
   // Each subsystem is isolated: a failed Pixi init, database helper, audio plugin,

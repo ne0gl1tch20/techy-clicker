@@ -5,7 +5,7 @@ export function createDeveloperConsole({
   $, document, window, db, loadSettings, saveSettings, listSaveSlots,
   exportSaveSlot, importSaveSlot, listSaveBackups, getLauncherProfile,
   updateLauncherProfile, getLauncherProfilePicture, loadSave,
-  getState, setState, getSettings, setSettings, setLanguage, render, renderLive
+  getState, setState, getSettings, setSettings, setLanguage, render, renderLive, onLogs
 }) {
   const devLogs = [];
 
@@ -48,15 +48,7 @@ function openDevFileExplorer() {
 }
 
 function renderDeveloperLogs() {
-  const target = $('#dev-log-list');
-  if (!target) return;
-  const count = $('#dev-log-count');
-  if (count) count.textContent = devLogs.length ? '· ' + devLogs.length : '· 0';
-  target.innerHTML = devLogs.length ? devLogs.slice().reverse().map(entry =>
-    '<div class="dev-log-entry ' + entry.level + '"><span>' + entry.time + ' · ' + entry.level.toUpperCase() + '</span><code></code></div>'
-  ).join('') : '<p class="dev-empty">No runtime logs captured.</p>';
-  const rows = target.querySelectorAll('.dev-log-entry code');
-  devLogs.slice().reverse().forEach((entry, index) => { if (rows[index]) rows[index].textContent = entry.message; });
+  onLogs?.(devLogs.slice().reverse().map(entry => ({ ...entry })));
 }
 
 function setDeveloperValue(id, value) {

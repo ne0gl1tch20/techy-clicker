@@ -5,7 +5,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
-import { AboutVersionsView, SettingsCategoryMenuView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
+import { AboutVersionsView, SettingsCategoryMenuView, DeveloperLogsView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -211,13 +211,15 @@ const toast = message => {
   const node = $('#toast'); node.textContent = message; node.classList.add('visible');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('visible'), 2100);
 };
+let developerLogsRoot = null;
 const developerConsole = createDeveloperConsole({
   $, document, window, db, loadSettings, saveSettings, listSaveSlots,
   exportSaveSlot, importSaveSlot: importDevSaveSlot, listSaveBackups, getLauncherProfile,
   updateLauncherProfile, getLauncherProfilePicture, loadSave,
   getState: () => state, setState: value => { state = value; },
   getSettings: () => settings, setSettings: value => { settings = value; },
-  setLanguage, render, renderLive
+  setLanguage, render, renderLive,
+  onLogs: entries => { const target = $('#dev-logs-react-root'); if (!target) return; developerLogsRoot ||= createRoot(target); developerLogsRoot.render(createElement(DeveloperLogsView, { entries })); }
 });
 const { devLogs, installDeveloperLogging, openDevFileExplorer, renderDeveloperLogs, setDeveloperValue } = developerConsole;
 const resourceUpdateManager = createResourceUpdateManager({

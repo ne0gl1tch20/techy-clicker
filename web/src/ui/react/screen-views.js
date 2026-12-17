@@ -461,3 +461,16 @@ export function SettingsCategoryMenuView({ definitions = [], onSelect }) {
     ))
   );
 }
+
+
+export function DeveloperLogsView({ entries = [] }) {
+  return h('div', null,
+    h('span', { id: 'dev-log-count' }, entries.length ? '· ' + entries.length : '· 0'),
+    h('div', { id: 'dev-log-list', className: 'dev-log-list' },
+      ...(entries.length ? entries.map((entry, index) => h('div', { className: 'dev-log-entry ' + entry.level, key: index },
+        h('span', null, entry.time + ' · ' + String(entry.level).toUpperCase()),
+        h('code', null, entry.message)
+      )) : [h('p', { className: 'dev-empty', key: 'empty' }, 'No runtime logs captured.')])
+    )
+  );
+}

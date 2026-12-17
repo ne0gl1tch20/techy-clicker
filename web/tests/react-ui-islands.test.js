@@ -23,6 +23,16 @@ const [main, changelogView, licensesView, statsView, pageRenderers, controller, 
 
 
 
+
+test('Developer log list is React-owned while diagnostic capture remains in the developer console', async () => {
+  const devConsole = await read('../src/core/developer-console.js');
+  assert.ok(devConsole.includes('onLogs?.(devLogs.slice().reverse()'));
+  assert.ok(main.includes('createElement(DeveloperLogsView, { entries })'));
+  assert.ok(screenViews.includes('export function DeveloperLogsView'));
+  assert.ok(html.includes('id="dev-logs-react-root"'));
+  assert.ok(!devConsole.includes("target.innerHTML = devLogs"));
+});
+
 test('Settings category menu is React-owned while category selection and panel setup remain controller callbacks', async () => {
   const settingsInteractions = await read('../src/interactions/settings.js');
   assert.ok(settingsInteractions.includes('renderCategoryMenu({ definitions:'));

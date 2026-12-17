@@ -150,3 +150,21 @@ test('Events screen links to the archive from its bottom-left shortcut', () => {
   assert.match(html, /event-archive-screen/);
   assert.match(nav, /next === 'event-archive'/);
 });
+
+test('event archive preserves claimed, earned-unclaimed and missed reward history', async () => {
+  installStorage();
+  const { getCompletedEventArchive } = await import('../src/core/events.js');
+  saveEventConfig({ enabled: true, seasonalEvent: 'winter' });
+  const state = { totalClicks: 100, lifetimePoints: 0, generatorCounts: [] };
+  recordEventPlaytime(300);
+  getEventView(state, new Date(2026, 0, 20));
+  assert.equal(claimBetaReward(state, 'beta-taps').ok, true);
+  saveEventConfig({ seasonalEvent: 'spring' });
+  getEventView(state, new Date(2026, 2, 1));
+  const archived = getCompletedEventArchive().find(item => item.id === 'winter');
+  assert.equal(archived.theme, 'winter');
+  assert.equal(archived.rewards.find(item => item.id === 'beta-taps').status, 'claimed');
+  assert.equal(archived.rewards.find(item => item.id === 'beta-play').status, 'earned');
+  assert.equal(archived.rewards.find(item => item.id === 'beta-build').status, 'missed');
+  assert.equal(archived.rewards.find(item => item.id === 'beta-play').progress, 300);
+});

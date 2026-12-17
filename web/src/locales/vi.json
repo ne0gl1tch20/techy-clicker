@@ -928,5 +928,7 @@
   "MISSED": "ĐÃ BỎ LỠ",
   "No reward records were available for this event.": "Không có dữ liệu phần thưởng cho sự kiện này.",
   "No completed events yet": "Chưa có sự kiện nào hoàn thành",
-  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Khi sự kiện theo mùa kết thúc hoặc thay đổi, sự kiện sẽ được lưu tại đây để bạn xem lại."
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Khi sự kiện theo mùa kết thúc hoặc thay đổi, sự kiện sẽ được lưu tại đây để bạn xem lại.",
+  "Active character": "Nhân vật đang hoạt động",
+  "No active character": "Không có nhân vật đang hoạt động"
 }

@@ -85,3 +85,15 @@ html.amoled-mode .tap-hint{color:#9cebb5}
 .event-archive-icon{flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:rgba(104,217,197,.1);font-size:25px}
 .event-archive-entry .kicker{font-size:9px}.event-archive-entry h2{margin:4px 0;font-size:16px}.event-archive-entry p{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.5}.event-archive-entry small{color:var(--muted);font-size:10px}
 .event-archive-empty{padding:32px 20px;text-align:center;border:1px dashed var(--line);border-radius:16px}.event-archive-empty>span{font-size:30px;color:var(--accent,#68d9c5)}.event-archive-empty h2{font-size:16px}.event-archive-empty p{max-width:280px;margin:0 auto;color:var(--muted);font-size:12px;line-height:1.6}
+
+.event-archive-entry>div{min-width:0;flex:1}
+.event-archive-badges{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.event-archive-badges span{padding:5px 8px;border:1px solid var(--line);border-radius:999px;color:var(--accent,#68d9c5);font:700 9px 'DM Mono',monospace}
+.event-archive-entry h3{margin:12px 0 7px;font-size:11px;letter-spacing:.08em}
+.event-archive-rewards{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.event-archive-reward{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.035);font-size:10px}
+.event-archive-reward small{grid-column:1/-1;color:var(--muted);font-size:9px}
+.event-archive-reward b{font:800 9px 'DM Mono',monospace;color:var(--muted)}
+.event-archive-reward-claimed b{color:var(--mint)}
+.event-archive-reward-earned b{color:var(--gold,#e8c477)}
+.event-archive-reward-missed b{color:var(--muted)}

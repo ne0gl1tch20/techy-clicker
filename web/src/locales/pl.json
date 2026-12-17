@@ -910,5 +910,13 @@
   "Team presets": "Zapisane ustawienia zespołu",
   "UP TO 12": "DO 12",
   "Generator Encyclopedia": "Encyklopedia generatorów",
-  "Browse generator tiers, ownership and live production": "Przeglądaj poziomy generatorów, ich liczbę i bieżącą produkcję"
+  "Browse generator tiers, ownership and live production": "Przeglądaj poziomy generatorów, ich liczbę i bieżącą produkcję",
+  "PRODUCTION DATABASE": "BAZA DANYCH PRODUKCJI",
+  "Inspect every generator tier, what you own and how much production it contributes right now.": "Sprawdź wszystkie poziomy generatorów, posiadane jednostki i ich aktualny wkład w produkcję.",
+  "6 TIERS": "6 POZIOMÓW",
+  "All six tiers are currently available in the Shop.": "Wszystkie sześć poziomów jest obecnie dostępnych w sklepie.",
+  "‹ BACK TO EVENTS": "‹ WRÓĆ DO WYDARZEŃ",
+  "PAST CELEBRATIONS": "MINIONE ŚWIĘTA",
+  "Event Archive": "Archiwum wydarzeń",
+  "Revisit seasonal events that have already ended.": "Wróć do zakończonych wydarzeń sezonowych."
 }

@@ -27,6 +27,10 @@ export function createShopRenderers({
       }
       const runningRate = getProductionBreakdown?.(state).find(row => row.id === item.id)?.rateScaled || '0';
       const runningRateLabel = formatRate(runningRate, true) + '/s';
+      const purchasePreview = purchaseCount > 0 ? getGeneratorPurchasePreview?.(state, index, purchaseCount) : null;
+      const impactMarkup = purchasePreview?.affordable && purchasePreview.projectedRateScaled !== undefined
+        ? '<span class="generator-impact-preview">AFTER BUY · '+formatRate(purchasePreview.projectedRateScaled, true)+'/s (+'+formatRate(purchasePreview.gainRateScaled, true)+'/s'+(purchasePreview.percent === null ? '' : ' · +'+purchasePreview.percent+'%')+')</span>'
+        : '';
       const upgradeLevel = Math.max(0, Number(state.generatorUpgradeLevels?.[index]) || 0);
       const upgradeCost = generatorUpgradeCost(index, upgradeLevel, state);
       const upgradeRate = Math.pow(1.5, upgradeLevel);
@@ -50,9 +54,9 @@ export function createShopRenderers({
         : icon(item.icon,22);
       if (target.id === 'home-generators') {
         const combinedLabel = combinedCost === null ? 'MAX' : format(combinedCost.toString()) + ' ' + world.shortCurrency;
-        return '<article class="generator-card home-generator-card"><div class="home-generator-top"><div class="generator-icon home-generator-icon">'+visual+'</div><span class="home-generator-tag">GENERATOR</span></div><div class="generator-copy home-generator-copy"><strong>'+item.name+'</strong><span class="home-generator-stats"><span>Owned '+owned+'</span><span>Running '+runningRateLabel+'</span></span></div><button class="buy-button home-generator-buy" data-buy-combined="'+index+'" data-combined-cost="'+(combinedCost === null ? '0' : combinedCost.toString())+'" data-buy-quantity="'+selectedQuantity+'" aria-label="Buy '+purchaseCount+' '+item.name+' and boost its rate by 1.5 times for '+combinedLabel+'" '+(!combinedAffordable?'disabled':'')+'><b>'+combinedLabel+'</b><small>BUY + BOOST '+purchaseActionLabel+'</small></button></article>';
+        return '<article class="generator-card home-generator-card"><div class="home-generator-top"><div class="generator-icon home-generator-icon">'+visual+'</div><span class="home-generator-tag">GENERATOR</span></div><div class="generator-copy home-generator-copy"><strong>'+item.name+'</strong><span class="home-generator-stats"><span>Owned '+owned+'</span><span>Running '+runningRateLabel+'</span></span>'+impactMarkup+'</div><button class="buy-button home-generator-buy" data-buy-combined="'+index+'" data-combined-cost="'+(combinedCost === null ? '0' : combinedCost.toString())+'" data-buy-quantity="'+selectedQuantity+'" aria-label="Buy '+purchaseCount+' '+item.name+' and boost its rate by 1.5 times for '+combinedLabel+'" '+(!combinedAffordable?'disabled':'')+'><b>'+combinedLabel+'</b><small>BUY + BOOST '+purchaseActionLabel+'</small></button></article>';
       }
-      return '<article class="generator-card"><div class="generator-icon">'+visual+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · RUNNING '+runningRateLabel+'</span>'+upgradeMarkup+'</div><button class="buy-button" data-buy="'+index+'" data-buy-quantity="'+(quantityTarget?selectedQuantity:1)+'" '+(!purchaseAffordable?'disabled':'')+'><b>'+(quantityTarget?purchaseLabel:(validCost?format(cost)+' '+world.shortCurrency:'UNAVAILABLE'))+'</b><small>'+(quantityTarget?'BUY ×'+purchaseCount:'BUY')+'</small></button></article>';
+      return '<article class="generator-card"><div class="generator-icon">'+visual+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · RUNNING '+runningRateLabel+'</span>'+impactMarkup+upgradeMarkup+'</div><button class="buy-button" data-buy="'+index+'" data-buy-quantity="'+(quantityTarget?selectedQuantity:1)+'" '+(!purchaseAffordable?'disabled':'')+'><b>'+(quantityTarget?purchaseLabel:(validCost?format(cost)+' '+world.shortCurrency:'UNAVAILABLE'))+'</b><small>'+(quantityTarget?'BUY ×'+purchaseCount:'BUY')+'</small></button></article>';
     }).join(''));
   };
   const renderGemShop = () => {

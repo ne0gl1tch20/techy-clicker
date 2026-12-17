@@ -903,5 +903,10 @@
   "Require Wi-Fi before downloading app updates.": "下載應用程式更新前必須連線至 Wi-Fi。",
   "Check for Debug app updates automatically when the bootstrap starts.": "在 bootstrap 啟動時自動檢查 Debug 應用程式更新。",
   "BUY": "購買",
-  "MAX": "最大"
+  "MAX": "最大",
+  "CURRENT ROSTER": "目前隊伍",
+  "SAVE SETUP": "儲存隊伍配置",
+  "SAVED SETUPS": "已儲存的隊伍配置",
+  "Team presets": "隊伍預設",
+  "UP TO 12": "最多 12 組"
 }

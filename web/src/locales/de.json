@@ -928,5 +928,7 @@
   "MISSED": "VERPASST",
   "No reward records were available for this event.": "Für dieses Event sind keine Belohnungsdaten verfügbar.",
   "No completed events yet": "Noch keine abgeschlossenen Events",
-  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Wenn ein saisonales Event endet oder wechselt, wird es hier gespeichert, damit du es erneut ansehen kannst."
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Wenn ein saisonales Event endet oder wechselt, wird es hier gespeichert, damit du es erneut ansehen kannst.",
+  "Active character": "Aktiver Charakter",
+  "No active character": "Kein aktiver Charakter"
 }

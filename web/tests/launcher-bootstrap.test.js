@@ -107,8 +107,9 @@ test('save slots support Base64 text export and import', async () => {
   assert.match(extra, /new TextEncoder\(\)\.encode\(text\)/);
   assert.match(extra, /function decodeSaveFromBase64\(value\)/);
   assert.match(extra, /new TextDecoder\('utf-8', \{ fatal: true \}\)/);
-  assert.match(extra, /data-slot-export-text/);
-  assert.match(extra, /data-slot-import-text/);
+  const views = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+  assert.match(views, /data-slot-export-text/);
+  assert.match(views, /data-slot-import-text/);
   assert.match(extra, /navigator\.clipboard\.writeText\(encoded\)/);
   assert.match(extra, /function requestBase64SaveText\(\)/);
   assert.match(extra, /const pasted = await requestBase64SaveText\(\)/);
@@ -276,13 +277,14 @@ test('settings controls are delegated to the dedicated settings interactions mod
 
 test('profile editor behavior lives in its own interaction module', () => {
   assert.match(main, /createProfileInteractions\(/);
-  assert.match(profileInteractions, /profile-picture-input/);
+  const profileView = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+  assert.match(profileView, /profile-picture-input/);
   assert.match(profileInteractions, /10 \* 1024 \* 1024/);
   assert.match(profileInteractions, /MAX_PROFILE_DATA_URL_CHARS/);
   assert.match(profileInteractions, /canvas.toDataURL\('image\/webp'/);
   assert.match(profileInteractions, /updateLauncherProfile\(/);
-  assert.match(profileInteractions, /data-profile-avatar/);
-  assert.match(profileInteractions, /data-profile-banner/);
+  assert.match(profileView, /data-profile-avatar/);
+  assert.match(profileView, /data-profile-banner/);
 });
 
 test('core game controls initialize before optional services and graphics', () => {

@@ -734,6 +734,7 @@ public class BundleUpdaterPlugin extends Plugin {
 
                 JSObject preparing = new JSObject();
                 preparing.put("phase", "preparing");
+                preparing.put("stage", "validate");
                 preparing.put("downloadedBytes", downloadedBytes);
                 preparing.put("totalBytes", totalDownloadBytes);
                 preparing.put("percent", -1);

@@ -120,7 +120,7 @@ test('opening Events marks the exact displayed content read and claimed rewards 
 
 
 test('Events guides the player to the first unclaimed event reward', () => {
-  const renderer = readFileSync(new URL('../src/ui/event-renderer.js', import.meta.url), 'utf8');
+  const renderer = readFileSync(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
   const navigation = readFileSync(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
   const styles = readFileSync(new URL('../src/styles/04-seasonal.css', import.meta.url), 'utf8');
   assert.match(renderer, /event-reward-ready/);

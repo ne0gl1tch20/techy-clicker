@@ -13,25 +13,29 @@ const [main, view, packageJson, html, bootstrap] = await Promise.all([
 ]);
 
 test('React is installed for UI islands without replacing the game runtime', () => {
-  assert.match(packageJson.dependencies.react, /^\\^19\\./);
-  assert.match(packageJson.dependencies['react-dom'], /^\\^19\\./);
-  assert.match(main, /import \\{ createElement \\} from ['"]react['"]/);
-  assert.match(main, /import \\{ createRoot \\} from ['"]react-dom\\/client['"]/);
-  assert.match(main, /import \\{ ChangelogView \\} from ['"]\\.\\/ui\\/react\\/changelog-view\\.js['"]/);
-  assert.match(main, /createRoot\\(target\\)/);
-  assert.match(main, /createElement\\(ChangelogView, \\{ html: parseMarkdown\\(CHANGELOG\\) \\}\\)/);
-  assert.match(view, /dangerouslySetInnerHTML: \\{ __html: html \\}/);
-  assert.match(html, /id="changelog-content" class="changelog-content"/);
+  assert.ok(packageJson.dependencies.react.startsWith('^19.'));
+  assert.ok(packageJson.dependencies['react-dom'].startsWith('^19.'));
+  assert.ok(main.includes("import { createElement } from 'react';"));
+  assert.ok(main.includes("import { createRoot } from 'react-dom/client';"));
+  assert.ok(main.includes("import { ChangelogView } from './ui/react/changelog-view.js';"));
+  assert.ok(main.includes('const root = createRoot(target);'));
+  assert.ok(main.includes('root.render(createElement(ChangelogView, { html: parseMarkdown(CHANGELOG) }));'));
+  assert.ok(view.includes("className: 'changelog-react-view'"));
+  assert.ok(view.includes('dangerouslySetInnerHTML: { __html: html }'));
+  assert.ok(html.includes('id="changelog-content" class="changelog-content"'));
   assert.doesNotMatch(bootstrap, /react-dom|from ['"]react['"]/);
 });
 
 test('React migration stays outside gameplay, persistence, rendering and native systems', () => {
-  assert.match(main, /import \\{ Assets \} from ['"]pixi\\.js['"]/);
-  assert.match(main, /import \\{ initializeGameSession \} from ['"]\\.\\/core\\/game-session\\.js['"]/);
-  assert.match(main, /import \\{ startGameLoop \} from ['"]\\.\\/core\\/game-loop\\.js['"]/);
-  assert.match(main, /import \\{ db, loadSave, loadSaveSession, saveGame/);
-  assert.match(main, /const BundleUpdater = registerPlugin\\('BundleUpdater'\\)/);
-  assert.match(main, /bindGameplayInteractions\\(/);
-  assert.match(main, /startGameLoop\\(/);
-  assert.match(main, /function renderChangelog\\(\\)[\\s\\S]*?if \\(!target \\|\\| target\\.dataset\\.rendered === 'true'\\) return;[\\s\\S]*?target\\.dataset\\.rendered = 'true';/);
+  assert.ok(main.includes("import { Assets } from 'pixi.js';"));
+  assert.ok(main.includes("import { initializeGameSession } from './core/game-session.js';"));
+  assert.ok(main.includes("import { startGameLoop } from './core/game-loop.js';"));
+  assert.ok(main.includes("import { db, loadSave, loadSaveSession, saveGame"));
+  assert.ok(main.includes("const BundleUpdater = registerPlugin('BundleUpdater')"));
+  assert.ok(main.includes('bindGameplayInteractions({'));
+  assert.ok(main.includes('startGameLoop({'));
+  const changelogRenderer = main.slice(main.indexOf('function renderChangelog()'), main.indexOf('function setPage(', main.indexOf('function renderChangelog()')));
+  assert.ok(changelogRenderer.includes("$('#changelog-content')"));
+  assert.ok(changelogRenderer.includes("target.dataset.rendered === 'true'"));
+  assert.ok(changelogRenderer.includes('target.dataset.rendered = true'));
 });

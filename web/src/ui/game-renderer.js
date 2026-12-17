@@ -72,6 +72,7 @@ function renderLive() {
   renderSaveRank();
   markStage('renderLive: purchase button states');
   document.querySelectorAll('[data-buy]').forEach(button => { const i=Number(button.dataset.buy); button.disabled=compareCurrency(state.points,generatorCost(i,state.generatorCounts[i]||0,state))<0; });
+  document.querySelectorAll('[data-buy-combined]').forEach(button => { button.disabled = compareCurrency(state.points, button.dataset.combinedCost || '0') < 0; });
   document.querySelectorAll('[data-gem-buy]').forEach(button=>{const item=gemShopItems.find(x=>x.id===button.dataset.gemBuy);const level=Number(state.gemUpgrades?.[item?.effect])||0;button.disabled=!item||level>=item.maxLevel||compareCurrency(state.gems,gemShopCost(item,level))<0;});
   const tap=$('#buy-tap'); if(tap) tap.disabled=compareCurrency(state.points,state.upgradeCost)<0;
   const prestigeButton=$('#prestige'); if(prestigeButton) prestigeButton.disabled=compareCurrency(state.points,state.prestigeCost)<0;

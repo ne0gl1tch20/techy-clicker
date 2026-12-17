@@ -950,9 +950,9 @@
   "You can manage save slots, export or import backups, change preferences, and remove downloaded game resources from the in-app Settings. Removing downloaded resources does not delete your saves. To erase all app-local data, use Android's app storage controls or uninstall the app. Exported backups and files you share are outside the app's control.": "設定からセーブスロットの管理、バックアップのエクスポートやインポート、各種設定の変更、ダウンロード済みゲームリソースの削除を行えます。リソースを削除してもセーブデータは削除されません。アプリ内のすべてのローカルデータを消去するには、Androidのアプリストレージ設定を使用するか、アプリをアンインストールしてください。エクスポートしたバックアップや共有したファイルはアプリの管理対象外です。",
   "Third-party services": "第三者サービス",
   "GitHub hosts project source code and update resources. Android and the device platform provide app installation, storage and optional notification services. Their own privacy policies and terms apply when you use those services.": "GitHubはプロジェクトのソースコードと更新用リソースをホストしています。Androidおよび端末プラットフォームは、アプリのインストール、ストレージ、任意の通知サービスを提供します。これらのサービスを利用する際は、それぞれのプライバシーポリシーと利用規約が適用されます。",
-  "Children and contact": "Children and contact",
+  "Children and contact": "子どもとお問い合わせ",
   "Techy Clicker does not ask players to submit personal information to play. For privacy questions or to report a concern, use the project's public": "Techy Clickerはプレイにあたり個人情報の入力を求めません。プライバシーに関する質問や懸念の報告には、プロジェクトの公開",
-  "GitHub issue tracker": "GitHub issue tracker",
+  "GitHub issue tracker": "GitHubのIssueトラッカー",
   "Do not post private or sensitive information in a public issue.": "公開Issueに個人情報や機密情報を投稿しないでください。",
   "This policy describes the current app behavior. It may be updated when app features or services change.": "このポリシーは現在のアプリの動作を説明するものです。機能やサービスの変更に伴い更新される場合があります。"
 }

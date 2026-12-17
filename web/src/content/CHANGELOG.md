@@ -51,6 +51,13 @@
 
 # Techy Clicker changelog
 
+## Event Archive
+- Added a bottom-left archive shortcut to the Events screen.
+- Seasonal events are recorded when the active event changes or is disabled, retaining their icon, name, dates and description.
+- Added an Event Archive screen with an empty state before the first event ends.
+- Archive history is stored locally and does not affect event rewards or save progression.
+
+
 ## Generator Encyclopedia
 - Added a searchable catalog under More for all six generator tiers.
 - Each entry shows live ownership, actual production contribution, next-unit cost, base output and cost growth.

@@ -903,5 +903,10 @@
   "Require Wi-Fi before downloading app updates.": "Wajibkan Wi-Fi sebelum memuat turun kemas kini aplikasi.",
   "Check for Debug app updates automatically when the bootstrap starts.": "Semak kemas kini aplikasi Debug secara automatik apabila bootstrap bermula.",
   "BUY": "BELI",
-  "MAX": "MAKS"
+  "MAX": "MAKS",
+  "CURRENT ROSTER": "ROSTER SEMASA",
+  "SAVE SETUP": "SIMPAN SUSUNAN",
+  "SAVED SETUPS": "SUSUNAN TERSIMPAN",
+  "Team presets": "Pratetap pasukan",
+  "UP TO 12": "SEHINGGA 12"
 }

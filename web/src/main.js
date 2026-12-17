@@ -243,7 +243,7 @@ function renderGemShop() { return shopRenderers.renderGemShop(); }
 function renderCoreUpgrades() { return shopRenderers.renderCoreUpgrades(); }
 const teamRenderer = createTeamRenderer({
   $, getState: () => state, normalizeTeamState, getTeamBonuses, getTeamRoster,
-  getTeamChillRoster, getTeamCandidates, getTeamPresets, renderPersonPortrait, format, nextSlotCost
+  getTeamChillRoster, getTeamCandidates, getTeamPresets, renderPersonPortrait, format, nextSlotCost, translate: t
 });
 const renderTeam = () => teamRenderer.renderTeam();
 

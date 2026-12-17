@@ -284,7 +284,7 @@ function updateResourceProgress(phase, percent, detail) {
   const busy = ['connecting', 'downloading', 'verifying', 'preparing', 'activating', 'loading'].includes(phase);
   const known = Number.isFinite(percent) && percent >= 0;
   if (onResourceDialog) {
-    publishResourceDialog({ phase, percent: known ? Math.max(0, Math.min(100, percent)) : null, detail, label: labels[phase] || 'CHECKING UPDATE', busy, known, showProgress: phase !== 'waiting' });
+    publishResourceDialog({ phase, percent: known ? Math.max(0, Math.min(100, percent)) : null, detail, status: detail, label: labels[phase] || 'CHECKING UPDATE', busy, known, showProgress: phase !== 'waiting' });
     return;
   }
   const dialog = $('#resource-update-dialog');

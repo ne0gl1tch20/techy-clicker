@@ -237,8 +237,9 @@ const { devLogs, installDeveloperLogging, openDevFileExplorer, renderDeveloperLo
 let resourceUpdateRoot = null;
 let resourceDialogModel = { visible: false };
 let resourceDebugLogs = [];
+let closeResourceDialogAction = () => {};
 function renderResourceDialog(model = resourceDialogModel) {
-  resourceDialogModel = { ...model };
+  resourceDialogModel = { ...model, onClose: closeResourceDialogAction };
   const target = $('#resource-update-react-root');
   if (!target) return;
   resourceUpdateRoot ||= createRoot(target);
@@ -257,6 +258,8 @@ const {
   showStartupFailure, closeResourceUpdateDialog, setupNativeUpdates,
   refreshAboutVersions: refreshAboutVersionsData, checkApkUpdate, downloadApkUpdate, installApkUpdate, refreshWebCacheStatus
 } = resourceUpdateManager;
+closeResourceDialogAction = closeResourceUpdateDialog;
+renderResourceDialog();
 let aboutVersionsRoot = null;
 let settingsCategoryRoot = null;
 let profileRoot = null;

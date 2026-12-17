@@ -525,7 +525,7 @@ export function ResourceUpdateDialogView({ model = {}, debugEnabled = false, deb
       h('div', { className: 'resource-update-actions' },
         model.showDownload ? h('button', { id: 'resource-update-download', className: 'buy-button', onClick: model.onDownload }, 'DOWNLOAD UPDATE') : null,
         model.showLater ? h('button', { id: 'resource-update-later', className: 'text-button', onClick: model.onLater }, 'NOT NOW') : null,
-        model.showClose ? h('button', { id: 'resource-update-close', className: 'text-button' }, 'CLOSE') : null
+        model.showClose ? h('button', { id: 'resource-update-close', className: 'text-button', onClick: model.onClose }, 'CLOSE') : null
       )
     )
   );

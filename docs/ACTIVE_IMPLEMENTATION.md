@@ -41,16 +41,37 @@ Do not start a later section until its prerequisites and exit gate are satisfied
 - [x] Confirm React is not currently installed or bootstrapped.
 - [x] Confirm the existing updater's install and rollback model before proposing a replacement.
 - [x] Identify stale documentation that describes an older implementation.
-- [ ] Review the application composition root and identify responsibilities that can be moved without changing behavior.
-- [ ] Check for duplicate, unused or obsolete modules before deleting anything.
-- [ ] Record the boundaries between UI, game logic, persistence, native services and resource management.
+- [x] Review the application composition root and identify responsibilities that can be moved without changing behavior.
+- [x] Check imported symbols for obvious unused imports. No duplicate or obsolete modules were deleted because repository-wide evidence was not sufficient to justify deletion.
+- [x] Record the boundaries between UI, game logic, persistence, native services and resource management.
 - [ ] Add or adjust focused tests for any structural changes.
 
-## 1.3 Documentation cleanup
+## 1.3 Composition-root review
+
+`web/src/main.js` is a composition root, not a single monolithic game implementation. It wires together the session initializer, game loop, renderers, navigation, gameplay/settings interactions, persistence, developer tools, native updater, Web Play synchronization and optional services. Domain logic is already largely delegated to `core/`, while page and HUD rendering is delegated to `ui/`.
+
+The file is still a large integration point (about 30 KB) and owns shared runtime state plus many dependency-injection callbacks. This is a future maintainability concern, but splitting it now would create broad cross-module churn. Keep it stable during this audit and consider extracting only cohesive boot/wiring groups in a later, separately tested refactor.
+
+A source-level import usage scan found four unused imports in `main.js`: `canGrantGems`, `grantGems`, `EMPLOYEES` and `WISH_RATES`. These were removed. The corresponding functionality remains imported by the modules that actually use it. No modules were deleted.
+
+## 1.4 Module responsibility map
+
+- `core/game-session.js`: first-launch setup, settings/save loading, normalization and offline progress.
+- `core/game-loop.js`: production ticks, periodic persistence and app lifecycle timing.
+- `core/economy.js`, `core/team.js`, `core/wishes.js`, `core/events.js`, `core/objectives.js`, `core/progression.js`: domain rules and progression systems.
+- `core/database.js` and `database/save-slots.js`: save persistence, slots and backups.
+- `core/resource-update-manager.js`, `core/resource-cleanup.js`, `core/web-play-sync.js`: resource updates, cleanup and Web Play synchronization.
+- `core/optional-services.js`: isolated startup of non-critical services.
+- `ui/`: screen renderers, HUD rendering, visual effects, audio and presentation.
+- `navigation/controller.js`: screen routing and Android back-stack behavior.
+- `interactions/`: delegated input and settings/shell event bindings.
+- `native/android/BundleUpdaterPlugin.java`: native-side staged resource installation and rollback.
+
+## 1.5 Documentation cleanup
 
 The existing web/README.md contains outdated descriptions of the runtime, save schema, resource delivery and game structure. Replace those descriptions with the verified current architecture and keep the setup instructions aligned with the actual package scripts.
 
-## 1.4 Architecture cleanup rules
+## 1.6 Architecture cleanup rules
 
 - Keep the current game playable throughout this section.
 - Do not change save formats or migrate save data as part of a cosmetic refactor.
@@ -61,7 +82,7 @@ The existing web/README.md contains outdated descriptions of the runtime, save s
 - Prefer small, independently testable changes.
 - Run the relevant tests and production build after code changes. Report only checks that actually ran and passed.
 
-## 1.5 Section 1 exit gate
+## 1.7 Section 1 exit gate
 
 Section 1 is complete only when:
 
@@ -75,7 +96,7 @@ Section 1 is complete only when:
 
 ### End of Section 1
 
-No work in Section 2 or later begins until the Section 1 exit gate above is met.
+No work in Section 2 or later begins until the Section 1 exit gate above is met. This section remains **in progress** until validation finishes.
 
 ---
 

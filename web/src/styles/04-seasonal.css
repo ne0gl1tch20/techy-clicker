@@ -75,3 +75,13 @@ html.amoled-mode .tap-hint{color:#9cebb5}
 .beta-task.event-guided-target{border-color:var(--mint);box-shadow:0 0 0 2px rgba(116,216,198,.24),0 0 24px rgba(116,216,198,.12);scroll-margin:30vh 0}
 .event-attention-cue{margin:-2px 0 10px;padding:7px 10px;border-radius:9px;background:var(--mint-dim);color:var(--mint);font:800 10px 'DM Mono',monospace;letter-spacing:.04em}
 @media(prefers-reduced-motion:no-preference){.beta-task.event-guided-target{animation:event-reward-pulse 1.8s ease-in-out infinite alternate}@keyframes event-reward-pulse{from{box-shadow:0 0 0 1px rgba(116,216,198,.18)}to{box-shadow:0 0 0 3px rgba(116,216,198,.3),0 0 25px rgba(116,216,198,.16)}}}
+
+/* Event archive */
+.events-screen{position:relative;padding-bottom:76px}
+.event-archive-launcher{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:20;width:48px;height:48px;border:1px solid rgba(124,205,190,.38);border-radius:15px;background:rgba(17,28,34,.94);color:var(--accent,#68d9c5);font-size:22px;box-shadow:0 8px 24px rgba(0,0,0,.3);display:grid;place-items:center}
+.event-archive-launcher:active{transform:scale(.96)}
+.event-archive-list{display:grid;gap:12px;padding-bottom:24px}
+.event-archive-entry{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--card-bg,rgba(255,255,255,.025))}
+.event-archive-icon{flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:rgba(104,217,197,.1);font-size:25px}
+.event-archive-entry .kicker{font-size:9px}.event-archive-entry h2{margin:4px 0;font-size:16px}.event-archive-entry p{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.5}.event-archive-entry small{color:var(--muted);font-size:10px}
+.event-archive-empty{padding:32px 20px;text-align:center;border:1px dashed var(--line);border-radius:16px}.event-archive-empty>span{font-size:30px;color:var(--accent,#68d9c5)}.event-archive-empty h2{font-size:16px}.event-archive-empty p{max-width:280px;margin:0 auto;color:var(--muted);font-size:12px;line-height:1.6}

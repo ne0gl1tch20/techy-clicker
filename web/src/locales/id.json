@@ -928,5 +928,7 @@
   "MISSED": "TERLEWAT",
   "No reward records were available for this event.": "Tidak ada catatan hadiah untuk event ini.",
   "No completed events yet": "Belum ada event yang selesai",
-  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Saat event musiman berakhir atau berganti, event akan disimpan di sini agar bisa kamu lihat kembali."
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Saat event musiman berakhir atau berganti, event akan disimpan di sini agar bisa kamu lihat kembali.",
+  "Active character": "Karakter aktif",
+  "No active character": "Tidak ada karakter aktif"
 }

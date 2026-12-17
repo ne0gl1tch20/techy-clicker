@@ -39,7 +39,7 @@ import { createSaveRankController } from './ui/save-rank-controller.js';
 import { createNotificationSync } from './core/notification-sync.js';
 import { createProductionBreakdownRenderer } from './ui/production-breakdown-renderer.js';
 import { recordProductionHistory } from './core/production-history.js';
-import { ensureObjectives, recordObjectiveProgress, claimObjectiveReward, claimObjectiveLevelReward } from './core/objectives.js';
+import { ensureObjectives, recordObjectiveProgress, claimObjectiveReward, claimObjectiveLevelReward, claimObjectivePaidLevelReward, purchaseObjectivePass } from './core/objectives.js';
 import { createObjectivesRenderer } from './ui/objectives-renderer.js';
 import { createGeneratorEncyclopediaRenderer } from './ui/generator-encyclopedia-renderer.js';
 import { createGameRenderer } from './ui/game-renderer.js';
@@ -189,6 +189,21 @@ function claimObjectiveLevel(level) {
   toast('Level ' + result.level + ' reward · +' + format(result.gems) + ' Gems');
   return result;
 }
+function claimObjectivePaidLevel(level) {
+  const result = claimObjectivePaidLevelReward(state, level);
+  if (!result.ok) { toast(result.reason === 'pass-required' ? 'Buy the paid pass first.' : 'This paid level reward is not ready to claim.'); return result; }
+  render(); renderObjectives(); void persist(); animateGemsToWallet(result.gems);
+  toast('Paid level ' + result.level + ' reward · +' + format(result.gems) + ' Gems');
+  return result;
+}
+function buyObjectivePass() {
+  const result = purchaseObjectivePass(state);
+  if (!result.ok) { toast(result.reason === 'insufficient-gems' ? 'You need 1,000,000 Gems to buy the pass.' : 'The paid pass is already active.'); return result; }
+  render(); renderObjectives(); void persist();
+  toast('Paid reward pass unlocked for this save.');
+  return result;
+}
+
 let mailboxRoot = null;
 const notificationRenderer = createNotificationRenderer({ getState: () => state, format, t, getNotifications, getFilter: () => activeMailFilter, onModel: model => { const target = $('.notifications-screen'); if (!target) return; mailboxRoot ||= createRoot(target); mailboxRoot.render(createElement(NotificationCenterView, { model, t })); } });
 let saveRankOverviewRoot = null, lastSaveRankProgressKey = '';
@@ -616,7 +631,7 @@ async function boot() {
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyGeneratorUpgrade, buyCoreUpgrade,
   buyTapUpgrade, getPrestigeSaveRankExp, prestige,
   recordObjectiveProgress: (target, action, amount) => { recordObjectiveProgress(target, action, amount); updateObjectivesIndicator(); },
-  claimObjective, claimObjectiveLevel, teleportToWorld
+  claimObjective, claimObjectiveLevel, claimObjectivePaidLevel, buyObjectivePass, teleportToWorld
 });
   startupDiagnostics.mark('setupSettings');
   setupSettings();

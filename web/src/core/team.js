@@ -1,5 +1,5 @@
 import { compareCurrency, subtractCurrencyValue } from './bigint-currency.js';
-import { getActiveCharacterBonus, CHARACTERS, normalizeCollection } from './wishes.js';
+import { getActiveCharacterBonus, CHARACTERS, normalizeCollection, setActiveCharacter } from './wishes.js';
 export const EMPLOYEES = [
   { id:'alex', name:'Alex Rivera', role:'Developer', specialty:'Tap power', portrait:'👨🏻‍💻', color:'mint', cost:250, essential:false, description:'Turns every tap into a stronger signal.', perk:'Tap power +15%', tap:0.15 },
   { id:'mira', name:'Mira Chen', role:'Researcher', specialty:'Production', portrait:'👩🏻‍🔬', color:'violet', cost:900, essential:true, description:'Finds smarter ways to keep production flowing.', perk:'Passive production +12%', income:0.12 },
@@ -94,9 +94,9 @@ export function saveTeamPreset(state, name, presetId = null) {
  const existing=presetId?presets.find(item=>item.id===presetId):null;
  const cleanName=String(name??existing?.name??'').trim().slice(0,32);
  if(!cleanName)return{ok:false,message:'Enter a name for this preset.'};
- if(existing){existing.name=cleanName;existing.employees=[...team.employees];existing.resting=[...team.resting];return{ok:true,preset:existing,message:'Team preset updated.'};}
+ if(existing){existing.name=cleanName;existing.employees=[...team.employees];existing.resting=[...team.resting];existing.activeCharacterId=state.collection?.activeCharacterId||null;return{ok:true,preset:existing,message:'Team preset updated.'};}
  if(presets.length>=12)return{ok:false,message:'You can save up to 12 team presets per world.'};
- const preset={id:'team-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name:cleanName,employees:[...team.employees],resting:[...team.resting]};
+ const preset={id:'team-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name:cleanName,employees:[...team.employees],resting:[...team.resting],activeCharacterId:state.collection?.activeCharacterId||null};
  presets.push(preset);team.presets=presets;
  return{ok:true,preset,message:'Team preset saved.'};
 }

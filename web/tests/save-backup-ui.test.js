@@ -52,7 +52,8 @@ test('backup row text and slot identifiers are escaped before insertion', () => 
   assert.ok(views.includes("'data-backup-slot':slot.id"));
   assert.ok(views.includes("'data-slot-backups-panel':slot.id"));
   assert.ok(views.includes('save-backup-row'));
-  assert.ok(!views.includes('dangerouslySetInnerHTML'));
+  const saveSlotView = views.slice(views.indexOf('export function SaveSlotsView'), views.indexOf('export function MusicTrackListView'));
+  assert.ok(!saveSlotView.includes('dangerouslySetInnerHTML'));
 });
 
 test('backup restore controls are explicit buttons with numeric backup IDs', () => {

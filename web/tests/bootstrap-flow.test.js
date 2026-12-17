@@ -14,6 +14,7 @@ const publishScript = read('../scripts/publish-web-bundle.mjs');
 const mainRuntime = read('../src/main.js');
 const shellInteractions = read('../src/interactions/shell.js');
 const resourceUpdater = read('../src/core/resource-update-manager.js');
+const screenViews = read('../src/ui/react/screen-views.js');
 const ambientWorld = read('../src/ui/ambient-world.js');
 const defaults = read('../src/data/defaults.js');
 
@@ -132,7 +133,8 @@ test('bootstrap app updater is independent from resource downloads and uses shar
   assert.match(shellInteractions, /about-bootstrap-wifi-only/);
   assert.match(shellInteractions, /about-bootstrap-auto-app-check/);
   assert.match(shellInteractions, /syncUpdatePrefsControls/);
-  assert.match(mainHtml, /id="apk-update-download"/);
+  assert.match(screenViews, /id: 'apk-update-download'/);
+  assert.match(mainRuntime, /createElement\(AboutAppUpdateView/);
   assert.match(resourceUpdater, /techy-clicker-update-preferences/);
   assert.match(resourceUpdater, /BundleUpdater\.getNetworkStatus/);
 });

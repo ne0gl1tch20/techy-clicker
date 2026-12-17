@@ -4,7 +4,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
-import { AchievementsView, ObjectivesView, GeneratorEncyclopediaView } from './ui/react/screen-views.js';
+import { AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -118,7 +118,7 @@ const generatorEncyclopediaRenderer = createGeneratorEncyclopediaRenderer({ $, g
 let moreMenuRoot = null;
 let achievementsRoot = null;
 let objectivesRoot = null;
-let generatorEncyclopediaRoot = null;
+let generatorEncyclopediaRoot = null;\nlet saveRankRoadmapRoot = null;
 
 function renderMoreMenu() {
   const target = $('#more-menu-react-root');

@@ -51,6 +51,13 @@
 
 # Techy Clicker changelog
 
+## Generator Encyclopedia
+- Added a searchable catalog under More for all six generator tiers.
+- Each entry shows live ownership, actual production contribution, next-unit cost, base output and cost growth.
+- Production and purchase values reuse the existing economy calculations and update from the active save.
+- Clarified that all six tiers are currently available in the Shop; unowned tiers are not falsely shown as locked.
+
+
 ## Ambient 3D overlay and curated meshes
 - Preserved the middle plane's existing 45% opacity and enabled a 12px backdrop blur between the Three.js canvas and the 2D interface.
 - Added a build-time downloader for six curated Poly Haven CC0 1.0 glTF models: a potted plant, retail display shelves, portable cassette player, pocket watch, postcard set and wooden lantern.

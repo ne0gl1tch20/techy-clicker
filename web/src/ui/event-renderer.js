@@ -1,5 +1,5 @@
 // Seasonal and beta event page renderer.
-export function createEventRenderer({ $, getState, getEventView, getCompletedEventArchive, setLocalizedText, getVisibleEventContent, hasUnreadEventContent, markEventContentRead, persist, renderAttentionIndicators, translate = value => value }) {
+export function createEventRenderer({ $, getState, getEventView, getCompletedEventArchive, setLocalizedText, getVisibleEventContent, hasUnreadEventContent, markEventContentRead, persist, renderAttentionIndicators, translate = value => value, onEvents, onArchive }) {
   const renderEventsPage = () => {
     const state = getState();
     const view=getEventView(state), disabled=$('#events-disabled-card'), seasonal=$('#seasonal-event-card'), beta=$('#beta-event-card');
@@ -30,15 +30,6 @@ export function createEventRenderer({ $, getState, getEventView, getCompletedEve
       }
       renderAttentionIndicators();
   };
-  const escape = value => String(value ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const renderEventArchive = () => {
-    const target = $('#event-archive-list'); if (!target) return;
-    const items = getCompletedEventArchive();
-    target.innerHTML = items.length ? items.map(item => {
-      const rewards=Array.isArray(item.rewards)?item.rewards:[];
-      const rewardRows=rewards.map(reward=>'<li class="event-archive-reward event-archive-reward-'+escape(reward.status)+'"><span>'+escape(translate(reward.title))+'</span><b>'+escape(translate(reward.status==='claimed'?'CLAIMED':reward.status==='earned'?'EARNED · NOT CLAIMED':'MISSED'))+'</b><small>'+Number(reward.progress||0).toLocaleString()+' / '+Number(reward.target||0).toLocaleString()+' · +'+Number(reward.reward||0)+' Gems</small></li>').join('');
-      return '<article class="event-archive-entry event-archive-'+escape(item.theme||'seasonal')+'"><span class="event-archive-icon">'+escape(item.icon)+'</span><div><span class="kicker">'+escape(translate('COMPLETED EVENT'))+'</span><h2>'+escape(translate(item.name))+'</h2><p>'+escape(translate(item.subtitle))+'</p><small>'+escape(translate(item.dates))+' · '+escape(translate('Archived'))+' '+escape(new Date(item.completedAt).toLocaleDateString())+'</small><div class="event-archive-badges"><span>'+escape(translate('EVENT BADGE'))+'</span><span>'+escape(translate('SEASONAL DECORATION SAVED'))+'</span></div><h3>'+escape(translate('REWARD HISTORY'))+'</h3><ul class="event-archive-rewards">'+(rewardRows||'<li>'+escape(translate('No reward records were available for this event.'))+'</li>')+'</ul></div></article>';
-    }).join('') : '<div class="event-archive-empty"><span>▣</span><h2>'+escape(translate('No completed events yet'))+'</h2><p>'+escape(translate('When a seasonal event ends or changes, it will be saved here for you to revisit.'))+'</p></div>';
-  };
+  const renderEventArchive = () => { onArchive?.(getCompletedEventArchive()); };
   return { renderEventsPage, renderEventArchive };
 }

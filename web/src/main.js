@@ -481,7 +481,7 @@ function renderSaveEditor() { return developerTools.renderSaveEditor(); }
 function applySaveEditor() { return developerTools.applySaveEditor(); }
 
 const webPlaySync = createWebPlaySync({
-  $, Capacitor, BundleUpdater, BUILD_INFO, isDev: import.meta.env.DEV,
+  $, Capacitor, BundleUpdater, BUILD_INFO, isDev: import.meta.env.DEV, isLauncherDebugEnabled,
   baseUrl: import.meta.env.BASE_URL, getEventConfig, setDeveloperValue,
   refreshWebCacheStatus, renderDeveloperLogs, checkBundleUpdate, persist,
   toast: message => toast(message), window, document, navigator, location

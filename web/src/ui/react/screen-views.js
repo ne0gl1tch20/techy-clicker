@@ -141,7 +141,8 @@ export function GeneratorEncyclopediaView({ cards = [], query = '' }) {
     )
   )));
 }
-\n
+
+
 export function SaveRankRoadmapView({ nodes = [] }) {
   return fragment(...nodes.map(node => h('button', {
     type: 'button',

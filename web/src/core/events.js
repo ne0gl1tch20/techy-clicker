@@ -82,14 +82,15 @@ function readArchive() {
 function writeArchive(data) { try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(data)); } catch {} }
 function syncArchive(seasonal, now) {
   const data = readArchive(), nextId = seasonal?.id || null;
-  if (data.lastActiveId && data.lastActiveId !== nextId) {
+  const changed = data.lastActiveId !== nextId;
+  if (data.lastActiveId && changed) {
     const previous = SEASONAL_EVENTS[data.lastActiveId];
-    if (previous && !data.completed.some(item => item.id === previous.id)) data.completed.push({
+    if (previous) data.completed.push({
       id: previous.id, name: previous.name, subtitle: previous.subtitle, dates: previous.dates,
       icon: previous.icon, completedAt: now.toISOString()
     });
   }
-  data.lastActiveId = nextId; writeArchive(data);
+  if (changed) { data.lastActiveId = nextId; writeArchive(data); }
   return data.completed.slice().sort((a,b) => String(b.completedAt).localeCompare(String(a.completedAt)));
 }
 export function getCompletedEventArchive() {

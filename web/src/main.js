@@ -4,7 +4,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
-import { AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView } from './ui/react/screen-views.js';
+import { AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -226,7 +226,7 @@ const {
   refreshAboutVersions, checkApkUpdate, downloadApkUpdate, installApkUpdate, refreshWebCacheStatus
 } = resourceUpdateManager;
 let profileRoot = null;
-let saveSlotsRoot = null, musicTracksRoot = null;
+let saveSlotsRoot = null, musicTracksRoot = null, musicControlsRoot = null;
 const profileInteractions = createProfileInteractions({
   document, FileReader: window.FileReader, alert: message => window.alert(message),
   getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, toast,
@@ -581,7 +581,7 @@ async function boot() {
     persist, setPage, Capacitor, BundleUpdater, setupNativeUpdates,
     firstLaunchConfirmed,
     onSaveSlots: model => { const target = $('#save-slot-list'); if (!target) return; saveSlotsRoot ||= createRoot(target); saveSlotsRoot.render(createElement(SaveSlotsView, model)); },
-    onMusicTracks: model => { const target = $('#music-track-list'); if (!target) return; musicTracksRoot ||= createRoot(target); musicTracksRoot.render(createElement(MusicTrackListView, model)); }
+    onMusicTracks: model => { const target = $('#music-track-list'); if (target) { musicTracksRoot ||= createRoot(target); musicTracksRoot.render(createElement(MusicTrackListView, model)); } const controls = $('#music-controls-react-root'); if (controls) { musicControlsRoot ||= createRoot(controls); musicControlsRoot.render(createElement(MusicControlsView, model)); } }
   });
   try {
     const updatePreferences = JSON.parse(localStorage.getItem('techy-clicker-update-preferences') || '{}');

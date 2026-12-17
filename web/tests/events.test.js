@@ -129,3 +129,24 @@ test('Events guides the player to the first unclaimed event reward', () => {
   assert.match(navigation, /next === 'events'[\s\S]*?beta-task\.event-guided-target[\s\S]*?scrollIntoView/);
   assert.match(styles, /\.beta-task\.event-guided-target/);
 });
+
+test('seasonal events are archived when the active event ends or changes', async () => {
+  installStorage();
+  const { getCompletedEventArchive } = await import('../src/core/events.js');
+  saveEventConfig({ enabled: true, seasonalEvent: 'winter' });
+  getEventView({}, new Date(2026, 0, 20));
+  assert.equal(getCompletedEventArchive().length, 0);
+  saveEventConfig({ seasonalEvent: 'spring' });
+  getEventView({}, new Date(2026, 2, 1));
+  assert.equal(getCompletedEventArchive()[0].id, 'winter');
+  saveEventConfig({ seasonalEvent: 'none' });
+  getEventView({}, new Date(2026, 5, 1));
+  assert.equal(getCompletedEventArchive()[0].id, 'spring');
+});
+test('Events screen links to the archive from its bottom-left shortcut', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const nav = readFileSync(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
+  assert.match(html, /event-archive-launcher/);
+  assert.match(html, /event-archive-screen/);
+  assert.match(nav, /next === 'event-archive'/);
+});

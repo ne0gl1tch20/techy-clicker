@@ -114,7 +114,7 @@ test('bootstrap is connected to the shared JSON localization system and all loca
 });
 
 
-test('every static main-screen interface phrase has an English source entry', () => {
+test('every static main-screen interface phrase has an English source entry and is translated in every locale', async () => {
   const visible = [...html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').matchAll(/>([^<>]+)</g)]
     .map(match => match[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim())
     .filter(value => value.length > 1 && /[A-Za-z]/.test(value));

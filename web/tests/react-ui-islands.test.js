@@ -4,10 +4,12 @@ import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 
-const [main, changelogView, licensesView, controller, packageJson, html, bootstrap] = await Promise.all([
+const [main, changelogView, licensesView, statsView, pageRenderers, controller, packageJson, html, bootstrap] = await Promise.all([
   read('../src/main.js'),
   read('../src/ui/react/changelog-view.js'),
   read('../src/ui/react/source-licenses-view.js'),
+  read('../src/ui/react/stats-dashboard-view.js'),
+  read('../src/ui/page-renderers.js'),
   read('../src/navigation/controller.js'),
   read('../package.json').then(JSON.parse),
   read('../index.html'),
@@ -21,13 +23,17 @@ test('React is installed for UI islands without replacing the game runtime', () 
   assert.ok(main.includes("import { createRoot } from 'react-dom/client';"));
   assert.ok(main.includes("import { ChangelogView } from './ui/react/changelog-view.js';"));
   assert.ok(main.includes("import { SourceLicensesView } from './ui/react/source-licenses-view.js';"));
+  assert.ok(main.includes("import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';"));
   assert.ok(main.includes('createRoot(target)'));
   assert.ok(main.includes('createElement(ChangelogView, { html: parseMarkdown(CHANGELOG) })'));
   assert.ok(main.includes('createElement(SourceLicensesView)'));
+  assert.ok(main.includes('statsDashboardRoot ||= createRoot(target)'));
+  assert.ok(main.includes('createElement(StatsDashboardView, pageRenderers.getStatsDashboardModel())'));
   assert.ok(changelogView.includes("className: 'changelog-react-view'"));
   assert.ok(changelogView.includes('dangerouslySetInnerHTML: { __html: html }'));
   assert.ok(html.includes('id="changelog-content" class="changelog-content"'));
   assert.ok(html.includes('<div id="licenses-content"></div>'));
+  assert.ok(html.includes('id="stats-grid" class="stats-dashboard"'));
   assert.doesNotMatch(bootstrap, /react-dom|from ['"]react['"]/);
 });
 
@@ -45,6 +51,22 @@ test('source licenses are React-rendered with the original entries and links', (
   assert.ok(controller.includes("if (next === 'licenses') renderLicenses();"));
   assert.ok(main.includes("const target = $('#licenses-content')"));
   assert.ok(main.includes("target.dataset.rendered === 'true'"));
+});
+
+test('statistics dashboard is a display-only React island with controller-owned values', () => {
+  for (const value of ['stats-dashboard-react-view', 'stats-group', 'stats-grid-inner', 'stat-card', 'team-footnote']) {
+    assert.ok(statsView.includes(value), 'Missing statistics presentation class: ' + value);
+  }
+  for (const value of ['OVERVIEW', 'PRODUCTION', 'CLICKING', 'UPGRADES & TEAM', 'WISHES', 'PLAYER HISTORY', 'MILESTONES', 'No lifetime Gem total is recorded for this save.']) {
+    assert.ok(pageRenderers.includes(value), 'Missing statistics data: ' + value);
+  }
+  assert.ok(pageRenderers.includes('getStatsDashboardModel'));
+  assert.ok(pageRenderers.includes('groups: ['));
+  assert.ok(!pageRenderers.includes("target.innerHTML=groups.map(group=>'<section class=\\"stats-group\\""));
+  assert.ok(main.includes("const target = $('#stats-grid')"));
+  assert.ok(main.includes('statsDashboardRoot.render(createElement(StatsDashboardView, pageRenderers.getStatsDashboardModel()))'));
+  assert.ok(!statsView.includes('getState'));
+  assert.ok(!statsView.includes('localStorage'));
 });
 
 test('React migration stays outside gameplay, persistence, rendering and native systems', () => {

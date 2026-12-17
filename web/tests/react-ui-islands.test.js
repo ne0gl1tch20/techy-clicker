@@ -347,5 +347,5 @@ test('About screen refreshes are race-safe and native metadata lookups cannot st
 });
 
 test('static React settings islands restore SVG icons after replacing their source markup', () => {
-  assert.match(main, /mountIcons\\(target\\)/);
+  assert.ok(main.includes('mountIcons(target);'));
 });

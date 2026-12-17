@@ -266,7 +266,12 @@ test('Team, Wishes, Shop and Home generator card subtrees are React-owned', asyn
   assert.ok(pageRenderers.includes('writeMarkup(list'));
   assert.ok(pageRenderers.includes('writeMarkup(results'));
   assert.ok(shop.includes('writeMarkup(target'));
-  assert.ok(shop.includes("writeMarkup($('#core-upgrades')"));
+  const coreUpgradeRendererStart = shop.indexOf('const renderCoreUpgrades = () => {');
+  const coreUpgradeRendererEnd = shop.indexOf('return { renderGenerators', coreUpgradeRendererStart);
+  const coreUpgradeRenderer = shop.slice(coreUpgradeRendererStart, coreUpgradeRendererEnd);
+  assert.ok(coreUpgradeRendererStart >= 0, 'core upgrade renderer should exist');
+  assert.ok(coreUpgradeRenderer.includes("$('#core-upgrades')"), 'core upgrades should target their dedicated mount');
+  assert.ok(coreUpgradeRenderer.includes('writeMarkup(target'), 'core upgrade markup should be rendered through the React markup adapter');
 });
 
 

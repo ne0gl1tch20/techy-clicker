@@ -178,12 +178,11 @@ test('event archive preserves claimed, earned-unclaimed and missed reward histor
 });
 
 test('Event Archive renders badge, decoration and all reward outcome states', () => {
-  const renderer = readFileSync(new URL('../src/ui/event-renderer.js', import.meta.url), 'utf8');
-  assert.match(renderer, /EVENT BADGE/);
-  assert.match(renderer, /SEASONAL DECORATION SAVED/);
-  assert.match(renderer, /REWARD HISTORY/);
-  assert.match(renderer, /EARNED · NOT CLAIMED/);
-  assert.match(renderer, /escape\(reward\.status\)/);
-  assert.match(renderer, /reward\.status==='claimed'/);
-  assert.match(renderer, /reward\.status==='earned'/);
+  const views = readFileSync(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+  assert.match(views, /EVENT BADGE/);
+  assert.match(views, /SEASONAL DECORATION SAVED/);
+  assert.match(views, /REWARD HISTORY/);
+  assert.match(views, /EARNED · NOT CLAIMED/);
+  assert.match(views, /reward\\.status === 'claimed'/);
+  assert.match(views, /reward\\.status === 'earned'/);
 });

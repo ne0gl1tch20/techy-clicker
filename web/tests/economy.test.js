@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_SAVE, CORE_UPGRADES, ACHIEVEMENTS, CHARACTER_DATABASE } from '../src/data/game-data.js';
-import { buyGenerator, getGeneratorPurchasePreview, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, click, generatorCost, prestige, recalculateRate, getProductionBreakdown, tick, applyOfflineProgress, evaluateAchievements, claimAchievementReward, getAchievementProgress } from '../src/core/economy.js';
+import { buyGenerator, buyGeneratorUpgrade, generatorUpgradeCost, getGeneratorPurchasePreview, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, click, generatorCost, prestige, recalculateRate, getProductionBreakdown, tick, applyOfflineProgress, evaluateAchievements, claimAchievementReward, getAchievementProgress } from '../src/core/economy.js';
 import { GEM_SHOP_ITEMS } from '../src/data/game-data.js';
 import { canGrantGems, grantGems, MAX_GEM_BALANCE } from '../src/core/currency.js';
 import { normalizeSaveData, isValidSavePayload, CURRENT_SAVE_VERSION } from '../src/database/save-normalization.js';
@@ -36,6 +36,25 @@ test('generator purchase uses geometric cost and adds production without auto-gr
   assert.equal(generatorCost(0, 0, state), 25); assert.equal(buyGenerator(state, 0), true);
   assert.equal(state.points, 0); assert.equal(state.generatorCounts[0], 1); assert.equal(state.achievementStates['first-machine'].status, 'claimable'); assert.equal(state.perSecond, 1); assert.equal(state.saveRank.exp, 3);
 });
+test('generator upgrades compound only their own tier production and persist through save normalization', () => {
+  const state = fresh();
+  state.generatorCounts[0] = 2;
+  state.points = 100000;
+  recalculateRate(state);
+  const baseRate = state.perSecond;
+  const firstCost = generatorUpgradeCost(0, 0, state);
+  assert.equal(buyGeneratorUpgrade(state, 0), true);
+  assert.equal(state.generatorUpgradeLevels[0], 1);
+  assert.equal(state.perSecond, baseRate * 1.5);
+  const secondCost = generatorUpgradeCost(0, 1, state);
+  assert.ok(secondCost > firstCost);
+  assert.equal(buyGeneratorUpgrade(state, 0), true);
+  assert.equal(state.perSecond, baseRate * 2.25);
+  assert.equal(state.generatorUpgradeLevels[1], 0);
+  const migrated = normalizeSaveData({ ...state, generatorUpgradeLevels: [2, 999, -1] });
+  assert.deepEqual(migrated.generatorUpgradeLevels, [2, 100, 0, 0, 0, 0]);
+});
+
 test('bulk generator purchases buy the selected amount and deduct the geometric total', () => {
   const state = fresh(); state.points = 10000;
   const first = generatorCost(0, 0, state);

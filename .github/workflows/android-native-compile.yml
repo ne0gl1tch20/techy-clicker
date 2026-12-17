@@ -81,4 +81,5 @@ jobs:
           ./gradlew --no-daemon --max-workers=2 compileDebugJavaWithJavac
 
       - name: Confirm compile-only scope
-        run: echo "PASS: Android Java sources compiled. No APK was assembled and no emulator was started."
+        run: |
+          echo "PASS: Android Java sources compiled. No APK was assembled and no emulator was started."

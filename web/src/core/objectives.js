@@ -107,7 +107,7 @@ export function purchaseObjectivePass(state) {
 }
 
 export function claimObjectiveLevelReward(state,level,now=Date.now()) {
-  const o=ensureObjectives(state,now).objectives,n=Math.floor(Number(level)||0),
+  const o=ensureObjectives(state,now).objectives,n=Math.floor(Number(level)||0);
   if(n<1||n>OBJECTIVE_MAX_LEVEL)return{ok:false,reason:'invalid-level'};
   if(o.exp<n*OBJECTIVE_LEVEL_EXP)return{ok:false,reason:'locked'};
   if(o.claimedLevels.includes(String(n)))return{ok:false,reason:'already-claimed'};
@@ -118,7 +118,7 @@ export function claimObjectiveLevelReward(state,level,now=Date.now()) {
 }
 
 export function claimObjectivePaidLevelReward(state,level,now=Date.now()) {
-  const o=ensureObjectives(state,now).objectives,n=Math.floor(Number(level)||0),
+  const o=ensureObjectives(state,now).objectives,n=Math.floor(Number(level)||0);
   if(n<1||n>OBJECTIVE_MAX_LEVEL)return{ok:false,reason:'invalid-level'};
   if(!o.passPurchased)return{ok:false,reason:'pass-required'};
   if(o.exp<n*OBJECTIVE_LEVEL_EXP)return{ok:false,reason:'locked'};

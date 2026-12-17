@@ -4,7 +4,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
-import { AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView } from './ui/react/screen-views.js';
+import { AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -215,9 +215,11 @@ const {
   showStartupFailure, closeResourceUpdateDialog, setupNativeUpdates,
   refreshAboutVersions, checkApkUpdate, downloadApkUpdate, installApkUpdate, refreshWebCacheStatus
 } = resourceUpdateManager;
+let profileRoot = null;
 const profileInteractions = createProfileInteractions({
-  $, document, FileReader: window.FileReader, alert: message => window.alert(message),
-  getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, toast
+  document, FileReader: window.FileReader, alert: message => window.alert(message),
+  getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, toast,
+  onModel: model => { const target = $('.profile-screen'); if (!target) return; profileRoot ||= createRoot(target); profileRoot.render(createElement(ProfileEditorView, { model, onSave: values => profileInteractions.saveProfile(values), onPicture: (file, values) => profileInteractions.setProfilePicture(file, values), onCopy: () => profileInteractions.copyAccountId() })); }
 });
 const navigationController = createNavigationController({
   $, Capacitor, App, history, location, window, document, requestAnimationFrame,

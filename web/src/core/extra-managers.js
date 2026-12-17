@@ -182,22 +182,27 @@ async function releaseMusicFocus() {
 }
 
 function renderTracks() {
-  const list = $('#music-track-list');
-  if (!list) return;
   const visibleTracks = playlistTracks();
-  list.innerHTML = visibleTracks.map((track, index) => `<div class="music-track ${track.id === activeTrackId ? 'is-active' : ''}" data-track="${safeText(track.id)}"><button class="music-track-play" data-play-track="${safeText(track.id)}" aria-label="Play ${safeText(track.name)}">${track.id === activeTrackId && !audio.paused ? 'Ⅱ' : '▶'}</button><span class="music-track-meta"><b>${safeText(track.title || track.name)}</b><small>${safeText(track.artist || track.type || t('Audio'))}${track.album ? ' · '+safeText(track.album) : ''} · ${track.duration ? Math.floor(track.duration / 60) + ':' + String(Math.floor(track.duration % 60)).padStart(2,'0') : t('Duration unknown')}</small></span><button class="music-track-up" data-move-up="${safeText(track.id)}" ${index===0?'disabled':''}>↑</button><button class="music-track-down" data-move-down="${safeText(track.id)}" ${index===visibleTracks.length-1?'disabled':''}>↓</button><button data-remove-track="${safeText(track.id)}" aria-label="Remove track">×</button></div>`).join('') || '<p class="about-description">' + t('Your playlist is empty. Import a local audio file to begin.') + '</p>';
+  onMusicTracks?.({
+    tracks: visibleTracks.map(track => ({ id:track.id, title:track.title || track.name, artist:track.artist || track.type || t('Audio'), album:track.album || '', duration:track.duration || 0 })),
+    activeTrackId, playing: !!audio && !audio.paused,
+    playlists: playlists.map(item => ({ id:item.id, name:item.name })),
+    activePlaylistId, repeatMode, shuffle
+  });
+  const list = $('#music-track-list');
+  if (list && !onMusicTracks) {
+    list.innerHTML = visibleTracks.map((track,index) => `<div class="music-track ${track.id===activeTrackId?'is-active':''}" data-track="${safeText(track.id)}"><button class="music-track-play" data-play-track="${safeText(track.id)}" aria-label="Play ${safeText(track.name)}">${track.id===activeTrackId&&!audio.paused?'Ⅱ':'▶'}</button><span class="music-track-meta"><b>${safeText(track.title||track.name)}</b><small>${safeText(track.artist||track.type||t('Audio'))}</small></span><button class="music-track-up" data-move-up="${safeText(track.id)}" ${index===0?'disabled':''}>↑</button><button class="music-track-down" data-move-down="${safeText(track.id)}" ${index===visibleTracks.length-1?'disabled':''}>↓</button><button data-remove-track="${safeText(track.id)}" aria-label="Remove track">×</button></div>`).join('') || '<p class="about-description">'+t('Your playlist is empty. Import a local audio file to begin.')+'</p>';
+  }
   const current = activeTrack();
-  const title = $('#music-track-title');
-  if (title) title.textContent = current ? (current.title || current.name) : t('Nothing playing');
-  const artist = $('#music-track-artist');
-  if (artist) artist.textContent = current ? (current.artist || current.album || current.type || t('Local audio')) : t('Choose a track from your playlist');
+  const title = $('#music-track-title'); if (title) title.textContent = current ? (current.title || current.name) : t('Nothing playing');
+  const artist = $('#music-track-artist'); if (artist) artist.textContent = current ? (current.artist || current.album || current.type || t('Local audio')) : t('Choose a track from your playlist');
   const playIcon = $('#music-play [data-icon]'); if (playIcon) { playIcon.removeAttribute('data-icon'); playIcon.textContent = current && !audio.paused ? 'Ⅱ' : '▶'; }
   $('#music-play')?.setAttribute('aria-label', current && !audio.paused ? t('Pause') : t('Play'));
   const selector = $('#music-playlist-select');
   if (selector) { selector.innerHTML = playlists.map(item => '<option value="'+safeText(item.id)+'">'+safeText(item.name)+'</option>').join(''); selector.value = activePlaylistId || ''; }
   const librarySelect = $('#music-library-track');
-  if (librarySelect) { const assigned = new Set(activePlaylist()?.trackIds || []); const available = tracks.filter(track => !assigned.has(track.id)); librarySelect.innerHTML = available.length ? '<option value="">' + t('ADD AN IMPORTED TRACK…') + '</option>' + available.map(track => '<option value="'+safeText(track.id)+'">'+safeText(track.title || track.name)+(track.artist ? ' · '+safeText(track.artist) : '')+'</option>').join('') : '<option value="">' + t('All imported tracks are in this playlist') + '</option>'; }
-  const repeat = $('#music-repeat'); if (repeat) repeat.textContent = 'REPEAT · ' + repeatMode.toUpperCase();
+  if (librarySelect) { const assigned = new Set(activePlaylist()?.trackIds || []); const available = tracks.filter(track => !assigned.has(track.id)); librarySelect.innerHTML = available.length ? '<option value="">'+t('ADD AN IMPORTED TRACK…')+'</option>'+available.map(track=>'<option value="'+safeText(track.id)+'">'+safeText(track.title||track.name)+(track.artist?' · '+safeText(track.artist):'')+'</option>').join('') : '<option value="">'+t('All imported tracks are in this playlist')+'</option>'; }
+  const repeat = $('#music-repeat'); if (repeat) repeat.textContent = 'REPEAT · '+repeatMode.toUpperCase();
   $('#music-shuffle')?.classList.toggle('selected', shuffle);
 }
 async function refreshTracks() { tracks = (await getMusicTracks()).sort((a,b)=>(a.order||0)-(b.order||0)); renderTracks(); }
@@ -319,51 +324,38 @@ async function renderSaveSlots() {
   const slots = await listSaveSlots(), active = await getActiveSaveSlotId(), target = $('#save-slot-list'), profile = getLauncherProfile();
   if (!target) return;
   const backupsBySlot = await Promise.all(slots.map(slot => listSaveBackups(slot.id)));
-  target.innerHTML = slots.map((slot, index) => {
-    const backups = backupsBySlot[index];
-    const supported = slot.supported !== false;
-    const slotStatus = supported ? (slot.id === active ? 'ACTIVE SLOT' : 'LOCAL SAVE SLOT') : 'UNSUPPORTED VERSION';
-    const backupRows = backups.map(backup => {
-      const created = Number.isFinite(Number(backup.createdAt)) ? new Date(Number(backup.createdAt)).toLocaleString() : t('Unknown date');
-      const points = Number.isFinite(Number(backup.save?.points)) ? Number(backup.save.points).toLocaleString() : '0';
-      const hasChecksum = Object.prototype.hasOwnProperty.call(backup, 'checksum');
-      const integrity = !isValidSavePayload(backup.save) || !isSupportedSavePayloadVersion(backup.save) || (hasChecksum && !hasValidSaveChecksum(backup.save, backup.checksum))
-        ? 'DAMAGED' : hasChecksum ? 'VERIFIED' : 'LEGACY';
-      const exportable = integrity !== 'DAMAGED';
-      const restorable = supported && exportable;
-      const backupSave = backup.save || {};
-      const generatorCount = Array.isArray(backupSave.generatorCounts) ? backupSave.generatorCounts.reduce((sum, count) => sum + (Number(count) || 0), 0) : 0;
-      const previewRows = [
-        [t('Tech Points'), points, Number(slot.points || 0).toLocaleString()],
-        [t('Gems'), Number.isFinite(Number(backupSave.gems)) ? Number(backupSave.gems).toLocaleString() : '0', Number(slot.gems || 0).toLocaleString()],
-        [t('Prestige'), Number.isFinite(Number(backupSave.prestige)) ? Number(backupSave.prestige).toLocaleString() : '0', Number(slot.prestige || 0).toLocaleString()],
-        [t('Save Rank'), 'SR ' + (Number.isFinite(Number(backupSave.saveRank?.rank)) ? Number(backupSave.saveRank.rank) : '1'), 'SR ' + Number(slot.saveRank || 1)],
-        [t('Generators owned'), generatorCount.toLocaleString(), Number(slot.totalGenerators || 0).toLocaleString()],
-        [t('Lifetime TP'), Number.isFinite(Number(backupSave.lifetimePoints)) ? Number(backupSave.lifetimePoints).toLocaleString() : '0', Number(slot.lifetimePoints || 0).toLocaleString()]
-      ];
-      const currentPoints = Number(slot.points) || 0;
-      const backupPoints = Number(backupSave.points) || 0;
-      const difference = backupPoints - currentPoints;
-      const comparison = difference === 0 ? t('Same TP as current slot') : (difference > 0 ? '+' : '') + difference.toLocaleString() + ' TP ' + t('vs current slot');
-      return `<div class="save-backup-row"><span><b>${safeText(t('Backup'))} · ${safeText(t(backup.reason || 'Recovery'))}</b><small>${safeText(created)} · ${safeText(points)} TP</small><small class="save-backup-integrity" data-integrity="${integrity.toLowerCase()}">${t(integrity)}</small></span><div class="save-backup-actions"><button type="button" class="text-button" data-backup-preview="${Number(backup.id)}" aria-expanded="false" aria-controls="backup-preview-${Number(backup.id)}">${t('PREVIEW')}</button><button type="button" data-backup-restore="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}" ${restorable?'':'disabled'}>${t('RESTORE')}</button><button type="button" data-backup-export="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}" ${exportable?'':'disabled'}>${t('EXPORT')}</button><button type="button" data-backup-delete="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}">${t('DELETE')}</button></div><div class="save-backup-preview hidden" id="backup-preview-${Number(backup.id)}" role="region" aria-label="${t('Backup details')}"><strong>${safeText(t('Backup snapshot'))}</strong><small>${safeText(t('Save Slot'))}: ${safeText(slot.name)} · ${safeText(slot.id)}</small><small>${safeText(t('Player profile'))}: ${safeText(profile?.displayName || t('Player'))} · ${safeText(t('Shared across save slots'))}</small><small>${safeText(comparison)}</small><dl>${previewRows.map(([label,value,current]) => `<div><dt>${safeText(label)}</dt><dd>${safeText(value)}<small>${safeText(t('Current'))}: ${safeText(current)}</small></dd></div>`).join('')}</dl>${integrity === 'DAMAGED' ? `<p>${t('This backup is damaged and cannot be restored.')}</p>` : `<p>${t('Your current save remains untouched until you confirm a restore.')}</p>`}</div></div>`;
-    }).join('') || `<p class="save-backup-empty">${t('No backups found for this slot.')}</p>`;
-    return `<article class="save-slot-card ${slot.id===active?'is-active':''} ${supported?'':'is-unsupported'}"><div class="save-slot-heading"><div><b>${safeText(slot.name)}</b><small>${slotStatus} · ${slot.lastPlayed ? 'Last played '+new Date(slot.lastPlayed).toLocaleString() : 'Not played yet'}</small></div></div><div class="save-slot-actions">
-      <button class="save-slot-icon-action" data-slot-switch="${safeText(slot.id)}" ${slot.id===active||!supported?'disabled':''} aria-label="Switch save" title="Switch save">⇄</button>
-      <button class="save-slot-icon-action" data-slot-rename="${safeText(slot.id)}" aria-label="Rename save" title="Rename save">✎</button>
-      <button class="save-slot-icon-action" data-slot-more-toggle="${safeText(slot.id)}" aria-label="More save actions" title="More" aria-expanded="false">⋯</button>
-    </div>
-    <div class="save-slot-more-menu hidden" role="group" aria-label="More save actions">
-      <button data-slot-duplicate="${safeText(slot.id)}" ${supported?'':'disabled'}>DUPLICATE</button>
-      <button data-slot-export="${safeText(slot.id)}" ${supported?'':'disabled'}>EXPORT FILE</button>
-      <button data-slot-import="${safeText(slot.id)}" ${supported?'':'disabled'}>IMPORT FILE</button>
-      <button data-slot-export-text="${safeText(slot.id)}" ${supported?'':'disabled'}>EXPORT TEXT</button>
-      <button data-slot-import-text="${safeText(slot.id)}" ${supported?'':'disabled'}>IMPORT TEXT</button>
-      <button data-slot-backups="${safeText(slot.id)}" aria-expanded="false">${t('BACKUPS')} · ${backups.length}</button>
-      <button data-slot-backup-create="${safeText(slot.id)}" ${supported?'':'disabled'}>${t('CREATE BACKUP')}</button>
-      <button data-slot-backup-import="${safeText(slot.id)}">${t('IMPORT BACKUP')}</button>
-      <button data-slot-delete="${safeText(slot.id)}" ${slot.id===active||slots.length===1?'disabled':''}>DELETE</button>
-    </div><div class="save-backup-list hidden" data-slot-backups-panel="${safeText(slot.id)}" role="region" aria-label="${safeText(slot.name)} backups">${backupRows}</div></article>`;
-  }).join('');
+  const model = slots.map((slot, index) => {
+    const backups = backupsBySlot[index], supported = slot.supported !== false;
+    return {
+      id: slot.id, name: slot.name, active: slot.id === active, supported,
+      status: !supported ? 'UNSUPPORTED VERSION' : slot.id === active ? 'ACTIVE SLOT' : 'LOCAL SAVE SLOT',
+      lastPlayed: slot.lastPlayed ? new Date(slot.lastPlayed).toLocaleString() : 'Not played yet',
+      backups: backups.map(backup => {
+        const created = Number.isFinite(Number(backup.createdAt)) ? new Date(Number(backup.createdAt)).toLocaleString() : t('Unknown date');
+        const save = backup.save || {};
+        const hasChecksum = Object.prototype.hasOwnProperty.call(backup, 'checksum');
+        const integrity = !isValidSavePayload(backup.save) || !isSupportedSavePayloadVersion(backup.save) || (hasChecksum && !hasValidSaveChecksum(backup.save, backup.checksum)) ? 'DAMAGED' : hasChecksum ? 'VERIFIED' : 'LEGACY';
+        const generatorCount = Array.isArray(save.generatorCounts) ? save.generatorCounts.reduce((sum,count)=>sum+(Number(count)||0),0) : 0;
+        const rows = [
+          [t('Tech Points'), Number(save.points||0).toLocaleString(), Number(slot.points||0).toLocaleString()],
+          [t('Gems'), Number(save.gems||0).toLocaleString(), Number(slot.gems||0).toLocaleString()],
+          [t('Prestige'), Number(save.prestige||0).toLocaleString(), Number(slot.prestige||0).toLocaleString()],
+          [t('Save Rank'), 'SR '+(Number(save.saveRank?.rank)||1), 'SR '+Number(slot.saveRank||1)],
+          [t('Generators owned'), generatorCount.toLocaleString(), Number(slot.totalGenerators||0).toLocaleString()],
+          [t('Lifetime TP'), Number(save.lifetimePoints||0).toLocaleString(), Number(slot.lifetimePoints||0).toLocaleString()]
+        ];
+        const difference = (Number(save.points)||0) - (Number(slot.points)||0);
+        return {
+          id:Number(backup.id), reason:t(backup.reason||'Recovery'), created, points:Number(save.points||0).toLocaleString(),
+          integrity, exportable:integrity!=='DAMAGED', restorable:supported&&integrity!=='DAMAGED',
+          comparison:difference===0?t('Same TP as current slot'):(difference>0?'+':'')+difference.toLocaleString()+' TP '+t('vs current slot'),
+          rows, damaged:integrity==='DAMAGED'
+        };
+      })
+    };
+  });
+  if (onSaveSlots) onSaveSlots({ slots:model, profileName:profile?.displayName || t('Player') });
+  else target.replaceChildren();
 }
 function bindSlotActions(persist, reload) {
   const persistRequired = async () => {
@@ -529,8 +521,8 @@ function bindSlotActions(persist, reload) {
     }
   });
 }
-export async function setupExtraManagers({ persist, setPage }) {
-  if (setupDone) return; setupDone = true;
+export async function setupExtraManagers({ persist, setPage, onSaveSlots, onMusicTracks }) {
+  if (setupDone) return; setupDone = true;\n  // React owns the save-slot and track-list presentation; controllers retain every operation.
   const database = await db();
   if (!database.objectStoreNames.contains('musicTracks')) return;
   audio = new Audio(); audio.preload = 'metadata'; audio.loop = false;

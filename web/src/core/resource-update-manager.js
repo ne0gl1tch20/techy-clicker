@@ -453,6 +453,20 @@ async function setupNativeUpdates(initialDownloadConfirmed = false) {
   setInterval(() => check(), 10 * 60 * 1000);
 }
 
+async function resolveNativeAboutValue(request, timeoutMs = 1800) {
+  let timer;
+  try {
+    return await Promise.race([
+      Promise.resolve().then(request),
+      new Promise(resolve => { timer = setTimeout(() => resolve(null), timeoutMs); })
+    ]);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function refreshAboutVersions(){
   let appVersion = 'v' + BUILD_INFO.app;
   let channel = Capacitor.isNativePlatform() ? 'ANDROID' : 'WEB';
@@ -462,22 +476,23 @@ async function refreshAboutVersions(){
   const commitUrl = /^[a-f0-9]{40}$/i.test(commit)
     ? 'https://github.com/ne0gl1tch20/techy-clicker/commit/' + commit
     : 'https://github.com/ne0gl1tch20/techy-clicker/commits/main';
+  let resourceVersion = BUILD_INFO.resourceVersion && BUILD_INFO.resourceVersion !== 'local'
+    ? 'v' + BUILD_INFO.resourceVersion : 'Managed by browser cache';
+
   if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')) {
-    try {
-      const info = await BundleUpdater.getAppInfo();
+    // Native bridge calls occasionally stall on WebView startup. Fetch both
+    // values concurrently and cap the wait so About always gets a renderable model.
+    const [info, status] = await Promise.all([
+      resolveNativeAboutValue(() => BundleUpdater.getAppInfo()),
+      resolveNativeAboutValue(() => BundleUpdater.getStatus())
+    ]);
+    if (info?.versionName) {
       appVersion = 'v' + info.versionName;
       channel = info.channel === 'debug' ? 'PREVIEW' : 'STABLE';
-    } catch {}
-  }
-  let resourceVersion;
-  if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')) {
-    try {
-      const status = await BundleUpdater.getStatus();
-      resourceVersion = status.version && status.version !== 'builtin' ? 'v' + status.version : 'Bundled with app';
-    } catch { resourceVersion = 'Unavailable'; }
-  } else {
-    resourceVersion = BUILD_INFO.resourceVersion && BUILD_INFO.resourceVersion !== 'local'
-      ? 'v' + BUILD_INFO.resourceVersion : 'Managed by browser cache';
+    }
+    resourceVersion = status
+      ? (status.version && status.version !== 'builtin' ? 'v' + status.version : 'Bundled with app')
+      : 'Unavailable';
   }
   return { appVersion, channel, buildNumber, commitLabel, commitUrl, resourceVersion };
 }

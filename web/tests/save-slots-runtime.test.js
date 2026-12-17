@@ -197,7 +197,7 @@ test('exportSaveSlot emits a normalized version-two envelope', async () => {
   assert.equal(envelope.format, 'techy-clicker-save');
   assert.equal(envelope.schemaVersion, 2);
   assert.equal(envelope.save.points, 1234);
-  assert.equal(envelope.save.version, 16);
+  assert.equal(envelope.save.version, 17);
 });
 
 test('importSaveSlot atomically backs up the old save and preserves slot identity', async () => {
@@ -1225,7 +1225,7 @@ test('loadSaveSession still migrates supported older save versions', async () =>
   const loaded = await saveState.loadSaveSession();
   assert.equal(loaded.save.points, 456);
   assert.equal(loaded.save.version, 16);
-  assert.equal((await getSlot()).version, 16);
+  assert.equal((await getSlot()).version, 17);
 });
 
 

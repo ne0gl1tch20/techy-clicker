@@ -3,7 +3,7 @@
 export function createResourceUpdateManager({
   $, window, document, navigator, location, Capacitor, BundleUpdater, App,
   compareVersions, BUILD_INFO, toast, setLocalizedText,
-  isLauncherDebugEnabled, emitLauncherLog, onResourceDialog, onResourceDebugLogs
+  isLauncherDebugEnabled, emitLauncherLog, onResourceDialog, onResourceDebugLogs, onApkUpdateModel
 }) {
 let resourceDialogModel = { visible: false, phase: 'waiting', percent: 0, detail: 'Ready to download', showDownload: true, showLater: true, showClose: false };
 function publishResourceDialog(patch) {
@@ -484,71 +484,64 @@ async function refreshAboutVersions(){
 
 let apkUpdateCandidate = null;
 let apkUpdateReady = false;
+let apkUpdateCandidate = null;
+let apkUpdateReady = false;
+let apkUpdateModel = { status: 'Not checked yet', progressVisible: false, progressPercent: null, progressMeta: 'Not checked yet', checkDisabled: false, checkLabel: 'CHECK FOR APP UPDATES', showDownload: false, downloadDisabled: true, downloadLabel: 'DOWNLOAD UPDATE', showInstall: false, installDisabled: true, installLabel: 'CHECK & INSTALL' };
+function publishApkUpdate(patch) {
+  apkUpdateModel = { ...apkUpdateModel, ...patch };
+  try { onApkUpdateModel?.({ ...apkUpdateModel }); } catch {}
+}
 async function checkApkUpdate(){
-  const output=$('#apk-update-status'),button=$('#check-apk-update');
-  const download=$('#apk-update-download'),install=$('#apk-update-install');
-  if(!output||button?.disabled)return;
-  download?.classList.add('hidden');install?.classList.add('hidden');
-  button.disabled=true;button.classList.add('is-checking');button.textContent='CHECKING…';
-  output.textContent='Checking GitHub Releases for the latest Debug APK…';
-  try{
-    if(!Capacitor.isNativePlatform()||!Capacitor.isPluginAvailable('BundleUpdater'))throw new Error('Debug APK updates require the installed Android app.');
+  if (apkUpdateModel.checkDisabled) return;
+  publishApkUpdate({ showDownload: false, showInstall: false, checkDisabled: true, checkLabel: 'CHECKING…', status: 'Checking GitHub Releases for the latest Debug APK…' });
+  try {
+    if(!Capacitor.isNativePlatform()||!Capacitor.isPluginAvailable('BundleUpdater')) throw new Error('Debug APK updates require the installed Android app.');
     apkUpdateCandidate=await BundleUpdater.checkAppUpdate();
     if(!apkUpdateCandidate.updateAvailable){
-      output.textContent='You have the latest Debug app · v'+apkUpdateCandidate.installedVersion+' · build #'+apkUpdateCandidate.installedBuildNumber+'.';
+      publishApkUpdate({ status: 'You have the latest Debug app · v'+apkUpdateCandidate.installedVersion+' · build #'+apkUpdateCandidate.installedBuildNumber+'.' });
       return;
     }
-    output.textContent='Debug update available · v'+apkUpdateCandidate.version+' · build #'+apkUpdateCandidate.buildNumber+'.';
-    download?.classList.remove('hidden');
-    if(download)download.disabled=false;
-  }catch(error){output.textContent='Could not check app updates · '+(error.message||String(error));console.warn('Debug APK update check failed.',error);}
-  finally{button.disabled=false;button.classList.remove('is-checking');button.textContent='CHECK FOR APP UPDATES';}
+    publishApkUpdate({ status: 'Debug update available · v'+apkUpdateCandidate.version+' · build #'+apkUpdateCandidate.buildNumber+'.', showDownload: true, downloadDisabled: false, downloadLabel: 'DOWNLOAD UPDATE' });
+  }catch(error){
+    publishApkUpdate({ status: 'Could not check app updates · '+(error.message||String(error)) });
+    console.warn('Debug APK update check failed.',error);
+  }finally{
+    publishApkUpdate({ checkDisabled: false, checkLabel: 'CHECK FOR APP UPDATES' });
+  }
 }
 async function downloadApkUpdate(){
-  const output=$('#apk-update-status'),button=$('#apk-update-download'),install=$('#apk-update-install'),checkButton=$('#check-apk-update');
-  if(!apkUpdateCandidate||!button||button.disabled)return;
+  if(!apkUpdateCandidate||apkUpdateModel.downloadDisabled)return;
   try{
     const prefs=readUpdaterPreferences();
     if(prefs.wifiOnly){
       const network=await BundleUpdater.getNetworkStatus();
-      if(!network.wifi){output.textContent='Wi-Fi only is enabled. Connect to Wi-Fi before downloading.';return;}
+      if(!network.wifi){publishApkUpdate({status:'Wi-Fi only is enabled. Connect to Wi-Fi before downloading.'});return;}
     }
-    button.disabled=true;if(checkButton)checkButton.disabled=true;button.textContent='DOWNLOADING…';
-    output.textContent='Preparing Debug APK download…';
-    $('#apk-update-progress')?.classList.remove('hidden');
+    publishApkUpdate({ downloadDisabled:true, downloadLabel:'DOWNLOADING…', checkDisabled:true, status:'Preparing Debug APK download…', progressVisible:true, progressPercent:null, progressMeta:'Connecting to GitHub…' });
     const listener=await BundleUpdater.addListener('apkDownloadProgress',event=>{
       const bytes=Number(event.downloadedBytes)||0,total=Number(event.totalBytes)||0,speed=Number(event.bytesPerSecond)||0;
       const format=value=>value<1048576?Math.round(value/1024)+' KB':(value/1048576).toFixed(2)+' MB';
       const percent=Number(event.percent),known=Number.isFinite(percent)&&percent>=0&&total>0;
-      const fill=$('#apk-progress-fill');
-      if(fill){fill.style.width=(known?Math.min(100,percent):0)+'%';fill.classList.toggle('indeterminate',!known);}
-      const meta=$('#apk-progress-meta');
-      if(meta)meta.textContent=(known?Math.round(percent)+'%':'—')+' • '+format(bytes)+' / '+(total?format(total):'—')+' • '+format(speed)+'/s';
-      output.textContent=event.phase==='connecting'?'Connecting to GitHub…':'Downloading Debug APK…';
+      publishApkUpdate({ progressPercent:known?Math.min(100,percent):null, progressMeta:(known?Math.round(percent)+'%':'—')+' • '+format(bytes)+' / '+(total?format(total):'—')+' • '+format(speed)+'/s', status:event.phase==='connecting'?'Connecting to GitHub…':'Downloading Debug APK…' });
     });
     try{
       await BundleUpdater.downloadApk({url:apkUpdateCandidate.url,name:apkUpdateCandidate.name,digest:apkUpdateCandidate.digest||'',sizeBytes:apkUpdateCandidate.sizeBytes});
       apkUpdateReady=true;
-      output.textContent='APK downloaded. Android will ask you to confirm installation.';
-      button.classList.add('hidden');
-      install?.classList.remove('hidden');if(install)install.disabled=false;
-    }finally{await listener.remove();if(checkButton)checkButton.disabled=false;}
-  }catch(error){output.textContent=error.message||String(error);button.disabled=false;button.textContent='RETRY DOWNLOAD';}
+      publishApkUpdate({status:'APK downloaded. Android will ask you to confirm installation.',showDownload:false,showInstall:true,installDisabled:false,progressVisible:false});
+    }finally{await listener.remove();publishApkUpdate({checkDisabled:false});}
+  }catch(error){publishApkUpdate({status:error.message||String(error),downloadDisabled:false,downloadLabel:'RETRY DOWNLOAD',checkDisabled:false});}
 }
 async function installApkUpdate(){
-  const output=$('#apk-update-status'),button=$('#apk-update-install');
-  if(!apkUpdateReady||!button)return;
-  button.disabled=true;button.textContent='OPENING…';
+  if(!apkUpdateReady||apkUpdateModel.installDisabled)return;
+  publishApkUpdate({installDisabled:true,installLabel:'OPENING…'});
   try{
     const result=await BundleUpdater.installApk();
     if(result.needsPermission){
-      output.textContent='Allow Techy Clicker to install unknown apps in Android Settings, return to the game, then tap CHECK & INSTALL again.';
-      button.disabled=false;button.textContent='CHECK & INSTALL';
+      publishApkUpdate({status:'Allow Techy Clicker to install unknown apps in Android Settings, return to the game, then tap CHECK & INSTALL again.',installDisabled:false,installLabel:'CHECK & INSTALL'});
     }else{
-      output.textContent='Android package installer opened. Review and confirm the update there.';
-      button.textContent='INSTALLER OPENED';
+      publishApkUpdate({status:'Android package installer opened. Review and confirm the update there.',installLabel:'INSTALLER OPENED'});
     }
-  }catch(error){output.textContent=error.message||String(error);button.disabled=false;button.textContent='CHECK & INSTALL';}
+  }catch(error){publishApkUpdate({status:error.message||String(error),installDisabled:false,installLabel:'CHECK & INSTALL'});}
 }
 function readUpdaterPreferences(){
   try{return {wifiOnly:false,autoAppCheck:false,...JSON.parse(localStorage.getItem('techy-clicker-update-preferences')||'{}')};}

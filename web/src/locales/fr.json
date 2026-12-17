@@ -213,7 +213,7 @@
   "CLAIM ALL": "TOUT RÉCLAMER",
   "CLAIM REWARD": "RÉCUPÉRER LA RÉCOMPENSE",
   "Claim your reward today and keep your streak alive.": "Récupérez votre récompense aujourd’hui et maintenez votre série.",
-  "CLAIMED": "RÉCUPÉRÉ",
+  "CLAIMED": "RÉCLAMÉ",
   "Classify each tile correctly. Accuracy matters more than speed.": "Classe correctement chaque tuile. La précision compte plus que la vitesse.",
   "CLEAR LOGS": "Effacer les journaux",
   "Clicking": "Clics",
@@ -918,5 +918,15 @@
   "‹ BACK TO EVENTS": "‹ RETOUR AUX ÉVÉNEMENTS",
   "PAST CELEBRATIONS": "CÉLÉBRATIONS PASSÉES",
   "Event Archive": "Archives des événements",
-  "Revisit seasonal events that have already ended.": "Revivez les événements saisonniers qui sont déjà terminés."
+  "Revisit seasonal events that have already ended.": "Revivez les événements saisonniers qui sont déjà terminés.",
+  "COMPLETED EVENT": "ÉVÉNEMENT TERMINÉ",
+  "Archived": "Archivé",
+  "EVENT BADGE": "BADGE DE L’ÉVÉNEMENT",
+  "SEASONAL DECORATION SAVED": "DÉCORATION SAISONNIÈRE CONSERVÉE",
+  "REWARD HISTORY": "HISTORIQUE DES RÉCOMPENSES",
+  "EARNED · NOT CLAIMED": "OBTENU · NON RÉCLAMÉ",
+  "MISSED": "MANQUÉ",
+  "No reward records were available for this event.": "Aucun historique de récompense n’est disponible pour cet événement.",
+  "No completed events yet": "Aucun événement terminé pour le moment",
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Lorsqu’un événement saisonnier se termine ou change, il sera enregistré ici pour que vous puissiez le revoir."
 }

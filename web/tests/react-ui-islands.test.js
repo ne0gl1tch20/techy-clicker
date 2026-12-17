@@ -158,7 +158,8 @@ test('World map nodes are React-owned while map camera, travel and selection con
 test('Events and Event Archive are React-owned and keep event acknowledgement and claims in the event controller', async () => {
   const eventRenderer = await read('../src/ui/event-renderer.js');
   assert.ok(eventRenderer.includes('markEventContentRead'));
-  assert.ok(eventRenderer.includes('onEvents?.({ enabled:view.enabled'));
+  assert.ok(eventRenderer.includes('onEvents?.({'));
+  assert.ok(eventRenderer.includes('enabled: view.enabled'));
   assert.ok(eventRenderer.includes('onArchive?.'));
   assert.ok(screenViews.includes('EventsView'));
   assert.ok(screenViews.includes('EventArchiveView'));

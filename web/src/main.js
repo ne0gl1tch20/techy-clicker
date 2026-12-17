@@ -30,6 +30,7 @@ import { createStageController } from './ui/stage-controller.js';
 import { createSaveRankController } from './ui/save-rank-controller.js';
 import { createNotificationSync } from './core/notification-sync.js';
 import { createProductionBreakdownRenderer } from './ui/production-breakdown-renderer.js';
+import { recordProductionHistory } from './core/production-history.js';
 import { ensureObjectives, recordObjectiveProgress, claimObjectiveReward, claimObjectiveLevelReward } from './core/objectives.js';
 import { createObjectivesRenderer } from './ui/objectives-renderer.js';
 import { createGeneratorEncyclopediaRenderer } from './ui/generator-encyclopedia-renderer.js';
@@ -484,7 +485,7 @@ async function boot() {
   startGameLoop({
     state, tick, getSeasonalProductionMultiplier, document, window, $,
     getEventConfig, recordEventPlaytime, renderEventsPage, render, persist,
-    renderLive, drawStage
+    renderLive, drawStage, recordProductionHistory
   });
 
   startupDiagnostics.mark('startOptionalServices');

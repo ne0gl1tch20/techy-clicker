@@ -274,7 +274,7 @@ A repository-wide pass of `web/index.html`, `web/src/main.js`, navigation, inter
 
 After Step 22, audit every screen and mount point again. Confirm no migrated subtree is still mutated by an imperative renderer, no duplicate state source exists, every intentionally external engine has a stable mount boundary, all screen navigation and Android back behavior work, and all automated/browser/build checks pass. Only then mark Section 5 complete.
 
-**Current position:** Steps 1-15 complete. Next is Step 16, About and updater panel.
+**Current position:** Steps 1-22 are implemented. Latest verification on `6eae4ace6dc079dd5a61f1d439209f488e612c32` passed 941 Node tests, the browser runtime-guard test (1/1), production Vite build, GitHub Pages publish and shared resource-bundle publish. The final Section 5 exit gate remains open for an actual native-app interaction smoke test; no emulator or APK build was used.
 
 
 ### Steps 4-7 implementation log
@@ -295,7 +295,7 @@ After Step 22, audit every screen and mount point again. Confirm no migrated sub
 - **14. Save Slots:** React owns slot cards, backup rows, previews and action controls. Slot switching, import/export, backup restore/create/delete and reset remain in the existing database manager.
 - **15. Music Studio:** React owns the track list and player controls. Audio focus, playback, imported-file decoding, playlist persistence and native shared-audio handling remain in the audio manager.
 - Added regression coverage for all eight steps and updated existing UI tests to assert the new React-owned subtrees rather than the retired string-renderer markup.
-- Final Web engine validation run `50031353517` passed on commit `45a92e2cfed9956d2fd9e0e3e7687dc5c62085de`: full Node test suite, production build and download-only bootstrap build. Web Play browser/publish validation is running separately. No APK was built and no emulator was used.
+- Latest Web engine validation run `50040278196` passed on commit `6eae4ace6dc079dd5a61f1d439209f488e612c32`: 941 Node tests, browser runtime-guard test (1/1), production build and download-only bootstrap build. Web Play publish run `50040278091` also passed, including GitHub Pages and shared resource-bundle publishing. Existing APK release assets were left untouched. No APK was built and no emulator was used.
 
 
 ### Steps 19-22 implementation log
@@ -303,7 +303,7 @@ After Step 22, audit every screen and mount point again. Confirm no migrated sub
 - Team roster, Chill slots, candidates and saved presets now render through React-owned fragments. Team calculations, hiring, promotions, resting, preset persistence and delegated actions remain in their existing modules.
 - Wishes result cards and character collection cards now render through React-owned fragments. Wish rolls, pity counters, filter state, active-character selection and upgrades remain controller/core-owned. The Three.js reveal remains untouched.
 - Shop generator, Gem Shop and Core upgrade cards now render through React-owned fragments. Home generator cards use the same boundary; the PixiJS stage, tap loop and live HUD remain imperative.
-- Added regression assertions and a changelog entry. These steps are implemented pending full validation; the Section 5 exit gate remains open.
+- Added regression assertions and changelog entries. Steps 19-22 are implemented and passed automated validation on the latest commit; the native-app smoke-test portion of the Section 5 exit gate remains open.
 
 
 ### Steps 16-18 implementation log
@@ -311,7 +311,7 @@ After Step 22, audit every screen and mount point again. Confirm no migrated sub
 - About version metadata and updater/preference/source groups now mount as React-owned presentation islands. APK and resource update operations, progress state and preference storage remain with the existing controllers.
 - Settings groups mount independently through the React fragment adapter before the settings controller organizes categories and binds existing controls. The category menu is separately React-owned. Persistence and native permissions remain external.
 - Developer menu groups mount independently through React; the diagnostics log list remains its own React view. Commands, file explorer, save editor and test labs remain external.
-- Existing DOM IDs, data-action attributes and CSS structure are preserved. The complete updater dialog and controller-driven progress state remain on the next refinement pass; this does not close the Section 5 exit gate.
+- Existing DOM IDs, data-action attributes and CSS structure are preserved. The resource updater confirmation/progress dialog and Debug APK status/download progress are now model-driven React views. Native updater operations remain in their controller; the Section 5 exit gate remains open only for native-app interaction verification.
 
 
 ### About updater progress refinement

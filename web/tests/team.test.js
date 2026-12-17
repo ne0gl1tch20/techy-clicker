@@ -197,3 +197,9 @@ test('team presets restore the active owned character and safely skip it when ow
  assert.equal(result.skipped,1);
  assert.equal(state.collection.activeCharacterId,null);
 });
+
+test('save normalization preserves a bounded active character ID in team presets',()=>{
+ const normalized=normalizeTeamSave({presets:[{id:'p',name:'Setup',employees:['alex'],resting:[],activeCharacterId:'nova'}]});
+ assert.equal(normalized.presets[0].activeCharacterId,'nova');
+ assert.equal(normalizeTeamSave({presets:[{id:'p',name:'Setup',activeCharacterId:'x'.repeat(120)}]}).presets[0].activeCharacterId,null);
+});

@@ -269,3 +269,9 @@ A release changes the app version only when the product release changes. Every C
 - Compare Save Rank, Tech Points, Gems, total generators, Prestige, playtime and last-played time across every slot.
 - Unsupported saves are clearly marked and are never loaded or modified by the comparison.
 - Comparison data is read-only and does not alter save contents.
+
+
+## Localization rule: static main-screen copy
+- Added localized “Generator Encyclopedia” labels to all 23 supported language packs.
+- Extended localization regression tests so every non-exempt static phrase on the main screen must exist in every locale pack.
+- Added an explicit no-English-fallback assertion for the Generator Encyclopedia label in all non-English locales.

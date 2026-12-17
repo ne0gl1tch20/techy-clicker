@@ -119,9 +119,19 @@ test('every static main-screen interface phrase has an English source entry', ()
     .map(match => match[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim())
     .filter(value => value.length > 1 && /[A-Za-z]/.test(value));
   const intentional = new Set(['Techy Clicker','TECHY CLICKER','INCREMENTAL SYSTEMS','STEP 1 OF 3','New Player','AVATAR','PROFILE BANNER','AURORA','NEBULA','CIRCUIT','＋ CREATE SAVE SLOT','BACK','CONTINUE','Player','Save Slot','/ SEC','0 CORES','0 HIRED','RECRUITMENT','LIVE','DEBUG','GEMS','INDEXEDDB','ON','NATIVE / WEB','APP','CI BUILD','GIT','RESOURCES','CHANNEL','START','END','Git commit','Build date','Save schema','Checking…','BETA','Home','Shop','Team','DELETE OLD DATA','Downloaded game resources','Checking stored resource versions…','REFRESH','Resource storage details are available in the Android app.','Removable: calculating…','The current game version and its rollback safety copy are protected. Save slots, player profile and settings are never touched.']);
-  for (const phrase of new Set(visible)) {
-    if (intentional.has(phrase)) continue;
+  const phrases = [...new Set(visible)].filter(phrase => !intentional.has(phrase));
+  for (const phrase of phrases) {
     assert.ok(Object.hasOwn(english, phrase), 'English source dictionary missing visible interface phrase: ' + phrase);
+  }
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
+    for (const phrase of phrases) {
+      assert.equal(typeof locale[phrase], 'string', file + ': missing visible main-screen phrase ' + phrase);
+      assert.ok(locale[phrase].trim(), file + ': empty visible main-screen phrase ' + phrase);
+    }
+    if (file !== 'en.json') {
+      assert.notEqual(locale['Generator Encyclopedia'], english['Generator Encyclopedia'], file + ': Generator Encyclopedia must be translated, not left as English fallback');
+    }
   }
 });
 

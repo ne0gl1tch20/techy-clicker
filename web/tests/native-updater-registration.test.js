@@ -222,7 +222,7 @@ test('file-level resource updater validates manifest entries and reuses unchange
   assert.ok(java.includes('approvedFileBaseUrl(baseUrlValue)'));
   assert.ok(java.includes('Resource SHA-256 mismatch'));
   assert.ok(java.includes('File update is missing root index.html'));
-  assert.ok(java.includes('directoryExclusiveSize'));
+  assert.ok(java.includes('directoryReclaimableSize'));
   assert.ok(resourceUpdates.includes('BundleUpdater.installFiles({ manifest })'));
   assert.ok(resourceUpdates.includes('Array.isArray(manifest.files)'));
 });

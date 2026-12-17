@@ -293,3 +293,5 @@ A release changes the app version only when the product release changes. Every C
 - Team presets now capture the active owned character alongside active and resting members. Applying a preset restores only characters still owned in the current world, skips unavailable entries safely and preserves legacy presets that predate character snapshots.
 - The Event Archive now records the event badge, seasonal decoration and a reward snapshot with claimed, earned-but-unclaimed and missed outcomes. Archive history is bounded to the latest 60 completed events.
 - Added translated archive labels, reward-status copy and active-character preset labels to all 23 locale packs, with regression checks for complete translated coverage.
+
+- Fixed generator price overflow handling so extreme ownership levels no longer crash Home rendering or purchase previews; unavailable prices are safely disabled.

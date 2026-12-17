@@ -47,6 +47,52 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
       return '<article class="character-card rarity-'+item.rarity+' '+(owned?'is-owned':'is-locked')+'"><div class="character-card-top"><span class="character-portrait">'+renderCharacterPortrait(item)+'</span><div><span class="kicker">'+t('RARITY')+' '+item.rarity+'★</span><strong>'+t(item.name)+'</strong><small>'+t(item.role)+'</small></div><span class="character-level">'+(owned?'LV '+(level+1):t('NOT OWNED'))+'</span></div><p>'+t(item.description)+'</p><div class="character-perk">'+t(item.perk)+' · +'+Math.round(item.bonus*(1+level*.1)*100)+'%</div>'+(owned?'<small>'+format(fragments)+' / 50 '+t('FRAGMENTS')+'</small><div class="character-actions"><button class="text-button" data-active-character="'+item.id+'" '+(active?'disabled':'')+'>'+(active?t('ACTIVE'):t('SET ACTIVE'))+'</button><button class="text-button" data-upgrade-character="'+item.id+'" '+(level>=10||fragments<50?'disabled':'')+'>'+t('UPGRADE')+'</button></div>':'<small>'+t('Collect through Wishes or the Starter Character Pack.')+'</small>')+'</article>';
     }).join('');
   };
+  const getAchievementsViewModel = () => {
+    const state = getState();
+    const states = state.achievementStates || {};
+    const unlocked = achievements.filter(item => ['claimable','claimed'].includes(states[item.id]?.status)).length;
+    const claimable = achievements.filter(item => states[item.id]?.status === 'claimable').length;
+    let guideAssigned = false;
+    const groups = [...new Set(achievements.map(item => item.category || 'Progression'))].map(category => {
+      const entries = achievements.filter(item => (item.category || 'Progression') === category);
+      const readyCount = entries.filter(item => states[item.id]?.status === 'claimable').length;
+      const claimedCount = entries.filter(item => states[item.id]?.status === 'claimed').length;
+      return {
+        category,
+        readyCount,
+        completedCount: readyCount + claimedCount,
+        total: entries.length,
+        entries: entries.map(item => {
+          const status = states[item.id]?.status || 'locked';
+          const ready = status === 'claimable';
+          const claimed = status === 'claimed';
+          const progress = getAchievementProgress(item, state);
+          const guided = ready && !guideAssigned;
+          if (guided) guideAssigned = true;
+          return {
+            id: item.id,
+            status,
+            ready,
+            claimed,
+            guided,
+            name: t(item.name, item.nameValues),
+            description: t(item.description, { ...item.descriptionValues, metric: t(item.descriptionValues?.metric || '') }),
+            current: format(progress.current),
+            target: format(progress.target),
+            percent: Math.round((claimed || ready ? 1 : progress.ratio) * 100),
+            gems: format(item.gems),
+            saveRankExp: format(item.saveRankExp)
+          };
+        })
+      };
+    });
+    return {
+      groups,
+      countText: unlocked+' / '+achievements.length+' · '+claimable+' '+t('READY'),
+      claimable,
+      claimAllText: t('CLAIM ALL') + (claimable ? ' · ' + claimable : '')
+    };
+  };
   const renderAchievements = (targetOverride = null) => {
     const state = getState();
     const states = state.achievementStates || {};
@@ -119,5 +165,5 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
       footnote: t('No lifetime Gem total is recorded for this save.')
     };
   };
-  return { renderAchievements, renderWishes, getStatsDashboardModel };
+  return { renderAchievements, renderWishes, getStatsDashboardModel, getAchievementsViewModel };
 }

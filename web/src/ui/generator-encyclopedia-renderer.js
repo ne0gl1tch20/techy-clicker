@@ -1,6 +1,37 @@
 import { WORLDS } from '../core/worlds.js';
 export function createGeneratorEncyclopediaRenderer({ $, getState, generators, getProductionBreakdown, generatorCost, format, formatRate, icon, onSearch }) {
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  function getGeneratorEncyclopediaModel() {
+    const state = getState();
+    const world = WORLDS.find(item => item.id === state.worldState?.activeWorldId) || WORLDS[0];
+    const contributions = new Map(getProductionBreakdown(state).filter(row => row.id !== 'team-automation').map(row => [row.id, row]));
+    const prestige = Math.max(0,Number(state.prestigeMultiplier)||1);
+    const core = 1+Math.max(0,Number(state.permanentIncomeLevel)||0)*.2;
+    const gems = 1+Math.max(0,Number(state.gemUpgrades?.income)||0)*.08;
+    return {
+      count: generators.length,
+      cards: generators.map((item,index) => {
+        const owned = Math.max(0,Math.floor(Number(state.generatorCounts?.[index])||0));
+        const row = contributions.get(item.id);
+        return {
+          id: item.id,
+          tier: index + 1,
+          name: item.name,
+          description: item.description,
+          iconMarkup: icon(item.icon, 22),
+          owned,
+          status: owned ? 'OWNED' : 'AVAILABLE',
+          production: '+'+formatRate(row?.rateScaled||'0',true)+' '+world.shortCurrency+'/s',
+          nextUnit: format(generatorCost(index,owned,state))+' '+world.shortCurrency,
+          baseOutput: formatRate(item.baseRate)+' '+world.shortCurrency+'/s',
+          growth: Number(item.growth).toFixed(2),
+          prestige: prestige.toFixed(2),
+          core: core.toFixed(2),
+          gems: gems.toFixed(2)
+        };
+      })
+    };
+  }
   function renderGeneratorEncyclopedia(targetOverride = null) {
     const target = targetOverride || $('#generator-encyclopedia-list'); if (!target) return;
     const state = getState(), world = WORLDS.find(item => item.id === state.worldState?.activeWorldId) || WORLDS[0];
@@ -16,5 +47,5 @@ export function createGeneratorEncyclopediaRenderer({ $, getState, generators, g
   }
   const search=$('#generator-encyclopedia-search');
   if(search&&!search.dataset.bound){search.dataset.bound='true';search.addEventListener('input',()=>onSearch?onSearch():renderGeneratorEncyclopedia())}
-  return {renderGeneratorEncyclopedia};
+  return {renderGeneratorEncyclopedia,getGeneratorEncyclopediaModel};
 }

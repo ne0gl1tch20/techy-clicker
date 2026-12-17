@@ -106,28 +106,31 @@ test('More menu React migration preserves all destinations and existing layout c
 });
 
 test('Achievements React island renders a controller-provided snapshot and keeps claims external', () => {
-  assert.ok(main.includes('pageRenderers.renderAchievements(buffer)'));
-  assert.ok(main.includes('createElement(AchievementsView, { html: buffer.innerHTML })'));
-  assert.ok(pageRenderers.includes("targetOverride || $('#achievement-list')"));
+  assert.ok(main.includes('pageRenderers.getAchievementsViewModel()'));
+  assert.ok(main.includes('createElement(AchievementsView, model)'));
+  assert.ok(pageRenderers.includes('getAchievementsViewModel'));
   assert.ok(main.includes('renderAchievements, syncContextualNotifications'));
-  assert.ok(screenViews.includes('export function AchievementsView'));
+  assert.ok(screenViews.includes('data-claim-achievement'));
+  assert.ok(screenViews.includes('achievement-progress-track'));
 });
 
 test('Objectives React island preserves core claim and progression ownership', () => {
-  assert.ok(main.includes('objectivesRenderer.renderObjectives(buffer)'));
-  assert.ok(main.includes('createElement(ObjectivesView, { html: buffer.innerHTML })'));
-  assert.ok(objectivesRenderer.includes("targetOverride||$('#objectives-content')"));
+  assert.ok(main.includes('objectivesRenderer.refreshIndicator()'));
+  assert.ok(main.includes('createElement(ObjectivesView, { summary, format })'));
+  assert.ok(objectivesRenderer.includes('getObjectivesViewModel'));
   assert.ok(main.includes('claimObjectiveReward(state, period, id)'));
   assert.ok(main.includes('claimObjectiveLevelReward(state, level)'));
-  assert.ok(screenViews.includes('export function ObjectivesView'));
+  assert.ok(screenViews.includes('data-objective-claim'));
+  assert.ok(screenViews.includes('data-objective-level-claim'));
 });
 
 test('Generator Encyclopedia React island keeps search and economy calculations external', () => {
-  assert.ok(main.includes('generatorEncyclopediaRenderer.renderGeneratorEncyclopedia(buffer)'));
-  assert.ok(main.includes('createElement(GeneratorEncyclopediaView, { html: buffer.innerHTML })'));
-  assert.ok(encyclopediaRenderer.includes("targetOverride || $('#generator-encyclopedia-list')"));
+  assert.ok(main.includes('generatorEncyclopediaRenderer.getGeneratorEncyclopediaModel()'));
+  assert.ok(main.includes('createElement(GeneratorEncyclopediaView'));
+  assert.ok(encyclopediaRenderer.includes('getGeneratorEncyclopediaModel'));
   assert.ok(encyclopediaRenderer.includes("search.addEventListener('input'"));
   assert.ok(main.includes('onSearch: () => renderGeneratorEncyclopedia()'));
   assert.ok(encyclopediaRenderer.includes('generatorCost(index,owned,state)'));
-  assert.ok(screenViews.includes('export function GeneratorEncyclopediaView'));
+  assert.ok(screenViews.includes('encyclopedia-generator-card'));
+  assert.ok(screenViews.includes('card.iconMarkup'));
 });

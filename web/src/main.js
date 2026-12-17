@@ -134,18 +134,27 @@ function renderMoreMenu() {
 function renderGeneratorEncyclopedia() {
   const target = $('#generator-encyclopedia-list');
   if (!target) return;
-  const buffer = document.createElement('div');
-  generatorEncyclopediaRenderer.renderGeneratorEncyclopedia(buffer);
+  const model = generatorEncyclopediaRenderer.getGeneratorEncyclopediaModel();
+  const count = $('#generator-encyclopedia-count');
+  if (count) count.textContent = model.count + ' TIERS';
   generatorEncyclopediaRoot ||= createRoot(target);
-  generatorEncyclopediaRoot.render(createElement(GeneratorEncyclopediaView, { html: buffer.innerHTML }));
+  generatorEncyclopediaRoot.render(createElement(GeneratorEncyclopediaView, {
+    ...model,
+    query: $('#generator-encyclopedia-search')?.value || ''
+  }));
 }
 function renderObjectives() {
   const target = $('#objectives-content');
   if (!target) return;
-  const buffer = document.createElement('div');
-  objectivesRenderer.renderObjectives(buffer);
+  const summary = objectivesRenderer.refreshIndicator();
+  const kicker = $('#objectives-heading-kicker');
+  const heading = $('#objectives-heading-title');
+  const description = $('#objectives-heading-description');
+  if (kicker) kicker.textContent = 'DAILY · WEEKLY · SEASONAL';
+  if (heading) heading.textContent = 'Objectives';
+  if (description) description.textContent = 'Make progress at your own pace. Claim rewards when you are ready.';
   objectivesRoot ||= createRoot(target);
-  objectivesRoot.render(createElement(ObjectivesView, { html: buffer.innerHTML }));
+  objectivesRoot.render(createElement(ObjectivesView, { summary, format }));
 }
 function updateObjectivesIndicator() { return objectivesRenderer.refreshIndicator(); }
 function claimObjective(period, id) {
@@ -293,10 +302,16 @@ function renderNotificationCenter() { return notificationRenderer.renderNotifica
 function renderAchievements() {
   const target = $('#achievement-list');
   if (!target) return;
-  const buffer = document.createElement('div');
-  pageRenderers.renderAchievements(buffer);
+  const model = pageRenderers.getAchievementsViewModel();
+  const count = $('#achievement-count');
+  const claimAll = $('#achievement-claim-all');
+  if (count) count.textContent = model.countText;
+  if (claimAll) {
+    claimAll.disabled = model.claimable === 0;
+    claimAll.textContent = model.claimAllText;
+  }
   achievementsRoot ||= createRoot(target);
-  achievementsRoot.render(createElement(AchievementsView, { html: buffer.innerHTML }));
+  achievementsRoot.render(createElement(AchievementsView, model));
 }
 const wishCinematic = createWishCinematic({
   document, window, getSettings: () => settings, translate: t,

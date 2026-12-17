@@ -928,5 +928,7 @@
   "MISSED": "KAÇIRILDI",
   "No reward records were available for this event.": "Bu etkinlik için ödül kaydı bulunmuyor.",
   "No completed events yet": "Henüz tamamlanmış etkinlik yok",
-  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Sezonluk bir etkinlik sona erdiğinde veya değiştiğinde tekrar görüntüleyebilmen için buraya kaydedilir."
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Sezonluk bir etkinlik sona erdiğinde veya değiştiğinde tekrar görüntüleyebilmen için buraya kaydedilir.",
+  "Active character": "Aktif karakter",
+  "No active character": "Aktif karakter yok"
 }

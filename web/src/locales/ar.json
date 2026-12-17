@@ -928,5 +928,7 @@
   "MISSED": "فائت",
   "No reward records were available for this event.": "لا توجد سجلات مكافآت متاحة لهذا الحدث.",
   "No completed events yet": "لا توجد أحداث مكتملة بعد",
-  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "عند انتهاء الحدث الموسمي أو تغييره، سيتم حفظه هنا لتتمكن من مراجعته."
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "عند انتهاء الحدث الموسمي أو تغييره، سيتم حفظه هنا لتتمكن من مراجعته.",
+  "Active character": "الشخصية النشطة",
+  "No active character": "لا توجد شخصية نشطة"
 }

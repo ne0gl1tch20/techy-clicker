@@ -1,18 +1,18 @@
 import { createElement as h } from 'react';
-import { OBJECTIVE_MAX_LEVEL, OBJECTIVE_LEVEL_EXP, OBJECTIVE_TRACK_REWARDS } from '../core/objectives.js';
+import { OBJECTIVE_MAX_LEVEL, OBJECTIVE_LEVEL_EXP, OBJECTIVE_TRACK_REWARDS } from '../../core/objectives.js';
 
 const fragment = (...children) => h('div', { style: { display: 'contents' } }, ...children);
 
-export function AchievementsView({ groups = [] }) {
+export function AchievementsView({ groups = [], t = value => value }) {
   return fragment(...groups.map(group => h('details', { className: 'achievement-category', open: true, key: group.category },
     h('summary', { className: 'achievement-category-toggle' },
       h('span', { className: 'achievement-category-title' },
-        h('span', { className: 'kicker' }, 'CATEGORY'),
+        h('span', { className: 'kicker' }, t('CATEGORY')),
         h('strong', null, group.category)
       ),
       h('span', { className: 'achievement-category-meta' },
         h('span', { className: 'achievement-category-count' }, group.completedCount+' / '+group.total),
-        group.readyCount ? h('span', { className: 'achievement-ready-count' }, group.readyCount+' READY') : null,
+        group.readyCount ? h('span', { className: 'achievement-ready-count' }, group.readyCount+' '+t('READY')) : null,
         h('span', { className: 'achievement-category-chevron', 'aria-hidden': 'true' }, '⌄')
       )
     ),
@@ -25,16 +25,16 @@ export function AchievementsView({ groups = [] }) {
       },
         h('span', { className: 'achievement-mark' }, item.claimed?'✓':item.ready?'!':'·'),
         h('div', null,
-          item.ready ? h('span', { className: 'attention-guide-cue' }, '↓ REWARD READY') : null,
+          item.ready ? h('span', { className: 'attention-guide-cue' }, '↓ '+t('REWARD READY')) : null,
           h('strong', null, item.name),
           h('small', null, item.description),
-          h('small', { className: 'achievement-state' }, (item.claimed?'CLAIMED':item.ready?'REWARD READY':'IN PROGRESS')+' · '+item.current+' / '+item.target),
+          h('small', { className: 'achievement-state' }, (item.claimed?t('CLAIMED'):item.ready?t('REWARD READY'):t('IN PROGRESS'))+' · '+item.current+' / '+item.target),
           h('span', { className: 'achievement-progress-track' }, h('span', { style: { width: item.percent+'%' } }))
         ),
         h('div', { className: 'achievement-reward' },
           h('span', null, '+'+item.gems+' ◆'),
-          h('small', null, '+'+item.saveRankExp+' SR EXP'),
-          item.ready ? h('button', { className: 'buy-button achievement-claim', 'data-claim-achievement': item.id }, 'Claim') : null
+          h('small', null, '+'+item.saveRankExp+' '+t('SR EXP')),
+          item.ready ? h('button', { className: 'buy-button achievement-claim', 'data-claim-achievement': item.id }, t('Claim')) : null
         )
       ))
     )

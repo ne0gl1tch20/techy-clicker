@@ -311,7 +311,7 @@ function renderAchievements() {
     claimAll.textContent = model.claimAllText;
   }
   achievementsRoot ||= createRoot(target);
-  achievementsRoot.render(createElement(AchievementsView, model));
+  achievementsRoot.render(createElement(AchievementsView, { ...model, t }));
 }
 const wishCinematic = createWishCinematic({
   document, window, getSettings: () => settings, translate: t,

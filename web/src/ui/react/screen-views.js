@@ -383,3 +383,17 @@ export function MusicTrackListView({ tracks = [], activeTrackId = null, playing 
     h('button',{'data-remove-track':track.id,'aria-label':'Remove track'},'×')
   ))) : h('p',{className:'about-description'},'Your playlist is empty. Import a local audio file to begin.');
 }
+
+export function MusicControlsView({ playing = false, repeatMode = 'all', shuffle = false }) {
+  return fragment(
+    h('div', { className: 'music-controls' },
+      h('button', { id: 'music-play', className: 'buy-button', 'aria-label': playing ? 'Pause' : 'Play' }, playing ? 'PAUSE' : 'PLAY'),
+      h('button', { id: 'music-previous', className: 'buy-button' }, 'PREVIOUS TRACK'),
+      h('button', { id: 'music-next', className: 'buy-button' }, 'NEXT TRACK')
+    ),
+    h('div', { className: 'music-controls' },
+      h('button', { id: 'music-repeat', className: 'music-toggle' }, h('span', { 'data-icon': 'repeat' }), ' REPEAT · ' + String(repeatMode).toUpperCase()),
+      h('button', { id: 'music-shuffle', className: 'music-toggle' + (shuffle ? ' selected' : '') }, h('span', { 'data-icon': 'shuffle' }), ' SHUFFLE')
+    )
+  );
+}

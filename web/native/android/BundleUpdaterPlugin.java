@@ -615,8 +615,7 @@ public class BundleUpdaterPlugin extends Plugin {
                 int linkedFiles = 0;
                 int copiedFiles = 0;
                 int changedIndex = 0;
-                long lastSpeedBytes = 0L;
-                long lastSpeedAt = android.os.SystemClock.elapsedRealtime();
+                long completedTransferNanos = 0L;
                 double smoothedBytesPerSecond = 0.0;
                 URL baseUrl = new URL(baseUrlValue);
                 for (int i = 0; i < files.length(); i++) {
@@ -685,6 +684,7 @@ public class BundleUpdaterPlugin extends Plugin {
                         }
                         long declared = connection.getContentLengthLong();
                         if (declared >= 0 && declared != size) throw new IllegalStateException("Resource size does not match its manifest entry: " + path);
+                        long fileTransferStartedAt = android.os.SystemClock.elapsedRealtimeNanos();
                         try (InputStream input = new BufferedInputStream(connection.getInputStream());
                              FileOutputStream output = new FileOutputStream(destination)) {
                             byte[] buffer = new byte[32768];
@@ -697,13 +697,9 @@ public class BundleUpdaterPlugin extends Plugin {
                                     throw new IllegalStateException("Resource download exceeded its declared size: " + path);
                                 }
                                 output.write(buffer, 0, count);
-                                long speedNow = android.os.SystemClock.elapsedRealtime();
-                                if (speedNow > lastSpeedAt || downloadedBytes == totalDownloadBytes) {
-                                    double instantSpeed = (downloadedBytes - lastSpeedBytes) / Math.max(0.001, (speedNow - lastSpeedAt) / 1000.0);
-                                    smoothedBytesPerSecond = smoothedBytesPerSecond <= 0 ? instantSpeed : (smoothedBytesPerSecond * 0.65) + (instantSpeed * 0.35);
-                                    lastSpeedBytes = downloadedBytes;
-                                    lastSpeedAt = speedNow;
-                                }
+                                long elapsedThisFile = Math.max(1L, android.os.SystemClock.elapsedRealtimeNanos() - fileTransferStartedAt);
+                                long activeTransferNanos = Math.max(1L, completedTransferNanos + elapsedThisFile);
+                                smoothedBytesPerSecond = downloadedBytes * 1000000000.0 / activeTransferNanos;
                                 JSObject progress = new JSObject();
                                 progress.put("phase", "downloading");
                                 progress.put("file", path);
@@ -717,6 +713,7 @@ public class BundleUpdaterPlugin extends Plugin {
                             }
                             if (fileBytes != size) throw new IllegalStateException("Resource download ended before the declared size: " + path);
                         }
+                        completedTransferNanos += Math.max(1L, android.os.SystemClock.elapsedRealtimeNanos() - fileTransferStartedAt);
                     } finally { connection.disconnect(); }
                     JSObject verifyProgress = new JSObject();
                     verifyProgress.put("phase", "verifying");

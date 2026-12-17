@@ -102,6 +102,7 @@ function mountStaticReactGroups(selector, skipSelector = '') {
     // Commit the replacement DOM before legacy controllers attach native listeners.
     // A deferred createRoot().render() would replace those nodes after listeners bind.
     flushSync(() => root.render(createElement(ReactMarkupFragment, { html: target.innerHTML })));
+    mountIcons(target);
   });
 }
 const cinematicAudio = createCinematicAudio({

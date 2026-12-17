@@ -78,21 +78,21 @@ export function ObjectivesView({ summary: v, format }) {
       h('div', { className: 'objective-roadmap-node' },
         h('span', { className: 'objective-roadmap-rail', 'aria-hidden': 'true' }),
         h('span', { className: 'objective-roadmap-dot' }, item.unlocked ? '✓' : String(n)),
-        h('small', null, 'SR ' + n)),
+        h('small', null, 'OR ' + n)),
       h('article', { className: 'objective-roadmap-reward objective-roadmap-paid' + (item.paidClaimed ? ' is-claimed' : '') + (!v.objectives.passPurchased ? ' is-pass-locked' : '') },
         h('span', { className: 'objective-roadmap-lane-label' }, 'PAID'),
         h('strong', null, '+' + format(item.paidReward) + ' Gems'), paidAction));
   });
   const passOwned = Boolean(v.objectives.passPurchased);
-  const expLabel = v.level >= OBJECTIVE_MAX_LEVEL ? 'MAX SAVE RANK' : format(v.saveRankExp) + ' / ' + format(v.saveRankThreshold) + ' SR EXP';
+  const expLabel = v.objectiveExp >= OBJECTIVE_MAX_LEVEL * 100 ? 'TRACK COMPLETE' : format(v.objectiveExp % 100) + ' / 100 OBJECTIVE EXP';
   return fragment(
     h('section', { className: 'objective-season-card' },
       h('div', { className: 'objective-season-top' },
-        h('div', null, h('span', { className: 'kicker' }, 'SAVE RANK REWARD TRACK'), h('h2', null, 'SR ' + v.level)),
+        h('div', null, h('span', { className: 'kicker' }, 'OBJECTIVE RANK TRACK'), h('h2', null, 'LEVEL ' + v.level)),
         h('span', { className: 'objective-ready-count' }, v.readyCount ? v.readyCount + ' READY TO CLAIM' : 'KEEP PROGRESSING')),
       h('div', { className: 'objective-track' }, h('span', { style: { width: v.levelExp + '%' } })),
-      h('div', { className: 'objective-season-meta' }, h('span', null, expLabel), h('span', null, 'Rewards follow your Save Rank')),
-      h('p', null, 'Objective tasks grant their own EXP and Gems. Roadmap rewards unlock from Save Rank, using the active save.')),
+      h('div', { className: 'objective-season-meta' }, h('span', null, expLabel), h('span', null, 'Progress is earned through Objective EXP')),
+      h('p', null, 'Daily and weekly tasks grant Objective EXP. Every 100 Objective EXP unlocks the next reward level.')),
     h('div', { className: 'objective-section-heading' }, h('div', null, h('span', { className: 'kicker' }, 'RESET EVERY DAY'), h('h2', null, 'Daily objectives')), h('span', null, v.daily.filter(item => item.claimed).length + ' / ' + v.daily.length + ' claimed')),
     h('div', { className: 'objective-task-list' }, ...v.daily.map(task => h(ObjectiveTask, { task, period: 'daily', format, key: task.id }))),
     h('div', { className: 'objective-section-heading' }, h('div', null, h('span', { className: 'kicker' }, 'RESET EVERY MONDAY'), h('h2', null, 'Weekly objectives')), h('span', null, v.weekly.filter(item => item.claimed).length + ' / ' + v.weekly.length + ' claimed')),
@@ -101,14 +101,14 @@ export function ObjectivesView({ summary: v, format }) {
     h('section', { className: 'objective-pass-card' + (passOwned ? ' is-owned' : '') },
       h('div', null, h('span', { className: 'kicker' }, passOwned ? 'PREMIUM PASS ACTIVE' : 'PREMIUM PASS'),
         h('strong', null, passOwned ? 'Paid rewards unlocked' : 'Unlock the right-side reward lane'),
-        h('p', null, passOwned ? 'Paid rewards can now be claimed at every unlocked Save Rank level.' : 'One purchase unlocks the paid reward at every current and future Save Rank level for this save.')),
+        h('p', null, passOwned ? 'Paid rewards can now be claimed at every unlocked Objective Rank level.' : 'One purchase unlocks the paid reward at every current and future Objective Rank level this season.')),
       passOwned ? h('span', { className: 'objective-pass-owned' }, '✓ OWNED') : h('button', { className: 'buy-button objective-pass-buy', 'data-objective-pass-buy': 'true' }, 'BUY PASS · 1,000,000 GEMS')),
     h('div', { className: 'objective-roadmap' },
       h('div', { className: 'objective-roadmap-head objective-roadmap-head-free' }, 'FREE ZONE'),
-      h('div', { className: 'objective-roadmap-head objective-roadmap-head-center' }, 'SAVE RANK'),
+      h('div', { className: 'objective-roadmap-head objective-roadmap-head-center' }, 'OBJECTIVE RANK'),
       h('div', { className: 'objective-roadmap-head objective-roadmap-head-paid' }, 'PAID ZONE'),
       ...levels),
-    h('p', { className: 'objective-footnote' }, 'Roadmap progress follows the active save’s Save Rank. Free rewards remain available without the pass. The paid pass is a one-time purchase for this save.')
+    h('p', { className: 'objective-footnote' }, 'Roadmap progress follows Objective EXP and resets with the 28-day season. Free rewards remain available without the pass.')
   );
 }
 

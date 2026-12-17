@@ -146,3 +146,12 @@ test('bootstrap displays measured transfer rates clearly and successful startup 
   assert.match(resourceUpdater, /BundleUpdater\.deletePastResources\(\)/);
   assert.match(resourceUpdater, /Removed obsolete resource versions/);
 });
+
+test('tailored file downloads measure throughput only across active network transfer time', () => {
+  const nativeUpdater = read('../native/android/BundleUpdaterPlugin.java');
+  assert.match(nativeUpdater, /completedTransferNanos/);
+  assert.match(nativeUpdater, /elapsedRealtimeNanos\\(\\) - fileTransferStartedAt/);
+  assert.doesNotMatch(nativeUpdater, /downloadedBytes - lastSpeedBytes/);
+  assert.match(resourceUpdater, /const rate = speed >= 10485\\.76/);
+  assert.match(resourceUpdater, /\\+ rate/);
+});

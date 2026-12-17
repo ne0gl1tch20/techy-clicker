@@ -1,3 +1,9 @@
+## Independent Objective Rank and download-rate fixes
+- Restored the 12-level Objective Rank as its own seasonal progression, driven by Objective EXP rather than Save Rank.
+- Objective roadmap rewards unlock every 100 Objective EXP; season rollover resets seasonal reward claims while keeping Save Rank untouched.
+- Rehydrated settings SVG icons after React static-island mounting so Notifications and Data & System headings retain their icons.
+- Fixed tailored-download throughput measurement to exclude manifest comparison, file hashing, staging and reuse time. Main HTML now reports active transfer throughput and uses KB/s for rates below 0.01 MB/s.
+
 ## Objectives vertical Save Rank roadmap
 - Rebuilt the Objectives reward track as a compact vertical three-lane roadmap: free rewards on the left, connected Save Rank nodes in the middle and paid rewards on the right.
 - Roadmap levels now follow the active save's Save Rank progression rather than the old 12-level Objective EXP track.

@@ -345,3 +345,7 @@ test('About screen refreshes are race-safe and native metadata lookups cannot st
   assert.match(manager, /Promise\.all\(\[/);
   assert.match(manager, /resourceVersion = status[\s\S]*?'Unavailable'/);
 });
+
+test('static React settings islands restore SVG icons after replacing their source markup', () => {
+  assert.match(main, /mountIcons\\(target\\)/);
+});

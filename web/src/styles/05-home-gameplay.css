@@ -294,4 +294,11 @@ body[data-season=autumn] .seasonal-effects:after{content:"";position:absolute;in
 
 .generator-impact-preview{display:block;min-width:0;margin-top:3px;color:#83dfc2;font:8px 'DM Mono',monospace;line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .home-generator-copy .generator-impact-preview{margin-top:1px;font-size:7px;line-height:1.25}
+.generator-upgrade-row{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:6px;padding-top:5px;border-top:1px solid var(--line,rgba(255,255,255,.1));}
+.generator-upgrade-row>span{min-width:0;color:var(--muted);font:8px 'DM Mono',monospace;overflow-wrap:anywhere;}
+.generator-upgrade-button{flex:0 0 auto;min-width:96px;padding:6px 8px;}
+.generator-upgrade-button small{font-size:8px;}
+.home-generator-copy .generator-upgrade-row{gap:4px;margin-top:4px;padding-top:4px;}
+.home-generator-copy .generator-upgrade-row>span{font-size:7px;}
+.home-generator-copy .generator-upgrade-button{min-width:82px;padding:5px 6px;}
 @media(max-width:380px){#home-generators .home-generator-copy .generator-impact-preview{font-size:6px}}

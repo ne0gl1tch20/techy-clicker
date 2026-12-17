@@ -1,6 +1,6 @@
 // Browser service-worker updates and developer build metadata.
 export function createWebPlaySync({
-  $, Capacitor, BundleUpdater, BUILD_INFO, isDev, baseUrl,
+  $, Capacitor, BundleUpdater, BUILD_INFO, isDev, baseUrl, isLauncherDebugEnabled,
   getEventConfig, setDeveloperValue, refreshWebCacheStatus,
   renderDeveloperLogs, checkBundleUpdate, persist, toast,
   window, document, navigator, location
@@ -10,8 +10,10 @@ export function createWebPlaySync({
 async function setupWebPlaySync() {
   // Native Android builds keep developer tools available across OTA bundles,
   // even when the shared web bundle was stamped with the production 'web' channel.
-  let nativeDebug=false;
-  if(Capacitor.isNativePlatform()&&Capacitor.isPluginAvailable('BundleUpdater')){try{nativeDebug=(await BundleUpdater.getAppInfo()).channel==='debug';}catch{}}
+  let nativeDebug = Boolean(isLauncherDebugEnabled?.());
+  if(!nativeDebug && Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')) {
+    try { nativeDebug = (await BundleUpdater.getAppInfo()).channel === 'debug'; } catch {}
+  }
   const debug=nativeDebug||(!Capacitor.isNativePlatform()&&(BUILD_INFO.channel==='debug'||isDev));
   $('#developer-menu')?.classList.toggle('hidden', !debug);
   $('#ota-test-card')?.classList.toggle('hidden', !debug);

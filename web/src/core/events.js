@@ -80,7 +80,7 @@ function readArchive() {
   catch { return { completed: [], lastActiveId: null }; }
 }
 function writeArchive(data) { try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(data)); } catch {} }
-function syncArchive(seasonal, now) {
+function syncArchive(seasonal, now, state = {}) {
   const data = readArchive(), nextId = seasonal?.id || null;
   const changed = data.lastActiveId !== nextId;
   if (data.lastActiveId && changed) {
@@ -115,7 +115,7 @@ export function getEventView(state, now = new Date()) {
   const config = getEventConfig();
   const seasonal = getSeasonalEvent(config, now);
   const meta = readMeta();
-  const completedEvents = syncArchive(seasonal, now);
+  const completedEvents = syncArchive(seasonal, now, state);
   const generators = (state?.generatorCounts || []).reduce((sum, count) => sum + Math.max(0, Number(count) || 0), 0);
   const metrics = {
     playSeconds: meta.playSeconds,

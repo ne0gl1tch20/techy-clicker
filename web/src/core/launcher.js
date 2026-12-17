@@ -56,6 +56,7 @@ async function deleteProfileImage() {
 
 const $ = (selector, root = document) => root.querySelector(selector);
 let nativeDebugBuild = null;
+let debugModeResolution = null;
 const debugEnabled = () => nativeDebugBuild === true ||
   new URLSearchParams(location.search).get('debug') === '1' ||
   localStorage.getItem('techy-clicker-debug') === 'true' || import.meta.env.VITE_BUILD_CHANNEL === 'debug' || import.meta.env.DEV;
@@ -65,29 +66,39 @@ const debugEnabled = () => nativeDebugBuild === true ||
 // from its own Vite build metadata.
 export async function resolveLauncherDebugMode() {
   if (nativeDebugBuild !== null) return nativeDebugBuild;
-  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
+  if (!Capacitor.isNativePlatform()) {
     nativeDebugBuild = false;
     return false;
   }
-  let timeout;
-  try {
-    const info = await Promise.race([
-      BundleUpdater.getAppInfo(),
-      new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('Native build metadata timed out.')), 2500); })
-    ]);
-    nativeDebugBuild = info?.channel === 'debug';
-  } catch (error) {
-    nativeDebugBuild = false;
-    log('WARN', 'Could not read installed APK build channel: ' + (error?.message || String(error)));
-  } finally {
-    clearTimeout(timeout);
-  }
-  if (nativeDebugBuild) {
-    $('#developer-menu')?.classList.remove('hidden');
-    $('#open-developer')?.classList.remove('hidden');
-    $('#developer-settings-category')?.classList.remove('hidden');
-  }
-  return nativeDebugBuild;
+  // The Capacitor bridge can report a custom plugin as unavailable during the
+  // earliest WebView startup. Do not permanently cache that transient result.
+  if (!Capacitor.isPluginAvailable('BundleUpdater')) return false;
+  if (debugModeResolution) return debugModeResolution;
+
+  debugModeResolution = (async () => {
+    let timeout;
+    try {
+      const info = await Promise.race([
+        BundleUpdater.getAppInfo(),
+        new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('Native build metadata timed out.')), 2500); })
+      ]);
+      if (info?.channel === 'debug') nativeDebugBuild = true;
+      else if (info?.channel === 'stable') nativeDebugBuild = false;
+      else log('WARN', 'Installed APK returned an unknown build channel; debug detection will retry.');
+    } catch (error) {
+      // Keep the result unresolved so the post-session retry can recover.
+      log('WARN', 'Could not read installed APK build channel: ' + (error?.message || String(error)));
+    } finally {
+      clearTimeout(timeout);
+    }
+    if (nativeDebugBuild === true) {
+      $('#developer-menu')?.classList.remove('hidden');
+      $('#open-developer')?.classList.remove('hidden');
+      $('#developer-settings-category')?.classList.remove('hidden');
+    }
+    return nativeDebugBuild === true;
+  })().finally(() => { debugModeResolution = null; });
+  return debugModeResolution;
 }
 
 function log(level, message) {

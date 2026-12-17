@@ -107,9 +107,9 @@ export function purchaseObjectivePass(state) {
 }
 
 export function claimObjectiveLevelReward(state,level,now=Date.now()) {
-  const o=ensureObjectives(state,now).objectives,n=Math.floor(Number(level)||0),rank=;
+  const o=ensureObjectives(state,now).objectives,n=Math.floor(Number(level)||0),
   if(n<1||n>OBJECTIVE_MAX_LEVEL)return{ok:false,reason:'invalid-level'};
-  if(n>rank)return{ok:false,reason:'locked'};
+  if(o.exp<n*OBJECTIVE_LEVEL_EXP)return{ok:false,reason:'locked'};
   if(o.claimedLevels.includes(String(n)))return{ok:false,reason:'already-claimed'};
   const reward=getObjectiveLevelRewards(n),gems=grantGems(state,reward.free);
   if(!gems.ok)return{ok:false,reason:'gem-grant-failed'};
@@ -118,10 +118,10 @@ export function claimObjectiveLevelReward(state,level,now=Date.now()) {
 }
 
 export function claimObjectivePaidLevelReward(state,level,now=Date.now()) {
-  const o=ensureObjectives(state,now).objectives,n=Math.floor(Number(level)||0),rank=;
+  const o=ensureObjectives(state,now).objectives,n=Math.floor(Number(level)||0),
   if(n<1||n>OBJECTIVE_MAX_LEVEL)return{ok:false,reason:'invalid-level'};
   if(!o.passPurchased)return{ok:false,reason:'pass-required'};
-  if(n>rank)return{ok:false,reason:'locked'};
+  if(o.exp<n*OBJECTIVE_LEVEL_EXP)return{ok:false,reason:'locked'};
   if(o.claimedPaidLevels.includes(String(n)))return{ok:false,reason:'already-claimed'};
   const reward=getObjectiveLevelRewards(n),gems=grantGems(state,reward.paid);
   if(!gems.ok)return{ok:false,reason:'gem-grant-failed'};

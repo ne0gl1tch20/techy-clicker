@@ -214,20 +214,22 @@ export function createSaveRankController({
 
     const exp = Math.max(0, Number(rankState.exp) || 0);
     const percent = Math.min(100, exp / threshold * 100);
-    const level = $('#save-rank-level');
-    const progress = $('#save-rank-progress-fill');
-    const expLabel = $('#save-rank-exp');
-    const next = $('#save-rank-next');
-    if (level) { level.textContent = translate('SR {rank}', { rank }); fitCounterText(level); }
-    if (progress) progress.style.width = percent.toFixed(2) + '%';
-    if (expLabel) { expLabel.textContent = translate('{current} / {target} EXP', {
-      current: format(exp), target: format(threshold)
-    }); fitCounterText(expLabel); }
-    if (next) { next.textContent = format(Math.max(0, threshold - exp)) + ' ' +
-      translate(rank >= MAX_SAVE_RANK ? 'EXP to +1 Gem' : 'EXP to SR {rank}', { rank: rank + 1 }); fitCounterText(next); }
-
-    const total = $('#save-rank-lifetime');
-    if (total) { total.textContent = format(rankState.lifetimeExp || 0); fitCounterText(total); }
+    const progressModel = {
+      rank, exp, threshold, percent,
+      levelLabel:translate('SR {rank}', { rank }),
+      expLabel:translate('{current} / {target} EXP', { current:format(exp), target:format(threshold) }),
+      nextLabel:format(Math.max(0, threshold-exp))+' '+translate(rank>=MAX_SAVE_RANK?'EXP to +1 Gem':'EXP to SR {rank}',{rank:rank+1}),
+      lifetimeLabel:format(rankState.lifetimeExp||0)
+    };
+    if (typeof onProgress === 'function') onProgress(progressModel);
+    else {
+      const level=$('#save-rank-level'),progress=$('#save-rank-progress-fill'),expLabel=$('#save-rank-exp'),next=$('#save-rank-next'),total=$('#save-rank-lifetime');
+      if(level){level.textContent=progressModel.levelLabel;fitCounterText(level);}
+      if(progress)progress.style.width=percent.toFixed(2)+'%';
+      if(expLabel){expLabel.textContent=progressModel.expLabel;fitCounterText(expLabel);}
+      if(next){next.textContent=progressModel.nextLabel;fitCounterText(next);}
+      if(total){total.textContent=progressModel.lifetimeLabel;fitCounterText(total);}
+    }
     const worlds = $('#open-worlds');
     if (worlds) worlds.classList.remove('hidden');
     const unlocks = $('#save-rank-unlocks');

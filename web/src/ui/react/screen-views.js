@@ -1,4 +1,4 @@
-import { createElement as h, useEffect, useState } from 'react';
+import { createElement as h, Fragment, useEffect, useState } from 'react';
 import { OBJECTIVE_MAX_LEVEL, OBJECTIVE_LEVEL_EXP, OBJECTIVE_TRACK_REWARDS } from '../../core/objectives.js';
 
 const fragment = (...children) => h('div', { style: { display: 'contents' } }, ...children);
@@ -497,6 +497,6 @@ export function ReactMarkupFragment({ html = '' }) {
     const children = [...node.childNodes].map((child, index) => { const value = renderNode(child); return value && typeof value === 'object' ? h(ReactMarkupKey, { key: index, value }) : value; });
     return h(tag, props, ...children);
   };
-  return h(fragment, null, ...[...parsed.body.childNodes].map((node, index) => { const value = renderNode(node); return value && typeof value === 'object' ? h(ReactMarkupKey, { key: index, value }) : value; }));
+  return h(Fragment, null, ...[...parsed.body.childNodes].map((node, index) => { const value = renderNode(node); return value && typeof value === 'object' ? h(ReactMarkupKey, { key: index, value }) : value; }));
 }
 function ReactMarkupKey({ value }) { return value; }

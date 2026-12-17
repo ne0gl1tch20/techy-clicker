@@ -5,7 +5,8 @@ export function createTeamRenderer({
   $, getState, normalizeTeamState, getTeamBonuses, getTeamRoster,
   getTeamChillRoster, getTeamCandidates, getTeamPresets, renderPersonPortrait, format, nextSlotCost, translate = value => value, renderMarkup
 }) {
-  const writeMarkup = (target, markup) => { if (renderMarkup) renderMarkup(target, markup); else target.innerHTML = markup; };\n  let teamLayoutMode = 'grid';
+  const writeMarkup = (target, markup) => { if (renderMarkup) renderMarkup(target, markup); else target.innerHTML = markup; };
+  let teamLayoutMode = 'grid';
   const teamExpandedSections = new Set();
   function renderTeam() {
     const state = getState();

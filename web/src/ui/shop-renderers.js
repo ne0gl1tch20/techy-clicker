@@ -5,10 +5,11 @@ export function createShopRenderers({
   $, getState, format, formatRate, generatorCost, generatorUpgradeCost, gemShopCost, coreUpgradeCost,
   icon, generators, generatorArt, gemShopItems, coreUpgrades, baseUrl, getGeneratorPurchasePreview, renderMarkup
 }) {
-  const writeMarkup = (target, markup) => { if (renderMarkup) renderMarkup(target, markup); else writeMarkup(target, markup); };\n  const renderGenerators = (target, limit = Infinity) => {
+  const writeMarkup = (target, markup) => { if (renderMarkup) renderMarkup(target, markup); else target.innerHTML = markup; };
+  const renderGenerators = (target, limit = Infinity) => {
     const state = getState();
     const world = WORLDS.find(item => item.id === state.worldState?.activeWorldId) || WORLDS[0];
-    target.innerHTML = generators.slice(0, limit).map((item, index) => {
+    writeMarkup(target, generators.slice(0, limit).map((item, index) => {
       const owned = state.generatorCounts[index] || 0, cost = generatorCost(index, owned, state);
       const validCost = Number.isFinite(cost) && Number.isInteger(cost) && cost >= 0;
       const shopTarget = target.id === 'shop-generators';
@@ -44,7 +45,7 @@ export function createShopRenderers({
         return '<article class="generator-card home-generator-card"><div class="home-generator-top"><div class="generator-icon home-generator-icon">'+visual+'</div><span class="home-generator-tag">GENERATOR</span></div><div class="generator-copy home-generator-copy"><strong>'+item.name+'</strong><span class="home-generator-stats"><span>Owned '+owned+'</span><span>+'+formatRate(item.baseRate*upgradeRate*state.prestigeMultiplier)+'/s</span></span>'+impactMarkup+upgradeMarkup+'</div><button class="buy-button home-generator-buy" data-buy="'+index+'" data-buy-quantity="'+selectedQuantity+'" aria-label="Buy '+purchaseCount+' '+item.name+' for '+purchaseLabel+'" '+(!purchaseAffordable?'disabled':'')+'><b>'+purchaseLabel+'</b><small>BUY '+purchaseActionLabel+'</small></button></article>';
       }
       return '<article class="generator-card"><div class="generator-icon">'+visual+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · +'+formatRate(item.baseRate*state.prestigeMultiplier)+'/SEC</span>'+impactMarkup+upgradeMarkup+'</div><button class="buy-button" data-buy="'+index+'" data-buy-quantity="'+(quantityTarget?selectedQuantity:1)+'" '+(!purchaseAffordable?'disabled':'')+'><b>'+(quantityTarget?purchaseLabel:(validCost?format(cost)+' '+world.shortCurrency:'UNAVAILABLE'))+'</b><small>'+(quantityTarget?'BUY ×'+purchaseCount:'BUY')+'</small></button></article>';
-    }).join('');
+    }).join(''));
   };
   const renderGemShop = () => {
     const state = getState();

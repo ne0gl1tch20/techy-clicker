@@ -89,7 +89,9 @@ if (!Capacitor.isNativePlatform()) {
   throw new Error(message);
 }
 
-const $ = selector => document.querySelector(selector);\nconst reactMarkupRoots = new Map();\nfunction renderMarkup(target, html) { if (!target?.id) return; let root = reactMarkupRoots.get(target.id); if (!root) { root = createRoot(target); reactMarkupRoots.set(target.id, root); } root.render(createElement(ReactMarkupFragment, { html })); }
+const $ = selector => document.querySelector(selector);
+const reactMarkupRoots = new Map();
+function renderMarkup(target, html) { if (!target?.id) return; let root = reactMarkupRoots.get(target.id); if (!root) { root = createRoot(target); reactMarkupRoots.set(target.id, root); } root.render(createElement(ReactMarkupFragment, { html })); }
 const cinematicAudio = createCinematicAudio({
   window,
   getVolume: () => {

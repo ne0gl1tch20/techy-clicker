@@ -18,7 +18,8 @@ export function filterCharacterCollection(characters, collection, filters = {}, 
   });
 }
 export function createPageRenderers({ $, getState, format, formatRate, t, achievements, getAchievementProgress, normalizeCollection, characters, fiveStarPity, fourStarPity, renderMarkup }) {
-  const writeMarkup = (target, markup) => { if (renderMarkup) renderMarkup(target, markup); else target.innerHTML = markup; };\n  const characterFilters = { query:'', ownership:'all', rarity:'all', role:'all' };
+  const writeMarkup = (target, markup) => { if (renderMarkup) renderMarkup(target, markup); else target.innerHTML = markup; };
+  const characterFilters = { query:'', ownership:'all', rarity:'all', role:'all' };
   const bindCharacterFilters = () => {
     const search = $('#character-search');
     if (search && search.dataset.filterBound !== 'true') {
@@ -41,11 +42,11 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
     const collection = normalizeCollection(state.collection, worldId);
     const visible = filterCharacterCollection(characters, collection, { ...characterFilters, worldId }, t);
     if (!visible.length) { writeMarkup(list, '<p class="character-collection-empty">'+t('No characters match these filters.')+'</p>'); return; }
-    list.innerHTML = visible.map(item => {
+    writeMarkup(list, visible.map(item => {
       const owned=collection.characters[item.id],active=collection.activeCharacterId===item.id;
       const level=owned?.level||0,fragments=owned?.fragments||0;
       return '<article class="character-card rarity-'+item.rarity+' '+(owned?'is-owned':'is-locked')+'"><div class="character-card-top"><span class="character-portrait">'+renderCharacterPortrait(item)+'</span><div><span class="kicker">'+t('RARITY')+' '+item.rarity+'★</span><strong>'+t(item.name)+'</strong><small>'+t(item.role)+'</small></div><span class="character-level">'+(owned?'LV '+(level+1):t('NOT OWNED'))+'</span></div><p>'+t(item.description)+'</p><div class="character-perk">'+t(item.perk)+' · +'+Math.round(item.bonus*(1+level*.1)*100)+'%</div>'+(owned?'<small>'+format(fragments)+' / 50 '+t('FRAGMENTS')+'</small><div class="character-actions"><button class="text-button" data-active-character="'+item.id+'" '+(active?'disabled':'')+'>'+(active?t('ACTIVE'):t('SET ACTIVE'))+'</button><button class="text-button" data-upgrade-character="'+item.id+'" '+(level>=10||fragments<50?'disabled':'')+'>'+t('UPGRADE')+'</button></div>':'<small>'+t('Collect through Wishes or the Starter Character Pack.')+'</small>')+'</article>';
-    }).join('');
+    }).join(''));
   };
   const getAchievementsViewModel = () => {
     const state = getState();
@@ -135,7 +136,7 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
         if(collection.lastResults.length){
           results.dataset.hasResults='true';
           writeMarkup(results,'<div class="wish-result-heading"><strong>'+t('Wish results')+'</strong><small>'+format(collection.lastResults.length)+' '+t('recent results')+'</small></div><div class="wish-result-grid">'+collection.lastResults.filter(entry=>entry.worldId===worldId).map(entry=>{const character=characters.find(item=>item.id===entry.characterId);return '<article class="wish-result rarity-'+entry.rarity+'"><span>'+renderCharacterPortrait(character)+'</span><strong>'+t(character.name)+'</strong><small>'+entry.rarity+'★ · '+(entry.duplicate?'+'+entry.fragments+' '+t('Fragments'):t('New character'))+'</small></article>';}).join('')+'</div>');
-        }else{results.dataset.hasResults='';results.innerHTML='<p class="team-footnote">'+t('Your wish results will appear here.')+'</p>';}
+        }else{results.dataset.hasResults='';writeMarkup(results,'<p class="team-footnote">'+t('Your wish results will appear here.')+'</p>');}
       }
       bindCharacterFilters();
       renderCharacterCollection();

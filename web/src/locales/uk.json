@@ -918,5 +918,15 @@
   "‹ BACK TO EVENTS": "‹ НАЗАД ДО ПОДІЙ",
   "PAST CELEBRATIONS": "МИНУЛІ СВЯТКУВАННЯ",
   "Event Archive": "Архів подій",
-  "Revisit seasonal events that have already ended.": "Перегляньте сезонні події, які вже завершилися."
+  "Revisit seasonal events that have already ended.": "Перегляньте сезонні події, які вже завершилися.",
+  "COMPLETED EVENT": "ПОДІЮ ЗАВЕРШЕНО",
+  "Archived": "В архіві",
+  "EVENT BADGE": "ЗНАЧОК ПОДІЇ",
+  "SEASONAL DECORATION SAVED": "СЕЗОННИЙ ДЕКОР ЗБЕРЕЖЕНО",
+  "REWARD HISTORY": "ІСТОРІЯ НАГОРОД",
+  "EARNED · NOT CLAIMED": "ЗАРОБЛЕНО · НЕ ОТРИМАНО",
+  "MISSED": "ПРОПУЩЕНО",
+  "No reward records were available for this event.": "Для цієї події немає записів про нагороди.",
+  "No completed events yet": "Завершених подій поки немає",
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Після завершення або зміни сезонну подію буде збережено тут, щоб ви могли переглянути її знову."
 }

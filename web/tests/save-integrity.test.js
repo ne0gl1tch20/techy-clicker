@@ -814,3 +814,16 @@ test('transaction rollback handlers rethrow the original operation error', () =>
   assert.ok(slots.includes('throw error;'));
   assert.ok(saveState.includes('throw error;'));
 });
+
+test('backup restore creates its safety snapshot atomically before replacing the slot', () => {
+  const start = slots.indexOf('export async function restoreSaveBackup');
+  const end = slots.indexOf('\nexport async function createSaveBackup', start);
+  const restore = slots.slice(start, end);
+  assert.match(restore, /transaction\(\['slots', 'backups'\], 'readwrite'\)/);
+  assert.match(restore, /reason: 'before-restore'/);
+  assert.match(restore, /checksum: checksumSaveData\(snapshot\)/);
+  assert.ok(restore.indexOf('await backups.add(') < restore.indexOf('await slots.put('));
+  assert.match(restore, /await trimSlotBackups\(backups, slotId\)/);
+  assert.match(restore, /tx.abort\(\)/);
+  assert.match(restore, /throw error/);
+});

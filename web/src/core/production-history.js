@@ -1,4 +1,4 @@
-import { toCurrencyBigInt } from './bigint-currency.js';
+import { RATE_SCALE, toScaledBigInt } from './bigint-currency.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -28,18 +28,24 @@ export function normalizeProductionHistory(value) {
     startedAt: Math.max(0, Number(source.startedAt) || 0),
     bestRate: safeRate(String(source.bestRate ?? '0')),
     bestRateAt: Math.max(0, Number(source.bestRateAt) || 0),
+    productionRemainder: safeRate(String(source.productionRemainder ?? '0')),
     hours: normalizeRows(source.hours, MAX_HOURS),
     days: normalizeRows(source.days, MAX_DAYS)
   };
 }
-export function recordProductionHistory(state, previousBalance, now = Date.now()) {
+export function recordProductionHistory(state, deltaSeconds, seasonalMultiplier = 1, now = Date.now()) {
   if (!state || !Number.isFinite(now)) return false;
   const history = state.productionHistory = normalizeProductionHistory(state.productionHistory);
   if (!history.startedAt) history.startedAt = now;
-  const before = toCurrencyBigInt(previousBalance);
-  const after = toCurrencyBigInt(state.points);
-  const generated = after > before ? after - before : 0n;
-  const rate = safeRate(String(state.productionRateScaled ?? '0'));
+  const baseRate = BigInt(safeRate(String(state.productionRateScaled ?? '0')));
+  const multiplier = toScaledBigInt(Math.max(0, Number(seasonalMultiplier) || 0));
+  const effectiveRate = baseRate * multiplier / RATE_SCALE;
+  const rate = effectiveRate.toString();
+  const elapsedMs = BigInt(Math.max(0, Math.min(60000, Math.round((Number(deltaSeconds) || 0) * 1000))));
+  const denominator = RATE_SCALE * 1000n;
+  const producedNumerator = effectiveRate * elapsedMs + BigInt(history.productionRemainder);
+  const generated = producedNumerator / denominator;
+  history.productionRemainder = (producedNumerator % denominator).toString();
   if (BigInt(rate) > BigInt(history.bestRate)) {
     history.bestRate = rate;
     history.bestRateAt = now;

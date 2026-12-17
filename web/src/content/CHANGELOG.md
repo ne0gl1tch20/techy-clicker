@@ -1,3 +1,5 @@
+- Simplified Quick Access generator actions to purchase-only buttons. Buying generators no longer bundles an automatic ×1.5 production upgrade; production upgrades remain separate in the shop.
+
 - Made the global app topbar more compact: reduced its vertical footprint, brand mark and title typography, plus the Gems wallet padding, icon and balance text. Preserved safe-area spacing and the custom faceted gem icon.\n\n- Moved the Event Archive shortcut to a fixed top-right position directly below the app topbar, keeping it clear of the title and navigation controls.\n\n## Debug build and About screen reliability
 - Resolve the installed Android APK channel through the native BundleUpdater before game-session diagnostics initialize. Debug APKs now keep the developer menu and updater diagnostics available even when the shared OTA game resources are stamped as Web.
 - Reuse the resolved native build identity during Web Play sync so a second, delayed native bridge lookup cannot hide the developer entry again.

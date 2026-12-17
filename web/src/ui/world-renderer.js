@@ -1,7 +1,7 @@
 import { createWorldMapController } from './world-map-controller.js';
 
 // World access rules and world economies remain owned by core/worlds.js.
-export function createWorldRenderer({ $, document, getState, translate, worlds, normalizeWorldState, getWorldProductionMultiplier, onTravel }) {
+export function createWorldRenderer({ $, document, getState, translate, worlds, normalizeWorldState, getWorldProductionMultiplier, onTravel, onNodes }) {
   let mapController = null;
   function applyWorldTheme() {
     const activeWorldId = getState()?.worldState?.activeWorldId || 'home';
@@ -21,7 +21,7 @@ export function createWorldRenderer({ $, document, getState, translate, worlds, 
     const generatorHeadings = document.querySelectorAll('.shop-screen .section-heading h2');
     if (generatorHeadings[1]) generatorHeadings[1].textContent = activeWorld.currency + ' generators';
     if (!mapController) mapController = createWorldMapController({
-      target, worlds, getState, translate, getWorldProductionMultiplier, onTravel
+      target, worlds, getState, translate, getWorldProductionMultiplier, onTravel, onNodes
     });
     mapController.render();
   }

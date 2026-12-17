@@ -1,4 +1,4 @@
-## Daily and weekly Objectives progression
+## Production History\n- Added rolling hourly and daily Tech Point production records to Statistics, including period totals, peak production rates and a best-ever rate.\n- History is saved with the active save and starts tracking after this update; earlier periods are not fabricated.\n- Retains up to 48 hourly periods and 30 daily periods to keep save growth bounded.\n\n## Daily and weekly Objectives progression
 - Added a dedicated Objectives page with daily check-in, Tech Core tapping and generator purchase goals, plus weekly milestones.
 - Added a 12-level, 28-day reward roadmap with separate Objective EXP and claimable Gem rewards.
 - Progress is saved locally, daily tasks reset each day and weekly tasks reset on Monday. Missed days do not create punitive streaks.

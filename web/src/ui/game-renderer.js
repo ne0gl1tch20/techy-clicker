@@ -71,8 +71,23 @@ function renderLive() {
   markStage('renderLive: Save Rank');
   renderSaveRank();
   markStage('renderLive: purchase button states');
-  document.querySelectorAll('[data-buy]').forEach(button => { const i=Number(button.dataset.buy); button.disabled=compareCurrency(state.points,generatorCost(i,state.generatorCounts[i]||0,state))<0; });
-  document.querySelectorAll('[data-buy-combined]').forEach(button => { button.disabled = compareCurrency(state.points, button.dataset.combinedCost || '0') < 0; });
+  document.querySelectorAll('[data-buy]').forEach(button => {
+    const i = Number(button.dataset.buy);
+    const owned = Number(state.generatorCounts?.[i]) || 0;
+    const quantity = button.dataset.buyQuantity === 'MAX' ? 10000 : Math.max(1, Number(button.dataset.buyQuantity) || 1);
+    const wallet = BigInt(String(state.points || 0));
+    let total = 0n;
+    let count = 0;
+    while (count < quantity) {
+      const nextCost = generatorCost(i, owned + count, state);
+      if (!Number.isSafeInteger(nextCost) || nextCost < 0) break;
+      const next = BigInt(nextCost);
+      if (total + next > wallet) break;
+      total += next;
+      count++;
+    }
+    button.disabled = count < quantity;
+  });
   document.querySelectorAll('[data-gem-buy]').forEach(button=>{const item=gemShopItems.find(x=>x.id===button.dataset.gemBuy);const level=Number(state.gemUpgrades?.[item?.effect])||0;button.disabled=!item||level>=item.maxLevel||compareCurrency(state.gems,gemShopCost(item,level))<0;});
   const tap=$('#buy-tap'); if(tap) tap.disabled=compareCurrency(state.points,state.upgradeCost)<0;
   const prestigeButton=$('#prestige'); if(prestigeButton) prestigeButton.disabled=compareCurrency(state.points,state.prestigeCost)<0;

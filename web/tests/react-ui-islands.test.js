@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 
-const [main, changelogView, licensesView, statsView, pageRenderers, controller, packageJson, html, bootstrap] = await Promise.all([
+const [main, changelogView, licensesView, statsView, pageRenderers, controller, packageJson, html, bootstrap, statsStyles] = await Promise.all([
   read('../src/main.js'),
   read('../src/ui/react/changelog-view.js'),
   read('../src/ui/react/source-licenses-view.js'),
@@ -13,7 +13,8 @@ const [main, changelogView, licensesView, statsView, pageRenderers, controller, 
   read('../src/navigation/controller.js'),
   read('../package.json').then(JSON.parse),
   read('../index.html'),
-  read('../bootstrap/index.html')
+  read('../bootstrap/index.html'),
+  read('../src/styles/06-content-progression.css')
 ]);
 
 test('React is installed for UI islands without replacing the game runtime', () => {
@@ -66,6 +67,8 @@ test('statistics dashboard is a display-only React island with controller-owned 
   assert.doesNotMatch(statsModelBuilder, /innerHTML|outerHTML/);
   assert.ok(main.includes("const target = $('#stats-grid')"));
   assert.ok(main.includes('statsDashboardRoot.render(createElement(StatsDashboardView, pageRenderers.getStatsDashboardModel()))'));
+  assert.ok(statsView.includes("className: 'stats-dashboard stats-dashboard-react-view'"));
+  assert.ok(statsStyles.includes('.stats-dashboard{display:grid;gap:18px}'));
   assert.ok(statsView.includes("'aria-label': 'Statistics overview'"));
   assert.ok(!statsView.includes('getState'));
   assert.ok(!statsView.includes('localStorage'));

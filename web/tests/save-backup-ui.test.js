@@ -51,6 +51,7 @@ test('backup row text and slot identifiers are escaped before insertion', () => 
   const render = manager.slice(manager.indexOf('async function renderSaveSlots'), manager.indexOf('function bindSlotActions'));
   assert.ok(views.includes("'data-backup-slot':slot.id"));
   assert.ok(views.includes("'data-slot-backups-panel':slot.id"));
+  assert.ok(views.includes('save-backup-row'));
   assert.ok(!views.includes('dangerouslySetInnerHTML'));
 });
 

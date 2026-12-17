@@ -143,6 +143,11 @@ test('Save Rank roadmap is a React-owned display-only subtree with controller-dr
   assert.ok(screenViews.includes('SaveRankRoadmapView'));
   assert.ok(main.includes('createElement(SaveRankRoadmapView, { nodes })'));
   assert.ok(main.includes('saveRankRoadmapRoot ||= createRoot(target)'));
+  assert.ok(screenViews.includes('SaveRankProgressView'));
+  assert.ok(screenViews.includes('SaveRankDetailView'));
+  assert.ok(main.includes('createElement(SaveRankProgressView, { model })'));
+  assert.ok(main.includes('createElement(SaveRankDetailView, { model, onClose:'));
+
 });
 
 test('World map nodes are React-owned while map camera, travel and selection controller remain external', async () => {

@@ -49,6 +49,10 @@
 - Added separate Techy, Candy and Cosmic planet palettes, atmosphere, surface detail, rings and companion moons. The scene keeps a reduced-motion path and WebGL fallback.
 - Migrated saves to schema version 15 and added world-team, character-pool and wish-isolation regression coverage.
 
+# Generator production upgrades
+- Added a separate upgrade for every generator tier. Each purchase multiplies that tier's production by ×1.5, with escalating costs.
+- Upgrade levels persist independently in each world and reset with that world's generator progress on Prestige.
+
 # Techy Clicker changelog
 
 ## Event Archive

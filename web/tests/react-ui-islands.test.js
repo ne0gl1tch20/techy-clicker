@@ -309,3 +309,12 @@ test('About APK update status and download progress are driven by a React view m
   assert.ok(html.includes('id="about-app-update-react-root"'));
   assert.doesNotMatch(html, /id="apk-update-status"/);
 });
+
+
+test('React About and Developer groups mount before shell event binding', () => {
+  const boot = main.slice(main.indexOf('renderMoreMenu();'), main.indexOf('bindShellInteractions({'));
+  assert.ok(boot.includes("mountStaticReactGroups('.about-screen > .settings-group')"));
+  assert.ok(boot.includes("mountStaticReactGroups('.developer-screen > .developer-menu', '#dev-logs-react-root')"));
+  const shell = main.includes('onClick: () => checkApkUpdate()');
+  assert.ok(shell);
+});

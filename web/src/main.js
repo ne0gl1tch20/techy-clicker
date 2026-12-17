@@ -231,7 +231,7 @@ const developerConsole = createDeveloperConsole({
   getState: () => state, setState: value => { state = value; },
   getSettings: () => settings, setSettings: value => { settings = value; },
   setLanguage, render, renderLive,
-  onLogs: entries => { mountStaticReactGroups('.developer-screen > .developer-menu', '#dev-logs-react-root'); const target = $('#dev-logs-react-root'); if (!target) return; developerLogsRoot ||= createRoot(target); developerLogsRoot.render(createElement(DeveloperLogsView, { entries })); }
+  onLogs: entries => { const target = $('#dev-logs-react-root'); if (!target) return; developerLogsRoot ||= createRoot(target); developerLogsRoot.render(createElement(DeveloperLogsView, { entries })); }
 });
 const { devLogs, installDeveloperLogging, openDevFileExplorer, renderDeveloperLogs, setDeveloperValue } = developerConsole;
 let aboutAppUpdateRoot = null;
@@ -619,6 +619,9 @@ async function boot() {
   });
 
   renderMoreMenu();
+  // Mount static presentation before shell listeners attach to their existing IDs.
+  mountStaticReactGroups('.about-screen > .settings-group');
+  mountStaticReactGroups('.developer-screen > .developer-menu', '#dev-logs-react-root');
 
   bindShellInteractions({
     $, document, window, setPage, refreshAboutVersions, renderProfileEditor,

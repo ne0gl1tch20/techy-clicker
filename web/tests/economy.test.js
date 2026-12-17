@@ -55,6 +55,16 @@ test('generator upgrades compound only their own tier production and persist thr
   assert.deepEqual(migrated.generatorUpgradeLevels, [2, 100, 0, 0, 0, 0]);
 });
 
+test('generator upgrades require an owned generator and reject unaffordable purchases', () => {
+  const state = fresh();
+  state.points = 100000;
+  assert.equal(buyGeneratorUpgrade(state, 0), false);
+  state.generatorCounts[0] = 1;
+  state.points = 0;
+  assert.equal(buyGeneratorUpgrade(state, 0), false);
+  assert.equal(state.generatorUpgradeLevels[0], 0);
+});
+
 test('bulk generator purchases buy the selected amount and deduct the geometric total', () => {
   const state = fresh(); state.points = 10000;
   const first = generatorCost(0, 0, state);

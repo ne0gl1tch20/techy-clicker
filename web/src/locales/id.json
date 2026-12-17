@@ -918,5 +918,15 @@
   "‹ BACK TO EVENTS": "‹ KEMBALI KE EVENT",
   "PAST CELEBRATIONS": "PERAYAAN SEBELUMNYA",
   "Event Archive": "Arsip Event",
-  "Revisit seasonal events that have already ended.": "Kunjungi kembali event musiman yang sudah berakhir."
+  "Revisit seasonal events that have already ended.": "Kunjungi kembali event musiman yang sudah berakhir.",
+  "COMPLETED EVENT": "EVENT SELESAI",
+  "Archived": "Diarsipkan",
+  "EVENT BADGE": "LENCANA EVENT",
+  "SEASONAL DECORATION SAVED": "DEKORASI MUSIMAN DISIMPAN",
+  "REWARD HISTORY": "RIWAYAT HADIAH",
+  "EARNED · NOT CLAIMED": "DIPEROLEH · BELUM DIKLAIM",
+  "MISSED": "TERLEWAT",
+  "No reward records were available for this event.": "Tidak ada catatan hadiah untuk event ini.",
+  "No completed events yet": "Belum ada event yang selesai",
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Saat event musiman berakhir atau berganti, event akan disimpan di sini agar bisa kamu lihat kembali."
 }

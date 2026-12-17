@@ -26,7 +26,7 @@ export function buildSaveRankRoadmapModel({ rank = 1, translate = value => value
       (status === 'complete' ? translate('UNLOCKED') : status === 'current' ? translate('CURRENT RANK') : status === 'next' ? translate('NEXT RANK') : translate('LOCKED')) };
   });
 }
-\nexport function buildSaveRankRoadmap({ rank = 1, exp = 0, worldState = {}, format = value => String(value), translate = value => value } = {}) {
+export function buildSaveRankRoadmap({ rank = 1, exp = 0, worldState = {}, format = value => String(value), translate = value => value } = {}) {
   const currentRank = Math.min(MAX_SAVE_RANK, Math.max(1, Math.floor(Number(rank) || 1)));
   const lastRank = Math.max(20, Math.min(MAX_SAVE_RANK, currentRank + 4));
   return Array.from({ length: lastRank }, (_, index) => {

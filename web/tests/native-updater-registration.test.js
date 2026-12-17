@@ -245,7 +245,7 @@ test('resource cleanup cannot race an install and only counts reclaimable hard-l
 test('APK installer FileProvider declaration is normalized to the downloaded APK directory', () => {
   assert.match(nativeInstaller, /<files-path name="apk_downloads" path="apk-downloads\/" \/>/);
   assert.match(nativeInstaller, /Replace any generated FileProvider declaration/);
-  assert.match(nativeInstaller, /android:authorities="\$\{applicationId\}\.fileprovider"/);
+  assert.ok(nativeInstaller.includes(String.raw`android:authorities="\${applicationId}.fileprovider"`));
   assert.match(nativeInstaller, /android:resource="@xml\/techy_clicker_file_paths"/);
   assert.match(java, /getCanonicalFile\(\)/);
   assert.match(java, /apk-downloads/);
@@ -254,6 +254,6 @@ test('APK installer FileProvider declaration is normalized to the downloaded APK
 
 test('main game exposes APK download and install callbacks to its shell controls', () => {
   assert.match(resourceUpdates, /return \{[\s\S]*checkApkUpdate,[\s\S]*downloadApkUpdate,[\s\S]*installApkUpdate,/);
-  assert.match(shell, /#\('apk-update-download'\)\?\.addEventListener\('click', downloadApkUpdate\)/);
-  assert.match(shell, /#\('apk-update-install'\)\?\.addEventListener\('click', installApkUpdate\)/);
+  assert.ok(shell.includes("$('apk-update-download')?.addEventListener('click', downloadApkUpdate)"));
+  assert.ok(shell.includes("$('apk-update-install')?.addEventListener('click', installApkUpdate)"));
 });

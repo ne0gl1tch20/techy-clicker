@@ -12,13 +12,13 @@ export const PRESTIGE_WORLD_BONUS = 0.5;
 // Gems, team, Save Rank, Prestige and permanent upgrades are deliberately excluded.
 export const WORLD_ECONOMY_KEYS = Object.freeze([
   'points', 'perClick', 'perSecond', 'passiveProgress', 'productionRateScaled',
-  'productionRemainder', 'upgradeCost', 'upgradeLevel', 'generatorCounts'
+  'productionRemainder', 'upgradeCost', 'upgradeLevel', 'generatorCounts', 'generatorUpgradeLevels'
 ]);
 
 export const EMPTY_WORLD_ECONOMY = Object.freeze({
   points: 0, perClick: 1, perSecond: 0, passiveProgress: 0,
   productionRateScaled: '0', productionRemainder: '0',
-  upgradeCost: 10, upgradeLevel: 0, generatorCounts: [0, 0, 0, 0, 0, 0]
+  upgradeCost: 10, upgradeLevel: 0, generatorCounts: [0, 0, 0, 0, 0, 0], generatorUpgradeLevels: [0, 0, 0, 0, 0, 0]
 });
 
 function cloneTeam(source = {}) {
@@ -48,7 +48,8 @@ function cloneEconomy(source = {}) {
     productionRemainder: typeof source.productionRemainder === 'string' && /^\d+$/.test(source.productionRemainder) ? source.productionRemainder : '0',
     upgradeCost: Math.max(1, Number(source.upgradeCost) || 10),
     upgradeLevel: Math.max(0, Math.floor(Number(source.upgradeLevel) || 0)),
-    generatorCounts: Array.from({ length: 6 }, (_, index) => Math.max(0, Math.floor(Number(source.generatorCounts?.[index]) || 0)))
+    generatorCounts: Array.from({ length: 6 }, (_, index) => Math.max(0, Math.floor(Number(source.generatorCounts?.[index]) || 0))),
+    generatorUpgradeLevels: Array.from({ length: 6 }, (_, index) => Math.min(100, Math.max(0, Math.floor(Number(source.generatorUpgradeLevels?.[index]) || 0))))
   };
 }
 

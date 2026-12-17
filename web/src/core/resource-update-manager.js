@@ -143,10 +143,17 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
         : detail.phase === 'downloading'
         ? pct + ' · ' + mb(downloaded) + (total > 0 ? ' / ' + mb(total) : ' downloaded') + ' · ' + (speed / 1048576).toFixed(2) + ' MB/s'
         : detail.phase === 'verifying' ? 'Verifying file integrity…'
-        : detail.phase === 'preparing' ? 'Installing resources…'
+        : detail.phase === 'preparing' ? (detail.stage === 'compare' ? 'Comparing installed files ' + (detail.fileIndex || 0) + '/' + (detail.fileCount || 0) + ' · ' + (detail.file || 'checking resources')
+          : detail.stage === 'staging' ? 'Preparing update folders · ' + (detail.fileCount || 0) + ' files'
+          : detail.stage === 'validate' ? 'Validating prepared files and resource references…'
+          : 'Preparing file-level update…')
         : detail.phase === 'activating' ? 'Activating resources…' : 'Installing resources…';
-      updateResourceProgress(detail.phase, ['verifying', 'preparing', 'activating'].includes(detail.phase) ? -1 : percent, line);
-      progress(line);
+      const fileMeta = detail.file ? ' · ' + detail.file : '';
+      const countMeta = detail.fileCount ? ' · file ' + (detail.fileIndex || 0) + '/' + detail.fileCount : '';
+      const speedMeta = detail.phase === 'downloading' ? ' · ' + (speed / 1048576).toFixed(2) + ' MB/s' : '';
+      const diagnosticLine = line + countMeta + fileMeta + speedMeta;
+      updateResourceProgress(detail.phase, ['verifying', 'preparing', 'activating'].includes(detail.phase) ? -1 : percent, diagnosticLine);
+      progress(diagnosticLine);
     });
     let installTimeout;
     try {
@@ -155,8 +162,8 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
         && manifest.files.length > 0
         && typeof BundleUpdater.installFiles === 'function';
       progress(useFileUpdates
-        ? 'Preparing file-level update · unchanged resources will be reused…'
-        : 'Preparing full resource bundle download…');
+        ? 'Preparing file-level update · reading manifest, comparing installed files and calculating changed download size…'
+        : 'Preparing full resource bundle download · validating archive URL and checksum…');
       const installRequest = useFileUpdates
         ? BundleUpdater.installFiles({ manifest })
         : BundleUpdater.install({ url: manifest.url, version: manifest.version, sha256: manifest.sha256 });
@@ -319,7 +326,7 @@ function showResourceUpdateDialog(manifest, progress) {
       const accept = () => {
         publishResourceDialog({ showDownload: false, showLater: false, showClose: false, onDownload: null, onLater: null });
         updateResourceProgress('connecting', -1, 'Connecting to update server…');
-        progress('Connecting to download server for v' + manifest.version + '…');
+        progress('Update accepted · preparing download request for v' + manifest.version + '…');
         finish(true);
       };
       const decline = () => { publishResourceDialog({ visible: false, onDownload: null, onLater: null }); finish(false); };

@@ -1,0 +1,84 @@
+name: Android native updater compile check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/native/android/**'
+      - 'web/scripts/install-native-updater.mjs'
+      - 'web/package.json'
+      - 'web/package-lock.json'
+      - 'web/capacitor.config.ts'
+      - '.github/workflows/android-native-compile.yml'
+  pull_request:
+    paths:
+      - 'web/native/android/**'
+      - 'web/scripts/install-native-updater.mjs'
+      - 'web/package.json'
+      - 'web/package-lock.json'
+      - 'web/capacitor.config.ts'
+      - '.github/workflows/android-native-compile.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-native-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile-native:
+    name: Compile Android native sources without building an APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install web dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run bootstrap and native updater tests
+        run: npm run test:bootstrap
+
+      - name: Build bootstrap web assets
+        run: npm run build:bootstrap
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Install custom native updater sources
+        run: node scripts/install-native-updater.mjs
+
+      - name: Sync Capacitor native project
+        run: npx cap sync android
+
+      - name: Compile Android Java sources only
+        working-directory: web/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --max-workers=2 compileDebugJavaWithJavac
+
+      - name: Confirm compile-only scope
+        run: echo "PASS: Android Java sources compiled. No APK was assembled and no emulator was started."

@@ -126,7 +126,7 @@ Section 1 is **complete**. The validated Web Play deployment finished successful
 - [x] Keep file downloads restricted to the approved HTTPS GitHub Pages origin.
 - [x] Keep first-install and older-APK compatibility through the existing ZIP installer.
 - [ ] Run updater tests, full game tests, browser integration tests and production builds.
-- [ ] Review Android Java changes for compile-time and API compatibility without running an emulator.
+- [x] Add a dedicated Android native compile-only workflow. It runs Gradle's Java compile task without assembling an APK or starting an emulator.
 
 ### End of Section 2
 
@@ -148,7 +148,7 @@ The existing full-bundle installer remains available. File-level updates are an 
 - [x] Account for shared hard-linked files when estimating removable storage.
 - [x] Publish the shared Android release manifest only after the corresponding GitHub Pages deployment completes.
 - [ ] Run file-index tests, updater tests, full game tests, browser integration tests and production builds.
-- [ ] Verify the Android native source compiles in a non-emulator build environment before calling the implementation complete.
+- [ ] Verify the Android native source compiles in the dedicated non-emulator, compile-only workflow before calling the implementation complete.
 
 ### End of Section 3
 

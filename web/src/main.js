@@ -59,7 +59,7 @@ const BundleUpdater = registerPlugin('BundleUpdater');
 import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
 import { db, loadSave, loadSaveSession, saveGame, loadSettings, saveSettings } from './core/database.js';
 import { listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups, getActiveSaveSlotId } from './database/save-slots.js';
-import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
+import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled, resolveLauncherDebugMode } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
 import { getEventConfig, saveEventConfig, getEventView, getCompletedEventArchive, getVisibleEventContent, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
 import { normalizeTeamState, getTeamBonuses, getTeamRoster, getTeamCandidates, getTeamChillRoster, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset, restEmployee, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
@@ -435,10 +435,13 @@ const gameRenderer = createGameRenderer({
 function render() { return gameRenderer.render(); }
 function renderLive() { return gameRenderer.renderLive(); }
 
+let aboutVersionsRequest = 0;
 async function refreshAboutVersions() {
-  mountStaticReactGroups('.about-screen > .settings-group');
+  const request = ++aboutVersionsRequest;
   renderAboutAppUpdate();
   const model = await refreshAboutVersionsData();
+  // A slower earlier native-bridge response must not overwrite a newer refresh.
+  if (request !== aboutVersionsRequest) return model;
   const target = $('#about-versions-react-root');
   if (!target) return model;
   aboutVersionsRoot ||= createRoot(target);
@@ -552,6 +555,9 @@ window.addEventListener('unhandledrejection', event => {
   startupDiagnostics.capture('unhandledrejection', reason);
 });
 async function boot() {
+  // Resolve the installed APK channel before debug logging is initialized.
+  // The shared OTA game bundle is stamped as Web, even inside a Debug APK.
+  await resolveLauncherDebugMode();
   startupDiagnostics.mark('initializeGameSession');
   const firstLaunchConfirmed = await initializeGameSession({
     $, window, runFirstLaunchSetup, setStartupStatus, setupResourceDebugLogs,

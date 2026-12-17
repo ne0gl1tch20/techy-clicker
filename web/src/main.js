@@ -1,3 +1,6 @@
+import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { ChangelogView } from './ui/react/changelog-view.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -312,7 +315,8 @@ function renderLive() { return gameRenderer.renderLive(); }
 function renderChangelog() {
   const target = $('#changelog-content');
   if (!target || target.dataset.rendered === 'true') return;
-  target.innerHTML = parseMarkdown(CHANGELOG);
+  const root = createRoot(target);
+  root.render(createElement(ChangelogView, { html: parseMarkdown(CHANGELOG) }));
   target.dataset.rendered = 'true';
 }
 function setPage(next, options = {}) { const result = navigationController.setPage(next, options); ambientWorld.refresh(); return result; }

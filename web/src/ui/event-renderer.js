@@ -1,8 +1,9 @@
 // Seasonal and beta event page renderer.
-export function createEventRenderer({ $, getState, getEventView, setLocalizedText, getVisibleEventContent, hasUnreadEventContent, markEventContentRead, persist, renderAttentionIndicators, translate = value => value }) {
+export function createEventRenderer({ $, getState, getEventView, getCompletedEventArchive, setLocalizedText, getVisibleEventContent, hasUnreadEventContent, markEventContentRead, persist, renderAttentionIndicators, translate = value => value }) {
   const renderEventsPage = () => {
     const state = getState();
     const view=getEventView(state), disabled=$('#events-disabled-card'), seasonal=$('#seasonal-event-card'), beta=$('#beta-event-card');
+      renderEventArchive();
       disabled?.classList.toggle('hidden',view.enabled);seasonal?.classList.toggle('hidden',!view.enabled||!view.seasonal);beta?.classList.toggle('hidden',!view.enabled);
       // Opening the Events page is the acknowledgement. Mark only the content
       // currently visible for this event configuration, and persist once.
@@ -29,5 +30,11 @@ export function createEventRenderer({ $, getState, getEventView, setLocalizedTex
       }
       renderAttentionIndicators();
   };
-  return { renderEventsPage };
+  const escape = value => String(value ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const renderEventArchive = () => {
+    const target = $('#event-archive-list'); if (!target) return;
+    const items = getCompletedEventArchive();
+    target.innerHTML = items.length ? items.map(item => '<article class="event-archive-entry"><span class="event-archive-icon">'+escape(item.icon)+'</span><div><span class="kicker">COMPLETED EVENT</span><h2>'+escape(item.name)+'</h2><p>'+escape(item.subtitle)+'</p><small>'+escape(item.dates)+' · Archived '+escape(new Date(item.completedAt).toLocaleDateString())+'</small></div></article>').join('') : '<div class="event-archive-empty"><span>▣</span><h2>No completed events yet</h2><p>When a seasonal event ends or changes, it will be saved here for you to revisit.</p></div>';
+  };
+  return { renderEventsPage, renderEventArchive };
 }

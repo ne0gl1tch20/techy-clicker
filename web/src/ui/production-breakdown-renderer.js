@@ -1,4 +1,5 @@
 import { WORLDS } from '../core/worlds.js';
+import { getProductionHistorySummary } from '../core/production-history.js';
 export function createProductionBreakdownRenderer({ $, getState, getProductionBreakdown, getTeamBonuses, formatRate }) {
   function renderProductionBreakdown() {
     const target = $('#production-breakdown');
@@ -45,5 +46,29 @@ export function createProductionBreakdownRenderer({ $, getState, getProductionBr
       '<details class="production-formula"><summary>Production multipliers <span>How your rate is scaled</span></summary><div class="production-multiplier-list">'+multipliers.map(([label,value])=>'<div><span>'+label+'</span><strong>×'+value.toFixed(2)+'</strong></div>').join('')+'</div><p>Generator output is scaled by Prestige, Core income upgrades, Gem income upgrades and team bonuses. Automatic taps are shown as their own production source.</p></details>';
   }
 
-  return { renderProductionBreakdown };
+
+  function renderProductionHistory() {
+    const target = $('#production-history');
+    if (!target) return;
+    const { history, trackedHours, trackedDays } = getProductionHistorySummary(getState());
+    const compact = value => {
+      const amount = BigInt(value || '0');
+      if (amount < 1000n) return amount.toString();
+      const units = [['Vgn',10n**63n],['Nod',10n**60n],['Ocd',10n**57n],['Spd',10n**54n],['Sxd',10n**51n],['Qid',10n**48n],['Qad',10n**45n],['Td',10n**42n],['Dd',10n**39n],['Ud',10n**36n],['Dc',10n**33n],['No',10n**30n],['Oc',10n**27n],['Sp',10n**24n],['Sx',10n**21n],['Qi',10n**18n],['Qa',10n**15n],['T',10n**12n],['B',10n**9n],['M',10n**6n],['K',10n**3n]];
+      const unit = units.find(([,size]) => amount >= size);
+      return unit ? (Number(amount / unit[1]) / 100).toFixed(2).replace(/\\.?0+$/,'') + unit[0] : amount.toString();
+    };
+    const hours = history.hours.slice(-12).reverse();
+    const days = history.days.slice(-7).reverse();
+    const rows = (items, label) => items.length ? items.map(item =>
+      '<article class="production-history-row"><div><strong>'+item.key+'</strong><small>'+label+' · peak '+formatRate(item.peakRate, true)+' TP/s</small></div><strong>'+compact(item.generated)+' TP</strong></article>'
+    ).join('') : '<p class="breakdown-empty">History starts recording from this update. No completed periods yet.</p>';
+    const best = history.bestRate === '0' ? 'Not recorded yet' : formatRate(history.bestRate, true)+' TP/s';
+    target.innerHTML =
+      '<div class="production-insights"><article><small>BEST PRODUCTION RATE</small><strong>'+best+'</strong></article><article><small>TRACKED HOURS</small><strong>'+trackedHours+' / 48</strong></article><article><small>TRACKED DAYS</small><strong>'+trackedDays+' / 30</strong></article></div>' +
+      '<div class="production-history-columns"><section><h3>Recent hours</h3>'+rows(hours,'Hourly total')+'</section><section><h3>Recent days</h3>'+rows(days,'Daily total')+'</section></div>' +
+      '<p class="team-footnote">History begins with this version. Records are kept locally in your save, with a rolling limit of 48 hours and 30 days.</p>';
+  }
+
+  return { renderProductionBreakdown, renderProductionHistory };
 }

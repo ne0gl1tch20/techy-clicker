@@ -1,5 +1,6 @@
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
 import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
@@ -581,7 +582,7 @@ async function boot() {
     persist, setPage, Capacitor, BundleUpdater, setupNativeUpdates,
     firstLaunchConfirmed,
     onSaveSlots: model => { const target = $('#save-slot-list'); if (!target) return; saveSlotsRoot ||= createRoot(target); saveSlotsRoot.render(createElement(SaveSlotsView, model)); },
-    onMusicTracks: model => { const target = $('#music-track-list'); if (target) { musicTracksRoot ||= createRoot(target); musicTracksRoot.render(createElement(MusicTrackListView, model)); } const controls = $('#music-controls-react-root'); if (controls) { musicControlsRoot ||= createRoot(controls); musicControlsRoot.render(createElement(MusicControlsView, model)); } }
+    onMusicTracks: model => { const target = $('#music-track-list'); if (target) { musicTracksRoot ||= createRoot(target); musicTracksRoot.render(createElement(MusicTrackListView, model)); } const controls = $('#music-controls-react-root'); if (controls) { musicControlsRoot ||= createRoot(controls); flushSync(() => musicControlsRoot.render(createElement(MusicControlsView, model))); } }
   });
   try {
     const updatePreferences = JSON.parse(localStorage.getItem('techy-clicker-update-preferences') || '{}');

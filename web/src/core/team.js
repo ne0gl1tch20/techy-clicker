@@ -94,9 +94,10 @@ export function saveTeamPreset(state, name, presetId = null) {
  const existing=presetId?presets.find(item=>item.id===presetId):null;
  const cleanName=String(name??existing?.name??'').trim().slice(0,32);
  if(!cleanName)return{ok:false,message:'Enter a name for this preset.'};
- if(existing){existing.name=cleanName;existing.employees=[...team.employees];existing.resting=[...team.resting];existing.activeCharacterId=state.collection?.activeCharacterId||null;return{ok:true,preset:existing,message:'Team preset updated.'};}
+ const snapshot={employees:[...team.employees],resting:[...team.resting],activeCharacterId:state.collection?.activeCharacterId||null};
+ if(existing){existing.name=cleanName;Object.assign(existing,snapshot);return{ok:true,preset:existing,message:'Team preset updated.'};}
  if(presets.length>=12)return{ok:false,message:'You can save up to 12 team presets per world.'};
- const preset={id:'team-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name:cleanName,employees:[...team.employees],resting:[...team.resting],activeCharacterId:state.collection?.activeCharacterId||null};
+ const preset={id:'team-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name:cleanName,...snapshot};
  presets.push(preset);team.presets=presets;
  return{ok:true,preset,message:'Team preset saved.'};
 }
@@ -109,10 +110,16 @@ export function applyTeamPreset(state,presetId) {
  if(!preset)return{ok:false,message:'Team preset not found in this world.'};
  const team=normalizeTeamState(state),owned=normalizeCollection(state.collection).characters,worldId=activeWorldId(state);
  const valid=id=>EMPLOYEES.some(item=>item.id===id)||(CHARACTERS.some(item=>item.id===id&&item.world===worldId)&&Boolean(owned[id]));
- const employees=[...new Set(preset.employees.filter(valid))].slice(0,team.slots);
- const resting=[...new Set(preset.resting.filter(id=>valid(id)&&!employees.includes(id)))].slice(0,8);
+ const requestedEmployees=Array.isArray(preset.employees)?preset.employees:[];
+ const requestedResting=Array.isArray(preset.resting)?preset.resting:[];
+ const employees=[...new Set(requestedEmployees.filter(valid))].slice(0,team.slots);
+ const resting=[...new Set(requestedResting.filter(id=>valid(id)&&!employees.includes(id)))].slice(0,8);
  team.employees=employees;team.resting=resting;
- return{ok:true,skipped:preset.employees.length-employees.length,message:employees.length+' team members activated'+(preset.employees.length>employees.length?'; unavailable members were skipped.':'.')};
+ const hasCharacterSnapshot=Object.hasOwn(preset,'activeCharacterId');
+ const requestedCharacter=preset.activeCharacterId;
+ const characterRestored=!hasCharacterSnapshot?true:requestedCharacter===null?setActiveCharacter(state,null):setActiveCharacter(state,requestedCharacter);
+ const skipped=requestedEmployees.length-employees.length+requestedResting.filter(id=>!valid(id)||employees.includes(id)).length+(!characterRestored&&requestedCharacter?1:0);
+ return{ok:true,skipped,message:employees.length+' team members activated'+(characterRestored&&requestedCharacter?' · active character restored':'')+(skipped?'; '+skipped+' unavailable item(s) skipped.':'.')};
 }
 export function renameTeamPreset(state,presetId,name) {
  const preset=getTeamPresets(state).find(item=>item.id===presetId),cleanName=String(name||'').trim().slice(0,32);

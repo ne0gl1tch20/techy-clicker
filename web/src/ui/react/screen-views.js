@@ -181,3 +181,54 @@ export function WorldMapNodesView({ nodes = [] }) {
     h('small', null, node.status)
   )));
 }
+
+export function EventsView({ model = {}, t = value => value }) {
+  const enabled = Boolean(model.enabled), seasonal = model.seasonal, tasks = model.tasks || [];
+  const claimed = tasks.filter(task => task.claimed).reduce((sum, task) => sum + task.reward, 0);
+  return fragment(
+    h('div', { className: 'page-heading' },
+      h('button', { className: 'text-button', 'data-nav': 'more' }, '‹ BACK TO MORE'),
+      h('span', { className: 'kicker' }, 'LIVE GAME EVENTS'),
+      h('h1', null, 'Events'),
+      h('p', null, 'Seasonal celebrations, visual effects and rewards for helping test Techy Clicker.')
+    ),
+    !enabled ? h('div', { className: 'event-empty-card' }, h('span', null, '◌'), h('h2', null, 'Events are resting'), h('p', null, 'There are no live events right now. Seasonal events are activated by the game team.')) : null,
+    enabled && seasonal ? h('div', { className: 'seasonal-event-card' },
+      h('span', { className: 'kicker' }, 'SEASONAL CELEBRATION'),
+      h('div', { className: 'seasonal-event-hero' }, h('span', null, seasonal.icon), h('div', null, h('h2', null, seasonal.name), h('small', null, seasonal.dates))),
+      h('p', null, seasonal.subtitle),
+      h('div', { className: 'event-feature-tags' }, h('span', null, 'THEMED COLORS'), h('span', null, 'AMBIENT EFFECTS'), h('span', null, '+10% PASSIVE PRODUCTION'))
+    ) : null,
+    enabled ? h('div', { className: 'beta-event-card' },
+      h('div', { className: 'beta-event-heading' }, h('div', null, h('span', { className: 'kicker' }, 'ONGOING COMMUNITY EVENT'), h('h2', null, 'Beta Testing Program')), h('span', { className: 'beta-event-mark' }, 'BETA')),
+      h('p', null, 'Help put the game through its paces. Complete real in-game milestones and claim each Gem reward once.'),
+      h('div', { className: 'beta-event-summary' }, claimed+' / '+tasks.length+' rewards claimed · '+Math.max(0, (model.betaRewardTotal || 0)-claimed)+' Gems remaining'),
+      h('div', { className: 'beta-task-list' }, ...tasks.map(task => h('article', { className: 'beta-task'+(task.complete&&!task.claimed?' event-reward-ready event-guided-target':''), 'data-event-task-ready': String(task.complete&&!task.claimed), 'data-event-task-id': task.id, key: task.id },
+        task.complete&&!task.claimed ? h('div', { className: 'event-attention-cue' }, '↓ REWARD READY · CLAIM YOUR EVENT REWARD') : null,
+        h('div', { className: 'beta-task-top' }, h('div', null, h('strong', null, task.title), h('p', null, task.description)), h('span', { className: 'beta-task-reward' }, '+'+task.reward+' ◆')),
+        h('div', { className: 'beta-task-progress' }, h('span', { style: { width: task.percent+'%' } })),
+        h('div', { className: 'beta-task-bottom' }, h('small', null, task.metric === 'playSeconds' ? Math.floor(task.progress/60)+' / 5 min' : Math.floor(task.progress).toLocaleString()+' / '+task.target.toLocaleString()), h('button', { className: 'buy-button', 'data-claim-beta': task.id, disabled: !task.complete || task.claimed }, task.claimed?'CLAIMED':task.complete?'CLAIM REWARD':'IN PROGRESS'))
+      ))),
+      h('p', { className: 'about-description' }, 'Progress is saved on this device. Playtime counts only while the game is open and visible.')
+    ) : null
+  );
+}
+
+export function EventArchiveView({ items = [], t = value => value }) {
+  return items.length ? fragment(...items.map(item => h('article', { className: 'event-archive-entry event-archive-'+(item.theme || 'seasonal'), key: item.id || item.completedAt },
+    h('span', { className: 'event-archive-icon' }, item.icon),
+    h('div', null,
+      h('span', { className: 'kicker' }, t('COMPLETED EVENT')),
+      h('h2', null, t(item.name)),
+      h('p', null, t(item.subtitle)),
+      h('small', null, t(item.dates)+' · '+t('Archived')+' '+new Date(item.completedAt).toLocaleDateString()),
+      h('div', { className: 'event-archive-badges' }, h('span', null, t('EVENT BADGE')), h('span', null, t('SEASONAL DECORATION SAVED'))),
+      h('h3', null, t('REWARD HISTORY')),
+      h('ul', { className: 'event-archive-rewards' }, ...(item.rewards || []).map((reward, index) => h('li', { className: 'event-archive-reward event-archive-reward-'+reward.status, key: index },
+        h('span', null, t(reward.title)),
+        h('b', null, t(reward.status === 'claimed' ? 'CLAIMED' : reward.status === 'earned' ? 'EARNED · NOT CLAIMED' : 'MISSED')),
+        h('small', null, Number(reward.progress || 0).toLocaleString()+' / '+Number(reward.target || 0).toLocaleString()+' · +'+Number(reward.reward || 0)+' Gems')
+      )))
+    )
+  ))) : h('div', { className: 'event-archive-empty' }, h('span', null, '▣'), h('h2', null, t('No completed events yet')), h('p', null, t('When a seasonal event ends or changes, it will be saved here for you to revisit.')));
+}

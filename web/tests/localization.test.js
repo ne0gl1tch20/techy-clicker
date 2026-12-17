@@ -197,3 +197,14 @@ test('event archive reward history labels are translated in all 23 locale packs'
     }
   }
 });
+
+test('team preset active-character labels are translated in all 23 locale packs', async () => {
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
+    for (const key of ['Active character','No active character']) {
+      assert.equal(typeof locale[key], 'string', file + ': missing ' + key);
+      assert.ok(locale[key].trim(), file + ': empty ' + key);
+      if (file !== 'en.json') assert.notEqual(locale[key], english[key], file + ': untranslated ' + key);
+    }
+  }
+});

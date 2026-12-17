@@ -213,7 +213,7 @@
   "CLAIM ALL": "সব সংগ্রহ করুন",
   "CLAIM REWARD": "পুরস্কার নিন",
   "Claim your reward today and keep your streak alive.": "আজই পুরস্কার নিন এবং ধারাবাহিকতা বজায় রাখুন।",
-  "CLAIMED": "সংগৃহীত",
+  "CLAIMED": "দাবি করা হয়েছে",
   "Classify each tile correctly. Accuracy matters more than speed.": "প্রতিটি টাইল সঠিকভাবে শ্রেণিবদ্ধ করুন। গতির চেয়ে নির্ভুলতা গুরুত্বপূর্ণ।",
   "CLEAR LOGS": "লগ মুছুন",
   "Clicking": "ক্লিক করা",
@@ -918,5 +918,15 @@
   "‹ BACK TO EVENTS": "‹ ইভেন্টে ফিরে যান",
   "PAST CELEBRATIONS": "আগের উদ্‌যাপন",
   "Event Archive": "ইভেন্ট আর্কাইভ",
-  "Revisit seasonal events that have already ended.": "ইতিমধ্যে শেষ হওয়া মৌসুমি ইভেন্টগুলো আবার দেখুন।"
+  "Revisit seasonal events that have already ended.": "ইতিমধ্যে শেষ হওয়া মৌসুমি ইভেন্টগুলো আবার দেখুন।",
+  "COMPLETED EVENT": "ইভেন্ট সম্পন্ন",
+  "Archived": "সংরক্ষণাগারে রাখা হয়েছে",
+  "EVENT BADGE": "ইভেন্ট ব্যাজ",
+  "SEASONAL DECORATION SAVED": "মৌসুমি সাজসজ্জা সংরক্ষিত",
+  "REWARD HISTORY": "পুরস্কারের ইতিহাস",
+  "EARNED · NOT CLAIMED": "অর্জিত · দাবি করা হয়নি",
+  "MISSED": "মিস হয়েছে",
+  "No reward records were available for this event.": "এই ইভেন্টের জন্য কোনো পুরস্কারের রেকর্ড নেই।",
+  "No completed events yet": "এখনও কোনো ইভেন্ট সম্পন্ন হয়নি",
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "মৌসুমি ইভেন্ট শেষ হলে বা বদলালে, পরে দেখার জন্য এটি এখানে সংরক্ষিত হবে।"
 }

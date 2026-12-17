@@ -44,9 +44,9 @@ export function createTeamRenderer({
     const presets=getTeamPresets(state);
     presetHost.innerHTML=presets.length?presets.map(preset=>{
       const previewState=structuredClone(state);
-      previewState.team={...structuredClone(team),employees:[...preset.employees],resting:[...preset.resting]};
+      previewState.team={...structuredClone(team),employees:[...preset.employees],resting:[...preset.resting]};\n      if(Object.hasOwn(preset,'activeCharacterId'))previewState.collection={...state.collection,activeCharacterId:preset.activeCharacterId};
       const preview=getTeamBonuses(previewState);
-      const active=preset.employees.length===team.employees.length&&preset.employees.every(id=>team.employees.includes(id));
+      const active=preset.employees.length===team.employees.length&&preset.employees.every(id=>team.employees.includes(id))&&preset.resting.length===team.resting.length&&preset.resting.every(id=>team.resting.includes(id))&&(!Object.hasOwn(preset,'activeCharacterId')||preset.activeCharacterId===(state.collection?.activeCharacterId||null));
       return '<article class="team-preset-card"><div><strong>'+escapeHtml(preset.name)+'</strong><small>'+preset.employees.length+' active · '+preset.resting.length+' resting · +'+Math.round((preview.tapMultiplier-1)*100)+'% tap · +'+Math.round((preview.incomeMultiplier-1)*100)+'% production · '+(preset.activeCharacterId?'Active character: '+escapeHtml(preset.activeCharacterId):'No active character')+'</small></div><div class="team-preset-actions"><button type="button" data-team-preset-load="'+escapeHtml(preset.id)+'" '+(active?'disabled':'')+'>'+(active?'ACTIVE':'APPLY')+'</button><button type="button" data-team-preset-rename="'+escapeHtml(preset.id)+'">RENAME</button><button type="button" data-team-preset-update="'+escapeHtml(preset.id)+'">UPDATE</button><button type="button" data-team-preset-delete="'+escapeHtml(preset.id)+'">DELETE</button></div></article>';
     }).join(''):'<p class="team-footnote">No saved setups yet. Save your current roster to build your first preset.</p>';
   }

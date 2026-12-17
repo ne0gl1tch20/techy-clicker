@@ -918,5 +918,15 @@
   "‹ BACK TO EVENTS": "‹ НАЗАД К СОБЫТИЯМ",
   "PAST CELEBRATIONS": "ПРОШЕДШИЕ ПРАЗДНИКИ",
   "Event Archive": "Архив событий",
-  "Revisit seasonal events that have already ended.": "Возвращайтесь к сезонным событиям, которые уже завершились."
+  "Revisit seasonal events that have already ended.": "Возвращайтесь к сезонным событиям, которые уже завершились.",
+  "COMPLETED EVENT": "СОБЫТИЕ ЗАВЕРШЕНО",
+  "Archived": "В архиве",
+  "EVENT BADGE": "ЗНАЧОК СОБЫТИЯ",
+  "SEASONAL DECORATION SAVED": "СЕЗОННЫЙ ДЕКОР СОХРАНЁН",
+  "REWARD HISTORY": "ИСТОРИЯ НАГРАД",
+  "EARNED · NOT CLAIMED": "ЗАРАБОТАНО · НЕ ПОЛУЧЕНО",
+  "MISSED": "ПРОПУЩЕНО",
+  "No reward records were available for this event.": "Для этого события нет записей о наградах.",
+  "No completed events yet": "Завершённых событий пока нет",
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "После завершения или смены сезонное событие будет сохранено здесь, чтобы вы могли вернуться к нему."
 }

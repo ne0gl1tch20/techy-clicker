@@ -209,7 +209,8 @@ Section 4 is **complete**. Resource cleanup cannot race an active update, reclai
 - [x] Add regression tests that enforce the React boundary and protect the existing game runtime imports and startup hooks.
 - [x] Run the complete Node test suite (920 passed), production build and bootstrap build. Web engine validation run `50013176097` passed.
 - [x] Run the complete Node test suite, production build and bootstrap build. Web engine validation run `50013945255` passed.
-- [ ] Complete Playwright browser integration and verify Web Play deployment for the third React island. Web Play run `50013945548` is in progress.
+- [x] Playwright browser integration tests passed in Web Play run `50013945548`.
+- [ ] Finish production bundle publishing and verify Web Play deployment. Run `50013945548` is still building/publishing.
 
 ## 5.2 Migration rules
 

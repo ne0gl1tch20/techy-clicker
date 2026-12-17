@@ -183,6 +183,6 @@ test('Event Archive renders badge, decoration and all reward outcome states', ()
   assert.match(views, /SEASONAL DECORATION SAVED/);
   assert.match(views, /REWARD HISTORY/);
   assert.match(views, /EARNED · NOT CLAIMED/);
-  assert.match(views, /reward\\.status === 'claimed'/);
-  assert.match(views, /reward\\.status === 'earned'/);
+  assert.ok(views.includes("reward.status === 'claimed'"));
+  assert.ok(views.includes("reward.status === 'earned'"));
 });

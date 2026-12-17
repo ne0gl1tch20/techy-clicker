@@ -71,11 +71,18 @@ export function createShopRenderers({
   };
   const renderCoreUpgrades = () => {
     const state = getState();
-    $('#core-balance').textContent = state.cores+' CORES';
-    writeMarkup($('#core-upgrades'), coreUpgrades.map(item => {
-      const key = item.effect==='tap'?'permanentClickLevel':item.effect==='income'?'permanentIncomeLevel':'permanentDiscountLevel';
-      const level = state[key] || 0, cost = coreUpgradeCost(item,level), maxed = level>=item.maxLevel;
-      return '<article class="generator-card"><div class="generator-icon">'+visual+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · RUNNING '+runningRateLabel+'</span>'+upgradeMarkup+'</div><button class="buy-button" data-buy="'+index+'" data-buy-quantity="'+(quantityTarget?selectedQuantity:1)+'" '+(!purchaseAffordable?'disabled':'')+'><b>'+(quantityTarget?purchaseLabel:(validCost?format(cost)+' '+world.shortCurrency:'UNAVAILABLE'))+'</b><small>'+(quantityTarget?'BUY ×'+purchaseCount:'BUY')+'</small></button></article>';
+    const balance = $('#core-balance');
+    const target = $('#core-upgrades');
+    if (balance) balance.textContent = format(state.cores || 0)+' CORES';
+    if (!target) return;
+    writeMarkup(target, coreUpgrades.map(item => {
+      const key = item.effect === 'tap' ? 'permanentClickLevel' : item.effect === 'income' ? 'permanentIncomeLevel' : 'permanentDiscountLevel';
+      const level = Math.max(0, Number(state[key]) || 0);
+      const cost = coreUpgradeCost(item, level);
+      const maxed = level >= item.maxLevel;
+      const affordable = Number.isFinite(cost) && Number.isFinite(state.cores) && state.cores >= cost;
+      const upgradeIcon = item.effect === 'tap' ? 'mouse-pointer-click' : item.effect === 'income' ? 'zap' : 'scan-search';
+      return '<article class="generator-card core-upgrade-card"><div class="generator-icon">'+icon(upgradeIcon,22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>LEVEL · '+level+' / '+item.maxLevel+'</span></div><button class="buy-button" data-core="'+item.id+'" '+(maxed || !affordable ? 'disabled' : '')+'><b>'+(maxed ? 'MAX' : format(cost)+' CORES')+'</b><small>'+(maxed ? 'FULLY UPGRADED' : 'UPGRADE')+'</small></button></article>';
     }).join(''));
   };
   return { renderGenerators, renderGemShop, renderCoreUpgrades };

@@ -488,7 +488,7 @@ export function ReactMarkupFragment({ html = '' }) {
       const raw = attribute.name, lower = raw.toLowerCase();
       if (lower.startsWith('on')) continue;
       const name = raw.startsWith('aria-') || raw.startsWith('data-') ? raw : raw === 'class' ? 'className' : raw === 'for' ? 'htmlFor' : raw === 'tabindex' ? 'tabIndex' : raw === 'readonly' ? 'readOnly' : raw === 'maxlength' ? 'maxLength' : raw === 'srcset' ? 'srcSet' : raw === 'autofocus' ? 'autoFocus' : raw === 'playsinline' ? 'playsInline' : raw.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
-      if (['href','src','xlinkHref','formAction'].includes(name) && /^\\s*javascript:/i.test(attribute.value)) continue;
+      if (['href','src','xlinkHref','formAction'].includes(name) && /^\s*javascript:/i.test(attribute.value)) continue;
       if (name === 'style') { const style = {}; for (const key of [...node.style]) style[key.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())] = node.style.getPropertyValue(key).trim(); props.style = style; }
       else if (lower === 'checked' && tag === 'input') props.defaultChecked = true;
       else if (['disabled','selected','multiple','hidden','open','required','autofocus','controls','loop','muted'].includes(lower)) props[name] = true;

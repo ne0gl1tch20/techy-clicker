@@ -62,7 +62,8 @@ test('statistics dashboard is a display-only React island with controller-owned 
   }
   assert.ok(pageRenderers.includes('getStatsDashboardModel'));
   assert.ok(pageRenderers.includes('groups: ['));
-  assert.doesNotMatch(pageRenderers, /target\.innerHTML\s*=\s*groups\.map/);
+  const statsModelBuilder = pageRenderers.slice(pageRenderers.indexOf('const getStatsDashboardModel'), pageRenderers.indexOf('return { renderAchievements'));
+  assert.doesNotMatch(statsModelBuilder, /innerHTML|outerHTML/);
   assert.ok(main.includes("const target = $('#stats-grid')"));
   assert.ok(main.includes('statsDashboardRoot.render(createElement(StatsDashboardView, pageRenderers.getStatsDashboardModel()))'));
   assert.ok(statsView.includes("'aria-label': 'Statistics overview'"));

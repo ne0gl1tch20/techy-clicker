@@ -14,10 +14,14 @@ export function bindGameplayInteractions({
   claimAchievementReward, achievements, claimBetaReward, addNotification, renderEventsPage,
   teamRenderer, renderTeam, restEmployee, hireEmployee, upgradeEmployee,
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyCoreUpgrade,
-  buyTapUpgrade, getPrestigeSaveRankExp, prestige, claimDailyReward
+  buyTapUpgrade, getPrestigeSaveRankExp, prestige, recordObjectiveProgress, claimObjective, claimObjectiveLevel
 }) {
   document.addEventListener('click', event => {
     const activeCurrency = (WORLDS.find(world => world.id === getState().worldState?.activeWorldId) || WORLDS[0]).currency;
+    const objectiveClaim = event.target.closest('[data-objective-claim]');
+    if (objectiveClaim) { const [period, taskId] = objectiveClaim.dataset.objectiveClaim.split(':'); claimObjective(period, taskId); return; }
+    const objectiveLevelClaim = event.target.closest('[data-objective-level-claim]');
+    if (objectiveLevelClaim) { claimObjectiveLevel(Number(objectiveLevelClaim.dataset.objectiveLevelClaim)); return; }
     const worldTeleport = event.target.closest('[data-world-teleport]');
     if (worldTeleport) {
       void teleportToWorld(worldTeleport.dataset.worldTeleport);
@@ -198,7 +202,8 @@ export function bindGameplayInteractions({
     const buy = event.target.closest('[data-buy]');
     if (buy) {
       const generatorIndex = Number(buy.dataset.buy);
-      if (buyGenerator(getState(), generatorIndex, buy.dataset.buyQuantity || 1)) { render(); persist(); animatePurchase('[data-buy="'+generatorIndex+'"]'); }
+      const beforeCount = Number(getState().generatorCounts?.[generatorIndex]) || 0;
+      if (buyGenerator(getState(), generatorIndex, buy.dataset.buyQuantity || 1)) { const purchased = Math.max(0, (Number(getState().generatorCounts?.[generatorIndex]) || 0) - beforeCount); if (purchased) recordObjectiveProgress(getState(), 'generators', purchased); render(); persist(); animatePurchase('[data-buy="'+generatorIndex+'"]'); }
       else toast('Not enough ' + activeCurrency);
       return;
     }

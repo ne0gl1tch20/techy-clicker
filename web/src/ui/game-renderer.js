@@ -43,8 +43,7 @@ function render() {
   renderStatsDashboard();
   markStage('render: production breakdown');
   renderProductionBreakdown();
-  const info=dailyInfo();
-  $('#daily-card').innerHTML = '<div><span class="kicker">DAILY GEM DROP</span><h3>Day '+info.day+' reward</h3><p>'+(info.claimed?'Come back tomorrow for your next reward.':'Claim '+format(info.reward)+' Gems. Miss a full day and your streak restarts.')+'</p></div><button class="buy-button" id="daily-claim" '+(info.claimed?'disabled':'')+'><b>'+(info.claimed?'CLAIMED':'CLAIM')+'</b><small>DAILY</small></button>';
+  $('#daily-card').innerHTML = '<div><span class="kicker">OBJECTIVE TRACK</span><h3>Daily and weekly rewards</h3><p>Complete goals and earn Gems plus Objective EXP. No login streak pressure.</p></div><button class="buy-button" data-nav="objectives"><b>VIEW</b><small>OBJECTIVES</small></button>';
   markStage('render: achievements');
   renderAchievements();
   markStage('render: contextual notifications');

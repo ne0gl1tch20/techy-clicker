@@ -31,6 +31,8 @@ import { createStageController } from './ui/stage-controller.js';
 import { createSaveRankController } from './ui/save-rank-controller.js';
 import { createNotificationSync } from './core/notification-sync.js';
 import { createProductionBreakdownRenderer } from './ui/production-breakdown-renderer.js';
+import { ensureObjectives, recordObjectiveProgress, claimObjectiveReward, claimObjectiveLevelReward } from './core/objectives.js';
+import { createObjectivesRenderer } from './ui/objectives-renderer.js';
 import { createGameRenderer } from './ui/game-renderer.js';
 import { createResourceCleanup } from './core/resource-cleanup.js';
 import { startOptionalServices } from './core/optional-services.js';
@@ -106,6 +108,23 @@ const worldRenderer = createWorldRenderer({
 const applyWorldTheme = () => { worldRenderer.applyWorldTheme(); ambientWorld.refresh(); };
 const renderWorlds = () => worldRenderer.renderWorlds();
 const pageRenderers = createPageRenderers({ $, getState: () => state, format, formatRate, t, achievements: ACHIEVEMENTS, getAchievementProgress, normalizeCollection, characters: CHARACTERS, fiveStarPity: FIVE_STAR_PITY, fourStarPity: FOUR_STAR_PITY });
+const objectivesRenderer = createObjectivesRenderer({ $, getState: () => state, format });
+function renderObjectives() { return objectivesRenderer.renderObjectives(); }
+function updateObjectivesIndicator() { return objectivesRenderer.refreshIndicator(); }
+function claimObjective(period, id) {
+  const result = claimObjectiveReward(state, period, id);
+  if (!result.ok) { toast('This objective is not ready to claim.'); return result; }
+  render(); renderObjectives(); void persist(); animateGemsToWallet(result.gems);
+  toast('Objective claimed · +' + format(result.gems) + ' Gems · +' + result.exp + ' Objective EXP');
+  return result;
+}
+function claimObjectiveLevel(level) {
+  const result = claimObjectiveLevelReward(state, level);
+  if (!result.ok) { toast('This level reward is not ready.'); return result; }
+  render(); renderObjectives(); void persist(); animateGemsToWallet(result.gems);
+  toast('Level ' + result.level + ' reward · +' + format(result.gems) + ' Gems');
+  return result;
+}
 const notificationRenderer = createNotificationRenderer({ $, getState: () => state, format, t, getNotifications, getFilter: () => activeMailFilter, setFilter: value => { activeMailFilter = value; } });
 const dailyRewardRenderer = createDailyRewardRenderer({ $, getDailyInfo: dailyInfo, format, dailyRewards: DAILY_GEM_REWARDS });
 const saveRankController = createSaveRankController({
@@ -372,6 +391,8 @@ const { playUISound, playSoundTest, playWishSound, setupUISoundscape, playTapSfx
 async function doTap() {
   playTapSfx();
     const before=new Set(state.achievements||[]), earned=click(state);
+  recordObjectiveProgress(state, 'taps', 1);
+  updateObjectivesIndicator();
   const unlocked=(state.achievements||[]).filter(id=>!before.has(id));
   render();persist();
   showTapFeedback(earned);
@@ -426,6 +447,9 @@ async function boot() {
     applyOfflineProgress, translate: t, format
   });
 
+  const objectiveInit = ensureObjectives(state);
+  if (objectiveInit.changed) await persist();
+
   startupDiagnostics.mark('ambientWorld.start');
   ambientWorld.start();
 
@@ -449,7 +473,9 @@ async function boot() {
   claimAchievementReward, achievements: ACHIEVEMENTS, claimBetaReward, addNotification, renderEventsPage,
   teamRenderer, renderTeam, restEmployee, hireEmployee, upgradeEmployee, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset,
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyCoreUpgrade,
-  buyTapUpgrade, getPrestigeSaveRankExp, prestige, claimDailyReward, teleportToWorld
+  buyTapUpgrade, getPrestigeSaveRankExp, prestige,
+  recordObjectiveProgress: (target, action, amount) => { recordObjectiveProgress(target, action, amount); updateObjectivesIndicator(); },
+  claimObjective, claimObjectiveLevel, teleportToWorld
 });
   startupDiagnostics.mark('setupSettings');
   setupSettings();
@@ -468,15 +494,6 @@ async function boot() {
     renderAttentionIndicators();
   });
 
-  const suppressFirstDailyPopup = firstLaunchConfirmed || localStorage.getItem('techy-clicker-suppress-daily-popup-once') === 'true';
-  if (suppressFirstDailyPopup) {
-    localStorage.removeItem('techy-clicker-suppress-daily-popup-once');
-    const dailyModal = $('#daily-reward-modal');
-    dailyModal?.classList.add('hidden');
-    dailyModal?.setAttribute('aria-hidden', 'true');
-  } else {
-    renderDailyPopup();
-  }
   bindShellInteractions({
     $, document, window, setPage, refreshAboutVersions, renderProfileEditor,
     saveEventConfig, applySeasonalExperience, renderEventsPage, checkApkUpdate, downloadApkUpdate, installApkUpdate,

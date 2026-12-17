@@ -6,10 +6,11 @@ import { grantGems } from '../core/currency.js';
 import { normalizeCollection } from '../core/wishes.js';
 import { enqueueSaveRankReveals, normalizePendingSaveRankReveals } from '../core/save-rank-reveals.js';
 import { normalizeWorldState, getWorldProductionMultiplier } from '../core/worlds.js';
+import { normalizeObjectivesState } from '../core/objectives.js';
 
 const GENERATORS_COUNT = GENERATORS.length;
 
-export const CURRENT_SAVE_VERSION = 15;
+export const CURRENT_SAVE_VERSION = 16;
 
 const RESERVED_SAVE_RECORD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 
@@ -90,6 +91,7 @@ export function normalizeSaveData(saved) {
   const source = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
   const merged = { ...structuredClone(DEFAULT_SAVE), ...structuredClone(source) };
   merged.version = CURRENT_SAVE_VERSION;
+  merged.objectives = normalizeObjectivesState(merged.objectives);
   merged.purchaseQuantity = ['MAX', 1, 10, 100].includes(merged.purchaseQuantity) ? merged.purchaseQuantity : 1;
   merged.saveRevision = normalizeSaveRevision(merged.saveRevision);
   // Keep legacy Number saves readable while preserving arbitrary-size decimal balances.

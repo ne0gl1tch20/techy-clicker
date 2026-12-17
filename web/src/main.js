@@ -92,6 +92,16 @@ if (!Capacitor.isNativePlatform()) {
 const $ = selector => document.querySelector(selector);
 const reactMarkupRoots = new Map();
 function renderMarkup(target, html) { if (!target?.id) return; let root = reactMarkupRoots.get(target.id); if (!root) { root = createRoot(target); reactMarkupRoots.set(target.id, root); } root.render(createElement(ReactMarkupFragment, { html })); }
+const staticReactRoots = new WeakMap();
+function mountStaticReactGroups(selector, skipSelector = '') {
+  document.querySelectorAll(selector).forEach(target => {
+    if (skipSelector && target.querySelector(skipSelector)) return;
+    if (staticReactRoots.has(target)) return;
+    const root = createRoot(target);
+    staticReactRoots.set(target, root);
+    root.render(createElement(ReactMarkupFragment, { html: target.innerHTML }));
+  });
+}
 const cinematicAudio = createCinematicAudio({
   window,
   getVolume: () => {
@@ -221,7 +231,7 @@ const developerConsole = createDeveloperConsole({
   getState: () => state, setState: value => { state = value; },
   getSettings: () => settings, setSettings: value => { settings = value; },
   setLanguage, render, renderLive,
-  onLogs: entries => { const target = $('#dev-logs-react-root'); if (!target) return; developerLogsRoot ||= createRoot(target); developerLogsRoot.render(createElement(DeveloperLogsView, { entries })); }
+  onLogs: entries => { mountStaticReactGroups('.developer-screen > .developer-menu', '#dev-logs-react-root'); const target = $('#dev-logs-react-root'); if (!target) return; developerLogsRoot ||= createRoot(target); developerLogsRoot.render(createElement(DeveloperLogsView, { entries })); }
 });
 const { devLogs, installDeveloperLogging, openDevFileExplorer, renderDeveloperLogs, setDeveloperValue } = developerConsole;
 const resourceUpdateManager = createResourceUpdateManager({
@@ -399,6 +409,7 @@ function render() { return gameRenderer.render(); }
 function renderLive() { return gameRenderer.renderLive(); }
 
 async function refreshAboutVersions() {
+  mountStaticReactGroups('.about-screen > .settings-group');
   const model = await refreshAboutVersionsData();
   const target = $('#about-versions-react-root');
   if (!target) return model;
@@ -455,6 +466,7 @@ const resourceCleanup = createResourceCleanup({ $, Capacitor, BundleUpdater, win
 const setupResourceStorage = () => resourceCleanup.setupResourceStorage();
 
 function setupSettings() {
+  mountStaticReactGroups('.settings-screen > .settings-group');
   setupSettingsInteractions({
     $, document, settings, getLanguages, t, setLanguage, saveSettings,
     setupProfileEditor, setupResourceStorage, refreshResourceStorage: resourceCleanup.refreshResourceStorage,

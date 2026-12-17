@@ -277,3 +277,12 @@ test('React markup adapter preserves delegated data and accessibility attributes
   assert.ok(adapter.includes("javascript:"));
   assert.ok(adapter.includes('h(Fragment, null'));
 });
+
+
+test('About, Settings and Developer static presentation groups mount as independent React roots', () => {
+  assert.ok(main.includes("mountStaticReactGroups('.about-screen > .settings-group')"));
+  assert.ok(main.includes("mountStaticReactGroups('.settings-screen > .settings-group')"));
+  assert.ok(main.includes("mountStaticReactGroups('.developer-screen > .developer-menu', '#dev-logs-react-root')"));
+  assert.ok(main.includes('const staticReactRoots = new WeakMap()'));
+  assert.ok(main.includes('root.render(createElement(ReactMarkupFragment, { html: target.innerHTML }))'));
+});

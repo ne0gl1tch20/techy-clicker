@@ -1,4 +1,9 @@
 ## Incremental React UI migration
+- Migrated About version metadata and the About updater, bootstrap-preference and open-source presentation groups into React-owned UI islands. Existing IDs and updater actions remain connected to the resource/app update controllers.
+- Migrated Settings presentation groups and the category menu into independent React-owned UI islands. Preference persistence, notification permissions, ambient previews and resource cleanup remain in the existing settings/controller modules.
+- Migrated Developer menu presentation groups and diagnostics log list into React-owned UI islands. Developer commands, file exploration, save editing and test tools remain in their specialized controllers.
+
+## Incremental React UI migration
 - Migrated Team roster, Chill slots, hiring candidates and saved presets into React-owned presentation subtrees. Team calculations and hire, promote, rest, preset and expansion actions remain in the existing controllers.
 - Migrated Wishes result cards and character collection cards into React-owned presentation subtrees. Wish rolls, pity, collection filters and character actions remain outside React.
 - Migrated Shop generator, Gem Shop and Core upgrade cards, including Home generator cards, into React-owned presentation subtrees. Purchase validation, pricing, balances and game state remain in the existing economy/controller modules.

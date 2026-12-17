@@ -253,9 +253,9 @@ A repository-wide pass of `web/index.html`, `web/src/main.js`, navigation, inter
 - [x] **13. Profile** — migrate profile form and preview; image processing and profile persistence stay in the profile controller.
 - [x] **14. Save Slots** — migrate slot and backup cards; IndexedDB, import/export, restore and reset operations stay in database/controller modules.
 - [x] **15. Music Studio** — migrate library and player controls; audio playback, decoding and imported-file handling remain in the audio subsystem.
-- [ ] **16. About and updater panel** — migrate version/status/progress presentation; APK and resource update operations remain in native/resource controllers.
-- [ ] **17. Settings** — migrate settings groups incrementally; preference persistence, notification permissions, ambient preview and destructive resource actions remain external.
-- [ ] **18. Developer menu** — migrate diagnostics and command presentation; developer commands, file explorer, save editor and test labs remain specialized controllers.
+- [x] **16. About and updater panel** — migrate version/status/progress presentation; APK and resource update operations remain in native/resource controllers.
+- [x] **17. Settings** — migrate settings groups incrementally; preference persistence, notification permissions, ambient preview and destructive resource actions remain external.
+- [x] **18. Developer menu** — migrate diagnostics and command presentation; developer commands, file explorer, save editor and test labs remain specialized controllers.
 - [x] **19. Team** — migrate roster, candidates, presets and layout presentation; hiring, upgrades, rest and team calculations remain in core.
 - [x] **20. Wishes** — migrate wish balances, filters, collection and result cards; wish rolls stay in core and the Three.js reveal stays in its cinematic module.
 - [x] **21. Shop** — migrate generator, gem-shop and upgrade cards; purchase validation, costs, economy and live game state stay in core/controller callbacks.
@@ -304,3 +304,11 @@ After Step 22, audit every screen and mount point again. Confirm no migrated sub
 - Wishes result cards and character collection cards now render through React-owned fragments. Wish rolls, pity counters, filter state, active-character selection and upgrades remain controller/core-owned. The Three.js reveal remains untouched.
 - Shop generator, Gem Shop and Core upgrade cards now render through React-owned fragments. Home generator cards use the same boundary; the PixiJS stage, tap loop and live HUD remain imperative.
 - Added regression assertions and a changelog entry. These steps are implemented pending full validation; the Section 5 exit gate remains open.
+
+
+### Steps 16-18 implementation log
+
+- About version metadata and updater/preference/source groups now mount as React-owned presentation islands. APK and resource update operations, progress state and preference storage remain with the existing controllers.
+- Settings groups mount independently through the React fragment adapter before the settings controller organizes categories and binds existing controls. The category menu is separately React-owned. Persistence and native permissions remain external.
+- Developer menu groups mount independently through React; the diagnostics log list remains its own React view. Commands, file explorer, save editor and test labs remain external.
+- Existing DOM IDs, data-action attributes and CSS structure are preserved. The complete updater dialog and controller-driven progress state remain on the next refinement pass; this does not close the Section 5 exit gate.

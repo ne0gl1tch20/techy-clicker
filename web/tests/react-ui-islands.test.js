@@ -318,3 +318,16 @@ test('React About and Developer groups mount before shell event binding', () => 
   const shell = main.includes('onCheck: () => checkApkUpdate()');
   assert.ok(shell);
 });
+
+
+test('About screen refreshes are race-safe and native metadata lookups cannot stall the screen', async () => {
+  const manager = await read('../src/core/resource-update-manager.js');
+  const refresh = main.slice(main.indexOf('async function refreshAboutVersions()'), main.indexOf('function renderChangelog()'));
+  assert.match(main, /let aboutVersionsRequest = 0/);
+  assert.match(refresh, /const request = \+\+aboutVersionsRequest/);
+  assert.match(refresh, /request !== aboutVersionsRequest/);
+  assert.doesNotMatch(refresh, /mountStaticReactGroups\('\.about-screen/);
+  assert.match(manager, /resolveNativeAboutValue\(request, timeoutMs = 1800\)/);
+  assert.match(manager, /Promise\.all\(\[/);
+  assert.match(manager, /resourceVersion = status[\s\S]*?'Unavailable'/);
+});

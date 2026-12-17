@@ -141,3 +141,28 @@ export function GeneratorEncyclopediaView({ cards = [], query = '' }) {
     )
   )));
 }
+\n
+export function SaveRankRoadmapView({ nodes = [] }) {
+  return fragment(...nodes.map(node => h('button', {
+    type: 'button',
+    className: 'save-rank-node is-' + node.status,
+    'data-save-rank-node': String(node.level),
+    'aria-label': node.label,
+    'aria-current': node.status === 'current' ? 'step' : undefined,
+    style: { '--roadmap-index': node.level - 1 },
+    key: node.level
+  },
+    h('span', { className: 'save-rank-node-rail', 'aria-hidden': 'true' },
+      h('span', { className: 'save-rank-node-dot' }, node.status === 'complete' ? '✓' : node.level)
+    ),
+    h('span', { className: 'save-rank-node-card' },
+      h('span', { className: 'save-rank-node-top' },
+        h('strong', null, 'SR ' + node.level),
+        h('small', null, node.status === 'complete' ? 'EARNED' : node.status === 'current' ? 'YOU ARE HERE' : node.status === 'next' ? 'NEXT RANK' : 'UPCOMING')
+      ),
+      h('span', { className: 'save-rank-node-rewards' },
+        ...(node.rewards.length ? node.rewards.map((reward, i) => h('span', { className: 'save-rank-node-reward' + (reward.includes('WORLD ACCESS') ? ' is-world' : ''), key: i }, reward)) : [h('span', { className: 'save-rank-node-reward is-generic', key: 'generic' }, 'Rank milestone')])
+      )
+    )
+  )));
+}

@@ -138,3 +138,11 @@ test('bootstrap app updater is independent from resource downloads and uses shar
   assert.match(resourceUpdater, /techy-clicker-update-preferences/);
   assert.match(resourceUpdater, /BundleUpdater\.getNetworkStatus/);
 });
+
+
+test('bootstrap displays measured transfer rates clearly and successful startup reclaims obsolete bundles', () => {
+  assert.match(bootstrapJs, /return \(value \/ 1048576\)\.toFixed\(2\) \+ ' MB\/s'/);
+  assert.match(bootstrapJs, /return \(value \/ 1024\)\.toFixed\(1\) \+ ' KB\/s'/);
+  assert.match(resourceUpdater, /BundleUpdater\.deletePastResources\(\)/);
+  assert.match(resourceUpdater, /Removed obsolete resource versions/);
+});

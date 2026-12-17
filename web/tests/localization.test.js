@@ -130,7 +130,21 @@ test('every static main-screen interface phrase has an English source entry and 
       assert.ok(locale[phrase].trim(), file + ': empty visible main-screen phrase ' + phrase);
     }
     if (file !== 'en.json') {
-      assert.notEqual(locale['Generator Encyclopedia'], english['Generator Encyclopedia'], file + ': Generator Encyclopedia must be translated, not left as English fallback');
+      const mustBeTranslated = [
+        'Generator Encyclopedia',
+        'Browse generator tiers, ownership and live production',
+        'PRODUCTION DATABASE',
+        'Inspect every generator tier, what you own and how much production it contributes right now.',
+        '6 TIERS',
+        'All six tiers are currently available in the Shop.',
+        '‹ BACK TO EVENTS',
+        'PAST CELEBRATIONS',
+        'Event Archive',
+        'Revisit seasonal events that have already ended.'
+      ];
+      for (const key of mustBeTranslated) {
+        assert.notEqual(locale[key], english[key], file + ': visible main-screen phrase must be translated: ' + key);
+      }
     }
   }
 });

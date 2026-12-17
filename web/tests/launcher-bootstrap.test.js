@@ -275,7 +275,7 @@ test('settings controls are delegated to the dedicated settings interactions mod
   assert.match(settingsInteractions, /getPixi\(\)\?\.ticker/);
 });
 
-test('profile editor behavior lives in its own interaction module', () => {
+test('profile editor behavior lives in its own interaction module', async () => {
   assert.match(main, /createProfileInteractions\(/);
   const profileView = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
   assert.match(profileView, /profile-picture-input/);

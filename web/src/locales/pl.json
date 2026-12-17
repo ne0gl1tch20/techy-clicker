@@ -928,5 +928,7 @@
   "MISSED": "POMINIĘTO",
   "No reward records were available for this event.": "Brak zapisów nagród dla tego wydarzenia.",
   "No completed events yet": "Brak ukończonych wydarzeń",
-  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Po zakończeniu lub zmianie wydarzenie sezonowe zostanie tutaj zapisane, aby można było do niego wrócić."
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Po zakończeniu lub zmianie wydarzenie sezonowe zostanie tutaj zapisane, aby można było do niego wrócić.",
+  "Active character": "Aktywna postać",
+  "No active character": "Brak aktywnej postaci"
 }

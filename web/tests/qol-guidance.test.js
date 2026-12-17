@@ -58,6 +58,7 @@ test('settings use More-style category navigation and curated contextual help in
 
 test('save slots keep Switch, Rename and More visible while secondary actions live in the popup', async () => {
   const manager = await read('../src/core/extra-managers.js');
+  const views = await read('../src/ui/react/screen-views.js');
   assert.match(views, /'data-slot-switch': slot.id/);
   assert.match(views, /'data-slot-rename': slot.id/);
   assert.match(views, /'data-slot-more-toggle': slot.id/);

@@ -241,10 +241,10 @@ A repository-wide pass of `web/index.html`, `web/src/main.js`, navigation, inter
 - [x] **1. Changelog content** — React renders the parsed changelog inside its existing mount point.
 - [x] **2. Source Licenses content** — React renders the five existing license entries and links.
 - [x] **3. Statistics dashboard** — React renders the controller-provided statistics view model.
-- [ ] **4. More menu** — migrate the navigation-card content; keep page routing and the bottom navigation controller-owned.
-- [ ] **5. Achievements** — migrate categories, progress rows and claim controls; reward claims remain controller callbacks.
-- [ ] **6. Objectives** — migrate daily/weekly objective cards and progression presentation; claim and persistence logic stay in core.
-- [ ] **7. Generator Encyclopedia** — migrate searchable generator cards; world/economy calculations stay in existing modules.
+- [x] **4. More menu** — React owns the navigation-card content; routing, profile editor, events and settings actions remain controller callbacks.
+- [x] **5. Achievements** — React owns the category/progress/claim subtree; achievement status and reward delivery remain in the existing renderer and gameplay controller.
+- [x] **6. Objectives** — React owns daily/weekly task and season-roadmap presentation; objective calculations, claims and persistence remain in core/controller callbacks.
+- [x] **7. Generator Encyclopedia** — React owns generator-card presentation; search events and world/economy calculations remain controller-owned.
 - [ ] **8. Save Rank** — migrate rank progress, milestone roadmap and detail presentation; reveal queue and progression remain external.
 - [ ] **9. Worlds** — migrate world cards and selection UI; keep world rules, map controller, travel cinematic and world switching external.
 - [ ] **10. Events** — migrate seasonal and beta event presentation; event configuration, read acknowledgement and reward claims remain callbacks.
@@ -274,4 +274,12 @@ A repository-wide pass of `web/index.html`, `web/src/main.js`, navigation, inter
 
 After Step 22, audit every screen and mount point again. Confirm no migrated subtree is still mutated by an imperative renderer, no duplicate state source exists, every intentionally external engine has a stable mount boundary, all screen navigation and Android back behavior work, and all automated/browser/build checks pass. Only then mark Section 5 complete.
 
-**Current position:** Steps 1-3 complete. Next is Step 4, More menu.
+**Current position:** Steps 1-7 complete. Next is Step 8, Save Rank.
+
+
+### Steps 4-7 implementation log
+
+- React owns the More menu action subtree. Existing IDs, labels, destinations and layout controls are preserved. Navigation, profile editing, events and settings use explicit callbacks.
+- Achievements, Objectives and Generator Encyclopedia mount as independent React roots. Their existing renderers build display markup in detached containers and pass it to React, so React alone writes the visible screen subtrees while the established display calculations remain unchanged.
+- Objective and achievement claim handlers, generator search, economy calculations and persistence remain outside React. No save schema, game rules, PixiJS/Three.js stage, game loop or bootstrap code was changed.
+- Added React boundary regression tests for all four migrated surfaces. CI validation for this commit is required before marking these steps fully validated.

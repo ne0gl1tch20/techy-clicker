@@ -1,0 +1,33 @@
+import { createElement as h } from 'react';
+
+const entries = [
+  ['open-profile', 'user-round', 'My Profile', 'View and edit your player identity, picture and bio', 'profile'],
+  ['open-objectives', 'cpu', 'Objectives', 'Daily and weekly goals, Gem rewards and a 28-day progression track', 'objectives'],
+  [null, 'book-open', 'Generator Encyclopedia', 'Browse generator tiers, ownership and live production', 'generator-encyclopedia'],
+  [null, 'database', 'Save Rank', "Your save's long-term level. Earn EXP through meaningful gameplay and reach thresholds to rank up.", 'save-rank'],
+  ['open-worlds', 'cloud', 'Worlds', 'Explore planets, unlock new worlds and travel between their independent economies', 'worlds'],
+  [null, 'sparkles', 'Wishes', 'Spend Gems to collect characters and discover perks', 'wishes'],
+  [null, 'chart', 'Statistics', 'Lifetime progress and production breakdown', 'stats'],
+  ['open-achievements', 'scale', 'Achievements', 'Track milestones and claim Gems + Save Rank EXP', 'achievements'],
+  ['open-minigames', 'brain', 'Minigames', 'Play arcade challenges and earn Gems', 'minigames'],
+  ['open-changelog', 'history', 'Changelog', 'Explore the complete project update history', 'changelog'],
+  ['open-events', 'calendar-days', 'Events', 'Explore seasonal celebrations and beta rewards', 'events'],
+  ['open-notifications', 'mail', 'Mailbox', 'Read game updates, event letters and reward deliveries, then claim attached rewards', 'notifications'],
+  ['open-settings', 'sliders', 'Settings', 'Motion, effects, haptics and local save', 'settings']
+];
+
+export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings }) {
+  return h('div', { className: 'more-menu-react-view' },
+    h('h3', null, 'GAME & APP'),
+    ...entries.map(([id, icon, title, description, page]) => h('button', {
+      type: 'button', key: page, id: id || undefined,
+      className: 'more-action' + (page === 'worlds' ? ' hidden' : ''),
+      'data-nav': ['profile','events','settings'].includes(page) ? undefined : page,
+      onClick: page === 'profile' ? onProfile : page === 'events' ? onEvents : page === 'settings' ? onSettings : () => onNavigate(page)
+    },
+      h('span', { className: 'more-action-icon', 'data-icon': icon }),
+      h('span', null, h('b', null, title), h('small', null, description)),
+      h('span', { className: 'more-chevron' }, '›')
+    ))
+  );
+}

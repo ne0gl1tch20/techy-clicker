@@ -47,7 +47,7 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
       return '<article class="character-card rarity-'+item.rarity+' '+(owned?'is-owned':'is-locked')+'"><div class="character-card-top"><span class="character-portrait">'+renderCharacterPortrait(item)+'</span><div><span class="kicker">'+t('RARITY')+' '+item.rarity+'★</span><strong>'+t(item.name)+'</strong><small>'+t(item.role)+'</small></div><span class="character-level">'+(owned?'LV '+(level+1):t('NOT OWNED'))+'</span></div><p>'+t(item.description)+'</p><div class="character-perk">'+t(item.perk)+' · +'+Math.round(item.bonus*(1+level*.1)*100)+'%</div>'+(owned?'<small>'+format(fragments)+' / 50 '+t('FRAGMENTS')+'</small><div class="character-actions"><button class="text-button" data-active-character="'+item.id+'" '+(active?'disabled':'')+'>'+(active?t('ACTIVE'):t('SET ACTIVE'))+'</button><button class="text-button" data-upgrade-character="'+item.id+'" '+(level>=10||fragments<50?'disabled':'')+'>'+t('UPGRADE')+'</button></div>':'<small>'+t('Collect through Wishes or the Starter Character Pack.')+'</small>')+'</article>';
     }).join('');
   };
-  const renderAchievements = () => {
+  const renderAchievements = (targetOverride = null) => {
     const state = getState();
     const states = state.achievementStates || {};
     const unlocked = achievements.filter(item => ['claimable','claimed'].includes(states[item.id]?.status)).length;
@@ -57,7 +57,7 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
     const count = $('#achievement-count');
     if (count) count.textContent = unlocked+' / '+achievements.length+' · '+claimable+' '+t('READY');
     const groups = [...new Set(achievements.map(item => item.category || 'Progression'))];
-    const target = $('#achievement-list');
+    const target = targetOverride || $('#achievement-list');
     if (!target) return;
     target.innerHTML = groups.map((category, index) => {
       const entries = achievements.filter(item => (item.category || 'Progression') === category);

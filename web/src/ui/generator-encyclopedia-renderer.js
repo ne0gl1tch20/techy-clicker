@@ -1,8 +1,8 @@
 import { WORLDS } from '../core/worlds.js';
 export function createGeneratorEncyclopediaRenderer({ $, getState, generators, getProductionBreakdown, generatorCost, format, formatRate, icon }) {
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  function renderGeneratorEncyclopedia() {
-    const target = $('#generator-encyclopedia-list'); if (!target) return;
+  function renderGeneratorEncyclopedia(targetOverride = null) {
+    const target = targetOverride || $('#generator-encyclopedia-list'); if (!target) return;
     const state = getState(), world = WORLDS.find(item => item.id === state.worldState?.activeWorldId) || WORLDS[0];
     const contributions = new Map(getProductionBreakdown(state).filter(row => row.id !== 'team-automation').map(row => [row.id,row]));
     const prestige = Math.max(0,Number(state.prestigeMultiplier)||1), core = 1+Math.max(0,Number(state.permanentIncomeLevel)||0)*.2, gems = 1+Math.max(0,Number(state.gemUpgrades?.income)||0)*.08;
@@ -14,7 +14,5 @@ export function createGeneratorEncyclopediaRenderer({ $, getState, generators, g
     target.querySelectorAll('[data-generator-card]').forEach(card=>{card.hidden=Boolean(query)&&!card.dataset.generatorName.includes(query)});
     const count=$('#generator-encyclopedia-count'); if(count)count.textContent=generators.length+' TIERS';
   }
-  const search=$('#generator-encyclopedia-search');
-  if(search&&!search.dataset.bound){search.dataset.bound='true';search.addEventListener('input',renderGeneratorEncyclopedia)}
   return {renderGeneratorEncyclopedia};
 }

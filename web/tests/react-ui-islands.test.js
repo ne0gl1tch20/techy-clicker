@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 
-const [main, changelogView, licensesView, statsView, pageRenderers, controller, packageJson, html, bootstrap, statsStyles] = await Promise.all([
+const [main, changelogView, licensesView, statsView, pageRenderers, controller, packageJson, html, bootstrap, statsStyles, moreView, screenViews, objectivesRenderer, encyclopediaRenderer] = await Promise.all([
   read('../src/main.js'),
   read('../src/ui/react/changelog-view.js'),
   read('../src/ui/react/source-licenses-view.js'),
@@ -14,7 +14,11 @@ const [main, changelogView, licensesView, statsView, pageRenderers, controller, 
   read('../package.json').then(JSON.parse),
   read('../index.html'),
   read('../bootstrap/index.html'),
-  read('../src/styles/06-content-progression.css')
+  read('../src/styles/06-content-progression.css'),
+  read('../src/ui/react/more-menu-view.js'),
+  read('../src/ui/react/screen-views.js'),
+  read('../src/ui/objectives-renderer.js'),
+  read('../src/ui/generator-encyclopedia-renderer.js')
 ]);
 
 test('React is installed for UI islands without replacing the game runtime', () => {
@@ -86,4 +90,43 @@ test('React migration stays outside gameplay, persistence, rendering and native 
   assert.ok(changelogRenderer.includes("$('#changelog-content')"));
   assert.ok(changelogRenderer.includes("target.dataset.rendered === 'true'"));
   assert.ok(changelogRenderer.includes("target.dataset.rendered = 'true'"));
+});
+
+
+test('More menu React migration preserves all destinations and existing layout controls', () => {
+  for (const page of ['profile','objectives','generator-encyclopedia','save-rank','worlds','wishes','stats','achievements','minigames','changelog','events','notifications','settings']) {
+    assert.ok(moreView.includes("'" + page + "'"), 'Missing More destination: ' + page);
+  }
+  assert.ok(html.includes('id="more-menu-react-root"'));
+  assert.ok(main.includes('createElement(MoreMenuView'));
+  assert.ok(main.includes("onProfile: () => { renderProfileEditor(); setPage('profile'); }"));
+  assert.ok(main.includes("onEvents: () => setPage('events')"));
+  assert.ok(html.includes('data-more-layout="list"'));
+  assert.ok(html.includes('data-more-layout="grid"'));
+});
+
+test('Achievements React island renders a controller-provided snapshot and keeps claims external', () => {
+  assert.ok(main.includes('pageRenderers.renderAchievements(buffer)'));
+  assert.ok(main.includes('createElement(AchievementsView, { html: buffer.innerHTML })'));
+  assert.ok(pageRenderers.includes("targetOverride || $('#achievement-list')"));
+  assert.ok(main.includes('renderAchievements, syncContextualNotifications'));
+  assert.ok(screenViews.includes('export function AchievementsView'));
+});
+
+test('Objectives React island preserves core claim and progression ownership', () => {
+  assert.ok(main.includes('objectivesRenderer.renderObjectives(buffer)'));
+  assert.ok(main.includes('createElement(ObjectivesView, { html: buffer.innerHTML })'));
+  assert.ok(objectivesRenderer.includes("targetOverride||$('#objectives-content')"));
+  assert.ok(main.includes('claimObjectiveReward(state, period, id)'));
+  assert.ok(main.includes('claimObjectiveLevelReward(state, level)'));
+  assert.ok(screenViews.includes('export function ObjectivesView'));
+});
+
+test('Generator Encyclopedia React island keeps search and economy calculations external', () => {
+  assert.ok(main.includes('generatorEncyclopediaRenderer.renderGeneratorEncyclopedia(buffer)'));
+  assert.ok(main.includes('createElement(GeneratorEncyclopediaView, { html: buffer.innerHTML })'));
+  assert.ok(encyclopediaRenderer.includes("targetOverride || $('#generator-encyclopedia-list')"));
+  assert.ok(main.includes("search.addEventListener('input', renderGeneratorEncyclopedia)"));
+  assert.ok(encyclopediaRenderer.includes('generatorCost(index,owned,state)'));
+  assert.ok(screenViews.includes('export function GeneratorEncyclopediaView'));
 });

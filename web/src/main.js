@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
+import { MoreMenuView } from './ui/react/more-menu-view.js';
+import { AchievementsView, ObjectivesView, GeneratorEncyclopediaView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -113,8 +115,43 @@ const renderWorlds = () => worldRenderer.renderWorlds();
 const pageRenderers = createPageRenderers({ $, getState: () => state, format, formatRate, t, achievements: ACHIEVEMENTS, getAchievementProgress, normalizeCollection, characters: CHARACTERS, fiveStarPity: FIVE_STAR_PITY, fourStarPity: FOUR_STAR_PITY });
 const objectivesRenderer = createObjectivesRenderer({ $, getState: () => state, format });
 const generatorEncyclopediaRenderer = createGeneratorEncyclopediaRenderer({ $, getState: () => state, generators: GENERATORS, getProductionBreakdown, generatorCost, format, formatRate, icon });
-function renderGeneratorEncyclopedia() { return generatorEncyclopediaRenderer.renderGeneratorEncyclopedia(); }
-function renderObjectives() { return objectivesRenderer.renderObjectives(); }
+let moreMenuRoot = null;
+let achievementsRoot = null;
+let objectivesRoot = null;
+let generatorEncyclopediaRoot = null;
+
+function renderMoreMenu() {
+  const target = $('#more-menu-react-root');
+  if (!target) return;
+  moreMenuRoot ||= createRoot(target);
+  moreMenuRoot.render(createElement(MoreMenuView, {
+    onNavigate: page => setPage(page),
+    onProfile: () => { renderProfileEditor(); setPage('profile'); },
+    onEvents: () => setPage('events'),
+    onSettings: () => setPage('settings')
+  }));
+}
+function renderGeneratorEncyclopedia() {
+  const target = $('#generator-encyclopedia-list');
+  if (!target) return;
+  const buffer = document.createElement('div');
+  generatorEncyclopediaRenderer.renderGeneratorEncyclopedia(buffer);
+  generatorEncyclopediaRoot ||= createRoot(target);
+  generatorEncyclopediaRoot.render(createElement(GeneratorEncyclopediaView, { html: buffer.innerHTML }));
+  const search = $('#generator-encyclopedia-search');
+  if (search && search.dataset.reactBound !== 'true') {
+    search.dataset.reactBound = 'true';
+    search.addEventListener('input', renderGeneratorEncyclopedia);
+  }
+}
+function renderObjectives() {
+  const target = $('#objectives-content');
+  if (!target) return;
+  const buffer = document.createElement('div');
+  objectivesRenderer.renderObjectives(buffer);
+  objectivesRoot ||= createRoot(target);
+  objectivesRoot.render(createElement(ObjectivesView, { html: buffer.innerHTML }));
+}
 function updateObjectivesIndicator() { return objectivesRenderer.refreshIndicator(); }
 function claimObjective(period, id) {
   const result = claimObjectiveReward(state, period, id);
@@ -258,7 +295,14 @@ function syncAndroidNotificationDelivery() { return notificationSync.syncAndroid
 let activeMailFilter = 'all';
 function renderNotificationCenter() { return notificationRenderer.renderNotificationCenter(); }
 
-function renderAchievements() { return pageRenderers.renderAchievements(); }
+function renderAchievements() {
+  const target = $('#achievement-list');
+  if (!target) return;
+  const buffer = document.createElement('div');
+  pageRenderers.renderAchievements(buffer);
+  achievementsRoot ||= createRoot(target);
+  achievementsRoot.render(createElement(AchievementsView, { html: buffer.innerHTML }));
+}
 const wishCinematic = createWishCinematic({
   document, window, getSettings: () => settings, translate: t,
   getWorldId: () => state?.worldState?.activeWorldId || 'home',
@@ -488,6 +532,8 @@ async function boot() {
     renderNotificationCenter();
     renderAttentionIndicators();
   });
+
+  renderMoreMenu();
 
   bindShellInteractions({
     $, document, window, setPage, refreshAboutVersions, renderProfileEditor,

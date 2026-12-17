@@ -168,3 +168,17 @@ test('Achievements offers a localized bulk-claim action for all ready rewards', 
   assert.match(gameplay, /canGrantGems\(state, totalGems\)/);
   assert.match(main, /achievements: ACHIEVEMENTS/);
 });
+
+
+test('generator cards preview total TP/s after the selected purchase', async () => {
+  const renderer = await read('../src/ui/shop-renderers.js');
+  const economy = await read('../src/core/economy.js');
+  const main = await read('../src/main.js');
+  const styles = await read('../src/styles/05-home-gameplay.css');
+  assert.match(economy, /export function getGeneratorPurchasePreview/);
+  assert.match(renderer, /getGeneratorPurchasePreview/);
+  assert.match(renderer, /projectedRateScaled/);
+  assert.match(renderer, /gainRateScaled/);
+  assert.match(main, /getGeneratorPurchasePreview/);
+  assert.match(styles, /\.generator-impact-preview/);
+});

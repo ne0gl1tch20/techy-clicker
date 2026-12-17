@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_SAVE, CORE_UPGRADES, ACHIEVEMENTS, CHARACTER_DATABASE } from '../src/data/game-data.js';
-import { buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, click, generatorCost, prestige, recalculateRate, getProductionBreakdown, tick, applyOfflineProgress, evaluateAchievements, claimAchievementReward, getAchievementProgress } from '../src/core/economy.js';
+import { buyGenerator, getGeneratorPurchasePreview, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, click, generatorCost, prestige, recalculateRate, getProductionBreakdown, tick, applyOfflineProgress, evaluateAchievements, claimAchievementReward, getAchievementProgress } from '../src/core/economy.js';
 import { GEM_SHOP_ITEMS } from '../src/data/game-data.js';
 import { canGrantGems, grantGems, MAX_GEM_BALANCE } from '../src/core/currency.js';
 import { normalizeSaveData, isValidSavePayload, CURRENT_SAVE_VERSION } from '../src/database/save-normalization.js';
@@ -50,6 +50,27 @@ test('MAX generator purchase buys only the currently affordable amount', () => {
   assert.equal(buyGenerator(state, 0, 'MAX'), true);
   assert.equal(state.generatorCounts[0], 3);
   assert.equal(state.points, 100 - first - second - generatorCost(0, 2, state));
+});
+test('generator purchase preview matches the authoritative purchase result without mutating the save', () => {
+  const state = fresh(); state.points = 10000; state.generatorCounts[0] = 2; recalculateRate(state);
+  const before = structuredClone(state);
+  const preview = getGeneratorPurchasePreview(state, 0, 2);
+  assert.equal(preview.affordable, true); assert.equal(preview.count, 2);
+  assert.equal(preview.currentRateScaled, state.productionRateScaled);
+  assert.ok(BigInt(preview.projectedRateScaled) > BigInt(preview.currentRateScaled));
+  assert.equal(state.generatorCounts[0], before.generatorCounts[0]); assert.equal(state.points, before.points);
+  const purchased = structuredClone(state); assert.equal(buyGenerator(purchased, 0, 2), true);
+  assert.equal(preview.projectedRateScaled, purchased.productionRateScaled);
+  assert.equal(preview.cost, String(Number(state.points) - Number(purchased.points)));
+});
+
+test('generator purchase preview handles MAX, unaffordable quantities and zero baseline safely', () => {
+  const state = fresh(); state.points = 100;
+  const maxPreview = getGeneratorPurchasePreview(state, 0, 'MAX');
+  assert.equal(maxPreview.affordable, true); assert.equal(maxPreview.count, 3); assert.equal(maxPreview.percent, null);
+  const tooExpensive = getGeneratorPurchasePreview(state, 1, 1);
+  assert.equal(tooExpensive.affordable, false); assert.equal(tooExpensive.count, 0);
+  assert.equal(state.generatorCounts[0], 0); assert.equal(state.points, 100);
 });
 test('offline earnings include per-source attribution and active income bonuses', () => {
   const state = fresh(); state.generatorCounts[0] = 2; recalculateRate(state); state.lastSeen = 1000;

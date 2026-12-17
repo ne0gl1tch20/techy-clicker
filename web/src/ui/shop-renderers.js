@@ -3,7 +3,7 @@ import { WORLDS } from '../core/worlds.js';
 // Shop and production catalog renderers. Game state and actions remain owned by main.js.
 export function createShopRenderers({
   $, getState, format, formatRate, generatorCost, gemShopCost, coreUpgradeCost,
-  icon, generators, generatorArt, gemShopItems, coreUpgrades, baseUrl
+  icon, generators, generatorArt, gemShopItems, coreUpgrades, baseUrl, getGeneratorPurchasePreview
 }) {
   const renderGenerators = (target, limit = Infinity) => {
     const state = getState();
@@ -20,6 +20,9 @@ export function createShopRenderers({
       const purchaseAffordable = purchaseCount > 0 && purchaseCost <= wallet;
       const purchaseLabel = purchaseCount ? format(purchaseCost.toString()) + ' ' + world.shortCurrency : 'NOT ENOUGH';
       const purchaseActionLabel = selectedQuantity === 'MAX' ? 'MAX' : '×' + purchaseCount;
+      const impact = getGeneratorPurchasePreview?.(state, index, quantityTarget ? selectedQuantity : 1);
+      const impactLabel = impact?.affordable ? '→ ' + formatRate(impact.projectedRateScaled, true) + '/s (+' + formatRate(impact.gainRateScaled, true) + '/s' + (impact.percent === null ? ' · NEW' : ' · +' + impact.percent + '%') + ')' : '';
+      const impactMarkup = impactLabel ? '<span class="generator-impact-preview" title="Total production after this purchase">' + impactLabel + '</span>' : '';
       const art = generatorArt[item.id];
       const vector = baseUrl + 'resources/ui/' + art + '.svg';
       const raster = baseUrl + 'resources/assets/' + art + '.png';
@@ -29,7 +32,7 @@ export function createShopRenderers({
       if (target.id === 'home-generators') {
         return '<article class="generator-card home-generator-card"><div class="home-generator-top"><div class="generator-icon home-generator-icon">'+visual+'</div><span class="home-generator-tag">GENERATOR</span></div><div class="generator-copy home-generator-copy"><strong>'+item.name+'</strong><span class="home-generator-stats"><span>Owned '+owned+'</span><span>+'+formatRate(item.baseRate*state.prestigeMultiplier)+'/s</span></span></div><button class="buy-button home-generator-buy" data-buy="'+index+'" data-buy-quantity="'+selectedQuantity+'" aria-label="Buy '+purchaseCount+' '+item.name+' for '+purchaseLabel+'" '+(!purchaseAffordable?'disabled':'')+'><b>'+purchaseLabel+'</b><small>BUY '+purchaseActionLabel+'</small></button></article>';
       }
-      return '<article class="generator-card"><div class="generator-icon">'+visual+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · +'+formatRate(item.baseRate*state.prestigeMultiplier)+'/SEC</span></div><button class="buy-button" data-buy="'+index+'" data-buy-quantity="'+(quantityTarget?selectedQuantity:1)+'" '+(!purchaseAffordable?'disabled':'')+'><b>'+(quantityTarget?purchaseLabel:format(cost)+' '+world.shortCurrency)+'</b><small>'+(quantityTarget?'BUY ×'+purchaseCount:'BUY')+'</small></button></article>';
+      return '<article class="generator-card"><div class="generator-icon">'+visual+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · +'+formatRate(item.baseRate*state.prestigeMultiplier)+'/SEC</span>'+impactMarkup+'</div><button class="buy-button" data-buy="'+index+'" data-buy-quantity="'+(quantityTarget?selectedQuantity:1)+'" '+(!purchaseAffordable?'disabled':'')+'><b>'+(quantityTarget?purchaseLabel:format(cost)+' '+world.shortCurrency)+'</b><small>'+(quantityTarget?'BUY ×'+purchaseCount:'BUY')+'</small></button></article>';
     }).join('');
   };
   const renderGemShop = () => {

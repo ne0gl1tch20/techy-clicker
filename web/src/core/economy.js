@@ -160,6 +160,32 @@ export function tick(state, seconds, productionMultiplier = 1) {
   }
   return earned <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(earned) : earned.toString();
 }
+/**
+ * Calculates a generator purchase result without mutating the live save.
+ */
+export function getGeneratorPurchasePreview(state, index, requestedQuantity = 1) {
+  if (!GENERATORS[index]) return null;
+  const owned = Math.max(0, Number(state.generatorCounts[index]) || 0);
+  const maxMode = requestedQuantity === 'MAX';
+  const wanted = maxMode ? 10000 : Math.max(1, Math.min(100, Math.floor(Number(requestedQuantity) || 1)));
+  const available = toCurrencyBigInt(state.points);
+  const previewState = cloneState(state);
+  recalculateRate(previewState);
+  const currentRateScaled = BigInt(previewState.productionRateScaled || 0);
+  let totalCost = 0n, count = 0;
+  while (count < wanted) {
+    const nextCost = BigInt(generatorCost(index, owned + count, state));
+    if (totalCost + nextCost > available) break;
+    totalCost += nextCost; count++;
+  }
+  if (!count || (!maxMode && count < wanted)) return { affordable: false, count, cost: totalCost.toString(), currentRateScaled: currentRateScaled.toString() };
+  previewState.generatorCounts[index] = owned + count;
+  recalculateRate(previewState);
+  const projectedRateScaled = BigInt(previewState.productionRateScaled || 0);
+  const gainRateScaled = projectedRateScaled > currentRateScaled ? projectedRateScaled - currentRateScaled : 0n;
+  const percentHundredths = currentRateScaled > 0n ? gainRateScaled * 10000n / currentRateScaled : null;
+  return { affordable: true, count, cost: totalCost.toString(), currentRateScaled: currentRateScaled.toString(), projectedRateScaled: projectedRateScaled.toString(), gainRateScaled: gainRateScaled.toString(), percent: percentHundredths === null ? null : (percentHundredths / 100n).toString() + '.' + (percentHundredths % 100n).toString().padStart(2, '0') };
+}
 export function buyGenerator(state, index, requestedQuantity = 1) {
   if (!GENERATORS[index]) return false;
   const owned = Math.max(0, Number(state.generatorCounts[index]) || 0);

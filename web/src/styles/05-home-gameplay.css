@@ -290,3 +290,8 @@ body[data-season=autumn] .seasonal-effects:after{content:"";position:absolute;in
 @keyframes miniGemFloat { from{transform:translateY(0) rotate(-7deg)} to{transform:translateY(-7px) rotate(7deg)} }
 @media (prefers-reduced-motion:reduce) { .mini-game-card,.mini-tile,.mini-memory-tile,.mini-reaction-button,.mini-result-gem { animation:none!important; transition:none!important; } }
 
+
+
+.generator-impact-preview{display:block;min-width:0;margin-top:3px;color:#83dfc2;font:8px 'DM Mono',monospace;line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.home-generator-copy .generator-impact-preview{margin-top:1px;font-size:7px;line-height:1.25}
+@media(max-width:380px){#home-generators .home-generator-copy .generator-impact-preview{font-size:6px}}

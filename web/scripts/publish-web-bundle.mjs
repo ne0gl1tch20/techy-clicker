@@ -12,7 +12,7 @@ const buildNumber = Number(process.env.BUILD_NUMBER || process.env.GITHUB_RUN_NU
 const commit = String(process.env.COMMIT_SHA || process.env.GITHUB_SHA || '').trim();
 if (!Number.isSafeInteger(buildNumber) || buildNumber < 1) throw new Error('BUILD_NUMBER must be a positive integer.');
 if (!/^[a-f0-9]{40}$/i.test(commit)) throw new Error('COMMIT_SHA must be a full 40-character Git commit SHA.');
-if (!/^[0-9]+\\.[0-9]+\\.[0-9]+$/.test(version)) throw new Error('UPDATE_VERSION must be semver.');
+if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(version)) throw new Error('UPDATE_VERSION must be semver.');
 if (!existsSync(join(dist, 'index.html'))) throw new Error('Run npm run build first.');
 mkdirSync(outDir, { recursive: true });
 const archiveName = 'techy-clicker-resources.zip';

@@ -2,7 +2,7 @@
 
 **Repository:** ne0gl1tch20/techy-clicker  
 **Working branch:** main  
-**Status:** Sections 1-3 complete. Waiting for the next instruction.  
+**Status:** Sections 1-4 complete. Waiting for the next instruction.  
 **Purpose:** Track the agreed architecture and resource-system improvements. This is the active checklist; it does not authorize unrelated feature work.
 
 ## Agreed implementation order
@@ -125,7 +125,7 @@ Section 1 is **complete**. The validated Web Play deployment finished successful
 - [x] Increase the manifest limit to accommodate a bounded per-file index.
 - [x] Keep file downloads restricted to the approved HTTPS GitHub Pages origin.
 - [x] Keep first-install and older-APK compatibility through the existing ZIP installer.
-- [ ] Run updater tests, full game tests, browser integration tests and production builds.
+- [x] Updater tests, full game tests, browser integration tests and production builds passed.
 - [x] Add a dedicated Android native compile-only workflow. It runs Gradle's Java compile task without assembling an APK or starting an emulator.
 
 ### End of Section 2
@@ -147,8 +147,8 @@ Section 2 is **complete**. The existing full-bundle installer remains available.
 - [x] Keep the old active bundle untouched until the staged file set passes validation.
 - [x] Account for shared hard-linked files when estimating removable storage.
 - [x] Publish the shared Android release manifest only after the corresponding GitHub Pages deployment completes.
-- [ ] Run file-index tests, updater tests, full game tests, browser integration tests and production builds.
-- [ ] Verify the Android native source compiles in the dedicated non-emulator, compile-only workflow before calling the implementation complete.
+- [x] File-index tests, updater tests, full game tests, browser integration tests and production builds passed.
+- [x] Android native source compiled in the dedicated non-emulator, compile-only workflow.
 
 ### End of Section 3
 
@@ -161,3 +161,31 @@ Section 3 is **complete**. The complete file index is published, changed files a
 - Android native compile-only run `50002850125` passed: bootstrap/native updater tests, Capacitor sync and `compileDebugJavaWithJavac`. No APK was assembled and no emulator was started.
 - The APK workflow remains manual-only. Older installed APKs without the new native `installFiles` method continue using the full ZIP updater; file-level downloads become available after installing an APK containing this native plugin.
 - No existing project modules were deleted. Section 4 has not been started.
+
+---
+
+# Section 4. Improve download efficiency and cleanup
+
+**Status:** Complete  
+**Scope:** Reuse the file-level update path from Section 3 and make obsolete-resource cleanup safe, accurate and non-disruptive.
+
+- [x] Keep manifest comparison and changed-file-only downloads from Section 3 as the download-efficiency baseline. No duplicate manifest or archive layer was added.
+- [x] Prevent old-resource cleanup from running while a full-bundle or file-level installation is active by acquiring the same native single-flight installation lock.
+- [x] Expose a native `cleanupBusy` state and disable the cleanup control while an update is in progress.
+- [x] Preserve the active bundle, explicit rollback version, newest older safety copy and staged version.
+- [x] Recalculate reclaimable storage across the complete removable set. Shared hard-linked files count as reclaimable only when every link belongs to a removable entry.
+- [x] Fail closed when inode metadata cannot be inspected instead of overstating the storage that cleanup will free.
+- [x] Remove abandoned staging folders and partial ZIP downloads only after cleanup acquires the installation lock.
+- [x] Keep cleanup isolated from IndexedDB saves, player profiles, settings and imported music.
+- [x] Avoid adding a second compressed archive layer. It would undo independent file delivery and per-file verification; revisit transport compression only if measurements show a remaining bottleneck.
+- [x] Run the complete automated tests, production and bootstrap builds, browser integration tests, Web Play publishing and Android Java compile-only validation.
+
+### End of Section 4
+
+Section 4 is **complete**. Resource cleanup cannot race an active update, reclaimable-byte estimates account for shared hard links, and protected bundles remain untouched. No save data or existing source modules were deleted. Section 5 has not been started.
+
+- Section 4 implementation: `726f05b7ca29c05764de8b0139bb928c787bd623`; regression-test correction: `8e4d50ce900d92118eb16589425991ab469a84b2`.
+- Engine validation run `50006288117` passed: 915 tests, production build and bootstrap build.
+- Web Play publish run `50006288069` passed: game tests, Playwright browser tests, production build, GitHub Pages deployment and shared Debug release resource publishing.
+- Android compile-only run `50006438602` passed: bootstrap/native updater tests, Capacitor sync and `compileDebugJavaWithJavac`. No APK was assembled and no emulator was started.
+- Compile-only workflow label update: `cd53d537ce6dae473901ce30c56d9ef5419e09d9`.

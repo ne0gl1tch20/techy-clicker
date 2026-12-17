@@ -81,17 +81,31 @@ function readArchive() {
 }
 function writeArchive(data) { try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(data)); } catch {} }
 function syncArchive(seasonal, now, state = {}) {
-  const data = readArchive(), nextId = seasonal?.id || null;\n  const eventMeta = readMeta();\n  const claimedIds = Array.isArray(eventMeta.claimed) ? eventMeta.claimed : [];\n  const metrics = { playSeconds: Math.max(0, Number(eventMeta.playSeconds)||0), totalClicks: Math.max(0, Number(state?.totalClicks)||0), generators: (state?.generatorCounts||[]).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0), lifetimePoints: Math.max(0,Number(state?.lifetimePoints)||0) };
+  const data = readArchive(), nextId = seasonal?.id || null;
+  const eventMeta = readMeta();
+  const claimedIds = Array.isArray(eventMeta.claimed) ? eventMeta.claimed : [];
+  const metrics = {
+    playSeconds: Math.max(0, Number(eventMeta.playSeconds) || 0),
+    totalClicks: Math.max(0, Number(state?.totalClicks) || 0),
+    generators: (state?.generatorCounts || []).reduce((sum, value) => sum + Math.max(0, Number(value) || 0), 0),
+    lifetimePoints: Math.max(0, Number(state?.lifetimePoints) || 0)
+  };
   const changed = data.lastActiveId !== nextId;
   if (data.lastActiveId && changed) {
     const previous = SEASONAL_EVENTS[data.lastActiveId];
     if (previous) data.completed.push({
       id: previous.id, name: previous.name, subtitle: previous.subtitle, dates: previous.dates,
-      icon: previous.icon, completedAt: now.toISOString()
+      icon: previous.icon, theme: previous.theme, completedAt: now.toISOString(),
+      rewards: BETA_TASKS.map(task => {
+        const progress = Math.min(task.target, metrics[task.metric] || 0);
+        const claimed = claimedIds.includes(task.id);
+        return { id: task.id, title: task.title, reward: task.reward, progress, target: task.target, status: claimed ? 'claimed' : progress >= task.target ? 'earned' : 'missed' };
+      })
     });
+    data.completed = data.completed.slice(-60);
   }
   if (changed) { data.lastActiveId = nextId; writeArchive(data); }
-  return data.completed.slice().sort((a,b) => String(b.completedAt).localeCompare(String(a.completedAt)));
+  return data.completed.slice().sort((a, b) => String(b.completedAt).localeCompare(String(a.completedAt)));
 }
 export function getCompletedEventArchive() {
   return readArchive().completed.slice().sort((a,b) => String(b.completedAt).localeCompare(String(a.completedAt)));

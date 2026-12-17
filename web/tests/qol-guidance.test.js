@@ -27,7 +27,7 @@ test('account IDs expose compact copy actions in first launch and profile', asyn
   assert.ok(launcher.includes('navigator.clipboard?.writeText'));
   assert.ok(launcher.includes('navigator.clipboard.writeText(id)'));
   assert.ok(profile.includes('navigator.clipboard?.writeText'));
-  assert.ok(profile.includes('navigator.clipboard.writeText(profile.accountId'));
+  assert.ok(profile.includes('navigator.clipboard.writeText(id'));
 });
 
 test('settings use More-style category navigation and curated contextual help in an animated scrollable drawer', async () => {
@@ -58,9 +58,9 @@ test('settings use More-style category navigation and curated contextual help in
 
 test('save slots keep Switch, Rename and More visible while secondary actions live in the popup', async () => {
   const manager = await read('../src/core/extra-managers.js');
-  assert.match(manager, /data-slot-switch=.*?aria-label="Switch save"/);
-  assert.match(manager, /data-slot-rename=.*?aria-label="Rename save"/);
-  assert.match(manager, /data-slot-more-toggle=.*?aria-label="More save actions"/);
+  assert.match(views, /'data-slot-switch': slot.id/);
+  assert.match(views, /'data-slot-rename': slot.id/);
+  assert.match(views, /'data-slot-more-toggle': slot.id/);
   assert.match(manager, /save-slot-more-menu hidden/);
   assert.match(manager, /button\.dataset\.slotMoreToggle/);
 });

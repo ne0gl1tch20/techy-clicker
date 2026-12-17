@@ -1,5 +1,5 @@
 // Interactive 2D planetary roadmap. Progression authority remains core/worlds.js.
-export function createWorldMapController({ target, worlds, getState, translate = value => value, getWorldProductionMultiplier, onTravel }) {
+export function createWorldMapController({ target, worlds, getState, translate = value => value, getWorldProductionMultiplier, onTravel, onNodes }) {
   let selectedId = 'home';
   let zoom = 1;
   let panX = 0;
@@ -55,16 +55,24 @@ export function createWorldMapController({ target, worlds, getState, translate =
     const travel=targetPanel.querySelector('[data-world-travel]');
     travel?.addEventListener('click',()=>{if(!travel.disabled)void onTravel?.(world.id);});
   }
+  function buildNodeModel() {
+    const state=getState(), worldState=state.worldState||{};
+    return worlds.map(world=>{
+      const [x,y]=positions[world.id]||[460,200],unlocked=worldState.unlocked?.includes(world.id),active=worldState.activeWorldId===world.id;
+      const requirement=world.requiredPrestige?translate('PRESTIGE')+' '+world.requiredPrestige:translate('START');
+      return { id:world.id, name:translate(world.name), x, y, unlocked, active, selected:selectedId===world.id,
+        status:active?translate('CURRENT'):unlocked?translate('UNLOCKED'):translate('LOCKED')+' · '+requirement };
+    });
+  }
   function render() {
     const state=getState(), worldState=state.worldState||{};
     selectedId=worldState.activeWorldId||selectedId||'home';
-    const nodes=worlds.map(world=>{
-      const [x,y]=positions[world.id]||[460,200],unlocked=worldState.unlocked?.includes(world.id),active=worldState.activeWorldId===world.id;
-      const requirement=world.requiredPrestige?translate('PRESTIGE')+' '+world.requiredPrestige:translate('START');
-      return '<button type="button" class="world-map-node world-node-'+world.id+' '+(unlocked?'is-unlocked':'is-locked')+(active?' is-current':'')+(selectedId===world.id?' is-selected':'')+'" data-world-node="'+world.id+'" aria-pressed="'+(selectedId===world.id)+'" style="--node-x:'+x+'px;--node-y:'+y+'px"><span class="world-map-planet-art" aria-hidden="true"><i></i><b></b></span><strong>'+escape(translate(world.name))+'</strong><small>'+(active?translate('CURRENT'):unlocked?translate('UNLOCKED'):translate('LOCKED')+' · '+requirement)+'</small></button>';
-    }).join('');
-    target.innerHTML='<div class="world-map-toolbar"><div><span class="kicker">'+translate('PLANETARY NETWORK')+'</span><p>'+translate('Explore unlocked worlds and preview what lies beyond.')+'</p></div><div class="world-map-controls"><button type="button" data-world-map-zoom="-1" aria-label="'+translate('Zoom out')+'">−</button><span data-world-zoom-value>100%</span><button type="button" data-world-map-zoom="1" aria-label="'+translate('Zoom in')+'">+</button><button type="button" data-world-map-reset aria-label="'+translate('Recenter map')+'">◎</button></div></div><div class="world-map-viewport" aria-label="'+translate('Zoomable planetary roadmap')+'"><div class="world-map-canvas"><svg class="world-map-route" viewBox="0 0 930 410" aria-hidden="true"><defs><linearGradient id="world-route-gradient"><stop stop-color="#72dfe0"/><stop offset="1" stop-color="#b69cff"/></linearGradient></defs><path d="M145 225 Q300 15 470 125 T785 235" fill="none" stroke="url(#world-route-gradient)" stroke-width="3" stroke-dasharray="8 12" opacity=".55"/></svg>'+nodes+'</div></div><section class="world-map-details" aria-live="polite"></section><p class="world-map-hint">'+translate('Drag to explore · pinch or use + / − to zoom')+'</p>';
-    target.querySelectorAll('[data-world-node]').forEach(node=>node.addEventListener('click',()=>select(node.dataset.worldNode)));
+    target.innerHTML='<div class="world-map-toolbar"><div><span class="kicker">'+translate('PLANETARY NETWORK')+'</span><p>'+translate('Explore unlocked worlds and preview what lies beyond.')+'</p></div><div class="world-map-controls"><button type="button" data-world-map-zoom="-1" aria-label="'+translate('Zoom out')+'">−</button><span data-world-zoom-value>100%</span><button type="button" data-world-map-zoom="1" aria-label="'+translate('Zoom in')+'">+</button><button type="button" data-world-map-reset aria-label="'+translate('Recenter map')+'">◎</button></div></div><div class="world-map-viewport" aria-label="'+translate('Zoomable planetary roadmap')+'"><div class="world-map-canvas"><svg class="world-map-route" viewBox="0 0 930 410" aria-hidden="true"><defs><linearGradient id="world-route-gradient"><stop stop-color="#72dfe0"/><stop offset="1" stop-color="#b69cff"/></linearGradient></defs><path d="M145 225 Q300 15 470 125 T785 235" fill="none" stroke="url(#world-route-gradient)" stroke-width="3" stroke-dasharray="8 12" opacity=".55"/></svg><div class="world-map-nodes"></div></div></div><section class="world-map-details" aria-live="polite"></section><p class="world-map-hint">'+translate('Drag to explore · pinch or use + / − to zoom')+'</p>';
+    onNodes?.(buildNodeModel());
+    if(target.dataset.worldNodesBound!=='true'){
+      target.dataset.worldNodesBound='true';
+      target.addEventListener('click',event=>{const node=event.target?.closest?.('[data-world-node]');if(node&&target.contains(node))select(node.dataset.worldNode);});
+    }
     target.querySelectorAll('[data-world-map-zoom]').forEach(button=>button.addEventListener('click',()=>zoomAt(zoom+Number(button.dataset.worldMapZoom)*.16)));
     target.querySelector('[data-world-map-reset]')?.addEventListener('click',()=>{zoom=1;const p=positions[selectedId]||positions.home,v=target.querySelector('.world-map-viewport');panX=(v?.clientWidth||320)/2-p[0];panY=(v?.clientHeight||360)/2-p[1];applyCamera();});
     const viewport=target.querySelector('.world-map-viewport');

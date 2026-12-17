@@ -1,5 +1,5 @@
 import { t } from './i18n.js';
-import { parseEmbeddedTags } from './audio-metadata.js';
+import { parseEmbeddedTags } from './audio-metadata.js';\nimport { getLauncherProfile } from './launcher.js';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import {
   listSaveSlots, createSaveSlot, renameSaveSlot, setActiveSaveSlot,
@@ -315,7 +315,7 @@ function decodeSaveFromBase64(value) {
 }
 
 async function renderSaveSlots() {
-  const slots = await listSaveSlots(), active = await getActiveSaveSlotId(), target = $('#save-slot-list');
+  const slots = await listSaveSlots(), active = await getActiveSaveSlotId(), target = $('#save-slot-list'), profile = getLauncherProfile();
   if (!target) return;
   const backupsBySlot = await Promise.all(slots.map(slot => listSaveBackups(slot.id)));
   target.innerHTML = slots.map((slot, index) => {
@@ -333,18 +333,18 @@ async function renderSaveSlots() {
       const backupSave = backup.save || {};
       const generatorCount = Array.isArray(backupSave.generatorCounts) ? backupSave.generatorCounts.reduce((sum, count) => sum + (Number(count) || 0), 0) : 0;
       const previewRows = [
-        [t('Tech Points'), points],
-        [t('Gems'), Number.isFinite(Number(backupSave.gems)) ? Number(backupSave.gems).toLocaleString() : '0'],
-        [t('Prestige'), Number.isFinite(Number(backupSave.prestige)) ? Number(backupSave.prestige).toLocaleString() : '0'],
-        [t('Save Rank'), 'SR ' + (Number.isFinite(Number(backupSave.saveRank?.rank)) ? Number(backupSave.saveRank.rank) : '1')],
-        [t('Generators owned'), generatorCount.toLocaleString()],
-        [t('Lifetime TP'), Number.isFinite(Number(backupSave.lifetimePoints)) ? Number(backupSave.lifetimePoints).toLocaleString() : '0']
+        [t('Tech Points'), points, Number(slot.points || 0).toLocaleString()],
+        [t('Gems'), Number.isFinite(Number(backupSave.gems)) ? Number(backupSave.gems).toLocaleString() : '0', Number(slot.gems || 0).toLocaleString()],
+        [t('Prestige'), Number.isFinite(Number(backupSave.prestige)) ? Number(backupSave.prestige).toLocaleString() : '0', Number(slot.prestige || 0).toLocaleString()],
+        [t('Save Rank'), 'SR ' + (Number.isFinite(Number(backupSave.saveRank?.rank)) ? Number(backupSave.saveRank.rank) : '1'), 'SR ' + Number(slot.saveRank || 1)],
+        [t('Generators owned'), generatorCount.toLocaleString(), Number(slot.totalGenerators || 0).toLocaleString()],
+        [t('Lifetime TP'), Number.isFinite(Number(backupSave.lifetimePoints)) ? Number(backupSave.lifetimePoints).toLocaleString() : '0', Number(slot.lifetimePoints || 0).toLocaleString()]
       ];
       const currentPoints = Number(slot.points) || 0;
       const backupPoints = Number(backupSave.points) || 0;
       const difference = backupPoints - currentPoints;
       const comparison = difference === 0 ? t('Same TP as current slot') : (difference > 0 ? '+' : '') + difference.toLocaleString() + ' TP ' + t('vs current slot');
-      return `<div class="save-backup-row"><span><b>${safeText(t('Backup'))} · ${safeText(t(backup.reason || 'Recovery'))}</b><small>${safeText(created)} · ${safeText(points)} TP</small><small class="save-backup-integrity" data-integrity="${integrity.toLowerCase()}">${t(integrity)}</small></span><div class="save-backup-actions"><button type="button" class="text-button" data-backup-preview="${Number(backup.id)}" aria-expanded="false" aria-controls="backup-preview-${Number(backup.id)}">${t('PREVIEW')}</button><button type="button" data-backup-restore="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}" ${restorable?'':'disabled'}>${t('RESTORE')}</button><button type="button" data-backup-export="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}" ${exportable?'':'disabled'}>${t('EXPORT')}</button><button type="button" data-backup-delete="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}">${t('DELETE')}</button></div><div class="save-backup-preview hidden" id="backup-preview-${Number(backup.id)}" role="region" aria-label="${t('Backup details')}"><strong>${safeText(t('Backup snapshot'))}</strong><small>${safeText(comparison)}</small><dl>${previewRows.map(([label,value]) => `<div><dt>${safeText(label)}</dt><dd>${safeText(value)}</dd></div>`).join('')}</dl>${integrity === 'DAMAGED' ? `<p>${t('This backup is damaged and cannot be restored.')}</p>` : `<p>${t('Your current save remains untouched until you confirm a restore.')}</p>`}</div></div>`;
+      return `<div class="save-backup-row"><span><b>${safeText(t('Backup'))} · ${safeText(t(backup.reason || 'Recovery'))}</b><small>${safeText(created)} · ${safeText(points)} TP</small><small class="save-backup-integrity" data-integrity="${integrity.toLowerCase()}">${t(integrity)}</small></span><div class="save-backup-actions"><button type="button" class="text-button" data-backup-preview="${Number(backup.id)}" aria-expanded="false" aria-controls="backup-preview-${Number(backup.id)}">${t('PREVIEW')}</button><button type="button" data-backup-restore="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}" ${restorable?'':'disabled'}>${t('RESTORE')}</button><button type="button" data-backup-export="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}" ${exportable?'':'disabled'}>${t('EXPORT')}</button><button type="button" data-backup-delete="${Number(backup.id)}" data-backup-slot="${safeText(slot.id)}">${t('DELETE')}</button></div><div class="save-backup-preview hidden" id="backup-preview-${Number(backup.id)}" role="region" aria-label="${t('Backup details')}"><strong>${safeText(t('Backup snapshot'))}</strong><small>${safeText(t('Save Slot'))}: ${safeText(slot.name)} · ${safeText(slot.id)}</small><small>${safeText(t('Player profile'))}: ${safeText(profile?.displayName || t('Player'))} · ${safeText(t('Shared across save slots'))}</small><small>${safeText(comparison)}</small><dl>${previewRows.map(([label,value,current]) => `<div><dt>${safeText(label)}</dt><dd>${safeText(value)}<small>${safeText(t('Current'))}: ${safeText(current)}</small></dd></div>`).join('')}</dl>${integrity === 'DAMAGED' ? `<p>${t('This backup is damaged and cannot be restored.')}</p>` : `<p>${t('Your current save remains untouched until you confirm a restore.')}</p>`}</div></div>`;
     }).join('') || `<p class="save-backup-empty">${t('No backups found for this slot.')}</p>`;
     return `<article class="save-slot-card ${slot.id===active?'is-active':''} ${supported?'':'is-unsupported'}"><div class="save-slot-heading"><div><b>${safeText(slot.name)}</b><small>${slotStatus} · ${slot.lastPlayed ? 'Last played '+new Date(slot.lastPlayed).toLocaleString() : 'Not played yet'}</small></div></div><div class="save-slot-actions">
       <button class="save-slot-icon-action" data-slot-switch="${safeText(slot.id)}" ${slot.id===active||!supported?'disabled':''} aria-label="Switch save" title="Switch save">⇄</button>

@@ -16,10 +16,9 @@ export function startGameLoop({
   const runTick = () => {
     const now = performance.now();
     const before = (state.achievements || []).length;
-    const previousBalance = state.points;
     const delta = Math.min((now - lastFrame) / 1000, 1);
     tick(state, delta, getSeasonalProductionMultiplier());
-    if (recordProductionHistory) recordProductionHistory(state, previousBalance, Date.now());
+    if (recordProductionHistory) recordProductionHistory(state, delta, getSeasonalProductionMultiplier(), Date.now());
     if (!document.hidden && getEventConfig().enabled) {
       eventPlaytimeRemainder += delta;
       if (eventPlaytimeRemainder >= 1) {

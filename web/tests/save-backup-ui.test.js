@@ -6,6 +6,7 @@ import { readStyles } from './helpers/styles.js';
 const manager = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
 const styles = readStyles();
 const views = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+const views = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
 
 test('save manager imports backup listing and restore APIs', () => {
   assert.ok(manager.includes('listSaveBackups, createSaveBackup, restoreSaveBackup'));
@@ -18,45 +19,45 @@ test('save slot rendering loads each slot backup list', () => {
 
 test('save slot cards show the current backup count', () => {
   const render = manager.slice(manager.indexOf('async function renderSaveSlots'), manager.indexOf('function bindSlotActions'));
-  assert.ok(render.includes('data-slot-backups='));
-  assert.ok(render.includes('backups.length'));
+  assert.ok(views.includes("'data-slot-backups':slot.id"));
+  assert.ok(views.includes('slot.backups.length'));
 });
 
 test('backup panels start collapsed and expose accessible expanded state', () => {
   const render = manager.slice(manager.indexOf('async function renderSaveSlots'), manager.indexOf('function bindSlotActions'));
-  assert.ok(render.includes('aria-expanded="false"'));
-  assert.ok(render.includes('class="save-backup-list hidden"'));
-  assert.ok(render.includes('role="region"'));
+  assert.ok(views.includes("'aria-expanded':'false'"));
+  assert.ok(views.includes("className:'save-backup-list hidden'"));
+  assert.ok(views.includes("role:'region'"));
 });
 
 test('backup panel displays an empty state when no backups exist', () => {
   const render = manager.slice(manager.indexOf('async function renderSaveSlots'), manager.indexOf('function bindSlotActions'));
-  assert.ok(render.includes("t('No backups found for this slot.')"));
+  assert.ok(views.includes('No backups found for this slot.'));
 });
 
 test('backup rows show their reason and a safely formatted timestamp', () => {
   const render = manager.slice(manager.indexOf('async function renderSaveSlots'), manager.indexOf('function bindSlotActions'));
-  assert.ok(render.includes('backup.reason || \'Recovery\''));
+  assert.ok(render.includes("reason:t(backup.reason||'Recovery')"));
   assert.ok(render.includes('new Date(Number(backup.createdAt)).toLocaleString()'));
-  assert.ok(render.includes('t(\'Unknown date\')'));
+  assert.ok(render.includes("t('Unknown date')"));
 });
 
 test('backup rows show a safe points summary', () => {
   const render = manager.slice(manager.indexOf('async function renderSaveSlots'), manager.indexOf('function bindSlotActions'));
-  assert.ok(render.includes('Number.isFinite(Number(backup.save?.points))'));
-  assert.ok(render.includes('TP</small>'));
+  assert.ok(render.includes('Number(save.points||0).toLocaleString()'));
+  assert.ok(views.includes('backup.points'));
 });
 
 test('backup row text and slot identifiers are escaped before insertion', () => {
   const render = manager.slice(manager.indexOf('async function renderSaveSlots'), manager.indexOf('function bindSlotActions'));
-  assert.ok(render.includes('safeText(t(backup.reason ||'));
-  assert.ok(render.includes('data-backup-slot="${safeText(slot.id)}"'));
-  assert.ok(render.includes('data-slot-backups-panel="${safeText(slot.id)}"'));
+  assert.ok(views.includes("'data-backup-slot':slot.id"));
+  assert.ok(views.includes("'data-slot-backups-panel':slot.id"));
+  assert.ok(!views.includes('dangerouslySetInnerHTML'));
 });
 
 test('backup restore controls are explicit buttons with numeric backup IDs', () => {
   const render = manager.slice(manager.indexOf('async function renderSaveSlots'), manager.indexOf('function bindSlotActions'));
-  assert.ok(render.includes('type="button" data-backup-restore="${Number(backup.id)}"'));
+  assert.ok(views.includes("'data-backup-restore':String(backup.id)"));
 });
 
 test('backup panel toggling updates both visibility and aria-expanded', () => {
@@ -123,9 +124,9 @@ test('save manager imports backup export, import and delete APIs', () => {
 
 test('backup rows expose restore, export and delete actions', () => {
   const render = manager.slice(manager.indexOf('async function renderSaveSlots'), manager.indexOf('function bindSlotActions'));
-  assert.ok(render.includes('data-backup-restore='));
-  assert.ok(render.includes('data-backup-export='));
-  assert.ok(render.includes('data-backup-delete='));
+  assert.ok(views.includes('data-backup-restore'));
+  assert.ok(views.includes('data-backup-export'));
+  assert.ok(views.includes('data-backup-delete'));
 });
 
 test('each save slot exposes a dedicated backup import action', () => {
@@ -232,9 +233,9 @@ test('backup rows offer a collapsed, accessible metadata preview', () => {
   assert.ok(views.includes('data-backup-preview'));
   assert.ok(views.includes("'aria-expanded':'false'"));
   assert.ok(views.includes('save-backup-preview hidden'));
-  assert.ok(views.includes('Generators owned'));
-  assert.ok(views.includes('Lifetime TP'));
-  assert.ok(views.includes('vs current slot'));
+  assert.ok(manager.includes("t('Generators owned')"));
+  assert.ok(manager.includes("t('Lifetime TP')"));
+  assert.ok(manager.includes("t('vs current slot')"));
 });
 
 test('backup preview toggles without restoring or mutating save data', () => {

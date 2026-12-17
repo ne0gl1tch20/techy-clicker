@@ -950,9 +950,9 @@
   "You can manage save slots, export or import backups, change preferences, and remove downloaded game resources from the in-app Settings. Removing downloaded resources does not delete your saves. To erase all app-local data, use Android's app storage controls or uninstall the app. Exported backups and files you share are outside the app's control.": "Bạn có thể quản lý ô lưu, xuất hoặc nhập bản sao lưu, thay đổi tùy chọn và xóa tài nguyên trò chơi đã tải xuống trong Cài đặt. Xóa tài nguyên không xóa dữ liệu lưu. Để xóa toàn bộ dữ liệu cục bộ của ứng dụng, hãy dùng phần quản lý bộ nhớ ứng dụng của Android hoặc gỡ cài đặt ứng dụng. Bản sao lưu đã xuất và tệp bạn chia sẻ nằm ngoài quyền kiểm soát của ứng dụng.",
   "Third-party services": "Dịch vụ bên thứ ba",
   "GitHub hosts project source code and update resources. Android and the device platform provide app installation, storage and optional notification services. Their own privacy policies and terms apply when you use those services.": "GitHub lưu trữ mã nguồn dự án và tài nguyên cập nhật. Android và nền tảng thiết bị cung cấp dịch vụ cài đặt ứng dụng, lưu trữ và thông báo tùy chọn. Chính sách quyền riêng tư và điều khoản riêng của các dịch vụ đó sẽ áp dụng khi bạn sử dụng chúng.",
-  "Children and contact": "Children and contact",
+  "Children and contact": "Trẻ em và liên hệ",
   "Techy Clicker does not ask players to submit personal information to play. For privacy questions or to report a concern, use the project's public": "Techy Clicker không yêu cầu người chơi cung cấp thông tin cá nhân để chơi. Nếu có câu hỏi về quyền riêng tư hoặc muốn báo cáo vấn đề, hãy sử dụng kênh công khai của dự án",
-  "GitHub issue tracker": "GitHub issue tracker",
+  "GitHub issue tracker": "trình theo dõi vấn đề GitHub",
   "Do not post private or sensitive information in a public issue.": "Không đăng thông tin riêng tư hoặc nhạy cảm trong issue công khai.",
   "This policy describes the current app behavior. It may be updated when app features or services change.": "Chính sách này mô tả hoạt động hiện tại của ứng dụng. Chính sách có thể được cập nhật khi tính năng hoặc dịch vụ của ứng dụng thay đổi."
 }

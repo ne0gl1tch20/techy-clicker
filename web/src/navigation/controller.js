@@ -4,7 +4,7 @@ export function createNavigationController({
   $, Capacitor, App, history, location, window, document, requestAnimationFrame,
   getCurrentPage, setCurrentPage, getBackNavigationReady, setBackNavigationReady,
   getMinigameDevLaunch, setMinigameDevLaunch, getSettings, getState, getPixi, getAmbientWorld,
-  mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements, renderObjectives, renderGeneratorEncyclopedia,
+  mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements, renderObjectives, renderGeneratorEncyclopedia, renderEventArchive,
   renderSaveRank, renderWorlds, renderWishes, renderChangelog, renderTeam,
   renderDeveloperLogs, renderSaveEditor, drawStage, persist, awardSaveRankExp,
   render, animateGemsToWallet, toast
@@ -75,6 +75,7 @@ export function createNavigationController({
     }
 
     if (next === 'events') renderEventsPage();
+    if (next === 'event-archive') renderEventArchive();
     if (next === 'notifications') renderNotificationCenter();
     if (next === 'achievements') renderAchievements();
     if (next === 'objectives') renderObjectives();
@@ -88,7 +89,7 @@ export function createNavigationController({
       renderDeveloperLogs();
       renderSaveEditor();
     }
-    document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.achievements-screen,.objectives-screen,.generator-encyclopedia-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node => node.classList.add('hidden'));
+    document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.achievements-screen,.objectives-screen,.generator-encyclopedia-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.event-archive-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node => node.classList.add('hidden'));
     targetScreen.classList.remove('hidden');
     if (next === 'achievements') requestAnimationFrame(() => {
       const target = document.querySelector('.achievement-row.claimable');

@@ -484,8 +484,6 @@ async function refreshAboutVersions(){
 
 let apkUpdateCandidate = null;
 let apkUpdateReady = false;
-let apkUpdateCandidate = null;
-let apkUpdateReady = false;
 let apkUpdateModel = { status: 'Not checked yet', progressVisible: false, progressPercent: null, progressMeta: 'Not checked yet', checkDisabled: false, checkLabel: 'CHECK FOR APP UPDATES', showDownload: false, downloadDisabled: true, downloadLabel: 'DOWNLOAD UPDATE', showInstall: false, installDisabled: true, installLabel: 'CHECK & INSTALL' };
 function publishApkUpdate(patch) {
   apkUpdateModel = { ...apkUpdateModel, ...patch };

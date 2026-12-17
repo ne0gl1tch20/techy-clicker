@@ -32,6 +32,7 @@ import { createNotificationSync } from './core/notification-sync.js';
 import { createProductionBreakdownRenderer } from './ui/production-breakdown-renderer.js';
 import { ensureObjectives, recordObjectiveProgress, claimObjectiveReward, claimObjectiveLevelReward } from './core/objectives.js';
 import { createObjectivesRenderer } from './ui/objectives-renderer.js';
+import { createGeneratorEncyclopediaRenderer } from './ui/generator-encyclopedia-renderer.js';
 import { createGameRenderer } from './ui/game-renderer.js';
 import { createResourceCleanup } from './core/resource-cleanup.js';
 import { startOptionalServices } from './core/optional-services.js';
@@ -106,6 +107,8 @@ const applyWorldTheme = () => { worldRenderer.applyWorldTheme(); ambientWorld.re
 const renderWorlds = () => worldRenderer.renderWorlds();
 const pageRenderers = createPageRenderers({ $, getState: () => state, format, formatRate, t, achievements: ACHIEVEMENTS, getAchievementProgress, normalizeCollection, characters: CHARACTERS, fiveStarPity: FIVE_STAR_PITY, fourStarPity: FOUR_STAR_PITY });
 const objectivesRenderer = createObjectivesRenderer({ $, getState: () => state, format });
+const generatorEncyclopediaRenderer = createGeneratorEncyclopediaRenderer({ $, getState: () => state, generators: GENERATORS, getProductionBreakdown, generatorCost, format, formatRate, icon });
+function renderGeneratorEncyclopedia() { return generatorEncyclopediaRenderer.renderGeneratorEncyclopedia(); }
 function renderObjectives() { return objectivesRenderer.renderObjectives(); }
 function updateObjectivesIndicator() { return objectivesRenderer.refreshIndicator(); }
 function claimObjective(period, id) {
@@ -176,7 +179,7 @@ const navigationController = createNavigationController({
   getBackNavigationReady: () => backNavigationReady, setBackNavigationReady: value => { backNavigationReady = value; },
   getMinigameDevLaunch: () => minigameDevLaunch, setMinigameDevLaunch: value => { minigameDevLaunch = value; },
   getSettings: () => settings, getState: () => state, getPixi: () => pixi, getAmbientWorld: () => ambientWorld,
-  mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements,
+  mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements, renderObjectives, renderGeneratorEncyclopedia,
   renderSaveRank, renderWorlds, renderWishes, renderChangelog,
   // renderTeam is declared below; defer its lookup until a navigation event invokes it.
   renderTeam: (...args) => renderTeam(...args),

@@ -508,7 +508,7 @@ export function ResourceUpdateDialogView({ model = {}, debugEnabled = false, deb
     if (!model.visible) return;
     const output = document.getElementById('resource-update-debug-logs');
     if (output) output.scrollTop = output.scrollHeight;
-  }, [model.visible, debugLogs.length]);
+  }, [model.visible, debugLogs.length, debugLogs[debugLogs.length - 1]?.time, debugLogs[debugLogs.length - 1]?.message]);
   if (!model.visible) return null;
   const busy = Boolean(model.busy);
   const percent = model.known && Number.isFinite(model.percent) ? Math.max(0, Math.min(100, model.percent)) : 0;

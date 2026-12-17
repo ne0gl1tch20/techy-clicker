@@ -1,0 +1,22 @@
+import { createElement } from 'react';
+
+const h = createElement;
+
+// The controller supplies a display-only snapshot. This component never reads
+// or mutates the game state, save data, or production systems.
+export function StatsDashboardView({ groups = [], footnote = '' }) {
+  return h('div', { className: 'stats-dashboard-react-view' },
+    ...groups.map(group => h('section', { className: 'stats-group', key: group.title },
+      h('div', { className: 'section-heading' },
+        h('div', null, h('span', { className: 'kicker' }, group.title))
+      ),
+      h('div', { className: 'stats-grid-inner' },
+        ...group.items.map(([label, value]) => h('article', { className: 'stat-card', key: label },
+          h('span', null, label),
+          h('strong', null, value)
+        ))
+      )
+    )),
+    h('p', { className: 'team-footnote' }, footnote)
+  );
+}

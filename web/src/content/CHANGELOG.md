@@ -1,3 +1,9 @@
+## Incremental React UI migration
+- Migrated Team roster, Chill slots, hiring candidates and saved presets into React-owned presentation subtrees. Team calculations and hire, promote, rest, preset and expansion actions remain in the existing controllers.
+- Migrated Wishes result cards and character collection cards into React-owned presentation subtrees. Wish rolls, pity, collection filters and character actions remain outside React.
+- Migrated Shop generator, Gem Shop and Core upgrade cards, including Home generator cards, into React-owned presentation subtrees. Purchase validation, pricing, balances and game state remain in the existing economy/controller modules.
+- Added a compatibility fragment adapter that preserves the existing DOM structure and delegated data attributes while React takes ownership of each migrated subtree. PixiJS, Three.js, live HUD counters, game loop and bootstrap remain outside React.
+
 ## Production History\n- Added rolling hourly and daily Tech Point production records to Statistics, including period totals, peak production rates and a best-ever rate.\n- History is saved with the active save and starts tracking after this update; earlier periods are not fabricated.\n- Retains up to 48 hourly periods and 30 daily periods to keep save growth bounded.\n\n## Daily and weekly Objectives progression
 - Added a dedicated Objectives page with daily check-in, Tech Core tapping and generator purchase goals, plus weekly milestones.
 - Added a 12-level, 28-day reward roadmap with separate Objective EXP and claimable Gem rewards.

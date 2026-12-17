@@ -5,7 +5,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
-import { AboutVersionsView, SettingsCategoryMenuView, DeveloperLogsView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
+import { AboutVersionsView, SettingsCategoryMenuView, DeveloperLogsView, ReactMarkupFragment, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -89,7 +89,7 @@ if (!Capacitor.isNativePlatform()) {
   throw new Error(message);
 }
 
-const $ = selector => document.querySelector(selector);
+const $ = selector => document.querySelector(selector);\nconst reactMarkupRoots = new Map();\nfunction renderMarkup(target, html) { if (!target?.id) return; let root = reactMarkupRoots.get(target.id); if (!root) { root = createRoot(target); reactMarkupRoots.set(target.id, root); } root.render(createElement(ReactMarkupFragment, { html })); }
 const cinematicAudio = createCinematicAudio({
   window,
   getVolume: () => {
@@ -115,7 +115,7 @@ const worldRenderer = createWorldRenderer({
 });
 const applyWorldTheme = () => { worldRenderer.applyWorldTheme(); ambientWorld.refresh(); };
 const renderWorlds = () => worldRenderer.renderWorlds();
-const pageRenderers = createPageRenderers({ $, getState: () => state, format, formatRate, t, achievements: ACHIEVEMENTS, getAchievementProgress, normalizeCollection, characters: CHARACTERS, fiveStarPity: FIVE_STAR_PITY, fourStarPity: FOUR_STAR_PITY });
+const pageRenderers = createPageRenderers({ $, getState: () => state, format, formatRate, t, achievements: ACHIEVEMENTS, getAchievementProgress, normalizeCollection, characters: CHARACTERS, fiveStarPity: FIVE_STAR_PITY, fourStarPity: FOUR_STAR_PITY, renderMarkup });
 const objectivesRenderer = createObjectivesRenderer({ $, getState: () => state, format });
 const generatorEncyclopediaRenderer = createGeneratorEncyclopediaRenderer({ $, getState: () => state, generators: GENERATORS, getProductionBreakdown, generatorCost, format, formatRate, icon, onSearch: () => renderGeneratorEncyclopedia() });
 let moreMenuRoot = null;
@@ -303,14 +303,14 @@ async function persist() {
 const shopRenderers = createShopRenderers({
   $, getState: () => state, format, formatRate, generatorCost, generatorUpgradeCost, gemShopCost, coreUpgradeCost,
   icon, generators: GENERATORS, generatorArt: GENERATOR_ART, gemShopItems: GEM_SHOP_ITEMS,
-  coreUpgrades: CORE_UPGRADES, baseUrl: import.meta.env.BASE_URL, getGeneratorPurchasePreview
+  coreUpgrades: CORE_UPGRADES, baseUrl: import.meta.env.BASE_URL, getGeneratorPurchasePreview, renderMarkup
 });
 function renderGenerators(target, limit = Infinity) { const result = shopRenderers.renderGenerators(target, limit); const selected = state.purchaseQuantity === 'MAX' ? 'MAX' : String(Math.max(1, Number(state.purchaseQuantity) || 1)); document.querySelectorAll('[data-purchase-quantity]').forEach(quantity => { quantity.value = selected; }); return result; }
 function renderGemShop() { return shopRenderers.renderGemShop(); }
 function renderCoreUpgrades() { return shopRenderers.renderCoreUpgrades(); }
 const teamRenderer = createTeamRenderer({
   $, getState: () => state, normalizeTeamState, getTeamBonuses, getTeamRoster,
-  getTeamChillRoster, getTeamCandidates, getTeamPresets, renderPersonPortrait, format, nextSlotCost, translate: t
+  getTeamChillRoster, getTeamCandidates, getTeamPresets, renderPersonPortrait, format, nextSlotCost, translate: t, renderMarkup
 });
 const renderTeam = () => teamRenderer.renderTeam();
 

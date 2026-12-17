@@ -474,3 +474,29 @@ export function DeveloperLogsView({ entries = [] }) {
     )
   );
 }
+
+
+// Parse controller-built markup into React elements without changing its DOM shape.
+// Delegated data-* actions and existing CSS selectors remain stable during migration.
+export function ReactMarkupFragment({ html = '' }) {
+  const parsed = new DOMParser().parseFromString(String(html), 'text/html');
+  const renderNode = node => {
+    if (node.nodeType === 3) return node.nodeValue;
+    if (node.nodeType !== 1 || node.tagName.toLowerCase() === 'script') return null;
+    const tag = node.tagName.toLowerCase(), props = {};
+    for (const attribute of [...node.attributes]) {
+      const raw = attribute.name, lower = raw.toLowerCase();
+      if (lower.startsWith('on')) continue;
+      const name = raw === 'class' ? 'className' : raw === 'for' ? 'htmlFor' : raw === 'tabindex' ? 'tabIndex' : raw === 'readonly' ? 'readOnly' : raw === 'maxlength' ? 'maxLength' : raw === 'srcset' ? 'srcSet' : raw.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+      if (['href','src','xlinkHref','formAction'].includes(name) && /^\\s*javascript:/i.test(attribute.value)) continue;
+      if (name === 'style') { const style = {}; for (const key of [...node.style]) style[key.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())] = node.style.getPropertyValue(key).trim(); props.style = style; }
+      else if (['disabled','checked','selected','multiple','hidden','open','required','autofocus','controls','loop','muted'].includes(lower)) props[name] = true;
+      else if (lower === 'value' && tag === 'input') props.defaultValue = attribute.value;
+      else props[name] = attribute.value;
+    }
+    const children = [...node.childNodes].map((child, index) => { const value = renderNode(child); return value && typeof value === 'object' ? h(ReactMarkupKey, { key: index, value }) : value; });
+    return h(tag, props, ...children);
+  };
+  return h(fragment, null, ...[...parsed.body.childNodes].map((node, index) => { const value = renderNode(node); return value && typeof value === 'object' ? h(ReactMarkupKey, { key: index, value }) : value; }));
+}
+function ReactMarkupKey({ value }) { return value; }

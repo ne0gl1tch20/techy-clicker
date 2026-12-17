@@ -256,10 +256,10 @@ A repository-wide pass of `web/index.html`, `web/src/main.js`, navigation, inter
 - [ ] **16. About and updater panel** — migrate version/status/progress presentation; APK and resource update operations remain in native/resource controllers.
 - [ ] **17. Settings** — migrate settings groups incrementally; preference persistence, notification permissions, ambient preview and destructive resource actions remain external.
 - [ ] **18. Developer menu** — migrate diagnostics and command presentation; developer commands, file explorer, save editor and test labs remain specialized controllers.
-- [ ] **19. Team** — migrate roster, candidates, presets and layout presentation; hiring, upgrades, rest and team calculations remain in core.
-- [ ] **20. Wishes** — migrate wish balances, filters, collection and result cards; wish rolls stay in core and the Three.js reveal stays in its cinematic module.
-- [ ] **21. Shop** — migrate generator, gem-shop and upgrade cards; purchase validation, costs, economy and live game state stay in core/controller callbacks.
-- [ ] **22. Home screen UI** — migrate only suitable low-frequency page presentation. Keep the PixiJS stage, tap handling, game loop and high-frequency counters outside React unless profiling proves a safe approach.
+- [x] **19. Team** — migrate roster, candidates, presets and layout presentation; hiring, upgrades, rest and team calculations remain in core.
+- [x] **20. Wishes** — migrate wish balances, filters, collection and result cards; wish rolls stay in core and the Three.js reveal stays in its cinematic module.
+- [x] **21. Shop** — migrate generator, gem-shop and upgrade cards; purchase validation, costs, economy and live game state stay in core/controller callbacks.
+- [x] **22. Home screen UI** — migrate only suitable low-frequency page presentation. Keep the PixiJS stage, tap handling, game loop and high-frequency counters outside React unless profiling proves a safe approach.
 
 ### Explicit non-migration boundaries
 
@@ -296,3 +296,11 @@ After Step 22, audit every screen and mount point again. Confirm no migrated sub
 - **15. Music Studio:** React owns the track list and player controls. Audio focus, playback, imported-file decoding, playlist persistence and native shared-audio handling remain in the audio manager.
 - Added regression coverage for all eight steps and updated existing UI tests to assert the new React-owned subtrees rather than the retired string-renderer markup.
 - Final Web engine validation run `50031353517` passed on commit `45a92e2cfed9956d2fd9e0e3e7687dc5c62085de`: full Node test suite, production build and download-only bootstrap build. Web Play browser/publish validation is running separately. No APK was built and no emulator was used.
+
+
+### Steps 19-22 implementation log
+
+- Team roster, Chill slots, candidates and saved presets now render through React-owned fragments. Team calculations, hiring, promotions, resting, preset persistence and delegated actions remain in their existing modules.
+- Wishes result cards and character collection cards now render through React-owned fragments. Wish rolls, pity counters, filter state, active-character selection and upgrades remain controller/core-owned. The Three.js reveal remains untouched.
+- Shop generator, Gem Shop and Core upgrade cards now render through React-owned fragments. Home generator cards use the same boundary; the PixiJS stage, tap loop and live HUD remain imperative.
+- Added regression assertions and a changelog entry. These steps are implemented pending full validation; the Section 5 exit gate remains open.

@@ -254,3 +254,17 @@ test('Music Studio track library and player controls are React-owned while playb
   assert.ok(html.includes('id="music-controls-react-root"'));
   assert.doesNotMatch(bootstrap, /react-dom|from ['"]react['"]/);
 });
+
+
+test('Team, Wishes, Shop and Home generator card subtrees are React-owned', async () => {
+  const team = await read('../src/ui/team-renderer.js');
+  const shop = await read('../src/ui/shop-renderers.js');
+  assert.ok(screenViews.includes('export function ReactMarkupFragment'));
+  assert.ok(main.includes('const reactMarkupRoots = new Map()'));
+  assert.ok(main.includes('createElement(ReactMarkupFragment, { html })'));
+  for (const value of ['writeMarkup(roster','writeMarkup(chill','writeMarkup(candidates','writeMarkup(presetHost']) assert.ok(team.includes(value));
+  assert.ok(pageRenderers.includes('writeMarkup(list'));
+  assert.ok(pageRenderers.includes('writeMarkup(results'));
+  assert.ok(shop.includes('writeMarkup(target'));
+  assert.ok(shop.includes("writeMarkup($('#core-upgrades')"));
+});

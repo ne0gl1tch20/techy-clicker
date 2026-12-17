@@ -17,8 +17,8 @@ export function filterCharacterCollection(characters, collection, filters = {}, 
     return true;
   });
 }
-export function createPageRenderers({ $, getState, format, formatRate, t, achievements, getAchievementProgress, normalizeCollection, characters, fiveStarPity, fourStarPity }) {
-  const characterFilters = { query:'', ownership:'all', rarity:'all', role:'all' };
+export function createPageRenderers({ $, getState, format, formatRate, t, achievements, getAchievementProgress, normalizeCollection, characters, fiveStarPity, fourStarPity, renderMarkup }) {
+  const writeMarkup = (target, markup) => { if (renderMarkup) renderMarkup(target, markup); else target.innerHTML = markup; };\n  const characterFilters = { query:'', ownership:'all', rarity:'all', role:'all' };
   const bindCharacterFilters = () => {
     const search = $('#character-search');
     if (search && search.dataset.filterBound !== 'true') {
@@ -40,7 +40,7 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
     const worldId = state.worldState?.activeWorldId || 'home';
     const collection = normalizeCollection(state.collection, worldId);
     const visible = filterCharacterCollection(characters, collection, { ...characterFilters, worldId }, t);
-    if (!visible.length) { list.innerHTML = '<p class="character-collection-empty">'+t('No characters match these filters.')+'</p>'; return; }
+    if (!visible.length) { writeMarkup(list, '<p class="character-collection-empty">'+t('No characters match these filters.')+'</p>'); return; }
     list.innerHTML = visible.map(item => {
       const owned=collection.characters[item.id],active=collection.activeCharacterId===item.id;
       const level=owned?.level||0,fragments=owned?.fragments||0;
@@ -134,7 +134,7 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
       if(results){
         if(collection.lastResults.length){
           results.dataset.hasResults='true';
-          results.innerHTML='<div class="wish-result-heading"><strong>'+t('Wish results')+'</strong><small>'+format(collection.lastResults.length)+' '+t('recent results')+'</small></div><div class="wish-result-grid">'+collection.lastResults.filter(entry=>entry.worldId===worldId).map(entry=>{const character=characters.find(item=>item.id===entry.characterId);return '<article class="wish-result rarity-'+entry.rarity+'"><span>'+renderCharacterPortrait(character)+'</span><strong>'+t(character.name)+'</strong><small>'+entry.rarity+'★ · '+(entry.duplicate?'+'+entry.fragments+' '+t('Fragments'):t('New character'))+'</small></article>';}).join('')+'</div>';
+          writeMarkup(results,'<div class="wish-result-heading"><strong>'+t('Wish results')+'</strong><small>'+format(collection.lastResults.length)+' '+t('recent results')+'</small></div><div class="wish-result-grid">'+collection.lastResults.filter(entry=>entry.worldId===worldId).map(entry=>{const character=characters.find(item=>item.id===entry.characterId);return '<article class="wish-result rarity-'+entry.rarity+'"><span>'+renderCharacterPortrait(character)+'</span><strong>'+t(character.name)+'</strong><small>'+entry.rarity+'★ · '+(entry.duplicate?'+'+entry.fragments+' '+t('Fragments'):t('New character'))+'</small></article>';}).join('')+'</div>');
         }else{results.dataset.hasResults='';results.innerHTML='<p class="team-footnote">'+t('Your wish results will appear here.')+'</p>';}
       }
       bindCharacterFilters();

@@ -159,7 +159,7 @@ export function normalizeSaveData(saved) {
   const worldEconomy = () => Object.fromEntries([
     'points', 'perClick', 'perSecond', 'passiveProgress', 'productionRateScaled',
     'productionRemainder', 'upgradeCost', 'upgradeLevel', 'generatorCounts', 'generatorUpgradeLevels'
-  ].map(key => [key, key === 'generatorCounts' ? [...merged[key]] : merged[key]]));
+  ].map(key => [key, (key === 'generatorCounts' || key === 'generatorUpgradeLevels') ? [...merged[key]] : merged[key]]));
   if (!hadWorldEconomies) {
     // Existing shared-economy saves are preserved as Techy World progress.
     // Candy and Cosmic begin fresh on their first visit, as intended.

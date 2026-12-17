@@ -555,9 +555,9 @@ window.addEventListener('unhandledrejection', event => {
   startupDiagnostics.capture('unhandledrejection', reason);
 });
 async function boot() {
-  // Resolve the installed APK channel before debug logging is initialized.
-  // The shared OTA game bundle is stamped as Web, even inside a Debug APK.
-  await resolveLauncherDebugMode();
+  // Resolve APK identity in the background. Native metadata must not delay
+  // gameplay initialization or prevent navigation handlers from attaching.
+  void resolveLauncherDebugMode();
   startupDiagnostics.mark('initializeGameSession');
   const firstLaunchConfirmed = await initializeGameSession({
     $, window, runFirstLaunchSetup, setStartupStatus, setupResourceDebugLogs,

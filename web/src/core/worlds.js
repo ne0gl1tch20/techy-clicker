@@ -25,7 +25,17 @@ function cloneTeam(source = {}) {
   const employees = Array.isArray(source.employees) ? [...new Set(source.employees.filter(id => typeof id === 'string'))].slice(0, 8) : [];
   const resting = Array.isArray(source.resting) ? [...new Set(source.resting.filter(id => typeof id === 'string' && !employees.includes(id)))].slice(0, 8) : [];
   const levels = Object.fromEntries(Object.entries(source.levels || {}).filter(([id, value]) => typeof id === 'string' && Number.isFinite(Number(value)) && Number(value) >= 0).slice(0, 64).map(([id, value]) => [id, Math.min(20, Math.floor(Number(value)))]));
-  return { slots: Math.max(2, Math.min(8, Math.max(Math.floor(Number(source.slots) || 2), employees.length))), employees, resting, levels };
+  const presets = Array.isArray(source.presets) ? source.presets
+    .filter(item => item && typeof item.id === 'string' && typeof item.name === 'string')
+    .slice(0, 12)
+    .map(item => ({
+      id: item.id,
+      name: item.name.trim().slice(0, 32),
+      employees: Array.isArray(item.employees) ? [...new Set(item.employees.filter(id => typeof id === 'string'))].slice(0, 8) : [],
+      resting: Array.isArray(item.resting) ? [...new Set(item.resting.filter(id => typeof id === 'string'))].slice(0, 8) : []
+    }))
+    .filter(item => item.name) : [];
+  return { slots: Math.max(2, Math.min(8, Math.max(Math.floor(Number(source.slots) || 2), employees.length))), employees, resting, levels, presets };
 }
 
 function cloneEconomy(source = {}) {

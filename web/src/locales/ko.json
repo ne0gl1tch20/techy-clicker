@@ -903,5 +903,10 @@
   "Require Wi-Fi before downloading app updates.": "앱 업데이트를 다운로드하기 전에 Wi-Fi 연결을 필수로 설정합니다.",
   "Check for Debug app updates automatically when the bootstrap starts.": "부트스트랩이 시작될 때 Debug 앱 업데이트를 자동으로 확인합니다.",
   "BUY": "구매",
-  "MAX": "최대"
+  "MAX": "최대",
+  "CURRENT ROSTER": "현재 팀",
+  "SAVE SETUP": "구성 저장",
+  "SAVED SETUPS": "저장된 구성",
+  "Team presets": "팀 프리셋",
+  "UP TO 12": "최대 12개"
 }

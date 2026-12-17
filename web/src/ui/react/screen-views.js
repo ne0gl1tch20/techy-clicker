@@ -504,6 +504,11 @@ function ReactMarkupKey({ value }) { return value; }
 
 
 export function ResourceUpdateDialogView({ model = {}, debugEnabled = false, debugLogs = [] }) {
+  useEffect(() => {
+    if (!model.visible) return;
+    const output = document.getElementById('resource-update-debug-logs');
+    if (output) output.scrollTop = output.scrollHeight;
+  }, [model.visible, debugLogs.length]);
   if (!model.visible) return null;
   const busy = Boolean(model.busy);
   const percent = model.known && Number.isFinite(model.percent) ? Math.max(0, Math.min(100, model.percent)) : 0;

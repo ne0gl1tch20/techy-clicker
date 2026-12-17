@@ -252,8 +252,10 @@ test('APK installer FileProvider declaration is normalized to the downloaded APK
   assert.match(java, /Intent\.ACTION_INSTALL_PACKAGE/);
 });
 
-test('main game exposes APK download and install callbacks to its shell controls', () => {
+test('main game exposes APK update actions through the React About panel', () => {
   assert.match(resourceUpdates, /return \{[\s\S]*checkApkUpdate,[\s\S]*downloadApkUpdate,[\s\S]*installApkUpdate,/);
-  assert.ok(shell.includes("$('#apk-update-download')?.addEventListener('click', downloadApkUpdate)"));
-  assert.ok(shell.includes("$('#apk-update-install')?.addEventListener('click', installApkUpdate)"));
+  assert.ok(webMain.includes('createElement(AboutAppUpdateView'));
+  assert.ok(webMain.includes('onCheck: () => checkApkUpdate()'));
+  assert.ok(webMain.includes('onDownload: () => downloadApkUpdate()'));
+  assert.ok(webMain.includes('onInstall: () => installApkUpdate()'));
 });

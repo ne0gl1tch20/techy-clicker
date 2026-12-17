@@ -315,6 +315,6 @@ test('React About and Developer groups mount before shell event binding', () => 
   const boot = main.slice(main.indexOf('renderMoreMenu();'), main.indexOf('bindShellInteractions({'));
   assert.ok(boot.includes("mountStaticReactGroups('.about-screen > .settings-group')"));
   assert.ok(boot.includes("mountStaticReactGroups('.developer-screen > .developer-menu', '#dev-logs-react-root')"));
-  const shell = main.includes('onClick: () => checkApkUpdate()');
+  const shell = main.includes('onCheck: () => checkApkUpdate()');
   assert.ok(shell);
 });

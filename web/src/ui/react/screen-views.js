@@ -419,3 +419,16 @@ export function SaveRankDetailView({ model = {}, onClose }) {
     )
   );
 }
+
+export function SaveRankProgressView({ model = {} }) {
+  return fragment(
+    h('div',{className:'save-rank-card'},
+      h('span',{className:'kicker'},'CURRENT SAVE RANK'),
+      h('strong',{id:'save-rank-level'},model.levelLabel||'Save Rank'),
+      h('div',{className:'save-rank-track'},h('span',{id:'save-rank-progress-fill',style:{width:(model.percent||0).toFixed(2)+'%'}})),
+      h('strong',{id:'save-rank-exp'},model.expLabel||'Save Rank'),
+      h('small',{id:'save-rank-next'},model.nextLabel||'Save Rank')
+    ),
+    h('div',{className:'stats-grid'},h('div',{className:'stat-card'},h('span',null,'LIFETIME SAVE RANK EXP'),h('strong',{id:'save-rank-lifetime'},model.lifetimeLabel||'0')))
+  );
+}

@@ -755,11 +755,11 @@ test('team preset actions receive their injected services in gameplay interactio
 });
 
 
-test('shared Android game resources resolve the installed APK debug channel before session diagnostics initialize', () => {
+test('shared Android game resources resolve the installed APK debug channel without blocking session startup', () => {
   assert.match(launcher, /export async function resolveLauncherDebugMode\(\)/);
   assert.match(launcher, /BundleUpdater\.getAppInfo\(\)/);
   assert.match(launcher, /info\?\.channel === 'debug'/);
   assert.match(launcher, /nativeDebugBuild === true/);
-  assert.match(main, /await resolveLauncherDebugMode\(\);[\s\S]*?initializeGameSession/);
+  assert.match(main, /void resolveLauncherDebugMode\(\);[\s\S]*?initializeGameSession/);
   assert.match(launcher, /developer-settings-category/);
 });

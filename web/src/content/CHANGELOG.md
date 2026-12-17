@@ -1,3 +1,6 @@
+- Made resource transfer speed visible in the bootstrap with readable B/s, KB/s and MB/s values instead of rounded zeroes.
+- Automatically remove obsolete resource versions after a successful game startup, retaining the active bundle and one rollback copy. Unchanged files remain shared through hard links.
+
 - Simplified Quick Access generator actions to purchase-only buttons. Buying generators no longer bundles an automatic ×1.5 production upgrade; production upgrades remain separate in the shop.
 
 - Made the global app topbar more compact: reduced its vertical footprint, brand mark and title typography, plus the Gems wallet padding, icon and balance text. Preserved safe-area spacing and the custom faceted gem icon.\n\n- Moved the Event Archive shortcut to a fixed top-right position directly below the app topbar, keeping it clear of the title and navigation controls.\n\n## Debug build and About screen reliability

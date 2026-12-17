@@ -903,5 +903,10 @@
   "Require Wi-Fi before downloading app updates.": "กำหนดให้ใช้ Wi-Fi ก่อนดาวน์โหลดการอัปเดตแอป",
   "Check for Debug app updates automatically when the bootstrap starts.": "ตรวจสอบการอัปเดตแอป Debug โดยอัตโนมัติเมื่อเริ่มต้น bootstrap",
   "BUY": "ซื้อ",
-  "MAX": "สูงสุด"
+  "MAX": "สูงสุด",
+  "CURRENT ROSTER": "ทีมปัจจุบัน",
+  "SAVE SETUP": "บันทึกการจัดทีม",
+  "SAVED SETUPS": "ชุดทีมที่บันทึกไว้",
+  "Team presets": "พรีเซ็ตทีม",
+  "UP TO 12": "สูงสุด 12 ชุด"
 }

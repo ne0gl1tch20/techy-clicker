@@ -230,13 +230,13 @@ Section 5 is complete only when the agreed UI surfaces have been migrated increm
 
 ### End of Section 5
 
-Section 5 remains **in progress**. The Changelog, Source Licenses and Statistics dashboard are the first three React-owned islands. Statistics values remain controller-owned display data, and the original statistics grid layout and accessible region semantics are preserved. Gameplay, save systems, native services, PixiJS/Three.js rendering and the main navigation shell remain on their existing implementation.
+Section 5 remains **in progress**. Steps 1-15 now have React-owned presentation surfaces. Controllers continue to own progression, event acknowledgement, reward delivery, profile persistence, save/backup operations and audio playback. PixiJS/Three.js rendering, gameplay, native services, the bootstrap and navigation shell remain outside React.
 
 ## 5.4 Full-repository migration inventory and remaining sequence
 
 A repository-wide pass of `web/index.html`, `web/src/main.js`, navigation, interaction modules, page renderers, specialized UI controllers, styles and tests found 23 top-level screens. The current three React islands cover Changelog content, Source Licenses content and the Statistics dashboard. The remaining migration is deliberately screen-by-screen, not a rewrite of the application shell.
 
-**Fixed plan: 22 steps total. Steps 1-3 are complete; 19 remain.**
+**Fixed plan: 22 steps total. Steps 1-15 are complete; 7 remain.**
 
 - [x] **1. Changelog content** — React renders the parsed changelog inside its existing mount point.
 - [x] **2. Source Licenses content** — React renders the five existing license entries and links.
@@ -245,14 +245,14 @@ A repository-wide pass of `web/index.html`, `web/src/main.js`, navigation, inter
 - [x] **5. Achievements** — React renders category/progress/claim elements from a controller-built view model; achievement status and reward delivery remain in the existing renderer and gameplay controller.
 - [x] **6. Objectives** — React renders daily/weekly task and season-roadmap elements from the objective summary; objective calculations, claims and persistence remain in core/controller callbacks.
 - [x] **7. Generator Encyclopedia** — React renders searchable generator cards from a controller-built view model; search events and world/economy calculations remain controller-owned.
-- [ ] **8. Save Rank** — migrate rank progress, milestone roadmap and detail presentation; reveal queue and progression remain external.
-- [ ] **9. Worlds** — migrate world cards and selection UI; keep world rules, map controller, travel cinematic and world switching external.
-- [ ] **10. Events** — migrate seasonal and beta event presentation; event configuration, read acknowledgement and reward claims remain callbacks.
-- [ ] **11. Event Archive** — migrate the read-only archive list using a supplied view model.
-- [ ] **12. Notifications / Mailbox** — migrate filters, message cards and claim/read controls; notification state and reward delivery remain external.
-- [ ] **13. Profile** — migrate profile form and preview; image processing and profile persistence stay in the profile controller.
-- [ ] **14. Save Slots** — migrate slot and backup cards; IndexedDB, import/export, restore and reset operations stay in database/controller modules.
-- [ ] **15. Music Studio** — migrate library and player controls; audio playback, decoding and imported-file handling remain in the audio subsystem.
+- [x] **8. Save Rank** — migrate rank progress, milestone roadmap and detail presentation; reveal queue and progression remain external.
+- [x] **9. Worlds** — migrate world cards and selection UI; keep world rules, map controller, travel cinematic and world switching external.
+- [x] **10. Events** — migrate seasonal and beta event presentation; event configuration, read acknowledgement and reward claims remain callbacks.
+- [x] **11. Event Archive** — migrate the read-only archive list using a supplied view model.
+- [x] **12. Notifications / Mailbox** — migrate filters, message cards and claim/read controls; notification state and reward delivery remain external.
+- [x] **13. Profile** — migrate profile form and preview; image processing and profile persistence stay in the profile controller.
+- [x] **14. Save Slots** — migrate slot and backup cards; IndexedDB, import/export, restore and reset operations stay in database/controller modules.
+- [x] **15. Music Studio** — migrate library and player controls; audio playback, decoding and imported-file handling remain in the audio subsystem.
 - [ ] **16. About and updater panel** — migrate version/status/progress presentation; APK and resource update operations remain in native/resource controllers.
 - [ ] **17. Settings** — migrate settings groups incrementally; preference persistence, notification permissions, ambient preview and destructive resource actions remain external.
 - [ ] **18. Developer menu** — migrate diagnostics and command presentation; developer commands, file explorer, save editor and test labs remain specialized controllers.
@@ -274,7 +274,7 @@ A repository-wide pass of `web/index.html`, `web/src/main.js`, navigation, inter
 
 After Step 22, audit every screen and mount point again. Confirm no migrated subtree is still mutated by an imperative renderer, no duplicate state source exists, every intentionally external engine has a stable mount boundary, all screen navigation and Android back behavior work, and all automated/browser/build checks pass. Only then mark Section 5 complete.
 
-**Current position:** Steps 1-7 complete. Next is Step 8, Save Rank.
+**Current position:** Steps 1-15 complete. Next is Step 16, About and updater panel.
 
 
 ### Steps 4-7 implementation log
@@ -283,3 +283,16 @@ After Step 22, audit every screen and mount point again. Confirm no migrated sub
 - Achievements, Objectives and Generator Encyclopedia mount as independent React roots. Existing controllers supply plain display models; React components declaratively render the visible screen subtrees. The old string renderers remain available only as compatibility/test paths and no longer write to these visible React roots.
 - Objective and achievement claim handlers, generator search, economy calculations and persistence remain outside React. No save schema, game rules, PixiJS/Three.js stage, game loop or bootstrap code was changed.
 - Added React boundary regression tests for all four migrated surfaces. CI validation for this commit is required before marking these steps fully validated.
+
+
+### Steps 8-15 implementation log
+
+- **8. Save Rank:** React now owns the rank progress overview, milestone roadmap and milestone detail panel. The existing controller still owns progression thresholds, world milestone calculations, reduced-motion behavior and the reveal queue. Live progress props are memo-keyed so the roadmap and overview do not rerender on every unchanged HUD tick.
+- **9. Worlds:** React owns the map's world-node cards and selected/unlocked state. The map camera, pointer/pinch interactions, world requirements, travel cinematic and actual world switching remain in the world controller.
+- **10-11. Events and Event Archive:** React owns seasonal/beta event presentation and the read-only archive. The event controller supplies view models, acknowledges visible content and persists read state; reward claiming remains in gameplay/core handlers.
+- **12. Mailbox:** React owns filters and message cards. Notification state, read/dismiss actions, reward claims and notification delivery remain outside React.
+- **13. Profile:** React owns the profile form, avatar/banner selection and preview. Image compression, account-ID copying and profile persistence remain in the profile interaction module.
+- **14. Save Slots:** React owns slot cards, backup rows, previews and action controls. Slot switching, import/export, backup restore/create/delete and reset remain in the existing database manager.
+- **15. Music Studio:** React owns the track list and player controls. Audio focus, playback, imported-file decoding, playlist persistence and native shared-audio handling remain in the audio manager.
+- Added regression coverage for all eight steps and updated existing UI tests to assert the new React-owned subtrees rather than the retired string-renderer markup.
+- Final Web engine validation run `50031353517` passed on commit `45a92e2cfed9956d2fd9e0e3e7687dc5c62085de`: full Node test suite, production build and download-only bootstrap build. Web Play browser/publish validation is running separately. No APK was built and no emulator was used.

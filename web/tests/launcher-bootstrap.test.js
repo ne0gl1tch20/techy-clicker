@@ -18,6 +18,7 @@ const navigation = await readFile(new URL('../src/navigation/controller.js', imp
 const gameplayInteractions = await readFile(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
 const shellInteractions = await readFile(new URL('../src/interactions/shell.js', import.meta.url), 'utf8');
 const settingsInteractions = await readFile(new URL('../src/interactions/settings.js', import.meta.url), 'utf8');
+const extraManagers = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
 const profileInteractions = await readFile(new URL('../src/interactions/profile.js', import.meta.url), 'utf8');
 const launcher = await readFile(new URL('../src/core/launcher.js', import.meta.url), 'utf8');
 const fileExplorer = await readFile(new URL('../src/core/dev-file-explorer.js', import.meta.url), 'utf8');
@@ -762,4 +763,27 @@ test('shared Android game resources resolve the installed APK debug channel with
   assert.match(launcher, /nativeDebugBuild === true/);
   assert.match(main, /void resolveLauncherDebugMode\(\);[\s\S]*?initializeGameSession/);
   assert.match(launcher, /developer-settings-category/);
+});
+
+
+test('React static groups commit before legacy DOM listeners are attached', () => {
+  assert.match(main, /flushSync\(\(\) => root\.render\(createElement\(ReactMarkupFragment/);
+  assert.match(main, /mountStaticReactGroups\('\.settings-screen > \.settings-group'\);[\s\S]*?setupSettingsInteractions\(/);
+  assert.match(main, /mountStaticReactGroups\('\.about-screen > \.settings-group'\);[\s\S]*?bindShellInteractions\(/);
+});
+
+test('Music Studio controls use stable-root event delegation across React rerenders', () => {
+  assert.match(extraManagers, /const musicControls = \$\('#music-controls-react-root'\)/);
+  assert.match(extraManagers, /musicControls\?\.addEventListener\('click'/);
+  for (const id of ['music-play','music-next','music-previous','music-repeat','music-shuffle']) {
+    assert.match(extraManagers, new RegExp("button\\.id === '" + id + "'"));
+  }
+  assert.doesNotMatch(extraManagers, /\$\('#music-(?:play|next|previous|repeat|shuffle)'\)\?\.addEventListener/);
+});
+
+test('debug APK detection retries transient native bridge unavailability', () => {
+  assert.match(launcher, /if \(!Capacitor\.isPluginAvailable\('BundleUpdater'\)\) return false/);
+  assert.doesNotMatch(launcher, /if \(!Capacitor\.isNativePlatform\(\) \|\| !Capacitor\.isPluginAvailable\('BundleUpdater'\)\) \{\s*nativeDebugBuild = false/);
+  assert.match(launcher, /info\?\.channel === 'debug'/);
+  assert.match(main, /void resolveLauncherDebugMode\(\);[\s\S]*?initializeGameSession[\s\S]*?void resolveLauncherDebugMode\(\);/);
 });

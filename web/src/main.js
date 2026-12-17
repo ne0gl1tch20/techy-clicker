@@ -43,7 +43,6 @@ import { createDeveloperTools } from './core/developer-tools.js';
 import { createWebPlaySync } from './core/web-play-sync.js';
 import { createDeveloperConsole } from './core/developer-console.js';
 
-import { canGrantGems, grantGems } from './core/currency.js';
 import { compareVersions } from './core/version-utils.js';
 
 import { Capacitor, registerPlugin } from '@capacitor/core';
@@ -55,7 +54,7 @@ import { listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups, getActi
 import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
 import { getEventConfig, saveEventConfig, getEventView, getCompletedEventArchive, getVisibleEventContent, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
-import { EMPLOYEES, normalizeTeamState, getTeamBonuses, getTeamRoster, getTeamCandidates, getTeamChillRoster, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset, restEmployee, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
+import { normalizeTeamState, getTeamBonuses, getTeamRoster, getTeamCandidates, getTeamChillRoster, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset, restEmployee, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
 import { getProductionBreakdown, getGeneratorPurchasePreview, click, tick, buyGenerator, buyGeneratorUpgrade, generatorUpgradeCost, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate, claimAchievementReward, getAchievementProgress, evaluateAchievements } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames, createMinigameDevSuite, ARCADE_GAME_IDS } from './core/minigames.js';
@@ -63,7 +62,7 @@ import { addNotification, getNotifications, hasUnreadEventContent, markEventCont
 import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications, syncAndroidNotifications, addAndroidNotificationActionListener } from './core/android-notifications.js';
 import { parseMarkdown } from './core/markdown.js';
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp, getSaveRankBonuses } from './core/progression.js';
-import { CHARACTERS, WISH_COST, WISH_TEN_COST, WISH_RATES, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection } from './core/wishes.js';
+import { CHARACTERS, WISH_COST, WISH_TEN_COST, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection } from './core/wishes.js';
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
 import { createAnimationLab } from './core/animation-lab.js';
 import { createUiTestLab } from './core/ui-test-lab.js';

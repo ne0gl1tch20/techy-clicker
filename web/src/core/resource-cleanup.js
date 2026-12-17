@@ -46,14 +46,18 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
       const items = Array.isArray(storage.items) ? storage.items : [];
       const total = Number(storage.totalBytes) || 0;
       const removableBytes = Number(storage.removableBytes) || 0;
-      lastKnownRemovableBytes = removableBytes;
+      const cleanupBusy = storage.cleanupBusy === true;
+      lastKnownRemovableBytes = cleanupBusy ? 0 : removableBytes;
       if (summary) summary.textContent = items.length
         ? items.length + ' stored version' + (items.length === 1 ? '' : 's') + ' · ' + formatSize(total) + ' total'
         : 'No downloaded game versions found';
-      if (removable) removable.textContent = 'Can free ' + formatSize(removableBytes);
+      if (removable) removable.textContent = cleanupBusy
+        ? 'Cleanup paused while an update is running'
+        : 'Can free ' + formatSize(removableBytes);
       if (deleteButton) {
-        deleteButton.disabled = removableBytes <= 0;
-        deleteButton.textContent = removableBytes > 0 ? 'DELETE OLD DATA' : 'NOTHING TO CLEAN';
+        deleteButton.disabled = cleanupBusy || removableBytes <= 0;
+        deleteButton.textContent = cleanupBusy ? 'UPDATE IN PROGRESS'
+          : removableBytes > 0 ? 'DELETE OLD DATA' : 'NOTHING TO CLEAN';
       }
       if (list) {
         list.replaceChildren();

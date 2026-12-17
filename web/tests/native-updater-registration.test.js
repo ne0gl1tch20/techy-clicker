@@ -226,3 +226,17 @@ test('file-level resource updater validates manifest entries and reuses unchange
   assert.ok(resourceUpdates.includes('BundleUpdater.installFiles({ manifest })'));
   assert.ok(resourceUpdates.includes('Array.isArray(manifest.files)'));
 });
+
+
+test('resource cleanup cannot race an install and only counts reclaimable hard-linked bytes', () => {
+  assert.match(java, /public void deletePastResources\\(PluginCall call\\) \\{\\s*if \\(!INSTALL_IN_PROGRESS\\.compareAndSet\\(false, true\\)\\)/);
+  assert.match(java, /Resource cleanup is unavailable while a game update is running/);
+  assert.match(java, /finally \\{\\s*INSTALL_IN_PROGRESS\\.set\\(false\\)/);
+  assert.match(java, /result\\.put\\("cleanupBusy", cleanupBusy\\)/);
+  assert.match(java, /directoryReclaimableSize\\(removableEntries\\)/);
+  assert.match(java, /usage\\[2\\] >= usage\\[1\\]/);
+  assert.match(java, /StructStat stat = Os\\.stat/);
+  assert.match(resourceCleanup, /storage\\.cleanupBusy === true/);
+  assert.match(resourceCleanup, /Cleanup paused while an update is running/);
+  assert.match(resourceCleanup, /cleanupBusy \\|\\| removableBytes <= 0/);
+});

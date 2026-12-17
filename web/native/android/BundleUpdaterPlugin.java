@@ -741,19 +741,35 @@ public class BundleUpdaterPlugin extends Plugin {
         }
     }
 
-    private static long directoryExclusiveSize(File file) throws Exception {
-        if (file == null || !file.exists()) return 0L;
+    private static long directoryReclaimableSize(java.util.List<File> roots) throws Exception {
+        java.util.HashMap<String, long[]> inodeUsage = new java.util.HashMap<>();
+        for (File root : roots) collectReclaimableFiles(root, inodeUsage);
+        long total = 0L;
+        for (long[] usage : inodeUsage.values()) {
+            // usage: [file size, total hard links on disk, links in removable roots]
+            if (usage[2] >= usage[1]) total += usage[0];
+        }
+        return total;
+    }
+
+    private static void collectReclaimableFiles(File file, java.util.Map<String, long[]> inodeUsage) throws Exception {
+        if (file == null || !file.exists()) return;
         if (file.isDirectory()) {
             File[] children = file.listFiles();
             if (children == null) throw new java.io.IOException("Cannot inspect resource folder: " + file);
-            long total = 0L;
-            for (File child : children) total += directoryExclusiveSize(child);
-            return total;
+            for (File child : children) collectReclaimableFiles(child, inodeUsage);
+            return;
         }
-        try {
-            StructStat stat = Os.stat(file.getAbsolutePath());
-            return stat.st_nlink <= 1 ? file.length() : 0L;
-        } catch (Exception ignored) { return file.length(); }
+        // Fail closed if inode information is unavailable. Guessing here could
+        // tell the user that shared resources will be freed when they will not.
+        StructStat stat = Os.stat(file.getAbsolutePath());
+        String key = stat.st_dev + ":" + stat.st_ino;
+        long[] usage = inodeUsage.get(key);
+        if (usage == null) {
+            usage = new long[] { file.length(), stat.st_nlink, 0L };
+            inodeUsage.put(key, usage);
+        }
+        usage[2]++;
     }
 
     @PluginMethod
@@ -916,35 +932,36 @@ public class BundleUpdaterPlugin extends Plugin {
                 String active = prefs.getString(ACTIVE, "builtin");
                 String previous = prefs.getString(PREVIOUS_VERSION, "builtin");
                 String staged = prefs.getString(STAGED_VERSION, null);
-                File[] entries = root.listFiles();
+                boolean cleanupBusy = INSTALL_IN_PROGRESS.get();
+                File[] entries = root.exists() ? root.listFiles() : new File[0];
+                if (entries == null) throw new java.io.IOException("Cannot inspect resource directory: " + root);
                 String newestPastVersion = findNewestPastVersion(entries, active);
                 org.json.JSONArray items = new org.json.JSONArray();
                 long totalBytes = 0L;
-                long removableBytes = 0L;
-                if (entries != null) {
-                    for (File entry : entries) {
-                        String name = entry.getName();
-                        boolean versionBundle = entry.isDirectory() && name.matches("[0-9]+\\.[0-9]+\\.[0-9]+");
-                        boolean temporaryData = (entry.isDirectory() && name.startsWith("staging-"))
-                            || (entry.isFile() && name.startsWith("download-") && name.endsWith(".zip"));
-                        if (!versionBundle && !temporaryData) continue;
-                        long bytes = directorySize(entry);
-                        boolean current = versionBundle && name.equals(active);
-                        boolean rollback = versionBundle && name.equals(previous) && !current;
-                        boolean retainedPast = versionBundle && name.equals(newestPastVersion) && !current;
-                        boolean stagedBundle = versionBundle && name.equals(staged) && !current;
-                        boolean protectedBundle = current || rollback || retainedPast || stagedBundle;
-                        org.json.JSONObject item = new org.json.JSONObject();
-                        item.put("version", versionBundle ? name : (name.startsWith("staging-") ? "Incomplete installation" : "Incomplete download"));
-                        item.put("bytes", bytes);
-                        item.put("megabytes", bytes / 1048576.0);
-                        item.put("protected", protectedBundle);
-                        item.put("reason", current ? "Current game resources" : rollback ? "Rollback safety copy" : stagedBundle ? "Verified resources awaiting activation" : retainedPast ? "Newest past version · kept as a safety copy" : temporaryData ? "Temporary update data" : "Outdated version");
-                        items.put(item);
-                        totalBytes += bytes;
-                        if (!protectedBundle) removableBytes += directoryExclusiveSize(entry);
-                    }
+                java.util.ArrayList<File> removableEntries = new java.util.ArrayList<>();
+                for (File entry : entries) {
+                    String name = entry.getName();
+                    boolean versionBundle = entry.isDirectory() && name.matches("[0-9]+\\.[0-9]+\\.[0-9]+");
+                    boolean temporaryData = (entry.isDirectory() && name.startsWith("staging-"))
+                        || (entry.isFile() && name.startsWith("download-") && name.endsWith(".zip"));
+                    if (!versionBundle && !temporaryData) continue;
+                    long bytes = directorySize(entry);
+                    boolean current = versionBundle && name.equals(active);
+                    boolean rollback = versionBundle && name.equals(previous) && !current;
+                    boolean retainedPast = versionBundle && name.equals(newestPastVersion) && !current;
+                    boolean stagedBundle = versionBundle && name.equals(staged) && !current;
+                    boolean protectedBundle = cleanupBusy || current || rollback || retainedPast || stagedBundle;
+                    org.json.JSONObject item = new org.json.JSONObject();
+                    item.put("version", versionBundle ? name : (name.startsWith("staging-") ? "Incomplete installation" : "Incomplete download"));
+                    item.put("bytes", bytes);
+                    item.put("megabytes", bytes / 1048576.0);
+                    item.put("protected", protectedBundle);
+                    item.put("reason", current ? "Current game resources" : rollback ? "Rollback safety copy" : stagedBundle ? "Verified resources awaiting activation" : retainedPast ? "Newest past version · kept as a safety copy" : cleanupBusy ? "Update in progress · cleanup paused" : temporaryData ? "Temporary update data" : "Outdated version");
+                    items.put(item);
+                    totalBytes += bytes;
+                    if (!protectedBundle) removableEntries.add(entry);
                 }
+                long removableBytes = cleanupBusy ? 0L : directoryReclaimableSize(removableEntries);
                 JSObject result = new JSObject();
                 result.put("items", items);
                 result.put("activeVersion", active);
@@ -952,6 +969,7 @@ public class BundleUpdaterPlugin extends Plugin {
                 result.put("removableBytes", removableBytes);
                 result.put("totalMegabytes", totalBytes / 1048576.0);
                 result.put("removableMegabytes", removableBytes / 1048576.0);
+                result.put("cleanupBusy", cleanupBusy);
                 call.resolve(result);
             } catch (Exception error) {
                 call.reject("Could not inspect downloaded resource storage.", error);
@@ -961,6 +979,10 @@ public class BundleUpdaterPlugin extends Plugin {
 
     @PluginMethod
     public void deletePastResources(PluginCall call) {
+        if (!INSTALL_IN_PROGRESS.compareAndSet(false, true)) {
+            call.reject("Resource cleanup is unavailable while a game update is running. Try again after the update finishes.");
+            return;
+        }
         IO.execute(() -> {
             try {
                 File root = new File(getContext().getFilesDir(), "web-bundles");
@@ -968,23 +990,27 @@ public class BundleUpdaterPlugin extends Plugin {
                 String active = prefs.getString(ACTIVE, "builtin");
                 String previous = prefs.getString(PREVIOUS_VERSION, "builtin");
                 String staged = prefs.getString(STAGED_VERSION, null);
-                long deletedBytes = 0L;
-                int deletedBundles = 0;
-                File[] entries = root.listFiles();
+                File[] entries = root.exists() ? root.listFiles() : new File[0];
+                if (entries == null) throw new java.io.IOException("Cannot inspect resource directory: " + root);
                 String newestPastVersion = findNewestPastVersion(entries, active);
-                if (entries != null) {
-                    for (File entry : entries) {
-                        String name = entry.getName();
-                        boolean versionBundle = entry.isDirectory() && name.matches("[0-9]+\\.[0-9]+\\.[0-9]+");
-                        boolean temporaryData = (entry.isDirectory() && name.startsWith("staging-"))
-                            || (entry.isFile() && name.startsWith("download-") && name.endsWith(".zip"));
-                        if (!versionBundle && !temporaryData) continue;
-                        if (versionBundle && (name.equals(active) || name.equals(previous) || name.equals(newestPastVersion) || name.equals(staged))) continue;
-                        long bytes = directoryExclusiveSize(entry);
-                        deleteTreeStrict(entry);
-                        deletedBytes += bytes;
-                        deletedBundles++;
-                    }
+                java.util.ArrayList<File> removableEntries = new java.util.ArrayList<>();
+                for (File entry : entries) {
+                    String name = entry.getName();
+                    boolean versionBundle = entry.isDirectory() && name.matches("[0-9]+\\.[0-9]+\\.[0-9]+");
+                    boolean temporaryData = (entry.isDirectory() && name.startsWith("staging-"))
+                        || (entry.isFile() && name.startsWith("download-") && name.endsWith(".zip"));
+                    if (!versionBundle && !temporaryData) continue;
+                    if (versionBundle && (name.equals(active) || name.equals(previous) || name.equals(newestPastVersion) || name.equals(staged))) continue;
+                    removableEntries.add(entry);
+                }
+                // Count a shared hard-linked file only when every link belongs to
+                // the removable set. This reports space actually reclaimed when
+                // several obsolete bundles share the same resource inode.
+                long deletedBytes = directoryReclaimableSize(removableEntries);
+                int deletedBundles = 0;
+                for (File entry : removableEntries) {
+                    deleteTreeStrict(entry);
+                    deletedBundles++;
                 }
                 JSObject result = new JSObject();
                 result.put("deletedBundles", deletedBundles);
@@ -995,12 +1021,15 @@ public class BundleUpdaterPlugin extends Plugin {
                 call.resolve(result);
             } catch (Exception error) {
                 call.reject("Could not delete past game resources.", error);
+            } finally {
+                INSTALL_IN_PROGRESS.set(false);
             }
         });
     }
 
     // Keep the newest installed version older than the active bundle even after
     // markReady clears the one-time rollback marker. Older past versions are removable.
+    
     private static String findNewestPastVersion(File[] entries, String activeVersion) {
         if (entries == null || activeVersion == null || !activeVersion.matches("[0-9]+\\.[0-9]+\\.[0-9]+")) return null;
         String newest = null;

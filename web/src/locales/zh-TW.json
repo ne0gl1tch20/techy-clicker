@@ -950,9 +950,9 @@
   "You can manage save slots, export or import backups, change preferences, and remove downloaded game resources from the in-app Settings. Removing downloaded resources does not delete your saves. To erase all app-local data, use Android's app storage controls or uninstall the app. Exported backups and files you share are outside the app's control.": "你可以在設定中管理存檔欄位、匯出或匯入備份、變更偏好設定，以及移除已下載的遊戲資源。移除資源不會刪除存檔。若要清除應用程式的所有本機資料，請使用 Android 的應用程式儲存空間管理功能，或解除安裝應用程式。匯出的備份和你分享的檔案不受應用程式控制。",
   "Third-party services": "第三方服務",
   "GitHub hosts project source code and update resources. Android and the device platform provide app installation, storage and optional notification services. Their own privacy policies and terms apply when you use those services.": "GitHub 託管專案原始碼與更新資源。Android 和裝置平台提供應用程式安裝、儲存空間及選用通知服務。使用這些服務時，適用其各自的隱私權政策與條款。",
-  "Children and contact": "Children and contact",
+  "Children and contact": "兒童與聯絡方式",
   "Techy Clicker does not ask players to submit personal information to play. For privacy questions or to report a concern, use the project's public": "Techy Clicker 不會要求玩家提供個人資料才能遊玩。如有隱私權問題或需要回報疑慮，請使用專案公開的",
-  "GitHub issue tracker": "GitHub issue tracker",
+  "GitHub issue tracker": "GitHub 問題追蹤頁",
   "Do not post private or sensitive information in a public issue.": "請勿在公開 issue 中張貼私人或敏感資訊。",
   "This policy describes the current app behavior. It may be updated when app features or services change.": "本政策說明應用程式目前的運作方式。當應用程式功能或服務變更時，本政策可能會更新。"
 }

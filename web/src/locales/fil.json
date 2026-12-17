@@ -928,5 +928,7 @@
   "MISSED": "NA-MISS",
   "No reward records were available for this event.": "Walang reward record para sa event na ito.",
   "No completed events yet": "Wala pang natatapos na event",
-  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Kapag natapos o nagbago ang seasonal event, mase-save ito rito para mabalikan mo."
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Kapag natapos o nagbago ang seasonal event, mase-save ito rito para mabalikan mo.",
+  "Active character": "Aktibong character",
+  "No active character": "Walang aktibong character"
 }

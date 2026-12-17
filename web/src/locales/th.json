@@ -950,9 +950,9 @@
   "You can manage save slots, export or import backups, change preferences, and remove downloaded game resources from the in-app Settings. Removing downloaded resources does not delete your saves. To erase all app-local data, use Android's app storage controls or uninstall the app. Exported backups and files you share are outside the app's control.": "คุณสามารถจัดการช่องบันทึกเกม ส่งออกหรือนำเข้าข้อมูลสำรอง เปลี่ยนการตั้งค่า และลบทรัพยากรเกมที่ดาวน์โหลดได้จากเมนูการตั้งค่า การลบทรัพยากรจะไม่ลบเซฟเกม หากต้องการลบข้อมูลภายในแอปทั้งหมด ให้ใช้การจัดการพื้นที่จัดเก็บแอปของ Android หรือถอนการติดตั้งแอป ข้อมูลสำรองที่ส่งออกและไฟล์ที่คุณแชร์อยู่นอกเหนือการควบคุมของแอป",
   "Third-party services": "บริการจากบุคคลที่สาม",
   "GitHub hosts project source code and update resources. Android and the device platform provide app installation, storage and optional notification services. Their own privacy policies and terms apply when you use those services.": "GitHub เป็นโฮสต์ของซอร์สโค้ดโครงการและทรัพยากรอัปเดต Android และแพลตฟอร์มของอุปกรณ์ให้บริการติดตั้งแอป พื้นที่จัดเก็บ และการแจ้งเตือนแบบเลือกใช้ เมื่อคุณใช้บริการเหล่านี้ นโยบายความเป็นส่วนตัวและข้อกำหนดของแต่ละบริการจะมีผลบังคับใช้",
-  "Children and contact": "Children and contact",
+  "Children and contact": "เด็กและการติดต่อ",
   "Techy Clicker does not ask players to submit personal information to play. For privacy questions or to report a concern, use the project's public": "Techy Clicker ไม่ขอให้ผู้เล่นส่งข้อมูลส่วนบุคคลเพื่อเล่นเกม หากมีคำถามเกี่ยวกับความเป็นส่วนตัวหรือต้องการรายงานข้อกังวล โปรดใช้ช่องทางสาธารณะของโครงการ",
-  "GitHub issue tracker": "GitHub issue tracker",
+  "GitHub issue tracker": "ตัวติดตามปัญหา GitHub",
   "Do not post private or sensitive information in a public issue.": "อย่าโพสต์ข้อมูลส่วนตัวหรือข้อมูลที่ละเอียดอ่อนใน issue สาธารณะ",
   "This policy describes the current app behavior. It may be updated when app features or services change.": "นโยบายนี้อธิบายการทำงานปัจจุบันของแอป และอาจมีการปรับปรุงเมื่อคุณสมบัติหรือบริการของแอปเปลี่ยนแปลง"
 }

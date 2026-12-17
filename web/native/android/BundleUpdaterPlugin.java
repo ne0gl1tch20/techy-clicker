@@ -491,10 +491,18 @@ public class BundleUpdaterPlugin extends Plugin {
 
                 JSObject preparing = new JSObject();
                 preparing.put("phase", "preparing");
+                preparing.put("stage", "validate");
                 preparing.put("downloadedBytes", archive.length());
                 preparing.put("totalBytes", archive.length());
                 preparing.put("percent", -1);
                 notifyListeners("downloadProgress", preparing);
+                JSObject stagingProgress = new JSObject();
+                stagingProgress.put("phase", "preparing");
+                stagingProgress.put("stage", "staging");
+                stagingProgress.put("fileCount", files.length());
+                stagingProgress.put("changedFiles", changed.size());
+                stagingProgress.put("percent", -1);
+                notifyListeners("downloadProgress", stagingProgress);
                 staging = new File(root, "staging-" + version);
                 deleteTree(staging);
                 if (!staging.mkdirs()) throw new IllegalStateException("Cannot create staging directory.");
@@ -553,6 +561,13 @@ public class BundleUpdaterPlugin extends Plugin {
                 File active = activeVersion.matches("[0-9]+\\.[0-9]+\\.[0-9]+") ? new File(root, activeVersion) : null;
                 if (active != null && !active.isDirectory()) active = null;
 
+                JSObject initialPreparation = new JSObject();
+                initialPreparation.put("phase", "preparing");
+                initialPreparation.put("stage", "compare");
+                initialPreparation.put("fileIndex", 0);
+                initialPreparation.put("fileCount", files.length());
+                initialPreparation.put("percent", -1);
+                notifyListeners("downloadProgress", initialPreparation);
                 Set<String> seen = new HashSet<>();
                 java.util.ArrayList<org.json.JSONObject> changed = new java.util.ArrayList<>();
                 long totalBundleBytes = 0L;
@@ -572,6 +587,17 @@ public class BundleUpdaterPlugin extends Plugin {
                     File current = active == null ? null : safeBundleFile(active, path);
                     boolean unchanged = current != null && current.isFile() && current.length() == size
                         && sha256(current).equalsIgnoreCase(digest);
+                    if ((i + 1) % 8 == 0 || i + 1 == files.length()) {
+                        JSObject compareProgress = new JSObject();
+                        compareProgress.put("phase", "preparing");
+                        compareProgress.put("stage", "compare");
+                        compareProgress.put("file", path);
+                        compareProgress.put("fileIndex", i + 1);
+                        compareProgress.put("fileCount", files.length());
+                        compareProgress.put("changedFiles", changed.size() + (unchanged ? 0 : 1));
+                        compareProgress.put("percent", -1);
+                        notifyListeners("downloadProgress", compareProgress);
+                    }
                     if (!unchanged) {
                         totalDownloadBytes += size;
                         if (totalDownloadBytes > 160L * 1024L * 1024L) throw new IllegalStateException("Changed game resources exceed 160 MB.");
@@ -589,6 +615,9 @@ public class BundleUpdaterPlugin extends Plugin {
                 int linkedFiles = 0;
                 int copiedFiles = 0;
                 int changedIndex = 0;
+                long lastSpeedBytes = 0L;
+                long lastSpeedAt = android.os.SystemClock.elapsedRealtime();
+                double smoothedBytesPerSecond = 0.0;
                 URL baseUrl = new URL(baseUrlValue);
                 for (int i = 0; i < files.length(); i++) {
                     org.json.JSONObject entry = files.getJSONObject(i);
@@ -604,6 +633,14 @@ public class BundleUpdaterPlugin extends Plugin {
                     boolean unchanged = current != null && current.isFile() && current.length() == size
                         && sha256(current).equalsIgnoreCase(digest);
                     if (unchanged) {
+                        JSObject reuseProgress = new JSObject();
+                        reuseProgress.put("phase", "preparing");
+                        reuseProgress.put("stage", "reuse");
+                        reuseProgress.put("file", path);
+                        reuseProgress.put("fileIndex", i + 1);
+                        reuseProgress.put("fileCount", files.length());
+                        reuseProgress.put("percent", -1);
+                        notifyListeners("downloadProgress", reuseProgress);
                         try {
                             Os.link(current.getAbsolutePath(), destination.getAbsolutePath());
                             linkedFiles++;
@@ -627,6 +664,16 @@ public class BundleUpdaterPlugin extends Plugin {
                     connection.setInstanceFollowRedirects(true);
                     connection.setUseCaches(false);
                     changedIndex++;
+                    JSObject fileStart = new JSObject();
+                    fileStart.put("phase", "downloading");
+                    fileStart.put("file", path);
+                    fileStart.put("fileIndex", changedIndex);
+                    fileStart.put("fileCount", changed.size());
+                    fileStart.put("downloadedBytes", downloadedBytes);
+                    fileStart.put("totalBytes", totalDownloadBytes);
+                    fileStart.put("bytesPerSecond", smoothedBytesPerSecond);
+                    fileStart.put("percent", totalDownloadBytes > 0 ? downloadedBytes * 100.0 / totalDownloadBytes : 100);
+                    notifyListeners("downloadProgress", fileStart);
                     try {
                         int status = connection.getResponseCode();
                         if (status != 200) throw new IllegalStateException("Resource download returned HTTP " + status + " for " + path);
@@ -650,6 +697,13 @@ public class BundleUpdaterPlugin extends Plugin {
                                     throw new IllegalStateException("Resource download exceeded its declared size: " + path);
                                 }
                                 output.write(buffer, 0, count);
+                                long speedNow = android.os.SystemClock.elapsedRealtime();
+                                if (speedNow - lastSpeedAt >= 180 || downloadedBytes == totalDownloadBytes) {
+                                    double instantSpeed = (downloadedBytes - lastSpeedBytes) / Math.max(0.001, (speedNow - lastSpeedAt) / 1000.0);
+                                    smoothedBytesPerSecond = smoothedBytesPerSecond <= 0 ? instantSpeed : (smoothedBytesPerSecond * 0.65) + (instantSpeed * 0.35);
+                                    lastSpeedBytes = downloadedBytes;
+                                    lastSpeedAt = speedNow;
+                                }
                                 JSObject progress = new JSObject();
                                 progress.put("phase", "downloading");
                                 progress.put("file", path);
@@ -657,7 +711,7 @@ public class BundleUpdaterPlugin extends Plugin {
                                 progress.put("fileCount", changed.size());
                                 progress.put("downloadedBytes", downloadedBytes);
                                 progress.put("totalBytes", totalDownloadBytes);
-                                progress.put("bytesPerSecond", 0);
+                                progress.put("bytesPerSecond", smoothedBytesPerSecond);
                                 progress.put("percent", totalDownloadBytes > 0 ? downloadedBytes * 100.0 / totalDownloadBytes : 100);
                                 notifyListeners("downloadProgress", progress);
                             }

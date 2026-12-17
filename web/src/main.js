@@ -53,7 +53,7 @@ import { db, loadSave, loadSaveSession, saveGame, loadSettings, saveSettings } f
 import { listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups, getActiveSaveSlotId } from './database/save-slots.js';
 import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
-import { getEventConfig, saveEventConfig, getEventView, getVisibleEventContent, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
+import { getEventConfig, saveEventConfig, getEventView, getCompletedEventArchive, getVisibleEventContent, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
 import { EMPLOYEES, normalizeTeamState, getTeamBonuses, getTeamRoster, getTeamCandidates, getTeamChillRoster, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset, restEmployee, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
 import { getProductionBreakdown, getGeneratorPurchasePreview, click, tick, buyGenerator, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate, claimAchievementReward, getAchievementProgress, evaluateAchievements } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
@@ -140,7 +140,7 @@ const notificationSync = createNotificationSync({
 const productionBreakdownRenderer = createProductionBreakdownRenderer({
   $, getState: () => state, getProductionBreakdown, getTeamBonuses, formatRate
 });
-const eventRenderer = createEventRenderer({ $, getState: () => state, getEventView, setLocalizedText, getVisibleEventContent: () => getVisibleEventContent(state), hasUnreadEventContent, markEventContentRead, persist, renderAttentionIndicators: () => renderAttentionIndicators(), translate: t });
+const eventRenderer = createEventRenderer({ $, getState: () => state, getEventView, getCompletedEventArchive, setLocalizedText, getVisibleEventContent: () => getVisibleEventContent(state), hasUnreadEventContent, markEventContentRead, persist, renderAttentionIndicators: () => renderAttentionIndicators(), translate: t });
 let currentPage = 'home';
 let minigameDevLaunch = null;
 let backNavigationReady = false;
@@ -179,7 +179,7 @@ const navigationController = createNavigationController({
   getBackNavigationReady: () => backNavigationReady, setBackNavigationReady: value => { backNavigationReady = value; },
   getMinigameDevLaunch: () => minigameDevLaunch, setMinigameDevLaunch: value => { minigameDevLaunch = value; },
   getSettings: () => settings, getState: () => state, getPixi: () => pixi, getAmbientWorld: () => ambientWorld,
-  mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements, renderObjectives, renderGeneratorEncyclopedia,
+  mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements, renderObjectives, renderGeneratorEncyclopedia, renderEventArchive: (...args) => eventRenderer.renderEventArchive(...args),
   renderSaveRank, renderWorlds, renderWishes, renderChangelog,
   // renderTeam is declared below; defer its lookup until a navigation event invokes it.
   renderTeam: (...args) => renderTeam(...args),

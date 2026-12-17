@@ -298,3 +298,14 @@ test('Resource updater progress dialog is a React-owned view driven by the updat
   assert.ok(html.includes('id="resource-update-react-root"'));
   assert.doesNotMatch(html, /id="resource-update-dialog"/);
 });
+
+
+test('About APK update status and download progress are driven by a React view model', async () => {
+  const manager = await read('../src/core/resource-update-manager.js');
+  assert.ok(manager.includes('publishApkUpdate({ status:'));
+  assert.ok(manager.includes('onApkUpdateModel?.({ ...apkUpdateModel })'));
+  assert.ok(screenViews.includes('export function AboutAppUpdateView'));
+  assert.ok(main.includes('createElement(AboutAppUpdateView'));
+  assert.ok(html.includes('id="about-app-update-react-root"'));
+  assert.doesNotMatch(html, /id="apk-update-status"/);
+});

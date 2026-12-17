@@ -530,3 +530,20 @@ export function ResourceUpdateDialogView({ model = {}, debugEnabled = false, deb
     )
   );
 }
+
+
+export function AboutAppUpdateView({ model = {}, onCheck, onDownload, onInstall }) {
+  return h('div', { className: 'settings-group' },
+    h('h3', null, 'APP UPDATES'),
+    h('div', { className: 'about-status', id: 'apk-update-status', role: 'status' }, model.status || 'Not checked yet'),
+    h('div', { id: 'apk-update-progress', className: model.progressVisible ? '' : 'hidden' },
+      h('div', { className: 'progress-track' }, h('span', { id: 'apk-progress-fill', className: model.progressPercent === null ? 'indeterminate' : '', style: { width: (model.progressPercent ?? 0) + '%' } })),
+      h('p', { id: 'apk-progress-meta', className: 'progress-meta' }, model.progressMeta || 'Not checked yet')
+    ),
+    h('div', { className: 'apk-update-actions' },
+      h('button', { className: 'buy-button about-wide-button', id: 'check-apk-update', disabled: Boolean(model.checkDisabled), onClick: onCheck }, model.checkLabel || 'CHECK FOR APP UPDATES'),
+      model.showDownload ? h('button', { className: 'buy-button about-wide-button', id: 'apk-update-download', disabled: Boolean(model.downloadDisabled), onClick: onDownload }, model.downloadLabel || 'DOWNLOAD UPDATE') : null,
+      model.showInstall ? h('button', { className: 'buy-button about-wide-button', id: 'apk-update-install', disabled: Boolean(model.installDisabled), onClick: onInstall }, model.installLabel || 'CHECK & INSTALL') : null
+    )
+  );
+}

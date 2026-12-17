@@ -319,3 +319,5 @@ After Step 22, audit every screen and mount point again. Confirm no migrated sub
 - Replaced the static resource-update dialog markup with a React-owned dialog view. The resource updater now publishes phase, progress, status, visibility and confirmation callbacks as a view model.
 - Download/decline actions remain controller callbacks; manifest lookup, checksum validation, installation, activation, rollback and reload remain in the native updater manager.
 - Live debug log entries are supplied as React props. The bootstrap remains independent of React.
+
+- About Debug APK status and download progress now use a controller-supplied React view model; Android package installation remains external.

@@ -1,3 +1,7 @@
+## About app updater React migration
+- Migrated Debug APK update status, download progress, download and install actions into a React-owned About panel.
+- The resource manager publishes app-update view models; APK checking, download progress events and Android package installation remain in the updater controller.
+
 ## Resource updater dialog React migration
 - Replaced the static resource-update dialog with a React-owned progress and confirmation view.
 - Resource updater logic now publishes progress phase, percent, status text and confirmation callbacks to React. Manifest checks, SHA-256 verification, native installation, activation and rollback remain outside React.

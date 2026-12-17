@@ -5,7 +5,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
-import { AboutVersionsView, SettingsCategoryMenuView, DeveloperLogsView, ReactMarkupFragment, ResourceUpdateDialogView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
+import { AboutVersionsView, AboutAppUpdateView, SettingsCategoryMenuView, DeveloperLogsView, ReactMarkupFragment, ResourceUpdateDialogView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -234,6 +234,15 @@ const developerConsole = createDeveloperConsole({
   onLogs: entries => { mountStaticReactGroups('.developer-screen > .developer-menu', '#dev-logs-react-root'); const target = $('#dev-logs-react-root'); if (!target) return; developerLogsRoot ||= createRoot(target); developerLogsRoot.render(createElement(DeveloperLogsView, { entries })); }
 });
 const { devLogs, installDeveloperLogging, openDevFileExplorer, renderDeveloperLogs, setDeveloperValue } = developerConsole;
+let aboutAppUpdateRoot = null;
+let aboutAppUpdateModel = { status: 'Not checked yet' };
+function renderAboutAppUpdate(model = aboutAppUpdateModel) {
+  aboutAppUpdateModel = { ...model };
+  const target = $('#about-app-update-react-root');
+  if (!target) return;
+  aboutAppUpdateRoot ||= createRoot(target);
+  aboutAppUpdateRoot.render(createElement(AboutAppUpdateView, { model: aboutAppUpdateModel, onCheck: () => checkApkUpdate(), onDownload: () => downloadApkUpdate(), onInstall: () => installApkUpdate() }));
+}
 let resourceUpdateRoot = null;
 let resourceDialogModel = { visible: false };
 let resourceDebugLogs = [];
@@ -250,7 +259,8 @@ const resourceUpdateManager = createResourceUpdateManager({
   compareVersions, BUILD_INFO, toast: message => toast(message), setLocalizedText,
   isLauncherDebugEnabled, emitLauncherLog,
   onResourceDialog: model => renderResourceDialog(model),
-  onResourceDebugLogs: entries => { resourceDebugLogs = entries; renderResourceDialog(); }
+  onResourceDebugLogs: entries => { resourceDebugLogs = entries; renderResourceDialog(); },
+  onApkUpdateModel: model => renderAboutAppUpdate(model)
 });
 renderResourceDialog();
 const {
@@ -260,6 +270,7 @@ const {
 } = resourceUpdateManager;
 closeResourceDialogAction = closeResourceUpdateDialog;
 renderResourceDialog();
+renderAboutAppUpdate();
 let aboutVersionsRoot = null;
 let settingsCategoryRoot = null;
 let profileRoot = null;
@@ -426,6 +437,7 @@ function renderLive() { return gameRenderer.renderLive(); }
 
 async function refreshAboutVersions() {
   mountStaticReactGroups('.about-screen > .settings-group');
+  renderAboutAppUpdate();
   const model = await refreshAboutVersionsData();
   const target = $('#about-versions-react-root');
   if (!target) return model;

@@ -602,11 +602,31 @@ export async function setupExtraManagers({ persist, setPage, onSaveSlots, onMusi
     const move=b.dataset.moveUp||b.dataset.moveDown;
     if(move){const queue=playlistTracks(),i=queue.findIndex(t=>t.id===move),j=i+(b.dataset.moveUp?-1:1),playlist=activePlaylist();if(playlist&&j>=0&&j<queue.length){[playlist.trackIds[i],playlist.trackIds[j]]=[playlist.trackIds[j],playlist.trackIds[i]];playlist.updatedAt=Date.now();await saveMusicPlaylist(playlist);renderTracks();}}
   });
-  $('#music-play')?.addEventListener('click',()=>activeTrackId?playTrack(activeTrackId):tracks[0]&&playTrack(tracks[0].id));
-  $('#music-next')?.addEventListener('click',nextTrack);
-  $('#music-previous')?.addEventListener('click', async () => { if (!activeTrackId) return; if (audio.currentTime > 3) { audio.currentTime = 0; saveMusicPrefs(); return; } const queue = playlistTracks(), index = queue.findIndex(track => track.id === activeTrackId); const previous = queue[(index - 1 + queue.length) % queue.length]; if (previous) await playTrack(previous.id); });
-  $('#music-repeat')?.addEventListener('click',()=>{repeatMode=repeatMode==='all'?'one':repeatMode==='one'?'off':'all';renderTracks();saveMusicPrefs();});
-  $('#music-shuffle')?.addEventListener('click',()=>{shuffle=!shuffle;renderTracks();saveMusicPrefs();});
+  // MusicControlsView is React-owned and can replace its buttons on every render.
+  // Delegate from its stable root instead of binding to buttons before they exist.
+  const musicControls = $('#music-controls-react-root');
+  musicControls?.addEventListener('click', async event => {
+    const button = event.target.closest('button');
+    if (!button || !musicControls.contains(button)) return;
+    if (button.id === 'music-play') {
+      if (activeTrackId) await playTrack(activeTrackId);
+      else if (tracks[0]) await playTrack(tracks[0].id);
+    } else if (button.id === 'music-next') {
+      await nextTrack();
+    } else if (button.id === 'music-previous') {
+      if (!activeTrackId) return;
+      if (audio.currentTime > 3) { audio.currentTime = 0; saveMusicPrefs(); return; }
+      const queue = playlistTracks(), index = queue.findIndex(track => track.id === activeTrackId);
+      const previous = queue[(index - 1 + queue.length) % queue.length];
+      if (previous) await playTrack(previous.id);
+    } else if (button.id === 'music-repeat') {
+      repeatMode = repeatMode === 'all' ? 'one' : repeatMode === 'one' ? 'off' : 'all';
+      renderTracks(); saveMusicPrefs();
+    } else if (button.id === 'music-shuffle') {
+      shuffle = !shuffle;
+      renderTracks(); saveMusicPrefs();
+    }
+  });
   $('#music-volume')?.addEventListener('input',event=>{musicVolume=Number(event.target.value)/100;if(!audio.paused)audio.volume=audioDucked?musicVolume*0.22:musicVolume;saveMusicPrefs();});
   $('#sfx-volume')?.addEventListener('input',event=>{sfxVolume=Number(event.target.value)/100;saveMusicPrefs();});
   $('#music-background-mute')?.addEventListener('change',event=>{backgroundMute=event.target.checked;saveMusicPrefs();});

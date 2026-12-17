@@ -78,6 +78,11 @@ export function expandTeam(state) {
  const cost=Math.floor(2500*Math.pow(2.15,team.slots-2));if(compareCurrency(state.points,cost)<0)return{ok:false,message:'Not enough Tech Points.'};
  state.points=subtractCurrencyValue(state.points,cost);team.slots+=1;return{ok:true,cost,message:'A new hiring slot is ready.'};
 }
+export function getEmployeePerkLabel(member, level = 0) {
+ if(!member)return '';
+ const promotionScale=1+Math.max(0,Math.min(20,Math.floor(Number(level)||0)))*(member.id==='daniel'?0.05:0.08);
+ return String(member.perk||'').replace(/(\d+(?:\.\d+)?)%/g,(_,value)=>Math.round(Number(value)*promotionScale)+'%');
+}
 export function upgradeEmployee(state,id) {
  const team=normalizeTeamState(state),member=resolveMember(id,activeWorldId(state));
  if(!team.employees.includes(id)||!member)return{ok:false,message:'Hire this team member first.'};

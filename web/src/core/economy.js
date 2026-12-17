@@ -16,6 +16,15 @@ export const generatorCost = (index, owned, state = null) => {
   const discount = Math.max(0.5, coreDiscount * gemDiscount * teamDiscount * rankDiscount);
   return Math.max(1, Math.floor(item.baseCost * (item.growth ** Math.max(0, owned)) * discount));
 };
+function generatorCostBigInt(index, owned, state) {
+  const cost = generatorCost(index, owned, state);
+  if (typeof cost === 'bigint') return cost >= 0n ? cost : null;
+  if (typeof cost === 'number') return Number.isFinite(cost) && Number.isInteger(cost) && cost >= 0 ? BigInt(cost) : null;
+  if (typeof cost === 'string' && /^\\d+$/.test(cost)) {
+    try { return BigInt(cost); } catch { return null; }
+  }
+  return null;
+}
 export const coreUpgradeCost = (upgrade, level) => Math.floor(upgrade.baseCost * (upgrade.costGrowth ** Math.max(0, level)));
 export const recalculateRate = state => {
   const team = getTeamBonuses(state);
@@ -174,8 +183,8 @@ export function getGeneratorPurchasePreview(state, index, requestedQuantity = 1)
   const currentRateScaled = BigInt(previewState.productionRateScaled || 0);
   let totalCost = 0n, count = 0;
   while (count < wanted) {
-    const nextCost = BigInt(generatorCost(index, owned + count, state));
-    if (totalCost + nextCost > available) break;
+    const nextCost = generatorCostBigInt(index, owned + count, state);
+    if (nextCost === null || totalCost + nextCost > available) break;
     totalCost += nextCost; count++;
   }
   if (!count || (!maxMode && count < wanted)) return { affordable: false, count, cost: totalCost.toString(), currentRateScaled: currentRateScaled.toString() };
@@ -194,8 +203,8 @@ export function buyGenerator(state, index, requestedQuantity = 1) {
   const quantity = maxMode ? 10000 : Math.max(1, Math.min(100, Math.floor(Number(requestedQuantity) || 1)));
   let totalCost = 0n, count = 0;
   while (count < quantity) {
-    const cost = BigInt(generatorCost(index, owned + count, state));
-    if (totalCost + cost > available) break;
+    const cost = generatorCostBigInt(index, owned + count, state);
+    if (cost === null || totalCost + cost > available) break;
     totalCost += cost;
     count++;
   }

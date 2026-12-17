@@ -185,3 +185,15 @@ test('character collection filter labels are translated in all 23 locale packs',
     }
   }
 });
+
+test('event archive reward history labels are translated in all 23 locale packs', async () => {
+  const keys = ['COMPLETED EVENT','Archived','EVENT BADGE','SEASONAL DECORATION SAVED','REWARD HISTORY','CLAIMED','EARNED · NOT CLAIMED','MISSED','No reward records were available for this event.','No completed events yet','When a seasonal event ends or changes, it will be saved here for you to revisit.'];
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
+    for (const key of keys) {
+      assert.equal(typeof locale[key], 'string', file + ': missing ' + key);
+      assert.ok(locale[key].trim(), file + ': empty ' + key);
+      if (file !== 'en.json') assert.notEqual(locale[key], english[key], file + ': untranslated ' + key);
+    }
+  }
+});

@@ -53,7 +53,7 @@ export function buildSaveRankRoadmap({ rank = 1, exp = 0, worldState = {}, forma
 }
 
 export function createSaveRankController({
-  $, document, getState, getSettings, format, translate, persist
+  $, document, getState, getSettings, format, translate, persist, onRoadmap, onDetail, onProgress
 }) {
   let lastObservedSaveRank = null;
   let lastRoadmapElement = null;
@@ -234,18 +234,18 @@ export function createSaveRankController({
     const screen = document.querySelector?.('.save-rank-screen');
     if (screen) screen.classList.toggle('is-reduced-motion', reducedMotion());
     if (unlocks) {
-      const roadmapMarkup = buildSaveRankRoadmap({ rank, exp, worldState: state?.worldState, format, translate });
-      // Live HUD renders frequently. Preserve existing nodes and their animation/interaction
-      // state unless the actual roadmap content or its host element has changed.
-      if (unlocks !== lastRoadmapElement || roadmapMarkup !== lastRoadmapMarkup || unlocks.childElementCount === 0) {
-        unlocks.innerHTML = roadmapMarkup;
-        lastRoadmapElement = unlocks;
-        lastRoadmapMarkup = roadmapMarkup;
+      const roadmapModel = buildSaveRankRoadmapModel({ rank, translate });
+      if (typeof onRoadmap === 'function') onRoadmap(roadmapModel);
+      else {
+        const roadmapMarkup = buildSaveRankRoadmap({ rank, exp, worldState: state?.worldState, format, translate });
+        if (unlocks !== lastRoadmapElement || roadmapMarkup !== lastRoadmapMarkup || unlocks.childElementCount === 0) {
+          unlocks.innerHTML = roadmapMarkup;
+          lastRoadmapElement = unlocks;
+          lastRoadmapMarkup = roadmapMarkup;
+        }
       }
       const roadmapLabel = translate('Save Rank roadmap, current rank {rank}', { rank });
-      if (unlocks.getAttribute('aria-label') !== roadmapLabel) {
-        unlocks.setAttribute('aria-label', roadmapLabel);
-      }
+      if (unlocks.getAttribute('aria-label') !== roadmapLabel) unlocks.setAttribute('aria-label', roadmapLabel);
     }
     bindRoadmap();
   }
@@ -253,6 +253,7 @@ export function createSaveRankController({
   return {
     renderSaveRank,
     showNextSaveRankReveal,
+    closeRankDetails: () => { const detail = $('#save-rank-detail'); if (detail) detail.hidden = true; },
     renderSaveSlotProgression: () => {},
     showNextSaveSlotReveal: showNextSaveRankReveal
   };

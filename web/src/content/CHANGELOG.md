@@ -1,3 +1,9 @@
+## Daily and weekly Objectives progression
+- Added a dedicated Objectives page with daily check-in, Tech Core tapping and generator purchase goals, plus weekly milestones.
+- Added a 12-level, 28-day reward roadmap with separate Objective EXP and claimable Gem rewards.
+- Progress is saved locally, daily tasks reset each day and weekly tasks reset on Monday. Missed days do not create punitive streaks.
+- Replaced the automatic daily Gem popup with an optional claim flow inside Objectives and a quiet ready-to-claim indicator.
+
 ## Three-dimensional ping pong Easter egg
 - Added a lazy-loaded, fully playable Three.js ping pong match from About → App version → Preview 3D Ping Pong.
 - Built a detailed table, net, paddles, ball, arena lighting, score display, rival paddle AI, rally physics, pause/resume and first-to-seven matches.

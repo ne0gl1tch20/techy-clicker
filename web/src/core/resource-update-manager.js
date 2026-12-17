@@ -542,6 +542,8 @@ async function refreshWebCacheStatus() {
     setupNativeUpdates,
     refreshAboutVersions,
     checkApkUpdate,
+    downloadApkUpdate,
+    installApkUpdate,
     refreshWebCacheStatus
   };
 }

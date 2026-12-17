@@ -29,21 +29,25 @@ for (const permission of [
   }
 }
 
-if (!xml.includes('androidx.core.content.FileProvider')) {
-  const applicationClose = xml.lastIndexOf('</application>');
-  if (applicationClose < 0) throw new Error('Could not find Android application element.');
-  const provider = [
-    '        <provider',
-    '            android:name="androidx.core.content.FileProvider"',
-    '            android:authorities="${applicationId}.fileprovider"',
-    '            android:exported="false"',
-    '            android:grantUriPermissions="true">',
-    '            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/techy_clicker_file_paths" />',
-    '        </provider>',
-    ''
-  ].join('\n');
-  xml = xml.slice(0, applicationClose) + provider + xml.slice(applicationClose);
-}
+// Replace any generated FileProvider declaration instead of trusting a
+// pre-existing provider whose paths metadata may point somewhere else.
+xml = xml.replace(
+  /<provider\b(?=[^>]*android:name=["']androidx\.core\.content\.FileProvider["'])[^>]*(?:\/>|>[\s\S]*?<\/provider>)/g,
+  ''
+);
+const applicationClose = xml.lastIndexOf('</application>');
+if (applicationClose < 0) throw new Error('Could not find Android application element.');
+const provider = [
+  '        <provider',
+  '            android:name="androidx.core.content.FileProvider"',
+  '            android:authorities="\${applicationId}.fileprovider"',
+  '            android:exported="false"',
+  '            android:grantUriPermissions="true">',
+  '            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/techy_clicker_file_paths" />',
+  '        </provider>',
+  ''
+].join('\n');
+xml = xml.slice(0, applicationClose) + provider + xml.slice(applicationClose);
 
 if (!xml.includes('android.intent.action.SEND_MULTIPLE')) {
   const activity = xml.match(/<activity\b(?=[^>]*android:name="[^"]*MainActivity")[\s\S]*?<\/activity>/);

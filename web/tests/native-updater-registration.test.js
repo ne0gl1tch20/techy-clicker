@@ -240,3 +240,20 @@ test('resource cleanup cannot race an install and only counts reclaimable hard-l
   assert.match(resourceCleanup, /Cleanup paused while an update is running/);
   assert.match(resourceCleanup, /cleanupBusy \|\| removableBytes <= 0/);
 });
+
+
+test('APK installer FileProvider declaration is normalized to the downloaded APK directory', () => {
+  assert.match(nativeInstaller, /<files-path name="apk_downloads" path="apk-downloads\/" \/>/);
+  assert.match(nativeInstaller, /Replace any generated FileProvider declaration/);
+  assert.match(nativeInstaller, /android:authorities="\$\{applicationId\}\.fileprovider"/);
+  assert.match(nativeInstaller, /android:resource="@xml\/techy_clicker_file_paths"/);
+  assert.match(java, /getCanonicalFile\(\)/);
+  assert.match(java, /apk-downloads/);
+  assert.match(java, /Intent\.ACTION_INSTALL_PACKAGE/);
+});
+
+test('main game exposes APK download and install callbacks to its shell controls', () => {
+  assert.match(resourceUpdates, /return \{[\s\S]*checkApkUpdate,[\s\S]*downloadApkUpdate,[\s\S]*installApkUpdate,/);
+  assert.match(shell, /#\('apk-update-download'\)\?\.addEventListener\('click', downloadApkUpdate\)/);
+  assert.match(shell, /#\('apk-update-install'\)\?\.addEventListener\('click', installApkUpdate\)/);
+});

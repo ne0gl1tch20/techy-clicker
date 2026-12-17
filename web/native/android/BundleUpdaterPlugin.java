@@ -234,7 +234,19 @@ public class BundleUpdaterPlugin extends Plugin {
             String savedPath = getContext().getSharedPreferences(APK_PREFS, Context.MODE_PRIVATE).getString("downloadedApkPath", null);
             if (savedPath != null) apk = new File(savedPath);
         }
-        if (apk == null || !apk.isFile()) { call.reject("Download the APK before installing it."); return; }
+        if (apk == null || !apk.isFile() || !apk.canRead()) { call.reject("Download the APK before installing it."); return; }
+        try {
+            File downloadRoot = new File(getContext().getFilesDir(), "apk-downloads").getCanonicalFile();
+            File canonicalApk = apk.getCanonicalFile();
+            String allowedPrefix = downloadRoot.getPath() + File.separator;
+            if (!canonicalApk.getPath().startsWith(allowedPrefix) || !canonicalApk.isFile() || !canonicalApk.canRead()) {
+                throw new SecurityException("Downloaded APK is outside the app's APK download folder.");
+            }
+            apk = canonicalApk;
+        } catch (Exception error) {
+            call.reject("Downloaded APK path is invalid: " + error.getMessage(), error);
+            return;
+        }
         if (Build.VERSION.SDK_INT >= 26 && !getContext().getPackageManager().canRequestPackageInstalls()) {
             Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                 Uri.parse("package:" + getContext().getPackageName()));

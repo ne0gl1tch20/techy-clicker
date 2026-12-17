@@ -744,3 +744,12 @@ test('resource deletion uses the same browser confirmation popup as save resets'
   const oldDataCleanup = resourceCleanup.slice(resourceCleanup.indexOf('async function deletePastResources'));
   assert.ok(oldDataCleanup.indexOf('confirmResourceAction(') < oldDataCleanup.indexOf('await withTimeout('));
 });
+
+
+test('team preset actions receive their injected services in gameplay interactions', () => {
+  const gameplay = readFileSync(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
+  const signature = gameplay.slice(gameplay.indexOf('export function bindGameplayInteractions({'), gameplay.indexOf('}) {'));
+  for (const dependency of ['getTeamPresets', 'saveTeamPreset', 'applyTeamPreset', 'renameTeamPreset', 'deleteTeamPreset']) {
+    assert.match(signature, new RegExp('\\b' + dependency + '\\b'));
+  }
+});

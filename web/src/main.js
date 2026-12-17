@@ -6,7 +6,6 @@ import { createUISoundscape } from './ui/audio.js';
 import { createUIAnimations } from './ui/animations.js';
 import { createPageRenderers } from './ui/page-renderers.js';
 import { createNotificationRenderer } from './ui/notification-renderer.js';
-import { createDailyRewardRenderer } from './ui/daily-reward-renderer.js';
 import { createEventRenderer } from './ui/event-renderer.js';
 import { createNavigationController } from './navigation/controller.js';
 import { bindGameplayInteractions } from './interactions/gameplay.js';
@@ -42,7 +41,6 @@ import { createDeveloperTools } from './core/developer-tools.js';
 import { createWebPlaySync } from './core/web-play-sync.js';
 import { createDeveloperConsole } from './core/developer-console.js';
 
-import { dailyDateKey } from './core/date-utils.js';
 import { canGrantGems, grantGems } from './core/currency.js';
 import { compareVersions } from './core/version-utils.js';
 
@@ -50,7 +48,6 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 const BundleUpdater = registerPlugin('BundleUpdater');
 import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
-import { DAILY_GEM_REWARDS, dailyGemReward } from './core/daily-rewards.js';
 import { db, loadSave, loadSaveSession, saveGame, loadSettings, saveSettings } from './core/database.js';
 import { listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups, getActiveSaveSlotId } from './database/save-slots.js';
 import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled } from './core/launcher.js';
@@ -126,7 +123,6 @@ function claimObjectiveLevel(level) {
   return result;
 }
 const notificationRenderer = createNotificationRenderer({ $, getState: () => state, format, t, getNotifications, getFilter: () => activeMailFilter, setFilter: value => { activeMailFilter = value; } });
-const dailyRewardRenderer = createDailyRewardRenderer({ $, getDailyInfo: dailyInfo, format, dailyRewards: DAILY_GEM_REWARDS });
 const saveRankController = createSaveRankController({
   $, document, getState: () => state, getSettings: () => settings, format, translate: t, persist
 });
@@ -304,7 +300,7 @@ const gameRenderer = createGameRenderer({
   renderSaveRank, renderGenerators, renderGemShop, renderCoreUpgrades, renderTeam,
   renderStatsDashboard, renderProductionBreakdown, getTeamBonuses,
   gemShopItems: GEM_SHOP_ITEMS, coreUpgrades: CORE_UPGRADES, coreUpgradeCost,
-  dailyInfo, renderAchievements, syncContextualNotifications, renderAttentionIndicators,
+  renderAchievements, syncContextualNotifications, renderAttentionIndicators,
   getPrestigeSaveRankExp, generatorCost, gemShopCost, recalculateRate, getSaveRankBonuses, document
 });
 function render() { return gameRenderer.render(); }
@@ -319,30 +315,6 @@ function renderChangelog() {
 function setPage(next, options = {}) { const result = navigationController.setPage(next, options); ambientWorld.refresh(); return result; }
 function setupAndroidBackNavigation() { return navigationController.setupAndroidBackNavigation(); }
 
-function dailyInfo() {
-  const today=dailyDateKey(), last=state.lastDailyDay||(state.lastDailyClaim?dailyDateKey(state.lastDailyClaim):'');
-  const date=k=>{const [y,mo,d]=k.split('-').map(Number);return Date.UTC(y,mo-1,d);};
-  const gap=last?Math.round((date(today)-date(last))/86400000):Infinity;
-  const streak=!last||gap>1?0:Number(state.dailyStreak)||0;
-  const day=Math.min(7,streak+1);
-  return {today,last,gap,day,reward:dailyGemReward(day),claimed:last===today};
-}
-function renderDailyPopup(force = false) { return dailyRewardRenderer.renderDailyPopup(force); }
-async function claimDailyReward() {
-  const info=dailyInfo(); if(info.claimed)return;
-  const nextStreak=info.gap>1?1:Math.min(7,(Number(state.dailyStreak)||0)+1);
-  const reward=dailyGemReward(nextStreak);
-  // Daily Gems are granted directly. The mailbox is reserved for separate
-  // letters and milestone rewards, so claiming this never creates duplicate mail.
-  if (!canGrantGems(state, reward)) { toast('Gem wallet is full. Spend some Gems before claiming the daily reward.'); return; }
-  grantGems(state, reward);
-  state.dailyStreak=nextStreak;
-  state.lastDailyClaim=Date.now(); state.lastDailyDay=info.today;
-  render(); renderDailyPopup();
-  await persist();
-  animateGemsToWallet(reward);
-  toast('Daily reward claimed · +'+format(reward)+' Gems');
-}
 
 const developerTools = createDeveloperTools({
   $, document, getState: () => state, setState: value => { state = value; },
@@ -350,7 +322,7 @@ const developerTools = createDeveloperTools({
   render, persist, toast, addNotification, renderNotificationCenter,
   renderAttentionIndicators, createAnimationLab, performWishes, startWishReveal,
   createMinigameDevSuite, setMinigameDevLaunch: value => { minigameDevLaunch = value; },
-  setPage, createUiTestLab, ARCADE_GAME_IDS, animateGemsToWallet, renderDailyPopup,
+  setPage, createUiTestLab, ARCADE_GAME_IDS, animateGemsToWallet,
   GENERATORS, recalculateRate
 });
 const runDevCommand = raw => developerTools.runDevCommand(raw);
@@ -449,6 +421,7 @@ async function boot() {
 
   const objectiveInit = ensureObjectives(state);
   if (objectiveInit.changed) await persist();
+  updateObjectivesIndicator();
 
   startupDiagnostics.mark('ambientWorld.start');
   ambientWorld.start();
@@ -498,7 +471,7 @@ async function boot() {
     $, document, window, setPage, refreshAboutVersions, renderProfileEditor,
     saveEventConfig, applySeasonalExperience, renderEventsPage, checkApkUpdate, downloadApkUpdate, installApkUpdate,
     closeResourceUpdateDialog, checkBundleUpdate, renderSaveEditor, applySaveEditor,
-    runDevCommand, devLogs, renderDeveloperLogs, claimDailyReward,
+    runDevCommand, devLogs, renderDeveloperLogs,
     openDevFileExplorer
   });
 

@@ -918,5 +918,15 @@
   "‹ BACK TO EVENTS": "‹ VOLVER A EVENTOS",
   "PAST CELEBRATIONS": "CELEBRACIONES ANTERIORES",
   "Event Archive": "Archivo de eventos",
-  "Revisit seasonal events that have already ended.": "Vuelve a visitar los eventos de temporada que ya han terminado."
+  "Revisit seasonal events that have already ended.": "Vuelve a visitar los eventos de temporada que ya han terminado.",
+  "COMPLETED EVENT": "EVENTO COMPLETADO",
+  "Archived": "Archivado",
+  "EVENT BADGE": "INSIGNIA DEL EVENTO",
+  "SEASONAL DECORATION SAVED": "DECORACIÓN DE TEMPORADA GUARDADA",
+  "REWARD HISTORY": "HISTORIAL DE RECOMPENSAS",
+  "EARNED · NOT CLAIMED": "OBTENIDO · SIN RECLAMAR",
+  "MISSED": "PERDIDO",
+  "No reward records were available for this event.": "No hay registros de recompensas para este evento.",
+  "No completed events yet": "Aún no hay eventos completados",
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Cuando un evento de temporada termine o cambie, se guardará aquí para que puedas volver a verlo."
 }

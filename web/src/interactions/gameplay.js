@@ -200,6 +200,22 @@ export function bindGameplayInteractions({
       else toast('Not enough Gems or upgrade already maxed');
       return;
     }
+    const combinedGeneratorBuy = event.target.closest('[data-buy-combined]');
+    if (combinedGeneratorBuy) {
+      const index = Number(combinedGeneratorBuy.dataset.buyCombined);
+      const beforeCount = Number(getState().generatorCounts?.[index]) || 0;
+      const bought = buyGenerator(getState(), index, combinedGeneratorBuy.dataset.buyQuantity || 1);
+      const boosted = bought && buyGeneratorUpgrade(getState(), index);
+      if (bought && boosted) {
+        const purchased = Math.max(0, (Number(getState().generatorCounts?.[index]) || 0) - beforeCount);
+        if (purchased) recordObjectiveProgress(getState(), 'generators', purchased);
+        render(); persist(); animatePurchase('[data-buy-combined="'+index+'"]');
+        toast('Generator purchased and production boosted ×1.5');
+      } else {
+        toast('Could not complete the combined purchase and rate boost');
+      }
+      return;
+    }
     const generatorUpgrade = event.target.closest('[data-generator-upgrade]');
     if (generatorUpgrade) {
       const index = Number(generatorUpgrade.dataset.generatorUpgrade);

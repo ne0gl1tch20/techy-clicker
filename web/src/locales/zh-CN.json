@@ -918,5 +918,15 @@
   "‹ BACK TO EVENTS": "‹ 返回活动",
   "PAST CELEBRATIONS": "往期庆典",
   "Event Archive": "活动档案",
-  "Revisit seasonal events that have already ended.": "重新查看已经结束的季节活动。"
+  "Revisit seasonal events that have already ended.": "重新查看已经结束的季节活动。",
+  "COMPLETED EVENT": "活动已完成",
+  "Archived": "已归档",
+  "EVENT BADGE": "活动徽章",
+  "SEASONAL DECORATION SAVED": "已保存季节装饰",
+  "REWARD HISTORY": "奖励记录",
+  "EARNED · NOT CLAIMED": "已达成 · 未领取",
+  "MISSED": "错过",
+  "No reward records were available for this event.": "此活动没有可用的奖励记录。",
+  "No completed events yet": "暂无已完成的活动",
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "季节活动结束或更换后，会保存在这里供你回顾。"
 }

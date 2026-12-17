@@ -145,7 +145,7 @@ test('Save Rank roadmap is a React-owned display-only subtree with controller-dr
   assert.ok(main.includes('saveRankRoadmapRoot ||= createRoot(target)'));
 });
 
-test('World map nodes are React-owned while map camera, travel and selection controller remain external', () => {
+test('World map nodes are React-owned while map camera, travel and selection controller remain external', async () => {
   const worldController = await read('../src/ui/world-map-controller.js');
   assert.ok(worldController.includes('onNodes?.(buildNodeModel())'));
   assert.ok(worldController.includes('world-map-nodes'));
@@ -155,7 +155,7 @@ test('World map nodes are React-owned while map camera, travel and selection con
   assert.ok(main.includes('onTravel: worldId => teleportToWorld(worldId)'));
 });
 
-test('Events and Event Archive are React-owned and keep event acknowledgement and claims in the event controller', () => {
+test('Events and Event Archive are React-owned and keep event acknowledgement and claims in the event controller', async () => {
   const eventRenderer = await read('../src/ui/event-renderer.js');
   assert.ok(eventRenderer.includes('markEventContentRead'));
   assert.ok(eventRenderer.includes('onEvents?.'));
@@ -167,7 +167,7 @@ test('Events and Event Archive are React-owned and keep event acknowledgement an
   assert.ok(main.includes('createElement(EventArchiveView, { items, t })'));
 });
 
-test('Mailbox is React-owned while notification rewards and read state remain in gameplay handlers', () => {
+test('Mailbox is React-owned while notification rewards and read state remain in gameplay handlers', async () => {
   const notificationRenderer = await read('../src/ui/notification-renderer.js');
   assert.ok(notificationRenderer.includes('onModel?.'));
   assert.ok(notificationRenderer.includes('getNotifications(getState())'));

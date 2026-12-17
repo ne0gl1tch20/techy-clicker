@@ -20,13 +20,13 @@ const entries = [
 export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings }) {
   return h(Fragment, null,
     h('h3', { key: 'heading' }, 'GAME & APP'),
-    ...entries.map(([id, icon, title, description, page]) => h('button', {
+    ...entries.map(([id, iconName, title, description, page]) => h('button', {
       type: 'button', key: page, id: id || undefined,
       className: 'more-action' + (page === 'worlds' ? ' hidden' : ''),
       'data-nav': ['profile','events','settings'].includes(page) ? undefined : page,
       onClick: page === 'profile' ? onProfile : page === 'events' ? onEvents : page === 'settings' ? onSettings : () => onNavigate(page)
     },
-      h('span', { className: 'more-action-icon', dangerouslySetInnerHTML: { __html: icon(icon, 20) } }),
+      h('span', { className: 'more-action-icon', dangerouslySetInnerHTML: { __html: icon(iconName, 20) } }),
       h('span', null, h('b', null, title), h('small', null, description)),
       h('span', { className: 'more-chevron' }, '›')
     ))

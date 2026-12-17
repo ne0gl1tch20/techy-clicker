@@ -332,3 +332,54 @@ export function ProfileEditorView({ model = {}, onSave, onPicture, onCopy }) {
     h('button', { className: 'buy-button launcher-start', type: 'submit' }, 'SAVE PROFILE CHANGES')
   );
 }
+
+export function SaveSlotsView({ slots = [], profileName = 'Player' }) {
+  return fragment(...slots.map(slot => h('article', { className: 'save-slot-card'+(slot.active?' is-active':'')+(slot.supported?'':' is-unsupported'), key: slot.id },
+    h('div', { className: 'save-slot-heading' }, h('div', null, h('b', null, slot.name), h('small', null, slot.status+' · '+(slot.lastPlayed==='Not played yet'?'Not played yet':'Last played '+slot.lastPlayed)))),
+    h('div', { className: 'save-slot-actions' },
+      h('button', { className: 'save-slot-icon-action', 'data-slot-switch': slot.id, disabled: slot.active||!slot.supported, 'aria-label':'Switch save', title:'Switch save' }, '⇄'),
+      h('button', { className: 'save-slot-icon-action', 'data-slot-rename': slot.id, 'aria-label':'Rename save', title:'Rename save' }, '✎'),
+      h('button', { className: 'save-slot-icon-action', 'data-slot-more-toggle': slot.id, 'aria-label':'More save actions', title:'More', 'aria-expanded':'false' }, '⋯')
+    ),
+    h('div', { className: 'save-slot-more-menu hidden', role:'group', 'aria-label':'More save actions' },
+      h('button', { 'data-slot-duplicate':slot.id, disabled:!slot.supported }, 'DUPLICATE'),
+      h('button', { 'data-slot-export':slot.id, disabled:!slot.supported }, 'EXPORT FILE'),
+      h('button', { 'data-slot-import':slot.id, disabled:!slot.supported }, 'IMPORT FILE'),
+      h('button', { 'data-slot-export-text':slot.id, disabled:!slot.supported }, 'EXPORT TEXT'),
+      h('button', { 'data-slot-import-text':slot.id, disabled:!slot.supported }, 'IMPORT TEXT'),
+      h('button', { 'data-slot-backups':slot.id, 'aria-expanded':'false' }, 'BACKUPS · '+slot.backups.length),
+      h('button', { 'data-slot-backup-create':slot.id, disabled:!slot.supported }, 'CREATE BACKUP'),
+      h('button', { 'data-slot-backup-import':slot.id }, 'IMPORT BACKUP'),
+      h('button', { 'data-slot-delete':slot.id, disabled:slot.active||slots.length===1 }, 'DELETE')
+    ),
+    h('div', { className:'save-backup-list hidden', 'data-slot-backups-panel':slot.id, role:'region', 'aria-label':slot.name+' backups' },
+      ...(slot.backups.length ? slot.backups.map(backup => h('div', { className:'save-backup-row', key:backup.id },
+        h('span', null, h('b', null, 'Backup · '+backup.reason), h('small', null, backup.created+' · '+backup.points+' TP'), h('small', { className:'save-backup-integrity', 'data-integrity':backup.integrity.toLowerCase() }, backup.integrity)),
+        h('div', { className:'save-backup-actions' },
+          h('button', { className:'text-button', 'data-backup-preview':String(backup.id), 'aria-expanded':'false', 'aria-controls':'backup-preview-'+backup.id }, 'PREVIEW'),
+          h('button', { 'data-backup-restore':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.restorable }, 'RESTORE'),
+          h('button', { 'data-backup-export':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.exportable }, 'EXPORT'),
+          h('button', { 'data-backup-delete':String(backup.id), 'data-backup-slot':slot.id }, 'DELETE')
+        ),
+        h('div', { className:'save-backup-preview hidden', id:'backup-preview-'+backup.id, role:'region', 'aria-label':'Backup details' },
+          h('strong', null, 'Backup snapshot'),
+          h('small', null, 'Save Slot: '+slot.name+' · '+slot.id),
+          h('small', null, 'Player profile: '+profileName+' · Shared across save slots'),
+          h('small', null, backup.comparison),
+          h('dl', null, ...backup.rows.map(([label,value,current])=>h('div',{key:label},h('dt',null,label),h('dd',null,value,h('small',null,'Current: '+current))))),
+          h('p', null, backup.damaged?'This backup is damaged and cannot be restored.':'Your current save remains untouched until you confirm a restore.')
+        )
+      )) : [h('p',{className:'save-backup-empty',key:'empty'},'No backups found for this slot.')])
+    )
+  )));
+}
+
+export function MusicTrackListView({ tracks = [], activeTrackId = null, playing = false }) {
+  return tracks.length ? fragment(...tracks.map((track,index)=>h('div',{className:'music-track'+(track.id===activeTrackId?' is-active':''), 'data-track':track.id, key:track.id},
+    h('button',{className:'music-track-play','data-play-track':track.id,'aria-label':'Play '+track.title},track.id===activeTrackId&&playing?'Ⅱ':'▶'),
+    h('span',{className:'music-track-meta'},h('b',null,track.title),h('small',null,track.artist+(track.album?' · '+track.album:'')+' · '+(track.duration?Math.floor(track.duration/60)+':'+String(Math.floor(track.duration%60)).padStart(2,'0'):'Duration unknown'))),
+    h('button',{className:'music-track-up','data-move-up':track.id,disabled:index===0},'↑'),
+    h('button',{className:'music-track-down','data-move-down':track.id,disabled:index===tracks.length-1},'↓'),
+    h('button',{'data-remove-track':track.id,'aria-label':'Remove track'},'×')
+  ))) : h('p',{className:'about-description'},'Your playlist is empty. Import a local audio file to begin.');
+}

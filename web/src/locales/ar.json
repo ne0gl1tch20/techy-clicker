@@ -918,5 +918,15 @@
   "‹ BACK TO EVENTS": "‹ العودة إلى الفعاليات",
   "PAST CELEBRATIONS": "الاحتفالات السابقة",
   "Event Archive": "أرشيف الفعاليات",
-  "Revisit seasonal events that have already ended.": "أعد زيارة الفعاليات الموسمية التي انتهت بالفعل."
+  "Revisit seasonal events that have already ended.": "أعد زيارة الفعاليات الموسمية التي انتهت بالفعل.",
+  "COMPLETED EVENT": "اكتمل الحدث",
+  "Archived": "مؤرشف",
+  "EVENT BADGE": "شارة الحدث",
+  "SEASONAL DECORATION SAVED": "تم حفظ الزينة الموسمية",
+  "REWARD HISTORY": "سجل المكافآت",
+  "EARNED · NOT CLAIMED": "تم الكسب · لم يتم الاستلام",
+  "MISSED": "فائت",
+  "No reward records were available for this event.": "لا توجد سجلات مكافآت متاحة لهذا الحدث.",
+  "No completed events yet": "لا توجد أحداث مكتملة بعد",
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "عند انتهاء الحدث الموسمي أو تغييره، سيتم حفظه هنا لتتمكن من مراجعته."
 }

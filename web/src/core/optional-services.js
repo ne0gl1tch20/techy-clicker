@@ -14,7 +14,7 @@ export function startOptionalServices({
     console.warn('Web Play sync initialization failed.', error);
     emitLauncherLog('WARN', 'Web Play sync unavailable: ' + (error.message || String(error)));
   });
-  setupExtraManagers({ persist, setPage }).catch(error => {
+  setupExtraManagers({ persist, setPage, onSaveSlots, onMusicTracks }).catch(error => {
     console.error('Optional save-slot and music services failed to initialize.', error);
     emitLauncherLog('ERROR', 'Save-slot/music services failed: ' + (error.message || String(error)));
   });

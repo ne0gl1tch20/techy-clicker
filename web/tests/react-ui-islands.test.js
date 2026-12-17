@@ -268,3 +268,12 @@ test('Team, Wishes, Shop and Home generator card subtrees are React-owned', asyn
   assert.ok(shop.includes('writeMarkup(target'));
   assert.ok(shop.includes("writeMarkup($('#core-upgrades')"));
 });
+
+
+test('React markup adapter preserves delegated data and accessibility attributes while filtering unsafe markup', () => {
+  const adapter = screenViews.slice(screenViews.indexOf('export function ReactMarkupFragment'));
+  assert.ok(adapter.includes("raw.startsWith('aria-') || raw.startsWith('data-')"));
+  assert.ok(adapter.includes("lower.startsWith('on')"));
+  assert.ok(adapter.includes("javascript:"));
+  assert.ok(adapter.includes('h(Fragment, null'));
+});

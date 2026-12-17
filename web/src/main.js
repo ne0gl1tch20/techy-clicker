@@ -177,11 +177,13 @@ function claimObjectiveLevel(level) {
 }
 let mailboxRoot = null;
 const notificationRenderer = createNotificationRenderer({ getState: () => state, format, t, getNotifications, getFilter: () => activeMailFilter, onModel: model => { const target = $('.notifications-screen'); if (!target) return; mailboxRoot ||= createRoot(target); mailboxRoot.render(createElement(NotificationCenterView, { model, t })); } });
-let saveRankOverviewRoot = null;\nlet lastSaveRankRoadmapKey = '';
+let saveRankOverviewRoot = null;
+let lastSaveRankRoadmapKey = '';
 let saveRankDetailRoot = null;
 const saveRankController = createSaveRankController({
   $, document, getState: () => state, getSettings: () => settings, format, translate: t, persist,
-  onProgress: model => { const target = $('#save-rank-overview-react-root'); if (!target) return; saveRankOverviewRoot ||= createRoot(target); saveRankOverviewRoot.render(createElement(SaveRankProgressView, { model })); },\n  onRoadmap: nodes => { const target = $('#save-rank-unlocks'); if (!target) return; const key = JSON.stringify(nodes); if (key === lastSaveRankRoadmapKey) return; lastSaveRankRoadmapKey = key; saveRankRoadmapRoot ||= createRoot(target); saveRankRoadmapRoot.render(createElement(SaveRankRoadmapView, { nodes })); },
+  onProgress: model => { const target = $('#save-rank-overview-react-root'); if (!target) return; saveRankOverviewRoot ||= createRoot(target); saveRankOverviewRoot.render(createElement(SaveRankProgressView, { model })); },
+  onRoadmap: nodes => { const target = $('#save-rank-unlocks'); if (!target) return; const key = JSON.stringify(nodes); if (key === lastSaveRankRoadmapKey) return; lastSaveRankRoadmapKey = key; saveRankRoadmapRoot ||= createRoot(target); saveRankRoadmapRoot.render(createElement(SaveRankRoadmapView, { nodes })); },
   onDetail: model => { const target = $('#save-rank-detail'); if (!target) return; saveRankDetailRoot ||= createRoot(target); saveRankDetailRoot.render(createElement(SaveRankDetailView, { model, onClose: () => saveRankController.closeRankDetails() })); }
 });
 function renderSaveRank() { return saveRankController.renderSaveRank(); }

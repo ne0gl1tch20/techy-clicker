@@ -7,6 +7,7 @@ import { normalizeCollection } from '../core/wishes.js';
 import { enqueueSaveRankReveals, normalizePendingSaveRankReveals } from '../core/save-rank-reveals.js';
 import { normalizeWorldState, getWorldProductionMultiplier } from '../core/worlds.js';
 import { normalizeObjectivesState } from '../core/objectives.js';
+import { normalizeProductionHistory } from '../core/production-history.js';
 
 const GENERATORS_COUNT = GENERATORS.length;
 
@@ -91,6 +92,7 @@ export function normalizeSaveData(saved) {
   const source = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
   const merged = { ...structuredClone(DEFAULT_SAVE), ...structuredClone(source) };
   merged.version = CURRENT_SAVE_VERSION;
+  merged.productionHistory = normalizeProductionHistory(merged.productionHistory);
   merged.objectives = normalizeObjectivesState(merged.objectives);
   merged.purchaseQuantity = ['MAX', 1, 10, 100].includes(merged.purchaseQuantity) ? merged.purchaseQuantity : 1;
   merged.saveRevision = normalizeSaveRevision(merged.saveRevision);

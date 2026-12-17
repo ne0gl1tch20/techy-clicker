@@ -918,5 +918,15 @@
   "‹ BACK TO EVENTS": "‹ กลับไปที่อีเวนต์",
   "PAST CELEBRATIONS": "เทศกาลที่ผ่านมา",
   "Event Archive": "คลังอีเวนต์",
-  "Revisit seasonal events that have already ended.": "กลับไปชมอีเวนต์ตามฤดูกาลที่สิ้นสุดไปแล้ว"
+  "Revisit seasonal events that have already ended.": "กลับไปชมอีเวนต์ตามฤดูกาลที่สิ้นสุดไปแล้ว",
+  "COMPLETED EVENT": "กิจกรรมเสร็จสิ้น",
+  "Archived": "เก็บถาวรแล้ว",
+  "EVENT BADGE": "ตราสัญลักษณ์กิจกรรม",
+  "SEASONAL DECORATION SAVED": "บันทึกของตกแต่งตามฤดูกาลแล้ว",
+  "REWARD HISTORY": "ประวัติรางวัล",
+  "EARNED · NOT CLAIMED": "ได้รับแล้ว · ยังไม่รับ",
+  "MISSED": "พลาดไป",
+  "No reward records were available for this event.": "ไม่พบประวัติรางวัลสำหรับกิจกรรมนี้",
+  "No completed events yet": "ยังไม่มีกิจกรรมที่จบแล้ว",
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "เมื่อกิจกรรมตามฤดูกาลสิ้นสุดหรือเปลี่ยนไป จะถูกบันทึกไว้ที่นี่เพื่อให้กลับมาดูได้"
 }

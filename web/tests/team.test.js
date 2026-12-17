@@ -179,3 +179,21 @@ test('team presets remain isolated between worlds',()=>{
  assert.equal(setActiveWorld(state,'candy').ok,true);
  assert.deepEqual(getTeamPresets(state).map(item=>item.name),['Candy setup']);
 });
+
+test('team presets restore the active owned character and safely skip it when ownership is missing',()=>{
+ const state=structuredClone(DEFAULT_SAVE);
+ assert.equal(claimStarterCharacter(state,'nova').ok,true);
+ assert.equal(setActiveCharacter(state,'nova'),true);
+ const saved=saveTeamPreset(state,'Nova setup');
+ assert.equal(saved.ok,true);
+ assert.equal(saved.preset.activeCharacterId,'nova');
+ assert.equal(setActiveCharacter(state,null),true);
+ assert.equal(applyTeamPreset(state,saved.preset.id).ok,true);
+ assert.equal(state.collection.activeCharacterId,'nova');
+ assert.equal(setActiveCharacter(state,null),true);
+ delete state.collection.characters.nova;
+ const result=applyTeamPreset(state,saved.preset.id);
+ assert.equal(result.ok,true);
+ assert.equal(result.skipped,1);
+ assert.equal(state.collection.activeCharacterId,null);
+});

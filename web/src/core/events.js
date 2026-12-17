@@ -81,7 +81,7 @@ function readArchive() {
 }
 function writeArchive(data) { try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(data)); } catch {} }
 function syncArchive(seasonal, now, state = {}) {
-  const data = readArchive(), nextId = seasonal?.id || null;
+  const data = readArchive(), nextId = seasonal?.id || null;\n  const eventMeta = readMeta();\n  const claimedIds = Array.isArray(eventMeta.claimed) ? eventMeta.claimed : [];\n  const metrics = { playSeconds: Math.max(0, Number(eventMeta.playSeconds)||0), totalClicks: Math.max(0, Number(state?.totalClicks)||0), generators: (state?.generatorCounts||[]).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0), lifetimePoints: Math.max(0,Number(state?.lifetimePoints)||0) };
   const changed = data.lastActiveId !== nextId;
   if (data.lastActiveId && changed) {
     const previous = SEASONAL_EVENTS[data.lastActiveId];

@@ -5,7 +5,7 @@ export function createNavigationController({
   getCurrentPage, setCurrentPage, getBackNavigationReady, setBackNavigationReady,
   getMinigameDevLaunch, setMinigameDevLaunch, getSettings, getState, getPixi, getAmbientWorld,
   mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements, renderObjectives, renderGeneratorEncyclopedia, renderEventArchive,
-  renderSaveRank, renderWorlds, renderWishes, renderChangelog, renderTeam,
+  renderSaveRank, renderWorlds, renderWishes, renderChangelog, renderLicenses, renderTeam,
   renderDeveloperLogs, renderSaveEditor, drawStage, persist, awardSaveRankExp,
   render, animateGemsToWallet, toast
 }) {
@@ -84,6 +84,7 @@ export function createNavigationController({
     if (next === 'worlds') renderWorlds();
     if (next === 'wishes') renderWishes();
     if (next === 'changelog') renderChangelog();
+    if (next === 'licenses') renderLicenses();
     if (next === 'team') renderTeam();
     if (next === 'developer' && !$('#developer-menu')?.classList.contains('hidden')) {
       renderDeveloperLogs();

@@ -62,7 +62,7 @@ test('save slots keep Switch, Rename and More visible while secondary actions li
   assert.match(views, /'data-slot-switch': slot.id/);
   assert.match(views, /'data-slot-rename': slot.id/);
   assert.match(views, /'data-slot-more-toggle': slot.id/);
-  assert.match(manager, /save-slot-more-menu hidden/);
+  assert.match(views, /save-slot-more-menu hidden/);
   assert.match(manager, /button\.dataset\.slotMoreToggle/);
 });
 

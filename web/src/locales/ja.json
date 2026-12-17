@@ -928,5 +928,7 @@
   "MISSED": "未達成",
   "No reward records were available for this event.": "このイベントの報酬記録はありません。",
   "No completed events yet": "完了したイベントはまだありません",
-  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "シーズンイベントが終了または変更されると、ここに保存され、いつでも見返せます。"
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "シーズンイベントが終了または変更されると、ここに保存され、いつでも見返せます。",
+  "Active character": "アクティブキャラクター",
+  "No active character": "アクティブなキャラクターなし"
 }

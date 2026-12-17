@@ -280,3 +280,8 @@ A release changes the app version only when the product release changes. Every C
 ## Main-screen localization follow-up
 - Added the missing generator-catalog description to the English source and translated it across all 23 supported locales.
 - Kept the static main-screen localization regression test strict so future visible copy must be represented in every locale pack.
+
+
+## Main-screen localization coverage
+- Added the missing Production Database and Event Archive interface copy to the English source dictionary and all 22 other locale packs.
+- Extended localization regression coverage to require actual translations for the generator catalog and event archive copy, not just the presence of dictionary keys.

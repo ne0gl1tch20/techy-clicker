@@ -208,7 +208,8 @@ Section 4 is **complete**. Resource cleanup cannot race an active update, reclai
 - [x] Mount React only inside the existing `#changelog-content` element. The surrounding navigation shell and page visibility remain unchanged.
 - [x] Add regression tests that enforce the React boundary and protect the existing game runtime imports and startup hooks.
 - [x] Run the complete Node test suite (920 passed), production build and bootstrap build. Web engine validation run `50013176097` passed.
-- [ ] Run the full automated test/build suite and Playwright browser integration for the third React island. Validation is pending for the current commit.
+- [x] Run the complete Node test suite, production build and bootstrap build. Web engine validation run `50013945255` passed.
+- [ ] Complete Playwright browser integration and verify Web Play deployment for the third React island. Web Play run `50013945548` is in progress.
 
 ## 5.2 Migration rules
 

@@ -256,6 +256,7 @@ public class BundleUpdaterPlugin extends Plugin {
             call.resolve(result); return;
         }
         try {
+            // The generated provider is normalized to this app's private apk-downloads path.
             Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", apk);
             Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
             intent.setDataAndType(uri, "application/vnd.android.package-archive");

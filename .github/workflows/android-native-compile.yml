@@ -50,8 +50,8 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Verify runner Android SDK
+        run: test -n "$ANDROID_HOME" && test -d "$ANDROID_HOME/platforms" && echo "Using preinstalled Android SDK at $ANDROID_HOME"
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4

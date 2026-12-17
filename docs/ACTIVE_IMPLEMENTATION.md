@@ -42,7 +42,8 @@ Do not start a later section until its prerequisites and exit gate are satisfied
 - [x] Confirm the existing updater's install and rollback model before proposing a replacement.
 - [x] Identify stale documentation that describes an older implementation.
 - [x] Review the application composition root and identify responsibilities that can be moved without changing behavior.
-- [x] Check imported symbols for obvious unused imports. No duplicate or obsolete modules were deleted because repository-wide evidence was not sufficient to justify deletion.
+- [x] Check imported symbols for obvious unused imports. Four unused imports were removed from main.js.
+- [ ] Complete a repository-wide duplicate/obsolete-module review. No modules have been deleted; this needs a broader dependency/reference scan.
 - [x] Record the boundaries between UI, game logic, persistence, native services and resource management.
 - [ ] Add or adjust focused tests for any structural changes.
 

@@ -928,5 +928,7 @@
   "MISSED": "错过",
   "No reward records were available for this event.": "此活动没有可用的奖励记录。",
   "No completed events yet": "暂无已完成的活动",
-  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "季节活动结束或更换后，会保存在这里供你回顾。"
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "季节活动结束或更换后，会保存在这里供你回顾。",
+  "Active character": "当前角色",
+  "No active character": "无当前角色"
 }

@@ -4,7 +4,7 @@ export function createNavigationController({
   $, Capacitor, App, history, location, window, document, requestAnimationFrame,
   getCurrentPage, setCurrentPage, getBackNavigationReady, setBackNavigationReady,
   getMinigameDevLaunch, setMinigameDevLaunch, getSettings, getState, getPixi, getAmbientWorld,
-  mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements, renderObjectives,
+  mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements, renderObjectives, renderGeneratorEncyclopedia,
   renderSaveRank, renderWorlds, renderWishes, renderChangelog, renderTeam,
   renderDeveloperLogs, renderSaveEditor, drawStage, persist, awardSaveRankExp,
   render, animateGemsToWallet, toast
@@ -78,6 +78,7 @@ export function createNavigationController({
     if (next === 'notifications') renderNotificationCenter();
     if (next === 'achievements') renderAchievements();
     if (next === 'objectives') renderObjectives();
+    if (next === 'generator-encyclopedia') renderGeneratorEncyclopedia();
     if (next === 'save-rank') renderSaveRank();
     if (next === 'worlds') renderWorlds();
     if (next === 'wishes') renderWishes();
@@ -87,7 +88,7 @@ export function createNavigationController({
       renderDeveloperLogs();
       renderSaveEditor();
     }
-    document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.achievements-screen,.objectives-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node => node.classList.add('hidden'));
+    document.querySelectorAll('.home-screen,.shop-screen,.team-screen,.stats-screen,.achievements-screen,.objectives-screen,.generator-encyclopedia-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen').forEach(node => node.classList.add('hidden'));
     targetScreen.classList.remove('hidden');
     if (next === 'achievements') requestAnimationFrame(() => {
       const target = document.querySelector('.achievement-row.claimable');
@@ -97,7 +98,7 @@ export function createNavigationController({
       const target = document.querySelector('.beta-task.event-guided-target');
       if (target) target.scrollIntoView({ behavior: getSettings().reducedMotion ? 'instant' : 'smooth', block: 'center' });
     });
-    document.querySelectorAll('.nav-item').forEach(node => node.classList.toggle('active', node.dataset.page === (['settings','about','licenses','stats','achievements','objectives','save-rank','worlds','wishes','events','profile','slots','music','developer','minigames','changelog','notifications'].includes(next) ? 'more' : next)));
+    document.querySelectorAll('.nav-item').forEach(node => node.classList.toggle('active', node.dataset.page === (['settings','about','licenses','stats','achievements','objectives','generator-encyclopedia','save-rank','worlds','wishes','events','profile','slots','music','developer','minigames','changelog','notifications'].includes(next) ? 'more' : next)));
     $('#screen').scrollTo({ top: 0, behavior: getSettings().reducedMotion ? 'instant' : 'smooth' });
     if (next === 'home') requestAnimationFrame(() => {
       drawStage();

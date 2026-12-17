@@ -153,6 +153,15 @@ test('Objectives React island preserves core claim and progression ownership', (
   assert.ok(main.includes('claimObjectiveLevelReward(state, level)'));
   assert.ok(screenViews.includes('data-objective-claim'));
   assert.ok(screenViews.includes('data-objective-level-claim'));
+  assert.ok(screenViews.includes('objective-roadmap-head-free'));
+  assert.ok(screenViews.includes('objective-roadmap-head-paid'));
+  assert.ok(screenViews.includes('v.roadmapLevels'));
+  assert.ok(screenViews.includes('data-objective-paid-level-claim'));
+  assert.ok(screenViews.includes('data-objective-pass-buy'));
+  assert.ok(main.includes('claimObjectivePaidLevelReward(state, level)'));
+  assert.ok(main.includes('purchaseObjectivePass(state)'));
+  assert.ok(main.includes('claimObjectivePaidLevel, buyObjectivePass'));
+  assert.ok(pageRenderers.includes('getObjectivesSummary'));
 });
 
 test('Generator Encyclopedia React island keeps search and economy calculations external', () => {

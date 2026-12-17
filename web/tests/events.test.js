@@ -143,12 +143,20 @@ test('seasonal events are archived when the active event ends or changes', async
   getEventView({}, new Date(2026, 5, 1));
   assert.equal(getCompletedEventArchive()[0].id, 'spring');
 });
-test('Events screen links to the archive from its bottom-left shortcut', () => {
+test('Event Archive shortcut is a screen-level top-left control before the topbar', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const nav = readFileSync(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
-  assert.match(html, /event-archive-launcher/);
+  const styles = readFileSync(new URL('../src/styles/04-seasonal.css', import.meta.url), 'utf8');
+  const appStart = html.indexOf('<div id="app">');
+  const launcherAt = html.indexOf('event-archive-launcher');
+  const topbarAt = html.indexOf('<header class="topbar">');
+  const eventsAt = html.indexOf('<section class="events-screen');
+  assert.ok(appStart < launcherAt && launcherAt < topbarAt && topbarAt < eventsAt, 'launcher sits outside the Events content and before the topbar');
+  assert.match(html, /event-archive-launcher hidden/);
   assert.match(html, /event-archive-screen/);
   assert.match(nav, /next === 'event-archive'/);
+  assert.match(nav, /event-archive-launcher[\s\S]*?next !== 'events'/);
+  assert.match(styles, /\.event-archive-launcher\{position:fixed;top:/);
 });
 
 test('event archive preserves claimed, earned-unclaimed and missed reward history', async () => {

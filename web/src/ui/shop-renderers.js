@@ -34,15 +34,7 @@ export function createShopRenderers({
       const upgradeLevel = Math.max(0, Number(state.generatorUpgradeLevels?.[index]) || 0);
       const upgradeCost = generatorUpgradeCost(index, upgradeLevel, state);
       const upgradeRate = Math.pow(1.5, upgradeLevel);
-      if (target.id === 'home-generators' && Number.isSafeInteger(upgradeCost)) {
-        while (purchaseCount > 0 && purchaseCost + BigInt(upgradeCost) > wallet) {
-          purchaseCount--;
-          purchaseCost -= BigInt(generatorCost(index, owned + purchaseCount, state));
-        }
-      }
       const purchaseAffordable = purchaseCount > 0 && purchaseCost <= wallet;
-      const combinedCost = Number.isSafeInteger(upgradeCost) ? purchaseCost + BigInt(upgradeCost) : null;
-      const combinedAffordable = purchaseAffordable && combinedCost !== null && combinedCost <= wallet;
       const purchaseLabel = purchaseCount ? format(purchaseCost.toString()) + ' ' + world.shortCurrency : 'NOT ENOUGH';
       const purchaseActionLabel = selectedQuantity === 'MAX' ? 'MAX' : '×' + purchaseCount;
       const upgradeMarkup = '<div class="generator-upgrade-row"><span>RATE ×'+upgradeRate.toFixed(2)+'</span><button class="buy-button generator-upgrade-button" data-generator-upgrade="'+index+'" '+(owned < 1 || !Number.isSafeInteger(upgradeCost)||compareCurrency(state.points,upgradeCost)<0?'disabled':'')+'><b>'+(Number.isSafeInteger(upgradeCost)?format(upgradeCost)+' '+world.shortCurrency:'MAX')+'</b><small>BOOST ×1.5</small></button></div>';
@@ -53,8 +45,7 @@ export function createShopRenderers({
         ? '<picture class="generator-art"><source type="image/svg+xml" srcset="'+vector+'"><img src="'+raster+'" alt="" loading="lazy" decoding="async"></picture>'
         : icon(item.icon,22);
       if (target.id === 'home-generators') {
-        const combinedLabel = combinedCost === null ? 'MAX' : format(combinedCost.toString()) + ' ' + world.shortCurrency;
-        return '<article class="generator-card home-generator-card"><div class="home-generator-top"><div class="generator-icon home-generator-icon">'+visual+'</div><span class="home-generator-tag">GENERATOR</span></div><div class="generator-copy home-generator-copy"><strong>'+item.name+'</strong><span class="home-generator-stats"><span>Owned '+owned+'</span><span>Running '+runningRateLabel+'</span></span>'+impactMarkup+'</div><button class="buy-button home-generator-buy" data-buy-combined="'+index+'" data-combined-cost="'+(combinedCost === null ? '0' : combinedCost.toString())+'" data-buy-quantity="'+selectedQuantity+'" aria-label="Buy '+purchaseCount+' '+item.name+' and boost its rate by 1.5 times for '+combinedLabel+'" '+(!combinedAffordable?'disabled':'')+'><b>'+combinedLabel+'</b><small>BUY + BOOST '+purchaseActionLabel+'</small></button></article>';
+        return '<article class="generator-card home-generator-card"><div class="home-generator-top"><div class="generator-icon home-generator-icon">'+visual+'</div><span class="home-generator-tag">GENERATOR</span></div><div class="generator-copy home-generator-copy"><strong>'+item.name+'</strong><span class="home-generator-stats"><span>Owned '+owned+'</span><span>Running '+runningRateLabel+'</span></span>'+impactMarkup+'</div><button class="buy-button home-generator-buy" data-buy="'+index+'" data-buy-quantity="'+selectedQuantity+'" aria-label="Buy '+purchaseCount+' '+item.name+'" '+(!purchaseAffordable?'disabled':'')+'><b>'+purchaseLabel+'</b><small>BUY '+purchaseActionLabel+'</small></button></article>';
       }
       return '<article class="generator-card"><div class="generator-icon">'+visual+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · RUNNING '+runningRateLabel+'</span>'+impactMarkup+upgradeMarkup+'</div><button class="buy-button" data-buy="'+index+'" data-buy-quantity="'+(quantityTarget?selectedQuantity:1)+'" '+(!purchaseAffordable?'disabled':'')+'><b>'+(quantityTarget?purchaseLabel:(validCost?format(cost)+' '+world.shortCurrency:'UNAVAILABLE'))+'</b><small>'+(quantityTarget?'BUY ×'+purchaseCount:'BUY')+'</small></button></article>';
     }).join(''));

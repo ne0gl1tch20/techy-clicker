@@ -142,9 +142,10 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       const line = detail.phase === 'connecting' ? 'Connecting to update server…'
         : detail.phase === 'downloading'
         ? pct + ' · ' + mb(downloaded) + (total > 0 ? ' / ' + mb(total) : ' downloaded') + ' · ' + (speed / 1048576).toFixed(2) + ' MB/s'
-        : detail.phase === 'verifying' ? 'Verifying file integrity…'
+        : detail.phase === 'verifying' ? 'Verifying file integrity' + (detail.file ? ' · ' + detail.file : '') + (detail.fileCount ? ' · file ' + (detail.fileIndex || 0) + '/' + detail.fileCount : '') + '…'
         : detail.phase === 'preparing' ? (detail.stage === 'compare' ? 'Comparing installed files ' + (detail.fileIndex || 0) + '/' + (detail.fileCount || 0) + ' · ' + (detail.file || 'checking resources')
           : detail.stage === 'staging' ? 'Preparing update folders · ' + (detail.fileCount || 0) + ' files'
+          : detail.stage === 'reuse' ? 'Reusing unchanged file · ' + (detail.file || 'resource') + ' · ' + (detail.fileIndex || 0) + '/' + (detail.fileCount || 0)
           : detail.stage === 'validate' ? 'Validating prepared files and resource references…'
           : 'Preparing file-level update…')
         : detail.phase === 'activating' ? 'Activating resources…' : 'Installing resources…';

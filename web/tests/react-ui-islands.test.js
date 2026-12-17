@@ -107,7 +107,7 @@ test('More menu React migration preserves all destinations and existing layout c
 
 test('Achievements React island renders a controller-provided snapshot and keeps claims external', () => {
   assert.ok(main.includes('pageRenderers.getAchievementsViewModel()'));
-  assert.ok(main.includes('createElement(AchievementsView, model)'));
+  assert.ok(main.includes('createElement(AchievementsView, { ...model, t })'));
   assert.ok(pageRenderers.includes('getAchievementsViewModel'));
   assert.ok(main.includes('renderAchievements, syncContextualNotifications'));
   assert.ok(screenViews.includes('data-claim-achievement'));

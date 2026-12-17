@@ -75,8 +75,6 @@ function setupSettingsCategories(document, t, onSystemOpen, renderCategoryMenu) 
     }
   });
 
-  if (renderCategoryMenu) renderCategoryMenu({ definitions: definitions.map(({ id, label, description, icon }) => ({ id, label, description, icon })), onSelect: id => categoryButtons.get(id)?.() });
-
   function showGeneral() {
     detail.classList.add('hidden');
     detail.replaceChildren();
@@ -134,6 +132,7 @@ function setupSettingsCategories(document, t, onSystemOpen, renderCategoryMenu) 
   search.addEventListener('input', applySearch);
 
   screen.append(searchContainer, general, menu, emptyState, detail);
+  if (renderCategoryMenu) renderCategoryMenu({ definitions: definitions.map(({ id, label, description, icon }) => ({ id, label, description, icon })), onSelect: id => categoryButtons.get(id)?.() });
 }
 function setupContextualHelp(document, t) {
   if (document.querySelector('.context-help-dialog')) return;

@@ -928,5 +928,7 @@
   "MISSED": "মিস হয়েছে",
   "No reward records were available for this event.": "এই ইভেন্টের জন্য কোনো পুরস্কারের রেকর্ড নেই।",
   "No completed events yet": "এখনও কোনো ইভেন্ট সম্পন্ন হয়নি",
-  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "মৌসুমি ইভেন্ট শেষ হলে বা বদলালে, পরে দেখার জন্য এটি এখানে সংরক্ষিত হবে।"
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "মৌসুমি ইভেন্ট শেষ হলে বা বদলালে, পরে দেখার জন্য এটি এখানে সংরক্ষিত হবে।",
+  "Active character": "সক্রিয় চরিত্র",
+  "No active character": "কোনো সক্রিয় চরিত্র নেই"
 }

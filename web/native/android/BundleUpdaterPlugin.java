@@ -496,13 +496,6 @@ public class BundleUpdaterPlugin extends Plugin {
                 preparing.put("totalBytes", archive.length());
                 preparing.put("percent", -1);
                 notifyListeners("downloadProgress", preparing);
-                JSObject stagingProgress = new JSObject();
-                stagingProgress.put("phase", "preparing");
-                stagingProgress.put("stage", "staging");
-                stagingProgress.put("fileCount", files.length());
-                stagingProgress.put("changedFiles", changed.size());
-                stagingProgress.put("percent", -1);
-                notifyListeners("downloadProgress", stagingProgress);
                 staging = new File(root, "staging-" + version);
                 deleteTree(staging);
                 if (!staging.mkdirs()) throw new IllegalStateException("Cannot create staging directory.");
@@ -606,6 +599,13 @@ public class BundleUpdaterPlugin extends Plugin {
                 }
                 if (!seen.contains("index.html")) throw new IllegalStateException("File manifest does not contain root index.html.");
 
+                JSObject stagingProgress = new JSObject();
+                stagingProgress.put("phase", "preparing");
+                stagingProgress.put("stage", "staging");
+                stagingProgress.put("fileCount", files.length());
+                stagingProgress.put("changedFiles", changed.size());
+                stagingProgress.put("percent", -1);
+                notifyListeners("downloadProgress", stagingProgress);
                 staging = new File(root, "staging-" + version);
                 deleteTreeStrict(staging);
                 if (!staging.mkdirs()) throw new IllegalStateException("Cannot create file-update staging directory.");
@@ -665,7 +665,7 @@ public class BundleUpdaterPlugin extends Plugin {
                     connection.setUseCaches(false);
                     changedIndex++;
                     JSObject fileStart = new JSObject();
-                    fileStart.put("phase", "downloading");
+                    fileStart.put("phase", "connecting");
                     fileStart.put("file", path);
                     fileStart.put("fileIndex", changedIndex);
                     fileStart.put("fileCount", changed.size());
@@ -698,7 +698,7 @@ public class BundleUpdaterPlugin extends Plugin {
                                 }
                                 output.write(buffer, 0, count);
                                 long speedNow = android.os.SystemClock.elapsedRealtime();
-                                if (speedNow - lastSpeedAt >= 180 || downloadedBytes == totalDownloadBytes) {
+                                if (speedNow > lastSpeedAt || downloadedBytes == totalDownloadBytes) {
                                     double instantSpeed = (downloadedBytes - lastSpeedBytes) / Math.max(0.001, (speedNow - lastSpeedAt) / 1000.0);
                                     smoothedBytesPerSecond = smoothedBytesPerSecond <= 0 ? instantSpeed : (smoothedBytesPerSecond * 0.65) + (instantSpeed * 0.35);
                                     lastSpeedBytes = downloadedBytes;
@@ -718,6 +718,15 @@ public class BundleUpdaterPlugin extends Plugin {
                             if (fileBytes != size) throw new IllegalStateException("Resource download ended before the declared size: " + path);
                         }
                     } finally { connection.disconnect(); }
+                    JSObject verifyProgress = new JSObject();
+                    verifyProgress.put("phase", "verifying");
+                    verifyProgress.put("file", path);
+                    verifyProgress.put("fileIndex", changedIndex);
+                    verifyProgress.put("fileCount", changed.size());
+                    verifyProgress.put("downloadedBytes", downloadedBytes);
+                    verifyProgress.put("totalBytes", totalDownloadBytes);
+                    verifyProgress.put("percent", totalDownloadBytes > 0 ? downloadedBytes * 100.0 / totalDownloadBytes : 100);
+                    notifyListeners("downloadProgress", verifyProgress);
                     if (!sha256(destination).equalsIgnoreCase(digest)) {
                         throw new SecurityException("Resource SHA-256 mismatch: " + path);
                     }

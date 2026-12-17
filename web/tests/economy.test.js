@@ -429,7 +429,10 @@ test('Wish results persist in the save and Starter Pack choices are all four-sta
  assert.equal(CHARACTERS.find(item=>item.id==='orbit').rarity,4);
 });
 
-import { EMPLOYEES, getTeamCandidates, getTeamRoster, hireEmployee, upgradeEmployee, getTeamBonuses, normalizeTeamState } from '../src/core/team.js';
+import { EMPLOYEES, getEmployeePerkLabel, getTeamCandidates, getTeamRoster, hireEmployee, upgradeEmployee, getTeamBonuses, normalizeTeamState } from '../src/core/team.js';
+
+test('employee promotions visibly scale the selected employee perk',()=>{const alex=EMPLOYEES.find(item=>item.id==='alex');const mira=EMPLOYEES.find(item=>item.id==='mira');const daniel=EMPLOYEES.find(item=>item.id==='daniel');assert.equal(getEmployeePerkLabel(alex,0),'Tap power +15%');assert.equal(getEmployeePerkLabel(alex,1),'Tap power +16%');assert.equal(getEmployeePerkLabel(alex,5),'Tap power +21%');assert.equal(getEmployeePerkLabel(mira,1),'Passive production +13%');assert.equal(getEmployeePerkLabel(daniel,1),'All employee perks +11%');});
+
 test('legacy Team employees remain and owned Wish characters become hireable',()=>{const state=fresh();assert.deepEqual(EMPLOYEES.map(item=>item.id),['alex','mira','daniel','zoe','leo','ivy']);state.team={slots:8,employees:['alex'],levels:{alex:2}};claimStarterCharacter(state,'tiko');state.gems=10000;const wish=performWishes(state,10,{rng:()=>0.99});assert.equal(wish.ok,true);const candidates=getTeamCandidates(state);assert.ok(candidates.some(item=>item.id==='mira'));const candidate=candidates.find(item=>item.isCharacter);assert.ok(candidate);assert.equal(getTeamRoster(state)[0].id,'alex');state.points=100000;assert.equal(hireEmployee(state,candidate.id).ok,true);assert.ok(getTeamRoster(state).some(item=>item.id===candidate.id));assert.equal(upgradeEmployee(state,candidate.id).ok,true);assert.ok(getTeamBonuses(state).hiredCount>=2);});
 test('legacy Team saves preserve all six employee identities',()=>{const state=fresh();state.team={slots:6,employees:['alex','mira','daniel','zoe','leo','ivy'],levels:{alex:2}};assert.deepEqual(normalizeTeamState(state).employees,['alex','mira','daniel','zoe','leo','ivy']);});
 

@@ -271,7 +271,7 @@ test('settings controls are delegated to the dedicated settings interactions mod
   assert.match(main, /setupSettingsInteractions\(/);
   assert.match(settingsInteractions, /languageSelect\.addEventListener\('change'/);
   assert.match(settingsInteractions, /data-reduced-motion|reduced-motion/);
-  assert.match(settingsInteractions, /setupSettingsCategories\(document, t, setupResourceStorage\)/);
+  assert.match(settingsInteractions, /setupSettingsCategories\(document, t, setupResourceStorage, renderCategoryMenu\)/);
   assert.match(settingsInteractions, /getPixi\(\)\?\.ticker/);
 });
 
@@ -701,7 +701,7 @@ test('developer menu is grouped under Settings and remains debug-build-only', as
   assert.match(settings, /id="open-developer"/);
   assert.match(sync, /\$\('#developer-settings-category'\)\?\.classList\.toggle\('hidden', !debug\)/);
 });test('Settings keeps General visible and opens Notifications and Data & System as More-style pages', () => {
-  assert.match(settingsInteractions, /setupSettingsCategories\(document, t, setupResourceStorage\)/);
+  assert.match(settingsInteractions, /setupSettingsCategories\(document, t, setupResourceStorage, renderCategoryMenu\)/);
   assert.match(settingsInteractions, /settings-category-menu/);
   assert.match(settingsInteractions, /renderCategoryMenu/);
   assert.match(settingsInteractions, /import \{ mountIcons \} from '..\/ui\/icons\.js'/);
@@ -731,7 +731,7 @@ test('Notifications and Data & System settings headings and resource actions hav
 test('resource storage scan has a timeout and refreshes when Data & System opens', () => {
   assert.match(resourceCleanup, /STORAGE_TIMEOUT_MS = 8000/);
   assert.match(resourceCleanup, /withTimeout\(BundleUpdater\.getResourceStorage\(\)\)/);
-  assert.match(settingsInteractions, /setupSettingsCategories\(document, t, setupResourceStorage\)/);
+  assert.match(settingsInteractions, /setupSettingsCategories\(document, t, setupResourceStorage, renderCategoryMenu\)/);
   assert.match(settingsInteractions, /definition\.id === 'system'\) onSystemOpen\?\.\(\)/);
   assert.doesNotMatch(settingsInteractions, /setupResourceStorage\?\.\(\);/);
   assert.match(resourceCleanup, /resourceStorageBoundButtons = new WeakSet/);

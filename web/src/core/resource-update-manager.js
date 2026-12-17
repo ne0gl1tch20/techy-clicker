@@ -139,7 +139,7 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       const mb = value => (value / 1048576).toFixed(2) + ' MB';
       const percent = Number(detail.percent);
       const pct = percent >= 0 ? Math.round(percent) + '%' : 'Downloading';
-      const line = detail.phase === 'connecting' ? 'Connecting to update server…'
+      const line = detail.phase === 'connecting' ? (detail.file ? 'Connecting to resource file · ' + detail.file + (detail.fileCount ? ' · file ' + (detail.fileIndex || 0) + '/' + detail.fileCount : '') + '…' : 'Connecting to update server…')
         : detail.phase === 'downloading'
         ? pct + ' · ' + mb(downloaded) + (total > 0 ? ' / ' + mb(total) : ' downloaded') + ' · ' + (speed / 1048576).toFixed(2) + ' MB/s'
         : detail.phase === 'verifying' ? 'Verifying file integrity' + (detail.file ? ' · ' + detail.file : '') + (detail.fileCount ? ' · file ' + (detail.fileIndex || 0) + '/' + detail.fileCount : '') + '…'
@@ -151,8 +151,7 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
         : detail.phase === 'activating' ? 'Activating resources…' : 'Installing resources…';
       const fileMeta = detail.file ? ' · ' + detail.file : '';
       const countMeta = detail.fileCount ? ' · file ' + (detail.fileIndex || 0) + '/' + detail.fileCount : '';
-      const speedMeta = detail.phase === 'downloading' ? ' · ' + (speed / 1048576).toFixed(2) + ' MB/s' : '';
-      const diagnosticLine = line + countMeta + fileMeta + speedMeta;
+      const diagnosticLine = line + countMeta + fileMeta;
       updateResourceProgress(detail.phase, ['verifying', 'preparing', 'activating'].includes(detail.phase) ? -1 : percent, diagnosticLine);
       progress(diagnosticLine);
     });
@@ -326,7 +325,7 @@ function showResourceUpdateDialog(manifest, progress) {
       const finish = accepted => resolve(accepted);
       const accept = () => {
         publishResourceDialog({ showDownload: false, showLater: false, showClose: false, onDownload: null, onLater: null });
-        updateResourceProgress('connecting', -1, 'Connecting to update server…');
+        updateResourceProgress('preparing', -1, 'Preparing update request…');
         progress('Update accepted · preparing download request for v' + manifest.version + '…');
         finish(true);
       };

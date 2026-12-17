@@ -312,3 +312,10 @@ After Step 22, audit every screen and mount point again. Confirm no migrated sub
 - Settings groups mount independently through the React fragment adapter before the settings controller organizes categories and binds existing controls. The category menu is separately React-owned. Persistence and native permissions remain external.
 - Developer menu groups mount independently through React; the diagnostics log list remains its own React view. Commands, file explorer, save editor and test labs remain external.
 - Existing DOM IDs, data-action attributes and CSS structure are preserved. The complete updater dialog and controller-driven progress state remain on the next refinement pass; this does not close the Section 5 exit gate.
+
+
+### About updater progress refinement
+
+- Replaced the static resource-update dialog markup with a React-owned dialog view. The resource updater now publishes phase, progress, status, visibility and confirmation callbacks as a view model.
+- Download/decline actions remain controller callbacks; manifest lookup, checksum validation, installation, activation, rollback and reload remain in the native updater manager.
+- Live debug log entries are supplied as React props. The bootstrap remains independent of React.

@@ -500,3 +500,33 @@ export function ReactMarkupFragment({ html = '' }) {
   return h(Fragment, null, ...[...parsed.body.childNodes].map((node, index) => { const value = renderNode(node); return value && typeof value === 'object' ? h(ReactMarkupKey, { key: index, value }) : value; }));
 }
 function ReactMarkupKey({ value }) { return value; }
+
+
+export function ResourceUpdateDialogView({ model = {}, debugEnabled = false, debugLogs = [] }) {
+  if (!model.visible) return null;
+  const busy = Boolean(model.busy);
+  const percent = model.known && Number.isFinite(model.percent) ? Math.max(0, Math.min(100, model.percent)) : 0;
+  return h('section', { id: 'resource-update-dialog', className: 'resource-update-backdrop', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'resource-update-title', 'aria-hidden': 'false' },
+    h('div', { className: 'resource-update-card' },
+      h('span', { className: 'kicker' }, 'GAME UPDATE'),
+      h('h2', { id: 'resource-update-title' }, model.title || 'Update available'),
+      h('p', { id: 'resource-update-detail' }, model.detail || 'A new game update is ready.'),
+      h('div', { id: 'resource-update-progress-wrap', className: 'resource-update-progress-wrap' + (model.showProgress ? '' : ' hidden') },
+        h('div', { className: 'resource-update-progress-head' }, h('strong', { id: 'resource-update-progress-label' }, model.label || 'UPDATE AVAILABLE'),
+          h('span', { id: 'resource-update-live', className: 'resource-update-live' + (busy ? '' : ' hidden') }, h('i', { id: 'resource-update-spinner', className: 'resource-update-spinner' + (busy ? '' : ' hidden'), 'aria-hidden': 'true' }), ' LIVE')),
+        h('div', { id: 'resource-update-progress', className: 'resource-update-progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': model.known ? String(percent) : undefined, 'aria-busy': String(busy) },
+          h('span', { id: 'resource-update-fill', className: busy && !model.known ? 'is-indeterminate' : '', style: { width: percent + '%' } }))
+      ),
+      h('p', { id: 'resource-update-detail-line', className: 'resource-update-detail-line' }, model.status || model.detail || 'Ready to download'),
+      h('div', { id: 'resource-update-debug', className: 'resource-update-debug' + (debugEnabled ? '' : ' hidden') },
+        h('div', { className: 'resource-update-debug-title' }, 'LIVE DIAGNOSTICS ', h('span', null, 'DEBUG')),
+        h('div', { id: 'resource-update-debug-logs', 'aria-live': 'polite' }, ...debugLogs.map((entry, index) => h('div', { key: index }, '[' + entry.time + '] ' + entry.level + ' ' + entry.message)))
+      ),
+      h('div', { className: 'resource-update-actions' },
+        model.showDownload ? h('button', { id: 'resource-update-download', className: 'buy-button', onClick: model.onDownload }, 'DOWNLOAD UPDATE') : null,
+        model.showLater ? h('button', { id: 'resource-update-later', className: 'text-button', onClick: model.onLater }, 'NOT NOW') : null,
+        model.showClose ? h('button', { id: 'resource-update-close', className: 'text-button' }, 'CLOSE') : null
+      )
+    )
+  );
+}

@@ -1,3 +1,8 @@
+## Resource updater dialog React migration
+- Replaced the static resource-update dialog with a React-owned progress and confirmation view.
+- Resource updater logic now publishes progress phase, percent, status text and confirmation callbacks to React. Manifest checks, SHA-256 verification, native installation, activation and rollback remain outside React.
+- Moved live updater diagnostics into the React dialog view without changing the bootstrap flow.
+
 ## Incremental React UI migration
 - Migrated About version metadata and the About updater, bootstrap-preference and open-source presentation groups into React-owned UI islands. Existing IDs and updater actions remain connected to the resource/app update controllers.
 - Migrated Settings presentation groups and the category menu into independent React-owned UI islands. Preference persistence, notification permissions, ambient previews and resource cleanup remain in the existing settings/controller modules.

@@ -3,9 +3,19 @@
 export function createResourceUpdateManager({
   $, window, document, navigator, location, Capacitor, BundleUpdater, App,
   compareVersions, BUILD_INFO, toast, setLocalizedText,
-  isLauncherDebugEnabled, emitLauncherLog
+  isLauncherDebugEnabled, emitLauncherLog, onResourceDialog, onResourceDebugLogs
 }) {
+let resourceDialogModel = { visible: false, phase: 'waiting', percent: 0, detail: 'Ready to download', showDownload: true, showLater: true, showClose: false };
+function publishResourceDialog(patch) {
+  resourceDialogModel = { ...resourceDialogModel, ...patch };
+  try { onResourceDialog?.({ ...resourceDialogModel }); } catch {}
+}
 function showResourceDownloadProgressDialog(manifest) {
+  if (onResourceDialog) {
+    publishResourceDialog({ visible: true, title: 'Preparing Techy Clicker', detail: 'Your setup is confirmed. Required game resources are downloading.', showDownload: false, showLater: false, showClose: false });
+    updateResourceProgress('connecting', -1, 'Connecting to resource server…');
+    return;
+  }
   const dialog = $('#resource-update-dialog');
   if (!dialog) return;
   $('#resource-update-title').textContent = 'Preparing Techy Clicker';
@@ -175,8 +185,11 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       ? 'The update manifest request timed out or was cancelled. Your installed game is unchanged.'
       : (error.message || String(error));
     updateResourceProgress('failed', 0, wasCancelled ? 'Update check timed out · your installed game is safe.' : 'Download did not finish · ' + message);
-    $('#resource-update-later')?.classList.add('hidden');
-    $('#resource-update-close')?.classList.remove('hidden');
+    if (onResourceDialog) publishResourceDialog({ showLater: false, showClose: true, showDownload: false, onDownload: null, onLater: null });
+    else {
+      $('#resource-update-later')?.classList.add('hidden');
+      $('#resource-update-close')?.classList.remove('hidden');
+    }
     progress('Update check failed · ' + message);
     if (wasCancelled) console.warn('Android bundle update check timed out or was cancelled; the installed game remains available.');
     else console.warn('Android bundle update failed.', error);
@@ -185,6 +198,17 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
   }
 }
 function setupResourceDebugLogs() {
+  if (onResourceDebugLogs) {
+    if (!isLauncherDebugEnabled()) return;
+    const entries = [];
+    window.addEventListener('launcher-log', event => {
+      const entry = event.detail || {};
+      entries.push({ time: entry.time || new Date().toLocaleTimeString(), level: entry.level || 'INFO', message: entry.message || '' });
+      if (entries.length > 80) entries.shift();
+      try { onResourceDebugLogs(entries.slice()); } catch {}
+    });
+    return;
+  }
   const panel = $('#resource-update-debug');
   if (!panel || !isLauncherDebugEnabled()) return;
   panel.classList.remove('hidden');
@@ -252,6 +276,17 @@ function withStartupTimeout(promise, milliseconds, message) {
   ]).finally(() => clearTimeout(timer));
 }
 function updateResourceProgress(phase, percent, detail) {
+  const labels = {
+    waiting: 'UPDATE AVAILABLE', connecting: 'CONNECTING', downloading: 'DOWNLOADING',
+    verifying: 'VERIFYING FILE INTEGRITY', preparing: 'INSTALLING RESOURCES',
+    activating: 'ACTIVATING RESOURCES', loading: 'LOADING MAIN.HTML', installed: 'COMPLETE', failed: 'UPDATE FAILED'
+  };
+  const busy = ['connecting', 'downloading', 'verifying', 'preparing', 'activating', 'loading'].includes(phase);
+  const known = Number.isFinite(percent) && percent >= 0;
+  if (onResourceDialog) {
+    publishResourceDialog({ phase, percent: known ? Math.max(0, Math.min(100, percent)) : null, detail, label: labels[phase] || 'CHECKING UPDATE', busy, known, showProgress: phase !== 'waiting' });
+    return;
+  }
   const dialog = $('#resource-update-dialog');
   if (!dialog) return;
   const label = $('#resource-update-progress-label');
@@ -260,23 +295,10 @@ function updateResourceProgress(phase, percent, detail) {
   const bar = $('#resource-update-progress');
   const live = $('#resource-update-live');
   const spinner = $('#resource-update-spinner');
-  const labels = {
-    waiting: 'UPDATE AVAILABLE',
-    connecting: 'CONNECTING',
-    downloading: 'DOWNLOADING',
-    verifying: 'VERIFYING FILE INTEGRITY',
-    preparing: 'INSTALLING RESOURCES',
-    activating: 'ACTIVATING RESOURCES',
-    loading: 'LOADING MAIN.HTML',
-    installed: 'COMPLETE',
-    failed: 'UPDATE FAILED'
-  };
   if (label) label.textContent = labels[phase] || 'CHECKING UPDATE';
-  const busy = ['connecting', 'downloading', 'verifying', 'preparing', 'activating', 'loading'].includes(phase);
   live?.classList.toggle('hidden', !busy);
   spinner?.classList.toggle('hidden', !busy);
   if (status) status.textContent = detail;
-  const known = Number.isFinite(percent) && percent >= 0;
   if (fill) {
     fill.style.width = (known ? Math.max(0, Math.min(100, percent)) : 0) + '%';
     fill.classList.toggle('is-indeterminate', busy && !known);
@@ -289,6 +311,21 @@ function updateResourceProgress(phase, percent, detail) {
   $('#resource-update-progress-wrap')?.classList.toggle('hidden', phase === 'waiting');
 }
 function showResourceUpdateDialog(manifest, progress) {
+  if (onResourceDialog) {
+    return new Promise(resolve => {
+      const size = Number(manifest.size || manifest.archiveSize);
+      const detail = 'A new game update is available.' + (size > 0 ? ' Download size: ' + (size / 1048576).toFixed(2) + ' MB.' : '');
+      const finish = accepted => resolve(accepted);
+      const accept = () => {
+        publishResourceDialog({ showDownload: false, showLater: false, showClose: false, onDownload: null, onLater: null });
+        updateResourceProgress('connecting', -1, 'Connecting to update server…');
+        progress('Connecting to download server for v' + manifest.version + '…');
+        finish(true);
+      };
+      const decline = () => { publishResourceDialog({ visible: false, onDownload: null, onLater: null }); finish(false); };
+      publishResourceDialog({ visible: true, title: 'Version ' + manifest.version + ' is ready', detail, phase: 'waiting', percent: 0, label: 'UPDATE AVAILABLE', status: 'Ready to download', busy: false, known: true, showProgress: false, showDownload: true, showLater: true, showClose: false, onDownload: accept, onLater: decline });
+    });
+  }
   return new Promise(resolve => {
     const dialog = $('#resource-update-dialog');
     const title = $('#resource-update-title');
@@ -326,6 +363,7 @@ function showResourceUpdateDialog(manifest, progress) {
   });
 }
 function closeResourceUpdateDialog() {
+  if (onResourceDialog) { publishResourceDialog({ visible: false, showDownload: true, showLater: true, showClose: false, onDownload: null, onLater: null }); return; }
   const dialog = $('#resource-update-dialog');
   if (!dialog) return;
   dialog.classList.add('hidden'); dialog.setAttribute('aria-hidden', 'true');

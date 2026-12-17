@@ -286,3 +286,15 @@ test('About, Settings and Developer static presentation groups mount as independ
   assert.ok(main.includes('const staticReactRoots = new WeakMap()'));
   assert.ok(main.includes('root.render(createElement(ReactMarkupFragment, { html: target.innerHTML }))'));
 });
+
+
+test('Resource updater progress dialog is a React-owned view driven by the updater controller model', async () => {
+  const manager = await read('../src/core/resource-update-manager.js');
+  assert.ok(manager.includes('onResourceDialog?.({ ...resourceDialogModel })'));
+  assert.ok(manager.includes('publishResourceDialog({ phase, percent: known'));
+  assert.ok(manager.includes('onDownload: accept, onLater: decline'));
+  assert.ok(screenViews.includes('export function ResourceUpdateDialogView'));
+  assert.ok(main.includes('createElement(ResourceUpdateDialogView'));
+  assert.ok(html.includes('id="resource-update-react-root"'));
+  assert.doesNotMatch(html, /id="resource-update-dialog"/);
+});

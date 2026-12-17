@@ -5,7 +5,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
-import { AboutVersionsView, SettingsCategoryMenuView, DeveloperLogsView, ReactMarkupFragment, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
+import { AboutVersionsView, SettingsCategoryMenuView, DeveloperLogsView, ReactMarkupFragment, ResourceUpdateDialogView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -234,11 +234,24 @@ const developerConsole = createDeveloperConsole({
   onLogs: entries => { mountStaticReactGroups('.developer-screen > .developer-menu', '#dev-logs-react-root'); const target = $('#dev-logs-react-root'); if (!target) return; developerLogsRoot ||= createRoot(target); developerLogsRoot.render(createElement(DeveloperLogsView, { entries })); }
 });
 const { devLogs, installDeveloperLogging, openDevFileExplorer, renderDeveloperLogs, setDeveloperValue } = developerConsole;
+let resourceUpdateRoot = null;
+let resourceDialogModel = { visible: false };
+let resourceDebugLogs = [];
+function renderResourceDialog(model = resourceDialogModel) {
+  resourceDialogModel = { ...model };
+  const target = $('#resource-update-react-root');
+  if (!target) return;
+  resourceUpdateRoot ||= createRoot(target);
+  resourceUpdateRoot.render(createElement(ResourceUpdateDialogView, { model: resourceDialogModel, debugEnabled: isLauncherDebugEnabled(), debugLogs: resourceDebugLogs }));
+}
 const resourceUpdateManager = createResourceUpdateManager({
   $, window, document, navigator, location, Capacitor, BundleUpdater, App,
   compareVersions, BUILD_INFO, toast: message => toast(message), setLocalizedText,
-  isLauncherDebugEnabled, emitLauncherLog
+  isLauncherDebugEnabled, emitLauncherLog,
+  onResourceDialog: model => renderResourceDialog(model),
+  onResourceDebugLogs: entries => { resourceDebugLogs = entries; renderResourceDialog(); }
 });
+renderResourceDialog();
 const {
   checkBundleUpdate, setupResourceDebugLogs, setStartupStatus, hideStartupCover,
   showStartupFailure, closeResourceUpdateDialog, setupNativeUpdates,

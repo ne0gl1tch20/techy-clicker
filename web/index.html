@@ -47,18 +47,7 @@
       <div id="startup-spinner" class="startup-spinner"></div><p id="startup-status">Preparing your game…</p>
       <p id="startup-error-detail" class="startup-error-detail hidden"></p><div class="startup-error-actions"><button id="startup-retry" class="buy-button hidden" type="button">RETRY</button><button id="startup-check-updates" class="buy-button hidden" type="button">CHECK RESOURCE UPDATES</button></div>
     </div>
-    <section id="resource-update-dialog" class="resource-update-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="resource-update-title" aria-hidden="true">
-      <div class="resource-update-card">
-        <span class="kicker">GAME UPDATE</span><h2 id="resource-update-title">Update available</h2>
-        <p id="resource-update-detail">A new game update is ready.</p>
-        <div id="resource-update-progress-wrap" class="resource-update-progress-wrap hidden">
-          <div class="resource-update-progress-head"><strong id="resource-update-progress-label">UPDATE AVAILABLE</strong><span id="resource-update-live" class="resource-update-live hidden"><i id="resource-update-spinner" class="resource-update-spinner" aria-hidden="true"></i> LIVE</span></div>
-          <div id="resource-update-progress" class="resource-update-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="resource-update-fill"></span></div>
-        </div>
-        <p id="resource-update-detail-line" class="resource-update-detail-line">Ready to download</p><div id="resource-update-debug" class="resource-update-debug hidden"><div class="resource-update-debug-title">LIVE DIAGNOSTICS <span>DEBUG</span></div><div id="resource-update-debug-logs" aria-live="polite"></div></div>
-        <div class="resource-update-actions"><button id="resource-update-download" class="buy-button">DOWNLOAD UPDATE</button><button id="resource-update-later" class="text-button">NOT NOW</button><button id="resource-update-close" class="text-button hidden">CLOSE</button></div>
-      </div>
-    </section>
+    <div id="resource-update-react-root"></div>
     <section id="prestige-confirm-modal" class="prestige-confirm-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="prestige-confirm-title" aria-hidden="true"><div class="prestige-confirm-card"><span class="kicker">PERMANENT PROGRESSION</span><h2 id="prestige-confirm-title">Confirm Prestige?</h2><p>Prestige resets your current production run. Review the effects before confirming.</p><div class="prestige-confirm-detail"><small>REQUIREMENT</small><strong id="prestige-confirm-requirement"></strong></div><div class="prestige-confirm-detail"><small>YOU WILL RECEIVE</small><strong id="prestige-confirm-reward"></strong></div><div class="prestige-confirm-detail"><small>RETAINED</small><p id="prestige-confirm-retain"></p></div><div class="prestige-confirm-detail"><small>RESET</small><p id="prestige-confirm-reset"></p></div><p class="prestige-confirm-note">Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.</p><div class="prestige-confirm-actions"><button class="text-button" id="prestige-confirm-cancel">CANCEL</button><button class="buy-button" id="prestige-confirm-accept">CONFIRM PRESTIGE</button></div></div></section>
     <div id="app">
       <button class="event-archive-launcher hidden" data-nav="event-archive" aria-label="Open completed event archive" title="Event Archive"><span data-icon="archive" aria-hidden="true"></span></button>

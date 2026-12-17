@@ -77,8 +77,8 @@ html.amoled-mode .tap-hint{color:#9cebb5}
 @media(prefers-reduced-motion:no-preference){.beta-task.event-guided-target{animation:event-reward-pulse 1.8s ease-in-out infinite alternate}@keyframes event-reward-pulse{from{box-shadow:0 0 0 1px rgba(116,216,198,.18)}to{box-shadow:0 0 0 3px rgba(116,216,198,.3),0 0 25px rgba(116,216,198,.16)}}}
 
 /* Event archive */
-.events-screen{position:relative;padding-bottom:76px}
-.event-archive-launcher{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:20;width:48px;height:48px;border:1px solid rgba(124,205,190,.38);border-radius:15px;background:rgba(17,28,34,.94);color:var(--accent,#68d9c5);font-size:22px;box-shadow:0 8px 24px rgba(0,0,0,.3);display:grid;place-items:center}
+.events-screen{padding-top:8px}
+.event-archive-launcher{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:max(12px,env(safe-area-inset-left));z-index:80;width:42px;height:42px;border:1px solid rgba(124,205,190,.38);border-radius:13px;background:rgba(17,28,34,.96);color:var(--accent,#68d9c5);font-size:20px;box-shadow:0 8px 24px rgba(0,0,0,.3);display:grid;place-items:center}
 .event-archive-launcher:active{transform:scale(.96)}
 .event-archive-list{display:grid;gap:12px;padding-bottom:24px}
 .event-archive-entry{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--card-bg,rgba(255,255,255,.025))}

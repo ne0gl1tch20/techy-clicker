@@ -4,7 +4,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
-import { AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, WorldMapNodesView } from './ui/react/screen-views.js';
+import { AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, WorldMapNodesView, EventsView, EventArchiveView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -186,7 +186,7 @@ const notificationSync = createNotificationSync({
 const productionBreakdownRenderer = createProductionBreakdownRenderer({
   $, getState: () => state, getProductionBreakdown, getTeamBonuses, formatRate
 });
-const eventRenderer = createEventRenderer({ $, getState: () => state, getEventView, getCompletedEventArchive, setLocalizedText, getVisibleEventContent: () => getVisibleEventContent(state), hasUnreadEventContent, markEventContentRead, persist, renderAttentionIndicators: () => renderAttentionIndicators(), translate: t });
+let eventsRoot = null, eventArchiveRoot = null;\nconst eventRenderer = createEventRenderer({ $, getState: () => state, getEventView, getCompletedEventArchive, setLocalizedText, getVisibleEventContent: () => getVisibleEventContent(state), hasUnreadEventContent, markEventContentRead, persist, renderAttentionIndicators: () => renderAttentionIndicators(), translate: t,\n  onEvents: model => { const target = $('.events-screen'); if (!target) return; eventsRoot ||= createRoot(target); eventsRoot.render(createElement(EventsView, { model, t })); },\n  onArchive: items => { const target = $('.event-archive-screen'); if (!target) return; eventArchiveRoot ||= createRoot(target); eventArchiveRoot.render(createElement(EventArchiveView, { items, t })); }\n});
 let currentPage = 'home';
 let minigameDevLaunch = null;
 let backNavigationReady = false;

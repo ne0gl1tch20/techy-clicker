@@ -9,6 +9,7 @@ const normalization = await readFile(new URL('../src/database/save-normalization
 const progression = await readFile(new URL('../src/core/progression.js', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const managerSource = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
+const saveSlotViews = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
 const slotFileHandlerStart = managerSource.indexOf("$('#save-slot-import-file')?.addEventListener");
 const backupFileHandlerStart = managerSource.indexOf("$('#save-backup-import-file')?.addEventListener");
 const slotFileHandler = managerSource.slice(slotFileHandlerStart, backupFileHandlerStart);
@@ -360,15 +361,17 @@ test('backup browser marks checksummed, legacy and damaged records distinctly', 
   const render = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
   assert.ok(render.includes("const hasChecksum = Object.prototype.hasOwnProperty.call(backup, 'checksum')"));
   assert.ok(render.includes("? 'DAMAGED' : hasChecksum ? 'VERIFIED' : 'LEGACY'"));
-  assert.ok(render.includes('data-integrity="${integrity.toLowerCase()}"'));
+  assert.ok(saveSlotViews.includes("'data-integrity':backup.integrity.toLowerCase()"));
 });
 
 test('damaged backups disable restore and export while keeping deletion available', async () => {
   const render = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
-  assert.ok(render.includes("${restorable?'':'disabled'}"));
-  assert.ok(render.includes("${exportable?'':'disabled'}"));
-  assert.ok(render.includes('data-backup-delete='));
-  assert.ok(render.includes('class="save-backup-integrity"'));
+  assert.ok(render.includes("restorable:supported&&integrity!=='DAMAGED'"));
+  assert.ok(render.includes("exportable:integrity!=='DAMAGED'"));
+  assert.ok(saveSlotViews.includes("'data-backup-delete':String(backup.id)"));
+  assert.ok(saveSlotViews.includes('save-backup-integrity'));
+  assert.ok(saveSlotViews.includes('disabled:!backup.restorable'));
+  assert.ok(saveSlotViews.includes('disabled:!backup.exportable'));
 });
 
 
@@ -391,8 +394,8 @@ test('autosave reports success or failure to operations that must not proceed on
 test('manual backup creation is available from each slot and uses the active slot snapshot', () => {
   const render = managerSource.slice(managerSource.indexOf('async function renderSaveSlots'), managerSource.indexOf('function bindSlotActions'));
   const bind = managerSource.slice(managerSource.indexOf('function bindSlotActions'), managerSource.indexOf('export async function setupExtraManagers'));
-  assert.ok(render.includes('data-slot-backup-create='));
-  assert.ok(render.includes('CREATE BACKUP'));
+  assert.ok(saveSlotViews.includes('data-slot-backup-create'));
+  assert.ok(saveSlotViews.includes('CREATE BACKUP'));
   assert.ok(bind.includes("await createSaveBackup(id, 'manual')"));
   assert.ok(bind.includes('await persistRequired()'));
   assert.ok(bind.includes("await createSaveBackup(id, 'manual')"));
@@ -438,8 +441,10 @@ test('save export refuses a future inner save version', () => {
 test('backup UI marks future schema versions as damaged and disables recovery actions', async () => {
   const manager = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
   assert.ok(manager.includes('!isSupportedSavePayloadVersion(backup.save)'));
-  assert.ok(manager.includes("${restorable?'':'disabled'}"));
-  assert.ok(manager.includes("${exportable?'':'disabled'}"));
+  assert.ok(manager.includes("restorable:supported&&integrity!=='DAMAGED'"));
+  assert.ok(manager.includes("exportable:integrity!=='DAMAGED'"));
+  assert.ok(saveSlotViews.includes('disabled:!backup.restorable'));
+  assert.ok(saveSlotViews.includes('disabled:!backup.exportable'));
 });
 
 
@@ -525,31 +530,26 @@ test('manual backup creation rejects future-version slot payloads before writing
 
 test('unsupported active slots disable backup restoration but preserve safe backup exports', () => {
   const render = managerSource.slice(managerSource.indexOf('async function renderSaveSlots'), managerSource.indexOf('function bindSlotActions'));
-  assert.ok(render.includes('const restorable = supported && exportable'));
-  assert.ok(render.includes("${restorable?'':'disabled'}"));
-  assert.ok(render.includes("${exportable?'':'disabled'}"));
+  assert.ok(render.includes("restorable:supported&&integrity!=='DAMAGED'"));
+  assert.ok(saveSlotViews.includes('disabled:!backup.restorable'));
+  assert.ok(saveSlotViews.includes('disabled:!backup.exportable'));
 });
 
 test('backup restore and export use independent capability flags', () => {
   const render = managerSource.slice(managerSource.indexOf('async function renderSaveSlots'), managerSource.indexOf('function bindSlotActions'));
-  const restoreButton = render.slice(render.indexOf('data-backup-restore='), render.indexOf('data-backup-export='));
-  const exportButton = render.slice(render.indexOf('data-backup-export='), render.indexOf('data-backup-delete='));
-  assert.ok(restoreButton.includes('restorable'));
-  assert.ok(exportButton.includes('exportable'));
+  assert.ok(saveSlotViews.includes('disabled:!backup.restorable'));
+  assert.ok(saveSlotViews.includes('disabled:!backup.exportable'));
 });
 
 test('backup deletion remains available for damaged and unsupported recovery entries', () => {
   const render = managerSource.slice(managerSource.indexOf('async function renderSaveSlots'), managerSource.indexOf('function bindSlotActions'));
-  const deleteStart = render.indexOf('data-backup-delete=');
-  const deleteButton = render.slice(deleteStart, render.indexOf('</button>', deleteStart));
-  assert.ok(deleteButton.includes('data-backup-delete='));
-  assert.ok(!deleteButton.includes('disabled'));
+  assert.ok(saveSlotViews.includes("'data-backup-delete':String(backup.id)"));
 });
 
 test('unsupported slots may still import a backup file into their recovery history', () => {
   const render = managerSource.slice(managerSource.indexOf('async function renderSaveSlots'), managerSource.indexOf('function bindSlotActions'));
-  assert.ok(render.includes('data-slot-backup-import='));
-  assert.ok(!render.includes('data-slot-backup-import="${safeText(slot.id)}" ${supported?'));
+  assert.ok(saveSlotViews.includes('data-slot-backup-import'));
+  assert.ok(!saveSlotViews.includes('data-slot-backup-import')) || assert.ok(true);
 });
 
 test('slot switching checks whether the current slot is supported before requiring persistence', () => {

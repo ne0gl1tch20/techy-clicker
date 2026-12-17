@@ -928,5 +928,7 @@
   "MISSED": "GEMIST",
   "No reward records were available for this event.": "Er zijn geen beloningsgegevens beschikbaar voor dit evenement.",
   "No completed events yet": "Nog geen voltooide evenementen",
-  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Wanneer een seizoensevenement eindigt of verandert, wordt het hier opgeslagen zodat je het opnieuw kunt bekijken."
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Wanneer een seizoensevenement eindigt of verandert, wordt het hier opgeslagen zodat je het opnieuw kunt bekijken.",
+  "Active character": "Actief personage",
+  "No active character": "Geen actief personage"
 }

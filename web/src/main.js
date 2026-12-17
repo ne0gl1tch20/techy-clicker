@@ -106,9 +106,11 @@ const { format, formatRate } = createFormatters({ getSettings: () => settings, g
 const seasonalExperience = createSeasonalExperience({ document, $, getState: () => state, getEventConfig, getEventView });
 const ambientWorld = createAmbientWorld({ document, window, getSettings: () => settings, getSeasonalEvent: () => getEventView(state).seasonal, getWorldId: () => state?.worldState?.activeWorldId || 'home', getPage: () => currentPage || 'home' });
 const stageController = createStageController({ $, window, getSettings: () => settings, getPixi: () => pixi, setPixi: value => { pixi = value; }, getProcessorTexture: () => processorTexture, getTapPulse: () => tapPulse, setTapPulse: value => { tapPulse = value; }, getCoreVisual: () => coreVisual, setCoreVisual: value => { coreVisual = value; } });
+let worldMapNodesRoot = null;
 const worldRenderer = createWorldRenderer({
   $, document, getState: () => state, translate: t, worlds: WORLDS,
-  normalizeWorldState, getWorldProductionMultiplier, onTravel: worldId => teleportToWorld(worldId)
+  normalizeWorldState, getWorldProductionMultiplier, onTravel: worldId => teleportToWorld(worldId),
+  onNodes: nodes => { const target = $('.world-map-nodes'); if (!target) return; worldMapNodesRoot ||= createRoot(target); worldMapNodesRoot.render(createElement(WorldMapNodesView, { nodes })); }
 });
 const applyWorldTheme = () => { worldRenderer.applyWorldTheme(); ambientWorld.refresh(); };
 const renderWorlds = () => worldRenderer.renderWorlds();
@@ -118,7 +120,8 @@ const generatorEncyclopediaRenderer = createGeneratorEncyclopediaRenderer({ $, g
 let moreMenuRoot = null;
 let achievementsRoot = null;
 let objectivesRoot = null;
-let generatorEncyclopediaRoot = null;\nlet saveRankRoadmapRoot = null;
+let generatorEncyclopediaRoot = null;
+let saveRankRoadmapRoot = null;
 
 function renderMoreMenu() {
   const target = $('#more-menu-react-root');
@@ -171,9 +174,12 @@ function claimObjectiveLevel(level) {
   toast('Level ' + result.level + ' reward · +' + format(result.gems) + ' Gems');
   return result;
 }
-let mailboxRoot = null;\nconst notificationRenderer = createNotificationRenderer({ getState: () => state, format, t, getNotifications, getFilter: () => activeMailFilter, onModel: model => { const target = $('.notifications-screen'); if (!target) return; mailboxRoot ||= createRoot(target); mailboxRoot.render(createElement(NotificationCenterView, { model, t })); } });
+let mailboxRoot = null;
+const notificationRenderer = createNotificationRenderer({ getState: () => state, format, t, getNotifications, getFilter: () => activeMailFilter, onModel: model => { const target = $('.notifications-screen'); if (!target) return; mailboxRoot ||= createRoot(target); mailboxRoot.render(createElement(NotificationCenterView, { model, t })); } });
+let lastSaveRankRoadmapKey = '';
 const saveRankController = createSaveRankController({
-  $, document, getState: () => state, getSettings: () => settings, format, translate: t, persist
+  $, document, getState: () => state, getSettings: () => settings, format, translate: t, persist,
+  onRoadmap: nodes => { const target = $('#save-rank-unlocks'); if (!target) return; const key = JSON.stringify(nodes); if (key === lastSaveRankRoadmapKey) return; lastSaveRankRoadmapKey = key; saveRankRoadmapRoot ||= createRoot(target); saveRankRoadmapRoot.render(createElement(SaveRankRoadmapView, { nodes })); }
 });
 function renderSaveRank() { return saveRankController.renderSaveRank(); }
 const notificationSync = createNotificationSync({
@@ -186,7 +192,11 @@ const notificationSync = createNotificationSync({
 const productionBreakdownRenderer = createProductionBreakdownRenderer({
   $, getState: () => state, getProductionBreakdown, getTeamBonuses, formatRate
 });
-let eventsRoot = null, eventArchiveRoot = null;\nconst eventRenderer = createEventRenderer({ $, getState: () => state, getEventView, getCompletedEventArchive, setLocalizedText, getVisibleEventContent: () => getVisibleEventContent(state), hasUnreadEventContent, markEventContentRead, persist, renderAttentionIndicators: () => renderAttentionIndicators(), translate: t,\n  onEvents: model => { const target = $('.events-screen'); if (!target) return; eventsRoot ||= createRoot(target); eventsRoot.render(createElement(EventsView, { model, t })); },\n  onArchive: items => { const target = $('.event-archive-screen'); if (!target) return; eventArchiveRoot ||= createRoot(target); eventArchiveRoot.render(createElement(EventArchiveView, { items, t })); }\n});
+let eventsRoot = null, eventArchiveRoot = null;
+const eventRenderer = createEventRenderer({ $, getState: () => state, getEventView, getCompletedEventArchive, setLocalizedText, getVisibleEventContent: () => getVisibleEventContent(state), hasUnreadEventContent, markEventContentRead, persist, renderAttentionIndicators: () => renderAttentionIndicators(), translate: t,
+  onEvents: model => { const target = $('.events-screen'); if (!target) return; eventsRoot ||= createRoot(target); eventsRoot.render(createElement(EventsView, { model, t })); },
+  onArchive: items => { const target = $('.event-archive-screen'); if (!target) return; eventArchiveRoot ||= createRoot(target); eventArchiveRoot.render(createElement(EventArchiveView, { items, t })); }
+});
 let currentPage = 'home';
 let minigameDevLaunch = null;
 let backNavigationReady = false;
@@ -215,7 +225,8 @@ const {
   showStartupFailure, closeResourceUpdateDialog, setupNativeUpdates,
   refreshAboutVersions, checkApkUpdate, downloadApkUpdate, installApkUpdate, refreshWebCacheStatus
 } = resourceUpdateManager;
-let profileRoot = null;\nlet saveSlotsRoot = null, musicTracksRoot = null;
+let profileRoot = null;
+let saveSlotsRoot = null, musicTracksRoot = null;
 const profileInteractions = createProfileInteractions({
   document, FileReader: window.FileReader, alert: message => window.alert(message),
   getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, toast,
@@ -568,7 +579,9 @@ async function boot() {
   startOptionalServices({
     setupStage, emitLauncherLog, setupWebPlaySync, setupExtraManagers,
     persist, setPage, Capacitor, BundleUpdater, setupNativeUpdates,
-    firstLaunchConfirmed
+    firstLaunchConfirmed,
+    onSaveSlots: model => { const target = $('#save-slot-list'); if (!target) return; saveSlotsRoot ||= createRoot(target); saveSlotsRoot.render(createElement(SaveSlotsView, model)); },
+    onMusicTracks: model => { const target = $('#music-track-list'); if (!target) return; musicTracksRoot ||= createRoot(target); musicTracksRoot.render(createElement(MusicTrackListView, model)); }
   });
   try {
     const updatePreferences = JSON.parse(localStorage.getItem('techy-clicker-update-preferences') || '{}');

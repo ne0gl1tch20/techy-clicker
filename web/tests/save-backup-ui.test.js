@@ -6,7 +6,6 @@ import { readStyles } from './helpers/styles.js';
 const manager = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
 const styles = readStyles();
 const views = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
-const views = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
 
 test('save manager imports backup listing and restore APIs', () => {
   assert.ok(manager.includes('listSaveBackups, createSaveBackup, restoreSaveBackup'));

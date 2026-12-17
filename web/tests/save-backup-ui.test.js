@@ -5,6 +5,7 @@ import { readStyles } from './helpers/styles.js';
 
 const manager = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
 const styles = readStyles();
+const views = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
 
 test('save manager imports backup listing and restore APIs', () => {
   assert.ok(manager.includes('listSaveBackups, createSaveBackup, restoreSaveBackup'));
@@ -128,9 +129,8 @@ test('backup rows expose restore, export and delete actions', () => {
 });
 
 test('each save slot exposes a dedicated backup import action', () => {
-  const render = manager.slice(manager.indexOf('async function renderSaveSlots'), manager.indexOf('function bindSlotActions'));
-  assert.ok(render.includes('data-slot-backup-import='));
-  assert.ok(render.includes("t('IMPORT BACKUP')"));
+  assert.ok(views.includes('data-slot-backup-import'));
+  assert.ok(views.includes('IMPORT BACKUP'));
 });
 
 test('backup export downloads a portable backup envelope for the selected slot', () => {
@@ -177,9 +177,8 @@ test('backup action controls use a responsive grouped layout', () => {
 
 
 test('each save slot exposes a manual create-backup action', () => {
-  const render = manager.slice(manager.indexOf('async function renderSaveSlots'), manager.indexOf('function bindSlotActions'));
-  assert.ok(render.includes('data-slot-backup-create='));
-  assert.ok(render.includes("t('CREATE BACKUP')"));
+  assert.ok(views.includes('data-slot-backup-create'));
+  assert.ok(views.includes('CREATE BACKUP'));
 });
 
 test('manual backup action persists active progress before creating the snapshot', () => {
@@ -230,13 +229,12 @@ test('duplicating the active slot persists the latest in-memory save before copy
 
 
 test('backup rows offer a collapsed, accessible metadata preview', () => {
-  const render = manager.slice(manager.indexOf('async function renderSaveSlots'), manager.indexOf('function bindSlotActions'));
-  assert.ok(render.includes('data-backup-preview='));
-  assert.ok(render.includes('aria-expanded="false"'));
-  assert.ok(render.includes('class="save-backup-preview hidden"'));
-  assert.ok(render.includes("t('Generators owned')"));
-  assert.ok(render.includes("t('Lifetime TP')"));
-  assert.ok(render.includes("t('vs current slot')"));
+  assert.ok(views.includes('data-backup-preview'));
+  assert.ok(views.includes("'aria-expanded':'false'"));
+  assert.ok(views.includes('save-backup-preview hidden'));
+  assert.ok(views.includes('Generators owned'));
+  assert.ok(views.includes('Lifetime TP'));
+  assert.ok(views.includes('vs current slot'));
 });
 
 test('backup preview toggles without restoring or mutating save data', () => {

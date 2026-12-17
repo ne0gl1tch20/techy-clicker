@@ -928,5 +928,7 @@
   "MISSED": "놓침",
   "No reward records were available for this event.": "이 이벤트의 보상 기록이 없습니다.",
   "No completed events yet": "완료된 이벤트가 아직 없습니다",
-  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "시즌 이벤트가 종료되거나 변경되면 여기에 저장되어 다시 볼 수 있습니다."
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "시즌 이벤트가 종료되거나 변경되면 여기에 저장되어 다시 볼 수 있습니다.",
+  "Active character": "활성 캐릭터",
+  "No active character": "활성 캐릭터 없음"
 }

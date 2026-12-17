@@ -1,6 +1,6 @@
 import { t } from './i18n.js';
 import { setActiveSaveSlot, listSaveSlots, createSaveSlot, renameSaveSlot, duplicateSaveSlot, deleteSaveSlot, exportSaveSlot, importSaveSlot } from './database.js';
-import { registerPlugin } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 
 const SharedAudio = registerPlugin('SharedAudio');
 const BundleUpdater = registerPlugin('BundleUpdater');
@@ -55,8 +55,40 @@ async function deleteProfileImage() {
 }
 
 const $ = (selector, root = document) => root.querySelector(selector);
-const debugEnabled = () => new URLSearchParams(location.search).get('debug') === '1' ||
+let nativeDebugBuild = null;
+const debugEnabled = () => nativeDebugBuild === true ||
+  new URLSearchParams(location.search).get('debug') === '1' ||
   localStorage.getItem('techy-clicker-debug') === 'true' || import.meta.env.VITE_BUILD_CHANNEL === 'debug' || import.meta.env.DEV;
+
+// The APK contains the authoritative build channel. The downloaded game bundle
+// is shared with Web Play and therefore cannot infer the installed APK channel
+// from its own Vite build metadata.
+export async function resolveLauncherDebugMode() {
+  if (nativeDebugBuild !== null) return nativeDebugBuild;
+  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
+    nativeDebugBuild = false;
+    return false;
+  }
+  let timeout;
+  try {
+    const info = await Promise.race([
+      BundleUpdater.getAppInfo(),
+      new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('Native build metadata timed out.')), 2500); })
+    ]);
+    nativeDebugBuild = info?.channel === 'debug';
+  } catch (error) {
+    nativeDebugBuild = false;
+    log('WARN', 'Could not read installed APK build channel: ' + (error?.message || String(error)));
+  } finally {
+    clearTimeout(timeout);
+  }
+  if (nativeDebugBuild) {
+    $('#developer-menu')?.classList.remove('hidden');
+    $('#open-developer')?.classList.remove('hidden');
+    $('#developer-settings-category')?.classList.remove('hidden');
+  }
+  return nativeDebugBuild;
+}
 
 function log(level, message) {
   const entry = { time: new Date().toLocaleTimeString(), level, message };

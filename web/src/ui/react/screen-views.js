@@ -398,3 +398,24 @@ export function MusicControlsView({ playing = false, repeatMode = 'all', shuffle
     )
   );
 }
+
+export function SaveRankDetailView({ model = {}, onClose }) {
+  return fragment(
+    h('div', { className:'save-rank-detail-heading' },
+      h('div', null, h('span',{className:'kicker'},'Rank milestones'),h('h3',{id:'save-rank-detail-title'},model.title||'Save Rank')),
+      h('button',{type:'button',className:'text-button',id:'save-rank-detail-close','aria-label':'Back from milestone details',onClick:onClose},'BACK')
+    ),
+    h('div',{id:'save-rank-detail-content'},
+      h('p',{className:'save-rank-detail-status'},model.status+(model.current?' · CURRENT RANK':'')),
+      model.rewards?.length?h('div',{className:'save-rank-detail-rewards'},...model.rewards.map((reward,index)=>h('article',{className:'save-rank-detail-reward'+(reward.world?' is-world':''),key:index},
+        h('span',{className:'save-rank-detail-icon','aria-hidden':'true'},reward.world?'◉':'✦'),
+        h('div',null,h('strong',null,reward.name),h('small',null,reward.description),h('span',{className:'save-rank-reward-state'},reward.status),reward.requirement?h('small',null,reward.requirement):null)
+      ))):h('p',{className:'save-rank-detail-empty'},model.emptyText),
+      model.progress?h('div',{className:'save-rank-detail-progress'},
+        h('div',null,h('span',null,'CURRENT EXP'),h('strong',null,model.progress.current+' / '+model.progress.target)),
+        h('div',{className:'save-rank-track'},h('span',{style:{width:model.progress.percent.toFixed(2)+'%'}})),
+        h('small',null,model.progress.next)
+      ):null
+    )
+  );
+}

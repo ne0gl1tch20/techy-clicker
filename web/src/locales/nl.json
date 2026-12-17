@@ -903,5 +903,10 @@
   "Require Wi-Fi before downloading app updates.": "Vereis wifi voordat app-updates worden gedownload.",
   "Check for Debug app updates automatically when the bootstrap starts.": "Controleer automatisch op updates voor de Debug-app wanneer de bootstrap start.",
   "BUY": "KOPEN",
-  "MAX": "MAX"
+  "MAX": "MAX",
+  "CURRENT ROSTER": "HUIDIGE TEAM",
+  "SAVE SETUP": "OPSTELLING OPSLAAN",
+  "SAVED SETUPS": "OPGESLAGEN OPSTELLINGEN",
+  "Team presets": "Teamvoorinstellingen",
+  "UP TO 12": "MAXIMAAL 12"
 }

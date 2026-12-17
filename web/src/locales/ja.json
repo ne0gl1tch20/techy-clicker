@@ -903,5 +903,10 @@
   "Require Wi-Fi before downloading app updates.": "アプリの更新をダウンロードする前にWi-Fi接続を必須にする。",
   "Check for Debug app updates automatically when the bootstrap starts.": "ブートストラップの起動時にDebugアプリの更新を自動的に確認します。",
   "BUY": "購入",
-  "MAX": "最大"
+  "MAX": "最大",
+  "CURRENT ROSTER": "現在の編成",
+  "SAVE SETUP": "編成を保存",
+  "SAVED SETUPS": "保存済み編成",
+  "Team presets": "チームプリセット",
+  "UP TO 12": "最大12件"
 }

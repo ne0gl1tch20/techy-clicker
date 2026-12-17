@@ -104,13 +104,11 @@ export function createSaveRankController({
 
   function bindRoadmap() {
     const roadmap = $('#save-rank-unlocks');
-  });
-    }
-    if (close && close.dataset.bound !== 'true') {
-      close.dataset.bound = 'true';
-      close.addEventListener('click', () => {
-        const detail = $('#save-rank-detail');
-        if (detail) detail.hidden = true;
+    if (roadmap && roadmap.dataset.roadmapBound !== 'true') {
+      roadmap.dataset.roadmapBound = 'true';
+      roadmap.addEventListener('click', event => {
+        const node = event.target?.closest?.('[data-save-rank-node]');
+        if (node && roadmap.contains(node)) showRankDetails(node.dataset.saveRankNode);
       });
     }
   }

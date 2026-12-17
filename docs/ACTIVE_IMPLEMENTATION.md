@@ -2,7 +2,7 @@
 
 **Repository:** ne0gl1tch20/techy-clicker  
 **Working branch:** main  
-**Status:** Sections 1-4 complete. Waiting for the next instruction.  
+**Status:** Sections 1-4 complete. Section 5 in progress.  
 **Purpose:** Track the agreed architecture and resource-system improvements. This is the active checklist; it does not authorize unrelated feature work.
 
 ## Agreed implementation order
@@ -189,3 +189,40 @@ Section 4 is **complete**. Resource cleanup cannot race an active update, reclai
 - Web Play publish run `50006288069` passed: game tests, Playwright browser tests, production build, GitHub Pages deployment and shared Debug release resource publishing.
 - Android compile-only run `50006438602` passed: bootstrap/native updater tests, Capacitor sync and `compileDebugJavaWithJavac`. No APK was assembled and no emulator was started.
 - Compile-only workflow label update: `cd53d537ce6dae473901ce30c56d9ef5419e09d9`.
+
+
+---
+
+# Section 5. Introduce React UI incrementally
+
+**Status:** In progress  
+**Scope:** Migrate isolated presentation surfaces to React while preserving the existing game runtime and all player data. This is not a rewrite of the application shell.
+
+## 5.1 React foundation and first UI island
+
+- [x] Add React and React DOM as application dependencies. The bootstrap remains independent and does not load React.
+- [x] Add the first React-owned UI island: the Changelog article contents.
+- [x] Keep the existing Markdown parser and its HTML escaping behavior. React receives only the parser output; no gameplay data or save state is moved into React.
+- [x] Mount React only inside the existing `#changelog-content` element. The surrounding navigation shell and page visibility remain unchanged.
+- [x] Add regression tests that enforce the React boundary and protect the existing game runtime imports and startup hooks.
+- [ ] Run the complete Node test suite, production build, bootstrap build and browser integration suite on the updated commit.
+
+## 5.2 Migration rules
+
+- Keep PixiJS and Three.js rendering outside React.
+- Keep economy, progression, teams, wishes, events, achievements, save persistence, IndexedDB, resource updates and native Capacitor services in their existing modules.
+- Do not move game state into React or introduce a second source of truth. Future React islands receive explicit props and callbacks from existing controllers.
+- React may own only the DOM subtree mounted by its own root. Existing imperative renderers and delegated event handlers must not mutate that subtree.
+- Migrate one self-contained screen or component at a time. Preserve existing DOM IDs, accessibility behavior, localization and CSS contracts unless a separately tested change is required.
+- Do not delete or replace existing modules as part of the migration.
+- Do not change save schemas, game rules, startup order or update behavior for UI framework adoption.
+- Do not migrate the home screen, gameplay HUD, PixiJS stage or high-frequency live counters until a measured design proves React will not add unnecessary render work.
+- Keep the Android APK workflow manual-only. Web validation may run automatically; no APK build or emulator test is part of this section.
+
+## 5.3 Section 5 exit gate
+
+Section 5 is complete only when the agreed UI surfaces have been migrated incrementally, no duplicate React/imperative ownership remains, all existing gameplay and persistence systems remain independent, and the full automated test/build/browser validation passes. A dependency install or a single React island alone does not complete this section.
+
+### End of Section 5
+
+Section 5 remains **in progress**. The Changelog is the first React-owned island; all gameplay, navigation, saves, native services and rendering remain on the existing implementation.

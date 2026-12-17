@@ -4,7 +4,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
-import { AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView } from './ui/react/screen-views.js';
+import { AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, WorldMapNodesView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';

@@ -35,6 +35,8 @@ let audioDucked = false;
 let focusPauseTimer = null;
 let shuffleOrder = [];
 let setupDone = false;
+let onSaveSlotsCallback = null;
+let onMusicTracksCallback = null;
 
 function logMusicDiagnostic(event, details = {}) {
   console.info('[BackgroundMusic]', event, {
@@ -183,14 +185,14 @@ async function releaseMusicFocus() {
 
 function renderTracks() {
   const visibleTracks = playlistTracks();
-  onMusicTracks?.({
+  onMusicTracksCallback?.({
     tracks: visibleTracks.map(track => ({ id:track.id, title:track.title || track.name, artist:track.artist || track.type || t('Audio'), album:track.album || '', duration:track.duration || 0 })),
     activeTrackId, playing: !!audio && !audio.paused,
     playlists: playlists.map(item => ({ id:item.id, name:item.name })),
     activePlaylistId, repeatMode, shuffle
   });
   const list = $('#music-track-list');
-  if (list && !onMusicTracks) {
+  if (list && !onMusicTracksCallback) {
     list.innerHTML = visibleTracks.map((track,index) => `<div class="music-track ${track.id===activeTrackId?'is-active':''}" data-track="${safeText(track.id)}"><button class="music-track-play" data-play-track="${safeText(track.id)}" aria-label="Play ${safeText(track.name)}">${track.id===activeTrackId&&!audio.paused?'Ⅱ':'▶'}</button><span class="music-track-meta"><b>${safeText(track.title||track.name)}</b><small>${safeText(track.artist||track.type||t('Audio'))}</small></span><button class="music-track-up" data-move-up="${safeText(track.id)}" ${index===0?'disabled':''}>↑</button><button class="music-track-down" data-move-down="${safeText(track.id)}" ${index===visibleTracks.length-1?'disabled':''}>↓</button><button data-remove-track="${safeText(track.id)}" aria-label="Remove track">×</button></div>`).join('') || '<p class="about-description">'+t('Your playlist is empty. Import a local audio file to begin.')+'</p>';
   }
   const current = activeTrack();
@@ -354,7 +356,7 @@ async function renderSaveSlots() {
       })
     };
   });
-  if (onSaveSlots) onSaveSlots({ slots:model, profileName:profile?.displayName || t('Player') });
+  if (onSaveSlotsCallback) onSaveSlotsCallback({ slots:model, profileName:profile?.displayName || t('Player') });
   else target.replaceChildren();
 }
 function bindSlotActions(persist, reload) {
@@ -522,7 +524,9 @@ function bindSlotActions(persist, reload) {
   });
 }
 export async function setupExtraManagers({ persist, setPage, onSaveSlots, onMusicTracks }) {
-  if (setupDone) return; setupDone = true;\n  // React owns the save-slot and track-list presentation; controllers retain every operation.
+  if (setupDone) return; setupDone = true;
+  onSaveSlotsCallback = onSaveSlots || null;
+  onMusicTracksCallback = onMusicTracks || null;
   const database = await db();
   if (!database.objectStoreNames.contains('musicTracks')) return;
   audio = new Audio(); audio.preload = 'metadata'; audio.loop = false;

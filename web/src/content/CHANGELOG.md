@@ -275,3 +275,8 @@ A release changes the app version only when the product release changes. Every C
 - Added localized “Generator Encyclopedia” labels to all 23 supported language packs.
 - Extended localization regression tests so every non-exempt static phrase on the main screen must exist in every locale pack.
 - Added an explicit no-English-fallback assertion for the Generator Encyclopedia label in all non-English locales.
+
+
+## Main-screen localization follow-up
+- Added the missing generator-catalog description to the English source and translated it across all 23 supported locales.
+- Kept the static main-screen localization regression test strict so future visible copy must be represented in every locale pack.

@@ -254,6 +254,6 @@ test('APK installer FileProvider declaration is normalized to the downloaded APK
 
 test('main game exposes APK download and install callbacks to its shell controls', () => {
   assert.match(resourceUpdates, /return \{[\s\S]*checkApkUpdate,[\s\S]*downloadApkUpdate,[\s\S]*installApkUpdate,/);
-  assert.ok(shell.includes("$('apk-update-download')?.addEventListener('click', downloadApkUpdate)"));
-  assert.ok(shell.includes("$('apk-update-install')?.addEventListener('click', installApkUpdate)"));
+  assert.ok(shell.includes("$('#apk-update-download')?.addEventListener('click', downloadApkUpdate)"));
+  assert.ok(shell.includes("$('#apk-update-install')?.addEventListener('click', installApkUpdate)"));
 });

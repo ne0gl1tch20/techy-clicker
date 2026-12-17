@@ -5,7 +5,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
-import { AboutVersionsView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
+import { AboutVersionsView, SettingsCategoryMenuView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -231,6 +231,7 @@ const {
   refreshAboutVersions: refreshAboutVersionsData, checkApkUpdate, downloadApkUpdate, installApkUpdate, refreshWebCacheStatus
 } = resourceUpdateManager;
 let aboutVersionsRoot = null;
+let settingsCategoryRoot = null;
 let profileRoot = null;
 let saveSlotsRoot = null, musicTracksRoot = null, musicControlsRoot = null;
 const profileInteractions = createProfileInteractions({

@@ -11,7 +11,7 @@ export function matchesSettingsSearch(text, query) {
   return !normalizedQuery || normalizeSettingsSearchText(text).includes(normalizedQuery);
 }
 
-function setupSettingsCategories(document, t, onSystemOpen) {
+function setupSettingsCategories(document, t, onSystemOpen, renderCategoryMenu) {
   const screen = document.querySelector('.settings-screen');
   if (!screen || screen.querySelector('.settings-category-menu')) return;
   const groups = [...screen.querySelectorAll(':scope > .settings-group')];
@@ -39,15 +39,7 @@ function setupSettingsCategories(document, t, onSystemOpen) {
     panel.id = 'settings-category-' + definition.id;
     panels.set(definition.id, panel);
 
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'more-action settings-category-action';
-    button.setAttribute('aria-controls', panel.id);
-    button.innerHTML = '<span class="more-action-icon" data-icon="' + definition.icon + '"></span><span><b></b><small></small></span><span class="more-chevron">›</span>';
-    mountIcons(button);
-    button.querySelector('b').textContent = definition.label;
-    button.querySelector('small').textContent = definition.description;
-    button.addEventListener('click', () => {
+    const selectCategory = () => {
       general.classList.add('hidden');
       menu.classList.add('hidden');
       detail.classList.remove('hidden');
@@ -67,10 +59,23 @@ function setupSettingsCategories(document, t, onSystemOpen) {
       if (definition.id === 'system') onSystemOpen?.();
       detail.scrollTop = 0;
       back.focus();
-    });
-    categoryButtons.set(definition.id, button);
-    menu.append(button);
+    };
+    categoryButtons.set(definition.id, selectCategory);
+    if (!renderCategoryMenu) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'more-action settings-category-action';
+      button.setAttribute('aria-controls', panel.id);
+      button.innerHTML = '<span class="more-action-icon" data-icon="' + definition.icon + '"></span><span><b></b><small></small></span><span class="more-chevron">›</span>';
+      mountIcons(button);
+      button.querySelector('b').textContent = definition.label;
+      button.querySelector('small').textContent = definition.description;
+      button.addEventListener('click', selectCategory);
+      menu.append(button);
+    }
   });
+
+  if (renderCategoryMenu) renderCategoryMenu({ definitions: definitions.map(({ id, label, description, icon }) => ({ id, label, description, icon })), onSelect: id => categoryButtons.get(id)?.() });
 
   function showGeneral() {
     detail.classList.add('hidden');
@@ -208,10 +213,10 @@ function setupContextualHelp(document, t) {
 
 export function setupSettingsInteractions({
   $, document, settings, getLanguages, t, setLanguage, saveSettings,
-  setupProfileEditor, setupResourceStorage, ambientWorld, setTapPulse,
+  setupProfileEditor, setupResourceStorage, renderCategoryMenu, ambientWorld, setTapPulse,
   getCoreVisual, getPixi, renderLive, drawStage, playSoundTest, getWorldId=()=> 'home', getPage=()=> 'home'
 }) {
-  setupSettingsCategories(document, t, setupResourceStorage);
+  setupSettingsCategories(document, t, setupResourceStorage, renderCategoryMenu);
   setupContextualHelp(document, t);
   setupProfileEditor();
 

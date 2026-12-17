@@ -22,6 +22,15 @@ const [main, changelogView, licensesView, statsView, pageRenderers, controller, 
 ]);
 
 
+
+test('Settings category menu is React-owned while category selection and panel setup remain controller callbacks', async () => {
+  const settingsInteractions = await read('../src/interactions/settings.js');
+  assert.ok(settingsInteractions.includes('renderCategoryMenu({ definitions:'));
+  assert.ok(settingsInteractions.includes('onSelect: id => categoryButtons.get(id)?.()'));
+  assert.ok(main.includes('createElement(SettingsCategoryMenuView, model)'));
+  assert.ok(screenViews.includes('export function SettingsCategoryMenuView'));
+});
+
 test('About version metadata is rendered by React from the updater controller model', async () => {
   const manager = await read('../src/core/resource-update-manager.js');
   assert.ok(manager.includes('return { appVersion, channel, buildNumber, commitLabel, commitUrl, resourceVersion }'));

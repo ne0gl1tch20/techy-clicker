@@ -443,3 +443,21 @@ export function AboutVersionsView({ appVersion, channel, buildNumber, commitLabe
     h('div', { className: 'setting-row' }, h('span', null, h('b', null, 'Resource version'), h('small', { id: 'about-resource-version' }, resourceVersion)), h('span', { className: 'status-pill' }, 'RESOURCES'))
   );
 }
+
+
+export function SettingsCategoryMenuView({ definitions = [], onSelect }) {
+  return h('div', null,
+    h('h3', null, 'MORE SETTINGS'),
+    ...definitions.map(item => h('button', {
+      type: 'button',
+      className: 'more-action settings-category-action',
+      'aria-controls': 'settings-category-' + item.id,
+      onClick: () => onSelect?.(item.id),
+      key: item.id
+    },
+      h('span', { className: 'more-action-icon', 'data-icon': item.icon }),
+      h('span', null, h('b', null, item.label), h('small', null, item.description)),
+      h('span', { className: 'more-chevron' }, '›')
+    ))
+  );
+}

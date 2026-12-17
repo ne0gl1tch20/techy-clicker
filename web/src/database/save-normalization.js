@@ -11,7 +11,7 @@ import { normalizeProductionHistory } from '../core/production-history.js';
 
 const GENERATORS_COUNT = GENERATORS.length;
 
-export const CURRENT_SAVE_VERSION = 16;
+export const CURRENT_SAVE_VERSION = 17;
 
 const RESERVED_SAVE_RECORD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 
@@ -111,6 +111,9 @@ export function normalizeSaveData(saved) {
     const count = Number(merged.generatorCounts?.[i]);
     return Number.isFinite(count) && count >= 0 ? Math.floor(count) : 0;
   });
+  merged.generatorUpgradeLevels = Array.from({ length: GENERATORS_COUNT }, (_, i) =>
+    Math.min(100, Math.max(0, Math.floor(Number(merged.generatorUpgradeLevels?.[i]) || 0)))
+  );
   merged.achievements = Array.isArray(merged.achievements)
     ? [...new Set(merged.achievements.filter(isSafeSaveRecordKey))].slice(-500)
     : [];
@@ -155,7 +158,7 @@ export function normalizeSaveData(saved) {
   merged.worldState = normalizeWorldState(merged.worldState, merged.prestige);
   const worldEconomy = () => Object.fromEntries([
     'points', 'perClick', 'perSecond', 'passiveProgress', 'productionRateScaled',
-    'productionRemainder', 'upgradeCost', 'upgradeLevel', 'generatorCounts'
+    'productionRemainder', 'upgradeCost', 'upgradeLevel', 'generatorCounts', 'generatorUpgradeLevels'
   ].map(key => [key, key === 'generatorCounts' ? [...merged[key]] : merged[key]]));
   if (!hadWorldEconomies) {
     // Existing shared-economy saves are preserved as Techy World progress.

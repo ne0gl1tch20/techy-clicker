@@ -175,7 +175,7 @@ test('Event Archive renders badge, decoration and all reward outcome states', ()
   assert.match(renderer, /SEASONAL DECORATION SAVED/);
   assert.match(renderer, /REWARD HISTORY/);
   assert.match(renderer, /EARNED · NOT CLAIMED/);
-  assert.match(renderer, /escape\\(reward\\.status\\)/);
-  assert.match(renderer, /reward\\.status==='claimed'/);
-  assert.match(renderer, /reward\\.status==='earned'/);
+  assert.match(renderer, /escape\(reward\.status\)/);
+  assert.match(renderer, /reward\.status==='claimed'/);
+  assert.match(renderer, /reward\.status==='earned'/);
 });

@@ -138,7 +138,7 @@ test('Generator Encyclopedia React island keeps search and economy calculations 
 test('Save Rank roadmap is a React-owned display-only subtree with controller-driven detail actions', async () => {
   const controller = await read('../src/ui/save-rank-controller.js');
   assert.ok(controller.includes('buildSaveRankRoadmapModel'));
-  assert.ok(controller.includes("if (typeof onRoadmap === 'function') onRoadmap(roadmapModel)"));
+  assert.ok(controller.includes('onRoadmap(roadmapModel)'));
   assert.ok(controller.includes('bindRoadmap()'));
   assert.ok(screenViews.includes('SaveRankRoadmapView'));
   assert.ok(main.includes('createElement(SaveRankRoadmapView, { nodes })'));

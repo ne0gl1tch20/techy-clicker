@@ -1,5 +1,5 @@
 import { createElement as h, Fragment, useEffect, useState } from 'react';
-import { OBJECTIVE_MAX_LEVEL, OBJECTIVE_LEVEL_EXP, OBJECTIVE_TRACK_REWARDS } from '../../core/objectives.js';
+import { OBJECTIVE_MAX_LEVEL } from '../../core/objectives.js';
 
 const fragment = (...children) => h('div', { style: { display: 'contents' } }, ...children);
 
@@ -84,7 +84,7 @@ export function ObjectivesView({ summary: v, format }) {
         h('strong', null, '+' + format(item.paidReward) + ' Gems'), paidAction));
   });
   const passOwned = Boolean(v.objectives.passPurchased);
-  const expLabel = v.level >= 100 ? 'MAX SAVE RANK' : format(v.saveRankExp) + ' / ' + format(v.saveRankThreshold) + ' SR EXP';
+  const expLabel = v.level >= OBJECTIVE_MAX_LEVEL ? 'MAX SAVE RANK' : format(v.saveRankExp) + ' / ' + format(v.saveRankThreshold) + ' SR EXP';
   return fragment(
     h('section', { className: 'objective-season-card' },
       h('div', { className: 'objective-season-top' },

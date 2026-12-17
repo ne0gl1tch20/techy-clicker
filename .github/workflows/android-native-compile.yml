@@ -1,4 +1,4 @@
-name: Android native updater compile check
+name: Android native updater compile-only check
 
 on:
   push:

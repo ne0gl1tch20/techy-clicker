@@ -151,7 +151,7 @@ test('Event Archive shortcut is fixed at the top-right below the topbar', () => 
   const launcherAt = html.indexOf('event-archive-launcher');
   const topbarAt = html.indexOf('<header class="topbar">');
   const eventsAt = html.indexOf('<section class="events-screen');
-  assert.ok(appStart < topbarAt && topbarAt < launcherAt && launcherAt < eventsAt, 'launcher sits after the topbar and before the Events content');
+  assert.ok(appStart < launcherAt && launcherAt < topbarAt && topbarAt < eventsAt, 'launcher remains a screen-level overlay outside the Events content');
   assert.match(html, /event-archive-launcher hidden/);
   assert.match(html, /event-archive-screen/);
   assert.match(nav, /next === 'event-archive'/);

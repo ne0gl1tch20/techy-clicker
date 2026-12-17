@@ -186,7 +186,7 @@ async function releaseMusicFocus() {
 function renderTracks() {
   const visibleTracks = playlistTracks();
   onMusicTracksCallback?.({
-    tracks: visibleTracks.map(track => ({ id:track.id, title:track.title || track.name, artist:track.artist || track.type || t('Audio'), album:track.album || '', duration:track.duration || 0 })),
+    tracks: visibleTracks.map(track => ({ id:track.id, title:track.title || track.name, artist:track.artist || track.type || t('Audio'), album:track.album || '', duration:track.duration || 0, durationLabel:t('Duration unknown') })),
     activeTrackId, playing: !!audio && !audio.paused,
     playlists: playlists.map(item => ({ id:item.id, name:item.name })),
     activePlaylistId, repeatMode, shuffle

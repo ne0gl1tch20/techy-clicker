@@ -378,7 +378,7 @@ export function SaveSlotsView({ slots = [], profileName = 'Player' }) {
 export function MusicTrackListView({ tracks = [], activeTrackId = null, playing = false }) {
   return tracks.length ? fragment(...tracks.map((track,index)=>h('div',{className:'music-track'+(track.id===activeTrackId?' is-active':''), 'data-track':track.id, key:track.id},
     h('button',{className:'music-track-play','data-play-track':track.id,'aria-label':'Play '+track.title},track.id===activeTrackId&&playing?'Ⅱ':'▶'),
-    h('span',{className:'music-track-meta'},h('b',null,track.title),h('small',null,track.artist+(track.album?' · '+track.album:'')+' · '+(track.duration?Math.floor(track.duration/60)+':'+String(Math.floor(track.duration%60)).padStart(2,'0'):'Duration unknown'))),
+    h('span',{className:'music-track-meta'},h('b',null,track.title),h('small',null,track.artist+(track.album?' · '+track.album:'')+' · '+(track.duration?Math.floor(track.duration/60)+':'+String(Math.floor(track.duration%60)).padStart(2,'0'):track.durationLabel))),
     h('button',{className:'music-track-up','data-move-up':track.id,disabled:index===0},'↑'),
     h('button',{className:'music-track-down','data-move-down':track.id,disabled:index===tracks.length-1},'↓'),
     h('button',{'data-remove-track':track.id,'aria-label':'Remove track'},'×')

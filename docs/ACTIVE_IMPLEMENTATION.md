@@ -203,11 +203,12 @@ Section 4 is **complete**. Resource cleanup cannot race an active update, reclai
 - [x] Add React and React DOM as application dependencies. The bootstrap remains independent and does not load React.
 - [x] Add the first React-owned UI island: the Changelog article contents.
 - [x] Add the second React-owned UI island: the static Source Licenses entries, preserving every existing library description and license URL.
+- [x] Add a third React-owned island for the Statistics dashboard. Existing controller code still calculates every value and formats/localizes it; React only renders the supplied view model.
 - [x] Keep the existing Markdown parser and its HTML escaping behavior. React receives only the parser output; no gameplay data or save state is moved into React.
 - [x] Mount React only inside the existing `#changelog-content` element. The surrounding navigation shell and page visibility remain unchanged.
 - [x] Add regression tests that enforce the React boundary and protect the existing game runtime imports and startup hooks.
 - [x] Run the complete Node test suite (920 passed), production build and bootstrap build. Web engine validation run `50013176097` passed.
-- [ ] Run the Playwright browser integration suite and verify the Web Play deployment for the current React-island changes. Web Play run `50013176253` is still running.
+- [ ] Run the full automated test/build suite and Playwright browser integration for the third React island. Validation is pending for the current commit.
 
 ## 5.2 Migration rules
 
@@ -227,4 +228,4 @@ Section 5 is complete only when the agreed UI surfaces have been migrated increm
 
 ### End of Section 5
 
-Section 5 remains **in progress**. The Changelog and Source Licenses are the first two React-owned islands. Gameplay, save systems, native services, PixiJS/Three.js rendering and the main navigation shell remain on their existing implementation.
+Section 5 remains **in progress**. The Changelog, Source Licenses and Statistics dashboard are the first three React-owned islands. Statistics values remain controller-owned display data. Gameplay, save systems, native services, PixiJS/Three.js rendering and the main navigation shell remain on their existing implementation.

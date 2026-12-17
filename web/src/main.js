@@ -344,7 +344,7 @@ async function persist() {
 const shopRenderers = createShopRenderers({
   $, getState: () => state, format, formatRate, generatorCost, generatorUpgradeCost, gemShopCost, coreUpgradeCost,
   icon, generators: GENERATORS, generatorArt: GENERATOR_ART, gemShopItems: GEM_SHOP_ITEMS,
-  coreUpgrades: CORE_UPGRADES, baseUrl: import.meta.env.BASE_URL, getGeneratorPurchasePreview, renderMarkup
+  coreUpgrades: CORE_UPGRADES, baseUrl: import.meta.env.BASE_URL, getGeneratorPurchasePreview, getProductionBreakdown, renderMarkup
 });
 function renderGenerators(target, limit = Infinity) { const result = shopRenderers.renderGenerators(target, limit); const selected = state.purchaseQuantity === 'MAX' ? 'MAX' : String(Math.max(1, Number(state.purchaseQuantity) || 1)); document.querySelectorAll('[data-purchase-quantity]').forEach(quantity => { quantity.value = selected; }); return result; }
 function renderGemShop() { return shopRenderers.renderGemShop(); }

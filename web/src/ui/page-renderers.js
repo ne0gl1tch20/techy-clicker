@@ -94,7 +94,7 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
       bindCharacterFilters();
       renderCharacterCollection();
   };
-  const renderStatsDashboard = () => {
+  const getStatsDashboardModel = () => {
     const state = getState();
     const playSeconds = Math.floor(Math.max(0, Number(state.saveRank?.lifetimeActiveSeconds) || 0));
     const playDays = Math.floor(playSeconds / 86400);
@@ -102,20 +102,21 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
     const playMinutes = Math.floor((playSeconds % 3600) / 60);
     const playTime = playDays ? playDays+'d '+playHours+'h' : playHours ? playHours+'h '+playMinutes+'m' : playMinutes+'m';
     const totalGenerators=(state.generatorCounts||[]).reduce((sum,count)=>sum+(Number(count)||0),0);
-      const achievementStates=Object.values(state.achievementStates||{});
-      const completed=achievementStates.filter(item=>['claimable','claimed'].includes(item?.status)).length;
-      const claimed=achievementStates.filter(item=>item?.status==='claimed').length;
-      const groups=[
-        {title:'OVERVIEW',items:[[t('Lifetime Tech Points'),format(state.lifetimePoints)],[t('Lifetime Gems Earned'),format(state.lifetimeGemsEarned||0)],[t('Current Gems'),format(state.gems||0)],[t('Prestiges'),format(state.prestige||0)],[t('Cores'),format(state.cores||0)]]},
-        {title:'PRODUCTION',items:[[t('Current production'),formatRate(state.productionRateScaled || state.perSecond, true)+' TP/s'],[t('Generators owned'),format(totalGenerators)],[t('Current run'),format(state.points)+' TP']]},
-        {title:'CLICKING',items:[[t('Total taps'),format(state.totalClicks||0)],[t('Tap power'),format(state.perClick||1)+' TP'],[t('Tap upgrades'),format(state.upgradeLevel||0)]]},
-        {title:'UPGRADES & TEAM',items:[[t('Core upgrades'),format((state.permanentClickLevel||0)+(state.permanentIncomeLevel||0)+(state.permanentDiscountLevel||0))],[t('Employees'),format(state.team?.employees?.length||0)]]},
-        {title:'WISHES',items:[[t('Total Wishes'),format(state.collection?.wish?.totalWishes||0)],[t('Characters collected'),format(Object.keys(state.collection?.characters||{}).length)]]},
-        {title:'PLAYER HISTORY',items:[[t('Active play time'),playTime],[t('Daily reward streak'),format(state.dailyStreak||0)+' days'],[t('Lifetime Save Rank EXP'),format(state.saveRank?.lifetimeExp||0)]]},
-        {title:'MILESTONES',items:[[t('Achievements completed'),format(completed)],[t('Achievements claimed'),format(claimed)],[t('Save Rank'), 'SR '+format(state.saveRank?.rank||1)]]}
-      ];
-      const target=$('#stats-grid');if(!target)return;
-      target.innerHTML=groups.map(group=>'<section class="stats-group"><div class="section-heading"><div><span class="kicker">'+t(group.title)+'</span></div></div><div class="stats-grid-inner">'+group.items.map(([label,value])=>'<article class="stat-card"><span>'+label+'</span><strong>'+value+'</strong></article>').join('')+'</div></section>').join('')+'<p class="team-footnote">'+t('No lifetime Gem total is recorded for this save.')+'</p>';
+    const achievementStates=Object.values(state.achievementStates||{});
+    const completed=achievementStates.filter(item=>['claimable','claimed'].includes(item?.status)).length;
+    const claimed=achievementStates.filter(item=>item?.status==='claimed').length;
+    return {
+      groups: [
+        {title:t('OVERVIEW'),items:[[t('Lifetime Tech Points'),format(state.lifetimePoints)],[t('Lifetime Gems Earned'),format(state.lifetimeGemsEarned||0)],[t('Current Gems'),format(state.gems||0)],[t('Prestiges'),format(state.prestige||0)],[t('Cores'),format(state.cores||0)]]},
+        {title:t('PRODUCTION'),items:[[t('Current production'),formatRate(state.productionRateScaled || state.perSecond, true)+' TP/s'],[t('Generators owned'),format(totalGenerators)],[t('Current run'),format(state.points)+' TP']]},
+        {title:t('CLICKING'),items:[[t('Total taps'),format(state.totalClicks||0)],[t('Tap power'),format(state.perClick||1)+' TP'],[t('Tap upgrades'),format(state.upgradeLevel||0)]]},
+        {title:t('UPGRADES & TEAM'),items:[[t('Core upgrades'),format((state.permanentClickLevel||0)+(state.permanentIncomeLevel||0)+(state.permanentDiscountLevel||0))],[t('Employees'),format(state.team?.employees?.length||0)]]},
+        {title:t('WISHES'),items:[[t('Total Wishes'),format(state.collection?.wish?.totalWishes||0)],[t('Characters collected'),format(Object.keys(state.collection?.characters||{}).length)]]},
+        {title:t('PLAYER HISTORY'),items:[[t('Active play time'),playTime],[t('Daily reward streak'),format(state.dailyStreak||0)+' days'],[t('Lifetime Save Rank EXP'),format(state.saveRank?.lifetimeExp||0)]]},
+        {title:t('MILESTONES'),items:[[t('Achievements completed'),format(completed)],[t('Achievements claimed'),format(claimed)],[t('Save Rank'),'SR '+format(state.saveRank?.rank||1)]]}
+      ],
+      footnote: t('No lifetime Gem total is recorded for this save.')
+    };
   };
-  return { renderAchievements, renderWishes, renderStatsDashboard };
+  return { renderAchievements, renderWishes, getStatsDashboardModel };
 }

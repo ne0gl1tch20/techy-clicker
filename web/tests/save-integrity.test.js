@@ -492,12 +492,12 @@ test('slot inventory exposes compatibility without deleting unsupported saves', 
 test('save slot UI labels unsupported entries and disables unsafe actions', () => {
   const render = managerSource.slice(managerSource.indexOf('async function renderSaveSlots'), managerSource.indexOf('function bindSlotActions'));
   assert.ok(render.includes('slot.supported !== false'));
-  assert.ok(render.includes("'UNSUPPORTED VERSION'"));
+  assert.ok(render.includes("status: !supported ? 'UNSUPPORTED VERSION'"));
   assert.ok(render.includes('isSupportedSavePayloadVersion(backup.save)'));
   assert.ok(saveSlotViews.includes('disabled: slot.active||!slot.supported'));
-  assert.ok(render.includes('data-slot-export='));
-  assert.ok(render.includes('data-slot-import='));
-  assert.ok(render.includes('data-slot-backup-create='));
+  assert.ok(saveSlotViews.includes('data-slot-export'));
+  assert.ok(saveSlotViews.includes('data-slot-import'));
+  assert.ok(saveSlotViews.includes('data-slot-backup-create'));
 });
 
 test('future-version slot cards receive a distinct protected visual state', () => {
@@ -548,9 +548,8 @@ test('backup deletion remains available for damaged and unsupported recovery ent
 
 test('unsupported slots may still import a backup file into their recovery history', () => {
   const render = managerSource.slice(managerSource.indexOf('async function renderSaveSlots'), managerSource.indexOf('function bindSlotActions'));
-  assert.ok(saveSlotViews.includes('data-slot-backup-import'));
-  assert.ok(saveSlotViews.includes("'data-slot-backup-import':slot.id"));
-  const importButton = saveSlotViews.slice(saveSlotViews.indexOf("'data-slot-backup-import':slot.id"), saveSlotViews.indexOf("'data-slot-backup-import':slot.id") + 80);
+  const importButton = saveSlotViews.slice(saveSlotViews.indexOf("'data-slot-backup-import':slot.id"), saveSlotViews.indexOf("'data-slot-backup-import':slot.id") + 100);
+  assert.ok(importButton.includes("'data-slot-backup-import':slot.id"));
   assert.ok(!importButton.includes('disabled'));
 });
 

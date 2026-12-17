@@ -5,7 +5,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
-import { AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
+import { AboutVersionsView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -228,8 +228,9 @@ const resourceUpdateManager = createResourceUpdateManager({
 const {
   checkBundleUpdate, setupResourceDebugLogs, setStartupStatus, hideStartupCover,
   showStartupFailure, closeResourceUpdateDialog, setupNativeUpdates,
-  refreshAboutVersions, checkApkUpdate, downloadApkUpdate, installApkUpdate, refreshWebCacheStatus
+  refreshAboutVersions: refreshAboutVersionsData, checkApkUpdate, downloadApkUpdate, installApkUpdate, refreshWebCacheStatus
 } = resourceUpdateManager;
+let aboutVersionsRoot = null;
 let profileRoot = null;
 let saveSlotsRoot = null, musicTracksRoot = null, musicControlsRoot = null;
 const profileInteractions = createProfileInteractions({
@@ -391,6 +392,15 @@ const gameRenderer = createGameRenderer({
 });
 function render() { return gameRenderer.render(); }
 function renderLive() { return gameRenderer.renderLive(); }
+
+async function refreshAboutVersions() {
+  const model = await refreshAboutVersionsData();
+  const target = $('#about-versions-react-root');
+  if (!target) return model;
+  aboutVersionsRoot ||= createRoot(target);
+  aboutVersionsRoot.render(createElement(AboutVersionsView, model));
+  return model;
+}
 
 function renderChangelog() {
   const target = $('#changelog-content');

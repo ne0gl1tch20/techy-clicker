@@ -416,21 +416,32 @@ async function setupNativeUpdates(initialDownloadConfirmed = false) {
 }
 
 async function refreshAboutVersions(){
-  const app=$('#about-app-version'),resource=$('#about-resource-version'),channel=$('#about-channel'),buildNumber=$('#about-build-number'),commit=$('#about-commit');
-  if(buildNumber)buildNumber.textContent=BUILD_INFO.number==='local'?'Local build':'#'+BUILD_INFO.number;
-  if(commit){const sha=String(BUILD_INFO.commit||'local');commit.textContent=sha==='local'?'Local source':sha.slice(0,7);commit.href=/^[a-f0-9]{40}$/i.test(sha)?'https://github.com/ne0gl1tch20/techy-clicker/commit/'+sha:'https://github.com/ne0gl1tch20/techy-clicker/commits/main';}
-  if(app)app.textContent='v'+BUILD_INFO.app;
-  if(channel)channel.textContent=Capacitor.isNativePlatform()?'ANDROID':'WEB';
-  if(Capacitor.isNativePlatform()&&Capacitor.isPluginAvailable('BundleUpdater')){
-    try{const info=await BundleUpdater.getAppInfo();if(app)app.textContent='v'+info.versionName;if(channel)channel.textContent=info.channel==='debug'?'PREVIEW':'STABLE';}
-    catch{if(app)app.textContent='v'+BUILD_INFO.app+' · reported by build';}
+  let appVersion = 'v' + BUILD_INFO.app;
+  let channel = Capacitor.isNativePlatform() ? 'ANDROID' : 'WEB';
+  const buildNumber = BUILD_INFO.number === 'local' ? 'Local build' : '#' + BUILD_INFO.number;
+  const commit = String(BUILD_INFO.commit || 'local');
+  const commitLabel = commit === 'local' ? 'Local source' : commit.slice(0, 7);
+  const commitUrl = /^[a-f0-9]{40}$/i.test(commit)
+    ? 'https://github.com/ne0gl1tch20/techy-clicker/commit/' + commit
+    : 'https://github.com/ne0gl1tch20/techy-clicker/commits/main';
+  if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')) {
+    try {
+      const info = await BundleUpdater.getAppInfo();
+      appVersion = 'v' + info.versionName;
+      channel = info.channel === 'debug' ? 'PREVIEW' : 'STABLE';
+    } catch {}
   }
-  if(resource){
-    if(Capacitor.isNativePlatform()&&Capacitor.isPluginAvailable('BundleUpdater')){
-      try{const status=await BundleUpdater.getStatus();resource.textContent=status.version&&status.version!=='builtin'?'v'+status.version:'Bundled with app';}
-      catch{resource.textContent='Unavailable';}
-    }else resource.textContent=BUILD_INFO.resourceVersion&&BUILD_INFO.resourceVersion!=='local'?'v'+BUILD_INFO.resourceVersion:'Managed by browser cache';
+  let resourceVersion;
+  if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')) {
+    try {
+      const status = await BundleUpdater.getStatus();
+      resourceVersion = status.version && status.version !== 'builtin' ? 'v' + status.version : 'Bundled with app';
+    } catch { resourceVersion = 'Unavailable'; }
+  } else {
+    resourceVersion = BUILD_INFO.resourceVersion && BUILD_INFO.resourceVersion !== 'local'
+      ? 'v' + BUILD_INFO.resourceVersion : 'Managed by browser cache';
   }
+  return { appVersion, channel, buildNumber, commitLabel, commitUrl, resourceVersion };
 }
 
 let apkUpdateCandidate = null;

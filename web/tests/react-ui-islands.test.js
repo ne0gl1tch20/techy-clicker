@@ -21,6 +21,17 @@ const [main, changelogView, licensesView, statsView, pageRenderers, controller, 
   read('../src/ui/generator-encyclopedia-renderer.js')
 ]);
 
+
+test('About version metadata is rendered by React from the updater controller model', async () => {
+  const manager = await read('../src/core/resource-update-manager.js');
+  assert.ok(manager.includes('return { appVersion, channel, buildNumber, commitLabel, commitUrl, resourceVersion }'));
+  assert.ok(main.includes('createElement(AboutVersionsView, model)'));
+  assert.ok(main.includes('refreshAboutVersionsData'));
+  assert.ok(screenViews.includes('export function AboutVersionsView'));
+  assert.ok(html.includes('id="about-versions-react-root"'));
+  assert.ok(!manager.slice(manager.indexOf('async function refreshAboutVersions(){'), manager.indexOf('let apkUpdateCandidate')).includes("$('#about-"));
+});
+
 test('React is installed for UI islands without replacing the game runtime', () => {
   assert.ok(packageJson.dependencies.react.startsWith('^19.'));
   assert.ok(packageJson.dependencies['react-dom'].startsWith('^19.'));

@@ -432,3 +432,14 @@ export function SaveRankProgressView({ model = {} }) {
     h('div',{className:'stats-grid'},h('div',{className:'stat-card'},h('span',null,'LIFETIME SAVE RANK EXP'),h('strong',{id:'save-rank-lifetime'},model.lifetimeLabel||'0')))
   );
 }
+
+
+export function AboutVersionsView({ appVersion, channel, buildNumber, commitLabel, commitUrl, resourceVersion }) {
+  return h('div', { className: 'settings-group' },
+    h('h3', null, 'APPLICATION'),
+    h('div', { className: 'setting-row' }, h('span', null, h('b', null, 'App version'), h('small', { id: 'about-app-version' }, appVersion)), h('span', { className: 'status-pill', id: 'about-channel' }, channel)),
+    h('div', { className: 'setting-row' }, h('span', null, h('b', null, 'Build number'), h('small', { id: 'about-build-number' }, buildNumber)), h('span', { className: 'status-pill' }, 'CI BUILD')),
+    h('div', { className: 'setting-row' }, h('span', null, h('b', null, 'Source commit'), h('small', null, h('a', { id: 'about-commit', href: commitUrl, target: '_blank', rel: 'noopener noreferrer' }, commitLabel))), h('span', { className: 'status-pill' }, 'GIT')),
+    h('div', { className: 'setting-row' }, h('span', null, h('b', null, 'Resource version'), h('small', { id: 'about-resource-version' }, resourceVersion)), h('span', { className: 'status-pill' }, 'RESOURCES'))
+  );
+}

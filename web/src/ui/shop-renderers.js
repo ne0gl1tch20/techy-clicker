@@ -21,8 +21,8 @@ export function createShopRenderers({
       const purchaseLabel = purchaseCount ? format(purchaseCost.toString()) + ' ' + world.shortCurrency : 'NOT ENOUGH';
       const purchaseActionLabel = selectedQuantity === 'MAX' ? 'MAX' : '×' + purchaseCount;
       const impact = getGeneratorPurchasePreview?.(state, index, quantityTarget ? selectedQuantity : 1);
-      const impactLabel = impact?.affordable ? '→ ' + formatRate(impact.projectedRateScaled, true) + '/s (+' + formatRate(impact.gainRateScaled, true) + '/s' + (impact.percent === null ? ' · NEW' : ' · +' + impact.percent + '%') + ')' : '';
-      const impactMarkup = impactLabel ? '<span class="generator-impact-preview" title="Total production after this purchase">' + impactLabel + '</span>' : '';
+      const impactLabel = impact?.affordable ? formatRate(impact.currentRateScaled, true) + ' → ' + formatRate(impact.projectedRateScaled, true) + '/s (+' + formatRate(impact.gainRateScaled, true) + '/s' + (impact.percent === null ? ' · NEW' : ' · +' + impact.percent + '%') + ')' : '';
+      const impactMarkup = impactLabel ? '<span class="generator-impact-preview" title="Total production before and after this purchase">' + impactLabel + '</span>' : '';
       const art = generatorArt[item.id];
       const vector = baseUrl + 'resources/ui/' + art + '.svg';
       const raster = baseUrl + 'resources/assets/' + art + '.png';

@@ -135,8 +135,8 @@ test('Generator Encyclopedia React island keeps search and economy calculations 
   assert.ok(screenViews.includes('card.iconMarkup'));
 });
 
-test('Save Rank roadmap is a React-owned display-only subtree with controller-driven detail actions', () => {
-  const controller = readFileSync(new URL('../src/ui/save-rank-controller.js', import.meta.url), 'utf8');
+test('Save Rank roadmap is a React-owned display-only subtree with controller-driven detail actions', async () => {
+  const controller = await read('../src/ui/save-rank-controller.js');
   assert.ok(controller.includes('buildSaveRankRoadmapModel'));
   assert.ok(controller.includes("if (typeof onRoadmap === 'function') onRoadmap(roadmapModel)"));
   assert.ok(controller.includes('bindRoadmap()'));
@@ -158,7 +158,7 @@ test('World map nodes are React-owned while map camera, travel and selection con
 test('Events and Event Archive are React-owned and keep event acknowledgement and claims in the event controller', async () => {
   const eventRenderer = await read('../src/ui/event-renderer.js');
   assert.ok(eventRenderer.includes('markEventContentRead'));
-  assert.ok(eventRenderer.includes('onEvents?.'));
+  assert.ok(eventRenderer.includes('onEvents?.({'));
   assert.ok(eventRenderer.includes('onArchive?.'));
   assert.ok(screenViews.includes('EventsView'));
   assert.ok(screenViews.includes('EventArchiveView'));
@@ -175,7 +175,8 @@ test('Mailbox is React-owned while notification rewards and read state remain in
   assert.ok(screenViews.includes('data-mail-claim'));
   assert.ok(screenViews.includes('data-notification-read'));
   assert.ok(main.includes('createElement(NotificationCenterView, { model, t })'));
-  assert.ok(main.includes('claimNotificationRewards(getState(), mailClaim.dataset.mailClaim)'));
+  const gameplay = await read('../src/interactions/gameplay.js');
+  assert.ok(gameplay.includes('claimNotificationRewards(getState(), mailClaim.dataset.mailClaim)'));
 });
 
 test('Profile form and preview are React-owned while image processing and profile persistence remain in the profile controller', async () => {

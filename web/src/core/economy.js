@@ -230,7 +230,7 @@ export function buyGenerator(state, index, requestedQuantity = 1) {
   return true;
 }
 export function buyGeneratorUpgrade(state, index) {
-  if (!GENERATORS[index]) return false;
+  if (!GENERATORS[index] || !(Number(state.generatorCounts?.[index]) > 0)) return false;
   state.generatorUpgradeLevels ||= Array(GENERATORS.length).fill(0);
   const level = Math.max(0, Math.floor(Number(state.generatorUpgradeLevels[index]) || 0));
   const cost = generatorUpgradeCost(index, level, state);

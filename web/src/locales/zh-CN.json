@@ -910,5 +910,13 @@
   "Team presets": "团队预设",
   "UP TO 12": "最多 12 组",
   "Generator Encyclopedia": "发电机百科",
-  "Browse generator tiers, ownership and live production": "浏览发电机等级、拥有数量和实时产量"
+  "Browse generator tiers, ownership and live production": "浏览发电机等级、拥有数量和实时产量",
+  "PRODUCTION DATABASE": "生产数据库",
+  "Inspect every generator tier, what you own and how much production it contributes right now.": "查看所有发电机等级、你的持有数量，以及它们当前带来的产量。",
+  "6 TIERS": "6 个等级",
+  "All six tiers are currently available in the Shop.": "目前商店已开放全部六个等级。",
+  "‹ BACK TO EVENTS": "‹ 返回活动",
+  "PAST CELEBRATIONS": "往期庆典",
+  "Event Archive": "活动档案",
+  "Revisit seasonal events that have already ended.": "重新查看已经结束的季节活动。"
 }

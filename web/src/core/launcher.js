@@ -248,6 +248,42 @@ export async function runFirstLaunchSetup() {
         <div class="save-slot-heading"><div><b>${escapeHtml(slot.name)}</b><small>${supported ? (active ? t('SELECTED FOR NEW PROFILE') : t('LOCAL SAVE SLOT')) : t('UNSUPPORTED VERSION')} · ${slot.lastPlayed ? t('Last played {date}', { date: escapeHtml(new Date(slot.lastPlayed).toLocaleDateString()) }) : t('Not played yet')}</small></div></div>
         <div class="save-slot-actions"><button type="button" data-launcher-slot-select="${escapeHtml(slot.id)}" ${active || !supported ? 'disabled' : ''}>${active ? t('SELECTED') : t('SELECT')}</button><button type="button" data-launcher-slot-rename="${escapeHtml(slot.id)}">${t('RENAME')}</button><button type="button" data-launcher-slot-duplicate="${escapeHtml(slot.id)}" ${supported ? '' : 'disabled'}>${t('DUPLICATE')}</button><button type="button" data-launcher-slot-export="${escapeHtml(slot.id)}" ${supported ? '' : 'disabled'}>${t('EXPORT')}</button><button type="button" data-launcher-slot-import="${escapeHtml(slot.id)}" ${supported ? '' : 'disabled'}>${t('IMPORT')}</button><button type="button" data-launcher-slot-delete="${escapeHtml(slot.id)}" ${active || slots.length === 1 ? 'disabled' : ''}>${t('DELETE')}</button></div></article>`;
     }).join('');
+
+    // Side-by-side snapshot uses the same slot list read as the cards above.
+    const comparison = document.createElement('section');
+    comparison.className = 'save-slot-comparison';
+    comparison.setAttribute('aria-label', 'Save slot comparison');
+    const compact = value => {
+      const number = Number(value) || 0;
+      if (number >= 1e12) return (number / 1e12).toFixed(1).replace(/\\.0$/, '') + 'T';
+      if (number >= 1e9) return (number / 1e9).toFixed(1).replace(/\\.0$/, '') + 'B';
+      if (number >= 1e6) return (number / 1e6).toFixed(1).replace(/\\.0$/, '') + 'M';
+      if (number >= 1e3) return (number / 1e3).toFixed(1).replace(/\\.0$/, '') + 'K';
+      return Math.floor(number).toLocaleString();
+    };
+    const duration = seconds => {
+      const total = Math.max(0, Math.floor(Number(seconds) || 0));
+      const days = Math.floor(total / 86400);
+      const hours = Math.floor((total % 86400) / 3600);
+      const minutes = Math.floor((total % 3600) / 60);
+      return days ? days + 'd ' + hours + 'h' : hours ? hours + 'h ' + minutes + 'm' : minutes + 'm';
+    };
+    const rows = [
+      ['Save Rank', slot => 'Rank ' + slot.saveRank],
+      ['Tech Points', slot => compact(slot.points)],
+      ['Gems', slot => compact(slot.gems)],
+      ['Generators owned', slot => compact(slot.totalGenerators)],
+      ['Prestige', slot => compact(slot.prestige)],
+      ['Playtime', slot => duration(slot.playtimeSeconds)],
+      ['Last played', slot => slot.lastPlayed ? new Date(slot.lastPlayed).toLocaleString() : 'Not played yet']
+    ];
+    comparison.innerHTML = '<div class="save-slot-comparison-heading"><strong>SAVE SLOT COMPARISON</strong><small>Compare progress before switching or managing a save.</small></div>' +
+      '<div class="save-slot-comparison-scroll"><table><thead><tr><th>PROGRESS</th>' +
+      slots.map(slot => '<th>' + escapeHtml(slot.name) + (slot.active ? ' · ACTIVE' : '') + '</th>').join('') +
+      '</tr></thead><tbody>' + rows.map(([label, value]) => '<tr><th>' + label + '</th>' +
+      slots.map(slot => '<td>' + (slot.supported ? escapeHtml(value(slot)) : 'Unsupported') + '</td>').join('') +
+      '</tr>').join('') + '</tbody></table></div>';
+    slotList.append(comparison);
     return slots;
   };
 

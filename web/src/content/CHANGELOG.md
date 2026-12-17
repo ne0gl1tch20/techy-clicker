@@ -262,3 +262,10 @@ A release changes the app version only when the product release changes. Every C
 - Connected gameplay feedback to each minigame's existing Three.js scene: successful and failed actions now trigger a brief scene pulse and directional tilt.
 - Kept the effect on the shared ambient renderer with no extra WebGL context, renderer or per-game animation loop; the scene returns to rest automatically.
 - Added regression coverage for scene event hooks and the single-renderer architecture.
+
+
+## Save Slot Comparison
+- Added a side-by-side progress comparison to the save-slot selection screen.
+- Compare Save Rank, Tech Points, Gems, total generators, Prestige, playtime and last-played time across every slot.
+- Unsupported saves are clearly marked and are never loaded or modified by the comparison.
+- Comparison data is read-only and does not alter save contents.

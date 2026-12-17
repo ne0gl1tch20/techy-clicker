@@ -95,6 +95,11 @@ export async function listSaveSlots({ createDefault = true } = {}) {
       name: save?.slotName || (id === 'slot-1' ? 'Slot 1' : id),
       lastPlayed: save?.lastSeen || null,
       points: Number.isFinite(Number(save?.points)) && Number(save?.points) >= 0 ? Number(save.points) : 0,
+      gems: Number.isFinite(Number(save?.gems)) && Number(save?.gems) >= 0 ? Number(save.gems) : 0,
+      saveRank: Number.isSafeInteger(Number(save?.saveRank?.rank)) ? Math.max(1, Number(save.saveRank.rank)) : 1,
+      totalGenerators: Array.isArray(save?.generatorCounts) ? save.generatorCounts.reduce((total, count) => total + (Number.isFinite(Number(count)) && Number(count) >= 0 ? Number(count) : 0), 0) : 0,
+      prestige: Number.isFinite(Number(save?.prestige)) && Number(save.prestige) >= 0 ? Number(save.prestige) : 0,
+      playtimeSeconds: Number.isFinite(Number(save?.saveRank?.activeSeconds)) && Number(save.saveRank.activeSeconds) >= 0 ? Number(save.saveRank.activeSeconds) : 0,
       active: id === activeSlotId,
       supported: isSupportedSavePayloadVersion(save)
     };

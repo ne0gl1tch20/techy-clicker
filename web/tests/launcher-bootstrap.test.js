@@ -424,7 +424,7 @@ test('seasonal effects stay lightweight and My Profile leads the More menu', asy
 test('More menu actions use distinct icons from each other and the main navigation', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const icons = await readFile(new URL('../src/ui/icons.js', import.meta.url), 'utf8');
-  const moreIcons = [...moreMenuView.matchAll(/(?:'[^']+'|null), '([^']+)',/g)].map(match => match[1]);
+  const moreIcons = [...moreMenuView.matchAll(/^\s*(?:\['[^']+'|\[null), '([^']+)',/gm)].map(match => match[1]);
   const navStart = html.indexOf('<nav class="bottom-nav"');
   const navEnd = html.indexOf('</nav>', navStart);
   const nav = html.slice(navStart, navEnd);

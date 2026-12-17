@@ -126,7 +126,8 @@ test('Generator Encyclopedia React island keeps search and economy calculations 
   assert.ok(main.includes('generatorEncyclopediaRenderer.renderGeneratorEncyclopedia(buffer)'));
   assert.ok(main.includes('createElement(GeneratorEncyclopediaView, { html: buffer.innerHTML })'));
   assert.ok(encyclopediaRenderer.includes("targetOverride || $('#generator-encyclopedia-list')"));
-  assert.ok(main.includes("search.addEventListener('input', renderGeneratorEncyclopedia)"));
+  assert.ok(encyclopediaRenderer.includes("search.addEventListener('input'"));
+  assert.ok(main.includes('onSearch: () => renderGeneratorEncyclopedia()'));
   assert.ok(encyclopediaRenderer.includes('generatorCost(index,owned,state)'));
   assert.ok(screenViews.includes('export function GeneratorEncyclopediaView'));
 });

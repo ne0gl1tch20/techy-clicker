@@ -918,5 +918,15 @@
   "‹ BACK TO EVENTS": "‹ 이벤트로 돌아가기",
   "PAST CELEBRATIONS": "지난 이벤트",
   "Event Archive": "이벤트 보관함",
-  "Revisit seasonal events that have already ended.": "종료된 시즌 이벤트를 다시 확인하세요."
+  "Revisit seasonal events that have already ended.": "종료된 시즌 이벤트를 다시 확인하세요.",
+  "COMPLETED EVENT": "이벤트 완료",
+  "Archived": "보관됨",
+  "EVENT BADGE": "이벤트 배지",
+  "SEASONAL DECORATION SAVED": "시즌 장식 저장됨",
+  "REWARD HISTORY": "보상 기록",
+  "EARNED · NOT CLAIMED": "달성 · 미수령",
+  "MISSED": "놓침",
+  "No reward records were available for this event.": "이 이벤트의 보상 기록이 없습니다.",
+  "No completed events yet": "완료된 이벤트가 아직 없습니다",
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "시즌 이벤트가 종료되거나 변경되면 여기에 저장되어 다시 볼 수 있습니다."
 }

@@ -928,5 +928,7 @@
   "MISSED": "MISSED",
   "No reward records were available for this event.": "No reward records were available for this event.",
   "No completed events yet": "No completed events yet",
-  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "When a seasonal event ends or changes, it will be saved here for you to revisit."
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "When a seasonal event ends or changes, it will be saved here for you to revisit.",
+  "Active character": "Active character",
+  "No active character": "No active character"
 }

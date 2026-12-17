@@ -295,7 +295,7 @@ test('core game controls initialize before optional services and graphics', () =
   assert.match(shellInteractions, /\$\('#open-developer'\)/);
   assert.match(optionalServices, /setupStage\(\)\.catch/);
   assert.match(optionalServices, /setupWebPlaySync\(\)\.catch/);
-  assert.match(optionalServices, /setupExtraManagers\(\{ persist, setPage \}\)\.catch/);
+  assert.match(optionalServices, /setupExtraManagers\(\{ persist, setPage, onSaveSlots, onMusicTracks \}\)\.catch/);
   assert.doesNotMatch(optionalServices, /await setupStage\(\)|await setupWebPlaySync\(\)|await setupExtraManagers\(/);
 
 });

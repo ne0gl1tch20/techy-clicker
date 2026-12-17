@@ -8,7 +8,25 @@ import {
 
 const ROADMAP_WORLD_MILESTONES = Object.freeze({ 10: 'candy', 20: 'cosmic' });
 
-export function buildSaveRankRoadmap({ rank = 1, exp = 0, worldState = {}, format = value => String(value), translate = value => value } = {}) {
+
+export function buildSaveRankRoadmapModel({ rank = 1, translate = value => value } = {}) {
+  const currentRank = Math.min(MAX_SAVE_RANK, Math.max(1, Math.floor(Number(rank) || 1)));
+  const lastRank = Math.max(20, Math.min(MAX_SAVE_RANK, currentRank + 4));
+  return Array.from({ length: lastRank }, (_, index) => {
+    const level = index + 1;
+    const perks = SAVE_RANK_PERKS.filter(perk => perk.rank === level);
+    const worldId = ROADMAP_WORLD_MILESTONES[level] || null;
+    const world = worldId ? WORLDS.find(item => item.id === worldId) : null;
+    const status = level < currentRank ? 'complete' : level === currentRank ? 'current' : level === currentRank + 1 ? 'next' : 'locked';
+    const rewards = [
+      ...perks.map(perk => translate(perk.name)),
+      ...(world ? [translate(world.name) + ' · ' + translate('WORLD ACCESS')] : [])
+    ];
+    return { level, status, rewards, label: translate('Save Rank {rank}', { rank: level }) + ', ' +
+      (status === 'complete' ? translate('UNLOCKED') : status === 'current' ? translate('CURRENT RANK') : status === 'next' ? translate('NEXT RANK') : translate('LOCKED')) };
+  });
+}
+\nexport function buildSaveRankRoadmap({ rank = 1, exp = 0, worldState = {}, format = value => String(value), translate = value => value } = {}) {
   const currentRank = Math.min(MAX_SAVE_RANK, Math.max(1, Math.floor(Number(rank) || 1)));
   const lastRank = Math.max(20, Math.min(MAX_SAVE_RANK, currentRank + 4));
   return Array.from({ length: lastRank }, (_, index) => {

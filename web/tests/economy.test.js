@@ -502,8 +502,8 @@ test('legacy save migration preserves wallet balance without inventing lifetime 
   legacy.gems = 275;
   delete legacy.lifetimeGemsEarned;
   const migrated = normalizeSaveData(legacy);
-  assert.equal(CURRENT_SAVE_VERSION, 15);
-  assert.equal(migrated.version, 15);
+  assert.equal(CURRENT_SAVE_VERSION, 16);
+  assert.equal(migrated.version, 16);
   assert.equal(migrated.gems, 275);
   assert.equal(migrated.lifetimeGemsEarned, 0);
 

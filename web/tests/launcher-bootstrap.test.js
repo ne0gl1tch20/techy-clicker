@@ -158,10 +158,10 @@ test('bootstrap is built before Android Capacitor assets are generated', async (
 });
 
 
-test('profile creation defers the daily reward popup until a later game launch', () => {
-  assert.match(launcher, /techy-clicker-suppress-daily-popup-once/);
-  assert.match(main, /firstLaunchConfirmed \|\| localStorage\.getItem\('techy-clicker-suppress-daily-popup-once'\) === 'true'/);
-  assert.match(main, /localStorage\.removeItem\('techy-clicker-suppress-daily-popup-once'\)/);
+test('Objectives replaces the automatic daily Gem reward popup', () => {
+  assert.doesNotMatch(main, /daily-reward-modal|renderDailyPopup|claimDailyReward/);
+  assert.match(main, /ensureObjectives/);
+  assert.match(main, /claimObjectiveReward/);
 });
 
 test('failed bootstrap downloads show a dedicated failure dialog with retry and exit actions', () => {
@@ -431,7 +431,7 @@ test('More menu actions use distinct icons from each other and the main navigati
   const navEnd = html.indexOf('</nav>', navStart);
   const nav = html.slice(navStart, navEnd);
   const navIcons = [...nav.matchAll(/data-icon="([^"]+)"/g)].map(match => match[1]);
-  assert.equal(moreIcons.length, 11);
+  assert.equal(moreIcons.length, 12);
   assert.equal(new Set(moreIcons).size, moreIcons.length);
   assert.ok(moreIcons.every(name => !navIcons.includes(name)));
   for (const name of moreIcons) assert.ok(icons.includes("'" + name + "':") || icons.includes(name + ":"));

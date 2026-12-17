@@ -903,5 +903,10 @@
   "Require Wi-Fi before downloading app updates.": "Richiedi il Wi-Fi prima di scaricare gli aggiornamenti dell’app.",
   "Check for Debug app updates automatically when the bootstrap starts.": "Controlla automaticamente gli aggiornamenti dell'app Debug all'avvio del bootstrap.",
   "BUY": "ACQUISTA",
-  "MAX": "MAX"
+  "MAX": "MAX",
+  "CURRENT ROSTER": "ROSTER ATTUALE",
+  "SAVE SETUP": "SALVA CONFIGURAZIONE",
+  "SAVED SETUPS": "CONFIGURAZIONI SALVATE",
+  "Team presets": "Preset squadra",
+  "UP TO 12": "FINO A 12"
 }

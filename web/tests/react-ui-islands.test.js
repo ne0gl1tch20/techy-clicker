@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 
-const [main, changelogView, licensesView, statsView, pageRenderers, controller, packageJson, html, bootstrap, statsStyles, moreView, screenViews, objectivesRenderer, encyclopediaRenderer] = await Promise.all([
+const [main, changelogView, licensesView, statsView, pageRenderers, controller, packageJson, html, bootstrap, statsStyles, moreView, screenViews, objectivesRenderer, encyclopediaRenderer, interactionStyles] = await Promise.all([
   read('../src/main.js'),
   read('../src/ui/react/changelog-view.js'),
   read('../src/ui/react/source-licenses-view.js'),
@@ -18,7 +18,8 @@ const [main, changelogView, licensesView, statsView, pageRenderers, controller, 
   read('../src/ui/react/more-menu-view.js'),
   read('../src/ui/react/screen-views.js'),
   read('../src/ui/objectives-renderer.js'),
-  read('../src/ui/generator-encyclopedia-renderer.js')
+  read('../src/ui/generator-encyclopedia-renderer.js'),
+  read('../src/styles/02-interactions.css')
 ]);
 
 
@@ -40,6 +41,12 @@ test('Settings category menu is React-owned while category selection and panel s
   assert.ok(main.includes('createElement(SettingsCategoryMenuView, model)'));
   assert.ok(main.includes('renderCategoryMenu: model =>'));
   assert.ok(screenViews.includes('export function SettingsCategoryMenuView'));
+  assert.ok(screenViews.includes('settings-category-inline-icon'));
+  assert.ok(screenViews.includes("h('svg', { viewBox: '0 0 24 24'"));
+  assert.doesNotMatch(screenViews.slice(screenViews.indexOf('export function SettingsCategoryMenuView'), screenViews.indexOf('export function DeveloperLogsView')), /data-icon/);
+  assert.ok(interactionStyles.includes('@media(max-width:480px)'));
+  assert.ok(interactionStyles.includes('.team-preset-card'));
+  assert.ok(interactionStyles.includes('.team-preset-actions button'));
 });
 
 test('About version metadata is rendered by React from the updater controller model', async () => {

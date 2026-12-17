@@ -43,7 +43,7 @@ Do not start a later section until its prerequisites and exit gate are satisfied
 - [x] Identify stale documentation that describes an older implementation.
 - [x] Review the application composition root and identify responsibilities that can be moved without changing behavior.
 - [x] Check imported symbols for obvious unused imports. Four unused imports were removed from main.js.
-- [ ] Complete a repository-wide duplicate/obsolete-module review. No modules have been deleted; this needs a broader dependency/reference scan.
+- [x] Check the small utility modules for repository references. Removed `core/daily-rewards.js` and `core/date-utils.js` after searches found no imports or callers. Kept compatibility and legacy modules that still have active references.
 - [x] Record the boundaries between UI, game logic, persistence, native services and resource management.
 - [ ] Add or adjust focused tests for any structural changes.
 

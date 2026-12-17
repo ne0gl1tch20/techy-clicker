@@ -918,5 +918,15 @@
   "‹ BACK TO EVENTS": "‹ इवेंट्स पर वापस जाएँ",
   "PAST CELEBRATIONS": "पिछले समारोह",
   "Event Archive": "इवेंट संग्रह",
-  "Revisit seasonal events that have already ended.": "पहले ही समाप्त हो चुके मौसमी इवेंट फिर से देखें।"
+  "Revisit seasonal events that have already ended.": "पहले ही समाप्त हो चुके मौसमी इवेंट फिर से देखें।",
+  "COMPLETED EVENT": "इवेंट पूरा हुआ",
+  "Archived": "संग्रहीत",
+  "EVENT BADGE": "इवेंट बैज",
+  "SEASONAL DECORATION SAVED": "मौसमी सजावट सहेजी गई",
+  "REWARD HISTORY": "इनाम इतिहास",
+  "EARNED · NOT CLAIMED": "अर्जित · दावा नहीं किया",
+  "MISSED": "छूट गया",
+  "No reward records were available for this event.": "इस इवेंट के लिए कोई इनाम रिकॉर्ड उपलब्ध नहीं है।",
+  "No completed events yet": "अभी तक कोई इवेंट पूरा नहीं हुआ",
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "मौसमी इवेंट समाप्त होने या बदलने पर इसे यहाँ सहेजा जाएगा ताकि आप इसे फिर देख सकें।"
 }

@@ -43,7 +43,7 @@ Do not start a later section until its prerequisites and exit gate are satisfied
 - [x] Identify stale documentation that describes an older implementation.
 - [x] Review the application composition root and identify responsibilities that can be moved without changing behavior.
 - [x] Check imported symbols for obvious unused imports. Four unused imports were removed from main.js.
-- [x] Check the small utility modules for repository references. Removed `core/daily-rewards.js` and `core/date-utils.js` after searches found no imports or callers. Kept compatibility and legacy modules that still have active references.
+- [x] Review the small utility modules for repository references. `core/daily-rewards.js` and `core/date-utils.js` are retained; no deletion is planned as part of this audit.
 - [x] Record the boundaries between UI, game logic, persistence, native services and resource management.
 - [ ] Add or adjust focused tests for any structural changes.
 
@@ -79,7 +79,7 @@ The existing web/README.md contains outdated descriptions of the runtime, save s
 - Do not replace the updater while auditing it.
 - Do not move PixiJS or Three.js rendering into React.
 - Do not introduce React dependencies in this section.
-- Do not delete a module until references and tests have been checked.
+- Do not delete existing modules as part of this audit. If a future deletion is ever proposed, require explicit approval after checking static, dynamic and external references plus tests.
 - Prefer small, independently testable changes.
 - Run the relevant tests and production build after code changes. Report only checks that actually ran and passed.
 
@@ -105,4 +105,6 @@ No work in Section 2 or later begins until the Section 1 exit gate above is met.
 
 - Initial repository inspection completed against main at commit 4b360390fad8c604bb6b6e642f7a7028073ac883.
 - Confirmed existing modular structure and updater behavior.
-- Identified web/README.md as stale and scheduled it for correction.
+- Identified web/README.md as stale and corrected it.
+- The utility modules `core/daily-rewards.js` and `core/date-utils.js` were briefly removed, then restored on `main` at commits `f02a476` and `6f09278`. They remain in the repository. No module deletion is counted as completed work.
+- Final-head Web engine validation passed for `6f09278c64accc39aa3b745b289f0a692a3af857` (tests, production build and bootstrap build). Web Play publish run `50000946250` is still in progress; its browser integration and publishing result remain pending.

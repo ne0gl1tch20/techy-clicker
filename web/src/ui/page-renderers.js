@@ -94,7 +94,7 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
       bindCharacterFilters();
       renderCharacterCollection();
   };
-  const getStatsDashboardModel = () => {
+  // Build a display-only snapshot; React owns presentation, never game state.\n  const getStatsDashboardModel = () => {
     const state = getState();
     const playSeconds = Math.floor(Math.max(0, Number(state.saveRank?.lifetimeActiveSeconds) || 0));
     const playDays = Math.floor(playSeconds / 86400);

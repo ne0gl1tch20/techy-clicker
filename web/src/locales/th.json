@@ -928,5 +928,7 @@
   "MISSED": "พลาดไป",
   "No reward records were available for this event.": "ไม่พบประวัติรางวัลสำหรับกิจกรรมนี้",
   "No completed events yet": "ยังไม่มีกิจกรรมที่จบแล้ว",
-  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "เมื่อกิจกรรมตามฤดูกาลสิ้นสุดหรือเปลี่ยนไป จะถูกบันทึกไว้ที่นี่เพื่อให้กลับมาดูได้"
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "เมื่อกิจกรรมตามฤดูกาลสิ้นสุดหรือเปลี่ยนไป จะถูกบันทึกไว้ที่นี่เพื่อให้กลับมาดูได้",
+  "Active character": "ตัวละครที่ใช้งาน",
+  "No active character": "ไม่มีตัวละครที่ใช้งาน"
 }

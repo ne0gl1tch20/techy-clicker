@@ -918,5 +918,15 @@
   "‹ BACK TO EVENTS": "‹ ETKİNLİKLERE DÖN",
   "PAST CELEBRATIONS": "GEÇMİŞ KUTLAMALAR",
   "Event Archive": "Etkinlik Arşivi",
-  "Revisit seasonal events that have already ended.": "Sona ermiş sezonluk etkinlikleri yeniden ziyaret et."
+  "Revisit seasonal events that have already ended.": "Sona ermiş sezonluk etkinlikleri yeniden ziyaret et.",
+  "COMPLETED EVENT": "ETKİNLİK TAMAMLANDI",
+  "Archived": "Arşivlendi",
+  "EVENT BADGE": "ETKİNLİK ROZETİ",
+  "SEASONAL DECORATION SAVED": "SEZONLUK DEKORASYON KAYDEDİLDİ",
+  "REWARD HISTORY": "ÖDÜL GEÇMİŞİ",
+  "EARNED · NOT CLAIMED": "KAZANILDI · ALINMADI",
+  "MISSED": "KAÇIRILDI",
+  "No reward records were available for this event.": "Bu etkinlik için ödül kaydı bulunmuyor.",
+  "No completed events yet": "Henüz tamamlanmış etkinlik yok",
+  "When a seasonal event ends or changes, it will be saved here for you to revisit.": "Sezonluk bir etkinlik sona erdiğinde veya değiştiğinde tekrar görüntüleyebilmen için buraya kaydedilir."
 }

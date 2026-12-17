@@ -15,7 +15,7 @@ export function bindGameplayInteractions({
   teamRenderer, renderTeam, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset,
   restEmployee, hireEmployee, upgradeEmployee,
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyGeneratorUpgrade, buyCoreUpgrade,
-  buyTapUpgrade, getPrestigeSaveRankExp, prestige, recordObjectiveProgress, claimObjective, claimObjectiveLevel
+  buyTapUpgrade, getPrestigeSaveRankExp, prestige, recordObjectiveProgress, claimObjective, claimObjectiveLevel, claimObjectivePaidLevel, buyObjectivePass
 }) {
   document.addEventListener('click', event => {
     const activeCurrency = (WORLDS.find(world => world.id === getState().worldState?.activeWorldId) || WORLDS[0]).currency;
@@ -23,6 +23,9 @@ export function bindGameplayInteractions({
     if (objectiveClaim) { const [period, taskId] = objectiveClaim.dataset.objectiveClaim.split(':'); claimObjective(period, taskId); return; }
     const objectiveLevelClaim = event.target.closest('[data-objective-level-claim]');
     if (objectiveLevelClaim) { claimObjectiveLevel(Number(objectiveLevelClaim.dataset.objectiveLevelClaim)); return; }
+    const objectivePaidLevelClaim = event.target.closest('[data-objective-paid-level-claim]');
+    if (objectivePaidLevelClaim) { claimObjectivePaidLevel(Number(objectivePaidLevelClaim.dataset.objectivePaidLevelClaim)); return; }
+    if (event.target.closest('[data-objective-pass-buy]')) { buyObjectivePass(); return; }
     const worldTeleport = event.target.closest('[data-world-teleport]');
     if (worldTeleport) {
       void teleportToWorld(worldTeleport.dataset.worldTeleport);

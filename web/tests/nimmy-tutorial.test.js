@@ -33,6 +33,6 @@ test('Nimmy can be replayed from More and Settings without resetting setup state
 });
 
 test('Nimmy is enabled by default for first launch unless the player explicitly disables it', () => {
-  assert.match(tutorial, /saved === null \? true : saved === 'true'/);
+  assert.ok(tutorial.includes("saved === null ? true : saved === 'true'"));
   assert.match(html, /id="launcher-nimmy-tutorial" type="checkbox" checked/);
 });

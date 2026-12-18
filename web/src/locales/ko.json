@@ -993,5 +993,15 @@
   "Rewards and records": "보상 및 기록",
   "Systems and saves": "시스템과 저장 데이터",
   "World lore": "세계관",
-  "Arcade and minigames": "아케이드 및 미니게임"
+  "Arcade and minigames": "아케이드 및 미니게임",
+  "The core gameplay loop": "핵심 게임 플레이 루프",
+  "How tapping, production and upgrades fit together.": "탭, 생산 및 업그레이드가 어떻게 연결되는지 설명합니다.",
+  "Techy Clicker is an incremental game. Earn the active world currency by tapping the Tech Core and running generators. Spend that currency on more generators and upgrades to increase your earning rate.": "Techy Clicker는 점진적으로 성장하는 게임입니다. Tech Core를 탭하고 발전기를 가동해 현재 월드의 재화를 획득하세요. 획득한 재화로 발전기와 업그레이드를 구매해 수익 속도를 높일 수 있습니다.",
+  "The main loop is earn, invest, expand and progress. Each world keeps its own economy, while Gems, Save Rank and collection data are shared.": "핵심 진행 방식은 획득, 투자, 확장, 성장입니다. 각 월드는 독립적인 경제를 유지하며 Gems, Save Rank 및 수집 데이터는 월드 간에 공유됩니다.",
+  "Manual tapping": "수동 탭",
+  "What one tap is worth and which bonuses affect it.": "한 번의 탭이 주는 포인트와 적용되는 보너스를 설명합니다.",
+  "A tap grants at least 1 point. The saved perClick value is multiplied by the Prestige multiplier, permanent Core tap upgrades, Gem tap upgrades, active team and character tap bonuses, and earned Save Rank tap perks. The result is rounded down.": "탭 한 번으로 최소 1포인트를 획득합니다. 저장된 perClick 값에 Prestige 배수, 영구 Core 탭 업그레이드, Gem 탭 업그레이드, 활성 팀과 캐릭터의 탭 보너스, 획득한 Save Rank 탭 특전을 곱한 뒤 소수점 이하를 버립니다.",
+  "Formula: max(1, floor(perClick × Prestige × (1 + Core tap level × 0.25) × (1 + Overclock Chip level × 0.10) × team tap multiplier × Save Rank tap multiplier)). The ordinary Tap Upgrade doubles perClick each time it is purchased; its next price is floor(current price × 2.35).": "공식: max(1, floor(perClick × Prestige × (1 + Core 탭 레벨 × 0.25) × (1 + Overclock Chip 레벨 × 0.10) × 팀 탭 배수 × Save Rank 탭 배수)). 일반 Tap Upgrade를 구매할 때마다 perClick이 두 배가 되며 다음 가격은 floor(현재 가격 × 2.35)입니다.",
+  "Passive production": "자동 생산",
+  "How generators produce points over time.": "발전기가 시간에 따라 포인트를 생산하는 방식을 설명합니다."
 }

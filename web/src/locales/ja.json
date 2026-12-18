@@ -993,5 +993,13 @@
   "Rewards and records": "報酬と記録",
   "Systems and saves": "システムとセーブ",
   "World lore": "世界の lore",
-  "Arcade and minigames": "アーケードとミニゲーム"
+  "Arcade and minigames": "アーケードとミニゲーム",
+  "The core gameplay loop": "ゲームの基本サイクル",
+  "How tapping, production and upgrades fit together.": "タップ、生産、アップグレードがどのように連動するかを説明します。",
+  "Techy Clicker is an incremental game. Earn the active world currency by tapping the Tech Core and running generators. Spend that currency on more generators and upgrades to increase your earning rate.": "Techy Clickerはインクリメンタルゲームです。テックコアをタップし、ジェネレーターを稼働させて、現在のワールドの通貨を獲得します。その通貨でジェネレーターやアップグレードを購入し、収益率を高めましょう。",
+  "The main loop is earn, invest, expand and progress. Each world keeps its own economy, while Gems, Save Rank and collection data are shared.": "基本の流れは、獲得、投資、拡張、進行です。各ワールドはそれぞれ独自の経済を持ちますが、ジェム、セーブランク、コレクションデータは全ワールドで共有されます。",
+  "Manual tapping": "手動タップ",
+  "What one tap is worth and which bonuses affect it.": "1回のタップで得られるポイントと、影響するボーナスについて説明します。",
+  "A tap grants at least 1 point. The saved perClick value is multiplied by the Prestige multiplier, permanent Core tap upgrades, Gem tap upgrades, active team and character tap bonuses, and earned Save Rank tap perks. The result is rounded down.": "1回のタップで最低1ポイントを獲得します。保存されたperClickの値に、プレステージ倍率、コアの永続タップ強化、ジェムによるタップ強化、現在のチームとキャラクターのタップボーナス、獲得済みのセーブランクタップ特典を乗算します。結果は切り捨てられます。",
+  "Formula: max(1, floor(perClick × Prestige × (1 + Core tap level × 0.25) × (1 + Overclock Chip level × 0.10) × team tap multiplier × Save Rank tap multiplier)). The ordinary Tap Upgrade doubles perClick each time it is purchased; its next price is floor(current price × 2.35).": "計算式: max(1, floor(perClick × Prestige × (1 + コアのタップレベル × 0.25) × (1 + オーバークロックチップのレベル × 0.10) × チームのタップ倍率 × セーブランクのタップ倍率))。通常のタップ強化を購入するたびにperClickは2倍になります。次の価格はfloor(現在の価格 × 2.35)です。"
 }

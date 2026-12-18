@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const tutorial = await readFile(new URL('../src/ui/nimmy-tutorial.js', import.meta.url), 'utf8');
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const launcher = await readFile(new URL('../src/core/launcher.js', import.meta.url), 'utf8');
+const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+
+test('Nimmy tutorial is opt-in after setup and never keyed to app or resource version', () => {
+  assert.match(launcher, /nimmy-tutorial-enabled/);
+  assert.match(launcher, /setupComplete: true/);
+  assert.match(main, /firstLaunchConfirmed && getNimmyTutorialPreference\(\)/);
+  assert.doesNotMatch(tutorial, /appVersion|resourceVersion|BUILD_INFO/);
+});
+
+test('Nimmy tutorial has real target highlighting, pointer, dialogue and hands-on tap gate', () => {
+  assert.match(tutorial, /nimmy-tutorial-target/);
+  assert.match(tutorial, /nimmy-tutorial-arrow/);
+  assert.match(tutorial, /nimmy-tutorial-dialog/);
+  assert.match(tutorial, /waitingForTap = step.action === 'tap'/);
+  assert.match(tutorial, /closest\?\.\('#tap-button'\)/);
+});
+
+test('Nimmy can be replayed from More and Settings without resetting setup state', () => {
+  assert.match(html, /id="tutorials-start-nimmy"/);
+  assert.match(html, /id="nimmy-tutorial-replay"/);
+  assert.match(html, /id="nimmy-tutorial-enabled"/);
+  assert.match(tutorial, /function replay\(\)/);
+  assert.match(tutorial, /PROGRESS_KEY/);
+});

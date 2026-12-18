@@ -7,7 +7,7 @@ const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const launcher = await readFile(new URL('../src/core/launcher.js', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 
-test('Nimmy tutorial is opt-in after setup and never keyed to app or resource version', () => {
+test('Nimmy starts enabled by default after first setup and never restarts on updates', () => {
   assert.match(launcher, /nimmy-tutorial-enabled/);
   assert.match(launcher, /setupComplete: true/);
   assert.match(main, /firstLaunchConfirmed && getNimmyTutorialPreference\(\)/);
@@ -28,4 +28,6 @@ test('Nimmy can be replayed from More and Settings without resetting setup state
   assert.match(html, /id="nimmy-tutorial-enabled"/);
   assert.match(tutorial, /const replay = \(\) => start\(\)/);
   assert.match(tutorial, /PROGRESS_KEY/);
+  assert.match(tutorial, /page: 'tutorials', target: '#encyclopedia-search'/);
+  assert.match(tutorial, /OPEN ENCYCLOPEDIA/);
 });

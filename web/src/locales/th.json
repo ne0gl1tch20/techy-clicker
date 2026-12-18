@@ -993,5 +993,17 @@
   "Rewards and records": "รางวัลและบันทึก",
   "Systems and saves": "ระบบและการบันทึก",
   "World lore": "เรื่องราวของโลก",
-  "Arcade and minigames": "อาร์เคดและมินิเกม"
+  "Arcade and minigames": "อาร์เคดและมินิเกม",
+  "The core gameplay loop": "วงจรการเล่นหลัก",
+  "How tapping, production and upgrades fit together.": "การแตะ การผลิต และการอัปเกรดทำงานร่วมกันอย่างไร",
+  "Techy Clicker is an incremental game. Earn the active world currency by tapping the Tech Core and running generators. Spend that currency on more generators and upgrades to increase your earning rate.": "Techy Clicker เป็นเกมแนวสะสมความก้าวหน้า รับสกุลเงินของโลกที่กำลังเล่นโดยแตะ Tech Core และเดินเครื่องเครื่องกำเนิดไฟฟ้า ใช้เงินนั้นซื้อเครื่องกำเนิดไฟฟ้าและการอัปเกรดเพิ่มเติมเพื่อเพิ่มอัตราการหารายได้",
+  "The main loop is earn, invest, expand and progress. Each world keeps its own economy, while Gems, Save Rank and collection data are shared.": "วงจรหลักคือหาเงิน ลงทุน ขยายกิจการ และพัฒนา แต่ละโลกมีระบบเศรษฐกิจของตัวเอง ส่วน Gems, Save Rank และข้อมูลคอลเลกชันจะใช้ร่วมกันทุกโลก",
+  "Manual tapping": "การแตะด้วยตนเอง",
+  "What one tap is worth and which bonuses affect it.": "การแตะหนึ่งครั้งมีค่าเท่าไร และโบนัสใดบ้างที่ส่งผลต่อค่านั้น",
+  "A tap grants at least 1 point. The saved perClick value is multiplied by the Prestige multiplier, permanent Core tap upgrades, Gem tap upgrades, active team and character tap bonuses, and earned Save Rank tap perks. The result is rounded down.": "การแตะแต่ละครั้งจะได้รับอย่างน้อย 1 แต้ม ค่า perClick ที่บันทึกไว้จะถูกคูณด้วยตัวคูณ Prestige, การอัปเกรดพลังแตะ Core แบบถาวร, การอัปเกรดพลังแตะจาก Gems, โบนัสการแตะจากทีมและตัวละครที่ใช้งานอยู่ รวมถึงสิทธิประโยชน์พลังแตะจาก Save Rank ที่ได้รับแล้ว จากนั้นปัดเศษลง",
+  "Formula: max(1, floor(perClick × Prestige × (1 + Core tap level × 0.25) × (1 + Overclock Chip level × 0.10) × team tap multiplier × Save Rank tap multiplier)). The ordinary Tap Upgrade doubles perClick each time it is purchased; its next price is floor(current price × 2.35).": "สูตร: max(1, floor(perClick × Prestige × (1 + Core tap level × 0.25) × (1 + Overclock Chip level × 0.10) × team tap multiplier × Save Rank tap multiplier)) การซื้อ Tap Upgrade ปกติแต่ละครั้งจะเพิ่ม perClick เป็นสองเท่า ราคาครั้งถัดไปคือ floor(current price × 2.35)",
+  "Passive production": "การผลิตอัตโนมัติ",
+  "How generators produce points over time.": "เครื่องกำเนิดไฟฟ้าผลิตแต้มอย่างต่อเนื่องได้อย่างไร",
+  "For each generator: owned count × base rate × 1.5^generator upgrade level × Prestige multiplier × Core income multiplier × Gem income multiplier × team income multiplier × Save Rank income multiplier. Core income is 1 + (Core income level × 0.20); Gem income is 1 + (Quantum Relay level × 0.08). Team automation is calculated separately as the fully boosted tap rate × the team’s automatic-tapping rate, then added to generator output.": "สำหรับเครื่องกำเนิดไฟฟ้าแต่ละชนิด: จำนวนที่มี × อัตราพื้นฐาน × 1.5^ระดับการอัปเกรดเครื่องกำเนิดไฟฟ้า × ตัวคูณ Prestige × ตัวคูณรายได้ Core × ตัวคูณรายได้จาก Gems × ตัวคูณรายได้จากทีม × ตัวคูณรายได้ Save Rank รายได้จาก Core คือ 1 + (ระดับ Core income × 0.20); รายได้จาก Gems คือ 1 + (ระดับ Quantum Relay × 0.08) ระบบแตะอัตโนมัติของทีมคำนวณแยกต่างหากจากอัตราการแตะที่รวมโบนัสทั้งหมดแล้ว × อัตราการแตะอัตโนมัติของทีม จากนั้นจึงนำไปบวกกับผลผลิตของเครื่องกำเนิดไฟฟ้า",
+  "An active seasonal event applies a further 1.1 production multiplier. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "อีเวนต์ตามฤดูกาลที่กำลังทำงานจะเพิ่มตัวคูณการผลิตอีก 1.1 ระบบคำนวณการผลิตด้วยจำนวนเต็มที่ปรับสเกล และเก็บเศษทศนิยมข้ามแต่ละรอบการทำงานไว้ จึงไม่ทำให้ปริมาณเล็กน้อยสูญหายไปในแต่ละเฟรม"
 }

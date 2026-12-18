@@ -1013,5 +1013,15 @@
   "Generator upgrades": "발전기 업그레이드",
   "How generator-specific levels improve output.": "각 발전기의 레벨이 생산량을 높이는 방식입니다.",
   "Each generator has its own upgrade level. Every level multiplies that generator output by 1.5. Upgrade cost starts at 12 times that generator base cost and doubles with every level.": "각 발전기는 고유한 업그레이드 레벨을 가집니다. 레벨이 하나 오를 때마다 해당 발전기의 생산량은 1.5배가 됩니다. 업그레이드 비용은 해당 발전기 기본 비용의 12배로 시작하며 레벨마다 두 배로 증가합니다.",
-  "Generator upgrades are capped at level 100. The same combined cost reductions apply, with a minimum final price multiplier of 0.5.": "발전기 업그레이드의 최대 레벨은 100입니다. 동일한 통합 비용 할인이 적용되며 최종 가격 배수는 최소 0.5입니다."
+  "Generator upgrades are capped at level 100. The same combined cost reductions apply, with a minimum final price multiplier of 0.5.": "발전기 업그레이드의 최대 레벨은 100입니다. 동일한 통합 비용 할인이 적용되며 최종 가격 배수는 최소 0.5입니다.",
+  "Permanent Core upgrades": "영구 Core 업그레이드",
+  "Tap power, passive income and generator efficiency.": "탭 위력, 자동 수입 및 발전기 효율을 높입니다.",
+  "Neural Link adds 25% manual tap power per level. Power Routing adds 20% passive production per level. Efficient Compute reduces generator costs by 3% per level. Each has a maximum level of 10.": "Neural Link는 레벨당 수동 탭 위력을 25% 높입니다. Power Routing은 레벨당 자동 생산량을 20% 높입니다. Efficient Compute는 레벨당 발전기 비용을 3% 줄입니다. 각 업그레이드의 최대 레벨은 10입니다.",
+  "Prices follow baseCost × costGrowth^level. Neural Link and Power Routing start at 1, Efficient Compute starts at 2, and all grow by ×2 per level.": "가격은 baseCost × costGrowth^level 공식을 따릅니다. Neural Link와 Power Routing의 시작 가격은 1, Efficient Compute는 2이며, 모두 레벨마다 2배씩 증가합니다.",
+  "Gem Shop upgrades": "Gem 상점 업그레이드",
+  "Permanent boosts purchased with Gems.": "Gems로 구매하는 영구 강화입니다.",
+  "Overclock Chip adds 10% manual tap power per level. Quantum Relay adds 8% generator production per level. Market Lens reduces generator prices by 5% per level. Each can reach level 5.": "Overclock Chip은 레벨당 수동 탭 위력을 10% 높입니다. Quantum Relay는 레벨당 발전기 생산량을 8% 높입니다. Market Lens는 레벨당 발전기 가격을 5% 낮춥니다. 각 업그레이드는 최대 레벨 5까지 올릴 수 있습니다.",
+  "Overclock Chip costs 25, 50, 100, 180 and 300 Gems by level. Quantum Relay costs 40, 80, 150, 270 and 450. Market Lens costs 35, 70, 130, 230 and 380. Gem upgrades are global and remain active when travelling between worlds.": "Overclock Chip의 레벨별 비용은 25, 50, 100, 180, 300 Gems입니다. Quantum Relay는 40, 80, 150, 270, 450이며 Market Lens는 35, 70, 130, 230, 380입니다. Gem 업그레이드는 모든 월드에 적용되며 월드를 이동해도 활성 상태를 유지합니다.",
+  "World currencies and Gems": "월드 재화와 Gems",
+  "The currencies and where they are used.": "각 재화와 사용처를 설명합니다."
 }

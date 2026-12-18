@@ -44,14 +44,15 @@ test('encyclopedia formulas stay aligned with implemented game systems', async (
   assert.match(article('Character copies and fragments').body.join(' '), /character level.*0\.10/i);
   assert.match(article('Arcade rewards and records').body.join(' '), /floor\(active seconds \/ 20\).*floor\(score \/ 80\)/);
   assert.match(article('Prestige').body.join(' '), /50 \+ \(current Prestige count × 25\)/);
-  const [economy, wishes, progression, objectives, team, events, minigames] = await Promise.all([
+  const [economy, wishes, progression, objectives, team, events, minigames, worldCharacters] = await Promise.all([
     readFile(new URL('../src/core/economy.js', import.meta.url), 'utf8'),
     readFile(new URL('../src/core/wishes.js', import.meta.url), 'utf8'),
     readFile(new URL('../src/core/progression.js', import.meta.url), 'utf8'),
     readFile(new URL('../src/core/objectives.js', import.meta.url), 'utf8'),
     readFile(new URL('../src/core/team.js', import.meta.url), 'utf8'),
     readFile(new URL('../src/core/events.js', import.meta.url), 'utf8'),
-    readFile(new URL('../src/core/minigames.js', import.meta.url), 'utf8')
+    readFile(new URL('../src/core/minigames.js', import.meta.url), 'utf8'),
+    readFile(new URL('../src/data/world-characters.js', import.meta.url), 'utf8')
   ]);
   assert.match(economy, /state\.perClick \*= 2/);
   assert.match(economy, /state\.upgradeCost = Math\.floor\(state\.upgradeCost \* 2\.35\)/);

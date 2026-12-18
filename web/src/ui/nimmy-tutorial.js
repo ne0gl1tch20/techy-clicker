@@ -144,8 +144,10 @@ export function createNimmyTutorial({ document = globalThis.document, window = g
     overlay.querySelector('[data-nimmy-skip]').addEventListener('click', () => close(false));
     overlay.querySelector('[data-nimmy-back]').addEventListener('click', back);
     overlay.querySelector('[data-nimmy-next]').addEventListener('click', next);
-    window.addEventListener('resize', position);
-    window.addEventListener('scroll', position, true);
+    resizeHandler = position;
+    scrollHandler = position;
+    window.addEventListener('resize', resizeHandler);
+    window.addEventListener('scroll', scrollHandler, true);
     keyHandler = event => {
       if (event.key === 'Escape' && active) close(false);
       if (event.key === 'Tab' && active) {
@@ -155,7 +157,8 @@ export function createNimmyTutorial({ document = globalThis.document, window = g
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
       }
-    });
+    };
+    document.addEventListener('keydown', keyHandler);
     document.body.classList.add('nimmy-tutorial-active');
     render();
     panel.querySelector('[data-nimmy-next]').focus();

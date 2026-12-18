@@ -993,5 +993,15 @@
   "Rewards and records": "Phần thưởng và hồ sơ",
   "Systems and saves": "Hệ thống và dữ liệu lưu",
   "World lore": "Cốt truyện thế giới",
-  "Arcade and minigames": "Arcade và trò chơi nhỏ"
+  "Arcade and minigames": "Arcade và trò chơi nhỏ",
+  "The core gameplay loop": "Vòng lặp gameplay cốt lõi",
+  "How tapping, production and upgrades fit together.": "Cách thao tác chạm, sản xuất và nâng cấp kết hợp với nhau.",
+  "Techy Clicker is an incremental game. Earn the active world currency by tapping the Tech Core and running generators. Spend that currency on more generators and upgrades to increase your earning rate.": "Techy Clicker là một trò chơi tăng tiến. Nhấn vào Tech Core và vận hành máy phát để kiếm tiền tệ của thế giới hiện tại. Dùng số tiền đó để mua thêm máy phát và nâng cấp nhằm tăng tốc độ kiếm tài nguyên.",
+  "The main loop is earn, invest, expand and progress. Each world keeps its own economy, while Gems, Save Rank and collection data are shared.": "Vòng lặp chính gồm kiếm tài nguyên, đầu tư, mở rộng và phát triển. Mỗi thế giới có nền kinh tế riêng, trong khi Gems, Save Rank và dữ liệu bộ sưu tập được dùng chung.",
+  "Manual tapping": "Nhấn thủ công",
+  "What one tap is worth and which bonuses affect it.": "Giá trị của mỗi lần nhấn và các phần thưởng ảnh hưởng đến nó.",
+  "A tap grants at least 1 point. The saved perClick value is multiplied by the Prestige multiplier, permanent Core tap upgrades, Gem tap upgrades, active team and character tap bonuses, and earned Save Rank tap perks. The result is rounded down.": "Mỗi lần nhấn mang lại ít nhất 1 điểm. Giá trị perClick đã lưu được nhân với hệ số Prestige, nâng cấp nhấn Core vĩnh viễn, nâng cấp nhấn bằng Gem, phần thưởng nhấn từ đội và nhân vật đang hoạt động cùng các đặc quyền nhấn Save Rank đã nhận. Kết quả được làm tròn xuống.",
+  "Formula: max(1, floor(perClick × Prestige × (1 + Core tap level × 0.25) × (1 + Overclock Chip level × 0.10) × team tap multiplier × Save Rank tap multiplier)). The ordinary Tap Upgrade doubles perClick each time it is purchased; its next price is floor(current price × 2.35).": "Công thức: max(1, floor(perClick × Prestige × (1 + cấp nhấn Core × 0.25) × (1 + cấp Overclock Chip × 0.10) × hệ số nhấn của đội × hệ số nhấn Save Rank)). Mỗi lần mua Tap Upgrade thông thường, perClick tăng gấp đôi; giá lần mua tiếp theo là floor(giá hiện tại × 2.35).",
+  "Passive production": "Sản xuất thụ động",
+  "How generators produce points over time.": "Cách máy phát tạo điểm theo thời gian."
 }

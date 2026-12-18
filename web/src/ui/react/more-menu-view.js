@@ -18,7 +18,7 @@ const entries = [
   ['open-settings', 'sliders', 'Settings', 'Motion, effects, haptics and local save', 'settings']
 ];
 
-export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings }) {
+export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings, t = value => value }) {
   return h(Fragment, null,
     h('h3', { key: 'heading' }, 'GAME & APP'),
     ...entries.map(([id, iconName, title, description, page]) => h('button', {
@@ -28,7 +28,7 @@ export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings }) {
       onClick: page === 'profile' ? onProfile : page === 'events' ? undefined : page === 'settings' ? onSettings : () => onNavigate(page)
     },
       h('span', { className: 'more-action-icon', dangerouslySetInnerHTML: { __html: icon(iconName, 20) } }),
-      h('span', null, h('b', null, title), h('small', null, description)),
+      h('span', null, h('b', null, t(title)), h('small', null, t(description))),
       h('span', { className: 'more-chevron' }, '›')
     ))
   );

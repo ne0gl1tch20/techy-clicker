@@ -993,5 +993,15 @@
   "Rewards and records": "Награды и записи",
   "Systems and saves": "Системы и сохранения",
   "World lore": "История миров",
-  "Arcade and minigames": "Аркада и мини-игры"
+  "Arcade and minigames": "Аркада и мини-игры",
+  "The core gameplay loop": "Основной игровой цикл",
+  "How tapping, production and upgrades fit together.": "Как взаимодействуют нажатия, производство и улучшения.",
+  "Techy Clicker is an incremental game. Earn the active world currency by tapping the Tech Core and running generators. Spend that currency on more generators and upgrades to increase your earning rate.": "Techy Clicker — игра с постепенным развитием. Зарабатывайте валюту текущего мира, нажимая на Tech Core и запуская генераторы. Тратьте её на новые генераторы и улучшения, чтобы увеличить скорость заработка.",
+  "The main loop is earn, invest, expand and progress. Each world keeps its own economy, while Gems, Save Rank and collection data are shared.": "Основной цикл состоит из заработка, инвестиций, расширения и развития. У каждого мира своя экономика, а Gems, Save Rank и данные коллекции общие для всех миров.",
+  "Manual tapping": "Ручные нажатия",
+  "What one tap is worth and which bonuses affect it.": "Сколько приносит одно нажатие и какие бонусы на него влияют.",
+  "A tap grants at least 1 point. The saved perClick value is multiplied by the Prestige multiplier, permanent Core tap upgrades, Gem tap upgrades, active team and character tap bonuses, and earned Save Rank tap perks. The result is rounded down.": "Одно нажатие приносит не менее 1 очка. Сохранённое значение perClick умножается на множитель Prestige, постоянные улучшения нажатия Core, улучшения нажатия за Gems, бонусы нажатия активной команды и персонажа, а также полученные преимущества нажатия Save Rank. Результат округляется вниз.",
+  "Formula: max(1, floor(perClick × Prestige × (1 + Core tap level × 0.25) × (1 + Overclock Chip level × 0.10) × team tap multiplier × Save Rank tap multiplier)). The ordinary Tap Upgrade doubles perClick each time it is purchased; its next price is floor(current price × 2.35).": "Формула: max(1, floor(perClick × Prestige × (1 + уровень нажатия Core × 0.25) × (1 + уровень Overclock Chip × 0.10) × множитель нажатия команды × множитель нажатия Save Rank)). Обычное Tap Upgrade удваивает perClick при каждой покупке; следующая цена равна floor(текущая цена × 2.35).",
+  "Passive production": "Пассивное производство",
+  "How generators produce points over time.": "Как генераторы производят очки с течением времени."
 }

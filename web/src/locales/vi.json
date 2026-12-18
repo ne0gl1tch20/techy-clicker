@@ -210,7 +210,7 @@
   "Close": "Đóng",
   "Cloud Cluster": "Cụm đám mây",
   "Collect a 5-star character.": "Nhận một nhân vật 5 sao.",
-  "Collect every energy core and reach the exit.": "Thu thập mọi lõi năng lượng và đến lối ra.",
+  "Collect every energy core and reach the exit.": "Thu thập tất cả lõi năng lượng và đến lối thoát.",
   "Collect through Wishes or the Starter Character Pack.": "Thu thập nhân vật qua Cầu Nguyện hoặc Gói Nhân Vật Khởi Đầu.",
   "Come back tomorrow for your next reward.": "Quay lại vào ngày mai để nhận phần thưởng tiếp theo.",
   "Compact numbers": "Số rút gọn",
@@ -1089,5 +1089,14 @@
   "The puzzle has three circuit tiles. The first and last tiles are locked; the middle tile can rotate. Each rotation uses one move. The move budget is max(3, 6 − floor(stage / 3)). Connect the required ports before the move counter reaches zero.": "Câu đố có ba ô mạch điện. Ô đầu và cuối bị khóa; ô ở giữa có thể xoay. Mỗi lần xoay sử dụng một lượt đi. Số lượt tối đa là max(3, 6 − floor(màn / 3)). Hãy kết nối các cổng cần thiết trước khi bộ đếm lượt về 0.",
   "A solved puzzle scores 100 points plus 10 points for each unused move.": "Giải được câu đố sẽ nhận 100 điểm cộng thêm 10 điểm cho mỗi lượt đi còn lại.",
   "Factory Flow and Data Sort": "Factory Flow và Data Sort",
-  "Route materials and classify data tiles correctly.": "Điều hướng vật liệu và phân loại chính xác các ô dữ liệu."
+  "Route materials and classify data tiles correctly.": "Điều hướng vật liệu và phân loại chính xác các ô dữ liệu.",
+  "Factory Flow shows a queue of material types A, B and C. Choose the matching production lane for each item. Correct routes add 20 points. A wrong route removes 8 points and adds a mistake. The queue contains min(8, 4 + ceil(stage / 2)) materials. The mistake limit is min(4, 1 + floor(stage / 7)).": "Factory Flow hiển thị hàng chờ gồm các vật liệu loại A, B và C. Chọn làn sản xuất phù hợp cho từng vật liệu. Định tuyến đúng cộng 20 điểm. Định tuyến sai trừ 8 điểm và tính thêm một lỗi. Hàng chờ có min(8, 4 + ceil(màn / 2)) vật liệu. Giới hạn lỗi là min(4, 1 + floor(màn / 7)).",
+  "Data Sort asks you to classify each tile as EVEN or ODD. Correct answers add 15 points and wrong answers subtract 5. Each stage contains min(12, 5 + stage) tiles and allows 3 mistakes.": "Data Sort yêu cầu bạn phân loại từng ô là EVEN hoặc ODD. Câu trả lời đúng cộng 15 điểm, câu trả lời sai trừ 5 điểm. Mỗi màn có min(12, 5 + màn) ô và cho phép 3 lỗi.",
+  "Signal Sequence": "Signal Sequence",
+  "Memorize and repeat a changing signal pattern.": "Ghi nhớ và lặp lại chuỗi tín hiệu thay đổi.",
+  "Watch the generated sequence, then enter it in the input phase. Each correct signal adds 10 points. A wrong signal immediately fails the run.": "Quan sát chuỗi được tạo rồi nhập lại trong giai đoạn trả lời. Mỗi tín hiệu đúng cộng 10 điểm. Chọn sai một tín hiệu sẽ khiến lượt chơi thất bại ngay lập tức.",
+  "The sequence contains min(12, 3 + stage) signals. Every third stage reverses the sequence. Every fourth stage skips one marked signal. The game checks the modified input sequence, not the original display order.": "Chuỗi có min(12, 3 + màn) tín hiệu. Cứ mỗi màn thứ ba, chuỗi sẽ bị đảo ngược. Cứ mỗi màn thứ tư, một tín hiệu được đánh dấu sẽ bị bỏ qua. Trò chơi kiểm tra chuỗi nhập đã được biến đổi, không phải thứ tự hiển thị ban đầu.",
+  "Core Keeper": "Core Keeper",
+  "Core Keeper uses a 5 by 5 grid with walls, two energy cores and an exit. Move one cell at a time. Walls and cells outside the grid cannot be entered. Collect both cores before reaching the exit.": "Core Keeper sử dụng lưới 5×5 có tường, hai lõi năng lượng và một lối thoát. Di chuyển từng ô một. Không thể đi vào tường hoặc các ô bên ngoài lưới. Hãy thu thập cả hai lõi trước khi đến lối thoát.",
+  "Each collected core adds 30 points. The generated puzzle places 5 to 8 walls. Its valid route is between 8 and 20 moves, and the player receives 3 extra moves beyond that route. Running out of moves before completing the objective fails the run.": "Mỗi lõi được thu thập cộng 30 điểm. Câu đố được tạo sẽ đặt từ 5 đến 8 bức tường. Đường đi hợp lệ dài từ 8 đến 20 bước, và người chơi được thêm 3 bước ngoài số bước của đường đi đó. Hết lượt di chuyển trước khi hoàn thành mục tiêu sẽ khiến lượt chơi thất bại."
 }

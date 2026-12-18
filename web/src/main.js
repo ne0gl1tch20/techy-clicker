@@ -42,6 +42,7 @@ import { recordProductionHistory } from './core/production-history.js';
 import { ensureObjectives, recordObjectiveProgress, claimObjectiveReward, claimObjectiveLevelReward, claimObjectivePaidLevelReward, purchaseObjectivePass } from './core/objectives.js';
 import { createObjectivesRenderer } from './ui/objectives-renderer.js';
 import { createGeneratorEncyclopediaRenderer } from './ui/generator-encyclopedia-renderer.js';
+import { createEncyclopediaRenderer } from './ui/encyclopedia-renderer.js';
 import { createGameRenderer } from './ui/game-renderer.js';
 import { createResourceCleanup } from './core/resource-cleanup.js';
 import { startOptionalServices } from './core/optional-services.js';
@@ -134,6 +135,7 @@ const renderWorlds = () => worldRenderer.renderWorlds();
 const pageRenderers = createPageRenderers({ $, getState: () => state, format, formatRate, t, achievements: ACHIEVEMENTS, getAchievementProgress, normalizeCollection, characters: CHARACTERS, fiveStarPity: FIVE_STAR_PITY, fourStarPity: FOUR_STAR_PITY, renderMarkup });
 const objectivesRenderer = createObjectivesRenderer({ $, getState: () => state, format });
 const generatorEncyclopediaRenderer = createGeneratorEncyclopediaRenderer({ $, getState: () => state, generators: GENERATORS, getProductionBreakdown, generatorCost, format, formatRate, icon, onSearch: () => renderGeneratorEncyclopedia() });
+const encyclopediaRenderer = createEncyclopediaRenderer({ root: $('#encyclopedia-articles'), search: $('#encyclopedia-search'), t });
 let moreMenuRoot = null;
 let achievementsRoot = null;
 let objectivesRoot = null;
@@ -639,6 +641,7 @@ async function boot() {
   setupSettings();
   const nimmyTutorial = createNimmyTutorial({ document, window, setPage, t });
   nimmyTutorial.mount();
+  encyclopediaRenderer.render();
   // Allow the browser to paint the completed home screen before fading the cover.
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   startupDiagnostics.mark('hideStartupCover and navigation setup');

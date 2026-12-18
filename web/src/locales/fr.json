@@ -993,5 +993,13 @@
   "Rewards and records": "Récompenses et statistiques",
   "Systems and saves": "Systèmes et sauvegardes",
   "World lore": "Histoire des mondes",
-  "Arcade and minigames": "Arcade et mini-jeux"
+  "Arcade and minigames": "Arcade et mini-jeux",
+  "The core gameplay loop": "La boucle de jeu principale",
+  "How tapping, production and upgrades fit together.": "Comment les clics, la production et les améliorations fonctionnent ensemble.",
+  "Techy Clicker is an incremental game. Earn the active world currency by tapping the Tech Core and running generators. Spend that currency on more generators and upgrades to increase your earning rate.": "Techy Clicker est un jeu incrémental. Gagnez la monnaie du monde actif en tapant sur le Noyau Tech et en faisant fonctionner des générateurs. Dépensez cette monnaie pour acheter des générateurs et des améliorations afin d’augmenter vos gains.",
+  "The main loop is earn, invest, expand and progress. Each world keeps its own economy, while Gems, Save Rank and collection data are shared.": "La boucle principale consiste à gagner, investir, développer et progresser. Chaque monde possède sa propre économie, tandis que les gemmes, le rang de sauvegarde et les données de collection sont partagés.",
+  "Manual tapping": "Clic manuel",
+  "What one tap is worth and which bonuses affect it.": "Valeur d’un clic et bonus qui l’influencent.",
+  "A tap grants at least 1 point. The saved perClick value is multiplied by the Prestige multiplier, permanent Core tap upgrades, Gem tap upgrades, active team and character tap bonuses, and earned Save Rank tap perks. The result is rounded down.": "Chaque clic rapporte au moins 1 point. La valeur enregistrée de perClick est multipliée par le multiplicateur de prestige, les améliorations permanentes de clic du Noyau, les améliorations de clic achetées avec des gemmes, les bonus de clic de l’équipe et du personnage actifs, ainsi que les avantages de clic obtenus grâce au rang de sauvegarde. Le résultat est arrondi à l’entier inférieur.",
+  "Formula: max(1, floor(perClick × Prestige × (1 + Core tap level × 0.25) × (1 + Overclock Chip level × 0.10) × team tap multiplier × Save Rank tap multiplier)). The ordinary Tap Upgrade doubles perClick each time it is purchased; its next price is floor(current price × 2.35).": "Formule : max(1, floor(perClick × Prestige × (1 + niveau de clic du Noyau × 0.25) × (1 + niveau de la Puce Overclock × 0.10) × multiplicateur de clic de l’équipe × multiplicateur de clic du rang de sauvegarde)). L’amélioration de clic standard double perClick à chaque achat ; son prochain prix est floor(prix actuel × 2.35)."
 }

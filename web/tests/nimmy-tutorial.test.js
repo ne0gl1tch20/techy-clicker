@@ -26,6 +26,6 @@ test('Nimmy can be replayed from More and Settings without resetting setup state
   assert.match(html, /id="tutorials-start-nimmy"/);
   assert.match(html, /id="nimmy-tutorial-replay"/);
   assert.match(html, /id="nimmy-tutorial-enabled"/);
-  assert.match(tutorial, /function replay\(\)/);
+  assert.match(tutorial, /const replay = \(\) => start\(\)/);
   assert.match(tutorial, /PROGRESS_KEY/);
 });

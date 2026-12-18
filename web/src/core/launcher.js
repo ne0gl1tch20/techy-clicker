@@ -435,6 +435,7 @@ export async function runFirstLaunchSetup() {
         setupComplete: true,
         createdAt: Date.now()
       };
+      localStorage.setItem('techy-clicker-nimmy-tutorial-enabled', $('#launcher-nimmy-tutorial')?.checked ? 'true' : 'false');
       const serialized = JSON.stringify(profile);
       localStorage.setItem(STORAGE_KEY, serialized);
       // Local storage is authoritative for this session. Native backup must never block setup.

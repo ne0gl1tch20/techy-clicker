@@ -1013,5 +1013,15 @@
   "Generator upgrades": "Улучшения генераторов",
   "How generator-specific levels improve output.": "Как уровни отдельных генераторов повышают производство.",
   "Each generator has its own upgrade level. Every level multiplies that generator output by 1.5. Upgrade cost starts at 12 times that generator base cost and doubles with every level.": "У каждого генератора свой уровень улучшения. Каждый уровень увеличивает его производство в 1.5 раза. Стоимость улучшения начинается с 12-кратной базовой стоимости генератора и удваивается с каждым уровнем.",
-  "Generator upgrades are capped at level 100. The same combined cost reductions apply, with a minimum final price multiplier of 0.5.": "Максимальный уровень улучшений генератора — 100. Применяются те же совокупные скидки стоимости, минимальный итоговый множитель цены составляет 0.5."
+  "Generator upgrades are capped at level 100. The same combined cost reductions apply, with a minimum final price multiplier of 0.5.": "Максимальный уровень улучшений генератора — 100. Применяются те же совокупные скидки стоимости, минимальный итоговый множитель цены составляет 0.5.",
+  "Permanent Core upgrades": "Постоянные улучшения Core",
+  "Tap power, passive income and generator efficiency.": "Сила нажатия, пассивный доход и эффективность генераторов.",
+  "Neural Link adds 25% manual tap power per level. Power Routing adds 20% passive production per level. Efficient Compute reduces generator costs by 3% per level. Each has a maximum level of 10.": "Neural Link увеличивает силу ручного нажатия на 25% за уровень. Power Routing повышает пассивное производство на 20% за уровень. Efficient Compute снижает стоимость генераторов на 3% за уровень. Максимальный уровень каждого улучшения — 10.",
+  "Prices follow baseCost × costGrowth^level. Neural Link and Power Routing start at 1, Efficient Compute starts at 2, and all grow by ×2 per level.": "Цены рассчитываются по формуле baseCost × costGrowth^level. Начальная цена Neural Link и Power Routing равна 1, Efficient Compute — 2; все цены удваиваются с каждым уровнем.",
+  "Gem Shop upgrades": "Улучшения магазина Gem",
+  "Permanent boosts purchased with Gems.": "Постоянные усиления, приобретаемые за Gems.",
+  "Overclock Chip adds 10% manual tap power per level. Quantum Relay adds 8% generator production per level. Market Lens reduces generator prices by 5% per level. Each can reach level 5.": "Overclock Chip увеличивает силу ручного нажатия на 10% за уровень. Quantum Relay повышает производство генераторов на 8% за уровень. Market Lens снижает цены генераторов на 5% за уровень. Максимальный уровень каждого улучшения — 5.",
+  "Overclock Chip costs 25, 50, 100, 180 and 300 Gems by level. Quantum Relay costs 40, 80, 150, 270 and 450. Market Lens costs 35, 70, 130, 230 and 380. Gem upgrades are global and remain active when travelling between worlds.": "Стоимость Overclock Chip по уровням составляет 25, 50, 100, 180 и 300 Gems. Quantum Relay стоит 40, 80, 150, 270 и 450. Market Lens стоит 35, 70, 130, 230 и 380. Улучшения за Gems действуют во всех мирах и остаются активными при перемещении между ними.",
+  "World currencies and Gems": "Валюты миров и Gems",
+  "The currencies and where they are used.": "Валюты и места их использования."
 }

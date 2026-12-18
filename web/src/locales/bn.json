@@ -993,5 +993,13 @@
   "Rewards and records": "পুরস্কার ও রেকর্ড",
   "Systems and saves": "সিস্টেম ও সেভ",
   "World lore": "জগতের গল্প",
-  "Arcade and minigames": "আর্কেড ও মিনিগেম"
+  "Arcade and minigames": "আর্কেড ও মিনিগেম",
+  "The core gameplay loop": "মূল গেমপ্লের চক্র",
+  "How tapping, production and upgrades fit together.": "ট্যাপ, উৎপাদন ও আপগ্রেড কীভাবে একসঙ্গে কাজ করে।",
+  "Techy Clicker is an incremental game. Earn the active world currency by tapping the Tech Core and running generators. Spend that currency on more generators and upgrades to increase your earning rate.": "Techy Clicker একটি ধাপে ধাপে অগ্রসর হওয়ার গেম। Tech Core-এ ট্যাপ করে এবং জেনারেটর চালিয়ে সক্রিয় বিশ্বের মুদ্রা অর্জন করুন। আরও জেনারেটর ও আপগ্রেড কিনে আয়ের হার বাড়াতে সেই মুদ্রা খরচ করুন।",
+  "The main loop is earn, invest, expand and progress. Each world keeps its own economy, while Gems, Save Rank and collection data are shared.": "মূল চক্রটি হলো আয় করা, বিনিয়োগ করা, সম্প্রসারণ করা এবং অগ্রসর হওয়া। প্রতিটি বিশ্বের অর্থনীতি আলাদা থাকে, তবে Gems, Save Rank এবং সংগ্রহের তথ্য সব বিশ্বের মধ্যে ভাগ করা হয়।",
+  "Manual tapping": "ম্যানুয়াল ট্যাপ",
+  "What one tap is worth and which bonuses affect it.": "একটি ট্যাপের মূল্য কত এবং কোন বোনাসগুলো সেটিকে প্রভাবিত করে।",
+  "A tap grants at least 1 point. The saved perClick value is multiplied by the Prestige multiplier, permanent Core tap upgrades, Gem tap upgrades, active team and character tap bonuses, and earned Save Rank tap perks. The result is rounded down.": "প্রতিটি ট্যাপে অন্তত ১ পয়েন্ট পাওয়া যায়। সংরক্ষিত perClick মানকে Prestige গুণক, স্থায়ী Core ট্যাপ আপগ্রেড, Gem Shop-এর ট্যাপ আপগ্রেড, সক্রিয় দল ও চরিত্রের ট্যাপ বোনাস এবং অর্জিত Save Rank ট্যাপ সুবিধা দিয়ে গুণ করা হয়। ফলাফল নিচের পূর্ণসংখ্যায় নামিয়ে আনা হয়।",
+  "Formula: max(1, floor(perClick × Prestige × (1 + Core tap level × 0.25) × (1 + Overclock Chip level × 0.10) × team tap multiplier × Save Rank tap multiplier)). The ordinary Tap Upgrade doubles perClick each time it is purchased; its next price is floor(current price × 2.35).": "সূত্র: max(1, floor(perClick × Prestige × (1 + Core tap level × 0.25) × (1 + Overclock Chip level × 0.10) × team tap multiplier × Save Rank tap multiplier))। সাধারণ Tap Upgrade প্রতিবার কেনার সময় perClick দ্বিগুণ করে; পরবর্তী মূল্য হলো floor(current price × 2.35)।"
 }

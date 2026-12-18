@@ -50,6 +50,7 @@ import { createResourceUpdateManager } from './core/resource-update-manager.js';
 import { createDeveloperTools } from './core/developer-tools.js';
 import { createWebPlaySync } from './core/web-play-sync.js';
 import { createDeveloperConsole } from './core/developer-console.js';
+import { createNimmyTutorial, getNimmyTutorialPreference } from './ui/nimmy-tutorial.js';
 
 import { compareVersions } from './core/version-utils.js';
 
@@ -636,10 +637,13 @@ async function boot() {
 });
   startupDiagnostics.mark('setupSettings');
   setupSettings();
+  const nimmyTutorial = createNimmyTutorial({ document, window, setPage, t });
+  nimmyTutorial.mount();
   // Allow the browser to paint the completed home screen before fading the cover.
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   startupDiagnostics.mark('hideStartupCover and navigation setup');
   hideStartupCover();
+  if (firstLaunchConfirmed && getNimmyTutorialPreference()) requestAnimationFrame(() => nimmyTutorial.start({ fromSetup: true }));
   setupAndroidBackNavigation();
   addAndroidNotificationActionListener(async extra => {
     const page = ['home','shop','team','more','events','minigames','achievements'].includes(extra.actionPage) ? extra.actionPage : 'notifications';

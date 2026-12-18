@@ -35,3 +35,31 @@ test('encyclopedia is searchable and compact on narrow screens', async () => {
   assert.match(css, /@media\(max-width:560px\)/);
   assert.match(css, /grid-template-columns:minmax\(0,1fr\)/);
 });
+
+
+test('encyclopedia formulas stay aligned with implemented game systems', async () => {
+  const article = title => ENCYCLOPEDIA_ARTICLES.find(item => item.title === title);
+  assert.match(article('Manual tapping').body.join(' '), /perClick.*2\.35/);
+  assert.match(article('Passive production').body.join(' '), /seasonal event.*1\.1/i);
+  assert.match(article('Character copies and fragments').body.join(' '), /character level.*0\.10/i);
+  assert.match(article('Arcade rewards and records').body.join(' '), /floor\(active seconds \/ 20\).*floor\(score \/ 80\)/);
+  assert.match(article('Prestige').body.join(' '), /50 \+ \(current Prestige count × 25\)/);
+  const [economy, wishes, progression, objectives, team, events, minigames] = await Promise.all([
+    readFile(new URL('../src/core/economy.js', import.meta.url), 'utf8'),
+    readFile(new URL('../src/core/wishes.js', import.meta.url), 'utf8'),
+    readFile(new URL('../src/core/progression.js', import.meta.url), 'utf8'),
+    readFile(new URL('../src/core/objectives.js', import.meta.url), 'utf8'),
+    readFile(new URL('../src/core/team.js', import.meta.url), 'utf8'),
+    readFile(new URL('../src/core/events.js', import.meta.url), 'utf8'),
+    readFile(new URL('../src/core/minigames.js', import.meta.url), 'utf8')
+  ]);
+  assert.match(economy, /state\.perClick \*= 2/);
+  assert.match(economy, /state\.upgradeCost = Math\.floor\(state\.upgradeCost \* 2\.35\)/);
+  assert.match(wishes, /CHARACTER_UPGRADE_COST = 50/);
+  assert.match(wishes, /level \* 0\.1/);
+  assert.match(progression, /return 100 \+ \(safeRank - 1\) \* 50/);
+  assert.match(objectives, /OBJECTIVE_SEASON_DAYS = 28/);
+  assert.match(team, /member\.id==='daniel'\?0\.05:0\.08/);
+  assert.match(events, /return getSeasonalEvent\(config, now\) \? 1\.1 : 1/);
+  assert.match(minigames, /Math\.floor\(active \/ 20\) \+ Math\.floor\(game\.score \/ 80\)/);
+});

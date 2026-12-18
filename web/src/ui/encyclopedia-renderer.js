@@ -25,11 +25,11 @@ export function createEncyclopediaRenderer({root,search,t=value=>value}){
    const world=WORLDS.find(item=>item.id===character.world);
    return !q||[character.name,character.role,character.description,world?.name,perkLabel(character)].join(' ').toLocaleLowerCase().includes(q);
   });
-  const characterSection=characterResults.length?'<section class="encyclopedia-category encyclopedia-character-index"><div class="encyclopedia-category-heading"><div><h2>'+esc(t('Characters'))+'</h2><p>'+esc(t('Collect through Wishes or the Starter Character Pack.'))+'</p></div><span>'+characterResults.length+' / '+CHARACTERS.length+'</span></div><div class="encyclopedia-article-grid">'+characterResults.map(character=>{
+  const characterSection=characterResults.length?'<details class="encyclopedia-category encyclopedia-character-index" '+(q?'open':'')+'><summary class="encyclopedia-category-heading"><div><h2>'+esc(t('Characters'))+'</h2><p>'+esc(t('Collect through Wishes or the Starter Character Pack.'))+'</p></div><span>'+characterResults.length+' / '+CHARACTERS.length+'　⌄</span></summary><div class="encyclopedia-article-grid">'+characterResults.map(character=>{
    const world=WORLDS.find(item=>item.id===character.world);
    const meta=character.rarity+'★ · '+(world?t(world.name):character.world)+' · '+t(character.role);
    return '<details class="encyclopedia-article"><summary><span class="encyclopedia-article-mark" aria-hidden="true">'+esc(character.portrait||'✦')+'</span><span class="encyclopedia-article-heading"><strong>'+esc(character.name)+'</strong><small>'+esc(meta)+'</small></span><span class="encyclopedia-article-chevron" aria-hidden="true">⌄</span></summary><div class="encyclopedia-article-body"><p>'+esc(t(character.description))+'</p><p><strong>'+esc(t('Specialty'))+':</strong> '+esc(t(perkLabel(character)))+'</p></div></details>';
-  }).join('')+'</div></section>':'';
+  }).join('')+'</div></details>':'';
   root.innerHTML=groups+characterSection||'<p class="encyclopedia-empty">'+esc(t('No encyclopedia entries match your search.'))+'</p>';
   const count=root.parentElement?.querySelector('#encyclopedia-count');
   if(count)count.textContent=(ENCYCLOPEDIA_ARTICLES.filter(a=>!q||[a.title,a.summary,...a.body].join(' ').toLocaleLowerCase().includes(q)).length+characterResults.length)+' '+t('ENTRIES');

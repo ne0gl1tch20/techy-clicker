@@ -993,5 +993,13 @@
   "Rewards and records": "Belohnungen und Rekorde",
   "Systems and saves": "Systeme und Spielstände",
   "World lore": "Weltgeschichte",
-  "Arcade and minigames": "Arcade und Minispiele"
+  "Arcade and minigames": "Arcade und Minispiele",
+  "The core gameplay loop": "Der grundlegende Spielablauf",
+  "How tapping, production and upgrades fit together.": "Wie Tippen, Produktion und Verbesserungen zusammenspielen.",
+  "Techy Clicker is an incremental game. Earn the active world currency by tapping the Tech Core and running generators. Spend that currency on more generators and upgrades to increase your earning rate.": "Techy Clicker ist ein Idle- und Incremental-Spiel. Verdiene die Währung der aktiven Welt, indem du auf den Tech-Kern tippst und Generatoren betreibst. Gib diese Währung für weitere Generatoren und Verbesserungen aus, um deine Einnahmen zu steigern.",
+  "The main loop is earn, invest, expand and progress. Each world keeps its own economy, while Gems, Save Rank and collection data are shared.": "Der grundlegende Ablauf besteht aus Verdienen, Investieren, Ausbauen und Fortschreiten. Jede Welt hat ihre eigene Wirtschaft, während Edelsteine, Speicher-Rang und Sammlungsdaten gemeinsam genutzt werden.",
+  "Manual tapping": "Manuelles Tippen",
+  "What one tap is worth and which bonuses affect it.": "Wie viel ein Tipp wert ist und welche Boni ihn beeinflussen.",
+  "A tap grants at least 1 point. The saved perClick value is multiplied by the Prestige multiplier, permanent Core tap upgrades, Gem tap upgrades, active team and character tap bonuses, and earned Save Rank tap perks. The result is rounded down.": "Ein Tipp bringt mindestens 1 Punkt. Der gespeicherte Wert perClick wird mit dem Prestige-Multiplikator, permanenten Tipp-Verbesserungen des Kerns, Tipp-Verbesserungen aus Edelsteinen, Tipp-Boni des aktiven Teams und Charakters sowie verdienten Tipp-Vorteilen des Speicher-Rangs multipliziert. Das Ergebnis wird abgerundet.",
+  "Formula: max(1, floor(perClick × Prestige × (1 + Core tap level × 0.25) × (1 + Overclock Chip level × 0.10) × team tap multiplier × Save Rank tap multiplier)). The ordinary Tap Upgrade doubles perClick each time it is purchased; its next price is floor(current price × 2.35).": "Formel: max(1, floor(perClick × Prestige × (1 + Tipp-Stufe des Kerns × 0.25) × (1 + Overclock-Chip-Stufe × 0.10) × Tipp-Multiplikator des Teams × Tipp-Multiplikator des Speicher-Rangs)). Die normale Tipp-Verbesserung verdoppelt perClick bei jedem Kauf; der nächste Preis beträgt floor(aktueller Preis × 2.35)."
 }

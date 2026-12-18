@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { ENCYCLOPEDIA_ARTICLES } from '../src/data/encyclopedia.js';
+import { CHARACTERS } from '../src/core/wishes.js';
 
 test('encyclopedia covers the main player-facing game systems and world lore', () => {
   const categories = new Set(ENCYCLOPEDIA_ARTICLES.map(article => article.category));
   const titles = ENCYCLOPEDIA_ARTICLES.map(article => article.title);
-  assert.ok(ENCYCLOPEDIA_ARTICLES.length >= 20);
+  assert.ok(ENCYCLOPEDIA_ARTICLES.length >= 30);
+  assert.equal(CHARACTERS.length, 230);
   assert.equal(new Set(titles).size, titles.length);
   for (const category of ['Core gameplay','Production','Upgrades','Currencies','Team','Worlds and Prestige','Progression','Collection and wishes','Rewards and records','Systems and saves','World lore']) {
     assert.ok(categories.has(category), 'missing category: '+category);

@@ -1052,5 +1052,13 @@
   "Wishes, rarity and pity": "Wishes, 희귀도 및 천장",
   "Pull costs, rates, guarantees and world-specific pools.": "뽑기 비용, 확률, 확정 보상 및 월드별 캐릭터 풀입니다.",
   "A single Wish costs 160 Gems. Ten Wishes cost 1,600 Gems. Base rates are 1% for 5-star, 9% for 4-star and 90% for 3-star characters.": "Wish 1회 비용은 Gems 160개이며 10회 비용은 1,600개입니다. 기본 확률은 5성 캐릭터 1%, 4성 9%, 3성 90%입니다.",
-  "A 5-star is guaranteed no later than the 50th pull in that world. A 4-star or higher is guaranteed no later than the 10th pull. A 5-star resets both pity counters; a 4-star resets the 4-star counter. Pity is tracked separately per world.": "해당 월드에서 최대 50회 뽑기 이내에 5성 캐릭터가 확정됩니다. 최대 10회 이내에는 4성 이상이 확정됩니다. 5성을 획득하면 두 천장 카운터가 모두 초기화되고, 4성을 획득하면 4성 카운터가 초기화됩니다. 천장은 월드마다 별도로 계산됩니다."
+  "A 5-star is guaranteed no later than the 50th pull in that world. A 4-star or higher is guaranteed no later than the 10th pull. A 5-star resets both pity counters; a 4-star resets the 4-star counter. Pity is tracked separately per world.": "해당 월드에서 최대 50회 뽑기 이내에 5성 캐릭터가 확정됩니다. 최대 10회 이내에는 4성 이상이 확정됩니다. 5성을 획득하면 두 천장 카운터가 모두 초기화되고, 4성을 획득하면 4성 카운터가 초기화됩니다. 천장은 월드마다 별도로 계산됩니다.",
+  "The Wish pool contains characters assigned to the active world. Starter characters come from the starter pack, not Wishes.": "Wish 뽑기 풀에는 현재 월드에 배정된 캐릭터가 포함됩니다. 스타터 캐릭터는 Wishes가 아닌 스타터 팩에서 획득합니다.",
+  "Character copies and fragments": "캐릭터 중복 및 조각",
+  "What happens when a Wish gives you a character you own.": "이미 보유한 캐릭터가 Wish에서 나왔을 때의 처리 방식입니다.",
+  "The first copy adds the character to your collection. A duplicate grants fragments instead: 5 for a 3-star, 15 for a 4-star and 40 for a 5-star.": "첫 획득은 해당 캐릭터를 컬렉션에 추가합니다. 중복 캐릭터는 대신 조각을 지급합니다. 3성은 5개, 4성은 15개, 5성은 40개를 받습니다.",
+  "Character levels are capped at 10. Each level costs 50 fragments. An active character’s base perk is multiplied by 1 + (character level × 0.10), so each level adds 10% of that character’s original perk. Owned characters can join the team only in their assigned world, and active character selection is saved separately for each world.": "캐릭터 레벨은 최대 10입니다. 레벨을 하나 올리는 데 조각 50개가 필요합니다. 활성 캐릭터의 기본 특전은 1 + (캐릭터 레벨 × 0.10)을 곱해 계산되므로 레벨마다 해당 캐릭터의 원래 특전이 10%씩 증가합니다. 보유 캐릭터는 지정된 월드에서만 팀에 합류할 수 있으며 활성 캐릭터 선택은 월드마다 별도로 저장됩니다.",
+  "Milestones, claimable rewards and Save Rank EXP.": "주요 단계, 수령 가능한 보상 및 Save Rank EXP입니다.",
+  "Achievements evaluate milestones and become claimable when their condition is met. Claiming grants the configured Gems and Save Rank EXP. Each reward can only be claimed once.": "업적은 주요 단계의 달성 여부를 확인하며 조건을 충족하면 보상을 수령할 수 있습니다. 수령하면 설정된 Gems와 Save Rank EXP를 받습니다. 각 보상은 한 번만 수령할 수 있습니다.",
+  "Seasonal experiences, event history and beta tasks.": "시즌별 콘텐츠, 이벤트 기록 및 베타 과제입니다."
 }

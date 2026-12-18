@@ -38,15 +38,18 @@ export function createNimmyTutorial({ document = globalThis.document, window = g
     target = null;
     if (tapHandler) document.removeEventListener('click', tapHandler, true);
     tapHandler = null;
+    waitingForTap = false;
+  };
+  const removeGlobalHandlers = () => {
     if (keyHandler) document.removeEventListener('keydown', keyHandler);
     if (resizeHandler) window.removeEventListener('resize', resizeHandler);
     if (scrollHandler) window.removeEventListener('scroll', scrollHandler, true);
     keyHandler = resizeHandler = scrollHandler = null;
-    waitingForTap = false;
   };
   const close = (completed = false) => {
     if (!active) return;
     clearTarget();
+    removeGlobalHandlers();
     active = false;
     overlay?.remove();
     overlay = null;
@@ -69,7 +72,7 @@ export function createNimmyTutorial({ document = globalThis.document, window = g
   const position = () => {
     if (!target || !panel) return;
     const rect = target.getBoundingClientRect();
-    const arrow = panel.querySelector('.nimmy-tutorial-arrow');
+    const arrow = overlay?.querySelector('.nimmy-tutorial-arrow');
     if (arrow) {
       arrow.style.left = Math.max(20, Math.min(window.innerWidth - 44, rect.left + rect.width / 2 - 12)) + 'px';
       arrow.style.top = Math.max(8, rect.top - 34) + 'px';

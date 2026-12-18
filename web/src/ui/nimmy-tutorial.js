@@ -6,11 +6,11 @@ const steps = [
   { page: 'shop', target: '#shop-generators', title: 'Grow production', text: 'The Shop turns Tech Points into generators and upgrades. Your production rate keeps working while you explore.', action: 'next' },
   { page: 'team', target: '#team-roster', title: 'Build your team', text: 'Your specialists add useful bonuses. You can manage your roster and presets here.', action: 'next' },
   { page: 'more', target: '.more-action[data-nav="tutorials"]', title: 'Your extra systems', text: 'More is the home for progression, collection, events, objectives and help. Open Tutorials any time to replay this guide.', action: 'next' },
-  { page: 'settings', target: '#nimmy-tutorial-settings', title: 'Make it yours', text: 'Settings includes this tutorial preference and a replay button. Updates will never launch Nimmy automatically for an existing player.', action: 'finish' }
+  { page: 'tutorials', target: '#encyclopedia-search', title: 'Keep exploring', text: 'You can read much more in the Encyclopedia. It explains the game mechanics, systems, characters and world lore whenever you want to look something up.', action: 'finish' }
 ];
 
 export function getNimmyTutorialPreference() {
-  try { return localStorage.getItem(PREFERENCE_KEY) === 'true'; } catch { return false; }
+  try { const saved = localStorage.getItem(PREFERENCE_KEY); return saved === null ? true : saved === 'true'; } catch { return true; }
 }
 
 export function setNimmyTutorialPreference(enabled) {
@@ -101,7 +101,7 @@ export function createNimmyTutorial({ document = globalThis.document, window = g
       title.textContent = t(step.title);
       copy.textContent = t(step.text);
       progress.textContent = t('STEP {current} OF {total}', { current: index + 1, total: steps.length });
-      next.textContent = t(index === steps.length - 1 ? 'Finish' : 'Next');
+      next.textContent = t(index === steps.length - 1 ? 'OPEN ENCYCLOPEDIA' : 'Next');
       waitingForTap = step.action === 'tap';
       next.disabled = waitingForTap;
       panel.querySelector('.nimmy-tutorial-hint').textContent = t(waitingForTap ? 'Tap the highlighted processor to continue.' : 'Continue when you are ready.');

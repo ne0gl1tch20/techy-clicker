@@ -10,7 +10,7 @@ test('encyclopedia covers the main player-facing game systems and world lore', (
   assert.ok(ENCYCLOPEDIA_ARTICLES.length >= 30);
   assert.equal(CHARACTERS.length, 230);
   assert.equal(new Set(titles).size, titles.length);
-  for (const category of ['Core gameplay','Production','Upgrades','Currencies','Team','Worlds and Prestige','Progression','Collection and wishes','Rewards and records','Systems and saves','World lore']) {
+  for (const category of ['Core gameplay','Production','Upgrades','Currencies','Team','Worlds and Prestige','Progression','Collection and wishes','Rewards and records','Systems and saves','World lore','Arcade and minigames']) {
     assert.ok(categories.has(category), 'missing category: '+category);
   }
   for (const article of ENCYCLOPEDIA_ARTICLES) {
@@ -25,6 +25,8 @@ test('encyclopedia is searchable and compact on narrow screens', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(renderer, /search\?\.addEventListener\('input'/);
   assert.match(renderer, /toLocaleLowerCase/);
+  assert.match(renderer, /CHARACTERS\.filter/);
+  assert.match(renderer, /character\.description/);
   assert.match(html, /id="encyclopedia-search"/);
   assert.match(html, /id="encyclopedia-articles"/);
   assert.match(css, /@media\(max-width:560px\)/);

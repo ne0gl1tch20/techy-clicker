@@ -130,7 +130,7 @@
   "Autumn Harvest": "Panen Musim Gugur",
   "Available candidates": "Kandidat tersedia",
   "AVATAR": "Avatar",
-  "Back": "Back",
+  "Back": "Kembali",
   "BACK": "KEMBALI",
   "BACK TO ARCADE": "KEMBALI KE ARCADE",
   "BACK TO MORE": "KEMBALI KE MENU",
@@ -966,11 +966,11 @@
   "Make it yours": "Sesuaikan dengan gayamu",
   "Settings includes this tutorial preference and a replay button. Updates will never launch Nimmy automatically for an existing player.": "Pengaturan menyediakan preferensi tutorial ini dan tombol untuk mengulanginya. Pembaruan tidak akan otomatis memulai Nimmy untuk pemain lama.",
   "STEP {current} OF {total}": "LANGKAH {current} DARI {total}",
-  "Finish": "Finish",
-  "Next": "Next",
-  "Skip": "Skip",
-  "Close tutorial": "Close tutorial",
-  "Tap the highlighted processor to continue.": "Tap the highlighted processor to continue.",
-  "Continue when you are ready.": "Continue when you are ready.",
-  "Nice. You made your first Tech Points.": "Nice. You made your first Tech Points."
+  "Finish": "Selesai",
+  "Next": "Berikutnya",
+  "Skip": "Lewati",
+  "Close tutorial": "Tutup tutorial",
+  "Tap the highlighted processor to continue.": "Ketuk prosesor yang disorot untuk melanjutkan.",
+  "Continue when you are ready.": "Lanjutkan saat kamu siap.",
+  "Nice. You made your first Tech Points.": "Bagus! Kamu berhasil mendapatkan Tech Points pertamamu."
 }

@@ -123,7 +123,7 @@
   "BRONZE MEDAL": "Brązowy medal",
   "BUILD & RUNTIME": "KOMPILACJA I ŚRODOWISKO",
   "BUILD TOOLS": "NARZĘDZIA KOMPILACJI",
-  "Back": "Back",
+  "Back": "Wstecz",
   "Background Music": "Muzyka w tle",
   "Background Music Studio": "Studio muzyki w tle",
   "Background music volume": "Głośność muzyki w tle",
@@ -966,11 +966,11 @@
   "Make it yours": "Dostosuj grę do siebie",
   "Settings includes this tutorial preference and a replay button. Updates will never launch Nimmy automatically for an existing player.": "W Ustawieniach znajdziesz tę opcję samouczka i przycisk ponownego uruchomienia. Aktualizacje nigdy nie uruchomią Nimmy automatycznie u obecnych graczy.",
   "STEP {current} OF {total}": "KROK {current} Z {total}",
-  "Finish": "Finish",
-  "Next": "Next",
-  "Skip": "Skip",
-  "Close tutorial": "Close tutorial",
-  "Tap the highlighted processor to continue.": "Tap the highlighted processor to continue.",
-  "Continue when you are ready.": "Continue when you are ready.",
-  "Nice. You made your first Tech Points.": "Nice. You made your first Tech Points."
+  "Finish": "Zakończ",
+  "Next": "Dalej",
+  "Skip": "Pomiń",
+  "Close tutorial": "Zamknij samouczek",
+  "Tap the highlighted processor to continue.": "Dotknij podświetlonego procesora, aby kontynuować.",
+  "Continue when you are ready.": "Kontynuuj, gdy będziesz gotowy.",
+  "Nice. You made your first Tech Points.": "Świetnie! Zdobyto pierwsze Tech Points."
 }

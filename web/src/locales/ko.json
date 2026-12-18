@@ -1138,5 +1138,15 @@
   "Save integrity and recovery": "저장 데이터 무결성 및 복구",
   "How the game protects saves and handles incompatible data.": "게임이 저장 데이터를 보호하고 호환되지 않는 데이터를 처리하는 방식입니다.",
   "Save records are normalized and checked before they are written. A checksum helps detect accidental changes or corruption. The game tracks a save revision so an older open session cannot silently overwrite a newer save.": "저장 기록은 기록되기 전에 정규화 및 검사됩니다. 체크섬은 실수로 인한 변경이나 손상을 감지하는 데 도움이 됩니다. 게임은 저장 리비전을 추적하므로 오래된 세션이 최신 저장 데이터를 모르게 덮어쓸 수 없습니다.",
-  "If a save was created by a newer unsupported game version, the game protects it instead of overwriting it. When possible, it opens another compatible slot. Use a backup or export before deleting slots or resetting data.": "지원되지 않는 최신 게임 버전에서 저장 데이터가 생성된 경우 게임은 이를 덮어쓰지 않고 보호합니다. 가능한 경우 다른 호환 슬롯을 엽니다. 슬롯을 삭제하거나 데이터를 초기화하기 전에 백업 또는 내보내기를 사용하세요."
+  "If a save was created by a newer unsupported game version, the game protects it instead of overwriting it. When possible, it opens another compatible slot. Use a backup or export before deleting slots or resetting data.": "지원되지 않는 최신 게임 버전에서 저장 데이터가 생성된 경우 게임은 이를 덮어쓰지 않고 보호합니다. 가능한 경우 다른 호환 슬롯을 엽니다. 슬롯을 삭제하거나 데이터를 초기화하기 전에 백업 또는 내보내기를 사용하세요.",
+  "Mailbox controls and reward claims": "메일함 관리 및 보상 수령",
+  "Read, dismiss, snooze and claim messages safely.": "메시지를 안전하게 읽고 닫고 미루거나 보상을 수령하세요.",
+  "The Mailbox stores up to 50 active messages. A separate history keeps up to 100 notification activity records. Messages can be marked read, dismissed or snoozed. Duplicate message keys are suppressed to avoid repeated deliveries.": "메일함에는 최대 50개의 활성 메시지가 저장됩니다. 별도의 기록에는 최대 100개의 알림 활동 기록이 보관됩니다. 메시지를 읽음으로 표시하거나 닫거나 나중에 확인하도록 미룰 수 있습니다. 동일한 메시지가 반복 전달되지 않도록 중복 메시지 키는 차단됩니다.",
+  "Claimable messages can contain Gems and Save Rank EXP. Claim one message or use Claim All to collect every eligible reward. Android system notifications are a separate optional channel and do not replace the in-game Mailbox.": "수령 가능한 메시지에는 Gems와 Save Rank EXP가 포함될 수 있습니다. 메시지를 하나씩 수령하거나 Claim All을 사용해 수령 가능한 모든 보상을 받을 수 있습니다. Android 시스템 알림은 별도의 선택 채널이며 게임 내 메일함을 대체하지 않습니다.",
+  "Music library and playlists": "음악 라이브러리 및 재생목록",
+  "Import local audio and control playback.": "로컬 오디오를 가져오고 재생을 제어하세요.",
+  "The music player can import local audio files in MP3, WAV, OGG, FLAC and M4A formats where the device’s audio decoder supports them. Imports are copied into app-private storage, so deleting the original source file does not remove the library copy. Imported tracks can be arranged into playlists, reordered, removed and played with repeat or shuffle.": "음악 플레이어는 기기의 오디오 디코더가 지원하는 경우 MP3, WAV, OGG, FLAC 및 M4A 형식의 로컬 오디오 파일을 가져올 수 있습니다. 가져온 파일은 앱 전용 저장 공간에 복사되므로 원본 파일을 삭제해도 라이브러리의 복사본은 유지됩니다. 가져온 트랙을 재생목록으로 구성하고 순서를 변경하거나 제거할 수 있으며 반복 또는 셔플 재생도 가능합니다.",
+  "Music and sound-effect volume are separate. Playback preferences, the active playlist and the current track position are saved locally. On supported devices, audio focus can lower or pause background music when another app or system audio needs priority.": "음악과 효과음의 볼륨은 별도로 조절됩니다. 재생 설정, 활성 재생목록 및 현재 트랙 위치는 로컬에 저장됩니다. 지원되는 기기에서는 다른 앱이나 시스템 오디오가 우선권을 필요로 할 때 오디오 포커스가 배경 음악의 볼륨을 낮추거나 재생을 일시 중지할 수 있습니다.",
+  "Statistics and production history": "통계 및 생산 기록",
+  "Lifetime records and recent hourly or daily production.": "누적 기록과 최근 시간별 또는 일별 생산량입니다."
 }

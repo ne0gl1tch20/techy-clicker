@@ -222,7 +222,7 @@
   "CLOSE": "إغلاق",
   "Cloud Cluster": "مجموعة سحابية",
   "Collect a 5-star character.": "اجمع شخصية من فئة 5 نجوم.",
-  "Collect every energy core and reach the exit.": "اجمع كل نوى الطاقة ثم أصل إلى المخرج.",
+  "Collect every energy core and reach the exit.": "اجمع جميع نوى الطاقة ثم وصل إلى المخرج.",
   "Collect through Wishes or the Starter Character Pack.": "اجمع الشخصيات من خلال الأمنيات أو حزمة الشخصية المبتدئة.",
   "Come back tomorrow for your next reward.": "عُد غدًا للحصول على مكافأتك التالية.",
   "COMMAND LINE": "سطر الأوامر",
@@ -1089,5 +1089,14 @@
   "The puzzle has three circuit tiles. The first and last tiles are locked; the middle tile can rotate. Each rotation uses one move. The move budget is max(3, 6 − floor(stage / 3)). Connect the required ports before the move counter reaches zero.": "تتكون الأحجية من ثلاثة مربعات للدائرة. المربعان الأول والأخير مقفلان، ويمكن تدوير المربع الأوسط. يستهلك كل تدوير حركة واحدة. عدد الحركات المتاح هو max(3, 6 − floor(المرحلة / 3)). صِل المنافذ المطلوبة قبل وصول عداد الحركات إلى الصفر.",
   "A solved puzzle scores 100 points plus 10 points for each unused move.": "تمنحك الأحجية المحلولة 100 نقطة، بالإضافة إلى 10 نقاط لكل حركة لم تُستخدم.",
   "Factory Flow and Data Sort": "Factory Flow وData Sort",
-  "Route materials and classify data tiles correctly.": "وجّه المواد وصنّف مربعات البيانات بشكل صحيح."
+  "Route materials and classify data tiles correctly.": "وجّه المواد وصنّف مربعات البيانات بشكل صحيح.",
+  "Factory Flow shows a queue of material types A, B and C. Choose the matching production lane for each item. Correct routes add 20 points. A wrong route removes 8 points and adds a mistake. The queue contains min(8, 4 + ceil(stage / 2)) materials. The mistake limit is min(4, 1 + floor(stage / 7)).": "يعرض Factory Flow قائمة انتظار للمواد من الأنواع A وB وC. اختر مسار الإنتاج المطابق لكل عنصر. يضيف المسار الصحيح 20 نقطة. أما المسار الخاطئ فيخصم 8 نقاط ويضيف خطأً. تحتوي قائمة الانتظار على min(8, 4 + ceil(المرحلة / 2)) من المواد. حد الأخطاء هو min(4, 1 + floor(المرحلة / 7)).",
+  "Data Sort asks you to classify each tile as EVEN or ODD. Correct answers add 15 points and wrong answers subtract 5. Each stage contains min(12, 5 + stage) tiles and allows 3 mistakes.": "تطلب منك Data Sort تصنيف كل مربع على أنه EVEN أو ODD. تضيف الإجابة الصحيحة 15 نقطة، وتخصم الإجابة الخاطئة 5 نقاط. تحتوي كل مرحلة على min(12, 5 + المرحلة) مربعًا وتسمح بثلاثة أخطاء.",
+  "Signal Sequence": "Signal Sequence",
+  "Memorize and repeat a changing signal pattern.": "احفظ نمط الإشارات المتغير وكرره.",
+  "Watch the generated sequence, then enter it in the input phase. Each correct signal adds 10 points. A wrong signal immediately fails the run.": "شاهد تسلسل الإشارات الذي تم إنشاؤه، ثم أدخله في مرحلة الإدخال. تضيف كل إشارة صحيحة 10 نقاط. تؤدي الإشارة الخاطئة إلى فشل المحاولة فورًا.",
+  "The sequence contains min(12, 3 + stage) signals. Every third stage reverses the sequence. Every fourth stage skips one marked signal. The game checks the modified input sequence, not the original display order.": "يحتوي التسلسل على min(12, 3 + المرحلة) إشارة. في كل مرحلة ثالثة ينعكس ترتيب التسلسل. وفي كل مرحلة رابعة يتم تخطي إشارة محددة. تتحقق اللعبة من تسلسل الإدخال المعدّل، وليس من ترتيب العرض الأصلي.",
+  "Core Keeper": "Core Keeper",
+  "Core Keeper uses a 5 by 5 grid with walls, two energy cores and an exit. Move one cell at a time. Walls and cells outside the grid cannot be entered. Collect both cores before reaching the exit.": "يستخدم Core Keeper شبكة 5×5 تحتوي على جدران ونواتي طاقة ومخرج. تحرك خانة واحدة في كل مرة. لا يمكن دخول الجدران أو الخانات خارج الشبكة. اجمع النواتين قبل الوصول إلى المخرج.",
+  "Each collected core adds 30 points. The generated puzzle places 5 to 8 walls. Its valid route is between 8 and 20 moves, and the player receives 3 extra moves beyond that route. Running out of moves before completing the objective fails the run.": "تضيف كل نواة يتم جمعها 30 نقطة. تضع الأحجية المُنشأة من 5 إلى 8 جدران. يتراوح المسار الصحيح بين 8 و20 حركة، ويحصل اللاعب على 3 حركات إضافية فوق عدد حركات المسار. يؤدي نفاد الحركات قبل إكمال الهدف إلى فشل المحاولة."
 }

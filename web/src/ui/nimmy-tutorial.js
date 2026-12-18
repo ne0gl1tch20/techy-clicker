@@ -45,12 +45,19 @@ export function createNimmyTutorial({ document = globalThis.document, window = g
     overlay = null;
     panel = null;
     document.body.classList.remove('nimmy-tutorial-active');
-    if (completed) {
-      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify({ completed: true, completedAt: Date.now(), version: 1 })); } catch {}
-    }
+    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify({ completed: Boolean(completed), skipped: !completed, step: index, updatedAt: Date.now(), completedAt: completed ? Date.now() : 0, version: 1 })); } catch {}
+    updateStatus();
     previousFocus?.focus?.();
     previousFocus = null;
     window.dispatchEvent(new CustomEvent('nimmy-tutorial-closed', { detail: { completed } }));
+  };
+  const updateStatus = () => {
+    const status = $('#nimmy-tutorial-status');
+    if (!status) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null');
+      status.textContent = saved?.completed ? t('Completed') : saved?.skipped ? t('Skipped · replay any time') : saved?.step > 0 ? t('In progress · replay any time') : t('Not started');
+    } catch { status.textContent = t('Not started'); }
   };
   const position = () => {
     if (!target || !panel) return;
@@ -65,6 +72,8 @@ export function createNimmyTutorial({ document = globalThis.document, window = g
     if (!active) return;
     clearTarget();
     const step = steps[index];
+    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify({ completed: false, skipped: false, step: index, updatedAt: Date.now(), version: 1 })); } catch {}
+    updateStatus();
     if (step.page) setPage(step.page);
     requestAnimationFrame(() => {
       if (!active) return;
@@ -154,6 +163,7 @@ export function createNimmyTutorial({ document = globalThis.document, window = g
       enabledInput.addEventListener('change', () => setNimmyTutorialPreference(enabledInput.checked));
     }
     replayButton?.addEventListener('click', replay);
+    updateStatus();
     $('#tutorials-start-nimmy')?.addEventListener('click', replay);
     window.addEventListener('resize', position);
   };

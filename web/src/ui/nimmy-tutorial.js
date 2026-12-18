@@ -5,7 +5,7 @@ const steps = [
   { page: 'home', target: '#tap-button', title: 'Meet your processor', text: 'Tap the processor to generate Tech Points. This is your main way to kick-start production.', action: 'tap' },
   { page: 'shop', target: '#shop-generators', title: 'Grow production', text: 'The Shop turns Tech Points into generators and upgrades. Your production rate keeps working while you explore.', action: 'next' },
   { page: 'team', target: '#team-roster', title: 'Build your team', text: 'Your specialists add useful bonuses. You can manage your roster and presets here.', action: 'next' },
-  { page: 'more', target: '#more-menu-react-root', title: 'Your extra systems', text: 'More is the home for progression, collection, events, objectives and help. Open Tutorials any time to replay this guide.', action: 'next' },
+  { page: 'more', target: '.more-action[data-nav="tutorials"]', title: 'Your extra systems', text: 'More is the home for progression, collection, events, objectives and help. Open Tutorials any time to replay this guide.', action: 'next' },
   { page: 'settings', target: '#nimmy-tutorial-settings', title: 'Make it yours', text: 'Settings includes this tutorial preference and a replay button. Updates will never launch Nimmy automatically for an existing player.', action: 'finish' }
 ];
 
@@ -27,6 +27,9 @@ export function createNimmyTutorial({ document = globalThis.document, window = g
   let panel;
   let target;
   let tapHandler;
+  let keyHandler;
+  let resizeHandler;
+  let scrollHandler;
 
   const $ = selector => document.querySelector(selector);
   const clearTarget = () => {
@@ -35,6 +38,10 @@ export function createNimmyTutorial({ document = globalThis.document, window = g
     target = null;
     if (tapHandler) document.removeEventListener('click', tapHandler, true);
     tapHandler = null;
+    if (keyHandler) document.removeEventListener('keydown', keyHandler);
+    if (resizeHandler) window.removeEventListener('resize', resizeHandler);
+    if (scrollHandler) window.removeEventListener('scroll', scrollHandler, true);
+    keyHandler = resizeHandler = scrollHandler = null;
     waitingForTap = false;
   };
   const close = (completed = false) => {
@@ -139,7 +146,7 @@ export function createNimmyTutorial({ document = globalThis.document, window = g
     overlay.querySelector('[data-nimmy-next]').addEventListener('click', next);
     window.addEventListener('resize', position);
     window.addEventListener('scroll', position, true);
-    document.addEventListener('keydown', event => {
+    keyHandler = event => {
       if (event.key === 'Escape' && active) close(false);
       if (event.key === 'Tab' && active) {
         const controls = [...panel.querySelectorAll('button:not(:disabled)')];
@@ -165,7 +172,7 @@ export function createNimmyTutorial({ document = globalThis.document, window = g
     replayButton?.addEventListener('click', replay);
     updateStatus();
     $('#tutorials-start-nimmy')?.addEventListener('click', replay);
-    window.addEventListener('resize', position);
+    updateStatus();
   };
   return { start, replay, close, mount, isActive: () => active };
 }

@@ -44,6 +44,8 @@ test('encyclopedia formulas stay aligned with implemented game systems', async (
   assert.match(article('Character copies and fragments').body.join(' '), /character level.*0\.10/i);
   assert.match(article('Arcade rewards and records').body.join(' '), /floor\(active seconds \/ 20\).*floor\(score \/ 80\)/);
   assert.match(article('Prestige').body.join(' '), /50 \+ \(current Prestige count × 25\)/);
+  assert.match(article('Passive production').body.join(' '), /Core income is 1 \+ \(Core income level × 0\.20\)/);
+  assert.match(article('Character worlds and Wish pools').body.join(' '), /5-star rarity at positions 1, 14, 27, 40 and 53/);
   const [economy, wishes, progression, objectives, team, events, minigames, worldCharacters] = await Promise.all([
     readFile(new URL('../src/core/economy.js', import.meta.url), 'utf8'),
     readFile(new URL('../src/core/wishes.js', import.meta.url), 'utf8'),

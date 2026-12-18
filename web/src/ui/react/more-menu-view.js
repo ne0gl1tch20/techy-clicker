@@ -12,7 +12,7 @@ const entries = [
   ['open-achievements', 'scale', 'Achievements', 'Track milestones and claim Gems + Save Rank EXP', 'achievements'],
   ['open-minigames', 'brain', 'Minigames', 'Play arcade challenges and earn Gems', 'minigames'],
   ['open-changelog', 'history', 'Changelog', 'Explore the complete project update history', 'changelog'],
-  [null, 'book-open-check', 'Tutorials', 'Replay Nimmy and browse interactive guides', 'tutorials'],
+  [null, 'folder-archive', 'Tutorials', 'Replay Nimmy and browse interactive guides', 'tutorials'],
   ['open-events', 'calendar-days', 'Events', 'Explore seasonal celebrations and beta rewards', 'events'],
   ['open-notifications', 'mail', 'Mailbox', 'Read game updates, event letters and reward deliveries, then claim attached rewards', 'notifications'],
   ['open-settings', 'sliders', 'Settings', 'Motion, effects, haptics and local save', 'settings']

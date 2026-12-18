@@ -993,5 +993,17 @@
   "Rewards and records": "獎勵與紀錄",
   "Systems and saves": "系統與存檔",
   "World lore": "世界背景",
-  "Arcade and minigames": "街機與小遊戲"
+  "Arcade and minigames": "街機與小遊戲",
+  "The core gameplay loop": "核心遊戲循環",
+  "How tapping, production and upgrades fit together.": "點擊、生產與升級如何搭配運作。",
+  "Techy Clicker is an incremental game. Earn the active world currency by tapping the Tech Core and running generators. Spend that currency on more generators and upgrades to increase your earning rate.": "Techy Clicker 是一款增量成長遊戲。點擊 Tech Core 並運作發電機，即可賺取目前世界的貨幣。使用這些貨幣購買更多發電機與升級，提高你的收入速度。",
+  "The main loop is earn, invest, expand and progress. Each world keeps its own economy, while Gems, Save Rank and collection data are shared.": "主要循環是賺取、投資、擴張與成長。每個世界都有自己的經濟系統，而 Gems、Save Rank 與收藏資料則會在各個世界之間共用。",
+  "Manual tapping": "手動點擊",
+  "What one tap is worth and which bonuses affect it.": "單次點擊的收益，以及會影響收益的加成。",
+  "A tap grants at least 1 point. The saved perClick value is multiplied by the Prestige multiplier, permanent Core tap upgrades, Gem tap upgrades, active team and character tap bonuses, and earned Save Rank tap perks. The result is rounded down.": "每次點擊至少可獲得 1 點。已儲存的 perClick 數值會乘上 Prestige 倍率、永久 Core 點擊升級、Gem 點擊升級、目前隊伍與角色的點擊加成，以及已取得的 Save Rank 點擊增益。最後結果會無條件捨去。",
+  "Formula: max(1, floor(perClick × Prestige × (1 + Core tap level × 0.25) × (1 + Overclock Chip level × 0.10) × team tap multiplier × Save Rank tap multiplier)). The ordinary Tap Upgrade doubles perClick each time it is purchased; its next price is floor(current price × 2.35).": "公式：max(1, floor(perClick × Prestige × (1 + Core tap level × 0.25) × (1 + Overclock Chip level × 0.10) × team tap multiplier × Save Rank tap multiplier))。每購買一次一般 Tap Upgrade，perClick 就會加倍；下一次價格為 floor(current price × 2.35)。",
+  "Passive production": "自動生產",
+  "How generators produce points over time.": "發電機如何隨時間持續產生點數。",
+  "For each generator: owned count × base rate × 1.5^generator upgrade level × Prestige multiplier × Core income multiplier × Gem income multiplier × team income multiplier × Save Rank income multiplier. Core income is 1 + (Core income level × 0.20); Gem income is 1 + (Quantum Relay level × 0.08). Team automation is calculated separately as the fully boosted tap rate × the team’s automatic-tapping rate, then added to generator output.": "每種發電機的產出計算方式：持有數量 × 基礎速率 × 1.5^發電機升級等級 × Prestige 倍率 × Core 收益倍率 × Gem 收益倍率 × 隊伍收益倍率 × Save Rank 收益倍率。Core 收益倍率為 1 + (Core income 等級 × 0.20)；Gem 收益倍率為 1 + (Quantum Relay 等級 × 0.08)。隊伍自動點擊會另外計算，將完整加成後的點擊速率乘上隊伍自動點擊速率，再加進發電機產出。",
+  "An active seasonal event applies a further 1.1 production multiplier. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "進行中的季節活動會額外套用 1.1 倍生產倍率。生產系統使用縮放後的整數運算，並在每個計算週期之間保留小數餘數，避免微小產量在每一影格中遭到捨棄。"
 }

@@ -1005,5 +1005,17 @@
   "Passive production": "自动生产",
   "How generators produce points over time.": "发电机如何随时间持续产出点数。",
   "For each generator: owned count × base rate × 1.5^generator upgrade level × Prestige multiplier × Core income multiplier × Gem income multiplier × team income multiplier × Save Rank income multiplier. Core income is 1 + (Core income level × 0.20); Gem income is 1 + (Quantum Relay level × 0.08). Team automation is calculated separately as the fully boosted tap rate × the team’s automatic-tapping rate, then added to generator output.": "每种发电机的产出计算方式：拥有数量 × 基础速率 × 1.5^发电机升级等级 × Prestige 倍率 × Core 收益倍率 × Gem 收益倍率 × 队伍收益倍率 × Save Rank 收益倍率。Core 收益倍率为 1 + (Core income 等级 × 0.20)；Gem 收益倍率为 1 + (Quantum Relay 等级 × 0.08)。队伍自动点击会单独计算，即完整加成后的点击速率 × 队伍自动点击速率，然后加到发电机产出中。",
-  "An active seasonal event applies a further 1.1 production multiplier. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "当前生效的季节活动还会额外提供 1.1 倍生产倍率。生产计算采用缩放后的整数运算，并在每个计时周期之间保留小数余数，避免微小产出在每一帧中被丢弃。"
+  "An active seasonal event applies a further 1.1 production multiplier. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "当前生效的季节活动还会额外提供 1.1 倍生产倍率。生产计算采用缩放后的整数运算，并在每个计时周期之间保留小数余数，避免微小产出在每一帧中被丢弃。",
+  "Generator prices and buying quantities": "发电机价格与购买数量",
+  "Why each next generator costs more and how MAX works.": "为什么下一台发电机更贵，以及 MAX 如何运作。",
+  "Next price = base cost × growth factor^owned count × combined discounts. Discounts come from permanent Core efficiency, Market Lens, team bonuses and Save Rank. The final discount multiplier cannot fall below 0.5.": "下次价格 = 基础成本 × 增长系数^拥有数量 × 综合折扣。折扣来自永久 Core 效率、Market Lens、队伍加成和 Save Rank。最终价格折扣系数不会低于 0.5。",
+  "Quantity purchases buy as many of the requested amount as you can afford. MAX attempts up to 10,000 units and stops when the next unit is unaffordable. The purchase preview calculates total cost and projected production before changing the save.": "按数量购买时，系统会在指定数量范围内购买你负担得起的最大数量。MAX 最多尝试购买 10,000 个单位，并在买不起下一个单位时停止。购买预览会在修改存档前计算总成本和预计产量。",
+  "Generator upgrades": "发电机升级",
+  "How generator-specific levels improve output.": "各发电机的专属等级如何提高产量。",
+  "Each generator has its own upgrade level. Every level multiplies that generator output by 1.5. Upgrade cost starts at 12 times that generator base cost and doubles with every level.": "每种发电机都有独立的升级等级。每提升一级，该发电机的产量就乘以 1.5。升级初始费用为该发电机基础成本的 12 倍，之后每升一级费用都会翻倍。",
+  "Generator upgrades are capped at level 100. The same combined cost reductions apply, with a minimum final price multiplier of 0.5.": "发电机升级上限为 100 级。相同的综合成本折扣仍然适用，最终价格系数最低为 0.5。",
+  "Permanent Core upgrades": "永久 Core 升级",
+  "Tap power, passive income and generator efficiency.": "点击力度、自动收入与发电机效率。",
+  "Neural Link adds 25% manual tap power per level. Power Routing adds 20% passive production per level. Efficient Compute reduces generator costs by 3% per level. Each has a maximum level of 10.": "Neural Link 每级增加 25% 手动点击力度。Power Routing 每级增加 20% 自动产量。Efficient Compute 每级降低 3% 发电机成本。每项升级的最高等级均为 10 级。",
+  "Prices follow baseCost × costGrowth^level. Neural Link and Power Routing start at 1, Efficient Compute starts at 2, and all grow by ×2 per level.": "价格遵循 baseCost × costGrowth^level。Neural Link 和 Power Routing 的初始价格为 1，Efficient Compute 的初始价格为 2，所有项目每升一级价格都会翻倍。"
 }

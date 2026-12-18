@@ -1079,5 +1079,15 @@
   "Characters and companions": "캐릭터 및 동료",
   "Character roles, starter companions and known lore.": "캐릭터 역할, 시작 동료 및 알려진 설정입니다.",
   "Characters are companions with a role and gameplay specialty. Their collection descriptions explain support such as stronger tapping, passive production, generator efficiency or automatic tapping.": "캐릭터는 각자의 역할과 게임 플레이 전문 분야를 가진 동료입니다. 컬렉션 설명에는 탭 강화, 자동 생산, 발전기 효율 또는 자동 탭과 같은 지원 능력이 소개됩니다.",
-  "The starter trio is Nova, Echo and Orbit. Nova focuses on tap power, Echo improves passive production and Orbit reduces generator costs. Other character biographies and world-specific lore appear in their collection entries.": "시작 캐릭터 3인방은 Nova, Echo, Orbit입니다. Nova는 탭 위력에 특화되어 있고 Echo는 자동 생산을 높이며 Orbit은 발전기 비용을 줄입니다. 다른 캐릭터의 프로필과 월드별 설정은 각 캐릭터의 컬렉션 항목에서 확인할 수 있습니다."
+  "The starter trio is Nova, Echo and Orbit. Nova focuses on tap power, Echo improves passive production and Orbit reduces generator costs. Other character biographies and world-specific lore appear in their collection entries.": "시작 캐릭터 3인방은 Nova, Echo, Orbit입니다. Nova는 탭 위력에 특화되어 있고 Echo는 자동 생산을 높이며 Orbit은 발전기 비용을 줄입니다. 다른 캐릭터의 프로필과 월드별 설정은 각 캐릭터의 컬렉션 항목에서 확인할 수 있습니다.",
+  "Arcade stages, difficulty and medals": "아케이드 스테이지, 난이도 및 메달",
+  "How stages unlock and how performance is graded.": "스테이지 해금 방식과 플레이 결과의 등급 산정 방식입니다.",
+  "Arcade stages are numbered from 1 to 20. The next stage is the first stage that has not been recorded as completed in sequence. Difficulty settings are generated from the current stage, so later stages become more demanding. A stage is unlocked in order; completing a later stage does not skip an unfinished earlier stage.": "아케이드 스테이지는 1부터 20까지 번호가 지정됩니다. 다음 스테이지는 순서대로 완료 기록이 없는 첫 번째 스테이지입니다. 난이도는 현재 스테이지를 기준으로 생성되므로 뒤쪽 스테이지일수록 더 어려워집니다. 스테이지는 순서대로 해금되며 이후 스테이지를 완료해도 이전의 미완료 스테이지를 건너뛸 수 없습니다.",
+  "A successful run earns a Gold medal with zero mistakes in 30 seconds or less. Silver requires no more than one mistake and 60 seconds or less. Other successful runs earn Bronze. Failed runs do not award a medal.": "실수 없이 30초 이내에 성공하면 금메달을 획득합니다. 은메달은 실수 1회 이하이면서 60초 이내에 완료해야 합니다. 그 외의 성공한 플레이는 동메달을 받습니다. 실패한 플레이에는 메달이 지급되지 않습니다.",
+  "Circuit Connect": "Circuit Connect",
+  "Rotate circuit tiles to link the source and target.": "회로 타일을 회전해 시작점과 목표를 연결하세요.",
+  "The puzzle has three circuit tiles. The first and last tiles are locked; the middle tile can rotate. Each rotation uses one move. The move budget is max(3, 6 − floor(stage / 3)). Connect the required ports before the move counter reaches zero.": "퍼즐에는 회로 타일 3개가 있습니다. 첫 번째와 마지막 타일은 고정되어 있으며 가운데 타일만 회전할 수 있습니다. 회전할 때마다 이동 횟수 1회를 사용합니다. 이동 가능 횟수는 max(3, 6 − floor(스테이지 / 3))입니다. 이동 횟수가 0이 되기 전에 필요한 포트를 연결하세요.",
+  "A solved puzzle scores 100 points plus 10 points for each unused move.": "퍼즐을 해결하면 100점을 얻으며 남은 이동 횟수마다 10점이 추가됩니다.",
+  "Factory Flow and Data Sort": "Factory Flow 및 Data Sort",
+  "Route materials and classify data tiles correctly.": "재료를 올바른 경로로 보내고 데이터 타일을 정확히 분류하세요."
 }

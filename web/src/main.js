@@ -150,7 +150,8 @@ function renderMoreMenu() {
     onNavigate: page => setPage(page),
     onProfile: () => { renderProfileEditor(); setPage('profile'); },
     onEvents: () => setPage('events'),
-    onSettings: () => setPage('settings')
+    onSettings: () => setPage('settings'),
+    t
   }));
 }
 function renderGeneratorEncyclopedia() {

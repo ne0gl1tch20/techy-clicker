@@ -17,13 +17,13 @@ export function createEncyclopediaRenderer({root,search,t=value=>value}){
   const q=query.trim().toLocaleLowerCase();
   const categories=[...new Set(ENCYCLOPEDIA_ARTICLES.map(a=>a.category))];
   const groups=categories.map(category=>{
-   const entries=ENCYCLOPEDIA_ARTICLES.filter(a=>a.category===category&&(!q||[a.title,a.summary,...a.body].join(' ').toLocaleLowerCase().includes(q)));
+   const entries=ENCYCLOPEDIA_ARTICLES.filter(a=>a.category===category&&(!q||[t(a.category),t(a.title),t(a.summary),...a.body.map(p=>t(p))].join(' ').toLocaleLowerCase().includes(q)));
    if(!entries.length)return '';
    return '<section class="encyclopedia-category"><div class="encyclopedia-category-heading"><h2>'+esc(t(category))+'</h2><span>'+entries.length+'</span></div><div class="encyclopedia-article-grid">'+entries.map(a=>'<details class="encyclopedia-article"><summary><span class="encyclopedia-article-mark" aria-hidden="true">✦</span><span class="encyclopedia-article-heading"><strong>'+esc(t(a.title))+'</strong><small>'+esc(t(a.summary))+'</small></span><span class="encyclopedia-article-chevron" aria-hidden="true">⌄</span></summary><div class="encyclopedia-article-body">'+a.body.map(p=>'<p>'+esc(t(p))+'</p>').join('')+'</div></details>').join('')+'</div></section>';
   }).join('');
   const characterResults=CHARACTERS.filter(character=>{
    const world=WORLDS.find(item=>item.id===character.world);
-   return !q||[character.name,character.role,character.description,world?.name,perkLabel(character)].join(' ').toLocaleLowerCase().includes(q);
+   return !q||[character.name,t(character.role),t(character.description),world?t(world.name):character.world,t(perkLabel(character))].join(' ').toLocaleLowerCase().includes(q);
   });
   const characterSection=characterResults.length?'<details class="encyclopedia-category encyclopedia-character-index" '+(q?'open':'')+'><summary class="encyclopedia-category-heading"><div><h2>'+esc(t('Characters'))+'</h2><p>'+esc(t('Collect through Wishes or the Starter Character Pack.'))+'</p></div><span>'+characterResults.length+' / '+CHARACTERS.length+'　⌄</span></summary><div class="encyclopedia-article-grid">'+characterResults.map(character=>{
    const world=WORLDS.find(item=>item.id===character.world);
@@ -32,7 +32,7 @@ export function createEncyclopediaRenderer({root,search,t=value=>value}){
   }).join('')+'</div></details>':'';
   root.innerHTML=groups+characterSection||'<p class="encyclopedia-empty">'+esc(t('No encyclopedia entries match your search.'))+'</p>';
   const count=root.parentElement?.querySelector('#encyclopedia-count');
-  if(count)count.textContent=(ENCYCLOPEDIA_ARTICLES.filter(a=>!q||[a.title,a.summary,...a.body].join(' ').toLocaleLowerCase().includes(q)).length+characterResults.length)+' '+t('ENTRIES');
+  if(count)count.textContent=(ENCYCLOPEDIA_ARTICLES.filter(a=>!q||[t(a.category),t(a.title),t(a.summary),...a.body.map(p=>t(p))].join(' ').toLocaleLowerCase().includes(q)).length+characterResults.length)+' '+t('ENTRIES');
  };
  search?.addEventListener('input',()=>{query=search.value||'';render();});
  render();

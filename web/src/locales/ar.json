@@ -993,5 +993,15 @@
   "Rewards and records": "المكافآت والسجلات",
   "Systems and saves": "الأنظمة وملفات الحفظ",
   "World lore": "قصة العوالم",
-  "Arcade and minigames": "الأركيد والألعاب المصغرة"
+  "Arcade and minigames": "الأركيد والألعاب المصغرة",
+  "The core gameplay loop": "حلقة اللعب الأساسية",
+  "How tapping, production and upgrades fit together.": "كيف تتكامل عمليات النقر والإنتاج والترقيات.",
+  "Techy Clicker is an incremental game. Earn the active world currency by tapping the Tech Core and running generators. Spend that currency on more generators and upgrades to increase your earning rate.": "Techy Clicker لعبة تقدم تدريجي. اكسب عملة العالم الحالي بالنقر على Tech Core وتشغيل المولدات. أنفق هذه العملة على مزيد من المولدات والترقيات لزيادة معدل كسبك.",
+  "The main loop is earn, invest, expand and progress. Each world keeps its own economy, while Gems, Save Rank and collection data are shared.": "تتمثل الحلقة الأساسية في الكسب والاستثمار والتوسع والتقدم. يحتفظ كل عالم باقتصاده الخاص، بينما تتم مشاركة Gems وSave Rank وبيانات المجموعة بين العوالم.",
+  "Manual tapping": "النقر اليدوي",
+  "What one tap is worth and which bonuses affect it.": "قيمة النقرة الواحدة والمكافآت التي تؤثر فيها.",
+  "A tap grants at least 1 point. The saved perClick value is multiplied by the Prestige multiplier, permanent Core tap upgrades, Gem tap upgrades, active team and character tap bonuses, and earned Save Rank tap perks. The result is rounded down.": "تمنحك كل نقرة نقطة واحدة على الأقل. تُضرب قيمة perClick المحفوظة في معامل Prestige وترقيات نقر Core الدائمة وترقيات النقر باستخدام Gems ومكافآت النقر للفريق والشخصية النشطين وامتيازات نقر Save Rank المكتسبة، ثم تُقرّب النتيجة إلى الأسفل.",
+  "Formula: max(1, floor(perClick × Prestige × (1 + Core tap level × 0.25) × (1 + Overclock Chip level × 0.10) × team tap multiplier × Save Rank tap multiplier)). The ordinary Tap Upgrade doubles perClick each time it is purchased; its next price is floor(current price × 2.35).": "الصيغة: max(1, floor(perClick × Prestige × (1 + مستوى نقر Core × 0.25) × (1 + مستوى Overclock Chip × 0.10) × معامل نقر الفريق × معامل نقر Save Rank)). تضاعف ترقية Tap Upgrade العادية قيمة perClick عند كل عملية شراء، ويصبح سعرها التالي floor(السعر الحالي × 2.35).",
+  "Passive production": "الإنتاج السلبي",
+  "How generators produce points over time.": "كيفية إنتاج المولدات للنقاط بمرور الوقت."
 }

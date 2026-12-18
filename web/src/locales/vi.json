@@ -1013,5 +1013,15 @@
   "Generator upgrades": "Nâng cấp máy phát",
   "How generator-specific levels improve output.": "Cách cấp độ riêng của máy phát cải thiện sản lượng.",
   "Each generator has its own upgrade level. Every level multiplies that generator output by 1.5. Upgrade cost starts at 12 times that generator base cost and doubles with every level.": "Mỗi máy phát có cấp nâng cấp riêng. Mỗi cấp nhân sản lượng của máy phát đó lên 1.5 lần. Chi phí nâng cấp bắt đầu bằng 12 lần chi phí cơ bản của máy phát và tăng gấp đôi sau mỗi cấp.",
-  "Generator upgrades are capped at level 100. The same combined cost reductions apply, with a minimum final price multiplier of 0.5.": "Nâng cấp máy phát có giới hạn cấp 100. Các mức giảm chi phí kết hợp tương tự vẫn được áp dụng, với hệ số giá cuối cùng tối thiểu là 0.5."
+  "Generator upgrades are capped at level 100. The same combined cost reductions apply, with a minimum final price multiplier of 0.5.": "Nâng cấp máy phát có giới hạn cấp 100. Các mức giảm chi phí kết hợp tương tự vẫn được áp dụng, với hệ số giá cuối cùng tối thiểu là 0.5.",
+  "Permanent Core upgrades": "Nâng cấp Core vĩnh viễn",
+  "Tap power, passive income and generator efficiency.": "Sức mạnh nhấn, thu nhập thụ động và hiệu suất máy phát.",
+  "Neural Link adds 25% manual tap power per level. Power Routing adds 20% passive production per level. Efficient Compute reduces generator costs by 3% per level. Each has a maximum level of 10.": "Neural Link tăng 25% sức mạnh nhấn thủ công mỗi cấp. Power Routing tăng 20% sản lượng thụ động mỗi cấp. Efficient Compute giảm 3% chi phí máy phát mỗi cấp. Mỗi nâng cấp có cấp tối đa là 10.",
+  "Prices follow baseCost × costGrowth^level. Neural Link and Power Routing start at 1, Efficient Compute starts at 2, and all grow by ×2 per level.": "Giá tuân theo công thức baseCost × costGrowth^level. Neural Link và Power Routing có giá khởi điểm là 1, Efficient Compute bắt đầu ở mức 2 và tất cả đều tăng gấp đôi sau mỗi cấp.",
+  "Gem Shop upgrades": "Nâng cấp Cửa hàng Gem",
+  "Permanent boosts purchased with Gems.": "Các tăng cường vĩnh viễn được mua bằng Gems.",
+  "Overclock Chip adds 10% manual tap power per level. Quantum Relay adds 8% generator production per level. Market Lens reduces generator prices by 5% per level. Each can reach level 5.": "Overclock Chip tăng 10% sức mạnh nhấn thủ công mỗi cấp. Quantum Relay tăng 8% sản lượng máy phát mỗi cấp. Market Lens giảm 5% giá máy phát mỗi cấp. Mỗi nâng cấp đạt tối đa cấp 5.",
+  "Overclock Chip costs 25, 50, 100, 180 and 300 Gems by level. Quantum Relay costs 40, 80, 150, 270 and 450. Market Lens costs 35, 70, 130, 230 and 380. Gem upgrades are global and remain active when travelling between worlds.": "Chi phí Overclock Chip theo từng cấp là 25, 50, 100, 180 và 300 Gems. Quantum Relay có giá 40, 80, 150, 270 và 450. Market Lens có giá 35, 70, 130, 230 và 380. Nâng cấp Gem áp dụng trên toàn bộ thế giới và vẫn hoạt động khi bạn di chuyển giữa các thế giới.",
+  "World currencies and Gems": "Tiền tệ thế giới và Gems",
+  "The currencies and where they are used.": "Các loại tiền tệ và nơi sử dụng chúng."
 }

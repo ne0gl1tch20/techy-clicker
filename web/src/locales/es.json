@@ -130,7 +130,7 @@
   "Autumn Harvest": "Cosecha de otoño",
   "Available candidates": "Candidatos disponibles",
   "AVATAR": "Avatar",
-  "Back": "Back",
+  "Back": "Atrás",
   "BACK": "ATRÁS",
   "BACK TO ARCADE": "VOLVER AL ARCADE",
   "BACK TO MORE": "VOLVER A MÁS",
@@ -966,11 +966,11 @@
   "Make it yours": "Personalízalo",
   "Settings includes this tutorial preference and a replay button. Updates will never launch Nimmy automatically for an existing player.": "En Ajustes encontrarás esta preferencia del tutorial y un botón para repetirlo. Las actualizaciones nunca iniciarán Nimmy automáticamente para jugadores actuales.",
   "STEP {current} OF {total}": "PASO {current} DE {total}",
-  "Finish": "Finish",
-  "Next": "Next",
-  "Skip": "Skip",
-  "Close tutorial": "Close tutorial",
-  "Tap the highlighted processor to continue.": "Tap the highlighted processor to continue.",
-  "Continue when you are ready.": "Continue when you are ready.",
-  "Nice. You made your first Tech Points.": "Nice. You made your first Tech Points."
+  "Finish": "Terminar",
+  "Next": "Siguiente",
+  "Skip": "Omitir",
+  "Close tutorial": "Cerrar tutorial",
+  "Tap the highlighted processor to continue.": "Toca el procesador resaltado para continuar.",
+  "Continue when you are ready.": "Continúa cuando estés listo.",
+  "Nice. You made your first Tech Points.": "¡Genial! Ya has conseguido tus primeros Tech Points."
 }

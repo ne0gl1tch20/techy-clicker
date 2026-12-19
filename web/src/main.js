@@ -65,7 +65,7 @@ import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, upd
 import { setupExtraManagers } from './core/extra-managers.js';
 import { getEventConfig, saveEventConfig, getEventView, getCompletedEventArchive, getVisibleEventContent, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
 import { normalizeTeamState, getTeamBonuses, getTeamRoster, getTeamCandidates, getTeamChillRoster, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset, restEmployee, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
-import { getProductionBreakdown, getGeneratorPurchasePreview, click, tick, buyGenerator, buyGeneratorUpgrade, generatorUpgradeCost, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, recalculateRate, claimAchievementReward, getAchievementProgress, evaluateAchievements } from './core/economy.js';
+import { getProductionBreakdown, getGeneratorPurchasePreview, click, tick, buyGenerator, buyGeneratorUpgrade, generatorUpgradeCost, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, getPrestigeRequirement, recalculateRate, claimAchievementReward, getAchievementProgress, evaluateAchievements } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames, createMinigameDevSuite, ARCADE_GAME_IDS } from './core/minigames.js';
 import { addNotification, getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences, claimNotificationRewards, claimAllNotificationRewards, markClaimedEventNotificationsRead } from './core/notifications.js';
@@ -639,7 +639,7 @@ async function boot() {
   claimAchievementReward, achievements: ACHIEVEMENTS, claimBetaReward, addNotification, renderEventsPage,
   teamRenderer, renderTeam, restEmployee, hireEmployee, upgradeEmployee, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset,
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyGeneratorUpgrade, buyCoreUpgrade,
-  buyTapUpgrade, getPrestigeSaveRankExp, prestige,
+  buyTapUpgrade, getPrestigeSaveRankExp, getPrestigeRequirement, prestige,
   recordObjectiveProgress: (target, action, amount) => { recordObjectiveProgress(target, action, amount); updateObjectivesIndicator(); },
   claimObjective, claimObjectiveLevel, claimObjectivePaidLevel, buyObjectivePass, teleportToWorld
 });

@@ -1199,5 +1199,9 @@
   "Your Team": "ทีมของคุณ",
   "Your team is already at maximum capacity.": "ทีมของคุณมีสมาชิกเต็มจำนวนแล้ว",
   "Your wish results will appear here.": "ผลการอธิษฐานของคุณจะแสดงที่นี่",
-  "Zoe Park": "โซอี พาร์ก"
+  "Zoe Park": "โซอี พาร์ก",
+  "ECONOMIC PROGRESSION": "ความก้าวหน้าทางเศรษฐกิจ",
+  "Economic stage": "ระดับเศรษฐกิจ",
+  "Next milestone": "เป้าหมายถัดไป",
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "ระดับเศรษฐกิจคำนวณจากสกุลเงินที่ได้รับสะสม และจะไม่ลดลงเมื่อใช้เงินหรือทำ Prestige ราคาและกำลังผลิตของเครื่องกำเนิดจะปรับสเกลไปพร้อมกัน"
 }

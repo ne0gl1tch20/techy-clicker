@@ -167,7 +167,7 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
         {title:t('PLAYER HISTORY'),items:[[t('Active play time'),playTime],[t('Daily reward streak'),format(state.dailyStreak||0)+' days'],[t('Lifetime Save Rank EXP'),format(state.saveRank?.lifetimeExp||0)]]},
         {title:t('MILESTONES'),items:[[t('Achievements completed'),format(completed)],[t('Achievements claimed'),format(claimed)],[t('Save Rank'),'SR '+format(state.saveRank?.rank||1)]]}
       ],
-      footnote: t('Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.')
+      footnote: t('No lifetime Gem total is recorded for this save.') + ' ' + t('Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.')
     };
   };
   return { renderAchievements, renderWishes, getStatsDashboardModel, getAchievementsViewModel };

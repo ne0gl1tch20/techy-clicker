@@ -1195,5 +1195,9 @@
   "Arcade": "Arcade",
   "DOWNLOAD DIAGNOSTICS": "CHẨN ĐOÁN TẢI XUỐNG",
   "Show diagnostics in download popup": "Hiển thị thông tin chẩn đoán trong cửa sổ tải xuống",
-  "Display live updater logs, including file paths, inside the main game download popup.": "Hiển thị nhật ký cập nhật trực tiếp, bao gồm cả đường dẫn tệp, trong cửa sổ tải xuống chính của trò chơi."
+  "Display live updater logs, including file paths, inside the main game download popup.": "Hiển thị nhật ký cập nhật trực tiếp, bao gồm cả đường dẫn tệp, trong cửa sổ tải xuống chính của trò chơi.",
+  "MORE SETTINGS": "CÀI ĐẶT KHÁC",
+  "Manage in-game alerts, reminders and quiet hours.": "Quản lý thông báo trong trò chơi, lời nhắc và giờ yên lặng.",
+  "Review local storage, downloaded resources and system information.": "Xem bộ nhớ cục bộ, tài nguyên đã tải xuống và thông tin hệ thống.",
+  "Interface language": "Ngôn ngữ giao diện"
 }

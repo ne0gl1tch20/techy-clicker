@@ -269,12 +269,16 @@ let resourceUpdateRoot = null;
 let resourceDialogModel = { visible: false };
 let resourceDebugLogs = [];
 let closeResourceDialogAction = () => {};
+const RESOURCE_DIAGNOSTICS_POPUP_KEY = 'techy-clicker-show-resource-diagnostics';
+function isResourceDiagnosticsPopupEnabled() {
+  return isLauncherDebugEnabled() && localStorage.getItem(RESOURCE_DIAGNOSTICS_POPUP_KEY) === 'true';
+}
 function renderResourceDialog(model = resourceDialogModel) {
   resourceDialogModel = { ...model, onClose: closeResourceDialogAction };
   const target = $('#resource-update-react-root');
   if (!target) return;
   resourceUpdateRoot ||= createRoot(target);
-  resourceUpdateRoot.render(createElement(ResourceUpdateDialogView, { model: resourceDialogModel, debugEnabled: isLauncherDebugEnabled(), debugLogs: resourceDebugLogs }));
+  resourceUpdateRoot.render(createElement(ResourceUpdateDialogView, { model: resourceDialogModel, debugEnabled: isResourceDiagnosticsPopupEnabled(), debugLogs: resourceDebugLogs }));
 }
 const resourceUpdateManager = createResourceUpdateManager({
   $, window, document, navigator, location, Capacitor, BundleUpdater, App,
@@ -663,6 +667,14 @@ async function boot() {
   // Mount static presentation before shell listeners attach to their existing IDs.
   mountStaticReactGroups('.about-screen > .settings-group');
   mountStaticReactGroups('.developer-screen > .developer-menu', '#dev-logs-react-root');
+  const resourceDiagnosticsToggle = $('#dev-show-download-diagnostics');
+  if (resourceDiagnosticsToggle) {
+    resourceDiagnosticsToggle.checked = localStorage.getItem(RESOURCE_DIAGNOSTICS_POPUP_KEY) === 'true';
+    resourceDiagnosticsToggle.addEventListener('change', () => {
+      localStorage.setItem(RESOURCE_DIAGNOSTICS_POPUP_KEY, String(resourceDiagnosticsToggle.checked));
+      renderResourceDialog();
+    });
+  }
 
   bindShellInteractions({
     $, document, window, setPage, refreshAboutVersions, renderProfileEditor,

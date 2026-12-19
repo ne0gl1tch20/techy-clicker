@@ -1192,5 +1192,8 @@
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "Nhật ký thay đổi liệt kê các bản cập nhật trò chơi đã phát hành cùng những thay đổi của chúng. Đây là bản ghi các thay đổi giữa các bản dựng, không phải hệ thống tiến trình gameplay.",
   "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "Màn hình mã nguồn và giấy phép liệt kê các thư viện và tài sản của bên thứ ba cùng giấy phép hoặc thông tin ghi nhận tương ứng. Phần ghi công mô tả các phần phụ thuộc và nguồn nội dung của dự án.",
   "Seasonal events": "Seasonal events",
-  "Arcade": "Arcade"
+  "Arcade": "Arcade",
+  "DOWNLOAD DIAGNOSTICS": "CHẨN ĐOÁN TẢI XUỐNG",
+  "Show diagnostics in download popup": "Hiển thị thông tin chẩn đoán trong cửa sổ tải xuống",
+  "Display live updater logs, including file paths, inside the main game download popup.": "Hiển thị nhật ký cập nhật trực tiếp, bao gồm cả đường dẫn tệp, trong cửa sổ tải xuống chính của trò chơi."
 }

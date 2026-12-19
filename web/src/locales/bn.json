@@ -1195,5 +1195,9 @@
   "Arcade": "Arcade",
   "DOWNLOAD DIAGNOSTICS": "ডাউনলোড ডায়াগনস্টিকস",
   "Show diagnostics in download popup": "ডাউনলোড পপআপে ডায়াগনস্টিকস দেখান",
-  "Display live updater logs, including file paths, inside the main game download popup.": "গেমের প্রধান ডাউনলোড পপআপে ফাইলের পথসহ আপডেটারের লাইভ লগ দেখান।"
+  "Display live updater logs, including file paths, inside the main game download popup.": "গেমের প্রধান ডাউনলোড পপআপে ফাইলের পথসহ আপডেটারের লাইভ লগ দেখান।",
+  "MORE SETTINGS": "আরও সেটিংস",
+  "Manage in-game alerts, reminders and quiet hours.": "গেমের সতর্কতা, অনুস্মারক এবং নীরব থাকার সময় পরিচালনা করুন।",
+  "Review local storage, downloaded resources and system information.": "স্থানীয় স্টোরেজ, ডাউনলোড করা রিসোর্স এবং সিস্টেমের তথ্য দেখুন।",
+  "Interface language": "ইন্টারফেসের ভাষা"
 }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ECONOMIC_STAGES, getEconomicProgress, getEconomicScale } from '../src/core/economy-progression.js';
 import { DEFAULT_SAVE, GENERATORS } from '../src/data/game-data.js';
-import { generatorCost, generatorUpgradeCost, recalculateRate } from '../src/core/economy.js';
+import { generatorCost, generatorUpgradeCost, recalculateRate, getTapUpgradeCost, buyTapUpgrade, getPrestigeRequirement, tick, applyOfflineProgress } from '../src/core/economy.js';
 
 const fresh = () => structuredClone(DEFAULT_SAVE);
 
@@ -86,4 +86,63 @@ test('manual taps receive the same lifetime-based economic scale', async () => {
   assert.equal(click(state), 2);
   assert.equal(state.points, 2);
   assert.equal(state.lifetimePoints, 1000000002);
+});
+
+test('generator ladder has ten ordered tiers with rising prices, output and cost growth', () => {
+  assert.equal(GENERATORS.length, 10);
+  for (let index = 1; index < GENERATORS.length; index++) {
+    assert.ok(GENERATORS[index].baseCost > GENERATORS[index - 1].baseCost);
+    assert.ok(GENERATORS[index].baseRate > GENERATORS[index - 1].baseRate);
+    assert.ok(GENERATORS[index].growth > GENERATORS[index - 1].growth);
+  }
+});
+
+test('tap upgrade price scales with economic stage and recalculates production', () => {
+  const state = fresh();
+  state.lifetimePoints = '1000000000';
+  state.points = 100;
+  assert.equal(getTapUpgradeCost(state), 25);
+  assert.equal(buyTapUpgrade(state), true);
+  assert.equal(state.perClick, 2);
+  assert.equal(state.points, 75);
+  assert.equal(state.upgradeCost, 56);
+});
+
+test('prestige requirements compound per world without borrowing another world count', () => {
+  const state = fresh();
+  assert.equal(getPrestigeRequirement(state), 1_000_000);
+  state.worldState.prestigeCounts = { home: 2, candy: 1, cosmic: 0 };
+  assert.equal(getPrestigeRequirement(state), 9_000_000);
+  state.worldState.activeWorldId = 'candy';
+  assert.equal(getPrestigeRequirement(state), 3_000_000);
+});
+
+test('active and offline production follow the same economic scaling path', () => {
+  const active = fresh();
+  const offline = fresh();
+  for (const state of [active, offline]) {
+    state.lifetimePoints = 500;
+    state.points = 500;
+    state.generatorCounts[0] = 1;
+    recalculateRate(state);
+  }
+  for (let second = 0; second < 10; second++) tick(active, 1);
+  offline.lastSeen = 1_000;
+  applyOfflineProgress(offline, 11_000);
+  assert.equal(active.points, offline.points);
+  assert.equal(active.lifetimePoints, offline.lifetimePoints);
+  assert.equal(active.productionRateScaled, offline.productionRateScaled);
+  assert.equal(getEconomicScale(active), getEconomicScale(offline));
+});
+
+test('legacy six-generator saves expand without losing owned generators or upgrade levels', () => {
+  const state = fresh();
+  state.generatorCounts = [1, 2, 3, 4, 5, 6];
+  state.generatorUpgradeLevels = [6, 5, 4, 3, 2, 1];
+  const { normalizeSaveData } = await import('../src/database/save-normalization.js');
+  const migrated = normalizeSaveData(state);
+  assert.equal(migrated.generatorCounts.length, GENERATORS.length);
+  assert.deepEqual(migrated.generatorCounts.slice(0, 6), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(migrated.generatorCounts.slice(6), [0, 0, 0, 0]);
+  assert.deepEqual(migrated.generatorUpgradeLevels.slice(0, 6), [6, 5, 4, 3, 2, 1]);
 });

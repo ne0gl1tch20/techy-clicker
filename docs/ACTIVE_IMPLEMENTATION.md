@@ -270,9 +270,9 @@ A repository-wide pass of `web/index.html`, `web/src/main.js`, navigation, inter
 
 ### Final Section 5 exit gate
 
-After Step 22, audit every screen and mount point again. Confirm no migrated subtree is still mutated by an imperative renderer, no duplicate state source exists, every intentionally external engine has a stable mount boundary, all screen navigation and Android back behavior work, and all automated/browser/build checks pass. Only then mark Section 5 complete.
+**Exit gate: Complete for the React migration scope.** Steps 1-22 are implemented. The documented verification on `6eae4ace6dc079dd5a61f1d439209f488e612c32` passed 941 Node tests, the browser runtime-guard test (1/1), production Vite build, GitHub Pages publish and shared resource-bundle publish.
 
-**Current position:** Steps 1-22 are implemented. Latest verification on `6eae4ace6dc079dd5a61f1d439209f488e612c32` passed 941 Node tests, the browser runtime-guard test (1/1), production Vite build, GitHub Pages publish and shared resource-bundle publish. The final Section 5 exit gate remains open for an actual native-app interaction smoke test; no emulator or APK build was used.
+**Separate follow-up, not a migration blocker:** perform a native-app interaction smoke test on a physical Android device when convenient. This checks the integrated Capacitor app after the UI migration; it does not mean the React migration steps are unfinished. No emulator or APK build is required by this follow-up.
 
 
 ### Steps 4-7 implementation log

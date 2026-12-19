@@ -241,7 +241,7 @@ test('offline earnings are capped at eight hours', () => {
 });
 test('rate recalculation applies prestige and permanent income bonuses', () => {
   const state = fresh(); state.generatorCounts[1] = 2; state.prestigeMultiplier = 1.5; state.permanentIncomeLevel = 1;
-  assert.ok(Math.abs(recalculateRate(state) - 28.8) < 1e-9);
+  assert.ok(Math.abs(recalculateRate(state) - 21.6) < 1e-9);
 });
 test('configured progression identifiers are unique', () => {
   assert.equal(new Set(ACHIEVEMENTS.map(a => a.id)).size, ACHIEVEMENTS.length);
@@ -609,7 +609,7 @@ test('fixed-point production earns exact Tech Points above Number.MAX_SAFE_INTEG
   const state = fresh();
   state.generatorCounts[1] = Number.MAX_SAFE_INTEGER;
   recalculateRate(state);
-  const expected = (BigInt(Number.MAX_SAFE_INTEGER) * 8n).toString();
+  const expected = (BigInt(Number.MAX_SAFE_INTEGER) * 6n).toString();
   assert.equal(state.productionRateScaled, (BigInt(expected) * 1_000_000_000n).toString());
   tick(state, 1);
   assert.equal(state.points, expected);

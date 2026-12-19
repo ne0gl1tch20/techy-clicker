@@ -1195,5 +1195,9 @@
   "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "Het scherm met bronnen en licenties vermeldt bibliotheken en assets van derden met de bijbehorende licenties of erkenningen. Deze credits beschrijven de afhankelijkheden en inhoudsbronnen van het project.",
   "DOWNLOAD DIAGNOSTICS": "DOWNLOADDIAGNOSTIEK",
   "Show diagnostics in download popup": "Diagnostiek tonen in het downloadvenster",
-  "Display live updater logs, including file paths, inside the main game download popup.": "Toont live updatelogboeken, inclusief bestandspaden, in het hoofdvenster voor het downloaden van de game."
+  "Display live updater logs, including file paths, inside the main game download popup.": "Toont live updatelogboeken, inclusief bestandspaden, in het hoofdvenster voor het downloaden van de game.",
+  "MORE SETTINGS": "MEER INSTELLINGEN",
+  "Manage in-game alerts, reminders and quiet hours.": "Beheer meldingen in de game, herinneringen en stille uren.",
+  "Review local storage, downloaded resources and system information.": "Bekijk lokale opslag, gedownloade bronnen en systeeminformatie.",
+  "Interface language": "Interfacetaal"
 }

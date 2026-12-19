@@ -1199,5 +1199,9 @@
   "MORE SETTINGS": "CÀI ĐẶT KHÁC",
   "Manage in-game alerts, reminders and quiet hours.": "Quản lý thông báo trong trò chơi, lời nhắc và giờ yên lặng.",
   "Review local storage, downloaded resources and system information.": "Xem bộ nhớ cục bộ, tài nguyên đã tải xuống và thông tin hệ thống.",
-  "Interface language": "Ngôn ngữ giao diện"
+  "Interface language": "Ngôn ngữ giao diện",
+  "ECONOMIC PROGRESSION": "TIẾN TRÌNH KINH TẾ",
+  "Economic stage": "Giai đoạn kinh tế",
+  "Next milestone": "Cột mốc tiếp theo",
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "Giai đoạn kinh tế dựa trên tổng tiền tệ kiếm được và không giảm khi bạn chi tiêu hoặc thực hiện Prestige. Giá và sản lượng máy phát tăng theo cùng một thang."
 }

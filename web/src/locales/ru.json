@@ -1199,5 +1199,9 @@
   "MORE SETTINGS": "ДОПОЛНИТЕЛЬНЫЕ НАСТРОЙКИ",
   "Manage in-game alerts, reminders and quiet hours.": "Управляйте игровыми уведомлениями, напоминаниями и тихими часами.",
   "Review local storage, downloaded resources and system information.": "Просматривайте локальное хранилище, загруженные ресурсы и сведения о системе.",
-  "Interface language": "Язык интерфейса"
+  "Interface language": "Язык интерфейса",
+  "ECONOMIC PROGRESSION": "ЭКОНОМИЧЕСКИЙ ПРОГРЕСС",
+  "Economic stage": "Экономический этап",
+  "Next milestone": "Следующий рубеж",
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "Экономический этап зависит от общего количества заработанной валюты и не снижается при тратах или Престиже. Цены и производство генераторов масштабируются вместе."
 }

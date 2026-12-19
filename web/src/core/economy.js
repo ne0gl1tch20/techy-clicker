@@ -195,7 +195,7 @@ export function tick(state, seconds, productionMultiplier = 1) {
   const elapsedMicros = BigInt(Math.max(0, Math.round(safeSeconds * Number(RATE_TIME_SCALE))));
   const economicScaleBefore = getEconomicScale(state);
   const earned = accrueProduction(state, elapsedMicros, safeProductionMultiplier);
-  if (state.productionRateScaled !== '0' && Math.abs(getEconomicScale(state) - economicScaleBefore) >= 0.001) recalculateRate(state);
+  if (state.productionRateScaled !== '0' && getEconomicScale(state) !== economicScaleBefore) recalculateRate(state);
   state.saveRank ||= {};
   // Seasonal production bonuses must not accelerate real active-playtime rewards.
   state.saveRank.activeSeconds = (Number(state.saveRank.activeSeconds) || 0) + safeSeconds;

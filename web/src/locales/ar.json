@@ -1190,5 +1190,7 @@
   "Changelog and source licenses": "سجل التغييرات وتراخيص المصدر",
   "Read update history and inspect third-party asset acknowledgements.": "اقرأ سجل التحديثات واطّلع على إقرارات استخدام أصول الجهات الخارجية.",
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "يسرد سجل التغييرات تحديثات اللعبة المنشورة والتغييرات التي تتضمنها. وهو سجل لما تغير بين الإصدارات، وليس نظامًا للتقدم داخل اللعبة.",
-  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "تعرض شاشة المصدر والتراخيص مكتبات وأصول الجهات الخارجية مع التراخيص أو الإقرارات المعمول بها. توضح هذه الاعتمادات تبعيات المشروع ومصادر محتواه."
+  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "تعرض شاشة المصدر والتراخيص مكتبات وأصول الجهات الخارجية مع التراخيص أو الإقرارات المعمول بها. توضح هذه الاعتمادات تبعيات المشروع ومصادر محتواه.",
+  "Seasonal events": "Seasonal events",
+  "Arcade": "Arcade"
 }

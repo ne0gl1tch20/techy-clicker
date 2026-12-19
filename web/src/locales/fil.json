@@ -1190,5 +1190,7 @@
   "Changelog and source licenses": "Changelog at mga lisensya ng source",
   "Read update history and inspect third-party asset acknowledgements.": "Basahin ang kasaysayan ng update at tingnan ang mga pagkilala sa third-party asset.",
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "Inililista ng Changelog ang mga inilathalang update ng laro at ang mga pagbabagong kasama ng mga ito. Talaan ito ng mga nagbago sa pagitan ng mga build, hindi sistema ng pag-usad sa gameplay.",
-  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "Inililista sa screen ng source at mga lisensya ang mga third-party library at asset kasama ang naaangkop na lisensya o pagkilala sa mga ito. Inilalarawan ng mga credit na ito ang mga dependency at pinagmumulan ng nilalaman ng proyekto."
+  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "Inililista sa screen ng source at mga lisensya ang mga third-party library at asset kasama ang naaangkop na lisensya o pagkilala sa mga ito. Inilalarawan ng mga credit na ito ang mga dependency at pinagmumulan ng nilalaman ng proyekto.",
+  "Seasonal events": "Seasonal events",
+  "Arcade": "Arcade"
 }

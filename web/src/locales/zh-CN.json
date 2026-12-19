@@ -1190,5 +1190,7 @@
   "Changelog and source licenses": "更新日志与源代码许可",
   "Read update history and inspect third-party asset acknowledgements.": "查看更新历史与第三方素材鸣谢信息。",
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "更新日志会列出已发布的游戏更新及其变更内容。它记录不同构建版本之间的改动，并不是游戏成长系统。",
-  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "源代码与许可页面会列出第三方程序库和素材，以及适用的许可证或鸣谢信息。这些署名说明了项目使用的依赖项和内容来源。"
+  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "源代码与许可页面会列出第三方程序库和素材，以及适用的许可证或鸣谢信息。这些署名说明了项目使用的依赖项和内容来源。",
+  "Seasonal events": "Seasonal events",
+  "Arcade": "Arcade"
 }

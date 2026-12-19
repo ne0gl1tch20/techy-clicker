@@ -1190,5 +1190,7 @@
   "Changelog and source licenses": "Список изменений и лицензии исходных материалов",
   "Read update history and inspect third-party asset acknowledgements.": "Читайте историю обновлений и сведения об использовании сторонних ресурсов.",
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "Список изменений содержит опубликованные обновления игры и их изменения. Это журнал различий между сборками, а не система игрового прогресса.",
-  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "На экране исходных материалов и лицензий перечислены сторонние библиотеки и ресурсы с соответствующими лицензиями или благодарностями. Эти сведения описывают зависимости проекта и источники контента."
+  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "На экране исходных материалов и лицензий перечислены сторонние библиотеки и ресурсы с соответствующими лицензиями или благодарностями. Эти сведения описывают зависимости проекта и источники контента.",
+  "Seasonal events": "Seasonal events",
+  "Arcade": "Arcade"
 }

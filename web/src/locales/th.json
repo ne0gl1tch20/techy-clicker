@@ -1190,5 +1190,7 @@
   "Changelog and source licenses": "บันทึกการเปลี่ยนแปลงและสัญญาอนุญาตของซอร์ส",
   "Read update history and inspect third-party asset acknowledgements.": "อ่านประวัติการอัปเดตและตรวจสอบเครดิตของทรัพยากรจากบุคคลที่สาม",
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "Changelog แสดงรายการอัปเดตเกมที่เผยแพร่และการเปลี่ยนแปลงในแต่ละครั้ง เป็นบันทึกสิ่งที่เปลี่ยนไประหว่างบิลด์ ไม่ใช่ระบบความก้าวหน้าในการเล่นเกม",
-  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "หน้าซอร์สและสัญญาอนุญาตแสดงไลบรารีและทรัพยากรจากบุคคลที่สาม พร้อมสัญญาอนุญาตหรือข้อความแสดงที่มาตามที่เกี่ยวข้อง เครดิตเหล่านี้อธิบายส่วนพึ่งพาและแหล่งที่มาของเนื้อหาในโปรเจกต์"
+  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "หน้าซอร์สและสัญญาอนุญาตแสดงไลบรารีและทรัพยากรจากบุคคลที่สาม พร้อมสัญญาอนุญาตหรือข้อความแสดงที่มาตามที่เกี่ยวข้อง เครดิตเหล่านี้อธิบายส่วนพึ่งพาและแหล่งที่มาของเนื้อหาในโปรเจกต์",
+  "Seasonal events": "Seasonal events",
+  "Arcade": "Arcade"
 }

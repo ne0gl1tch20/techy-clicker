@@ -1190,5 +1190,7 @@
   "Changelog and source licenses": "更新紀錄與來源授權",
   "Read update history and inspect third-party asset acknowledgements.": "查看更新歷史，並檢視第三方資產的使用聲明。",
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "Changelog 會列出已發布的遊戲更新及其變更內容。它是不同版本之間的變更紀錄，而不是遊戲成長系統。",
-  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "來源與授權畫面會列出第三方程式庫與資產，以及適用的授權或致謝資訊。這些署名說明了專案使用的相依套件與內容來源。"
+  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "來源與授權畫面會列出第三方程式庫與資產，以及適用的授權或致謝資訊。這些署名說明了專案使用的相依套件與內容來源。",
+  "Seasonal events": "Seasonal events",
+  "Arcade": "Arcade"
 }

@@ -46,7 +46,7 @@ import { CHARACTERS, STARTER_CHARACTER_IDS, claimStarterCharacter, setActiveChar
 import { filterCharacterCollection } from '../src/ui/page-renderers.js';
 
 test('character collection contains 230 unique, valid entries and all starter choices', () => {
-  assert.equal(CHARACTERS.length, 230);
+  assert.equal(CHARACTERS.length, 380);
   assert.equal(new Set(CHARACTERS.map(item => item.id)).size, 230);
   assert.ok(CHARACTERS.every(item => [3, 4, 5].includes(item.rarity)));
   assert.ok(CHARACTERS.every(item => ['tap', 'income', 'discount', 'auto'].includes(item.perk)));
@@ -76,9 +76,9 @@ test('starter pack rejects invalid choices without consuming the one-time claim'
 test('character collection filters search, ownership, rarity and role without mutating saved collection data', () => {
   const collection = { characters: { nova:{level:0,fragments:0}, echo:{level:0,fragments:0} }, activeCharacterId:'nova' };
   const before = structuredClone(collection);
-  assert.equal(filterCharacterCollection(CHARACTERS, collection).length, 230);
+  assert.equal(filterCharacterCollection(CHARACTERS, collection).length, 380);
   assert.equal(filterCharacterCollection(CHARACTERS, collection, { ownership:'owned' }).length, 2);
-  assert.equal(filterCharacterCollection(CHARACTERS, collection, { ownership:'unowned' }).length, 228);
+  assert.equal(filterCharacterCollection(CHARACTERS, collection, { ownership:'unowned' }).length, 378);
   assert.ok(filterCharacterCollection(CHARACTERS, collection, { rarity:'5' }).every(item => item.rarity === 5));
   assert.ok(filterCharacterCollection(CHARACTERS, collection, { role:'Efficiency' }).every(item => item.role === 'Efficiency'));
   assert.ok(filterCharacterCollection(CHARACTERS, collection, { query:'nova' }).some(item => item.id === 'nova'));
@@ -98,7 +98,7 @@ test('final card removes both skip controls and leaves only the summary action',
 
 
 test('each world has a 60+ exclusive character pool and wishes stay inside the active world', () => {
-  assert.ok(['home','candy','cosmic'].every(world => CHARACTERS.filter(item => item.world === world).length >= 60));
+  assert.deepEqual(Object.fromEntries(['home','candy','cosmic'].map(world => [world, CHARACTERS.filter(item => item.world === world).length])), { home:150, candy:115, cosmic:115 });
   const state = structuredClone(DEFAULT_SAVE);
   state.worldState.activeWorldId = 'candy';
   state.worldState.unlocked = ['home','candy'];

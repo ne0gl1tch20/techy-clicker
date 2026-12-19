@@ -329,6 +329,7 @@ export function applyOfflineProgress(state, now = Date.now()) {
   const totalRate = sources.reduce((sum, item) => sum + BigInt(item.rateScaled || '0'), 0n);
   const team = getTeamBonuses(state);
   const bonuses = [
+    ['Economic stage', getEconomicScale(state)],
     ['Prestige', Number(state.prestigeMultiplier) || 1],
     ['Core income', 1 + (Number(state.permanentIncomeLevel) || 0) * 0.2],
     ['Gem income', 1 + (Number(state.gemUpgrades?.income) || 0) * 0.08],

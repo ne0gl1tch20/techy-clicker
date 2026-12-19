@@ -104,7 +104,31 @@ const CORE_CHARACTER_DATABASE = [
   { id:'everest', name:'Everest', rarity:5, role:'Production', description:'A radiant core that greatly improves passive production.', perk:'income', bonus:0.16, portrait:'♜' }
 ];
 
+
+const HOME_EXPANSION_NAMES = ["Axiom","Beryl","Calico","Dynamo","Edison","Fablet","Gizmo","Hikari","Iris","Juno","Kinetic","Lattice","Mica","Nimble","Opal","Pipette","Quill","Rosette","Sprocket","Tinker","Umber","Vellum","Wisp","Xylo","Yarrow","Zippy","Acorn","Beacon","Clover","Doodle","Emberly","Flick","Gadget","Hush","Indie","Jasper","Kiko","Lilt","Moxie","Nori","Ollie","Puddle","Quincy","Rumi","Suki","Tavi","Uma","Vivi","Waldo","Zuzu"];
+const HOME_ROLES = ['Tap', 'Production', 'Efficiency', 'Automation'];
+const HOME_PERKS = ['tap', 'income', 'discount', 'auto'];
+const HOME_DESCRIPTIONS = [
+  'A focused signal that strengthens every tap.',
+  'A resonant core that improves passive production.',
+  'A precise orbit that reduces generator costs.',
+  'A stellar engine that adds automatic tapping.'
+];
+const HOME_ICONS = ['✦', '◈', '⌘', '❖', '☼', '◇', '◎', '✧', '▣', '♫'];
+const HOME_EXPANSION = HOME_EXPANSION_NAMES.map((name, index) => {
+  const rarity = index % 13 === 0 ? 5 : index % 4 === 0 ? 4 : 3;
+  const roleIndex = index % HOME_ROLES.length;
+  const bonus = (rarity === 5 ? 0.12 : rarity === 4 ? 0.075 : 0.035) + (index % 5) * 0.005;
+  return {
+    id: 'home-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    name, rarity, role: HOME_ROLES[roleIndex], description: HOME_DESCRIPTIONS[roleIndex],
+    perk: HOME_PERKS[roleIndex], bonus: Number(bonus.toFixed(3)),
+    portrait: HOME_ICONS[index % HOME_ICONS.length]
+  };
+});
+
 export const CHARACTER_DATABASE = Object.freeze([
   ...CORE_CHARACTER_DATABASE.map(item => ({ ...item, world: 'home' })),
+  ...HOME_EXPANSION.map(item => ({ ...item, world: 'home' })),
   ...WORLD_CHARACTER_DATABASE
 ]);

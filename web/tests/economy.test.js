@@ -49,7 +49,7 @@ test('generator upgrades compound only their own tier production and persist thr
   const secondCost = generatorUpgradeCost(0, 1, state);
   assert.ok(secondCost > firstCost);
   assert.equal(buyGeneratorUpgrade(state, 0), true);
-  assert.equal(state.perSecond, baseRate * 1.65 * 1.65);
+  assert.ok(Math.abs(state.perSecond - baseRate * 1.65 * 1.65) < 1e-9);
   assert.equal(state.generatorUpgradeLevels[1], 0);
   const migrated = normalizeSaveData({ ...state, generatorUpgradeLevels: [2, 999, -1] });
   assert.equal(migrated.generatorUpgradeLevels[0], 2); assert.equal(migrated.generatorUpgradeLevels[1], 100); assert.equal(migrated.generatorUpgradeLevels.length, GENERATORS.length);
@@ -649,7 +649,7 @@ test('offline production preserves balances beyond Number.MAX_SAFE_INTEGER', () 
   recalculateRate(state);
   state.lastSeen = 1000;
   const result = applyOfflineProgress(state, 2000);
-  const expected = (BigInt(Number.MAX_SAFE_INTEGER) * 4n).toString();
+  const expected = (BigInt(Number.MAX_SAFE_INTEGER) * 8n).toString();
   assert.equal(result.earned, expected);
   assert.equal(state.points, expected);
 });

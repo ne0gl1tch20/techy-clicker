@@ -132,6 +132,9 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
         return false;
       }
     }
+    let downloadDisplayStarted = false;
+    let lastDownloadSummary = '';
+    let lastDownloadPercent = -1;
     const listener = await BundleUpdater.addListener('downloadProgress', detail => {
       const phase = detail.phase || 'preparing';
       const downloaded = Number(detail.downloadedBytes) || 0;
@@ -143,6 +146,11 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       const knownPercent = Number.isFinite(percent) && percent >= 0;
       const downloadSummary = rate + ' · ' + (knownPercent ? Math.round(Math.max(0, Math.min(100, percent))) + '%' : '—') +
         ' · ' + mb(downloaded) + ' / ' + (total > 0 ? mb(total) : '—');
+      if (phase === 'downloading') {
+        downloadDisplayStarted = true;
+        lastDownloadSummary = downloadSummary;
+        if (knownPercent) lastDownloadPercent = Math.max(0, Math.min(100, percent));
+      }
       const diagnosticParts = ['phase=' + phase];
       if (detail.stage) diagnosticParts.push('stage=' + detail.stage);
       if (detail.fileIndex != null && detail.fileCount != null) diagnosticParts.push('file=' + detail.fileIndex + '/' + detail.fileCount);
@@ -158,6 +166,12 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
         activating: 'Activating resources…'
       };
       const visibleStatus = statusByPhase[phase] || 'Installing resources…';
+      // Once byte progress appears, keep the MB download display stable through
+      // transient reconnect/verification events instead of flashing phase labels.
+      if (downloadDisplayStarted && (phase === 'connecting' || phase === 'verifying')) {
+        updateResourceProgress('downloading', lastDownloadPercent, lastDownloadSummary || downloadSummary);
+        return;
+      }
       updateResourceProgress(phase, phase === 'downloading' && knownPercent ? percent : -1, visibleStatus);
     });
     let installTimeout;

@@ -15,7 +15,7 @@ export function bindGameplayInteractions({
   teamRenderer, renderTeam, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset,
   restEmployee, hireEmployee, upgradeEmployee,
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyGeneratorUpgrade, buyCoreUpgrade,
-  buyTapUpgrade, getPrestigeSaveRankExp, prestige, recordObjectiveProgress, claimObjective, claimObjectiveLevel, claimObjectivePaidLevel, buyObjectivePass
+  buyTapUpgrade, getPrestigeSaveRankExp, getPrestigeRequirement, prestige, recordObjectiveProgress, claimObjective, claimObjectiveLevel, claimObjectivePaidLevel, buyObjectivePass
 }) {
   document.addEventListener('click', event => {
     const activeCurrency = (WORLDS.find(world => world.id === getState().worldState?.activeWorldId) || WORLDS[0]).currency;
@@ -230,9 +230,10 @@ export function bindGameplayInteractions({
       return;
     }
     if (event.target.closest('#prestige')) {
-      if (getState().points < getState().prestigeCost) { toast('You need '+format(getState().prestigeCost)+' '+activeCurrency); return; }
+      const requirement = getPrestigeRequirement(getState());
+      if (compareCurrency(getState().points, requirement) < 0) { toast('You need '+format(requirement)+' '+activeCurrency); return; }
       const exp = getPrestigeSaveRankExp(getState());
-      $('#prestige-confirm-requirement').textContent = format(getState().points)+' / '+format(getState().prestigeCost)+' '+activeCurrency;
+      $('#prestige-confirm-requirement').textContent = format(getState().points)+' / '+format(requirement)+' '+activeCurrency;
       $('#prestige-confirm-reward').textContent = '+'+format(exp)+' Save Rank EXP and +1 Core';
       $('#prestige-confirm-retain').textContent = t('Kept: Gems, Cores, permanent upgrades, team, Save Rank and all Save Rank EXP.');
       $('#prestige-confirm-reset').textContent = t('Reset: current '+activeCurrency+', tap upgrade level, generators and fractional passive production.');

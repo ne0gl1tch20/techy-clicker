@@ -1195,5 +1195,9 @@
   "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.",
   "DOWNLOAD DIAGNOSTICS": "DIAGNÓSTICOS DE DESCARGA",
   "Show diagnostics in download popup": "Mostrar diagnósticos en la ventana de descarga",
-  "Display live updater logs, including file paths, inside the main game download popup.": "Muestra los registros en directo del actualizador, incluidas las rutas de archivos, dentro de la ventana principal de descarga del juego."
+  "Display live updater logs, including file paths, inside the main game download popup.": "Muestra los registros en directo del actualizador, incluidas las rutas de archivos, dentro de la ventana principal de descarga del juego.",
+  "MORE SETTINGS": "MÁS AJUSTES",
+  "Manage in-game alerts, reminders and quiet hours.": "Gestiona las alertas del juego, los recordatorios y las horas de silencio.",
+  "Review local storage, downloaded resources and system information.": "Consulta el almacenamiento local, los recursos descargados y la información del sistema.",
+  "Interface language": "Idioma de la interfaz"
 }

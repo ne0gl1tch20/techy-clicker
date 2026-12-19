@@ -166,7 +166,7 @@ export function click(state) {
   rank.tapProgress = (Number(rank.tapProgress) || 0) + 1;
   if (rank.tapProgress >= 25) { rank.tapProgress -= 25; awardSaveRankExp(state, 'tap', { amount: 1 }); }
   evaluateAchievements(state);
-  if (state.productionRateScaled !== '0' && Math.abs(getEconomicScale(state) - economicScaleBefore) >= 0.001) recalculateRate(state);
+  if (state.productionRateScaled !== '0' && getEconomicScale(state) !== economicScaleBefore) recalculateRate(state);
   return earned;
 }
 function accrueProduction(state, elapsedMicros, productionMultiplier = 1) {
@@ -345,7 +345,7 @@ export function applyOfflineProgress(state, now = Date.now()) {
     const scaleBefore = getEconomicScale(state);
     earned += accrueProduction(state, chunk, 1);
     remainingMicros -= chunk;
-    if (state.productionRateScaled !== '0' && Math.abs(getEconomicScale(state) - scaleBefore) >= 0.001) {
+    if (state.productionRateScaled !== '0' && getEconomicScale(state) !== scaleBefore) {
       recalculateRate(state);
     }
   }

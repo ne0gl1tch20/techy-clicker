@@ -78,3 +78,12 @@ test('generator production scales with lifetime progression without changing gen
 test('generator catalog remains aligned with save arrays', () => {
   assert.equal(fresh().generatorCounts.length, GENERATORS.length);
 });
+
+test('manual taps receive the same lifetime-based economic scale', async () => {
+  const { click } = await import('../src/core/economy.js');
+  const state = fresh();
+  state.lifetimePoints = '1000000000';
+  assert.equal(click(state), 2);
+  assert.equal(state.points, 2);
+  assert.equal(state.lifetimePoints, '1000000002');
+});

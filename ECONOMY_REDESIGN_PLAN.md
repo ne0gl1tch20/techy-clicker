@@ -32,6 +32,23 @@ Stages are selected from lifetime-earned currency and interpolate smoothly betwe
 | Quantum | 1 quadrillion | 5.00× |
 | Cosmic | 1 quintillion | 7.50× |
 
+## Generator ladder
+
+The baseline ladder is tuned so that, with one of each earlier generator and no extra bonuses, the next tier costs about 60 seconds of the existing generator output. The same economic-stage scale multiplies both cost and output, so the baseline purchase window remains stable as lifetime earnings grow.
+
+| Generator | Base cost | Base output / second | Cost growth |
+|---|---:|---:|---:|
+| Auto Tapper | 25 | 1 | 1.16× |
+| Mini Server | 60 | 6 | 1.17× |
+| Cloud Cluster | 420 | 50 | 1.18× |
+| Data Center | 3,420 | 450 | 1.19× |
+| Quantum Core | 30,420 | 4,000 | 1.20× |
+| AI Factory | 270,420 | 40,000 | 1.21× |
+| Neural Network | 2,670,420 | 400,000 | 1.22× |
+| Orbital Compute Array | 26,670,420 | 4,000,000 | 1.23× |
+| Dyson Processor | 266,670,420 | 40,000,000 | 1.24× |
+| Reality Engine | 2,666,670,420 | 400,000,000 | 1.25× |
+
 ## Phase 1: Foundation
 
 - [x] Inspect the economy, generator data, BigInt currency, save normalization, UI and tests.

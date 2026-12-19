@@ -1199,5 +1199,9 @@
   "MORE SETTINGS": "আরও সেটিংস",
   "Manage in-game alerts, reminders and quiet hours.": "গেমের সতর্কতা, অনুস্মারক এবং নীরব থাকার সময় পরিচালনা করুন।",
   "Review local storage, downloaded resources and system information.": "স্থানীয় স্টোরেজ, ডাউনলোড করা রিসোর্স এবং সিস্টেমের তথ্য দেখুন।",
-  "Interface language": "ইন্টারফেসের ভাষা"
+  "Interface language": "ইন্টারফেসের ভাষা",
+  "ECONOMIC PROGRESSION": "অর্থনৈতিক অগ্রগতি",
+  "Economic stage": "অর্থনৈতিক স্তর",
+  "Next milestone": "পরবর্তী মাইলফলক",
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "অর্থনৈতিক স্তরটি খেলা জুড়ে অর্জিত মোট মুদ্রার ওপর নির্ভর করে এবং মুদ্রা খরচ বা প্রেস্টিজ করলেও কমে না। জেনারেটরের দাম ও উৎপাদন একই সঙ্গে স্কেল হয়।"
 }

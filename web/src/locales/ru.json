@@ -1192,5 +1192,8 @@
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "Список изменений содержит опубликованные обновления игры и их изменения. Это журнал различий между сборками, а не система игрового прогресса.",
   "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "На экране исходных материалов и лицензий перечислены сторонние библиотеки и ресурсы с соответствующими лицензиями или благодарностями. Эти сведения описывают зависимости проекта и источники контента.",
   "Seasonal events": "Seasonal events",
-  "Arcade": "Arcade"
+  "Arcade": "Arcade",
+  "DOWNLOAD DIAGNOSTICS": "ДИАГНОСТИКА ЗАГРУЗКИ",
+  "Show diagnostics in download popup": "Показывать диагностику в окне загрузки",
+  "Display live updater logs, including file paths, inside the main game download popup.": "Показывать журнал обновления в реальном времени, включая пути к файлам, в главном окне загрузки игры."
 }

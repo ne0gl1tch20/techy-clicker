@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_SAVE } from '../src/data/game-data.js';
+import { DEFAULT_SAVE, GENERATORS } from '../src/data/game-data.js';
 import { getWorldProductionMultiplier, getWorldUnlockProgress, getWorldPrestige, normalizeWorldState, setActiveWorld, WORLDS } from '../src/core/worlds.js';
 import { normalizeSaveData } from '../src/database/save-normalization.js';
-import { recalculateRate, prestige } from '../src/core/economy.js';
+import { recalculateRate, prestige, getPrestigeRequirement } from '../src/core/economy.js';
 
 test('worlds unlock from Prestige earned in their required source world, not Save Rank', () => {
   const migrated = normalizeSaveData({ ...structuredClone(DEFAULT_SAVE), saveRank: { rank: 99, exp: 0 } });
@@ -43,13 +43,13 @@ test('Prestige only advances the active world counter and unlocks the next world
     ...structuredClone(DEFAULT_SAVE),
     worldState: { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: { home: 9, candy: 24, cosmic: 0 } }
   });
-  state.points = state.prestigeCost;
+  state.points = getPrestigeRequirement(state);
   assert.equal(prestige(state), true);
   assert.equal(state.worldState.prestigeCounts.home, 10);
   assert.deepEqual(state.worldState.unlocked, ['home', 'candy']);
   assert.equal(state.worldState.prestigeCounts.candy, 24);
   assert.equal(setActiveWorld(state, 'candy').ok, true);
-  state.points = state.prestigeCost;
+  state.points = getPrestigeRequirement(state);
   assert.equal(prestige(state), true);
   assert.equal(state.worldState.prestigeCounts.candy, 25);
   assert.deepEqual(state.worldState.unlocked, ['home', 'candy', 'cosmic']);
@@ -71,7 +71,7 @@ test('world economies start independently and restore their own upgrades and gen
   assert.equal(state.points, 0);
   assert.equal(state.perClick, 1);
   assert.equal(state.upgradeLevel, 0);
-  assert.deepEqual(state.generatorCounts, [0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(state.generatorCounts, Array(GENERATORS.length).fill(0));
 
   state.points = 555;
   state.perClick = 4;
@@ -82,13 +82,13 @@ test('world economies start independently and restore their own upgrades and gen
   assert.equal(state.points, 1234);
   assert.equal(state.perClick, 8);
   assert.equal(state.upgradeLevel, 3);
-  assert.deepEqual(state.generatorCounts, [2, 1, 0, 0, 0, 0]);
+  assert.deepEqual(state.generatorCounts, [2, 1, ...Array(GENERATORS.length - 2).fill(0)]);
 
   assert.equal(setActiveWorld(state, 'candy').ok, true);
   assert.equal(state.points, 555);
   assert.equal(state.perClick, 4);
   assert.equal(state.upgradeLevel, 2);
-  assert.deepEqual(state.generatorCounts, [4, 0, 0, 0, 0, 0]);
+  assert.deepEqual(state.generatorCounts, [4, ...Array(GENERATORS.length - 1).fill(0)]);
 });
 
 test('legacy shared balances migrate to Techy World and unlocked alternate worlds start at zero', () => {
@@ -109,7 +109,7 @@ test('legacy shared balances migrate to Techy World and unlocked alternate world
   assert.equal(state.points, 987);
   assert.equal(state.perClick, 16);
   assert.equal(state.upgradeLevel, 4);
-  assert.deepEqual(state.generatorCounts, [3, 2, 1, 0, 0, 0]);
+  assert.deepEqual(state.generatorCounts, [3, 2, 1, ...Array(GENERATORS.length - 3).fill(0)]);
 });
 
 test('each prestige adds a global 50 percent production bonus for every world', () => {

@@ -21,11 +21,11 @@ function setupSettingsCategories(document, t, onSystemOpen, renderCategoryMenu) 
   general.className = 'settings-general-content';
   const menu = document.createElement('div');
   menu.className = 'settings-category-menu settings-group';
-  menu.innerHTML = '<h3>MORE SETTINGS</h3>';
+  menu.innerHTML = '<h3>' + t('MORE SETTINGS') + '</h3>';
 
   const definitions = [
-    { id: 'notifications', label: t('Notifications'), description: 'Manage in-game alerts, reminders and quiet hours.', test: /NOTIFICATIONS/i, icon: 'bell' },
-    { id: 'system', label: t('DATA & SYSTEM'), description: 'Review local storage, downloaded resources and system information.', test: /DATA & SYSTEM/i, icon: 'database' }
+    { id: 'notifications', label: t('Notifications'), description: t('Manage in-game alerts, reminders and quiet hours.'), test: /NOTIFICATIONS/i, icon: 'bell' },
+    { id: 'system', label: t('DATA & SYSTEM'), description: t('Review local storage, downloaded resources and system information.'), test: /DATA & SYSTEM/i, icon: 'database' }
   ];
   const panels = new Map();
   const categoryButtons = new Map();

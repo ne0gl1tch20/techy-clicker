@@ -180,7 +180,7 @@ test('Generator Encyclopedia React island keeps search and economy calculations 
   assert.ok(encyclopediaRenderer.includes('generatorCost(index,owned,state)'));
   assert.ok(encyclopediaRenderer.includes('economicStage: economic.stage.name'));
   assert.ok(encyclopediaRenderer.includes('saveRankIncome: rankIncome.toFixed(2)'));
-  assert.ok(encyclopediaRenderer.includes('Economic stage '+"+economic.stage.name"));
+  assert.ok(encyclopediaRenderer.includes("Economic stage '+economic.stage.name+' ×"));
   assert.ok(screenViews.includes('encyclopedia-generator-card'));
   assert.ok(screenViews.includes('card.iconMarkup'));
 });

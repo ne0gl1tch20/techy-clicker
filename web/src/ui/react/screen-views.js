@@ -241,7 +241,8 @@ export function NotificationCenterView({ model = {}, t = value => value }) {
       item.rewards?.gems ? '+' + model.format(item.rewards.gems) + ' Gems' : '',
       item.rewards?.saveRankExp ? '+' + model.format(item.rewards.saveRankExp) + ' Save Rank EXP' : ''
     ].filter(Boolean);
-    const date = item.createdAt ? new Date(item.createdAt).toLocaleString() : '';
+    const timestamp = item.createdAt ? new Date(item.createdAt) : null;
+    const date = timestamp && !Number.isNaN(timestamp.getTime()) ? timestamp.toLocaleString() : '';
     return h('article', {
       className: 'notification-card mail-card' + (item.readAt ? ' is-read' : ' is-unread') + (item.rewards && !item.claimedAt ? ' has-attachment' : ''),
       key: item.id
@@ -255,7 +256,7 @@ export function NotificationCenterView({ model = {}, t = value => value }) {
           ),
           h('div', { className: 'mail-card-meta' },
             h('span', { className: 'mail-type-label' }, t(String(item.type).toUpperCase())),
-            date ? h('time', { className: 'mail-date', dateTime: new Date(item.createdAt).toISOString() }, date) : null
+            date ? h('time', { className: 'mail-date', dateTime: timestamp.toISOString() }, date) : null
           ),
           h('p', { className: 'mail-card-body' }, item.body)
         )

@@ -241,7 +241,7 @@ test('offline earnings are capped at eight hours', () => {
 });
 test('rate recalculation applies prestige and permanent income bonuses', () => {
   const state = fresh(); state.generatorCounts[1] = 2; state.prestigeMultiplier = 1.5; state.permanentIncomeLevel = 1;
-  assert.ok(Math.abs(recalculateRate(state) - 28.8 < 1e-9);
+  assert.ok(Math.abs(recalculateRate(state) - 28.8) < 1e-9);
 });
 test('configured progression identifiers are unique', () => {
   assert.equal(new Set(ACHIEVEMENTS.map(a => a.id)).size, ACHIEVEMENTS.length);

@@ -1,6 +1,7 @@
 import { compareCurrency } from '../core/bigint-currency.js';
 import { WORLDS } from '../core/worlds.js';
 import { getEconomicScale } from '../core/economy-progression.js';
+import { getPrestigeRequirement } from '../core/economy.js';
 // Coordinates full-screen and live HUD rendering without owning game state.
 export function createGameRenderer({
   $, getState, format, formatRate, animateTPCount, animateChangedText,
@@ -34,7 +35,8 @@ function render() {
   markStage('render: Gem Shop');
   renderGemShop();
   $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(compareCurrency(state.points,state.upgradeCost)<0?'disabled':'')+'><b>'+format(state.upgradeCost)+' '+shortCurrency+'</b><small>UPGRADE</small></button>';
-  $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Requirement '+format(state.points)+' / '+format(state.prestigeCost)+' '+currency+' · Gain +'+format(getPrestigeSaveRankExp(state))+' Save Rank EXP and +1 Core.</p></div><button class="buy-button" id="prestige" '+(compareCurrency(state.points,state.prestigeCost)<0?'disabled':'')+'><b>'+format(state.prestigeCost)+'</b><small>PRESTIGE</small></button>';
+  const prestigeCost = getPrestigeRequirement(state);
+  $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Requirement '+format(state.points)+' / '+format(prestigeCost)+' '+currency+' · Gain +'+format(getPrestigeSaveRankExp(state))+' Save Rank EXP and +1 Core. Each prestige in this world raises its next requirement ×3.</p></div><button class="buy-button" id="prestige" '+(compareCurrency(state.points,prestigeCost)<0?'disabled':'')+'><b>'+format(prestigeCost)+'</b><small>PRESTIGE</small></button>';
   markStage('render: core upgrades');
   renderCoreUpgrades();
   markStage('render: team');
@@ -91,7 +93,7 @@ function renderLive() {
   });
   document.querySelectorAll('[data-gem-buy]').forEach(button=>{const item=gemShopItems.find(x=>x.id===button.dataset.gemBuy);const level=Number(state.gemUpgrades?.[item?.effect])||0;button.disabled=!item||level>=item.maxLevel||compareCurrency(state.gems,gemShopCost(item,level))<0;});
   const tap=$('#buy-tap'); if(tap) tap.disabled=compareCurrency(state.points,state.upgradeCost)<0;
-  const prestigeButton=$('#prestige'); if(prestigeButton) prestigeButton.disabled=compareCurrency(state.points,state.prestigeCost)<0;
+  const prestigeButton=$('#prestige'); if(prestigeButton) prestigeButton.disabled=compareCurrency(state.points,getPrestigeRequirement(state))<0;
   document.querySelectorAll('[data-core]').forEach(button => {
     const item=coreUpgrades.find(x=>x.id===button.dataset.core);
     const key=item.effect==='tap'?'permanentClickLevel':item.effect==='income'?'permanentIncomeLevel':'permanentDiscountLevel';

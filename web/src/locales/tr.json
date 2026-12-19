@@ -1192,5 +1192,8 @@
   "Changelog and source licenses": "Değişiklik günlüğü ve kaynak lisansları",
   "Read update history and inspect third-party asset acknowledgements.": "Güncelleme geçmişini oku ve üçüncü taraf varlıkların kaynak bildirimlerini incele.",
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "Değişiklik Günlüğü, yayımlanan oyun güncellemelerini ve bu güncellemelerde yapılan değişiklikleri listeler. Derlemeler arasında nelerin değiştiğini kaydeder; bir oyun ilerleme sistemi değildir.",
-  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "Kaynak ve lisanslar ekranı, üçüncü taraf kitaplıkları ve varlıkları ilgili lisansları veya kaynak bildirimleriyle birlikte listeler. Bu bilgiler projenin bağımlılıklarını ve içerik kaynaklarını açıklar."
+  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "Kaynak ve lisanslar ekranı, üçüncü taraf kitaplıkları ve varlıkları ilgili lisansları veya kaynak bildirimleriyle birlikte listeler. Bu bilgiler projenin bağımlılıklarını ve içerik kaynaklarını açıklar.",
+  "DOWNLOAD DIAGNOSTICS": "İNDİRME TANILAMASI",
+  "Show diagnostics in download popup": "İndirme penceresinde tanılama bilgilerini göster",
+  "Display live updater logs, including file paths, inside the main game download popup.": "Oyun ana indirme penceresinde dosya yolları da dahil olmak üzere güncelleyicinin canlı günlüklerini gösterir."
 }

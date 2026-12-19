@@ -704,10 +704,15 @@ test('developer menu is grouped under Settings and remains debug-build-only', as
 });test('Settings keeps General visible and opens Notifications and Data & System as More-style pages', () => {
   assert.match(settingsInteractions, /setupSettingsCategories\(document, t, setupResourceStorage, renderCategoryMenu\)/);
   assert.match(settingsInteractions, /settings-category-menu/);
+  assert.match(settingsInteractions, /t\('MORE SETTINGS'\)/);
+  assert.match(settingsInteractions, /t\('Manage in-game alerts, reminders and quiet hours\.'\)/);
+  assert.match(settingsInteractions, /t\('Review local storage, downloaded resources and system information\.'\)/);
   assert.match(settingsInteractions, /renderCategoryMenu/);
   assert.match(settingsInteractions, /import \{ mountIcons \} from '..\/ui\/icons\.js'/);
   assert.match(settingsInteractions, /mountIcons\(button\)/);
   assert.match(settingsInteractions, /BACK TO SETTINGS/);
+  assert.match(html, /data-i18n="Interface language"/);
+  assert.doesNotMatch(html, /<b>LANGUAGE<\/b><small>Choose the language used across the game interface\.<\/small>/);
   assert.doesNotMatch(settingsInteractions, /settings-tab-nav|role', 'tablist/);
   const styles = readStyles();
   assert.match(styles, /\.settings-category-action/);

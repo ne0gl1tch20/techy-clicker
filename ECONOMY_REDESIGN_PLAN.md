@@ -39,9 +39,9 @@ The scale interpolates smoothly between milestones. Milestone values are startin
 ### Phase 1: Foundation and first integration
 - [x] Inspect current economy, generator data, BigInt currency, save normalization, shop renderer and economy tests.
 - [x] Establish the redesign plan in this document.
-- [ ] Add a dedicated economic progression module with BigInt-safe lifetime milestone handling.
-- [ ] Integrate the shared scale into generator production and generator purchase prices.
-- [ ] Add focused tests for stage selection, interpolation, wallet-spend stability and huge balances.
+- [x] Add a dedicated economic progression module with BigInt-safe lifetime milestone handling.
+- [x] Integrate the shared scale into generator and tap production plus generator purchase and upgrade prices.
+- [x] Add focused tests for stage selection, interpolation, wallet-spend stability, huge balances, generator scaling and tap scaling.
 
 ### Phase 2: Rebuild the progression curve
 - [ ] Rebalance generator base costs, output and cost growth as a connected ladder.

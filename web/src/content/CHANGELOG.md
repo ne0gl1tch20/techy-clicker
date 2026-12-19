@@ -1,3 +1,8 @@
+## Optional download-popup diagnostics
+- Added a Dev menu switch to show live updater diagnostics inside the main HTML download popup.
+- Kept the popup clean by default; enabling diagnostics is saved locally and remains restricted to debug builds.
+- File paths and detailed per-file events remain confined to the diagnostics panel, never the normal progress line.
+
 ## Cleaner resource download progress
 - Kept file paths and per-file preparation details out of the visible update status; those details are now recorded in developer diagnostics only.
 - During active transfers, show one stable progress line with MB/s, percentage and downloaded MB / total MB. Connecting, verification and preparation use concise phase labels.

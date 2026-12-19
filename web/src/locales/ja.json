@@ -1199,5 +1199,9 @@
   "MORE SETTINGS": "その他の設定",
   "Manage in-game alerts, reminders and quiet hours.": "ゲーム内アラート、リマインダー、通知を控える時間帯を管理します。",
   "Review local storage, downloaded resources and system information.": "ローカルストレージ、ダウンロード済みリソース、システム情報を確認します。",
-  "Interface language": "インターフェースの言語"
+  "Interface language": "インターフェースの言語",
+  "ECONOMIC PROGRESSION": "経済の進行",
+  "Economic stage": "経済ステージ",
+  "Next milestone": "次のマイルストーン",
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "経済ステージは累計獲得通貨に基づき、通貨を使ったりプレステージを行ったりしても下がりません。ジェネレーターの価格と生産量は連動してスケールします。"
 }

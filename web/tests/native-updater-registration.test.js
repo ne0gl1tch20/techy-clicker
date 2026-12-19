@@ -259,3 +259,17 @@ test('main game exposes APK update actions through the React About panel', () =>
   assert.ok(webMain.includes('onDownload: () => downloadApkUpdate()'));
   assert.ok(webMain.includes('onInstall: () => installApkUpdate()'));
 });
+
+test('resource download UI stays clean while file paths and per-file stages remain diagnostic-only', () => {
+  const listenerStart = resourceUpdates.indexOf("BundleUpdater.addListener('downloadProgress'");
+  const listenerEnd = resourceUpdates.indexOf("let installTimeout", listenerStart);
+  const listener = resourceUpdates.slice(listenerStart, listenerEnd);
+  assert.match(listener, /const downloadSummary = rate \+ .*MB\/s/);
+  assert.match(listener, /emitLauncherLog\('DEBUG', 'Resource updater/);
+  assert.match(listener, /diagnosticParts\.push\('path=' \+ detail\.file\)/);
+  assert.match(listener, /updateResourceProgress\(phase, phase === 'downloading'/);
+  assert.doesNotMatch(listener, /progress\(diagnosticLine\)/);
+  assert.doesNotMatch(listener, /detail\.file \? '.*' \+ detail\.file/);
+  assert.match(listener, /preparing: 'Preparing downloaded resources/);
+  assert.match(listener, /verifying: 'Verifying downloaded resources/);
+});

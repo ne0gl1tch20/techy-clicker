@@ -82,6 +82,7 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/jetbrains-mono';
 import './styles.css';
+import './ui/react/mailbox.css';
 
 // Techy Clicker is a native Capacitor app, not a supported browser game.
 // Fail closed before initializing storage, gameplay, or optional web services.

@@ -71,7 +71,7 @@ The baseline ladder is tuned so that, with one of each earlier generator and no 
 ## Phase 3: Player-facing UI and localization
 
 - [x] Add current economic stage, scale and next-milestone progress to the statistics dashboard.
-- [x] Explain the economic-stage multiplier in the production breakdown.
+- [x] Explain the economic-stage multiplier in the production breakdown and Generator Encyclopedia.
 - [x] Make tap-upgrade and per-world Prestige previews use the authoritative cost calculations.
 - [x] Keep generator purchase totals and projected production on the same pricing/rate calculation used by purchases.
 - [x] Update generator upgrade labels to ×1.65.
@@ -83,7 +83,7 @@ The baseline ladder is tuned so that, with one of each earlier generator and no 
 - [x] Add tests for the ten-tier generator ladder, increasing cost/output/growth curves and one-minute baseline tier pacing across Startup, Industrial and Cosmic scales.
 - [x] Add tests for stage-scaled tap-upgrade prices, world-specific Prestige requirements and exact Prestige costs beyond Number.MAX_SAFE_INTEGER.
 - [x] Add tests for active/offline economic scaling parity.
-- [x] Add tests proving legacy six-generator saves expand without losing existing progress.
+- [x] Add tests proving legacy six-generator saves expand without losing existing progress and that the Generator Encyclopedia exposes stage/Save Rank multipliers.
 - [x] Preserve existing tests for arbitrary-size balances, fixed-point accrual, offline limits and world-specific saves.
 - [ ] Confirm the full web test suite passes on the latest `main` commit.
 - [ ] Confirm the production build and Web Play publish workflow pass on the same commit.

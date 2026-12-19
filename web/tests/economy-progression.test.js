@@ -146,3 +146,21 @@ test('legacy six-generator saves expand without losing owned generators or upgra
   assert.deepEqual(migrated.generatorCounts.slice(6), [0, 0, 0, 0]);
   assert.deepEqual(migrated.generatorUpgradeLevels.slice(0, 6), [6, 5, 4, 3, 2, 1]);
 });
+
+test('generator ladder keeps the next-tier baseline purchase window near one minute', () => {
+  for (const lifetime of [0, 1_000_000_000, '1000000000000000000']) {
+    const state = fresh();
+    state.lifetimePoints = lifetime;
+    const scale = getEconomicScale(state);
+    let previousProduction = 0;
+    for (let index = 0; index < GENERATORS.length; index++) {
+      if (index > 0) {
+        const cost = generatorCost(index, 0, state);
+        const scaledPreviousProduction = previousProduction * scale;
+        const secondsToNextTier = cost / scaledPreviousProduction;
+        assert.ok(Math.abs(secondsToNextTier - 60) < 0.01, GENERATORS[index].name + ' pacing: ' + secondsToNextTier);
+      }
+      previousProduction += GENERATORS[index].baseRate;
+    }
+  }
+});

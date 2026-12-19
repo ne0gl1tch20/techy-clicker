@@ -1199,5 +1199,9 @@
   "MORE SETTINGS": "DİĞER AYARLAR",
   "Manage in-game alerts, reminders and quiet hours.": "Oyun içi uyarıları, hatırlatıcıları ve sessiz saatleri yönetin.",
   "Review local storage, downloaded resources and system information.": "Yerel depolamayı, indirilen kaynakları ve sistem bilgilerini inceleyin.",
-  "Interface language": "Arayüz dili"
+  "Interface language": "Arayüz dili",
+  "ECONOMIC PROGRESSION": "EKONOMİK İLERLEME",
+  "Economic stage": "Ekonomik aşama",
+  "Next milestone": "Sonraki dönüm noktası",
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "Ekonomik aşama, oyun boyunca kazanılan toplam para miktarına dayanır ve para harcadığında veya Prestij yaptığında düşmez. Jeneratör fiyatları ve üretimi birlikte ölçeklenir."
 }

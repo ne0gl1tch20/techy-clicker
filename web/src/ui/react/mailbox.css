@@ -423,3 +423,42 @@
   .mailbox-panel .mail-attachment,
   .mailbox-panel .notification-card-actions { margin-left: 38px; }
 }
+
+
+/* Final compact pass: reduce vertical chrome while keeping every action visible. */
+.notifications-screen { padding-bottom: 12px; }
+.notifications-screen .mailbox-heading { margin-bottom: 7px; }
+.mailbox-heading > p { font-size: .74rem; line-height: 1.35; }
+.mailbox-summary { margin-top: 8px; gap: 6px; }
+.mailbox-stat { padding: 6px 9px; gap: 1px; }
+.mailbox-stat strong { font-size: .95rem; }
+.mailbox-panel { border-radius: 12px; }
+.mailbox-panel .mail-toolbar { padding: 8px 11px; }
+.mail-toolbar-copy strong { font-size: .78rem; }
+.mail-toolbar-copy span { font-size: .55rem; }
+.mail-toolbar-actions button { min-height: 27px; padding: 4px 8px; }
+.mailbox-panel .mail-filters { padding-block: 6px; }
+.mailbox-panel .mail-filter { min-height: 27px; padding: 4px 9px; }
+.mailbox-panel .notification-list { padding-inline: 10px; }
+.mailbox-panel .mail-card { gap: 5px; padding-block: 9px; }
+.mail-card-main { grid-template-columns: 29px minmax(0, 1fr); gap: 8px; }
+.mail-card .mail-emblem { width: 29px; height: 29px; border-radius: 9px; }
+.mail-card-heading strong { font-size: .81rem; }
+.mail-card-meta { font-size: .59rem; }
+.mail-card-body { margin-top: 3px; font-size: .72rem; line-height: 1.35; }
+.mailbox-panel .mail-attachment { margin-left: 37px; padding: 6px 8px; }
+.mailbox-panel .notification-card-actions { margin-left: 37px; gap: 4px; }
+.mailbox-panel .notification-card-actions button,
+.mailbox-panel .notification-card-actions .mail-claim { min-height: 27px; padding: 4px 8px; }
+@media (max-width: 560px) {
+  .mailbox-summary { margin-top: 7px; }
+  .mailbox-stat { padding: 6px 7px; }
+  .mailbox-stat strong { font-size: .9rem; }
+  .mailbox-panel .mail-toolbar { padding: 7px 9px; }
+  .mailbox-panel .mail-filters { padding-inline: 8px; }
+  .mailbox-panel .notification-list { padding-inline: 8px; }
+  .mail-card-main { grid-template-columns: 27px minmax(0, 1fr); gap: 7px; }
+  .mail-card .mail-emblem { width: 27px; height: 27px; }
+  .mailbox-panel .mail-attachment,
+  .mailbox-panel .notification-card-actions { margin-left: 34px; }
+}

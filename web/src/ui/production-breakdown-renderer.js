@@ -1,5 +1,6 @@
 import { WORLDS } from '../core/worlds.js';
 import { getProductionHistorySummary } from '../core/production-history.js';
+import { getEconomicProgress } from '../core/economy-progression.js';
 export function createProductionBreakdownRenderer({ $, getState, getProductionBreakdown, getTeamBonuses, formatRate }) {
   function renderProductionBreakdown() {
     const target = $('#production-breakdown');
@@ -10,13 +11,14 @@ export function createProductionBreakdownRenderer({ $, getState, getProductionBr
     const rows = getProductionBreakdown(state);
     const totalScaled = rows.reduce((sum, item) => sum + BigInt(item.rateScaled || '0'), 0n);
     const team = getTeamBonuses ? getTeamBonuses(state) : { incomeMultiplier: 1, tapMultiplier: 1 };
+    const economic = getEconomicProgress(state);
     const prestige = Math.max(0, Number(state.prestigeMultiplier) || 1);
     const coreIncome = 1 + Math.max(0, Number(state.permanentIncomeLevel) || 0) * 0.2;
     const gemIncome = 1 + Math.max(0, Number(state.gemUpgrades?.income) || 0) * 0.08;
     const teamIncome = Math.max(0, Number(team.incomeMultiplier) || 1);
     const coreTap = 1 + Math.max(0, Number(state.permanentClickLevel) || 0) * 0.25;
     const gemTap = 1 + Math.max(0, Number(state.gemUpgrades?.tap) || 0) * 0.1;
-    const tapPower = Math.max(1, Math.floor((Number(state.perClick) || 1) * prestige * coreTap * gemTap * (Number(team.tapMultiplier) || 1)));
+    const tapPower = Math.max(1, Math.floor((Number(state.perClick) || 1) * economic.scale * prestige * coreTap * gemTap * (Number(team.tapMultiplier) || 1)));
     const generatorCount = (state.generatorCounts || []).reduce((sum, count) => sum + Math.max(0, Number(count) || 0), 0);
 
     if (!rows.length || totalScaled <= 0n) {
@@ -35,6 +37,7 @@ export function createProductionBreakdownRenderer({ $, getState, getProductionBr
     }).join('');
 
     const multipliers = [
+      ['Economic stage · '+economic.stage.name, economic.scale],
       ['Prestige', prestige],
       ['Core income', coreIncome],
       ['Gem upgrades', gemIncome],
@@ -43,7 +46,7 @@ export function createProductionBreakdownRenderer({ $, getState, getProductionBr
     target.innerHTML =
       '<div class="production-insights"><article><small>CURRENT AUTOMATION</small><strong>'+formatRate(totalScaled.toString(), true)+' '+currency+'/s</strong></article><article><small>TAP POWER</small><strong>'+formatRate(tapPower)+' TP</strong></article><article><small>GENERATORS</small><strong>'+formatRate(generatorCount)+'</strong></article></div>' +
       '<div class="production-source-list">'+sourceRows+'</div>' +
-      '<details class="production-formula"><summary>Production multipliers <span>How your rate is scaled</span></summary><div class="production-multiplier-list">'+multipliers.map(([label,value])=>'<div><span>'+label+'</span><strong>×'+value.toFixed(2)+'</strong></div>').join('')+'</div><p>Generator output is scaled by Prestige, Core income upgrades, Gem income upgrades and team bonuses. Automatic taps are shown as their own production source.</p></details>';
+      '<details class="production-formula"><summary>Production multipliers <span>How your rate is scaled</span></summary><div class="production-multiplier-list">'+multipliers.map(([label,value])=>'<div><span>'+label+'</span><strong>×'+value.toFixed(2)+'</strong></div>').join('')+'</div><p>Generator output is scaled by your lifetime-earned economic stage, Prestige, Core income upgrades, Gem income upgrades and team bonuses. Automatic taps are shown as their own production source.</p></details>';
   }
 
 

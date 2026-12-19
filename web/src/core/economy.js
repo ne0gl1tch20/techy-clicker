@@ -30,12 +30,14 @@ export const generatorCost = (index, owned, state = null) => {
   const rankDiscount = state ? getSaveRankBonuses(state).generatorCostMultiplier : 1;
   const discount = Math.max(0.5, coreDiscount * gemDiscount * teamDiscount * rankDiscount);
   const economicScale = getEconomicScale(state || 0);
-  return Math.max(1, Math.floor(item.baseCost * (item.growth ** Math.max(0, owned)) * economicScale * discount));
+  const raw = item.baseCost * (item.growth ** Math.max(0, owned)) * economicScale * discount;
+  const cost = Math.floor(raw);
+  return Number.isSafeInteger(cost) && cost >= 1 ? cost : Infinity;
 };
 function generatorCostBigInt(index, owned, state) {
   const cost = generatorCost(index, owned, state);
   if (typeof cost === 'bigint') return cost >= 0n ? cost : null;
-  if (typeof cost === 'number') return Number.isFinite(cost) && Number.isInteger(cost) && cost >= 0 ? BigInt(cost) : null;
+  if (typeof cost === 'number') return Number.isSafeInteger(cost) && cost >= 0 ? BigInt(cost) : null;
   if (typeof cost === 'string' && /^\\d+$/.test(cost)) {
     try { return BigInt(cost); } catch { return null; }
   }

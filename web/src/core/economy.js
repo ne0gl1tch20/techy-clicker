@@ -55,6 +55,7 @@ export const recalculateRate = state => {
   }
   let tapRate = toCurrencyBigInt(state.perClick, 1n) * RATE_SCALE;
   for (const factor of [
+    economicScale,
     state.prestigeMultiplier,
     1 + (state.permanentClickLevel || 0) * 0.25,
     1 + (state.gemUpgrades?.tap || 0) * 0.1,
@@ -81,6 +82,7 @@ export function getProductionBreakdown(state) {
   }).filter(item => item.owned > 0);
   let tapRate = toCurrencyBigInt(state.perClick, 1n) * RATE_SCALE;
   for (const factor of [
+    economicScale,
     state.prestigeMultiplier,
     1 + (state.permanentClickLevel || 0) * 0.25,
     1 + (state.gemUpgrades?.tap || 0) * 0.1,
@@ -144,7 +146,7 @@ export function claimAchievementReward(state, achievementId, now = Date.now()) {
 export function click(state) {
   const team = getTeamBonuses(state);
   const rankPerks = getSaveRankBonuses(state);
-  const earned = Math.max(1, Math.floor(state.perClick * state.prestigeMultiplier * (1 + (state.permanentClickLevel || 0) * 0.25) * (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier * rankPerks.tapMultiplier));
+  const earned = Math.max(1, Math.floor(state.perClick * getEconomicScale(state) * state.prestigeMultiplier * (1 + (state.permanentClickLevel || 0) * 0.25) * (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier * rankPerks.tapMultiplier));
   state.points = addCurrencyValue(state.points, earned); state.lifetimePoints = addCurrencyValue(state.lifetimePoints, earned); state.totalClicks += 1;
   const rank = state.saveRank || (state.saveRank = {});
   rank.tapProgress = (Number(rank.tapProgress) || 0) + 1;

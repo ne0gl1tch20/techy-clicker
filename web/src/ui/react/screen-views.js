@@ -131,8 +131,8 @@ export function GeneratorEncyclopediaView({ cards = [], query = '' }) {
     ),
     h('details', { className: 'encyclopedia-generator-details' },
       h('summary', null, 'Generator details'),
-      h('p', null, 'Base output: '+card.baseOutput+' per unit. Cost growth: ×'+card.growth+' per purchase.'),
-      h('p', null, 'Current production includes Prestige ×'+card.prestige+', Core income ×'+card.core+', Gem income ×'+card.gems+' and active team bonuses.')
+      h('p', null, 'Base output before multipliers: '+card.baseOutput+' per unit. Cost growth: ×'+card.growth+' per purchase.'),
+      h('p', null, 'Current production includes Economic stage '+card.economicStage+' ×'+card.economicScale+', Prestige ×'+card.prestige+', Core income ×'+card.core+', Gem income ×'+card.gems+', Save Rank income ×'+card.saveRankIncome+' and active team bonuses.')
     )
   )));
 }

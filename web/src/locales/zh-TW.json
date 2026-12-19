@@ -1192,5 +1192,8 @@
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "Changelog 會列出已發布的遊戲更新及其變更內容。它是不同版本之間的變更紀錄，而不是遊戲成長系統。",
   "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "來源與授權畫面會列出第三方程式庫與資產，以及適用的授權或致謝資訊。這些署名說明了專案使用的相依套件與內容來源。",
   "Seasonal events": "Seasonal events",
-  "Arcade": "Arcade"
+  "Arcade": "Arcade",
+  "DOWNLOAD DIAGNOSTICS": "下載診斷",
+  "Show diagnostics in download popup": "在下載彈出視窗中顯示診斷資訊",
+  "Display live updater logs, including file paths, inside the main game download popup.": "在遊戲主要下載彈出視窗中顯示更新程式的即時記錄，包括檔案路徑。"
 }

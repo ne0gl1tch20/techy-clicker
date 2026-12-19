@@ -197,7 +197,7 @@ test('exportSaveSlot emits a normalized version-two envelope', async () => {
   assert.equal(envelope.format, 'techy-clicker-save');
   assert.equal(envelope.schemaVersion, 2);
   assert.equal(envelope.save.points, 1234);
-  assert.equal(envelope.save.version, 17);
+  assert.equal(envelope.save.version, 18);
 });
 
 test('importSaveSlot atomically backs up the old save and preserves slot identity', async () => {

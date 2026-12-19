@@ -1192,5 +1192,8 @@
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "Il Registro modifiche elenca gli aggiornamenti del gioco pubblicati e le relative modifiche. Documenta ciò che è cambiato tra le build, non è un sistema di progressione di gioco.",
   "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "La schermata delle risorse e delle licenze elenca le librerie e gli elementi di terze parti con le rispettive licenze o attribuzioni. Questi crediti descrivono le dipendenze del progetto e le fonti dei contenuti.",
   "Seasonal events": "Seasonal events",
-  "Arcade": "Arcade"
+  "Arcade": "Arcade",
+  "DOWNLOAD DIAGNOSTICS": "DIAGNOSTICA DOWNLOAD",
+  "Show diagnostics in download popup": "Mostra la diagnostica nella finestra di download",
+  "Display live updater logs, including file paths, inside the main game download popup.": "Mostra i registri in tempo reale dell'aggiornamento, inclusi i percorsi dei file, nella finestra principale di download del gioco."
 }

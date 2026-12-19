@@ -1195,5 +1195,9 @@
   "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "Ekran źródeł i licencji wymienia biblioteki i zasoby innych firm wraz z odpowiednimi licencjami lub informacjami o uznaniu autorstwa. Te informacje opisują zależności projektu i źródła jego zawartości.",
   "DOWNLOAD DIAGNOSTICS": "DIAGNOSTYKA POBIERANIA",
   "Show diagnostics in download popup": "Pokazuj diagnostykę w oknie pobierania",
-  "Display live updater logs, including file paths, inside the main game download popup.": "Wyświetla bieżące logi aktualizatora, w tym ścieżki plików, w głównym oknie pobierania gry."
+  "Display live updater logs, including file paths, inside the main game download popup.": "Wyświetla bieżące logi aktualizatora, w tym ścieżki plików, w głównym oknie pobierania gry.",
+  "MORE SETTINGS": "WIĘCEJ USTAWIEŃ",
+  "Manage in-game alerts, reminders and quiet hours.": "Zarządzaj alertami w grze, przypomnieniami i godzinami ciszy.",
+  "Review local storage, downloaded resources and system information.": "Sprawdź pamięć lokalną, pobrane zasoby i informacje o systemie.",
+  "Interface language": "Język interfejsu"
 }

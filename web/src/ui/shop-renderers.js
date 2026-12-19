@@ -33,7 +33,7 @@ export function createShopRenderers({
         : '';
       const upgradeLevel = Math.max(0, Number(state.generatorUpgradeLevels?.[index]) || 0);
       const upgradeCost = generatorUpgradeCost(index, upgradeLevel, state);
-      const upgradeRate = Math.pow(1.5, upgradeLevel);
+      const upgradeRate = Math.pow(1.65, upgradeLevel);
       const purchaseAffordable = purchaseCount > 0 && purchaseCost <= wallet;
       const purchaseLabel = purchaseCount ? format(purchaseCost.toString()) + ' ' + world.shortCurrency : 'NOT ENOUGH';
       const purchaseActionLabel = selectedQuantity === 'MAX' ? 'MAX' : '×' + purchaseCount;

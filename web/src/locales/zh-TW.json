@@ -1195,5 +1195,9 @@
   "Arcade": "Arcade",
   "DOWNLOAD DIAGNOSTICS": "下載診斷",
   "Show diagnostics in download popup": "在下載彈出視窗中顯示診斷資訊",
-  "Display live updater logs, including file paths, inside the main game download popup.": "在遊戲主要下載彈出視窗中顯示更新程式的即時記錄，包括檔案路徑。"
+  "Display live updater logs, including file paths, inside the main game download popup.": "在遊戲主要下載彈出視窗中顯示更新程式的即時記錄，包括檔案路徑。",
+  "MORE SETTINGS": "更多設定",
+  "Manage in-game alerts, reminders and quiet hours.": "管理遊戲內提醒、提示與靜音時段。",
+  "Review local storage, downloaded resources and system information.": "查看本機儲存空間、已下載資源與系統資訊。",
+  "Interface language": "介面語言"
 }

@@ -264,7 +264,8 @@ test('resource download UI stays clean while file paths and per-file stages rema
   const listenerStart = resourceUpdates.indexOf("BundleUpdater.addListener('downloadProgress'");
   const listenerEnd = resourceUpdates.indexOf("let installTimeout", listenerStart);
   const listener = resourceUpdates.slice(listenerStart, listenerEnd);
-  assert.match(listener, /const downloadSummary = rate \+ .*MB\/s/);
+  assert.match(listener, /const rate = .*MB\/s/);
+  assert.match(listener, /const downloadSummary = rate \+ .*knownPercent/);
   assert.match(listener, /emitLauncherLog\('DEBUG', 'Resource updater/);
   assert.match(listener, /diagnosticParts\.push\('path=' \+ detail\.file\)/);
   assert.match(listener, /updateResourceProgress\(phase, phase === 'downloading'/);

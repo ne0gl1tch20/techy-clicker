@@ -115,6 +115,9 @@ test('prestige requirements compound per world without borrowing another world c
   assert.equal(getPrestigeRequirement(state), '9000000');
   state.worldState.activeWorldId = 'candy';
   assert.equal(getPrestigeRequirement(state), '3000000');
+  state.worldState.activeWorldId = 'home';
+  state.worldState.prestigeCounts.home = 25;
+  assert.equal(getPrestigeRequirement(state), (1_000_000n * (3n ** 25n)).toString());
 });
 
 test('active and offline production follow the same economic scaling path', () => {

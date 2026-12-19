@@ -1,3 +1,7 @@
+## Cleaner resource download progress
+- Kept file paths and per-file preparation details out of the visible update status; those details are now recorded in developer diagnostics only.
+- During active transfers, show one stable progress line with MB/s, percentage and downloaded MB / total MB. Connecting, verification and preparation use concise phase labels.
+
 ## Expanded world character collections
 - Added 50 new original characters to each of Techy World, Candy World and Cosmic World, increasing the total roster from 230 to 380.
 - Kept every Wish pool exclusive to its home world, with the existing rarity, perk, pity and duplicate-fragment systems unchanged.

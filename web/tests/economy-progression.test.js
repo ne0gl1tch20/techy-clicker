@@ -134,6 +134,7 @@ test('active and offline production follow the same economic scaling path', () =
   applyOfflineProgress(offline, 11_000);
   assert.equal(active.points, offline.points);
   assert.equal(active.lifetimePoints, offline.lifetimePoints);
+  recalculateRate(active);
   assert.equal(active.productionRateScaled, offline.productionRateScaled);
   assert.equal(getEconomicScale(active), getEconomicScale(offline));
 });

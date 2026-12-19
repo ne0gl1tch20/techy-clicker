@@ -110,7 +110,7 @@ test('generator purchase preview handles MAX, unaffordable quantities and zero b
   const state = fresh(); state.points = 100;
   const maxPreview = getGeneratorPurchasePreview(state, 0, 'MAX');
   assert.equal(maxPreview.affordable, true); assert.equal(maxPreview.count, 3); assert.equal(maxPreview.percent, null);
-  const tooExpensive = getGeneratorPurchasePreview(state, 1, 1);
+  const tooExpensive = getGeneratorPurchasePreview(state, 2, 1);
   assert.equal(tooExpensive.affordable, false); assert.equal(tooExpensive.count, 0);
   assert.equal(state.generatorCounts[0], 0); assert.equal(state.points, 100);
 });

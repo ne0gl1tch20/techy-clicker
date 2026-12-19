@@ -1,3 +1,4 @@
+- Localized the More Settings heading and category descriptions in all 23 languages, and clarified the interface-language label to avoid repeating the section heading.
 ## Optional download-popup diagnostics
 - Added a Dev menu switch to show live updater diagnostics inside the main HTML download popup.
 - Kept the popup clean by default; enabling diagnostics is saved locally and remains restricted to debug builds.

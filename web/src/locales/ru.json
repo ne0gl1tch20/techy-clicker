@@ -1195,5 +1195,9 @@
   "Arcade": "Arcade",
   "DOWNLOAD DIAGNOSTICS": "ДИАГНОСТИКА ЗАГРУЗКИ",
   "Show diagnostics in download popup": "Показывать диагностику в окне загрузки",
-  "Display live updater logs, including file paths, inside the main game download popup.": "Показывать журнал обновления в реальном времени, включая пути к файлам, в главном окне загрузки игры."
+  "Display live updater logs, including file paths, inside the main game download popup.": "Показывать журнал обновления в реальном времени, включая пути к файлам, в главном окне загрузки игры.",
+  "MORE SETTINGS": "ДОПОЛНИТЕЛЬНЫЕ НАСТРОЙКИ",
+  "Manage in-game alerts, reminders and quiet hours.": "Управляйте игровыми уведомлениями, напоминаниями и тихими часами.",
+  "Review local storage, downloaded resources and system information.": "Просматривайте локальное хранилище, загруженные ресурсы и сведения о системе.",
+  "Interface language": "Язык интерфейса"
 }

@@ -1192,5 +1192,8 @@
   "Changelog and source licenses": "Wijzigingslogboek en bronlicenties",
   "Read update history and inspect third-party asset acknowledgements.": "Lees de updategeschiedenis en bekijk de erkenningen van assets van derden.",
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "Het Changelog toont gepubliceerde game-updates en hun wijzigingen. Het is een overzicht van wat er tussen builds is veranderd, geen gameplay-voortgangssysteem.",
-  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "Het scherm met bronnen en licenties vermeldt bibliotheken en assets van derden met de bijbehorende licenties of erkenningen. Deze credits beschrijven de afhankelijkheden en inhoudsbronnen van het project."
+  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "Het scherm met bronnen en licenties vermeldt bibliotheken en assets van derden met de bijbehorende licenties of erkenningen. Deze credits beschrijven de afhankelijkheden en inhoudsbronnen van het project.",
+  "DOWNLOAD DIAGNOSTICS": "DOWNLOADDIAGNOSTIEK",
+  "Show diagnostics in download popup": "Diagnostiek tonen in het downloadvenster",
+  "Display live updater logs, including file paths, inside the main game download popup.": "Toont live updatelogboeken, inclusief bestandspaden, in het hoofdvenster voor het downloaden van de game."
 }

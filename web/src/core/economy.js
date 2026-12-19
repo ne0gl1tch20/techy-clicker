@@ -52,7 +52,7 @@ export function getTapUpgradeCost(state) {
 export function getPrestigeRequirement(state) {
   const worldId = state?.worldState?.activeWorldId || 'home';
   const completed = Math.max(0, Math.floor(Number(state?.worldState?.prestigeCounts?.[worldId]) || 0));
-  return Math.floor(Math.min(Number.MAX_SAFE_INTEGER, 1_000_000 * Math.pow(3, completed)));
+  return (1_000_000n * (3n ** BigInt(completed))).toString();
 }
 export const recalculateRate = state => {
   const team = getTeamBonuses(state);

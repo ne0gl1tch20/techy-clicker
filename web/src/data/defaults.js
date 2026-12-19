@@ -1,6 +1,6 @@
 import { GENERATORS } from './generators.js';
 export const DEFAULT_SAVE = {
-  version: 17, objectives: null, purchaseQuantity: 1, points: 0, gems: 0, lifetimeGemsEarned: 0, gemUpgrades: {}, perClick: 1, perSecond: 0, passiveProgress: 0, productionRateScaled: '0', productionRemainder: '0',
+  version: 18, objectives: null, purchaseQuantity: 1, points: 0, gems: 0, lifetimeGemsEarned: 0, gemUpgrades: {}, perClick: 1, perSecond: 0, passiveProgress: 0, productionRateScaled: '0', productionRemainder: '0',
   upgradeCost: 10, upgradeLevel: 0, generatorCounts: Array(GENERATORS.length).fill(0), generatorUpgradeLevels: Array(GENERATORS.length).fill(0),
   prestige: 0, prestigeCost: 1000000, prestigeMultiplier: 1, cores: 0, worldState: { unlocked: ['home'], activeWorldId: 'home', teams: { home: { slots: 2, employees: [], resting: [], levels: {} }, candy: { slots: 2, employees: [], resting: [], levels: {} }, cosmic: { slots: 2, employees: [], resting: [], levels: {} } } },
   permanentClickLevel: 0, permanentIncomeLevel: 0, permanentDiscountLevel: 0,

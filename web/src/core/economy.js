@@ -4,6 +4,7 @@ import { getTeamBonuses, normalizeTeamState } from './team.js';
 import { awardSaveRankExp, getPrestigeSaveRankExp, getSaveRankBonuses } from './progression.js';
 import { getWorldProductionMultiplier, normalizeWorldState, WORLDS } from './worlds.js';
 import { grantGems } from './currency.js';
+import { getEconomicScale } from './economy-progression.js';
 
 export const cloneState = state => structuredClone(state);
 export const GENERATOR_UPGRADE_MULTIPLIER = 1.5;
@@ -16,7 +17,8 @@ export function generatorUpgradeCost(index, level, state = null) {
   const teamDiscount = state ? getTeamBonuses(state).discountMultiplier : 1;
   const rankDiscount = state ? getSaveRankBonuses(state).generatorCostMultiplier : 1;
   const discount = Math.max(0.5, coreDiscount * gemDiscount * teamDiscount * rankDiscount);
-  const raw = item.baseCost * 12 * Math.pow(2, safeLevel) * discount;
+  const economicScale = getEconomicScale(state || 0);
+  const raw = item.baseCost * 12 * Math.pow(2, safeLevel) * economicScale * discount;
   return Number.isSafeInteger(Math.floor(raw)) && raw >= 1 ? Math.floor(raw) : Infinity;
 }
 export const generatorCost = (index, owned, state = null) => {
@@ -27,7 +29,8 @@ export const generatorCost = (index, owned, state = null) => {
   const teamDiscount = state ? getTeamBonuses(state).discountMultiplier : 1;
   const rankDiscount = state ? getSaveRankBonuses(state).generatorCostMultiplier : 1;
   const discount = Math.max(0.5, coreDiscount * gemDiscount * teamDiscount * rankDiscount);
-  return Math.max(1, Math.floor(item.baseCost * (item.growth ** Math.max(0, owned)) * discount));
+  const economicScale = getEconomicScale(state || 0);
+  return Math.max(1, Math.floor(item.baseCost * (item.growth ** Math.max(0, owned)) * economicScale * discount));
 };
 function generatorCostBigInt(index, owned, state) {
   const cost = generatorCost(index, owned, state);
@@ -44,9 +47,10 @@ export const recalculateRate = state => {
   const core = 1 + (state.permanentIncomeLevel || 0) * 0.2;
   const gems = 1 + (state.gemUpgrades?.income || 0) * 0.08;
   const rankPerks = getSaveRankBonuses(state);
+  const economicScale = getEconomicScale(state);
   let generatorRate = GENERATORS.reduce((sum, item, index) =>
     sum + BigInt(Math.max(0, Math.floor(Number(state.generatorCounts[index]) || 0))) * multiplyScaled(toScaledBigInt(item.baseRate), toScaledBigInt(Math.pow(GENERATOR_UPGRADE_MULTIPLIER, Math.min(100, Math.max(0, Number(state.generatorUpgradeLevels?.[index]) || 0))))), 0n);
-  for (const factor of [state.prestigeMultiplier, core, gems, team.incomeMultiplier, rankPerks.incomeMultiplier]) {
+  for (const factor of [economicScale, state.prestigeMultiplier, core, gems, team.incomeMultiplier, rankPerks.incomeMultiplier]) {
     generatorRate = multiplyScaled(generatorRate, toScaledBigInt(factor));
   }
   let tapRate = toCurrencyBigInt(state.perClick, 1n) * RATE_SCALE;
@@ -68,7 +72,8 @@ export function getProductionBreakdown(state) {
   const core = 1 + (state.permanentIncomeLevel || 0) * 0.2;
   const gems = 1 + (state.gemUpgrades?.income || 0) * 0.08;
   const rankPerks = getSaveRankBonuses(state);
-  const generatorFactors = [state.prestigeMultiplier, core, gems, team.incomeMultiplier, rankPerks.incomeMultiplier].map(value => toScaledBigInt(value));
+  const economicScale = getEconomicScale(state);
+  const generatorFactors = [economicScale, state.prestigeMultiplier, core, gems, team.incomeMultiplier, rankPerks.incomeMultiplier].map(value => toScaledBigInt(value));
   const rows = GENERATORS.map((item, index) => {
     let rateScaled = BigInt(Math.max(0, Math.floor(Number(state.generatorCounts[index]) || 0))) * multiplyScaled(toScaledBigInt(item.baseRate), toScaledBigInt(Math.pow(GENERATOR_UPGRADE_MULTIPLIER, Math.min(100, Math.max(0, Number(state.generatorUpgradeLevels?.[index]) || 0)))));
     for (const factor of generatorFactors) rateScaled = multiplyScaled(rateScaled, factor);

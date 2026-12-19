@@ -104,7 +104,7 @@ test('legacy shared balances migrate to Techy World and unlocked alternate world
   assert.equal(state.worldState.activeWorldId, 'candy');
   assert.equal(state.points, 0);
   assert.equal(state.perClick, 1);
-  assert.deepEqual(state.generatorCounts, [0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(state.generatorCounts, Array(GENERATORS.length).fill(0));
   assert.equal(setActiveWorld(state, 'home').ok, true);
   assert.equal(state.points, 987);
   assert.equal(state.perClick, 16);

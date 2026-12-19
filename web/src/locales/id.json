@@ -1192,5 +1192,8 @@
   "Changelog and source licenses": "Changelog dan lisensi sumber",
   "Read update history and inspect third-party asset acknowledgements.": "Baca riwayat pembaruan dan periksa pengakuan aset pihak ketiga.",
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "Changelog mencantumkan pembaruan game yang telah diterbitkan beserta perubahannya. Ini merupakan catatan perubahan antar-build, bukan sistem progres gameplay.",
-  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "Layar sumber dan lisensi mencantumkan pustaka serta aset pihak ketiga beserta lisensi atau pengakuan yang berlaku. Kredit ini menjelaskan dependensi dan sumber konten proyek."
+  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "Layar sumber dan lisensi mencantumkan pustaka serta aset pihak ketiga beserta lisensi atau pengakuan yang berlaku. Kredit ini menjelaskan dependensi dan sumber konten proyek.",
+  "DOWNLOAD DIAGNOSTICS": "DIAGNOSTIK UNDUHAN",
+  "Show diagnostics in download popup": "Tampilkan diagnostik di jendela unduhan",
+  "Display live updater logs, including file paths, inside the main game download popup.": "Tampilkan log updater secara langsung, termasuk jalur file, di jendela unduhan utama game."
 }

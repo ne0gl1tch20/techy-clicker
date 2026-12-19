@@ -278,3 +278,148 @@
 @media (prefers-reduced-motion: reduce) {
   .mailbox-panel .mail-filter { transition: none; }
 }
+
+
+/* Compact mailbox density pass */
+.notifications-screen {
+  padding-bottom: 20px;
+}
+.notifications-screen .mailbox-heading {
+  margin-bottom: 10px;
+}
+.mailbox-heading > p {
+  margin-block: 4px 0;
+  font-size: .8rem;
+}
+.mailbox-summary {
+  gap: 7px;
+  margin-top: 12px;
+  max-width: 560px;
+}
+.mailbox-stat {
+  gap: 2px;
+  padding: 8px 11px;
+  border-radius: 11px;
+}
+.mailbox-stat strong {
+  font-size: 1.05rem;
+}
+.mailbox-stat span,
+.mail-toolbar-copy span {
+  font-size: .59rem;
+}
+.mailbox-panel {
+  border-radius: 14px;
+}
+.mailbox-panel .mail-toolbar {
+  gap: 8px;
+  padding: 10px 13px;
+}
+.mail-toolbar-copy strong {
+  font-size: .82rem;
+}
+.mail-toolbar-actions {
+  gap: 6px;
+}
+.mail-toolbar-actions button {
+  min-height: 30px;
+  padding: 5px 9px;
+  font-size: .66rem;
+}
+.mailbox-panel .mail-filters {
+  gap: 5px;
+  padding: 8px 12px;
+}
+.mailbox-panel .mail-filter {
+  min-height: 29px;
+  padding: 5px 10px;
+  font-size: .68rem;
+}
+.mailbox-panel .notification-list {
+  padding: 0 12px;
+}
+.mailbox-panel .mail-card {
+  gap: 7px;
+  padding: 11px 1px;
+}
+.mail-card-main {
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 9px;
+}
+.mail-card .mail-emblem {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-size: .95rem;
+}
+.mail-card-heading strong {
+  font-size: .84rem;
+  line-height: 1.25;
+}
+.mail-card-meta {
+  gap: 6px;
+  margin-top: 2px;
+  font-size: .62rem;
+}
+.mail-card-body {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 5px;
+  font-size: .76rem;
+  line-height: 1.42;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.mailbox-panel .mail-attachment {
+  gap: 6px;
+  margin-left: 41px;
+  padding: 7px 9px;
+  border-radius: 9px;
+}
+.mail-attachment-label {
+  font-size: .57rem;
+}
+.mail-reward-value {
+  font-size: .7rem;
+}
+.mailbox-panel .mail-claimed {
+  font-size: .61rem;
+}
+.mailbox-panel .notification-card-actions {
+  gap: 5px;
+  margin-left: 41px;
+}
+.mailbox-panel .notification-card-actions button,
+.mailbox-panel .notification-card-actions .mail-claim {
+  min-height: 29px;
+  padding: 5px 9px;
+  font-size: .64rem;
+}
+.mailbox-panel .notification-empty {
+  gap: 6px;
+  padding: 30px 14px;
+}
+.mail-empty-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  font-size: 1.1rem;
+}
+.mailbox-empty p {
+  font-size: .75rem;
+}
+@media (max-width: 560px) {
+  .mailbox-summary { gap: 5px; margin-top: 9px; }
+  .mailbox-stat { padding: 7px 8px; }
+  .mailbox-stat strong { font-size: .98rem; }
+  .mailbox-stat span { font-size: .54rem; }
+  .mailbox-panel .mail-toolbar { align-items: center; padding: 9px 10px; }
+  .mail-toolbar-actions { gap: 4px; }
+  .mail-toolbar-actions button { padding-inline: 7px; font-size: .61rem; }
+  .mailbox-panel .mail-filters { padding: 7px 9px; }
+  .mailbox-panel .notification-list { padding-inline: 10px; }
+  .mail-card-main { grid-template-columns: 30px minmax(0, 1fr); gap: 8px; }
+  .mail-card .mail-emblem { width: 30px; height: 30px; }
+  .mailbox-panel .mail-attachment,
+  .mailbox-panel .notification-card-actions { margin-left: 38px; }
+}

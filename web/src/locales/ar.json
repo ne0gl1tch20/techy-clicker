@@ -1199,5 +1199,9 @@
   "MORE SETTINGS": "إعدادات إضافية",
   "Manage in-game alerts, reminders and quiet hours.": "إدارة تنبيهات اللعبة والتذكيرات وساعات الهدوء.",
   "Review local storage, downloaded resources and system information.": "مراجعة مساحة التخزين المحلية والموارد التي تم تنزيلها ومعلومات النظام.",
-  "Interface language": "لغة الواجهة"
+  "Interface language": "لغة الواجهة",
+  "ECONOMIC PROGRESSION": "التقدم الاقتصادي",
+  "Economic stage": "المرحلة الاقتصادية",
+  "Next milestone": "المعلم التالي",
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "تعتمد المرحلة الاقتصادية على إجمالي العملة المكتسبة طوال اللعب، ولا تنخفض عند إنفاق العملة أو تنفيذ الهيبة. تتدرج أسعار المولدات وإنتاجها معًا."
 }

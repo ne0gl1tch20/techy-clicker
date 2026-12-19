@@ -11,7 +11,7 @@ import { normalizeProductionHistory } from '../core/production-history.js';
 
 const GENERATORS_COUNT = GENERATORS.length;
 
-export const CURRENT_SAVE_VERSION = 17;
+export const CURRENT_SAVE_VERSION = 18;
 
 const RESERVED_SAVE_RECORD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 

@@ -1192,5 +1192,8 @@
   "Changelog and source licenses": "Changelog and source licenses",
   "Read update history and inspect third-party asset acknowledgements.": "Read update history and inspect third-party asset acknowledgements.",
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.",
-  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources."
+  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.",
+  "DOWNLOAD DIAGNOSTICS": "ダウンロード診断",
+  "Show diagnostics in download popup": "ダウンロード画面に診断情報を表示",
+  "Display live updater logs, including file paths, inside the main game download popup.": "ゲームのメインダウンロード画面に、ファイルパスを含むアップデーターのリアルタイムログを表示します。"
 }

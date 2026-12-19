@@ -53,7 +53,7 @@ export function getTeamBonuses(state) {
  tap*=1+aura;income*=1+aura;discount*=1+aura;auto*=1+aura;
  const active=getActiveCharacterBonus(state);tap+=active.tap;income+=active.income;discount+=active.discount;auto+=active.auto;
  if(team.employees.includes('alex')&&team.employees.includes('mira')){tap+=0.05;income+=0.05;}
- return{tapMultiplier:1+tap,incomeMultiplier:1+income,discountMultiplier:Math.max(0.55,1-discount),autoRate:auto,hiredCount:hired.length,slots:team.slots};
+ return{tapMultiplier:Math.min(4,1+tap),incomeMultiplier:Math.min(5,1+income),discountMultiplier:Math.max(0.55,1-discount),autoRate:Math.min(10,auto),hiredCount:hired.length,slots:team.slots};
 }
 /**
  * Activate a team member. Initial recruitment has its listed cost, while

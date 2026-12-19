@@ -44,7 +44,7 @@ Stages are selected from lifetime-earned currency and interpolate smoothly betwe
 
 - [x] Rebuild the generator ladder from six early-game machines to ten connected tiers, ending with the Reality Engine.
 - [x] Rebalance base costs, base production and per-generator cost growth as one ladder.
-- [x] Rebalance generator upgrade strength to ×1.65 and its price curve to base cost ×4 ×1.9^level.
+- [x] Rebalance generator upgrade strength to ×1.65 and its price curve to base cost ×2 ×1.9^level.
 - [x] Rebuild tap upgrade pricing as 10 × 2.25^level × economic stage scale; keep the tap-power doubling.
 - [x] Rework Prestige requirements to start at 1 million and triple for each Prestige earned in that world.
 - [x] Keep Prestige rewards explicit: +1 Core, the existing global production bonus and Save Rank EXP.
@@ -63,7 +63,7 @@ Stages are selected from lifetime-earned currency and interpolate smoothly betwe
 
 ## Phase 4: Verification and tuning
 
-- [x] Add tests for the ten-tier generator ladder and increasing cost/output/growth curves.
+- [x] Add tests for the ten-tier generator ladder, increasing cost/output/growth curves and one-minute baseline tier pacing across Startup, Industrial and Cosmic scales.
 - [x] Add tests for stage-scaled tap-upgrade prices and world-specific Prestige requirements.
 - [x] Add tests for active/offline economic scaling parity.
 - [x] Add tests proving legacy six-generator saves expand without losing existing progress.

@@ -110,11 +110,11 @@ test('tap upgrade price scales with economic stage and recalculates production',
 
 test('prestige requirements compound per world without borrowing another world count', () => {
   const state = fresh();
-  assert.equal(getPrestigeRequirement(state), 1_000_000);
+  assert.equal(getPrestigeRequirement(state), '1000000');
   state.worldState.prestigeCounts = { home: 2, candy: 1, cosmic: 0 };
-  assert.equal(getPrestigeRequirement(state), 9_000_000);
+  assert.equal(getPrestigeRequirement(state), '9000000');
   state.worldState.activeWorldId = 'candy';
-  assert.equal(getPrestigeRequirement(state), 3_000_000);
+  assert.equal(getPrestigeRequirement(state), '3000000');
 });
 
 test('active and offline production follow the same economic scaling path', () => {

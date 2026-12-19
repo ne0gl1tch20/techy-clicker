@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_SAVE, CORE_UPGRADES, ACHIEVEMENTS, CHARACTER_DATABASE } from '../src/data/game-data.js';
+import { DEFAULT_SAVE, GENERATORS, CORE_UPGRADES, ACHIEVEMENTS, CHARACTER_DATABASE } from '../src/data/game-data.js';
 import { buyGenerator, buyGeneratorUpgrade, generatorUpgradeCost, getGeneratorPurchasePreview, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, click, generatorCost, prestige, recalculateRate, getProductionBreakdown, tick, applyOfflineProgress, evaluateAchievements, claimAchievementReward, getAchievementProgress } from '../src/core/economy.js';
 import { GEM_SHOP_ITEMS } from '../src/data/game-data.js';
 import { canGrantGems, grantGems, MAX_GEM_BALANCE } from '../src/core/currency.js';
@@ -547,8 +547,8 @@ test('legacy save migration preserves wallet balance without inventing lifetime 
   legacy.gems = 275;
   delete legacy.lifetimeGemsEarned;
   const migrated = normalizeSaveData(legacy);
-  assert.equal(CURRENT_SAVE_VERSION, 17);
-  assert.equal(migrated.version, 17);
+  assert.equal(CURRENT_SAVE_VERSION, 18);
+  assert.equal(migrated.version, 18);
   assert.equal(migrated.gems, 275);
   assert.equal(migrated.lifetimeGemsEarned, 0);
 

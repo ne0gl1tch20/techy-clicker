@@ -1192,5 +1192,8 @@
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "Inililista ng Changelog ang mga inilathalang update ng laro at ang mga pagbabagong kasama ng mga ito. Talaan ito ng mga nagbago sa pagitan ng mga build, hindi sistema ng pag-usad sa gameplay.",
   "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "Inililista sa screen ng source at mga lisensya ang mga third-party library at asset kasama ang naaangkop na lisensya o pagkilala sa mga ito. Inilalarawan ng mga credit na ito ang mga dependency at pinagmumulan ng nilalaman ng proyekto.",
   "Seasonal events": "Seasonal events",
-  "Arcade": "Arcade"
+  "Arcade": "Arcade",
+  "DOWNLOAD DIAGNOSTICS": "DIAGNOSTICS SA PAG-DOWNLOAD",
+  "Show diagnostics in download popup": "Ipakita ang diagnostics sa download popup",
+  "Display live updater logs, including file paths, inside the main game download popup.": "Ipakita ang mga live na log ng updater, kasama ang mga path ng file, sa pangunahing download popup ng laro."
 }

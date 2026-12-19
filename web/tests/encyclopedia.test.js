@@ -8,7 +8,7 @@ test('encyclopedia covers the main player-facing game systems and world lore', (
   const categories = new Set(ENCYCLOPEDIA_ARTICLES.map(article => article.category));
   const titles = ENCYCLOPEDIA_ARTICLES.map(article => article.title);
   assert.equal(ENCYCLOPEDIA_ARTICLES.length, 50);
-  assert.equal(CHARACTERS.length, 230);
+  assert.equal(CHARACTERS.length, 380);
   assert.ok(ENCYCLOPEDIA_ARTICLES.some(article => article.title === 'Save integrity and recovery'));
   assert.ok(ENCYCLOPEDIA_ARTICLES.some(article => article.title === 'Music library and playlists'));
   assert.ok(ENCYCLOPEDIA_ARTICLES.some(article => article.title === 'Character worlds and Wish pools'));

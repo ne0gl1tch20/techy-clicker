@@ -39,7 +39,8 @@ test('encyclopedia is searchable and compact on narrow screens', async () => {
 
 test('encyclopedia formulas stay aligned with implemented game systems', async () => {
   const article = title => ENCYCLOPEDIA_ARTICLES.find(item => item.title === title);
-  assert.match(article('Manual tapping').body.join(' '), /perClick.*2\.35/);
+  assert.match(article('Manual tapping').body.join(' '), /perClick.*2\.25/);
+  assert.match(article('Passive production').body.join(' '), /1\.65\^generator upgrade level.*economic stage multiplier/i);
   assert.match(article('Passive production').body.join(' '), /seasonal event.*1\.1/i);
   assert.match(article('Character copies and fragments').body.join(' '), /character level.*0\.10/i);
   assert.match(article('Arcade rewards and records').body.join(' '), /floor\(active seconds \/ 20\).*floor\(score \/ 80\)/);
@@ -57,7 +58,9 @@ test('encyclopedia formulas stay aligned with implemented game systems', async (
     readFile(new URL('../src/data/world-characters.js', import.meta.url), 'utf8')
   ]);
   assert.match(economy, /state\.perClick \*= 2/);
-  assert.match(economy, /state\.upgradeCost = Math\.floor\(state\.upgradeCost \* 2\.35\)/);
+  assert.match(economy, /export function getTapUpgradeCost\(state\)/);
+  assert.match(economy, /GENERATOR_UPGRADE_MULTIPLIER = 1\.65/);
+  assert.match(economy, /getPrestigeRequirement\(state\)/);
   assert.match(wishes, /CHARACTER_UPGRADE_COST = 50/);
   assert.match(wishes, /level \* 0\.1/);
   assert.match(progression, /return 100 \+ \(safeRank - 1\) \* 50/);

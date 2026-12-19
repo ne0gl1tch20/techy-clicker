@@ -1,5 +1,6 @@
 import { compareCurrency } from '../core/bigint-currency.js';
 import { WORLDS } from '../core/worlds.js';
+import { getEconomicScale } from '../core/economy-progression.js';
 // Coordinates full-screen and live HUD rendering without owning game state.
 export function createGameRenderer({
   $, getState, format, formatRate, animateTPCount, animateChangedText,
@@ -64,7 +65,7 @@ function renderLive() {
   animateChangedText($('#gems'), format(state.gems||0));
   animateChangedText($('#gem-shop-balance'), format(state.gems||0));
   markStage('renderLive: per-tap calculation');
-  animateChangedText($('#per-tap'), '+'+format(state.perClick*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25)*(1+(state.gemUpgrades?.tap||0)*.1)*getTeamBonuses(state).tapMultiplier*(getSaveRankBonuses?.(state).tapMultiplier||1)));
+  animateChangedText($('#per-tap'), '+'+format(state.perClick*getEconomicScale(state)*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25)*(1+(state.gemUpgrades?.tap||0)*.1)*getTeamBonuses(state).tapMultiplier*(getSaveRankBonuses?.(state).tapMultiplier||1)));
   markStage('renderLive: lifetime points');
   animateChangedText($('#lifetime'), format(state.lifetimePoints));
   animateChangedText($('#taps'), format(state.totalClicks));

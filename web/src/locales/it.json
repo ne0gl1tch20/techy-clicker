@@ -1195,5 +1195,9 @@
   "Arcade": "Arcade",
   "DOWNLOAD DIAGNOSTICS": "DIAGNOSTICA DOWNLOAD",
   "Show diagnostics in download popup": "Mostra la diagnostica nella finestra di download",
-  "Display live updater logs, including file paths, inside the main game download popup.": "Mostra i registri in tempo reale dell'aggiornamento, inclusi i percorsi dei file, nella finestra principale di download del gioco."
+  "Display live updater logs, including file paths, inside the main game download popup.": "Mostra i registri in tempo reale dell'aggiornamento, inclusi i percorsi dei file, nella finestra principale di download del gioco.",
+  "MORE SETTINGS": "ALTRE IMPOSTAZIONI",
+  "Manage in-game alerts, reminders and quiet hours.": "Gestisci gli avvisi di gioco, i promemoria e le ore di silenzio.",
+  "Review local storage, downloaded resources and system information.": "Controlla la memoria locale, le risorse scaricate e le informazioni di sistema.",
+  "Interface language": "Lingua dell’interfaccia"
 }

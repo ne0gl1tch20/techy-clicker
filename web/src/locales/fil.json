@@ -1195,5 +1195,9 @@
   "Arcade": "Arcade",
   "DOWNLOAD DIAGNOSTICS": "DIAGNOSTICS SA PAG-DOWNLOAD",
   "Show diagnostics in download popup": "Ipakita ang diagnostics sa download popup",
-  "Display live updater logs, including file paths, inside the main game download popup.": "Ipakita ang mga live na log ng updater, kasama ang mga path ng file, sa pangunahing download popup ng laro."
+  "Display live updater logs, including file paths, inside the main game download popup.": "Ipakita ang mga live na log ng updater, kasama ang mga path ng file, sa pangunahing download popup ng laro.",
+  "MORE SETTINGS": "IBA PANG SETTING",
+  "Manage in-game alerts, reminders and quiet hours.": "Pamahalaan ang mga alerto sa laro, paalala at oras na tahimik.",
+  "Review local storage, downloaded resources and system information.": "Suriin ang lokal na storage, mga na-download na resource at impormasyon ng system.",
+  "Interface language": "Wika ng interface"
 }

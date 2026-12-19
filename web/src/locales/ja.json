@@ -1195,5 +1195,9 @@
   "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.",
   "DOWNLOAD DIAGNOSTICS": "ダウンロード診断",
   "Show diagnostics in download popup": "ダウンロード画面に診断情報を表示",
-  "Display live updater logs, including file paths, inside the main game download popup.": "ゲームのメインダウンロード画面に、ファイルパスを含むアップデーターのリアルタイムログを表示します。"
+  "Display live updater logs, including file paths, inside the main game download popup.": "ゲームのメインダウンロード画面に、ファイルパスを含むアップデーターのリアルタイムログを表示します。",
+  "MORE SETTINGS": "その他の設定",
+  "Manage in-game alerts, reminders and quiet hours.": "ゲーム内アラート、リマインダー、通知を控える時間帯を管理します。",
+  "Review local storage, downloaded resources and system information.": "ローカルストレージ、ダウンロード済みリソース、システム情報を確認します。",
+  "Interface language": "インターフェースの言語"
 }

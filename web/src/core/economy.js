@@ -144,6 +144,7 @@ export function claimAchievementReward(state, achievementId, now = Date.now()) {
   return { ok: true, achievement, rewards: { gems, saveRankExp: exp }, rankUps: rankAward.rankUps };
 }
 export function click(state) {
+  const economicScaleBefore = getEconomicScale(state);
   const team = getTeamBonuses(state);
   const rankPerks = getSaveRankBonuses(state);
   const earned = Math.max(1, Math.floor(state.perClick * getEconomicScale(state) * state.prestigeMultiplier * (1 + (state.permanentClickLevel || 0) * 0.25) * (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier * rankPerks.tapMultiplier));
@@ -152,6 +153,7 @@ export function click(state) {
   rank.tapProgress = (Number(rank.tapProgress) || 0) + 1;
   if (rank.tapProgress >= 25) { rank.tapProgress -= 25; awardSaveRankExp(state, 'tap', { amount: 1 }); }
   evaluateAchievements(state);
+  if (state.productionRateScaled !== '0' && Math.abs(getEconomicScale(state) - economicScaleBefore) >= 0.001) recalculateRate(state);
   return earned;
 }
 function accrueProduction(state, elapsedMicros, productionMultiplier = 1) {
@@ -178,7 +180,9 @@ export function tick(state, seconds, productionMultiplier = 1) {
   const safeProductionMultiplier = Number.isFinite(Number(productionMultiplier))
     ? Math.max(0, Math.min(Number(productionMultiplier), 10)) : 1;
   const elapsedMicros = BigInt(Math.max(0, Math.round(safeSeconds * Number(RATE_TIME_SCALE))));
+  const economicScaleBefore = getEconomicScale(state);
   const earned = accrueProduction(state, elapsedMicros, safeProductionMultiplier);
+  if (state.productionRateScaled !== '0' && Math.abs(getEconomicScale(state) - economicScaleBefore) >= 0.001) recalculateRate(state);
   state.saveRank ||= {};
   // Seasonal production bonuses must not accelerate real active-playtime rewards.
   state.saveRank.activeSeconds = (Number(state.saveRank.activeSeconds) || 0) + safeSeconds;
@@ -313,7 +317,18 @@ export function applyOfflineProgress(state, now = Date.now()) {
     ['Team income', Number(team.incomeMultiplier) || 1],
     ['Save Rank income', Number(getSaveRankBonuses(state).incomeMultiplier) || 1]
   ];
-  const earned = accrueProduction(state, elapsedMicros, 1);
+  let earned = 0n;
+  let remainingMicros = elapsedMicros;
+  while (remainingMicros > 0n) {
+    const chunk = remainingMicros > RATE_TIME_SCALE ? RATE_TIME_SCALE : remainingMicros;
+    const scaleBefore = getEconomicScale(state);
+    earned += accrueProduction(state, chunk, 1);
+    remainingMicros -= chunk;
+    if (state.productionRateScaled !== '0' && Math.abs(getEconomicScale(state) - scaleBefore) >= 0.001) {
+      recalculateRate(state);
+    }
+  }
+  if (state.productionRateScaled !== '0') recalculateRate(state);
   const sourceEarnings = sources.map(item => ({
     name: item.name,
     rate: item.rateScaled,

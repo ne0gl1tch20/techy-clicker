@@ -63,7 +63,7 @@ The baseline ladder is tuned so that, with one of each earlier generator and no 
 - [x] Rebalance base costs, base production and per-generator cost growth as one ladder.
 - [x] Rebalance generator upgrade strength to ×1.65 and its price curve to base cost ×2 ×1.9^level.
 - [x] Rebuild tap upgrade pricing as 10 × 2.25^level × economic stage scale; keep the tap-power doubling.
-- [x] Rework Prestige requirements to start at 1 million and triple for each Prestige earned in that world.
+- [x] Rework Prestige requirements to start at 1 million and triple for each Prestige earned in that world, with exact decimal-string/BigInt arithmetic beyond Number.MAX_SAFE_INTEGER.
 - [x] Keep Prestige rewards explicit: +1 Core, the existing global production bonus and Save Rank EXP.
 - [x] Audit stacking: team tap/income/automation bonuses now have upper bounds; generator discounts retain a lower bound; Core, Gem and Save Rank bonuses remain bounded by their configured levels/perks.
 - [x] Reject generator prices outside the safe integer range instead of silently purchasing at an imprecise Number value.
@@ -103,6 +103,6 @@ The baseline ladder is tuned so that, with one of each earlier generator and no 
 
 - Never wipe saves or silently discard currency.
 - Never use current wallet balance as the economic-stage source.
-- Never compare arbitrary-size currency through JavaScript Number.
+- Never compare arbitrary-size currency or Prestige requirements through JavaScript Number.
 - Never let purchase previews disagree with authoritative purchase costs.
 - Do not mark Phase 4 complete until the latest test and build workflows pass.

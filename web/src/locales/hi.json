@@ -1199,5 +1199,9 @@
   "MORE SETTINGS": "अन्य सेटिंग",
   "Manage in-game alerts, reminders and quiet hours.": "गेम अलर्ट, रिमाइंडर और शांत समय प्रबंधित करें।",
   "Review local storage, downloaded resources and system information.": "स्थानीय स्टोरेज, डाउनलोड किए गए संसाधनों और सिस्टम की जानकारी देखें।",
-  "Interface language": "इंटरफ़ेस भाषा"
+  "Interface language": "इंटरफ़ेस भाषा",
+  "ECONOMIC PROGRESSION": "आर्थिक प्रगति",
+  "Economic stage": "आर्थिक चरण",
+  "Next milestone": "अगला पड़ाव",
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "आर्थिक चरण पूरे खेल में अर्जित कुल मुद्रा पर आधारित है और मुद्रा खर्च करने या प्रेस्टिज करने पर घटता नहीं है। जनरेटर की कीमत और उत्पादन साथ-साथ स्केल होते हैं।"
 }

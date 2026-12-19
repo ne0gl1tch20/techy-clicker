@@ -1195,5 +1195,9 @@
   "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "Skrin sumber dan lesen menyenaraikan pustaka dan aset pihak ketiga bersama lesen atau pengiktirafan yang berkaitan. Kredit ini menerangkan kebergantungan dan sumber kandungan projek.",
   "DOWNLOAD DIAGNOSTICS": "DIAGNOSTIK MUAT TURUN",
   "Show diagnostics in download popup": "Paparkan diagnostik dalam tetingkap muat turun",
-  "Display live updater logs, including file paths, inside the main game download popup.": "Paparkan log pengemas kini secara langsung, termasuk laluan fail, dalam tetingkap muat turun utama permainan."
+  "Display live updater logs, including file paths, inside the main game download popup.": "Paparkan log pengemas kini secara langsung, termasuk laluan fail, dalam tetingkap muat turun utama permainan.",
+  "MORE SETTINGS": "TETAPAN LAIN",
+  "Manage in-game alerts, reminders and quiet hours.": "Urus amaran dalam permainan, peringatan dan waktu senyap.",
+  "Review local storage, downloaded resources and system information.": "Semak storan setempat, sumber yang dimuat turun dan maklumat sistem.",
+  "Interface language": "Bahasa antara muka"
 }

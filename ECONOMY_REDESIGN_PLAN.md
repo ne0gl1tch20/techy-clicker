@@ -1,6 +1,6 @@
 # Techy Clicker Economy Redesign
 
-**Status:** Phases 1–3 implemented; Phase 4 verification in progress  
+**Status:** Phases 1–3 implemented; Phase 4 tests and build verified, Web Play publish in progress  
 **Target branch:** `main`  
 **Save compatibility:** Schema 18. Existing saves migrate forward without a wipe.
 
@@ -85,8 +85,9 @@ The baseline ladder is tuned so that, with one of each earlier generator and no 
 - [x] Add tests for active/offline economic scaling parity.
 - [x] Add tests proving legacy six-generator saves expand without losing existing progress and that the Generator Encyclopedia exposes stage/Save Rank multipliers.
 - [x] Preserve existing tests for arbitrary-size balances, fixed-point accrual, offline limits and world-specific saves.
-- [ ] Confirm the full web test suite passes on the latest `main` commit.
-- [ ] Confirm the production build and Web Play publish workflow pass on the same commit.
+- [x] Confirm the full web test suite passes: 975 tests, 975 passed, 0 failed.
+- [x] Confirm the production build and download-only bootstrap build pass on the validated code commit.
+- [ ] Confirm the Web Play publish workflow completes on the same commit.
 - [ ] Review any progression pacing failures surfaced by CI and tune milestone values only from measured results.
 
 ## Progress log
@@ -97,7 +98,7 @@ The baseline ladder is tuned so that, with one of each earlier generator and no 
 - Added per-world Prestige pricing. Home, Candy and Cosmic each track their own escalating requirement.
 - Added UI visibility for the current economic stage and the next milestone.
 - Added localized economy explanations and labels to the 23 shipped locale dictionaries.
-- Latest CI run is being checked against the current `main` head. No phase is called verified until both tests and build complete successfully.
+- Latest engine validation passed: 975/975 tests, production build and download-only bootstrap build all succeeded. Web Play publish is still running.
 
 ## Guardrails
 

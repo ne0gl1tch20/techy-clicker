@@ -81,7 +81,7 @@ The baseline ladder is tuned so that, with one of each earlier generator and no 
 ## Phase 4: Verification and tuning
 
 - [x] Add tests for the ten-tier generator ladder, increasing cost/output/growth curves and one-minute baseline tier pacing across Startup, Industrial and Cosmic scales.
-- [x] Add tests for stage-scaled tap-upgrade prices and world-specific Prestige requirements.
+- [x] Add tests for stage-scaled tap-upgrade prices, world-specific Prestige requirements and exact Prestige costs beyond Number.MAX_SAFE_INTEGER.
 - [x] Add tests for active/offline economic scaling parity.
 - [x] Add tests proving legacy six-generator saves expand without losing existing progress.
 - [x] Preserve existing tests for arbitrary-size balances, fixed-point accrual, offline limits and world-specific saves.

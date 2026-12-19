@@ -1199,5 +1199,9 @@
   "MORE SETTINGS": "IBA PANG SETTING",
   "Manage in-game alerts, reminders and quiet hours.": "Pamahalaan ang mga alerto sa laro, paalala at oras na tahimik.",
   "Review local storage, downloaded resources and system information.": "Suriin ang lokal na storage, mga na-download na resource at impormasyon ng system.",
-  "Interface language": "Wika ng interface"
+  "Interface language": "Wika ng interface",
+  "ECONOMIC PROGRESSION": "PAG-UNLAD NG EKONOMIYA",
+  "Economic stage": "Yugto ng ekonomiya",
+  "Next milestone": "Susunod na milestone",
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "Nakabatay ang yugto ng ekonomiya sa kabuuang currency na kinita at hindi ito bumababa kapag gumastos o nag-Prestige. Magkasabay ang pag-scale ng presyo at produksyon ng mga generator."
 }

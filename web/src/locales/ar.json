@@ -1195,5 +1195,9 @@
   "Arcade": "Arcade",
   "DOWNLOAD DIAGNOSTICS": "تشخيص التنزيل",
   "Show diagnostics in download popup": "إظهار التشخيصات في نافذة التنزيل",
-  "Display live updater logs, including file paths, inside the main game download popup.": "اعرض سجلات أداة التحديث المباشرة، بما في ذلك مسارات الملفات، داخل نافذة التنزيل الرئيسية للعبة."
+  "Display live updater logs, including file paths, inside the main game download popup.": "اعرض سجلات أداة التحديث المباشرة، بما في ذلك مسارات الملفات، داخل نافذة التنزيل الرئيسية للعبة.",
+  "MORE SETTINGS": "إعدادات إضافية",
+  "Manage in-game alerts, reminders and quiet hours.": "إدارة تنبيهات اللعبة والتذكيرات وساعات الهدوء.",
+  "Review local storage, downloaded resources and system information.": "مراجعة مساحة التخزين المحلية والموارد التي تم تنزيلها ومعلومات النظام.",
+  "Interface language": "لغة الواجهة"
 }

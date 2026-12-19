@@ -1,6 +1,7 @@
 import { WORLDS } from '../core/worlds.js';
 import { getProductionHistorySummary } from '../core/production-history.js';
 import { getEconomicProgress } from '../core/economy-progression.js';
+import { getSaveRankBonuses } from '../core/progression.js';
 export function createProductionBreakdownRenderer({ $, getState, getProductionBreakdown, getTeamBonuses, formatRate }) {
   function renderProductionBreakdown() {
     const target = $('#production-breakdown');
@@ -12,13 +13,14 @@ export function createProductionBreakdownRenderer({ $, getState, getProductionBr
     const totalScaled = rows.reduce((sum, item) => sum + BigInt(item.rateScaled || '0'), 0n);
     const team = getTeamBonuses ? getTeamBonuses(state) : { incomeMultiplier: 1, tapMultiplier: 1 };
     const economic = getEconomicProgress(state);
+    const rankBonuses = getSaveRankBonuses(state);
     const prestige = Math.max(0, Number(state.prestigeMultiplier) || 1);
     const coreIncome = 1 + Math.max(0, Number(state.permanentIncomeLevel) || 0) * 0.2;
     const gemIncome = 1 + Math.max(0, Number(state.gemUpgrades?.income) || 0) * 0.08;
     const teamIncome = Math.max(0, Number(team.incomeMultiplier) || 1);
     const coreTap = 1 + Math.max(0, Number(state.permanentClickLevel) || 0) * 0.25;
     const gemTap = 1 + Math.max(0, Number(state.gemUpgrades?.tap) || 0) * 0.1;
-    const tapPower = Math.max(1, Math.floor((Number(state.perClick) || 1) * economic.scale * prestige * coreTap * gemTap * (Number(team.tapMultiplier) || 1)));
+    const tapPower = Math.max(1, Math.floor((Number(state.perClick) || 1) * economic.scale * prestige * coreTap * gemTap * (Number(team.tapMultiplier) || 1) * rankBonuses.tapMultiplier));
     const generatorCount = (state.generatorCounts || []).reduce((sum, count) => sum + Math.max(0, Number(count) || 0), 0);
 
     if (!rows.length || totalScaled <= 0n) {
@@ -41,7 +43,8 @@ export function createProductionBreakdownRenderer({ $, getState, getProductionBr
       ['Prestige', prestige],
       ['Core income', coreIncome],
       ['Gem upgrades', gemIncome],
-      ['Team income', teamIncome]
+      ['Team income', teamIncome],
+      ['Save Rank income', rankBonuses.incomeMultiplier]
     ];
     target.innerHTML =
       '<div class="production-insights"><article><small>CURRENT AUTOMATION</small><strong>'+formatRate(totalScaled.toString(), true)+' '+currency+'/s</strong></article><article><small>TAP POWER</small><strong>'+formatRate(tapPower)+' TP</strong></article><article><small>GENERATORS</small><strong>'+formatRate(generatorCount)+'</strong></article></div>' +

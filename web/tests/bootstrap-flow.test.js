@@ -152,6 +152,9 @@ test('tailored file downloads measure throughput only across active network tran
   assert.ok(nativeUpdater.includes('completedTransferNanos'));
   assert.ok(nativeUpdater.includes('elapsedRealtimeNanos() - fileTransferStartedAt'));
   assert.ok(!nativeUpdater.includes('downloadedBytes - lastSpeedBytes'));
-  assert.ok(resourceUpdater.includes('const rate = speed >= 10485.76'));
-  assert.ok(resourceUpdater.includes("+ ' · ' + rate"));
+  assert.ok(resourceUpdater.includes("const rate = (Math.max(0, speed) / 1048576).toFixed(2) + ' MB/s'"));
+  assert.ok(resourceUpdater.includes("const downloadSummary = rate + ' · '"));
+  assert.ok(resourceUpdater.includes("mb(downloaded) + ' / '"));
+  assert.ok(resourceUpdater.includes("emitLauncherLog('DEBUG', 'Resource updater"));
+  assert.ok(!resourceUpdater.includes("progress(diagnosticLine)"));
 });

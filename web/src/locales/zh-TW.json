@@ -1199,5 +1199,9 @@
   "MORE SETTINGS": "更多設定",
   "Manage in-game alerts, reminders and quiet hours.": "管理遊戲內提醒、提示與靜音時段。",
   "Review local storage, downloaded resources and system information.": "查看本機儲存空間、已下載資源與系統資訊。",
-  "Interface language": "介面語言"
+  "Interface language": "介面語言",
+  "ECONOMIC PROGRESSION": "經濟進度",
+  "Economic stage": "經濟階段",
+  "Next milestone": "下一個里程碑",
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "經濟階段依據累計賺取的貨幣計算，花費貨幣或進行聲望重置都不會降低階段。產生器價格與產出會同步縮放。"
 }

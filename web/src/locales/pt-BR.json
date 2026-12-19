@@ -1192,5 +1192,8 @@
   "Changelog and source licenses": "Changelog and source licenses",
   "Read update history and inspect third-party asset acknowledgements.": "Read update history and inspect third-party asset acknowledgements.",
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.",
-  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources."
+  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.",
+  "DOWNLOAD DIAGNOSTICS": "DIAGNÓSTICOS DE DOWNLOAD",
+  "Show diagnostics in download popup": "Mostrar diagnósticos na janela de download",
+  "Display live updater logs, including file paths, inside the main game download popup.": "Exibe os registros ao vivo do atualizador, incluindo os caminhos dos arquivos, na janela principal de download do jogo."
 }

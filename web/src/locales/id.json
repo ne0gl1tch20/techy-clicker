@@ -1199,5 +1199,9 @@
   "MORE SETTINGS": "PENGATURAN LAINNYA",
   "Manage in-game alerts, reminders and quiet hours.": "Kelola peringatan dalam game, pengingat, dan jam tenang.",
   "Review local storage, downloaded resources and system information.": "Tinjau penyimpanan lokal, sumber daya yang diunduh, dan informasi sistem.",
-  "Interface language": "Bahasa antarmuka"
+  "Interface language": "Bahasa antarmuka",
+  "ECONOMIC PROGRESSION": "PROGRES EKONOMI",
+  "Economic stage": "Tahap ekonomi",
+  "Next milestone": "Tonggak berikutnya",
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "Tahap ekonomi didasarkan pada total mata uang yang diperoleh sepanjang permainan dan tidak akan turun saat kamu membelanjakan mata uang atau melakukan Prestige. Harga dan produksi generator meningkat bersama."
 }

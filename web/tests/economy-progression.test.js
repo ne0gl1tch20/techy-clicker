@@ -85,5 +85,5 @@ test('manual taps receive the same lifetime-based economic scale', async () => {
   state.lifetimePoints = '1000000000';
   assert.equal(click(state), 2);
   assert.equal(state.points, 2);
-  assert.equal(state.lifetimePoints, '1000000002');
+  assert.equal(state.lifetimePoints, 1000000002);
 });

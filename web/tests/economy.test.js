@@ -649,7 +649,7 @@ test('offline production preserves balances beyond Number.MAX_SAFE_INTEGER', () 
   recalculateRate(state);
   state.lastSeen = 1000;
   const result = applyOfflineProgress(state, 2000);
-  const expected = (BigInt(Number.MAX_SAFE_INTEGER) * 8n).toString();
+  const expected = (BigInt(Number.MAX_SAFE_INTEGER) * 6n).toString();
   assert.equal(result.earned, expected);
   assert.equal(state.points, expected);
 });

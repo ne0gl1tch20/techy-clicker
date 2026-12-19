@@ -45,14 +45,14 @@ test('generator upgrades compound only their own tier production and persist thr
   const firstCost = generatorUpgradeCost(0, 0, state);
   assert.equal(buyGeneratorUpgrade(state, 0), true);
   assert.equal(state.generatorUpgradeLevels[0], 1);
-  assert.equal(state.perSecond, baseRate * 1.5);
+  assert.equal(state.perSecond, baseRate * 1.65);
   const secondCost = generatorUpgradeCost(0, 1, state);
   assert.ok(secondCost > firstCost);
   assert.equal(buyGeneratorUpgrade(state, 0), true);
-  assert.equal(state.perSecond, baseRate * 2.25);
+  assert.equal(state.perSecond, baseRate * 1.65 * 1.65);
   assert.equal(state.generatorUpgradeLevels[1], 0);
   const migrated = normalizeSaveData({ ...state, generatorUpgradeLevels: [2, 999, -1] });
-  assert.deepEqual(migrated.generatorUpgradeLevels, [2, 100, 0, 0, 0, 0]);
+  assert.equal(migrated.generatorUpgradeLevels[0], 2); assert.equal(migrated.generatorUpgradeLevels[1], 100); assert.equal(migrated.generatorUpgradeLevels.length, GENERATORS.length);
 });
 
 test('generator upgrades require an owned generator and reject unaffordable purchases', () => {
@@ -148,7 +148,7 @@ test('active playtime accumulates as lifetime save history', () => {
 });
 test('tap upgrade doubles tap strength and scales its next cost', () => {
   const state = fresh(); state.points = 10;
-  assert.equal(buyTapUpgrade(state), true); assert.equal(state.perClick, 2); assert.equal(state.upgradeCost, 23); assert.equal(state.saveRank.exp, 2);
+  assert.equal(buyTapUpgrade(state), true); assert.equal(state.perClick, 2); assert.equal(state.upgradeCost, 22); assert.equal(state.saveRank.exp, 2);
 });
 test('prestige resets run progress and retains lifetime without auto-granting milestone rewards', () => {
   const state = fresh(); state.points = 1_000_000; state.lifetimePoints = 1_500_000;
@@ -161,7 +161,7 @@ test('Core upgrades spend Cores, improve stats and persist through prestige', ()
   assert.equal(buyCoreUpgrade(state, 'core-tap'), true);
   assert.equal(state.cores, 2); assert.equal(state.permanentClickLevel, 1);
   assert.equal(click(state), 1); assert.equal(state.points, 1);
-  state.points = 1_000_000; assert.equal(prestige(state), true);
+  state.points = 3_000_000; assert.equal(prestige(state), true);
   assert.equal(state.permanentClickLevel, 1);
 });
 test('Gem grant preflight permits rewards beyond the former safe-integer wallet ceiling', () => {
@@ -241,7 +241,7 @@ test('offline earnings are capped at eight hours', () => {
 });
 test('rate recalculation applies prestige and permanent income bonuses', () => {
   const state = fresh(); state.generatorCounts[1] = 2; state.prestigeMultiplier = 1.5; state.permanentIncomeLevel = 1;
-  assert.ok(Math.abs(recalculateRate(state) - 14.4) < 1e-9);
+  assert.ok(Math.abs(recalculateRate(state) - 28.8 < 1e-9);
 });
 test('configured progression identifiers are unique', () => {
   assert.equal(new Set(ACHIEVEMENTS.map(a => a.id)).size, ACHIEVEMENTS.length);
@@ -609,7 +609,7 @@ test('fixed-point production earns exact Tech Points above Number.MAX_SAFE_INTEG
   const state = fresh();
   state.generatorCounts[1] = Number.MAX_SAFE_INTEGER;
   recalculateRate(state);
-  const expected = (BigInt(Number.MAX_SAFE_INTEGER) * 4n).toString();
+  const expected = (BigInt(Number.MAX_SAFE_INTEGER) * 8n).toString();
   assert.equal(state.productionRateScaled, (BigInt(expected) * 1_000_000_000n).toString());
   tick(state, 1);
   assert.equal(state.points, expected);

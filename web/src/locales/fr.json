@@ -1199,5 +1199,9 @@
   "MORE SETTINGS": "AUTRES PARAMÈTRES",
   "Manage in-game alerts, reminders and quiet hours.": "Gérez les alertes du jeu, les rappels et les heures de silence.",
   "Review local storage, downloaded resources and system information.": "Consultez le stockage local, les ressources téléchargées et les informations système.",
-  "Interface language": "Langue de l’interface"
+  "Interface language": "Langue de l’interface",
+  "ECONOMIC PROGRESSION": "PROGRESSION ÉCONOMIQUE",
+  "Economic stage": "Palier économique",
+  "Next milestone": "Prochain jalon",
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "Le palier économique dépend du total de monnaie gagné et ne baisse jamais lorsque vous dépensez ou effectuez un Prestige. Les prix et la production des générateurs évoluent ensemble."
 }

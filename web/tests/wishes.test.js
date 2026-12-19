@@ -45,9 +45,9 @@ test('pity limits remain aligned with the Wish Shop guarantee copy', () => {
 import { CHARACTERS, STARTER_CHARACTER_IDS, claimStarterCharacter, setActiveCharacter } from '../src/core/wishes.js';
 import { filterCharacterCollection } from '../src/ui/page-renderers.js';
 
-test('character collection contains 230 unique, valid entries and all starter choices', () => {
+test('character collection contains 380 unique, valid entries and all starter choices', () => {
   assert.equal(CHARACTERS.length, 380);
-  assert.equal(new Set(CHARACTERS.map(item => item.id)).size, 230);
+  assert.equal(new Set(CHARACTERS.map(item => item.id)).size, 380);
   assert.ok(CHARACTERS.every(item => [3, 4, 5].includes(item.rarity)));
   assert.ok(CHARACTERS.every(item => ['tap', 'income', 'discount', 'auto'].includes(item.perk)));
   assert.deepEqual(STARTER_CHARACTER_IDS, ['nova', 'echo', 'orbit']);

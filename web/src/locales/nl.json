@@ -1199,5 +1199,9 @@
   "MORE SETTINGS": "MEER INSTELLINGEN",
   "Manage in-game alerts, reminders and quiet hours.": "Beheer meldingen in de game, herinneringen en stille uren.",
   "Review local storage, downloaded resources and system information.": "Bekijk lokale opslag, gedownloade bronnen en systeeminformatie.",
-  "Interface language": "Interfacetaal"
+  "Interface language": "Interfacetaal",
+  "ECONOMIC PROGRESSION": "ECONOMISCHE VOORTGANG",
+  "Economic stage": "Economische fase",
+  "Next milestone": "Volgende mijlpaal",
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "De economische fase is gebaseerd op alle verdiende valuta en daalt niet wanneer je valuta uitgeeft of Prestige uitvoert. Generatorprijzen en productie schalen samen."
 }

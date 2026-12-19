@@ -1,3 +1,9 @@
+## Expanded world character collections
+- Added 50 new original characters to each of Techy World, Candy World and Cosmic World, increasing the total roster from 230 to 380.
+- Kept every Wish pool exclusive to its home world, with the existing rarity, perk, pity and duplicate-fragment systems unchanged.
+- Reused existing localized role and description copy; character names remain proper names, so no new translation keys or English fallbacks were introduced.
+- Updated roster-size and world-pool regression tests.
+
 ## Independent Objective Rank and download-rate fixes
 - Restored the 12-level Objective Rank as its own seasonal progression, driven by Objective EXP rather than Save Rank.
 - Objective roadmap rewards unlock every 100 Objective EXP; season rollover resets seasonal reward claims while keeping Save Rank untouched.

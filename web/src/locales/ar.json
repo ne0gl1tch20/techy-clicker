@@ -1192,5 +1192,8 @@
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "يسرد سجل التغييرات تحديثات اللعبة المنشورة والتغييرات التي تتضمنها. وهو سجل لما تغير بين الإصدارات، وليس نظامًا للتقدم داخل اللعبة.",
   "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "تعرض شاشة المصدر والتراخيص مكتبات وأصول الجهات الخارجية مع التراخيص أو الإقرارات المعمول بها. توضح هذه الاعتمادات تبعيات المشروع ومصادر محتواه.",
   "Seasonal events": "Seasonal events",
-  "Arcade": "Arcade"
+  "Arcade": "Arcade",
+  "DOWNLOAD DIAGNOSTICS": "تشخيص التنزيل",
+  "Show diagnostics in download popup": "إظهار التشخيصات في نافذة التنزيل",
+  "Display live updater logs, including file paths, inside the main game download popup.": "اعرض سجلات أداة التحديث المباشرة، بما في ذلك مسارات الملفات، داخل نافذة التنزيل الرئيسية للعبة."
 }

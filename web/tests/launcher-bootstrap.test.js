@@ -787,3 +787,14 @@ test('debug APK detection retries transient native bridge unavailability', () =>
   assert.match(launcher, /info\?\.channel === 'debug'/);
   assert.match(main, /void resolveLauncherDebugMode\(\);[\s\S]*?initializeGameSession[\s\S]*?void resolveLauncherDebugMode\(\);/);
 });
+
+
+test('download popup diagnostics are opt-in from the debug developer menu', async () => {
+  assert.match(html, /id="dev-show-download-diagnostics"/);
+  assert.match(html, /Show diagnostics in download popup/);
+  assert.match(main, /RESOURCE_DIAGNOSTICS_POPUP_KEY = 'techy-clicker-show-resource-diagnostics'/);
+  assert.match(main, /isResourceDiagnosticsPopupEnabled\(\)/);
+  assert.match(main, /resourceDiagnosticsToggle\.addEventListener\('change'/);
+  assert.match(main, /debugEnabled: isResourceDiagnosticsPopupEnabled\(\)/);
+  assert.match(main, /isLauncherDebugEnabled\(\) && localStorage\.getItem\(RESOURCE_DIAGNOSTICS_POPUP_KEY\) === 'true'/);
+});

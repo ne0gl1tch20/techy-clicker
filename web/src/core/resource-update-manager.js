@@ -133,28 +133,32 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
       }
     }
     const listener = await BundleUpdater.addListener('downloadProgress', detail => {
+      const phase = detail.phase || 'preparing';
       const downloaded = Number(detail.downloadedBytes) || 0;
       const total = Number(detail.totalBytes) || 0;
       const speed = Number(detail.bytesPerSecond) || 0;
-      const mb = value => (value / 1048576).toFixed(2) + ' MB';
-      const rate = speed >= 10485.76 ? (speed / 1048576).toFixed(2) + ' MB/s' : (speed / 1024).toFixed(1) + ' KB/s';
       const percent = Number(detail.percent);
-      const pct = percent >= 0 ? Math.round(percent) + '%' : 'Downloading';
-      const line = detail.phase === 'connecting' ? (detail.file ? 'Connecting to resource file · ' + detail.file + (detail.fileCount ? ' · file ' + (detail.fileIndex || 0) + '/' + detail.fileCount : '') + '…' : 'Connecting to update server…')
-        : detail.phase === 'downloading'
-        ? pct + ' · ' + mb(downloaded) + (total > 0 ? ' / ' + mb(total) : ' downloaded') + ' · ' + rate
-        : detail.phase === 'verifying' ? 'Verifying file integrity' + (detail.file ? ' · ' + detail.file : '') + (detail.fileCount ? ' · file ' + (detail.fileIndex || 0) + '/' + detail.fileCount : '') + '…'
-        : detail.phase === 'preparing' ? (detail.stage === 'compare' ? 'Comparing installed files ' + (detail.fileIndex || 0) + '/' + (detail.fileCount || 0) + ' · ' + (detail.file || 'checking resources')
-          : detail.stage === 'staging' ? 'Preparing update folders · ' + (detail.fileCount || 0) + ' files'
-          : detail.stage === 'reuse' ? 'Reusing unchanged file · ' + (detail.file || 'resource') + ' · ' + (detail.fileIndex || 0) + '/' + (detail.fileCount || 0)
-          : detail.stage === 'validate' ? 'Validating prepared files and resource references…'
-          : 'Preparing file-level update…')
-        : detail.phase === 'activating' ? 'Activating resources…' : 'Installing resources…';
-      const fileMeta = detail.file ? ' · ' + detail.file : '';
-      const countMeta = detail.fileCount ? ' · file ' + (detail.fileIndex || 0) + '/' + detail.fileCount : '';
-      const diagnosticLine = line + countMeta + fileMeta;
-      updateResourceProgress(detail.phase, ['verifying', 'preparing', 'activating'].includes(detail.phase) ? -1 : percent, diagnosticLine);
-      progress(diagnosticLine);
+      const mb = value => (Math.max(0, value) / 1048576).toFixed(2) + ' MB';
+      const rate = (Math.max(0, speed) / 1048576).toFixed(2) + ' MB/s';
+      const knownPercent = Number.isFinite(percent) && percent >= 0;
+      const downloadSummary = rate + ' · ' + (knownPercent ? Math.round(Math.max(0, Math.min(100, percent))) + '%' : '—') +
+        ' · ' + mb(downloaded) + ' / ' + (total > 0 ? mb(total) : '—');
+      const diagnosticParts = ['phase=' + phase];
+      if (detail.stage) diagnosticParts.push('stage=' + detail.stage);
+      if (detail.fileIndex != null && detail.fileCount != null) diagnosticParts.push('file=' + detail.fileIndex + '/' + detail.fileCount);
+      if (detail.file) diagnosticParts.push('path=' + detail.file);
+      if (downloaded || total) diagnosticParts.push('bytes=' + downloaded + '/' + total);
+      emitLauncherLog('DEBUG', 'Resource updater · ' + diagnosticParts.join(' · '));
+
+      const statusByPhase = {
+        connecting: 'Connecting to update server…',
+        downloading: downloadSummary,
+        verifying: 'Verifying downloaded resources…',
+        preparing: 'Preparing downloaded resources…',
+        activating: 'Activating resources…'
+      };
+      const visibleStatus = statusByPhase[phase] || 'Installing resources…';
+      updateResourceProgress(phase, phase === 'downloading' && knownPercent ? percent : -1, visibleStatus);
     });
     let installTimeout;
     try {

@@ -51,7 +51,7 @@ export function getTapUpgradeCost(state) {
 }
 export function getPrestigeRequirement(state) {
   const worldId = state?.worldState?.activeWorldId || 'home';
-  const completed = Math.max(0, Math.floor(Number(state?.worldState?.prestigeCounts?.[worldId]) || 0));
+  const completed = Math.min(10_000, Math.max(0, Math.floor(Number(state?.worldState?.prestigeCounts?.[worldId]) || 0)));
   return (1_000_000n * (3n ** BigInt(completed))).toString();
 }
 export const recalculateRate = state => {
@@ -316,7 +316,8 @@ export function prestige(state, now = Date.now()) {
   const nextPrestige = (Number(state.prestige) || 0) + 1;
   awardSaveRankExp(state, 'prestige', { amount: getPrestigeSaveRankExp(state), uniqueKey: 'prestige:' + nextPrestige, bypassDailyCap: true, now });
   state.prestige = nextPrestige; state.cores += 1; state.prestigeMultiplier = getWorldProductionMultiplier(state);
-  state.prestigeCost = getPrestigeRequirement(state);
+  const nextPrestigeRequirement = BigInt(getPrestigeRequirement(state));
+  state.prestigeCost = nextPrestigeRequirement <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(nextPrestigeRequirement) : Number.MAX_SAFE_INTEGER;
   state.points = 0; state.perClick = 1; state.upgradeCost = 10; state.upgradeLevel = 0;
   state.generatorCounts = Array(GENERATORS.length).fill(0); state.generatorUpgradeLevels = Array(GENERATORS.length).fill(0); state.passiveProgress = 0; state.productionRemainder = '0';
   // Team roster, hiring slots, employee levels and permanent perks deliberately survive prestige.

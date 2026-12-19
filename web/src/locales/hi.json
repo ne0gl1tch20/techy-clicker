@@ -1195,5 +1195,9 @@
   "Arcade": "Arcade",
   "DOWNLOAD DIAGNOSTICS": "डाउनलोड निदान",
   "Show diagnostics in download popup": "डाउनलोड पॉपअप में निदान दिखाएँ",
-  "Display live updater logs, including file paths, inside the main game download popup.": "गेम के मुख्य डाउनलोड पॉपअप में फ़ाइल पथों सहित अपडेटर लॉग लाइव दिखाएँ।"
+  "Display live updater logs, including file paths, inside the main game download popup.": "गेम के मुख्य डाउनलोड पॉपअप में फ़ाइल पथों सहित अपडेटर लॉग लाइव दिखाएँ।",
+  "MORE SETTINGS": "अन्य सेटिंग",
+  "Manage in-game alerts, reminders and quiet hours.": "गेम अलर्ट, रिमाइंडर और शांत समय प्रबंधित करें।",
+  "Review local storage, downloaded resources and system information.": "स्थानीय स्टोरेज, डाउनलोड किए गए संसाधनों और सिस्टम की जानकारी देखें।",
+  "Interface language": "इंटरफ़ेस भाषा"
 }

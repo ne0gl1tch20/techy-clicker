@@ -1,6 +1,6 @@
 import { WORLDS } from '../core/worlds.js';
 import { canGrantGems, grantGems } from '../core/currency.js';
-import { addCurrencyValue } from '../core/bigint-currency.js';
+import { addCurrencyValue, compareCurrency } from '../core/bigint-currency.js';
 // Delegated gameplay actions. State and game services are injected by the main controller.
 export function bindGameplayInteractions({
   document, window, $, getState, getMailFilter, setMailFilter, getActiveWishReveal,

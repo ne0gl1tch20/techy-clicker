@@ -18,7 +18,7 @@ export function generatorUpgradeCost(index, level, state = null) {
   const rankDiscount = state ? getSaveRankBonuses(state).generatorCostMultiplier : 1;
   const discount = Math.max(0.5, coreDiscount * gemDiscount * teamDiscount * rankDiscount);
   const economicScale = getEconomicScale(state || 0);
-  const raw = item.baseCost * 4 * Math.pow(1.9, safeLevel) * economicScale * discount;
+  const raw = item.baseCost * 2 * Math.pow(1.9, safeLevel) * economicScale * discount;
   return Number.isSafeInteger(Math.floor(raw)) && raw >= 1 ? Math.floor(raw) : Infinity;
 }
 export const generatorCost = (index, owned, state = null) => {

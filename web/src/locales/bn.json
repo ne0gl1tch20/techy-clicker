@@ -1192,5 +1192,8 @@
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "Changelog-এ প্রকাশিত গেম আপডেট ও সেগুলোর পরিবর্তন তালিকাভুক্ত থাকে। এটি বিভিন্ন বিল্ডের মধ্যে কী পরিবর্তন হয়েছে তার রেকর্ড, গেমপ্লের অগ্রগতি ব্যবস্থা নয়।",
   "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "Source ও licenses স্ক্রিনে তৃতীয় পক্ষের লাইব্রেরি ও সম্পদের প্রযোজ্য লাইসেন্স বা স্বীকৃতি দেখানো হয়। এই ক্রেডিটগুলো প্রকল্পের নির্ভরতা এবং কনটেন্টের উৎস বর্ণনা করে।",
   "Seasonal events": "Seasonal events",
-  "Arcade": "Arcade"
+  "Arcade": "Arcade",
+  "DOWNLOAD DIAGNOSTICS": "ডাউনলোড ডায়াগনস্টিকস",
+  "Show diagnostics in download popup": "ডাউনলোড পপআপে ডায়াগনস্টিকস দেখান",
+  "Display live updater logs, including file paths, inside the main game download popup.": "গেমের প্রধান ডাউনলোড পপআপে ফাইলের পথসহ আপডেটারের লাইভ লগ দেখান।"
 }

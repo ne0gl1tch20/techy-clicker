@@ -39,14 +39,17 @@ test('encyclopedia is searchable and compact on narrow screens', async () => {
 
 test('encyclopedia formulas stay aligned with implemented game systems', async () => {
   const article = title => ENCYCLOPEDIA_ARTICLES.find(item => item.title === title);
-  assert.match(article('Manual tapping').body.join(' '), /perClick.*2\.25/);
-  assert.match(article('Passive production').body.join(' '), /1\.65\^generator upgrade level.*economic stage multiplier/i);
+  assert.match(article('Manual tapping').body.join(' '), /perClick.*2\.35/);
+  assert.match(article('Passive production').body.join(' '), /1\.5\^generator upgrade level/);
   assert.match(article('Passive production').body.join(' '), /seasonal event.*1\.1/i);
   assert.match(article('Character copies and fragments').body.join(' '), /character level.*0\.10/i);
   assert.match(article('Arcade rewards and records').body.join(' '), /floor\(active seconds \/ 20\).*floor\(score \/ 80\)/);
   assert.match(article('Prestige').body.join(' '), /50 \+ \(current Prestige count × 25\)/);
   assert.match(article('Passive production').body.join(' '), /Core income is 1 \+ \(Core income level × 0\.20\)/);
   assert.match(article('Character worlds and Wish pools').body.join(' '), /5-star rarity at positions 1, 14, 27, 40 and 53/);
+  const english = JSON.parse(await readFile(new URL('../src/locales/en.json', import.meta.url), 'utf8'));
+  assert.match(english['Formula: max(1, floor(perClick × Prestige × (1 + Core tap level × 0.25) × (1 + Overclock Chip level × 0.10) × team tap multiplier × Save Rank tap multiplier)). The ordinary Tap Upgrade doubles perClick each time it is purchased; its next price is floor(current price × 2.35).'], /2\.25\^upgrade level.*economic stage multiplier/);
+  assert.match(english['For each generator: owned count × base rate × 1.5^generator upgrade level × Prestige multiplier × Core income multiplier × Gem income multiplier × team income multiplier × Save Rank income multiplier. Core income is 1 + (Core income level × 0.20); Gem income is 1 + (Quantum Relay level × 0.08). Team automation is calculated separately as the fully boosted tap rate × the team’s automatic-tapping rate, then added to generator output.'], /1\.65\^generator upgrade level.*economic stage multiplier/);
   const [economy, wishes, progression, objectives, team, events, minigames, worldCharacters] = await Promise.all([
     readFile(new URL('../src/core/economy.js', import.meta.url), 'utf8'),
     readFile(new URL('../src/core/wishes.js', import.meta.url), 'utf8'),

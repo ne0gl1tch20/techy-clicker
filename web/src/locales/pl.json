@@ -1199,5 +1199,9 @@
   "MORE SETTINGS": "WIĘCEJ USTAWIEŃ",
   "Manage in-game alerts, reminders and quiet hours.": "Zarządzaj alertami w grze, przypomnieniami i godzinami ciszy.",
   "Review local storage, downloaded resources and system information.": "Sprawdź pamięć lokalną, pobrane zasoby i informacje o systemie.",
-  "Interface language": "Język interfejsu"
+  "Interface language": "Język interfejsu",
+  "ECONOMIC PROGRESSION": "POSTĘP EKONOMICZNY",
+  "Economic stage": "Etap ekonomii",
+  "Next milestone": "Następny kamień milowy",
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "Etap ekonomii zależy od łącznej ilości zdobytej waluty i nie spada po wydaniu waluty ani wykonaniu Prestiżu. Ceny i produkcja generatorów skalują się razem."
 }

@@ -1192,5 +1192,8 @@
   "Changelog and source licenses": "Changelog i licencje źródeł",
   "Read update history and inspect third-party asset acknowledgements.": "Przeczytaj historię aktualizacji i sprawdź informacje o uznaniu autorstwa zasobów zewnętrznych.",
   "The Changelog lists published game updates and their changes. It is a record of what changed between builds, not a gameplay progression system.": "Changelog zawiera opublikowane aktualizacje gry i wprowadzone w nich zmiany. Jest to zapis zmian między kompilacjami, a nie system postępów w rozgrywce.",
-  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "Ekran źródeł i licencji wymienia biblioteki i zasoby innych firm wraz z odpowiednimi licencjami lub informacjami o uznaniu autorstwa. Te informacje opisują zależności projektu i źródła jego zawartości."
+  "The source and licenses screen lists third-party libraries and assets with their applicable licenses or acknowledgements. These credits describe the project’s dependencies and content sources.": "Ekran źródeł i licencji wymienia biblioteki i zasoby innych firm wraz z odpowiednimi licencjami lub informacjami o uznaniu autorstwa. Te informacje opisują zależności projektu i źródła jego zawartości.",
+  "DOWNLOAD DIAGNOSTICS": "DIAGNOSTYKA POBIERANIA",
+  "Show diagnostics in download popup": "Pokazuj diagnostykę w oknie pobierania",
+  "Display live updater logs, including file paths, inside the main game download popup.": "Wyświetla bieżące logi aktualizatora, w tym ścieżki plików, w głównym oknie pobierania gry."
 }

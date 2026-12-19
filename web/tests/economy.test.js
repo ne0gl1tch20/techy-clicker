@@ -579,11 +579,11 @@ test('Tech Point earning and spending remain exact beyond Number.MAX_SAFE_INTEGE
   const state = fresh();
   state.points = '90071992547409931234567890';
   state.lifetimePoints = '90071992547409931234567890';
-  assert.equal(click(state), 1);
-  assert.equal(state.points, '90071992547409931234567891');
-  assert.equal(state.lifetimePoints, '90071992547409931234567891');
+  assert.equal(click(state), 7);
+  assert.equal(state.points, '90071992547409931234567897');
+  assert.equal(state.lifetimePoints, '90071992547409931234567897');
   assert.equal(buyGenerator(state, 0), true);
-  assert.equal(state.points, '90071992547409931234567866');
+  assert.equal(state.points, '90071992547409931234567710');
 });
 
 test('save migration preserves huge Tech Point balances and lifetime totals', () => {

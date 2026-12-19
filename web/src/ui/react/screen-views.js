@@ -233,48 +233,81 @@ export function NotificationCenterView({ model = {}, t = value => value }) {
   const filters = ['all', 'unread', 'rewards', 'event', 'system'];
   const icons = { reminder:'◷', event:'✦', achievement:'★', reward:'◇', nudge:'↗', system:'▣' };
   const items = model.filtered || [];
-  const cards = items.map(item => h('article', {
-    className: 'notification-card mail-card' + (item.readAt ? ' is-read' : ' is-unread') + (item.rewards && !item.claimedAt ? ' has-attachment' : ''),
-    key: item.id
-  },
-    h('div', { className: 'notification-card-heading' },
-      h('div', { className: 'mail-subject' },
-        h('span', { className: 'mail-emblem mail-' + item.type }, icons[item.type] || '▣'),
-        h('strong', null, item.title)
+  const total = model.all?.length || 0;
+  const unread = model.unread || 0;
+  const claimable = model.claimable || 0;
+  const cards = items.map(item => {
+    const rewardParts = [
+      item.rewards?.gems ? '+' + model.format(item.rewards.gems) + ' Gems' : '',
+      item.rewards?.saveRankExp ? '+' + model.format(item.rewards.saveRankExp) + ' Save Rank EXP' : ''
+    ].filter(Boolean);
+    const date = item.createdAt ? new Date(item.createdAt).toLocaleString() : '';
+    return h('article', {
+      className: 'notification-card mail-card' + (item.readAt ? ' is-read' : ' is-unread') + (item.rewards && !item.claimedAt ? ' has-attachment' : ''),
+      key: item.id
+    },
+      h('div', { className: 'mail-card-main' },
+        h('span', { className: 'mail-emblem mail-' + item.type, 'aria-hidden': 'true' }, icons[item.type] || '▣'),
+        h('div', { className: 'mail-card-copy' },
+          h('div', { className: 'mail-card-heading' },
+            h('strong', null, item.title),
+            !item.readAt ? h('span', { className: 'mail-unread-dot', 'aria-label': 'Unread' }) : null
+          ),
+          h('div', { className: 'mail-card-meta' },
+            h('span', { className: 'mail-type-label' }, t(String(item.type).toUpperCase())),
+            date ? h('time', { className: 'mail-date', dateTime: new Date(item.createdAt).toISOString() }, date) : null
+          ),
+          h('p', { className: 'mail-card-body' }, item.body)
+        )
       ),
-      h('span', null, String(item.type).toUpperCase())
-    ),
-    h('small', { className: 'mail-date' }, new Date(item.createdAt).toLocaleString()),
-    h('p', null, item.body),
-    item.rewards ? h('div', { className: 'mail-attachment' },
-      'ATTACHMENTS · ' + (item.rewards.gems ? '+' + model.format(item.rewards.gems) + ' Gems' : '') +
-      (item.rewards.saveRankExp ? (item.rewards.gems ? ' · ' : '') + '+' + model.format(item.rewards.saveRankExp) + ' Save Rank EXP' : '')
-    ) : null,
-    h('div', { className: 'notification-card-actions' },
-      item.rewards && !item.claimedAt ? h('button', { className: 'buy-button mail-claim', 'data-mail-claim': item.id }, 'CLAIM REWARDS') : null,
-      item.rewards && item.claimedAt ? h('span', { className: 'mail-claimed' }, '✓ CLAIMED') : null,
-      item.action?.page && ['home','shop','team','more','events','minigames','achievements','wishes'].includes(item.action.page) ? h('button', { className: 'text-button', 'data-notification-open': item.id }, 'OPEN') : null,
-      !item.readAt ? h('button', { className: 'text-button', 'data-notification-read': item.id }, 'MARK READ') : null,
-      h('button', { className: 'text-button', 'data-notification-dismiss': item.id }, 'DELETE')
-    )
-  ));
+      item.rewards ? h('div', { className: 'mail-attachment' },
+        h('span', { className: 'mail-attachment-label' }, 'ATTACHMENTS'),
+        h('div', { className: 'mail-reward-values' },
+          ...(rewardParts.length ? rewardParts.map((part, index) => h('span', { className: 'mail-reward-value', key: index }, part)) : [h('span', { className: 'mail-reward-value', key: 'empty' }, '—')])
+        ),
+        item.claimedAt ? h('span', { className: 'mail-claimed' }, '✓ CLAIMED') : null
+      ) : null,
+      h('div', { className: 'notification-card-actions' },
+        item.rewards && !item.claimedAt ? h('button', { className: 'buy-button mail-claim', 'data-mail-claim': item.id }, t('CLAIM REWARDS')) : null,
+        item.action?.page && ['home','shop','team','more','events','minigames','achievements','wishes'].includes(item.action.page) ? h('button', { className: 'text-button', 'data-notification-open': item.id }, t('OPEN')) : null,
+        !item.readAt ? h('button', { className: 'text-button', 'data-notification-read': item.id }, t('MARK READ')) : null,
+        h('button', { className: 'text-button mail-delete', 'data-notification-dismiss': item.id }, t('DELETE'))
+      )
+    );
+  });
   return fragment(
-    h('div', { className: 'page-heading' },
+    h('div', { className: 'page-heading mailbox-heading' },
       h('button', { className: 'text-button', 'data-nav': 'more' }, '‹ BACK TO MORE'),
       h('span', { className: 'kicker' }, 'IN-GAME INBOX'),
       h('h1', null, 'Mailbox'),
       h('p', null, 'Useful reminders, rewards and event updates. You control what appears here.'),
-      h('span', { className: 'notification-unread-count', id: 'notification-unread-count' }, t('0 unread').replace('0', String(model.unread || 0)))
+      h('div', { className: 'mailbox-summary', 'aria-label': 'Mailbox summary' },
+        h('div', { className: 'mailbox-stat' }, h('strong', null, String(unread)), h('span', null, t('UNREAD'))),
+        h('div', { className: 'mailbox-stat' }, h('strong', null, String(claimable)), h('span', null, t('REWARDS READY'))),
+        h('div', { className: 'mailbox-stat' }, h('strong', null, String(total)), h('span', null, t('MESSAGES')))
+      )
     ),
-    h('div', { className: 'mail-toolbar' },
-      h('button', { className: 'buy-button', id: 'mail-claim-all', disabled: !model.claimable }, t('CLAIM REWARD') + (model.claimable ? ' · ' + model.claimable : '')),
-      h('button', { className: 'text-button mail-mark-all', id: 'mail-mark-all-read', 'aria-label': t('0 unread').replace('0', String(model.unread || 0)), title: t('0 unread').replace('0', String(model.unread || 0)) }, '✓')
-    ),
-    h('div', { className: 'mail-filters', role: 'group', 'aria-label': 'Mailbox filters' },
-      ...filters.map(filter => h('button', { className: 'mail-filter' + (model.filter === filter ? ' is-active' : ''), 'data-mail-filter': filter, key: filter }, model.filterLabels?.[filter] || filter))
-    ),
-    h('div', { className: 'notification-list', id: 'notification-list' },
-      ...(cards.length ? cards : [h('p', { className: 'notification-empty', key: 'empty' }, model.emptyText || 'Your mailbox is empty.')])
+    h('section', { className: 'mailbox-panel', 'aria-label': 'Mailbox messages' },
+      h('div', { className: 'mail-toolbar' },
+        h('div', { className: 'mail-toolbar-copy' },
+          h('strong', null, t('YOUR INBOX')),
+          h('span', null, t('0 unread').replace('0', String(unread)))
+        ),
+        h('div', { className: 'mail-toolbar-actions' },
+          h('button', { className: 'buy-button', id: 'mail-claim-all', disabled: !claimable }, t('CLAIM ALL') + (claimable ? ' · ' + claimable : '')),
+          h('button', { className: 'text-button mail-mark-all', id: 'mail-mark-all-read', 'aria-label': t('0 unread').replace('0', String(unread)), title: t('0 unread').replace('0', String(unread)), disabled: !unread }, '✓')
+        )
+      ),
+      h('div', { className: 'mail-filters', role: 'group', 'aria-label': 'Mailbox filters' },
+        ...filters.map(filter => h('button', { className: 'mail-filter' + (model.filter === filter ? ' is-active' : ''), 'data-mail-filter': filter, key: filter }, model.filterLabels?.[filter] || filter))
+      ),
+      h('div', { className: 'notification-list', id: 'notification-list', 'aria-live': 'polite' },
+        ...(cards.length ? cards : [h('div', { className: 'notification-empty mailbox-empty', key: 'empty' },
+          h('span', { className: 'mail-empty-icon', 'aria-hidden': 'true' }, total ? '✓' : '✉'),
+          h('strong', null, total ? t('Nothing here yet') : t('Your mailbox is empty')),
+          h('p', null, model.emptyText || 'Game updates, event letters and reward deliveries will appear here.')
+        )])
+      )
     )
   );
 }

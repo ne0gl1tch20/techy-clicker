@@ -135,7 +135,7 @@ test('active and offline production follow the same economic scaling path', () =
   assert.equal(getEconomicScale(active), getEconomicScale(offline));
 });
 
-test('legacy six-generator saves expand without losing owned generators or upgrade levels', () => {
+test('legacy six-generator saves expand without losing owned generators or upgrade levels', async () => {
   const state = fresh();
   state.generatorCounts = [1, 2, 3, 4, 5, 6];
   state.generatorUpgradeLevels = [6, 5, 4, 3, 2, 1];

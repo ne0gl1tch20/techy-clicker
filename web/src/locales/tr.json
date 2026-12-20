@@ -1245,5 +1245,6 @@
   "The simulated purchase could not be completed.": "Simüle satın alım tamamlanamadı.",
   "Purchase complete · +{amount} {currency}": "Satın alma tamamlandı · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ OYUNA DÖN",
-  "CURRENCY STORE · DEBUG": "PARA MAĞAZASI · DEBUG"
+  "CURRENCY STORE · DEBUG": "PARA MAĞAZASI · DEBUG",
+  "BUY · TEST": "SATIN AL · TEST"
 }

@@ -1229,7 +1229,7 @@
   "✦ Earn Gems by playing": "✦ Kumita ng Gems sa paglalaro",
   "＋ CREATE SAVE SLOT": "＋ GUMAWA NG SAVE SLOT",
   "Currency Store": "Tindahan ng Currency",
-  "World Points": "World Points",
+  "World Points": "Mga Puntos ng Mundo",
   "Choose a Gem bundle for your collection and upgrades.": "Pumili ng Gem bundle para sa iyong koleksyon at mga upgrade.",
   "The selected world currency is {currency}.": "Ang currency ng napiling mundo ay {currency}.",
   "CURRENT BALANCE": "KASALUKUYANG BALANSE",
@@ -1246,5 +1246,6 @@
   "Purchase complete · +{amount} {currency}": "Kumpleto ang pagbili · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ BALIK SA LARO",
   "CURRENCY STORE · DEBUG": "Tindahan ng Currency · DEBUG",
-  "BUY · TEST": "BUMILI · TEST"
+  "BUY · TEST": "BUMILI · TEST",
+  "A little boost for your current world.": "Kaunting dagdag para sa kasalukuyang mundo mo."
 }

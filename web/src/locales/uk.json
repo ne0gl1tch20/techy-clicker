@@ -1227,5 +1227,21 @@
   "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP": "✓ РЕСУРСИ ГОТОВІ · ВБУДОВАНІ В ЦЕЙ ЗАСТОСУНОК",
   "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE": "✓ ІГРОВІ РЕСУРСИ ГОТОВІ · СТВОРІТЬ ПРОФІЛЬ, ЩОБ ПРОДОВЖИТИ",
   "✦ Earn Gems by playing": "✦ Заробляйте самоцвіти за гру",
-  "＋ CREATE SAVE SLOT": "＋ СТВОРИТИ СЛОТ ЗБЕРЕЖЕННЯ"
+  "＋ CREATE SAVE SLOT": "＋ СТВОРИТИ СЛОТ ЗБЕРЕЖЕННЯ",
+  "Currency Store": "Магазин валюти",
+  "World Points": "Очки світу",
+  "Choose a Gem bundle for your collection and upgrades.": "Виберіть набір самоцвітів для колекції та покращень.",
+  "The selected world currency is {currency}.": "Валюта вибраного світу: {currency}.",
+  "CURRENT BALANCE": "ПОТОЧНИЙ БАЛАНС",
+  "CHOOSE A BUNDLE": "ВИБРАТИ НАБІР",
+  "Available packs": "Доступні набори",
+  "SIMULATED": "СИМУЛЯЦІЯ",
+  "Starter Pack": "Стартовий набір",
+  "Value Pack": "Вигідний набір",
+  "Mega Pack": "Мега-набір",
+  "DEBUG ONLY · NO REAL PAYMENT. Prices are placeholders. Nothing will be charged.": "ЛИШЕ DEBUG · БЕЗ СПРАВЖНЬОЇ ОПЛАТИ. Ціни умовні. Кошти не списуються.",
+  "Purchase {amount} {currency} for {price}? No real payment will be made.": "Купити {amount} {currency} за {price}? Справжньої оплати не буде.",
+  "Simulated purchases are only available in debug builds.": "Симульовані покупки доступні лише в debug-збірках.",
+  "The simulated purchase could not be completed.": "Не вдалося завершити симульовану покупку.",
+  "Purchase complete · +{amount} {currency}": "Покупку завершено · +{amount} {currency}"
 }

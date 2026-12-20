@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { deferUntilQuietHoursEnd, getNativeNotificationId, getNotificationScopeKey, isWithinQuietHours, resolveNotificationDeliveryTime } from '../src/core/notification-scheduling.js';
+test('quiet hours defer a reminder to the configured local end time', () => {
+  const now = new Date(2026, 11, 20, 23, 15).getTime();
+  const deferred = deferUntilQuietHoursEnd(now, { enabled: true, start: '22:00', end: '08:00' });
+  assert.equal(new Date(deferred).getHours(), 8);
+  assert.equal(new Date(deferred).getDate(), 21);
+});
+test('daytime and cross-midnight quiet windows are evaluated correctly', () => {
+  const now = new Date(2026, 11, 20, 13, 0).getTime();
+  assert.equal(isWithinQuietHours(now, { enabled: true, start: '12:00', end: '14:00' }), true);
+  assert.equal(isWithinQuietHours(now, { enabled: true, start: '22:00', end: '08:00' }), false);
+});
+test('a full-day quiet window suppresses scheduling', () => {
+  const now = new Date(2026, 11, 20, 12, 0).getTime();
+  assert.equal(deferUntilQuietHoursEnd(now, { enabled: true, start: '08:00', end: '08:00' }), null);
+});
+test('snoozed notifications are scheduled no earlier than their snooze time', () => {
+  const now = 1_000_000, snooze = now + 2 * 60 * 60_000;
+  assert.equal(resolveNotificationDeliveryTime({ id: 'a', createdAt: now, snoozedUntil: snooze }, { now }), snooze);
+});
+test('expired and over-age notifications are never scheduled', () => {
+  const now = 10_000_000;
+  assert.equal(resolveNotificationDeliveryTime({ id: 'old', createdAt: now - 25 * 60 * 60_000 }, { now }), null);
+  assert.equal(resolveNotificationDeliveryTime({ id: 'expired', createdAt: now, expiresAt: now - 1 }, { now }), null);
+});
+test('native notification identifiers are stable and isolated by save slot', () => {
+  const first = getNotificationScopeKey('slot-1', 'daily'), second = getNotificationScopeKey('slot-2', 'daily');
+  assert.notEqual(first, second);
+  assert.notEqual(getNativeNotificationId(first), getNativeNotificationId(second));
+  assert.equal(getNativeNotificationId(first), getNativeNotificationId(first));
+});

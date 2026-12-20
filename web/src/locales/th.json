@@ -1238,7 +1238,7 @@
   "SIMULATED": "จำลอง",
   "Starter Pack": "แพ็กเริ่มต้น",
   "Value Pack": "แพ็กคุ้มค่า",
-  "Mega Pack": "แพ็กเมกะ",
+  "Mega Pack": "แพ็กใหญ่",
   "DEBUG ONLY · NO REAL PAYMENT. Prices are placeholders. Nothing will be charged.": "เฉพาะ DEBUG · ไม่มีการชำระเงินจริง ราคาเป็นเพียงตัวอย่างและจะไม่มีการเรียกเก็บเงิน",
   "Purchase {amount} {currency} for {price}? No real payment will be made.": "ซื้อ {amount} {currency} ในราคา {price} หรือไม่? จะไม่มีการชำระเงินจริง",
   "Simulated purchases are only available in debug builds.": "การซื้อจำลองใช้ได้เฉพาะในบิลด์ดีบัก",

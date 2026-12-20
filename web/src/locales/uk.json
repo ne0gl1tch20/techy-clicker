@@ -1246,5 +1246,6 @@
   "Purchase complete · +{amount} {currency}": "Покупку завершено · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ НАЗАД ДО ГРИ",
   "CURRENCY STORE · DEBUG": "МАГАЗИН ВАЛЮТИ · DEBUG",
-  "BUY · TEST": "КУПИТИ · ТЕСТ"
+  "BUY · TEST": "КУПИТИ · ТЕСТ",
+  "A little boost for your current world.": "Невелике підсилення для поточного світу."
 }

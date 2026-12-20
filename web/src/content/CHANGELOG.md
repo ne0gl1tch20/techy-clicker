@@ -1,3 +1,9 @@
+## Unified interface sizing and spacing
+- Extended the shared design tokens across React-owned and legacy-rendered screens so page gutters, card geometry, typography, focus states and touch targets follow one consistent system.
+- Consolidated the Mailbox stylesheet into one responsive layout instead of layered compact overrides, and connected its surfaces, borders, spacing and controls to the app-wide tokens.
+- Added regression checks for stylesheet order, shared component contracts, mailbox responsiveness, reduced-motion handling and React localization-observer integration.
+- No new player-facing copy or translation keys were introduced; existing 23-language dictionaries remain unchanged.
+
 ## Advanced Android notification engine
 - Reworked native notification reconciliation around Android's pending-notification list, with a versioned local registry and stable IDs scoped to the active save slot.
 - Quiet hours now defer eligible reminders until the configured local end time instead of clearing them; snoozes, expiration and outdated content are reconciled before delivery.

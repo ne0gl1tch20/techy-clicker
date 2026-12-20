@@ -66,3 +66,25 @@ test('concurrent notification reconciliation requests share one in-flight delive
   assert.deepEqual(first, second);
   assert.equal(calls, 0);
 });
+
+test('new contextual event notices trigger native reconciliation', async () => {
+  const state = { notifications: [] };
+  const settings = { notificationPreferences: { enabled: true, androidEnabled: true, reminders: true, nudges: true } };
+  let nativeCalls = 0;
+  const sync = createNotificationSync({
+    getState: () => state, getSettings: () => settings,
+    getEventView: () => ({ enabled: true, tasks: [{ id: 'event-1', title: 'Milestone', complete: true, claimed: false }] }),
+    normalizeNotificationPreferences: value => value,
+    markClaimedEventNotificationsRead: () => false,
+    addNotification: (save, candidate) => { save.notifications.push({ id: candidate.dedupeKey, ...candidate, createdAt: Date.now() }); return { ok: true }; },
+    persist: () => {}, supportsAndroidNotifications: () => true,
+    syncAndroidNotifications: async () => { nativeCalls++; return { ok: true }; },
+    getAndroidNotificationPermission: async () => ({ display: 'granted' }),
+    saveSettings: async () => {}, disableAndroidNotifications: async () => {},
+    getActiveSaveSlotId: () => 'slot-1', getNotifications: () => [], $: () => null, toast: () => {}
+  });
+  sync.syncContextualNotifications();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(nativeCalls, 1);
+  assert.equal(state.notifications.length, 1);
+});

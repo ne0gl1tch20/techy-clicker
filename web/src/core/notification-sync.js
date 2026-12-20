@@ -46,7 +46,11 @@ export function createNotificationSync({
       changed = addNotification(state, candidate, { preferences }).ok || changed;
     }
 
-    if (changed) persist();
+    if (changed) {
+      void persist();
+      // Newly-created or resolved contextual notices should reach Android promptly.
+      void syncAndroidNotificationDelivery().catch(error => console.warn('Contextual notification delivery sync failed.', error));
+    }
   }
 
   function syncAndroidNotificationDelivery() {

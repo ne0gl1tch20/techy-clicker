@@ -15,7 +15,7 @@ test('event reward rules create candidates only for completed unclaimed tasks', 
 test('event rule copy uses the injected localization function', () => {
   const calls = [];
   evaluateNotificationRules({ eventView: { enabled: true, tasks: [{ id: 'a', title: 'Task', complete: true, claimed: false }] },
-    translate: (source, values) => { calls.push(source); return source.replace('{task}', values.task); } });
+    translate: (source, values = {}) => { calls.push(source); return source.replace('{task}', values.task || ''); } });
   assert.ok(calls.includes('Event reward ready'));
   assert.ok(calls.some(source => source.includes('{task}')));
 });

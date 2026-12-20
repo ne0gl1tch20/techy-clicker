@@ -1238,7 +1238,7 @@
   "SIMULATED": "SIMULADO",
   "Starter Pack": "Paquete inicial",
   "Value Pack": "Paquete de valor",
-  "Mega Pack": "Paquete mega",
+  "Mega Pack": "Paquete gigante",
   "DEBUG ONLY · NO REAL PAYMENT. Prices are placeholders. Nothing will be charged.": "SOLO DEBUG · SIN PAGO REAL. Los precios son provisionales. No se cobrará nada.",
   "Purchase {amount} {currency} for {price}? No real payment will be made.": "¿Comprar {amount} {currency} por {price}? No se realizará ningún pago real.",
   "Simulated purchases are only available in debug builds.": "Las compras simuladas solo están disponibles en versiones de depuración.",

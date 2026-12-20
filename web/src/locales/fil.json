@@ -1227,5 +1227,21 @@
   "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP": "✓ HANDA NA ANG MGA RESOURCE NG LARO · KASAMA SA APP NA ITO",
   "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE": "✓ HANDA NA ANG MGA RESOURCE NG LARO · GUMAWA NG PROFILE",
   "✦ Earn Gems by playing": "✦ Kumita ng Gems sa paglalaro",
-  "＋ CREATE SAVE SLOT": "＋ GUMAWA NG SAVE SLOT"
+  "＋ CREATE SAVE SLOT": "＋ GUMAWA NG SAVE SLOT",
+  "Currency Store": "Tindahan ng Currency",
+  "World Points": "World Points",
+  "Choose a Gem bundle for your collection and upgrades.": "Pumili ng Gem bundle para sa iyong koleksyon at mga upgrade.",
+  "The selected world currency is {currency}.": "Ang currency ng napiling mundo ay {currency}.",
+  "CURRENT BALANCE": "KASALUKUYANG BALANSE",
+  "CHOOSE A BUNDLE": "PUMILI NG BUNDLE",
+  "Available packs": "Mga available na pack",
+  "SIMULATED": "SIMULATED",
+  "Starter Pack": "Starter Pack",
+  "Value Pack": "Value Pack",
+  "Mega Pack": "Mega Pack",
+  "DEBUG ONLY · NO REAL PAYMENT. Prices are placeholders. Nothing will be charged.": "DEBUG LANG · WALANG TUNAY NA BAYAD. Placeholder ang mga presyo. Walang sisingilin.",
+  "Purchase {amount} {currency} for {price}? No real payment will be made.": "Bilhin ang {amount} {currency} sa halagang {price}? Walang totoong bayad na gagawin.",
+  "Simulated purchases are only available in debug builds.": "Available lang ang simulated purchases sa debug builds.",
+  "The simulated purchase could not be completed.": "Hindi makumpleto ang simulated purchase.",
+  "Purchase complete · +{amount} {currency}": "Kumpleto ang pagbili · +{amount} {currency}"
 }

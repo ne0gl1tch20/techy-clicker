@@ -67,6 +67,11 @@ async function cancelManagedNotifications(pending) {
   if (managed.length) await LocalNotifications.cancel({ notifications: managed.map(item => ({ id: item.id })) });
   return managed.length;
 }
+async function removeManagedDeliveredNotifications(delivered) {
+  const managed = (delivered || []).filter(isManagedNotification);
+  if (managed.length) await LocalNotifications.removeDeliveredNotifications({ notifications: managed.map(item => ({ id: item.id })) });
+  return managed.length;
+}
 export async function syncAndroidNotifications(notifications, { enabled, quietHours, saveSlotId = 'default', translate: translateText = value => value } = {}) {
   if (!supportsAndroidNotifications()) return { ok: false, reason: 'unsupported' };
   const pendingResult = await LocalNotifications.getPending();
@@ -75,8 +80,9 @@ export async function syncAndroidNotifications(notifications, { enabled, quietHo
   const delivered = deliveredResult.notifications || [];
   if (!enabled) {
     const cancelled = await cancelManagedNotifications(pending);
+    const removedDelivered = await removeManagedDeliveredNotifications(delivered);
     writeRegistry({});
-    return { ok: true, scheduled: 0, cancelled, retained: 0, failed: 0 };
+    return { ok: true, scheduled: 0, cancelled, removedDelivered, retained: 0, failed: 0 };
   }
   const permission = await getAndroidNotificationPermission();
   if (permission.display !== 'granted') return { ok: false, reason: permission.display };
@@ -164,9 +170,11 @@ export async function disableAndroidNotifications() {
   if (!supportsAndroidNotifications()) return { ok: false, reason: 'unsupported' };
   try {
     const pending = await LocalNotifications.getPending();
+    const delivered = await LocalNotifications.getDeliveredNotifications();
     const cancelled = await cancelManagedNotifications(pending.notifications || []);
+    const removedDelivered = await removeManagedDeliveredNotifications(delivered.notifications || []);
     writeRegistry({});
-    return { ok: true, cancelled };
+    return { ok: true, cancelled, removedDelivered };
   } catch (error) {
     console.warn('Could not cancel pending Android notifications.', error);
     return { ok: false, reason: 'unavailable', error };

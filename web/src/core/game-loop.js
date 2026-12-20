@@ -50,9 +50,9 @@ export function startGameLoop({
   document.addEventListener('visibilitychange', () => {
     document.body.classList.toggle('app-backgrounded', document.hidden);
     if (document.hidden) persist();
-    else lastFrame = performance.now();
+    else { lastFrame = performance.now(); syncContextualNotifications?.(); }
   });
-  window.addEventListener('pageshow', () => { lastFrame = performance.now(); });
+  window.addEventListener('pageshow', () => { lastFrame = performance.now(); syncContextualNotifications?.(); });
   window.addEventListener('resize', drawStage);
   window.addEventListener('pagehide', persist);
 }

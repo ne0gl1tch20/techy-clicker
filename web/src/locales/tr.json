@@ -1227,5 +1227,21 @@
   "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP": "✓ OYUN KAYNAKLARI HAZIR · BU UYGULAMAYA DAHİL",
   "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE": "✓ OYUN KAYNAKLARI HAZIR · DEVAM ETMEK İÇİN PROFİLİNİ OLUŞTUR",
   "✦ Earn Gems by playing": "✦ Oynayarak Mücevher kazan",
-  "＋ CREATE SAVE SLOT": "＋ KAYIT YUVASI OLUŞTUR"
+  "＋ CREATE SAVE SLOT": "＋ KAYIT YUVASI OLUŞTUR",
+  "Currency Store": "Para Mağazası",
+  "World Points": "Dünya Puanları",
+  "Choose a Gem bundle for your collection and upgrades.": "Koleksiyonun ve yükseltmelerin için bir Mücevher paketi seç.",
+  "The selected world currency is {currency}.": "Seçili dünyanın para birimi {currency}.",
+  "CURRENT BALANCE": "MEVCUT BAKİYE",
+  "CHOOSE A BUNDLE": "PAKET SEÇ",
+  "Available packs": "Mevcut paketler",
+  "SIMULATED": "SİMÜLE",
+  "Starter Pack": "Başlangıç Paketi",
+  "Value Pack": "Avantaj Paketi",
+  "Mega Pack": "Mega Paket",
+  "DEBUG ONLY · NO REAL PAYMENT. Prices are placeholders. Nothing will be charged.": "YALNIZCA DEBUG · GERÇEK ÖDEME YOK. Fiyatlar örnektir. Ücret alınmaz.",
+  "Purchase {amount} {currency} for {price}? No real payment will be made.": "{price} karşılığında {amount} {currency} satın alınsın mı? Gerçek ödeme yapılmayacak.",
+  "Simulated purchases are only available in debug builds.": "Simüle satın alımlar yalnızca debug derlemelerinde kullanılabilir.",
+  "The simulated purchase could not be completed.": "Simüle satın alım tamamlanamadı.",
+  "Purchase complete · +{amount} {currency}": "Satın alma tamamlandı · +{amount} {currency}"
 }

@@ -16,7 +16,7 @@ The notification engine separates the save-backed in-game Mailbox from Android s
 ## Current gameplay rules
 
 1. A completed, unclaimed event task creates a save-backed event notification with a deduplication key and an Events destination.
-2. After the daily login objective is claimed, a local Android reminder is scheduled for the next device-local midnight. It expires six hours later and opens Objectives. It is not inserted into the Mailbox.
+2. After the daily login objective is claimed, a local Android reminder is scheduled for the next device-local midnight. It expires 24 hours later and opens Objectives. It is not inserted into the Mailbox.
 3. Other reminder types can use the same scheduling contract when a real game-state trigger is added.
 
 The current game uses continuous passive TP production and does not have an energy-refill meter or finite production queue. The engine deliberately does not invent TP-completion or energy-full notifications. Those rules can be registered when the corresponding mechanics exist.

@@ -284,3 +284,10 @@ button:focus-visible, input:focus-visible {
   .team-preset-save .buy-button b{font-size:10px}
   .team-preset-save .buy-button small{font-size:8px}
 }
+
+
+/* Keep the updater modal tied to the actual device viewport, not a clipped app child. */
+.resource-update-backdrop{position:fixed!important;inset:0!important;left:0!important;right:0!important;width:100vw!important;height:100dvh!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))!important;overflow-y:auto;overflow-x:hidden}
+.resource-update-card{width:min(100%,570px)!important;min-width:0!important;max-width:100%!important;max-height:calc(100dvh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));margin:auto;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overflow-wrap:anywhere}
+.resource-update-card *{min-width:0;max-width:100%;box-sizing:border-box}
+.resource-update-detail-line{overflow-wrap:anywhere;word-break:break-word}

@@ -1243,5 +1243,7 @@
   "Purchase {amount} {currency} for {price}? No real payment will be made.": "Purchase {amount} {currency} for {price}? No real payment will be made.",
   "Simulated purchases are only available in debug builds.": "Simulated purchases are only available in debug builds.",
   "The simulated purchase could not be completed.": "The simulated purchase could not be completed.",
-  "Purchase complete · +{amount} {currency}": "Purchase complete · +{amount} {currency}"
+  "Purchase complete · +{amount} {currency}": "Purchase complete · +{amount} {currency}",
+  "‹ BACK TO GAME": "‹ BACK TO GAME",
+  "CURRENCY STORE · DEBUG": "CURRENCY STORE · DEBUG"
 }

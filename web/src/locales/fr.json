@@ -1203,5 +1203,7 @@
   "ECONOMIC PROGRESSION": "PROGRESSION ÉCONOMIQUE",
   "Economic stage": "Palier économique",
   "Next milestone": "Prochain jalon",
-  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "Le palier économique dépend du total de monnaie gagné et ne baisse jamais lorsque vous dépensez ou effectuez un Prestige. Les prix et la production des générateurs évoluent ensemble."
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "Le palier économique dépend du total de monnaie gagné et ne baisse jamais lorsque vous dépensez ou effectuez un Prestige. Les prix et la production des générateurs évoluent ensemble.",
+  "Teams": "Équipes",
+  "Wish": "Vœux"
 }

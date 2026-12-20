@@ -111,8 +111,8 @@ test('Android status bar overlays the themed, safe-area-aware game top bar', () 
   assert.match(mainActivity, /setStatusBarColor\(Color\.TRANSPARENT\)/);
   assert.match(mainActivity, /SYSTEM_UI_FLAG_LAYOUT_STABLE/);
   assert.match(mainActivity, /SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN/);
-  assert.match(css, /\.topbar\{[^}]*min-height:calc\(52px \+ env\(safe-area-inset-top,0px\)\)/);
-  assert.match(css, /padding:calc\(6px \+ env\(safe-area-inset-top,0px\)\) 14px 6px/);
+  assert.match(css, /\.topbar\{[^}]*min-height:calc\\(62px \\+ env\(safe-area-inset-top,0px\)\)/);
+  assert.match(css, /padding:calc\\(7px \\+ env\\(safe-area-inset-top,0px\\)\\) 14px 7px/);
   assert.match(css, /background:color-mix\(in srgb,var\(--bg\) 96%,transparent\)/);
   assert.match(css, /:root\[data-world="candy"\]\{--bg:/);
   assert.match(css, /:root\[data-world="cosmic"\]\{--bg:/);

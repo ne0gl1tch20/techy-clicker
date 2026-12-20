@@ -1243,5 +1243,7 @@
   "Purchase {amount} {currency} for {price}? No real payment will be made.": "Mua {amount} {currency} với giá {price}? Sẽ không có khoản thanh toán thật nào.",
   "Simulated purchases are only available in debug builds.": "Giao dịch mô phỏng chỉ khả dụng trong bản dựng debug.",
   "The simulated purchase could not be completed.": "Không thể hoàn tất giao dịch mô phỏng.",
-  "Purchase complete · +{amount} {currency}": "Mua thành công · +{amount} {currency}"
+  "Purchase complete · +{amount} {currency}": "Mua thành công · +{amount} {currency}",
+  "‹ BACK TO GAME": "‹ QUAY LẠI TRÒ CHƠI",
+  "CURRENCY STORE · DEBUG": "CỬA HÀNG TIỀN TỆ · DEBUG"
 }

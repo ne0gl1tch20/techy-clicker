@@ -18,6 +18,10 @@ export function createNavigationController({
   const setPage = (next, options = {}) => {
     const { fromHistory = false, replaceHistory = false } = options;
     if (next === getCurrentPage() && !replaceHistory) return;
+    if (next === 'wishes' && Number(getState()?.saveRank?.rank || 1) < 5) {
+      toast('Wish unlocks at Save Rank 5. Your current rank is ' + Math.max(1, Number(getState()?.saveRank?.rank) || 1) + '.');
+      return;
+    }
     const targetScreen = $('.' + next + '-screen');
     if (!targetScreen) {
       console.warn('Unknown game screen:', next);
@@ -101,7 +105,7 @@ export function createNavigationController({
       const target = document.querySelector('.beta-task.event-guided-target');
       if (target) target.scrollIntoView({ behavior: getSettings().reducedMotion ? 'instant' : 'smooth', block: 'center' });
     });
-    document.querySelectorAll('.nav-item').forEach(node => node.classList.toggle('active', node.dataset.page === (['settings','about','licenses','stats','achievements','objectives','generator-encyclopedia','save-rank','worlds','wishes','events','profile','slots','music','developer','minigames','changelog','notifications','privacy-policy','tutorials'].includes(next) ? 'more' : next)));
+    document.querySelectorAll('.nav-item').forEach(node => node.classList.toggle('active', node.dataset.page === (['settings','about','licenses','stats','achievements','objectives','generator-encyclopedia','save-rank','worlds','events','profile','slots','music','developer','minigames','changelog','notifications','privacy-policy','tutorials'].includes(next) ? 'more' : next)));
     $('#screen').scrollTo({ top: 0, behavior: getSettings().reducedMotion ? 'instant' : 'smooth' });
     if (next === 'home') requestAnimationFrame(() => {
       drawStage();

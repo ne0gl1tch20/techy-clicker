@@ -17,6 +17,8 @@ test('native diagnostics, test delivery and scoped pending reconciliation are ex
   assert.ok(source.includes('cancelManagedNotifications'));
   assert.ok(source.includes('registryBefore'));
   assert.ok(source.includes('snoozeAdvanced'));
+  assert.ok(source.includes('staleScopes'));
+  assert.ok(source.includes('snoozeChanged'));
   assert.ok(source.includes("status: 'delivered'"));
   assert.ok(source.includes('getDeliveredNotifications()'));
   assert.ok(source.includes('removeDeliveredNotifications'));

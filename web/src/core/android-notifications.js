@@ -103,7 +103,7 @@ export async function syncAndroidNotifications(notifications, { enabled, quietHo
     if (deliveryAt === null) continue;
     desired.set(scopeKey, { item, scopeKey, nativeId, deliveryAt });
   }
-  const pendingByScope = new Map(), deliveredByScope = new Map(), stale = [], staleDelivered = [];
+  const pendingByScope = new Map(), deliveredByScope = new Map(), stale = [], staleDelivered = [], staleScopes = new Set();
   for (const item of pending) {
     if (!isManagedNotification(item)) continue;
     const extra = item.extra || {};
@@ -112,10 +112,14 @@ export async function syncAndroidNotifications(notifications, { enabled, quietHo
       (typeof extra.notificationId === 'string' ? getNotificationScopeKey(extra.saveSlotId || 'default', extra.notificationId) : null);
     const target = scopeKey ? desired.get(scopeKey) : null;
     if (!target || Number(item.id) !== target.nativeId) { stale.push(item); continue; }
-    const previousAt = Number(registryBefore[scopeKey]?.scheduledAt);
+    const previous = registryBefore[scopeKey];
+    const previousAt = Number(previous?.scheduledAt);
     const timeChanged = Number.isFinite(previousAt) && Math.abs(previousAt - target.deliveryAt) > 60_000;
+    const previousSnooze = Number(previous?.snoozedUntil) || 0;
+    const currentSnooze = Number(target.item.snoozedUntil) || 0;
+    const snoozeChanged = previousSnooze !== currentSnooze;
     const contentChanged = String(item.title || '') !== String(target.item.title || '') || String(item.body || '') !== String(target.item.body || '');
-    if (timeChanged || contentChanged) { stale.push(item); continue; }
+    if (timeChanged || snoozeChanged || contentChanged) { stale.push(item); staleScopes.add(scopeKey); continue; }
     pendingByScope.set(scopeKey, item);
   }
   for (const item of delivered) {
@@ -151,7 +155,7 @@ export async function syncAndroidNotifications(notifications, { enabled, quietHo
     }
     const snoozedUntil = Number(target.item.snoozedUntil);
     const snoozeAdvanced = Number.isFinite(snoozedUntil) && snoozedUntil > (Number(previous?.snoozedUntil) || 0);
-    if (!snoozeAdvanced && (deliveredByScope.has(scopeKey) || previous?.status === 'delivered' || (Number.isFinite(Number(previous?.scheduledAt)) && Number(previous.scheduledAt) <= now))) {
+    if (!staleScopes.has(scopeKey) && !snoozeAdvanced && (deliveredByScope.has(scopeKey) || previous?.status === 'delivered' || (Number.isFinite(Number(previous?.scheduledAt)) && Number(previous.scheduledAt) <= now))) {
       registry[scopeKey] = { ...(previous || {}), id: target.nativeId, scheduledAt: Number(previous?.scheduledAt) || target.deliveryAt, status: 'delivered', expiresAt: target.item.expiresAt ?? previous?.expiresAt ?? null, snoozedUntil: target.item.snoozedUntil ?? null };
       retained++;
       continue;

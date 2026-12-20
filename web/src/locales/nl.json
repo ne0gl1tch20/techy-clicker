@@ -1245,5 +1245,6 @@
   "The simulated purchase could not be completed.": "De gesimuleerde aankoop kon niet worden voltooid.",
   "Purchase complete · +{amount} {currency}": "Aankoop voltooid · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ TERUG NAAR HET SPEL",
-  "CURRENCY STORE · DEBUG": "VALUTAWINKEL · DEBUG"
+  "CURRENCY STORE · DEBUG": "VALUTAWINKEL · DEBUG",
+  "BUY · TEST": "KOPEN · TEST"
 }

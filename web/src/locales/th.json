@@ -1227,5 +1227,21 @@
   "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP": "✓ ทรัพยากรเกมพร้อมแล้ว · รวมอยู่ในแอปนี้",
   "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE": "✓ ทรัพยากรเกมพร้อมแล้ว · สร้างโปรไฟล์เพื่อดำเนินการต่อ",
   "✦ Earn Gems by playing": "✦ เล่นเกมเพื่อรับอัญมณี",
-  "＋ CREATE SAVE SLOT": "＋ สร้างช่องบันทึก"
+  "＋ CREATE SAVE SLOT": "＋ สร้างช่องบันทึก",
+  "Currency Store": "ร้านค้าสกุลเงิน",
+  "World Points": "แต้มโลก",
+  "Choose a Gem bundle for your collection and upgrades.": "เลือกแพ็กอัญมณีสำหรับคอลเลกชันและการอัปเกรด",
+  "The selected world currency is {currency}.": "สกุลเงินของโลกที่เลือกคือ {currency}",
+  "CURRENT BALANCE": "ยอดคงเหลือปัจจุบัน",
+  "CHOOSE A BUNDLE": "เลือกแพ็ก",
+  "Available packs": "แพ็กที่มี",
+  "SIMULATED": "จำลอง",
+  "Starter Pack": "แพ็กเริ่มต้น",
+  "Value Pack": "แพ็กคุ้มค่า",
+  "Mega Pack": "แพ็กเมกะ",
+  "DEBUG ONLY · NO REAL PAYMENT. Prices are placeholders. Nothing will be charged.": "เฉพาะ DEBUG · ไม่มีการชำระเงินจริง ราคาเป็นเพียงตัวอย่างและจะไม่มีการเรียกเก็บเงิน",
+  "Purchase {amount} {currency} for {price}? No real payment will be made.": "ซื้อ {amount} {currency} ในราคา {price} หรือไม่? จะไม่มีการชำระเงินจริง",
+  "Simulated purchases are only available in debug builds.": "การซื้อจำลองใช้ได้เฉพาะในบิลด์ดีบัก",
+  "The simulated purchase could not be completed.": "ไม่สามารถทำรายการซื้อจำลองให้เสร็จได้",
+  "Purchase complete · +{amount} {currency}": "ซื้อสำเร็จ · +{amount} {currency}"
 }

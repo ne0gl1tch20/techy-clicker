@@ -61,7 +61,7 @@ const BundleUpdater = registerPlugin('BundleUpdater');
 import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
 import { db, loadSave, loadSaveSession, saveGame, loadSettings, saveSettings } from './core/database.js';
 import { listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups, getActiveSaveSlotId } from './database/save-slots.js';
-import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled, resolveLauncherDebugMode } from './core/launcher.js';
+import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled, isDebugBuild, resolveLauncherDebugMode } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
 import { getEventConfig, saveEventConfig, getEventView, getCompletedEventArchive, getVisibleEventContent, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
 import { normalizeTeamState, getTeamBonuses, getTeamRoster, getTeamCandidates, getTeamChillRoster, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset, restEmployee, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
@@ -509,7 +509,7 @@ function renderCurrencyStore(currency = 'points') {
     panel.classList.toggle('hidden', panel.dataset.storePanel !== (gemsSelected ? 'gems' : 'points'));
   });
   document.querySelectorAll('[data-mock-purchase]').forEach(button => {
-    button.disabled = !isLauncherDebugEnabled();
+    button.disabled = !isDebugBuild();
   });
 }
 function openCurrencyStore(currency) {
@@ -658,7 +658,7 @@ async function boot() {
   claimNotificationRewards, claimAllNotificationRewards, awardSaveRankExp, render,
   renderNotificationCenter, renderAttentionIndicators, persist, animateGemsToWallet,
   toast, getNotifications, markNotificationRead, syncAndroidNotificationDelivery,
-  openCurrencyStore, renderCurrencyStore, isDebugBuild: isLauncherDebugEnabled,
+  openCurrencyStore, renderCurrencyStore, isDebugBuild,
   revealNextWish, showWishSummary, closeWishReveal, dismissNotification,
   snoozeNotification, setPage, claimStarterCharacter, setActiveCharacter,
   recalculateRate, t, WISH_TEN_COST, WISH_COST, format, performWishes,

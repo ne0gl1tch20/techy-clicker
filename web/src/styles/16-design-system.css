@@ -1,0 +1,132 @@
+/*
+ * Techy Clicker Design System
+ * Shared layout, sizing and surface rules for React and legacy-rendered UI.
+ * Keep screen-specific art and seasonal styling in their existing modules.
+ */
+:root {
+  /* Layout scale */
+  --tc-space-1: 4px;
+  --tc-space-2: 8px;
+  --tc-space-3: 12px;
+  --tc-space-4: 16px;
+  --tc-space-5: 20px;
+  --tc-space-6: 24px;
+  --tc-space-7: 28px;
+  --tc-space-8: 32px;
+  --tc-page-gutter: clamp(16px, 4.5vw, 24px);
+  --tc-content-width: 560px;
+  --tc-control-height: 44px;
+  --tc-control-height-compact: 38px;
+
+  /* Shared shape scale */
+  --tc-radius-xs: 8px;
+  --tc-radius-sm: 11px;
+  --tc-radius-md: 14px;
+  --tc-radius-lg: 17px;
+  --tc-radius-xl: 20px;
+  --tc-radius-pill: 999px;
+
+  /* Shared surfaces */
+  --tc-surface: var(--panel);
+  --tc-surface-raised: var(--panel-2);
+  --tc-border: var(--line);
+  --tc-shadow-card: 0 8px 22px rgba(0, 0, 0, .12);
+  --tc-shadow-popover: 0 16px 42px rgba(0, 0, 0, .28);
+
+  /* Type scale */
+  --tc-text-xs: 10px;
+  --tc-text-sm: 12px;
+  --tc-text-md: 14px;
+  --tc-text-lg: 18px;
+  --tc-title: clamp(22px, 5vw, 26px);
+}
+
+/* Predictable sizing and safe-area-aware app frame. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #app { min-width: 0; }
+#app { width: min(100%, 720px); }
+.screen {
+  min-width: 0;
+  padding: 20px var(--tc-page-gutter) max(28px, env(safe-area-inset-bottom, 0px));
+  scroll-padding-block: 20px;
+}
+.screen > * { min-width: 0; }
+.home-screen, .shop-screen, .stats-screen, .more-screen, .settings-screen {
+  width: 100%;
+  max-width: var(--tc-content-width);
+  margin-inline: auto;
+}
+
+/* One heading rhythm across React and non-React pages. */
+.page-heading { margin: 2px 0 22px; }
+.page-heading h1, .section-heading h2 { line-height: 1.18; }
+.page-heading h1 { font-size: var(--tc-title); letter-spacing: -.65px; }
+.page-heading p { max-width: 42ch; line-height: 1.55; }
+.section-heading { gap: 12px; margin: 26px 0 13px; }
+.section-heading h2 { font-size: 19px; letter-spacing: -.45px; }
+.kicker, .eyebrow, .muted-label { line-height: 1.4; }
+
+/* Shared card geometry. Keep component-specific colors and artwork intact. */
+.balance-card, .generator-card, .upgrade-card, .stat-card,
+.settings-group, .quick-stats, .achievement-row {
+  border-radius: var(--tc-radius-lg);
+}
+.balance-card { padding: clamp(16px, 4vw, 20px); }
+.generator-list { gap: 10px; }
+.generator-card { min-height: 70px; padding: 13px 14px; gap: 12px; }
+.upgrade-card { min-height: 84px; padding: 16px; gap: 14px; }
+.stat-card { min-height: 92px; padding: 15px; gap: 8px; }
+.quick-stats { padding: 13px 8px; }
+.settings-group { padding: 7px 15px; }
+.settings-group h3 { margin: 0; }
+.achievement-list { gap: 9px; }
+.achievement-row { padding: 13px; gap: 12px; }
+
+/* Shared control sizing and alignment. */
+.buy-button, .danger-button, .topbar-settings {
+  min-height: var(--tc-control-height);
+  border-radius: var(--tc-radius-sm);
+}
+.buy-button {
+  min-width: 76px;
+  padding: 9px 12px;
+  align-content: center;
+}
+.buy-button small { line-height: 1.25; }
+.text-button { min-height: 36px; padding: 8px 4px; }
+.topbar-settings { width: 42px; height: 42px; }
+.setting-row { min-height: 64px; }
+.setting-row input { min-width: 40px; }
+.more-action { min-height: 64px; padding-block: 12px; gap: 13px; }
+.more-action-icon { width: 40px; height: 40px; border-radius: var(--tc-radius-sm); }
+
+/* React-created and legacy-created dialogs share the same readable geometry. */
+[role="dialog"], .modal, .dialog, .popup, .confirm-dialog {
+  max-width: min( calc(100vw - 32px), 480px );
+}
+.toast { max-width: calc(100% - 32px); white-space: normal; text-align: center; }
+
+/* Navigation remains a stable, thumb-friendly anchor. */
+.bottom-nav { min-height: 68px; }
+.nav-item { min-height: 48px; gap: 4px; }
+.nav-item span { width: 24px; }
+
+/* Responsive tuning: avoid squeezed cards and oversized gutters on small phones. */
+@media (max-width: 380px) {
+  :root { --tc-page-gutter: 14px; }
+  .screen { padding-top: 16px; }
+  .generator-card { padding: 11px; gap: 9px; }
+  .generator-copy strong { font-size: 12px; }
+  .buy-button { min-width: 68px; padding-inline: 8px; }
+  .stat-card { padding: 13px; }
+}
+@media (min-width: 560px) {
+  :root { --tc-page-gutter: 26px; }
+  .screen { padding-top: 24px; }
+}
+@media (max-height: 720px) {
+  .screen { padding-top: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .generator-card, .upgrade-card, .stat-card { transition-duration: .01ms; }
+}

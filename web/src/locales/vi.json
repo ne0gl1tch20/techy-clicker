@@ -1227,5 +1227,21 @@
   "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP": "✓ TÀI NGUYÊN ĐÃ SẴN SÀNG · ĐƯỢC ĐÓNG GÓI TRONG ỨNG DỤNG",
   "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE": "✓ TÀI NGUYÊN TRÒ CHƠI ĐÃ SẴN SÀNG · TẠO HỒ SƠ ĐỂ TIẾP TỤC",
   "✦ Earn Gems by playing": "✦ Chơi để nhận Ngọc",
-  "＋ CREATE SAVE SLOT": "＋ TẠO Ô LƯU"
+  "＋ CREATE SAVE SLOT": "＋ TẠO Ô LƯU",
+  "Currency Store": "Cửa hàng tiền tệ",
+  "World Points": "Điểm thế giới",
+  "Choose a Gem bundle for your collection and upgrades.": "Chọn gói Ngọc để bổ sung bộ sưu tập và nâng cấp.",
+  "The selected world currency is {currency}.": "Đơn vị tiền tệ của thế giới đã chọn là {currency}.",
+  "CURRENT BALANCE": "SỐ DƯ HIỆN TẠI",
+  "CHOOSE A BUNDLE": "CHỌN GÓI",
+  "Available packs": "Các gói hiện có",
+  "SIMULATED": "MÔ PHỎNG",
+  "Starter Pack": "Gói khởi đầu",
+  "Value Pack": "Gói tiết kiệm",
+  "Mega Pack": "Gói lớn",
+  "DEBUG ONLY · NO REAL PAYMENT. Prices are placeholders. Nothing will be charged.": "CHỈ DÀNH CHO DEBUG · KHÔNG THANH TOÁN THẬT. Giá chỉ để thử nghiệm, bạn sẽ không bị tính phí.",
+  "Purchase {amount} {currency} for {price}? No real payment will be made.": "Mua {amount} {currency} với giá {price}? Sẽ không có khoản thanh toán thật nào.",
+  "Simulated purchases are only available in debug builds.": "Giao dịch mô phỏng chỉ khả dụng trong bản dựng debug.",
+  "The simulated purchase could not be completed.": "Không thể hoàn tất giao dịch mô phỏng.",
+  "Purchase complete · +{amount} {currency}": "Mua thành công · +{amount} {currency}"
 }

@@ -5,17 +5,16 @@
 .topbar{height:auto;min-height:calc(62px + env(safe-area-inset-top,0px));flex:none;display:flex;align-items:center;justify-content:space-between;padding:calc(7px + env(safe-area-inset-top,0px)) 14px 7px;border-bottom:1px solid rgba(255,255,255,.055);background:color-mix(in srgb,var(--bg) 96%,transparent);z-index:5}
 .topbar-settings{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);padding:0;touch-action:manipulation}
 .topbar-settings [data-icon]{width:19px;height:19px;display:grid;place-items:center}
-.resource-wallet{display:flex;align-items:center;gap:10px;min-width:0;max-width:calc(100% - 52px);padding:7px 10px;border:1px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 5px 18px rgba(0,0,0,.12)}
-.resource-wallet-item{display:flex;align-items:center;gap:7px;min-width:0}
-.resource-wallet-item>div{display:flex;flex-direction:column;min-width:0;gap:1px}
-.resource-wallet-item small{font-size:8px;letter-spacing:.08em;color:var(--muted);font-weight:700;white-space:nowrap}
-.resource-wallet-item strong{font-size:13px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+.resource-wallet{display:flex;align-items:center;gap:9px;min-width:0;max-width:calc(100% - 52px);padding:5px 9px;border:1px solid var(--line);border-radius:13px;background:var(--panel);box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.resource-wallet-item{display:flex;align-items:center;gap:6px;min-width:0;cursor:pointer;touch-action:manipulation}
+.resource-wallet-item>div{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:1px}
+.resource-wallet-item strong{font-size:13px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;max-width:29vw;overflow:hidden;text-overflow:ellipsis}
 .resource-wallet-icon{width:19px;height:19px;display:grid;place-items:center;color:var(--mint);flex:none}
 .resource-wallet-icon svg{width:18px;height:18px}
 .resource-wallet .gem-wallet-icon{width:20px;height:20px;flex:none}
-.resource-wallet-divider{width:1px;height:29px;background:var(--line);flex:none}
-.resource-points .muted-label{color:var(--muted)}
-.resource-wallet .resource-rate{font-size:8px;color:var(--mint);letter-spacing:0}
+.resource-wallet-divider{width:1px;height:25px;background:var(--line);flex:none}
+.resource-wallet .resource-rate{font-size:9px;line-height:1.1;color:var(--mint);letter-spacing:0;font-weight:650;white-space:nowrap}
+.resource-wallet-item:focus-visible{outline:2px solid var(--mint);outline-offset:4px;border-radius:5px}
 
 .brand{display:flex;align-items:center;gap:8px;min-width:0}.brand-mark{display:grid;place-items:center;width:29px;height:29px;flex:none;border:1px solid #4a9e91;border-radius:9px;color:var(--mint);font-weight:800;font-size:16px}.brand strong{display:block;font-size:10.5px;letter-spacing:1.25px;line-height:1.15}.brand small{display:block;color:var(--muted);font:8px 'SFMono-Regular',Consolas,'Liberation Mono',monospace;letter-spacing:.8px;margin-top:2px}
 .screen{flex:1;overflow:auto;overscroll-behavior:contain;padding:22px 19px 32px;scrollbar-width:none}.screen::-webkit-scrollbar{display:none}.hidden{display:none!important}

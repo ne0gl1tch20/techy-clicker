@@ -16,6 +16,9 @@ test('native diagnostics, test delivery and scoped pending reconciliation are ex
   assert.ok(source.includes('scopeKey'));
   assert.ok(source.includes('cancelManagedNotifications'));
   assert.ok(source.includes('registryBefore'));
+  assert.ok(source.includes("status: 'delivered'"));
+  assert.ok(source.includes('getDeliveredNotifications()'));
+  assert.ok(source.includes('removeDeliveredNotifications'));
 });
 
 test('game startup reconciles notifications without awaiting native delivery', async () => {

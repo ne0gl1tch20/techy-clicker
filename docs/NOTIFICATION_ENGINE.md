@@ -24,7 +24,7 @@ The current game uses continuous passive TP production and does not have an ener
 ## Scheduling and reliability
 
 - Native IDs are deterministic and namespaced by save-slot ID plus notification ID.
-- Android's pending-notification list is the source of truth; the local registry is a recovery/diagnostics index, not proof that an alarm still exists.
+- Android's pending and delivered-notification lists are reconciled against the active save. The local registry remembers delivered attempts so an unread item is not repeatedly re-posted after the player swipes it away.
 - Reconciliation cancels obsolete Techy Clicker schedules, repairs missing schedules and refreshes changed copy or due times.
 - Quiet hours defer reminders to the next allowed local time. A 24-hour quiet window suppresses scheduling.
 - Snoozed items are scheduled no earlier than their snooze timestamp. Expired and over-age items are not delivered.

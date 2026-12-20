@@ -662,6 +662,7 @@ async function boot() {
     const notice = state.notifications?.find(item => item.id === extra.notificationId);
     if (notice) markNotificationRead(state, notice.id);
     await persist();
+    void syncAndroidNotificationDelivery();
     setPage(page);
     renderNotificationCenter();
     renderAttentionIndicators();

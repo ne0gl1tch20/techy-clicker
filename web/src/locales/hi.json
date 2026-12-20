@@ -1227,5 +1227,21 @@
   "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP": "✓ गेम संसाधन तैयार · इस ऐप में शामिल",
   "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE": "✓ गेम संसाधन तैयार हैं · जारी रखने के लिए प्रोफ़ाइल बनाएँ",
   "✦ Earn Gems by playing": "✦ खेलकर जेम्स कमाएँ",
-  "＋ CREATE SAVE SLOT": "＋ नया सेव स्लॉट बनाएँ"
+  "＋ CREATE SAVE SLOT": "＋ नया सेव स्लॉट बनाएँ",
+  "Currency Store": "मुद्रा स्टोर",
+  "World Points": "वर्ल्ड पॉइंट्स",
+  "Choose a Gem bundle for your collection and upgrades.": "अपने संग्रह और अपग्रेड के लिए जेम पैक चुनें।",
+  "The selected world currency is {currency}.": "चुनी गई दुनिया की मुद्रा {currency} है।",
+  "CURRENT BALANCE": "वर्तमान बैलेंस",
+  "CHOOSE A BUNDLE": "पैक चुनें",
+  "Available packs": "उपलब्ध पैक",
+  "SIMULATED": "सिम्युलेटेड",
+  "Starter Pack": "स्टार्टर पैक",
+  "Value Pack": "वैल्यू पैक",
+  "Mega Pack": "मेगा पैक",
+  "DEBUG ONLY · NO REAL PAYMENT. Prices are placeholders. Nothing will be charged.": "केवल DEBUG · कोई वास्तविक भुगतान नहीं। कीमतें केवल उदाहरण हैं। कोई शुल्क नहीं लगेगा।",
+  "Purchase {amount} {currency} for {price}? No real payment will be made.": "क्या {price} में {amount} {currency} खरीदें? कोई वास्तविक भुगतान नहीं होगा।",
+  "Simulated purchases are only available in debug builds.": "सिम्युलेटेड खरीदारी केवल debug builds में उपलब्ध है।",
+  "The simulated purchase could not be completed.": "सिम्युलेटेड खरीदारी पूरी नहीं हो सकी।",
+  "Purchase complete · +{amount} {currency}": "खरीद पूरी · +{amount} {currency}"
 }

@@ -1243,5 +1243,7 @@
   "Purchase {amount} {currency} for {price}? No real payment will be made.": "Acquistare {amount} {currency} per {price}? Non verrà effettuato alcun pagamento reale.",
   "Simulated purchases are only available in debug builds.": "Gli acquisti simulati sono disponibili solo nelle build di debug.",
   "The simulated purchase could not be completed.": "Impossibile completare l'acquisto simulato.",
-  "Purchase complete · +{amount} {currency}": "Acquisto completato · +{amount} {currency}"
+  "Purchase complete · +{amount} {currency}": "Acquisto completato · +{amount} {currency}",
+  "‹ BACK TO GAME": "‹ TORNA AL GIOCO",
+  "CURRENCY STORE · DEBUG": "NEGOZIO VALUTA · DEBUG"
 }

@@ -1245,5 +1245,6 @@
   "The simulated purchase could not be completed.": "시뮬레이션 구매를 완료하지 못했습니다.",
   "Purchase complete · +{amount} {currency}": "구매 완료 · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ 게임으로 돌아가기",
-  "CURRENCY STORE · DEBUG": "통화 상점 · DEBUG"
+  "CURRENCY STORE · DEBUG": "통화 상점 · DEBUG",
+  "BUY · TEST": "구매 · 테스트"
 }

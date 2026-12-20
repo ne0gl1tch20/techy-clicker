@@ -1,3 +1,10 @@
+## Advanced Android notification engine
+- Reworked native notification reconciliation around Android's pending-notification list, with a versioned local registry and stable IDs scoped to the active save slot.
+- Quiet hours now defer eligible reminders until the configured local end time instead of clearing them; snoozes, expiration and outdated content are reconciled before delivery.
+- Added localized Android channels, non-blocking startup reconciliation, Dev Menu diagnostics, a 10-second native test notification and daily check-in reminders scheduled for the next local midnight after a check-in is claimed.
+- Kept event reward notices connected to their real game-state conditions and preserved the in-game Mailbox as a separate save-backed system.
+- Added regression and 23-locale translation checks. Energy refill and finite production-completion reminders remain unregistered because those mechanics are not currently part of the game; remote push delivery remains unconfigured.
+
 - Localized the More Settings heading and category descriptions in all 23 languages, and clarified the interface-language label to avoid repeating the section heading.
 ## Optional download-popup diagnostics
 - Added a Dev menu switch to show live updater diagnostics inside the main HTML download popup.

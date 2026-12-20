@@ -183,6 +183,31 @@ test('translation coverage is measured honestly and enforced before release', as
 });
 
 
+test('notification engine copy is translated in all 23 supported locales', async () => {
+  const notificationKeys = [
+    'Notification diagnostics',
+    'Android permission: {status}',
+    'Pending Android notifications: {count}',
+    'Scheduled Android notifications: {count}',
+    'Test notification scheduled.',
+    'Notification test could not be scheduled: {reason}',
+    'Notification reconciliation completed: {scheduled} scheduled, {cancelled} cancelled.',
+    'Techy Clicker notification test',
+    'Your Android notification delivery is working.',
+    'Daily reward ready',
+    'A new daily check-in reward is ready. Open Objectives to claim it.',
+    '{task} is complete. Open Events to review and claim its Gem reward.'
+  ];
+  for (const file of localeFiles.filter(file => file !== 'en.json')) {
+    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
+    for (const key of notificationKeys) {
+      assert.ok(typeof locale[key] === 'string' && locale[key].trim(), file + ': missing notification translation ' + key);
+      assert.notEqual(normalize(locale[key]), normalize(english[key]), file + ': notification string is still English fallback ' + key);
+      assert.deepEqual(placeholders(locale[key]), placeholders(english[key]), file + ': notification placeholder mismatch ' + key);
+    }
+  }
+});
+
 test('dynamic launcher and music interface strings use the authoritative translator', () => {
   assert.match(launcherRuntime, /import \{ t \} from '\.\/i18n\.js'/);
   assert.match(launcherRuntime, /t\('SELECTED FOR NEW PROFILE'\)/);

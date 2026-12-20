@@ -15,7 +15,7 @@ const entries = [
   [null, 'archive', 'Encyclopedia', 'Understand game mechanics, progression, collection and world lore', 'tutorials'],
   ['open-events', 'calendar-days', 'Events', 'Explore seasonal celebrations and beta rewards', 'events'],
   ['open-notifications', 'mail', 'Mailbox', 'Read game updates, event letters and reward deliveries, then claim attached rewards', 'notifications'],
-  ['open-settings', 'sliders', 'Settings', 'Motion, effects, haptics and local save', 'settings']
+  ['open-settings', 'settings', 'Settings', 'Motion, effects, haptics and local save', 'settings']
 ];
 
 export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings, t = value => value }) {

@@ -502,9 +502,9 @@ function renderCurrencyStore(currency = 'points') {
   $('#currency-store-title').textContent = t(gemsSelected ? 'Gems' : 'World Points');
   $('#currency-store-description').textContent = gemsSelected
     ? t('Choose a Gem bundle for your collection and upgrades.')
-    : t('The selected world currency is {currency}.', { currency: world.currency });
+    : t('A little boost for your current world.');
   $('#currency-store-balance').textContent = format(gemsSelected ? state?.gems || 0 : state?.points || 0);
-  $('#currency-store-world-label').textContent = gemsSelected ? t('Gems') : world.currency;
+  $('#currency-store-world-label').textContent = gemsSelected ? t('Gems') : t('World Points');
   document.querySelectorAll('[data-store-panel]').forEach(panel => {
     panel.classList.toggle('hidden', panel.dataset.storePanel !== (gemsSelected ? 'gems' : 'points'));
   });

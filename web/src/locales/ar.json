@@ -1227,5 +1227,21 @@
   "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP": "✓ موارد اللعبة جاهزة · مضمنة في هذا التطبيق",
   "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE": "✓ موارد اللعبة جاهزة · أنشئ ملفك الشخصي للمتابعة",
   "✦ Earn Gems by playing": "✦ اكسب الجواهر باللعب",
-  "＋ CREATE SAVE SLOT": "＋ إنشاء خانة حفظ"
+  "＋ CREATE SAVE SLOT": "＋ إنشاء خانة حفظ",
+  "Currency Store": "متجر العملات",
+  "World Points": "نقاط العالم",
+  "Choose a Gem bundle for your collection and upgrades.": "اختر حزمة جواهر لمجموعتك وترقياتك.",
+  "The selected world currency is {currency}.": "عملة العالم المحدد هي {currency}.",
+  "CURRENT BALANCE": "الرصيد الحالي",
+  "CHOOSE A BUNDLE": "اختر حزمة",
+  "Available packs": "الحزم المتاحة",
+  "SIMULATED": "محاكاة",
+  "Starter Pack": "حزمة البداية",
+  "Value Pack": "حزمة القيمة",
+  "Mega Pack": "الحزمة الضخمة",
+  "DEBUG ONLY · NO REAL PAYMENT. Prices are placeholders. Nothing will be charged.": "للتصحيح فقط · لا توجد دفعة حقيقية. الأسعار تجريبية ولن يتم تحصيل أي مبلغ.",
+  "Purchase {amount} {currency} for {price}? No real payment will be made.": "هل تريد شراء {amount} {currency} مقابل {price}؟ لن يتم أي دفع حقيقي.",
+  "Simulated purchases are only available in debug builds.": "المشتريات التجريبية متاحة في إصدارات التصحيح فقط.",
+  "The simulated purchase could not be completed.": "تعذر إكمال عملية الشراء التجريبية.",
+  "Purchase complete · +{amount} {currency}": "اكتمل الشراء · +{amount} {currency}"
 }

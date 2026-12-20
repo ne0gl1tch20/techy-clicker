@@ -1243,5 +1243,7 @@
   "Purchase {amount} {currency} for {price}? No real payment will be made.": "{price}에 {amount} {currency}을(를) 구매할까요? 실제 결제는 진행되지 않습니다.",
   "Simulated purchases are only available in debug builds.": "시뮬레이션 구매는 디버그 빌드에서만 사용할 수 있습니다.",
   "The simulated purchase could not be completed.": "시뮬레이션 구매를 완료하지 못했습니다.",
-  "Purchase complete · +{amount} {currency}": "구매 완료 · +{amount} {currency}"
+  "Purchase complete · +{amount} {currency}": "구매 완료 · +{amount} {currency}",
+  "‹ BACK TO GAME": "‹ 게임으로 돌아가기",
+  "CURRENCY STORE · DEBUG": "통화 상점 · DEBUG"
 }

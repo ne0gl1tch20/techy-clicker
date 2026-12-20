@@ -1246,5 +1246,6 @@
   "Purchase complete · +{amount} {currency}": "खरीद पूरी · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ गेम पर वापस जाएँ",
   "CURRENCY STORE · DEBUG": "मुद्रा स्टोर · DEBUG",
-  "BUY · TEST": "खरीदें · टेस्ट"
+  "BUY · TEST": "खरीदें · टेस्ट",
+  "A little boost for your current world.": "आपकी मौजूदा दुनिया के लिए एक छोटा सा बढ़ावा।"
 }

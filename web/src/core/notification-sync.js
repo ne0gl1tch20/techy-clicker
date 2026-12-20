@@ -42,7 +42,7 @@ export function createNotificationSync({
       state, eventView.tasks.filter(item => item.claimed).map(item => item.id)
     ) || changed;
 
-    for (const candidate of evaluateNotificationRules({ eventView, translate })) {
+    for (const candidate of evaluateNotificationRules({ eventView, state, translate }).filter(item => item.type === 'event')) {
       changed = addNotification(state, candidate, { preferences }).ok || changed;
     }
 
@@ -77,8 +77,12 @@ export function createNotificationSync({
         (item?.type !== 'reminder' || preferences.reminders) &&
         (item?.type !== 'nudge' || preferences.nudges)
       );
-      return syncAndroidNotifications(eligible, {
-        enabled: true, quietHours: preferences.quietHours, saveSlotId
+      const dailyCandidates = evaluateNotificationRules({
+        eventView: getEventView(state), state, now: Date.now(), translate
+      }).filter(item => item.type === 'reminder');
+      const scheduledItems = [...eligible, ...dailyCandidates.filter(item => preferences.reminders)];
+      return syncAndroidNotifications(scheduledItems, {
+        enabled: true, quietHours: preferences.quietHours, saveSlotId, translate
       });
     })().finally(() => { deliverySync = null; });
     return deliverySync;

@@ -20,7 +20,7 @@ export function normalizeNotificationState(value) {
       const safeTimestamp = value => value === null || value === undefined || value === '' ? null : Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
       const safeReward = value => currencyStateValue(toCurrencyBigInt(value));
       const safeExp = value => Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : 0;
-      const actionPage = ['home', 'shop', 'team', 'more', 'events', 'minigames', 'achievements', 'wishes'].includes(item.action?.page)
+      const actionPage = ['home', 'shop', 'team', 'more', 'events', 'minigames', 'achievements', 'wishes', 'objectives'].includes(item.action?.page)
         ? item.action.page : null;
       return {
         id: item.id.slice(0, 128),

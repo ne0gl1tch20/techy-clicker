@@ -25,6 +25,10 @@ test('expired and over-age notifications are never scheduled', () => {
   assert.equal(resolveNotificationDeliveryTime({ id: 'old', createdAt: now - 25 * 60 * 60_000 }, { now }), null);
   assert.equal(resolveNotificationDeliveryTime({ id: 'expired', createdAt: now, expiresAt: now - 1 }, { now }), null);
 });
+test('custom quiet-hour times are parsed instead of silently falling back to defaults', () => {
+  const now = new Date(2026, 11, 20, 13, 0).getTime();
+  assert.equal(isWithinQuietHours(now, { enabled: true, start: '12:30', end: '14:30' }), true);
+});
 test('native notification identifiers are stable and isolated by save slot', () => {
   const first = getNotificationScopeKey('slot-1', 'daily'), second = getNotificationScopeKey('slot-2', 'daily');
   assert.notEqual(first, second);

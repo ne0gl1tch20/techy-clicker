@@ -67,7 +67,7 @@ async function cancelManagedNotifications(pending) {
   if (managed.length) await LocalNotifications.cancel({ notifications: managed.map(item => ({ id: item.id })) });
   return managed.length;
 }
-export async function syncAndroidNotifications(notifications, { enabled, quietHours, saveSlotId = 'default' } = {}) {
+export async function syncAndroidNotifications(notifications, { enabled, quietHours, saveSlotId = 'default', translate: translateText = value => value } = {}) {
   if (!supportsAndroidNotifications()) return { ok: false, reason: 'unsupported' };
   const pendingResult = await LocalNotifications.getPending();
   const pending = pendingResult.notifications || [];
@@ -78,7 +78,9 @@ export async function syncAndroidNotifications(notifications, { enabled, quietHo
   }
   const permission = await getAndroidNotificationPermission();
   if (permission.display !== 'granted') return { ok: false, reason: permission.display };
+  await ensureNotificationChannels(translateText);
   const now = Date.now(), slotId = String(saveSlotId || 'default');
+  const registryBefore = readRegistry();
   const desired = new Map(), nativeIds = new Map();
   let failed = 0;
   for (const item of notifications || []) {
@@ -97,10 +99,15 @@ export async function syncAndroidNotifications(notifications, { enabled, quietHo
   for (const item of pending) {
     if (!isManagedNotification(item)) continue;
     const extra = item.extra || {};
+    if (extra.test === true) continue;
     const scopeKey = typeof extra.scopeKey === 'string' ? extra.scopeKey :
       (typeof extra.notificationId === 'string' ? getNotificationScopeKey(extra.saveSlotId || 'default', extra.notificationId) : null);
     const target = scopeKey ? desired.get(scopeKey) : null;
     if (!target || Number(item.id) !== target.nativeId) { stale.push(item); continue; }
+    const previousAt = Number(registryBefore[scopeKey]?.scheduledAt);
+    const timeChanged = Number.isFinite(previousAt) && Math.abs(previousAt - target.deliveryAt) > 60_000;
+    const contentChanged = String(item.title || '') !== String(target.item.title || '') || String(item.body || '') !== String(target.item.body || '');
+    if (timeChanged || contentChanged) { stale.push(item); continue; }
     pendingByScope.set(scopeKey, item);
   }
   let cancelled = 0;

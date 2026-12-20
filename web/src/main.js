@@ -185,6 +185,7 @@ function claimObjective(period, id) {
   const result = claimObjectiveReward(state, period, id);
   if (!result.ok) { toast('This objective is not ready to claim.'); return result; }
   render(); renderObjectives(); void persist(); animateGemsToWallet(result.gems);
+  if (period === 'daily' && id === 'login') void syncAndroidNotificationDelivery();
   toast('Objective claimed · +' + format(result.gems) + ' Gems · +' + result.exp + ' Objective EXP');
   return result;
 }
@@ -657,7 +658,7 @@ async function boot() {
   if (firstLaunchConfirmed && getNimmyTutorialPreference()) requestAnimationFrame(() => nimmyTutorial.start({ fromSetup: true }));
   setupAndroidBackNavigation();
   addAndroidNotificationActionListener(async extra => {
-    const page = ['home','shop','team','more','events','minigames','achievements'].includes(extra.actionPage) ? extra.actionPage : 'notifications';
+    const page = ['home','shop','team','more','events','minigames','achievements','wishes','objectives'].includes(extra.actionPage) ? extra.actionPage : 'notifications';
     const notice = state.notifications?.find(item => item.id === extra.notificationId);
     if (notice) markNotificationRead(state, notice.id);
     await persist();

@@ -2,7 +2,7 @@ const MINIMUM_DELAY_MS = 60_000;
 const DEFAULT_DELIVERY_DELAY_MS = 30 * 60_000;
 const MAX_AGE_MS = 24 * 60 * 60_000;
 function parseClock(value, fallback) {
-  const match = /^(?:([01]\\d|2[0-3])):([0-5]\\d)$/.exec(String(value || ""));
+  const match = /^(?:([01]\d|2[0-3])):([0-5]\d)$/.exec(String(value || ""));
   return match ? Number(match[1]) * 60 + Number(match[2]) : fallback;
 }
 export function isWithinQuietHours(timestamp, quietHours = {}) {

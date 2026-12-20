@@ -1203,5 +1203,7 @@
   "ECONOMIC PROGRESSION": "경제 진행",
   "Economic stage": "경제 단계",
   "Next milestone": "다음 마일스톤",
-  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "경제 단계는 누적 획득 재화를 기준으로 하며 재화를 소비하거나 프레스티지를 진행해도 내려가지 않습니다. 발전기의 가격과 생산량은 함께 조정됩니다."
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "경제 단계는 누적 획득 재화를 기준으로 하며 재화를 소비하거나 프레스티지를 진행해도 내려가지 않습니다. 발전기의 가격과 생산량은 함께 조정됩니다.",
+  "Teams": "팀",
+  "Wish": "기원"
 }

@@ -1243,5 +1243,7 @@
   "Purchase {amount} {currency} for {price}? No real payment will be made.": "Bilhin ang {amount} {currency} sa halagang {price}? Walang totoong bayad na gagawin.",
   "Simulated purchases are only available in debug builds.": "Available lang ang simulated purchases sa debug builds.",
   "The simulated purchase could not be completed.": "Hindi makumpleto ang simulated purchase.",
-  "Purchase complete · +{amount} {currency}": "Kumpleto ang pagbili · +{amount} {currency}"
+  "Purchase complete · +{amount} {currency}": "Kumpleto ang pagbili · +{amount} {currency}",
+  "‹ BACK TO GAME": "‹ BALIK SA LARO",
+  "CURRENCY STORE · DEBUG": "TINDahan NG CURRENCY · DEBUG"
 }

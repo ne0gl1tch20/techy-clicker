@@ -13,6 +13,7 @@ test('incremental ticking and lifecycle persistence are isolated from the main c
   assert.match(loop, /setTimeout\(runTick,now-lastInteraction<12000\?250:1000\)/);
   assert.match(loop, /tick\(state, delta, getSeasonalProductionMultiplier\(\)\)/);
   assert.match(loop, /recordEventPlaytime\(seconds\)/);
+  assert.match(loop, /syncContextualNotifications\?\.\(\)/);
   assert.match(loop, /window\.addEventListener\('pagehide', persist\)/);
   assert.match(loop, /document\.addEventListener\('visibilitychange'/);
 });

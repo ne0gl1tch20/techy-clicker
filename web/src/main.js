@@ -694,7 +694,7 @@ async function boot() {
   startupDiagnostics.mark('startGameLoop');
   startGameLoop({
     state, tick, getSeasonalProductionMultiplier, document, window, $,
-    getEventConfig, recordEventPlaytime, renderEventsPage, render, persist,
+    getEventConfig, recordEventPlaytime, renderEventsPage, render, persist, syncContextualNotifications,
     renderLive, drawStage, recordProductionHistory
   });
 

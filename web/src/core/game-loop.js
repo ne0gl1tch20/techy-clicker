@@ -1,7 +1,7 @@
 // Owns the incremental tick loop, periodic persistence and app lifecycle timing.
 export function startGameLoop({
   state, tick, getSeasonalProductionMultiplier, document, window, $,
-  getEventConfig, recordEventPlaytime, renderEventsPage, render, persist,
+  getEventConfig, recordEventPlaytime, renderEventsPage, render, persist, syncContextualNotifications,
   renderLive, drawStage, recordProductionHistory
 }) {
   let eventPlaytimeRemainder = 0;
@@ -24,6 +24,8 @@ export function startGameLoop({
       if (eventPlaytimeRemainder >= 1) {
         const seconds = Math.floor(eventPlaytimeRemainder);
         recordEventPlaytime(seconds);
+        // Check event reward rules after foreground playtime and progression metrics advance.
+        syncContextualNotifications?.();
         eventPlaytimeRemainder -= seconds;
       }
     }

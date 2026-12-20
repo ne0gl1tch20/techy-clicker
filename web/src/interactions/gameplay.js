@@ -15,10 +15,40 @@ export function bindGameplayInteractions({
   teamRenderer, renderTeam, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset,
   restEmployee, hireEmployee, upgradeEmployee,
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyGeneratorUpgrade, buyCoreUpgrade,
-  buyTapUpgrade, getPrestigeSaveRankExp, getPrestigeRequirement, prestige, recordObjectiveProgress, claimObjective, claimObjectiveLevel, claimObjectivePaidLevel, buyObjectivePass
+  buyTapUpgrade, getPrestigeSaveRankExp, getPrestigeRequirement, prestige, recordObjectiveProgress, claimObjective, claimObjectiveLevel, claimObjectivePaidLevel, buyObjectivePass,
+  openCurrencyStore, renderCurrencyStore, isDebugBuild
 }) {
   document.addEventListener('click', event => {
     const activeCurrency = (WORLDS.find(world => world.id === getState().worldState?.activeWorldId) || WORLDS[0]).currency;
+    const walletButton = event.target.closest('[data-open-currency-store]');
+    if (walletButton) {
+      openCurrencyStore?.(walletButton.dataset.openCurrencyStore === 'gems' ? 'gems' : 'points');
+      return;
+    }
+    const mockPurchase = event.target.closest('[data-mock-purchase]');
+    if (mockPurchase) {
+      if (!isDebugBuild?.()) { toast(t('Simulated purchases are only available in debug builds.')); return; }
+      const [kind] = String(mockPurchase.dataset.mockPurchase || '').split(':');
+      const amount = String(mockPurchase.dataset.amount || '');
+      const price = mockPurchase.dataset.price || '';
+      if (!['points', 'gems'].includes(kind) || !/^\\d+$/.test(amount) || BigInt(amount) <= 0n) return;
+      const currency = kind === 'gems' ? 'Gems' : activeCurrency;
+      if (!window.confirm(t('Purchase {amount} {currency} for {price}? No real payment will be made.', {
+        amount: format(amount), currency, price
+      }))) return;
+      if (kind === 'gems') {
+        const result = grantGems(getState(), amount);
+        if (!result.ok) { toast(t('The simulated purchase could not be completed.')); return; }
+      } else {
+        getState().points = addCurrencyValue(getState().points, amount);
+        getState().lifetimePoints = addCurrencyValue(getState().lifetimePoints, amount);
+      }
+      render();
+      renderCurrencyStore?.(kind);
+      void persist();
+      toast(t('Purchase complete · +{amount} {currency}', { amount: format(amount), currency }));
+      return;
+    }
     const objectiveClaim = event.target.closest('[data-objective-claim]');
     if (objectiveClaim) { const [period, taskId] = objectiveClaim.dataset.objectiveClaim.split(':'); claimObjective(period, taskId); return; }
     const objectiveLevelClaim = event.target.closest('[data-objective-level-claim]');

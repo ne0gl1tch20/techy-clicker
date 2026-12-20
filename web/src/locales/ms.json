@@ -1227,5 +1227,21 @@
   "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP": "✓ SUMBER PERMAINAN SEDIA · DISERTAKAN DALAM APLIKASI INI",
   "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE": "✓ SUMBER PERMAINAN SEDIA · CIPTA PROFIL UNTUK TERUSKAN",
   "✦ Earn Gems by playing": "✦ Dapatkan Permata dengan bermain",
-  "＋ CREATE SAVE SLOT": "＋ CIPTA SLOT SIMPANAN"
+  "＋ CREATE SAVE SLOT": "＋ CIPTA SLOT SIMPANAN",
+  "Currency Store": "Kedai Mata Wang",
+  "World Points": "Mata Dunia",
+  "Choose a Gem bundle for your collection and upgrades.": "Pilih pek Permata untuk koleksi dan naik taraf anda.",
+  "The selected world currency is {currency}.": "Mata wang dunia yang dipilih ialah {currency}.",
+  "CURRENT BALANCE": "BAKI SEMASA",
+  "CHOOSE A BUNDLE": "PILIH PEK",
+  "Available packs": "Pek tersedia",
+  "SIMULATED": "SIMULASI",
+  "Starter Pack": "Pek Permulaan",
+  "Value Pack": "Pek Bernilai",
+  "Mega Pack": "Pek Mega",
+  "DEBUG ONLY · NO REAL PAYMENT. Prices are placeholders. Nothing will be charged.": "DEBUG SAHAJA · TIADA BAYARAN SEBENAR. Harga hanyalah contoh. Tiada caj dikenakan.",
+  "Purchase {amount} {currency} for {price}? No real payment will be made.": "Beli {amount} {currency} dengan harga {price}? Tiada bayaran sebenar akan dibuat.",
+  "Simulated purchases are only available in debug builds.": "Pembelian simulasi hanya tersedia dalam binaan debug.",
+  "The simulated purchase could not be completed.": "Pembelian simulasi tidak dapat diselesaikan.",
+  "Purchase complete · +{amount} {currency}": "Pembelian selesai · +{amount} {currency}"
 }

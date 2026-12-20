@@ -87,7 +87,7 @@ function runDevCommand(raw) {
       translate('Android permission: {status}', { status: result.permission?.display || 'unknown' }),
       translate('Pending Android notifications: {count}', { count: result.pendingCount || 0 }),
       translate('Scheduled Android notifications: {count}', { count: result.scheduledCount || 0 })
-    ].join('\\n'))).catch(error => report(translate('Notification test could not be scheduled: {reason}', { reason: error?.message || 'unavailable' })));
+    ].join('\n'))).catch(error => report(translate('Notification test could not be scheduled: {reason}', { reason: error?.message || 'unavailable' })));
     return;
   }
   if (name === 'syncnotifications') {

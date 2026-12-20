@@ -1227,5 +1227,21 @@
   "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP": "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP",
   "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE": "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE",
   "✦ Earn Gems by playing": "✦ Earn Gems by playing",
-  "＋ CREATE SAVE SLOT": "＋ CREATE SAVE SLOT"
+  "＋ CREATE SAVE SLOT": "＋ CREATE SAVE SLOT",
+  "Currency Store": "Currency Store",
+  "World Points": "World Points",
+  "Choose a Gem bundle for your collection and upgrades.": "Choose a Gem bundle for your collection and upgrades.",
+  "The selected world currency is {currency}.": "The selected world currency is {currency}.",
+  "CURRENT BALANCE": "CURRENT BALANCE",
+  "CHOOSE A BUNDLE": "CHOOSE A BUNDLE",
+  "Available packs": "Available packs",
+  "SIMULATED": "SIMULATED",
+  "Starter Pack": "Starter Pack",
+  "Value Pack": "Value Pack",
+  "Mega Pack": "Mega Pack",
+  "DEBUG ONLY · NO REAL PAYMENT. Prices are placeholders. Nothing will be charged.": "DEBUG ONLY · NO REAL PAYMENT. Prices are placeholders. Nothing will be charged.",
+  "Purchase {amount} {currency} for {price}? No real payment will be made.": "Purchase {amount} {currency} for {price}? No real payment will be made.",
+  "Simulated purchases are only available in debug builds.": "Simulated purchases are only available in debug builds.",
+  "The simulated purchase could not be completed.": "The simulated purchase could not be completed.",
+  "Purchase complete · +{amount} {currency}": "Purchase complete · +{amount} {currency}"
 }

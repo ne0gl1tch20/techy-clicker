@@ -1243,5 +1243,7 @@
   "Purchase {amount} {currency} for {price}? No real payment will be made.": "{price} karşılığında {amount} {currency} satın alınsın mı? Gerçek ödeme yapılmayacak.",
   "Simulated purchases are only available in debug builds.": "Simüle satın alımlar yalnızca debug derlemelerinde kullanılabilir.",
   "The simulated purchase could not be completed.": "Simüle satın alım tamamlanamadı.",
-  "Purchase complete · +{amount} {currency}": "Satın alma tamamlandı · +{amount} {currency}"
+  "Purchase complete · +{amount} {currency}": "Satın alma tamamlandı · +{amount} {currency}",
+  "‹ BACK TO GAME": "‹ OYUNA DÖN",
+  "CURRENCY STORE · DEBUG": "PARA MAĞAZASI · DEBUG"
 }

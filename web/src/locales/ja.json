@@ -1203,5 +1203,7 @@
   "ECONOMIC PROGRESSION": "経済の進行",
   "Economic stage": "経済ステージ",
   "Next milestone": "次のマイルストーン",
-  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "経済ステージは累計獲得通貨に基づき、通貨を使ったりプレステージを行ったりしても下がりません。ジェネレーターの価格と生産量は連動してスケールします。"
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "経済ステージは累計獲得通貨に基づき、通貨を使ったりプレステージを行ったりしても下がりません。ジェネレーターの価格と生産量は連動してスケールします。",
+  "Teams": "チーム",
+  "Wish": "祈願"
 }

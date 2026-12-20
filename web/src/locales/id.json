@@ -1243,5 +1243,7 @@
   "Purchase {amount} {currency} for {price}? No real payment will be made.": "Beli {amount} {currency} seharga {price}? Tidak ada pembayaran nyata.",
   "Simulated purchases are only available in debug builds.": "Pembelian simulasi hanya tersedia pada build debug.",
   "The simulated purchase could not be completed.": "Pembelian simulasi tidak dapat diselesaikan.",
-  "Purchase complete · +{amount} {currency}": "Pembelian selesai · +{amount} {currency}"
+  "Purchase complete · +{amount} {currency}": "Pembelian selesai · +{amount} {currency}",
+  "‹ BACK TO GAME": "‹ KEMBALI KE GAME",
+  "CURRENCY STORE · DEBUG": "TOKO MATA UANG · DEBUG"
 }

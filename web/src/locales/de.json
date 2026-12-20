@@ -1245,5 +1245,6 @@
   "The simulated purchase could not be completed.": "Der simulierte Kauf konnte nicht abgeschlossen werden.",
   "Purchase complete · +{amount} {currency}": "Kauf abgeschlossen · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ ZURÜCK ZUM SPIEL",
-  "CURRENCY STORE · DEBUG": "WÄHRUNGS-SHOP · DEBUG"
+  "CURRENCY STORE · DEBUG": "WÄHRUNGS-SHOP · DEBUG",
+  "BUY · TEST": "KAUFEN · TEST"
 }

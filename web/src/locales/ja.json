@@ -1243,5 +1243,7 @@
   "Purchase {amount} {currency} for {price}? No real payment will be made.": "{price}で{amount} {currency}を購入しますか？実際の支払いは発生しません。",
   "Simulated purchases are only available in debug builds.": "シミュレーション購入はデバッグビルドでのみ利用できます。",
   "The simulated purchase could not be completed.": "シミュレーション購入を完了できませんでした。",
-  "Purchase complete · +{amount} {currency}": "購入完了 · +{amount} {currency}"
+  "Purchase complete · +{amount} {currency}": "購入完了 · +{amount} {currency}",
+  "‹ BACK TO GAME": "‹ ゲームに戻る",
+  "CURRENCY STORE · DEBUG": "通貨ストア · DEBUG"
 }

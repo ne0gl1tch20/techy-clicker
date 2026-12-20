@@ -1227,5 +1227,21 @@
   "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP": "✓ গেমের রিসোর্স প্রস্তুত · এই অ্যাপের সঙ্গে অন্তর্ভুক্ত",
   "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE": "✓ গেমের রিসোর্স প্রস্তুত · চালিয়ে যেতে প্রোফাইল তৈরি করুন",
   "✦ Earn Gems by playing": "✦ খেলে জেমস জিতুন",
-  "＋ CREATE SAVE SLOT": "＋ নতুন সেভ স্লট তৈরি করুন"
+  "＋ CREATE SAVE SLOT": "＋ নতুন সেভ স্লট তৈরি করুন",
+  "Currency Store": "মুদ্রার দোকান",
+  "World Points": "বিশ্ব পয়েন্ট",
+  "Choose a Gem bundle for your collection and upgrades.": "আপনার সংগ্রহ ও আপগ্রেডের জন্য জেম প্যাক বেছে নিন।",
+  "The selected world currency is {currency}.": "নির্বাচিত বিশ্বের মুদ্রা হলো {currency}।",
+  "CURRENT BALANCE": "বর্তমান ব্যালেন্স",
+  "CHOOSE A BUNDLE": "একটি প্যাক বেছে নিন",
+  "Available packs": "উপলভ্য প্যাক",
+  "SIMULATED": "সিমুলেটেড",
+  "Starter Pack": "স্টার্টার প্যাক",
+  "Value Pack": "ভ্যালু প্যাক",
+  "Mega Pack": "মেগা প্যাক",
+  "DEBUG ONLY · NO REAL PAYMENT. Prices are placeholders. Nothing will be charged.": "শুধু DEBUG · কোনো আসল পেমেন্ট নয়। দামগুলো নমুনা। কোনো টাকা কাটা হবে না।",
+  "Purchase {amount} {currency} for {price}? No real payment will be made.": "{price} দিয়ে {amount} {currency} কিনবেন? কোনো আসল পেমেন্ট হবে না।",
+  "Simulated purchases are only available in debug builds.": "সিমুলেটেড কেনাকাটা শুধু debug build-এ উপলভ্য।",
+  "The simulated purchase could not be completed.": "সিমুলেটেড কেনাকাটা সম্পন্ন করা যায়নি।",
+  "Purchase complete · +{amount} {currency}": "কেনাকাটা সম্পন্ন · +{amount} {currency}"
 }

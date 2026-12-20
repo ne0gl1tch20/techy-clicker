@@ -3,7 +3,7 @@ export function setupNotificationPreferencesInteractions({
   $, settings, normalizeNotificationPreferences, supportsAndroidNotifications,
   window, enableAndroidNotifications, disableAndroidNotifications,
   saveSettings, syncAndroidNotificationDelivery, App,
-  getAndroidNotificationPermission, toast
+  getAndroidNotificationPermission, toast, translate = value => value
 }) {
   settings.notificationPreferences = normalizeNotificationPreferences(settings.notificationPreferences);
     const prefs = settings.notificationPreferences;
@@ -66,7 +66,7 @@ export function setupNotificationPreferencesInteractions({
         if (android.checked) {
           const accepted = window.confirm('Allow Techy Clicker to send optional Android notifications for rewards, events and reminders? You can still use the in-game inbox without this permission.');
           if (!accepted) { android.checked = false; return; }
-          const result = await enableAndroidNotifications();
+          const result = await enableAndroidNotifications({ translate });
           if (!result.ok) {
             android.checked = false;
             prefs.androidEnabled = false;

@@ -69,7 +69,7 @@ import { getProductionBreakdown, getGeneratorPurchasePreview, click, tick, buyGe
 import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames, createMinigameDevSuite, ARCADE_GAME_IDS } from './core/minigames.js';
 import { addNotification, getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences, claimNotificationRewards, claimAllNotificationRewards, markClaimedEventNotificationsRead } from './core/notifications.js';
-import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications, syncAndroidNotifications, addAndroidNotificationActionListener } from './core/android-notifications.js';
+import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications, syncAndroidNotifications, addAndroidNotificationActionListener, getAndroidNotificationDiagnostics, scheduleAndroidTestNotification } from './core/android-notifications.js';
 import { parseMarkdown } from './core/markdown.js';
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp, getSaveRankBonuses } from './core/progression.js';
 import { CHARACTERS, WISH_COST, WISH_TEN_COST, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection } from './core/wishes.js';
@@ -224,10 +224,11 @@ const saveRankController = createSaveRankController({
 function renderSaveRank() { return saveRankController.renderSaveRank(); }
 const notificationSync = createNotificationSync({
   getState: () => state, getSettings: () => settings, getEventView,
+  getActiveSaveSlotId: () => activeSaveSlotId,
   normalizeNotificationPreferences, markClaimedEventNotificationsRead, addNotification,
   persist, supportsAndroidNotifications, syncAndroidNotifications,
   getAndroidNotificationPermission, saveSettings, disableAndroidNotifications,
-  getNotifications, $, toast: message => toast(message)
+  getNotifications, $, toast: message => toast(message), translate: t
 });
 const productionBreakdownRenderer = createProductionBreakdownRenderer({
   $, getState: () => state, getProductionBreakdown, getTeamBonuses, formatRate
@@ -499,6 +500,7 @@ const developerTools = createDeveloperTools({
   getSettings: () => settings, format, awardSaveRankExp, saveRankThreshold,
   render, persist, toast, addNotification, renderNotificationCenter,
   renderAttentionIndicators, createAnimationLab, performWishes, startWishReveal,
+  translate: t, syncAndroidNotificationDelivery, getAndroidNotificationDiagnostics, scheduleAndroidTestNotification,
   createMinigameDevSuite, setMinigameDevLaunch: value => { minigameDevLaunch = value; },
   setPage, createUiTestLab, ARCADE_GAME_IDS, animateGemsToWallet,
   GENERATORS, recalculateRate

@@ -34,7 +34,7 @@ export async function initializeGameSession({
     $, settings, normalizeNotificationPreferences, supportsAndroidNotifications,
     window, enableAndroidNotifications, disableAndroidNotifications,
     saveSettings, syncAndroidNotificationDelivery, App,
-    getAndroidNotificationPermission, toast
+    getAndroidNotificationPermission, toast, translate
   });
   markStage('initialize localization');
   initI18n(settings.language || 'auto');
@@ -54,6 +54,10 @@ export async function initializeGameSession({
   applyWorldTheme();
   markStage('sync contextual notifications');
   syncContextualNotifications();
+  // Native scheduling is optional and must never hold up game startup.
+  void Promise.resolve(syncAndroidNotificationDelivery?.()).catch(error => {
+    console.warn('Initial Android notification reconciliation failed.', error);
+  });
   renderAttentionIndicators();
 
 

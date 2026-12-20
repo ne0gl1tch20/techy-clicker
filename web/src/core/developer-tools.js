@@ -7,7 +7,9 @@ export function createDeveloperTools({
   renderNotificationCenter, renderAttentionIndicators, createAnimationLab,
   performWishes, startWishReveal, createMinigameDevSuite, setMinigameDevLaunch,
   setPage, createUiTestLab, ARCADE_GAME_IDS, animateGemsToWallet,
-  renderDailyPopup, GENERATORS, recalculateRate
+  renderDailyPopup, GENERATORS, recalculateRate,
+  translate = value => value, syncAndroidNotificationDelivery,
+  getAndroidNotificationDiagnostics, scheduleAndroidTestNotification
 }) {
 function runDevCommand(raw) {
   const state = getState();
@@ -18,7 +20,7 @@ function runDevCommand(raw) {
   const report = message => { if(output) output.textContent = message; };
   if (!name) { report('Type a command. Try help.'); return; }
   if (name === 'help') {
-    report('Commands: cheat <unlimited-gems|all-world-points> · money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · unlockworld <home|candy|cosmic> · gems · daily · daily reset · testmail [reward|event|system|reminder] · testui · testminigames · testminigame <id> [stage] · help');
+    report('Commands: cheat <unlimited-gems|all-world-points> · money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · unlockworld <home|candy|cosmic> · gems · daily · daily reset · testmail [reward|event|system|reminder] · testui · testminigames · testminigame <id> [stage] · notifications · syncnotifications · testnotification · help');
     return;
   }
   if (name === 'cheat') {
@@ -76,6 +78,37 @@ function runDevCommand(raw) {
     render(); persist();
     report('Added '+format(result.awarded)+' Save Rank EXP. SR '+state.saveRank.rank+' · '+format(state.saveRank.exp)+' / '+format(saveRankThreshold(state.saveRank.rank))+' EXP'+(result.rankUps.length?' · Rank up: '+result.rankUps.join(', '):'')+'.');
     if(result.rankUps.length) toast('Save Rank increased to SR '+state.saveRank.rank);
+    return;
+  }
+  if (name === 'notifications') {
+    if (args.length) { report('Usage: notifications'); return; }
+    report(translate('Notification diagnostics') + '…');
+    void getAndroidNotificationDiagnostics?.().then(result => report([
+      translate('Android permission: {status}', { status: result.permission?.display || 'unknown' }),
+      translate('Pending Android notifications: {count}', { count: result.pendingCount || 0 }),
+      translate('Scheduled Android notifications: {count}', { count: result.scheduledCount || 0 })
+    ].join('\\n'))).catch(error => report(translate('Notification test could not be scheduled: {reason}', { reason: error?.message || 'unavailable' })));
+    return;
+  }
+  if (name === 'syncnotifications') {
+    if (args.length) { report('Usage: syncnotifications'); return; }
+    report(translate('Checking…'));
+    void syncAndroidNotificationDelivery?.().then(result => report(translate('Notification reconciliation completed: {scheduled} scheduled, {cancelled} cancelled.', {
+      scheduled: result?.scheduled || 0, cancelled: result?.cancelled || 0
+    }))).catch(error => report(translate('Notification test could not be scheduled: {reason}', { reason: error?.message || 'unavailable' })));
+    return;
+  }
+  if (name === 'testnotification') {
+    if (args.length) { report('Usage: testnotification'); return; }
+    report(translate('Checking…'));
+    void scheduleAndroidTestNotification?.({
+      title: translate('Techy Clicker notification test'),
+      body: translate('Your Android notification delivery is working.'),
+      translate
+    }).then(result => report(result?.ok
+      ? translate('Test notification scheduled.')
+      : translate('Notification test could not be scheduled: {reason}', { reason: result?.reason || 'unavailable' })))
+      .catch(error => report(translate('Notification test could not be scheduled: {reason}', { reason: error?.message || 'unavailable' })));
     return;
   }
   if (name === 'testmail') {

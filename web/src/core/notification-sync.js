@@ -1,7 +1,10 @@
+import { evaluateNotificationRules } from './notification-rules.js';
+
 export function createNotificationSync({
   getState,
   getSettings,
   getEventView,
+  getActiveSaveSlotId = () => 'default',
   normalizeNotificationPreferences,
   markClaimedEventNotificationsRead,
   addNotification,
@@ -13,8 +16,11 @@ export function createNotificationSync({
   disableAndroidNotifications,
   getNotifications,
   $,
-  toast
+  toast,
+  translate = value => value
 }) {
+  let deliverySync = null;
+
   function syncContextualNotifications() {
     const state = getState();
     const settings = getSettings();
@@ -36,56 +42,52 @@ export function createNotificationSync({
       state, eventView.tasks.filter(item => item.claimed).map(item => item.id)
     ) || changed;
 
-    if (eventView.enabled) {
-      for (const task of eventView.tasks.filter(item => item.complete && !item.claimed)) {
-        changed = addNotification(state, {
-          type: 'event',
-          title: 'Event reward ready',
-          body: task.title + ' is complete. Open Events to review and claim its Gem reward.',
-          dedupeKey: 'beta-reward:' + task.id,
-          priority: 'high',
-          action: { page: 'events' }
-        }, { preferences }).ok || changed;
-      }
+    for (const candidate of evaluateNotificationRules({ eventView, translate })) {
+      changed = addNotification(state, candidate, { preferences }).ok || changed;
     }
 
     if (changed) persist();
   }
 
-  async function syncAndroidNotificationDelivery() {
-    const state = getState();
-    const settings = getSettings();
-    if (!state || !settings) return;
-
-    const preferences = normalizeNotificationPreferences(settings.notificationPreferences);
-    if (!preferences.androidEnabled || !preferences.enabled) {
-      if (supportsAndroidNotifications()) {
-        await syncAndroidNotifications([], { enabled: false });
+  function syncAndroidNotificationDelivery() {
+    if (deliverySync) return deliverySync;
+    deliverySync = (async () => {
+      const state = getState(), settings = getSettings();
+      if (!state || !settings) return { ok: false, reason: 'not-ready' };
+      const preferences = normalizeNotificationPreferences(settings.notificationPreferences);
+      const saveSlotId = getActiveSaveSlotId() || 'default';
+      if (!preferences.androidEnabled || !preferences.enabled) {
+        if (supportsAndroidNotifications()) return syncAndroidNotifications([], { enabled: false, saveSlotId });
+        return { ok: true, scheduled: 0, cancelled: 0, retained: 0, failed: 0 };
       }
-      return;
-    }
-
-    const permission = await getAndroidNotificationPermission();
-    if (permission.display !== 'granted') {
-      preferences.androidEnabled = false;
-      settings.notificationPreferences = normalizeNotificationPreferences(preferences);
-      await saveSettings(settings);
-      await disableAndroidNotifications();
-      const control = $('#notifications-android');
-      if (control) control.checked = false;
-      toast('Android notification permission is unavailable. The in-game inbox remains active.');
-      return;
-    }
-
-    const eligible = getNotifications(state, { includeRead: false }).filter(item =>
-      (item.type !== 'reminder' || preferences.reminders) &&
-      (item.type !== 'nudge' || preferences.nudges)
-    );
-    await syncAndroidNotifications(eligible, {
-      enabled: true,
-      quietHours: preferences.quietHours
-    });
+      const permission = await getAndroidNotificationPermission();
+      if (permission.display !== 'granted') {
+        if (permission.display === 'denied' || permission.display === 'prompt') {
+          preferences.androidEnabled = false;
+          settings.notificationPreferences = normalizeNotificationPreferences(preferences);
+          await saveSettings(settings);
+          await disableAndroidNotifications();
+          const control = $('#notifications-android');
+          if (control) control.checked = false;
+          if (permission.display === 'denied') toast(translate('Android notification permission is unavailable. The in-game inbox remains active.'));
+        }
+        return { ok: false, reason: permission.display };
+      }
+      const eligible = (Array.isArray(state.notifications) ? state.notifications : []).filter(item =>
+        (item?.type !== 'reminder' || preferences.reminders) &&
+        (item?.type !== 'nudge' || preferences.nudges)
+      );
+      return syncAndroidNotifications(eligible, {
+        enabled: true, quietHours: preferences.quietHours, saveSlotId
+      });
+    })().finally(() => { deliverySync = null; });
+    return deliverySync;
   }
 
-  return { syncContextualNotifications, syncAndroidNotificationDelivery };
+  async function reconcileNotificationDelivery() {
+    syncContextualNotifications();
+    return syncAndroidNotificationDelivery();
+  }
+
+  return { syncContextualNotifications, syncAndroidNotificationDelivery, reconcileNotificationDelivery };
 }

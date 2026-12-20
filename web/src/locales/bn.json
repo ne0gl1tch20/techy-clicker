@@ -1243,5 +1243,7 @@
   "Purchase {amount} {currency} for {price}? No real payment will be made.": "{price} দিয়ে {amount} {currency} কিনবেন? কোনো আসল পেমেন্ট হবে না।",
   "Simulated purchases are only available in debug builds.": "সিমুলেটেড কেনাকাটা শুধু debug build-এ উপলভ্য।",
   "The simulated purchase could not be completed.": "সিমুলেটেড কেনাকাটা সম্পন্ন করা যায়নি।",
-  "Purchase complete · +{amount} {currency}": "কেনাকাটা সম্পন্ন · +{amount} {currency}"
+  "Purchase complete · +{amount} {currency}": "কেনাকাটা সম্পন্ন · +{amount} {currency}",
+  "‹ BACK TO GAME": "‹ গেমে ফিরে যান",
+  "CURRENCY STORE · DEBUG": "মুদ্রার দোকান · DEBUG"
 }

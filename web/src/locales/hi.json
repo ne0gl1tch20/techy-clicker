@@ -1243,5 +1243,7 @@
   "Purchase {amount} {currency} for {price}? No real payment will be made.": "क्या {price} में {amount} {currency} खरीदें? कोई वास्तविक भुगतान नहीं होगा।",
   "Simulated purchases are only available in debug builds.": "सिम्युलेटेड खरीदारी केवल debug builds में उपलब्ध है।",
   "The simulated purchase could not be completed.": "सिम्युलेटेड खरीदारी पूरी नहीं हो सकी।",
-  "Purchase complete · +{amount} {currency}": "खरीद पूरी · +{amount} {currency}"
+  "Purchase complete · +{amount} {currency}": "खरीद पूरी · +{amount} {currency}",
+  "‹ BACK TO GAME": "‹ गेम पर वापस जाएँ",
+  "CURRENCY STORE · DEBUG": "मुद्रा स्टोर · DEBUG"
 }

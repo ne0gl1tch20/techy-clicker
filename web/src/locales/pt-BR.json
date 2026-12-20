@@ -1227,5 +1227,21 @@
   "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP": "✓ RECURSOS DO JOGO PRONTOS · INCLUÍDOS NESTE APLICATIVO",
   "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE": "✓ RECURSOS DO JOGO PRONTOS · CRIE SEU PERFIL PARA CONTINUAR",
   "✦ Earn Gems by playing": "✦ Ganhe Gemas jogando",
-  "＋ CREATE SAVE SLOT": "＋ CRIAR SLOT DE SALVAMENTO"
+  "＋ CREATE SAVE SLOT": "＋ CRIAR SLOT DE SALVAMENTO",
+  "Currency Store": "Loja de moedas",
+  "World Points": "Pontos do mundo",
+  "Choose a Gem bundle for your collection and upgrades.": "Escolha um pacote de Gemas para sua coleção e melhorias.",
+  "The selected world currency is {currency}.": "A moeda do mundo selecionado é {currency}.",
+  "CURRENT BALANCE": "SALDO ATUAL",
+  "CHOOSE A BUNDLE": "ESCOLHA UM PACOTE",
+  "Available packs": "Pacotes disponíveis",
+  "SIMULATED": "SIMULADO",
+  "Starter Pack": "Pacote inicial",
+  "Value Pack": "Pacote econômico",
+  "Mega Pack": "Pacote mega",
+  "DEBUG ONLY · NO REAL PAYMENT. Prices are placeholders. Nothing will be charged.": "SOMENTE DEBUG · SEM PAGAMENTO REAL. Preços ilustrativos. Nada será cobrado.",
+  "Purchase {amount} {currency} for {price}? No real payment will be made.": "Comprar {amount} {currency} por {price}? Nenhum pagamento real será feito.",
+  "Simulated purchases are only available in debug builds.": "Compras simuladas estão disponíveis somente em versões de depuração.",
+  "The simulated purchase could not be completed.": "Não foi possível concluir a compra simulada.",
+  "Purchase complete · +{amount} {currency}": "Compra concluída · +{amount} {currency}"
 }

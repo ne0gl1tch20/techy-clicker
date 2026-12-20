@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_SAVE, GENERATORS } from '../src/data/game-data.js';
+import { getWorldPointsPackAmounts } from '../src/core/currency-store.js';
 import { getWorldProductionMultiplier, getWorldUnlockProgress, getWorldPrestige, normalizeWorldState, setActiveWorld, WORLDS } from '../src/core/worlds.js';
 import { normalizeSaveData } from '../src/database/save-normalization.js';
 import { recalculateRate, prestige, getPrestigeRequirement } from '../src/core/economy.js';
@@ -151,4 +152,20 @@ test('world teams survive migration and switching independently', () => {
  assert.deepEqual(state.team.employees,['alex']);
  assert.equal(setActiveWorld(state,'candy').ok,true);
  assert.deepEqual(state.team.employees,['mira']);
+});
+
+test('World Points packs scale from ten minutes of active-world production', () => {
+  assert.deepEqual(getWorldPointsPackAmounts(0), { starter: '10000', value: '100000', mega: '1000000' });
+  assert.deepEqual(getWorldPointsPackAmounts(25), { starter: '15000', value: '150000', mega: '1500000' });
+});
+
+test('World Points pack tiers retain 10x and 100x progression', () => {
+  const packs = getWorldPointsPackAmounts(123.4);
+  assert.equal(BigInt(packs.value), BigInt(packs.starter) * 10n);
+  assert.equal(BigInt(packs.mega), BigInt(packs.starter) * 100n);
+});
+
+test('invalid production safely falls back to the starter floor', () => {
+  assert.equal(getWorldPointsPackAmounts(Number.NaN).starter, '10000');
+  assert.equal(getWorldPointsPackAmounts(-10).starter, '10000');
 });

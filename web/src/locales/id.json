@@ -1238,7 +1238,7 @@
   "SIMULATED": "SIMULASI",
   "Starter Pack": "Paket Pemula",
   "Value Pack": "Paket Hemat",
-  "Mega Pack": "Paket Mega",
+  "Mega Pack": "Paket Besar",
   "DEBUG ONLY · NO REAL PAYMENT. Prices are placeholders. Nothing will be charged.": "KHUSUS DEBUG · TANPA PEMBAYARAN NYATA. Harga hanya contoh. Tidak ada tagihan.",
   "Purchase {amount} {currency} for {price}? No real payment will be made.": "Beli {amount} {currency} seharga {price}? Tidak ada pembayaran nyata.",
   "Simulated purchases are only available in debug builds.": "Pembelian simulasi hanya tersedia pada build debug.",

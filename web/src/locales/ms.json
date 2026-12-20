@@ -1245,5 +1245,6 @@
   "The simulated purchase could not be completed.": "Pembelian simulasi tidak dapat diselesaikan.",
   "Purchase complete · +{amount} {currency}": "Pembelian selesai · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ KEMBALI KE PERMAINAN",
-  "CURRENCY STORE · DEBUG": "KEDAI MATA WANG · DEBUG"
+  "CURRENCY STORE · DEBUG": "KEDAI MATA WANG · DEBUG",
+  "BUY · TEST": "BELI · UJIAN"
 }

@@ -1246,5 +1246,6 @@
   "Purchase complete · +{amount} {currency}": "購入完了 · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ ゲームに戻る",
   "CURRENCY STORE · DEBUG": "通貨ストア · DEBUG",
-  "BUY · TEST": "購入 · テスト"
+  "BUY · TEST": "購入 · テスト",
+  "A little boost for your current world.": "今いるワールドを少しだけ強化しましょう。"
 }

@@ -130,3 +130,136 @@ html, body, #app { min-width: 0; }
 @media (prefers-reduced-motion: reduce) {
   .generator-card, .upgrade-card, .stat-card { transition-duration: .01ms; }
 }
+
+
+/* Shared React + imperative UI contracts. These rules standardize geometry,
+   not screen-specific colors, art direction or interaction states. */
+:root {
+  --tc-font-ui: var(--font-ui, Inter, system-ui, sans-serif);
+  --tc-font-display: var(--font-display, 'Space Grotesk', Inter, sans-serif);
+  --tc-font-mono: var(--font-mono, 'JetBrains Mono', monospace);
+  --tc-focus-ring: 0 0 0 3px color-mix(in srgb, var(--mint) 24%, transparent);
+}
+
+.page-heading,
+.mailbox-heading,
+.objective-season-top,
+.event-page-heading {
+  min-width: 0;
+}
+.page-heading h1,
+.mailbox-heading h1,
+.objective-season-top h2,
+.stats-group .section-heading .kicker {
+  font-family: var(--tc-font-display);
+}
+.page-heading p,
+.mailbox-heading p,
+.about-description,
+.team-footnote {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* Shared surface geometry for React-owned islands and legacy renderers. */
+:where(
+  .stats-group,
+  .stats-grid-inner .stat-card,
+  .achievement-category,
+  .objective-season-card,
+  .objective-pass-card,
+  .objective-task,
+  .encyclopedia-generator-card,
+  .event-archive-entry,
+  .seasonal-event-card,
+  .beta-event-card,
+  .source-licenses-react-view .settings-group,
+  .mailbox-panel,
+  .mailbox-stat
+) {
+  min-width: 0;
+}
+:where(
+  .stats-grid-inner .stat-card,
+  .achievement-category,
+  .objective-season-card,
+  .objective-pass-card,
+  .objective-task,
+  .encyclopedia-generator-card,
+  .event-archive-entry,
+  .seasonal-event-card,
+  .beta-event-card
+) {
+  border-radius: var(--tc-radius-lg);
+}
+:where(
+  .stats-grid-inner .stat-card,
+  .objective-task,
+  .encyclopedia-generator-card,
+  .event-archive-entry
+) {
+  overflow-wrap: anywhere;
+}
+:where(
+  .stats-grid-inner .stat-card strong,
+  .mailbox-stat strong,
+  .objective-task small,
+  .achievement-category-count
+) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Inputs and action controls share a predictable touch target. */
+:where(
+  .more-action,
+  .buy-button,
+  .text-button,
+  .mail-filter,
+  .notification-card-actions button,
+  .achievement-claim,
+  .objective-claim,
+  .objective-level-claim,
+  .objective-paid-level-claim,
+  .save-rank-node,
+  .world-map-node
+) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+:where(
+  .buy-button,
+  .notification-card-actions button,
+  .achievement-claim,
+  .objective-claim,
+  .objective-level-claim,
+  .objective-paid-level-claim
+) {
+  min-height: var(--tc-control-height-compact);
+  border-radius: var(--tc-radius-sm);
+}
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+:where(button, a):disabled,
+:where(button, a)[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+:where(.stats-dashboard, .notifications-screen, .more-screen, .settings-screen) {
+  min-width: 0;
+  max-width: 100%;
+}
+:where(.stats-grid-inner, .objective-task-list, .achievement-category-entries) {
+  min-width: 0;
+}
+@media (max-width: 420px) {
+  :root { --tc-page-gutter: 14px; }
+  .mailbox-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats-grid-inner { gap: var(--tc-space-2); }
+  .stats-grid-inner .stat-card { padding: 12px; }
+  .more-action { gap: 10px; }
+  .more-action small { line-height: 1.4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(button, a, input, select, textarea) { scroll-behavior: auto; }
+}

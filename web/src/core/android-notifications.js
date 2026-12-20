@@ -124,7 +124,11 @@ export async function syncAndroidNotifications(notifications, { enabled, quietHo
     if (extra.test === true) continue;
     const scopeKey = typeof extra.scopeKey === 'string' ? extra.scopeKey :
       (typeof extra.notificationId === 'string' ? getNotificationScopeKey(extra.saveSlotId || 'default', extra.notificationId) : null);
-    if (!scopeKey || !desired.has(scopeKey)) staleDelivered.push(item);
+    const target = scopeKey ? desired.get(scopeKey) : null;
+    const previous = scopeKey ? registryBefore[scopeKey] : null;
+    const snoozedUntil = Number(target?.item?.snoozedUntil);
+    const snoozeAdvanced = Boolean(target && Number.isFinite(snoozedUntil) && snoozedUntil > (Number(previous?.snoozedUntil) || 0));
+    if (!target || snoozeAdvanced) staleDelivered.push(item);
     else deliveredByScope.set(scopeKey, item);
   }
   let cancelled = 0;
@@ -141,12 +145,14 @@ export async function syncAndroidNotifications(notifications, { enabled, quietHo
   for (const [scopeKey, target] of desired) {
     const previous = registryBefore[scopeKey];
     if (pendingByScope.has(scopeKey)) {
-      registry[scopeKey] = { id: target.nativeId, scheduledAt: target.deliveryAt, status: 'scheduled', expiresAt: target.item.expiresAt ?? null, title: target.item.title || '', body: target.item.body || '' };
+      registry[scopeKey] = { id: target.nativeId, scheduledAt: target.deliveryAt, status: 'scheduled', expiresAt: target.item.expiresAt ?? null, snoozedUntil: target.item.snoozedUntil ?? null, title: target.item.title || '', body: target.item.body || '' };
       retained++;
       continue;
     }
-    if (deliveredByScope.has(scopeKey) || previous?.status === 'delivered' || (Number.isFinite(Number(previous?.scheduledAt)) && Number(previous.scheduledAt) <= now)) {
-      registry[scopeKey] = { ...(previous || {}), id: target.nativeId, scheduledAt: Number(previous?.scheduledAt) || target.deliveryAt, status: 'delivered', expiresAt: target.item.expiresAt ?? previous?.expiresAt ?? null };
+    const snoozedUntil = Number(target.item.snoozedUntil);
+    const snoozeAdvanced = Number.isFinite(snoozedUntil) && snoozedUntil > (Number(previous?.snoozedUntil) || 0);
+    if (!snoozeAdvanced && (deliveredByScope.has(scopeKey) || previous?.status === 'delivered' || (Number.isFinite(Number(previous?.scheduledAt)) && Number(previous.scheduledAt) <= now))) {
+      registry[scopeKey] = { ...(previous || {}), id: target.nativeId, scheduledAt: Number(previous?.scheduledAt) || target.deliveryAt, status: 'delivered', expiresAt: target.item.expiresAt ?? previous?.expiresAt ?? null, snoozedUntil: target.item.snoozedUntil ?? null };
       retained++;
       continue;
     }
@@ -159,7 +165,7 @@ export async function syncAndroidNotifications(notifications, { enabled, quietHo
         channelId: channelFor(target.item.type),
         extra: { source: 'techy-clicker', notificationId: String(target.item.id), saveSlotId: slotId, scopeKey, actionPage: target.item.action?.page || '' }
       }] });
-      registry[scopeKey] = { id: target.nativeId, scheduledAt: target.deliveryAt, status: 'scheduled', expiresAt: target.item.expiresAt ?? null, title: target.item.title || '', body: target.item.body || '' };
+      registry[scopeKey] = { id: target.nativeId, scheduledAt: target.deliveryAt, status: 'scheduled', expiresAt: target.item.expiresAt ?? null, snoozedUntil: target.item.snoozedUntil ?? null, title: target.item.title || '', body: target.item.body || '' };
       scheduled++;
     } catch (error) { failed++; console.warn('Could not schedule an Android notification.', error); }
   }

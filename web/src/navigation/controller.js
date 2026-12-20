@@ -105,7 +105,8 @@ export function createNavigationController({
       const target = document.querySelector('.beta-task.event-guided-target');
       if (target) target.scrollIntoView({ behavior: getSettings().reducedMotion ? 'instant' : 'smooth', block: 'center' });
     });
-    document.querySelectorAll('.nav-item').forEach(node => node.classList.toggle('active', node.dataset.page === (['currency-store','settings','about','licenses','stats','achievements','objectives','generator-encyclopedia','save-rank','worlds','events','profile','slots','music','developer','minigames','changelog','notifications','privacy-policy','tutorials'].includes(next) ? 'more' : next)));
+    const activeNavPage = next === 'currency-store' ? 'shop' : (['settings','about','licenses','stats','achievements','objectives','generator-encyclopedia','save-rank','worlds','events','profile','slots','music','developer','minigames','changelog','notifications','privacy-policy','tutorials'].includes(next) ? 'more' : next);
+    document.querySelectorAll('.nav-item').forEach(node => node.classList.toggle('active', node.dataset.page === activeNavPage));
     $('#screen').scrollTo({ top: 0, behavior: getSettings().reducedMotion ? 'instant' : 'smooth' });
     if (next === 'home') requestAnimationFrame(() => {
       drawStage();

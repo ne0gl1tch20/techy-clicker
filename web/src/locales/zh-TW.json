@@ -1246,5 +1246,6 @@
   "Purchase complete · +{amount} {currency}": "購買完成 · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ 返回遊戲",
   "CURRENCY STORE · DEBUG": "貨幣商店 · DEBUG",
-  "BUY · TEST": "購買 · 測試"
+  "BUY · TEST": "購買 · 測試",
+  "A little boost for your current world.": "為目前的世界增添一點助力。"
 }

@@ -1245,5 +1245,6 @@
   "The simulated purchase could not be completed.": "无法完成模拟购买。",
   "Purchase complete · +{amount} {currency}": "购买完成 · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ 返回游戏",
-  "CURRENCY STORE · DEBUG": "货币商店 · DEBUG"
+  "CURRENCY STORE · DEBUG": "货币商店 · DEBUG",
+  "BUY · TEST": "购买 · 测试"
 }

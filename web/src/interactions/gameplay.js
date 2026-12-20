@@ -18,6 +18,13 @@ export function bindGameplayInteractions({
   buyTapUpgrade, getPrestigeSaveRankExp, getPrestigeRequirement, prestige, recordObjectiveProgress, claimObjective, claimObjectiveLevel, claimObjectivePaidLevel, buyObjectivePass,
   openCurrencyStore, renderCurrencyStore, isDebugBuild
 }) {
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const walletButton = event.target.closest?.('[data-open-currency-store]');
+    if (!walletButton) return;
+    event.preventDefault();
+    openCurrencyStore?.(walletButton.dataset.openCurrencyStore === 'gems' ? 'gems' : 'points');
+  });
   document.addEventListener('click', event => {
     const activeCurrency = (WORLDS.find(world => world.id === getState().worldState?.activeWorldId) || WORLDS[0]).currency;
     const walletButton = event.target.closest('[data-open-currency-store]');

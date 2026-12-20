@@ -18,7 +18,7 @@
 @import "./styles/15-nimmy-tutorial.css";
 @import "./styles/05-encyclopedia.css";
 
+@import "./styles/17-currency-store.css";
+
 /* Last by design: shared sizing, spacing and component geometry overrides. */
 @import "./styles/16-design-system.css";
-
-@import "./styles/17-currency-store.css";

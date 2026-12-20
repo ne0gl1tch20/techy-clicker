@@ -1246,5 +1246,6 @@
   "Purchase complete · +{amount} {currency}": "Kauf abgeschlossen · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ ZURÜCK ZUM SPIEL",
   "CURRENCY STORE · DEBUG": "WÄHRUNGS-SHOP · DEBUG",
-  "BUY · TEST": "KAUFEN · TEST"
+  "BUY · TEST": "KAUFEN · TEST",
+  "A little boost for your current world.": "Ein kleiner Schub für deine aktuelle Welt."
 }

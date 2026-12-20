@@ -1245,5 +1245,6 @@
   "The simulated purchase could not be completed.": "সিমুলেটেড কেনাকাটা সম্পন্ন করা যায়নি।",
   "Purchase complete · +{amount} {currency}": "কেনাকাটা সম্পন্ন · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ গেমে ফিরে যান",
-  "CURRENCY STORE · DEBUG": "মুদ্রার দোকান · DEBUG"
+  "CURRENCY STORE · DEBUG": "মুদ্রার দোকান · DEBUG",
+  "BUY · TEST": "কিনুন · পরীক্ষা"
 }

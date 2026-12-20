@@ -1243,5 +1243,7 @@
   "Purchase {amount} {currency} for {price}? No real payment will be made.": "要以 {price} 购买 {amount} {currency} 吗？不会进行真实付款。",
   "Simulated purchases are only available in debug builds.": "模拟购买仅在调试版本中可用。",
   "The simulated purchase could not be completed.": "无法完成模拟购买。",
-  "Purchase complete · +{amount} {currency}": "购买完成 · +{amount} {currency}"
+  "Purchase complete · +{amount} {currency}": "购买完成 · +{amount} {currency}",
+  "‹ BACK TO GAME": "‹ 返回游戏",
+  "CURRENCY STORE · DEBUG": "货币商店 · DEBUG"
 }

@@ -58,13 +58,16 @@ function renderLive() {
   markStage('renderLive: TP counter');
   const state = getState();
   const world = WORLDS.find(item => item.id === state.worldState?.activeWorldId) || WORLDS[0];
-  const currencyLabel = document.querySelector('.balance-card .muted-label');
+  const currencyLabel = document.querySelector('.resource-points .muted-label');
   if (currencyLabel) currencyLabel.textContent = world.currency.toUpperCase();
   const tapButton = $('#tap-button');
   if (tapButton) tapButton.setAttribute('aria-label', 'Generate ' + world.currency);
   animateTPCount(state.points);
   animateChangedText($('#rate'), formatRate(state.productionRateScaled || state.perSecond, true));
   animateChangedText($('#gems'), format(state.gems||0));
+  const wishNav = $('#nav-wish');
+  const wishUnlocked = Number(state.saveRank?.rank || 1) >= 5;
+  if (wishNav) { wishNav.disabled = !wishUnlocked; wishNav.classList.toggle('is-locked', !wishUnlocked); wishNav.setAttribute('aria-label', wishUnlocked ? 'Wish' : 'Wish, unlocks at Save Rank 5'); }
   animateChangedText($('#gem-shop-balance'), format(state.gems||0));
   markStage('renderLive: per-tap calculation');
   animateChangedText($('#per-tap'), '+'+format(state.perClick*getEconomicScale(state)*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25)*(1+(state.gemUpgrades?.tap||0)*.1)*getTeamBonuses(state).tapMultiplier*(getSaveRankBonuses?.(state).tapMultiplier||1)));

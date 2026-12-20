@@ -1,3 +1,10 @@
+## Currency store and simulated checkout
+- Added a dedicated Currency Store page. Tapping the World Points or Gems balance in the top wallet opens the matching store panel.
+- Added starter, value and mega bundles for both currencies. World Points bundles apply to the currently active world.
+- Added a debug-build-only simulated checkout. Test prices are clearly marked as placeholders and no payment provider or real billing flow is called.
+- Added keyboard-accessible wallet entry points and translated store copy across all 23 locale packs.
+- Added regression coverage for wallet navigation, debug purchase guards and locale translations.
+
 ## Unified interface sizing and spacing
 - Extended the shared design tokens across React-owned and legacy-rendered screens so page gutters, card geometry, typography, focus states and touch targets follow one consistent system.
 - Consolidated the Mailbox stylesheet into one responsive layout instead of layered compact overrides, and connected its surfaces, borders, spacing and controls to the app-wide tokens.

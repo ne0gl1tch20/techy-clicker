@@ -1203,5 +1203,7 @@
   "ECONOMIC PROGRESSION": "經濟進度",
   "Economic stage": "經濟階段",
   "Next milestone": "下一個里程碑",
-  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "經濟階段依據累計賺取的貨幣計算，花費貨幣或進行聲望重置都不會降低階段。產生器價格與產出會同步縮放。"
+  "Economic stage is based on lifetime earnings and never drops when you spend currency or prestige. Generator prices and output scale together.": "經濟階段依據累計賺取的貨幣計算，花費貨幣或進行聲望重置都不會降低階段。產生器價格與產出會同步縮放。",
+  "Teams": "隊伍",
+  "Wish": "祈願"
 }

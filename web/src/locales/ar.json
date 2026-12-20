@@ -1245,5 +1245,6 @@
   "The simulated purchase could not be completed.": "تعذر إكمال عملية الشراء التجريبية.",
   "Purchase complete · +{amount} {currency}": "اكتمل الشراء · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ العودة إلى اللعبة",
-  "CURRENCY STORE · DEBUG": "متجر العملات · DEBUG"
+  "CURRENCY STORE · DEBUG": "متجر العملات · DEBUG",
+  "BUY · TEST": "شراء · تجريبي"
 }

@@ -493,6 +493,29 @@ function renderLicenses() {
   target.dataset.rendered = 'true';
 }
 function setPage(next, options = {}) { const result = navigationController.setPage(next, options); ambientWorld.refresh(); return result; }
+function renderCurrencyStore(currency = 'points') {
+  const target = $('.currency-store-screen');
+  if (!target) return;
+  const gemsSelected = currency === 'gems';
+  const world = WORLDS.find(item => item.id === state?.worldState?.activeWorldId) || WORLDS[0];
+  target.dataset.currency = gemsSelected ? 'gems' : 'points';
+  $('#currency-store-title').textContent = t(gemsSelected ? 'Gems' : 'World Points');
+  $('#currency-store-description').textContent = gemsSelected
+    ? t('Choose a Gem bundle for your collection and upgrades.')
+    : t('The selected world currency is {currency}.', { currency: world.currency });
+  $('#currency-store-balance').textContent = format(gemsSelected ? state?.gems || 0 : state?.points || 0);
+  $('#currency-store-world-label').textContent = gemsSelected ? t('Gems') : world.currency;
+  document.querySelectorAll('[data-store-panel]').forEach(panel => {
+    panel.classList.toggle('hidden', panel.dataset.storePanel !== (gemsSelected ? 'gems' : 'points'));
+  });
+  document.querySelectorAll('[data-mock-purchase]').forEach(button => {
+    button.disabled = !isLauncherDebugEnabled();
+  });
+}
+function openCurrencyStore(currency) {
+  renderCurrencyStore(currency);
+  setPage('currency-store');
+}
 function setupAndroidBackNavigation() { return navigationController.setupAndroidBackNavigation(); }
 
 
@@ -635,6 +658,7 @@ async function boot() {
   claimNotificationRewards, claimAllNotificationRewards, awardSaveRankExp, render,
   renderNotificationCenter, renderAttentionIndicators, persist, animateGemsToWallet,
   toast, getNotifications, markNotificationRead, syncAndroidNotificationDelivery,
+  openCurrencyStore, renderCurrencyStore, isDebugBuild: isLauncherDebugEnabled,
   revealNextWish, showWishSummary, closeWishReveal, dismissNotification,
   snoozeNotification, setPage, claimStarterCharacter, setActiveCharacter,
   recalculateRate, t, WISH_TEN_COST, WISH_COST, format, performWishes,

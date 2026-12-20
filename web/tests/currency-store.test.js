@@ -9,7 +9,8 @@ const read = relative => readFileSync(path.join(root, relative), 'utf8');
 const localeDir = path.join(root, 'locales');
 const english = JSON.parse(read('locales/en.json'));
 const storeKeys = [
-  'Currency Store', 'World Points',
+  'Currency Store', 'World Points', 'A little boost for your current world.',
+  '‹ BACK TO GAME', 'CURRENCY STORE · DEBUG', 'BUY · TEST',
   'Choose a Gem bundle for your collection and upgrades.',
   'The selected world currency is {currency}.',
   'CURRENT BALANCE', 'CHOOSE A BUNDLE', 'Available packs', 'SIMULATED',

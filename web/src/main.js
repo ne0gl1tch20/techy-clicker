@@ -33,6 +33,7 @@ import { createWorldTravelCinematic } from './ui/world-travel-cinematic.js';
 import { createAmbientWorld } from './ui/ambient-world.js';
 import { createWorldRenderer } from './ui/world-renderer.js';
 import { WORLDS, normalizeWorldState, setActiveWorld, getWorldProductionMultiplier } from './core/worlds.js';
+import { getWorldPointsPackAmounts } from './core/currency-store.js';
 import { createSeasonalExperience } from './ui/seasonal-experience.js';
 import { createStageController } from './ui/stage-controller.js';
 import { createSaveRankController } from './ui/save-rank-controller.js';
@@ -504,10 +505,23 @@ function renderCurrencyStore(currency = 'points') {
     ? t('Choose a Gem bundle for your collection and upgrades.')
     : t('A little boost for your current world.');
   $('#currency-store-balance').textContent = format(gemsSelected ? state?.gems || 0 : state?.points || 0);
-  $('#currency-store-world-label').textContent = gemsSelected ? t('Gems') : t('World Points');
+  $('#currency-store-world-label').textContent = gemsSelected ? t('Gems') : t(world.currency);
   document.querySelectorAll('[data-store-panel]').forEach(panel => {
     panel.classList.toggle('hidden', panel.dataset.storePanel !== (gemsSelected ? 'gems' : 'points'));
   });
+  if (!gemsSelected) {
+    const packs = getWorldPointsPackAmounts(state?.perSecond);
+    document.querySelectorAll('[data-mock-purchase^="points:"]').forEach(button => {
+      const tier = String(button.dataset.mockPurchase).split(':')[1];
+      const amount = packs[tier];
+      if (!amount) return;
+      button.dataset.amount = amount;
+      const value = button.closest('.currency-offer')?.querySelector('.currency-offer-copy b');
+      if (value) value.textContent = format(amount);
+      const label = button.closest('.currency-offer')?.querySelector('.currency-offer-copy small');
+      if (label) label.textContent = t(world.currency);
+    });
+  }
   document.querySelectorAll('[data-mock-purchase]').forEach(button => {
     button.disabled = !isDebugBuild();
   });

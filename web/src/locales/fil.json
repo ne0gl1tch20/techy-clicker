@@ -1245,5 +1245,6 @@
   "The simulated purchase could not be completed.": "Hindi makumpleto ang simulated purchase.",
   "Purchase complete · +{amount} {currency}": "Kumpleto ang pagbili · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ BALIK SA LARO",
-  "CURRENCY STORE · DEBUG": "TINDahan NG CURRENCY · DEBUG"
+  "CURRENCY STORE · DEBUG": "TINDahan NG CURRENCY · DEBUG",
+  "BUY · TEST": "BUMILI · TEST"
 }

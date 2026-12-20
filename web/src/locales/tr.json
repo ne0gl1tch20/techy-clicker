@@ -1246,5 +1246,6 @@
   "Purchase complete · +{amount} {currency}": "Satın alma tamamlandı · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ OYUNA DÖN",
   "CURRENCY STORE · DEBUG": "PARA MAĞAZASI · DEBUG",
-  "BUY · TEST": "SATIN AL · TEST"
+  "BUY · TEST": "SATIN AL · TEST",
+  "A little boost for your current world.": "Mevcut dünyan için küçük bir destek."
 }

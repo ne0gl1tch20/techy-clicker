@@ -1246,5 +1246,6 @@
   "Purchase complete · +{amount} {currency}": "اكتمل الشراء · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ العودة إلى اللعبة",
   "CURRENCY STORE · DEBUG": "متجر العملات · DEBUG",
-  "BUY · TEST": "شراء · تجريبي"
+  "BUY · TEST": "شراء · تجريبي",
+  "A little boost for your current world.": "دفعة صغيرة لعالمك الحالي."
 }

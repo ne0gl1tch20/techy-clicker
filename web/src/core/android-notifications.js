@@ -188,7 +188,9 @@ export async function getAndroidNotificationDiagnostics() {
     const managed = (pending.notifications || []).filter(isManagedNotification);
     const deliveredResult = await LocalNotifications.getDeliveredNotifications().catch(() => ({ notifications: [] }));
     const deliveredCount = (deliveredResult.notifications || []).filter(isManagedNotification).length;
-    return { supported: true, permission, pendingCount: managed.length, deliveredCount, scheduledCount: Object.keys(readRegistry()).length,
+    const registry = readRegistry();
+    const scheduledCount = Object.values(registry).filter(item => item?.status !== 'delivered').length;
+    return { supported: true, permission, pendingCount: managed.length, deliveredCount, scheduledCount,
       pending: managed.map(item => ({ id: item.id, title: String(item.title || ''), notificationId: item.extra?.notificationId || '', saveSlotId: item.extra?.saveSlotId || 'legacy' })) };
   } catch (error) {
     return { supported: true, permission, pendingCount: 0, scheduledCount: Object.keys(readRegistry()).length, error };

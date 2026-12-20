@@ -26,7 +26,7 @@ test('daily check-in schedules one reminder for the next local midnight after to
   assert.ok(daily);
   assert.equal(new Date(daily.deliverAt).getDate(), 21);
   assert.equal(daily.action.page, 'objectives');
-  assert.equal(daily.expiresAt, daily.deliverAt + 6 * 60 * 60_000);
+  assert.equal(daily.expiresAt, daily.deliverAt + 24 * 60 * 60_000);
 });
 test('daily reminder is absent until the current day reward has been claimed', () => {
   const now = new Date(2026, 11, 20, 16, 30).getTime();

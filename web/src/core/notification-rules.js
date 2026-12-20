@@ -33,7 +33,7 @@ export function evaluateNotificationRules({ eventView, state, now = Date.now(), 
       body: translate('A new daily check-in reward is ready. Open Objectives to claim it.'),
       createdAt: now,
       deliverAt,
-      expiresAt: deliverAt + 6 * 60 * 60_000,
+      expiresAt: deliverAt + 24 * 60 * 60_000,
       dedupeKey: 'daily-objective-ready:' + tomorrow,
       priority: 'normal',
       action: { page: 'objectives' }

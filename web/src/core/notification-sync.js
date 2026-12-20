@@ -88,7 +88,10 @@ export function createNotificationSync({
       return syncAndroidNotifications(scheduledItems, {
         enabled: true, quietHours: preferences.quietHours, saveSlotId, translate
       });
-    })().finally(() => { deliverySync = null; });
+    })().catch(error => {
+      console.warn('Android notification reconciliation failed.', error);
+      return { ok: false, reason: 'unavailable', error };
+    }).finally(() => { deliverySync = null; });
     return deliverySync;
   }
 

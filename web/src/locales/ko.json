@@ -1246,5 +1246,6 @@
   "Purchase complete · +{amount} {currency}": "구매 완료 · +{amount} {currency}",
   "‹ BACK TO GAME": "‹ 게임으로 돌아가기",
   "CURRENCY STORE · DEBUG": "통화 상점 · DEBUG",
-  "BUY · TEST": "구매 · 테스트"
+  "BUY · TEST": "구매 · 테스트",
+  "A little boost for your current world.": "현재 월드에 작은 도움을 더해 보세요。"
 }

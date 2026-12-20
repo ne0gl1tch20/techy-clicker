@@ -1227,5 +1227,21 @@
   "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP": "✓ 게임 리소스 준비 완료 · 앱에 포함됨",
   "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE": "✓ 게임 리소스 준비 완료 · 프로필을 만들어 계속하세요",
   "✦ Earn Gems by playing": "✦ 플레이하고 보석 획득",
-  "＋ CREATE SAVE SLOT": "＋ 저장 슬롯 만들기"
+  "＋ CREATE SAVE SLOT": "＋ 저장 슬롯 만들기",
+  "Currency Store": "통화 상점",
+  "World Points": "월드 포인트",
+  "Choose a Gem bundle for your collection and upgrades.": "컬렉션과 업그레이드에 사용할 젬 묶음을 선택하세요.",
+  "The selected world currency is {currency}.": "선택한 월드의 통화는 {currency}입니다.",
+  "CURRENT BALANCE": "현재 잔액",
+  "CHOOSE A BUNDLE": "묶음 선택",
+  "Available packs": "구매 가능한 묶음",
+  "SIMULATED": "시뮬레이션",
+  "Starter Pack": "스타터 팩",
+  "Value Pack": "밸류 팩",
+  "Mega Pack": "메가 팩",
+  "DEBUG ONLY · NO REAL PAYMENT. Prices are placeholders. Nothing will be charged.": "디버그 전용 · 실제 결제 없음. 가격은 예시이며 청구되지 않습니다.",
+  "Purchase {amount} {currency} for {price}? No real payment will be made.": "{price}에 {amount} {currency}을(를) 구매할까요? 실제 결제는 진행되지 않습니다.",
+  "Simulated purchases are only available in debug builds.": "시뮬레이션 구매는 디버그 빌드에서만 사용할 수 있습니다.",
+  "The simulated purchase could not be completed.": "시뮬레이션 구매를 완료하지 못했습니다.",
+  "Purchase complete · +{amount} {currency}": "구매 완료 · +{amount} {currency}"
 }

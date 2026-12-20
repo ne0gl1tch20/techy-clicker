@@ -1227,5 +1227,21 @@
   "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP": "✓ ゲームリソース準備完了 · このアプリに同梱",
   "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE": "✓ ゲームリソース準備完了 · プロフィールを作成して続行",
   "✦ Earn Gems by playing": "✦ プレイしてジェムを獲得",
-  "＋ CREATE SAVE SLOT": "＋ セーブスロットを作成"
+  "＋ CREATE SAVE SLOT": "＋ セーブスロットを作成",
+  "Currency Store": "通貨ストア",
+  "World Points": "ワールドポイント",
+  "Choose a Gem bundle for your collection and upgrades.": "コレクションや強化に使えるジェムパックを選択してください。",
+  "The selected world currency is {currency}.": "選択中のワールド通貨は{currency}です。",
+  "CURRENT BALANCE": "現在の残高",
+  "CHOOSE A BUNDLE": "パックを選択",
+  "Available packs": "利用可能なパック",
+  "SIMULATED": "シミュレーション",
+  "Starter Pack": "スターターパック",
+  "Value Pack": "お得パック",
+  "Mega Pack": "メガパック",
+  "DEBUG ONLY · NO REAL PAYMENT. Prices are placeholders. Nothing will be charged.": "デバッグ専用 · 実際の支払いはありません。価格は仮のものです。請求は発生しません。",
+  "Purchase {amount} {currency} for {price}? No real payment will be made.": "{price}で{amount} {currency}を購入しますか？実際の支払いは発生しません。",
+  "Simulated purchases are only available in debug builds.": "シミュレーション購入はデバッグビルドでのみ利用できます。",
+  "The simulated purchase could not be completed.": "シミュレーション購入を完了できませんでした。",
+  "Purchase complete · +{amount} {currency}": "購入完了 · +{amount} {currency}"
 }

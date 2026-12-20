@@ -159,6 +159,11 @@ export async function updateLauncherProfile(changes) {
 
 export function isLauncherDebugEnabled() { return debugEnabled(); }
 
+/** True only for a debug build, not merely a user-enabled developer menu. */
+export function isDebugBuild() {
+  return nativeDebugBuild === true || import.meta.env.VITE_BUILD_CHANNEL === 'debug' || import.meta.env.DEV;
+}
+
 export function isInitialSetupComplete() {
   return Boolean(getLauncherProfile()?.setupComplete);
 }

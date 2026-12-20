@@ -1243,5 +1243,7 @@
   "Purchase {amount} {currency} for {price}? No real payment will be made.": "{amount} {currency} kopen voor {price}? Er vindt geen echte betaling plaats.",
   "Simulated purchases are only available in debug builds.": "Gesimuleerde aankopen zijn alleen beschikbaar in debug-builds.",
   "The simulated purchase could not be completed.": "De gesimuleerde aankoop kon niet worden voltooid.",
-  "Purchase complete · +{amount} {currency}": "Aankoop voltooid · +{amount} {currency}"
+  "Purchase complete · +{amount} {currency}": "Aankoop voltooid · +{amount} {currency}",
+  "‹ BACK TO GAME": "‹ TERUG NAAR HET SPEL",
+  "CURRENCY STORE · DEBUG": "VALUTAWINKEL · DEBUG"
 }

@@ -300,3 +300,18 @@ test('event story UI exposes the keepsake exchange and story badge', () => {
   assert.match(views, /data-event-shop-buy/);
   assert.match(gameplay, /buyNarrativeEventItem/);
 });
+
+
+test('Events screen routes seasonal story and seasonal metadata through the translator', () => {
+  const views = readFileSync(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+  const start = views.indexOf('export function EventsView');
+  const end = views.indexOf('export function EventArchiveView', start);
+  const eventsView = views.slice(start, end);
+  for (const expression of [
+    't(model.story.title)', 't(model.story.character)', 't(model.story.role)',
+    't(model.story.chapterTitle)', 't(model.story.dialogueLine)',
+    't(model.story.quest.title)', 't(model.story.quest.description)',
+    't(item.title)', 't(item.description)',
+    't(seasonal.name)', 't(seasonal.dates)', 't(seasonal.subtitle)'
+  ]) assert.ok(eventsView.includes(expression), 'Events screen must translate ' + expression);
+});

@@ -251,7 +251,7 @@ test('localization regression audit: no missing keys, new English fallbacks or p
       typeof locale[key] !== 'string' || !locale[key].trim()
     );
     const extra = Object.keys(locale).filter(key => !Object.hasOwn(english, key));
-    // Proper names such as Santa Claus may legitimately remain identical across locales.
+    // Character names may legitimately remain identical across locales.
     const fallback = code === 'en' ? [] : sourceKeys.filter(key =>
       !['Santa Claus', 'Marlow the Lantern Keeper', 'Sunny', 'Pip the Firework Maker', 'Petal the Gardener', 'Rowan the Orchard Keeper'].includes(key) && normalize(locale[key]) === normalize(english[key])
     );
@@ -273,7 +273,7 @@ test('localization regression audit: no missing keys, new English fallbacks or p
 });
 
 
-test('seasonal event titles and currencies are translated in all 23 locales', async () => {
+test('all seasonal story copy is translated in all 23 locales', async () => {
   const seasonalKeys = [
     'Christmas Wonderland', 'The Lantern Mystery', 'The Great Summer Splash',
     'Countdown to Tomorrow', 'The Bloomlight Garden', 'The Golden Harvest',

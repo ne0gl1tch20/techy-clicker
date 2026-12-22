@@ -314,4 +314,7 @@ test('Events screen routes seasonal story and seasonal metadata through the tran
     't(item.title)', 't(item.description)',
     't(seasonal.name)', 't(seasonal.dates)', 't(seasonal.subtitle)'
   ]) assert.ok(eventsView.includes(expression), 'Events screen must translate ' + expression);
+  assert.ok(eventsView.includes('model.story.currencyIcon'), 'Story currency icon must remain a separate field');
+  assert.ok(eventsView.includes('t(model.story.currencyName)'), 'Story currency name must be translated');
+  assert.doesNotMatch(eventsView, /\\)Icon|\\)Name/, 'Currency translation must not corrupt property access');
 });

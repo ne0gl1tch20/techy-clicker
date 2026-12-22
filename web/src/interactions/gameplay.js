@@ -11,7 +11,7 @@ export function bindGameplayInteractions({
   snoozeNotification, setPage, claimStarterCharacter, setActiveCharacter,
   recalculateRate, t, WISH_TEN_COST, WISH_COST, format, performWishes,
   evaluateAchievements, renderWishes, startWishReveal, upgradeCharacter,
-  claimAchievementReward, achievements, claimBetaReward, addNotification, renderEventsPage,
+  claimAchievementReward, achievements, claimBetaReward, advanceNarrativeEvent, claimNarrativeEventReward, buyNarrativeEventItem, addNotification, renderEventsPage,
   teamRenderer, renderTeam, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset,
   restEmployee, hireEmployee, upgradeEmployee,
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyGeneratorUpgrade, buyCoreUpgrade,

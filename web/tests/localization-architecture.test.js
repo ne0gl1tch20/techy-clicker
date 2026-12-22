@@ -280,6 +280,11 @@ test('seasonal event titles and currencies are translated in all 23 locales', as
     'Keeper of the Christmas Core', 'Keeper of Hollow Street', 'Festival Lifeguard',
     'New Year Celebration Crew', 'Guardian of the Bloomlight Garden', 'Keeper of the Golden Orchard',
     'Winter Helper', 'Lantern Keeper', 'Wave Rider', 'Star Starter', 'Bloom Keeper', 'Golden Gatherer',
+    'Santa Claus', 'A little hat for a big helper.', 'A tiny friend for the snowy season.',
+    'A Broken Christmas', 'Ho ho ho! Wait... why is my Christmas Core offline?!',
+    'The workshop has gone quiet and the delivery map is covered in errors.',
+    'Could you help me restart the Core, little technician?', 'Warm up the workshop',
+    'Tap the Tech Core 15 times to help the workshop wake up.', 'The Missing Presents',
     "Santa's Workshop Badge", 'Snow Buddy', 'Hollow Street Badge', 'Pumpkin Pal',
     'Sunny Beach Badge', 'Beach Ball', 'Midnight Sky Badge', 'Sparkler',
     'Bloomlight Garden Badge', 'Petal Friend', 'Golden Orchard Badge', 'Acorn Friend'

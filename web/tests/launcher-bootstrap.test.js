@@ -32,6 +32,28 @@ test('first-launch save-slot setup shrink-wraps its content without a forced bla
   assert.match(styles, /\.launcher-slot-list\{flex:0 1 auto;max-height:min\(32dvh,280px\)\}/);
 });
 
+test('first-launch dialog and card stay within the safe visible viewport', () => {
+  const styles = readStyles();
+  assert.match(styles, /\.first-launch\{[\s\S]*?width:100vw[\s\S]*?min-height:100dvh[\s\S]*?box-sizing:border-box/);
+  assert.match(styles, /\.launcher-card\{[\s\S]*?max-height:calc\(100dvh[\s\S]*?overflow-y:auto/);
+  assert.match(styles, /#launcher-profile-form\{flex:0 0 auto/);
+});
+
+test('Wish navigation removes its lock state permanently once Save Rank 5 is reached', async () => {
+  const renderer = await readFile(new URL('../src/ui/game-renderer.js', import.meta.url), 'utf8');
+  const navigation = await readFile(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
+  assert.match(renderer, /export function syncWishNavigation/);
+  assert.match(renderer, /Number\(state\?\.saveRank\?\.rank \|\| 1\) >= 5/);
+  assert.match(renderer, /classList\.toggle\('is-locked', !wishUnlocked\)/);
+  assert.match(navigation, /syncWishNavigation\(getState\(\), document\)/);
+});
+
+test('Wish page does not duplicate the Gem balance already visible in the topbar', async () => {
+  assert.doesNotMatch(html, /id="wishes-balance"|class="wish-wallet"/);
+  const renderer = await readFile(new URL('../src/ui/page-renderers.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(renderer, /#wishes-balance/);
+});
+
 test('first-launch bootstrap is bundled before the game interface', () => {
   assert.ok(html.indexOf('id="first-launch"') < html.indexOf('id="app"'));
   assert.match(html, /id="launcher-profile-form"/);

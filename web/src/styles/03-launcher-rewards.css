@@ -194,3 +194,8 @@
 }
 /* The topbar is the single source of truth for the player's Gem balance. */
 .wish-wallet{display:none!important}
+
+
+/* Fail-safe: an unlocked Wish tab must never display its lock badge. */
+#nav-wish[aria-disabled="false"] .nav-lock-indicator,
+#nav-wish .nav-lock-indicator[hidden]{display:none!important}

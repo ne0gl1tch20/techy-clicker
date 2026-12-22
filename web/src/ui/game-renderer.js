@@ -3,14 +3,6 @@ import { WORLDS } from '../core/worlds.js';
 import { getEconomicScale } from '../core/economy-progression.js';
 import { getPrestigeRequirement } from '../core/economy.js';
 // Coordinates full-screen and live HUD rendering without owning game state.
-export function createGameRenderer({
-  $, getState, format, formatRate, animateTPCount, animateChangedText,
-  renderSaveRank, renderGenerators, renderGemShop, renderCoreUpgrades, renderTeam,
-  renderStatsDashboard, renderProductionBreakdown, getTeamBonuses,
-  gemShopItems, coreUpgrades, coreUpgradeCost, dailyInfo, renderAchievements,
-  syncContextualNotifications, renderAttentionIndicators, getPrestigeSaveRankExp,
-  generatorCost, gemShopCost, recalculateRate, getSaveRankBonuses, document
-}) {
 export function syncWishNavigation(state, documentRef = globalThis.document) {
   const wishNav = documentRef?.querySelector?.('#nav-wish');
   const wishUnlocked = Number(state?.saveRank?.rank || 1) >= 5;
@@ -22,6 +14,14 @@ export function syncWishNavigation(state, documentRef = globalThis.document) {
   return wishUnlocked;
 }
 
+export function createGameRenderer({
+  $, getState, format, formatRate, animateTPCount, animateChangedText,
+  renderSaveRank, renderGenerators, renderGemShop, renderCoreUpgrades, renderTeam,
+  renderStatsDashboard, renderProductionBreakdown, getTeamBonuses,
+  gemShopItems, coreUpgrades, coreUpgradeCost, dailyInfo, renderAchievements,
+  syncContextualNotifications, renderAttentionIndicators, getPrestigeSaveRankExp,
+  generatorCost, gemShopCost, recalculateRate, getSaveRankBonuses, document
+}) {
 const markStage = name => {
   const diagnostics = document?.defaultView?.__TC_STARTUP_DIAGNOSTICS__;
   if (diagnostics) diagnostics.mark(name);

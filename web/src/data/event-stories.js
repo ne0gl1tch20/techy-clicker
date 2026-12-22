@@ -4,7 +4,7 @@ export const NARRATIVE_EVENT_STORIES = {
     title: 'Christmas Wonderland', character: 'Santa Claus', role: 'Keeper of the Christmas Core',
     currency: 'Snowflakes', currencyIcon: '❄️',
     badge: 'Winter Helper', shop: [
-      { id: 'winter-badge', title: 'Santa's Workshop Badge', description: 'A little hat for a big helper.', icon: '🎅', cost: 20 },
+      { id: 'winter-badge', title: "Santa's Workshop Badge", description: 'A little hat for a big helper.', icon: '🎅', cost: 20 },
       { id: 'winter-companion', title: 'Snow Buddy', description: 'A tiny friend for the snowy season.', icon: '☃️', cost: 30 }
     ],
     chapters: [

@@ -295,7 +295,7 @@ button:focus-visible, input:focus-visible {
 
 /* Mobile modal safety: every long-running popup must fit the visible WebView
    and keep its own content reachable instead of letting the viewport clip it. */
-[role="dialog], .modal, .dialog, .popup, .confirm-dialog {
+[role="dialog"], .modal, .dialog, .popup, .confirm-dialog {
   box-sizing: border-box;
   max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
   min-width: 0;

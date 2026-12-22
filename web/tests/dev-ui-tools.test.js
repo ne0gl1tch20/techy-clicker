@@ -6,6 +6,7 @@ const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const indexHtml = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const developerTools = await readFile(new URL('../src/core/developer-tools.js', import.meta.url), 'utf8');
 const developerConsole = await readFile(new URL('../src/core/developer-console.js', import.meta.url), 'utf8');
+const developerCss = await readFile(new URL('../src/styles/10-developer-tools.css', import.meta.url), 'utf8');
 const uiLab = await readFile(new URL('../src/core/ui-test-lab.js', import.meta.url), 'utf8');
 const fileExplorer = await readFile(new URL('../src/core/dev-file-explorer.js', import.meta.url), 'utf8');
 const animationLab = await readFile(new URL('../src/core/animation-lab.js', import.meta.url), 'utf8');
@@ -34,10 +35,12 @@ test('first-launch UI preview opens as an isolated scrollable popup', () => {
 
 test('runtime JavaScript failures show a dev-only toast and the explorer covers the viewport', () => {
   assert.match(developerConsole, /notifyRuntimeError/);
-  assert.match(developerConsole, /It threw an error\\. Check Dev menu/);
+  assert.match(developerConsole, /It threw an error\. Check Dev menu/);
   assert.match(developerConsole, /isDebug\(\)/);
   assert.match(main, /isDebug: \(\) => isDebugBuild\(\) \|\| isLauncherDebugEnabled\(\)/);
   assert.match(fileExplorer, /dev-file-explorer-backdrop/);
+  assert.match(developerCss, /dev-file-explorer-backdrop\{position:fixed;inset:0;left:0;right:0;width:100vw/);
+  assert.match(developerCss, /\.dev-file-explorer\{width:100vw;max-width:100vw;height:100dvh/);
   assert.match(developerConsole, /window\.addEventListener\('unhandledrejection'/);
 });
 

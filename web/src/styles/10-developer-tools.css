@@ -39,7 +39,7 @@
 
 
 /* In-app developer file explorer */
-.dev-file-explorer-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:14px;background:rgba(3,8,10,.82);backdrop-filter:blur(12px)}
+.dev-file-explorer-backdrop{position:fixed;inset:0;left:0;right:0;width:100vw;min-width:100vw;max-width:100vw;box-sizing:border-box;z-index:1200;display:grid;place-items:center;padding:14px;background:rgba(3,8,10,.82);backdrop-filter:blur(12px)}
 .dev-file-explorer{width:min(100%,920px);height:min(88dvh,760px);min-height:420px;display:flex;flex-direction:column;overflow:hidden;background:#10171b;border:1px solid #34454b;border-radius:20px;box-shadow:0 24px 90px #000b}
 .dev-file-explorer-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:19px 21px 15px;border-bottom:1px solid var(--line);flex:none}
 .dev-file-explorer-header h2{margin:5px 0 3px;font-size:22px;letter-spacing:-.6px}
@@ -78,7 +78,7 @@
 .dev-file-explorer-footer{display:flex;justify-content:space-between;gap:10px;padding:10px 17px;border-top:1px solid var(--line);color:#72868a;font:9px 'JetBrains Mono',monospace;letter-spacing:.7px;flex:none}
 @media(max-width:600px){
  .dev-file-explorer-backdrop{padding:0;place-items:stretch}
- .dev-file-explorer{width:100%;height:100dvh;min-height:0;border:0;border-radius:0}
+ .dev-file-explorer{width:100vw;max-width:100vw;height:100dvh;min-height:0;border:0;border-radius:0}
  .dev-file-explorer-header{padding:calc(14px + env(safe-area-inset-top,0px)) 15px 12px}
  .dev-file-explorer-body{grid-template-columns:112px minmax(0,1fr)}
  .dev-file-folders{padding:9px 6px;gap:3px}

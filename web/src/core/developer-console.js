@@ -5,7 +5,8 @@ export function createDeveloperConsole({
   $, document, window, db, loadSettings, saveSettings, listSaveSlots,
   exportSaveSlot, importSaveSlot, listSaveBackups, getLauncherProfile,
   updateLauncherProfile, getLauncherProfilePicture, loadSave,
-  getState, setState, getSettings, setSettings, setLanguage, render, renderLive, onLogs
+  getState, setState, getSettings, setSettings, setLanguage, render, renderLive, onLogs,
+  toast = () => {}, isDebug = () => false
 }) {
   const devLogs = [];
 
@@ -20,8 +21,17 @@ function installDeveloperLogging() {
     const original = console[level].bind(console);
     console[level] = (...args) => { push(level === 'log' ? 'info' : level, args.map(value => value instanceof Error ? value.stack || value.message : typeof value === 'string' ? value : (() => { try { return JSON.stringify(value); } catch { return String(value); } })()).join(' ')); original(...args); };
   }
-  window.addEventListener('error', event => push('error', event.message + (event.filename ? ' · ' + event.filename.split('/').pop() + ':' + event.lineno : '')));
-  window.addEventListener('unhandledrejection', event => push('error', 'Unhandled promise: ' + (event.reason?.stack || event.reason?.message || String(event.reason))));
+  const notifyRuntimeError = () => {
+    try { if (isDebug()) toast('It threw an error. Check Dev menu'); } catch {}
+  };
+  window.addEventListener('error', event => {
+    push('error', event.message + (event.filename ? ' · ' + event.filename.split('/').pop() + ':' + event.lineno : ''));
+    notifyRuntimeError();
+  });
+  window.addEventListener('unhandledrejection', event => {
+    push('error', 'Unhandled promise: ' + (event.reason?.stack || event.reason?.message || String(event.reason)));
+    notifyRuntimeError();
+  });
   push('info', 'Developer diagnostics started');
 }
 

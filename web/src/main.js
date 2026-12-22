@@ -256,7 +256,8 @@ const developerConsole = createDeveloperConsole({
   updateLauncherProfile, getLauncherProfilePicture, loadSave,
   getState: () => state, setState: value => { state = value; },
   getSettings: () => settings, setSettings: value => { settings = value; },
-  setLanguage, render, renderLive,
+  setLanguage, render, renderLive, toast,
+  isDebug: () => isDebugBuild() || isLauncherDebugEnabled(),
   onLogs: entries => { const target = $('#dev-logs-react-root'); if (!target) return; developerLogsRoot ||= createRoot(target); developerLogsRoot.render(createElement(DeveloperLogsView, { entries })); }
 });
 const { devLogs, installDeveloperLogging, openDevFileExplorer, renderDeveloperLogs, setDeveloperValue } = developerConsole;

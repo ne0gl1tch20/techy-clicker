@@ -32,6 +32,15 @@ test('first-launch UI preview opens as an isolated scrollable popup', () => {
   assert.doesNotMatch(uiLab, /updateLauncherProfile|createSaveSlot|setActiveSaveSlot/);
 });
 
+test('runtime JavaScript failures show a dev-only toast and the explorer covers the viewport', () => {
+  assert.match(developerConsole, /notifyRuntimeError/);
+  assert.match(developerConsole, /It threw an error\\. Check Dev menu/);
+  assert.match(developerConsole, /isDebug\(\)/);
+  assert.match(main, /isDebug: \(\) => isDebugBuild\(\) \|\| isLauncherDebugEnabled\(\)/);
+  assert.match(fileExplorer, /dev-file-explorer-backdrop/);
+  assert.match(developerConsole, /window\.addEventListener\('unhandledrejection'/);
+});
+
 test('developer Files opens the custom in-app explorer and HTML editor', () => {
   assert.match(developerConsole, /createDevFileSystem/);
   assert.match(developerConsole, /createDevFileExplorer/);

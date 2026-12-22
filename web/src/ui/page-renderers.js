@@ -128,7 +128,6 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
     const state = getState();
     const worldId=state.worldState?.activeWorldId || 'home';
     const collection=normalizeCollection(state.collection, worldId);
-      const balance=$('#wishes-balance');if(balance)balance.textContent=format(state.gems||0);
       const pity5=$('#wishes-pity-five');if(pity5)pity5.textContent=String(Math.max(0,fiveStarPity-collection.wish.pity5));
       const pity4=$('#wishes-pity-four');if(pity4)pity4.textContent=String(Math.max(0,fourStarPity-collection.wish.pity4));
       const total=$('#wishes-total');if(total)total.textContent=format(collection.wish.totalWishes);

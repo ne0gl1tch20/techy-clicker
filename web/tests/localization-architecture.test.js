@@ -232,3 +232,41 @@ test('runtime localization has explicit safety guards for dynamic content and la
   assert.match(i18nRuntime, /activeLanguage === 'ar' \? 'rtl' : 'ltr'/);
   assert.match(i18nRuntime, /Object\.hasOwn\(values, key\)/);
 });
+
+test('localization regression audit: no missing keys, new English fallbacks or placeholder drift', async () => {
+  // Baseline ceilings capture the existing untranslated-copy debt. They may go down
+  // as translations are completed, but must never increase without an explicit review.
+  const fallbackCeilings = {
+    ar:80, bn:70, de:119, es:109, fil:96, fr:114, hi:81,
+    id:90, it:82, ja:101, ko:68, ms:89, nl:89, pl:85,
+    'pt-BR':109, ru:69, th:67, tr:74, uk:77, vi:77,
+    'zh-CN':64, 'zh-TW':72
+  };
+  const sourceKeys = Object.keys(english).filter(key => !meta.has(key));
+  assert.equal(localeFiles.length, 23, 'expected exactly 23 locale files');
+  for (const file of localeFiles) {
+    const code = file.slice(0, -5);
+    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
+    const missing = sourceKeys.filter(key =>
+      typeof locale[key] !== 'string' || !locale[key].trim()
+    );
+    const extra = Object.keys(locale).filter(key => !Object.hasOwn(english, key));
+    const fallback = code === 'en' ? [] : sourceKeys.filter(key =>
+      normalize(locale[key]) === normalize(english[key])
+    );
+    const mismatched = sourceKeys.filter(key =>
+      JSON.stringify(placeholders(locale[key])) !== JSON.stringify(placeholders(english[key]))
+    );
+    assert.deepEqual(missing, [], file + ': missing translations');
+    assert.deepEqual(extra, [], file + ': unexpected translation keys');
+    assert.deepEqual(mismatched, [], file + ': placeholder mismatches');
+    if (code !== 'en') {
+      assert.ok(Object.hasOwn(fallbackCeilings, code), file + ': missing fallback regression baseline');
+      assert.ok(
+        fallback.length <= fallbackCeilings[code],
+        file + ': English fallback count increased from ' + fallbackCeilings[code] +
+          ' to ' + fallback.length + ': ' + fallback.slice(0, 12).join(' | ')
+      );
+    }
+  }
+});

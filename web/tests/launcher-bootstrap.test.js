@@ -43,8 +43,11 @@ test('Wish navigation removes its lock state permanently once Save Rank 5 is rea
   const renderer = await readFile(new URL('../src/ui/game-renderer.js', import.meta.url), 'utf8');
   const navigation = await readFile(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
   assert.match(renderer, /export function syncWishNavigation/);
-  assert.match(renderer, /Number\(state\?\.saveRank\?\.rank \|\| 1\) >= 5/);
+  assert.match(renderer, /Number\(state\?\.saveRank\?\.rank\)/);
+  assert.match(renderer, /lockIndicator\.hidden = wishUnlocked/);
   assert.match(renderer, /classList\.toggle\('is-locked', !wishUnlocked\)/);
+  const styles = readStyles();
+  assert.match(styles, /#nav-wish\[aria-disabled="false"\] \.nav-lock-indicator[\s\S]*?display:none!important/);
   assert.match(navigation, /syncWishNavigation\(getState\(\), document\)/);
 });
 

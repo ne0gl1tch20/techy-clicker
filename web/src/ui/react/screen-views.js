@@ -27,8 +27,8 @@ export function AchievementsView({ groups = [], t = value => value }) {
         h('div', null,
           item.ready ? h('span', { className: 'attention-guide-cue' }, '↓ '+t('REWARD READY')) : null,
           h('strong', null, item.name),
-          h('small', null, item.description),
-          h('small', { className: 'achievement-state' }, (item.claimed?t('CLAIMED'):item.ready?t('REWARD READY'):t('IN PROGRESS'))+' · '+item.current+' / '+item.target),
+          h('small', null, t(item.description)),
+          h('small', { className: 'achievement-state' }, (item.claimed?t(t('CLAIMED')):item.ready?t('REWARD READY'):t(t('IN PROGRESS')))+' · '+item.current+' / '+item.target),
           h('span', { className: 'achievement-progress-track' }, h('span', { style: { width: item.percent+'%' } }))
         ),
         h('div', { className: 'achievement-reward' },
@@ -43,10 +43,10 @@ export function AchievementsView({ groups = [], t = value => value }) {
 
 function ObjectiveTask({ task, period, format }) {
   const status = task.claimed
-    ? h('span', { className: 'objective-state is-claimed' }, 'CLAIMED')
+    ? h('span', { className: 'objective-state is-claimed' }, t('CLAIMED'))
     : task.claimable
       ? h('span', { className: 'objective-state is-ready' }, 'READY')
-      : h('span', { className: 'objective-state' }, task.complete ? 'COMPLETE' : 'IN PROGRESS');
+      : h('span', { className: 'objective-state' }, task.complete ? 'COMPLETE' : t('IN PROGRESS'));
   const count = task.metric === 'login' ? '1 / 1' : format(task.progress)+' / '+format(task.target);
   const action = task.claimable
     ? h('button', { className: 'buy-button objective-claim', 'data-objective-claim': period+':'+task.id },
@@ -56,8 +56,8 @@ function ObjectiveTask({ task, period, format }) {
     : h('span', { className: 'objective-reward-preview' }, '+'+task.gems+' GEMS · +'+task.exp+' EXP');
   return h('article', { className: 'objective-task'+(task.claimed?' is-claimed':task.claimable?' is-ready':''), key: task.id },
     h('div', { className: 'objective-task-copy' },
-      h('div', { className: 'objective-task-heading' }, h('h3', null, task.title), status),
-      h('p', null, task.description),
+      h('div', { className: 'objective-task-heading' }, h('h3', null, t(task.title)), status),
+      h('p', null, t(task.description)),
       h('div', { className: 'objective-task-progress' }, h('span', { style: { width: Math.min(100, task.progress/task.target*100)+'%' } })),
       h('small', null, count)
     ),
@@ -69,8 +69,8 @@ export function ObjectivesView({ summary: v, format }) {
   if (!v) return null;
   const levels = (v.roadmapLevels || []).map(item => {
     const n = item.level;
-    const freeAction = item.freeClaimed ? h('span', { className: 'objective-state is-claimed' }, 'CLAIMED') : item.unlocked ? h('button', { className: 'text-button objective-level-claim', 'data-objective-level-claim': n }, 'CLAIM') : h('span', { className: 'objective-state' }, 'LOCKED');
-    const paidAction = item.paidClaimed ? h('span', { className: 'objective-state is-claimed' }, 'CLAIMED') : !v.objectives.passPurchased ? h('span', { className: 'objective-state' }, 'PASS REQUIRED') : item.unlocked ? h('button', { className: 'text-button objective-paid-level-claim', 'data-objective-paid-level-claim': n }, 'CLAIM') : h('span', { className: 'objective-state' }, 'LOCKED');
+    const freeAction = item.freeClaimed ? h('span', { className: 'objective-state is-claimed' }, t('CLAIMED')) : item.unlocked ? h('button', { className: 'text-button objective-level-claim', 'data-objective-level-claim': n }, 'CLAIM') : h('span', { className: 'objective-state' }, 'LOCKED');
+    const paidAction = item.paidClaimed ? h('span', { className: 'objective-state is-claimed' }, t('CLAIMED')) : !v.objectives.passPurchased ? h('span', { className: 'objective-state' }, 'PASS REQUIRED') : item.unlocked ? h('button', { className: 'text-button objective-paid-level-claim', 'data-objective-paid-level-claim': n }, 'CLAIM') : h('span', { className: 'objective-state' }, 'LOCKED');
     return h('div', { className: 'objective-roadmap-row' + (item.unlocked ? ' is-unlocked' : ''), key: n },
       h('article', { className: 'objective-roadmap-reward objective-roadmap-free' + (item.freeClaimed ? ' is-claimed' : '') },
         h('span', { className: 'objective-roadmap-lane-label' }, 'FREE'),
@@ -125,7 +125,7 @@ export function GeneratorEncyclopediaView({ cards = [], query = '' }) {
       h('div', null, h('h2', null, card.name), h('p', null, card.description))
     ),
     h('div', { className: 'encyclopedia-generator-stats' },
-      h('div', null, h('small', null, 'OWNED'), h('strong', null, card.owned.toLocaleString())),
+      h('div', null, h('small', null, t('OWNED')), h('strong', null, card.owned.toLocaleString())),
       h('div', null, h('small', null, 'PRODUCTION'), h('strong', null, card.production)),
       h('div', null, h('small', null, 'NEXT UNIT'), h('strong', null, card.nextUnit))
     ),
@@ -183,64 +183,64 @@ export function EventsView({ model = {}, t = value => value }) {
   const claimed = tasks.filter(task => task.claimed).reduce((sum, task) => sum + task.reward, 0);
   return fragment(
     h('div', { className: 'page-heading' },
-      h('button', { className: 'text-button', 'data-nav': 'more' }, '‹ BACK TO MORE'),
-      h('span', { className: 'kicker' }, 'LIVE GAME EVENTS'),
-      h('h1', null, 'Events'),
-      h('p', null, 'Seasonal celebrations, visual effects and rewards for helping test Techy Clicker.')
+      h('button', { className: 'text-button', 'data-nav': 'more' }, t('‹ BACK TO MORE')),
+      h('span', { className: 'kicker' }, t('LIVE GAME EVENTS')),
+      h('h1', null, t('Events')),
+      h('p', null, t('Seasonal celebrations, visual effects and rewards for helping test Techy Clicker.'))
     ),
-    !enabled ? h('div', { className: 'event-empty-card' }, h('span', null, '◌'), h('h2', null, 'Events are resting'), h('p', null, 'There are no live events right now. Seasonal events are activated by the game team.')) : null,
+    !enabled ? h('div', { className: 'event-empty-card' }, h('span', null, '◌'), h('h2', null, t('Events are resting')), h('p', null, t('There are no live events right now. Seasonal events are activated by the game team.'))) : null,
     enabled && model.story ? h('section', { className: 'event-story-card' },
       h('div', { className: 'event-story-heading' },
-        h('div', null, h('span', { className: 'kicker' }, 'SEASONAL STORY'), h('h2', null, model.story.title)),
+        h('div', null, h('span', { className: 'kicker' }, t('SEASONAL STORY')), h('h2', null, t(model.story.title))),
         h('span', { className: 'event-story-currency' }, model.story.currencyIcon + ' ' + model.story.currency)
       ),
       h('div', { className: 'event-story-character' },
         h('span', { className: 'event-story-avatar', 'aria-hidden': 'true' }, model.story.eventId === 'winter' ? '🎅' : model.story.eventId === 'halloween' ? '🏮' : model.story.eventId === 'summer' ? '🛟' : model.story.eventId === 'newyear' ? '🎆' : model.story.eventId === 'spring' ? '🌷' : '🍂'),
-        h('div', null, h('strong', null, model.story.character), h('small', null, model.story.role))
+        h('div', null, h('strong', null, t(model.story.character)), h('small', null, t(model.story.role)))
       ),
-      h('div', { className: 'event-story-progress' }, h('span', null, 'CHAPTER ' + Math.min(model.story.chapterIndex + 1, model.story.chapterCount) + ' / ' + model.story.chapterCount), h('strong', null, model.story.chapterTitle)),
-      model.story.completed ? h('div', { className: 'event-story-finale' }, h('strong', null, '✦ Story complete!'), h('p', null, 'You helped ' + model.story.character + ' finish the seasonal adventure. Your event currency is yours to keep.'), h('b', null, model.story.currencyIcon + ' ' + model.story.currency + ' ' + model.story.currencyName)) :
+      h('div', { className: 'event-story-progress' }, h('span', null, 'CHAPTER ' + Math.min(model.story.chapterIndex + 1, model.story.chapterCount) + ' / ' + model.story.chapterCount), h('strong', null, t(model.story.chapterTitle))),
+      model.story.completed ? h('div', { className: 'event-story-finale' }, h('strong', null, t(t(t(t(t(t(t(t(t(t(t(t(t(t(t(t('✦ Story complete!'))))))))))))))))), h('p', null, 'You helped ' + model.story.character + ' finish the seasonal adventure. Your event currency is yours to keep.'), h('b', null, model.story.currencyIcon + ' ' + model.story.currency + ' ' + model.story.currencyName)) :
       !model.story.dialogueComplete ? h('div', { className: 'event-story-dialogue' },
         h('span', { className: 'kicker' }, model.story.character.toUpperCase()),
-        h('p', null, '“' + model.story.dialogueLine + '”'),
+        h('p', null, '“' + t(model.story.dialogueLine) + '”'),
         h('small', null, (model.story.dialogueIndex + 1) + ' / ' + model.story.dialogueCount),
-        h('button', { className: 'buy-button event-story-continue', 'data-event-story-continue': model.story.eventId }, 'CONTINUE ›')
+        h('button', { className: 'buy-button event-story-continue', 'data-event-story-continue': model.story.eventId }, t('CONTINUE ›'))
       ) : h('div', { className: 'event-story-quest' },
-        h('span', { className: 'kicker' }, 'CHAPTER QUEST'),
-        h('strong', null, model.story.quest.title),
-        h('p', null, model.story.quest.description),
+        h('span', { className: 'kicker' }, t('CHAPTER QUEST')),
+        h('strong', null, t(model.story.quest.title)),
+        h('p', null, t(model.story.quest.description)),
         h('div', { className: 'event-story-quest-track' }, h('span', { style: { width: model.story.quest.percent + '%' } })),
         h('div', { className: 'event-story-quest-meta' }, h('small', null, model.story.quest.progress.toLocaleString() + ' / ' + model.story.quest.target.toLocaleString()), h('b', null, '+' + model.story.quest.reward + ' ' + model.story.currencyIcon)),
-        h('button', { className: 'buy-button event-story-claim', 'data-event-story-claim': model.story.eventId, disabled: !model.story.canClaim }, model.story.canClaim ? 'CLAIM CHAPTER REWARD' : 'QUEST IN PROGRESS')
+        h('button', { className: 'buy-button event-story-claim', 'data-event-story-claim': model.story.eventId, disabled: !model.story.canClaim }, model.story.canClaim ? t('CLAIM CHAPTER REWARD') : t('QUEST IN PROGRESS'))
       ),
       model.story.badgeUnlocked ? h('div', { className: 'event-story-badge' }, '🏆 STORY BADGE UNLOCKED · ' + model.story.badgeName) : null,
       h('section', { className: 'event-story-shop' },
-        h('div', { className: 'event-story-shop-heading' }, h('div', null, h('span', { className: 'kicker' }, 'EVENT EXCHANGE'), h('strong', null, 'Seasonal Keepsakes'))),
+        h('div', { className: 'event-story-shop-heading' }, h('div', null, h('span', { className: 'kicker' }, t('EVENT EXCHANGE')), h('strong', null, t('Seasonal Keepsakes')))),
         ...model.story.shop.map(item => h('article', { className: 'event-story-shop-item', key: item.id },
           h('span', { className: 'event-story-shop-icon' }, item.icon),
-          h('div', { className: 'event-story-shop-copy' }, h('strong', null, item.title), h('small', null, item.description)),
+          h('div', { className: 'event-story-shop-copy' }, h('strong', null, t(item.title)), h('small', null, t(item.description))),
           h('button', { className: 'text-button event-story-shop-buy', 'data-event-shop-buy': model.story.eventId + ':' + item.id, disabled: item.owned || !item.canAfford }, item.owned ? 'OWNED' : item.currencyLabel || (item.cost + ' ' + model.story.currencyIcon))
         ))
       ),
-      h('div', { className: 'event-story-wallet' }, model.story.currencyIcon + ' ' + model.story.currency + ' ' + model.story.currencyName + ' collected')
+      h('div', { className: 'event-story-wallet' }, model.story.currencyIcon + ' ' + model.story.currency + ' ' + model.story.currencyName + ' ' + t('collected'))
     ) : null,
     enabled && seasonal ? h('div', { className: 'seasonal-event-card' },
-      h('span', { className: 'kicker' }, 'SEASONAL CELEBRATION'),
-      h('div', { className: 'seasonal-event-hero' }, h('span', null, seasonal.icon), h('div', null, h('h2', null, seasonal.name), h('small', null, seasonal.dates))),
-      h('p', null, seasonal.subtitle),
-      h('div', { className: 'event-feature-tags' }, h('span', null, 'THEMED COLORS'), h('span', null, 'AMBIENT EFFECTS'), h('span', null, '+10% PASSIVE PRODUCTION'))
+      h('span', { className: 'kicker' }, t('SEASONAL CELEBRATION')),
+      h('div', { className: 'seasonal-event-hero' }, h('span', null, seasonal.icon), h('div', null, h('h2', null, t(seasonal.name)), h('small', null, t(seasonal.dates)))),
+      h('p', null, t(seasonal.subtitle)),
+      h('div', { className: 'event-feature-tags' }, h('span', null, t('THEMED COLORS')), h('span', null, t('AMBIENT EFFECTS')), h('span', null, '+10% PASSIVE PRODUCTION'))
     ) : null,
     enabled ? h('div', { className: 'beta-event-card' },
-      h('div', { className: 'beta-event-heading' }, h('div', null, h('span', { className: 'kicker' }, 'ONGOING COMMUNITY EVENT'), h('h2', null, 'Beta Testing Program')), h('span', { className: 'beta-event-mark' }, 'BETA')),
-      h('p', null, 'Help put the game through its paces. Complete real in-game milestones and claim each Gem reward once.'),
+      h('div', { className: 'beta-event-heading' }, h('div', null, h('span', { className: 'kicker' }, t('ONGOING COMMUNITY EVENT')), h('h2', null, t('Beta Testing Program'))), h('span', { className: 'beta-event-mark' }, t('BETA'))),
+      h('p', null, t('Help put the game through its paces. Complete real in-game milestones and claim each Gem reward once.')),
       h('div', { className: 'beta-event-summary' }, claimed+' / '+tasks.length+' rewards claimed · '+Math.max(0, (model.betaRewardTotal || 0)-claimed)+' Gems remaining'),
       h('div', { className: 'beta-task-list' }, ...tasks.map(task => h('article', { className: 'beta-task'+(task.complete&&!task.claimed?' event-reward-ready event-guided-target':''), 'data-event-task-ready': String(task.complete&&!task.claimed), 'data-event-task-id': task.id, key: task.id },
         task.complete&&!task.claimed ? h('div', { className: 'event-attention-cue' }, '↓ REWARD READY · CLAIM YOUR EVENT REWARD') : null,
-        h('div', { className: 'beta-task-top' }, h('div', null, h('strong', null, task.title), h('p', null, task.description)), h('span', { className: 'beta-task-reward' }, '+'+task.reward+' ◆')),
+        h('div', { className: 'beta-task-top' }, h('div', null, h('strong', null, t(task.title)), h('p', null, t(task.description))), h('span', { className: 'beta-task-reward' }, '+'+task.reward+' ◆')),
         h('div', { className: 'beta-task-progress' }, h('span', { style: { width: task.percent+'%' } })),
-        h('div', { className: 'beta-task-bottom' }, h('small', null, task.metric === 'playSeconds' ? Math.floor(task.progress/60)+' / 5 min' : Math.floor(task.progress).toLocaleString()+' / '+task.target.toLocaleString()), h('button', { className: 'buy-button', 'data-claim-beta': task.id, disabled: !task.complete || task.claimed }, task.claimed?'CLAIMED':task.complete?'CLAIM REWARD':'IN PROGRESS'))
+        h('div', { className: 'beta-task-bottom' }, h('small', null, task.metric === 'playSeconds' ? Math.floor(task.progress/60)+' / 5 min' : Math.floor(task.progress).toLocaleString()+' / '+task.target.toLocaleString()), h('button', { className: 'buy-button', 'data-claim-beta': task.id, disabled: !task.complete || task.claimed }, task.claimed?t('CLAIMED'):task.complete?t('CLAIM REWARD'):t('IN PROGRESS')))
       ))),
-      h('p', { className: 'about-description' }, 'Progress is saved on this device. Playtime counts only while the game is open and visible.')
+      h('p', { className: 'about-description' }, t('Progress is saved on this device. Playtime counts only while the game is open and visible.'))
     ) : null
   );
 }
@@ -257,7 +257,7 @@ export function EventArchiveView({ items = [], t = value => value }) {
       h('h3', null, t('REWARD HISTORY')),
       h('ul', { className: 'event-archive-rewards' }, ...(item.rewards || []).map((reward, index) => h('li', { className: 'event-archive-reward event-archive-reward-'+reward.status, key: index },
         h('span', null, t(reward.title)),
-        h('b', null, t(reward.status === 'claimed' ? 'CLAIMED' : reward.status === 'earned' ? 'EARNED · NOT CLAIMED' : 'MISSED')),
+        h('b', null, t(reward.status === 'claimed' ? t('CLAIMED') : reward.status === 'earned' ? 'EARNED · NOT CLAIMED' : 'MISSED')),
         h('small', null, Number(reward.progress || 0).toLocaleString()+' / '+Number(reward.target || 0).toLocaleString()+' · +'+Number(reward.reward || 0)+' Gems')
       )))
     )
@@ -286,7 +286,7 @@ export function NotificationCenterView({ model = {}, t = value => value }) {
         h('span', { className: 'mail-emblem mail-' + item.type, 'aria-hidden': 'true' }, icons[item.type] || '▣'),
         h('div', { className: 'mail-card-copy' },
           h('div', { className: 'mail-card-heading' },
-            h('strong', null, item.title),
+            h('strong', null, t(item.title)),
             !item.readAt ? h('span', { className: 'mail-unread-dot', 'aria-label': 'Unread' }) : null
           ),
           h('div', { className: 'mail-card-meta' },
@@ -313,7 +313,7 @@ export function NotificationCenterView({ model = {}, t = value => value }) {
   });
   return fragment(
     h('div', { className: 'page-heading mailbox-heading' },
-      h('button', { className: 'text-button', 'data-nav': 'more' }, '‹ BACK TO MORE'),
+      h('button', { className: 'text-button', 'data-nav': 'more' }, t('‹ BACK TO MORE')),
       h('span', { className: 'kicker' }, 'IN-GAME INBOX'),
       h('h1', null, 'Mailbox'),
       h('p', null, 'Useful reminders, rewards and event updates. You control what appears here.'),
@@ -527,7 +527,7 @@ export function SettingsCategoryMenuView({ definitions = [], onSelect }) {
       key: item.id
     },
       h('span', { className: 'more-action-icon settings-category-inline-icon' }, categoryIcon(item)),
-      h('span', null, h('b', null, item.label), h('small', null, item.description)),
+      h('span', null, h('b', null, item.label), h('small', null, t(item.description))),
       h('span', { className: 'more-chevron' }, '›')
     ))
   );

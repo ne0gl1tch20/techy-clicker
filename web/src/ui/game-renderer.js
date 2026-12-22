@@ -5,11 +5,17 @@ import { getPrestigeRequirement } from '../core/economy.js';
 // Coordinates full-screen and live HUD rendering without owning game state.
 export function syncWishNavigation(state, documentRef = globalThis.document) {
   const wishNav = documentRef?.querySelector?.('#nav-wish');
-  const wishUnlocked = Number(state?.saveRank?.rank || 1) >= 5;
+  const rank = Number(state?.saveRank?.rank);
+  const wishUnlocked = Number.isFinite(rank) && rank >= 5;
   if (wishNav) {
     wishNav.classList.toggle('is-locked', !wishUnlocked);
     wishNav.setAttribute('aria-disabled', String(!wishUnlocked));
     wishNav.setAttribute('aria-label', wishUnlocked ? 'Wish' : 'Wish, unlocks at Save Rank 5');
+    const lockIndicator = wishNav.querySelector?.('.nav-lock-indicator');
+    if (lockIndicator) {
+      lockIndicator.hidden = wishUnlocked;
+      lockIndicator.setAttribute('aria-hidden', 'true');
+    }
   }
   return wishUnlocked;
 }

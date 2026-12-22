@@ -192,7 +192,7 @@ export function EventsView({ model = {}, t = value => value }) {
     enabled && model.story ? h('section', { className: 'event-story-card' },
       h('div', { className: 'event-story-heading' },
         h('div', null, h('span', { className: 'kicker' }, t('SEASONAL STORY')), h('h2', null, t(model.story.title))),
-        h('span', { className: 'event-story-currency' }, model.story.currencyIcon + ' ' + t(model.story.currency))
+        h('span', { className: 'event-story-currency' }, model.story.currencyIcon + ' ' + t(model.story.currencyName))
       ),
       h('div', { className: 'event-story-character' },
         h('span', { className: 'event-story-avatar', 'aria-hidden': 'true' }, model.story.eventId === 'winter' ? '🎅' : model.story.eventId === 'halloween' ? '🏮' : model.story.eventId === 'summer' ? '🛟' : model.story.eventId === 'newyear' ? '🎆' : model.story.eventId === 'spring' ? '🌷' : '🍂'),
@@ -222,7 +222,7 @@ export function EventsView({ model = {}, t = value => value }) {
           h('button', { className: 'text-button event-story-shop-buy', 'data-event-shop-buy': model.story.eventId + ':' + item.id, disabled: item.owned || !item.canAfford }, item.owned ? t('OWNED') : item.currencyLabel || (item.cost + ' ' + model.story.currencyIcon))
         ))
       ),
-      h('div', { className: 'event-story-wallet' }, model.story.currencyIcon + ' ' + t(model.story.currency) + ' ' + t(model.story.currencyName) + ' collected')
+      h('div', { className: 'event-story-wallet' }, model.story.currencyIcon + ' ' + model.story.currency.toLocaleString() + ' ' + t(model.story.currencyName) + ' collected')
     ) : null,
     enabled && seasonal ? h('div', { className: 'seasonal-event-card' },
       h('span', { className: 'kicker' }, t('SEASONAL CELEBRATION')),

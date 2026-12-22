@@ -828,3 +828,14 @@ test('download popup diagnostics are opt-in from the debug developer menu', asyn
   assert.match(main, /debugEnabled: isResourceDiagnosticsPopupEnabled\(\)/);
   assert.match(main, /isLauncherDebugEnabled\(\) && localStorage\.getItem\(RESOURCE_DIAGNOSTICS_POPUP_KEY\) === 'true'/);
 });
+
+
+test('all mobile popup and guide dialogs stay inside the visible WebView and remain scrollable', () => {
+  const styles = readStyles();
+  assert.match(styles, /\[role="dialog"\], \.modal, \.dialog, \.popup, \.confirm-dialog[\s\S]*?max-height: calc\(100dvh/);
+  for (const selector of ['.context-help-dialog', '.daily-reward-backdrop', '.resource-update-backdrop', '.wish-reveal-backdrop']) {
+    assert.ok(styles.includes(selector), selector + ' receives viewport-safe popup sizing');
+  }
+  assert.match(styles, /\.nimmy-tutorial-dialog[\s\S]*?max-height: min\(48dvh, 420px\)[\s\S]*?overflow-y: auto/);
+  assert.match(styles, /-webkit-overflow-scrolling: touch/);
+});

@@ -253,7 +253,7 @@ test('localization regression audit: no missing keys, new English fallbacks or p
     const extra = Object.keys(locale).filter(key => !Object.hasOwn(english, key));
     // Proper names such as Santa Claus may legitimately remain identical across locales.
     const fallback = code === 'en' ? [] : sourceKeys.filter(key =>
-      key !== 'Santa Claus' && normalize(locale[key]) === normalize(english[key])
+      !['Santa Claus', 'Marlow the Lantern Keeper', 'Sunny', 'Pip the Firework Maker', 'Petal the Gardener', 'Rowan the Orchard Keeper'].includes(key) && normalize(locale[key]) === normalize(english[key])
     );
     const mismatched = sourceKeys.filter(key =>
       JSON.stringify(placeholders(locale[key])) !== JSON.stringify(placeholders(english[key]))
@@ -288,13 +288,93 @@ test('seasonal event titles and currencies are translated in all 23 locales', as
     'Tap the Tech Core 15 times to help the workshop wake up.', 'The Missing Presents',
     "Santa's Workshop Badge", 'Snow Buddy', 'Hollow Street Badge', 'Pumpkin Pal',
     'Sunny Beach Badge', 'Beach Ball', 'Midnight Sky Badge', 'Sparkler',
-    'Bloomlight Garden Badge', 'Petal Friend', 'Golden Orchard Badge', 'Acorn Friend'
+    'Bloomlight Garden Badge', 'Petal Friend', 'Golden Orchard Badge', 'Acorn Friend',
+    "The Core is glowing again! But the presents are still missing.",
+    "The elves found gift tags scattered around the workshop. We can follow them!",
+    "One last push and Christmas delivery can begin. Thank you for helping!",
+    "Recover the gift energy",
+    "Tap the Tech Core 30 more times to power the gift scanner.",
+    "Marlow the Lantern Keeper",
+    "A badge for solving the lantern mystery.",
+    "A pocket-sized pumpkin companion.",
+    "Lights Out on Hollow Street",
+    "The lanterns have gone dark across Hollow Street.",
+    "Something has scattered their little ember stones.",
+    "Will you help me bring the glow back?",
+    "Relight the lanterns",
+    "Tap the Tech Core 15 times to gather ember sparks.",
+    "The Friendly Phantom",
+    "There you are! The lanterns are glowing again.",
+    "The phantom was only trying to find its way home.",
+    "Let us light the final lantern and welcome it back.",
+    "Guide the phantom home",
+    "Tap the Tech Core 30 more times to light the path.",
+    "Sunny",
+    "A badge for powering the summer festival.",
+    "A bright beach companion.",
+    "A Festival Without Power",
+    "The beach festival is ready, but the power is out!",
+    "The wave machine needs a little extra energy.",
+    "Can you help us get the summer party started?",
+    "Power the wave machine",
+    "Tap the Tech Core 15 times to charge the wave machine.",
+    "The Big Wave",
+    "The wave machine is back! The beach is cheering.",
+    "One final wave will make this festival unforgettable.",
+    "Ready? Let us bring on the splash!",
+    "Launch the big wave",
+    "Tap the Tech Core 30 more times to build the final wave.",
+    "Pip the Firework Maker",
+    "A badge for saving the countdown.",
+    "A tiny celebration to carry around.",
+    "A Countdown Glitch",
+    "The countdown clock is stuck!",
+    "Its star batteries have run completely flat.",
+    "Help me recharge them before midnight arrives.",
+    "Recharge the countdown",
+    "Tap the Tech Core 15 times to charge the clock.",
+    "A Sky Full of Stars",
+    "The clock is ticking again. We made it!",
+    "The fireworks are ready, but the launch sequence needs power.",
+    "Let us send the new year off with a brilliant sky.",
+    "Power the fireworks",
+    "Tap the Tech Core 30 more times to prepare the finale.",
+    "Petal the Gardener",
+    "A badge for bringing the garden back to life.",
+    "A little flower companion.",
+    "The Sleeping Garden",
+    "The garden has not bloomed this spring.",
+    "Its Bloomlight crystal has lost its sparkle.",
+    "Could you help me wake the flowers?",
+    "Wake the flowerbeds",
+    "Tap the Tech Core 15 times to gather Bloomlight.",
+    "A Garden in Color",
+    "Look! The first flowers are opening.",
+    "The old tree still needs one burst of Bloomlight.",
+    "Let us make the whole garden bloom together.",
+    "Restore the old tree",
+    "Tap the Tech Core 30 more times to restore the tree.",
+    "Rowan the Orchard Keeper",
+    "A badge for saving the harvest.",
+    "A tiny orchard companion.",
+    "The Missing Harvest",
+    "The orchard baskets are empty. What happened?",
+    "A gust scattered the golden harvest seeds.",
+    "Help me gather enough energy to find them.",
+    "Gather the harvest",
+    "Tap the Tech Core 15 times to gather harvest energy.",
+    "The Lantern Feast",
+    "The harvest is safe and the orchard is glowing.",
+    "Now we can prepare the lantern feast.",
+    "One final burst of energy will light the celebration.",
+    "Light the harvest feast",
+    "Tap the Tech Core 30 more times to light the orchard."
   ];
   for (const file of localeFiles) {
     const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
     for (const key of seasonalKeys) {
       assert.ok(typeof locale[key] === 'string' && locale[key].trim(), file + ': missing seasonal translation ' + key);
-      if (file !== 'en.json' && key !== 'Santa Claus') {
+      if (file !== 'en.json' && !['Santa Claus', 'Marlow the Lantern Keeper', 'Sunny', 'Pip the Firework Maker', 'Petal the Gardener', 'Rowan the Orchard Keeper'].includes(key)) {
         assert.notEqual(normalize(locale[key]), normalize(english[key]),
           file + ': seasonal string is still an English fallback: ' + key);
       }

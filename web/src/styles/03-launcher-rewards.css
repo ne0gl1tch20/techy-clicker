@@ -173,3 +173,24 @@
 @keyframes wish-orbit-breathe{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
 @media(max-width:390px){.wish-banner-premium{grid-template-columns:minmax(0,1fr) 108px;gap:2px;padding:18px 12px;min-height:194px}.wish-banner-premium p{font-size:9px}.wish-banner-tags{gap:4px}.wish-banner-tags span{font-size:6px;padding:5px}.wish-wallet{right:8px;bottom:8px;min-width:84px;padding:6px 8px}.wish-wallet strong{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.wish-banner-art svg{animation:none}.wish-actions .buy-button{transition:none}}
+
+
+/* Keep the first-launch dialog fully inside the visible WebView viewport. */
+.first-launch{
+  inset:0;left:0;right:0;width:100vw;max-width:100vw;min-height:100dvh;
+  box-sizing:border-box;align-items:center;
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+}
+.launcher-card{
+  width:min(100%,520px);max-width:100%;min-width:0;min-height:0;
+  max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  margin:auto;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+}
+#launcher-profile-form{flex:0 0 auto;min-width:0}
+.launcher-step{flex:0 0 auto;min-width:0}
+@media(max-height:680px){
+  .first-launch{align-items:flex-start}
+  .launcher-card{max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));margin:8px auto}
+}
+/* The topbar is the single source of truth for the player's Gem balance. */
+.wish-wallet{display:none!important}

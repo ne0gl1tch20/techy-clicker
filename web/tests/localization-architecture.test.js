@@ -279,7 +279,10 @@ test('seasonal event titles and currencies are translated in all 23 locales', as
     'Snowflakes', 'Candies', 'Sun Tokens', 'Spark Tokens', 'Petals', 'Acorns',
     'Keeper of the Christmas Core', 'Keeper of Hollow Street', 'Festival Lifeguard',
     'New Year Celebration Crew', 'Guardian of the Bloomlight Garden', 'Keeper of the Golden Orchard',
-    'Winter Helper', 'Lantern Keeper', 'Wave Rider', 'Star Starter', 'Bloom Keeper', 'Golden Gatherer'
+    'Winter Helper', 'Lantern Keeper', 'Wave Rider', 'Star Starter', 'Bloom Keeper', 'Golden Gatherer',
+    "Santa's Workshop Badge", 'Snow Buddy', 'Hollow Street Badge', 'Pumpkin Pal',
+    'Sunny Beach Badge', 'Beach Ball', 'Midnight Sky Badge', 'Sparkler',
+    'Bloomlight Garden Badge', 'Petal Friend', 'Golden Orchard Badge', 'Acorn Friend'
   ];
   for (const file of localeFiles) {
     const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));

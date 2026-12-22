@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const indexHtml = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const developerTools = await readFile(new URL('../src/core/developer-tools.js', import.meta.url), 'utf8');
+const gameplay = await readFile(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
 const developerConsole = await readFile(new URL('../src/core/developer-console.js', import.meta.url), 'utf8');
 const developerCss = await readFile(new URL('../src/styles/10-developer-tools.css', import.meta.url), 'utf8');
 const uiLab = await readFile(new URL('../src/core/ui-test-lab.js', import.meta.url), 'utf8');
@@ -31,6 +32,14 @@ test('first-launch UI preview opens as an isolated scrollable popup', () => {
   assert.match(uiLab, /event\.preventDefault\(\)/);
   assert.match(uiLab, /No profile was created and no save data was changed/);
   assert.doesNotMatch(uiLab, /updateLauncherProfile|createSaveSlot|setActiveSaveSlot/);
+});
+
+test('narrative event handlers receive all injected event services', () => {
+  assert.match(main, /claimBetaReward, advanceNarrativeEvent, claimNarrativeEventReward, buyNarrativeEventItem, addNotification, renderEventsPage/);
+  assert.match(gameplay, /claimBetaReward, advanceNarrativeEvent, claimNarrativeEventReward, buyNarrativeEventItem, addNotification, renderEventsPage/);
+  assert.match(gameplay, /advanceNarrativeEvent\?\./);
+  assert.match(gameplay, /claimNarrativeEventReward\?\./);
+  assert.match(gameplay, /buyNarrativeEventItem\?\./);
 });
 
 test('runtime JavaScript failures show a dev-only toast and the explorer covers the viewport', () => {

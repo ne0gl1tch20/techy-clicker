@@ -276,7 +276,10 @@ test('seasonal event titles and currencies are translated in all 23 locales', as
   const seasonalKeys = [
     'Christmas Wonderland', 'The Lantern Mystery', 'The Great Summer Splash',
     'Countdown to Tomorrow', 'The Bloomlight Garden', 'The Golden Harvest',
-    'Snowflakes', 'Candies', 'Sun Tokens', 'Spark Tokens', 'Petals', 'Acorns'
+    'Snowflakes', 'Candies', 'Sun Tokens', 'Spark Tokens', 'Petals', 'Acorns',
+    'Keeper of the Christmas Core', 'Keeper of Hollow Street', 'Festival Lifeguard',
+    'New Year Celebration Crew', 'Guardian of the Bloomlight Garden', 'Keeper of the Golden Orchard',
+    'Winter Helper', 'Lantern Keeper', 'Wave Rider', 'Star Starter', 'Bloom Keeper', 'Golden Gatherer'
   ];
   for (const file of localeFiles) {
     const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));

@@ -64,7 +64,7 @@ import { db, loadSave, loadSaveSession, saveGame, loadSettings, saveSettings } f
 import { listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups, getActiveSaveSlotId } from './database/save-slots.js';
 import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled, isDebugBuild, resolveLauncherDebugMode } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
-import { getEventConfig, saveEventConfig, getEventView, getNarrativeEventView, advanceNarrativeEvent, claimNarrativeEventReward, getCompletedEventArchive, getVisibleEventContent, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
+import { getEventConfig, saveEventConfig, getEventView, getNarrativeEventView, advanceNarrativeEvent, claimNarrativeEventReward, buyNarrativeEventItem, getCompletedEventArchive, getVisibleEventContent, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
 import { normalizeTeamState, getTeamBonuses, getTeamRoster, getTeamCandidates, getTeamChillRoster, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset, restEmployee, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
 import { getProductionBreakdown, getGeneratorPurchasePreview, click, tick, buyGenerator, buyGeneratorUpgrade, generatorUpgradeCost, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, getPrestigeRequirement, recalculateRate, claimAchievementReward, getAchievementProgress, evaluateAchievements } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
@@ -677,7 +677,7 @@ async function boot() {
   snoozeNotification, setPage, claimStarterCharacter, setActiveCharacter,
   recalculateRate, t, WISH_TEN_COST, WISH_COST, format, performWishes,
   evaluateAchievements, renderWishes, startWishReveal, upgradeCharacter,
-  claimAchievementReward, achievements: ACHIEVEMENTS, claimBetaReward, advanceNarrativeEvent, claimNarrativeEventReward, addNotification, renderEventsPage,
+  claimAchievementReward, achievements: ACHIEVEMENTS, claimBetaReward, advanceNarrativeEvent, claimNarrativeEventReward, buyNarrativeEventItem, addNotification, renderEventsPage,
   teamRenderer, renderTeam, restEmployee, hireEmployee, upgradeEmployee, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset,
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyGeneratorUpgrade, buyCoreUpgrade,
   buyTapUpgrade, getPrestigeSaveRankExp, getPrestigeRequirement, prestige,

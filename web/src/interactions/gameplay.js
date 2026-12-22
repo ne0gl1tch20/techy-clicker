@@ -198,9 +198,23 @@ export function bindGameplayInteractions({
     if (storyClaim) {
       const result = claimNarrativeEventReward?.(getState(), storyClaim.dataset.eventStoryClaim);
       if (result?.ok) {
-        renderEventsPage(); renderAttentionIndicators();
+        addNotification(getState(), {
+          type: 'event', title: 'Seasonal story reward',
+          body: '+' + result.reward + ' ' + result.currencyName + ' from ' + result.chapterTitle + '.',
+          dedupeKey: 'seasonal-story-reward:' + storyClaim.dataset.eventStoryClaim + ':' + result.chapterTitle,
+          action: { page: 'events' }
+        }, { force: true });
+        renderEventsPage(); renderNotificationCenter(); renderAttentionIndicators();
         toast('+' + result.reward + ' ' + result.currencyName + (result.completed ? ' · Story complete!' : ' · Chapter complete!'));
       } else if (result?.message) toast(result.message);
+      return;
+    }
+    const eventShopBuy = event.target.closest('[data-event-shop-buy]');
+    if (eventShopBuy) {
+      const [eventId, itemId] = String(eventShopBuy.dataset.eventShopBuy || '').split(':');
+      const result = buyNarrativeEventItem?.(eventId, itemId);
+      if (result?.ok) { renderEventsPage(); toast('Unlocked ' + result.item.title + '!'); }
+      else if (result?.message) toast(result.message);
       return;
     }
     const betaClaim=event.target.closest('[data-claim-beta]');

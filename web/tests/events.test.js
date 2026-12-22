@@ -5,7 +5,7 @@ import { addNotification } from '../src/core/notifications.js';
 import { hasUnreadEventContent, markEventContentRead } from '../src/core/notifications.js';
 import {
   getAutomaticSeason, getEventConfig, getEventView, saveEventConfig,
-  recordEventPlaytime, claimBetaReward, getSeasonalProductionMultiplier, getVisibleEventContent, getNarrativeEventView, advanceNarrativeEvent, claimNarrativeEventReward
+  recordEventPlaytime, claimBetaReward, getSeasonalProductionMultiplier, getVisibleEventContent, getNarrativeEventView, advanceNarrativeEvent, claimNarrativeEventReward, buyNarrativeEventItem
 } from '../src/core/events.js';
 
 function installStorage() {
@@ -256,4 +256,47 @@ test('Events view renders story dialogue, quest progression and chapter reward a
   assert.match(views, /data-event-story-claim/);
   assert.match(gameplay, /advanceNarrativeEvent/);
   assert.match(gameplay, /claimNarrativeEventReward/);
+});
+
+
+test('seasonal event shop spends event currency once and permanently saves keepsakes', () => {
+  installStorage();
+  saveEventConfig({ enabled: true, seasonalEvent: 'winter' });
+  const state = { totalClicks: 0 };
+  let story = getNarrativeEventView(state);
+  for (let i = 0; i < story.dialogueCount; i++) advanceNarrativeEvent('winter');
+  state.totalClicks += 15;
+  assert.equal(claimNarrativeEventReward(state, 'winter').ok, true);
+  const purchase = buyNarrativeEventItem('winter', 'winter-badge');
+  assert.equal(purchase.ok, true);
+  assert.equal(purchase.currency, 0);
+  assert.equal(buyNarrativeEventItem('winter', 'winter-badge').ok, false);
+  story = getNarrativeEventView(state);
+  assert.equal(story.shop.find(item => item.id === 'winter-badge').owned, true);
+  assert.equal(story.badgeUnlocked, false);
+});
+
+test('finishing a seasonal story unlocks its permanent event badge', () => {
+  installStorage();
+  saveEventConfig({ enabled: true, seasonalEvent: 'winter' });
+  const state = { totalClicks: 0 };
+  let story = getNarrativeEventView(state);
+  for (let chapter = 0; chapter < 2; chapter++) {
+    for (let i = 0; i < story.dialogueCount; i++) advanceNarrativeEvent('winter');
+    state.totalClicks += story.quest.target;
+    claimNarrativeEventReward(state, 'winter');
+    story = getNarrativeEventView(state);
+  }
+  assert.equal(story.completed, true);
+  assert.equal(story.badgeUnlocked, true);
+  assert.equal(story.badgeName, 'Winter Helper');
+});
+
+test('event story UI exposes the keepsake exchange and story badge', () => {
+  const views = readFileSync(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+  const gameplay = readFileSync(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
+  assert.match(views, /EVENT EXCHANGE/);
+  assert.match(views, /event-story-badge/);
+  assert.match(views, /data-event-shop-buy/);
+  assert.match(gameplay, /buyNarrativeEventItem/);
 });

@@ -213,6 +213,15 @@ export function EventsView({ model = {}, t = value => value }) {
         h('div', { className: 'event-story-quest-meta' }, h('small', null, model.story.quest.progress.toLocaleString() + ' / ' + model.story.quest.target.toLocaleString()), h('b', null, '+' + model.story.quest.reward + ' ' + model.story.currencyIcon)),
         h('button', { className: 'buy-button event-story-claim', 'data-event-story-claim': model.story.eventId, disabled: !model.story.canClaim }, model.story.canClaim ? 'CLAIM CHAPTER REWARD' : 'QUEST IN PROGRESS')
       ),
+      model.story.badgeUnlocked ? h('div', { className: 'event-story-badge' }, '🏆 STORY BADGE UNLOCKED · ' + model.story.badgeName) : null,
+      h('section', { className: 'event-story-shop' },
+        h('div', { className: 'event-story-shop-heading' }, h('div', null, h('span', { className: 'kicker' }, 'EVENT EXCHANGE'), h('strong', null, 'Seasonal Keepsakes'))),
+        ...model.story.shop.map(item => h('article', { className: 'event-story-shop-item', key: item.id },
+          h('span', { className: 'event-story-shop-icon' }, item.icon),
+          h('div', { className: 'event-story-shop-copy' }, h('strong', null, item.title), h('small', null, item.description)),
+          h('button', { className: 'text-button event-story-shop-buy', 'data-event-shop-buy': model.story.eventId + ':' + item.id, disabled: item.owned || !item.canAfford }, item.owned ? 'OWNED' : item.currencyLabel || (item.cost + ' ' + model.story.currencyIcon))
+        ))
+      ),
       h('div', { className: 'event-story-wallet' }, model.story.currencyIcon + ' ' + model.story.currency + ' ' + model.story.currencyName + ' collected')
     ) : null,
     enabled && seasonal ? h('div', { className: 'seasonal-event-card' },

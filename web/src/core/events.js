@@ -226,6 +226,8 @@ export function getNarrativeEventView(state = {}, now = new Date()) {
     dialogueComplete: dialogueDone, quest: { ...chapter.quest, progress: questProgress,
       percent: Math.min(100, Math.floor(questProgress / chapter.quest.target * 100)) },
     currency: Math.max(0, Number(progress.currency) || 0),
+    badgeName: story.badge, badgeUnlocked: Boolean(progress.badgeUnlocked),
+    shop: (story.shop || []).map(item => ({ ...item, owned: (progress.ownedItems || []).includes(item.id), canAfford: (Number(progress.currency) || 0) >= item.cost })),
     completed: Boolean(progress.completed),
     canClaim: dialogueDone && questProgress >= chapter.quest.target && !progress.completed
   };
@@ -261,9 +263,26 @@ export function claimNarrativeEventReward(state, eventId, now = new Date()) {
   progress.dialogueIndex = 0;
   progress.baselineClicks = Math.max(0, Number(state?.totalClicks) || 0);
   const completed = progress.chapterIndex >= story.chapters.length;
-  if (completed) progress.completed = true;
+  if (completed) { progress.completed = true; progress.badgeUnlocked = true; }
   store[eventId] = progress;
   writeNarrativeStore(store);
   return { ok: true, reward, currencyName: story.currency, currencyIcon: story.currencyIcon,
     chapterTitle: chapter.title, completed, currency: progress.currency };
+}
+
+
+export function buyNarrativeEventItem(eventId, itemId) {
+  const story = NARRATIVE_EVENT_STORIES[eventId];
+  if (!story) return { ok: false, message: 'That event shop is not available.' };
+  const item = (story.shop || []).find(entry => entry.id === itemId);
+  if (!item) return { ok: false, message: 'That event item does not exist.' };
+  const { store, progress } = ensureNarrativeProgress(eventId);
+  progress.ownedItems = Array.isArray(progress.ownedItems) ? progress.ownedItems : [];
+  if (progress.ownedItems.includes(itemId)) return { ok: false, message: 'You already own this event item.' };
+  if ((Number(progress.currency) || 0) < item.cost) return { ok: false, message: 'You need more event currency for this item.' };
+  progress.currency -= item.cost;
+  progress.ownedItems.push(itemId);
+  store[eventId] = progress;
+  writeNarrativeStore(store);
+  return { ok: true, item, currency: progress.currency };
 }

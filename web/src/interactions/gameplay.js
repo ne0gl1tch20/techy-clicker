@@ -187,6 +187,22 @@ export function bindGameplayInteractions({
       } else toast('This achievement reward is no longer available.');
       return;
     }
+    const storyContinue = event.target.closest('[data-event-story-continue]');
+    if (storyContinue) {
+      const result = advanceNarrativeEvent?.(storyContinue.dataset.eventStoryContinue);
+      if (result?.ok) { renderEventsPage(); toast(result.dialogueComplete ? 'Conversation complete · Quest unlocked!' : 'Story updated'); }
+      else if (result?.message) toast(result.message);
+      return;
+    }
+    const storyClaim = event.target.closest('[data-event-story-claim]');
+    if (storyClaim) {
+      const result = claimNarrativeEventReward?.(getState(), storyClaim.dataset.eventStoryClaim);
+      if (result?.ok) {
+        renderEventsPage(); renderAttentionIndicators();
+        toast('+' + result.reward + ' ' + result.currencyName + (result.completed ? ' · Story complete!' : ' · Chapter complete!'));
+      } else if (result?.message) toast(result.message);
+      return;
+    }
     const betaClaim=event.target.closest('[data-claim-beta]');
     if(betaClaim){
       const taskId=betaClaim.dataset.claimBeta;

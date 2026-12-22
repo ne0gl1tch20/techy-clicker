@@ -189,6 +189,32 @@ export function EventsView({ model = {}, t = value => value }) {
       h('p', null, 'Seasonal celebrations, visual effects and rewards for helping test Techy Clicker.')
     ),
     !enabled ? h('div', { className: 'event-empty-card' }, h('span', null, '◌'), h('h2', null, 'Events are resting'), h('p', null, 'There are no live events right now. Seasonal events are activated by the game team.')) : null,
+    enabled && model.story ? h('section', { className: 'event-story-card' },
+      h('div', { className: 'event-story-heading' },
+        h('div', null, h('span', { className: 'kicker' }, 'SEASONAL STORY'), h('h2', null, model.story.title)),
+        h('span', { className: 'event-story-currency' }, model.story.currencyIcon + ' ' + model.story.currency)
+      ),
+      h('div', { className: 'event-story-character' },
+        h('span', { className: 'event-story-avatar', 'aria-hidden': 'true' }, model.story.eventId === 'winter' ? '🎅' : model.story.eventId === 'halloween' ? '🏮' : model.story.eventId === 'summer' ? '🛟' : model.story.eventId === 'newyear' ? '🎆' : model.story.eventId === 'spring' ? '🌷' : '🍂'),
+        h('div', null, h('strong', null, model.story.character), h('small', null, model.story.role))
+      ),
+      h('div', { className: 'event-story-progress' }, h('span', null, 'CHAPTER ' + Math.min(model.story.chapterIndex + 1, model.story.chapterCount) + ' / ' + model.story.chapterCount), h('strong', null, model.story.chapterTitle)),
+      model.story.completed ? h('div', { className: 'event-story-finale' }, h('strong', null, '✦ Story complete!'), h('p', null, 'You helped ' + model.story.character + ' finish the seasonal adventure. Your event currency is yours to keep.'), h('b', null, model.story.currencyIcon + ' ' + model.story.currency + ' ' + model.story.currencyName)) :
+      !model.story.dialogueComplete ? h('div', { className: 'event-story-dialogue' },
+        h('span', { className: 'kicker' }, model.story.character.toUpperCase()),
+        h('p', null, '“' + model.story.dialogueLine + '”'),
+        h('small', null, (model.story.dialogueIndex + 1) + ' / ' + model.story.dialogueCount),
+        h('button', { className: 'buy-button event-story-continue', 'data-event-story-continue': model.story.eventId }, 'CONTINUE ›')
+      ) : h('div', { className: 'event-story-quest' },
+        h('span', { className: 'kicker' }, 'CHAPTER QUEST'),
+        h('strong', null, model.story.quest.title),
+        h('p', null, model.story.quest.description),
+        h('div', { className: 'event-story-quest-track' }, h('span', { style: { width: model.story.quest.percent + '%' } })),
+        h('div', { className: 'event-story-quest-meta' }, h('small', null, model.story.quest.progress.toLocaleString() + ' / ' + model.story.quest.target.toLocaleString()), h('b', null, '+' + model.story.quest.reward + ' ' + model.story.currencyIcon)),
+        h('button', { className: 'buy-button event-story-claim', 'data-event-story-claim': model.story.eventId, disabled: !model.story.canClaim }, model.story.canClaim ? 'CLAIM CHAPTER REWARD' : 'QUEST IN PROGRESS')
+      ),
+      h('div', { className: 'event-story-wallet' }, model.story.currencyIcon + ' ' + model.story.currency + ' ' + model.story.currencyName + ' collected')
+    ) : null,
     enabled && seasonal ? h('div', { className: 'seasonal-event-card' },
       h('span', { className: 'kicker' }, 'SEASONAL CELEBRATION'),
       h('div', { className: 'seasonal-event-hero' }, h('span', null, seasonal.icon), h('div', null, h('h2', null, seasonal.name), h('small', null, seasonal.dates))),

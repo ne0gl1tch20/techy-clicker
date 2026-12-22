@@ -97,3 +97,22 @@ html.amoled-mode .tap-hint{color:#9cebb5}
 .event-archive-reward-claimed b{color:var(--mint)}
 .event-archive-reward-earned b{color:var(--gold,#e8c477)}
 .event-archive-reward-missed b{color:var(--muted)}
+
+/* Narrative seasonal event cards */
+.event-story-card{margin:12px 0 16px;padding:18px;border:1px solid rgba(116,216,198,.28);border-radius:16px;background:linear-gradient(145deg,rgba(31,67,68,.68),var(--panel) 76%);overflow:hidden}
+.event-story-heading,.event-story-progress,.event-story-quest-meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.event-story-heading h2{margin:7px 0;font-size:21px}.event-story-currency{flex:none;padding:7px 9px;border-radius:9px;background:var(--panel-2);color:var(--mint);font:10px 'DM Mono',monospace}
+.event-story-character{display:flex;align-items:center;gap:12px;margin:16px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,.035)}
+.event-story-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:rgba(116,216,198,.12);font-size:28px}
+.event-story-character strong,.event-story-character small{display:block}.event-story-character small{margin-top:4px;color:var(--muted);font-size:10px}
+.event-story-progress{align-items:flex-start;flex-direction:column;margin:12px 0}.event-story-progress>span,.event-story-dialogue>.kicker,.event-story-quest>.kicker{color:var(--mint);font:9px 'DM Mono',monospace;letter-spacing:.08em}
+.event-story-progress strong{font-size:14px}
+.event-story-dialogue,.event-story-quest,.event-story-finale{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
+.event-story-dialogue p,.event-story-quest p,.event-story-finale p{font-size:13px;line-height:1.6;color:var(--text)}
+.event-story-dialogue small,.event-story-quest-meta small{color:var(--muted);font:9px 'DM Mono',monospace}
+.event-story-continue,.event-story-claim{width:100%;margin-top:12px;min-height:40px}
+.event-story-quest-track{height:7px;margin:12px 0;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.event-story-quest-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#57bda6,#9ce6ca)}
+.event-story-quest-meta b,.event-story-finale b{color:var(--mint);font:10px 'DM Mono',monospace}
+.event-story-wallet{margin-top:12px;text-align:right;color:var(--muted);font:9px 'DM Mono',monospace}
+.event-story-claim:disabled{opacity:.55;filter:saturate(.4)}

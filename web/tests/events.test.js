@@ -5,7 +5,7 @@ import { addNotification } from '../src/core/notifications.js';
 import { hasUnreadEventContent, markEventContentRead } from '../src/core/notifications.js';
 import {
   getAutomaticSeason, getEventConfig, getEventView, saveEventConfig,
-  recordEventPlaytime, claimBetaReward, getSeasonalProductionMultiplier, getVisibleEventContent
+  recordEventPlaytime, claimBetaReward, getSeasonalProductionMultiplier, getVisibleEventContent, getNarrativeEventView, advanceNarrativeEvent, claimNarrativeEventReward
 } from '../src/core/events.js';
 
 function installStorage() {
@@ -185,4 +185,75 @@ test('Event Archive renders badge, decoration and all reward outcome states', ()
   assert.match(views, /EARNED · NOT CLAIMED/);
   assert.ok(views.includes("reward.status === 'claimed'"));
   assert.ok(views.includes("reward.status === 'earned'"));
+});
+
+
+test('every seasonal event has a persistent two-chapter narrative storyline', async () => {
+  installStorage();
+  const { NARRATIVE_EVENT_STORIES } = await import('../src/data/event-stories.js');
+  for (const id of ['winter','halloween','summer','newyear','spring','autumn']) {
+    assert.equal(NARRATIVE_EVENT_STORIES[id].chapters.length, 2, id + ' has two chapters');
+    assert.ok(NARRATIVE_EVENT_STORIES[id].character, id + ' has an NPC');
+    assert.ok(NARRATIVE_EVENT_STORIES[id].currency, id + ' has event currency');
+    assert.ok(NARRATIVE_EVENT_STORIES[id].chapters.every(chapter => chapter.dialogue.length >= 2 && chapter.quest.target > 0));
+  }
+});
+
+test('winter story dialogue, quest progress and rewards persist independently', () => {
+  installStorage();
+  saveEventConfig({ enabled: true, seasonalEvent: 'winter' });
+  const state = { totalClicks: 100 };
+  let story = getNarrativeEventView(state);
+  assert.equal(story.title, 'Christmas Wonderland');
+  assert.equal(story.character, 'Santa Claus');
+  assert.equal(story.dialogueComplete, false);
+  for (let i = 0; i < story.dialogueCount; i++) assert.equal(advanceNarrativeEvent('winter').ok, true);
+  story = getNarrativeEventView(state);
+  assert.equal(story.dialogueComplete, true);
+  assert.equal(story.canClaim, false);
+  state.totalClicks += 15;
+  story = getNarrativeEventView(state);
+  assert.equal(story.canClaim, true);
+  const reward = claimNarrativeEventReward(state, 'winter');
+  assert.equal(reward.ok, true);
+  assert.equal(reward.reward, 20);
+  assert.equal(reward.completed, false);
+  story = getNarrativeEventView(state);
+  assert.equal(story.chapterIndex, 1);
+  assert.equal(story.currency, 20);
+  assert.equal(story.dialogueIndex, 0);
+  assert.equal(claimNarrativeEventReward(state, 'winter').ok, false);
+});
+
+test('narrative story completion is permanent and event currency survives seasonal changes', () => {
+  installStorage();
+  saveEventConfig({ enabled: true, seasonalEvent: 'winter' });
+  const state = { totalClicks: 0 };
+  let story = getNarrativeEventView(state);
+  for (let chapter = 0; chapter < 2; chapter++) {
+    for (let i = 0; i < story.dialogueCount; i++) advanceNarrativeEvent('winter');
+    state.totalClicks += story.quest.target;
+    const result = claimNarrativeEventReward(state, 'winter');
+    assert.equal(result.ok, true);
+    story = getNarrativeEventView(state);
+  }
+  assert.equal(story.completed, true);
+  assert.equal(story.currency, 55);
+  saveEventConfig({ seasonalEvent: 'spring' });
+  const spring = getNarrativeEventView(state);
+  assert.equal(spring.eventId, 'spring');
+  saveEventConfig({ seasonalEvent: 'winter' });
+  story = getNarrativeEventView(state);
+  assert.equal(story.completed, true);
+  assert.equal(story.currency, 55);
+});
+
+test('Events view renders story dialogue, quest progression and chapter reward actions', () => {
+  const views = readFileSync(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+  const gameplay = readFileSync(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
+  assert.match(views, /SEASONAL STORY/);
+  assert.match(views, /data-event-story-continue/);
+  assert.match(views, /data-event-story-claim/);
+  assert.match(gameplay, /advanceNarrativeEvent/);
+  assert.match(gameplay, /claimNarrativeEventReward/);
 });

@@ -1,3 +1,6 @@
+import { NARRATIVE_EVENT_STORIES } from '../data/event-stories.js';
+
+const STORY_KEY = 'techy-clicker-narrative-events-v1';
 const CONFIG_KEY = 'techy-clicker-events-config-v1';
 const META_KEY = 'techy-clicker-events-meta-v1';
 const ARCHIVE_KEY = 'techy-clicker-event-archive-v1';
@@ -174,4 +177,93 @@ export function claimBetaReward(state, taskId) {
 
 export function resetBetaProgress() {
   writeMeta({ playSeconds: 0, claimed: [] });
+}
+
+
+// Narrative event progress is stored separately from the main save and beta milestones.
+function readNarrativeStore() {
+  try {
+    const value = JSON.parse(localStorage.getItem(STORY_KEY) || 'null');
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  } catch { return {}; }
+}
+function writeNarrativeStore(value) {
+  try { localStorage.setItem(STORY_KEY, JSON.stringify(value)); } catch {}
+}
+function ensureNarrativeProgress(eventId, state = {}) {
+  const store = readNarrativeStore();
+  if (!store[eventId]) {
+    const meta = readMeta();
+    store[eventId] = {
+      chapterIndex: 0, dialogueIndex: 0, currency: 0, completed: false,
+      baselineClicks: Math.max(0, Number(state?.totalClicks) || 0),
+      baselinePlaySeconds: Math.max(0, Number(meta.playSeconds) || 0),
+      claimedChapters: []
+    };
+    writeNarrativeStore(store);
+  }
+  return { store, progress: store[eventId] };
+}
+
+export function getNarrativeEventView(state = {}, now = new Date()) {
+  const config = getEventConfig();
+  const seasonal = getSeasonalEvent(config, now);
+  if (!config.enabled || !seasonal) return null;
+  const story = NARRATIVE_EVENT_STORIES[seasonal.id];
+  if (!story) return null;
+  const { progress } = ensureNarrativeProgress(seasonal.id, state);
+  const chapter = story.chapters[Math.min(progress.chapterIndex, story.chapters.length - 1)];
+  if (!chapter) return null;
+  const dialogueDone = progress.dialogueIndex >= chapter.dialogue.length;
+  const questProgress = Math.min(chapter.quest.target, Math.max(0,
+    (Number(state?.totalClicks) || 0) - (Number(progress.baselineClicks) || 0)));
+  return {
+    eventId: seasonal.id, title: story.title, character: story.character, role: story.role,
+    currencyName: story.currency, currencyIcon: story.currencyIcon,
+    chapterIndex: progress.chapterIndex, chapterCount: story.chapters.length,
+    chapterTitle: chapter.title, dialogueLine: dialogueDone ? null : chapter.dialogue[progress.dialogueIndex],
+    dialogueIndex: progress.dialogueIndex, dialogueCount: chapter.dialogue.length,
+    dialogueComplete: dialogueDone, quest: { ...chapter.quest, progress: questProgress,
+      percent: Math.min(100, Math.floor(questProgress / chapter.quest.target * 100)) },
+    currency: Math.max(0, Number(progress.currency) || 0),
+    completed: Boolean(progress.completed),
+    canClaim: dialogueDone && questProgress >= chapter.quest.target && !progress.completed
+  };
+}
+
+export function advanceNarrativeEvent(eventId, now = new Date()) {
+  const story = NARRATIVE_EVENT_STORIES[eventId];
+  if (!story) return { ok: false, message: 'That story is not available.' };
+  const { store, progress } = ensureNarrativeProgress(eventId);
+  if (progress.completed) return { ok: false, message: 'This story is already complete.' };
+  const chapter = story.chapters[progress.chapterIndex];
+  if (!chapter || progress.dialogueIndex >= chapter.dialogue.length) return { ok: false, message: 'Finish the current quest before continuing.' };
+  progress.dialogueIndex += 1;
+  store[eventId] = progress;
+  writeNarrativeStore(store);
+  return { ok: true, dialogueComplete: progress.dialogueIndex >= chapter.dialogue.length };
+}
+
+export function claimNarrativeEventReward(state, eventId, now = new Date()) {
+  const story = NARRATIVE_EVENT_STORIES[eventId];
+  if (!story) return { ok: false, message: 'That story is not available.' };
+  const { store, progress } = ensureNarrativeProgress(eventId, state);
+  if (progress.completed) return { ok: false, message: 'This story is already complete.' };
+  const chapter = story.chapters[progress.chapterIndex];
+  if (!chapter || progress.dialogueIndex < chapter.dialogue.length) return { ok: false, message: 'Finish the conversation first.' };
+  const questProgress = Math.max(0, (Number(state?.totalClicks) || 0) - (Number(progress.baselineClicks) || 0));
+  if (questProgress < chapter.quest.target) return { ok: false, message: 'Complete the event quest first.' };
+  const reward = chapter.quest.reward;
+  progress.currency = Math.max(0, Number(progress.currency) || 0) + reward;
+  progress.claimedChapters = Array.isArray(progress.claimedChapters) ? progress.claimedChapters : [];
+  progress.claimedChapters.push(progress.chapterIndex);
+  progress.chapterIndex += 1;
+  progress.dialogueIndex = 0;
+  progress.baselineClicks = Math.max(0, Number(state?.totalClicks) || 0);
+  const completed = progress.chapterIndex >= story.chapters.length;
+  if (completed) progress.completed = true;
+  store[eventId] = progress;
+  writeNarrativeStore(store);
+  return { ok: true, reward, currencyName: story.currency, currencyIcon: story.currencyIcon,
+    chapterTitle: chapter.title, completed, currency: progress.currency };
 }

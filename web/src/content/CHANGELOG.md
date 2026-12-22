@@ -378,3 +378,11 @@ A release changes the app version only when the product release changes. Every C
 - Added translated archive labels, reward-status copy and active-character preset labels to all 23 locale packs, with regression checks for complete translated coverage.
 
 - Fixed generator price overflow handling so extreme ownership levels no longer crash Home rendering or purchase previews; unavailable prices are safely disabled.
+
+
+## Narrative seasonal events
+
+- Added a reusable seasonal story experience to Events, with character dialogue, chapter quests, event-specific currency and claimable chapter rewards.
+- Added two persistent story chapters for Winter/Christmas, Halloween, Summer, New Year, Spring and Autumn.
+- Narrative progress and earned event currency are stored independently from the main game save and remain available when players revisit an event.
+- Existing seasonal visuals, beta milestones and Event Archive remain in place.

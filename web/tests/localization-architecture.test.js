@@ -270,3 +270,24 @@ test('localization regression audit: no missing keys, new English fallbacks or p
     }
   }
 });
+
+
+test('seasonal event titles and currencies are translated in all 23 locales', async () => {
+  const seasonalKeys = [
+    'Christmas Wonderland', 'The Lantern Mystery', 'The Great Summer Splash',
+    'Countdown to Tomorrow', 'The Bloomlight Garden', 'The Golden Harvest',
+    'Snowflakes', 'Candies', 'Sun Tokens', 'Spark Tokens', 'Petals', 'Acorns'
+  ];
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
+    for (const key of seasonalKeys) {
+      assert.ok(typeof locale[key] === 'string' && locale[key].trim(), file + ': missing seasonal translation ' + key);
+      if (file !== 'en.json') {
+        assert.notEqual(normalize(locale[key]), normalize(english[key]),
+          file + ': seasonal string is still an English fallback: ' + key);
+      }
+      assert.deepEqual(placeholders(locale[key]), placeholders(english[key]),
+        file + ': seasonal placeholder mismatch: ' + key);
+    }
+  }
+});

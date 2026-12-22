@@ -251,6 +251,7 @@ test('localization regression audit: no missing keys, new English fallbacks or p
       typeof locale[key] !== 'string' || !locale[key].trim()
     );
     const extra = Object.keys(locale).filter(key => !Object.hasOwn(english, key));
+    // Proper names such as Santa Claus may legitimately remain identical across locales.
     const fallback = code === 'en' ? [] : sourceKeys.filter(key =>
       key !== 'Santa Claus' && normalize(locale[key]) === normalize(english[key])
     );

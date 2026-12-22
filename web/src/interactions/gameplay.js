@@ -204,6 +204,7 @@ export function bindGameplayInteractions({
           dedupeKey: 'seasonal-story-reward:' + storyClaim.dataset.eventStoryClaim + ':' + result.chapterTitle,
           action: { page: 'events' }
         }, { force: true });
+        persist();
         renderEventsPage(); renderNotificationCenter(); renderAttentionIndicators();
         toast('+' + result.reward + ' ' + result.currencyName + (result.completed ? ' · Story complete!' : ' · Chapter complete!'));
       } else if (result?.message) toast(result.message);

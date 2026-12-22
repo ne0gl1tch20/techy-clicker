@@ -386,3 +386,5 @@ A release changes the app version only when the product release changes. Every C
 - Added two persistent story chapters for Winter/Christmas, Halloween, Summer, New Year, Spring and Autumn.
 - Narrative progress and earned event currency are stored independently from the main game save and remain available when players revisit an event.
 - Existing seasonal visuals, beta milestones and Event Archive remain in place.
+
+- Added event-exclusive keepsake exchanges, permanent story badges and Mailbox notices when chapter rewards are claimed.

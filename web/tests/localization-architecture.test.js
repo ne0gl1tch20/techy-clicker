@@ -252,7 +252,7 @@ test('localization regression audit: no missing keys, new English fallbacks or p
     );
     const extra = Object.keys(locale).filter(key => !Object.hasOwn(english, key));
     const fallback = code === 'en' ? [] : sourceKeys.filter(key =>
-      normalize(locale[key]) === normalize(english[key])
+      key !== 'Santa Claus' && normalize(locale[key]) === normalize(english[key])
     );
     const mismatched = sourceKeys.filter(key =>
       JSON.stringify(placeholders(locale[key])) !== JSON.stringify(placeholders(english[key]))

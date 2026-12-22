@@ -1,4 +1,5 @@
 import { canGrantGems, grantGems } from '../core/currency.js';
+import { syncWishNavigation } from '../ui/game-renderer.js';
 // Owns screen routing and Android back-stack integration. Game state remains in the main controller.
 export function createNavigationController({
   $, Capacitor, App, history, location, window, document, requestAnimationFrame,
@@ -17,6 +18,7 @@ export function createNavigationController({
 
   const setPage = (next, options = {}) => {
     const { fromHistory = false, replaceHistory = false } = options;
+    syncWishNavigation(getState(), document);
     if (next === getCurrentPage() && !replaceHistory) return;
     if (next === 'wishes' && Number(getState()?.saveRank?.rank || 1) < 5) {
       toast('Wish unlocks at Save Rank 5. Your current rank is ' + Math.max(1, Number(getState()?.saveRank?.rank) || 1) + '.');

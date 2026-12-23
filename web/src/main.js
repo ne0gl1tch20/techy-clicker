@@ -344,6 +344,14 @@ async function importDevSaveSlot(slotId, json) {
     if (devSaveImportPromise === operation) devSaveImportPromise = null;
   }
 }
+let persistTimer = null;
+function schedulePersist(delay = 350) {
+  if (persistTimer !== null) clearTimeout(persistTimer);
+  persistTimer = setTimeout(() => {
+    persistTimer = null;
+    void persist();
+  }, delay);
+}
 async function persist() {
   if (devSaveImportPromise) {
     await devSaveImportPromise.catch(() => {});
@@ -582,18 +590,34 @@ async function setupStage() { return stageController.setupStage(); }
 function drawStage() { return stageController.drawStage(); }
 
 const { playUISound, playSoundTest, playWishSound, setupUISoundscape, playTapSfx } = createUISoundscape();
-async function doTap() {
+function doTap() {
+  // Keep the critical input path synchronous and tiny: update the model, paint
+  // the live HUD, then let IndexedDB persistence happen after the tap burst.
   playTapSfx();
-    const before=new Set(state.achievements||[]), earned=click(state);
+  const before = new Set(state.achievements || []);
+  const earned = click(state);
   recordObjectiveProgress(state, 'taps', 1);
   updateObjectivesIndicator();
-  const unlocked=(state.achievements||[]).filter(id=>!before.has(id));
-  render();persist();
+  const unlocked = (state.achievements || []).filter(id => !before.has(id));
+
+  if (unlocked.length) render();
+  else renderLive();
+
   showTapFeedback(earned);
-  tapPulse=settings.reducedMotion?0:1;
-  const button=$('#tap-button');button.classList.remove('pressed');void button.offsetWidth;button.classList.add('pressed');
-  if(settings.haptics){try{const {Haptics}=await import('@capacitor/haptics');await Haptics.impact({style:'LIGHT'});}catch{}}
-  if(unlocked.length) toast(unlocked.map(id=>ACHIEVEMENTS.find(a=>a.id===id)?.name).join(' · '));
+  tapPulse = settings.reducedMotion ? 0 : 1;
+  const button = $('#tap-button');
+  button?.classList.remove('pressed');
+  button?.classList.add('pressed');
+  schedulePersist();
+
+  if (settings.haptics) {
+    void import('@capacitor/haptics')
+      .then(({ Haptics }) => Haptics.impact({ style: 'LIGHT' }))
+      .catch(() => {});
+  }
+  if (unlocked.length) {
+    toast(unlocked.map(id => ACHIEVEMENTS.find(a => a.id === id)?.name).join(' · '));
+  }
 }
 const startupDiagnostics = window.__TC_STARTUP_DIAGNOSTICS__ = {
   currentStage: 'module initialization',

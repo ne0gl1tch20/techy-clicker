@@ -850,3 +850,11 @@ test('context help and first-launch cards use the real viewport width and stay h
   assert.match(styles, /\.first-launch\s*\{[^}]*inset-inline:\s*0;[^}]*width:\s*auto;[^}]*safe-area-inset-left[^}]*safe-area-inset-right/);
   assert.match(styles, /\.launcher-card\s*\{[^}]*width:\s*min\(100%,\s*520px\)[^}]*margin-left:\s*auto;[^}]*margin-right:\s*auto/);
 });
+
+test('full-screen dialog overlays are excluded from the shared dialog-card max-width rule', () => {
+  const styles = readStyles();
+  assert.match(styles, /\[role="dialog"\]:not\(\.first-launch\):not\(\.context-help-dialog\),\s*\.modal,\s*\.dialog,\s*\.popup,\s*\.confirm-dialog\s*\{/);
+  assert.doesNotMatch(styles, /\[role="dialog"],\s*\.modal,\s*\.dialog,\s*\.popup,\s*\.confirm-dialog\s*\{/);
+  assert.match(styles, /\.first-launch\s*\{[^}]*inset:0/);
+  assert.match(styles, /\.context-help-dialog\s*\{[^}]*inset:0/);
+});

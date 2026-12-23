@@ -375,3 +375,22 @@ button:focus-visible, input:focus-visible {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+
+/* Center contextual help against the real WebView width, including safe-area insets. */
+.context-help-dialog {
+  inset-inline: 0;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+  padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
+}
+.context-help-sheet {
+  width: min(100%, 560px);
+  max-width: 100%;
+  min-width: 0;
+  flex: 0 1 560px;
+  margin-inline: auto;
+  box-sizing: border-box;
+}

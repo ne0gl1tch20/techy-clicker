@@ -99,10 +99,10 @@ export function launchPingPongDemo({ document, window }) {
 
   try {
     renderer = new THREE.WebGLRenderer({
-      canvas, alpha: false, antialias: false, powerPreference: 'low-power',
+      canvas, alpha: false, antialias: true, powerPreference: 'low-power',
       stencil: false, depth: true, preserveDrawingBuffer: false
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
     renderer.setClearColor(0x071522, 1);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -115,10 +115,10 @@ export function launchPingPongDemo({ document, window }) {
     camera.position.set(0, 8.7, 12.2);
     camera.lookAt(0, .25, -.15);
 
-    const floorMat = material(0x102b3a, .82);
+    const floorMat = material(0x0d2432, .78);
     const wallMat = material(0x102535, .9);
     const trimMat = material(0x2d5365, .38, .55);
-    const tableMat = material(0x087f91, .72);
+    const tableMat = material(0x087f91, .58, .12);
     const tableEdgeMat = material(0x073c50, .38, .45);
     const lineMat = material(0xe3f5f4, .42, .12, { emissive: 0x29464a, emissiveIntensity: .2 });
     const netMat = material(0xe1eeee, .85, 0, { transparent: true, opacity: .72, side: THREE.DoubleSide });
@@ -126,7 +126,7 @@ export function launchPingPongDemo({ document, window }) {
     const playerMat = material(0x2ce0bd, .3, .25, { emissive: 0x063d37, emissiveIntensity: .45 });
     const rivalMat = material(0xff8b76, .34, .2, { emissive: 0x3a100e, emissiveIntensity: .35 });
     const ballMat = material(0xffdf72, .25, .08, { emissive: 0x5b3900, emissiveIntensity: .24 });
-    const lightMat = material(0x9edce7, .25, .1, { emissive: 0x4a9caf, emissiveIntensity: 1.4 });
+    const lightMat = material(0x9edce7, .22, .12, { emissive: 0x4a9caf, emissiveIntensity: 1.15 });
 
     box('floor', [34, .25, 34], floorMat, [0, -1.05, -2]);
     box('back-wall', [34, 12, .35], wallMat, [0, 4.8, -12.8]);
@@ -230,6 +230,7 @@ export function launchPingPongDemo({ document, window }) {
       frame = 0;
       lastFrame = 0;
     };
+    const resetRival = () => { const fresh = createRivalAI(); Object.assign(rivalAI, fresh); aiX = 0; updatePaddle(rivalPaddle, aiX, -5.75); };
     const finishPoint = winner => {
       ball.active = false;
       running = false;
@@ -252,7 +253,7 @@ export function launchPingPongDemo({ document, window }) {
     const serve = () => {
       if (disposed) return;
       if (matchOver) {
-        playerScore = 0; aiScore = 0; matchOver = false; syncScore();
+        playerScore = 0; aiScore = 0; matchOver = false; syncScore(); resetRival();
       }
       if (ball.active || running) return;
       ball.x = playerX; ball.y = 1.45; ball.z = 4.95;
@@ -271,7 +272,7 @@ export function launchPingPongDemo({ document, window }) {
     };
     const reset = () => {
       playerScore = 0; aiScore = 0; matchOver = false;
-      running = false;
+      running = false; resetRival();
       serveButton.textContent = 'START MATCH';
       pauseButton.textContent = 'PAUSE';
       pauseButton.disabled = true;
@@ -361,7 +362,7 @@ export function launchPingPongDemo({ document, window }) {
           ball.vy = Math.max(ball.vy, 1.15);
         }
         // Player paddle collision on the far edge of the player's half.
-        if (ball.vz > 0 && ball.z > 5.35 && ball.z < 6.0 && ball.y < 1.45 && ball.y > .34) {
+        if (ball.vz > 0 && ball.z > 5.35 && ball.z < 6.25 && ball.y < 1.45 && ball.y > .34) {
           if (Math.abs(ball.x - playerX) < 1.05) {
             ball.z = 5.34;
             ball.vz = -Math.max(6.2, Math.abs(ball.vz) * 1.04);
@@ -375,7 +376,7 @@ export function launchPingPongDemo({ document, window }) {
         // Rival predicts the intercept, reacts with a human delay and moves with inertia.
         aiX = stepRivalAI(rivalAI, ball, step);
         updatePaddle(rivalPaddle, aiX, -5.75);
-        if (ball.vz < 0 && ball.z < -5.35 && ball.z > -6.0 && ball.y < 1.45 && ball.y > .34) {
+        if (ball.vz < 0 && ball.z < -5.35 && ball.z > -6.25 && ball.y < 1.45 && ball.y > .34) {
           if (Math.abs(ball.x - aiX) < .95) {
             ball.z = -5.34;
             ball.vz = Math.max(6.0, Math.abs(ball.vz) * 1.025);
@@ -423,8 +424,14 @@ export function launchPingPongDemo({ document, window }) {
     document.addEventListener('visibilitychange', onVisibility);
     const onKey = event => {
       if (event.key === 'Escape') close();
-      if (event.key === 'ArrowLeft') { playerX = clamp(playerX - .35, -3.05, 3.05); updatePaddle(playerPaddle, playerX, 5.75); }
-      if (event.key === 'ArrowRight') { playerX = clamp(playerX + .35, -3.05, 3.05); updatePaddle(playerPaddle, playerX, 5.75); }
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        if (/INPUT|TEXTAREA|SELECT/.test(event.target?.tagName||'')) return;
+        event.preventDefault();
+        playerX = clamp(playerX + (event.key === 'ArrowLeft' ? -.35 : .35), -3.05, 3.05);
+        updatePaddle(playerPaddle, playerX, 5.75);
+        if (!ball.active) { ball.x = playerX; ballMesh.position.x = playerX; ballGlow.position.x = playerX; }
+        if (!running) renderer.render(scene, camera);
+      }
     };
     document.addEventListener('keydown', onKey);
 

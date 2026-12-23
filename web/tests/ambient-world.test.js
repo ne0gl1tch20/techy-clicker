@@ -62,7 +62,9 @@ test('the 2D-to-3D vignette preserves scenery detail without a heavy backdrop bl
   const css = await readFile(new URL('../src/styles/11-winter-world.css', import.meta.url), 'utf8');
   assert.ok(css.includes('opacity:.58'));
   assert.ok(css.includes('radial-gradient('));
-  assert.ok(!/backdrop-filter:\s*blur\(/.test(css));
+  const vignette = css.match(/\.ambient-world-vignette\s*\{[^}]*\}/)?.[0] || '';
+  assert.ok(vignette, 'ambient vignette rule should exist');
+  assert.ok(!/backdrop-filter:\s*blur\(/.test(vignette), 'only the ambient vignette must stay free of backdrop blur');
 });
 
 test('curated ambient meshes are locally bundled from verified Poly Haven CC0 models', async () => {

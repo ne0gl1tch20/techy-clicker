@@ -855,8 +855,12 @@ test('shared dialog sizing rules do not cap full-screen overlay width', () => {
   const styles = readStyles();
   const sharedDialogRule = styles.match(/\[role="dialog"\],\s*\.modal,\s*\.dialog,\s*\.popup,\s*\.confirm-dialog\s*\{([^}]*)\}/);
   assert.ok(sharedDialogRule, 'shared dialog sizing rule should remain present');
-  assert.match(sharedDialogRule[1], /max-height:/);
-  assert.doesNotMatch(sharedDialogRule[1], /max-width|width:/);
-  assert.match(styles, /\.first-launch\s*\{[^}]*inset:0/);
-  assert.match(styles, /\.context-help-dialog\s*\{[^}]*inset:0/);
+  const declarations = sharedDialogRule[1].split(';').map((declaration) => declaration.trim()).filter(Boolean);
+  const propertyNames = declarations.map((declaration) => declaration.split(':', 1)[0].trim());
+  assert.ok(propertyNames.includes('max-height'));
+  assert.ok(propertyNames.includes('min-width'));
+  assert.ok(!propertyNames.includes('width'));
+  assert.ok(!propertyNames.includes('max-width'));
+  assert.match(styles, /\.first-launch\s*\{[^}]*inset-inline:\s*0/);
+  assert.match(styles, /\.context-help-dialog\s*\{[^}]*inset-inline:\s*0/);
 });

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Techy Clicker Arcade</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1535;--p:#19265a;--ink:#eef4ff;--mut:#a9b8e6;--c:#4de1ff;--a:#ffc857;--r:#ff6b8a}
+*{box-sizing:border-box;touch-action:manipulation}[hidden]{display:none!important}
+body{margin:0;background:var(--bg) linear-gradient(#ffffff08 1px,transparent 1px) 0 0/32px 32px;color:var(--ink);font:16px/1.45 system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#gl{position:fixed;inset:0;z-index:-1}
+main{max-width:920px;margin:auto;padding:18px}
+h1{font:800 clamp(2.2rem,9vw,4rem)/1 "Trebuchet MS",sans-serif;margin:24px 0 8px}h2{font-size:1.15rem}
+button,input,select{font:inherit;color:inherit;background:var(--p);border:2px solid #4b5fae;border-radius:12px;padding:10px 14px}
+button{cursor:pointer;user-select:none}button:active{transform:scale(.95)}:focus-visible{outline:3px solid var(--a)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.on{background:var(--c);color:#07102b}
+#lib{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{display:flex;gap:14px;text-align:left;align-items:center}.card i{font:normal 2rem/64px sans-serif;width:64px;text-align:center;border-radius:14px;flex:none;color:#07102b}
+small{color:var(--mut);display:block}
+#stage{position:relative;min-height:380px;text-align:center}
+.grid{display:grid;gap:8px;max-width:380px;margin:12px auto}.grid button{aspect-ratio:1;font-size:2rem;padding:0;min-width:0}
+.big{font:800 2.6rem/1.2 "Trebuchet MS",sans-serif;margin:16px}
+.pad{width:100%;height:280px;font-size:2rem}
+canvas.play{width:100%;max-width:420px;height:420px;background:#08102a;border-radius:16px;touch-action:none}
+#over{position:absolute;inset:0;background:#0d1535f2;border-radius:16px;padding:16px;z-index:2}
+#stages{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:340px;margin:12px auto}
+.pop{animation:pop .3s}@keyframes pop{50%{transform:scale(1.18)}}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.calm *{animation:none!important;transition:none!important}
+svg{width:100%;height:100%}
+</style></head><body>
+<main>
+<section id="home">
+ <h1>Techy Clicker Arcade</h1>
+ <div class="row"><button id="snd"></button><button id="calm"></button><label><input type="checkbox" id="hard"> Challenge: one mistake ends the run</label></div>
+ <div id="feat"></div><div id="recent" class="row"></div>
+ <div class="row"><input id="q" type="search" placeholder="Search games" aria-label="Search games"><span id="cats" class="row"></span></div>
+ <div id="lib"></div>
+ <h2>Achievements</h2><div id="ach"></div>
+</section>
+<section id="play" hidden>
+ <div class="row"><button id="back">Arcade</button><button id="pause">Pause</button><button id="restart">Restart</button><b id="name"></b></div>
+ <div class="row" id="hud" aria-live="polite"></div><div id="msg" class="row"></div>
+ <div style="position:relative"><div id="stage"></div><div id="over"></div></div>
+</section>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),R=n=>Math.random()*n|0,shuf=a=>{for(let i=a.length;i>1;){let j=R(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+/* save */
+let S={g:{},recent:[],sound:true,calm:matchMedia('(prefers-reduced-motion:reduce)').matches};
+try{Object.assign(S,JSON.parse(localStorage.getItem('tca1'))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('tca1',JSON.stringify(S))}catch(e){}},rec=id=>S.g[id]||(S.g[id]={best:0,medals:{},streak:0,top:0});
+/* audio */
+let ac;function tone(f,d=.1,type='triangle'){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+/* ui helpers */
+function el(tag,parent,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;parent.append(e);return e}
+function btn(p,txt,fn,cls){const b=el('button',p,txt,cls);b.onpointerdown=e=>{e.preventDefault();fn(b)};b.onclick=e=>{if(!e.detail)fn(b)};return b}
+function fx(e,c){e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}
+function grid(p,n){const g=el('div',p,null,'grid');g.style.gridTemplateColumns=`repeat(${n},1fr)`;return g}
+/* lifecycle: all timers live in G, so pausing and leaving are automatic */
+let G=null,game=null,stage=1,last=0;
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;bg(now);
+ const g=G;if(!g||g.paused||g.done)return;g.t+=dt;
+ for(const t of [...g.timers]){if(g.done||G!==g)return;if(g.t>=t.at){t.every?t.at+=t.every:g.timers.delete(t);t.fn()}}
+ if(g.frame&&!g.done)g.frame(dt);hud()}
+function hud(){$('#hud').textContent=`Stage ${stage}  |  Score ${G.score}  |  Combo ×${1+Math.min(4,G.combo/3|0)}  |  Mistakes ${G.miss}/${G.max}  |  ${G.t.toFixed(0)}s`}
+function newG(){const g={t:0,score:0,miss:0,combo:0,max:$('#hard').checked?0:5,timers:new Set(),paused:false,done:false,el:$('#stage'),st:stage,
+ after(s,fn){const t={at:g.t+s,fn};g.timers.add(t);return t},every(s,fn){const t={at:g.t+s,fn,every:s};g.timers.add(t);return t},
+ say(s){$('#msg').textContent=s},
+ hit(p=100){if(g.done)return;g.combo++;g.score+=p*(1+Math.min(4,g.combo/3|0));tone(440+Math.min(g.combo,12)*40)},
+ bad(p=50,why='Missed'){if(g.done)return;g.miss++;g.combo=0;g.score=Math.max(0,g.score-p);tone(130,.2,'sawtooth');fx(g.el,'shake');g.say(why);if(g.miss>g.max)g.end(false);hud()},
+ end(win){if(g.done)return;g.done=true;const r=rec(game.id);let medal=0;
+  if(win){medal=!g.miss&&g.t<=30?3:g.miss<=1&&g.t<=60?2:1;r.medals[stage]=Math.max(medal,r.medals[stage]||0);r.streak++;r.top=Math.max(r.top,r.streak);[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.25),i*110))}else r.streak=0;
+  r.best=Math.max(r.best,g.score);save();hud();
+  menu(win?`${['','Bronze','Silver','Gold'][medal]} medal`:'Stage failed',`Score ${g.score} in ${g.t.toFixed(1)}s with ${g.miss} mistakes.`,win&&stage<20)}};
+ return g}
+function menu(title,text,next){const o=$('#over');o.hidden=false;o.innerHTML='';el('div',o,title,'big');el('p',o,text);
+ const row=el('div',o,null,'row');row.style.justifyContent='center';
+ if(next)btn(row,'Next stage',()=>{stage++;start()},'on');btn(row,'Play stage '+stage,start,next?'':'on');
+ el('small',o,'Pick a stage');const s=el('div',o);s.id='stages';const r=rec(game.id);
+ for(let i=1;i<=20;i++){const b=btn(s,i+['','🥉','🥈','🥇'][r.medals[i]||0],()=>{stage=i;start()});b.disabled=i>1&&!r.medals[i-1];b.style.opacity=b.disabled?.35:1;b.style.padding='8px 0'}}
+function reset(){G=null;$('#stage').innerHTML='';$('#msg').textContent='';$('#hud').textContent='';$('#pause').textContent='Pause'}
+function start(){reset();$('#over').hidden=true;G=newG();S.recent=[game.id,...S.recent.filter(x=>x!==game.id)].slice(0,3);save();game.run(G);hud()}
+function open(x){game=x;stage=1;const m=rec(x.id).medals;while(stage<20&&m[stage])stage++;reset();$('#home').hidden=true;$('#play').hidden=false;$('#name').textContent=x.name;scrollTo(0,0);menu(x.name,x.how,false)}
+$('#back').onclick=()=>{reset();$('#play').hidden=true;$('#home').hidden=false;home()};
+$('#restart').onclick=()=>start();
+$('#pause').onclick=()=>{if(!G||G.done)return;G.paused=!G.paused;$('#pause').textContent=G.paused?'Resume':'Pause';const o=$('#over');o.hidden=!G.paused;o.innerHTML='';if(G.paused)el('div',o,'Paused','big')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.paused)$('#pause').click()});
+addEventListener('keydown',e=>{if(!G||G.paused||G.done)return;if(G.key&&G.key(e.key)){e.preventDefault();return}const b=$('#stage').querySelectorAll('[data-k]')[e.key-1];if(b){e.preventDefault();b.click()}});
+/* games */
+function rush(G){const goal=8+G.st;let got=0;const g=grid(G.el,3),cells=[];G.say(`Collect ${goal} gems`);
+ const set=(c,v)=>{c.v=v;c.textContent=['','💎','🔻'][v]};
+ for(let i=0;i<9;i++){const c=btn(g,'',c=>{if(c.v===1){G.hit();fx(c,'pop');set(c,0);G.say(`${++got}/${goal} gems`);if(got>=goal)G.end(true)}else if(c.v===2){set(c,0);G.bad(80,'Unstable shard!')}});c.dataset.k=1;set(c,i%3?0:1);cells.push(c)}
+ G.every(Math.max(.28,.6-G.st*.016),()=>{const c=cells[R(9)];set(c,Math.random()<.15?0:Math.random()<.2+G.st*.018?2:1);fx(c,'pop')})}
+function math(G){const goal=6+(G.st>>1);let got=0,left=60;const q=el('div',G.el,'','big'),g=grid(G.el,2);
+ const next=()=>{const op=['+','−','×'][R(G.st<4?2:3)],m=op==='×'?5+(G.st>>1):10+G.st*5;let a=2+R(m),b=2+R(m);if(op==='−'&&b>a)[a,b]=[b,a];const ans=op==='+'?a+b:op==='−'?a-b:a*b,set=new Set([ans]);while(set.size<4)set.add(ans+R(19)-9);
+  q.textContent=`${a} ${op} ${b}`;g.innerHTML='';shuf([...set]).forEach(v=>{btn(g,v,()=>{if(v===ans){G.hit();got++;fx(q,'pop')}else{left-=5;G.bad(50,`It was ${ans}. −5 seconds`)}if(got>=goal)G.end(true);else if(!G.done)next()}).dataset.k=1})};
+ G.frame=dt=>{left-=dt;G.say(`${got}/${goal} solved, ${Math.max(0,left).toFixed(0)}s left`);if(left<=0)G.end(false)};next()}
+function react(G){let n=0,state,t0,timer;const lim=Math.max(340,700-G.st*18);const p=btn(G.el,'',()=>{
+  if(state==='wait'){G.timers.delete(timer);G.bad(50,'False start');arm()}
+  else if(state==='go'){const ms=Math.round(performance.now()-t0);n++;state='';if(ms<=lim){G.hit(Math.max(20,600-ms));G.say(`${ms} ms`)}else G.bad(0,`${ms} ms, over the ${lim} ms limit`);p.textContent=`${ms} ms`;n>=5?G.end(true):G.after(.8,arm)}},'pad');p.dataset.k=1;
+ function arm(){if(G.done)return;state='wait';p.style.background='';p.textContent=`Round ${n+1}/5: wait…`;timer=G.after(1+Math.random()*2.5,()=>{state='go';t0=performance.now();p.textContent='TAP!';p.style.background='#18a86b';tone(880);fx(p,'pop')})}
+ $('#pause').addEventListener('click',()=>{if(G.done||!state)return;G.timers.delete(timer);arm()},{signal:G.ac.signal});
+ G.say(`Beat ${lim} ms each round`);arm()}
+function sequence(G,signals){const n=signals?4:9,rounds=3+(G.st>9);let seq=[],round=0,pos=0,want=[],busy=true;const g=grid(G.el,signals?2:3),pads=[],col=['#ff6b8a','#ffc857','#4de1ff','#8cf28a'];
+ for(let i=0;i<n;i++){const b=btn(g,signals?'●▲■★'[i]:'',()=>press(i));b.dataset.k=1;if(signals)b.style.color=col[i];pads.push(b)}
+ const lit=i=>{const b=pads[i];b.style.background=signals?col[i]:'#4de1ff';b.style.filter='brightness(1.3)';tone(262*[1,1.25,1.5,2][i%4],.2,signals?['sine','square','triangle','sawtooth'][i]:'sine');fx(b,'pop');G.after(.3,()=>{b.style.background='';b.style.filter=''})};
+ function show(){busy=true;pos=0;const gap=Math.max(.4,.75-G.st*.018);want=[...seq];let note='Repeat the sequence';
+  if(signals&&G.st>=8&&round%2){want.reverse();note='Repeat it backwards'}
+  if(signals&&G.st>=14&&round>1){const k=R(seq.length);want.splice(k,1);note=`Skip number ${k+1} of the pattern${want.join()===seq.slice().reverse().join()?'':''}`;want=seq.filter((_,i)=>i!==k)}
+  G.say('Watch…');seq.forEach((v,i)=>G.after(.5+i*gap,()=>lit(v)));G.after(.5+seq.length*gap,()=>{busy=false;G.say(note)})}
+ function press(i){if(busy)return;lit(i);if(i!==want[pos]){G.bad(60,'Wrong. Watch again');busy=true;if(!G.done)G.after(.6,show);return}pos++;G.hit(40);if(pos===want.length){if(++round>=rounds)return G.end(true);busy=true;seq.push(R(n));G.after(.6,show)}}
+ for(let i=0;i<2+(G.st/5|0);i++)seq.push(R(n));show()}
+function crystal(G){const c=el('canvas',G.el,null,'play'),x=c.getContext('2d');c.width=420;c.height=420;const goal=8+G.st;let got=0,wait=0,items=[],sparks=[];
+ const tap=l=>{if(G.done||G.paused)return;const i=items.findIndex(k=>k.l===l&&k.y>310&&k.y<390);if(i<0){G.bad(40,'Mistimed');return}const k=items.splice(i,1)[0];got++;G.hit();if(!S.calm)for(let j=0;j<12;j++)sparks.push({x:l*84+42,y:k.y,dx:R(200)-100,dy:-R(160),life:.5});if(got>=goal)G.end(true)};
+ c.onpointerdown=e=>{const r=c.getBoundingClientRect();tap(Math.min(4,(e.clientX-r.left)/r.width*5|0))};
+ G.key=k=>{if(k>='1'&&k<='5'){tap(k-1);return true}};
+ G.frame=dt=>{wait-=dt;const v=130+G.st*11+got*3;if(wait<=0){items.push({l:R(5),y:-20});wait=Math.max(.5,1.3-G.st*.035)}
+  x.clearRect(0,0,420,420);x.fillStyle='#4de1ff22';x.fillRect(0,310,420,80);x.fillStyle='#ffffff18';for(let i=1;i<5;i++)x.fillRect(i*84,0,1,420);
+  for(const k of [...items]){k.y+=v*dt;const X=k.l*84+42;x.fillStyle='#4de1ff44';x.fillRect(X-3,k.y-60,6,45);x.fillStyle=k.y>310?'#ffc857':'#4de1ff';x.beginPath();x.moveTo(X,k.y-24);x.lineTo(X+17,k.y);x.lineTo(X,k.y+24);x.lineTo(X-17,k.y);x.fill();if(k.y>=390){items.splice(items.indexOf(k),1);G.bad(40,'It got away')}}
+  sparks=sparks.filter(s=>(s.life-=dt)>0);x.fillStyle='#ffc857';for(const s of sparks){s.x+=s.dx*dt;s.y+=s.dy*dt;x.fillRect(s.x,s.y,4,4)}
+  x.fillStyle='#a9b8e6';x.font='14px sans-serif';x.fillText(`${got}/${goal} caught. Tap a lane or press 1–5`,10,410)}}
+function circuit(G){const n=G.st<7?3:G.st<14?4:5,D=[[0,-1],[1,0],[0,1],[-1,0]],rot=m=>(m<<1|m>>3)&15,opp=d=>(d+2)%4;let path;
+ (function walk(p,seen){const c=p[p.length-1];if(c===n*n-1){path=p;return true}for(const d of shuf([0,1,2,3])){const X=c%n+D[d][0],Y=(c/n|0)+D[d][1],k=Y*n+X;if(X<0||Y<0||X>=n||Y>=n||seen.has(k))continue;seen.add(k);if(walk([...p,k],seen))return true}return false})([0],new Set([0]));
+ const m=[...Array(n*n)].map(()=>[5,10,3,6,12,9][R(6)]);let need=0;
+ path.forEach((c,i)=>{const dir=(a,b)=>D.findIndex(d=>b%n-a%n===d[0]&&(b/n|0)-(a/n|0)===d[1]);const a=i?dir(c,path[i-1]):3,b=i<path.length-1?dir(c,path[i+1]):1,good=1<<a|1<<b;let v=good;for(let j=1+R(3);j--;)v=rot(v);m[c]=v;for(let w=v;w!==good;w=rot(w))need++});
+ if(!need){m[0]=rot(m[0]);need=(m[0]===5||m[0]===10)?1:3}
+ let moves=need+Math.max(1,7-(G.st/3|0));const g=grid(G.el,n),cells=m.map((_,i)=>btn(g,'',()=>{m[i]=rot(m[i]);moves--;tone(330);draw()}));
+ function draw(){const on=new Set();let c=0,from=3,win=false;while(!on.has(c)&&m[c]&(1<<from)){on.add(c);const d=Math.log2(m[c]&~(1<<from));const X=c%n+D[d][0],Y=(c/n|0)+D[d][1];if(c===n*n-1&&d===1){win=true;break}if(X<0||Y<0||X>=n||Y>=n)break;c=Y*n+X;from=opp(d)}
+  cells.forEach((b,i)=>{b.innerHTML=`<svg viewBox="-10 -10 20 20" stroke="${on.has(i)?'#ffc857':'#8595cc'}" stroke-width="4">${D.map((d,j)=>m[i]&1<<j?`<path d="M0 0L${d[0]*10} ${d[1]*10}"/>`:'').join('')}<circle r="2"/></svg>`});
+  G.say(`Power enters top left ▶ and leaves bottom right ▶. ${moves} moves left`);if(win){G.score+=500+moves*50;G.end(true)}else if(moves<=0)G.end(false)}
+ draw()}
+function sorter(G,opts,goal,limit,make){let got=0,left;const q=el('div',G.el,'','big'),info=el('p',G.el),g=grid(G.el,opts.length);let ans;
+ const next=()=>{const [label,a,note]=make(got);q.textContent=label;info.textContent=note;ans=a;left=limit;fx(q,'pop')};
+ opts.forEach((o,i)=>{btn(g,o,()=>{if(i===ans){G.hit();got++}else G.bad(50,'Wrong choice');if(got>=goal)G.end(true);else if(!G.done)next()}).dataset.k=1});
+ G.frame=dt=>{G.say(`${got}/${goal} sorted`+(limit?`, ${Math.max(0,left).toFixed(1)}s`:''));if(limit&&(left-=dt)<=0){G.bad(50,'Too slow');if(!G.done)next()}};next()}
+function factory(G){G.max=Math.min(G.max,3);const queue=[...Array(9+G.st)].map(()=>R(3)),icon=['⚙️ Gear','💾 Chip','🔋 Cell'];
+ sorter(G,['A: ⚙️','B: 💾','C: 🔋'],queue.length,Math.max(1.3,3.5-G.st*.11),i=>[icon[queue[i]],queue[i],'Next: '+queue.slice(i+1,i+4).map(v=>icon[v].split(' ')[0]).join(' ')])}
+function data(G){const adv=G.st>=10;sorter(G,['Yes','No'],10+G.st,adv?4:0,()=>{const v=1+R(30+G.st*5),r=R(adv?4:2),ok=[v%2===0,v%2===1,v%3===0,v>50][r];return[v,ok?0:1,'Is it '+['even?','odd?','a multiple of 3?','greater than 50?'][r]]})}
+function keeper(G){const D=[-5,1,5,-1],adj=(a,b)=>Math.abs(a%5-b%5)+Math.abs((a/5|0)-(b/5|0))===1;let walls,cores,best;
+ for(let tries=0;tries<800;tries++){const cells=shuf([...Array(23)].map((_,i)=>i+1)),w=new Set(cells.slice(0,3+(G.st/3|0))),cs=cells.slice(-2);
+  let q=[[0,0,0]],seen=new Set(['0,0']),d=0;for(let i=0;i<q.length&&!d;i++){const[p,mask,s]=q[i];for(const step of D){const k=p+step;if(k<0||k>24||!adj(p,k)||w.has(k))continue;const nm=mask|(k===cs[0]?1:0)|(k===cs[1]?2:0);if(k===24&&nm===3){d=s+1;break}if(!seen.has(k+','+nm)){seen.add(k+','+nm);q.push([k,nm,s+1])}}}
+  if(d&&(!best||d>best)){best=d;walls=w;cores=cs}if(best>=Math.min(13,8+(G.st/3|0)))break}
+ let pos=0,have=new Set(),moves=best+Math.max(0,6-(G.st/4|0));const g=grid(G.el,5);g.style.filter=`hue-rotate(${(G.st-1>>2)*55}deg)`;
+ const cells=[...Array(25)].map((_,i)=>btn(g,'',()=>move(i)));
+ function draw(){cells.forEach((b,i)=>{b.textContent=i===pos?'🤖':walls.has(i)?'🧱':cores.includes(i)&&!have.has(i)?'⚡':i===24?'🚪':''});G.say(`Cores ${have.size}/2, ${moves} moves left`)}
+ function move(i){if(G.done||!adj(pos,i)||walls.has(i))return;pos=i;moves--;tone(300);if(cores.includes(i)&&!have.has(i)){have.add(i);G.hit(200)}draw();if(pos===24&&have.size===2){G.score+=500+moves*50;G.end(true)}else if(!moves)G.end(false)}
+ G.key=k=>{const d={ArrowUp:-5,ArrowRight:1,ArrowDown:5,ArrowLeft:-1}[k];if(d){const i=pos+d;if(i>=0&&i<25)move(i);return true}};draw()}
+const games=[
+['rush','Gem Rush','💎','Reflex','Tap gems, leave the red shards. Chains raise your multiplier. Tap, or keys 1–9.',rush],
+['math','Number Sprint','∑','Brain','Pick the right answer. A mistake costs 5 seconds. Tap, or keys 1–4.',math],
+['react','Reaction Strike','⚡','Reflex','Wait for green, then tap. Five rounds. Tap, or press 1.',react],
+['memory','Memory Grid','▦','Memory','Watch the tiles, then repeat them. Tap, or keys 1–9.',G=>sequence(G,false)],
+['crystal','Crystal Breaker','◇','Reflex','Tap a lane while its crystal is in the bright band. Tap, or keys 1–5.',crystal],
+['circuit','Circuit Connect','⌘','Puzzle','Rotate tiles to join the two arrows: in at top left, out at bottom right.',circuit],
+['factory','Factory Flow','⚙','Speed','Send each part to its bin before time runs out. Three mistakes allowed. Keys 1–3.',factory],
+['signal','Signal Sequence','◉','Memory','Repeat the signals. Later stages reverse or skip. Keys 1–4.',G=>sequence(G,true)],
+['data','Data Sort','▤','Brain','Answer the sorting rule for each number. Stage 10 adds rules. Keys 1–2.',data],
+['keeper','Core Keeper','◈','Puzzle','Collect both cores, then reach the door. Tap a neighbour or use arrows.',keeper]
+].map(([id,name,icon,cat,how,run])=>({id,name,icon,cat,how,run:g=>{g.ac?.abort();g.ac=aborter();run(g)}}));
+let abortCtl;function aborter(){abortCtl?.abort();return abortCtl=new AbortController()}
+/* launcher */
+let cat='All';
+function card(p,x){const r=rec(x.id),m=Object.values(r.medals),b=el('button',p,null,'card');el('i',b,x.icon).style.background=['#4de1ff','#ffc857','#ff8aa3','#8cf28a'][games.indexOf(x)%4];const d=el('span',b);el('b',d,x.name);el('small',d,x.how);el('small',d,`Best ${r.best} | ${m.length}/20 stages | 🥇${m.filter(v=>v===3).length} 🥈${m.filter(v=>v===2).length} 🥉${m.filter(v=>v===1).length} | top streak ${r.top}`);b.onclick=()=>open(x)}
+function lib(){const L=$('#lib'),q=$('#q').value.toLowerCase();L.innerHTML='';games.filter(x=>(cat==='All'||x.cat===cat)&&(x.name+x.how).toLowerCase().includes(q)).forEach(x=>card(L,x));if(!L.children.length)el('p',L,'No games match. Try another word or category.')}
+function home(){$('#snd').textContent='Sound '+(S.sound?'on':'off');$('#calm').textContent='Reduced motion '+(S.calm?'on':'off');document.body.classList.toggle('calm',S.calm);
+ const f=$('#feat');f.innerHTML='';el('h2',f,"Today's featured game");card(f,games[new Date().getDate()%games.length]);
+ const rc=$('#recent');rc.innerHTML='';if(S.recent.length)el('span',rc,'Recently played:');S.recent.forEach(id=>{const x=games.find(g=>g.id===id);if(x)btn(rc,x.name,()=>open(x))});
+ const c=$('#cats');c.innerHTML='';['All',...new Set(games.map(x=>x.cat))].forEach(n=>{const b=el('button',c,n,n===cat?'on':'');b.onclick=()=>{cat=n;home()}});
+ const all=games.map(x=>rec(x.id)),meds=all.flatMap(r=>Object.values(r.medals)),a=$('#ach');a.innerHTML='';
+ [['First win',meds.length],['First gold',meds.includes(3)],['Explorer: win all 10 games',all.every(r=>Object.keys(r.medals).length)],['Five wins in a row',all.some(r=>r.top>=5)],['Finish all 20 stages of a game',all.some(r=>Object.keys(r.medals).length>=20)]].forEach(([n,ok])=>el('p',a,(ok?'🏆 ':'🔒 ')+n));lib()}
+$('#q').oninput=lib;
+$('#snd').onclick=()=>{S.sound=!S.sound;save();home()};
+$('#calm').onclick=()=>{S.calm=!S.calm;save();home()};
+/* 3D backdrop: one renderer; the CSS grid remains if this fails */
+let bg=()=>{};
+import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(T=>{
+ const r=new T.WebGLRenderer({alpha:true,antialias:false});r.domElement.id='gl';document.body.prepend(r.domElement);
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.1,60);cam.position.set(0,2,8);
+ const floor=new T.GridHelper(60,40,0x4de1ff,0x33458c);floor.position.y=-3;floor.material.transparent=true;floor.material.opacity=.35;scene.add(floor,new T.HemisphereLight(0xffffff,0x223066,2));
+ const geo=new T.OctahedronGeometry(.45),mats=[0x4de1ff,0xffc857,0xff6b8a].map(c=>new T.MeshStandardMaterial({color:c,flatShading:true,transparent:true,opacity:.55}));
+ const gems=[...Array(14)].map((_,i)=>{const m=new T.Mesh(geo,mats[i%3]);m.position.set((i%2?1:-1)*(3+R(6)),R(7)-2,-R(9));scene.add(m);return m});
+ const size=()=>{r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.render(scene,cam)};
+ addEventListener('resize',size);size();let prev=0;
+ bg=t=>{if(S.calm||document.hidden||t-prev<33)return;prev=t;gems.forEach((m,i)=>{m.rotation.y=t/1500+i;m.position.y+=Math.sin(t/900+i)*.004});cam.position.x=Math.sin(t/6000)*.6;r.render(scene,cam)}
+}).catch(()=>{});
+home();requestAnimationFrame(loop);
+</script></body></html>

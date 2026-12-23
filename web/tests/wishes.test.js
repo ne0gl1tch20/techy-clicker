@@ -122,3 +122,13 @@ test('orbital wish cutscene targets a planet and includes an impact burst', asyn
   assert.ok(source.includes('const count=180'));
   assert.ok(source.includes('A SHOOTING STAR IS APPROACHING'));
 });
+
+
+test('orbital wish approach uses a cinematic camera dolly while retaining impact shake', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../src/ui/wish-cinematic.js', import.meta.url), 'utf8');
+  assert.ok(source.includes('const approach=smooth(elapsed/3.9),retreat=smooth((elapsed-4.15)/1.05);'));
+  assert.ok(source.includes('THREE.MathUtils.lerp(8.8,6.65,approach)'));
+  assert.ok(source.includes('camera.lookAt(hit.x*.12,hit.y*.12,-3.6)'));
+  assert.ok(source.includes('Math.sin(elapsed*65)*.07*shake'), 'impact retains a short camera shake');
+});

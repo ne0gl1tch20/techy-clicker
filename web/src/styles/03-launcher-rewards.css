@@ -199,3 +199,24 @@
 /* Fail-safe: an unlocked Wish tab must never display its lock badge. */
 #nav-wish[aria-disabled="false"] .nav-lock-indicator,
 #nav-wish .nav-lock-indicator[hidden]{display:none!important}
+
+
+/* Keep first-launch setup centered inside the visible WebView, not 100vw's
+   potentially wider layout viewport. Safe-area padding is applied per side. */
+.first-launch {
+  inset-inline: 0;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+}
+.launcher-card {
+  width: min(100%, 520px);
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-left: auto;
+  margin-right: auto;
+}

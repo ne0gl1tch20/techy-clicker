@@ -349,3 +349,29 @@ button:focus-visible, input:focus-visible {
     max-height: 42dvh;
   }
 }
+
+
+/* Guide sheets must include padding and borders inside their measured width. */
+.context-help-sheet {
+  box-sizing: border-box;
+  width: min(100%, 560px);
+  max-width: 100%;
+  min-width: 0;
+  align-self: center;
+}
+.context-help-sheet > *,
+.context-help-content > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.context-help-content {
+  overflow-wrap: anywhere;
+}
+.context-help-content pre,
+.context-help-content table {
+  max-width: 100%;
+}
+.context-help-content pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

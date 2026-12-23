@@ -48,6 +48,57 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
   previousRoot.replaceWith(root);
   let game = null, timer = null, animation = null, roundTimer = null, visualToken = 0;
   let gameSuccess = true, gameId = '', gameStage = 1;
+  let arcadeAudioContext = null;
+  const playArcadeSound = (kind = 'tap') => {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    let volume = 0.55;
+    try {
+      const prefs = JSON.parse(localStorage.getItem('techy-clicker-music-v1') || '{}');
+      if (Number.isFinite(prefs.sfxVolume)) volume = Math.max(0, Math.min(1, prefs.sfxVolume));
+    } catch {}
+    if (!volume) return;
+    const patterns = {
+      good: [[587,.075,0],[784,.11,.045]],
+      bad: [[220,.14,0],[165,.18,.065]],
+      signal: [[440,.12,0],[587,.12,.075],[784,.16,.15]],
+      memory: [[392,.13,0]],
+      rotate: [[330,.07,0],[494,.09,.045]],
+      move: [[294,.055,0]],
+      win: [[523,.19,0],[659,.19,.12],[784,.22,.24],[1047,.3,.38]]
+    };
+    try {
+      arcadeAudioContext ||= new AudioContextClass();
+      const ctx = arcadeAudioContext;
+      if (ctx.state === 'suspended') void ctx.resume();
+      const master = ctx.createGain();
+      master.gain.value = volume * 0.48;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 4200;
+      filter.Q.value = .55;
+      master.connect(filter);
+      filter.connect(ctx.destination);
+      const notes = patterns[kind] || patterns.good;
+      const now = ctx.currentTime;
+      notes.forEach(([frequency, duration, delay]) => {
+        const start = now + delay, end = start + duration;
+        const oscillator = ctx.createOscillator();
+        const envelope = ctx.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(frequency, start);
+        envelope.gain.setValueAtTime(.0001, start);
+        envelope.gain.linearRampToValueAtTime(.12, start + .012);
+        envelope.gain.exponentialRampToValueAtTime(.0001, end);
+        oscillator.connect(envelope);
+        envelope.connect(master);
+        oscillator.start(start);
+        oscillator.stop(end + .02);
+      });
+      const total = Math.max(...notes.map(note => note[2] + note[1])) + .08;
+      window.setTimeout(() => { try { master.disconnect(); filter.disconnect(); } catch {} }, total * 1000 + 80);
+    } catch {}
+  };
   const clearVisuals = () => { visualToken++; ambientWorld?.clearMinigameScene?.(); };
   const mountVisuals = async id => {
     clearVisuals();
@@ -113,6 +164,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     const arena = root.querySelector('#mini-arena');
     if (!arena) return;
     ambientWorld?.triggerMinigameEvent?.(kind === 'bad' ? 'bad' : 'good');
+    playArcadeSound(kind === 'bad' ? 'bad' : 'good');
     const pop = document.createElement('span');
     pop.className = 'mini-feedback-pop is-' + kind;
     pop.setAttribute('aria-hidden', 'true');
@@ -136,6 +188,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     const score = game.score, name = game.name, successful = gameSuccess !== false;
     const mistakes = getMinigameMistakeCount(game);
     const medal = getArcadeMedal(successful,mistakes,active);
+    playArcadeSound(successful ? 'win' : 'bad');
     const nextStage = Math.min(20,gameStage+1);
     game = null;
     root.innerHTML = `
@@ -164,14 +217,14 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     } else if(id==='reaction-strike') {
       shell(def, '<div class="mini-reaction-state" id="mini-reaction-state">Wait for the signal…</div><button class="mini-reaction-button" id="mini-reaction" disabled>WAIT</button>');
       game.round=0;game.waiting=false;game.signalAt=0;
-      const next=()=>{game.round++;game.waiting=false;const b=root.querySelector('#mini-reaction');b.disabled=false;b.textContent='WAIT';root.querySelector('#mini-reaction-state').textContent=`Round ${game.round} of 5 · Stay ready`;roundTimer=setTimeout(()=>{if(!game||game.finished)return;game.waiting=true;game.signalAt=performance.now();b.disabled=false;b.textContent='STRIKE!';root.querySelector('#mini-reaction-state').textContent='NOW!';},difficulty.reactionWaitMin+random(difficulty.reactionWaitRange));};
+      const next=()=>{game.round++;game.waiting=false;const b=root.querySelector('#mini-reaction');b.disabled=false;b.textContent='WAIT';root.querySelector('#mini-reaction-state').textContent=`Round ${game.round} of 5 · Stay ready`;roundTimer=setTimeout(()=>{if(!game||game.finished)return;game.waiting=true;game.signalAt=performance.now();b.disabled=false;b.textContent='STRIKE!';root.querySelector('#mini-reaction-state').textContent='NOW!';playArcadeSound('signal');},difficulty.reactionWaitMin+random(difficulty.reactionWaitRange));};
       root.querySelector('#mini-reaction').addEventListener('click',()=>{if(!game||game.finished)return;activity();if(!game.waiting){game.mistakes++;game.score=Math.max(0,game.score-10);game.streak=0;root.querySelector('#mini-reaction-state').textContent='False start!';feedback('FALSE START','bad');clearTimeout(roundTimer);roundTimer=setTimeout(next,700);return;}const ms=performance.now()-game.signalAt;game.score+=Math.max(5,Math.round(100-ms/8));game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);game.waiting=false;feedback(Math.round(ms)+' MS','good');hud();if(game.round>=5){finish();return;}root.querySelector('#mini-reaction-state').textContent=Math.round(ms)+' ms';roundTimer=setTimeout(next,700);});
       next(); game.remaining=null;
     } else if(id==='memory-grid') {
       shell(def, '<div class="mini-memory-status" id="mini-memory-status">Watch the sequence</div><div class="mini-memory-grid" id="mini-memory-grid"></div>');
       game.sequence=[];game.inputIndex=0;game.showing=false;const grid=root.querySelector('#mini-memory-grid');
       grid.innerHTML=Array.from({length:9},(_,i)=>`<button class="mini-memory-tile" data-memory="${i}" aria-label="Tile ${i+1}"></button>`).join('');
-      const flash=()=>{game.showing=true;game.inputIndex=0;root.querySelector('#mini-memory-status').textContent='Memorize…';let i=0;const step=()=>{if(!game||game.finished)return;grid.querySelectorAll('button').forEach(x=>x.classList.remove('is-lit'));if(i>=game.sequence.length){game.showing=false;root.querySelector('#mini-memory-status').textContent='Your turn';return;}const tile=grid.querySelector('[data-memory="'+game.sequence[i]+'"]');tile.classList.add('is-lit');i++;roundTimer=setTimeout(step, reducedMotion?650:430);};step();};
+      const flash=()=>{game.showing=true;game.inputIndex=0;root.querySelector('#mini-memory-status').textContent='Memorize…';let i=0;const step=()=>{if(!game||game.finished)return;grid.querySelectorAll('button').forEach(x=>x.classList.remove('is-lit'));if(i>=game.sequence.length){game.showing=false;root.querySelector('#mini-memory-status').textContent='Your turn';return;}const tile=grid.querySelector('[data-memory="'+game.sequence[i]+'"]');tile.classList.add('is-lit');playArcadeSound('memory');i++;roundTimer=setTimeout(step, reducedMotion?650:430);};step();};
       const next=()=>{game.sequence.push(random(9));flash();};for(let i=0;i<difficulty.memoryStartingLength;i++)game.sequence.push(random(9));flash();
       grid.addEventListener('click',e=>{const b=e.target.closest('[data-memory]');if(!b||game.showing)return;activity();const n=Number(b.dataset.memory);if(n===game.sequence[game.inputIndex]){b.classList.add('is-lit');roundTimer=setTimeout(()=>b.classList.remove('is-lit'),180);game.inputIndex++;if(game.inputIndex===game.sequence.length){game.score+=game.sequence.length*12;game.streak++;game.bestStreak=Math.max(game.bestStreak,game.streak);game.showing=true;feedback('SEQUENCE CLEAR','good');hud();roundTimer=setTimeout(next,450);}}else{game.mistakes++;game.streak=0;game.score=Math.max(0,game.score-5);hud();game.sequence=[];game.showing=true;feedback('SEQUENCE BROKEN','bad');roundTimer=setTimeout(next,650);}});
     } else if(id==='crystal-breaker') {
@@ -186,7 +239,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
       game.engine=createArcadeRun(id,gameStage,gameStage*17+3);
       shell(def,'<div class="mini-instruction">Rotate the middle circuit until the source reaches the target.</div><div class="arcade-circuit" id="arcade-circuit"></div><p class="mini-lane-status" id="arcade-status"></p>');
       const draw=()=>{const board=root.querySelector('#arcade-circuit');board.innerHTML=game.engine.tiles.map((tile,i)=>{const glyph=['─','╲','│','╱'][tile.turns];return '<button class="arcade-circuit-tile" data-circuit="'+i+'" '+(tile.locked?'disabled':'')+' aria-label="Rotate circuit tile">'+(i===0?'SOURCE ':i===2?'TARGET ':'')+glyph+'</button>';}).join('');root.querySelector('#arcade-status').textContent='Moves left: '+game.engine.movesLeft;};
-      draw();root.querySelector('#arcade-circuit').addEventListener('click',event=>{const b=event.target.closest('[data-circuit]');if(!b||!game||game.finished)return;activity();const result=applyArcadeAction(game.engine,{type:'rotate',index:Number(b.dataset.circuit)});if(!result.ok)return;game.engine=result.run;draw();feedback(game.engine.status==='complete'?'CIRCUIT LIVE':'ROTATED','good');if(game.engine.status==='complete' && validateArcadeCompletion(game.engine)){game.score=game.engine.score;finish();}else if(game.engine.status==='complete'){gameSuccess=false;finish();}else if(game.engine.status==='failed'){gameSuccess=false;finish();}});
+      draw();root.querySelector('#arcade-circuit').addEventListener('click',event=>{const b=event.target.closest('[data-circuit]');if(!b||!game||game.finished)return;activity();const result=applyArcadeAction(game.engine,{type:'rotate',index:Number(b.dataset.circuit)});if(!result.ok)return;playArcadeSound('rotate');game.engine=result.run;draw();feedback(game.engine.status==='complete'?'CIRCUIT LIVE':'ROTATED','good');if(game.engine.status==='complete' && validateArcadeCompletion(game.engine)){game.score=game.engine.score;finish();}else if(game.engine.status==='complete'){gameSuccess=false;finish();}else if(game.engine.status==='failed'){gameSuccess=false;finish();}});
     } else if(id==='factory-flow') {
       game.engine=createArcadeRun(id,gameStage,gameStage*19+7);
       shell(def,'<div class="mini-instruction">Route the incoming material to its matching bin.</div><div class="mini-equation" id="factory-item"></div><div class="mini-answer-grid" id="factory-routes"><button data-route="A">BIN A</button><button data-route="B">BIN B</button><button data-route="C">BIN C</button></div><p class="mini-lane-status" id="factory-progress"></p>');
@@ -210,7 +263,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
       shell(def,'<div class="mini-instruction" id="core-keeper-instruction"></div><div class="core-keeper-grid" id="core-keeper-grid"></div><div class="mini-lane-controls core-keeper-controls"><button data-move="up">↑</button><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div><p class="mini-lane-status" id="core-keeper-status"></p>');
       root.querySelector('#core-keeper-instruction').textContent=game.engine.puzzleLabel+': collect both cores, then reach the exit.';
       const draw=()=>{const e=game.engine;root.querySelector('#core-keeper-grid').innerHTML=Array.from({length:25},(_,i)=>{const r=Math.floor(i/5),c=i%5,here=e.position[0]===r&&e.position[1]===c,wall=e.walls.some(([x,y])=>x===r&&y===c),core=e.cores.some(([x,y])=>x===r&&y===c),exit=e.exit[0]===r&&e.exit[1]===c;return '<span class="core-cell '+(wall?'is-wall ':'')+(here?'is-player ':'')+(core?'is-core ':'')+(exit?'is-exit':'')+'">'+(here?'●':wall?'▪':core?'✦':exit?'⌂':'')+'</span>';}).join('');root.querySelector('#core-keeper-status').textContent='Moves left: '+e.movesLeft+' · Cores: '+e.cores.length+' · '+e.puzzleLabel;};
-      draw();root.querySelector('.core-keeper-controls').addEventListener('click',event=>{const b=event.target.closest('[data-move]');if(!b||!game||game.finished)return;activity();const result=applyArcadeAction(game.engine,{type:'move',direction:b.dataset.move});if(!result.ok)return;game.engine=result.run;draw();feedback('MOVE','good');if(game.engine.status==='complete' && validateArcadeCompletion(game.engine)){game.score=game.engine.score;finish();}else if(game.engine.status==='complete'){gameSuccess=false;finish();}else if(game.engine.status==='failed'){gameSuccess=false;finish();}});
+      draw();root.querySelector('.core-keeper-controls').addEventListener('click',event=>{const b=event.target.closest('[data-move]');if(!b||!game||game.finished)return;activity();const result=applyArcadeAction(game.engine,{type:'move',direction:b.dataset.move});if(!result.ok)return;playArcadeSound('move');game.engine=result.run;draw();feedback('MOVE','good');if(game.engine.status==='complete' && validateArcadeCompletion(game.engine)){game.score=game.engine.score;finish();}else if(game.engine.status==='complete'){gameSuccess=false;finish();}else if(game.engine.status==='failed'){gameSuccess=false;finish();}});
       game.remaining=null;
     }
     if(id!=='reaction-strike'&&id!=='signal-sequence'&&id!=='core-keeper')startClock(45);

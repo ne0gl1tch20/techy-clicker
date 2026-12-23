@@ -119,7 +119,7 @@ test('orbital wish cutscene targets a planet and includes an impact burst', asyn
   assert.ok(source.includes('const planet=new THREE.Group()'));
   assert.ok(source.includes('const flash=new THREE.Mesh'));
   assert.ok(source.includes('const shock=new THREE.Mesh'));
-  assert.ok(source.includes('const count=180'));
+  assert.ok(source.includes('const count=rarity>=5?520:rarity===4?320:180'));
   assert.ok(source.includes('A SHOOTING STAR IS APPROACHING'));
 });
 
@@ -131,4 +131,13 @@ test('orbital wish approach uses a cinematic camera dolly while retaining impact
   assert.ok(source.includes('THREE.MathUtils.lerp(8.8,6.65,approach)'));
   assert.ok(source.includes('camera.lookAt(hit.x*.12,hit.y*.12,-3.6)'));
   assert.ok(source.includes('Math.sin(elapsed*65)*.07*shake'), 'impact retains a short camera shake');
+});
+
+
+test('wish cinematic uses reference-level planetary shading, denser starfields and rarity-scaled portal bursts', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../src/ui/wish-cinematic.js', import.meta.url), 'utf8');
+  for (const token of ['new THREE.ShaderMaterial','const stars=new Float32Array(1100*3)','const outerOrbit=new THREE.Group()','new THREE.TorusGeometry(1.38,.006','const shockHalo=new THREE.Mesh','const count=rarity>=5?520:rarity===4?320:180','trailPoints.length>120']) {
+    assert.ok(source.includes(token), 'missing cinematic refinement: '+token);
+  }
 });

@@ -3,7 +3,7 @@ import { canGrantGems, grantGems } from '../core/currency.js';
 import { addCurrencyValue, compareCurrency } from '../core/bigint-currency.js';
 // Delegated gameplay actions. State and game services are injected by the main controller.
 export function bindGameplayInteractions({
-  document, window, $, getState, getMailFilter, setMailFilter, getActiveWishReveal,
+  document, window, $, getState, getMailFilter, setMailFilter, getActiveWishReveal, schedulePersist = persist,
   claimNotificationRewards, claimAllNotificationRewards, awardSaveRankExp, render, teleportToWorld,
   renderNotificationCenter, renderAttentionIndicators, persist, animateGemsToWallet,
   toast, getNotifications, markNotificationRead, syncAndroidNotificationDelivery,
@@ -25,7 +25,93 @@ export function bindGameplayInteractions({
     event.preventDefault();
     openCurrencyStore?.(walletButton.dataset.openCurrencyStore === 'gems' ? 'gems' : 'points');
   });
+  let upgradeHoldTimer = null;
+  let upgradeHoldStartedAt = 0;
+  let suppressedUpgradeClick = null;
+  let upgradeHoldAction = null;
+  const stopUpgradeHold = () => {
+    if (upgradeHoldTimer !== null) window.clearTimeout(upgradeHoldTimer);
+    upgradeHoldTimer = null;
+    upgradeHoldAction = null;
+  };
+  const purchaseUpgradeAction = action => {
+    let purchased = false;
+    let selector = '';
+    if (action.type === 'generator') {
+      purchased = buyGeneratorUpgrade(getState(), action.id);
+      selector = '[data-generator-upgrade="' + action.id + '"]';
+    } else if (action.type === 'gem') {
+      purchased = buyGemShopItem(getState(), action.id);
+      selector = '[data-gem-buy="' + action.id + '"]';
+    } else if (action.type === 'core') {
+      purchased = buyCoreUpgrade(getState(), action.id);
+      selector = '[data-core="' + action.id + '"]';
+    } else if (action.type === 'tap') {
+      purchased = buyTapUpgrade(getState());
+      selector = '#tap-upgrade';
+    }
+    if (!purchased) return false;
+    render();
+    // Debounce IndexedDB writes during rapid purchases; the latest complete
+    // state is saved shortly after the hold ends instead of queuing one save per repeat.
+    schedulePersist(300);
+    if (action.animate) animatePurchase(selector);
+    action.animate = false;
+    return true;
+  };
+  const scheduleUpgradeRepeat = () => {
+    if (!upgradeHoldAction) return;
+    const elapsed = Math.max(0, performance.now() - upgradeHoldStartedAt);
+    const progress = Math.min(1, elapsed / 1100);
+    const interval = Math.round(145 - (85 * progress));
+    upgradeHoldTimer = window.setTimeout(() => {
+      upgradeHoldTimer = null;
+      if (!purchaseUpgradeAction(upgradeHoldAction)) {
+        stopUpgradeHold();
+        return;
+      }
+      scheduleUpgradeRepeat();
+    }, interval);
+  };
+  document.addEventListener('pointerdown', event => {
+    const button = event.target.closest?.('[data-generator-upgrade], [data-gem-buy], [data-core], #buy-tap');
+    if (!button || button.disabled || event.button !== 0) return;
+    let action;
+    if (button.hasAttribute('data-generator-upgrade')) action = { type: 'generator', id: Number(button.dataset.generatorUpgrade), animate: true };
+    else if (button.hasAttribute('data-gem-buy')) action = { type: 'gem', id: button.dataset.gemBuy, animate: true };
+    else if (button.hasAttribute('data-core')) action = { type: 'core', id: button.dataset.core, animate: true };
+    else action = { type: 'tap', animate: true };
+    event.preventDefault();
+    stopUpgradeHold();
+    upgradeHoldAction = action;
+    upgradeHoldStartedAt = performance.now();
+    suppressedUpgradeClick = { type: action.type, id: action.id, until: Date.now() + 700 };
+    try { document.documentElement.setPointerCapture(event.pointerId); } catch {}
+    if (!purchaseUpgradeAction(action)) {
+      stopUpgradeHold();
+      return;
+    }
+    scheduleUpgradeRepeat();
+  }, { passive: false });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    document.addEventListener(type, stopUpgradeHold, true);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopUpgradeHold();
+  });
+
   document.addEventListener('click', event => {
+    const clickedUpgrade = event.target.closest?.('[data-generator-upgrade], [data-gem-buy], [data-core], #buy-tap');
+    if (clickedUpgrade && suppressedUpgradeClick && Date.now() < suppressedUpgradeClick.until) {
+      const matches = clickedUpgrade.hasAttribute('data-generator-upgrade')
+        ? suppressedUpgradeClick.type === 'generator' && Number(clickedUpgrade.dataset.generatorUpgrade) === suppressedUpgradeClick.id
+        : clickedUpgrade.hasAttribute('data-gem-buy')
+          ? suppressedUpgradeClick.type === 'gem' && clickedUpgrade.dataset.gemBuy === suppressedUpgradeClick.id
+          : clickedUpgrade.hasAttribute('data-core')
+            ? suppressedUpgradeClick.type === 'core' && clickedUpgrade.dataset.core === suppressedUpgradeClick.id
+            : suppressedUpgradeClick.type === 'tap';
+      if (matches) { suppressedUpgradeClick = null; return; }
+    }
     const activeCurrency = (WORLDS.find(world => world.id === getState().worldState?.activeWorldId) || WORLDS[0]).currency;
     const walletButton = event.target.closest('[data-open-currency-store]');
     if (walletButton) {

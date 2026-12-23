@@ -95,7 +95,10 @@ function renderLive() {
   document.querySelectorAll('[data-buy]').forEach(button => {
     const i = Number(button.dataset.buy);
     const owned = Number(state.generatorCounts?.[i]) || 0;
-    const quantity = button.dataset.buyQuantity === 'MAX' ? 10000 : Math.max(1, Number(button.dataset.buyQuantity) || 1);
+    // MAX means "buy as many as possible", not "require 10,000".
+    // The button only needs one affordable unit to be actionable; the purchase
+    // handler calculates the full affordable batch after the player taps.
+    const quantity = button.dataset.buyQuantity === 'MAX' ? 1 : Math.max(1, Number(button.dataset.buyQuantity) || 1);
     const wallet = BigInt(String(state.points || 0));
     let total = 0n;
     let count = 0;

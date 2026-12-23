@@ -612,7 +612,7 @@ function doTap() {
   tapPulse = settings.reducedMotion ? 0 : 1;
   const button = $('#tap-button');
   button?.classList.remove('pressed');
-  button?.classList.add('pressed');
+  if (button) requestAnimationFrame(() => button.classList.add('pressed'));
   schedulePersist();
 
   if (settings.haptics) {

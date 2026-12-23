@@ -32,3 +32,23 @@ test('rival remains within legal paddle movement limits', () => {
     assert.ok(ai.x >= -3.05 && ai.x <= 3.05);
   }
 });
+
+
+test('rival resets cleanly for a new match', () => {
+  const ai = createRivalAI(2.4);
+  ai.velocity = 3;
+  ai.targetX = -2;
+  const fresh = createRivalAI();
+  Object.assign(ai, fresh);
+  assert.equal(ai.x, 0);
+  assert.equal(ai.velocity, 0);
+  assert.equal(ai.targetX, 0);
+  assert.equal(ai.lastThreat, false);
+});
+
+test('rival returns toward a restrained ready position when the ball is moving away', () => {
+  const ai = createRivalAI(2.8);
+  const ball = { x: -2.5, z: 0, vx: 0, vz: 5 };
+  for (let i = 0; i < 90; i++) stepRivalAI(ai, ball, 1 / 60, () => 0.5);
+  assert.ok(Math.abs(ai.x) < 1.35);
+});

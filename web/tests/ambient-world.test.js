@@ -158,3 +158,12 @@ test('all three worlds retain their own palette across every supported page and 
   assert.ok(renderer.includes('sky.uniforms.uSeason.value.copy(color)'), 'season tint must reach the sky shader');
   assert.ok(renderer.includes('sky.uniforms.uDay.value=day'), 'local time must drive the day/night shader');
 });
+
+
+test('ambient world includes subtle, world-tinted planetary depth beyond the page architecture', async () => {
+  const renderer = await readFile(new URL('../src/ui/ambient-world.js', import.meta.url), 'utf8');
+  for (const token of ['const worldBodies=new THREE.Group()', 'farPlanetMaterial', 'farPlanetRing', 'distantMoon', 'world.worldBodies.rotation.y']) {
+    assert.ok(renderer.includes(token), 'missing ambient depth layer: '+token);
+  }
+  assert.ok(renderer.includes('worldPalette=WORLD_SCENES[activeWorld]||WORLD_SCENES.home'), 'distant planet must follow the active world palette');
+});

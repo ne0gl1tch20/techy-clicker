@@ -1,0 +1,1709 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>LUCKY CLAW — 3D Arcade Machine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0f0a1f;
+      --pink: #ff3b8d;
+      --cyan: #00e5ff;
+      --gold: #ffd43b;
+      --red: #ff3158;
+      --red-dark: #a80d2c;
+      --panel-bg: rgba(16, 12, 34, 0.72);
+      --panel-border: rgba(255, 255, 255, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #24144a 0%, #0f0a1f 55%, #070410 100%);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #ffffff;
+      touch-action: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(10px, env(safe-area-inset-left));
+      right: max(10px, env(safe-area-inset-right));
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(12px, 2.8vw, 15px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .stat-label {
+      color: rgba(255, 255, 255, 0.65);
+      font-weight: 500;
+      font-size: 0.85em;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      color: var(--gold);
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(255, 212, 59, 0.45);
+    }
+
+    .stat-value.cyan {
+      color: var(--cyan);
+      text-shadow: 0 0 10px rgba(0, 229, 255, 0.45);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--panel-border);
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(38, 28, 72, 0.88);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-btn.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+    }
+
+    /* Status / Toast */
+    .toast-layer {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toast {
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(14px, 3.5vw, 18px);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: rgba(16, 12, 34, 0.86);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 212, 59, 0.35);
+      animation: toastPop 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      white-space: nowrap;
+    }
+
+    .toast.miss {
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #e2e8f0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translateY(14px) scale(0.8); }
+      15% { opacity: 1; transform: translateY(0) scale(1.06); }
+      30% { transform: translateY(-2px) scale(1); }
+      75% { opacity: 1; transform: translateY(-10px) scale(1); }
+      100% { opacity: 0; transform: translateY(-26px) scale(0.95); }
+    }
+
+    /* Bottom Arcade Controls */
+    .controls-dock {
+      position: fixed;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
+      z-index: 15;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      pointer-events: none;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Virtual Joystick */
+    .joystick-wrap {
+      pointer-events: auto;
+      position: relative;
+      width: clamp(106px, 28vw, 134px);
+      height: clamp(106px, 28vw, 134px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(55, 42, 92, 0.82), rgba(16, 11, 32, 0.92));
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.55),
+        inset 0 4px 12px rgba(0, 0, 0, 0.65),
+        inset 0 -2px 6px rgba(0, 229, 255, 0.18);
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .joystick-ring {
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(0, 229, 255, 0.35);
+      pointer-events: none;
+    }
+
+    .joystick-arrow {
+      position: absolute;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.42);
+      pointer-events: none;
+      line-height: 1;
+    }
+    .joystick-arrow.up { top: 7px; left: 50%; transform: translateX(-50%); }
+    .joystick-arrow.down { bottom: 7px; left: 50%; transform: translateX(-50%); }
+    .joystick-arrow.left { left: 8px; top: 50%; transform: translateY(-50%); }
+    .joystick-arrow.right { right: 8px; top: 50%; transform: translateY(-50%); }
+
+    .joystick-knob {
+      width: 44%;
+      height: 44%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #7af0ff, #00a8cc 55%, #005b73 100%);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.55),
+        0 0 18px rgba(0, 229, 255, 0.45),
+        inset 0 2px 4px rgba(255, 255, 255, 0.6);
+      transform: translate(0px, 0px);
+      transition: transform 0.08s ease-out;
+      pointer-events: none;
+    }
+
+    .joystick-knob.dragging {
+      transition: none;
+    }
+
+    /* Center hint badge (desktop/tablet) */
+    .hint-badge {
+      pointer-events: none;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.72);
+      letter-spacing: 0.02em;
+      margin-bottom: 10px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    @media (max-width: 640px) {
+      .hint-badge {
+        display: none;
+      }
+      .cam-label {
+        display: none;
+      }
+    }
+
+    /* Glossy Red DROP Button */
+    .drop-btn {
+      pointer-events: auto;
+      position: relative;
+      width: clamp(98px, 26vw, 124px);
+      height: clamp(98px, 26vw, 124px);
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      background: radial-gradient(circle at 35% 28%, #ff7b95 0%, var(--red) 45%, #c91237 82%, #7d061e 100%);
+      box-shadow:
+        0 10px 0 var(--red-dark),
+        0 16px 32px rgba(0, 0, 0, 0.6),
+        0 0 28px rgba(255, 49, 88, 0.55),
+        inset 0 3px 6px rgba(255, 255, 255, 0.65);
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(19px, 4.8vw, 24px);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      touch-action: none;
+    }
+
+    .drop-btn::before {
+      content: "";
+      position: absolute;
+      top: 10%;
+      left: 20%;
+      width: 60%;
+      height: 28%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+      pointer-events: none;
+    }
+
+    .drop-btn:active,
+    .drop-btn.pressed {
+      transform: translateY(7px);
+      box-shadow:
+        0 3px 0 var(--red-dark),
+        0 8px 18px rgba(0, 0, 0, 0.55),
+        0 0 18px rgba(255, 49, 88, 0.7),
+        inset 0 2px 4px rgba(255, 255, 255, 0.5);
+    }
+
+    .drop-btn:disabled {
+      filter: grayscale(0.45) brightness(0.75);
+      cursor: not-allowed;
+      transform: translateY(4px);
+      box-shadow:
+        0 6px 0 var(--red-dark),
+        0 10px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .drop-sub {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 18;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Compact Top HUD -->
+  <header class="hud-top">
+    <div class="hud-group">
+      <div class="stat-pill" aria-label="Score">
+        <span class="stat-label">Score</span>
+        <span class="stat-value" id="score-val">0</span>
+      </div>
+      <div class="stat-pill" aria-label="Prizes won">
+        <span class="stat-label">Prizes</span>
+        <span class="stat-value cyan" id="prizes-val">0</span>
+      </div>
+    </div>
+
+    <div class="hud-group">
+      <button class="icon-btn" id="cam-btn" title="Switch Camera Angle">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span class="cam-label" id="cam-label">Front</span>
+      </button>
+      <button class="icon-btn" id="mute-btn" title="Toggle Sound">
+        <svg id="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg id="icon-sound-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+      <button class="icon-btn" id="reset-btn" title="Refill Prizes">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="toast-layer" id="toast-layer"></div>
+
+  <!-- Bottom Arcade Controls -->
+  <div class="controls-dock">
+    <div class="joystick-wrap" id="joystick" aria-label="Move Claw Joystick">
+      <div class="joystick-ring"></div>
+      <span class="joystick-arrow up">▲</span>
+      <span class="joystick-arrow down">▼</span>
+      <span class="joystick-arrow left">◀</span>
+      <span class="joystick-arrow right">▶</span>
+      <div class="joystick-knob" id="joystick-knob"></div>
+    </div>
+
+    <div class="hint-badge">WASD / Arrows to move &bull; Space to drop &bull; Drag background to peek</div>
+
+    <button class="drop-btn" id="drop-btn" aria-label="Drop Claw">
+      DROP
+      <span class="drop-sub">SPACE</span>
+    </button>
+  </div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. AUDIO ENGINE (Web Audio API Synthesized Arcade SFX)
+      // ============================================================
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          this.motorOsc = null;
+          this.motorGain = null;
+        }
+
+        ensure() {
+          if (this.muted) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        toggleMute() {
+          this.muted = !this.muted;
+          if (this.muted) this.stopMotor();
+          return this.muted;
+        }
+
+        playButton() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, t);
+          osc.frequency.exponentialRampToValueAtTime(190, t + 0.09);
+          gain.gain.setValueAtTime(0.18, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.1);
+        }
+
+        setMotor(active, pitch = 95) {
+          if (this.muted || !active) {
+            this.stopMotor();
+            return;
+          }
+          const ctx = this.ensure();
+          if (!ctx) return;
+          if (!this.motorOsc) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.value = pitch;
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 340;
+            gain.gain.value = 0.001;
+            osc.connect(filter).connect(gain).connect(ctx.destination);
+            osc.start();
+            this.motorOsc = osc;
+            this.motorGain = gain;
+          }
+          const t = ctx.currentTime;
+          this.motorOsc.frequency.setTargetAtTime(pitch, t, 0.05);
+          this.motorGain.gain.setTargetAtTime(0.032, t, 0.04);
+        }
+
+        stopMotor() {
+          if (this.motorGain && this.ctx) {
+            const t = this.ctx.currentTime;
+            this.motorGain.gain.setTargetAtTime(0.0001, t, 0.03);
+          }
+        }
+
+        playClink() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          [1100, 1680].forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, t + i * 0.015);
+            osc.frequency.exponentialRampToValueAtTime(f * 0.65, t + 0.12);
+            gain.gain.setValueAtTime(0.07, t + i * 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(t + i * 0.015);
+            osc.stop(t + 0.14);
+          });
+        }
+
+        playWin() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+          const t = ctx.currentTime;
+          notes.forEach((n, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = idx === notes.length - 1 ? 'triangle' : 'sine';
+            const start = t + idx * 0.085;
+            osc.frequency.setValueAtTime(n, start);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.14, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.34);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.35);
+          });
+        }
+
+        playMiss() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          [320, 240].forEach((n, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            const start = t + idx * 0.12;
+            osc.frequency.setValueAtTime(n, start);
+            osc.frequency.exponentialRampToValueAtTime(n * 0.78, start + 0.18);
+            gain.gain.setValueAtTime(0.08, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.2);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.21);
+          });
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      // ============================================================
+      // 2. PROCEDURAL CANVAS TEXTURES
+      // ============================================================
+      function makeTexture(width, height, drawFn, repeatX = 1, repeatY = 1) {
+        const c = document.createElement('canvas');
+        c.width = width;
+        c.height = height;
+        const ctx = c.getContext('2d');
+        drawFn(ctx, width, height);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+        tex.anisotropy = 4;
+        return tex;
+      }
+
+      // Retro arcade painted metal/wood cabinet panels
+      const cabinetTex = makeTexture(512, 512, (ctx, w, h) => {
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#ff2d7f');
+        grad.addColorStop(0.5, '#d81b60');
+        grad.addColorStop(1, '#8e1248');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Retro diagonal racing stripes
+        ctx.save();
+        ctx.globalAlpha = 0.22;
+        ctx.fillStyle = '#00e5ff';
+        for (let i = -h; i < w + h; i += 96) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i + 26, 0);
+          ctx.lineTo(i - 90, h);
+          ctx.lineTo(i - 116, h);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = '#ffd43b';
+        for (let i = -h + 44; i < w + h; i += 96) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i + 12, 0);
+          ctx.lineTo(i - 104, h);
+          ctx.lineTo(i - 116, h);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Subtle brushed wear & speckles
+        ctx.fillStyle = 'rgba(255,255,255,0.035)';
+        for (let y = 0; y < h; y += 3) {
+          ctx.fillRect(0, y, w, 1);
+        }
+        for (let i = 0; i < 650; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)';
+          ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+        }
+
+        // Border trim inset
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(14, 14, w - 28, h - 28);
+      });
+
+      // Glowing Marquee Sign
+      const marqueeTex = makeTexture(1024, 256, (ctx, w, h) => {
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#1c0a3a');
+        bg.addColorStop(0.5, '#3b0e5c');
+        bg.addColorStop(1, '#14062b');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Starburst rays
+        ctx.save();
+        ctx.translate(w / 2, h / 2);
+        ctx.globalAlpha = 0.2;
+        for (let i = 0; i < 18; i++) {
+          ctx.rotate((Math.PI * 2) / 18);
+          ctx.fillStyle = i % 2 === 0 ? '#00e5ff' : '#ff3b8d';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(w * 0.6, -24);
+          ctx.lineTo(w * 0.6, 24);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Neon border frame
+        ctx.strokeStyle = '#00e5ff';
+        ctx.lineWidth = 10;
+        ctx.shadowColor = '#00e5ff';
+        ctx.shadowBlur = 18;
+        ctx.strokeRect(20, 20, w - 40, h - 40);
+
+        // Bulbs along top & bottom
+        ctx.shadowBlur = 12;
+        for (let x = 52; x <= w - 52; x += 64) {
+          ctx.fillStyle = (Math.floor(x / 64) % 2 === 0) ? '#ffd43b' : '#ff6ec7';
+          ctx.shadowColor = ctx.fillStyle;
+          ctx.beginPath();
+          ctx.arc(x, 36, 7, 0, Math.PI * 2);
+          ctx.arc(x, h - 36, 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Main Title
+        ctx.font = '700 112px Fredoka, Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 14;
+        ctx.strokeStyle = '#ff2d7f';
+        ctx.shadowColor = '#ff2d7f';
+        ctx.shadowBlur = 24;
+        ctx.strokeText('LUCKY CLAW', w / 2, h / 2 + 4);
+
+        ctx.fillStyle = '#fff9d6';
+        ctx.shadowColor = '#ffd43b';
+        ctx.shadowBlur = 10;
+        ctx.fillText('LUCKY CLAW', w / 2, h / 2 + 4);
+      });
+
+      // Brushed chrome/metal for gantry and claw
+      const metalTex = makeTexture(256, 256, (ctx, w, h) => {
+        const g = ctx.createLinearGradient(0, 0, w, 0);
+        g.addColorStop(0, '#c8d2dc');
+        g.addColorStop(0.5, '#f4f8fc');
+        g.addColorStop(1, '#9ca8b8');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 2) {
+          ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.14})`;
+          ctx.fillRect(0, y, w, 1);
+          ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.08})`;
+          ctx.fillRect(0, y + 1, w, 1);
+        }
+      });
+
+      // Arcade patterned carpet floor
+      const carpetTex = makeTexture(512, 512, (ctx, w, h) => {
+        ctx.fillStyle = '#140c2b';
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle diamond grid
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.12)';
+        ctx.lineWidth = 3;
+        for (let i = -w; i < w * 2; i += 64) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i + h, h);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i - h, h);
+          ctx.stroke();
+        }
+
+        // Neon confetti squiggles & dots
+        const colors = ['#ff3b8d', '#00e5ff', '#ffd43b', '#9b5de5'];
+        for (let i = 0; i < 65; i++) {
+          ctx.fillStyle = colors[i % colors.length];
+          ctx.globalAlpha = 0.28;
+          ctx.beginPath();
+          ctx.arc(Math.random() * w, Math.random() * h, 3 + Math.random() * 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 4;
+        for (let i = 0; i < 22; i++) {
+          ctx.strokeStyle = colors[(i + 1) % colors.length];
+          const x = Math.random() * w;
+          const y = Math.random() * h;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + (Math.random() - 0.5) * 34, y + (Math.random() - 0.5) * 34);
+          ctx.stroke();
+        }
+      }, 6, 6);
+
+      // Inside deck checkered pattern
+      const deckTex = makeTexture(256, 256, (ctx, w, h) => {
+        const size = 32;
+        for (let y = 0; y < h; y += size) {
+          for (let x = 0; x < w; x += size) {
+            ctx.fillStyle = ((x / size + y / size) % 2 === 0) ? '#261b47' : '#32255c';
+            ctx.fillRect(x, y, size, size);
+          }
+        }
+      }, 2, 2);
+
+      // Plush fabric speckle texture
+      function makePlushTex(hex) {
+        return makeTexture(128, 128, (ctx, w, h) => {
+          ctx.fillStyle = hex;
+          ctx.fillRect(0, 0, w, h);
+          for (let i = 0; i < 900; i++) {
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)';
+            ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+          }
+        });
+      }
+
+      // Prize capsule stripe texture
+      function makeCapsuleTex(topHex) {
+        return makeTexture(256, 128, (ctx, w, h) => {
+          ctx.fillStyle = topHex;
+          ctx.fillRect(0, 0, w, h / 2);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(0, h / 2, w, h / 2);
+          ctx.fillStyle = 'rgba(0,0,0,0.18)';
+          ctx.fillRect(0, h / 2 - 4, w, 8);
+          ctx.fillStyle = 'rgba(255,255,255,0.35)';
+          for (let x = 16; x < w; x += 48) {
+            ctx.beginPath();
+            ctx.arc(x, h * 0.25, 8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      }
+
+      // ============================================================
+      // 3. THREE.JS SCENE SETUP
+      // ============================================================
+      const container = document.getElementById('canvas-container');
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x110a24, 0.038);
+
+      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      container.appendChild(renderer.domElement);
+
+      // Lighting
+      const ambientLight = new THREE.AmbientLight(0xd8ccff, 0.72);
+      scene.add(ambientLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfff5e4, 0.9);
+      keyLight.position.set(4, 10, 7);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.camera.near = 1;
+      keyLight.shadow.camera.far = 25;
+      const d = 4.5;
+      keyLight.shadow.camera.left = -d;
+      keyLight.shadow.camera.right = d;
+      keyLight.shadow.camera.top = d;
+      keyLight.shadow.camera.bottom = -d;
+      keyLight.shadow.bias = -0.001;
+      scene.add(keyLight);
+
+      // Warm interior LED light inside chamber
+      const chamberLight = new THREE.PointLight(0xfff1d6, 1.35, 8.5);
+      chamberLight.position.set(0, 4.95, 0.1);
+      scene.add(chamberLight);
+
+      // Neon rim lights for arcade pop
+      const pinkRim = new THREE.PointLight(0xff2d7f, 1.0, 12);
+      pinkRim.position.set(-4.2, 4.5, -2.5);
+      scene.add(pinkRim);
+
+      const cyanRim = new THREE.PointLight(0x00e5ff, 1.0, 12);
+      cyanRim.position.set(4.2, 3.8, -2.0);
+      scene.add(cyanRim);
+
+      // Arcade Carpet Floor
+      const floorGeo = new THREE.PlaneGeometry(36, 36);
+      const floorMat = new THREE.MeshStandardMaterial({
+        map: carpetTex,
+        roughness: 0.92,
+        metalness: 0.05
+      });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = 0;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // ============================================================
+      // 4. CLAW MACHINE CABINET DIMENSIONS & STRUCTURE
+      // ============================================================
+      const CAB_W = 3.2;
+      const CAB_D = 2.6;
+      const BASE_H = 1.95;
+      const CHAMBER_H = 3.05;
+      const DECK_Y = BASE_H; // 1.95
+      const CEIL_Y = BASE_H + CHAMBER_H; // 5.0
+
+      // Bounds for claw movement inside glass
+      const CLAW_MIN_X = -1.16;
+      const CLAW_MAX_X = 1.16;
+      const CLAW_MIN_Z = -0.88;
+      const CLAW_MAX_Z = 0.88;
+
+      // Prize chute center (front-left)
+      const CHUTE_X = -0.98;
+      const CHUTE_Z = 0.72;
+      const CHUTE_W = 0.78;
+      const CHUTE_D = 0.72;
+
+      const machineGroup = new THREE.Group();
+      scene.add(machineGroup);
+
+      const cabinetMat = new THREE.MeshStandardMaterial({
+        map: cabinetTex,
+        roughness: 0.34,
+        metalness: 0.25
+      });
+
+      const metalMat = new THREE.MeshStandardMaterial({
+        map: metalTex,
+        roughness: 0.22,
+        metalness: 0.88
+      });
+
+      const darkTrimMat = new THREE.MeshStandardMaterial({
+        color: 0x19152b,
+        roughness: 0.45,
+        metalness: 0.4
+      });
+
+      // Lower Base Cabinet
+      const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(CAB_W, BASE_H, CAB_D), cabinetMat);
+      baseMesh.position.y = BASE_H / 2;
+      baseMesh.castShadow = true;
+      baseMesh.receiveShadow = true;
+      machineGroup.add(baseMesh);
+
+      // Rubber feet
+      const footGeo = new THREE.CylinderGeometry(0.14, 0.16, 0.08, 12);
+      [[-1.4, -1.1], [1.4, -1.1], [-1.4, 1.1], [1.4, 1.1]].forEach(([fx, fz]) => {
+        const foot = new THREE.Mesh(footGeo, darkTrimMat);
+        foot.position.set(fx, 0.04, fz);
+        machineGroup.add(foot);
+      });
+
+      // Front control shelf
+      const shelf = new THREE.Mesh(new THREE.BoxGeometry(CAB_W + 0.08, 0.22, 0.56), darkTrimMat);
+      shelf.position.set(0, BASE_H - 0.12, CAB_D / 2 + 0.2);
+      shelf.castShadow = true;
+      machineGroup.add(shelf);
+
+      // Decorative mini joystick & red button on cabinet shelf
+      const miniStick = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 10), metalMat);
+      miniStick.position.set(-0.6, BASE_H + 0.04, CAB_D / 2 + 0.22);
+      machineGroup.add(miniStick);
+      const miniBall = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 16), new THREE.MeshStandardMaterial({ color: 0x00e5ff, roughness: 0.2 }));
+      miniBall.position.set(-0.6, BASE_H + 0.14, CAB_D / 2 + 0.22);
+      machineGroup.add(miniBall);
+      const miniBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.06, 18), new THREE.MeshStandardMaterial({ color: 0xff2d55, roughness: 0.25, emissive: 0x660015 }));
+      miniBtn.position.set(0.6, BASE_H + 0.01, CAB_D / 2 + 0.22);
+      machineGroup.add(miniBtn);
+
+      // Front Prize Chute Door (lower left)
+      const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 0.12), darkTrimMat);
+      doorFrame.position.set(-0.85, 0.65, CAB_D / 2 + 0.02);
+      machineGroup.add(doorFrame);
+      const doorFlap = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.66, 0.06), new THREE.MeshStandardMaterial({ color: 0x2f254f, roughness: 0.35, metalness: 0.35 }));
+      doorFlap.position.set(-0.85, 0.65, CAB_D / 2 + 0.07);
+      machineGroup.add(doorFlap);
+
+      // Coin slot panel (lower right)
+      const coinPanel = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.72, 0.08), metalMat);
+      coinPanel.position.set(0.88, 0.82, CAB_D / 2 + 0.02);
+      machineGroup.add(coinPanel);
+      const coinSlot = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.05), darkTrimMat);
+      coinSlot.position.set(0.88, 0.9, CAB_D / 2 + 0.06);
+      machineGroup.add(coinSlot);
+
+      // Inside chamber deck floor
+      const deckMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(CAB_W - 0.16, 0.08, CAB_D - 0.16),
+        new THREE.MeshStandardMaterial({ map: deckTex, roughness: 0.65, metalness: 0.15 })
+      );
+      deckMesh.position.y = DECK_Y + 0.02;
+      deckMesh.receiveShadow = true;
+      machineGroup.add(deckMesh);
+
+      // Back Wall of Chamber
+      const backWall = new THREE.Mesh(
+        new THREE.BoxGeometry(CAB_W, CHAMBER_H, 0.12),
+        new THREE.MeshStandardMaterial({ color: 0x1e1438, roughness: 0.5, metalness: 0.2 })
+      );
+      backWall.position.set(0, DECK_Y + CHAMBER_H / 2, -CAB_D / 2 + 0.06);
+      backWall.receiveShadow = true;
+      machineGroup.add(backWall);
+
+      // Glowing LED strips along interior back corners
+      const ledMatCyan = new THREE.MeshBasicMaterial({ color: 0x00e5ff });
+      const ledMatPink = new THREE.MeshBasicMaterial({ color: 0xff3b8d });
+      [-CAB_W / 2 + 0.14, CAB_W / 2 - 0.14].forEach((lx, i) => {
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.05, CHAMBER_H - 0.2, 0.05), i === 0 ? ledMatCyan : ledMatPink);
+        strip.position.set(lx, DECK_Y + CHAMBER_H / 2, -CAB_D / 2 + 0.15);
+        machineGroup.add(strip);
+      });
+
+      // Corner structural pillars
+      const pillarGeo = new THREE.BoxGeometry(0.16, CHAMBER_H, 0.16);
+      [
+        [-CAB_W / 2 + 0.08, -CAB_D / 2 + 0.08],
+        [CAB_W / 2 - 0.08, -CAB_D / 2 + 0.08],
+        [-CAB_W / 2 + 0.08, CAB_D / 2 - 0.08],
+        [CAB_W / 2 - 0.08, CAB_D / 2 - 0.08]
+      ].forEach(([px, pz]) => {
+        const pillar = new THREE.Mesh(pillarGeo, cabinetMat);
+        pillar.position.set(px, DECK_Y + CHAMBER_H / 2, pz);
+        pillar.castShadow = true;
+        machineGroup.add(pillar);
+      });
+
+      // Top Canopy / Marquee Housing
+      const topBox = new THREE.Mesh(new THREE.BoxGeometry(CAB_W + 0.06, 0.72, CAB_D + 0.06), cabinetMat);
+      topBox.position.y = CEIL_Y + 0.36;
+      topBox.castShadow = true;
+      machineGroup.add(topBox);
+
+      // Glowing Marquee Sign (Front)
+      const marqueeMat = new THREE.MeshBasicMaterial({ map: marqueeTex });
+      const marquee = new THREE.Mesh(new THREE.PlaneGeometry(CAB_W - 0.18, 0.58), marqueeMat);
+      marquee.position.set(0, CEIL_Y + 0.36, CAB_D / 2 + 0.04);
+      machineGroup.add(marquee);
+
+      // Prize Drop Chute (Front-Left Corner inside deck)
+      const chuteHole = new THREE.Mesh(
+        new THREE.BoxGeometry(CHUTE_W, 0.09, CHUTE_D),
+        new THREE.MeshBasicMaterial({ color: 0x05020a })
+      );
+      chuteHole.position.set(CHUTE_X, DECK_Y + 0.03, CHUTE_Z);
+      machineGroup.add(chuteHole);
+
+      const chuteRimMat = new THREE.MeshStandardMaterial({
+        color: 0x00e5ff,
+        emissive: 0x00a2b8,
+        emissiveIntensity: 0.7,
+        roughness: 0.25
+      });
+      const rimThick = 0.06;
+      const rimH = 0.32;
+      const rimNorth = new THREE.Mesh(new THREE.BoxGeometry(CHUTE_W + rimThick, rimH, rimThick), chuteRimMat);
+      rimNorth.position.set(CHUTE_X, DECK_Y + rimH / 2 + 0.04, CHUTE_Z - CHUTE_D / 2);
+      const rimEast = new THREE.Mesh(new THREE.BoxGeometry(rimThick, rimH, CHUTE_D + rimThick), chuteRimMat);
+      rimEast.position.set(CHUTE_X + CHUTE_W / 2, DECK_Y + rimH / 2 + 0.04, CHUTE_Z);
+      machineGroup.add(rimNorth, rimEast);
+
+      // Semi-transparent Glass Panels
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xdff8ff,
+        transparent: true,
+        opacity: 0.16,
+        roughness: 0.08,
+        metalness: 0.1,
+        reflectivity: 0.9,
+        depthWrite: false
+      });
+      const frontGlass = new THREE.Mesh(new THREE.PlaneGeometry(CAB_W - 0.3, CHAMBER_H - 0.1), glassMat);
+      frontGlass.position.set(0, DECK_Y + CHAMBER_H / 2, CAB_D / 2 - 0.02);
+      const leftGlass = new THREE.Mesh(new THREE.PlaneGeometry(CAB_D - 0.3, CHAMBER_H - 0.1), glassMat);
+      leftGlass.rotation.y = Math.PI / 2;
+      leftGlass.position.set(-CAB_W / 2 + 0.02, DECK_Y + CHAMBER_H / 2, 0);
+      const rightGlass = new THREE.Mesh(new THREE.PlaneGeometry(CAB_D - 0.3, CHAMBER_H - 0.1), glassMat);
+      rightGlass.rotation.y = -Math.PI / 2;
+      rightGlass.position.set(CAB_W / 2 - 0.02, DECK_Y + CHAMBER_H / 2, 0);
+      machineGroup.add(frontGlass, leftGlass, rightGlass);
+
+      // Subtle glowing target shadow dot projected on deck beneath claw
+      const targetDot = new THREE.Mesh(
+        new THREE.RingGeometry(0.16, 0.24, 24),
+        new THREE.MeshBasicMaterial({ color: 0xffd43b, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })
+      );
+      targetDot.rotation.x = -Math.PI / 2;
+      targetDot.position.y = DECK_Y + 0.075;
+      machineGroup.add(targetDot);
+
+      // ============================================================
+      // 5. OVERHEAD X-Y GANTRY & ARTICULATED 3-PRONG CLAW
+      // ============================================================
+      const RAIL_Y = CEIL_Y - 0.22;
+      // Fixed side rails (along Z)
+      [-CAB_W / 2 + 0.2, CAB_W / 2 - 0.2].forEach((rx) => {
+        const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, CAB_D - 0.32, 12), metalMat);
+        rail.rotation.x = Math.PI / 2;
+        rail.position.set(rx, RAIL_Y, 0);
+        machineGroup.add(rail);
+      });
+
+      // Moving cross rail (along X, moves on Z)
+      const bridgeGroup = new THREE.Group();
+      bridgeGroup.position.set(0, RAIL_Y, 0);
+      machineGroup.add(bridgeGroup);
+
+      const bridgeRail = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, CAB_W - 0.36, 12), metalMat);
+      bridgeRail.rotation.z = Math.PI / 2;
+      bridgeGroup.add(bridgeRail);
+
+      // Moving carriage (moves on X)
+      const carriageGroup = new THREE.Group();
+      bridgeGroup.add(carriageGroup);
+
+      const carriageBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.28), darkTrimMat);
+      carriageGroup.add(carriageBox);
+
+      // Steel cable
+      const cableGeo = new THREE.CylinderGeometry(0.018, 0.018, 1, 8);
+      const cableMesh = new THREE.Mesh(cableGeo, metalMat);
+      carriageGroup.add(cableMesh);
+
+      // Claw Assembly (pivots/swings gently)
+      const clawPivot = new THREE.Group();
+      carriageGroup.add(clawPivot);
+
+      const clawHub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.18, 16), metalMat);
+      clawHub.position.y = -0.09;
+      clawPivot.add(clawHub);
+
+      const clawCap = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.08, 16), new THREE.MeshStandardMaterial({ color: 0xff2d7f, roughness: 0.25 }));
+      clawCap.position.y = 0.02;
+      clawPivot.add(clawCap);
+
+      // 3 articulated prongs
+      const prongPivots = [];
+      for (let i = 0; i < 3; i++) {
+        const angle = (i * Math.PI * 2) / 3;
+        const pGroup = new THREE.Group();
+        pGroup.rotation.y = angle;
+        pGroup.position.set(Math.cos(angle) * 0.11, -0.14, Math.sin(angle) * 0.11);
+
+        const armPivot = new THREE.Group();
+        const upperArm = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.34, 0.055), metalMat);
+        upperArm.position.set(0.08, -0.14, 0);
+        upperArm.rotation.z = 0.45;
+        armPivot.add(upperArm);
+
+        const lowerArm = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.32, 0.05), metalMat);
+        lowerArm.position.set(0.13, -0.4, 0);
+        lowerArm.rotation.z = -0.35;
+        armPivot.add(lowerArm);
+
+        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 10), new THREE.MeshStandardMaterial({ color: 0xff3b8d, roughness: 0.3 }));
+        tip.position.set(0.07, -0.54, 0);
+        armPivot.add(tip);
+
+        pGroup.add(armPivot);
+        clawPivot.add(pGroup);
+        prongPivots.push(armPivot);
+      }
+
+      // ============================================================
+      // 6. CUTE 3D PRIZES & PLUSHIES
+      // ============================================================
+      const prizes = [];
+      const prizeConfigs = [
+        { type: 'bear', color: '#a86f4c', belly: '#e9c7a8', points: 100 },
+        { type: 'bear', color: '#f4a2b8', belly: '#ffe4ec', points: 100 },
+        { type: 'bunny', color: '#f5f0ff', belly: '#e0d4ff', points: 150 },
+        { type: 'duck', color: '#ffd43b', belly: '#fff2a8', points: 120 },
+        { type: 'capsule', color: '#00d2ff', points: 80 },
+        { type: 'capsule', color: '#ff4d94', points: 80 },
+        { type: 'capsule', color: '#a259ff', points: 80 }
+      ];
+
+      function addEyes(parent, y, z, sep = 0.085) {
+        const eyeGeo = new THREE.SphereGeometry(0.028, 10, 10);
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x161224 });
+        [-sep, sep].forEach((ex) => {
+          const e = new THREE.Mesh(eyeGeo, eyeMat);
+          e.position.set(ex, y, z);
+          parent.add(e);
+        });
+      }
+
+      function createPrizeMesh(cfg) {
+        const g = new THREE.Group();
+        let radius = 0.25;
+
+        if (cfg.type === 'capsule') {
+          const mat = new THREE.MeshStandardMaterial({
+            map: makeCapsuleTex(cfg.color),
+            roughness: 0.18,
+            metalness: 0.2
+          });
+          const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 20), mat);
+          sphere.castShadow = true;
+          sphere.receiveShadow = true;
+          g.add(sphere);
+          radius = 0.22;
+        } else {
+          const furMat = new THREE.MeshStandardMaterial({ map: makePlushTex(cfg.color), roughness: 0.82 });
+          const bellyMat = new THREE.MeshStandardMaterial({ color: cfg.belly, roughness: 0.85 });
+
+          // Body
+          const body = new THREE.Mesh(new THREE.SphereGeometry(0.21, 18, 18), furMat);
+          body.scale.set(1, 0.96, 0.92);
+          body.position.y = -0.05;
+          body.castShadow = true;
+          body.receiveShadow = true;
+          g.add(body);
+
+          const belly = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 14), bellyMat);
+          belly.position.set(0, -0.06, 0.12);
+          g.add(belly);
+
+          // Head
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 18, 18), furMat);
+          head.position.set(0, 0.18, 0);
+          head.castShadow = true;
+          g.add(head);
+
+          addEyes(g, 0.2, 0.155, 0.068);
+
+          if (cfg.type === 'bear') {
+            [-0.14, 0.14].forEach((ex) => {
+              const ear = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 12), furMat);
+              ear.position.set(ex, 0.32, 0);
+              g.add(ear);
+            });
+            const snout = new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 12), bellyMat);
+            snout.position.set(0, 0.14, 0.16);
+            g.add(snout);
+          } else if (cfg.type === 'bunny') {
+            [-0.08, 0.08].forEach((ex) => {
+              const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.048, 0.22, 10), furMat);
+              ear.position.set(ex, 0.4, 0);
+              ear.rotation.z = ex < 0 ? 0.15 : -0.15;
+              g.add(ear);
+            });
+          } else if (cfg.type === 'duck') {
+            const beak = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.11, 10), new THREE.MeshStandardMaterial({ color: 0xff7b00, roughness: 0.4 }));
+            beak.rotation.x = Math.PI / 2;
+            beak.position.set(0, 0.14, 0.19);
+            g.add(beak);
+          }
+          radius = 0.26;
+        }
+
+        return { group: g, radius, points: cfg.points, grabbed: false, won: false };
+      }
+
+      function populatePrizes() {
+        prizes.forEach(p => machineGroup.remove(p.group));
+        prizes.length = 0;
+
+        const positions = [
+          [0.05, 0.0], [0.55, 0.1], [0.92, -0.25], [0.42, -0.58],
+          [-0.18, -0.52], [-0.72, -0.45], [-0.4, 0.15], [0.22, 0.62],
+          [0.78, 0.56], [-0.22, 0.68], [0.95, 0.25], [-0.88, -0.02],
+          [0.12, -0.18], [0.58, -0.22]
+        ];
+
+        positions.forEach(([px, pz], idx) => {
+          const cfg = prizeConfigs[idx % prizeConfigs.length];
+          const p = createPrizeMesh(cfg);
+          const jitterX = (Math.random() - 0.5) * 0.14;
+          const jitterZ = (Math.random() - 0.5) * 0.14;
+          p.group.position.set(
+            THREE.MathUtils.clamp(px + jitterX, -1.12, 1.12),
+            DECK_Y + p.radius + 0.02,
+            THREE.MathUtils.clamp(pz + jitterZ, -0.86, 0.86)
+          );
+          p.group.rotation.y = (Math.random() - 0.5) * 1.4;
+          machineGroup.add(p.group);
+          prizes.push(p);
+        });
+      }
+
+      populatePrizes();
+
+      // ============================================================
+      // 7. CONFETTI PARTICLES (2D Canvas Overlay)
+      // ============================================================
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+      let confettiPieces = [];
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      resizeConfetti();
+
+      function spawnConfetti() {
+        const colors = ['#ff3b8d', '#00e5ff', '#ffd43b', '#9b5de5', '#ffffff'];
+        for (let i = 0; i < 65; i++) {
+          confettiPieces.push({
+            x: window.innerWidth * 0.5 + (Math.random() - 0.5) * 180,
+            y: window.innerHeight * 0.38,
+            vx: (Math.random() - 0.5) * 11,
+            vy: -5 - Math.random() * 9,
+            size: 6 + Math.random() * 7,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.25,
+            life: 1.0
+          });
+        }
+      }
+
+      function updateConfetti(dt) {
+        if (!confettiPieces.length) return;
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        for (let i = confettiPieces.length - 1; i >= 0; i--) {
+          const c = confettiPieces[i];
+          c.x += c.vx * dt * 60;
+          c.y += c.vy * dt * 60;
+          c.vy += 0.24 * dt * 60;
+          c.rot += c.vrot * dt * 60;
+          c.life -= 0.008 * dt * 60;
+          if (c.life <= 0 || c.y > confettiCanvas.height + 30) {
+            confettiPieces.splice(i, 1);
+            continue;
+          }
+          confettiCtx.save();
+          confettiCtx.globalAlpha = Math.max(0, c.life);
+          confettiCtx.translate(c.x, c.y);
+          confettiCtx.rotate(c.rot);
+          confettiCtx.fillStyle = c.color;
+          confettiCtx.fillRect(-c.size / 2, -c.size / 4, c.size, c.size / 2);
+          confettiCtx.restore();
+        }
+      }
+
+      // ============================================================
+      // 8. GAME STATE & CLAW PHYSICS
+      // ============================================================
+      let score = 0;
+      let prizesWon = 0;
+      const scoreEl = document.getElementById('score-val');
+      const prizesEl = document.getElementById('prizes-val');
+      const dropBtn = document.getElementById('drop-btn');
+      const toastLayer = document.getElementById('toast-layer');
+
+      function showToast(text, isMiss = false) {
+        const el = document.createElement('div');
+        el.className = 'toast' + (isMiss ? ' miss' : '');
+        el.textContent = text;
+        toastLayer.appendChild(el);
+        setTimeout(() => el.remove(), 1650);
+      }
+
+      const state = {
+        phase: 'IDLE', // IDLE | LOWERING | CLOSING | LIFTING | RETURNING | DROPPING | RESETTING
+        clawX: 0,
+        clawZ: 0.15,
+        velX: 0,
+        velZ: 0,
+        cableLen: 0.42,
+        targetCableLen: 0.42,
+        prongOpen: 0.42, // radians outward
+        swingX: 0,
+        swingZ: 0,
+        swingVX: 0,
+        swingVZ: 0,
+        grabbedPrize: null,
+        slipTimer: 0,
+        timer: 0
+      };
+
+      const CABLE_MIN = 0.42;
+      const CABLE_MAX = 2.08;
+
+      function updateClawVisuals() {
+        bridgeGroup.position.z = state.clawZ;
+        carriageGroup.position.x = state.clawX;
+
+        cableMesh.scale.y = state.cableLen;
+        cableMesh.position.y = -state.cableLen / 2;
+
+        clawPivot.position.y = -state.cableLen;
+        clawPivot.rotation.z = state.swingX;
+        clawPivot.rotation.x = state.swingZ;
+
+        prongPivots.forEach(p => {
+          p.rotation.z = state.prongOpen;
+        });
+
+        targetDot.position.x = state.clawX;
+        targetDot.position.z = state.clawZ;
+        targetDot.visible = state.phase === 'IDLE';
+      }
+
+      function triggerDrop() {
+        if (state.phase !== 'IDLE') return;
+        sound.playButton();
+        state.phase = 'LOWERING';
+        dropBtn.disabled = true;
+      }
+
+      function attemptGrab() {
+        const tipX = state.clawX;
+        const tipZ = state.clawZ;
+        let best = null;
+        let bestDist = 0.46;
+
+        for (const p of prizes) {
+          if (p.won) continue;
+          const dx = p.group.position.x - tipX;
+          const dz = p.group.position.z - tipZ;
+          const dist = Math.hypot(dx, dz);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = p;
+          }
+        }
+
+        if (best) {
+          best.grabbed = true;
+          state.grabbedPrize = best;
+          // If off-center, small chance to slip on the way back
+          state.slipTimer = bestDist > 0.28 && Math.random() < 0.32 ? 0.55 + Math.random() * 0.65 : -1;
+          sound.playClink();
+        }
+      }
+
+      // ============================================================
+      // 9. INPUT: VIRTUAL JOYSTICK, KEYBOARD & CAMERA PRESETS
+      // ============================================================
+      const inputVec = { x: 0, z: 0 };
+      const keys = {};
+
+      window.addEventListener('keydown', (e) => {
+        keys[e.code] = true;
+        if (e.code === 'Space' || e.code === 'Enter') {
+          e.preventDefault();
+          dropBtn.classList.add('pressed');
+          triggerDrop();
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        keys[e.code] = false;
+        if (e.code === 'Space' || e.code === 'Enter') {
+          dropBtn.classList.remove('pressed');
+        }
+      });
+
+      dropBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        triggerDrop();
+      });
+
+      // Virtual Joystick (Pointer Events for touch + mouse)
+      const joystick = document.getElementById('joystick');
+      const knob = document.getElementById('joystick-knob');
+      let joyActive = false;
+      let joyPointerId = null;
+
+      function updateJoystick(clientX, clientY) {
+        const rect = joystick.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.32;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        inputVec.x = dx / maxR;
+        inputVec.z = dy / maxR;
+      }
+
+      joystick.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        sound.ensure();
+        joyActive = true;
+        joyPointerId = e.pointerId;
+        joystick.setPointerCapture(e.pointerId);
+        knob.classList.add('dragging');
+        updateJoystick(e.clientX, e.clientY);
+      });
+      joystick.addEventListener('pointermove', (e) => {
+        if (!joyActive || e.pointerId !== joyPointerId) return;
+        updateJoystick(e.clientX, e.clientY);
+      });
+      function endJoystick(e) {
+        if (e.pointerId !== joyPointerId) return;
+        joyActive = false;
+        joyPointerId = null;
+        knob.classList.remove('dragging');
+        knob.style.transform = 'translate(0px, 0px)';
+        inputVec.x = 0;
+        inputVec.z = 0;
+      }
+      joystick.addEventListener('pointerup', endJoystick);
+      joystick.addEventListener('pointercancel', endJoystick);
+
+      // Camera Angle Presets + gentle drag-to-peek
+      const camPresets = [
+        { name: 'Front', yaw: 0, pitch: 0.14, distScale: 1.0 },
+        { name: 'Angle', yaw: 0.42, pitch: 0.22, distScale: 1.02 },
+        { name: 'Close', yaw: 0.12, pitch: 0.16, distScale: 0.78 }
+      ];
+      let camPresetIdx = 0;
+      let userYawOffset = 0;
+      let draggingScene = false;
+      let lastDragX = 0;
+
+      const camBtn = document.getElementById('cam-btn');
+      const camLabel = document.getElementById('cam-label');
+      camBtn.addEventListener('click', () => {
+        sound.playButton();
+        camPresetIdx = (camPresetIdx + 1) % camPresets.length;
+        userYawOffset = 0;
+        camLabel.textContent = camPresets[camPresetIdx].name;
+      });
+
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        draggingScene = true;
+        lastDragX = e.clientX;
+        sound.ensure();
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!draggingScene) return;
+        const dx = e.clientX - lastDragX;
+        lastDragX = e.clientX;
+        userYawOffset = THREE.MathUtils.clamp(userYawOffset - dx * 0.005, -0.65, 0.65);
+      });
+      window.addEventListener('pointerup', () => { draggingScene = false; });
+
+      // Mute & Reset Buttons
+      const muteBtn = document.getElementById('mute-btn');
+      const iconOn = document.getElementById('icon-sound-on');
+      const iconOff = document.getElementById('icon-sound-off');
+      muteBtn.addEventListener('click', () => {
+        const m = sound.toggleMute();
+        iconOn.style.display = m ? 'none' : 'block';
+        iconOff.style.display = m ? 'block' : 'none';
+      });
+
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        sound.playButton();
+        if (state.grabbedPrize) state.grabbedPrize = null;
+        populatePrizes();
+        showToast('Refilled!', true);
+      });
+
+      // Responsive Camera Positioning
+      function getCameraDistance(aspect) {
+        if (aspect < 0.62) return 10.6; // narrow portrait phone
+        if (aspect < 0.85) return 9.6;
+        if (aspect < 1.2) return 8.6;
+        return 7.7; // desktop landscape
+      }
+
+      function onResize() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        resizeConfetti();
+      }
+      window.addEventListener('resize', onResize);
+
+      // ============================================================
+      // 10. MAIN ANIMATION LOOP
+      // ============================================================
+      let lastTime = performance.now();
+      let camCurrentPos = new THREE.Vector3(0, 3.8, 8.2);
+      const lookTarget = new THREE.Vector3(0, 3.05, 0);
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        // Smooth camera tracking
+        const preset = camPresets[camPresetIdx];
+        const baseDist = getCameraDistance(camera.aspect) * preset.distScale;
+        const yaw = preset.yaw + userYawOffset;
+        const pitch = preset.pitch;
+        const desiredCamX = Math.sin(yaw) * Math.cos(pitch) * baseDist;
+        const desiredCamY = lookTarget.y + Math.sin(pitch) * baseDist;
+        const desiredCamZ = Math.cos(yaw) * Math.cos(pitch) * baseDist;
+        camCurrentPos.x = THREE.MathUtils.lerp(camCurrentPos.x, desiredCamX, 0.08);
+        camCurrentPos.y = THREE.MathUtils.lerp(camCurrentPos.y, desiredCamY, 0.08);
+        camCurrentPos.z = THREE.MathUtils.lerp(camCurrentPos.z, desiredCamZ, 0.08);
+        camera.position.copy(camCurrentPos);
+        camera.lookAt(lookTarget);
+
+        // Gentle marquee / chute neon pulse
+        chuteRimMat.emissiveIntensity = 0.55 + Math.sin(now * 0.005) * 0.25;
+
+        // Read movement input
+        let moveX = inputVec.x;
+        let moveZ = inputVec.z;
+        if (keys['ArrowLeft'] || keys['KeyA']) moveX -= 1;
+        if (keys['ArrowRight'] || keys['KeyD']) moveX += 1;
+        if (keys['ArrowUp'] || keys['KeyW']) moveZ -= 1;
+        if (keys['ArrowDown'] || keys['KeyS']) moveZ += 1;
+        const mag = Math.hypot(moveX, moveZ);
+        if (mag > 1) { moveX /= mag; moveZ /= mag; }
+
+        // State machine
+        if (state.phase === 'IDLE') {
+          const speed = 1.85;
+          const accel = 9.0;
+          state.velX = THREE.MathUtils.lerp(state.velX, moveX * speed, Math.min(1, accel * dt));
+          state.velZ = THREE.MathUtils.lerp(state.velZ, moveZ * speed, Math.min(1, accel * dt));
+
+          state.clawX = THREE.MathUtils.clamp(state.clawX + state.velX * dt, CLAW_MIN_X, CLAW_MAX_X);
+          state.clawZ = THREE.MathUtils.clamp(state.clawZ + state.velZ * dt, CLAW_MIN_Z, CLAW_MAX_Z);
+
+          // Swing slightly from acceleration
+          state.swingVX += (-state.velX * 0.14 - state.swingX * 6.5 - state.swingVX * 2.2) * dt;
+          state.swingVZ += (state.velZ * 0.14 - state.swingZ * 6.5 - state.swingVZ * 2.2) * dt;
+          state.swingX += state.swingVX * dt;
+          state.swingZ += state.swingVZ * dt;
+
+          state.prongOpen = THREE.MathUtils.lerp(state.prongOpen, 0.42, 0.15);
+
+          const isMoving = Math.hypot(state.velX, state.velZ) > 0.12;
+          sound.setMotor(isMoving, 92 + Math.hypot(state.velX, state.velZ) * 26);
+
+        } else if (state.phase === 'LOWERING') {
+          sound.setMotor(true, 118);
+          state.swingX = THREE.MathUtils.lerp(state.swingX, 0, 0.12);
+          state.swingZ = THREE.MathUtils.lerp(state.swingZ, 0, 0.12);
+          state.cableLen += 1.65 * dt;
+          if (state.cableLen >= CABLE_MAX) {
+            state.cableLen = CABLE_MAX;
+            state.phase = 'CLOSING';
+            state.timer = 0.45;
+            sound.stopMotor();
+            sound.playClink();
+          }
+
+        } else if (state.phase === 'CLOSING') {
+          state.prongOpen = THREE.MathUtils.lerp(state.prongOpen, -0.08, 0.18);
+          state.timer -= dt;
+          if (state.timer <= 0) {
+            attemptGrab();
+            state.phase = 'LIFTING';
+          }
+
+        } else if (state.phase === 'LIFTING') {
+          sound.setMotor(true, 108);
+          state.cableLen -= 1.45 * dt;
+
+          // Slip check if grabbed awkwardly
+          if (state.grabbedPrize && state.slipTimer > 0) {
+            state.slipTimer -= dt;
+            if (state.slipTimer <= 0) {
+              const dropped = state.grabbedPrize;
+              dropped.grabbed = false;
+              state.grabbedPrize = null;
+              dropped.group.position.y = DECK_Y + dropped.radius + 0.02;
+              showToast('Slipped!', true);
+              sound.playMiss();
+            }
+          }
+
+          if (state.cableLen <= CABLE_MIN) {
+            state.cableLen = CABLE_MIN;
+            state.phase = 'RETURNING';
+          }
+
+        } else if (state.phase === 'RETURNING') {
+          sound.setMotor(true, 96);
+          const dx = CHUTE_X - state.clawX;
+          const dz = CHUTE_Z - state.clawZ;
+          const dist = Math.hypot(dx, dz);
+          const returnSpeed = 1.6;
+          if (dist < 0.04) {
+            state.clawX = CHUTE_X;
+            state.clawZ = CHUTE_Z;
+            sound.stopMotor();
+            state.phase = 'DROPPING';
+            state.timer = 0.7;
+          } else {
+            state.clawX += (dx / dist) * Math.min(dist, returnSpeed * dt);
+            state.clawZ += (dz / dist) * Math.min(dist, returnSpeed * dt);
+          }
+
+        } else if (state.phase === 'DROPPING') {
+          state.prongOpen = THREE.MathUtils.lerp(state.prongOpen, 0.48, 0.22);
+          if (state.grabbedPrize) {
+            const p = state.grabbedPrize;
+            p.group.position.y -= 3.6 * dt;
+            if (p.group.position.y < DECK_Y - 0.5) {
+              p.won = true;
+              machineGroup.remove(p.group);
+              score += p.points;
+              prizesWon += 1;
+              scoreEl.textContent = score;
+              prizesEl.textContent = prizesWon;
+              state.grabbedPrize = null;
+              sound.playWin();
+              spawnConfetti();
+              showToast(`+${p.points} PRIZE!`);
+
+              // Auto refill if almost empty
+              if (prizes.filter(x => !x.won).length <= 2) {
+                setTimeout(populatePrizes, 1000);
+              }
+            }
+          }
+          state.timer -= dt;
+          if (state.timer <= 0) {
+            if (!state.grabbedPrize && prizesWon === 0 && state.phase === 'DROPPING') {
+              // Quietly return
+            }
+            state.phase = 'IDLE';
+            dropBtn.disabled = false;
+            state.velX = 0;
+            state.velZ = 0;
+          }
+        }
+
+        // Attach grabbed prize under claw
+        if (state.grabbedPrize) {
+          const tipWorldY = RAIL_Y - state.cableLen - 0.52;
+          state.grabbedPrize.group.position.set(
+            state.clawX + Math.sin(state.swingX) * 0.2,
+            tipWorldY,
+            state.clawZ + Math.sin(state.swingZ) * 0.2
+          );
+          state.grabbedPrize.group.rotation.y += dt * 0.8;
+        }
+
+        updateClawVisuals();
+        updateConfetti(dt);
+        renderer.render(scene, camera);
+      }
+
+      window.onload = () => {
+        updateClawVisuals();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>

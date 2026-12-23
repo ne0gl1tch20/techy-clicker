@@ -838,4 +838,6 @@ test('all mobile popup and guide dialogs stay inside the visible WebView and rem
   }
   assert.match(styles, /\.nimmy-tutorial-dialog[\s\S]*?max-height: min\(48dvh, 420px\)[\s\S]*?overflow-y: auto/);
   assert.match(styles, /-webkit-overflow-scrolling: touch/);
+  assert.match(styles, /\.context-help-sheet\s*\{[^}]*box-sizing:\s*border-box;[^}]*width:\s*min\(100%,\s*560px\)/);
+  assert.match(styles, /\.context-help-content\s*\{[^}]*overflow-wrap:\s*anywhere/);
 });

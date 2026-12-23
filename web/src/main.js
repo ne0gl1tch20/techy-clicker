@@ -353,6 +353,11 @@ function schedulePersist(delay = 350) {
   }, delay);
 }
 async function persist() {
+  // A lifecycle or periodic save supersedes any pending debounced tap save.
+  if (persistTimer !== null) {
+    clearTimeout(persistTimer);
+    persistTimer = null;
+  }
   if (devSaveImportPromise) {
     await devSaveImportPromise.catch(() => {});
     return persist();

@@ -167,3 +167,15 @@ test('ambient world includes subtle, world-tinted planetary depth beyond the pag
   }
   assert.ok(renderer.includes('worldPalette=WORLD_SCENES[activeWorld]||WORLD_SCENES.home'), 'distant planet must follow the active world palette');
 });
+
+
+test('world backdrops carry detailed Techy, Candy and Cosmic environments plus seasonal scenery', async () => {
+  const renderer = await readFile(new URL('../src/ui/ambient-world.js', import.meta.url), 'utf8');
+  for (const token of ['buildWorldBackdrop(scene)','techy-world','candy-world','cosmic-world','floating research platforms','ringed planets','seasonGroups','seasonalColors','world.backdrop.worldGroups[activeWorld]']) {
+    assert.ok(renderer.includes(token), 'missing reference-inspired backdrop feature: '+token);
+  }
+  for (const season of ['winter','christmas','spring','summer','autumn','halloween','valentine','easter','newyear']) {
+    assert.ok(renderer.includes(season+':'), 'missing seasonal environment '+season);
+  }
+  assert.ok(renderer.includes('world.backdrop.animated'), 'backdrop props should animate through the existing idle-aware renderer');
+});

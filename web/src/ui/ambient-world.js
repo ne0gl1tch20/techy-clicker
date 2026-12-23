@@ -557,6 +557,15 @@ function buildWorld() {
   starsGeo.setAttribute('position',new THREE.BufferAttribute(starPos,3));
   const stars=new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0xe4f3ff,size:.12,transparent:true,opacity:.82,depthWrite:false}));
   scene.add(stars);
+  // Distant world bodies add a second depth layer without competing with page landmarks.
+  const worldBodies=new THREE.Group();
+  const farPlanetMaterial=new THREE.MeshStandardMaterial({color:WORLD_SCENES.home.accent,emissive:WORLD_SCENES.home.accent,emissiveIntensity:.16,roughness:.94,transparent:true,opacity:.24});
+  const farPlanet=new THREE.Mesh(new THREE.SphereGeometry(1.35,28,18),farPlanetMaterial);
+  farPlanet.position.set(-8.4,2.7,-26);worldBodies.add(farPlanet);
+  const farPlanetRing=new THREE.Mesh(new THREE.TorusGeometry(1.82,.035,6,64),new THREE.MeshBasicMaterial({color:WORLD_SCENES.home.particle,transparent:true,opacity:.2,depthWrite:false}));
+  farPlanetRing.position.copy(farPlanet.position);farPlanetRing.rotation.set(1.08,.18,-.24);worldBodies.add(farPlanetRing);
+  const distantMoon=new THREE.Mesh(new THREE.SphereGeometry(.42,18,12),new THREE.MeshStandardMaterial({color:0xd9e6ff,emissive:0x536b9b,emissiveIntensity:.12,transparent:true,opacity:.28,roughness:1}));
+  distantMoon.position.set(7.6,-1.6,-29);worldBodies.add(distantMoon);scene.add(worldBodies);
   const sun=new THREE.Mesh(new THREE.SphereGeometry(.62,24,16),new THREE.MeshBasicMaterial({color:0xffdfaa}));
   const moon=new THREE.Mesh(new THREE.SphereGeometry(.43,24,16),new THREE.MeshBasicMaterial({color:0xc9ddff}));
   const halo=new THREE.Mesh(new THREE.TorusGeometry(.9,.018,5,80),new THREE.MeshBasicMaterial({color:0x9bc9ee,transparent:true,opacity:.22}));
@@ -579,7 +588,7 @@ function buildWorld() {
   const pageProps=buildPageLandmarks(scene);
   const hemi=new THREE.HemisphereLight(0x9bc8ec,0x101522,1),key=new THREE.DirectionalLight(0xffe4bd,1.2);
   key.position.set(-4,5,3);scene.add(hemi,key);
-  return{scene,camera,stars,sun,moon,halo,orbit,particles,geo,pos,seeds,hemi,key,pageProps,accentMaterial:pageProps.accent};
+  return{scene,camera,stars,worldBodies,farPlanetMaterial,farPlanetRing,distantMoon,sun,moon,halo,orbit,particles,geo,pos,seeds,hemi,key,pageProps,accentMaterial:pageProps.accent};
 }
 export function createAmbientWorld({document,window,getSettings,getSeasonalEvent,getWorldId=()=> 'home',getPage=()=> 'home'}) {
   let renderer=null,world=null,frame=0,started=false,elapsed=0,lastFrame=0,timer=0,idleTimer=0,idle=false,lastSeason='',preview=null,loadModelsForPage=null,activityAttached=false,activeMinigameScene=null;
@@ -592,7 +601,11 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     if(!world)return;
     const settings=getSettings()||{},hour=clockOf(settings),day=daylightAt(hour),season=getSeasonalEvent?.()?.id||'none';
     const color=new THREE.Color(PALETTES[season]||PALETTES.none);
-    const scene=resolveAmbientScene(preview?.worldId||getWorldId(),preview?.page||getPage());
+    const activeWorld=preview?.worldId||getWorldId()||'home';
+    const scene=resolveAmbientScene(activeWorld,preview?.page||getPage());
+    const worldPalette=WORLD_SCENES[activeWorld]||WORLD_SCENES.home;
+    world.farPlanetMaterial.color.setHex(worldPalette.accent);world.farPlanetMaterial.emissive.setHex(worldPalette.accent);
+    world.farPlanetRing.material.color.setHex(worldPalette.particle);
     loadModelsForPage?.(scene.mode);
     const sky=world.scene.children[0].material;
     sky.uniforms.uDay.value=day;sky.uniforms.uSeason.value.copy(color);
@@ -626,7 +639,7 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     if(!renderer||!world||document.hidden||ambientOff())return;
     const dt=Math.min(.05,Math.max(0,(now-(lastFrame||now))/1000));lastFrame=now;
     if(!reduced())elapsed+=dt;
-    world.orbit.rotation.y=elapsed*.018;world.stars.rotation.y=elapsed*.0015;
+    world.orbit.rotation.y=elapsed*.018;world.stars.rotation.y=elapsed*.0015;world.worldBodies.rotation.y=Math.sin(elapsed*.035)*.035;world.farPlanetRing.rotation.z=-.24+elapsed*.012;world.distantMoon.position.y=-1.6+Math.sin(elapsed*.12)*.12;
     const activeGroup=activeMinigameScene?.visible?activeMinigameScene:world.pageProps.root.children.find(group=>group.visible);
     if(activeGroup){for(const item of activeGroup.userData.animated){
       const phase=elapsed*(item.userData.motion==='rotate'||item.userData.motion==='spin'? .48:.8)+item.userData.phase;

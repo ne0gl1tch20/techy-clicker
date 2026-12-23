@@ -137,7 +137,7 @@ test('orbital wish approach uses a cinematic camera dolly while retaining impact
 test('wish cinematic uses reference-level planetary shading, denser starfields and rarity-scaled portal bursts', async () => {
   const { readFile } = await import('node:fs/promises');
   const source = await readFile(new URL('../src/ui/wish-cinematic.js', import.meta.url), 'utf8');
-  for (const token of ['new THREE.ShaderMaterial','const stars=new Float32Array(1100*3)','const outerOrbit=new THREE.Group()','new THREE.TorusGeometry(1.38,.006','const shockHalo=new THREE.Mesh','const count=rarity>=5?520:rarity===4?320:180','trailPoints.length>120']) {
+  for (const token of ['new THREE.ShaderMaterial','const stars=new Float32Array(1100*3)','const outerOrbit=new THREE.Group()','[1.38,.006,-.72,.65,-.4]','const shockHalo=new THREE.Mesh','const count=rarity>=5?520:rarity===4?320:180','trailPoints.length>120']) {
     assert.ok(source.includes(token), 'missing cinematic refinement: '+token);
   }
 });

@@ -188,3 +188,55 @@
 .team-preset-actions button:disabled{opacity:.45;cursor:not-allowed}
 .team-preset-actions button[data-team-preset-delete]{border-color:#714744;background:#342322;color:var(--danger)}
 @media(max-width:520px){.team-preset-card{align-items:flex-start;flex-direction:column}.team-preset-actions{justify-content:flex-start}.team-preset-save{flex-wrap:wrap}.team-preset-save input{flex-basis:100%}}
+
+
+/* Reference-inspired arcade responsive polish: compact, legible and touch-first. */
+.mini-session,.mini-session *{box-sizing:border-box}
+.mini-session{width:min(100%,760px);padding-inline:clamp(0px,1.5vw,10px);min-width:0}
+.mini-session-heading,.mini-session-heading p,.mini-hint{min-width:0;overflow-wrap:anywhere}
+.mini-hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;min-width:0}
+.mini-hud>div{min-width:0}
+.mini-arena{width:100%;min-width:0;overflow:hidden;padding:clamp(12px,3.8vw,22px)}
+.mini-choice-grid,.mini-answer-grid,.mini-memory-grid,.mini-lane-controls,.arcade-circuit,.core-keeper-grid{width:min(100%,440px);margin-inline:auto;min-width:0}
+.mini-choice-grid,.mini-answer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mini-answer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mini-tile,.mini-answer,.mini-memory-tile,.mini-lane-controls button,.arcade-circuit-tile{min-width:0;min-height:clamp(54px,13vw,76px);padding:clamp(7px,2vw,13px);font-size:clamp(16px,4.5vw,24px);overflow-wrap:anywhere}
+.mini-memory-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mini-lanes{width:100%;min-width:0;overflow:hidden}
+.mini-reaction-button{width:min(100%,420px);min-height:clamp(104px,28vw,150px);touch-action:manipulation}
+.mini-lane-controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1.8vw,10px)}
+.mini-lane-controls button{min-height:48px;padding:8px 4px}
+.core-keeper-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:280px}
+.mini-game-list,.mini-game-entry,.mini-game-card,.mini-game-copy{min-width:0}
+.mini-game-card{width:100%;max-width:100%;gap:clamp(9px,2vw,15px)}
+.mini-result-actions{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+.mini-feedback-pop{max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis}
+@media(max-width:520px){
+ .mini-session{padding-inline:0}
+ .mini-hud{gap:6px}
+ .mini-hud>div{padding:9px 7px 10px}
+ .mini-hud small{font-size:8px;letter-spacing:.04em}
+ .mini-hud strong{font-size:clamp(16px,5vw,21px)}
+ .mini-arena{min-height:250px;padding:12px}
+ .mini-choice-grid,.mini-memory-grid{gap:7px}
+ .mini-tile,.mini-memory-tile{border-radius:12px}
+ .mini-answer{min-height:56px}
+ .mini-stage-list{padding-inline:2px}
+ .mini-stage-button{min-width:36px}
+ .mini-result-actions{grid-template-columns:1fr}
+}
+@media(max-width:360px){
+ .mini-session-heading h1{font-size:clamp(23px,8vw,32px)}
+ .mini-hud{gap:4px}
+ .mini-hud>div{padding:8px 5px}
+ .mini-hud small{font-size:7px}
+ .mini-hud strong{font-size:16px}
+ .mini-arena{padding:9px}
+ .mini-tile,.mini-memory-tile{font-size:17px}
+ .arcade-circuit{gap:5px}
+ .arcade-circuit-tile{min-height:54px}
+}
+@media(hover:none){.mini-tile:hover,.mini-answer:hover,.mini-memory-tile:hover,.arcade-circuit-tile:hover{filter:none}}
+@media(prefers-reduced-motion:reduce){
+ .mini-arena,.mini-hud>div,.mini-tile,.mini-answer,.mini-memory-tile,.mini-lane-controls button,.arcade-circuit-tile,.core-cell{transition:none!important;transform:none!important}
+}

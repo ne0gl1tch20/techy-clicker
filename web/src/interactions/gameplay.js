@@ -3,9 +3,9 @@ import { canGrantGems, grantGems } from '../core/currency.js';
 import { addCurrencyValue, compareCurrency } from '../core/bigint-currency.js';
 // Delegated gameplay actions. State and game services are injected by the main controller.
 export function bindGameplayInteractions({
-  document, window, $, getState, getMailFilter, setMailFilter, getActiveWishReveal, schedulePersist = persist,
+  document, window, $, getState, getMailFilter, setMailFilter, getActiveWishReveal,
   claimNotificationRewards, claimAllNotificationRewards, awardSaveRankExp, render, teleportToWorld,
-  renderNotificationCenter, renderAttentionIndicators, persist, animateGemsToWallet,
+  renderNotificationCenter, renderAttentionIndicators, persist, schedulePersist, animateGemsToWallet,
   toast, getNotifications, markNotificationRead, syncAndroidNotificationDelivery,
   revealNextWish, showWishSummary, closeWishReveal, dismissNotification,
   snoozeNotification, setPage, claimStarterCharacter, setActiveCharacter,

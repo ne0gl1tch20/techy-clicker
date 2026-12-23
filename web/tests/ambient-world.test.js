@@ -130,3 +130,29 @@ test('Settings initialization does not reference the removed duplicate backgroun
   assert.ok(!settings.includes('ambientBackgroundDisabled'));
   assert.ok(settings.includes("const ambientEnabled = $('#ambient-world-enabled');"));
 });
+
+
+test('all three worlds retain their own palette across every supported page and seasonal state', async () => {
+  const renderer = await readFile(new URL('../src/ui/ambient-world.js', import.meta.url), 'utf8');
+  const worlds = {
+    home: { top: 0x173d59, bottom: 0x071522 },
+    candy: { top: 0x8d4e86, bottom: 0x281b49 },
+    cosmic: { top: 0x443d91, bottom: 0x090d2b }
+  };
+  const pages = ['home','shop','team','worlds','achievements','stats','save-rank','wishes','events','notifications','more','settings','profile','slots','music','minigame','minigames','changelog','about','licenses','developer'];
+  const seasons = ['winter','halloween','summer','spring','autumn','newyear'];
+  for (const [world, palette] of Object.entries(worlds)) {
+    for (const page of pages) {
+      const scene = resolveAmbientScene(world, page);
+      assert.equal(scene.top, palette.top, world + '/' + page + ' top palette');
+      assert.equal(scene.bottom, palette.bottom, world + '/' + page + ' bottom palette');
+      assert.ok(scene.mode, world + '/' + page + ' scene mode');
+    }
+  }
+  for (const season of seasons) {
+    assert.ok(renderer.includes(season + ':'), 'missing seasonal color palette ' + season);
+  }
+  assert.ok(renderer.includes("getSeasonalEvent?.()?.id||'none'"), 'active event must select the ambient season');
+  assert.ok(renderer.includes('sky.uniforms.uSeason.value.copy(color)'), 'season tint must reach the sky shader');
+  assert.ok(renderer.includes('sky.uniforms.uDay.value=day'), 'local time must drive the day/night shader');
+});

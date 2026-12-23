@@ -46,8 +46,12 @@ test('upgrade buttons support immediate hold-to-buy with accelerated repeats and
   const gameplay = requireGameplay;
   assert.ok(gameplay.includes("addEventListener('pointerdown'"));
   assert.ok(gameplay.includes('scheduleUpgradeRepeat'));
-  assert.ok(gameplay.includes('145 - (85 * progress)'));
-  assert.ok(gameplay.includes("['pointerup', 'pointercancel', 'lostpointercapture']"));
+  assert.ok(gameplay.includes('105 - (55 * progress)'));
+  assert.ok(gameplay.includes('setSelectionLock(true)'));
+  assert.ok(gameplay.includes("style.userSelect = 'none'"));
+  assert.ok(gameplay.includes('setPointerCapture(event.pointerId)'));
+  assert.ok(gameplay.includes("addEventListener('pointerup', stopUpgradeHold, true)"));
+  assert.ok(gameplay.includes("addEventListener('pointercancel', stopUpgradeHold, true)"));
   assert.ok(gameplay.includes('schedulePersist(300)'));
   assert.ok(gameplay.includes('suppressedUpgradeClick'));
 });

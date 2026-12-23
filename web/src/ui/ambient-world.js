@@ -40,7 +40,7 @@ function skyMaterial() {
       uWorldBottom:{value:new THREE.Color(WORLD_SCENES.home.bottom)}
     },
     vertexShader:`varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-    fragmentShader:`uniform float uDay;uniform vec3 uSeason;uniform vec3 uWorldTop;uniform vec3 uWorldBottom;varying vec3 vDir;void main(){float h=clamp(normalize(vDir).y*.5+.5,0.0,1.0);vec3 night=mix(uWorldBottom,uWorldBottom*.62,h);vec3 day=mix(uWorldBottom,uWorldTop,h);vec3 c=mix(night,day,uDay);float glow=pow(1.0-abs(h-.48)*2.0,3.0);c=mix(c,uSeason,glow*(.08+.08*(1.0-uDay)));gl_FragColor=vec4(c,1.0);}`
+    fragmentShader:`uniform float uDay;uniform vec3 uSeason;uniform vec3 uWorldTop;uniform vec3 uWorldBottom;varying vec3 vDir;void main(){float h=clamp(normalize(vDir).y*.5+.5,0.0,1.0);vec3 night=mix(uWorldBottom,uWorldBottom*.62,h);vec3 day=mix(uWorldBottom,uWorldTop,h);vec3 c=mix(night,day,uDay);float horizon=pow(1.0-abs(h-.46)*2.0,4.0);float seasonMix=.10+.13*(1.0-uDay);c=mix(c,uSeason,horizon*seasonMix);float zenith=smoothstep(.72,1.0,h);c=mix(c,uWorldTop,zenith*.12*uDay);gl_FragColor=vec4(c,1.0);}`
   });
 }
 function buildPageLandmarks(scene) {
@@ -555,7 +555,7 @@ function buildWorld() {
     starPos[i*3]=Math.cos(a)*r;starPos[i*3+1]=y*34;starPos[i*3+2]=Math.sin(a)*r-12;
   }
   starsGeo.setAttribute('position',new THREE.BufferAttribute(starPos,3));
-  const stars=new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0xd7e8ff,size:.1,transparent:true,opacity:.76}));
+  const stars=new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0xe4f3ff,size:.12,transparent:true,opacity:.82,depthWrite:false}));
   scene.add(stars);
   const sun=new THREE.Mesh(new THREE.SphereGeometry(.62,24,16),new THREE.MeshBasicMaterial({color:0xffdfaa}));
   const moon=new THREE.Mesh(new THREE.SphereGeometry(.43,24,16),new THREE.MeshBasicMaterial({color:0xc9ddff}));
@@ -574,7 +574,7 @@ function buildWorld() {
   }
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  const particles=new THREE.Points(geo,new THREE.PointsMaterial({color:PALETTES.none,size:.075,transparent:true,opacity:.5,depthWrite:false}));
+  const particles=new THREE.Points(geo,new THREE.PointsMaterial({color:PALETTES.none,size:.09,transparent:true,opacity:.48,depthWrite:false,blending:THREE.AdditiveBlending}));
   scene.add(particles);
   const pageProps=buildPageLandmarks(scene);
   const hemi=new THREE.HemisphereLight(0x9bc8ec,0x101522,1),key=new THREE.DirectionalLight(0xffe4bd,1.2);
@@ -611,7 +611,7 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     world.hemi.intensity=.48+day*.72;world.hemi.color.setHex(scene.top);world.hemi.groundColor.setHex(scene.bottom);world.key.intensity=.22+day*.88;
     world.key.color.setHex(scene.accent);
     world.particles.material.color.setHex(scene.particle);
-    world.particles.material.opacity=season==='none'?.22:.58;
+    world.particles.material.opacity=season==='none'?.28:.52;
     if(lastSeason!==season){lastSeason=season;document.body.dataset.ambientSeason=season;}
     document.body.classList.toggle('ambient-world-disabled',ambientOff());
   };

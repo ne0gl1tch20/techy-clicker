@@ -545,6 +545,157 @@ function createBundledAmbientModelLoader(world,document) {
   };
 }
 
+
+function buildWorldBackdrop(scene) {
+  const root=new THREE.Group();
+  root.name='reference-inspired-world-backdrop';
+  scene.add(root);
+  const worldGroups={},seasonGroups={},animated=[];
+  const material=(color,emissive=0,metalness=.12,roughness=.82,opacity=1)=>new THREE.MeshStandardMaterial({
+    color,emissive,emissiveIntensity:emissive?.22:0,metalness,roughness,transparent:opacity<1,opacity,depthWrite:opacity>=1
+  });
+  const geo={
+    box:new THREE.BoxGeometry(1,1,1),
+    sphere:new THREE.SphereGeometry(1,24,16),
+    cone:new THREE.ConeGeometry(.5,1,8),
+    cylinder:new THREE.CylinderGeometry(.5,.5,1,16),
+    torus:new THREE.TorusGeometry(1,.035,8,64),
+    crystal:new THREE.OctahedronGeometry(1,0),
+    plane:new THREE.PlaneGeometry(160,110)
+  };
+  const add=(parent,geometry,mat,pos,scale=[1,1,1],rotation=[0,0,0],motion='')=>{
+    const object=new THREE.Mesh(geometry,mat);
+    object.position.set(...pos);object.scale.set(...scale);object.rotation.set(...rotation);
+    object.userData.baseY=pos[1];object.userData.baseRotationY=rotation[1];object.userData.phase=animated.length*.731;
+    if(motion){object.userData.motion=motion;animated.push(object);}
+    parent.add(object);return object;
+  };
+  const group=(id)=>{
+    const value=new THREE.Group();value.name=id;value.visible=false;root.add(value);return value;
+  };
+  const worlds={
+    home:group('techy-world'),
+    candy:group('candy-world'),
+    cosmic:group('cosmic-world')
+  };
+  worldGroups.home=worlds.home;worldGroups.candy=worlds.candy;worldGroups.cosmic=worlds.cosmic;
+  const ground=(parent,color,accent)=>{
+    add(parent,geo.plane,material(color,0,.04,1,.88),[0,-5.35,-26],[1,1,1],[-Math.PI/2,0,0]);
+    const horizon=add(parent,geo.box,material(accent,accent,.3,.5,.18),[0,-4.95,-35],[42,.08,.12]);
+    horizon.material.depthWrite=false;
+  };
+
+  // Techy: a deep digital skyline, floating research platforms and circuit-lit towers.
+  {
+    const g=worlds.home,wall=material(0x12344d,0x08243a,.52,.5),windowMat=material(0x42dce0,0x42dce0,.35,.28);
+    ground(g,0x0a2038,0x3be0dc);
+    for(let i=0;i<22;i++){
+      const x=-25+i*2.35,h=3.5+(i*17%9)*.72,z=-34-(i%4)*1.25,w=.9+(i%3)*.24;
+      add(g,geo.box,wall,[x,-5+h/2,z],[w,h,w],[0,0,(i%2?-.025:.025)]);
+      add(g,geo.box,windowMat,[x,-5+h*.72,z+.51],[w*.68,.045,.035]);
+      add(g,geo.box,windowMat,[x,-5+h*.45,z+.51],[w*.68,.035,.035]);
+      if(i%3===0)add(g,geo.box,material(0x28627b,0x1a6b86,.65,.35),[x,-5+h+.16,z],[w*1.18,.18,w*1.18]);
+    }
+    for(const side of [-1,1]){
+      const island=new THREE.Group();island.position.set(side*10,-.9,-23);g.add(island);
+      add(island,geo.cone,material(0x214e69,0x0d354d,.3,.72),[0,-.75,0],[2.6,2.1,2.6],[Math.PI,0,0]);
+      add(island,geo.cylinder,material(0x2b8b9c,0x17616d,.48,.36),[0,.12,0],[2.8,.24,2.8]);
+      add(island,geo.torus,material(0x5af2e4,0x5af2e4,.45,.24),[0,.28,0],[1.65,1.65,1.65],[Math.PI/2,0,0],'rotate');
+      add(island,geo.crystal,material(0x8bfaff,0x43e4f0,.7,.18),[0,.9,0],[.45,1.1,.45],[0,0,.12],'float');
+    }
+    for(let i=0;i<9;i++){
+      const x=-16+i*4,z=-28-(i%3)*2;
+      add(g,geo.torus,material(0x39d7dc,0x1d9da9,.45,.28,.55),[x,-3.4,z],[1.1,.22,1.1],[Math.PI/2,0,0],'rotate');
+    }
+  }
+
+  // Candy: rolling pastel hills, striped candy trees and a winding sweet-shop horizon.
+  {
+    const g=worlds.candy;
+    ground(g,0x9b5e9a,0xff9fd0);
+    const hillColors=[0xffa8cf,0xc5a1f2,0x8fe0d0,0xffd69c];
+    for(let i=0;i<12;i++){
+      const x=-27+i*4.9,r=3.5+(i%3)*.8;
+      add(g,geo.sphere,material(hillColors[i%4],0,.08,.95),[x,-5.3,-31-(i%3)*2],[r,2.1+r*.16,r*.68]);
+    }
+    const stick=material(0xfff2fa),swirl=[0xff5fae,0x78d9d0,0xffd36d,0xa98bf0].map(c=>material(c,c,.18,.3));
+    for(let i=0;i<9;i++){
+      const x=-19+i*4.7,z=-25-(i%2)*2.4,h=3.2+(i%3)*.55;
+      add(g,geo.cylinder,stick,[x,-4+h/2,z],[.17,h,.17]);
+      add(g,geo.sphere,swirl[i%4],[x,-4+h+.15,z],[.95,.95,.3],[0,0,i*.23]);
+      add(g,geo.torus,swirl[(i+1)%4],[x,-4+h+.15,z-.04],[1.08,1.08,1.08],[1.15,0,i*.12],'rotate');
+      add(g,geo.sphere,material(0xffffff,0,.05,.25,.22),[x-.23,-4+h+.42,z+.3],[.11,.11,.11]);
+    }
+    for(let i=0;i<3;i++){
+      const arch=add(g,geo.torus,material([0xff8fbe,0x9ee8dc,0xffe5a3][i],0,.25,.35),[0,-1.9,-29-i*1.6],[7.4-i*.75,7.4-i*.75,7.4-i*.75],[Math.PI/2,0,0]);
+      arch.material.transparent=true;arch.material.opacity=.75;
+    }
+    for(let i=0;i<18;i++){
+      const x=-20+(i*37%40),z=-20-(i%4)*2;
+      add(g,geo.sphere,material([0xffe5a8,0xff8fc6,0xa7f0dc][i%3],0,.05,.3),[x,-4.55,z],[.22,.22,.22],[0,0,0],'float');
+    }
+  }
+
+  // Cosmic: ringed planets, luminous mineral formations and a layered observatory horizon.
+  {
+    const g=worlds.cosmic;
+    ground(g,0x111334,0x9877ff);
+    const planets=[
+      [-12,3.4,-34,3.5,0xff7fae,0xffd2a3],
+      [10,1.7,-31,2.45,0x4dc9f0,0x796cff],
+      [1,6.8,-42,1.55,0xb99aff,0xffe2bf]
+    ];
+    for(const [x,y,z,r,color,ringColor] of planets){
+      const p=new THREE.Group();p.position.set(x,y,z);g.add(p);
+      add(p,geo.sphere,material(color,ringColor,.12,.9),[0,0,0],[r,r,r]);
+      add(p,geo.torus,material(ringColor,ringColor,.5,.28,.86),[0,0,0],[r*1.55,r*1.55,r*1.55],[1.12,.2,-.22],'rotate');
+      add(p,geo.torus,material(0xe5d6ff,0xb49aff,.45,.35,.38),[0,0,0],[r*1.85,r*1.85,r*1.85],[.8,-.4,.3]);
+    }
+    const crystalMat=[0x8f77ff,0x55d9ff,0xe58bff,0xffc6f0].map(c=>material(c,c,.62,.2));
+    for(let i=0;i<24;i++){
+      const x=-22+(i*29%44),z=-22-(i%5)*2.1,h=1.1+(i*13%8)*.38;
+      add(g,geo.crystal,crystalMat[i%4],[x,-4.5+h*.42,z],[.28,h,.28],[0,i*.37,.12]);
+      add(g,geo.crystal,crystalMat[(i+1)%4],[x+.28,-4.35+h*.25,z+.12],[.16,h*.62,.16],[.2,-i*.21,-.16]);
+    }
+    const observatory=material(0x272a5c,0x161a45,.7,.34);
+    for(const side of [-1,1]){
+      add(g,geo.cylinder,observatory,[side*16,-2.1,-25],[.34,6.8,.34]);
+      add(g,geo.torus,material(0x9a83ff,0x6d5de0,.55,.2),[side*16,1.4,-25],[1.2,1.2,1.2],[Math.PI/2,0,0]);
+    }
+  }
+
+  // Seasonal set pieces sit behind the page architecture, never over the playable UI.
+  const seasonalColors={
+    winter:[0xd9f3ff,0x9ad8f0],christmas:[0x2e9d72,0xffd36d],spring:[0xffb4d2,0x8edc9c],
+    summer:[0xffd17b,0x36b9a8],autumn:[0xd97835,0xeeb34d],halloween:[0x7b477f,0xff8b39],
+    valentine:[0xff6b9c,0xffb8d0],easter:[0xc5a0ff,0xffe68c],newyear:[0xffd46b,0x7bcfff]
+  };
+  for(const [season,palette] of Object.entries(seasonalColors)){
+    const g=group('season-'+season),foliage=material(palette[0],palette[0],.08,.8),trim=material(palette[1],palette[1],.25,.35);
+    seasonGroups[season]=g;
+    for(let i=0;i<9;i++){
+      const side=i%2?1:-1,x=side*(8.5+(i%4)*2.5),z=-17-(i%3)*2.6,h=2.2+(i%3)*.55;
+      add(g,geo.cylinder,material(0x76523e),[x,-4.2+h*.34,z],[.16,h*.68,.16]);
+      if(['winter','christmas'].includes(season)){
+        for(let tier=0;tier<3;tier++)add(g,geo.cone,foliage,[x,-4.2+h*.42+tier*.48,z],[h*.25*(1-tier*.18),.95,h*.25*(1-tier*.18)]);
+        if(season==='christmas')for(let j=0;j<3;j++)add(g,geo.sphere,trim,[x+(j-1)*.28,-3.2+j*.4,z+.25],[.11,.11,.11]);
+      }else if(['spring','autumn','halloween','valentine','easter'].includes(season)){
+        for(let j=0;j<5;j++)add(g,geo.sphere,foliage,[x+Math.cos(j*1.26)*.55,-3.1+Math.sin(j*1.26)*.45,z],[.48,.52,.45]);
+        if(season==='halloween')add(g,geo.sphere,trim,[x,-4.45,z+.4],[.45,.4,.42]);
+        if(season==='valentine')add(g,geo.crystal,trim,[x,-2.35,z+.25],[.22,.32,.12]);
+      }else{
+        for(let j=0;j<4;j++)add(g,geo.cone,foliage,[x+Math.cos(j*1.57)*.35,-3.2+j*.22,z],[.7,.22,.16],[0,0,j*1.57]);
+      }
+      if(season==='winter'||season==='christmas')add(g,geo.sphere,material(0xf4fbff),[x,-4.35,z+.1],[.55,.13,.5]);
+    }
+    for(let i=0;i<16;i++){
+      const x=-19+(i*31%38),z=-19-(i%4)*2;
+      add(g,geo.crystal,trim,[x,-3.7+(i%3)*.22,z],[.12,.35,.12],[0,i*.7,0], 'float');
+    }
+  }
+  return{root,worldGroups,seasonGroups,animated};
+}
+
 function buildWorld() {
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(58,1,.1,100);
   camera.position.set(0,0,7);
@@ -586,9 +737,10 @@ function buildWorld() {
   const particles=new THREE.Points(geo,new THREE.PointsMaterial({color:PALETTES.none,size:.09,transparent:true,opacity:.48,depthWrite:false,blending:THREE.AdditiveBlending}));
   scene.add(particles);
   const pageProps=buildPageLandmarks(scene);
+  const backdrop=buildWorldBackdrop(scene);
   const hemi=new THREE.HemisphereLight(0x9bc8ec,0x101522,1),key=new THREE.DirectionalLight(0xffe4bd,1.2);
   key.position.set(-4,5,3);scene.add(hemi,key);
-  return{scene,camera,stars,worldBodies,farPlanetMaterial,farPlanetRing,distantMoon,sun,moon,halo,orbit,particles,geo,pos,seeds,hemi,key,pageProps,accentMaterial:pageProps.accent};
+  return{scene,camera,stars,worldBodies,farPlanetMaterial,farPlanetRing,distantMoon,sun,moon,halo,orbit,particles,geo,pos,seeds,hemi,key,pageProps,backdrop,accentMaterial:pageProps.accent};
 }
 export function createAmbientWorld({document,window,getSettings,getSeasonalEvent,getWorldId=()=> 'home',getPage=()=> 'home'}) {
   let renderer=null,world=null,frame=0,started=false,elapsed=0,lastFrame=0,timer=0,idleTimer=0,idle=false,lastSeason='',preview=null,loadModelsForPage=null,activityAttached=false,activeMinigameScene=null;
@@ -604,6 +756,12 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     const activeWorld=preview?.worldId||getWorldId()||'home';
     const scene=resolveAmbientScene(activeWorld,preview?.page||getPage());
     const worldPalette=WORLD_SCENES[activeWorld]||WORLD_SCENES.home;
+    world.backdrop.worldGroups[activeWorld]&&(world.backdrop.worldGroups[activeWorld].visible=true);
+    for(const [id,group] of Object.entries(world.backdrop.worldGroups))group.visible=id===activeWorld;
+    const seasonalId=String(season).toLowerCase().replace(/[^a-z]/g,'');
+    const seasonAliases={newyear:'newyear',newyears:'newyear',winterfestival:'winter',summerfestival:'summer',cosmicfestival:'winter'};
+    const activeSeason=seasonAliases[seasonalId]||seasonalId;
+    for(const [id,group] of Object.entries(world.backdrop.seasonGroups))group.visible=id===activeSeason;
     world.farPlanetMaterial.color.setHex(worldPalette.accent);world.farPlanetMaterial.emissive.setHex(worldPalette.accent);
     world.farPlanetRing.material.color.setHex(worldPalette.particle);
     loadModelsForPage?.(scene.mode);
@@ -639,7 +797,13 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     if(!renderer||!world||document.hidden||ambientOff())return;
     const dt=Math.min(.05,Math.max(0,(now-(lastFrame||now))/1000));lastFrame=now;
     if(!reduced())elapsed+=dt;
-    world.orbit.rotation.y=elapsed*.018;world.stars.rotation.y=elapsed*.0015;world.worldBodies.rotation.y=Math.sin(elapsed*.035)*.035;world.farPlanetRing.rotation.z=-.24+elapsed*.012;world.distantMoon.position.y=-1.6+Math.sin(elapsed*.12)*.12;
+    world.orbit.rotation.y=elapsed*.018;world.stars.rotation.y=elapsed*.0015;world.worldBodies.rotation.y=Math.sin(elapsed*.035)*.035;
+    world.backdrop.worldGroups.cosmic.rotation.y=elapsed*.006;
+    for(const item of world.backdrop.animated){
+      const phase=elapsed*.42+item.userData.phase;
+      if(item.userData.motion==='rotate')item.rotation.y=item.userData.baseRotationY+phase*.32;
+      else if(item.userData.motion==='float')item.position.y=item.userData.baseY+Math.sin(phase)*.14;
+    }world.farPlanetRing.rotation.z=-.24+elapsed*.012;world.distantMoon.position.y=-1.6+Math.sin(elapsed*.12)*.12;
     const activeGroup=activeMinigameScene?.visible?activeMinigameScene:world.pageProps.root.children.find(group=>group.visible);
     if(activeGroup){for(const item of activeGroup.userData.animated){
       const phase=elapsed*(item.userData.motion==='rotate'||item.userData.motion==='spin'? .48:.8)+item.userData.phase;

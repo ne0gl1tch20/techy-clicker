@@ -1,3 +1,8 @@
+# Upgrade purchase responsiveness and hold-to-buy
+- Upgrade purchases now debounce local IndexedDB persistence during rapid input, avoiding a queued full-save write for every repeat.
+- Holding a generator, Gem, Core or tap upgrade button purchases immediately, then repeats with a short accelerating interval until release, cancellation, hiding the app or insufficient currency.
+- Pointer-generated click events are suppressed after the hold action so the initial upgrade is never purchased twice.
+
 ## Currency store and simulated checkout
 - Added a dedicated Currency Store page. Tapping the World Points or Gems balance in the top wallet opens the matching store panel.
 - Added starter, value and mega bundles for both currencies. World Points bundles apply to the currently active world.

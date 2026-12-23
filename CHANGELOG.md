@@ -331,3 +331,11 @@ A release changes the app version only when the product release changes. Every C
 ## Settings background toggle cleanup
 - Removed the duplicate “Disable 3D backgrounds” switch from Ambient World settings. The existing “3D background scene” toggle is now the single player-facing control for ambient backgrounds.
 - Kept compatibility with previously saved `ambientBackgroundDisabled` preferences so existing players do not unexpectedly re-enable backgrounds after updating. Wish reveal cinematics remain independent.
+
+
+## Responsive input and gameplay performance
+- Tap handling now updates the live HUD immediately instead of rebuilding every game panel on each tap; full rendering remains for achievement unlocks.
+- Tap saves are debounced during rapid input and are flushed by periodic, lifecycle and other immediate save operations.
+- Removed pointer-activity timer resets that could postpone simulation ticks and drop passive-production time during continuous tapping.
+- MAX purchase buttons now check whether at least one unit is affordable instead of looping through 10,000 purchase candidates on every live HUD refresh.
+- Added regression coverage for immediate tap rendering, debounced saves and uninterrupted simulation scheduling.

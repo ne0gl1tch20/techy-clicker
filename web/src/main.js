@@ -699,7 +699,7 @@ async function boot() {
   bindGameplayInteractions({
   document, window, $, getState: () => state, getMailFilter: () => activeMailFilter,
   setMailFilter: value => { activeMailFilter = value; }, getActiveWishReveal: wishCinematic.getActiveWishReveal,
-  claimNotificationRewards, claimAllNotificationRewards, awardSaveRankExp, render,
+  claimNotificationRewards, claimAllNotificationRewards, awardSaveRankExp, render, schedulePersist,
   renderNotificationCenter, renderAttentionIndicators, persist, animateGemsToWallet,
   toast, getNotifications, markNotificationRead, syncAndroidNotificationDelivery,
   openCurrencyStore, renderCurrencyStore, isDebugBuild,

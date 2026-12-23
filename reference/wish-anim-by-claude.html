@@ -27,9 +27,16 @@ button:focus-visible,select:focus-visible{outline:3px solid #fff}
 <nav id="bar"><select id="world" aria-label="World"><option value="home">Techy World</option><option value="candy">Candy World</option><option value="cosmic">Cosmic World</option></select>
 <select id="rar" aria-label="Rarity"><option value="0">Random rarity</option><option>3</option><option>4</option><option selected>5</option></select>
 <button id="one">Wish</button><button id="ten">Wish ×10</button><button id="next" hidden>Next</button><button id="skip" hidden>Skip</button><button id="replay" hidden>Replay</button><button id="snd">Sound on</button></nav>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script>
-const $=id=>document.getElementById(id),TAU=Math.PI*2,T3=window.THREE;
+<script type="module">
+const $=id=>document.getElementById(id),TAU=Math.PI*2;
+let T3;
+try {
+ T3=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch(error) {
+ document.body.classList.add('no3d');
+ $('sub').textContent='3D is unavailable. You can still make wishes and view the reveal cards.';
+ console.warn('Three.js CDN unavailable; using the 2D fallback.',error);
+}
 const W={home:{n:'Techy World',c:0x55dfff,a:0x1b6f9d,b:0x061c38,l:0x6dffd9},candy:{n:'Candy World',c:0xff9fd0,a:0xc75b9c,b:0x32103c,l:0xfff0b8},cosmic:{n:'Cosmic World',c:0xab8cff,a:0x33277a,b:0x090624,l:0xe5b8ff}};
 const R={3:{f:2.1,e:3,col:'#8cd8ff',hex:0x8cd8ff,n:220},4:{f:3.2,e:4.2,col:'#d39bff',hex:0xc77dff,n:420},5:{f:5,e:6.8,col:'#ffd678',hex:0xffcf6a,n:800}};
 const NAMES={3:['Byte Scout','Patch Runner','Gumdrop Pilot'],4:['Prism Engineer','Nebula Courier','Sugar Alchemist'],5:['Astra Prime','The Core Warden','Nova Sovereign']};

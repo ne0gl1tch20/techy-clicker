@@ -841,3 +841,12 @@ test('all mobile popup and guide dialogs stay inside the visible WebView and rem
   assert.match(styles, /\.context-help-sheet\s*\{[^}]*box-sizing:\s*border-box;[^}]*width:\s*min\(100%,\s*560px\)/);
   assert.match(styles, /\.context-help-content\s*\{[^}]*overflow-wrap:\s*anywhere/);
 });
+
+
+test('context help and first-launch cards use the real viewport width and stay horizontally centered', () => {
+  const styles = readStyles();
+  assert.match(styles, /\.context-help-dialog\s*\{[^}]*inset-inline:\s*0;[^}]*width:\s*auto;[^}]*padding-inline:[^}]*safe-area-inset-left[^}]*safe-area-inset-right/);
+  assert.match(styles, /\.context-help-sheet\s*\{[^}]*width:\s*min\(100%,\s*560px\)[^}]*margin-inline:\s*auto/);
+  assert.match(styles, /\.first-launch\s*\{[^}]*inset-inline:\s*0;[^}]*width:\s*auto;[^}]*safe-area-inset-left[^}]*safe-area-inset-right/);
+  assert.match(styles, /\.launcher-card\s*\{[^}]*width:\s*min\(100%,\s*520px\)[^}]*margin-left:\s*auto;[^}]*margin-right:\s*auto/);
+});

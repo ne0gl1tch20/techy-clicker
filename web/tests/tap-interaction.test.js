@@ -19,6 +19,13 @@ test('pointer-down triggers the first tap immediately without double-counting cl
   assert.ok(tap.includes('if (event.detail > 0)'));
 });
 
+test('tap handling paints the HUD immediately and batches persistence', () => {
+  assert.match(main, /function doTap\(\)/);
+  assert.match(main, /if \(unlocked\.length\) render\(\);\s*else renderLive\(\);/);
+  assert.match(main, /schedulePersist\(\);/);
+  assert.doesNotMatch(main, /render\(\);persist\(\);/);
+});
+
 test('hold-to-repeat smoothly accelerates from normal to rapid and stops on release', () => {
   assert.ok(tap.includes('FIRST_REPEAT_DELAY_MS = 220'));
   assert.ok(tap.includes('START_REPEAT_INTERVAL_MS = 150'));

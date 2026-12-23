@@ -67,7 +67,12 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
         flash.material.opacity=Math.max(0,1-impact)*.88;flash.scale.setScalar(.6+impact*8.5);shock.scale.setScalar(.2+impact*7.5);shock.material.opacity=Math.max(0,Math.sin(impact*Math.PI))*.85;
         directions.forEach((dir,index)=>hit.clone().addScaledVector(dir,blast*(.35+(index%17)*.075)).toArray(burstPositions,index*3));burstGeo.attributes.position.needsUpdate=true;
         burst.material.opacity=Math.min(.95,blast*1.15)*(1-impact*.45);burst.material.size=.035+blast*.035;
-        const shake=elapsed>3.82&&elapsed<4.35?1-(elapsed-3.82)/.53:0;camera.position.x=Math.sin(elapsed*65)*.07*shake;camera.position.y=.25+Math.cos(elapsed*59)*.055*shake;starfield.rotation.z=elapsed*.0015;
+        const approach=smooth(elapsed/3.9),retreat=smooth((elapsed-4.15)/1.05);
+        const dolly=THREE.MathUtils.lerp(8.8,6.65,approach)*(1-retreat)+8.8*retreat;
+        const shake=elapsed>3.82&&elapsed<4.35?1-(elapsed-3.82)/.53:0;
+        camera.position.set(Math.sin(elapsed*.42)*.18+Math.sin(elapsed*65)*.07*shake,.25+Math.sin(elapsed*.7)*.12+Math.cos(elapsed*59)*.055*shake,dolly);
+        camera.lookAt(hit.x*.12,hit.y*.12,-3.6);
+        starfield.rotation.z=elapsed*.0015;
         webgl.render(scene,camera);animationFrame=window.requestAnimationFrame(render);
       };
       visibilityHandler=()=>{if(!document.hidden&&host.isConnected&&renderer===webgl&&!animationFrame)animationFrame=window.requestAnimationFrame(render);};

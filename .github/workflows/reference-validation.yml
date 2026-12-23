@@ -1,0 +1,44 @@
+name: Reference validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'reference/**'
+      - 'scripts/validate-reference.py'
+      - '.github/workflows/reference-validation.yml'
+  pull_request:
+    paths:
+      - 'reference/**'
+      - 'scripts/validate-reference.py'
+      - '.github/workflows/reference-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reference-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-reference:
+    name: Validate reference demos
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate reference HTML, local assets and JavaScript
+        run: python scripts/validate-reference.py

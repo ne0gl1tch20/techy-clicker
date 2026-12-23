@@ -23,33 +23,49 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
       scene.add(new THREE.HemisphereLight(0xaacaff,0x080b1a,1.15));
       const key=new THREE.PointLight(theme.light,105,35,1.8);key.position.set(-4,4,4);scene.add(key);
       const rim=new THREE.PointLight(theme.haze,135,24,1.5);rim.position.set(4,-1,-1);scene.add(rim);
-      const stars=new Float32Array(720*3);
-      for(let i=0;i<720;i++){const a=i*2.399963,r=2+(i%31)*.34;stars[i*3]=Math.cos(a)*r*2.8;stars[i*3+1]=Math.sin(a*1.17)*r*1.8;stars[i*3+2]=-1-(i%47)*.62;}
+      const stars=new Float32Array(1100*3);
+      for(let i=0;i<1100;i++){const a=i*2.399963,r=2+(i%43)*.27;stars[i*3]=Math.cos(a)*r*2.8;stars[i*3+1]=Math.sin(a*1.17)*r*1.8;stars[i*3+2]=-1-(i%67)*.58;}
       const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.BufferAttribute(stars,3));
-      const starfield=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xc8dcff,size:.025,transparent:true,opacity:.78}));scene.add(starfield);
+      const starfield=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xd9e8ff,size:.032,transparent:true,opacity:.86,depthWrite:false}));scene.add(starfield);
       const planet=new THREE.Group();planet.position.set(0,-.05,-4.2);scene.add(planet);
-      planet.add(new THREE.Mesh(new THREE.SphereGeometry(2.05,56,40),new THREE.MeshStandardMaterial({color:theme.surface,roughness:.92,emissive:theme.haze,emissiveIntensity:.13})));
+      planet.add(new THREE.Mesh(new THREE.SphereGeometry(2.05,72,56),new THREE.ShaderMaterial({
+        uniforms:{surface:{value:new THREE.Color(theme.surface)},land:{value:new THREE.Color(theme.land)},glow:{value:new THREE.Color(theme.light)},world:{value:worldId==='home'?0:worldId==='candy'?1:2}},
+        vertexShader:`varying vec3 vPosition;varying vec3 vNormal;void main(){vPosition=position;vNormal=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+        fragmentShader:`uniform vec3 surface;uniform vec3 land;uniform vec3 glow;uniform float world;varying vec3 vPosition;varying vec3 vNormal;
+          void main(){float bands=sin(vPosition.y*8.0+sin(vPosition.x*3.0)*1.8)*sin(vPosition.z*5.0+vPosition.x*2.0);
+          float continents=smoothstep(-.18,.42,bands+sin(vPosition.x*5.0+vPosition.z*3.0)*.22);
+          vec3 color=mix(surface,land,continents*.72);
+          if(world<.5){float grid=max(step(.47,abs(fract(vPosition.x*2.5)-.5)),step(.47,abs(fract(vPosition.z*2.5)-.5)));color=mix(color,glow,grid*.36);}
+          else if(world<1.5){float swirl=sin(atan(vPosition.z,vPosition.x)*5.0+vPosition.y*7.0);color=mix(color,glow,smoothstep(.48,.9,swirl)*.42);}
+          else{float veins=pow(max(0.0,sin(bands*11.0+vPosition.y*5.0)),9.0);color+=glow*veins*.55;}
+          float light=.34+.66*max(0.0,dot(normalize(vNormal),normalize(vec3(-.48,.72,.5))));
+          float rim=pow(1.0-max(0.0,dot(normalize(vNormal),vec3(0.0,0.0,1.0))),2.6);
+          gl_FragColor=vec4(color*light+glow*rim*.48,1.0);}`
+      })));
       const landMat=new THREE.MeshStandardMaterial({color:theme.land,roughness:1,transparent:true,opacity:.9});
       for(const [x,y,z,sx,sy] of [[-.72,.88,.28,.66,.34],[.74,.52,.25,.52,.3],[-.15,-.72,.33,.42,.24],[.95,-.4,.2,.35,.24],[-1.05,-.22,.18,.3,.22]]){const patch=new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),landMat);patch.position.set(x,y,z).normalize().multiplyScalar(2.025);patch.scale.set(sx,sy,.12);planet.add(patch);}
       const cloud=new THREE.Mesh(new THREE.SphereGeometry(2.09,48,32),new THREE.MeshStandardMaterial({color:0xe3efff,transparent:true,opacity:.1,roughness:1,depthWrite:false}));planet.add(cloud);
       planet.add(new THREE.Mesh(new THREE.SphereGeometry(2.19,48,32),new THREE.MeshBasicMaterial({color:theme.light,transparent:true,opacity:.16,side:THREE.BackSide,depthWrite:false})));
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(worldId==='cosmic'?2.65:2.42,worldId==='cosmic'?.075:.035,8,120),new THREE.MeshBasicMaterial({color:theme.ring,transparent:true,opacity:worldId==='home'?.18:.42}));ring.rotation.set(1.16,.12,-.25);planet.add(ring);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(worldId==='cosmic'?2.65:2.42,worldId==='cosmic'?.075:.035,10,160),new THREE.MeshBasicMaterial({color:theme.ring,transparent:true,opacity:worldId==='home'?.2:.48,depthWrite:false}));ring.rotation.set(1.16,.12,-.25);planet.add(ring);
+      const outerOrbit=new THREE.Group();planet.add(outerOrbit);
+      for(let i=0;i<3;i++){const orbitRing=new THREE.Mesh(new THREE.TorusGeometry(2.72+i*.22,.009,5,120),new THREE.MeshBasicMaterial({color:i%2?theme.light:theme.ring,transparent:true,opacity:.24,depthWrite:false}));orbitRing.rotation.set(1.08+i*.12,.22*i,-.18);outerOrbit.add(orbitRing);}
       const orbitingShards=new THREE.Group();planet.add(orbitingShards);
       for(let i=0;i<9;i++){const angle=i/9*Math.PI*2,shard=new THREE.Mesh(new THREE.IcosahedronGeometry(.055+(i%3)*.018,0),new THREE.MeshStandardMaterial({color:theme.ring,emissive:theme.light,emissiveIntensity:.7,metalness:.55,roughness:.25}));shard.position.set(Math.cos(angle)*2.5,Math.sin(angle)*1.05,Math.sin(angle*2)*.22);orbitingShards.add(shard);}
       if(worldId!=='home'){const moon=new THREE.Mesh(new THREE.SphereGeometry(worldId==='candy'?.34:.27,20,16),new THREE.MeshStandardMaterial({color:worldId==='candy'?0xffc5df:0xb4a8e8}));moon.position.set(worldId==='candy'?3.45:-3.25,1.45,-.8);planet.add(moon);}
       const hit=new THREE.Vector3(-.78,.82,-2.43),from=new THREE.Vector3(-5.4,3.6,-3.3),control=new THREE.Vector3(-3.2,3.2,-2.4);
       const wish=new THREE.Group();wish.add(new THREE.Mesh(new THREE.IcosahedronGeometry(.19,1),new THREE.MeshStandardMaterial({color:0xffffff,emissive:glow,emissiveIntensity:5,roughness:.15})));
       const halo=new THREE.Mesh(new THREE.TorusGeometry(.34,.018,8,48),new THREE.MeshBasicMaterial({color:glow,transparent:true,opacity:.9}));halo.rotation.x=Math.PI/2;wish.add(halo);wish.add(new THREE.PointLight(glow,42,8,1.6));scene.add(wish);
-      const trailArray=new Float32Array(48*3),trailGeo=new THREE.BufferGeometry();trailGeo.setAttribute('position',new THREE.BufferAttribute(trailArray,3));
-      const trail=new THREE.Line(trailGeo,new THREE.LineBasicMaterial({color:glow,transparent:true,opacity:.78}));scene.add(trail);const trailPoints=[];
+      const trailArray=new Float32Array(120*3),trailGeo=new THREE.BufferGeometry();trailGeo.setAttribute('position',new THREE.BufferAttribute(trailArray,3));
+      const trail=new THREE.Line(trailGeo,new THREE.LineBasicMaterial({color:glow,transparent:true,opacity:.9,linewidth:2}));scene.add(trail);const trailPoints=[];
       const flash=new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));flash.position.copy(hit);scene.add(flash);
-      const shock=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,8,72),new THREE.MeshBasicMaterial({color:glow,transparent:true,opacity:0,depthWrite:false}));shock.position.copy(hit);shock.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(-.38,.4,.83).normalize());scene.add(shock);
+      const shock=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,8,96),new THREE.MeshBasicMaterial({color:glow,transparent:true,opacity:0,depthWrite:false}));shock.position.copy(hit);shock.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(-.38,.4,.83).normalize());scene.add(shock);
+      const shockHalo=new THREE.Mesh(new THREE.TorusGeometry(.58,.012,6,96),new THREE.MeshBasicMaterial({color:theme.light,transparent:true,opacity:0,depthWrite:false}));shockHalo.position.copy(hit);shockHalo.quaternion.copy(shock.quaternion);scene.add(shockHalo);
       const portal=new THREE.Group();portal.position.copy(hit);portal.visible=false;scene.add(portal);
-      for(const [radius,tube,rx,ry,rz] of [[.62,.025,0,0,0],[.82,.012,.45,.2,.1],[1.02,.009,-.35,.5,-.2]]){const gate=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,96),new THREE.MeshBasicMaterial({color:theme.ring,transparent:true,opacity:.82,depthWrite:false}));gate.rotation.set(rx,ry,rz);portal.add(gate);}
+      for(const [radius,tube,rx,ry,rz] of [[.52,.024,0,0,0],[.72,.016,.45,.2,.1],[.94,.012,-.35,.5,-.2],[1.18,.008,.9,-.35,.28],[1.38,.006,-.72,.65,-.4]]){const gate=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,96),new THREE.MeshBasicMaterial({color:theme.ring,transparent:true,opacity:.82,depthWrite:false}));gate.rotation.set(rx,ry,rz);portal.add(gate);}
       const portalGlow=new THREE.PointLight(glow,0,8,1.5);portal.add(portalGlow);
       const portalDust=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:theme.ring,size:.035,transparent:true,opacity:0,depthWrite:false}));
       const portalDustPositions=new Float32Array(96*3);portalDust.geometry.setAttribute('position',new THREE.BufferAttribute(portalDustPositions,3));portal.add(portalDust);
-      const count=180,burstPositions=new Float32Array(count*3),directions=[];
+      const count=rarity>=5?520:rarity===4?320:180,burstPositions=new Float32Array(count*3),directions=[];
       for(let i=0;i<count;i++){const y=1-i/(count-1)*2,r=Math.sqrt(1-y*y),a=i*2.399963;directions.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r).normalize());}
       const burstGeo=new THREE.BufferGeometry();burstGeo.setAttribute('position',new THREE.BufferAttribute(burstPositions,3));
       const burst=new THREE.Points(burstGeo,new THREE.PointsMaterial({color:glow,size:.055,transparent:true,opacity:0,depthWrite:false}));scene.add(burst);
@@ -61,10 +77,10 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
         const elapsed=clock.getElapsedTime(),flight=smooth(elapsed/3.9),inv=1-flight,u=flight;
         wish.position.set(inv*inv*from.x+2*inv*u*control.x+u*u*hit.x,inv*inv*from.y+2*inv*u*control.y+u*u*hit.y,inv*inv*from.z+2*inv*u*control.z+u*u*hit.z);
         wish.rotation.set(elapsed*2.4,elapsed*3.2,elapsed*1.8);wish.scale.setScalar(.7+flight*.65);
-        planet.rotation.y=elapsed*.035;cloud.rotation.y=-elapsed*.048;ring.rotation.z=-.25+elapsed*.025;key.intensity=95+Math.sin(elapsed*1.8)*8;orbitingShards.rotation.y=elapsed*.12;orbitingShards.rotation.x=Math.sin(elapsed*.3)*.08;portal.visible=elapsed>3.65;const portalProgress=THREE.MathUtils.clamp((elapsed-3.65)/.9,0,1);portal.scale.setScalar(.35+portalProgress*2.4);portal.rotation.z=-elapsed*.22;portalGlow.intensity=portal.visible?24*(1-portalProgress*.35):0;portalDust.material.opacity=portal.visible?Math.min(.8,portalProgress):0;for(let i=0;i<96;i++){const a=i*2.399963+elapsed*.2,r=.55+(i%12)*.055;portalDustPositions[i*3]=Math.cos(a)*r;portalDustPositions[i*3+1]=Math.sin(a)*r;portalDustPositions[i*3+2]=Math.sin(a*2)*.12;}portalDust.geometry.attributes.position.needsUpdate=true;
-        trailPoints.push(wish.position.clone());if(trailPoints.length>48)trailPoints.shift();trailArray.fill(0);trailPoints.forEach((point,index)=>point.toArray(trailArray,index*3));trailGeo.attributes.position.needsUpdate=true;trailGeo.setDrawRange(0,trailPoints.length);
+        planet.rotation.y=elapsed*.035;cloud.rotation.y=-elapsed*.048;ring.rotation.z=-.25+elapsed*.025;outerOrbit.rotation.y=-elapsed*.018;outerOrbit.rotation.x=Math.sin(elapsed*.22)*.035;key.intensity=95+Math.sin(elapsed*1.8)*8;orbitingShards.rotation.y=elapsed*.12;orbitingShards.rotation.x=Math.sin(elapsed*.3)*.08;portal.visible=elapsed>3.65;const portalProgress=THREE.MathUtils.clamp((elapsed-3.65)/.9,0,1);portal.scale.setScalar(.35+portalProgress*2.4);portal.rotation.z=-elapsed*.22;portalGlow.intensity=portal.visible?24*(1-portalProgress*.35):0;portalDust.material.opacity=portal.visible?Math.min(.8,portalProgress):0;for(let i=0;i<96;i++){const a=i*2.399963+elapsed*.2,r=.55+(i%12)*.055;portalDustPositions[i*3]=Math.cos(a)*r;portalDustPositions[i*3+1]=Math.sin(a)*r;portalDustPositions[i*3+2]=Math.sin(a*2)*.12;}portalDust.geometry.attributes.position.needsUpdate=true;
+        trailPoints.push(wish.position.clone());if(trailPoints.length>120)trailPoints.shift();trailArray.fill(0);trailPoints.forEach((point,index)=>point.toArray(trailArray,index*3));trailGeo.attributes.position.needsUpdate=true;trailGeo.setDrawRange(0,trailPoints.length);
         const impact=THREE.MathUtils.clamp((elapsed-3.82)/1.05,0,1),blast=smooth((elapsed-3.82)/.3);wish.visible=elapsed<3.96;
-        flash.material.opacity=Math.max(0,1-impact)*.88;flash.scale.setScalar(.6+impact*8.5);shock.scale.setScalar(.2+impact*7.5);shock.material.opacity=Math.max(0,Math.sin(impact*Math.PI))*.85;
+        flash.material.opacity=Math.max(0,1-impact)*.88;flash.scale.setScalar(.6+impact*8.5);shock.scale.setScalar(.2+impact*7.5);shock.material.opacity=Math.max(0,Math.sin(impact*Math.PI))*.85;shockHalo.scale.setScalar(.15+impact*9.2);shockHalo.material.opacity=Math.max(0,Math.sin(impact*Math.PI))*.42;
         directions.forEach((dir,index)=>hit.clone().addScaledVector(dir,blast*(.35+(index%17)*.075)).toArray(burstPositions,index*3));burstGeo.attributes.position.needsUpdate=true;
         burst.material.opacity=Math.min(.95,blast*1.15)*(1-impact*.45);burst.material.size=.035+blast*.035;
         const approach=smooth(elapsed/3.9),retreat=smooth((elapsed-4.15)/1.05);

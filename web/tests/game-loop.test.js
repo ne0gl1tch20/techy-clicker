@@ -10,6 +10,8 @@ test('incremental ticking and lifecycle persistence are isolated from the main c
   assert.match(main, /startGameLoop\(\{/);
   assert.doesNotMatch(main, /eventPlaytimeRemainder|lastEventRender|window\.addEventListener\('pageshow'/);
   assert.match(loop, /const runTick = \(\) => \{/);
+  assert.match(loop, /const noteActivity = \(\) => \{ lastInteraction = performance\.now\(\); \}/);
+  assert.doesNotMatch(loop, /const noteActivity = \(\) => \{[^}]*clearTimeout\(gameTimer\)/);
   assert.match(loop, /setTimeout\(runTick,now-lastInteraction<12000\?250:1000\)/);
   assert.match(loop, /tick\(state, delta, getSeasonalProductionMultiplier\(\)\)/);
   assert.match(loop, /recordEventPlaytime\(seconds\)/);

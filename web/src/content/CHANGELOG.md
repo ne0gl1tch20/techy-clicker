@@ -1,3 +1,5 @@
+- Fixed mobile hold-to-buy pointer capture, prevented long-press text selection and made repeat purchases stop cleanly on release.
+
 # Upgrade purchase responsiveness and hold-to-buy
 - Upgrade purchases now debounce local IndexedDB persistence during rapid input, avoiding a queued full-save write for every repeat.
 - Holding a generator, Gem, Core or tap upgrade button purchases immediately, then repeats with a short accelerating interval until release, cancellation, hiding the app or insufficient currency.

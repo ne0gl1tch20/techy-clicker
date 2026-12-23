@@ -10,7 +10,10 @@ export function startGameLoop({
   let lastInteraction = lastFrame;
   let lastLiveRender = 0;
   let gameTimer = 0;
-  const noteActivity = () => {lastInteraction=performance.now();window.clearTimeout(gameTimer);gameTimer=window.setTimeout(runTick,250);};
+  // Activity changes the UI cadence, but must never postpone the simulation tick.
+  // Resetting this timer on every pointer event can starve passive production
+  // during rapid tapping and create uneven HUD updates.
+  const noteActivity = () => { lastInteraction = performance.now(); };
   for(const event of ['pointerdown','keydown','wheel','touchstart'])document.addEventListener(event,noteActivity,{passive:true,capture:true});
 
   const runTick = () => {

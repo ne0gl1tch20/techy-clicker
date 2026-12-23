@@ -85,7 +85,7 @@ with tempfile.TemporaryDirectory(prefix="tc-reference-") as tmp:
             fail(f"{rel}: HTML parsing failed: {exc}")
             continue
 
-        if not re.search(r"<!doctype\\s+html\\s*>", source, re.I):
+        if not re.search(r"<!doctype\s+html\s*>", source, re.I):
             fail(f"{rel}: missing <!doctype html>")
         if not doc.has_lang:
             fail(f"{rel}: <html> is missing its lang attribute")

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const tap = await readFile(new URL('../src/interactions/tap.js', import.meta.url), 'utf8');
+const requireGameplay = await readFile(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
 
 test('primary tap button behavior is isolated and keeps pointer feedback', () => {
   assert.ok(main.includes("import { bindTapInteraction } from './interactions/tap.js'"));
@@ -38,4 +39,15 @@ test('hold-to-repeat smoothly accelerates from normal to rapid and stops on rele
   assert.ok(tap.includes("addEventListener('pointerup'"));
   assert.ok(tap.includes("'lostpointercapture'"));
   assert.ok(tap.includes('clearTimeout(repeatTimer)'));
+});
+
+
+test('upgrade buttons support immediate hold-to-buy with accelerated repeats and debounced saves', () => {
+  const gameplay = requireGameplay;
+  assert.ok(gameplay.includes("addEventListener('pointerdown'"));
+  assert.ok(gameplay.includes('scheduleUpgradeRepeat'));
+  assert.ok(gameplay.includes('145 - (85 * progress)'));
+  assert.ok(gameplay.includes("['pointerup', 'pointercancel', 'lostpointercapture']"));
+  assert.ok(gameplay.includes('schedulePersist(300)'));
+  assert.ok(gameplay.includes('suppressedUpgradeClick'));
 });

@@ -24,6 +24,8 @@ test('tap handling paints the HUD immediately and batches persistence', () => {
   assert.match(main, /if \(unlocked\.length\) render\(\);\s*else renderLive\(\);/);
   assert.match(main, /schedulePersist\(\);/);
   assert.doesNotMatch(main, /render\(\);persist\(\);/);
+  assert.match(main, /requestAnimationFrame\(\(\) => button\.classList\.add\('pressed'\)\)/);
+  assert.doesNotMatch(main, /void button\.offsetWidth/);
 });
 
 test('hold-to-repeat smoothly accelerates from normal to rapid and stops on release', () => {

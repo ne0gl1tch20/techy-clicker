@@ -29,10 +29,40 @@ export function bindGameplayInteractions({
   let upgradeHoldStartedAt = 0;
   let suppressedUpgradeClick = null;
   let upgradeHoldAction = null;
+  let previousUserSelect = null;
+  const holdCaptureTarget = document.documentElement;
+  const setSelectionLock = locked => {
+    const body = document.body;
+    if (locked) {
+      if (previousUserSelect !== null) return;
+      previousUserSelect = {
+        root: holdCaptureTarget.style.userSelect,
+        rootWebkit: holdCaptureTarget.style.webkitUserSelect,
+        body: body ? body.style.userSelect : '',
+        bodyWebkit: body ? body.style.webkitUserSelect : ''
+      };
+      holdCaptureTarget.style.userSelect = 'none';
+      holdCaptureTarget.style.webkitUserSelect = 'none';
+      if (body) {
+        body.style.userSelect = 'none';
+        body.style.webkitUserSelect = 'none';
+      }
+      return;
+    }
+    if (previousUserSelect === null) return;
+    holdCaptureTarget.style.userSelect = previousUserSelect.root;
+    holdCaptureTarget.style.webkitUserSelect = previousUserSelect.rootWebkit;
+    if (body) {
+      body.style.userSelect = previousUserSelect.body;
+      body.style.webkitUserSelect = previousUserSelect.bodyWebkit;
+    }
+    previousUserSelect = null;
+  };
   const stopUpgradeHold = () => {
     if (upgradeHoldTimer !== null) window.clearTimeout(upgradeHoldTimer);
     upgradeHoldTimer = null;
     upgradeHoldAction = null;
+    setSelectionLock(false);
   };
   const purchaseUpgradeAction = action => {
     let purchased = false;
@@ -52,8 +82,6 @@ export function bindGameplayInteractions({
     }
     if (!purchased) return false;
     render();
-    // Debounce IndexedDB writes during rapid purchases; the latest complete
-    // state is saved shortly after the hold ends instead of queuing one save per repeat.
     schedulePersist(300);
     if (action.animate) animatePurchase(selector);
     action.animate = false;
@@ -61,12 +89,12 @@ export function bindGameplayInteractions({
   };
   const scheduleUpgradeRepeat = () => {
     if (!upgradeHoldAction) return;
-    const elapsed = Math.max(0, performance.now() - upgradeHoldStartedAt);
-    const progress = Math.min(1, elapsed / 1100);
-    const interval = Math.round(145 - (85 * progress));
+    const elapsed = Math.max(0, window.performance.now() - upgradeHoldStartedAt);
+    const progress = Math.min(1, elapsed / 900);
+    const interval = Math.round(105 - (55 * progress));
     upgradeHoldTimer = window.setTimeout(() => {
       upgradeHoldTimer = null;
-      if (!purchaseUpgradeAction(upgradeHoldAction)) {
+      if (!upgradeHoldAction || !purchaseUpgradeAction(upgradeHoldAction)) {
         stopUpgradeHold();
         return;
       }
@@ -75,27 +103,29 @@ export function bindGameplayInteractions({
   };
   document.addEventListener('pointerdown', event => {
     const button = event.target.closest?.('[data-generator-upgrade], [data-gem-buy], [data-core], #buy-tap');
-    if (!button || button.disabled || event.button !== 0) return;
+    if (!button || button.disabled || (event.pointerType === 'mouse' && event.button !== 0)) return;
     let action;
     if (button.hasAttribute('data-generator-upgrade')) action = { type: 'generator', id: Number(button.dataset.generatorUpgrade), animate: true };
     else if (button.hasAttribute('data-gem-buy')) action = { type: 'gem', id: button.dataset.gemBuy, animate: true };
     else if (button.hasAttribute('data-core')) action = { type: 'core', id: button.dataset.core, animate: true };
     else action = { type: 'tap', animate: true };
+
     event.preventDefault();
     stopUpgradeHold();
     upgradeHoldAction = action;
-    upgradeHoldStartedAt = performance.now();
-    suppressedUpgradeClick = { type: action.type, id: action.id, until: Date.now() + 700 };
-    try { document.documentElement.setPointerCapture(event.pointerId); } catch {}
+    upgradeHoldStartedAt = window.performance.now();
+    suppressedUpgradeClick = { type: action.type, id: action.id, until: Date.now() + 900 };
+    setSelectionLock(true);
+    try { holdCaptureTarget.setPointerCapture(event.pointerId); } catch {}
     if (!purchaseUpgradeAction(action)) {
       stopUpgradeHold();
       return;
     }
     scheduleUpgradeRepeat();
-  }, { passive: false });
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    document.addEventListener(type, stopUpgradeHold, true);
-  }
+  }, { capture: true, passive: false });
+
+  document.addEventListener('pointerup', stopUpgradeHold, true);
+  document.addEventListener('pointercancel', stopUpgradeHold, true);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopUpgradeHold();
   });

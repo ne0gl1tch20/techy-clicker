@@ -2,7 +2,6 @@ import { compareCurrency, toScaledBigInt, toCurrencyBigInt, multiplyScaled, form
 import { WORLDS } from '../core/worlds.js';
 import { getEconomicScale } from '../core/economy-progression.js';
 import { getPrestigeRequirement } from '../core/economy.js';
-import { SAVE_RANK_PERKS } from '../core/progression.js';
 // Coordinates full-screen and live HUD rendering without owning game state.
 export function syncWishNavigation(state, documentRef = globalThis.document) {
   const rank = Number(state?.saveRank?.rank);
@@ -113,10 +112,13 @@ function render() {
     }).join('');
     const rankMet = currentRank >= nextWorld.requiredSaveRank;
     const rankRequirement = '<li class="'+(rankMet?'is-met':'is-needed')+'"><span>'+(rankMet?'✓':'○')+'</span><span>'+t('Save Rank {rank}',{rank:nextWorld.requiredSaveRank})+'</span><b>'+currentRank+' / '+nextWorld.requiredSaveRank+'</b></li>';
-    const upcomingPerks = SAVE_RANK_PERKS.filter(perk => perk.rank > currentRank && perk.rank <= nextWorld.requiredSaveRank);
-    const perksMarkup = upcomingPerks.length
-      ? '<div class="prestige-roadmap-perks"><strong>'+t('SAVE RANK PERKS')+'</strong>'+upcomingPerks.map(perk=>'<article><b>SR '+perk.rank+' · '+t(perk.name)+'</b><small>'+t(perk.description)+'</small></article>').join('')+'</div>'
-      : '<small class="prestige-roadmap-no-perks">'+t('No additional Save Rank perks before this world.')+'</small>';
+    const nextPrestigeExp = getPrestigeSaveRankExp(state);
+    const prestigePerks = [
+      { title: t('Production bonus'), detail: t('+50% global production for every Prestige') },
+      { title: t('Core reward'), detail: t('+1 Core every time you Prestige') },
+      { title: t('Save Rank EXP reward'), detail: t('Next Prestige grants {amount} Save Rank EXP', { amount: format(nextPrestigeExp) }) }
+    ];
+    const perksMarkup = '<div class="prestige-roadmap-perks"><strong>'+t('PRESTIGE REWARDS')+'</strong>'+prestigePerks.map(perk=>'<article><b>'+perk.title+'</b><small>'+perk.detail+'</small></article>').join('')+'</div>';
     roadmapMarkup = '<section class="prestige-roadmap '+(prestigeRoadmapExpanded?'is-expanded':'')+'" aria-hidden="'+String(!prestigeRoadmapExpanded)+'" '+(prestigeRoadmapExpanded?'':'inert')+'><div class="prestige-roadmap-heading"><div><span class="kicker">'+t('NEXT DESTINATION')+'</span><h4>'+t(nextWorld.name)+'</h4></div><button type="button" class="text-button prestige-roadmap-world" data-prestige-world="'+nextWorld.id+'">'+t(nextWorld.name)+' ↗</button></div><ul class="prestige-roadmap-requirements">'+requirementMarkup+rankRequirement+'</ul>'+perksMarkup+'</section>';
   } else {
     roadmapMarkup = '<section class="prestige-roadmap '+(prestigeRoadmapExpanded?'is-expanded':'')+'" aria-hidden="'+String(!prestigeRoadmapExpanded)+'" '+(prestigeRoadmapExpanded?'':'inert')+'><p>'+t('You have reached every currently available world.')+'</p></section>';

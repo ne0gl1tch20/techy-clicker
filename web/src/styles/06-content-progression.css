@@ -231,3 +231,28 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 .save-rank-detail-reward.is-feature{border-color:#9b7944;background:linear-gradient(110deg,#332c20,#182328)}
 .save-rank-detail-reward.is-feature .save-rank-detail-icon{background:#55472c;color:#ffe0a0}
 .rank-feature-unlock{border-color:#9b7944!important;background:linear-gradient(110deg,#332c20,#1b2425)!important}
+
+
+/* Prestige roadmap expansion inside the Upgrades card. */
+.prestige-card-main{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}
+.prestige-card-main>div{min-width:0}
+.prestige-roadmap-toggle{flex:none;display:inline-flex;align-items:center;gap:6px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#111b20;color:var(--mint);font:700 9px 'JetBrains Mono',monospace;white-space:nowrap}
+.prestige-roadmap-toggle span{font-size:15px;line-height:1}
+.prestige-roadmap{display:grid;gap:10px;grid-column:1/-1;overflow:hidden;max-height:0;opacity:0;transform:translateY(-6px);transition:max-height .3s ease,opacity .22s ease,transform .3s ease}
+.prestige-roadmap[hidden]{display:none}
+.prestige-roadmap.is-expanded{max-height:1100px;opacity:1;transform:translateY(0)}
+.prestige-roadmap-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.prestige-roadmap-heading h4{margin:3px 0 0;font-size:16px}
+.prestige-roadmap-world{padding:9px 10px;border:1px solid var(--mint-dim);border-radius:10px;background:color-mix(in srgb,var(--mint) 9%,transparent);color:var(--mint);font:700 9px 'JetBrains Mono',monospace}
+.prestige-roadmap-requirements{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.prestige-roadmap-requirements li{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:7px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#11191d;font:10px/1.45 'JetBrains Mono',monospace}
+.prestige-roadmap-requirements li.is-met{border-color:#47786f;color:var(--mint)}
+.prestige-roadmap-requirements li.is-needed{color:var(--muted)}
+.prestige-roadmap-requirements li b{white-space:nowrap}
+.prestige-roadmap-perks{display:grid;gap:7px}
+.prestige-roadmap-perks>strong{color:var(--mint);font:700 9px 'JetBrains Mono',monospace;letter-spacing:.1em}
+.prestige-roadmap-perks article{display:grid;gap:3px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#11191d}
+.prestige-roadmap-perks article b{font-size:10px}
+.prestige-roadmap-perks article small,.prestige-roadmap-no-perks{color:var(--muted);font-size:9px;line-height:1.5}
+@media(max-width:420px){.prestige-card-main{flex-direction:column}.prestige-roadmap-toggle{align-self:flex-start}}
+@media(prefers-reduced-motion:reduce){.prestige-roadmap{transition:none;transform:none}}

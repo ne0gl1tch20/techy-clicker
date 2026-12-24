@@ -127,9 +127,8 @@ test('Worlds destination remains available below SR 10', () => {
   controller.renderSaveRank();
   assert.equal(elements.get('#open-worlds').classList.contains('hidden'), false);
   assert.match(elements.get('#save-rank-unlocks').innerHTML, /data-save-rank-node="10"/);
-  assert.match(elements.get('#save-rank-unlocks').innerHTML, /Candy World/);
-  assert.match(elements.get('#save-rank-unlocks').innerHTML, /Cosmic World/);
-  assert.match(elements.get('#save-rank-unlocks').innerHTML, /WORLD ACCESS/);
+  assert.match(elements.get('#save-rank-unlocks').innerHTML, /Worlds access/);
+  assert.doesNotMatch(elements.get('#save-rank-unlocks').innerHTML, /Candy World|Cosmic World/);
 });
 
 
@@ -164,4 +163,14 @@ test('Save Rank 5 milestone visibly previews the Wish and Teams navigation unloc
   controller.renderSaveRank();
   assert.match(elements.get('#save-rank-unlocks').innerHTML, /Wish &amp; Teams Access|Wish & Teams Access/);
   assert.match(elements.get('#save-rank-unlocks').innerHTML, /is-feature/);
+});
+
+test('Save Rank 20 shows no milestone reward', () => {
+  const state = { saveRank: { rank: 19, exp: 0, lifetimeExp: 1900 }, pendingSaveRankReveals: [] };
+  const { controller, elements } = harness(state);
+  controller.renderSaveRank();
+  const roadmap = elements.get('#save-rank-unlocks').innerHTML;
+  const rank20 = roadmap.match(/<button[^>]*data-save-rank-node="20"[\\s\\S]*?<\\/button>/)?.[0] || '';
+  assert.ok(rank20, 'SR20 roadmap node should exist');
+  assert.doesNotMatch(rank20, /Rank milestone|Worlds access|Candy World|Cosmic World/);
 });

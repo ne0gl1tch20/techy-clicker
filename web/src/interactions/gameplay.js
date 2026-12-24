@@ -16,7 +16,7 @@ export function bindGameplayInteractions({
   restEmployee, hireEmployee, upgradeEmployee,
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyGeneratorUpgrade, buyCoreUpgrade,
   buyTapUpgrade, getPrestigeSaveRankExp, getPrestigeRequirement, prestige, recordObjectiveProgress, claimObjective, claimObjectiveLevel, claimObjectivePaidLevel, buyObjectivePass,
-  openCurrencyStore, renderCurrencyStore, isDebugBuild
+  openCurrencyStore, renderCurrencyStore, isDebugBuild, playPurchaseTone
 }) {
   document.addEventListener('keydown', event => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -91,6 +91,10 @@ export function bindGameplayInteractions({
       selector = '#tap-upgrade';
     }
     if (!purchased) return false;
+    if (action.type === 'generator-buy' || action.type === 'generator') {
+      const progress = Math.min(1, Math.max(0, (window.performance.now() - upgradeHoldStartedAt) / 1400));
+      playPurchaseTone?.(action.type === 'generator-buy' ? 'generator-buy' : 'upgrade-buy', progress);
+    }
     render();
     schedulePersist(300);
     if (action.animate) animatePurchase(selector);
@@ -403,7 +407,7 @@ export function bindGameplayInteractions({
     const generatorUpgrade = event.target.closest('[data-generator-upgrade]');
     if (generatorUpgrade) {
       const index = Number(generatorUpgrade.dataset.generatorUpgrade);
-      if (buyGeneratorUpgrade(getState(), index)) { render(); persist(); animatePurchase('[data-generator-upgrade="'+index+'"]'); toast('Generator production multiplied by ×1.5'); }
+      if (buyGeneratorUpgrade(getState(), index)) { playPurchaseTone?.('upgrade-buy'); render(); persist(); animatePurchase('[data-generator-upgrade="'+index+'"]'); toast('Generator production multiplied by ×1.5'); }
       else toast('Not enough ' + activeCurrency + ' or upgrade limit reached');
       return;
     }
@@ -411,7 +415,7 @@ export function bindGameplayInteractions({
     if (buy) {
       const generatorIndex = Number(buy.dataset.buy);
       const beforeCount = Number(getState().generatorCounts?.[generatorIndex]) || 0;
-      if (buyGenerator(getState(), generatorIndex, buy.dataset.buyQuantity || 1)) { const purchased = Math.max(0, (Number(getState().generatorCounts?.[generatorIndex]) || 0) - beforeCount); if (purchased) recordObjectiveProgress(getState(), 'generators', purchased); render(); persist(); animatePurchase('[data-buy="'+generatorIndex+'"]'); }
+      if (buyGenerator(getState(), generatorIndex, buy.dataset.buyQuantity || 1)) { playPurchaseTone?.('generator-buy'); const purchased = Math.max(0, (Number(getState().generatorCounts?.[generatorIndex]) || 0) - beforeCount); if (purchased) recordObjectiveProgress(getState(), 'generators', purchased); render(); persist(); animatePurchase('[data-buy="'+generatorIndex+'"]'); }
       else toast('Not enough ' + activeCurrency);
       return;
     }

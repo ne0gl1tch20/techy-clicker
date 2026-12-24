@@ -123,7 +123,7 @@ let saveQueue = Promise.resolve();
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, toastTimer;
 let activeSaveSlotId = null;
 const { format, formatRate } = createFormatters({ getSettings: () => settings, getLanguage });
-const seasonalExperience = createSeasonalExperience({ document, $, getState: () => state, getEventConfig, getEventView });
+const seasonalExperience = createSeasonalExperience({ document, $, getState: () => state, getEventConfig, getEventView, baseUrl: import.meta.env.BASE_URL });
 const ambientWorld = createAmbientWorld({ document, window, getSettings: () => settings, getSeasonalEvent: () => getEventView(state).seasonal, getWorldId: () => state?.worldState?.activeWorldId || 'home', getPage: () => currentPage || 'home' });
 const stageController = createStageController({ $, window, getSettings: () => settings, getPixi: () => pixi, setPixi: value => { pixi = value; }, getProcessorTexture: () => processorTexture, getTapPulse: () => tapPulse, setTapPulse: value => { tapPulse = value; }, getCoreVisual: () => coreVisual, setCoreVisual: value => { coreVisual = value; } });
 let worldMapNodesRoot = null;

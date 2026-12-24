@@ -692,10 +692,13 @@ test('seasonal surface ornaments use standalone SVG assets outside the seasonal 
     'spring-bloom.svg',
     'autumn-harvest.svg'
   ];
-  assert.match(seasonalExperience, /new URL\('\.\.\/assets\/seasonal\/halloween\.svg', import\.meta\.url\)/);
-  assert.match(seasonalExperience, /new URL\('\.\.\/assets\/seasonal\/summer-splash\.svg', import\.meta\.url\)/);
-  assert.match(seasonalExperience, /new URL\('\.\.\/assets\/seasonal\/spring-bloom\.svg', import\.meta\.url\)/);
-  assert.match(seasonalExperience, /new URL\('\.\.\/assets\/seasonal\/autumn-harvest\.svg', import\.meta\.url\)/);
+  assert.match(seasonalExperience, /assets\/seasonal\//);
+  assert.match(seasonalExperience, /baseUrl = '\.\/'/);
+  assert.match(seasonalExperience, /seasonalAssetUrl\('halloween\.svg'\)/);
+  assert.match(seasonalExperience, /seasonalAssetUrl\('summer-splash\.svg'\)/);
+  assert.match(seasonalExperience, /seasonalAssetUrl\('spring-bloom\.svg'\)/);
+  assert.match(seasonalExperience, /seasonalAssetUrl\('autumn-harvest\.svg'\)/);
+  assert.match(seasonalExperience, /assets\/generators\//);
   assert.match(seasonalExperience, /seasonal-surface-art/);
   assert.match(seasonalExperience, /surface\.append\(art\)/);
   assert.match(seasonalExperience, /has-seasonal-surface-art/);
@@ -705,7 +708,7 @@ test('seasonal surface ornaments use standalone SVG assets outside the seasonal 
   assert.match(styles, /\.seasonal-surface-art\s*\{/);
   assert.match(styles, /pointer-events:\s*none/);
   for (const asset of assets) {
-    const svg = await readFile(new URL('../src/assets/seasonal/' + asset, import.meta.url), 'utf8');
+    const svg = await readFile(new URL('../public/assets/seasonal/' + asset, import.meta.url), 'utf8');
     assert.match(svg, /<svg[\s>]/);
     assert.match(svg, /viewBox=/);
   }

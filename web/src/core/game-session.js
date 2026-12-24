@@ -63,7 +63,7 @@ export async function initializeGameSession({
 
   markStage('load processor art');
   try {
-    const assetUrl = new URL(`${baseUrl}resources/processor-core.svg`, document.baseURI).href;
+    const assetUrl = new URL(`${baseUrl}assets/ui/processor-core.svg`, document.baseURI).href;
     setProcessorTexture(await Assets.load(assetUrl));
   } catch (error) {
     console.warn('Bundled processor art unavailable; using vector fallback.', error);

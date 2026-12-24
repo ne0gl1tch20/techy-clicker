@@ -52,8 +52,8 @@ export function createShopRenderers({
       const upgradeLabel = upgradeMaxed ? 'MAX' : hasValidUpgradeCost ? format(upgradeCost) + ' ' + world.shortCurrency : t('UNAVAILABLE');
       const upgradeMarkup = '<div class="generator-upgrade-row"><span>RATE ×'+upgradeRate.toFixed(2)+'</span><button class="buy-button generator-upgrade-button" data-generator-upgrade="'+index+'" '+(!upgradeAffordable?'disabled':'')+'><b>'+upgradeLabel+'</b><small>BOOST ×1.5</small></button></div>';
       const art = generatorArt[item.id];
-      const vector = baseUrl + 'resources/ui/' + art + '.svg';
-      const raster = baseUrl + 'resources/assets/' + art + '.png';
+      const vector = baseUrl + 'assets/generators/' + art + '.svg';
+      const raster = baseUrl + 'assets/generators/' + art + '.png';
       const visual = art
         ? '<picture class="generator-art"><source type="image/svg+xml" srcset="'+vector+'"><img src="'+raster+'" alt="" loading="lazy" decoding="async"></picture>'
         : icon(item.icon,22);

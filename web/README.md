@@ -13,11 +13,14 @@ The web/ directory contains the current Capacitor Android client and its shared 
 
 The current interface is built with HTML, CSS and JavaScript DOM rendering. React is not currently part of the application.
 
+All current web-game artwork lives under `public/assets/`. Keep new seasonal, generator, interface and ambient assets in their matching subfolders; do not add runtime artwork under `src/assets/` or `public/resources/`. The root `resources/` directory belongs to the archived Rust client and is intentionally separate.
+
 ## Source layout
 
 - src/core/: game systems, economy, progression, resource updates and runtime services.
 - src/data/: game content and build metadata.
 - src/ui/: page renderers, visual effects, audio and interface components.
+- public/assets/: the single source of truth for runtime artwork, organized into generators/, seasonal/, ui/ and ambient/.
 - src/navigation/: page navigation and Android back handling.
 - src/interactions/: input and UI interaction bindings.
 - src/database/: IndexedDB persistence and save-slot operations.

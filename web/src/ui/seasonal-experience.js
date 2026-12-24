@@ -1,11 +1,12 @@
 // Seasonal visual effects are isolated from the main game controller.
-export function createSeasonalExperience({ document, $, getState, getEventConfig, getEventView }) {
+export function createSeasonalExperience({ document, $, getState, getEventConfig, getEventView, baseUrl = './' }) {
   const frostedSurfaces = '.bottom-nav, .balance-card, .quick-stats, .generator-card, .upgrade-card, .stat-card, .settings-group, .team-overview, .team-card, .team-slot-action, .achievement-row, .seasonal-event-card, .beta-event-card, .event-empty-card, .wish-banner, .save-rank-card, .profile-preview-card';
+  const seasonalAssetUrl = name => new URL(`${baseUrl}assets/seasonal/${name}`, document.baseURI).href;
   const seasonalSurfaceArt = {
-    halloween: new URL('../assets/seasonal/halloween.svg', import.meta.url).href,
-    summer: new URL('../assets/seasonal/summer-splash.svg', import.meta.url).href,
-    spring: new URL('../assets/seasonal/spring-bloom.svg', import.meta.url).href,
-    autumn: new URL('../assets/seasonal/autumn-harvest.svg', import.meta.url).href
+    halloween: seasonalAssetUrl('halloween.svg'),
+    summer: seasonalAssetUrl('summer-splash.svg'),
+    spring: seasonalAssetUrl('spring-bloom.svg'),
+    autumn: seasonalAssetUrl('autumn-harvest.svg')
   };
 
   function applySeasonalExperience() {

@@ -2,6 +2,7 @@ import { compareCurrency, toScaledBigInt, toCurrencyBigInt, multiplyScaled, form
 import { WORLDS } from '../core/worlds.js';
 import { getEconomicScale } from '../core/economy-progression.js';
 import { getPrestigeRequirement } from '../core/economy.js';
+import { SAVE_RANK_PERKS } from '../core/progression.js';
 // Coordinates full-screen and live HUD rendering without owning game state.
 export function syncWishNavigation(state, documentRef = globalThis.document) {
   const rank = Number(state?.saveRank?.rank);
@@ -32,9 +33,11 @@ export function createGameRenderer({
   gemShopItems, coreUpgrades, coreUpgradeCost, dailyInfo, renderAchievements,
   syncContextualNotifications, renderAttentionIndicators, getPrestigeSaveRankExp,
   generatorCost, gemShopCost, recalculateRate, getSaveRankBonuses, updateGeneratorMoney, document,
-  t = value => value, toast = () => {}
+  t = value => value, toast = () => {}, onOpenWorld = () => {}
 }) {
 let previousPrestigeAffordable = null;
+let prestigeRoadmapExpanded = false;
+let prestigeRoadmapBound = false;
 let previousPrestigeWorldId = null;
 function syncPrestigeRecommendation(state, notify = true) {
   const worldId = state.worldState?.activeWorldId || 'home';
@@ -95,7 +98,51 @@ function render() {
   updateTapUpgradeCard(state, world);
   const prestigeCost = getPrestigeRequirement(state);
   const prestigeAffordable = compareCurrency(state.points, prestigeCost) >= 0;
-  $('#prestige-card').innerHTML = '<span class="prestige-recommended-badge" '+(prestigeAffordable?'':'hidden')+'>'+t('RECOMMENDED')+'</span><div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Requirement '+format(state.points)+' / '+format(prestigeCost)+' '+currency+' · Gain +'+format(getPrestigeSaveRankExp(state))+' Save Rank EXP and +1 Core. Each prestige in this world raises its next requirement ×3.</p></div><button class="buy-button" id="prestige" '+(prestigeAffordable?'':'disabled')+'><b>'+format(prestigeCost)+'</b><small>PRESTIGE</small></button>';
+  const prestigeCard = $('#prestige-card');
+  const currentRank = Math.max(1, Math.floor(Number(state.saveRank?.rank) || 1));
+  const unlockedWorlds = state.worldState?.unlocked || ['home'];
+  const nextWorld = WORLDS.slice(1).find(item => !unlockedWorlds.includes(item.id));
+  let roadmapMarkup = '';
+  if (nextWorld) {
+    const requiredPrestiges = nextWorld.requiredPrestiges || [{ worldId: nextWorld.requiredInWorld, required: nextWorld.requiredPrestige }];
+    const requirementMarkup = requiredPrestiges.map(item => {
+      const source = WORLDS.find(worldItem => worldItem.id === item.worldId);
+      const current = Math.max(0, Math.floor(Number(state.worldState?.prestigeCounts?.[item.worldId]) || 0));
+      const met = current >= item.required;
+      return '<li class="'+(met?'is-met':'is-needed')+'"><span>'+(met?'✓':'○')+'</span><span>'+t('Requires {count} Prestige in {world}',{count:item.required,world:t(source?.name || item.worldId)})+'</span><b>'+current+' / '+item.required+'</b></li>';
+    }).join('');
+    const rankMet = currentRank >= nextWorld.requiredSaveRank;
+    const rankRequirement = '<li class="'+(rankMet?'is-met':'is-needed')+'"><span>'+(rankMet?'✓':'○')+'</span><span>'+t('Save Rank {rank}',{rank:nextWorld.requiredSaveRank})+'</span><b>'+currentRank+' / '+nextWorld.requiredSaveRank+'</b></li>';
+    const upcomingPerks = SAVE_RANK_PERKS.filter(perk => perk.rank > currentRank && perk.rank <= nextWorld.requiredSaveRank);
+    const perksMarkup = upcomingPerks.length
+      ? '<div class="prestige-roadmap-perks"><strong>'+t('SAVE RANK PERKS')+'</strong>'+upcomingPerks.map(perk=>'<article><b>SR '+perk.rank+' · '+t(perk.name)+'</b><small>'+t(perk.description)+'</small></article>').join('')+'</div>'
+      : '<small class="prestige-roadmap-no-perks">'+t('No additional Save Rank perks before this world.')+'</small>';
+    roadmapMarkup = '<section class="prestige-roadmap '+(prestigeRoadmapExpanded?'is-expanded':'')+'" '+(prestigeRoadmapExpanded?'':'hidden')+'><div class="prestige-roadmap-heading"><div><span class="kicker">'+t('NEXT DESTINATION')+'</span><h4>'+t(nextWorld.name)+'</h4></div><button type="button" class="text-button prestige-roadmap-world" data-prestige-world="'+nextWorld.id+'">'+t(nextWorld.name)+' ↗</button></div><ul class="prestige-roadmap-requirements">'+requirementMarkup+rankRequirement+'</ul>'+perksMarkup+'</section>';
+  } else {
+    roadmapMarkup = '<section class="prestige-roadmap" '+(prestigeRoadmapExpanded?'':'hidden')+'><p>'+t('You have reached every currently available world.')+'</p></section>';
+  }
+  if (prestigeCard) {
+    prestigeCard.innerHTML = '<span class="prestige-recommended-badge" '+(prestigeAffordable?'':'hidden')+'>'+t('RECOMMENDED')+'</span><div class="prestige-card-main"><div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Requirement '+format(state.points)+' / '+format(prestigeCost)+' '+currency+' · Gain +'+format(getPrestigeSaveRankExp(state))+' Save Rank EXP and +1 Core. Each prestige in this world raises its next requirement ×3.</p></div><button type="button" class="text-button prestige-roadmap-toggle" data-prestige-roadmap-toggle aria-expanded="'+String(prestigeRoadmapExpanded)+'">'+t(prestigeRoadmapExpanded?'COLLAPSE ROADMAP':'EXPAND ROADMAP')+' <span aria-hidden="true">'+(prestigeRoadmapExpanded?'⌃':'⌄')+'</span></button></div>'+roadmapMarkup+'<button class="buy-button" id="prestige" '+(prestigeAffordable?'':'disabled')+'><b>'+format(prestigeCost)+'</b><small>PRESTIGE</small></button>';
+    if (!prestigeRoadmapBound) {
+      prestigeRoadmapBound = true;
+      prestigeCard.addEventListener('click', event => {
+        const toggle = event.target?.closest?.('[data-prestige-roadmap-toggle]');
+        if (toggle) {
+          prestigeRoadmapExpanded = !prestigeRoadmapExpanded;
+          const panel = prestigeCard.querySelector('.prestige-roadmap');
+          if (panel) {
+            panel.hidden = !prestigeRoadmapExpanded;
+            panel.classList.toggle('is-expanded', prestigeRoadmapExpanded);
+          }
+          toggle.setAttribute('aria-expanded', String(prestigeRoadmapExpanded));
+          toggle.innerHTML = t(prestigeRoadmapExpanded?'COLLAPSE ROADMAP':'EXPAND ROADMAP')+' <span aria-hidden="true">'+(prestigeRoadmapExpanded?'⌃':'⌄')+'</span>';
+          return;
+        }
+        const worldButton = event.target?.closest?.('[data-prestige-world]');
+        if (worldButton) onOpenWorld(worldButton.dataset.prestigeWorld);
+      });
+    }
+  }
   syncPrestigeRecommendation(state, false);
   markStage('render: core upgrades');
   renderCoreUpgrades();

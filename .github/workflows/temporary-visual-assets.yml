@@ -41,13 +41,15 @@ jobs:
           fi
       - name: Build downloadable ZIP
         run: |
-          cat > web/public/assets/ASSET_PACK_README.txt <<'EOF'
+          mkdir -p "$RUNNER_TEMP/techy-clicker-visual-assets"
+          cp -R web/public/assets/generators web/public/assets/seasonal web/public/assets/ui "$RUNNER_TEMP/techy-clicker-visual-assets/"
+          cat > "$RUNNER_TEMP/techy-clicker-visual-assets/README.txt" <<'EOF'
           TECHY CLICKER VISUAL ASSETS
           Generator artwork is in generators/ as SVG source files and rendered 512x512 PNG files.
           Seasonal artwork is in seasonal/. UI artwork is in ui/.
           The game uses HTML/Web Audio for sound, so no audio files are included.
           EOF
-          zip -r "$GITHUB_WORKSPACE/techy-clicker-visual-assets.zip" web/public/assets/generators web/public/assets/seasonal web/public/assets/ui web/public/assets/ASSET_PACK_README.txt
+          (cd "$RUNNER_TEMP/techy-clicker-visual-assets" && zip -r "$GITHUB_WORKSPACE/techy-clicker-visual-assets.zip" .)
       - uses: actions/upload-artifact@v4
         with:
           name: techy-clicker-png-svg-assets

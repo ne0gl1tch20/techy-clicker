@@ -20,8 +20,10 @@ export function createNavigationController({
     const { fromHistory = false, replaceHistory = false } = options;
     syncWishNavigation(getState(), document);
     if (next === getCurrentPage() && !replaceHistory) return;
-    if (next === 'wishes' && Number(getState()?.saveRank?.rank || 1) < 5) {
-      toast('Wish unlocks at Save Rank 5. Your current rank is ' + Math.max(1, Number(getState()?.saveRank?.rank) || 1) + '.');
+    const saveRank = Math.max(1, Number(getState()?.saveRank?.rank) || 1);
+    if ((next === 'wishes' || next === 'team') && saveRank < 5) {
+      const feature = next === 'wishes' ? 'Wish' : 'Teams';
+      toast(feature + ' unlocks at Save Rank 5. Your current rank is ' + saveRank + '.');
       return;
     }
     const targetScreen = $('.' + next + '-screen');

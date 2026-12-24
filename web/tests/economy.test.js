@@ -93,17 +93,35 @@ test('generator purchase preview matches the authoritative purchase result witho
   assert.equal(preview.cost, String(Number(state.points) - Number(purchased.points)));
 });
 
-test('generator price overflow is treated as unavailable without crashing preview or purchase', () => {
+test('generator prices stay exact above Number.MAX_SAFE_INTEGER and remain purchasable', () => {
   const state = fresh();
-  state.points = 999999;
-  state.generatorCounts[0] = 100000;
-  assert.equal(generatorCost(0, 100000, state), Infinity);
+  state.generatorCounts[0] = 250;
+  const cost = generatorCost(0, 250, state);
+  assert.equal(typeof cost, 'bigint');
+  assert.ok(cost > BigInt(Number.MAX_SAFE_INTEGER));
+  state.points = cost.toString();
   const before = structuredClone(state);
   const preview = getGeneratorPurchasePreview(state, 0, 1);
-  assert.equal(preview.affordable, false);
-  assert.equal(preview.count, 0);
-  assert.equal(buyGenerator(state, 0), false);
-  assert.deepEqual(state, before, 'an unavailable price must not mutate the save');
+  assert.equal(preview.affordable, true);
+  assert.equal(preview.count, 1);
+  assert.equal(preview.cost, cost.toString());
+  assert.deepEqual(state, before, 'price preview must not mutate the save');
+  assert.equal(buyGenerator(state, 0), true);
+  assert.equal(state.points, '0');
+  assert.equal(state.generatorCounts[0], 251);
+});
+
+test('generator upgrade prices stay exact BigInts above Number.MAX_SAFE_INTEGER', () => {
+  const state = fresh();
+  state.generatorCounts[0] = 1;
+  state.generatorUpgradeLevels[0] = 99;
+  const cost = generatorUpgradeCost(0, 99, state);
+  assert.equal(typeof cost, 'bigint');
+  assert.ok(cost > BigInt(Number.MAX_SAFE_INTEGER));
+  state.points = cost.toString();
+  assert.equal(buyGeneratorUpgrade(state, 0), true);
+  assert.equal(state.points, '0');
+  assert.equal(state.generatorUpgradeLevels[0], 100);
 });
 
 test('generator purchase preview handles MAX, unaffordable quantities and zero baseline safely', () => {

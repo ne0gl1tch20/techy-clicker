@@ -3,7 +3,8 @@ import { WORLDS } from '../core/worlds.js';
 // Shop and production catalog renderers. Game state and actions remain owned by main.js.
 export function createShopRenderers({
   $, getState, format, formatRate, generatorCost, generatorUpgradeCost, gemShopCost, coreUpgradeCost,
-  icon, generators, generatorArt, gemShopItems, coreUpgrades, baseUrl, getGeneratorPurchasePreview, getProductionBreakdown, renderMarkup
+  icon, generators, generatorArt, gemShopItems, coreUpgrades, baseUrl, getGeneratorPurchasePreview, getProductionBreakdown, renderMarkup,
+  t = value => value
 }) {
   const writeMarkup = (target, markup) => { if (renderMarkup) renderMarkup(target, markup); else target.innerHTML = markup; };
   const renderGenerators = (target, limit = Infinity) => {
@@ -38,9 +39,12 @@ export function createShopRenderers({
       // Keep the next unit's price visible even when the wallet cannot afford it.
       // When at least one unit is affordable, show the actual batch total instead.
       const displayPurchaseCost = purchaseCount > 0 ? purchaseCost.toString() : (validCost ? String(cost) : null);
-      const purchaseLabel = displayPurchaseCost === null ? 'UNAVAILABLE' : format(displayPurchaseCost) + ' ' + world.shortCurrency;
+      const purchaseLabel = displayPurchaseCost === null ? t('UNAVAILABLE') : format(displayPurchaseCost) + ' ' + world.shortCurrency;
       const purchaseActionLabel = selectedQuantity === 'MAX' ? 'MAX' : '×' + purchaseCount;
-      const upgradeMarkup = '<div class="generator-upgrade-row"><span>RATE ×'+upgradeRate.toFixed(2)+'</span><button class="buy-button generator-upgrade-button" data-generator-upgrade="'+index+'" '+(owned < 1 || !Number.isSafeInteger(upgradeCost)||compareCurrency(state.points,upgradeCost)<0?'disabled':'')+'><b>'+(Number.isSafeInteger(upgradeCost)?format(upgradeCost)+' '+world.shortCurrency:'MAX')+'</b><small>BOOST ×1.5</small></button></div>';
+      const upgradeMaxed = upgradeLevel >= 100;
+      const upgradeAffordable = owned >= 1 && Number.isSafeInteger(upgradeCost) && upgradeCost >= 0 && compareCurrency(state.points, upgradeCost) >= 0;
+      const upgradeLabel = upgradeMaxed ? 'MAX' : upgradeAffordable ? format(upgradeCost) + ' ' + world.shortCurrency : t('UNAVAILABLE');
+      const upgradeMarkup = '<div class="generator-upgrade-row"><span>RATE ×'+upgradeRate.toFixed(2)+'</span><button class="buy-button generator-upgrade-button" data-generator-upgrade="'+index+'" '+(!upgradeAffordable?'disabled':'')+'><b>'+upgradeLabel+'</b><small>BOOST ×1.5</small></button></div>';
       const art = generatorArt[item.id];
       const vector = baseUrl + 'resources/ui/' + art + '.svg';
       const raster = baseUrl + 'resources/assets/' + art + '.png';
@@ -91,7 +95,7 @@ export function createShopRenderers({
         const shownCost = count > 0 ? total.toString() : (validNextCost ? String(nextCost) : null);
         const price = button.querySelector('b');
         const action = button.querySelector('small');
-        if (price) price.textContent = shownCost === null ? 'UNAVAILABLE' : format(shownCost) + ' ' + world.shortCurrency;
+        if (price) price.textContent = shownCost === null ? t('UNAVAILABLE') : format(shownCost) + ' ' + world.shortCurrency;
         if (action) action.textContent = target.id === 'home-generators'
           ? 'BUY ' + (selected === 'MAX' ? 'MAX' : '×' + count)
           : 'BUY ×' + count;
@@ -105,8 +109,10 @@ export function createShopRenderers({
         const cost = generatorUpgradeCost(index, level, state);
         const validCost = Number.isSafeInteger(cost) && cost >= 0;
         const price = button.querySelector('b');
-        if (price) price.textContent = validCost ? format(cost) + ' ' + world.shortCurrency : 'MAX';
-        button.disabled = owned < 1 || !validCost || compareCurrency(state.points, cost) < 0;
+        const maxed = level >= 100;
+        const affordable = owned >= 1 && validCost && cost >= 0 && compareCurrency(state.points, cost) >= 0;
+        if (price) price.textContent = maxed ? 'MAX' : affordable ? format(cost) + ' ' + world.shortCurrency : t('UNAVAILABLE');
+        button.disabled = !affordable;
       });
     }
   };
@@ -116,7 +122,8 @@ export function createShopRenderers({
     writeMarkup(target,gemShopItems.map(item=>{
       const level=Math.max(0,Math.floor(Number(state.gemUpgrades?.[item.effect])||0));
       const maxed=level>=item.maxLevel, cost=gemShopCost(item,level);
-      return '<article class="generator-card gem-shop-card"><div class="generator-icon gem-shop-icon">'+icon(item.icon,22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>LEVEL · '+level+' / '+item.maxLevel+'</span></div><button class="buy-button gem-buy-button" data-gem-buy="'+item.id+'" '+(maxed||compareCurrency(state.gems, cost)<0?'disabled':'')+'><b>'+(maxed?'MAX':format(cost)+' ◆')+'</b><small>'+(maxed?'OWNED':'BUY')+'</small></button></article>';
+      const affordable = !maxed && compareCurrency(state.gems, cost) >= 0;
+      return '<article class="generator-card gem-shop-card"><div class="generator-icon gem-shop-icon">'+icon(item.icon,22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>LEVEL · '+level+' / '+item.maxLevel+'</span></div><button class="buy-button gem-buy-button" data-gem-buy="'+item.id+'" '+(!affordable?'disabled':'')+'><b>'+(maxed?'MAX':affordable?format(cost)+' ◆':t('UNAVAILABLE'))+'</b><small>'+(maxed?'OWNED':'BUY')+'</small></button></article>';
     }).join(''));
     const balance=$('#gem-shop-balance'); if(balance)balance.textContent=format(state.gems||0);
   };
@@ -131,9 +138,9 @@ export function createShopRenderers({
       const level = Math.max(0, Number(state[key]) || 0);
       const cost = coreUpgradeCost(item, level);
       const maxed = level >= item.maxLevel;
-      const affordable = Number.isFinite(cost) && Number.isFinite(state.cores) && state.cores >= cost;
+      const affordable = !maxed && Number.isFinite(cost) && Number.isFinite(state.cores) && state.cores >= cost;
       const upgradeIcon = item.effect === 'tap' ? 'mouse-pointer-click' : item.effect === 'income' ? 'zap' : 'scan-search';
-      return '<article class="generator-card core-upgrade-card"><div class="generator-icon">'+icon(upgradeIcon,22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>LEVEL · '+level+' / '+item.maxLevel+'</span></div><button class="buy-button" data-core="'+item.id+'" '+(maxed || !affordable ? 'disabled' : '')+'><b>'+(maxed ? 'MAX' : format(cost)+' CORES')+'</b><small>'+(maxed ? 'FULLY UPGRADED' : 'UPGRADE')+'</small></button></article>';
+      return '<article class="generator-card core-upgrade-card"><div class="generator-icon">'+icon(upgradeIcon,22)+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>LEVEL · '+level+' / '+item.maxLevel+'</span></div><button class="buy-button" data-core="'+item.id+'" '+(!affordable ? 'disabled' : '')+'><b>'+(maxed ? 'MAX' : affordable ? format(cost)+' CORES' : t('UNAVAILABLE'))+'</b><small>'+(maxed ? 'FULLY UPGRADED' : 'UPGRADE')+'</small></button></article>';
     }).join(''));
   };
   return { renderGenerators, updateGeneratorMoney, renderGemShop, renderCoreUpgrades };

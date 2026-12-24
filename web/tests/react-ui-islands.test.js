@@ -365,7 +365,7 @@ test('live generator money refresh updates mounted card labels without rebuildin
   const shop = await read('../src/ui/shop-renderers.js');
   const renderer = await read('../src/ui/game-renderer.js');
   const main = await read('../src/main.js');
-  const updateStart = shop.indexOf('const updateGeneratorMoney = () => {');
+  const updateStart = shop.indexOf('const updateGeneratorMoney = (force = false) => {');
   const updateEnd = shop.indexOf('const renderGemShop = () => {', updateStart);
   const updater = shop.slice(updateStart, updateEnd);
   assert.ok(updateStart >= 0);
@@ -375,16 +375,16 @@ test('live generator money refresh updates mounted card labels without rebuildin
   assert.ok(updater.includes("button.disabled = count < 1"));
   assert.doesNotMatch(updater, /writeMarkup|innerHTML|animate|requestAnimationFrame/);
   assert.ok(renderer.includes('updateGeneratorMoney?.();'));
-  assert.ok(main.includes('shopRenderers.updateGeneratorMoney()'));
+  assert.ok(main.includes('shopRenderers.updateGeneratorMoney(force)'));
 });
 
 test('world map previews both Prestige and Save Rank requirements for locked worlds', async () => {
   const worldController = await read('../src/ui/world-map-controller.js');
   const worlds = await read('../src/core/worlds.js');
   const renderer = await read('../src/ui/world-renderer.js');
-  assert.ok(worldController.includes('Prestige: {current} / {required} in {world}'));
-  assert.ok(worldController.includes('Save Rank: SR {current} / SR {required}'));
-  assert.ok(worldController.includes('Reach both requirements to travel'));
+  assert.ok(worldController.includes("translate('Requires {count} Prestige in {world}'"));
+  assert.ok(worldController.includes("translate('Save Rank {rank}'"));
+  assert.ok(worldController.includes("translate('Reach the requirement to travel')"));
   assert.ok(worlds.includes("requiredSaveRank: 10"));
   assert.ok(worlds.includes("requiredSaveRank: 20"));
   assert.ok(renderer.includes('activeWorld.currencyIcon'));

@@ -59,12 +59,17 @@ export function createShopRenderers({
       return '<article class="generator-card"><div class="generator-icon">'+visual+'</div><div class="generator-copy"><strong>'+item.name+'</strong><small>'+item.description+'</small><span>OWNED · '+owned+' · RUNNING '+runningRateLabel+'</span>'+impactMarkup+upgradeMarkup+'</div><button class="buy-button" data-buy="'+index+'" data-buy-quantity="'+(quantityTarget?selectedQuantity:1)+'" '+(!purchaseAffordable?'disabled':'')+'><b>'+(quantityTarget?purchaseLabel:(validCost?format(cost)+' '+world.shortCurrency:'UNAVAILABLE'))+'</b><small>'+(quantityTarget?'BUY ×'+purchaseCount:'BUY')+'</small></button></article>';
     }).join(''));
   };
-  // Refresh only the money-facing parts of mounted generator cards. This avoids
-  // rerendering their React-owned subtrees while the wallet changes rapidly.
-  const updateGeneratorMoney = () => {
+  // Refresh mounted shop cards at most once per second. Navigation can force an
+  // immediate pass so newly opened screens never show stale affordability.
+  let lastGeneratorMoneyRefresh = 0;
+  const updateGeneratorMoney = (force = false) => {
+    const now = Date.now();
+    if (!force && now - lastGeneratorMoneyRefresh < 1000) return;
+    lastGeneratorMoneyRefresh = now;
     const state = getState();
     const world = WORLDS.find(item => item.id === state.worldState?.activeWorldId) || WORLDS[0];
     const wallet = BigInt(String(state.points || 0));
+    const productionRows = getProductionBreakdown?.(state) || [];
     for (const target of [$('#home-generators'), $('#shop-generators')]) {
       if (!target) continue;
       target.querySelectorAll('[data-buy]').forEach(button => {
@@ -73,15 +78,7 @@ export function createShopRenderers({
         if (!item) return;
         const owned = Number(state.generatorCounts?.[index]) || 0;
         const selected = button.dataset.buyQuantity === 'MAX' ? 'MAX' : Math.max(1, Number(button.dataset.buyQuantity) || 1);
-        // MAX's displayed batch total is computed during a full card render.
-        // On live wallet updates, check only the next unit instead of looping
-        // through up to 10,000 prices on every game tick.
-        if (selected === 'MAX') {
-          const nextCost = generatorCost(index, owned, state);
-          button.disabled = !validCost(nextCost) || BigInt(nextCost) > wallet;
-          return;
-        }
-        const wanted = selected;
+        const wanted = selected === 'MAX' ? 10000 : selected;
         let total = 0n;
         let count = 0;
         while (count < wanted) {
@@ -103,6 +100,13 @@ export function createShopRenderers({
           : 'BUY ×' + count;
         button.disabled = count < 1;
         button.setAttribute('aria-label', 'Buy ' + count + ' ' + item.name);
+        const card = button.closest('.generator-card');
+        const rate = productionRows.find(row => row.id === item.id)?.rateScaled || '0';
+        const rateLabel = formatRate(rate, true) + '/s';
+        const homeStats = card?.querySelector('.home-generator-stats');
+        if (homeStats) homeStats.innerHTML = '<span>Owned '+owned+'</span><span>Running '+rateLabel+'</span>';
+        const copyStats = card?.querySelector('.generator-copy > span');
+        if (copyStats && target.id !== 'home-generators') copyStats.textContent = 'OWNED · '+owned+' · RUNNING '+rateLabel;
       });
       target.querySelectorAll('[data-generator-upgrade]').forEach(button => {
         const index = Number(button.dataset.generatorUpgrade);
@@ -111,7 +115,9 @@ export function createShopRenderers({
         const cost = generatorUpgradeCost(index, level, state);
         const hasValidUpgradeCost = validCost(cost);
         const price = button.querySelector('b');
+        const rateLabel = button.closest('.generator-copy')?.querySelector('.generator-upgrade-row > span');
         const maxed = level >= 100;
+        if (rateLabel) rateLabel.textContent = 'RATE ×' + Math.pow(1.65, level).toFixed(2);
         const affordable = owned >= 1 && hasValidUpgradeCost && compareCurrency(state.points, cost) >= 0;
         if (price) price.textContent = maxed ? 'MAX' : hasValidUpgradeCost ? format(cost) + ' ' + world.shortCurrency : t('UNAVAILABLE');
         button.disabled = !affordable;

@@ -75,7 +75,8 @@ function render() {
   renderGenerators($('#shop-generators'));
   markStage('render: Gem Shop');
   renderGemShop();
-  $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(compareCurrency(state.points,state.upgradeCost)<0?'disabled':'')+'><b>'+format(state.upgradeCost)+' '+shortCurrency+'</b><small>UPGRADE</small></button>';
+  const tapUpgradeAffordable = compareCurrency(state.points, state.upgradeCost) >= 0;
+  $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(!tapUpgradeAffordable?'disabled':'')+'><b>'+(tapUpgradeAffordable?format(state.upgradeCost)+' '+shortCurrency:t('UNAVAILABLE'))+'</b><small>UPGRADE</small></button>';
   const prestigeCost = getPrestigeRequirement(state);
   const prestigeAffordable = compareCurrency(state.points, prestigeCost) >= 0;
   $('#prestige-card').innerHTML = '<span class="prestige-recommended-badge" '+(prestigeAffordable?'':'hidden')+'>'+t('RECOMMENDED')+'</span><div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Requirement '+format(state.points)+' / '+format(prestigeCost)+' '+currency+' · Gain +'+format(getPrestigeSaveRankExp(state))+' Save Rank EXP and +1 Core. Each prestige in this world raises its next requirement ×3.</p></div><button class="buy-button" id="prestige" '+(prestigeAffordable?'':'disabled')+'><b>'+format(prestigeCost)+'</b><small>PRESTIGE</small></button>';
@@ -119,15 +120,37 @@ function renderLive() {
   renderSaveRank();
   markStage('renderLive: purchase button states');
   updateGeneratorMoney?.();
-  document.querySelectorAll('[data-gem-buy]').forEach(button=>{const item=gemShopItems.find(x=>x.id===button.dataset.gemBuy);const level=Number(state.gemUpgrades?.[item?.effect])||0;button.disabled=!item||level>=item.maxLevel||compareCurrency(state.gems,gemShopCost(item,level))<0;});
-  const tap=$('#buy-tap'); if(tap) tap.disabled=compareCurrency(state.points,state.upgradeCost)<0;
+  document.querySelectorAll('[data-gem-buy]').forEach(button=>{
+    const item=gemShopItems.find(x=>x.id===button.dataset.gemBuy);
+    const level=Number(state.gemUpgrades?.[item?.effect])||0;
+    const maxed=!item||level>=item.maxLevel;
+    const cost=item?gemShopCost(item,level):Infinity;
+    const affordable=!maxed&&compareCurrency(state.gems,cost)>=0;
+    button.disabled=!affordable;
+    const price=button.querySelector('b');
+    if(price)price.textContent=maxed?'MAX':affordable?format(cost)+' ◆':t('UNAVAILABLE');
+  });
+  const tap=$('#buy-tap');
+  if(tap){
+    const affordable=compareCurrency(state.points,state.upgradeCost)>=0;
+    tap.disabled=!affordable;
+    const price=tap.querySelector('b');
+    if(price)price.textContent=affordable?format(state.upgradeCost)+' '+world.shortCurrency:t('UNAVAILABLE');
+  }
   const prestigeButton=$('#prestige');
   const prestigeAffordable = syncPrestigeRecommendation(state);
   if(prestigeButton) prestigeButton.disabled = !prestigeAffordable;
   document.querySelectorAll('[data-core]').forEach(button => {
     const item=coreUpgrades.find(x=>x.id===button.dataset.core);
+    if(!item)return;
     const key=item.effect==='tap'?'permanentClickLevel':item.effect==='income'?'permanentIncomeLevel':'permanentDiscountLevel';
-    button.disabled=(state[key]||0)>=item.maxLevel||state.cores<coreUpgradeCost(item,state[key]||0);
+    const level=state[key]||0;
+    const maxed=level>=item.maxLevel;
+    const cost=coreUpgradeCost(item,level);
+    const affordable=!maxed&&Number.isFinite(cost)&&state.cores>=cost;
+    button.disabled=!affordable;
+    const price=button.querySelector('b');
+    if(price)price.textContent=maxed?'MAX':affordable?format(cost)+' CORES':t('UNAVAILABLE');
   });
 }
 

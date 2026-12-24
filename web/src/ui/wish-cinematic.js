@@ -211,6 +211,7 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
       if (!activeReveal || activeReveal.summaryShown || !overlay.isConnected) return;
       overlay.classList.add('sky-complete');
       cinematicAudio?.stop?.();
+      if (reduceMotion) cinematicAudio?.playWish?.('explosion', maxRarity);
       cinematicAudio?.playWish?.('impact', maxRarity);
       playSound('impact');
       revealNextWish({ keepImpact: true });

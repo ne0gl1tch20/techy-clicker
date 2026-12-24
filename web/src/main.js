@@ -59,7 +59,6 @@ import { compareVersions } from './core/version-utils.js';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 const BundleUpdater = registerPlugin('BundleUpdater');
-const AppPreferences = registerPlugin('AppPreferences');
 import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
 import { db, loadSave, loadSaveSession, saveGame, loadSettings, saveSettings } from './core/database.js';
 import { listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups, getActiveSaveSlotId } from './database/save-slots.js';
@@ -718,25 +717,29 @@ async function boot() {
       return;
     }
     const year = now.getFullYear();
-    const key = 'christmas-greeting-' + year;
+    const key = 'christmasGreeting-' + year;
     const legacyKey = 'techy-clicker-christmas-greeting-' + year;
     try {
-      const stored = await AppPreferences.getString({ key });
-      let alreadyShown = stored?.value === 'shown';
-      // One-time migration from the old browser-only flag into app-private JSON.
-      if (!alreadyShown && localStorage.getItem(legacyKey) === 'shown') {
-        await AppPreferences.setString({ key, value: 'shown' });
-        alreadyShown = true;
+      // Settings are loaded from the shared IndexedDB settings store during
+      // initializeGameSession. Keep this one-time flag in that same JS-managed
+      // preferences record, exposed by the developer file explorer as settings.json.
+      if (settings?.[key] === 'shown') {
+        showPendingOfflineSummary?.();
+        return;
       }
-      localStorage.removeItem(legacyKey);
-      if (alreadyShown) {
+      // Migrate the previous localStorage flag once, then remove the legacy copy.
+      if (localStorage.getItem(legacyKey) === 'shown') {
+        settings[key] = 'shown';
+        await saveSettings(settings);
+        localStorage.removeItem(legacyKey);
         showPendingOfflineSummary?.();
         return;
       }
       // Persist before displaying so a quick app close cannot replay the greeting.
-      await AppPreferences.setString({ key, value: 'shown' });
+      settings[key] = 'shown';
+      await saveSettings(settings);
     } catch (error) {
-      console.warn('[APP PREFERENCES] Christmas greeting state could not be saved; skipping one-time greeting.', error);
+      console.warn('[SETTINGS] Christmas greeting state could not be saved; skipping one-time greeting.', error);
       showPendingOfflineSummary?.();
       return;
     }

@@ -9,7 +9,7 @@ import { recalculateRate, prestige, getPrestigeRequirement } from '../src/core/e
 test('worlds unlock only after both Prestige and Save Rank requirements are met', () => {
   const migrated = normalizeSaveData({ ...structuredClone(DEFAULT_SAVE), saveRank: { rank: 99, exp: 0 } });
   assert.deepEqual(migrated.worldState.unlocked, ['home']);
-  migrated.worldState.prestigeCounts.home = 10;
+  migrated.worldState.prestigeCounts.home = 15;
   migrated.worldState = normalizeWorldState(migrated.worldState, migrated.prestige, migrated.saveRank.rank);
   assert.deepEqual(migrated.worldState.unlocked, ['home', 'candy']);
   migrated.worldState.prestigeCounts.candy = 24;
@@ -18,7 +18,7 @@ test('worlds unlock only after both Prestige and Save Rank requirements are met'
   migrated.worldState.prestigeCounts.candy = 25;
   migrated.worldState = normalizeWorldState(migrated.worldState, migrated.prestige, migrated.saveRank.rank);
   assert.deepEqual(migrated.worldState.unlocked, ['home', 'candy', 'cosmic']);
-  assert.equal(getWorldUnlockProgress(migrated.worldState, WORLDS[1], migrated.saveRank.rank).current, 10);
+  assert.equal(getWorldUnlockProgress(migrated.worldState, WORLDS[1], migrated.saveRank.rank).current, 15);
   assert.equal(getWorldPrestige(migrated, 'candy'), 25);
   assert.equal(getWorldUnlockProgress(migrated.worldState, WORLDS[2], migrated.saveRank.rank).unlocked, true);
   assert.equal(migrated.worldState.activeWorldId, 'home');
@@ -43,11 +43,11 @@ test('Prestige only advances the active world counter and unlocks the next world
   const state = normalizeSaveData({
     ...structuredClone(DEFAULT_SAVE),
     saveRank: { rank: 20, exp: 0 },
-    worldState: { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: { home: 9, candy: 24, cosmic: 0 } }
+    worldState: { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: { home: 14, candy: 24, cosmic: 0 } }
   });
   state.points = getPrestigeRequirement(state);
   assert.equal(prestige(state), true);
-  assert.equal(state.worldState.prestigeCounts.home, 10);
+  assert.equal(state.worldState.prestigeCounts.home, 15);
   assert.deepEqual(state.worldState.unlocked, ['home', 'candy']);
   assert.equal(state.worldState.prestigeCounts.candy, 24);
   assert.equal(setActiveWorld(state, 'candy').ok, true);

@@ -11,12 +11,6 @@ export function createWorldMapController({ target, worlds, getState, translate =
   const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const positions = { home:[145,225], candy:[470,125], cosmic:[785,235], 'coming-soon':[1080,125] };
-  const requirementFor = (world, worldState) => {
-    if (!world.requiredPrestige) return translate('Starting world');
-    const current = Math.max(0,Math.floor(Number(worldState.prestigeCounts?.[world.requiredInWorld]) || 0));
-    const source = worlds.find(item=>item.id===world.requiredInWorld);
-    return translate('Requires {count} Prestige in {world}',{count:world.requiredPrestige,world:translate(source?.name || 'the previous world')}) + ' · ' + current + ' / ' + world.requiredPrestige;
-  };
   function cameraLimits() {
     const viewport = target.querySelector('.world-map-viewport');
     const width = viewport?.clientWidth || 320, height = viewport?.clientHeight || 360;

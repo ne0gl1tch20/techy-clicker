@@ -26,10 +26,9 @@ export function bindTapInteraction({ $, doTap }) {
   const scheduleRepeat = delay => {
     repeatTimer = setTimeout(() => {
       if (activePointerId === null) return;
-      doTap();
-
       const heldFor = Date.now() - holdStartedAt;
       const progress = Math.min(1, heldFor / ACCELERATION_DURATION_MS);
+      doTap(progress);
       // Ease into rapid tapping instead of jumping straight to maximum speed.
       const easedProgress = progress * progress * (3 - 2 * progress);
       const interval = Math.round(
@@ -48,7 +47,7 @@ export function bindTapInteraction({ $, doTap }) {
     try { tapButton.setPointerCapture(event.pointerId); } catch {}
 
     // The first tap happens on pointer-down, with no hold timer or artificial delay.
-    doTap();
+    doTap(0);
     scheduleRepeat(FIRST_REPEAT_DELAY_MS);
   });
 

@@ -13,14 +13,14 @@ test('worlds unlock only after both Prestige and Save Rank requirements are met'
   migrated.worldState = normalizeWorldState(migrated.worldState, migrated.prestige, migrated.saveRank.rank);
   assert.deepEqual(migrated.worldState.unlocked, ['home', 'candy']);
   migrated.worldState.prestigeCounts.candy = 24;
-  migrated.worldState = normalizeWorldState(migrated.worldState, migrated.prestige);
+  migrated.worldState = normalizeWorldState(migrated.worldState, migrated.prestige, migrated.saveRank.rank);
   assert.deepEqual(migrated.worldState.unlocked, ['home', 'candy']);
   migrated.worldState.prestigeCounts.candy = 25;
   migrated.worldState = normalizeWorldState(migrated.worldState, migrated.prestige);
   assert.deepEqual(migrated.worldState.unlocked, ['home', 'candy', 'cosmic']);
-  assert.equal(getWorldUnlockProgress(migrated.worldState, WORLDS[1]).current, 10);
+  assert.equal(getWorldUnlockProgress(migrated.worldState, WORLDS[1], migrated.saveRank.rank).current, 10);
   assert.equal(getWorldPrestige(migrated, 'candy'), 25);
-  assert.equal(getWorldUnlockProgress(migrated.worldState, WORLDS[2]).unlocked, true);
+  assert.equal(getWorldUnlockProgress(migrated.worldState, WORLDS[2], migrated.saveRank.rank).unlocked, true);
   assert.equal(migrated.worldState.activeWorldId, 'home');
   migrated.worldState.activeWorldId = 'cosmic';
   const afterPrestige = normalizeSaveData({ ...migrated, prestige: 4, points: 0 });
@@ -42,6 +42,7 @@ test('world teleport rejects locked worlds and accepts permanently unlocked worl
 test('Prestige only advances the active world counter and unlocks the next world at its own threshold', () => {
   const state = normalizeSaveData({
     ...structuredClone(DEFAULT_SAVE),
+    saveRank: { rank: 20, exp: 0 },
     worldState: { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: { home: 9, candy: 24, cosmic: 0 } }
   });
   state.points = getPrestigeRequirement(state);
@@ -123,7 +124,7 @@ test('each prestige adds a global 50 percent production bonus for every world', 
 test('prestige retains the selected world and applies its multiplier to production', () => {
   const state = structuredClone(DEFAULT_SAVE);
   state.saveRank.rank = 20;
-  state.worldState = normalizeWorldState({ ...state.worldState, prestigeCounts: { home: 10, candy: 25, cosmic: 0 } }, state.prestige);
+  state.worldState = normalizeWorldState({ ...state.worldState, prestigeCounts: { home: 10, candy: 25, cosmic: 0 } }, state.prestige, state.saveRank.rank);
   setActiveWorld(state, 'cosmic');
   state.points = state.prestigeCost;
   state.generatorCounts[0] = 2;

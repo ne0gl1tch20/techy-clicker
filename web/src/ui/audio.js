@@ -194,8 +194,42 @@ export function createUISoundscape() {
     }, true);
   }
 
-  function playTapSfx() {
-    playUISound('tap');
+  const tapToneRhythm = { lastAt: 0, streak: 0 };
+  function playTapSfx(progress = 0) {
+    const volume = getUISfxVolume();
+    if (volume <= 0) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    try {
+      tapSfxContext ||= new AudioContextClass();
+      if (tapSfxContext.state === 'suspended') void tapSfxContext.resume();
+      const ctx = tapSfxContext;
+      const start = ctx.currentTime;
+      const now = window.performance?.now?.() ?? Date.now();
+      tapToneRhythm.streak = now - tapToneRhythm.lastAt <= 480
+        ? Math.min(6, tapToneRhythm.streak + 1) : 0;
+      tapToneRhythm.lastAt = now;
+      const holdProgress = Math.min(1, Math.max(0, Number(progress) || 0));
+      const rhythmProgress = tapToneRhythm.streak / 6;
+      const pitchProgress = Math.max(holdProgress, rhythmProgress);
+      const baseFrequency = 880;
+      // Every quick tap and hold-repeat starts on a higher note, capped at
+      // 2.8x the root. The primary generate button never layers a generic click.
+      const frequency = baseFrequency * Math.pow(2, pitchProgress * 1.5);
+      const duration = 0.065;
+      const oscillator = ctx.createOscillator();
+      const envelope = ctx.createGain();
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(frequency, start);
+      oscillator.frequency.exponentialRampToValueAtTime(frequency * 1.035, start + duration * 0.72);
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.linearRampToValueAtTime(0.012 * volume * 10, start + 0.008);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      oscillator.connect(envelope);
+      envelope.connect(ctx.destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.01);
+    } catch {}
   }
   return { getUISfxVolume, playUISound, playSoundTest, playWishSound, playPurchaseTone, setupUISoundscape, playTapSfx };
 }

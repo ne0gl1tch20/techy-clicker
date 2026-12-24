@@ -79,3 +79,19 @@
 .fallback-rocket-flame{left:12px;top:73px;width:10px;height:30px;background:linear-gradient(#fff,#70e7ff 42%,#328cff 78%,transparent);clip-path:polygon(15% 0,85% 0,100% 55%,50% 100%,0 55%);filter:drop-shadow(0 0 8px #72eaff)}
 .world-travel-fallback .world-travel-stage canvas{display:none}
 @media(max-width:520px){.world-travel-hud{top:calc(env(safe-area-inset-top,0px) + 12px);padding:11px 12px}.world-travel-hud strong{font-size:20px}.world-travel-skip{bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}}
+
+
+/* Selected planet focus: a compact scale-and-glow arrival, never a sideways wobble. */
+.world-map-node.is-selected .world-map-planet-art{animation:planet-selected-arrive .42s cubic-bezier(.18,.82,.24,1) both;outline:2px solid #fff;outline-offset:7px}
+@keyframes planet-selected-arrive{0%{transform:scale(.78);filter:brightness(.78)}65%{transform:scale(1.09);filter:brightness(1.22)}100%{transform:scale(1);filter:brightness(1)}}
+.world-map-node.is-coming-soon .world-map-planet-art{background:radial-gradient(circle at 32% 25%,#d8e5f5,#71849c 30%,#35465e 70%,#151e30);box-shadow:inset -13px -9px 19px #020b1caa,0 0 0 2px #b9d1ed44,0 0 28px #9dbde455;filter:saturate(.55)}
+.world-map-node.is-coming-soon .world-map-planet-art:before{background:#b8c8da;opacity:.36}
+.world-map-node.is-coming-soon .world-map-planet-art:after{border-color:#b9d1ed77}
+.world-map-node.is-coming-soon.is-selected .world-map-planet-art{filter:saturate(.7) brightness(1.1)}
+.world-map-details.is-coming-soon{border-color:#829bb855;background:linear-gradient(135deg,#1c2a3d,#151d2a)}
+.world-map-requirements{display:grid;gap:7px;margin:12px 0 0;padding:0;list-style:none}
+.world-map-requirements li{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:7px;padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:#10191d;font:10px/1.45 'JetBrains Mono',monospace}
+.world-map-requirements li.is-met{border-color:#47786f;color:var(--mint)}
+.world-map-requirements li.is-needed{color:var(--muted)}
+.world-map-requirements li b{white-space:nowrap;font-size:10px}
+@media(prefers-reduced-motion:reduce){.world-map-node.is-selected .world-map-planet-art{animation:none!important}}

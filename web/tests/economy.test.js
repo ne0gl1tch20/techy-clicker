@@ -107,7 +107,7 @@ test('generator prices stay exact above Number.MAX_SAFE_INTEGER and remain purch
   assert.equal(preview.cost, cost.toString());
   assert.deepEqual(state, before, 'price preview must not mutate the save');
   assert.equal(buyGenerator(state, 0), true);
-  assert.equal(state.points, '0');
+  assert.equal(String(state.points), '0');
   assert.equal(state.generatorCounts[0], 251);
 });
 
@@ -120,7 +120,7 @@ test('generator upgrade prices stay exact BigInts above Number.MAX_SAFE_INTEGER'
   assert.ok(cost > BigInt(Number.MAX_SAFE_INTEGER));
   state.points = cost.toString();
   assert.equal(buyGeneratorUpgrade(state, 0), true);
-  assert.equal(state.points, '0');
+  assert.equal(String(state.points), '0');
   assert.equal(state.generatorUpgradeLevels[0], 100);
 });
 

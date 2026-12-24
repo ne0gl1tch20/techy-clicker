@@ -6,11 +6,11 @@ import { getWorldProductionMultiplier, getWorldUnlockProgress, getWorldPrestige,
 import { normalizeSaveData } from '../src/database/save-normalization.js';
 import { recalculateRate, prestige, getPrestigeRequirement } from '../src/core/economy.js';
 
-test('worlds unlock from Prestige earned in their required source world, not Save Rank', () => {
+test('worlds unlock only after both Prestige and Save Rank requirements are met', () => {
   const migrated = normalizeSaveData({ ...structuredClone(DEFAULT_SAVE), saveRank: { rank: 99, exp: 0 } });
   assert.deepEqual(migrated.worldState.unlocked, ['home']);
   migrated.worldState.prestigeCounts.home = 10;
-  migrated.worldState = normalizeWorldState(migrated.worldState, migrated.prestige);
+  migrated.worldState = normalizeWorldState(migrated.worldState, migrated.prestige, migrated.saveRank.rank);
   assert.deepEqual(migrated.worldState.unlocked, ['home', 'candy']);
   migrated.worldState.prestigeCounts.candy = 24;
   migrated.worldState = normalizeWorldState(migrated.worldState, migrated.prestige);
@@ -180,4 +180,27 @@ test('world switching preserves tap strength exactly above Number.MAX_SAFE_INTEG
   assert.equal(setActiveWorld(state, 'candy').ok, true);
   assert.equal(setActiveWorld(state, 'home').ok, true);
   assert.equal(state.perClick, '900719925474099312345678901234567890');
+});
+
+test('Save Rank gates each world even when its Prestige requirement is already met', () => {
+  const state = normalizeSaveData({
+    ...structuredClone(DEFAULT_SAVE),
+    saveRank: { rank: 9, exp: 0 },
+    worldState: { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: { home: 10, candy: 25, cosmic: 0 } }
+  });
+  assert.deepEqual(state.worldState.unlocked, ['home']);
+  const candy = getWorldUnlockProgress(state.worldState, WORLDS[1], state.saveRank.rank);
+  assert.equal(candy.prestigeUnlocked, true);
+  assert.equal(candy.saveRankUnlocked, false);
+  assert.equal(candy.requiredSaveRank, 10);
+  assert.equal(candy.unlocked, false);
+  state.saveRank.rank = 10;
+  state.worldState = normalizeWorldState(state.worldState, state.prestige, state.saveRank.rank);
+  assert.deepEqual(state.worldState.unlocked, ['home', 'candy']);
+  const cosmic = getWorldUnlockProgress(state.worldState, WORLDS[2], state.saveRank.rank);
+  assert.equal(cosmic.prestigeUnlocked, true);
+  assert.equal(cosmic.saveRankUnlocked, false);
+  state.saveRank.rank = 20;
+  state.worldState = normalizeWorldState(state.worldState, state.prestige, state.saveRank.rank);
+  assert.deepEqual(state.worldState.unlocked, ['home', 'candy', 'cosmic']);
 });

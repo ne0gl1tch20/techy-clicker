@@ -1,5 +1,6 @@
 package com.ne0gl1tch.techyclicker;
 
+import android.util.AtomicFile;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -17,17 +18,17 @@ public class AppPreferencesPlugin extends Plugin {
     private static final String FILE_NAME = "app-preferences.json";
     private final Object lock = new Object();
 
-    private File preferenceFile() {
-        return new File(getContext().getFilesDir(), FILE_NAME);
+    private AtomicFile preferenceFile() {
+        return new AtomicFile(new File(getContext().getFilesDir(), FILE_NAME));
     }
 
     private JSONObject readPreferences() throws Exception {
-        File file = preferenceFile();
-        if (!file.isFile()) return new JSONObject();
-        long length = file.length();
+        AtomicFile file = preferenceFile();
+        if (!file.getBaseFile().isFile()) return new JSONObject();
+        long length = file.getBaseFile().length();
         if (length > 1024L * 1024L) throw new IllegalStateException("App preferences file is unexpectedly large.");
         byte[] bytes = new byte[(int) length];
-        try (FileInputStream input = new FileInputStream(file)) {
+        try (FileInputStream input = file.openRead()) {
             int offset = 0;
             while (offset < bytes.length) {
                 int count = input.read(bytes, offset, bytes.length - offset);
@@ -40,21 +41,17 @@ public class AppPreferencesPlugin extends Plugin {
     }
 
     private void writePreferences(JSONObject preferences) throws Exception {
-        File target = preferenceFile();
-        File temporary = new File(getContext().getFilesDir(), FILE_NAME + ".tmp");
+        AtomicFile target = preferenceFile();
         byte[] bytes = preferences.toString(2).getBytes(StandardCharsets.UTF_8);
-        try (FileOutputStream output = new FileOutputStream(temporary, false)) {
+        FileOutputStream output = null;
+        try {
+            output = target.startWrite();
             output.write(bytes);
             output.flush();
-            output.getFD().sync();
-        }
-        if (target.exists() && !target.delete()) {
-            temporary.delete();
-            throw new IllegalStateException("Existing app preferences file could not be replaced.");
-        }
-        if (!temporary.renameTo(target)) {
-            temporary.delete();
-            throw new IllegalStateException("App preferences file could not be committed.");
+            target.finishWrite(output);
+        } catch (Exception error) {
+            if (output != null) target.failWrite(output);
+            throw error;
         }
     }
 

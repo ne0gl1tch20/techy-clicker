@@ -522,7 +522,7 @@ function renderLicenses() {
   root.render(createElement(SourceLicensesView));
   target.dataset.rendered = 'true';
 }
-function setPage(next, options = {}) { const result = navigationController.setPage(next, options); if (next === 'shop') { if (!$('#shop-generators')?.querySelector('[data-buy]')) renderGenerators($('#shop-generators')); if (!$('#home-generators')?.querySelector('[data-buy]')) renderGenerators($('#home-generators'), 3); renderCoreUpgrades(); updateGeneratorMoney(true); } ambientWorld.refresh(); return result; }
+function setPage(next, options = {}) { const result = navigationController.setPage(next, options); if (next === 'shop') { if (!$('#shop-generators')?.querySelector('[data-buy]')) renderGenerators($('#shop-generators')); if (!$('#home-generators')?.querySelector('[data-buy]')) renderGenerators($('#home-generators'), 3); renderCoreUpgrades(); renderLive(true); } ambientWorld.refresh(); return result; }
 function renderCurrencyStore(currency = 'points') {
   const target = $('.currency-store-screen');
   if (!target) return;

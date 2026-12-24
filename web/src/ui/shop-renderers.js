@@ -135,6 +135,27 @@ export function createShopRenderers({
     const target = $('#core-upgrades');
     if (balance) balance.textContent = format(state.cores || 0)+' CORES';
     if (!target) return;
+    // Keep mounted core-upgrade cards stable; only their changing labels and
+    // purchase state should update after a purchase or wallet change.
+    if (target.querySelector('[data-core]')) {
+      coreUpgrades.forEach(item => {
+        const button = target.querySelector('[data-core="'+item.id+'"]');
+        if (!button) return;
+        const key = item.effect === 'tap' ? 'permanentClickLevel' : item.effect === 'income' ? 'permanentIncomeLevel' : 'permanentDiscountLevel';
+        const level = Math.max(0, Number(state[key]) || 0);
+        const cost = coreUpgradeCost(item, level);
+        const maxed = level >= item.maxLevel;
+        const affordable = !maxed && Number.isFinite(cost) && Number.isFinite(state.cores) && state.cores >= cost;
+        const levelLabel = button.closest('.core-upgrade-card')?.querySelector('.generator-copy span');
+        if (levelLabel) levelLabel.textContent = 'LEVEL · ' + level + ' / ' + item.maxLevel;
+        const price = button.querySelector('b');
+        const action = button.querySelector('small');
+        if (price) price.textContent = maxed ? 'MAX' : Number.isFinite(cost) && cost >= 0 ? format(cost)+' CORES' : t('UNAVAILABLE');
+        if (action) action.textContent = maxed ? 'FULLY UPGRADED' : 'UPGRADE';
+        button.disabled = !affordable;
+      });
+      return;
+    }
     writeMarkup(target, coreUpgrades.map(item => {
       const key = item.effect === 'tap' ? 'permanentClickLevel' : item.effect === 'income' ? 'permanentIncomeLevel' : 'permanentDiscountLevel';
       const level = Math.max(0, Number(state[key]) || 0);

@@ -23,6 +23,7 @@ export function createCinematicAudio({window,getVolume=()=>.55}){
   if(phase==='charge'){[196,247,294,392,494].forEach((hz,i)=>tone(hz,i*.13,.72,.025,hz*1.08,(i-2)*.18));tone(82,0,1.25,.05,164,0);}
   else if(phase==='portal'){[330,415,523,659,830,1047].forEach((hz,i)=>tone(hz,i*.065,.58,.026,hz*1.015,(i-2.5)*.13));tone(110,0,.95,.045,220,0);}
   else if(phase==='approach'){tone(740,0,.62,.018,1175,.45);tone(587,.12,.68,.02,880,-.4);tone(147,0,.78,.035,98,0);}
+  else if(phase==='explosion'){tone(42,0,.95,.16,35,0,'sawtooth');tone(58,.015,.78,.12,38,0,'triangle');tone(92,.035,.62,.075,48,-.12,'square');tone(760,0,.09,.045,180,.18,'sawtooth');tone(1450,.025,.18,.022,220,.32,'triangle');}
   else if(phase==='impact'){tone(star?98:130,0,.62,.075,star?55:72,0);tone(392,.04,.5,.035,523,-.25);tone(784,.12,.65,.025,1175,.3);[1175,1480,1760].forEach((hz,i)=>tone(hz,.16+i*.055,.34,.012,hz*1.02,(i-1)*.35));}
   else if(phase==='reveal'){const notes=star?[392,494,587,784,988,1175,1480]:rarity>=4?[330,415,494,659,830]:[294,370,494,587];notes.forEach((hz,i)=>tone(hz,i*.085,.52,star?.032:.022,hz*1.008,(i-(notes.length-1)/2)*.16));tone(147,0,.72,.035,220,0);}
   else if(phase==='summary'){[392,494,587,784,988].forEach((hz,i)=>tone(hz,i*.09,.58,.024,hz*1.004,(i-2)*.16));if(star)tone(1568,.36,.78,.02,1760,.2);}

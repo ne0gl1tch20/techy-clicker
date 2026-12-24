@@ -55,6 +55,7 @@ test('Wish and Teams navigation unlock together at Save Rank 5', async () => {
   const styles = readStyles();
   assert.match(styles, /\.nav-item\.is-locked \.nav-lock-indicator\{display:grid!important/);
   assert.match(styles, /\.nav-item\.is-locked \[data-icon\]\{display:none!important/);
+  assert.match(styles, /\.nav-item\[aria-disabled="false"\] \.nav-lock-indicator,[\s\S]*?\.nav-item \.nav-lock-indicator\[hidden\]\{display:none!important/);
 });
 
 test('Wish page does not duplicate the Gem balance already visible in the topbar', async () => {

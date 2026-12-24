@@ -157,7 +157,7 @@ export function normalizeSaveData(saved) {
   delete merged.slotProgression;
   const hadWorldEconomies = !!(source.worldState && typeof source.worldState === 'object'
     && source.worldState.economies && typeof source.worldState.economies === 'object');
-  merged.worldState = normalizeWorldState(merged.worldState, merged.prestige);
+  merged.worldState = normalizeWorldState(merged.worldState, merged.prestige, merged.saveRank?.rank);
   const worldEconomy = () => Object.fromEntries([
     'points', 'perClick', 'perSecond', 'passiveProgress', 'productionRateScaled',
     'productionRemainder', 'upgradeCost', 'upgradeLevel', 'generatorCounts', 'generatorUpgradeLevels'

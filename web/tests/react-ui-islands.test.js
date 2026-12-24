@@ -374,7 +374,7 @@ test('live generator money refresh updates mounted card labels without rebuildin
   assert.ok(updater.includes("price.textContent"));
   assert.ok(updater.includes("button.disabled = count < 1"));
   assert.doesNotMatch(updater, /writeMarkup|innerHTML|animate|requestAnimationFrame/);
-  assert.ok(renderer.includes('updateGeneratorMoney?.();'));
+  assert.ok(renderer.includes('updateGeneratorMoney?.(forceShopRefresh);'));
   assert.ok(main.includes('shopRenderers.updateGeneratorMoney(force)'));
 });
 

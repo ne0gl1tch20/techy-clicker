@@ -491,7 +491,7 @@ const gameRenderer = createGameRenderer({
   getPrestigeSaveRankExp, generatorCost, gemShopCost, recalculateRate, getSaveRankBonuses, updateGeneratorMoney, document, t, toast
 });
 function render() { return gameRenderer.render(); }
-function renderLive() { return gameRenderer.renderLive(); }
+function renderLive(forceShopRefresh = false) { return gameRenderer.renderLive(forceShopRefresh); }
 
 let aboutVersionsRequest = 0;
 async function refreshAboutVersions() {
@@ -764,7 +764,7 @@ async function boot() {
   bindGameplayInteractions({
   document, window, $, getState: () => state, getMailFilter: () => activeMailFilter,
   setMailFilter: value => { activeMailFilter = value; }, getActiveWishReveal: wishCinematic.getActiveWishReveal,
-  claimNotificationRewards, claimAllNotificationRewards, awardSaveRankExp, render, schedulePersist,
+  claimNotificationRewards, claimAllNotificationRewards, awardSaveRankExp, render, renderLive, schedulePersist,
   renderNotificationCenter, renderAttentionIndicators, persist, animateGemsToWallet,
   toast, getNotifications, markNotificationRead, syncAndroidNotificationDelivery,
   openCurrencyStore, renderCurrencyStore, isDebugBuild,

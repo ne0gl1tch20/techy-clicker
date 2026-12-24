@@ -257,7 +257,7 @@ let currentPage = 'home';
 let minigameDevLaunch = null;
 let backNavigationReady = false;
 
-const { animateTPCount, animateChangedText, animatePurchase, animateGemsToWallet, showTapFeedback } = createUIAnimations({ $, format, getSettings: () => settings });
+const { animateTPCount, animateChangedText, animatePurchase, animateGemsToWallet, showTapFeedback, showTapParticles } = createUIAnimations({ $, format, getSettings: () => settings });
 const toast = message => {
   const node = $('#toast'); node.textContent = message; node.classList.add('visible');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('visible'), 2100);
@@ -623,6 +623,7 @@ function doTap(tapSoundProgress = 0) {
   else renderLive();
 
   showTapFeedback(earned);
+  showTapParticles();
   tapPulse = settings.reducedMotion ? 0 : 1;
   const button = $('#tap-button');
   button?.classList.remove('pressed');

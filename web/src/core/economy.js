@@ -237,7 +237,7 @@ export function tick(state, seconds, productionMultiplier = 1) {
 /**
  * Calculates a generator purchase result without mutating the live save.
  */
-export function getGeneratorPurchasePreview(state, index, requestedQuantity = 1) {
+export function getGeneratorPurchasePreview(state, index, requestedQuantity = 1, { previewUnaffordable = false } = {}) {
   if (!GENERATORS[index]) return null;
   const owned = Math.max(0, Number(state.generatorCounts[index]) || 0);
   const maxMode = requestedQuantity === 'MAX';
@@ -249,16 +249,19 @@ export function getGeneratorPurchasePreview(state, index, requestedQuantity = 1)
   let totalCost = 0n, count = 0;
   while (count < wanted) {
     const nextCost = generatorCostBigInt(index, owned + count, state);
-    if (nextCost === null || totalCost + nextCost > available) break;
+    if (nextCost === null || (!previewUnaffordable && totalCost + nextCost > available)) break;
     totalCost += nextCost; count++;
   }
-  if (!count || (!maxMode && count < wanted)) return { affordable: false, count, cost: totalCost.toString(), currentRateScaled: currentRateScaled.toString() };
+  const affordable = count > 0 && (maxMode || count === wanted) && totalCost <= available;
+  if (!count || (!maxMode && count < wanted) || (!affordable && !previewUnaffordable)) {
+    return { affordable: false, count, cost: totalCost.toString(), currentRateScaled: currentRateScaled.toString() };
+  }
   previewState.generatorCounts[index] = owned + count;
   recalculateRate(previewState);
   const projectedRateScaled = BigInt(previewState.productionRateScaled || 0);
   const gainRateScaled = projectedRateScaled > currentRateScaled ? projectedRateScaled - currentRateScaled : 0n;
   const percentHundredths = currentRateScaled > 0n ? gainRateScaled * 10000n / currentRateScaled : null;
-  return { affordable: true, count, cost: totalCost.toString(), currentRateScaled: currentRateScaled.toString(), projectedRateScaled: projectedRateScaled.toString(), gainRateScaled: gainRateScaled.toString(), percent: percentHundredths === null ? null : (percentHundredths / 100n).toString() + '.' + (percentHundredths % 100n).toString().padStart(2, '0') };
+  return { affordable, count, cost: totalCost.toString(), currentRateScaled: currentRateScaled.toString(), projectedRateScaled: projectedRateScaled.toString(), gainRateScaled: gainRateScaled.toString(), percent: percentHundredths === null ? null : (percentHundredths / 100n).toString() + '.' + (percentHundredths % 100n).toString().padStart(2, '0') };
 }
 export function buyGenerator(state, index, requestedQuantity = 1) {
   if (!GENERATORS[index]) return false;

@@ -10,7 +10,7 @@ test('unaffordable upgrade cards show localized UNAVAILABLE instead of their pri
   const main = await read('../src/main.js');
 
   assert.ok(shop.includes("upgradeMaxed ? 'MAX' : upgradeAffordable ? format(upgradeCost) + ' ' + world.shortCurrency : t('UNAVAILABLE')"));
-  assert.ok(shop.includes("affordable ? format(cost) + ' ◆' : t('UNAVAILABLE')"));
+  assert.ok(shop.includes("affordable?format(cost)+' ◆':t('UNAVAILABLE')"));
   assert.ok(shop.includes("affordable ? format(cost)+' CORES' : t('UNAVAILABLE')"));
   assert.ok(shop.includes("price.textContent = maxed ? 'MAX' : affordable ? format(cost) + ' ' + world.shortCurrency : t('UNAVAILABLE')"));
   assert.ok(renderer.includes("price.textContent=affordable?format(state.upgradeCost)+' '+world.shortCurrency:t('UNAVAILABLE')"));

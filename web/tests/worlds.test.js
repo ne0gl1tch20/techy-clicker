@@ -4,6 +4,7 @@ import { DEFAULT_SAVE, GENERATORS } from '../src/data/game-data.js';
 import { getWorldPointsPackAmounts } from '../src/core/currency-store.js';
 import { getWorldProductionMultiplier, getWorldUnlockProgress, getWorldPrestige, normalizeWorldState, setActiveWorld, WORLDS } from '../src/core/worlds.js';
 import { normalizeSaveData } from '../src/database/save-normalization.js';
+import { icon } from '../src/ui/icons.js';
 import { recalculateRate, prestige, getPrestigeRequirement } from '../src/core/economy.js';
 
 test('worlds unlock only after both Prestige and Save Rank requirements are met', () => {
@@ -225,9 +226,13 @@ test('Cosmic World requires both Techy and Candy Prestige independently', () => 
   assert.deepEqual(state.worldState.unlocked, ['home', 'candy', 'cosmic']);
 });
 
-test('each world exposes a distinct resource wallet icon', () => {
-  assert.equal(WORLDS[0].currencyIcon, '🖥️');
-  assert.equal(WORLDS[1].currencyIcon, '🍬');
-  assert.equal(WORLDS[2].currencyIcon, '🌌');
+test('each world exposes its own inline SVG resource wallet icon', () => {
+  assert.deepEqual(WORLDS.map(world => world.currencyIcon), ['tech-points', 'candy-points', 'cosmic-points']);
   assert.equal(new Set(WORLDS.map(world => world.currencyIcon)).size, WORLDS.length);
+  for (const world of WORLDS) {
+    const svg = icon(world.currencyIcon, 20);
+    assert.match(svg, /^<svg/);
+    assert.match(svg, /viewBox="0 0 24 24"/);
+    assert.doesNotMatch(svg, /<path d="M5 5/);
+  }
 });

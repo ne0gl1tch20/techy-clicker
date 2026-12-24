@@ -29,9 +29,13 @@ export function createShopRenderers({
       }
       const runningRate = getProductionBreakdown?.(state).find(row => row.id === item.id)?.rateScaled || '0';
       const runningRateLabel = formatRate(runningRate, true) + '/s';
-      const purchasePreview = purchaseCount > 0 ? getGeneratorPurchasePreview?.(state, index, purchaseCount) : null;
-      const impactMarkup = purchasePreview?.affordable && purchasePreview.projectedRateScaled !== undefined
-        ? '<span class="generator-impact-preview">AFTER BUY · '+formatRate(purchasePreview.projectedRateScaled, true)+'/s (+'+formatRate(purchasePreview.gainRateScaled, true)+'/s'+(purchasePreview.percent === null ? '' : ' · +'+purchasePreview.percent+'%')+')</span>'
+      // Keep the projection visible even when the next purchase is unaffordable.
+      // The money-only refresh intentionally leaves this preview untouched; a full
+      // card render recalculates it from the latest production and ownership.
+      const previewQuantity = purchaseCount > 0 ? purchaseCount : 1;
+      const purchasePreview = getGeneratorPurchasePreview?.(state, index, previewQuantity, { previewUnaffordable: true });
+      const impactMarkup = purchasePreview?.projectedRateScaled !== undefined
+        ? '<span class="generator-impact-preview">'+formatRate(runningRate, true)+'/s → '+formatRate(purchasePreview.projectedRateScaled, true)+'/s</span>'
         : '';
       const upgradeLevel = Math.max(0, Number(state.generatorUpgradeLevels?.[index]) || 0);
       const upgradeCost = generatorUpgradeCost(index, upgradeLevel, state);

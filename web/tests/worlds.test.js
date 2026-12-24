@@ -195,12 +195,14 @@ test('Save Rank gates each world even when its Prestige requirement is already m
   assert.equal(candy.saveRankUnlocked, false);
   assert.equal(candy.requiredSaveRank, 10);
   assert.equal(candy.unlocked, false);
+  assert.equal(setActiveWorld(state, 'candy').reason, 'world-locked');
   state.saveRank.rank = 10;
   state.worldState = normalizeWorldState(state.worldState, state.prestige, state.saveRank.rank);
   assert.deepEqual(state.worldState.unlocked, ['home', 'candy']);
   const cosmic = getWorldUnlockProgress(state.worldState, WORLDS[2], state.saveRank.rank);
   assert.equal(cosmic.prestigeUnlocked, true);
   assert.equal(cosmic.saveRankUnlocked, false);
+  assert.equal(setActiveWorld(state, 'cosmic').reason, 'world-locked');
   state.saveRank.rank = 20;
   state.worldState = normalizeWorldState(state.worldState, state.prestige, state.saveRank.rank);
   assert.deepEqual(state.worldState.unlocked, ['home', 'candy', 'cosmic']);

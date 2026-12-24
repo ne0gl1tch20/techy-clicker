@@ -16,7 +16,7 @@ test('worlds unlock only after both Prestige and Save Rank requirements are met'
   migrated.worldState = normalizeWorldState(migrated.worldState, migrated.prestige, migrated.saveRank.rank);
   assert.deepEqual(migrated.worldState.unlocked, ['home', 'candy']);
   migrated.worldState.prestigeCounts.candy = 25;
-  migrated.worldState = normalizeWorldState(migrated.worldState, migrated.prestige);
+  migrated.worldState = normalizeWorldState(migrated.worldState, migrated.prestige, migrated.saveRank.rank);
   assert.deepEqual(migrated.worldState.unlocked, ['home', 'candy', 'cosmic']);
   assert.equal(getWorldUnlockProgress(migrated.worldState, WORLDS[1], migrated.saveRank.rank).current, 10);
   assert.equal(getWorldPrestige(migrated, 'candy'), 25);

@@ -150,6 +150,8 @@ function renderLive() {
   });
   const tap=$('#buy-tap');
   if(tap){
+    const kicker=tap.closest('#tap-upgrade')?.querySelector('.kicker');
+    if(kicker)kicker.textContent='TAP POWER · LEVEL '+state.upgradeLevel;
     const affordable=compareCurrency(state.points,state.upgradeCost)>=0;
     tap.disabled=!affordable;
     const price=tap.querySelector('b');
@@ -169,6 +171,8 @@ function renderLive() {
     button.disabled=!affordable;
     const price=button.querySelector('b');
     if(price)price.textContent=maxed?'MAX':Number.isFinite(cost)&&cost>=0?format(cost)+' CORES':t('UNAVAILABLE');
+    const levelLabel=button.closest('.core-upgrade-card')?.querySelector('.generator-copy span');
+    if(levelLabel)levelLabel.textContent='LEVEL · '+level+' / '+item.maxLevel;
   });
 }
 

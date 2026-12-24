@@ -377,3 +377,15 @@ test('live generator money refresh updates mounted card labels without rebuildin
   assert.ok(renderer.includes('updateGeneratorMoney?.();'));
   assert.ok(main.includes('shopRenderers.updateGeneratorMoney()'));
 });
+
+test('world map previews both Prestige and Save Rank requirements for locked worlds', async () => {
+  const worldController = await read('../src/ui/world-map-controller.js');
+  const worlds = await read('../src/core/worlds.js');
+  const renderer = await read('../src/ui/world-renderer.js');
+  assert.ok(worldController.includes('Prestige: {current} / {required} in {world}'));
+  assert.ok(worldController.includes('Save Rank: SR {current} / SR {required}'));
+  assert.ok(worldController.includes('Reach both requirements to travel'));
+  assert.ok(worlds.includes("requiredSaveRank: 10"));
+  assert.ok(worlds.includes("requiredSaveRank: 20"));
+  assert.ok(renderer.includes('activeWorld.currencyIcon'));
+});

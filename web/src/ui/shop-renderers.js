@@ -73,7 +73,7 @@ export function createShopRenderers({
         if (selected === 'MAX') {
           const nextCost = generatorCost(index, owned, state);
           button.disabled = !Number.isFinite(nextCost) || !Number.isInteger(nextCost) || nextCost < 0 || BigInt(nextCost) > wallet;
-          continue;
+          return;
         }
         const wanted = selected;
         let total = 0n;

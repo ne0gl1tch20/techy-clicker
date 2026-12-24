@@ -66,3 +66,11 @@ test('tap upgrade card updates in place instead of remounting on every render', 
   assert.ok(renderer.includes("updateTapUpgradeCard(state, world);"));
   assert.ok(!renderer.includes("$('#tap-upgrade').innerHTML ="));
 });
+
+test('core upgrade cards update their mounted labels and purchase state in place', async () => {
+  const shop = await read('../src/ui/shop-renderers.js');
+  assert.ok(shop.includes("if (target.querySelector('[data-core]'))"));
+  assert.ok(shop.includes("button.closest('.core-upgrade-card')?.querySelector('.generator-copy span')"));
+  assert.ok(shop.includes("if (price) price.textContent = maxed ? 'MAX' : Number.isFinite(cost) && cost >= 0 ? format(cost)+' CORES' : t('UNAVAILABLE');"));
+  assert.ok(shop.includes("button.disabled = !affordable;"));
+});

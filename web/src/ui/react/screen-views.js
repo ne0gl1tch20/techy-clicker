@@ -471,8 +471,8 @@ export function SaveRankDetailView({ model = {}, onClose }) {
     ),
     h('div',{id:'save-rank-detail-content'},
       h('p',{className:'save-rank-detail-status'},model.status+(model.current?' · CURRENT RANK':'')),
-      model.rewards?.length?h('div',{className:'save-rank-detail-rewards'},...model.rewards.map((reward,index)=>h('article',{className:'save-rank-detail-reward'+(reward.world?' is-world':''),key:index},
-        h('span',{className:'save-rank-detail-icon','aria-hidden':'true'},reward.world?'◉':'✦'),
+      model.rewards?.length?h('div',{className:'save-rank-detail-rewards'},...model.rewards.map((reward,index)=>h('article',{className:'save-rank-detail-reward'+(reward.world?' is-world':'')+(reward.feature?' is-feature':''),key:index},
+        h('span',{className:'save-rank-detail-icon','aria-hidden':'true'},reward.world?'◉':reward.feature?'★':'✦'),
         h('div',null,h('strong',null,reward.name),h('small',null,reward.description),h('span',{className:'save-rank-reward-state'},reward.status),reward.requirement?h('small',null,reward.requirement):null)
       ))):h('p',{className:'save-rank-detail-empty'},model.emptyText),
       model.progress?h('div',{className:'save-rank-detail-progress'},

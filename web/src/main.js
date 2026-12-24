@@ -608,7 +608,7 @@ function setupSettings() {
 async function setupStage() { return stageController.setupStage(); }
 function drawStage() { return stageController.drawStage(); }
 
-const { playUISound, playSoundTest, playWishSound, setupUISoundscape, playTapSfx } = createUISoundscape();
+const { playUISound, playSoundTest, playWishSound, playPurchaseTone, setupUISoundscape, playTapSfx } = createUISoundscape();
 function doTap() {
   // Keep the critical input path synchronous and tiny: update the model, paint
   // the live HUD, then let IndexedDB persistence happen after the tap burst.

@@ -57,3 +57,12 @@ test('[+] generator tone glides through real oscillator frequencies without chan
   assert.ok(audio.includes('const base = isUpgrade ? 740 : 523.25'));
   assert.ok(audio.includes("oscillator.type = isUpgrade ? 'triangle' : 'square'"));
 });
+
+test('tap upgrade card updates in place instead of remounting on every render', async () => {
+  const renderer = await read('../src/ui/game-renderer.js');
+  assert.ok(renderer.includes('function updateTapUpgradeCard(state, world)'));
+  assert.ok(renderer.includes("let button = target.querySelector('#buy-tap')"));
+  assert.ok(renderer.includes("if (!button) {"));
+  assert.ok(renderer.includes("updateTapUpgradeCard(state, world);"));
+  assert.ok(!renderer.includes("$('#tap-upgrade').innerHTML ="));
+});

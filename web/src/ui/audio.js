@@ -87,7 +87,11 @@ export function createUISoundscape() {
       // Generator [ + ] has its own bright, plucky square tone; upgrades stay
       // softer and triangular, so the two purchase actions never sound alike.
       oscillator.type = isUpgrade ? 'triangle' : 'square';
-      oscillator.frequency.setValueAtTime(pitch, start);
+      // Start every note at its own instrument's root, then glide to the
+      // hold/rhythm-selected pitch. This makes the pitch change an actual
+      // oscillator frequency ramp, not merely a different fixed note per tap.
+      oscillator.frequency.setValueAtTime(base, start);
+      oscillator.frequency.exponentialRampToValueAtTime(pitch, start + duration * 0.78);
       oscillator.frequency.exponentialRampToValueAtTime(pitch * (isUpgrade ? 1.08 : 1.045), start + duration);
       envelope.gain.setValueAtTime(0.0001, start);
       envelope.gain.linearRampToValueAtTime((isUpgrade ? 0.012 : 0.008) * volume, start + 0.012);

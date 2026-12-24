@@ -256,3 +256,7 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 .prestige-roadmap-perks article small,.prestige-roadmap-no-perks{color:var(--muted);font-size:9px;line-height:1.5}
 @media(max-width:420px){.prestige-card-main{flex-direction:column}.prestige-roadmap-toggle{align-self:flex-start}}
 @media(prefers-reduced-motion:reduce){.prestige-roadmap{transition:none;transform:none}}
+
+#prestige-card{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
+#prestige-card>.prestige-card-main,#prestige-card>.prestige-roadmap,#prestige-card>#prestige{grid-column:1/-1;width:100%}
+.prestige-roadmap:not(.is-expanded){pointer-events:none}

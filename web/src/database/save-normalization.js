@@ -98,6 +98,8 @@ export function normalizeSaveData(saved) {
   merged.saveRevision = normalizeSaveRevision(merged.saveRevision);
   // Keep legacy Number saves readable while preserving arbitrary-size decimal balances.
   merged.points = currencyStateValue(toCurrencyBigInt(merged.points));
+  merged.perClick = currencyStateValue(toCurrencyBigInt(merged.perClick, 1n) || 1n);
+  merged.upgradeCost = currencyStateValue(toCurrencyBigInt(merged.upgradeCost, 10n) || 10n);
   merged.lifetimePoints = currencyStateValue(toCurrencyBigInt(merged.lifetimePoints));
   const savedRemainder = source.productionRemainder === undefined ? -1n : toCurrencyBigInt(source.productionRemainder, -1n);
   const legacyFraction = toScaledBigInt(Math.max(0, Number(merged.passiveProgress) || 0)) * RATE_TIME_SCALE;

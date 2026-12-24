@@ -101,11 +101,11 @@ test('tap upgrade price scales with economic stage and recalculates production',
   const state = fresh();
   state.lifetimePoints = '1000000000';
   state.points = 100;
-  assert.equal(getTapUpgradeCost(state), 25);
+  assert.equal(getTapUpgradeCost(state), 25n);
   assert.equal(buyTapUpgrade(state), true);
   assert.equal(state.perClick, 2);
   assert.equal(state.points, 75);
-  assert.equal(state.upgradeCost, 56);
+  assert.equal(state.upgradeCost, 56n);
 });
 
 test('prestige requirements compound per world without borrowing another world count', () => {
@@ -167,4 +167,34 @@ test('generator ladder keeps the next-tier baseline purchase window near one min
       previousProduction += GENERATORS[index].baseRate;
     }
   }
+});
+
+
+test('Double Tap Strength and its price stay exact beyond the Number safe-integer boundary', async () => {
+  const { click } = await import('../src/core/economy.js');
+  const state = fresh();
+  state.upgradeLevel = 54;
+  state.perClick = '90071992547409931234567890';
+  state.points = '999999999999999999999999999999999999999999';
+  const cost = getTapUpgradeCost(state);
+  assert.equal(typeof cost, 'bigint');
+  assert.ok(cost > BigInt(Number.MAX_SAFE_INTEGER));
+  assert.equal(buyTapUpgrade(state), true);
+  assert.equal(state.perClick, '180143985094819862469135781780');
+  assert.equal(typeof state.upgradeCost, 'bigint');
+  const before = BigInt(state.points);
+  const earned = click(state);
+  assert.equal(typeof earned, 'string');
+  assert.equal(BigInt(state.points), before + BigInt(earned));
+});
+
+test('legacy numeric tap strength upgrades cleanly and world-safe values remain decimal strings', async () => {
+  const { click } = await import('../src/core/economy.js');
+  const state = fresh();
+  state.points = 100;
+  state.perClick = 8;
+  assert.equal(buyTapUpgrade(state), true);
+  assert.equal(state.perClick, 16);
+  state.perClick = '900719925474099312345';
+  assert.equal(click(state), '900719925474099312345');
 });

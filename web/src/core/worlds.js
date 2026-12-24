@@ -1,4 +1,5 @@
 import { GENERATORS } from '../data/generators.js';
+import { currencyStateValue, toCurrencyBigInt } from './bigint-currency.js';
 // World access is permanent once earned. Each world owns its production economy,
 // while prestige, Gems, Save Rank and permanent upgrades remain global.
 export const WORLDS = Object.freeze([
@@ -42,12 +43,12 @@ function cloneTeam(source = {}) {
 function cloneEconomy(source = {}) {
   return {
     points: source.points ?? EMPTY_WORLD_ECONOMY.points,
-    perClick: Math.max(1, Number(source.perClick) || 1),
+    perClick: currencyStateValue(toCurrencyBigInt(source.perClick, 1n) || 1n),
     perSecond: Math.max(0, Number(source.perSecond) || 0),
     passiveProgress: Math.max(0, Number(source.passiveProgress) || 0),
     productionRateScaled: typeof source.productionRateScaled === 'string' && /^\d+$/.test(source.productionRateScaled) ? source.productionRateScaled : '0',
     productionRemainder: typeof source.productionRemainder === 'string' && /^\d+$/.test(source.productionRemainder) ? source.productionRemainder : '0',
-    upgradeCost: Math.max(1, Number(source.upgradeCost) || 10),
+    upgradeCost: currencyStateValue(toCurrencyBigInt(source.upgradeCost, 10n) || 10n),
     upgradeLevel: Math.max(0, Math.floor(Number(source.upgradeLevel) || 0)),
     generatorCounts: Array.from({ length: GENERATORS.length }, (_, index) => Math.max(0, Math.floor(Number(source.generatorCounts?.[index]) || 0))),
     generatorUpgradeLevels: Array.from({ length: GENERATORS.length }, (_, index) => Math.min(100, Math.max(0, Math.floor(Number(source.generatorUpgradeLevels?.[index]) || 0))))

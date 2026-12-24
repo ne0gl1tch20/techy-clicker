@@ -1,4 +1,4 @@
-import { addCurrencyValue, compareCurrency, subtractCurrencyValue, toCurrencyBigInt, toScaledBigInt, multiplyScaled, scaledRateToNumber, RATE_SCALE, RATE_TIME_SCALE, RATE_DENOMINATOR } from './bigint-currency.js';
+import { addCurrencyValue, compareCurrency, subtractCurrencyValue, toCurrencyBigInt, currencyStateValue, toScaledBigInt, multiplyScaled, scaledRateToNumber, RATE_SCALE, RATE_TIME_SCALE, RATE_DENOMINATOR } from './bigint-currency.js';
 import { DEFAULT_SAVE, GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from '../data/game-data.js';
 import { getTeamBonuses, normalizeTeamState } from './team.js';
 import { awardSaveRankExp, getPrestigeSaveRankExp, getSaveRankBonuses } from './progression.js';
@@ -59,10 +59,14 @@ function generatorCostBigInt(index, owned, state) {
   return null;
 }
 export const coreUpgradeCost = (upgrade, level) => Math.floor(upgrade.baseCost * (upgrade.costGrowth ** Math.max(0, level)));
+const TAP_COST_SCALE = 1_000_000_000_000_000_000n;
 export function getTapUpgradeCost(state) {
   const level = Math.max(0, Math.floor(Number(state?.upgradeLevel) || 0));
-  const raw = 10 * Math.pow(2.25, level) * getEconomicScale(state || 0);
-  return Number.isSafeInteger(Math.floor(raw)) && raw >= 1 ? Math.floor(raw) : Number.MAX_SAFE_INTEGER;
+  if (!Number.isSafeInteger(level) || level > 10_000) return Infinity;
+  let scaled = 10n * scaledPower(2.25, level);
+  scaled = multiplyScaled(scaled, toScaledBigInt(getEconomicScale(state || 0), TAP_COST_SCALE), TAP_COST_SCALE);
+  const cost = scaled / TAP_COST_SCALE;
+  return cost >= 1n ? cost : 1n;
 }
 export function getPrestigeRequirement(state) {
   const worldId = state?.worldState?.activeWorldId || 'home';
@@ -175,14 +179,21 @@ export function click(state) {
   const economicScaleBefore = getEconomicScale(state);
   const team = getTeamBonuses(state);
   const rankPerks = getSaveRankBonuses(state);
-  const earned = Math.max(1, Math.floor(state.perClick * getEconomicScale(state) * state.prestigeMultiplier * (1 + (state.permanentClickLevel || 0) * 0.25) * (1 + (state.gemUpgrades?.tap || 0) * 0.1) * team.tapMultiplier * rankPerks.tapMultiplier));
+  let earned = toCurrencyBigInt(state.perClick, 1n);
+  for (const factor of [
+    getEconomicScale(state), state.prestigeMultiplier,
+    1 + (state.permanentClickLevel || 0) * 0.25,
+    1 + (state.gemUpgrades?.tap || 0) * 0.1,
+    team.tapMultiplier, rankPerks.tapMultiplier
+  ]) earned = multiplyScaled(earned * RATE_SCALE, toScaledBigInt(factor), RATE_SCALE);
+  if (earned < 1n) earned = 1n;
   state.points = addCurrencyValue(state.points, earned); state.lifetimePoints = addCurrencyValue(state.lifetimePoints, earned); state.totalClicks += 1;
   const rank = state.saveRank || (state.saveRank = {});
   rank.tapProgress = (Number(rank.tapProgress) || 0) + 1;
   if (rank.tapProgress >= 25) { rank.tapProgress -= 25; awardSaveRankExp(state, 'tap', { amount: 1 }); }
   evaluateAchievements(state);
   if (state.productionRateScaled !== '0' && Math.abs(getEconomicScale(state) - economicScaleBefore) >= 0.001) recalculateRate(state);
-  return earned;
+  return currencyStateValue(earned);
 }
 function accrueProduction(state, elapsedMicros, productionMultiplier = 1) {
   const storedRate = typeof state.productionRateScaled === 'string' && /^\d+$/.test(state.productionRateScaled) ? BigInt(state.productionRateScaled) : 0n;
@@ -286,7 +297,7 @@ export function buyTapUpgrade(state) {
   if (compareCurrency(state.points, cost) < 0) return false;
   state.points = subtractCurrencyValue(state.points, cost);
   state.upgradeLevel += 1;
-  state.perClick *= 2;
+  state.perClick = currencyStateValue(toCurrencyBigInt(state.perClick, 1n) * 2n);
   recalculateRate(state);
   awardSaveRankExp(state, 'tapUpgrade', { amount: 2 });
   return true;

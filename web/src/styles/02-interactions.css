@@ -493,3 +493,16 @@ button:focus-visible, input:focus-visible {
 }
 
 /* Shared dialog motion is disabled by both OS and in-game reduced-motion preferences. */
+
+
+/* Local-device Christmas greeting, shown before the offline session summary. */
+.christmas-greeting-overlay{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top,0px)) 20px max(20px,env(safe-area-inset-bottom,0px));background:rgba(4,12,13,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.christmas-greeting-card{width:min(100%,420px);padding:30px 24px 24px;text-align:center;color:#effaf5;background:radial-gradient(ellipse at 50% 0%,rgba(45,130,94,.28),transparent 62%),linear-gradient(155deg,#172a25,#111d20);border:1px solid rgba(137,210,167,.32);border-radius:24px;box-shadow:0 24px 90px #000b;animation:christmas-greeting-in .42s cubic-bezier(.2,.8,.2,1) both}
+.christmas-greeting-icon{font-size:48px;line-height:1.2}
+.christmas-greeting-eyebrow{margin:14px 0 7px;color:#a9d7bb;font:10px monospace;letter-spacing:2px}
+.christmas-greeting-card h2{margin:0;font-size:30px;letter-spacing:-1px}
+.christmas-greeting-message{margin:13px 0 24px;color:#c5d8ce;font-size:14px;line-height:1.65}
+.christmas-greeting-continue{width:100%;min-height:46px;border:1px solid #76b895;border-radius:13px;background:linear-gradient(120deg,#245b42,#1e493d);color:#effff4;font:700 11px monospace;letter-spacing:1.4px}
+@keyframes christmas-greeting-in{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.christmas-greeting-card{animation:none}}
+.reduced-motion .christmas-greeting-card{animation:none}

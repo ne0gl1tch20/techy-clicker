@@ -1,4 +1,4 @@
-import { compareCurrency } from '../core/bigint-currency.js';
+import { compareCurrency, toScaledBigInt, toCurrencyBigInt, multiplyScaled, formatScaledRate, RATE_SCALE } from '../core/bigint-currency.js';
 import { WORLDS } from '../core/worlds.js';
 import { getEconomicScale } from '../core/economy-progression.js';
 import { getPrestigeRequirement } from '../core/economy.js';
@@ -112,7 +112,9 @@ function renderLive() {
   syncWishNavigation(state);
   animateChangedText($('#gem-shop-balance'), format(state.gems||0));
   markStage('renderLive: per-tap calculation');
-  animateChangedText($('#per-tap'), '+'+format(state.perClick*getEconomicScale(state)*state.prestigeMultiplier*(1+(state.permanentClickLevel||0)*.25)*(1+(state.gemUpgrades?.tap||0)*.1)*getTeamBonuses(state).tapMultiplier*(getSaveRankBonuses?.(state).tapMultiplier||1)));
+  let tapScaled = toCurrencyBigInt(state.perClick, 1n) * RATE_SCALE;
+  for (const factor of [getEconomicScale(state), state.prestigeMultiplier, 1+(state.permanentClickLevel||0)*.25, 1+(state.gemUpgrades?.tap||0)*.1, getTeamBonuses(state).tapMultiplier, getSaveRankBonuses?.(state).tapMultiplier||1]) tapScaled = multiplyScaled(tapScaled, toScaledBigInt(factor), RATE_SCALE);
+  animateChangedText($('#per-tap'), '+'+formatScaledRate(tapScaled));
   markStage('renderLive: lifetime points');
   animateChangedText($('#lifetime'), format(state.lifetimePoints));
   animateChangedText($('#taps'), format(state.totalClicks));
@@ -135,7 +137,7 @@ function renderLive() {
     const affordable=compareCurrency(state.points,state.upgradeCost)>=0;
     tap.disabled=!affordable;
     const price=tap.querySelector('b');
-    if(price)price.textContent=Number.isFinite(state.upgradeCost)&&state.upgradeCost>=0?format(state.upgradeCost)+' '+world.shortCurrency:t('UNAVAILABLE');
+    if(price)price.textContent=state.upgradeCost!==Infinity&&state.upgradeCost!==null&&state.upgradeCost!==undefined?format(state.upgradeCost)+' '+world.shortCurrency:t('UNAVAILABLE');
   }
   const prestigeButton=$('#prestige');
   const prestigeAffordable = syncPrestigeRecommendation(state);

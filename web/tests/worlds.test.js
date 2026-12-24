@@ -169,3 +169,15 @@ test('invalid production safely falls back to the starter floor', () => {
   assert.equal(getWorldPointsPackAmounts(Number.NaN).starter, '10000');
   assert.equal(getWorldPointsPackAmounts(-10).starter, '10000');
 });
+
+
+test('world switching preserves tap strength exactly above Number.MAX_SAFE_INTEGER', () => {
+  const state = normalizeSaveData({
+    ...structuredClone(DEFAULT_SAVE),
+    worldState: { unlocked: ['home','candy'], activeWorldId: 'home', prestigeCounts: { home: 10, candy: 0, cosmic: 0 } },
+    perClick: '900719925474099312345678901234567890'
+  });
+  assert.equal(setActiveWorld(state, 'candy').ok, true);
+  assert.equal(setActiveWorld(state, 'home').ok, true);
+  assert.equal(state.perClick, '900719925474099312345678901234567890');
+});

@@ -709,7 +709,56 @@ async function boot() {
   // previously calculated offline-earnings summary be shown.
   const showPendingOfflineSummary = window.__TC_PENDING_OFFLINE_SUMMARY__;
   delete window.__TC_PENDING_OFFLINE_SUMMARY__;
-  if (typeof showPendingOfflineSummary === 'function') showPendingOfflineSummary();
+  const showChristmasGreeting = () => {
+    const now = new Date();
+    if (now.getMonth() !== 11 || now.getDate() !== 25) {
+      showPendingOfflineSummary?.();
+      return;
+    }
+    const key = 'techy-clicker-christmas-greeting-' + now.getFullYear();
+    try {
+      if (localStorage.getItem(key) === 'shown') {
+        showPendingOfflineSummary?.();
+        return;
+      }
+      localStorage.setItem(key, 'shown');
+    } catch {}
+    const overlay = document.createElement('div');
+    overlay.className = 'christmas-greeting-overlay';
+    overlay.setAttribute('role', 'presentation');
+    const dialog = document.createElement('section');
+    dialog.className = 'christmas-greeting-card';
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-labelledby', 'christmas-greeting-title');
+    const icon = document.createElement('div');
+    icon.className = 'christmas-greeting-icon';
+    icon.textContent = '🎄';
+    const eyebrow = document.createElement('p');
+    eyebrow.className = 'christmas-greeting-eyebrow';
+    eyebrow.textContent = 'A LITTLE HOLIDAY MESSAGE';
+    const title = document.createElement('h2');
+    title.id = 'christmas-greeting-title';
+    title.textContent = 'Merry Christmas!';
+    const message = document.createElement('p');
+    message.className = 'christmas-greeting-message';
+    message.textContent = 'May your progress get stronger, and may our family keep growing together. Thank you for being part of Techy Clicker!';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'christmas-greeting-continue';
+    close.textContent = 'LET’S PLAY';
+    const finish = () => {
+      overlay.remove();
+      showPendingOfflineSummary?.();
+    };
+    close.addEventListener('click', finish, { once: true });
+    overlay.addEventListener('click', event => { if (event.target === overlay) finish(); });
+    dialog.append(icon, eyebrow, title, message, close);
+    overlay.append(dialog);
+    document.body.append(overlay);
+    close.focus();
+  };
+  showChristmasGreeting();
   startupDiagnostics.mark('setupUISoundscape');
   setupUISoundscape();
   bindGameplayInteractions({

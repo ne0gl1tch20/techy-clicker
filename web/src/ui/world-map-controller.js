@@ -45,7 +45,7 @@ export function createWorldMapController({ target, worlds, getState, translate =
       selectedId = id;
       renderDetails();
       focusSelectedPlanet(id);
-      target.querySelectorAll('[data-world-node]'.forEach(node => {
+      target.querySelectorAll('[data-world-node]').forEach(node => {
         const active = node.dataset.worldNode === id;
         node.classList.toggle('is-selected', active);
         node.setAttribute('aria-pressed', String(active));
@@ -80,7 +80,7 @@ export function createWorldMapController({ target, worlds, getState, translate =
       return '<li class="'+(complete?'is-met':'is-needed')+'"><span aria-hidden="true">'+(complete?'✓':'○')+'</span><span>'+escape(translate('Requires {count} Prestige in {world}',{count:item.required,world:translate(source?.name||item.worldId)}))+'</span><b>'+current+' / '+item.required+'</b></li>';
     }).join('');
     const rankComplete=!world.requiredSaveRank||currentSaveRank>=world.requiredSaveRank;
-    const saveRankRequirement=world.requiredSaveRank?'<li class="'+(rankComplete?'is-met':'is-needed')+'"><span aria-hidden="true">'+(rankComplete?'✓':'○')+'</span><span>'+escape(translate('Requires Save Rank {rank}',{rank:world.requiredSaveRank}))+'</span><b>'+currentSaveRank+' / '+world.requiredSaveRank+'</b></li>':'';
+    const saveRankRequirement=world.requiredSaveRank?'<li class="'+(rankComplete?'is-met':'is-needed')+'"><span aria-hidden="true">'+(rankComplete?'✓':'○')+'</span><span>'+escape(translate('Save Rank {rank}',{rank:world.requiredSaveRank}))+'</span><b>'+currentSaveRank+' / '+world.requiredSaveRank+'</b></li>':'';
     const bonus=Math.round(((getWorldProductionMultiplier?.(state)||1)-1)*100);
     targetPanel.className='world-map-details '+(unlocked?'is-unlocked':'is-locked');
     targetPanel.innerHTML='<div class="world-map-detail-copy"><span class="kicker">'+(active?translate('CURRENT WORLD'):unlocked?translate('WORLD AVAILABLE'):translate('LOCKED'))+'</span><h2>'+escape(translate(world.name))+'</h2><p>'+escape(translate(world.description))+'</p>'+(unlocked?'<small class="world-map-economy">'+escape(world.currency.toUpperCase())+' · '+translate('GLOBAL PRESTIGE BONUS')+' +'+bonus+'%</small>':'<ul class="world-map-requirements">'+requirements+saveRankRequirement+'</ul>')+'</div>'+(unlocked?'<button type="button" class="buy-button world-map-travel" data-world-travel="'+world.id+'" '+(active?'disabled':'')+'>'+(active?translate('CURRENT WORLD'):translate('TRAVEL TO WORLD'))+'</button>':'<span class="world-map-lock-note">🔒 '+translate('Reach the requirement to travel')+'</span>');

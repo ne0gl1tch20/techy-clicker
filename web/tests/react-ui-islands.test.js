@@ -359,3 +359,21 @@ test('About screen refreshes are race-safe and native metadata lookups cannot st
 test('static React settings islands restore SVG icons after replacing their source markup', () => {
   assert.ok(main.includes('mountIcons(target);'));
 });
+
+
+test('live generator money refresh updates mounted card labels without rebuilding React card trees', async () => {
+  const shop = await read('../src/ui/shop-renderers.js');
+  const renderer = await read('../src/ui/game-renderer.js');
+  const main = await read('../src/main.js');
+  const updateStart = shop.indexOf('const updateGeneratorMoney = () => {');
+  const updateEnd = shop.indexOf('const renderGemShop = () => {', updateStart);
+  const updater = shop.slice(updateStart, updateEnd);
+  assert.ok(updateStart >= 0);
+  assert.ok(updater.includes("target.querySelectorAll('[data-buy]')"));
+  assert.ok(updater.includes("target.querySelectorAll('[data-generator-upgrade]')"));
+  assert.ok(updater.includes("price.textContent"));
+  assert.ok(updater.includes("button.disabled = count < 1"));
+  assert.doesNotMatch(updater, /writeMarkup|innerHTML|animate|requestAnimationFrame/);
+  assert.ok(renderer.includes('updateGeneratorMoney?.();'));
+  assert.ok(main.includes('shopRenderers.updateGeneratorMoney()'));
+});

@@ -56,6 +56,23 @@ const markStage = name => {
   const diagnostics = document?.defaultView?.__TC_STARTUP_DIAGNOSTICS__;
   if (diagnostics) diagnostics.mark(name);
 };
+function updateTapUpgradeCard(state, world) {
+  const target = $('#tap-upgrade');
+  if (!target) return;
+  const affordable = compareCurrency(state.points, state.upgradeCost) >= 0;
+  let button = target.querySelector('#buy-tap');
+  if (!button) {
+    target.innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(!affordable?'disabled':'')+'><b></b><small>UPGRADE</small></button>';
+    button = target.querySelector('#buy-tap');
+  }
+  const kicker = target.querySelector('.kicker');
+  if (kicker) kicker.textContent = 'TAP POWER · LEVEL ' + state.upgradeLevel;
+  button.disabled = !affordable;
+  const price = button.querySelector('b');
+  if (price) price.textContent = state.upgradeCost !== Infinity && state.upgradeCost !== null && state.upgradeCost !== undefined
+    ? format(state.upgradeCost) + ' ' + world.shortCurrency
+    : t('UNAVAILABLE');
+}
 function render() {
   markStage('render: recalculateRate');
   const state = getState();
@@ -75,8 +92,7 @@ function render() {
   renderGenerators($('#shop-generators'));
   markStage('render: Gem Shop');
   renderGemShop();
-  const tapUpgradeAffordable = compareCurrency(state.points, state.upgradeCost) >= 0;
-  $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(!tapUpgradeAffordable?'disabled':'')+'><b>'+(state.upgradeCost!==Infinity&&state.upgradeCost!==null&&state.upgradeCost!==undefined?format(state.upgradeCost)+' '+shortCurrency:t('UNAVAILABLE'))+'</b><small>UPGRADE</small></button>';
+  updateTapUpgradeCard(state, world);
   const prestigeCost = getPrestigeRequirement(state);
   const prestigeAffordable = compareCurrency(state.points, prestigeCost) >= 0;
   $('#prestige-card').innerHTML = '<span class="prestige-recommended-badge" '+(prestigeAffordable?'':'hidden')+'>'+t('RECOMMENDED')+'</span><div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Requirement '+format(state.points)+' / '+format(prestigeCost)+' '+currency+' · Gain +'+format(getPrestigeSaveRankExp(state))+' Save Rank EXP and +1 Core. Each prestige in this world raises its next requirement ×3.</p></div><button class="buy-button" id="prestige" '+(prestigeAffordable?'':'disabled')+'><b>'+format(prestigeCost)+'</b><small>PRESTIGE</small></button>';

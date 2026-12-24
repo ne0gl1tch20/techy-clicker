@@ -27,6 +27,8 @@ export function createUISoundscape() {
         close:    { notes: [587, 494, 392], duration: 0.28, level: 0.009 },
         toggle:   { notes: [494, 659], duration: 0.2, level: 0.009 },
         purchase: { notes: [392, 494, 587, 659], duration: 0.42, level: 0.011 },
+        'generator-buy': { notes: [523], duration: 0.075, level: 0.012 },
+        'upgrade-buy': { notes: [784], duration: 0.09, level: 0.012 },
         reward:   { notes: [494, 587, 659, 784, 880], duration: 0.64, level: 0.011 },
         wish:     { notes: [220, 294, 392, 494, 659, 784], duration: 0.8, level: 0.01 },
         prestige: { notes: [110, 165, 220, 294, 392, 494, 659, 784], duration: 0.94, level: 0.009 },
@@ -54,10 +56,38 @@ export function createUISoundscape() {
     } catch {}
   }
 
+  function playPurchaseTone(kind = 'generator-buy', progress = 0) {
+    const volume = getUISfxVolume();
+    if (volume <= 0) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    try {
+      tapSfxContext ||= new AudioContextClass();
+      if (tapSfxContext.state === 'suspended') void tapSfxContext.resume();
+      const ctx = tapSfxContext;
+      const start = ctx.currentTime;
+      const duration = 0.075;
+      const base = kind === 'upgrade-buy' ? 740 : 440;
+      const pitch = base * (1 + Math.min(1, Math.max(0, progress)) * 0.9);
+      const oscillator = ctx.createOscillator();
+      const envelope = ctx.createGain();
+      oscillator.type = kind === 'upgrade-buy' ? 'triangle' : 'sine';
+      oscillator.frequency.setValueAtTime(pitch, start);
+      oscillator.frequency.exponentialRampToValueAtTime(pitch * 1.08, start + duration);
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.linearRampToValueAtTime(0.012 * volume, start + 0.012);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      oscillator.connect(envelope);
+      envelope.connect(ctx.destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.01);
+    } catch {}
+  }
+
   // The hexadecimal bank auditions the actual effects used by the game.
   const soundTestBank = [
     { kind: 'tap' }, { kind: 'ui' }, { kind: 'nav' }, { kind: 'close' },
-    { kind: 'toggle' }, { kind: 'purchase' }, { kind: 'reward' }, { kind: 'wish' }, { kind: 'prestige' },
+    { kind: 'toggle' }, { kind: 'purchase' }, { kind: 'generator-buy' }, { kind: 'upgrade-buy' }, { kind: 'reward' }, { kind: 'wish' }, { kind: 'prestige' },
     { kind: 'error' }, { phase: 'launch', rarity: 3 }, { phase: 'impact', rarity: 3 },
     { phase: 'reveal', rarity: 3 }, { phase: 'reveal', rarity: 4 },
     { phase: 'reveal', rarity: 5 }, { phase: 'summary', rarity: 3 },
@@ -68,6 +98,7 @@ export function createUISoundscape() {
     if (!Number.isInteger(value) || value < 0 || value >= soundTestBank.length || getUISfxVolume() <= 0) return;
     const sound = soundTestBank[value];
     if (sound.phase) playWishSound(sound.phase, sound.rarity);
+    else if (sound.kind === 'generator-buy' || sound.kind === 'upgrade-buy') playPurchaseTone(sound.kind);
     else playUISound(sound.kind);
   }
 
@@ -124,7 +155,7 @@ export function createUISoundscape() {
       const target = event.target?.closest?.('button, a, [role="button"], summary, [data-sfx]');
       if (!target || target.disabled || target.getAttribute('aria-disabled') === 'true') return;
       // The main tap action already plays its dedicated sound in doTap().
-      if (target.id === 'tap-button' || target.id === 'sound-test-play') return;
+      if (target.id === 'tap-button' || target.id === 'sound-test-play' || target.matches('[data-buy], [data-generator-upgrade]')) return;
       let kind = target.dataset.sfx || 'ui';
       // Wish purchase and reveal controls are sounded by the animation state machine,
       // avoiding a generic button chirp layered over the dedicated Wish score.
@@ -147,5 +178,5 @@ export function createUISoundscape() {
   function playTapSfx() {
     playUISound('tap');
   }
-  return { getUISfxVolume, playUISound, playSoundTest, playWishSound, setupUISoundscape, playTapSfx };
+  return { getUISfxVolume, playUISound, playSoundTest, playWishSound, playPurchaseTone, setupUISoundscape, playTapSfx };
 }

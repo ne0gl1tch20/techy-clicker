@@ -99,12 +99,12 @@ export function createShopRenderers({
         const shownCost = count > 0 ? total.toString() : (validNextCost ? String(nextCost) : null);
         const price = button.querySelector('b');
         const action = button.querySelector('small');
-        if (price) price.textContent = shownCost === null ? t('UNAVAILABLE') : format(shownCost) + ' ' + world.shortCurrency;
+        if (price) price.textContent = shownCost === null ? t('UNAVAILABLE') : (selected === 'MAX' ? 'FROM ' : '') + format(shownCost) + ' ' + world.shortCurrency;
         if (action) action.textContent = target.id === 'home-generators'
           ? 'BUY ' + (selected === 'MAX' ? 'MAX' : '×' + count)
           : 'BUY ' + (selected === 'MAX' ? 'MAX' : '×' + count);
         button.disabled = count < 1;
-        button.setAttribute('aria-label', 'Buy ' + count + ' ' + item.name);
+        button.setAttribute('aria-label', 'Buy ' + (selected === 'MAX' ? 'maximum available ' : count + ' ') + item.name);
         const card = button.closest('.generator-card');
         const rate = productionRows.find(row => row.id === item.id)?.rateScaled || '0';
         const rateLabel = formatRate(rate, true) + '/s';

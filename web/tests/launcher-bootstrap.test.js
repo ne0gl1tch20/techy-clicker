@@ -39,16 +39,22 @@ test('first-launch dialog and card stay within the safe visible viewport', () =>
   assert.match(styles, /#launcher-profile-form\{flex:0 0 auto/);
 });
 
-test('Wish navigation removes its lock state permanently once Save Rank 5 is reached', async () => {
+test('Wish and Teams navigation unlock together at Save Rank 5', async () => {
   const renderer = await readFile(new URL('../src/ui/game-renderer.js', import.meta.url), 'utf8');
   const navigation = await readFile(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(renderer, /export function syncWishNavigation/);
-  assert.match(renderer, /Number\(state\?\.saveRank\?\.rank\)/);
-  assert.match(renderer, /lockIndicator\.hidden = wishUnlocked/);
-  assert.match(renderer, /classList\.toggle\('is-locked', !wishUnlocked\)/);
+  assert.match(renderer, /selector: '#nav-wish', label: 'Wish'/);
+  assert.match(renderer, /selector: '#nav-team', label: 'Teams'/);
+  assert.match(renderer, /lockIndicator\.hidden = unlocked/);
+  assert.match(renderer, /classList\.toggle\('is-locked', !unlocked\)/);
+  assert.match(navigation, /next === 'wishes' \|\| next === 'team'/);
+  assert.match(navigation, /saveRank < 5/);
+  assert.match(html, /id="nav-team" data-page="team"/);
+  assert.match(html, /id="nav-team"[\s\S]*?nav-lock-indicator/);
   const styles = readStyles();
-  assert.match(styles, /#nav-wish\[aria-disabled="false"\] \.nav-lock-indicator[\s\S]*?display:none!important/);
-  assert.match(navigation, /syncWishNavigation\(getState\(\), document\)/);
+  assert.match(styles, /\.nav-item\.is-locked \.nav-lock-indicator\{display:grid!important/);
+  assert.match(styles, /\.nav-item\.is-locked \[data-icon\]\{display:none!important/);
 });
 
 test('Wish page does not duplicate the Gem balance already visible in the topbar', async () => {

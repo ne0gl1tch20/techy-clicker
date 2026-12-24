@@ -8,39 +8,54 @@ import { getEconomicScale } from './economy-progression.js';
 
 export const cloneState = state => structuredClone(state);
 export const GENERATOR_UPGRADE_MULTIPLIER = 1.65;
+// Generator prices use fixed-point BigInt arithmetic so valid late-game prices
+// do not turn into Infinity merely because they exceed Number.MAX_SAFE_INTEGER.
+const GENERATOR_COST_SCALE = 1_000_000_000_000_000_000n;
+const MAX_GENERATOR_COST_EXPONENT = 10_000;
+const asSafeCost = value => value <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(value) : value;
+function scaledPower(base, exponent) {
+  let factor = toScaledBigInt(base, GENERATOR_COST_SCALE);
+  let result = GENERATOR_COST_SCALE;
+  let remaining = exponent;
+  while (remaining > 0) {
+    if (remaining % 2 === 1) result = multiplyScaled(result, factor, GENERATOR_COST_SCALE);
+    remaining = Math.floor(remaining / 2);
+    if (remaining > 0) factor = multiplyScaled(factor, factor, GENERATOR_COST_SCALE);
+  }
+  return result;
+}
+function calculateGeneratorCost(baseCost, growth, exponent, state, multiplier = 1) {
+  const safeExponent = Math.max(0, Math.floor(Number(exponent) || 0));
+  if (!Number.isSafeInteger(safeExponent) || safeExponent > MAX_GENERATOR_COST_EXPONENT) return Infinity;
+  const coreDiscount = state ? Math.max(0.7, 1 - (state.permanentDiscountLevel || 0) * 0.03) : 1;
+  const gemDiscount = state ? Math.max(0.75, 1 - (state.gemUpgrades?.discount || 0) * 0.05) : 1;
+  const teamDiscount = state ? getTeamBonuses(state).discountMultiplier : 1;
+  const rankDiscount = state ? getSaveRankBonuses(state).generatorCostMultiplier : 1;
+  const discount = Math.max(0.5, coreDiscount * gemDiscount * teamDiscount * rankDiscount);
+  let scaled = toScaledBigInt(baseCost * multiplier, GENERATOR_COST_SCALE);
+  for (const factor of [
+    scaledPower(growth, safeExponent),
+    toScaledBigInt(getEconomicScale(state || 0), GENERATOR_COST_SCALE),
+    toScaledBigInt(discount, GENERATOR_COST_SCALE)
+  ]) scaled = multiplyScaled(scaled, factor, GENERATOR_COST_SCALE);
+  const wholeCost = scaled / GENERATOR_COST_SCALE;
+  return wholeCost >= 1n ? asSafeCost(wholeCost) : Infinity;
+}
 export function generatorUpgradeCost(index, level, state = null) {
   const item = GENERATORS[index];
   const safeLevel = Math.max(0, Math.floor(Number(level) || 0));
   if (!item || safeLevel >= 100) return Infinity;
-  const coreDiscount = state ? Math.max(0.7, 1 - (state.permanentDiscountLevel || 0) * 0.03) : 1;
-  const gemDiscount = state ? Math.max(0.75, 1 - (state.gemUpgrades?.discount || 0) * 0.05) : 1;
-  const teamDiscount = state ? getTeamBonuses(state).discountMultiplier : 1;
-  const rankDiscount = state ? getSaveRankBonuses(state).generatorCostMultiplier : 1;
-  const discount = Math.max(0.5, coreDiscount * gemDiscount * teamDiscount * rankDiscount);
-  const economicScale = getEconomicScale(state || 0);
-  const raw = item.baseCost * 2 * Math.pow(1.9, safeLevel) * economicScale * discount;
-  return Number.isSafeInteger(Math.floor(raw)) && raw >= 1 ? Math.floor(raw) : Infinity;
+  return calculateGeneratorCost(item.baseCost, 1.9, safeLevel, state, 2);
 }
 export const generatorCost = (index, owned, state = null) => {
   const item = GENERATORS[index];
   if (!item) return Infinity;
-  const coreDiscount = state ? Math.max(0.7, 1 - (state.permanentDiscountLevel || 0) * 0.03) : 1;
-  const gemDiscount = state ? Math.max(0.75, 1 - (state.gemUpgrades?.discount || 0) * 0.05) : 1;
-  const teamDiscount = state ? getTeamBonuses(state).discountMultiplier : 1;
-  const rankDiscount = state ? getSaveRankBonuses(state).generatorCostMultiplier : 1;
-  const discount = Math.max(0.5, coreDiscount * gemDiscount * teamDiscount * rankDiscount);
-  const economicScale = getEconomicScale(state || 0);
-  const raw = item.baseCost * (item.growth ** Math.max(0, owned)) * economicScale * discount;
-  const cost = Math.floor(raw);
-  return Number.isSafeInteger(cost) && cost >= 1 ? cost : Infinity;
+  return calculateGeneratorCost(item.baseCost, item.growth, owned, state);
 };
 function generatorCostBigInt(index, owned, state) {
   const cost = generatorCost(index, owned, state);
   if (typeof cost === 'bigint') return cost >= 0n ? cost : null;
   if (typeof cost === 'number') return Number.isSafeInteger(cost) && cost >= 0 ? BigInt(cost) : null;
-  if (typeof cost === 'string' && /^\\d+$/.test(cost)) {
-    try { return BigInt(cost); } catch { return null; }
-  }
   return null;
 }
 export const coreUpgradeCost = (upgrade, level) => Math.floor(upgrade.baseCost * (upgrade.costGrowth ** Math.max(0, level)));
@@ -258,7 +273,7 @@ export function buyGeneratorUpgrade(state, index) {
   state.generatorUpgradeLevels ||= Array(GENERATORS.length).fill(0);
   const level = Math.max(0, Math.floor(Number(state.generatorUpgradeLevels[index]) || 0));
   const cost = generatorUpgradeCost(index, level, state);
-  if (!Number.isSafeInteger(cost) || compareCurrency(state.points, cost) < 0) return false;
+  if (!(typeof cost === 'bigint' ? cost >= 1n : Number.isSafeInteger(cost) && cost >= 1) || compareCurrency(state.points, cost) < 0) return false;
   state.points = subtractCurrencyValue(state.points, cost);
   state.generatorUpgradeLevels[index] = level + 1;
   recalculateRate(state);

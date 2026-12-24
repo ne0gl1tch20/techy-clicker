@@ -127,10 +127,23 @@ const seasonalExperience = createSeasonalExperience({ document, $, getState: () 
 const ambientWorld = createAmbientWorld({ document, window, getSettings: () => settings, getSeasonalEvent: () => getEventView(state).seasonal, getWorldId: () => state?.worldState?.activeWorldId || 'home', getPage: () => currentPage || 'home' });
 const stageController = createStageController({ $, window, getSettings: () => settings, getPixi: () => pixi, setPixi: value => { pixi = value; }, getProcessorTexture: () => processorTexture, getTapPulse: () => tapPulse, setTapPulse: value => { tapPulse = value; }, getCoreVisual: () => coreVisual, setCoreVisual: value => { coreVisual = value; } });
 let worldMapNodesRoot = null;
+let worldMapNodesRootTarget = null;
 const worldRenderer = createWorldRenderer({
   $, document, getState: () => state, translate: t, worlds: WORLDS,
   normalizeWorldState, getWorldProductionMultiplier, onTravel: worldId => teleportToWorld(worldId),
-  onNodes: nodes => { const target = $('.world-map-nodes'); if (!target) return; worldMapNodesRoot ||= createRoot(target); worldMapNodesRoot.render(createElement(WorldMapNodesView, { nodes })); }
+  onNodes: nodes => {
+    const target = $('.world-map-nodes');
+    if (!target) return;
+    // renderWorlds() rebuilds the map markup. Rebind the React island whenever
+    // that replaces its host node, otherwise React keeps rendering into a
+    // detached node and the planets disappear after returning from travel.
+    if (target !== worldMapNodesRootTarget) {
+      worldMapNodesRoot?.unmount();
+      worldMapNodesRoot = createRoot(target);
+      worldMapNodesRootTarget = target;
+    }
+    worldMapNodesRoot.render(createElement(WorldMapNodesView, { nodes }));
+  }
 });
 const applyWorldTheme = () => { worldRenderer.applyWorldTheme(); ambientWorld.refresh(); };
 const renderWorlds = () => worldRenderer.renderWorlds();

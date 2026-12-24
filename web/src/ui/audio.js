@@ -21,7 +21,7 @@ export function createUISoundscape() {
       tapSfxContext ||= new AudioContextClass();
       if (tapSfxContext.state === 'suspended') void tapSfxContext.resume();
       const presets = {
-        tap:      { notes: [523, 659], duration: 0.16, level: 0.012 },
+        tap:      { notes: [988], duration: 0.065, level: 0.012 },
         ui:       { notes: [440, 554], duration: 0.18, level: 0.009 },
         nav:      { notes: [392, 494, 587], duration: 0.3, level: 0.01 },
         close:    { notes: [587, 494, 392], duration: 0.28, level: 0.009 },

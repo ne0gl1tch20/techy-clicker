@@ -77,7 +77,7 @@ test('generator and upgrade purchases use distinct tones that rise during holds'
   const gameplay = await readFile(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
   assert.match(audio, /function playPurchaseTone/);
   assert.ok(audio.includes('const base = isUpgrade ? 740 : 523.25'));
-  assert.match(audio, /Math.min\(1, Math.max\(0, progress\)\) \* 0.9/);
+  assert.ok(audio.includes('Math.min(5, rhythm.streak + 1)'));
   assert.match(gameplay, /playPurchaseTone\?\.\(action\.type === 'generator-buy' \? 'generator-buy' : 'upgrade-buy', progress\)/);
   assert.match(gameplay, /const progress = Math\.min\(1, Math\.max\(0, \(window\.performance\.now\(\) - upgradeHoldStartedAt\) \/ 1400\)\)/);
   assert.match(gameplay, /playPurchaseTone\?\.\('generator-buy'\)/);
@@ -106,5 +106,5 @@ test('[+] generator purchase has a unique bright tone separate from upgrades', a
   const audio = await readFile(new URL('../src/ui/audio.js', import.meta.url), 'utf8');
   assert.ok(audio.includes('const base = isUpgrade ? 740 : 523.25'));
   assert.match(audio, /oscillator\.type = isUpgrade \? 'triangle' : 'square'/);
-  assert.match(audio, /isUpgrade \? 0\.9 : 1\.05/);
+  assert.ok(audio.includes('isUpgrade ? 0.9 : 1.05'));
 });

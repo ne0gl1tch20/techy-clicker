@@ -78,26 +78,31 @@ export function createShopRenderers({
         if (!item) return;
         const owned = Number(state.generatorCounts?.[index]) || 0;
         const selected = button.dataset.buyQuantity === 'MAX' ? 'MAX' : Math.max(1, Number(button.dataset.buyQuantity) || 1);
-        const wanted = selected === 'MAX' ? 10000 : selected;
-        let total = 0n;
-        let count = 0;
-        while (count < wanted) {
-          const nextCost = generatorCost(index, owned + count, state);
-          if (!validCost(nextCost)) break;
-          const next = BigInt(nextCost);
-          if (total + next > wallet) break;
-          total += next;
-          count++;
-        }
         const nextCost = generatorCost(index, owned, state);
         const validNextCost = validCost(nextCost);
+        let total = 0n;
+        let count = 0;
+        if (selected === 'MAX') {
+          // MAX affordability is a quick next-unit check. The actual purchase
+          // computes the full affordable batch on demand, not every refresh.
+          if (validNextCost && BigInt(nextCost) <= wallet) { total = BigInt(nextCost); count = 1; }
+        } else {
+          while (count < selected) {
+            const batchCost = generatorCost(index, owned + count, state);
+            if (!validCost(batchCost)) break;
+            const next = BigInt(batchCost);
+            if (total + next > wallet) break;
+            total += next;
+            count++;
+          }
+        }
         const shownCost = count > 0 ? total.toString() : (validNextCost ? String(nextCost) : null);
         const price = button.querySelector('b');
         const action = button.querySelector('small');
         if (price) price.textContent = shownCost === null ? t('UNAVAILABLE') : format(shownCost) + ' ' + world.shortCurrency;
         if (action) action.textContent = target.id === 'home-generators'
           ? 'BUY ' + (selected === 'MAX' ? 'MAX' : '×' + count)
-          : 'BUY ×' + count;
+          : 'BUY ' + (selected === 'MAX' ? 'MAX' : '×' + count);
         button.disabled = count < 1;
         button.setAttribute('aria-label', 'Buy ' + count + ' ' + item.name);
         const card = button.closest('.generator-card');

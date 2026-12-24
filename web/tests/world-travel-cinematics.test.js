@@ -16,6 +16,10 @@ test('Worlds page uses a constrained, interactive 2D planetary roadmap', async (
   assert.match(map, /is-locked/);
   assert.match(map, /Requires \{count\} Prestige in \{world\}/);
   assert.match(renderer, /createWorldMapController/);
+  const styles = await read('../src/styles/13-world-map-travel.css');
+  assert.match(styles, /Galaxy atmosphere inside the planetary map viewport/);
+  assert.match(styles, /radial-gradient\\(1px 1px at 7% 14%/);
+  assert.match(styles, /world-map-viewport:after\\{background:radial-gradient/);
 });
 
 test('world travel cinematic is eight seconds, skippable and validates arrival through its caller', async () => {

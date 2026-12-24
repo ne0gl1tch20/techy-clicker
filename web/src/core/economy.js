@@ -180,13 +180,14 @@ export function click(state) {
   const economicScaleBefore = getEconomicScale(state);
   const team = getTeamBonuses(state);
   const rankPerks = getSaveRankBonuses(state);
-  let earned = toCurrencyBigInt(state.perClick, 1n);
+  let earnedScaled = toCurrencyBigInt(state.perClick, 1n) * RATE_SCALE;
   for (const factor of [
     getEconomicScale(state), state.prestigeMultiplier,
     1 + (state.permanentClickLevel || 0) * 0.25,
     1 + (state.gemUpgrades?.tap || 0) * 0.1,
     team.tapMultiplier, rankPerks.tapMultiplier
-  ]) earned = multiplyScaled(earned * RATE_SCALE, toScaledBigInt(factor), RATE_SCALE);
+  ]) earnedScaled = multiplyScaled(earnedScaled, toScaledBigInt(factor), RATE_SCALE);
+  let earned = earnedScaled / RATE_SCALE;
   if (earned < 1n) earned = 1n;
   state.points = addCurrencyValue(state.points, earned); state.lifetimePoints = addCurrencyValue(state.lifetimePoints, earned); state.totalClicks += 1;
   const rank = state.saveRank || (state.saveRank = {});

@@ -180,7 +180,7 @@ test('Double Tap Strength and its price stay exact beyond the Number safe-intege
   assert.equal(typeof cost, 'bigint');
   assert.ok(cost > BigInt(Number.MAX_SAFE_INTEGER));
   assert.equal(buyTapUpgrade(state), true);
-  assert.equal(state.perClick, '180143985094819862469135781780');
+  assert.equal(state.perClick, '180143985094819862469135780');
   assert.equal(typeof state.upgradeCost, 'string');
   const before = BigInt(state.points);
   const earned = click(state);

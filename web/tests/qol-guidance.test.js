@@ -171,15 +171,16 @@ test('Achievements offers a localized bulk-claim action for all ready rewards', 
 });
 
 
-test('generator cards preview total TP/s after the selected purchase', async () => {
+test('generator cards keep a compact current-to-after-buy rate preview visible when unaffordable', async () => {
   const renderer = await read('../src/ui/shop-renderers.js');
   const economy = await read('../src/core/economy.js');
   const main = await read('../src/main.js');
   const styles = await read('../src/styles/05-home-gameplay.css');
   assert.match(economy, /export function getGeneratorPurchasePreview/);
-  assert.match(renderer, /getGeneratorPurchasePreview/);
-  assert.match(renderer, /projectedRateScaled/);
-  assert.match(renderer, /gainRateScaled/);
+  assert.match(economy, /previewUnaffordable = false/);
+  assert.match(renderer, /getGeneratorPurchasePreview\?\.\(state, index, previewQuantity, \{ previewUnaffordable: true \}\)/);
+  assert.match(renderer, /formatRate\(runningRate, true\).*→.*formatRate\(purchasePreview\.projectedRateScaled, true\)/);
+  assert.match(renderer, /purchaseCount > 0 \? purchaseCount : 1/);
   assert.match(main, /getGeneratorPurchasePreview/);
   assert.match(styles, /\.generator-impact-preview/);
 });

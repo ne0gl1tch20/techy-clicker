@@ -34,7 +34,11 @@ test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
   assert.match(mainActivity, /registerPlugin\(AppPreferencesPlugin\.class\)/);
   assert.match(appPreferences, /CapacitorPlugin/);
   assert.match(appPreferences, /app-preferences\.json/);
-  assert.match(appPreferences, /getFD\(\)\.sync\(\)/);
+  assert.match(appPreferences, /new AtomicFile\(/);
+  assert.match(appPreferences, /file\.openRead\(\)/);
+  assert.match(appPreferences, /target\.startWrite\(\)/);
+  assert.match(appPreferences, /target\.finishWrite\(output\)/);
+  assert.match(appPreferences, /target\.failWrite\(output\)/);
   assert.match(appPreferences, /renameTo/);
   assert.match(appPreferences, /public void getString\(PluginCall call\)/);
   assert.match(appPreferences, /public void setString\(PluginCall call\)/);

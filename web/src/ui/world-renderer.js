@@ -1,11 +1,20 @@
 import { createWorldMapController } from './world-map-controller.js';
+import { icon } from './icons.js';
 
 // World access rules and world economies remain owned by core/worlds.js.
 export function createWorldRenderer({ $, document, getState, translate, worlds, normalizeWorldState, getWorldProductionMultiplier, onTravel, onNodes }) {
   let mapController = null;
   function applyWorldTheme() {
     const activeWorldId = getState()?.worldState?.activeWorldId || 'home';
+    const activeWorld = worlds.find(world => world.id === activeWorldId) || worlds[0];
     document.documentElement.dataset.world = activeWorldId;
+    // The save is loaded before applyWorldTheme() runs during startup. Set the
+    // wallet SVG here so the first visible frame never flashes the generic CPU.
+    const currencyIcon = $('.resource-points .resource-wallet-icon');
+    if (currencyIcon) {
+      currencyIcon.innerHTML = icon(activeWorld.currencyIcon || 'tech-points', 20);
+      currencyIcon.removeAttribute('data-icon');
+    }
   }
   function renderWorlds() {
     const state = getState();
@@ -15,7 +24,10 @@ export function createWorldRenderer({ $, document, getState, translate, worlds, 
     if (!target) return;
     const activeWorld = worlds.find(world => world.id === state.worldState.activeWorldId) || worlds[0];
     const currencyIcon = $('.resource-points .resource-wallet-icon');
-    if (currencyIcon) { currencyIcon.textContent = activeWorld.currencyIcon || '🖥️'; currencyIcon.removeAttribute('data-icon'); }
+    if (currencyIcon) {
+      currencyIcon.innerHTML = icon(activeWorld.currencyIcon || 'tech-points', 20);
+      currencyIcon.removeAttribute('data-icon');
+    }
     const balanceLabel = $('.balance-card .muted-label');
     if (balanceLabel) balanceLabel.textContent = activeWorld.currency.toUpperCase();
     const tapButton = $('#tap-button');

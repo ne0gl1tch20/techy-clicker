@@ -32,11 +32,20 @@ export function createWorldMapController({ target, worlds, getState, translate =
     const label=target.querySelector('[data-world-zoom-value]');
     if(label)label.textContent=Math.round(zoom*100)+'%';
   }
+  function focusSelectedPlanet(id) {
+    const position = positions[id];
+    const viewport = target.querySelector('.world-map-viewport');
+    if (!position || !viewport) return;
+    panX = (viewport.clientWidth || 320) / 2 - position[0] * zoom;
+    panY = (viewport.clientHeight || 360) / 2 - position[1] * zoom;
+    applyCamera();
+  }
   function select(id) {
     if (id === 'coming-soon') {
       selectedId = id;
       renderDetails();
-      target.querySelectorAll('[data-world-node]').forEach(node => {
+      focusSelectedPlanet(id);
+      target.querySelectorAll('[data-world-node]'.forEach(node => {
         const active = node.dataset.worldNode === id;
         node.classList.toggle('is-selected', active);
         node.setAttribute('aria-pressed', String(active));
@@ -46,6 +55,7 @@ export function createWorldMapController({ target, worlds, getState, translate =
     if (!worlds.some(world => world.id === id)) return;
     selectedId = id;
     renderDetails();
+    focusSelectedPlanet(id);
     target.querySelectorAll('[data-world-node]').forEach(node => {
       const active = node.dataset.worldNode === id;
       node.classList.toggle('is-selected', active);
@@ -57,7 +67,7 @@ export function createWorldMapController({ target, worlds, getState, translate =
     if (!targetPanel) return;
     if (selectedId === 'coming-soon') {
       targetPanel.className = 'world-map-details is-coming-soon';
-      targetPanel.innerHTML = '<div class="world-map-detail-copy"><span class="kicker">' + translate('COMING SOON') + '</span><h2>' + translate('A new planet awaits') + '</h2><p>' + translate('Stay tuned for updates!') + '</p></div><span class="world-map-lock-note">✦ ' + translate('COMING SOON') + '</span>';
+      targetPanel.innerHTML = '<div class="world-map-detail-copy"><span class="kicker">' + translate('COMING SOON') + '</span><h2>' + translate('Coming soon') + '</h2><p>' + translate('Stay tuned for updates!') + '</p></div><span class="world-map-lock-note">✦ ' + translate('COMING SOON') + '</span>';
       return;
     }
     const state=getState(), worldState=state.worldState||{}, world=worlds.find(item=>item.id===selectedId)||worlds[0];

@@ -3,9 +3,9 @@ import { currencyStateValue, toCurrencyBigInt } from './bigint-currency.js';
 // World access is permanent once earned. Each world owns its production economy,
 // while prestige, Gems, Save Rank and permanent upgrades remain global.
 export const WORLDS = Object.freeze([
-  Object.freeze({ id: 'home', name: 'Techy World', currency: 'Tech Points', shortCurrency: 'TP', rank: 1, theme: 'techy', description: 'The original network hub and home of your growing operation.' }),
-  Object.freeze({ id: 'candy', name: 'Candy World', currency: 'Candy Points', shortCurrency: 'CP', requiredPrestige: 10, requiredInWorld: 'home', requiredSaveRank: 10, theme: 'candy', description: 'A bright world of sweets, colorful production and new discoveries.' }),
-  Object.freeze({ id: 'cosmic', name: 'Cosmic World', currency: 'Cosmic Points', shortCurrency: 'Cosmic', requiredPrestige: 25, requiredInWorld: 'candy', requiredSaveRank: 20, theme: 'cosmic', description: 'A distant cosmic frontier wrapped in starlight and deep-space energy.' })
+  Object.freeze({ id: 'home', name: 'Techy World', currency: 'Tech Points', shortCurrency: 'TP', currencyIcon: '🖥️', rank: 1, theme: 'techy', description: 'The original network hub and home of your growing operation.' }),
+  Object.freeze({ id: 'candy', name: 'Candy World', currency: 'Candy Points', shortCurrency: 'CP', currencyIcon: '🍬', requiredPrestige: 10, requiredInWorld: 'home', requiredSaveRank: 10, theme: 'candy', description: 'A bright world of sweets, colorful production and new discoveries.' }),
+  Object.freeze({ id: 'cosmic', name: 'Cosmic World', currency: 'Cosmic Points', shortCurrency: 'Cosmic', currencyIcon: '🌌', requiredPrestige: 25, requiredInWorld: 'candy', requiredSaveRank: 20, theme: 'cosmic', description: 'A distant cosmic frontier wrapped in starlight and deep-space energy.' })
 ]);
 
 export const PRESTIGE_WORLD_BONUS = 0.5;

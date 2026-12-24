@@ -260,3 +260,5 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 #prestige-card{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
 #prestige-card>.prestige-card-main,#prestige-card>.prestige-roadmap,#prestige-card>#prestige{grid-column:1/-1;width:100%}
 .prestige-roadmap:not(.is-expanded){pointer-events:none}
+
+.reduced-motion .prestige-roadmap{transition:none;transform:none}

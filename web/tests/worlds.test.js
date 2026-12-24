@@ -55,14 +55,14 @@ test('Prestige only advances the active world counter and unlocks the next world
   assert.equal(prestige(state), true);
   assert.equal(state.worldState.prestigeCounts.candy, 25);
   assert.deepEqual(state.worldState.unlocked, ['home', 'candy', 'cosmic']);
-  assert.equal(state.worldState.prestigeCounts.home, 10);
+  assert.equal(state.worldState.prestigeCounts.home, 15);
 });
 
 test('world economies start independently and restore their own upgrades and generators', () => {
   const state = normalizeSaveData({
     ...structuredClone(DEFAULT_SAVE),
     saveRank: { rank: 99, exp: 0 },
-    worldState: { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: { home: 10, candy: 0, cosmic: 0 } },
+    worldState: { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: { home: 15, candy: 0, cosmic: 0 } },
     points: 1234,
     perClick: 8,
     upgradeCost: 640,
@@ -124,7 +124,7 @@ test('each prestige adds a global 50 percent production bonus for every world', 
 test('prestige retains the selected world and applies its multiplier to production', () => {
   const state = structuredClone(DEFAULT_SAVE);
   state.saveRank.rank = 20;
-  state.worldState = normalizeWorldState({ ...state.worldState, prestigeCounts: { home: 10, candy: 25, cosmic: 0 } }, state.prestige, state.saveRank.rank);
+  state.worldState = normalizeWorldState({ ...state.worldState, prestigeCounts: { home: 15, candy: 25, cosmic: 0 } }, state.prestige, state.saveRank.rank);
   setActiveWorld(state, 'cosmic');
   state.points = state.prestigeCost;
   state.generatorCounts[0] = 2;
@@ -204,6 +204,23 @@ test('Save Rank gates each world even when its Prestige requirement is already m
   assert.equal(cosmic.saveRankUnlocked, false);
   assert.equal(setActiveWorld(state, 'cosmic').reason, 'world-locked');
   state.saveRank.rank = 20;
+  state.worldState = normalizeWorldState(state.worldState, state.prestige, state.saveRank.rank);
+  assert.deepEqual(state.worldState.unlocked, ['home', 'candy', 'cosmic']);
+});
+
+test('Cosmic World requires both Techy and Candy Prestige independently', () => {
+  const state = normalizeSaveData({
+    ...structuredClone(DEFAULT_SAVE),
+    saveRank: { rank: 20, exp: 0 },
+    worldState: { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: { home: 14, candy: 25, cosmic: 0 } }
+  });
+  const cosmic = getWorldUnlockProgress(state.worldState, WORLDS[2], state.saveRank.rank);
+  assert.equal(cosmic.requirements.length, 2);
+  assert.equal(cosmic.requirements[0].unlocked, false);
+  assert.equal(cosmic.requirements[1].unlocked, true);
+  assert.equal(cosmic.prestigeUnlocked, false);
+  assert.deepEqual(state.worldState.unlocked, ['home']);
+  state.worldState.prestigeCounts.home = 15;
   state.worldState = normalizeWorldState(state.worldState, state.prestige, state.saveRank.rank);
   assert.deepEqual(state.worldState.unlocked, ['home', 'candy', 'cosmic']);
 });

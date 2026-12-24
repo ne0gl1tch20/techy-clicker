@@ -89,3 +89,35 @@ test('hexadecimal sound test auditions only real in-game and Wish effects', () =
   assert.doesNotMatch(audio, /waveforms =|0A-FF generate/);
   assert.match(audio, /return \{ getUISfxVolume, playUISound, playSoundTest/);
 });
+
+
+test('Wish cutscene plays a dedicated explosion layer at the impact beat', () => {
+  const cinematicAudio = source('src/ui/cinematic-audio.js');
+  const wishCinematic = source('src/ui/wish-cinematic.js');
+  assert.ok(cinematicAudio.includes("phase==='explosion'"));
+  assert.ok(cinematicAudio.includes("tone(42,0,.95,.16,35,0,'sawtooth')"));
+  const fallback = wishCinematic.indexOf('fallbackTimer =');
+  const stop = wishCinematic.indexOf('cinematicAudio?.stop?.();', fallback);
+  const explosion = wishCinematic.indexOf("cinematicAudio?.playWish?.('explosion', maxRarity)", stop);
+  const impact = wishCinematic.indexOf("cinematicAudio?.playWish?.('impact', maxRarity)", explosion);
+  assert.ok(fallback >= 0 && stop > fallback && explosion > stop && impact > explosion);
+});
+
+test('Prestige card recommends affordable purchase and announces new affordability', async () => {
+  const renderer = source('src/ui/game-renderer.js');
+  const styles = source('src/styles/05-home-gameplay.css');
+  assert.ok(renderer.includes("t('RECOMMENDED')"));
+  assert.ok(renderer.includes("card.classList.toggle('is-recommended', affordable)"));
+  assert.ok(renderer.includes("toast(t('Prestige is now ready to buy!'))"));
+  assert.ok(renderer.includes('previousPrestigeAffordable === false && affordable'));
+  assert.ok(styles.includes('#prestige-card.is-recommended'));
+  assert.ok(styles.includes('.prestige-recommended-badge'));
+  const localeFiles = (await import('node:fs/promises')).readdir;
+  const names = (await localeFiles(new URL('../src/locales/', import.meta.url))).filter(name => name.endsWith('.json'));
+  assert.equal(names.length, 23);
+  for (const name of names) {
+    const locale = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../src/locales/' + name, import.meta.url), 'utf8'));
+    assert.ok(locale.RECOMMENDED, name + ': missing RECOMMENDED');
+    assert.ok(locale['Prestige is now ready to buy!'], name + ': missing localized Prestige toast');
+  }
+});

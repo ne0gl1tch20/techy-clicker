@@ -229,10 +229,10 @@ test('Cosmic World requires both Techy and Candy Prestige independently', () => 
 test('each world exposes its own inline SVG resource wallet icon', () => {
   assert.deepEqual(WORLDS.map(world => world.currencyIcon), ['tech-points', 'candy-points', 'cosmic-points']);
   assert.equal(new Set(WORLDS.map(world => world.currencyIcon)).size, WORLDS.length);
+  assert.equal(new Set(WORLDS.map(world => icon(world.currencyIcon))).size, WORLDS.length);
   for (const world of WORLDS) {
     const svg = icon(world.currencyIcon, 20);
     assert.match(svg, /^<svg/);
     assert.match(svg, /viewBox="0 0 24 24"/);
-    assert.doesNotMatch(svg, /<path d="M5 5/);
   }
 });

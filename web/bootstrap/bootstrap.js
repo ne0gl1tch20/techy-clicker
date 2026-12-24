@@ -159,6 +159,10 @@ async function prepareDownload() {
 async function downloadResources() {
   if (downloadInProgress) return;
   if (!manifest) { await prepareDownload(); return; }
+  if (!(await ensureWifiForDownload())) {
+    $('#confirm-download').disabled = false;
+    return;
+  }
   downloadInProgress = true;
   closeConfirmation();
   clearError();
@@ -234,10 +238,16 @@ async function ensureWifiForDownload() {
     setStatus('Wi-Fi required', 'Connect to Wi-Fi or turn off Wi-Fi only in Bootstrap Settings.');
     return false;
   }
-  const network = await BundleUpdater.getNetworkStatus();
-  if (network.wifi) return true;
-  setStatus('Waiting for Wi-Fi', 'Connect to Wi-Fi or change Bootstrap Settings before downloading.');
-  return false;
+  try {
+    const network = await BundleUpdater.getNetworkStatus();
+    if (network.wifi) return true;
+    setStatus('Waiting for Wi-Fi', 'Connect to Wi-Fi or change Bootstrap Settings before downloading.');
+    return false;
+  } catch (error) {
+    setStatus('Could not verify Wi-Fi', 'The download is paused because Wi-Fi status could not be confirmed. Retry when connected.');
+    log('WARN', 'Wi-Fi-only download check failed closed: ' + (error?.message || String(error)));
+    return false;
+  }
 }
 function formatApkProgress(event) {
   const bytes = Number(event.downloadedBytes) || 0;
@@ -359,7 +369,6 @@ $('#open-confirmation').addEventListener('click', showConfirmation);
 $('#error-retry').addEventListener('click', () => {
   closeFailure();
   if (failureRetryAction === 'check') void prepareDownload();
-if (readUpdatePrefs().autoAppCheck) setTimeout(() => { void checkDebugApk({ quiet: true }); }, 900);
   else void downloadResources();
 });
 $('#dismiss-failure').addEventListener('click', async () => {
@@ -392,5 +401,11 @@ void withTimeout(Promise.resolve().then(() => BundleUpdater.getAppInfo()), 2500,
     if (debug) $('#debug-panel').classList.remove('hidden');
     log('BOOT', 'Native app metadata loaded · ' + (info?.channel || 'unknown') + ' channel');
   })
-  .catch(error => log('WARN', 'Native app metadata unavailable; continuing without it: ' + (error.message || String(error))));
+  .catch(error => log('WARN', 'Native app metadata unavailable; continuing without it: ' + (error.message || String(error))))
+  .finally(() => {
+    if (readUpdatePrefs().autoAppCheck) {
+      setTimeout(() => { void checkDebugApk({ quiet: true }); }, 900);
+      log('UPDATE', 'Automatic Debug APK check enabled by user preference.');
+    }
+  });
 void prepareDownload();

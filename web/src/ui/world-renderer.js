@@ -14,6 +14,8 @@ export function createWorldRenderer({ $, document, getState, translate, worlds, 
     const target = $('#worlds-list');
     if (!target) return;
     const activeWorld = worlds.find(world => world.id === state.worldState.activeWorldId) || worlds[0];
+    const currencyIcon = $('.resource-points .resource-wallet-icon');
+    if (currencyIcon) { currencyIcon.textContent = activeWorld.currencyIcon || '🖥️'; currencyIcon.removeAttribute('data-icon'); }
     const balanceLabel = $('.balance-card .muted-label');
     if (balanceLabel) balanceLabel.textContent = activeWorld.currency.toUpperCase();
     const tapButton = $('#tap-button');

@@ -36,6 +36,7 @@ public class MainActivity extends BridgeActivity {
         recoverInterruptedUpdate();
         registerPlugin(BundleUpdaterPlugin.class);
         registerPlugin(SharedAudioPlugin.class);
+        registerPlugin(AppPreferencesPlugin.class);
         super.onCreate(savedInstanceState);
         configureSystemBars();
         handleAudioShare(getIntent());

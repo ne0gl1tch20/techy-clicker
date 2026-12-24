@@ -60,7 +60,7 @@ test('encyclopedia formulas stay aligned with implemented game systems', async (
     readFile(new URL('../src/core/minigames.js', import.meta.url), 'utf8'),
     readFile(new URL('../src/data/world-characters.js', import.meta.url), 'utf8')
   ]);
-  assert.match(economy, /state\.perClick \*= 2/);
+  assert.match(economy, /state\.perClick = currencyStateValue\(toCurrencyBigInt\(state\.perClick, 1n\) \* 2n\)/);
   assert.match(economy, /export function getTapUpgradeCost\(state\)/);
   assert.match(economy, /GENERATOR_UPGRADE_MULTIPLIER = 1\.65/);
   assert.match(economy, /getPrestigeRequirement\(state\)/);

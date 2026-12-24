@@ -4,7 +4,7 @@ import { addCurrencyValue, compareCurrency } from '../core/bigint-currency.js';
 // Delegated gameplay actions. State and game services are injected by the main controller.
 export function bindGameplayInteractions({
   document, window, $, getState, getMailFilter, setMailFilter, getActiveWishReveal,
-  claimNotificationRewards, claimAllNotificationRewards, awardSaveRankExp, render, teleportToWorld,
+  claimNotificationRewards, claimAllNotificationRewards, awardSaveRankExp, render, renderLive, teleportToWorld,
   renderNotificationCenter, renderAttentionIndicators, persist, schedulePersist, animateGemsToWallet,
   toast, getNotifications, markNotificationRead, syncAndroidNotificationDelivery,
   revealNextWish, showWishSummary, closeWishReveal, dismissNotification,
@@ -95,7 +95,8 @@ export function bindGameplayInteractions({
       const progress = Math.min(1, Math.max(0, (window.performance.now() - upgradeHoldStartedAt) / 1400));
       playPurchaseTone?.(action.type === 'generator-buy' ? 'generator-buy' : 'upgrade-buy', progress);
     }
-    render();
+    if (action.type === 'generator') renderLive?.(true);
+    else render();
     schedulePersist(300);
     if (action.animate) animatePurchase(selector);
     action.animate = false;
@@ -407,7 +408,7 @@ export function bindGameplayInteractions({
     const generatorUpgrade = event.target.closest('[data-generator-upgrade]');
     if (generatorUpgrade) {
       const index = Number(generatorUpgrade.dataset.generatorUpgrade);
-      if (buyGeneratorUpgrade(getState(), index)) { playPurchaseTone?.('upgrade-buy'); render(); persist(); animatePurchase('[data-generator-upgrade="'+index+'"]'); toast('Generator production multiplied by ×1.5'); }
+      if (buyGeneratorUpgrade(getState(), index)) { playPurchaseTone?.('upgrade-buy'); renderLive?.(true); persist(); animatePurchase('[data-generator-upgrade="'+index+'"]'); toast('Generator production multiplied by ×1.5'); }
       else toast('Not enough ' + activeCurrency + ' or upgrade limit reached');
       return;
     }

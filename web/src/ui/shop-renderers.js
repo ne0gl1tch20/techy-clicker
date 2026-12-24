@@ -67,7 +67,15 @@ export function createShopRenderers({
         if (!item) return;
         const owned = Number(state.generatorCounts?.[index]) || 0;
         const selected = button.dataset.buyQuantity === 'MAX' ? 'MAX' : Math.max(1, Number(button.dataset.buyQuantity) || 1);
-        const wanted = selected === 'MAX' ? 10000 : selected;
+        // MAX's displayed batch total is computed during a full card render.
+        // On live wallet updates, check only the next unit instead of looping
+        // through up to 10,000 prices on every game tick.
+        if (selected === 'MAX') {
+          const nextCost = generatorCost(index, owned, state);
+          button.disabled = !Number.isFinite(nextCost) || !Number.isInteger(nextCost) || nextCost < 0 || BigInt(nextCost) > wallet;
+          continue;
+        }
+        const wanted = selected;
         let total = 0n;
         let count = 0;
         while (count < wanted) {

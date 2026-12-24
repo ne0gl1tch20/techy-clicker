@@ -142,4 +142,5 @@ test('confirmation, update and other dialogs receive entrance motion with reduce
   assert.match(styles, /\.nimmy-tutorial-dialog/);
   assert.match(styles, /@media \(prefers-reduced-motion: no-preference\)/);
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.resource-update-card[\s\S]*?animation: none !important/);
+  assert.match(styles, /\.reduced-motion \.resource-update-card[\s\S]*?animation: none !important/);
 });

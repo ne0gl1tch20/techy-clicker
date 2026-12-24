@@ -36,7 +36,10 @@ const paths = {
   'trash-2':'<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6"/><path d="M10 11v5m4-5v5"/>',
   atom:'<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"/>',
   brain:'<path d="M12 18V5a3 3 0 0 0-5.8-1A3.5 3.5 0 0 0 4 10a3.5 3.5 0 0 0 2 6.3A3 3 0 0 0 12 18Zm0-13a3 3 0 0 1 5.8-1A3.5 3.5 0 0 1 20 10a3.5 3.5 0 0 1-2 6.3A3 3 0 0 1 12 18"/>',
-  'tech-points':'<circle cx="12" cy="12" r="9.2"/><path d="M7.5 8h9M12 8v8m-3.2-4h5a2 2 0 0 1 0 4H8.8"/>'
+  'tech-points':'<circle cx="12" cy="12" r="9.2"/><path d="M7.5 8h9M12 8v8m-3.2-4h5a2 2 0 0 1 0 4H8.8"/>',
+  'candy-points':'<path d="m7 8 3 4-3 4-4-2v-4l4-2Zm10 0-3 4 3 4 4-2v-4l-4-2Z"/><rect x="7" y="7" width="10" height="10" rx="4"/><path d="m10 8 4 8m0-8-4 8"/>',
+  'cosmic-points':'<circle cx="12" cy="12" r="3.5"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-32 12 12)"/><path d="m18.5 4.5 1.1 2.2 2.4.4-1.7 1.7.4 2.4-2.2-1.1-2.2 1.1.4-2.4L15 7.1l2.4-.4 1.1-2.2Z"/>'
+
 };
 export function icon(name, size = 20) {
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name] || paths.cpu)+'</svg>';

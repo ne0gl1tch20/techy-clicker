@@ -64,7 +64,24 @@ export function getWorldPrestige(state = {}, worldId = 'home') {
   return Math.max(0, Math.floor(Number(state?.worldState?.prestigeCounts?.[worldId]) || 0));
 }
 
-export function getWorldUnlockProgress(worldState = {}, world, saveRank = 1) {\n  if (!world || !world.requiredPrestige) return { current: 0, required: 0, sourceWorld: null, currentSaveRank: Math.max(1, Math.floor(Number(saveRank) || 1)), requiredSaveRank: 1, prestigeUnlocked: true, saveRankUnlocked: true, unlocked: true };\n  const current = Math.max(0, Math.floor(Number(worldState?.prestigeCounts?.[world.requiredInWorld]) || 0));\n  const currentSaveRank = Math.max(1, Math.floor(Number(saveRank) || 1));\n  const prestigeUnlocked = current >= world.requiredPrestige;\n  const saveRankUnlocked = currentSaveRank >= (world.requiredSaveRank || 1);\n  return { current, required: world.requiredPrestige, sourceWorld: world.requiredInWorld, currentSaveRank, requiredSaveRank: world.requiredSaveRank || 1, prestigeUnlocked, saveRankUnlocked, unlocked: prestigeUnlocked && saveRankUnlocked };\n}\n\nexport function normalizeWorldState(value = {}, legacyHomePrestige = 0, saveRank = 1) {
+export function getWorldUnlockProgress(worldState = {}, world, saveRank = 1) {
+  if (!world || !world.requiredPrestige) return {
+    current: 0, required: 0, sourceWorld: null,
+    currentSaveRank: Math.max(1, Math.floor(Number(saveRank) || 1)),
+    requiredSaveRank: 1, prestigeUnlocked: true, saveRankUnlocked: true, unlocked: true
+  };
+  const current = Math.max(0, Math.floor(Number(worldState?.prestigeCounts?.[world.requiredInWorld]) || 0));
+  const currentSaveRank = Math.max(1, Math.floor(Number(saveRank) || 1));
+  const prestigeUnlocked = current >= world.requiredPrestige;
+  const saveRankUnlocked = currentSaveRank >= (world.requiredSaveRank || 1);
+  return {
+    current, required: world.requiredPrestige, sourceWorld: world.requiredInWorld,
+    currentSaveRank, requiredSaveRank: world.requiredSaveRank || 1,
+    prestigeUnlocked, saveRankUnlocked, unlocked: prestigeUnlocked && saveRankUnlocked
+  };
+}
+
+export function normalizeWorldState(value = {}, legacyHomePrestige = 0, saveRank = 1) {
   const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   const stored = Array.isArray(source.unlocked) ? source.unlocked.filter(id => WORLDS.some(world => world.id === id)) : [];
   const rawCounts = source.prestigeCounts && typeof source.prestigeCounts === 'object' && !Array.isArray(source.prestigeCounts) ? source.prestigeCounts : {};

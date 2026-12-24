@@ -70,6 +70,16 @@ export function bindGameplayInteractions({
     if (action.type === 'generator') {
       purchased = buyGeneratorUpgrade(getState(), action.id);
       selector = '[data-generator-upgrade="' + action.id + '"]';
+    } else if (action.type === 'generator-buy') {
+      const state = getState();
+      const beforeCount = Number(state.generatorCounts?.[action.id]) || 0;
+      purchased = buyGenerator(state, action.id, action.quantity || 1);
+      if (purchased) {
+        const afterCount = Number(state.generatorCounts?.[action.id]) || 0;
+        const boughtCount = Math.max(0, afterCount - beforeCount);
+        if (boughtCount) recordObjectiveProgress(state, 'generators', boughtCount);
+      }
+      selector = '[data-buy="' + action.id + '"]';
     } else if (action.type === 'gem') {
       purchased = buyGemShopItem(getState(), action.id);
       selector = '[data-gem-buy="' + action.id + '"]';
@@ -102,10 +112,11 @@ export function bindGameplayInteractions({
     }, interval);
   };
   document.addEventListener('pointerdown', event => {
-    const button = event.target.closest?.('[data-generator-upgrade], [data-gem-buy], [data-core], #buy-tap');
+    const button = event.target.closest?.('[data-buy], [data-generator-upgrade], [data-gem-buy], [data-core], #buy-tap');
     if (!button || button.disabled || (event.pointerType === 'mouse' && event.button !== 0)) return;
     let action;
-    if (button.hasAttribute('data-generator-upgrade')) action = { type: 'generator', id: Number(button.dataset.generatorUpgrade), animate: true };
+    if (button.hasAttribute('data-buy')) action = { type: 'generator-buy', id: Number(button.dataset.buy), quantity: button.dataset.buyQuantity || 1, animate: true };
+    else if (button.hasAttribute('data-generator-upgrade')) action = { type: 'generator', id: Number(button.dataset.generatorUpgrade), animate: true };
     else if (button.hasAttribute('data-gem-buy')) action = { type: 'gem', id: button.dataset.gemBuy, animate: true };
     else if (button.hasAttribute('data-core')) action = { type: 'core', id: button.dataset.core, animate: true };
     else action = { type: 'tap', animate: true };
@@ -114,7 +125,7 @@ export function bindGameplayInteractions({
     stopUpgradeHold();
     upgradeHoldAction = action;
     upgradeHoldStartedAt = window.performance.now();
-    suppressedUpgradeClick = { type: action.type, id: action.id, until: Date.now() + 900 };
+    suppressedUpgradeClick = { type: action.type, id: action.id, until: Date.now() + 60000 };
     setSelectionLock(true);
     try { holdCaptureTarget.setPointerCapture(event.pointerId); } catch {}
     if (!purchaseUpgradeAction(action)) {
@@ -131,15 +142,17 @@ export function bindGameplayInteractions({
   });
 
   document.addEventListener('click', event => {
-    const clickedUpgrade = event.target.closest?.('[data-generator-upgrade], [data-gem-buy], [data-core], #buy-tap');
+    const clickedUpgrade = event.target.closest?.('[data-buy], [data-generator-upgrade], [data-gem-buy], [data-core], #buy-tap');
     if (clickedUpgrade && suppressedUpgradeClick && Date.now() < suppressedUpgradeClick.until) {
-      const matches = clickedUpgrade.hasAttribute('data-generator-upgrade')
-        ? suppressedUpgradeClick.type === 'generator' && Number(clickedUpgrade.dataset.generatorUpgrade) === suppressedUpgradeClick.id
-        : clickedUpgrade.hasAttribute('data-gem-buy')
-          ? suppressedUpgradeClick.type === 'gem' && clickedUpgrade.dataset.gemBuy === suppressedUpgradeClick.id
-          : clickedUpgrade.hasAttribute('data-core')
-            ? suppressedUpgradeClick.type === 'core' && clickedUpgrade.dataset.core === suppressedUpgradeClick.id
-            : suppressedUpgradeClick.type === 'tap';
+      const matches = clickedUpgrade.hasAttribute('data-buy')
+        ? suppressedUpgradeClick.type === 'generator-buy' && Number(clickedUpgrade.dataset.buy) === suppressedUpgradeClick.id
+        : clickedUpgrade.hasAttribute('data-generator-upgrade')
+          ? suppressedUpgradeClick.type === 'generator' && Number(clickedUpgrade.dataset.generatorUpgrade) === suppressedUpgradeClick.id
+          : clickedUpgrade.hasAttribute('data-gem-buy')
+            ? suppressedUpgradeClick.type === 'gem' && clickedUpgrade.dataset.gemBuy === suppressedUpgradeClick.id
+            : clickedUpgrade.hasAttribute('data-core')
+              ? suppressedUpgradeClick.type === 'core' && clickedUpgrade.dataset.core === suppressedUpgradeClick.id
+              : suppressedUpgradeClick.type === 'tap';
       if (matches) { suppressedUpgradeClick = null; return; }
     }
     const activeCurrency = (WORLDS.find(world => world.id === getState().worldState?.activeWorldId) || WORLDS[0]).currency;

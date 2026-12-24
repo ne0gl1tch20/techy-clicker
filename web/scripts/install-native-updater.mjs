@@ -7,6 +7,7 @@ const javaRoot = join(app, 'java/com/ne0gl1tch/techyclicker');
 mkdirSync(javaRoot, { recursive: true });
 copyFileSync(resolve(root, 'native/android/BundleUpdaterPlugin.java'), join(javaRoot, 'BundleUpdaterPlugin.java'));
 copyFileSync(resolve(root, 'native/android/SharedAudioPlugin.java'), join(javaRoot, 'SharedAudioPlugin.java'));
+copyFileSync(resolve(root, 'native/android/AppPreferencesPlugin.java'), join(javaRoot, 'AppPreferencesPlugin.java'));
 copyFileSync(resolve(root, 'native/android/MainActivity.java'), join(javaRoot, 'MainActivity.java'));
 
 const xmlRoot = join(app, 'res/xml');
@@ -77,4 +78,4 @@ if (existsSync(gradle)) {
   build = build.replace(/versionName\s+['"][^'"]+['"]/, 'versionName "' + packageJson.version + '"');
   writeFileSync(gradle, build);
 }
-console.log('Installed custom BundleUpdater and SharedAudio Capacitor plugins.');
+console.log('Installed custom BundleUpdater, SharedAudio and AppPreferences Capacitor plugins.');

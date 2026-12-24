@@ -488,7 +488,7 @@ const gameRenderer = createGameRenderer({
   renderStatsDashboard, renderProductionBreakdown, getTeamBonuses,
   gemShopItems: GEM_SHOP_ITEMS, coreUpgrades: CORE_UPGRADES, coreUpgradeCost,
   renderAchievements, syncContextualNotifications, renderAttentionIndicators,
-  getPrestigeSaveRankExp, generatorCost, gemShopCost, recalculateRate, getSaveRankBonuses, updateGeneratorMoney, document
+  getPrestigeSaveRankExp, generatorCost, gemShopCost, recalculateRate, getSaveRankBonuses, updateGeneratorMoney, document, t, toast
 });
 function render() { return gameRenderer.render(); }
 function renderLive() { return gameRenderer.renderLive(); }

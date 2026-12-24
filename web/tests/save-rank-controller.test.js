@@ -156,3 +156,12 @@ test('live HUD refreshes do not replace an unchanged Save Rank roadmap', () => {
   assert.equal(writes, 2, 'a real rank change must refresh roadmap status');
   assert.match(html, /SR 2/);
 });
+
+
+test('Save Rank 5 milestone visibly previews the Wish and Teams navigation unlock', async () => {
+  const state = { saveRank: { rank: 4, exp: 0, lifetimeExp: 400 }, pendingSaveRankReveals: [] };
+  const { controller, elements } = harness(state);
+  controller.renderSaveRank();
+  assert.match(elements.get('#save-rank-unlocks').innerHTML, /Wish &amp; Teams Access|Wish & Teams Access/);
+  assert.match(elements.get('#save-rank-unlocks').innerHTML, /is-feature/);
+});

@@ -84,3 +84,12 @@ test('generator cards refresh lightweight affordability at one-second intervals 
   assert.ok(main.includes('updateGeneratorMoney(true)'));
   assert.ok(main.includes("if (!$('#shop-generators')?.querySelector('[data-buy]'))"));
 });
+
+test('MAX generator refresh checks only the next unit instead of recalculating the full batch', async () => {
+  const shop = await read('../src/ui/shop-renderers.js');
+  const updater = shop.slice(shop.indexOf('const updateGeneratorMoney'), shop.indexOf('const renderGemShop'));
+  assert.ok(updater.includes("if (selected === 'MAX')"));
+  assert.ok(updater.includes('maximum available '));
+  assert.ok(updater.includes("'FROM '"));
+  assert.ok(!updater.includes('selected === \'MAX\' ? 10000'));
+});

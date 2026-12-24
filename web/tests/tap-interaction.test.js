@@ -104,7 +104,7 @@ test('rapid double taps strengthen purchase pitch without increasing volume', as
 
 test('[+] generator purchase has a unique bright tone separate from upgrades', async () => {
   const audio = await readFile(new URL('../src/ui/audio.js', import.meta.url), 'utf8');
-  assert.match(audio, /const base = isUpgrade \? 740 : 523\.25/);
+  assert.ok(audio.includes('const base = isUpgrade ? 740 : 523.25'));
   assert.match(audio, /oscillator\.type = isUpgrade \? 'triangle' : 'square'/);
   assert.match(audio, /isUpgrade \? 0\.9 : 1\.05/);
 });

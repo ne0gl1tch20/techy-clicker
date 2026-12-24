@@ -81,7 +81,7 @@ test('generator cards refresh lightweight affordability at one-second intervals 
   assert.ok(shop.includes('now - lastGeneratorMoneyRefresh < 1000'));
   assert.ok(shop.includes('const updateGeneratorMoney = (force = false)'));
   assert.ok(main.includes("if (next === 'shop')"));
-  assert.ok(main.includes('updateGeneratorMoney(true)'));
+  assert.ok(main.includes('renderLive(true)'));
   assert.ok(main.includes("if (!$('#shop-generators')?.querySelector('[data-buy]'))"));
 });
 
@@ -103,4 +103,21 @@ test('generator upgrade purchases refresh the mounted card instead of rebuilding
   assert.ok(main.includes('render, renderLive, schedulePersist'));
   assert.ok(renderer.includes('function renderLive(forceShopRefresh = false)'));
   assert.ok(renderer.includes('updateGeneratorMoney?.(forceShopRefresh);'));
+});
+
+
+test('opening the upgrades page refreshes every mounted purchase state from the latest game state', async () => {
+  const main = await read('../src/main.js');
+  const renderer = await read('../src/ui/game-renderer.js');
+  const navigation = main.slice(main.indexOf('function setPage(next'), main.indexOf('function renderCurrencyStore'));
+  const liveRefresh = renderer.slice(renderer.indexOf('function renderLive'), renderer.indexOf('return { render, renderLive }'));
+
+  assert.ok(navigation.includes("if (next === 'shop')"));
+  assert.ok(navigation.includes('renderCoreUpgrades();'));
+  assert.ok(navigation.includes('renderLive(true);'));
+  assert.ok(liveRefresh.includes('updateGeneratorMoney?.(forceShopRefresh);'));
+  assert.ok(liveRefresh.includes("document.querySelectorAll('[data-gem-buy]')"));
+  assert.ok(liveRefresh.includes("const tap=$('#buy-tap')"));
+  assert.ok(liveRefresh.includes("const prestigeButton=$('#prestige')"));
+  assert.ok(liveRefresh.includes("document.querySelectorAll('[data-core]')"));
 });

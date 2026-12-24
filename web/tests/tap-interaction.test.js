@@ -112,3 +112,34 @@ test('[+] generator purchase has a unique bright tone separate from upgrades', a
   assert.match(audio, /oscillator\.type = isUpgrade \? 'triangle' : 'square'/);
   assert.ok(audio.includes('isUpgrade ? 0.9 : 1.05'));
 });
+
+
+test('primary generate tap gain is quieter while retaining its dedicated audible envelope', async () => {
+  const audio = await readFile(new URL('../src/ui/audio.js', import.meta.url), 'utf8');
+  assert.ok(audio.includes('envelope.gain.linearRampToValueAtTime(0.0065 * volume * 10, start + 0.008)'));
+  assert.doesNotMatch(audio, /linearRampToValueAtTime\(0\.012 \* volume \* 10/);
+});
+
+test('tap particles are sparse, capped, configurable and disabled for reduced motion', async () => {
+  const animations = await readFile(new URL('../src/ui/animations.js', import.meta.url), 'utf8');
+  const styles = await readFile(new URL('../src/styles/02-interactions.css', import.meta.url), 'utf8');
+  assert.ok(animations.includes('function showTapParticles()'));
+  assert.ok(animations.includes('preferences.particles === false'));
+  assert.ok(animations.includes("window.matchMedia?.('(prefers-reduced-motion: reduce)')"));
+  assert.ok(animations.includes('now - lastTapParticleAt < 90'));
+  assert.ok(animations.includes('existing.length + offsets.length - 20'));
+  assert.ok(main.includes('showTapParticles();'));
+  assert.match(styles, /@keyframes tap-particle-burst/);
+  assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.tap-particle[\s\S]*?animation: none !important/);
+});
+
+test('confirmation, update and other dialogs receive entrance motion with reduced-motion overrides', async () => {
+  const styles = await readFile(new URL('../src/styles/02-interactions.css', import.meta.url), 'utf8');
+  assert.match(styles, /\.prestige-confirm-backdrop:not\(\.hidden\)/);
+  assert.match(styles, /\.resource-update-backdrop/);
+  assert.match(styles, /\.resource-update-card/);
+  assert.match(styles, /\.rank-up-backdrop:not\(\.hidden\)/);
+  assert.match(styles, /\.nimmy-tutorial-dialog/);
+  assert.match(styles, /@media \(prefers-reduced-motion: no-preference\)/);
+  assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.resource-update-card[\s\S]*?animation: none !important/);
+});

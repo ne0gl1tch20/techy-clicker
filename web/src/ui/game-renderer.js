@@ -31,8 +31,27 @@ export function createGameRenderer({
   renderStatsDashboard, renderProductionBreakdown, getTeamBonuses,
   gemShopItems, coreUpgrades, coreUpgradeCost, dailyInfo, renderAchievements,
   syncContextualNotifications, renderAttentionIndicators, getPrestigeSaveRankExp,
-  generatorCost, gemShopCost, recalculateRate, getSaveRankBonuses, updateGeneratorMoney, document
+  generatorCost, gemShopCost, recalculateRate, getSaveRankBonuses, updateGeneratorMoney, document,
+  t = value => value, toast = () => {}
 }) {
+let previousPrestigeAffordable = null;
+let previousPrestigeWorldId = null;
+function syncPrestigeRecommendation(state, notify = true) {
+  const worldId = state.worldState?.activeWorldId || 'home';
+  const affordable = compareCurrency(state.points, getPrestigeRequirement(state)) >= 0;
+  const card = $('#prestige-card');
+  if (card) {
+    card.classList.toggle('is-recommended', affordable);
+    const badge = card.querySelector('.prestige-recommended-badge');
+    if (badge) badge.hidden = !affordable;
+  }
+  if (notify && previousPrestigeAffordable === false && affordable && previousPrestigeWorldId === worldId) {
+    toast(t('Prestige is now ready to buy!'));
+  }
+  previousPrestigeAffordable = affordable;
+  previousPrestigeWorldId = worldId;
+  return affordable;
+}
 const markStage = name => {
   const diagnostics = document?.defaultView?.__TC_STARTUP_DIAGNOSTICS__;
   if (diagnostics) diagnostics.mark(name);
@@ -58,7 +77,9 @@ function render() {
   renderGemShop();
   $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(compareCurrency(state.points,state.upgradeCost)<0?'disabled':'')+'><b>'+format(state.upgradeCost)+' '+shortCurrency+'</b><small>UPGRADE</small></button>';
   const prestigeCost = getPrestigeRequirement(state);
-  $('#prestige-card').innerHTML = '<div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Requirement '+format(state.points)+' / '+format(prestigeCost)+' '+currency+' · Gain +'+format(getPrestigeSaveRankExp(state))+' Save Rank EXP and +1 Core. Each prestige in this world raises its next requirement ×3.</p></div><button class="buy-button" id="prestige" '+(compareCurrency(state.points,prestigeCost)<0?'disabled':'')+'><b>'+format(prestigeCost)+'</b><small>PRESTIGE</small></button>';
+  const prestigeAffordable = compareCurrency(state.points, prestigeCost) >= 0;
+  $('#prestige-card').innerHTML = '<span class="prestige-recommended-badge" '+(prestigeAffordable?'':'hidden')+'>'+t('RECOMMENDED')+'</span><div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Requirement '+format(state.points)+' / '+format(prestigeCost)+' '+currency+' · Gain +'+format(getPrestigeSaveRankExp(state))+' Save Rank EXP and +1 Core. Each prestige in this world raises its next requirement ×3.</p></div><button class="buy-button" id="prestige" '+(prestigeAffordable?'':'disabled')+'><b>'+format(prestigeCost)+'</b><small>PRESTIGE</small></button>';
+  syncPrestigeRecommendation(state, false);
   markStage('render: core upgrades');
   renderCoreUpgrades();
   markStage('render: team');
@@ -100,7 +121,9 @@ function renderLive() {
   updateGeneratorMoney?.();
   document.querySelectorAll('[data-gem-buy]').forEach(button=>{const item=gemShopItems.find(x=>x.id===button.dataset.gemBuy);const level=Number(state.gemUpgrades?.[item?.effect])||0;button.disabled=!item||level>=item.maxLevel||compareCurrency(state.gems,gemShopCost(item,level))<0;});
   const tap=$('#buy-tap'); if(tap) tap.disabled=compareCurrency(state.points,state.upgradeCost)<0;
-  const prestigeButton=$('#prestige'); if(prestigeButton) prestigeButton.disabled=compareCurrency(state.points,getPrestigeRequirement(state))<0;
+  const prestigeButton=$('#prestige');
+  const prestigeAffordable = syncPrestigeRecommendation(state);
+  if(prestigeButton) prestigeButton.disabled = !prestigeAffordable;
   document.querySelectorAll('[data-core]').forEach(button => {
     const item=coreUpgrades.find(x=>x.id===button.dataset.core);
     const key=item.effect==='tap'?'permanentClickLevel':item.effect==='income'?'permanentIncomeLevel':'permanentDiscountLevel';

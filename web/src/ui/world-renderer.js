@@ -9,7 +9,7 @@ export function createWorldRenderer({ $, document, getState, translate, worlds, 
   }
   function renderWorlds() {
     const state = getState();
-    state.worldState = normalizeWorldState(state.worldState, state.prestige);
+    state.worldState = normalizeWorldState(state.worldState, state.prestige, state.saveRank?.rank);
     applyWorldTheme();
     const target = $('#worlds-list');
     if (!target) return;

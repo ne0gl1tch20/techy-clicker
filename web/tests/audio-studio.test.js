@@ -99,6 +99,7 @@ test('Wish cutscene schedules a dedicated explosion layer at the visual impact b
   assert.ok(cinematicAudio.includes("later(()=>playWish('explosion',rarity),3820)"));
   assert.ok(wishCinematic.includes('cinematicAudio?.scheduleWishSequence?.(maxRarity)'));
   assert.ok(wishCinematic.includes("cinematicAudio?.playWish?.('impact', maxRarity)"));
+  assert.ok(wishCinematic.includes("if (reduceMotion) cinematicAudio?.playWish?.('explosion', maxRarity)"));
 });
 test('Prestige card recommends affordable purchase and announces new affordability', async () => {
   const renderer = source('src/ui/game-renderer.js');

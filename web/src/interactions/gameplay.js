@@ -448,7 +448,7 @@ export function bindGameplayInteractions({
     if (event.target.closest('#prestige-confirm-accept')) {
       const modal=$('#prestige-confirm-modal');modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');
       const previousRank=getState().saveRank.rank;
-      if (prestige(getState())) { render(); persist(); animatePurchase('#prestige-card'); toast(getState().saveRank.rank>previousRank?'Prestige complete · Save Rank increased to SR '+getState().saveRank.rank:'Prestige complete · +1 Core · Save Rank EXP added'); }
+      if (prestige(getState())) { render(); persist(); setPage('home'); toast(getState().saveRank.rank>previousRank?'Prestige complete · Save Rank increased to SR '+getState().saveRank.rank:'Prestige complete · +1 Core · Save Rank EXP added'); }
       else toast('Prestige requirement is no longer met');
       return;
     }

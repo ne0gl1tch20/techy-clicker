@@ -85,10 +85,8 @@ export function createWorldMapController({ target, worlds, getState, translate =
     const state=getState(), worldState=state.worldState||{};
     const worldNodes=worlds.map(world=>{
       const [x,y]=positions[world.id]||[460,200],unlocked=worldState.unlocked?.includes(world.id),active=worldState.activeWorldId===world.id;
-      const prestigeRequirements=(world.requiredPrestiges|| (world.requiredPrestige?[{worldId:world.requiredInWorld,required:world.requiredPrestige}]:[])).map(item=>'P '+item.required);
-      const requirements=[...prestigeRequirements,world.requiredSaveRank?'SR '+world.requiredSaveRank:''].filter(Boolean).join(' · ');
       return { id:world.id, name:translate(world.name), x, y, unlocked, active, selected:selectedId===world.id,
-        status:active?translate('CURRENT'):unlocked?translate('UNLOCKED'):translate('LOCKED')+' · '+requirements };
+        status:active?translate('CURRENT'):unlocked?translate('UNLOCKED'):translate('LOCKED') };
     });
     worldNodes.push({id:'coming-soon',name:translate('Coming soon'),x:1080,y:125,unlocked:false,active:false,selected:selectedId==='coming-soon',comingSoon:true,status:translate('Stay tuned for updates!')});
     return worldNodes;

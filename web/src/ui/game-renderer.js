@@ -4,20 +4,25 @@ import { getEconomicScale } from '../core/economy-progression.js';
 import { getPrestigeRequirement } from '../core/economy.js';
 // Coordinates full-screen and live HUD rendering without owning game state.
 export function syncWishNavigation(state, documentRef = globalThis.document) {
-  const wishNav = documentRef?.querySelector?.('#nav-wish');
   const rank = Number(state?.saveRank?.rank);
-  const wishUnlocked = Number.isFinite(rank) && rank >= 5;
-  if (wishNav) {
-    wishNav.classList.toggle('is-locked', !wishUnlocked);
-    wishNav.setAttribute('aria-disabled', String(!wishUnlocked));
-    wishNav.setAttribute('aria-label', wishUnlocked ? 'Wish' : 'Wish, unlocks at Save Rank 5');
-    const lockIndicator = wishNav.querySelector?.('.nav-lock-indicator');
+  const features = [
+    { selector: '#nav-wish', label: 'Wish' },
+    { selector: '#nav-team', label: 'Teams' }
+  ];
+  const unlocked = Number.isFinite(rank) && rank >= 5;
+  for (const feature of features) {
+    const navItem = documentRef?.querySelector?.(feature.selector);
+    if (!navItem) continue;
+    navItem.classList.toggle('is-locked', !unlocked);
+    navItem.setAttribute('aria-disabled', String(!unlocked));
+    navItem.setAttribute('aria-label', unlocked ? feature.label : feature.label + ', unlocks at Save Rank 5');
+    const lockIndicator = navItem.querySelector?.('.nav-lock-indicator');
     if (lockIndicator) {
-      lockIndicator.hidden = wishUnlocked;
+      lockIndicator.hidden = unlocked;
       lockIndicator.setAttribute('aria-hidden', 'true');
     }
   }
-  return wishUnlocked;
+  return unlocked;
 }
 
 export function createGameRenderer({

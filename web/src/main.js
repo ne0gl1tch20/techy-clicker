@@ -403,7 +403,7 @@ const shopRenderers = createShopRenderers({
 });
 function renderGenerators(target, limit = Infinity) { const result = shopRenderers.renderGenerators(target, limit); const selected = state.purchaseQuantity === 'MAX' ? 'MAX' : String(Math.max(1, Number(state.purchaseQuantity) || 1)); document.querySelectorAll('[data-purchase-quantity]').forEach(quantity => { quantity.value = selected; }); return result; }
 function renderGemShop() { return shopRenderers.renderGemShop(); }
-function updateGeneratorMoney() { return shopRenderers.updateGeneratorMoney(); }
+function updateGeneratorMoney(force = false) { return shopRenderers.updateGeneratorMoney(force); }
 function renderCoreUpgrades() { return shopRenderers.renderCoreUpgrades(); }
 const teamRenderer = createTeamRenderer({
   $, getState: () => state, normalizeTeamState, getTeamBonuses, getTeamRoster,
@@ -521,7 +521,7 @@ function renderLicenses() {
   root.render(createElement(SourceLicensesView));
   target.dataset.rendered = 'true';
 }
-function setPage(next, options = {}) { const result = navigationController.setPage(next, options); ambientWorld.refresh(); return result; }
+function setPage(next, options = {}) { const result = navigationController.setPage(next, options); if (next === 'shop') { if (!$('#shop-generators')?.querySelector('[data-buy]')) renderGenerators($('#shop-generators')); if (!$('#home-generators')?.querySelector('[data-buy]')) renderGenerators($('#home-generators'), 3); renderCoreUpgrades(); updateGeneratorMoney(true); } ambientWorld.refresh(); return result; }
 function renderCurrencyStore(currency = 'points') {
   const target = $('.currency-store-screen');
   if (!target) return;

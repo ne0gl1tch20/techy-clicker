@@ -73,8 +73,8 @@ test('generator and upgrade purchases use distinct tones that rise during holds'
   assert.match(audio, /function playPurchaseTone/);
   assert.match(audio, /const base = kind === 'upgrade-buy' \? 740 : 440/);
   assert.match(audio, /Math.min\(1, Math.max\(0, progress\)\) \* 0.9/);
-  assert.match(gameplay, /playPurchaseTone\?\.\('generator-buy', progress\)/);
-  assert.match(gameplay, /playPurchaseTone\?\.\('upgrade-buy', progress\)/);
+  assert.match(gameplay, /playPurchaseTone\?\.\(action\.type === 'generator-buy' \? 'generator-buy' : 'upgrade-buy', progress\)/);
+  assert.match(gameplay, /const progress = Math\.min\(1, Math\.max\(0, \(window\.performance\.now\(\) - upgradeHoldStartedAt\) \/ 1400\)\)/);
   assert.match(gameplay, /playPurchaseTone\?\.\('generator-buy'\)/);
   assert.match(gameplay, /playPurchaseTone\?\.\('upgrade-buy'\)/);
 });

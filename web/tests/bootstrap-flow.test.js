@@ -158,3 +158,17 @@ test('tailored file downloads measure throughput only across active network tran
   assert.ok(resourceUpdater.includes("emitLauncherLog('DEBUG', 'Resource updater"));
   assert.ok(!resourceUpdater.includes("progress(diagnosticLine)"));
 });
+
+
+test('Wi-Fi-only preference gates first-time resource downloads and automatic app checks respect the saved preference', () => {
+  const downloadStart = bootstrapJs.indexOf('async function downloadResources()');
+  const installStart = bootstrapJs.indexOf('BundleUpdater.install({', downloadStart);
+  const wifiGate = bootstrapJs.indexOf('if (!(await ensureWifiForDownload()))', downloadStart);
+  assert.ok(wifiGate > downloadStart && wifiGate < installStart);
+  assert.match(bootstrapJs, /Wi-Fi-only download check failed closed/);
+  assert.match(bootstrapJs, /readUpdatePrefs\(\)\.autoAppCheck/);
+  assert.match(resourceUpdater, /function checkAutomaticApkUpdate\(\)/);
+  assert.match(resourceUpdater, /readUpdaterPreferences\(\)\.autoAppCheck/);
+  assert.match(resourceUpdater, /checkApkUpdate\(\{ quiet: true \}\)/);
+  assert.match(resourceUpdater, /void checkAutomaticApkUpdate\(\)/);
+});

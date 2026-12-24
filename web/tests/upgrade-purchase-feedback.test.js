@@ -15,7 +15,7 @@ test('unaffordable upgrade buttons stay disabled while displaying their purchase
   assert.ok(shop.includes("Number.isFinite(cost)&&cost>=0 ? format(cost)+' CORES' : t('UNAVAILABLE')"));
   assert.ok(shop.includes("price.textContent = maxed ? 'MAX' : hasValidUpgradeCost ? format(cost) + ' ' + world.shortCurrency : t('UNAVAILABLE')"));
   assert.ok(shop.includes("const shownCost = count > 0 ? total.toString() : (validNextCost ? String(nextCost) : null);"));
-  assert.ok(renderer.includes("price.textContent=Number.isFinite(state.upgradeCost)&&state.upgradeCost>=0?format(state.upgradeCost)+' '+world.shortCurrency:t('UNAVAILABLE')"));
+  assert.ok(renderer.includes("price.textContent=state.upgradeCost!==Infinity&&state.upgradeCost!==null&&state.upgradeCost!==undefined?format(state.upgradeCost)+' '+world.shortCurrency:t('UNAVAILABLE')"));
   assert.ok(renderer.includes("price.textContent=maxed?'MAX':Number.isFinite(cost)&&cost>=0?format(cost)+' ◆':t('UNAVAILABLE')"));
   assert.ok(renderer.includes("price.textContent=maxed?'MAX':Number.isFinite(cost)&&cost>=0?format(cost)+' CORES':t('UNAVAILABLE')"));
   assert.ok(main.includes('renderMarkup, t\n});'));

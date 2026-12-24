@@ -2,6 +2,7 @@ import { WORLDS } from '../core/worlds.js';
 import { getProductionHistorySummary } from '../core/production-history.js';
 import { getEconomicProgress } from '../core/economy-progression.js';
 import { getSaveRankBonuses } from '../core/progression.js';
+import { toCurrencyBigInt, toScaledBigInt, multiplyScaled, formatScaledRate, RATE_SCALE } from '../core/bigint-currency.js';
 export function createProductionBreakdownRenderer({ $, getState, getProductionBreakdown, getTeamBonuses, formatRate }) {
   function renderProductionBreakdown() {
     const target = $('#production-breakdown');
@@ -20,7 +21,10 @@ export function createProductionBreakdownRenderer({ $, getState, getProductionBr
     const teamIncome = Math.max(0, Number(team.incomeMultiplier) || 1);
     const coreTap = 1 + Math.max(0, Number(state.permanentClickLevel) || 0) * 0.25;
     const gemTap = 1 + Math.max(0, Number(state.gemUpgrades?.tap) || 0) * 0.1;
-    const tapPower = Math.max(1, Math.floor((Number(state.perClick) || 1) * economic.scale * prestige * coreTap * gemTap * (Number(team.tapMultiplier) || 1) * rankBonuses.tapMultiplier));
+    let tapPowerScaled = toCurrencyBigInt(state.perClick, 1n) * RATE_SCALE;
+    for (const factor of [economic.scale, prestige, coreTap, gemTap, Number(team.tapMultiplier) || 1, rankBonuses.tapMultiplier]) tapPowerScaled = multiplyScaled(tapPowerScaled, toScaledBigInt(factor), RATE_SCALE);
+    if (tapPowerScaled < RATE_SCALE) tapPowerScaled = RATE_SCALE;
+    const tapPower = formatScaledRate(tapPowerScaled);
     const generatorCount = (state.generatorCounts || []).reduce((sum, count) => sum + Math.max(0, Number(count) || 0), 0);
 
     if (!rows.length || totalScaled <= 0n) {

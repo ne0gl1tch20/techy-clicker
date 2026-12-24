@@ -79,7 +79,8 @@ export const recalculateRate = state => {
   const gems = 1 + (state.gemUpgrades?.income || 0) * 0.08;
   const rankPerks = getSaveRankBonuses(state);
   const economicScale = getEconomicScale(state);
-  state.upgradeCost = currencyStateValue(getTapUpgradeCost(state));
+  const tapUpgradeCost = getTapUpgradeCost(state);
+  state.upgradeCost = tapUpgradeCost === Infinity ? Infinity : currencyStateValue(tapUpgradeCost);
   let generatorRate = GENERATORS.reduce((sum, item, index) =>
     sum + BigInt(Math.max(0, Math.floor(Number(state.generatorCounts[index]) || 0))) * multiplyScaled(toScaledBigInt(item.baseRate), toScaledBigInt(Math.pow(GENERATOR_UPGRADE_MULTIPLIER, Math.min(100, Math.max(0, Number(state.generatorUpgradeLevels?.[index]) || 0))))), 0n);
   for (const factor of [economicScale, state.prestigeMultiplier, core, gems, team.incomeMultiplier, rankPerks.incomeMultiplier]) {

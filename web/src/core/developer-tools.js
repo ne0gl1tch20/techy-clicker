@@ -245,9 +245,9 @@ async function applySaveEditor() {
     const bad=new Set(['__proto__','prototype','constructor']);
     const scan=v=>{if(!v||typeof v!=='object')return;for(const k of Object.keys(v)){if(bad.has(k))throw new Error('Unsafe property: '+k);scan(v[k]);}};
     scan(parsed);
-    const currencyKeys=['points','gems','lifetimePoints','lifetimeGemsEarned'];
+    const currencyKeys=['points','gems','lifetimePoints','lifetimeGemsEarned','perClick','upgradeCost'];
     for(const key of currencyKeys)if(parsed[key]!==undefined&&!((typeof parsed[key]==='string'&&/^\d+$/.test(parsed[key]))||(typeof parsed[key]==='number'&&Number.isFinite(parsed[key])&&Number.isInteger(parsed[key])&&parsed[key]>=0)))throw new Error(key+' must be a non-negative whole-number balance or decimal string.');
-    const numeric=['perClick','perSecond','passiveProgress','upgradeCost','upgradeLevel','prestige','prestigeCost','prestigeMultiplier','cores','permanentClickLevel','permanentIncomeLevel','permanentDiscountLevel' ,'totalClicks','lastDailyClaim','dailyStreak'];
+    const numeric=['perSecond','passiveProgress','upgradeLevel','prestige','prestigeCost','prestigeMultiplier','cores','permanentClickLevel','permanentIncomeLevel','permanentDiscountLevel' ,'totalClicks','lastDailyClaim','dailyStreak'];
     for(const key of numeric)if(parsed[key]!==undefined&&(!Number.isFinite(Number(parsed[key]))||Number(parsed[key])<0))throw new Error(key+' must be a non-negative number.');
     if(parsed.generatorCounts!==undefined&&(!Array.isArray(parsed.generatorCounts)||parsed.generatorCounts.length>GENERATORS.length||parsed.generatorCounts.some(v=>!Number.isFinite(Number(v))||Number(v)<0)))throw new Error('Invalid generatorCounts array.');
     if(parsed.achievements!==undefined&&(!Array.isArray(parsed.achievements)||parsed.achievements.some(v=>typeof v!=='string')))throw new Error('Invalid achievements array.');

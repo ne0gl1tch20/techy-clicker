@@ -76,7 +76,7 @@ function render() {
   markStage('render: Gem Shop');
   renderGemShop();
   const tapUpgradeAffordable = compareCurrency(state.points, state.upgradeCost) >= 0;
-  $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(!tapUpgradeAffordable?'disabled':'')+'><b>'+(Number.isFinite(state.upgradeCost)&&state.upgradeCost>=0?format(state.upgradeCost)+' '+shortCurrency:t('UNAVAILABLE'))+'</b><small>UPGRADE</small></button>';
+  $('#tap-upgrade').innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(!tapUpgradeAffordable?'disabled':'')+'><b>'+(state.upgradeCost!==Infinity&&state.upgradeCost!==null&&state.upgradeCost!==undefined?format(state.upgradeCost)+' '+shortCurrency:t('UNAVAILABLE'))+'</b><small>UPGRADE</small></button>';
   const prestigeCost = getPrestigeRequirement(state);
   const prestigeAffordable = compareCurrency(state.points, prestigeCost) >= 0;
   $('#prestige-card').innerHTML = '<span class="prestige-recommended-badge" '+(prestigeAffordable?'':'hidden')+'>'+t('RECOMMENDED')+'</span><div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Requirement '+format(state.points)+' / '+format(prestigeCost)+' '+currency+' · Gain +'+format(getPrestigeSaveRankExp(state))+' Save Rank EXP and +1 Core. Each prestige in this world raises its next requirement ×3.</p></div><button class="buy-button" id="prestige" '+(prestigeAffordable?'':'disabled')+'><b>'+format(prestigeCost)+'</b><small>PRESTIGE</small></button>';

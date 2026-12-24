@@ -205,3 +205,10 @@ test('Save Rank gates each world even when its Prestige requirement is already m
   state.worldState = normalizeWorldState(state.worldState, state.prestige, state.saveRank.rank);
   assert.deepEqual(state.worldState.unlocked, ['home', 'candy', 'cosmic']);
 });
+
+test('each world exposes a distinct resource wallet icon', () => {
+  assert.equal(WORLDS[0].currencyIcon, '🖥️');
+  assert.equal(WORLDS[1].currencyIcon, '🍬');
+  assert.equal(WORLDS[2].currencyIcon, '🌌');
+  assert.equal(new Set(WORLDS.map(world => world.currencyIcon)).size, WORLDS.length);
+});

@@ -726,7 +726,8 @@ async function boot() {
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyGeneratorUpgrade, buyCoreUpgrade,
   buyTapUpgrade, getPrestigeSaveRankExp, getPrestigeRequirement, prestige,
   recordObjectiveProgress: (target, action, amount) => { recordObjectiveProgress(target, action, amount); updateObjectivesIndicator(); },
-  claimObjective, claimObjectiveLevel, claimObjectivePaidLevel, buyObjectivePass, teleportToWorld
+  claimObjective, claimObjectiveLevel, claimObjectivePaidLevel, buyObjectivePass, teleportToWorld,
+  playPurchaseTone
 });
   startupDiagnostics.mark('setupSettings');
   setupSettings();

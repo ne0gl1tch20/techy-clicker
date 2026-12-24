@@ -43,10 +43,13 @@ test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
   assert.match(appPreferences, /public void getString\(PluginCall call\)/);
   assert.match(appPreferences, /public void setString\(PluginCall call\)/);
   assert.match(nativeInstaller, /AppPreferencesPlugin\.java/);
-  assert.match(webMain, /registerPlugin\('AppPreferences'\)/);
-  assert.match(webMain, /AppPreferences\.getString/);
-  assert.match(webMain, /AppPreferences\.setString/);
-  assert.match(webMain, /One-time migration from the old browser-only flag/);
+  assert.doesNotMatch(webMain, /registerPlugin\('AppPreferences'\)/);
+  assert.doesNotMatch(webMain, /AppPreferences\.(?:getString|setString)/);
+  assert.match(webMain, /const key = 'christmasGreeting-' \+ year/);
+  assert.match(webMain, /settings\[key\] = 'shown'/);
+  assert.match(webMain, /await saveSettings\(settings\)/);
+  assert.match(webMain, /techy-clicker-christmas-greeting-/);
+  assert.match(webMain, /localStorage\.removeItem\(legacyKey\)/);
   assert.match(sharedAudio, /@CapacitorPlugin\(name = "SharedAudio"\)/);
   assert.match(sharedAudio, /AudioFocusRequest\.Builder/);
   assert.match(sharedAudio, /requestAudioFocus\(PluginCall call\)/);

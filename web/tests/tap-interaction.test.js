@@ -92,3 +92,19 @@ test('[+] generator tap uses the pitch-changing purchase tone immediately', asyn
   assert.match(gameplay, /if \(button\.hasAttribute\('data-buy'\)\) action = \{ type: 'generator-buy'/);
   assert.match(audio, /target\.matches\('\[data-buy\], \[data-generator-upgrade\]'\)\) return/);
 });
+
+test('rapid double taps strengthen purchase pitch without increasing volume', async () => {
+  const audio = await readFile(new URL('../src/ui/audio.js', import.meta.url), 'utf8');
+  assert.match(audio, /now - rhythm\.lastAt <= 480/);
+  assert.match(audio, /Math\.min\(5, rhythm\.streak \+ 1\)/);
+  assert.match(audio, /const rhythmProgress = rhythm\.streak \/ 5/);
+  assert.match(audio, /const combinedProgress = Math\.min\(1, Math\.max\(0, progress, rhythmProgress\)\)/);
+  assert.match(audio, /envelope\.gain\.linearRampToValueAtTime\(\(isUpgrade \? 0\.012 : 0\.008\) \* volume/);
+});
+
+test('[+] generator purchase has a unique bright tone separate from upgrades', async () => {
+  const audio = await readFile(new URL('../src/ui/audio.js', import.meta.url), 'utf8');
+  assert.match(audio, /const base = isUpgrade \? 740 : 523\.25/);
+  assert.match(audio, /oscillator\.type = isUpgrade \? 'triangle' : 'square'/);
+  assert.match(audio, /isUpgrade \? 0\.9 : 1\.05/);
+});

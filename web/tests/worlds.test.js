@@ -187,7 +187,7 @@ test('Save Rank gates each world even when its Prestige requirement is already m
   const state = normalizeSaveData({
     ...structuredClone(DEFAULT_SAVE),
     saveRank: { rank: 9, exp: 0 },
-    worldState: { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: { home: 10, candy: 25, cosmic: 0 } }
+    worldState: { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: { home: 15, candy: 25, cosmic: 0 } }
   });
   assert.deepEqual(state.worldState.unlocked, ['home']);
   const candy = getWorldUnlockProgress(state.worldState, WORLDS[1], state.saveRank.rank);

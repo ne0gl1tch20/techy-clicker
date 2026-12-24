@@ -189,6 +189,12 @@ export function EventsView({ model = {}, t = value => value }) {
       h('p', null, t('Seasonal celebrations, visual effects and rewards for helping test Techy Clicker.'))
     ),
     !enabled ? h('div', { className: 'event-empty-card' }, h('span', null, '◌'), h('h2', null, t('Events are resting')), h('p', null, t('There are no live events right now. Seasonal events are activated by the game team.'))) : null,
+    enabled && seasonal ? h('div', { className: 'seasonal-event-card' },
+      h('span', { className: 'kicker' }, t('SEASONAL CELEBRATION')),
+      h('div', { className: 'seasonal-event-hero' }, h('span', null, seasonal.icon), h('div', null, h('h2', null, t(seasonal.name)), h('small', null, t(seasonal.dates)))),
+      h('p', null, t(seasonal.subtitle)),
+      h('div', { className: 'event-feature-tags' }, h('span', null, t('THEMED COLORS')), h('span', null, t('AMBIENT EFFECTS')), h('span', null, '+10% PASSIVE PRODUCTION'))
+    ) : null,
     enabled && model.story ? h('section', { className: 'event-story-card' },
       h('div', { className: 'event-story-heading' },
         h('div', null, h('span', { className: 'kicker' }, t('SEASONAL STORY')), h('h2', null, t(model.story.title))),
@@ -223,12 +229,6 @@ export function EventsView({ model = {}, t = value => value }) {
         ))
       ),
       h('div', { className: 'event-story-wallet' }, model.story.currencyIcon + ' ' + model.story.currency.toLocaleString() + ' ' + t(model.story.currencyName) + ' collected')
-    ) : null,
-    enabled && seasonal ? h('div', { className: 'seasonal-event-card' },
-      h('span', { className: 'kicker' }, t('SEASONAL CELEBRATION')),
-      h('div', { className: 'seasonal-event-hero' }, h('span', null, seasonal.icon), h('div', null, h('h2', null, t(seasonal.name)), h('small', null, t(seasonal.dates)))),
-      h('p', null, t(seasonal.subtitle)),
-      h('div', { className: 'event-feature-tags' }, h('span', null, t('THEMED COLORS')), h('span', null, t('AMBIENT EFFECTS')), h('span', null, '+10% PASSIVE PRODUCTION'))
     ) : null,
     enabled ? h('div', { className: 'beta-event-card' },
       h('div', { className: 'beta-event-heading' }, h('div', null, h('span', { className: 'kicker' }, t('ONGOING COMMUNITY EVENT')), h('h2', null, t('Beta Testing Program'))), h('span', { className: 'beta-event-mark' }, t('BETA'))),

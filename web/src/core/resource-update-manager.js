@@ -447,11 +447,13 @@ async function setupNativeUpdates(initialDownloadConfirmed = false) {
       emitLauncherLog('WARN', 'Could not read installed resource version: ' + (error.message || String(error)));
     }
     hideStartupCover();
+    void checkAutomaticApkUpdate();
   } else {
     // Coalesce focus, visibility and Android resume events into one request.
     let activeCheck = null;
     let lastCheckAt = 0;
     const check = ({ force = false } = {}) => {
+      void checkAutomaticApkUpdate();
       if (!navigator.onLine) return Promise.resolve(false);
       if (activeCheck) return activeCheck;
       if (!force && Date.now() - lastCheckAt < 15000) return Promise.resolve(false);
@@ -487,6 +489,7 @@ async function setupNativeUpdates(initialDownloadConfirmed = false) {
   let activeCheck = null;
   let lastCheckAt = 0;
   const check = ({ force = false } = {}) => {
+    void checkAutomaticApkUpdate();
     if (!navigator.onLine) return Promise.resolve(false);
     if (activeCheck) return activeCheck;
     if (!force && Date.now() - lastCheckAt < 15000) return Promise.resolve(false);
@@ -551,25 +554,30 @@ async function refreshAboutVersions(){
 
 let apkUpdateCandidate = null;
 let apkUpdateReady = false;
+let automaticApkCheckInFlight = null;
+let lastAutomaticApkCheckAt = 0;
 let apkUpdateModel = { status: 'Not checked yet', progressVisible: false, progressPercent: null, progressMeta: 'Not checked yet', checkDisabled: false, checkLabel: 'CHECK FOR APP UPDATES', showDownload: false, downloadDisabled: true, downloadLabel: 'DOWNLOAD UPDATE', showInstall: false, installDisabled: true, installLabel: 'CHECK & INSTALL' };
 function publishApkUpdate(patch) {
   apkUpdateModel = { ...apkUpdateModel, ...patch };
   try { onApkUpdateModel?.({ ...apkUpdateModel }); } catch {}
 }
-async function checkApkUpdate(){
-  if (apkUpdateModel.checkDisabled) return;
+async function checkApkUpdate({ quiet = false } = {}){
+  if (apkUpdateModel.checkDisabled) return false;
   publishApkUpdate({ showDownload: false, showInstall: false, checkDisabled: true, checkLabel: 'CHECKING…', status: 'Checking GitHub Releases for the latest Debug APK…' });
   try {
     if(!Capacitor.isNativePlatform()||!Capacitor.isPluginAvailable('BundleUpdater')) throw new Error('Debug APK updates require the installed Android app.');
     apkUpdateCandidate=await BundleUpdater.checkAppUpdate();
     if(!apkUpdateCandidate.updateAvailable){
       publishApkUpdate({ status: 'You have the latest Debug app · v'+apkUpdateCandidate.installedVersion+' · build #'+apkUpdateCandidate.installedBuildNumber+'.' });
-      return;
+      return false;
     }
     publishApkUpdate({ status: 'Debug update available · v'+apkUpdateCandidate.version+' · build #'+apkUpdateCandidate.buildNumber+'.', showDownload: true, downloadDisabled: false, downloadLabel: 'DOWNLOAD UPDATE' });
+    if (quiet) toast('Debug app update available · build #' + apkUpdateCandidate.buildNumber + '. Open More → About to download.');
+    return true;
   }catch(error){
-    publishApkUpdate({ status: 'Could not check app updates · '+(error.message||String(error)) });
+    if (!quiet) publishApkUpdate({ status: 'Could not check app updates · '+(error.message||String(error)) });
     console.warn('Debug APK update check failed.',error);
+    return false;
   }finally{
     publishApkUpdate({ checkDisabled: false, checkLabel: 'CHECK FOR APP UPDATES' });
   }
@@ -611,6 +619,18 @@ async function installApkUpdate(){
 function readUpdaterPreferences(){
   try{return {wifiOnly:false,autoAppCheck:false,...JSON.parse(localStorage.getItem('techy-clicker-update-preferences')||'{}')};}
   catch{return {wifiOnly:false,autoAppCheck:false};}
+}
+function checkAutomaticApkUpdate() {
+  if (!readUpdaterPreferences().autoAppCheck || !navigator.onLine
+      || !Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
+    return Promise.resolve(false);
+  }
+  if (automaticApkCheckInFlight) return automaticApkCheckInFlight;
+  if (Date.now() - lastAutomaticApkCheckAt < 10 * 60 * 1000) return Promise.resolve(false);
+  lastAutomaticApkCheckAt = Date.now();
+  automaticApkCheckInFlight = checkApkUpdate({ quiet: true })
+    .finally(() => { automaticApkCheckInFlight = null; });
+  return automaticApkCheckInFlight;
 }
 
 async function refreshWebCacheStatus() {

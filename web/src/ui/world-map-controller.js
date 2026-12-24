@@ -46,12 +46,14 @@ export function createWorldMapController({ target, worlds, getState, translate =
     const state=getState(), worldState=state.worldState||{}, world=worlds.find(item=>item.id===selectedId)||worlds[0];
     const unlocked=worldState.unlocked?.includes(world.id), active=worldState.activeWorldId===world.id;
     const current=Math.max(0,Math.floor(Number(worldState.prestigeCounts?.[world.requiredInWorld])||0));
-    const requirement=world.requiredPrestige?translate('Requires {count} Prestige in {world}',{count:world.requiredPrestige,world:translate(worlds.find(item=>item.id===world.requiredInWorld)?.name||'the previous world')}):translate('Starting world');
+    const currentSaveRank=Math.max(1,Math.floor(Number(state.saveRank?.rank)||1));
+    const prestigeRequirement=world.requiredPrestige?translate('Prestige: {current} / {required} in {world}',{current,required:world.requiredPrestige,world:translate(worlds.find(item=>item.id===world.requiredInWorld)?.name||'the previous world')}):translate('Starting world');
+    const saveRankRequirement=world.requiredSaveRank?translate('Save Rank: SR {current} / SR {required}',{current:currentSaveRank,required:world.requiredSaveRank}):'';
     const bonus=Math.round(((getWorldProductionMultiplier?.(state)||1)-1)*100);
     const targetPanel=target.querySelector('.world-map-details');
     if(!targetPanel)return;
     targetPanel.className='world-map-details '+(unlocked?'is-unlocked':'is-locked');
-    targetPanel.innerHTML='<div class="world-map-detail-copy"><span class="kicker">'+(active?translate('CURRENT WORLD'):unlocked?translate('WORLD AVAILABLE'):translate('LOCKED'))+'</span><h2>'+escape(translate(world.name))+'</h2><p>'+escape(translate(world.description))+'</p><small>'+(world.requiredPrestige?escape(requirement)+' · '+current+' / '+world.requiredPrestige:escape(requirement))+'</small>'+(unlocked?'<small class="world-map-economy">'+escape(world.currency.toUpperCase())+' · '+translate('GLOBAL PRESTIGE BONUS')+' +'+bonus+'%</small>':'')+'</div>'+(unlocked?'<button type="button" class="buy-button world-map-travel" data-world-travel="'+world.id+'" '+(active?'disabled':'')+'>'+(active?translate('CURRENT WORLD'):translate('TRAVEL TO WORLD'))+'</button>':'<span class="world-map-lock-note">🔒 '+translate('Reach the requirement to travel')+'</span>');
+    targetPanel.innerHTML='<div class="world-map-detail-copy"><span class="kicker">'+(active?translate('CURRENT WORLD'):unlocked?translate('WORLD AVAILABLE'):translate('LOCKED'))+'</span><h2>'+escape(translate(world.name))+'</h2><p>'+escape(translate(world.description))+'</p><small class="world-map-requirement">'+escape(prestigeRequirement)+'</small>'+(saveRankRequirement?'<small class="world-map-requirement">'+escape(saveRankRequirement)+'</small>':'')+(unlocked?'<small class="world-map-economy">'+escape(world.currency.toUpperCase())+' · '+translate('GLOBAL PRESTIGE BONUS')+' +'+bonus+'%</small>':'')+'</div>'+(unlocked?'<button type="button" class="buy-button world-map-travel" data-world-travel="'+world.id+'" '+(active?'disabled':'')+'>'+(active?translate('CURRENT WORLD'):translate('TRAVEL TO WORLD'))+'</button>':'<span class="world-map-lock-note">🔒 '+translate('Reach both requirements to travel')+'</span>');
     const travel=targetPanel.querySelector('[data-world-travel]');
     travel?.addEventListener('click',()=>{if(!travel.disabled)void onTravel?.(world.id);});
   }
@@ -59,9 +61,11 @@ export function createWorldMapController({ target, worlds, getState, translate =
     const state=getState(), worldState=state.worldState||{};
     return worlds.map(world=>{
       const [x,y]=positions[world.id]||[460,200],unlocked=worldState.unlocked?.includes(world.id),active=worldState.activeWorldId===world.id;
-      const requirement=world.requiredPrestige?translate('PRESTIGE')+' '+world.requiredPrestige:translate('START');
+      const prestigeRequirement=world.requiredPrestige?translate('PRESTIGE')+' '+world.requiredPrestige:'';
+      const saveRankRequirement=world.requiredSaveRank?'SR '+world.requiredSaveRank:'';
+      const requirements=[prestigeRequirement,saveRankRequirement].filter(Boolean).join(' · ');
       return { id:world.id, name:translate(world.name), x, y, unlocked, active, selected:selectedId===world.id,
-        status:active?translate('CURRENT'):unlocked?translate('UNLOCKED'):translate('LOCKED')+' · '+requirement };
+        status:active?translate('CURRENT'):unlocked?translate('UNLOCKED'):translate('LOCKED')+' · '+requirements };
     });
   }
   function render() {

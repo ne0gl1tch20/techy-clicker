@@ -93,3 +93,14 @@ test('MAX generator refresh checks only the next unit instead of recalculating t
   assert.ok(updater.includes("'FROM '"));
   assert.ok(!updater.includes('selected === \'MAX\' ? 10000'));
 });
+
+test('generator upgrade purchases refresh the mounted card instead of rebuilding the shop', async () => {
+  const gameplay = await read('../src/interactions/gameplay.js');
+  const main = await read('../src/main.js');
+  const renderer = await read('../src/ui/game-renderer.js');
+  assert.ok(gameplay.includes("if (action.type === 'generator') renderLive?.(true);"));
+  assert.ok(gameplay.includes("playPurchaseTone?.('upgrade-buy'); renderLive?.(true); persist();"));
+  assert.ok(main.includes('render, renderLive, schedulePersist'));
+  assert.ok(renderer.includes('function renderLive(forceShopRefresh = false)'));
+  assert.ok(renderer.includes('updateGeneratorMoney?.(forceShopRefresh);'));
+});

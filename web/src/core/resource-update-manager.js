@@ -469,6 +469,7 @@ async function setupNativeUpdates(initialDownloadConfirmed = false) {
     } finally {
       hideStartupCover();
     }
+    void checkAutomaticApkUpdate();
 
     window.addEventListener('focus', () => check());
     window.addEventListener('online', () => check());

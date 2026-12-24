@@ -698,7 +698,9 @@ test('seasonal surface ornaments use standalone SVG assets outside the seasonal 
   assert.match(seasonalExperience, /seasonalAssetUrl\('summer-splash\.svg'\)/);
   assert.match(seasonalExperience, /seasonalAssetUrl\('spring-bloom\.svg'\)/);
   assert.match(seasonalExperience, /seasonalAssetUrl\('autumn-harvest\.svg'\)/);
-  assert.match(seasonalExperience, /assets\/generators\//);
+  const shopRenderers = await readFile(new URL('../src/ui/shop-renderers.js', import.meta.url), 'utf8');
+  assert.match(shopRenderers, /assets\/generators\//);
+  assert.match(gameSession, /assets\/ui\/processor-core\.svg/);
   assert.match(seasonalExperience, /seasonal-surface-art/);
   assert.match(seasonalExperience, /surface\.append\(art\)/);
   assert.match(seasonalExperience, /has-seasonal-surface-art/);

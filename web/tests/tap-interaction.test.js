@@ -45,6 +45,10 @@ test('hold-to-repeat smoothly accelerates from normal to rapid and stops on rele
 test('upgrade buttons support immediate hold-to-buy with accelerated repeats and debounced saves', () => {
   const gameplay = requireGameplay;
   assert.ok(gameplay.includes("addEventListener('pointerdown'"));
+  assert.ok(gameplay.includes("closest?.('[data-buy], [data-generator-upgrade], [data-gem-buy], [data-core], #buy-tap')"));
+  assert.ok(gameplay.includes("type: 'generator-buy', id: Number(button.dataset.buy), quantity: button.dataset.buyQuantity || 1"));
+  assert.ok(gameplay.includes("recordObjectiveProgress(state, 'generators', boughtCount)"));
+  assert.ok(gameplay.includes("suppressedUpgradeClick.type === 'generator-buy'"));
   assert.ok(gameplay.includes('scheduleUpgradeRepeat'));
   assert.ok(gameplay.includes('105 - (55 * progress)'));
   assert.ok(gameplay.includes('setSelectionLock(true)'));
@@ -54,4 +58,10 @@ test('upgrade buttons support immediate hold-to-buy with accelerated repeats and
   assert.ok(gameplay.includes("addEventListener('pointercancel', stopUpgradeHold, true)"));
   assert.ok(gameplay.includes('schedulePersist(300)'));
   assert.ok(gameplay.includes('suppressedUpgradeClick'));
+  assert.ok(gameplay.includes('Date.now() + 60000'));
+});
+
+test('tap sound is a single short high-frequency note', async () => {
+  const audio = await readFile(new URL('../src/ui/audio.js', import.meta.url), 'utf8');
+  assert.match(audio, /tap:\s*\{ notes: \[988\], duration: 0\.065,/);
 });

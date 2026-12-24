@@ -91,7 +91,7 @@ export function bindGameplayInteractions({
       selector = '#tap-upgrade';
     }
     if (!purchased) return false;
-    if (action.type === 'generator-buy' || action.type === 'generator') {
+    if (action.type === 'generator-buy' || action.type === 'generator' || action.type === 'tap') {
       const progress = Math.min(1, Math.max(0, (window.performance.now() - upgradeHoldStartedAt) / 1400));
       playPurchaseTone?.(action.type === 'generator-buy' ? 'generator-buy' : 'upgrade-buy', progress);
     }
@@ -427,7 +427,7 @@ export function bindGameplayInteractions({
       return;
     }
     if (event.target.closest('#buy-tap')) {
-      if (buyTapUpgrade(getState())) { render(); persist(); animatePurchase('#tap-upgrade'); } else toast('Not enough ' + activeCurrency);
+      if (buyTapUpgrade(getState())) { playPurchaseTone?.('upgrade-buy'); render(); persist(); animatePurchase('#tap-upgrade'); } else toast('Not enough ' + activeCurrency);
       return;
     }
     if (event.target.closest('#prestige')) {

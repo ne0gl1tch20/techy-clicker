@@ -473,3 +473,21 @@ button:focus-visible, input:focus-visible {
   }
 }
 .reduced-motion .tap-particle { display: none !important; animation: none !important; will-change: auto; }
+.reduced-motion .resource-update-backdrop,
+.reduced-motion .daily-reward-backdrop,
+.reduced-motion .prestige-confirm-backdrop,
+.reduced-motion .rank-up-backdrop,
+.reduced-motion .context-help-dialog,
+.reduced-motion .nimmy-tutorial-layer,
+.reduced-motion .resource-update-card,
+.reduced-motion .daily-reward-card,
+.reduced-motion .prestige-confirm-card,
+.reduced-motion .rank-up-card,
+.reduced-motion .context-help-sheet,
+.reduced-motion .nimmy-tutorial-dialog,
+.reduced-motion .save-text-import-dialog,
+.reduced-motion .offline-earnings-dialog,
+.reduced-motion [role="dialog"] {
+  animation: none !important;
+  transition: none !important;
+}

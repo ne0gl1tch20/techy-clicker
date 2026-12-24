@@ -170,7 +170,9 @@ test('Save Rank 20 shows no milestone reward', () => {
   const { controller, elements } = harness(state);
   controller.renderSaveRank();
   const roadmap = elements.get('#save-rank-unlocks').innerHTML;
-  const rank20 = roadmap.match(/<button[^>]*data-save-rank-node="20"[\\s\\S]*?<\\/button>/)?.[0] || '';
+  const rank20Start = roadmap.indexOf('data-save-rank-node="20"');
+  const rank20End = roadmap.indexOf('</button>', rank20Start);
+  const rank20 = rank20Start >= 0 && rank20End >= 0 ? roadmap.slice(roadmap.lastIndexOf('<button', rank20Start), rank20End + 9) : '';
   assert.ok(rank20, 'SR20 roadmap node should exist');
   assert.doesNotMatch(rank20, /Rank milestone|Worlds access|Candy World|Cosmic World/);
 });

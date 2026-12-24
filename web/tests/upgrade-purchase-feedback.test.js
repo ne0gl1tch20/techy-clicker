@@ -4,18 +4,18 @@ import { readFile, readdir } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 
-test('unaffordable upgrade cards show localized UNAVAILABLE instead of their price', async () => {
+test('unaffordable upgrade buttons stay disabled while displaying their purchase price', async () => {
   const shop = await read('../src/ui/shop-renderers.js');
   const renderer = await read('../src/ui/game-renderer.js');
   const main = await read('../src/main.js');
 
-  assert.ok(shop.includes("upgradeMaxed ? 'MAX' : upgradeAffordable ? format(upgradeCost) + ' ' + world.shortCurrency : t('UNAVAILABLE')"));
-  assert.ok(shop.includes("affordable?format(cost)+' ◆':t('UNAVAILABLE')"));
-  assert.ok(shop.includes("affordable ? format(cost)+' CORES' : t('UNAVAILABLE')"));
-  assert.ok(shop.includes("price.textContent = maxed ? 'MAX' : affordable ? format(cost) + ' ' + world.shortCurrency : t('UNAVAILABLE')"));
-  assert.ok(renderer.includes("price.textContent=affordable?format(state.upgradeCost)+' '+world.shortCurrency:t('UNAVAILABLE')"));
-  assert.ok(renderer.includes("price.textContent=maxed?'MAX':affordable?format(cost)+' ◆':t('UNAVAILABLE')"));
-  assert.ok(renderer.includes("price.textContent=maxed?'MAX':affordable?format(cost)+' CORES':t('UNAVAILABLE')"));
+  assert.ok(shop.includes("upgradeMaxed ? 'MAX' : Number.isSafeInteger(upgradeCost) && upgradeCost >= 0 ? format(upgradeCost) + ' ' + world.shortCurrency : t('UNAVAILABLE')"));
+  assert.ok(shop.includes("Number.isFinite(cost)&&cost>=0?format(cost)+' ◆':t('UNAVAILABLE')"));
+  assert.ok(shop.includes("Number.isFinite(cost)&&cost>=0 ? format(cost)+' CORES' : t('UNAVAILABLE')"));
+  assert.ok(shop.includes("price.textContent = maxed ? 'MAX' : validCost ? format(cost) + ' ' + world.shortCurrency : t('UNAVAILABLE')"));
+  assert.ok(renderer.includes("price.textContent=Number.isFinite(state.upgradeCost)&&state.upgradeCost>=0?format(state.upgradeCost)+' '+world.shortCurrency:t('UNAVAILABLE')"));
+  assert.ok(renderer.includes("price.textContent=maxed?'MAX':Number.isFinite(cost)&&cost>=0?format(cost)+' ◆':t('UNAVAILABLE')"));
+  assert.ok(renderer.includes("price.textContent=maxed?'MAX':Number.isFinite(cost)&&cost>=0?format(cost)+' CORES':t('UNAVAILABLE')"));
   assert.ok(main.includes('renderMarkup, t\n});'));
 
   const localeFiles = (await readdir(new URL('../src/locales/', import.meta.url))).filter(name => name.endsWith('.json'));

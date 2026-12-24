@@ -609,10 +609,10 @@ async function setupStage() { return stageController.setupStage(); }
 function drawStage() { return stageController.drawStage(); }
 
 const { playUISound, playSoundTest, playWishSound, playPurchaseTone, setupUISoundscape, playTapSfx } = createUISoundscape();
-function doTap() {
+function doTap(tapSoundProgress = 0) {
   // Keep the critical input path synchronous and tiny: update the model, paint
   // the live HUD, then let IndexedDB persistence happen after the tap burst.
-  playTapSfx();
+  playTapSfx(tapSoundProgress);
   const before = new Set(state.achievements || []);
   const earned = click(state);
   recordObjectiveProgress(state, 'taps', 1);

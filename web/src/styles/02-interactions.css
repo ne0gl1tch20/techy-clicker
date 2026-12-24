@@ -491,3 +491,5 @@ button:focus-visible, input:focus-visible {
   animation: none !important;
   transition: none !important;
 }
+
+/* Shared dialog motion is disabled by both OS and in-game reduced-motion preferences. */

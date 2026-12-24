@@ -7,6 +7,7 @@ import {
 } from '../core/save-rank-reveals.js';
 
 const ROADMAP_WORLD_MILESTONES = Object.freeze({ 10: 'candy', 20: 'cosmic' });
+const SAVE_RANK_FEATURE_MILESTONES = Object.freeze({ 5: { id: 'wish-teams-access', name: 'Wish & Teams Access', description: 'Unlock Wish and Teams in the navigation bar' } });
 
 
 export function buildSaveRankRoadmapModel({ rank = 1, translate = value => value } = {}) {
@@ -17,9 +18,11 @@ export function buildSaveRankRoadmapModel({ rank = 1, translate = value => value
     const perks = SAVE_RANK_PERKS.filter(perk => perk.rank === level);
     const worldId = ROADMAP_WORLD_MILESTONES[level] || null;
     const world = worldId ? WORLDS.find(item => item.id === worldId) : null;
+    const feature = SAVE_RANK_FEATURE_MILESTONES[level] || null;
     const status = level < currentRank ? 'complete' : level === currentRank ? 'current' : level === currentRank + 1 ? 'next' : 'locked';
     const rewards = [
       ...perks.map(perk => translate(perk.name)),
+      ...(feature ? [translate(feature.name)] : []),
       ...(world ? [translate(world.name) + ' · ' + translate('WORLD ACCESS')] : [])
     ];
     return { level, status, rewards, label: translate('Save Rank {rank}', { rank: level }) + ', ' +
@@ -34,9 +37,11 @@ export function buildSaveRankRoadmap({ rank = 1, exp = 0, worldState = {}, forma
     const perks = SAVE_RANK_PERKS.filter(perk => perk.rank === level);
     const worldId = ROADMAP_WORLD_MILESTONES[level] || null;
     const world = worldId ? WORLDS.find(item => item.id === worldId) : null;
+    const feature = SAVE_RANK_FEATURE_MILESTONES[level] || null;
     const status = level < currentRank ? 'complete' : level === currentRank ? 'current' : level === currentRank + 1 ? 'next' : 'locked';
     const rewardMarkup = [
       ...perks.map(perk => '<span class="save-rank-node-reward">' + translate(perk.name) + '</span>'),
+      ...(feature ? ['<span class="save-rank-node-reward is-feature">✦ ' + translate(feature.name) + '</span>'] : []),
       ...(world ? ['<span class="save-rank-node-reward is-world">' + translate(world.name) + ' · ' + translate('WORLD ACCESS') + '</span>'] : [])
     ];
     const title = rewardMarkup.length ? rewardMarkup.join('') : '<span class="save-rank-node-reward is-generic">' + translate('Rank milestone') + '</span>';
@@ -76,6 +81,7 @@ export function createSaveRankController({
     const perks = SAVE_RANK_PERKS.filter(perk => perk.rank === rank);
     const worldId = ROADMAP_WORLD_MILESTONES[rank] || null;
     const world = worldId ? WORLDS.find(item => item.id === worldId) : null;
+    const feature = SAVE_RANK_FEATURE_MILESTONES[rank] || null;
     const normalizedWorldState = normalizeWorldState(state?.worldState, state?.prestige);
     const worldProgress = world ? getWorldUnlockProgress(normalizedWorldState, world) : null;
     const worldUnlocked = Boolean(world && normalizedWorldState.unlocked.includes(world.id));
@@ -83,6 +89,7 @@ export function createSaveRankController({
     const threshold = rank >= MAX_SAVE_RANK ? SAVE_RANK_GEM_CONVERSION_RATE : saveRankThreshold(rank);
     const rewards = [
       ...perks.map(perk => ({ name:translate(perk.name), description:translate(perk.description), status:earned?translate('PERMANENT · UNLOCKED'):translate('LOCKED PREVIEW'), world:false })),
+      ...(feature ? [{ name:translate(feature.name), description:translate(feature.description), status:earned?translate('PERMANENT · UNLOCKED'):translate('LOCKED PREVIEW'), world:false, feature:true }] : []),
       ...(world ? [{ name:translate(world.name), description:translate(world.description), status:worldUnlocked?translate('WORLD UNLOCKED'):translate('WORLD ACCESS LOCKED'), world:true,
         requirement:!worldUnlocked&&worldProgress?translate('Requires {count} Prestige in {world}.',{count:worldProgress.required,world:translate(WORLDS.find(item=>item.id===worldProgress.sourceWorld)?.name||worldProgress.sourceWorld)}):'' }] : [])
     ];
@@ -171,6 +178,11 @@ export function createSaveRankController({
     const milestoneCards = unlocked.map(perk =>
       '<article><strong>SR ' + perk.rank + ' · ' + translate(perk.name) + '</strong><small>' + translate(perk.description) + '</small></article>'
     );
+    for (const [rank, feature] of Object.entries(SAVE_RANK_FEATURE_MILESTONES)) {
+      if (Number(rank) > from && Number(rank) <= to) milestoneCards.push(
+        '<article class="rank-feature-unlock"><strong>SR ' + rank + ' · ✦ ' + translate(feature.name) + '</strong><small>' + translate(feature.description) + '</small></article>'
+      );
+    }
     $('#rank-up-unlocks').innerHTML = milestoneCards.length
       ? '<strong class="slot-level-reveal-heading">RANK REWARDS</strong>' + milestoneCards.join('')
       : '<small>No new rank rewards in this range.</small>';

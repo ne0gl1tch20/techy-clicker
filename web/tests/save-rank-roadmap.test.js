@@ -21,8 +21,8 @@ test('roadmap shows only defined perks and approved world milestone previews', (
   assert.match(html, /Smart Routing/);
   assert.match(html, /Precision Click/);
   assert.match(html, /Parallel Processing/);
-  assert.match(html, /Candy World/);
-  assert.match(html, /Cosmic World/);
+  assert.match(html, /Worlds access/);
+  assert.doesNotMatch(html, /Candy World|Cosmic World/);
   assert.doesNotMatch(html, /Save Slot Level/);
 });
 

@@ -80,16 +80,26 @@ test('MAX generator purchase buys only the currently affordable amount', () => {
   assert.equal(state.generatorCounts[0], 3);
   assert.equal(state.points, 100 - first - second - generatorCost(0, 2, state));
 });
-test('generator purchase preview matches the authoritative purchase result without mutating the save', () => {
-  const state = fresh(); state.points = 10000; state.generatorCounts[0] = 2; recalculateRate(state);
+test('generator purchase preview matches that generator actual rate, not total game production', () => {
+  const state = fresh();
+  state.points = 10000;
+  state.generatorCounts[0] = 2;
+  state.generatorCounts[1] = 3;
+  state.team.employees = ['alex'];
+  state.team.slots = 2;
+  recalculateRate(state);
   const before = structuredClone(state);
   const preview = getGeneratorPurchasePreview(state, 0, 2);
+  const currentGeneratorRate = getProductionBreakdown(state).find(row => row.id === GENERATORS[0].id).rateScaled;
   assert.equal(preview.affordable, true); assert.equal(preview.count, 2);
-  assert.equal(preview.currentRateScaled, state.productionRateScaled);
+  assert.equal(preview.currentRateScaled, currentGeneratorRate);
+  assert.notEqual(preview.currentRateScaled, state.productionRateScaled, 'preview must not use all generators plus automation');
   assert.ok(BigInt(preview.projectedRateScaled) > BigInt(preview.currentRateScaled));
   assert.equal(state.generatorCounts[0], before.generatorCounts[0]); assert.equal(state.points, before.points);
   const purchased = structuredClone(state); assert.equal(buyGenerator(purchased, 0, 2), true);
-  assert.equal(preview.projectedRateScaled, purchased.productionRateScaled);
+  const actualGeneratorRate = getProductionBreakdown(purchased).find(row => row.id === GENERATORS[0].id).rateScaled;
+  assert.equal(preview.projectedRateScaled, actualGeneratorRate);
+  assert.notEqual(preview.projectedRateScaled, purchased.productionRateScaled, 'projected card rate must not include other production sources');
   assert.equal(preview.cost, String(Number(state.points) - Number(purchased.points)));
 });
 

@@ -114,7 +114,7 @@ function render() {
   markStage('render: attention indicators');
   renderAttentionIndicators();
 }
-function renderLive() {
+function renderLive(forceShopRefresh = false) {
   markStage('renderLive: TP counter');
   const state = getState();
   const world = WORLDS.find(item => item.id === state.worldState?.activeWorldId) || WORLDS[0];
@@ -137,7 +137,7 @@ function renderLive() {
   markStage('renderLive: Save Rank');
   renderSaveRank();
   markStage('renderLive: purchase button states');
-  updateGeneratorMoney?.();
+  updateGeneratorMoney?.(forceShopRefresh);
   document.querySelectorAll('[data-gem-buy]').forEach(button=>{
     const item=gemShopItems.find(x=>x.id===button.dataset.gemBuy);
     const level=Number(state.gemUpgrades?.[item?.effect])||0;

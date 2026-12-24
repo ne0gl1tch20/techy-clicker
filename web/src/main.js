@@ -59,6 +59,7 @@ import { compareVersions } from './core/version-utils.js';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 const BundleUpdater = registerPlugin('BundleUpdater');
+const AppPreferences = registerPlugin('AppPreferences');
 import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
 import { db, loadSave, loadSaveSession, saveGame, loadSettings, saveSettings } from './core/database.js';
 import { listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups, getActiveSaveSlotId } from './database/save-slots.js';
@@ -710,20 +711,35 @@ async function boot() {
   // previously calculated offline-earnings summary be shown.
   const showPendingOfflineSummary = window.__TC_PENDING_OFFLINE_SUMMARY__;
   delete window.__TC_PENDING_OFFLINE_SUMMARY__;
-  const showChristmasGreeting = () => {
+  const showChristmasGreeting = async () => {
     const now = new Date();
     if (now.getMonth() !== 11 || now.getDate() !== 25) {
       showPendingOfflineSummary?.();
       return;
     }
-    const key = 'techy-clicker-christmas-greeting-' + now.getFullYear();
+    const year = now.getFullYear();
+    const key = 'christmas-greeting-' + year;
+    const legacyKey = 'techy-clicker-christmas-greeting-' + year;
     try {
-      if (localStorage.getItem(key) === 'shown') {
+      const stored = await AppPreferences.getString({ key });
+      let alreadyShown = stored?.value === 'shown';
+      // One-time migration from the old browser-only flag into app-private JSON.
+      if (!alreadyShown && localStorage.getItem(legacyKey) === 'shown') {
+        await AppPreferences.setString({ key, value: 'shown' });
+        alreadyShown = true;
+      }
+      localStorage.removeItem(legacyKey);
+      if (alreadyShown) {
         showPendingOfflineSummary?.();
         return;
       }
-      localStorage.setItem(key, 'shown');
-    } catch {}
+      // Persist before displaying so a quick app close cannot replay the greeting.
+      await AppPreferences.setString({ key, value: 'shown' });
+    } catch (error) {
+      console.warn('[APP PREFERENCES] Christmas greeting state could not be saved; skipping one-time greeting.', error);
+      showPendingOfflineSummary?.();
+      return;
+    }
     const overlay = document.createElement('div');
     overlay.className = 'christmas-greeting-overlay';
     overlay.setAttribute('role', 'presentation');
@@ -759,7 +775,7 @@ async function boot() {
     document.body.append(overlay);
     close.focus();
   };
-  showChristmasGreeting();
+  void showChristmasGreeting();
   startupDiagnostics.mark('setupUISoundscape');
   setupUISoundscape();
   bindGameplayInteractions({

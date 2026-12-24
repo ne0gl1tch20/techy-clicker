@@ -336,7 +336,7 @@ export function buyCoreUpgrade(state, id) {
 export function prestige(state, now = Date.now()) {
   const prestigeCost = getPrestigeRequirement(state);
   if (compareCurrency(state.points, prestigeCost) < 0) return false;
-  const worldState = normalizeWorldState(state.worldState, state.prestige);
+  const worldState = normalizeWorldState(state.worldState, state.prestige, state.saveRank?.rank);
   const activeWorldId = worldState.activeWorldId || 'home';
   worldState.prestigeCounts[activeWorldId] = (worldState.prestigeCounts[activeWorldId] || 0) + 1;
   worldState.unlocked = [...new Set(['home', ...worldState.unlocked, ...WORLDS.filter(world => !world.requiredPrestige || worldState.prestigeCounts[world.requiredInWorld] >= world.requiredPrestige).map(world => world.id)])];

@@ -394,3 +394,82 @@ button:focus-visible, input:focus-visible {
   margin-inline: auto;
   box-sizing: border-box;
 }
+
+
+/* Lightweight tap-to-generate spark burst. CSS-only, throttled in animations.js. */
+.tap-particle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: #a5f3df;
+  box-shadow: 0 0 8px rgba(105, 235, 205, .72);
+  transform: translate3d(0, 0, 0) scale(.35);
+  animation: tap-particle-burst .38s cubic-bezier(.18,.72,.28,1) var(--particle-delay, 0ms) forwards;
+  will-change: transform, opacity;
+}
+.tap-particle-1, .tap-particle-3 { background: #d8f6ff; box-shadow: 0 0 8px rgba(150,220,255,.7); }
+.tap-particle-2 { width: 3px; height: 3px; background: #b9ffe1; }
+@keyframes tap-particle-burst {
+  0% { opacity: 0; transform: translate3d(0,0,0) scale(.35); }
+  22% { opacity: .95; transform: translate3d(0,0,0) scale(1); }
+  100% { opacity: 0; transform: translate3d(var(--particle-x),var(--particle-y),0) scale(.2); }
+}
+
+/* Shared entrance motion for confirmation, updater and other in-game dialogs. */
+@keyframes tc-modal-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tc-modal-card-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.975); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .resource-update-backdrop,
+  .daily-reward-backdrop,
+  .prestige-confirm-backdrop:not(.hidden),
+  .rank-up-backdrop:not(.hidden),
+  .context-help-dialog.is-open,
+  .nimmy-tutorial-layer,
+  .modal-backdrop:not(.hidden),
+  .dialog-backdrop:not(.hidden),
+  .popup-backdrop:not(.hidden) {
+    animation: tc-modal-backdrop-in .2s ease-out both;
+  }
+  .resource-update-card,
+  .daily-reward-card,
+  .prestige-confirm-backdrop:not(.hidden) .prestige-confirm-card,
+  .rank-up-backdrop:not(.hidden) .rank-up-card,
+  .context-help-dialog.is-open .context-help-sheet,
+  .nimmy-tutorial-dialog,
+  .save-text-import-dialog,
+  .offline-earnings-dialog,
+  [role="dialog"]:not(.first-launch):not(.resource-update-backdrop):not(.daily-reward-backdrop):not(.prestige-confirm-backdrop):not(.rank-up-backdrop):not(.context-help-dialog) {
+    animation: tc-modal-card-in .24s cubic-bezier(.2,.8,.2,1) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tap-particle,
+  .resource-update-backdrop,
+  .daily-reward-backdrop,
+  .prestige-confirm-backdrop,
+  .rank-up-backdrop,
+  .context-help-dialog,
+  .nimmy-tutorial-layer,
+  .resource-update-card,
+  .daily-reward-card,
+  .prestige-confirm-card,
+  .rank-up-card,
+  .context-help-sheet,
+  .nimmy-tutorial-dialog,
+  .save-text-import-dialog,
+  .offline-earnings-dialog,
+  [role="dialog"] {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.reduced-motion .tap-particle { display: none !important; animation: none !important; will-change: auto; }

@@ -95,3 +95,5 @@
 .world-map-requirements li.is-needed{color:var(--muted)}
 .world-map-requirements li b{white-space:nowrap;font-size:10px}
 @media(prefers-reduced-motion:reduce){.world-map-node.is-selected .world-map-planet-art{animation:none!important}}
+
+.world-map-node.is-coming-soon:after{content:"✦";top:18px;left:calc(50% + 20px);color:#dceaff;font-size:19px;filter:drop-shadow(0 0 8px #9dbde4)}

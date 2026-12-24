@@ -117,9 +117,9 @@ function render() {
     const perksMarkup = upcomingPerks.length
       ? '<div class="prestige-roadmap-perks"><strong>'+t('SAVE RANK PERKS')+'</strong>'+upcomingPerks.map(perk=>'<article><b>SR '+perk.rank+' · '+t(perk.name)+'</b><small>'+t(perk.description)+'</small></article>').join('')+'</div>'
       : '<small class="prestige-roadmap-no-perks">'+t('No additional Save Rank perks before this world.')+'</small>';
-    roadmapMarkup = '<section class="prestige-roadmap '+(prestigeRoadmapExpanded?'is-expanded':'')+'" '+(prestigeRoadmapExpanded?'':'hidden')+'><div class="prestige-roadmap-heading"><div><span class="kicker">'+t('NEXT DESTINATION')+'</span><h4>'+t(nextWorld.name)+'</h4></div><button type="button" class="text-button prestige-roadmap-world" data-prestige-world="'+nextWorld.id+'">'+t(nextWorld.name)+' ↗</button></div><ul class="prestige-roadmap-requirements">'+requirementMarkup+rankRequirement+'</ul>'+perksMarkup+'</section>';
+    roadmapMarkup = '<section class="prestige-roadmap '+(prestigeRoadmapExpanded?'is-expanded':'')+'" aria-hidden="'+String(!prestigeRoadmapExpanded)+'"><div class="prestige-roadmap-heading"><div><span class="kicker">'+t('NEXT DESTINATION')+'</span><h4>'+t(nextWorld.name)+'</h4></div><button type="button" class="text-button prestige-roadmap-world" data-prestige-world="'+nextWorld.id+'">'+t(nextWorld.name)+' ↗</button></div><ul class="prestige-roadmap-requirements">'+requirementMarkup+rankRequirement+'</ul>'+perksMarkup+'</section>';
   } else {
-    roadmapMarkup = '<section class="prestige-roadmap" '+(prestigeRoadmapExpanded?'':'hidden')+'><p>'+t('You have reached every currently available world.')+'</p></section>';
+    roadmapMarkup = '<section class="prestige-roadmap '+(prestigeRoadmapExpanded?'is-expanded':'')+'" aria-hidden="'+String(!prestigeRoadmapExpanded)+'"><p>'+t('You have reached every currently available world.')+'</p></section>';
   }
   if (prestigeCard) {
     prestigeCard.innerHTML = '<span class="prestige-recommended-badge" '+(prestigeAffordable?'':'hidden')+'>'+t('RECOMMENDED')+'</span><div class="prestige-card-main"><div><span class="kicker">PERMANENT PROGRESSION</span><h3>Prestige · '+state.prestige+'</h3><p>Requirement '+format(state.points)+' / '+format(prestigeCost)+' '+currency+' · Gain +'+format(getPrestigeSaveRankExp(state))+' Save Rank EXP and +1 Core. Each prestige in this world raises its next requirement ×3.</p></div><button type="button" class="text-button prestige-roadmap-toggle" data-prestige-roadmap-toggle aria-expanded="'+String(prestigeRoadmapExpanded)+'">'+t(prestigeRoadmapExpanded?'COLLAPSE ROADMAP':'EXPAND ROADMAP')+' <span aria-hidden="true">'+(prestigeRoadmapExpanded?'⌃':'⌄')+'</span></button></div>'+roadmapMarkup+'<button class="buy-button" id="prestige" '+(prestigeAffordable?'':'disabled')+'><b>'+format(prestigeCost)+'</b><small>PRESTIGE</small></button>';
@@ -131,8 +131,8 @@ function render() {
           prestigeRoadmapExpanded = !prestigeRoadmapExpanded;
           const panel = prestigeCard.querySelector('.prestige-roadmap');
           if (panel) {
-            panel.hidden = !prestigeRoadmapExpanded;
             panel.classList.toggle('is-expanded', prestigeRoadmapExpanded);
+            panel.setAttribute('aria-hidden', String(!prestigeRoadmapExpanded));
           }
           toggle.setAttribute('aria-expanded', String(prestigeRoadmapExpanded));
           toggle.innerHTML = t(prestigeRoadmapExpanded?'COLLAPSE ROADMAP':'EXPAND ROADMAP')+' <span aria-hidden="true">'+(prestigeRoadmapExpanded?'⌃':'⌄')+'</span>';

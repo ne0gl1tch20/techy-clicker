@@ -45,3 +45,13 @@ test('Double tap strength uses the accelerating capped upgrade purchase tone', a
   assert.ok(audio.includes('const base = isUpgrade ? 740 : 523.25'));
   assert.ok(audio.includes("oscillator.type = isUpgrade ? 'triangle' : 'square'"));
 });
+
+test('[+] generator tone glides through real oscillator frequencies without changing its gain', async () => {
+  const audio = await read('../src/ui/audio.js');
+  assert.ok(audio.includes('oscillator.frequency.setValueAtTime(base, start)'));
+  assert.ok(audio.includes('oscillator.frequency.exponentialRampToValueAtTime(pitch, start + duration * 0.78)'));
+  assert.ok(audio.includes('oscillator.frequency.exponentialRampToValueAtTime(pitch * (isUpgrade ? 1.08 : 1.045), start + duration)'));
+  assert.ok(audio.includes('(isUpgrade ? 0.012 : 0.008) * volume'));
+  assert.ok(audio.includes('const base = isUpgrade ? 740 : 523.25'));
+  assert.ok(audio.includes("oscillator.type = isUpgrade ? 'triangle' : 'square'"));
+});

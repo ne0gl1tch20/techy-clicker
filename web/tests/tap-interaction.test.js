@@ -76,7 +76,7 @@ test('generator and upgrade purchases use distinct tones that rise during holds'
   const audio = await readFile(new URL('../src/ui/audio.js', import.meta.url), 'utf8');
   const gameplay = await readFile(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
   assert.match(audio, /function playPurchaseTone/);
-  assert.match(audio, /const base = isUpgrade \\? 740 : 523\\.25/);
+  assert.ok(audio.includes('const base = isUpgrade ? 740 : 523.25'));
   assert.match(audio, /Math.min\(1, Math.max\(0, progress\)\) \* 0.9/);
   assert.match(gameplay, /playPurchaseTone\?\.\(action\.type === 'generator-buy' \? 'generator-buy' : 'upgrade-buy', progress\)/);
   assert.match(gameplay, /const progress = Math\.min\(1, Math\.max\(0, \(window\.performance\.now\(\) - upgradeHoldStartedAt\) \/ 1400\)\)/);
@@ -95,10 +95,10 @@ test('[+] generator tap uses the pitch-changing purchase tone immediately', asyn
 
 test('rapid double taps strengthen purchase pitch without increasing volume', async () => {
   const audio = await readFile(new URL('../src/ui/audio.js', import.meta.url), 'utf8');
-  assert.match(audio, /now - rhythm\.lastAt <= 480/);
+  assert.ok(audio.includes('now - rhythm.lastAt <= 480'));
   assert.match(audio, /Math\.min\(5, rhythm\.streak \+ 1\)/);
-  assert.match(audio, /const rhythmProgress = rhythm\.streak \/ 5/);
-  assert.match(audio, /const combinedProgress = Math\.min\(1, Math\.max\(0, progress, rhythmProgress\)\)/);
+  assert.ok(audio.includes('const rhythmProgress = rhythm.streak / 5'));
+  assert.ok(audio.includes('const combinedProgress = Math.min(1, Math.max(0, progress, rhythmProgress))'));
   assert.match(audio, /envelope\.gain\.linearRampToValueAtTime\(\(isUpgrade \? 0\.012 : 0\.008\) \* volume/);
 });
 

@@ -88,7 +88,7 @@ test('[+] generator tap uses the pitch-changing purchase tone immediately', asyn
   const audio = await readFile(new URL('../src/ui/audio.js', import.meta.url), 'utf8');
   const gameplay = requireGameplay;
   assert.match(gameplay, /if \(!purchaseUpgradeAction\(action\)\) \{/);
-  assert.match(gameplay, /if \(action\.type === 'generator-buy' \|\| action\.type === 'generator'\)[\s\S]*?playPurchaseTone\?\.\(action\.type === 'generator-buy' \? 'generator-buy' : 'upgrade-buy', progress\)/);
+  assert.match(gameplay, /if \(action\.type === 'generator-buy' \|\| action\.type === 'generator' \|\| action\.type === 'tap'\)[\s\S]*?playPurchaseTone\?\.\(action\.type === 'generator-buy' \? 'generator-buy' : 'upgrade-buy', progress\)/);
   assert.match(gameplay, /if \(button\.hasAttribute\('data-buy'\)\) action = \{ type: 'generator-buy'/);
   assert.match(audio, /target\.matches\('\[data-buy\], \[data-generator-upgrade\]'\)\) return/);
 });

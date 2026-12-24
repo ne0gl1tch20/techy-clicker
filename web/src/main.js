@@ -403,6 +403,7 @@ const shopRenderers = createShopRenderers({
 });
 function renderGenerators(target, limit = Infinity) { const result = shopRenderers.renderGenerators(target, limit); const selected = state.purchaseQuantity === 'MAX' ? 'MAX' : String(Math.max(1, Number(state.purchaseQuantity) || 1)); document.querySelectorAll('[data-purchase-quantity]').forEach(quantity => { quantity.value = selected; }); return result; }
 function renderGemShop() { return shopRenderers.renderGemShop(); }
+function updateGeneratorMoney() { return shopRenderers.updateGeneratorMoney(); }
 function renderCoreUpgrades() { return shopRenderers.renderCoreUpgrades(); }
 const teamRenderer = createTeamRenderer({
   $, getState: () => state, normalizeTeamState, getTeamBonuses, getTeamRoster,
@@ -487,7 +488,7 @@ const gameRenderer = createGameRenderer({
   renderStatsDashboard, renderProductionBreakdown, getTeamBonuses,
   gemShopItems: GEM_SHOP_ITEMS, coreUpgrades: CORE_UPGRADES, coreUpgradeCost,
   renderAchievements, syncContextualNotifications, renderAttentionIndicators,
-  getPrestigeSaveRankExp, generatorCost, gemShopCost, recalculateRate, getSaveRankBonuses, document
+  getPrestigeSaveRankExp, generatorCost, gemShopCost, recalculateRate, getSaveRankBonuses, updateGeneratorMoney, document
 });
 function render() { return gameRenderer.render(); }
 function renderLive() { return gameRenderer.renderLive(); }

@@ -14,8 +14,10 @@ test('successful Prestige returns the player to Home, but failed Prestige does n
 
 test('Wish page has no More back button and Dev menu links back to Settings', async () => {
   const html = await read('../index.html');
-  const wish = html.slice(html.indexOf('<section class="wishes-screen'), html.indexOf('<section class="more-screen'));
-  const developer = html.slice(html.indexOf('<section class="developer-screen'), html.indexOf('</section>', html.indexOf('<section class="developer-screen')));
+  const wishStart = html.indexOf('<section class="wishes-screen');
+  const wish = html.slice(wishStart, html.indexOf('</section>', wishStart));
+  const developerStart = html.indexOf('<section class="developer-screen');
+  const developer = html.slice(developerStart, html.indexOf('</section>', developerStart));
   assert.doesNotMatch(wish, /BACK TO MORE|data-nav="more"/);
   assert.match(developer, /data-nav="settings">‹ BACK TO SETTINGS/);
 });

@@ -35,7 +35,10 @@ export function createShopRenderers({
       const upgradeCost = generatorUpgradeCost(index, upgradeLevel, state);
       const upgradeRate = Math.pow(1.65, upgradeLevel);
       const purchaseAffordable = purchaseCount > 0 && purchaseCost <= wallet;
-      const purchaseLabel = purchaseCount ? format(purchaseCost.toString()) + ' ' + world.shortCurrency : 'NOT ENOUGH';
+      // Keep the next unit's price visible even when the wallet cannot afford it.
+      // When at least one unit is affordable, show the actual batch total instead.
+      const displayPurchaseCost = purchaseCount > 0 ? purchaseCost.toString() : (validCost ? String(cost) : null);
+      const purchaseLabel = displayPurchaseCost === null ? 'UNAVAILABLE' : format(displayPurchaseCost) + ' ' + world.shortCurrency;
       const purchaseActionLabel = selectedQuantity === 'MAX' ? 'MAX' : '×' + purchaseCount;
       const upgradeMarkup = '<div class="generator-upgrade-row"><span>RATE ×'+upgradeRate.toFixed(2)+'</span><button class="buy-button generator-upgrade-button" data-generator-upgrade="'+index+'" '+(owned < 1 || !Number.isSafeInteger(upgradeCost)||compareCurrency(state.points,upgradeCost)<0?'disabled':'')+'><b>'+(Number.isSafeInteger(upgradeCost)?format(upgradeCost)+' '+world.shortCurrency:'MAX')+'</b><small>BOOST ×1.5</small></button></div>';
       const art = generatorArt[item.id];

@@ -56,6 +56,10 @@ export function createUISoundscape() {
     } catch {}
   }
 
+  const purchaseToneRhythm = {
+    'generator-buy': { lastAt: 0, streak: 0 },
+    'upgrade-buy': { lastAt: 0, streak: 0 }
+  };
   function playPurchaseTone(kind = 'generator-buy', progress = 0) {
     const volume = getUISfxVolume();
     if (volume <= 0) return;
@@ -66,16 +70,27 @@ export function createUISoundscape() {
       if (tapSfxContext.state === 'suspended') void tapSfxContext.resume();
       const ctx = tapSfxContext;
       const start = ctx.currentTime;
+      const now = window.performance?.now?.() ?? Date.now();
+      const rhythm = purchaseToneRhythm[kind] || purchaseToneRhythm['generator-buy'];
+      // Fast double taps and hold-repeat purchases climb in pitch; a pause resets
+      // the sequence. Loudness stays fixed so tap strength is expressed musically.
+      rhythm.streak = now - rhythm.lastAt <= 480 ? Math.min(5, rhythm.streak + 1) : 0;
+      rhythm.lastAt = now;
+      const rhythmProgress = rhythm.streak / 5;
+      const combinedProgress = Math.min(1, Math.max(0, progress, rhythmProgress));
       const duration = 0.075;
-      const base = kind === 'upgrade-buy' ? 740 : 440;
-      const pitch = base * (1 + Math.min(1, Math.max(0, progress)) * 0.9);
+      const isUpgrade = kind === 'upgrade-buy';
+      const base = isUpgrade ? 740 : 523.25;
+      const pitch = base * (1 + combinedProgress * (isUpgrade ? 0.9 : 1.05));
       const oscillator = ctx.createOscillator();
       const envelope = ctx.createGain();
-      oscillator.type = kind === 'upgrade-buy' ? 'triangle' : 'sine';
+      // Generator [ + ] has its own bright, plucky square tone; upgrades stay
+      // softer and triangular, so the two purchase actions never sound alike.
+      oscillator.type = isUpgrade ? 'triangle' : 'square';
       oscillator.frequency.setValueAtTime(pitch, start);
-      oscillator.frequency.exponentialRampToValueAtTime(pitch * 1.08, start + duration);
+      oscillator.frequency.exponentialRampToValueAtTime(pitch * (isUpgrade ? 1.08 : 1.045), start + duration);
       envelope.gain.setValueAtTime(0.0001, start);
-      envelope.gain.linearRampToValueAtTime(0.012 * volume, start + 0.012);
+      envelope.gain.linearRampToValueAtTime((isUpgrade ? 0.012 : 0.008) * volume, start + 0.012);
       envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
       oscillator.connect(envelope);
       envelope.connect(ctx.destination);

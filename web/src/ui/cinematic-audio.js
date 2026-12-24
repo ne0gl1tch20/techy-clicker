@@ -28,6 +28,6 @@ export function createCinematicAudio({window,getVolume=()=>.55}){
   else if(phase==='reveal'){const notes=star?[392,494,587,784,988,1175,1480]:rarity>=4?[330,415,494,659,830]:[294,370,494,587];notes.forEach((hz,i)=>tone(hz,i*.085,.52,star?.032:.022,hz*1.008,(i-(notes.length-1)/2)*.16));tone(147,0,.72,.035,220,0);}
   else if(phase==='summary'){[392,494,587,784,988].forEach((hz,i)=>tone(hz,i*.09,.58,.024,hz*1.004,(i-2)*.16));if(star)tone(1568,.36,.78,.02,1760,.2);}
  }
- function scheduleWishSequence(rarity=3){playWish('charge',rarity);later(()=>playWish('portal',rarity),1350);later(()=>playWish('approach',rarity),3250);}
+ function scheduleWishSequence(rarity=3){playWish('charge',rarity);later(()=>playWish('portal',rarity),1350);later(()=>playWish('approach',rarity),3250);later(()=>playWish('explosion',rarity),3820);}
  return {playTravel,playWish,scheduleWishSequence,stop};
 }

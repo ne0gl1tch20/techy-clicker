@@ -7,12 +7,13 @@ export function createShopRenderers({
   t = value => value
 }) {
   const writeMarkup = (target, markup) => { if (renderMarkup) renderMarkup(target, markup); else target.innerHTML = markup; };
+  const validCost = cost => typeof cost === 'bigint' ? cost >= 0n : Number.isSafeInteger(cost) && cost >= 0;
   const renderGenerators = (target, limit = Infinity) => {
     const state = getState();
     const world = WORLDS.find(item => item.id === state.worldState?.activeWorldId) || WORLDS[0];
     writeMarkup(target, generators.slice(0, limit).map((item, index) => {
       const owned = state.generatorCounts[index] || 0, cost = generatorCost(index, owned, state);
-      const validCost = Number.isFinite(cost) && Number.isInteger(cost) && cost >= 0;
+      const hasValidCost = validCost(cost);
       const shopTarget = target.id === 'shop-generators';
       const quantityTarget = shopTarget || target.id === 'home-generators';
       const selectedQuantity = state.purchaseQuantity === 'MAX' ? 'MAX' : Math.max(1, Number(state.purchaseQuantity) || 1);
@@ -21,7 +22,7 @@ export function createShopRenderers({
       const wanted = quantityTarget ? (selectedQuantity === 'MAX' ? 10000 : selectedQuantity) : 1;
       while (purchaseCount < wanted) {
         const nextCost = generatorCost(index, owned + purchaseCount, state);
-        if (!Number.isFinite(nextCost) || !Number.isInteger(nextCost) || nextCost < 0) break;
+        if (!validCost(nextCost)) break;
         const next = BigInt(nextCost);
         if (purchaseCost + next > wallet) break;
         purchaseCost += next; purchaseCount++;
@@ -38,12 +39,13 @@ export function createShopRenderers({
       const purchaseAffordable = purchaseCount > 0 && purchaseCost <= wallet;
       // Keep the next unit's price visible even when the wallet cannot afford it.
       // When at least one unit is affordable, show the actual batch total instead.
-      const displayPurchaseCost = purchaseCount > 0 ? purchaseCost.toString() : (validCost ? String(cost) : null);
+      const displayPurchaseCost = purchaseCount > 0 ? purchaseCost.toString() : (hasValidCost ? String(cost) : null);
       const purchaseLabel = displayPurchaseCost === null ? t('UNAVAILABLE') : format(displayPurchaseCost) + ' ' + world.shortCurrency;
       const purchaseActionLabel = selectedQuantity === 'MAX' ? 'MAX' : '×' + purchaseCount;
       const upgradeMaxed = upgradeLevel >= 100;
-      const upgradeAffordable = owned >= 1 && Number.isSafeInteger(upgradeCost) && upgradeCost >= 0 && compareCurrency(state.points, upgradeCost) >= 0;
-      const upgradeLabel = upgradeMaxed ? 'MAX' : Number.isSafeInteger(upgradeCost) && upgradeCost >= 0 ? format(upgradeCost) + ' ' + world.shortCurrency : t('UNAVAILABLE');
+      const hasValidUpgradeCost = validCost(upgradeCost);
+      const upgradeAffordable = owned >= 1 && hasValidUpgradeCost && compareCurrency(state.points, upgradeCost) >= 0;
+      const upgradeLabel = upgradeMaxed ? 'MAX' : hasValidUpgradeCost ? format(upgradeCost) + ' ' + world.shortCurrency : t('UNAVAILABLE');
       const upgradeMarkup = '<div class="generator-upgrade-row"><span>RATE ×'+upgradeRate.toFixed(2)+'</span><button class="buy-button generator-upgrade-button" data-generator-upgrade="'+index+'" '+(!upgradeAffordable?'disabled':'')+'><b>'+upgradeLabel+'</b><small>BOOST ×1.5</small></button></div>';
       const art = generatorArt[item.id];
       const vector = baseUrl + 'resources/ui/' + art + '.svg';
@@ -76,7 +78,7 @@ export function createShopRenderers({
         // through up to 10,000 prices on every game tick.
         if (selected === 'MAX') {
           const nextCost = generatorCost(index, owned, state);
-          button.disabled = !Number.isFinite(nextCost) || !Number.isInteger(nextCost) || nextCost < 0 || BigInt(nextCost) > wallet;
+          button.disabled = !validCost(nextCost) || BigInt(nextCost) > wallet;
           return;
         }
         const wanted = selected;
@@ -84,14 +86,14 @@ export function createShopRenderers({
         let count = 0;
         while (count < wanted) {
           const nextCost = generatorCost(index, owned + count, state);
-          if (!Number.isFinite(nextCost) || !Number.isInteger(nextCost) || nextCost < 0) break;
+          if (!validCost(nextCost)) break;
           const next = BigInt(nextCost);
           if (total + next > wallet) break;
           total += next;
           count++;
         }
         const nextCost = generatorCost(index, owned, state);
-        const validNextCost = Number.isFinite(nextCost) && Number.isInteger(nextCost) && nextCost >= 0;
+        const validNextCost = validCost(nextCost);
         const shownCost = count > 0 ? total.toString() : (validNextCost ? String(nextCost) : null);
         const price = button.querySelector('b');
         const action = button.querySelector('small');
@@ -107,11 +109,11 @@ export function createShopRenderers({
         const owned = Number(state.generatorCounts?.[index]) || 0;
         const level = Math.max(0, Number(state.generatorUpgradeLevels?.[index]) || 0);
         const cost = generatorUpgradeCost(index, level, state);
-        const validCost = Number.isSafeInteger(cost) && cost >= 0;
+        const hasValidUpgradeCost = validCost(cost);
         const price = button.querySelector('b');
         const maxed = level >= 100;
-        const affordable = owned >= 1 && validCost && cost >= 0 && compareCurrency(state.points, cost) >= 0;
-        if (price) price.textContent = maxed ? 'MAX' : validCost ? format(cost) + ' ' + world.shortCurrency : t('UNAVAILABLE');
+        const affordable = owned >= 1 && hasValidUpgradeCost && compareCurrency(state.points, cost) >= 0;
+        if (price) price.textContent = maxed ? 'MAX' : hasValidUpgradeCost ? format(cost) + ' ' + world.shortCurrency : t('UNAVAILABLE');
         button.disabled = !affordable;
       });
     }

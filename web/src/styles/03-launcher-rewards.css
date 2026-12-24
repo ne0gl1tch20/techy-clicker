@@ -196,9 +196,9 @@
 .wish-wallet{display:none!important}
 
 
-/* Fail-safe: an unlocked Wish tab must never display its lock badge. */
-#nav-wish[aria-disabled="false"] .nav-lock-indicator,
-#nav-wish .nav-lock-indicator[hidden]{display:none!important}
+/* The lock badge is only visible while a navigation feature is locked. */
+.nav-item[aria-disabled="false"] .nav-lock-indicator,
+.nav-item .nav-lock-indicator[hidden]{display:none!important}
 
 
 /* Keep first-launch setup centered inside the visible WebView, not 100vw's

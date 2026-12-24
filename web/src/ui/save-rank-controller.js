@@ -6,7 +6,7 @@ import {
   normalizePendingSaveRankReveals
 } from '../core/save-rank-reveals.js';
 
-const ROADMAP_WORLD_MILESTONES = Object.freeze({ 10: 'candy', 20: 'cosmic' });
+const ROADMAP_WORLD_MILESTONES = Object.freeze({ 10: 'candy' });
 const SAVE_RANK_FEATURE_MILESTONES = Object.freeze({ 5: { id: 'wish-teams-access', name: 'Wish & Teams Access', description: 'Unlock Wish and Teams in the navigation bar' } });
 
 
@@ -23,7 +23,7 @@ export function buildSaveRankRoadmapModel({ rank = 1, translate = value => value
     const rewards = [
       ...perks.map(perk => translate(perk.name)),
       ...(feature ? [translate(feature.name)] : []),
-      ...(world ? [translate(world.name) + ' · ' + translate('WORLD ACCESS')] : [])
+      ...(world ? [translate('Worlds access')] : [])
     ];
     return { level, status, rewards, label: translate('Save Rank {rank}', { rank: level }) + ', ' +
       (status === 'complete' ? translate('UNLOCKED') : status === 'current' ? translate('CURRENT RANK') : status === 'next' ? translate('NEXT RANK') : translate('LOCKED')) };
@@ -42,9 +42,9 @@ export function buildSaveRankRoadmap({ rank = 1, exp = 0, worldState = {}, forma
     const rewardMarkup = [
       ...perks.map(perk => '<span class="save-rank-node-reward">' + translate(perk.name) + '</span>'),
       ...(feature ? ['<span class="save-rank-node-reward is-feature">✦ ' + translate(feature.name) + '</span>'] : []),
-      ...(world ? ['<span class="save-rank-node-reward is-world">' + translate(world.name) + ' · ' + translate('WORLD ACCESS') + '</span>'] : [])
+      ...(world ? ['<span class="save-rank-node-reward is-world">' + translate('Worlds access') + '</span>'] : [])
     ];
-    const title = rewardMarkup.length ? rewardMarkup.join('') : '<span class="save-rank-node-reward is-generic">' + translate('Rank milestone') + '</span>';
+    const title = rewardMarkup.length ? rewardMarkup.join('') : level === 20 ? '' : '<span class="save-rank-node-reward is-generic">' + translate('Rank milestone') + '</span>';
     return '<button type="button" class="save-rank-node is-' + status + '" data-save-rank-node="' + level + '" aria-label="' +
       translate('Save Rank {rank}', { rank: level }) + ', ' +
       (status === 'complete' ? translate('UNLOCKED') : status === 'current' ? translate('CURRENT RANK') : status === 'next' ? translate('NEXT RANK') : translate('LOCKED')) +
@@ -82,8 +82,8 @@ export function createSaveRankController({
     const worldId = ROADMAP_WORLD_MILESTONES[rank] || null;
     const world = worldId ? WORLDS.find(item => item.id === worldId) : null;
     const feature = SAVE_RANK_FEATURE_MILESTONES[rank] || null;
-    const normalizedWorldState = normalizeWorldState(state?.worldState, state?.prestige);
-    const worldProgress = world ? getWorldUnlockProgress(normalizedWorldState, world) : null;
+    const normalizedWorldState = normalizeWorldState(state?.worldState, state?.prestige, currentRank);
+    const worldProgress = world ? getWorldUnlockProgress(normalizedWorldState, world, currentRank) : null;
     const worldUnlocked = Boolean(world && normalizedWorldState.unlocked.includes(world.id));
     const earned = rank <= currentRank, current = rank === currentRank;
     const threshold = rank >= MAX_SAVE_RANK ? SAVE_RANK_GEM_CONVERSION_RATE : saveRankThreshold(rank);
@@ -91,7 +91,7 @@ export function createSaveRankController({
       ...perks.map(perk => ({ name:translate(perk.name), description:translate(perk.description), status:earned?translate('PERMANENT · UNLOCKED'):translate('LOCKED PREVIEW'), world:false })),
       ...(feature ? [{ name:translate(feature.name), description:translate(feature.description), status:earned?translate('PERMANENT · UNLOCKED'):translate('LOCKED PREVIEW'), world:false, feature:true }] : []),
       ...(world ? [{ name:translate(world.name), description:translate(world.description), status:worldUnlocked?translate('WORLD UNLOCKED'):translate('WORLD ACCESS LOCKED'), world:true,
-        requirement:!worldUnlocked&&worldProgress?translate('Requires {count} Prestige in {world}.',{count:worldProgress.required,world:translate(WORLDS.find(item=>item.id===worldProgress.sourceWorld)?.name||worldProgress.sourceWorld)}):'' }] : [])
+        requirement:!worldUnlocked&&worldProgress?[(!worldProgress.prestigeUnlocked?translate('Requires {count} Prestige in {world}.',{count:worldProgress.required,world:translate(WORLDS.find(item=>item.id===worldProgress.sourceWorld)?.name||worldProgress.sourceWorld)}):''),(!worldProgress.saveRankUnlocked?translate('Requires Save Rank {rank}.',{rank:worldProgress.requiredSaveRank}):'')].filter(Boolean).join(' '):'' }] : [])
     ];
     onDetail?.({
       title:translate('Save Rank {rank}',{rank}),

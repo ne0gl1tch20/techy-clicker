@@ -103,8 +103,9 @@ export function createShopRenderers({
         const card = button.closest('.generator-card');
         const rate = productionRows.find(row => row.id === item.id)?.rateScaled || '0';
         const rateLabel = formatRate(rate, true) + '/s';
-        const homeStats = card?.querySelector('.home-generator-stats');
-        if (homeStats) homeStats.innerHTML = '<span>Owned '+owned+'</span><span>Running '+rateLabel+'</span>';
+        const homeStats = card?.querySelectorAll('.home-generator-stats span');
+        if (homeStats?.[0]) homeStats[0].textContent = 'Owned ' + owned;
+        if (homeStats?.[1]) homeStats[1].textContent = 'Running ' + rateLabel;
         const copyStats = card?.querySelector('.generator-copy > span');
         if (copyStats && target.id !== 'home-generators') copyStats.textContent = 'OWNED · '+owned+' · RUNNING '+rateLabel;
       });

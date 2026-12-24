@@ -16,12 +16,12 @@ test('primary tap button behavior is isolated and keeps pointer feedback', () =>
 
 test('pointer-down triggers the first tap immediately without double-counting click', () => {
   assert.ok(tap.includes('// The first tap happens on pointer-down, with no hold timer or artificial delay.'));
-  assert.ok(tap.includes('doTap();\n    scheduleRepeat(FIRST_REPEAT_DELAY_MS)'));
+  assert.ok(tap.includes('doTap(0);'));
   assert.ok(tap.includes('if (event.detail > 0)'));
 });
 
 test('tap handling paints the HUD immediately and batches persistence', () => {
-  assert.match(main, /function doTap\(\)/);
+  assert.ok(main.includes('function doTap(tapSoundProgress = 0)'));
   assert.match(main, /if \(unlocked\.length\) render\(\);\s*else renderLive\(\);/);
   assert.match(main, /schedulePersist\(\);/);
   assert.doesNotMatch(main, /render\(\);persist\(\);/);
@@ -61,9 +61,13 @@ test('upgrade buttons support immediate hold-to-buy with accelerated repeats and
   assert.ok(gameplay.includes('Date.now() + 60000'));
 });
 
-test('tap sound is a single short high-frequency note', async () => {
+test('primary generate tap sound rises in pitch during rapid taps and holds', async () => {
   const audio = await readFile(new URL('../src/ui/audio.js', import.meta.url), 'utf8');
-  assert.match(audio, /tap:\s*\{ notes: \[988\], duration: 0\.065,/);
+  assert.ok(audio.includes('function playTapSfx(progress = 0)'));
+  assert.ok(audio.includes('const pitchProgress = Math.max(holdProgress, rhythmProgress)'));
+  assert.ok(audio.includes('Math.pow(2, pitchProgress * 1.5)'));
+  assert.ok(audio.includes("oscillator.type = 'triangle'"));
+  assert.ok(audio.includes('tapToneRhythm.streak / 6'));
 });
 
 

@@ -245,7 +245,10 @@ export function getGeneratorPurchasePreview(state, index, requestedQuantity = 1,
   const available = toCurrencyBigInt(state.points);
   const previewState = cloneState(state);
   recalculateRate(previewState);
-  const currentRateScaled = BigInt(previewState.productionRateScaled || 0);
+  // The generator card displays this generator's own production row, not
+  // total game production. Keep the prediction on that same measurement.
+  const generatorId = GENERATORS[index].id;
+  const currentRateScaled = BigInt(getProductionBreakdown(previewState).find(row => row.id === generatorId)?.rateScaled || 0);
   let totalCost = 0n, count = 0;
   while (count < wanted) {
     const nextCost = generatorCostBigInt(index, owned + count, state);
@@ -258,7 +261,7 @@ export function getGeneratorPurchasePreview(state, index, requestedQuantity = 1,
   }
   previewState.generatorCounts[index] = owned + count;
   recalculateRate(previewState);
-  const projectedRateScaled = BigInt(previewState.productionRateScaled || 0);
+  const projectedRateScaled = BigInt(getProductionBreakdown(previewState).find(row => row.id === generatorId)?.rateScaled || 0);
   const gainRateScaled = projectedRateScaled > currentRateScaled ? projectedRateScaled - currentRateScaled : 0n;
   const percentHundredths = currentRateScaled > 0n ? gainRateScaled * 10000n / currentRateScaled : null;
   return { affordable, count, cost: totalCost.toString(), currentRateScaled: currentRateScaled.toString(), projectedRateScaled: projectedRateScaled.toString(), gainRateScaled: gainRateScaled.toString(), percent: percentHundredths === null ? null : (percentHundredths / 100n).toString() + '.' + (percentHundredths % 100n).toString().padStart(2, '0') };

@@ -9,10 +9,12 @@ test('unaffordable upgrade buttons stay disabled while displaying their purchase
   const renderer = await read('../src/ui/game-renderer.js');
   const main = await read('../src/main.js');
 
-  assert.ok(shop.includes("upgradeMaxed ? 'MAX' : Number.isSafeInteger(upgradeCost) && upgradeCost >= 0 ? format(upgradeCost) + ' ' + world.shortCurrency : t('UNAVAILABLE')"));
+  assert.ok(shop.includes("upgradeMaxed ? 'MAX' : hasValidUpgradeCost ? format(upgradeCost) + ' ' + world.shortCurrency : t('UNAVAILABLE')"));
+  assert.ok(shop.includes("const validCost = cost => typeof cost === 'bigint' ? cost >= 0n : Number.isSafeInteger(cost) && cost >= 0;"));
   assert.ok(shop.includes("Number.isFinite(cost)&&cost>=0?format(cost)+' ◆':t('UNAVAILABLE')"));
   assert.ok(shop.includes("Number.isFinite(cost)&&cost>=0 ? format(cost)+' CORES' : t('UNAVAILABLE')"));
-  assert.ok(shop.includes("price.textContent = maxed ? 'MAX' : validCost ? format(cost) + ' ' + world.shortCurrency : t('UNAVAILABLE')"));
+  assert.ok(shop.includes("price.textContent = maxed ? 'MAX' : hasValidUpgradeCost ? format(cost) + ' ' + world.shortCurrency : t('UNAVAILABLE')"));
+  assert.ok(shop.includes("const shownCost = count > 0 ? total.toString() : (validNextCost ? String(nextCost) : null);"));
   assert.ok(renderer.includes("price.textContent=Number.isFinite(state.upgradeCost)&&state.upgradeCost>=0?format(state.upgradeCost)+' '+world.shortCurrency:t('UNAVAILABLE')"));
   assert.ok(renderer.includes("price.textContent=maxed?'MAX':Number.isFinite(cost)&&cost>=0?format(cost)+' ◆':t('UNAVAILABLE')"));
   assert.ok(renderer.includes("price.textContent=maxed?'MAX':Number.isFinite(cost)&&cost>=0?format(cost)+' CORES':t('UNAVAILABLE')"));

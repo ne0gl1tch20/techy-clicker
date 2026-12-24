@@ -623,6 +623,7 @@ function doTap(tapSoundProgress = 0) {
   else renderLive();
 
   showTapFeedback(earned);
+  // The particle helper throttles bursts and obeys both reduced-motion controls.
   showTapParticles();
   tapPulse = settings.reducedMotion ? 0 : 1;
   const button = $('#tap-button');

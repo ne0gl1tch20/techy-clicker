@@ -67,6 +67,11 @@ test('tap sound is a single short high-frequency note', async () => {
 });
 
 
+test('purchase tone is exposed from the soundscape before gameplay startup', () => {
+  assert.match(main, /const \{[^}]*playPurchaseTone[^}]*\} = createUISoundscape\(\)/);
+  assert.match(main, /playPurchaseTone\n\}\);/);
+});
+
 test('generator and upgrade purchases use distinct tones that rise during holds', async () => {
   const audio = await readFile(new URL('../src/ui/audio.js', import.meta.url), 'utf8');
   const gameplay = await readFile(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');

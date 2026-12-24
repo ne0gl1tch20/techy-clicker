@@ -74,3 +74,13 @@ test('core upgrade cards update their mounted labels and purchase state in place
   assert.ok(shop.includes("if (price) price.textContent = maxed ? 'MAX' : Number.isFinite(cost) && cost >= 0 ? format(cost)+' CORES' : t('UNAVAILABLE');"));
   assert.ok(shop.includes("button.disabled = !affordable;"));
 });
+
+test('generator cards refresh lightweight affordability at one-second intervals and on shop entry', async () => {
+  const shop = await read('../src/ui/shop-renderers.js');
+  const main = await read('../src/main.js');
+  assert.ok(shop.includes('now - lastGeneratorMoneyRefresh < 1000'));
+  assert.ok(shop.includes('const updateGeneratorMoney = (force = false)'));
+  assert.ok(main.includes("if (next === 'shop')"));
+  assert.ok(main.includes('updateGeneratorMoney(true)'));
+  assert.ok(main.includes("if (!$('#shop-generators')?.querySelector('[data-buy]'))"));
+});

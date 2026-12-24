@@ -105,7 +105,7 @@ test('tap upgrade price scales with economic stage and recalculates production',
   assert.equal(buyTapUpgrade(state), true);
   assert.equal(state.perClick, 2);
   assert.equal(state.points, 75);
-  assert.equal(state.upgradeCost, 56n);
+  assert.equal(state.upgradeCost, 56);
 });
 
 test('prestige requirements compound per world without borrowing another world count', () => {
@@ -181,7 +181,7 @@ test('Double Tap Strength and its price stay exact beyond the Number safe-intege
   assert.ok(cost > BigInt(Number.MAX_SAFE_INTEGER));
   assert.equal(buyTapUpgrade(state), true);
   assert.equal(state.perClick, '180143985094819862469135781780');
-  assert.equal(typeof state.upgradeCost, 'bigint');
+  assert.equal(typeof state.upgradeCost, 'string');
   const before = BigInt(state.points);
   const earned = click(state);
   assert.equal(typeof earned, 'string');

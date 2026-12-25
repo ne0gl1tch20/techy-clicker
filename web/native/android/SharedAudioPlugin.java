@@ -61,7 +61,7 @@ public class SharedAudioPlugin extends Plugin {
                     audioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                         .setAudioAttributes(attributes)
                         .setOnAudioFocusChangeListener(audioFocusListener)
-                        .setWillPauseWhenDucked(true)
+                        .setWillPauseWhenDucked(false)
                         .build();
                 }
                 result = audioManager.requestAudioFocus(audioFocusRequest);

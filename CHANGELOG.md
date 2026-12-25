@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6288
-- **Resource bundle version:** 1.0.6288
-- **Build ID:** `web-6288-3269b3c`
+- **Web Play CI build number:** 6296
+- **Resource bundle version:** 1.0.6296
+- **Build ID:** `web-6296-dd66b38`
 - **Channel:** Web
-- **Source commit:** [`3269b3c`](https://github.com/ne0gl1tch20/techy-clicker/commit/3269b3c79781db1f00bfe3107d3d32986f2409d9)
-- **CI result:** Web Play build #6288 was published after validation on 2026-12-25.
+- **Source commit:** [`dd66b38`](https://github.com/ne0gl1tch20/techy-clicker/commit/dd66b383d16f9cd7a4e52d1020a736e6f0474e7d)
+- **CI result:** Web Play build #6296 was published after validation on 2026-12-25.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -19,6 +19,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6296 · v0.3.0 (2026-12-25)
+
+- Fix archived event regression test syntax
+- Resource bundle: `1.0.6296`.
+- Source: [`dd66b38`](https://github.com/ne0gl1tch20/techy-clicker/commit/dd66b383d16f9cd7a4e52d1020a736e6f0474e7d).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Pending Web Play build · v0.3.0 (2026-12-25)
 

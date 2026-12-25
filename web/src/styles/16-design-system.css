@@ -289,3 +289,26 @@ html, body, #app { min-width: 0; }
   overflow: visible;
   stroke-width: 1.8;
 }
+
+
+/* Planet selection should feel deliberate, not wobble or nudge sideways. */
+.world-map-node {
+  animation: none !important;
+  transition:
+    scale 180ms ease,
+    filter 180ms ease,
+    box-shadow 180ms ease,
+    outline-color 180ms ease;
+  scale: 1;
+}
+.world-map-node.is-selected {
+  scale: 1.07;
+  filter: brightness(1.12) saturate(1.08);
+  outline: 2px solid color-mix(in srgb, var(--mint) 78%, white 22%);
+  outline-offset: 5px;
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--mint) 16%, transparent),
+    0 0 28px color-mix(in srgb, var(--mint) 32%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .world-map-node { transition: none; }
+}

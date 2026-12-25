@@ -229,15 +229,17 @@ export async function runFirstLaunchSetup() {
   try { existingSlots = await listSaveSlots({ createDefault: false }); }
   catch (error) { log('WARN', 'Could not inspect existing save slots before setup: ' + (error.message || String(error))); }
   const usableExistingSlots = existingSlots.filter(slot => slot?.supported !== false);
-  if (usableExistingSlots.length) {
-    const selected = usableExistingSlots.find(slot => slot.active) || usableExistingSlots[0];
-    try { await setActiveSaveSlot(selected.id); } catch (error) {
-      log('WARN', 'Could not restore the existing active save slot: ' + (error.message || String(error)));
+  if (existingSlots.length) {
+    const selected = existingSlots.find(slot => slot.active) || usableExistingSlots[0] || existingSlots[0];
+    if (selected.supported !== false) {
+      try { await setActiveSaveSlot(selected.id); } catch (error) {
+        log('WARN', 'Could not restore the existing active save slot: ' + (error.message || String(error)));
+      }
     }
     const profile = {
       schemaVersion: 1, accountId: accountId(), displayName: 'Technician',
       avatar: '◈', banner: 'aurora', activeSlotId: selected.id,
-      slots: usableExistingSlots.map(slot => ({ id: slot.id, name: slot.name })),
+      slots: existingSlots.map(slot => ({ id: slot.id, name: slot.name })),
       setupComplete: true, createdAt: Date.now()
     };
     const serialized = JSON.stringify(profile);

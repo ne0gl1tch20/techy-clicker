@@ -431,3 +431,25 @@ test('Valentine Easter and anniversary quests can be completed through their own
     assert.equal(getNarrativeEventView(state).completed, true, entry.id + ' story completion');
   }
 });
+
+
+test('every live and archived event card receives its own SVG banner artwork', () => {
+  const renderer = readFileSync(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../src/styles/04-seasonal.css', import.meta.url), 'utf8');
+  assert.match(renderer, /function EventBannerArtwork/);
+  assert.match(renderer, /seasonal-event-card event-card-has-banner/);
+  assert.match(renderer, /beta-event-card event-card-has-banner/);
+  assert.match(renderer, /EventBannerArtwork\(\{ eventId: 'beta'/);
+  assert.match(renderer, /event-archive-entry event-card-has-banner/);
+  assert.match(styles, /\.event-banner-art svg/);
+  assert.match(styles, /event-banner-glint/);
+});
+
+test('Dev Menu can select every registered seasonal event for live preview', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const sync = readFileSync(new URL('../src/core/web-play-sync.js', import.meta.url), 'utf8');
+  for (const id of ['winter','halloween','summer','newyear','spring','autumn','valentine','easter','anniversary']) {
+    assert.match(html, new RegExp('option value="' + id + '"'));
+  }
+  assert.match(sync, /seasonSelect\.value=eventConfig\.seasonalEvent/);
+});

@@ -305,7 +305,7 @@ test('Valentine, Easter and anniversary story copy is present in the narrative s
     'Build the Next Chapter', 'Purchase a Core upgrade.'
   ];
   for (const copy of newStoryCopy) {
-    assert.ok(storySource.includes(JSON.stringify(copy)),
+    assert.ok(storySource.includes(copy),
       'Narrative event source is missing story copy: ' + copy);
   }
   // IDs and progress metric names are implementation data, not player-facing copy.

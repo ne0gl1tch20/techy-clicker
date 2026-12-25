@@ -596,7 +596,7 @@ test('More menu opens a rendered Markdown changelog', async () => {
   assert.match(navigation, /\.changelog-screen/);
   assert.match(main, /CHANGELOG from '.\/content\/CHANGELOG\.md\?raw'/);
   assert.match(parser, /export function parseMarkdown/);
-  assert.match(changelog, /545 commits/);
+  assert.match(changelog, /6,281 commits/);
   assert.match(changelog, /Rust-only/);
 });
 

@@ -20,6 +20,18 @@ The app version, CI build number, resource bundle version and source commit are 
 
 <!-- BUILD_HISTORY -->
 
+## Build #6213 · v0.3.0 (2026-12-25)
+
+- Shrink the Wish banner so more of the page fits on screen.
+- Combine rarity rates and pity progress into one compact status card.
+- Remove repeated signal labels and duplicate pull explanations.
+- Keep Wish ×1 and Wish ×10 as compact, icon-led buttons above the bottom navigation.
+- Resource bundle: `1.0.6213`.
+- Source: [`4a74599`](https://github.com/ne0gl1tch20/techy-clicker/commit/4a7459992f70c4aa60b38e2898a1a40033cd31ea).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
+
+
+
 ## Build #6212 · v0.3.0 (2026-12-25)
 
 - Document premium Wish Shop in player changelog

@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6119
-- **Resource bundle version:** 1.0.6119
-- **Build ID:** `web-6119-5fb14d4`
+- **Web Play CI build number:** 6123
+- **Resource bundle version:** 1.0.6123
+- **Build ID:** `web-6123-6630e62`
 - **Channel:** Web
-- **Source commit:** [`5fb14d4`](https://github.com/ne0gl1tch20/techy-clicker/commit/5fb14d40b92fbec73484a2a276ea3bb0c1567126)
-- **CI result:** Web Play build #6119 was published after validation on 2026-12-25.
+- **Source commit:** [`6630e62`](https://github.com/ne0gl1tch20/techy-clicker/commit/6630e62cabdb4d670bc4b6e71e896c75fa1c9bc4)
+- **CI result:** Web Play build #6123 was published after validation on 2026-12-25.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -19,6 +19,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6123 · v0.3.0 (2026-12-25)
+
+- Cinematic Save Rank progression: ranks count up one by one with slowing transitions, earned perks and SR 5 Wish, Teams, Events and Worlds access unlock with animated lock reveals, and Wish summaries put obtained characters first.
+- Resource bundle: `1.0.6123`.
+- Source: [`6630e62`](https://github.com/ne0gl1tch20/techy-clicker/commit/6630e62cabdb4d670bc4b6e71e896c75fa1c9bc4).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6119 · v0.3.0 (2026-12-25)
 

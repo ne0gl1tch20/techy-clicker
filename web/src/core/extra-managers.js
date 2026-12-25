@@ -28,11 +28,9 @@ let backgroundMute = false;
 let playlists = [];
 let activePlaylistId = null;
 let focusListener = null;
-let resumeAfterFocus = false;
 let resumeAfterBackground = false;
 let focusReady = false;
 let audioDucked = false;
-let focusPauseTimer = null;
 let shuffleOrder = [];
 let setupDone = false;
 let onSaveSlotsCallback = null;
@@ -152,12 +150,10 @@ async function setupAudioFocus() {
       logMusicDiagnostic('audio-focus-change', { change: event.change, event });
       if (event.change === 'duck' || event.change === 'transient-loss' || event.change === 'loss') {
         audioDucked = true;
-        clearTimeout(focusPauseTimer);
         if (!audio.paused) fadeTo(musicVolume * 0.22, 180);
         logMusicDiagnostic('continue-after-audio-focus-loss', { change: event.change });
       } else if (event.change === 'gain') {
         audioDucked = false;
-        clearTimeout(focusPauseTimer);
         if (!audio.paused) fadeTo(musicVolume, 300);
       }
     });

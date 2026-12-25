@@ -191,12 +191,17 @@ test('unowned collection entries render only a question-mark card with no charac
   }
 });
 
-test('Wish pull controls stay fixed to the viewport and use compact tap targets', async () => {
+test('Wish pull controls stay viewport-fixed above navigation without an ancestor transform', async () => {
   const { readFile } = await import('node:fs/promises');
   const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(source, /\.wishes-screen \.wish-actions-premium\{position:fixed;z-index:60/);
-  assert.match(source, /\.wish-actions-premium\{position:fixed;z-index:90/);
-  assert.match(source, /bottom:calc\(env\(safe-area-inset-bottom,0px\) \+ 72px\)/);
-  assert.match(source, /\.wish-actions-premium \.wish-pull-button\{position:relative;min-height:40px/);
+  const styles = await readFile(new URL('../src/styles/05-home-gameplay.css', import.meta.url), 'utf8');
+  assert.match(source, /\.wishes-screen \.wish-actions-premium\{position:fixed;z-index:90/);
+  assert.match(source, /bottom:calc\(72px \+ env\(safe-area-inset-bottom,0px\)\)/);
+  assert.match(source, /\.wishes-screen \.wish-actions-premium \.wish-pull-button\{min-height:36px/);
+  assert.match(source, /\.wishes-screen \.wish-button-icon,\.wishes-screen \.wish-button-icon svg\{width:15px;height:15px\}/);
   assert.match(source, /\.wish-actions-premium \.wish-button-end\{display:none\}/);
+  const screenArrival = styles.match(/@keyframes screen-arrive\s*\{([^}]+)\}/)?.[1] || '';
+  assert.ok(screenArrival, 'screen arrival animation remains defined');
+  assert.doesNotMatch(screenArrival, /transform\s*:/, 'screen animation must not create a fixed-position containing block');
+  assert.match(styles, /\.screen:not\(\.hidden\)\s*\{\s*animation:\s*screen-arrive/);
 });

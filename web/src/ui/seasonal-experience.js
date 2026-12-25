@@ -36,7 +36,9 @@ export function createSeasonalExperience({ document, $, getState, getEventConfig
       autumn: ['🍂', '🍁', '✧'],
       valentine: ['♥', '♡', '✧'],
       easter: ['🐣', '🥚', '✿'],
-      anniversary: ['✦', '🎉', '✧']
+      anniversary: ['✦', '🎉', '✧'],
+      lunarnewyear: ['🏮', '✦', '🐉'], earthday: ['🌱', '🍃', '✧'],
+      worldmusic: ['♫', '♪', '✦'], friendship: ['♥', '🤝', '✧']
     }[theme] || ['✧'];
     const fragment = document.createDocumentFragment();
     const particleCount = theme === 'winter' ? 38 : theme === 'newyear' ? 8 : theme === 'halloween' ? 6 : 5;

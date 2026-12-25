@@ -102,3 +102,8 @@
 .wish-cinematic .wish-reveal-stage{isolation:isolate}
 .wish-cinematic .wish-reveal-stage>p{z-index:2;align-self:center;text-align:center;padding:6px 12px;border:1px solid #ffffff20;border-radius:99px;background:#05081488;backdrop-filter:blur(8px);font-size:10px;letter-spacing:.06em}
 @media(prefers-reduced-motion:reduce){.wish-cinematic .wish-three-scene{background:#080d1c}}
+
+
+/* Wish summary: put the obtained character cards first, directly below the header. */
+.wish-cinematic.is-summary .wish-reveal-modal{grid-template-rows:auto minmax(0,1fr) auto auto auto}
+.wish-cinematic.is-summary .wish-reveal-stage{min-height:0;overflow-y:auto;align-content:start;padding-top:8px}

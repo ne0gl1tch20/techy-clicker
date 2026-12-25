@@ -276,15 +276,27 @@ export function createUIAnimations({ $, format, getSettings }) {
   }
 
   function showTapFeedback(amount) {
-    if (settings.reducedMotion || !amount) return;
+    if (!amount) return;
     const layer = $('#tap-feedback-layer');
     if (!layer) return;
     const node = document.createElement('span');
     node.className = 'tap-feedback';
     node.textContent = '+' + format(amount) + ' TP';
-    node.style.setProperty('--drift', (Math.random() * 44 - 22).toFixed(0) + 'px');
+    const reducedMotion = settings.reducedMotion || (() => {
+      try { return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches); }
+      catch { return false; }
+    })();
+    if (reducedMotion) {
+      // Reduced motion keeps reward information visible without movement or fading.
+      node.classList.add('tap-feedback-static');
+    } else {
+      node.style.setProperty('--drift', (Math.random() * 44 - 22).toFixed(0) + 'px');
+      node.addEventListener('animationend', () => node.remove(), { once: true });
+    }
     layer.appendChild(node);
-    node.addEventListener('animationend', () => node.remove(), { once: true });
+    // CSS animation is disabled by OS-level reduced motion too, so always provide
+    // a cleanup fallback rather than relying only on animationend.
+    setTimeout(() => node.remove(), reducedMotion ? 1400 : 1200);
   }
   return { animateTPCount, isTPCounterAnimating: () => tpCounterAnimating, animateChangedText, animatePurchase, animateGemsToWallet, showTapFeedback, showTapParticles };
 }

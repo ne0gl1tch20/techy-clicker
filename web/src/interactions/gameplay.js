@@ -102,19 +102,30 @@ export function bindGameplayInteractions({
     action.animate = false;
     return true;
   };
-  const scheduleUpgradeRepeat = () => {
+  // Match the primary tap button's hold curve: a short grace period, then
+  // smooth acceleration to the same capped repeat rate for every purchase,
+  // including the Double tap strength card.
+  const FIRST_UPGRADE_REPEAT_DELAY_MS = 220;
+  const START_UPGRADE_REPEAT_INTERVAL_MS = 150;
+  const MIN_UPGRADE_REPEAT_INTERVAL_MS = 32;
+  const UPGRADE_ACCELERATION_DURATION_MS = 1400;
+  const scheduleUpgradeRepeat = (delay = START_UPGRADE_REPEAT_INTERVAL_MS) => {
     if (!upgradeHoldAction) return;
-    const elapsed = Math.max(0, window.performance.now() - upgradeHoldStartedAt);
-    const progress = Math.min(1, elapsed / 900);
-    const interval = Math.round(105 - (55 * progress));
     upgradeHoldTimer = window.setTimeout(() => {
       upgradeHoldTimer = null;
       if (!upgradeHoldAction || !purchaseUpgradeAction(upgradeHoldAction)) {
         stopUpgradeHold();
         return;
       }
-      scheduleUpgradeRepeat();
-    }, interval);
+      const elapsed = Math.max(0, window.performance.now() - upgradeHoldStartedAt);
+      const progress = Math.min(1, elapsed / UPGRADE_ACCELERATION_DURATION_MS);
+      const easedProgress = progress * progress * (3 - 2 * progress);
+      const interval = Math.round(
+        START_UPGRADE_REPEAT_INTERVAL_MS -
+        (START_UPGRADE_REPEAT_INTERVAL_MS - MIN_UPGRADE_REPEAT_INTERVAL_MS) * easedProgress
+      );
+      scheduleUpgradeRepeat(interval);
+    }, delay);
   };
   document.addEventListener('pointerdown', event => {
     const button = event.target.closest?.('[data-buy], [data-generator-upgrade], [data-gem-buy], [data-core], #buy-tap');
@@ -137,7 +148,7 @@ export function bindGameplayInteractions({
       stopUpgradeHold();
       return;
     }
-    scheduleUpgradeRepeat();
+    scheduleUpgradeRepeat(FIRST_UPGRADE_REPEAT_DELAY_MS);
   }, { capture: true, passive: false });
 
   document.addEventListener('pointerup', stopUpgradeHold, true);

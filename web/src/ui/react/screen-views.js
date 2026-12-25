@@ -12,7 +12,9 @@ export function HomeQuickBarView({ quantity=1,description='',onObjectiveHint,onO
       h('select',{id:'home-purchase-quantity','data-purchase-quantity':'',defaultValue:String(quantity),'aria-label':'Home generator purchase quantity'},
         ...['1','10','100','MAX'].map(value=>h('option',{value,key:value},value==='MAX'?'MAX':'×'+value)))),
     h('button',{type:'button',className:'text-button home-compact-systems',onClick:onOpenUpgrades},'ALL SYSTEMS'),
-    h('button',{type:'button',className:'home-compact-dollar','aria-label':t('Open production breakdown'),title:t('Production'),onClick:onOpenProduction},h('span',{className:'home-compact-dollar-progress','aria-hidden':'true'}),h('span',{className:'home-compact-dollar-symbol'},'
+    h('button',{type:'button',className:'home-compact-dollar','aria-label':t('Open production breakdown'),title:t('Production'),onClick:onOpenProduction},h('span',{className:'home-compact-dollar-progress','aria-hidden':'true'}),h('span',{className:'home-compact-dollar-symbol'},'$'))
+  );
+}
 
 export function WishCardGoalsView({summary,format=value=>String(value),t=value=>value}) {
   if(!summary)return null;

@@ -34,8 +34,12 @@ test('currency store is connected to both wallet balances and has a dedicated pa
 test('wallet production shortcut opens a dedicated breakdown page with reduced-motion support', () => {
   const html = read('../index.html');
   const styles = read('styles/17-currency-store.css');
+  const homeStyles = read('styles/05-home-gameplay.css');
   const renderer = read('ui/production-breakdown-renderer.js');
-  assert.match(html, /class="wallet-production-link" data-nav="production"/);
+  assert.doesNotMatch(html, /wallet-production-link/);
+  assert.match(html, /id="home-quick-bar-react-root"/);
+  assert.match(homeStyles, /home-compact-dollar-progress/);
+  assert.match(homeStyles, /home-dollar-progress 1s linear infinite/);
   assert.match(html, /class="production-screen hidden"/);
   assert.match(html, /id="production-breakdown"/);
   assert.match(styles, /@keyframes wallet-production-cycle/);

@@ -8,7 +8,7 @@ export function createNavigationController({
   mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements, renderObjectives, renderGeneratorEncyclopedia, renderEventArchive,
   renderSaveRank, renderWorlds, renderWishes, renderChangelog, renderLicenses, renderTeam,
   renderDeveloperLogs, renderSaveEditor, drawStage, persist, awardSaveRankExp,
-  render, animateGemsToWallet, toast
+  renderProductionBreakdown, render, animateGemsToWallet, toast
 }) {
   let minigamesController = null;
   // Native Android back navigation uses an in-memory page stack. WebView history
@@ -87,6 +87,7 @@ export function createNavigationController({
     if (next === 'event-archive') renderEventArchive();
 
     if (next === 'notifications') renderNotificationCenter();
+    if (next === 'production') renderProductionBreakdown?.();
     if (next === 'achievements') renderAchievements();
     if (next === 'objectives') renderObjectives();
     if (next === 'generator-encyclopedia') renderGeneratorEncyclopedia();
@@ -100,7 +101,7 @@ export function createNavigationController({
       renderDeveloperLogs();
       renderSaveEditor();
     }
-    document.querySelectorAll('.home-screen,.shop-screen,.currency-store-screen,.team-screen,.stats-screen,.achievements-screen,.objectives-screen,.generator-encyclopedia-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.event-archive-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen,.privacy-policy-screen,.tutorials-screen').forEach(node => node.classList.add('hidden'));
+    document.querySelectorAll('.home-screen,.shop-screen,.currency-store-screen,.production-screen,.team-screen,.stats-screen,.achievements-screen,.objectives-screen,.generator-encyclopedia-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.event-archive-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen,.privacy-policy-screen,.tutorials-screen').forEach(node => node.classList.add('hidden'));
     targetScreen.classList.remove('hidden');
     document.querySelector('.event-archive-launcher')?.classList.toggle('hidden', next !== 'events');
     document.querySelector('.wish-actions-premium')?.classList.toggle('hidden', next !== 'wishes');
@@ -112,7 +113,7 @@ export function createNavigationController({
       const target = document.querySelector('.beta-task.event-guided-target');
       if (target) target.scrollIntoView({ behavior: getSettings().reducedMotion ? 'instant' : 'smooth', block: 'center' });
     });
-    const activeNavPage = next === 'currency-store' ? 'shop' : (['settings','about','licenses','stats','achievements','objectives','generator-encyclopedia','save-rank','worlds','events','profile','slots','music','developer','minigames','changelog','notifications','privacy-policy','tutorials'].includes(next) ? 'more' : next);
+    const activeNavPage = next === 'currency-store' ? 'shop' : (['settings','about','licenses','stats','production','achievements','objectives','generator-encyclopedia','save-rank','worlds','events','profile','slots','music','developer','minigames','changelog','notifications','privacy-policy','tutorials'].includes(next) ? 'more' : next);
     document.querySelectorAll('.nav-item').forEach(node => node.classList.toggle('active', node.dataset.page === activeNavPage));
     $('#screen').scrollTo({ top: 0, behavior: getSettings().reducedMotion ? 'instant' : 'smooth' });
     if (next === 'home') requestAnimationFrame(() => {

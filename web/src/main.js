@@ -246,7 +246,7 @@ const notificationSync = createNotificationSync({
   getNotifications, $, toast: message => toast(message), translate: t
 });
 const productionBreakdownRenderer = createProductionBreakdownRenderer({
-  $, getState: () => state, getProductionBreakdown, getTeamBonuses, formatRate
+  $, getState: () => state, getProductionBreakdown, getTeamBonuses, getSeasonalProductionMultiplier, formatRate
 });
 let eventsRoot = null, eventArchiveRoot = null;
 const eventRenderer = createEventRenderer({ $, getState: () => state, getEventView, getNarrativeEventView, getCompletedEventArchive, setLocalizedText, getVisibleEventContent: () => getVisibleEventContent(state), hasUnreadEventContent, markEventContentRead, persist, renderAttentionIndicators: () => renderAttentionIndicators(), translate: t,
@@ -332,6 +332,7 @@ const navigationController = createNavigationController({
   getSettings: () => settings, getState: () => state, getPixi: () => pixi, getAmbientWorld: () => ambientWorld,
   mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements, renderObjectives, renderGeneratorEncyclopedia, renderEventArchive: (...args) => eventRenderer.renderEventArchive(...args),
   renderSaveRank, renderWorlds, renderWishes, renderChangelog, renderLicenses,
+  renderProductionBreakdown,
   // renderTeam is declared below; defer its lookup until a navigation event invokes it.
   renderTeam: (...args) => renderTeam(...args),
   renderDeveloperLogs, renderSaveEditor, drawStage, persist, awardSaveRankExp,
@@ -694,7 +695,7 @@ async function boot() {
     baseUrl: import.meta.env.BASE_URL, document, Assets,
     setProcessorTexture: value => { processorTexture = value; },
     generators: GENERATORS, normalizeTeamState, recalculateRate, persist,
-    applyOfflineProgress, translate: t, format
+    applyOfflineProgress: save => applyOfflineProgress(save, Date.now(), getSeasonalProductionMultiplier()), translate: t, format
   });
 
   // Retry after profile/session initialization in case the native plugin bridge

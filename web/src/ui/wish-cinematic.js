@@ -159,6 +159,7 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
     overlay.classList.add('is-summary');
     overlay.querySelector('.wish-reveal-title').textContent = 'WISHES OBTAINED';
     const stage = overlay.querySelector('.wish-reveal-stage');
+    overlay.querySelector('.wish-reveal-modal').insertBefore(stage, overlay.querySelector('.wish-reveal-title'));
     stage.innerHTML = '<div class="wish-summary-grid">' + activeReveal.results.map((entry, index) => {
       const item = entry.character;
       return '<article class="wish-summary-item wish-summary-3d rarity-' + item.rarity + '" style="--card-order:' + index + '"><span class="wish-summary-index">' + (index + 1) + '</span><span class="wish-summary-portrait">' + renderCharacterPortrait(item) + '</span><strong>' + translate(item.name) + '</strong><small>' + item.rarity + '★ · ' + (entry.duplicate ? '+' + entry.fragments + ' fragments' : 'NEW') + '</small></article>';

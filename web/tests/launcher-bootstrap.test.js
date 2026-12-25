@@ -602,7 +602,7 @@ test('More menu opens a rendered Markdown changelog', async () => {
   assert.match(parser, /export function parseMarkdown/);
   assert.match(changelog, /## Build history/);
   assert.match(changelog, /Older entries are kept as a feature archive/);
-  assert.match(changelog, /You can view more in \\[the commits\\]/);
+  assert.ok(changelog.includes('You can view more in [the commits]'));
 });
 
 

@@ -1,3 +1,54 @@
+# Techy Clicker Changelog
+
+## Current build identity
+
+- **App version:** 0.3.0
+- **Web Play CI build number:** 6089
+- **Resource bundle version:** 1.0.6089
+- **Build ID:** `web-6089-78636d7`
+- **Channel:** Web
+- **Source commit:** [`78636d77e1ae3133e47251b02efb45fc273e97c6`](https://github.com/ne0gl1tch20/techy-clicker/commit/78636d77e1ae3133e47251b02efb45fc273e97c6)
+- **CI result:** Web Play publish build 6089 completed successfully on 2026-12-25.
+
+The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
+
+## Latest updates (December 24-25, 2026)
+
+### Seasonal stories, calendar events and annual greetings
+- Added dedicated Valentine, Easter and anniversary seasonal story chapters, unique event artwork and varied quest objectives instead of repeating the same tapping task.
+- Seasonal story rewards grant points to the currently active world, and the wallet refreshes after rewards are claimed.
+- Added once-yearly holiday greetings for major calendar dates, with persisted greeting state and localized greeting copy across the supported 23 locales.
+- Expanded seasonal story translations for the existing New Year, spring, summer, autumn and Halloween story sets. Added locale-coverage checks so untranslated story prose is not silently counted as a completed translation.
+
+### Returning-player startup and interaction feedback
+- Returning players with an existing save now skip first-run setup. The setup screen waits for save detection, preventing a first-launch flash while existing progress is checked.
+- Added consistent delegated click feedback across interactive controls and buttons, with reduced-motion support.
+- Improved tap particles, dialog transitions and tap feedback timing without forcing synchronous layout or excessive save writes.
+- Added accelerating hold-to-buy for generators and upgrades, including mobile pointer-capture fixes, clean release handling and debounced persistence.
+- Added progressive purchase-pitch audio, generator oscillator pitch glide, Wish impact audio synchronization and Prestige purchase feedback. Reduced-motion behavior is respected.
+
+### Worlds, Prestige and progression
+- Expanded the multi-world unlock requirements and added an expandable Prestige roadmap with per-world requirements, progress states and a coming-soon destination.
+- Added a starry galaxy backdrop to the planetary Worlds map, clearer selected-planet presentation and improved travel return behavior.
+- Successful Prestige now returns the player to Home.
+- Added the Save Rank 5 Wish and Teams unlock, with lock indicators hidden after the corresponding feature is unlocked.
+- Improved world-specific currency icons and live currency presentation.
+
+### Shop, economy and performance
+- Added accurate per-generator production previews and refreshed generator, tap and Core upgrade affordability when entering the Shop.
+- Kept generator and upgrade prices visible when purchases are unavailable, and improved BigInt-safe price calculations.
+- Made MAX affordability refresh constant-time and reduced unnecessary markup replacement during live wallet updates.
+- Kept tap strength and generator purchase calculations precise at very large values.
+- Honored the automatic app-update preference during startup and updater checks.
+
+### Visual systems, assets and native preferences
+- Unified current game artwork under the public asset directory and centralized runtime asset paths.
+- Refined ambient world depth, seasonal sky palettes, Wish cinematics and the 3D ping-pong preview while retaining mobile-conscious rendering and reduced-motion paths.
+- Added crash-safe native JSON preferences using atomic file writes and removed the unused AppPreferences plugin.
+- Added regression coverage for seasonal progression, returning-player startup, interaction feedback, world requirements, shop refresh behavior and native preference persistence.
+
+---
+
 ## Core Keeper early-exit handling
 - Reaching the exit before collecting both energy cores no longer fails the run. The exit activates only after both cores are collected, allowing valid routes that pass through it early.
 - Added a regression test for crossing the exit, collecting both cores and returning to complete the stage.
@@ -69,7 +120,6 @@
 - Existing shared-economy saves preserve their current progress in Techy World and start alternate worlds fresh.
 - Migrated saves to schema version 14 and added world-switching and migration regression tests.
 
-# Techy Clicker changelog
 
 ## Unified Save Rank progression
 - Retired Save Slot Level as a separate progression system. Save Rank is now the single progression level and the only EXP pool.

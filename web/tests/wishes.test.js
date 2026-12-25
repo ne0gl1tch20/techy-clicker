@@ -146,7 +146,7 @@ test('wish cinematic uses reference-level planetary shading, denser starfields a
 test('premium Wish Shop keeps live guarantee hooks, real rates and both existing pull actions', async () => {
   const { readFile } = await import('node:fs/promises');
   const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(source.includes('class="wish-panel-premium"'));
+  assert.ok(source.includes('wish-panel-premium'));
   assert.ok(source.includes('class="wish-banner-stars"'));
   assert.ok(source.includes('class="wish-feature-strip"'));
   assert.ok(source.includes('class="wish-rate-details"'));

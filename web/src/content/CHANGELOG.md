@@ -395,3 +395,12 @@ A release changes the app version only when the product release changes. Every C
 - Existing seasonal visuals, beta milestones and Event Archive remain in place.
 
 - Added event-exclusive keepsake exchanges, permanent story badges and Mailbox notices when chapter rewards are claimed.
+
+
+## Calendar celebrations and annual greetings
+
+- Added unique two-chapter Valentine, Easter and Techy Clicker Anniversary stories with character dialogue, distinct objectives, keepsakes and permanent event progress.
+- Seasonal story chapter rewards now grant active-world points as well as event currency.
+- Added once-per-year New Year, Valentine's Day, Easter, Halloween, December 6 anniversary and Christmas greetings. Delivery flags use the shared JavaScript-managed settings record; the existing Christmas flag and legacy migration are preserved.
+- Localized all annual greeting titles, messages and actions across the 23 supported locale packs.
+- Added automated coverage for the new story objectives, calendar dates, greeting persistence and localization dictionary coverage.

@@ -1,7 +1,7 @@
 // Pixi stage lifecycle and drawing live outside the main game controller.
 import { Application, Container, Graphics, Sprite } from 'pixi.js';
 export function createStageController({ $, window, document=window.document, getSettings, getPixi, setPixi, getProcessorTexture, getTapPulse, setTapPulse, getCoreVisual, setCoreVisual }) {
-  let ringRoot,idleTimer=0,pixiRef=null,activityAttached=false;
+  let ringRoot,idleTimer=0,pixiRef=null,activityAttached=false,particleNodes=[];
   const armIdlePause=()=>{window.clearTimeout(idleTimer);idleTimer=window.setTimeout(()=>pixiRef?.ticker.stop(),12000);};
   const noteActivity=()=>{if(document.hidden)return;window.clearTimeout(idleTimer);if(!getSettings().reducedMotion)pixiRef?.ticker.start();armIdlePause();};
   async function setupStage() {
@@ -33,14 +33,12 @@ export function createStageController({ $, window, document=window.document, get
     if(w<2||h<2)return;
     const cx=w/2,cy=h/2,radius=Math.min(w,h);
     setTapPulse(0);
+    particleNodes=[];
     ringRoot=new Container();ringRoot.position.set(cx,cy);pixi.stage.addChild(ringRoot);
     const ring=new Graphics().circle(0,0,radius*.37).stroke({color:0x3a9d91,width:1.5,alpha:.45});
     const inner=new Graphics().circle(0,0,radius*.29).stroke({color:0x4ed2bf,width:1,alpha:.22});
     ringRoot.addChild(ring,inner);
-    if(settings.particles&&!settings.reducedMotion)for(let i=0;i<18;i++){
-      const a=i/18*Math.PI*2,r=radius*(.39+(i%3)*.035);
-      ringRoot.addChild(new Graphics().circle(Math.cos(a)*r,Math.sin(a)*r,i%4===0?2.5:1.4).fill({color:0x75dfcf,alpha:.48}));
-    }
+    if(settings.particles!==false&&!settings.reducedMotion){const count=Math.min(28,Math.max(18,Math.round(radius/13)));for(let i=0;i<count;i++){const angle=(i/count)*Math.PI*2+(i%3)*.12,orbit=radius*(.405+(i%4)*.026),size=i%7===0?2.6:i%3===0?1.9:1.35,alpha=i%5===0?.78:.52;const graphic=new Graphics().circle(0,0,size).fill({color:i%6===0?0xa7f5e8:0x75dfcf,alpha});graphic.position.set(Math.cos(angle)*orbit,Math.sin(angle)*orbit);ringRoot.addChild(graphic);particleNodes.push({graphic,angle,radius:orbit,speed:.006+(i%5)*.0011,phase:i*.73,drift:radius*.012,baseAlpha:alpha});}}
     const coreVisual=new Container();coreVisual.position.set(cx,cy);coreVisual.scale.set(1);pixi.stage.addChild(coreVisual);setCoreVisual(coreVisual);
     const processorTexture=getProcessorTexture();
     if(processorTexture){

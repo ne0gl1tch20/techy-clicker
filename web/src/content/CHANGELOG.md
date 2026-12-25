@@ -12,6 +12,8 @@
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
+**History reviewed:** 6,281 commits on `main`, in 50-commit batches. The player-facing changelog excludes Rust-only implementation and build commits, grouping related implementation commits, tests and follow-up fixes by feature.
+
 ## Latest updates (December 24-25, 2026)
 
 ### Seasonal stories, calendar events and annual greetings

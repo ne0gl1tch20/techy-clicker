@@ -211,7 +211,7 @@ test('World map nodes are React-owned while map camera, travel and selection con
   const designSystem = await read('../src/styles/16-design-system.css');
   assert.match(designSystem, /\.world-map-node\s*\{[^}]*animation:\s*none\s*!important/s);
   assert.match(designSystem, /\.world-map-node\.is-selected\s*\{[^}]*scale:\s*1\.07/s);
-  assert.match(designSystem, /prefers-reduced-motion:\s*reduce[\\s\\S]*?\.world-map-node\s*\{\s*transition:\s*none/s);
+  assert.match(designSystem, /prefers-reduced-motion:\s*reduce[\s\S]*?\.world-map-node\s*\{\s*transition:\s*none/s);
 });
 
 test('Events and Event Archive are React-owned and keep event acknowledgement and claims in the event controller', async () => {

@@ -5,6 +5,8 @@ import { readFile } from 'node:fs/promises';
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const tap = await readFile(new URL('../src/interactions/tap.js', import.meta.url), 'utf8');
 const requireGameplay = await readFile(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
+const animations = await readFile(new URL('../src/ui/animations.js', import.meta.url), 'utf8');
+const interactionStyles = await readFile(new URL('../src/styles/02-interactions.css', import.meta.url), 'utf8');
 
 test('primary tap button behavior is isolated and keeps pointer feedback', () => {
   assert.ok(main.includes("import { bindTapInteraction } from './interactions/tap.js'"));
@@ -147,12 +149,10 @@ test('confirmation, update and other dialogs receive entrance motion with reduce
 
 
 test('delegated click feedback covers button-like controls and respects reduced motion', () => {
-  const animations = source('src/ui/animations.js');
-  const styles = source('src/styles/02-interactions.css');
   assert.match(animations, /button:not\(:disabled\),\[role="button"\],\[data-clickable\],a\[href\]/);
   assert.match(animations, /event\.isTrusted/);
   assert.match(animations, /settings\.reducedMotion/);
   assert.match(animations, /ui-click-feedback/);
-  assert.match(styles, /@keyframes ui-click-feedback/);
-  assert.match(styles, /prefers-reduced-motion: reduce/);
+  assert.match(interactionStyles, /@keyframes ui-click-feedback/);
+  assert.match(interactionStyles, /prefers-reduced-motion: reduce/);
 });

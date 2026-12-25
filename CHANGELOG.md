@@ -22,6 +22,17 @@ The app version, CI build number, resource bundle version and source commit are 
 
 ## Pending Web Play build · v0.3.0 (2026-12-25)
 
+- Give every Events card its own lively SVG banner, including seasonal celebrations, the Beta Testing Program and archived events.
+- Add layered seasonal scenery, event-specific colors and decorative motifs, plus a gentle banner glint that respects reduced motion and background pausing.
+- Sync all nine existing seasonal themes in the Dev Menu selector so Valentine's Day, Easter and the Anniversary can be previewed alongside the original themes.
+- Keep the existing event stories, rewards, calendar rules and player progress intact.
+- Add regression checks for banner coverage, reduced-motion behavior and Dev Menu seasonal options.
+- Localization: reuse the existing translated event names and copy; no new player-facing English-only strings.
+- Resource bundle/build number: pending CI.
+
+
+## Pending Web Play build · v0.3.0 (2026-12-25)
+
 - Shrink the Wish banner so more of the page fits on screen.
 - Combine rarity rates and pity progress into one compact status card.
 - Remove repeated signal labels and duplicate pull explanations.

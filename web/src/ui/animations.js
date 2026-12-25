@@ -32,8 +32,24 @@ export function fitCounterText(node) {
 }
 
 // Shared UI motion helpers. Reduced-motion preferences are read at call time.
+const clickFeedbackDocuments = new WeakSet();
 export function createUIAnimations({ $, format, getSettings }) {
   const settings = { get reducedMotion() { return Boolean(getSettings()?.reducedMotion); } };
+  // One delegated listener gives every real button-like control the same brief
+  // post-press response, including controls rendered later by screen components.
+  if (typeof document !== 'undefined' && !clickFeedbackDocuments.has(document)) {
+    clickFeedbackDocuments.add(document);
+    document.addEventListener('click', event => {
+      if (!event.isTrusted) return;
+      const target = event.target?.closest?.('button:not(:disabled),[role="button"],[data-clickable],a[href]');
+      if (!target || target.getAttribute('aria-disabled') === 'true' || settings.reducedMotion) return;
+      try { if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return; } catch { return; }
+      target.classList.remove('ui-click-feedback');
+      void target.offsetWidth;
+      target.classList.add('ui-click-feedback');
+      target.addEventListener('animationend', () => target.classList.remove('ui-click-feedback'), { once: true });
+    }, { passive: true });
+  }
   let tpCounterAnimating = false;
   let tpCounterAnimationFrame = 0;
   let tpCounterValue = null;

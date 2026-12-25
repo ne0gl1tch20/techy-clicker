@@ -191,15 +191,24 @@ test('unowned collection entries render only a question-mark card with no charac
   }
 });
 
-test('Wish pull controls stay viewport-fixed above navigation without an ancestor transform', async () => {
+test('Wish pull controls live outside the scroll container and stay viewport-fixed only on Wish', async () => {
   const { readFile } = await import('node:fs/promises');
   const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const navigation = await readFile(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
   const styles = await readFile(new URL('../src/styles/05-home-gameplay.css', import.meta.url), 'utf8');
-  assert.match(source, /\.wishes-screen \.wish-actions-premium\{position:fixed;z-index:90/);
+  const mainStart = source.indexOf('<main id="screen"');
+  const mainEnd = source.indexOf('</main>', mainStart);
+  const controls = source.indexOf('class="wish-actions wish-actions-premium hidden"');
+  assert.ok(mainStart >= 0 && mainEnd > mainStart, 'the scrolling screen wrapper exists');
+  assert.ok(controls > mainEnd, 'Wish controls are a sibling of the scrolling screen, not inside it');
+  assert.ok(source.indexOf('data-wish-count="1"', controls) > mainEnd);
+  assert.ok(source.indexOf('data-wish-count="10"', controls) > mainEnd);
+  assert.match(source, /\.wish-actions-premium\{position:fixed;z-index:90/);
   assert.match(source, /bottom:calc\(72px \+ env\(safe-area-inset-bottom,0px\)\)/);
-  assert.match(source, /\.wishes-screen \.wish-actions-premium \.wish-pull-button\{min-height:36px/);
-  assert.match(source, /\.wishes-screen \.wish-button-icon,\.wishes-screen \.wish-button-icon svg\{width:15px;height:15px\}/);
+  assert.match(source, /\.wish-actions-premium \.wish-pull-button\{min-height:36px/);
+  assert.match(source, /\.wish-button-icon,\.wish-button-icon svg\{width:15px;height:15px\}/);
   assert.match(source, /\.wish-actions-premium \.wish-button-end\{display:none\}/);
+  assert.match(navigation, /\.wish-actions-premium'\)\?\.classList\.toggle\('hidden', next !== 'wishes'\)/, 'navigation shows the bar only on Wish');
   const screenArrival = styles.match(/@keyframes screen-arrive\s*\{([\s\S]*?)\n\}/)?.[1] || '';
   assert.ok(screenArrival, 'screen arrival animation remains defined');
   assert.doesNotMatch(screenArrival, /transform\s*:/, 'screen animation must not create a fixed-position containing block');

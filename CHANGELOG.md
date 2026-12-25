@@ -20,10 +20,9 @@ The app version, CI build number, resource bundle version and source commit are 
 
 ## Pending Web Play build · v0.3.0 (2026-12-25)
 
-- Fix Wish ×1 and ×10 staying attached to the phone viewport above the bottom navigation.
-- Remove the screen-transition transform that trapped fixed controls inside the scrolling screen.
-- Shrink the Wish pull bar and tap targets so it takes up less room without becoming fiddly.
-- Add a regression test for transformed ancestors, nav clearance and compact button sizing.
+- Move Wish ×1 and ×10 outside the scrollable screen, matching the Events Archive launcher's app-level placement.
+- Show the compact Wish pull bar only while the Wish page is active, keeping its existing pull handlers and bottom-navigation spacing.
+- Add a regression test that verifies both pull buttons sit outside the scrolling screen and the bar is hidden on other pages.
 
 
 <!-- BUILD_HISTORY -->

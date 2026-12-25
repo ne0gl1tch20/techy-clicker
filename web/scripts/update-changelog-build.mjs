@@ -22,7 +22,7 @@ if (!buildNumber || !appVersion || !commitSha || !resourceVersion || !buildId) {
 const oneTimeNotesPath = fileURLToPath(new URL('../CHANGELOG_NEXT.md', import.meta.url));
 try {
   const oneTimeNotes = (await readFile(oneTimeNotesPath, 'utf8')).trim();
-  if (oneTimeNotes) subject = oneTimeNotes.split(/\\r?\\n/, 1)[0].trim().replace(/[<>]/g, '');
+  if (oneTimeNotes) subject = oneTimeNotes.split(/\r?\n/, 1)[0].trim().replace(/[<>]/g, '');
   await unlink(oneTimeNotesPath);
 } catch (error) {
   if (error.code !== 'ENOENT') throw error;

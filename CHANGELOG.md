@@ -26,7 +26,7 @@ The app version, CI build number, resource bundle version and source commit are 
 - Add guarantee highlight chips, a rarity-rate breakdown with expandable details, separate 5★ and 4★ guarantee trackers with live progress bars, and a clearer all-time Wish counter.
 - Give single and ten-pull actions their own compact Gem/star icons, stronger visual states and clearer cost labels while preserving the existing wish handlers and costs.
 - Keep the page responsive down to narrow phones, offline-friendly, accessible and respectful of reduced-motion settings. The displayed rates, pity values, Wish totals and pull behavior remain connected to the existing game elements; no economy or save-data rules changed.
-- Register the new Wish Shop copy in all 23 locale dictionaries. New phrases use explicit English fallback text until their translations are completed; the localization key coverage stays consistent.
+- Keep the expanded Wish Shop copy on the existing 23-locale translation keys, without adding untranslated fallback phrases.
 
 
 ## Build #6177 · v0.3.0 (2026-12-25)

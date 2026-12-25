@@ -506,3 +506,27 @@ button:focus-visible, input:focus-visible {
 @keyframes christmas-greeting-in{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.christmas-greeting-card{animation:none}}
 .reduced-motion .christmas-greeting-card{animation:none}
+
+
+/* Shared post-press motion for every delegated button-like control. */
+:where(button:not(:disabled),[role="button"],[data-clickable],a[href]) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.ui-click-feedback {
+  animation: ui-click-feedback 220ms cubic-bezier(.2,.8,.25,1);
+}
+@keyframes ui-click-feedback {
+  0% { transform: scale(1); filter: brightness(1); }
+  38% { transform: scale(.965); filter: brightness(1.18); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+@media (hover: hover) and (pointer: fine) {
+  :where([role="button"]:not([aria-disabled="true"]),[data-clickable],a[href]):hover {
+    filter: brightness(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-click-feedback { animation: none !important; }
+}
+html.reduced-motion .ui-click-feedback { animation: none !important; }

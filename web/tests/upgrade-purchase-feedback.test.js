@@ -121,3 +121,20 @@ test('opening the upgrades page refreshes every mounted purchase state from the 
   assert.ok(liveRefresh.includes("const prestigeButton=$('#prestige')"));
   assert.ok(liveRefresh.includes("document.querySelectorAll('[data-core]')"));
 });
+
+
+test('the Shop refreshes mounted upgrade affordability every five seconds while visible', async () => {
+  const main = await read('../src/main.js');
+  assert.ok(main.includes("currentPage !== 'shop'"));
+  assert.ok(main.includes('if (document.hidden || currentPage !== \'shop\') return;'));
+  assert.ok(main.includes('renderLive(true);'));
+  assert.ok(main.includes('}, 5000);'));
+});
+
+test('Double tap strength shows the current world currency earned per tap', async () => {
+  const renderer = await read('../src/ui/game-renderer.js');
+  assert.ok(renderer.includes('function getTapOutputScaled(state)'));
+  assert.ok(renderer.includes('class="tap-upgrade-rate"'));
+  assert.ok(renderer.includes("' ' + world.shortCurrency + '/tap'"));
+  assert.ok(renderer.includes('updateTapUpgradeCard(state, world);'));
+});

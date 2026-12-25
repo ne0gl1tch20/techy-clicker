@@ -34,10 +34,10 @@ test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
   assert.doesNotMatch(nativeInstaller, /AppPreferencesPlugin/);
   assert.doesNotMatch(webMain, /registerPlugin\('AppPreferences'\)/);
   assert.doesNotMatch(webMain, /AppPreferences\.(?:getString|setString)/);
-  assert.match(webMain, /const key = 'christmasGreeting-' \+ year/);
+  assert.match(webMain, /event\.id === 'christmas' \? 'christmasGreeting-' \+ year/);
   assert.match(webMain, /settings\[key\] = 'shown'/);
   assert.match(webMain, /await saveSettings\(settings\)/);
-  assert.match(webMain, /techy-clicker-christmas-greeting-/);
+  assert.match(webMain, /techy-clicker-christmas-greeting-/);\n  assert.match(webMain, /annualGreeting-' \+ event\.id \+ '-' \+ year/);\n  assert.match(webMain, /t\(event\.message\)/);
   assert.match(webMain, /localStorage\.removeItem\(legacyKey\)/);
   assert.match(sharedAudio, /@CapacitorPlugin\(name = "SharedAudio"\)/);
   assert.match(sharedAudio, /AudioFocusRequest\.Builder/);

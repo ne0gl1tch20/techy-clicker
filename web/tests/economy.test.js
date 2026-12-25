@@ -167,6 +167,16 @@ test('passive income preserves fractional progress', () => {
   tick(state, 1); tick(state, 1); assert.equal(state.points, 5); assert.equal(state.passiveProgress, 0);
 });
 
+test('offline production receives the active celebration multiplier', () => {
+  const state = fresh();
+  state.generatorCounts[0] = 2;
+  recalculateRate(state);
+  state.lastSeen = 1000;
+  const result = applyOfflineProgress(state, 11000, 2);
+  assert.equal(result.earned, 40);
+  assert.ok(result.bonuses.some(([name, value]) => name === 'Celebration boost' && value === 2));
+});
+
 test('active playtime accumulates as lifetime save history', () => {
   const state = fresh();
   tick(state, 125);

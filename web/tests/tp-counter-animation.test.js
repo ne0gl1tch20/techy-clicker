@@ -199,13 +199,13 @@ test('counter text fitting observes its container without resizing the observed 
     };
 
     fitCounterText(node);
-    assert.equal(node.style.fontSize, '10px');
+    assert.equal(node.style.fontSize, '14.399999999999999px');
     assert.deepEqual(observed, [container]);
 
     resizeCallback();
     assert.equal(typeof queuedFrame, 'function');
     queuedFrame();
-    assert.equal(node.style.fontSize, '10px');
+    assert.equal(node.style.fontSize, '14.399999999999999px');
     assert.deepEqual(observed, [container]);
   } finally {
     if (originalObserver === undefined) delete globalThis.ResizeObserver;

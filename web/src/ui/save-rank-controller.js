@@ -224,7 +224,7 @@ export function createSaveRankController({
       ? 'SAVE RANK ' + from + ' → ' + to
       : 'SAVE RANK ' + to;
     $('#rank-up-description').textContent = count > 1
-      ? 'You gained ' + count + ' Save Ranks. All EXP overflow is preserved.'
+      ? 'You gained ' + count + ' Save Ranks. Watch each rank unlock in sequence. All EXP overflow is preserved.'
       : 'Your Save Rank increased. EXP overflow is preserved.';
 
     const unlocked = SAVE_RANK_PERKS.filter(perk => perk.rank > from && perk.rank <= to);

@@ -21,8 +21,9 @@ export function createNavigationController({
     syncWishNavigation(getState(), document);
     if (next === getCurrentPage() && !replaceHistory) return;
     const saveRank = Math.max(1, Number(getState()?.saveRank?.rank) || 1);
-    if ((next === 'wishes' || next === 'team') && saveRank < 5) {
-      const feature = next === 'wishes' ? 'Wish' : 'Teams';
+    const saveRankFeature = { wishes: 'Wish', team: 'Teams', events: 'Events', worlds: 'Worlds' }[next];
+    if (saveRankFeature && saveRank < 5) {
+      const feature = saveRankFeature;
       toast(feature + ' unlocks at Save Rank 5. Your current rank is ' + saveRank + '.');
       return;
     }

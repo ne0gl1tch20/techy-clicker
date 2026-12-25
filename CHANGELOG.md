@@ -27,7 +27,7 @@ The app version, CI build number, resource bundle version and source commit are 
 - Sync all nine existing seasonal themes in the Dev Menu selector so Valentine's Day, Easter and the Anniversary can be previewed alongside the original themes.
 - Keep the existing event stories, rewards, calendar rules and player progress intact.
 - Add regression checks for banner coverage, reduced-motion behavior and Dev Menu seasonal options.
-- Localization: reuse the existing translated event names and copy; no new player-facing English-only strings.
+- Add translated names for Valentine's Day, Easter and the Anniversary across all 23 supported locales.
 - Resource bundle/build number: pending CI.
 
 

@@ -222,5 +222,5 @@ test('Wish pull panel has no stray text between its heading and result copy', as
   const footnoteStart = source.indexOf('<p class="wish-pull-footnote">', headingEnd);
   assert.ok(headingEnd >= 0 && footnoteStart > headingEnd, 'Wish heading and footnote remain in the expected order');
   const gap = source.slice(headingEnd + 'class="wish-pull-note">160 Gems</span></div>'.length, footnoteStart);
-  assert.doesNotMatch(gap, /(?:^|>)\s*>\s*(?:<|$)/, 'no standalone greater-than text node may appear between the Wish heading and footnote');
+  assert.equal(gap.trim(), '', 'no stray text or markup may appear between the Wish heading and footnote');
 });

@@ -190,6 +190,29 @@ function readNarrativeStore() {
 function writeNarrativeStore(value) {
   try { localStorage.setItem(STORY_KEY, JSON.stringify(value)); } catch {}
 }
+function getNarrativeMetrics(state = {}) {
+  const sum = values => (Array.isArray(values) ? values : []).reduce((total, value) => total + Math.max(0, Number(value) || 0), 0);
+  const teamLevels = Object.values(state.team?.levels || {}).reduce((total, value) => total + Math.max(0, Number(value) || 0), 0);
+  return {
+    totalClicks: Math.max(0, Number(state.totalClicks) || 0),
+    generators: sum(state.generatorCounts),
+    generatorUpgrades: sum(state.generatorUpgradeLevels),
+    prestige: Math.max(0, Number(state.prestige) || 0),
+    lifetimePoints: Math.max(0, Number(state.lifetimePoints) || 0),
+    coreUpgrades: ['permanentClickLevel','permanentIncomeLevel','permanentDiscountLevel'].reduce((total, key) => total + Math.max(0, Number(state[key]) || 0), 0),
+    wishes: Math.max(0, Number(state.collection?.wish?.totalWishes) || 0),
+    teamLevels
+  };
+}
+
+function narrativeQuestProgress(state, progress, quest) {
+  const metrics = getNarrativeMetrics(state);
+  const metric = quest.metric || 'totalClicks';
+  const current = metrics[metric] ?? 0;
+  const baseline = Number(progress.baselineMetrics?.[metric] ?? (metric === 'totalClicks' ? progress.baselineClicks : current)) || 0;
+  return Math.min(quest.target, Math.max(0, current - baseline));
+}
+
 function ensureNarrativeProgress(eventId, state = {}) {
   const store = readNarrativeStore();
   if (!store[eventId]) {
@@ -197,9 +220,15 @@ function ensureNarrativeProgress(eventId, state = {}) {
     store[eventId] = {
       chapterIndex: 0, dialogueIndex: 0, currency: 0, completed: false,
       baselineClicks: Math.max(0, Number(state?.totalClicks) || 0),
+      baselineMetrics: getNarrativeMetrics(state),
       baselinePlaySeconds: Math.max(0, Number(meta.playSeconds) || 0),
       claimedChapters: []
     };
+    writeNarrativeStore(store);
+  } else if (!store[eventId].baselineMetrics) {
+    // Migrate existing story progress without granting free progress for metrics
+    // that were not tracked by the original click-only quest format.
+    store[eventId].baselineMetrics = getNarrativeMetrics(state);
     writeNarrativeStore(store);
   }
   return { store, progress: store[eventId] };
@@ -215,8 +244,7 @@ export function getNarrativeEventView(state = {}, now = new Date()) {
   const chapter = story.chapters[Math.min(progress.chapterIndex, story.chapters.length - 1)];
   if (!chapter) return null;
   const dialogueDone = progress.dialogueIndex >= chapter.dialogue.length;
-  const questProgress = Math.min(chapter.quest.target, Math.max(0,
-    (Number(state?.totalClicks) || 0) - (Number(progress.baselineClicks) || 0)));
+  const questProgress = narrativeQuestProgress(state, progress, chapter.quest);
   return {
     eventId: seasonal.id, title: story.title, character: story.character, role: story.role,
     currencyName: story.currency, currencyIcon: story.currencyIcon,
@@ -253,7 +281,7 @@ export function claimNarrativeEventReward(state, eventId, now = new Date()) {
   if (progress.completed) return { ok: false, message: 'This story is already complete.' };
   const chapter = story.chapters[progress.chapterIndex];
   if (!chapter || progress.dialogueIndex < chapter.dialogue.length) return { ok: false, message: 'Finish the conversation first.' };
-  const questProgress = Math.max(0, (Number(state?.totalClicks) || 0) - (Number(progress.baselineClicks) || 0));
+  const questProgress = narrativeQuestProgress(state, progress, chapter.quest);
   if (questProgress < chapter.quest.target) return { ok: false, message: 'Complete the event quest first.' };
   const reward = chapter.quest.reward;
   progress.currency = Math.max(0, Number(progress.currency) || 0) + reward;
@@ -262,6 +290,7 @@ export function claimNarrativeEventReward(state, eventId, now = new Date()) {
   progress.chapterIndex += 1;
   progress.dialogueIndex = 0;
   progress.baselineClicks = Math.max(0, Number(state?.totalClicks) || 0);
+  progress.baselineMetrics = getNarrativeMetrics(state);
   const completed = progress.chapterIndex >= story.chapters.length;
   if (completed) { progress.completed = true; progress.badgeUnlocked = true; }
   store[eventId] = progress;

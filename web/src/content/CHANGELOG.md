@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6351
-- **Resource bundle version:** 1.0.6351
-- **Build ID:** `web-6351-8637c25`
+- **Web Play CI build number:** 6370
+- **Resource bundle version:** 1.0.6370
+- **Build ID:** `web-6370-add1256`
 - **Channel:** Web
-- **Source commit:** [`8637c25`](https://github.com/ne0gl1tch20/techy-clicker/commit/8637c25b9d71cab54ce4bbb91227379ca0b81f91)
-- **CI result:** Web Play build #6351 was published after validation on 2026-12-25.
+- **Source commit:** [`add1256`](https://github.com/ne0gl1tch20/techy-clicker/commit/add1256cd56b52f591b97efda316be0c412ff4c3)
+- **CI result:** Web Play build #6370 was published after validation on 2026-12-25.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -19,6 +19,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6370 · v0.3.0 (2026-12-25)
+
+- Fix escaped New Year apostrophe in Encyclopedia
+- Resource bundle: `1.0.6370`.
+- Source: [`add1256`](https://github.com/ne0gl1tch20/techy-clicker/commit/add1256cd56b52f591b97efda316be0c412ff4c3).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6351 · v0.3.0 (2026-12-25)
 

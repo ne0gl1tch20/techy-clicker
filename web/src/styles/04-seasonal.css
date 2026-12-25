@@ -125,3 +125,15 @@ html.amoled-mode .tap-hint{color:#9cebb5}
 .event-story-shop-copy{min-width:0;flex:1}.event-story-shop-copy strong,.event-story-shop-copy small{display:block}
 .event-story-shop-copy strong{font-size:11px}.event-story-shop-copy small{margin-top:3px;color:var(--muted);font-size:9px;line-height:1.4}
 .event-story-shop-buy{flex:none;max-width:105px;font-size:9px!important}.event-story-shop-buy:disabled{opacity:.5}
+
+
+/* Additional calendar themes: Valentine, Easter and the annual game anniversary. */
+.stage-wrap[data-season=valentine]:before{background:radial-gradient(circle,#ff9fbe 0%,rgba(225,92,151,.24) 48%,transparent 72%)}
+.stage-wrap[data-season=easter]:before{background:radial-gradient(circle,#b6e7b0 0%,rgba(174,151,231,.22) 48%,transparent 72%)}
+.stage-wrap[data-season=anniversary]:before{background:radial-gradient(circle,#f2cf83 0%,rgba(131,113,219,.24) 48%,transparent 72%)}
+body[data-season=valentine]{--mint:#ff9fbe;--season-glow:rgba(255,105,164,.4)}
+body[data-season=easter]{--mint:#b8e4a9;--season-glow:rgba(175,208,145,.38)}
+body[data-season=anniversary]{--mint:#f0ce82;--season-glow:rgba(229,183,92,.42)}
+body[data-season=valentine] #pixi-stage canvas{filter:saturate(1.18) hue-rotate(326deg)}
+body[data-season=easter] #pixi-stage canvas{filter:saturate(1.12) hue-rotate(-18deg)}
+body[data-season=anniversary] #pixi-stage canvas{filter:saturate(1.16) hue-rotate(18deg)}

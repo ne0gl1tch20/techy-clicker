@@ -273,6 +273,59 @@ test('localization regression audit: no missing keys, new English fallbacks or p
 });
 
 
+test('Valentine, Easter and anniversary story copy is included in locale coverage accounting', async () => {
+  const newStoryKeys = [
+    'Hearts in Sync', 'Keeper of the Signal Garden', 'Heart Bits', 'Signal Sweetheart',
+    'Heart Antenna', 'A little signal with a lot of heart.', 'Lovebug',
+    'A tiny friend for the signal garden.', 'Reconnect the Heartline',
+    'The Signal Garden has gone quiet. Every heart-shaped antenna has lost its glow.',
+    'The garden runs on little signals sent between its lights. Could you help reconnect them?',
+    'Signal Boost', 'Purchase 3 generator upgrades.', 'Broadcast a Little Kindness',
+    'There it is! The whole garden is glowing again, and the signals are reaching everyone.',
+    'One last thing: a garden works best when its crew grows together. Let us strengthen the team!',
+    'Stronger Together', 'Reach 5 combined team levels.',
+    'Egg Hunt at Dawn', 'Courier of the Spring Garden', 'Egg Tokens', 'Golden Egg Finder',
+    'Golden Basket', 'A keepsake from the spring garden hunt.', 'Chick Buddy',
+    'A cheerful little garden companion.', 'The Missing Map',
+    'The spring egg hunt is ready, but the garden map has blown away!',
+    'The trail markers are still here. Help me power the garden so we can find the path.',
+    'Build the Trail', 'Own 5 generators in total.', 'The Last Golden Egg',
+    'We found the map! The golden egg is tucked beside the oldest bloom.',
+    'The garden is almost ready for its visitors. Give it one final burst of power!',
+    'Power the Nest', 'Earn 5,000 lifetime Tech Points.',
+    'The First Signal', 'Curator of the Game Archive', 'Memory Chips', 'Founding Technician',
+    'First Build Badge', 'A keepsake from the very first release.', 'Pixel Pal',
+    'A tiny friend from the archive.', 'The Archive Wakes',
+    'Welcome to the archive! The first Techy Clicker build is waiting, but its signal is fading.',
+    'Every tap leaves a little history behind. Help me bring the old signal back to life!',
+    'Leave Your Mark', 'Tap the core 100 times.', 'A Future Worth Building',
+    'The archive is glowing again. Look at how far this little project has come!',
+    'The next chapter belongs to everyone still building. Let us make one more lasting upgrade.',
+    'Build the Next Chapter', 'Purchase a Core upgrade.'
+  ];
+  for (const key of newStoryKeys) {
+    assert.ok(Object.hasOwn(english, key), 'English source dictionary missing event story copy: ' + key);
+  }
+  const sourceKeys = Object.keys(english).filter(key => !meta.has(key));
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
+    for (const key of newStoryKeys) {
+      assert.ok(typeof locale[key] === 'string' && locale[key].trim(),
+        file + ': event story key missing from locale coverage: ' + key);
+    }
+    if (file !== 'en.json') {
+      const fallback = newStoryKeys.filter(key => normalize(locale[key]) === normalize(english[key]));
+      const expectedFallbacks = sourceKeys.filter(key =>
+        normalize(locale[key]) === normalize(english[key])
+      );
+      for (const key of fallback) {
+        assert.ok(expectedFallbacks.includes(key),
+          file + ': event story English fallback escaped the global coverage report: ' + key);
+      }
+    }
+  }
+});
+
 test('all seasonal story copy is translated in all 23 locales', async () => {
   const seasonalKeys = [
     'Christmas Wonderland', 'The Lantern Mystery', 'The Great Summer Splash',

@@ -152,7 +152,7 @@ test('premium Wish Shop keeps live guarantee hooks, real rates and both existing
   assert.ok(source.includes('<span>160 Gems</span> · <span>1,600 Gems</span>'), "costs stay split into existing locale dictionary keys");
    assert.ok(source.includes("A 5-star resets both pity counters; a 4-star resets the 4-star counter."), "guarantee copy reuses the complete existing English dictionary key");
    assert.ok(!source.includes("A 4-star or higher is guaranteed no later than the 10th pull. Pity is tracked separately per world."), "avoid a shortened guarantee phrase that is missing from locale dictionaries");
-  assert.ok(!source.includes("A single Wish costs 160 Gems. Ten Wishes cost 1,600 Gems."), "avoid introducing a new untranslated hardcoded sentence");
+  assert.ok(source.includes("A single Wish costs 160 Gems. Ten Wishes cost 1,600 Gems. Base rates are 1% for 5-star, 9% for 4-star and 90% for 3-star characters."), "Wish costs and base rates reuse the complete existing translated dictionary key");
   assert.ok(source.includes('class="wish-rate-details"'));
   assert.ok(source.includes('class="wish-guarantee-grid"'));
   assert.equal((source.match(/id="wishes-pity-five"/g) || []).length, 1);

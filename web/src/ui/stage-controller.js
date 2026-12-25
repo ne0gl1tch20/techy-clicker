@@ -52,6 +52,9 @@ export function createStageController({ $, window, document=window.document, get
       core.moveTo(0,-16).lineTo(0,16).stroke({color:0x8ce8d9,width:2});
       coreVisual.addChild(core);
     }
+    // With reduced motion the ticker is paused, so render each explicit scene
+    // update directly. This keeps Pixi visuals responsive without a background loop.
+    if (settings.reducedMotion) pixi.renderer.render(pixi.stage);
   }
   return { setupStage, drawStage };
 }

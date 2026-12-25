@@ -141,7 +141,7 @@ export function createSaveRankController({
     const threshold = rank >= MAX_SAVE_RANK ? SAVE_RANK_GEM_CONVERSION_RATE : saveRankThreshold(rank);
     const rewards = [
       ...perks.map(perk => ({ name:translate(perk.name), description:translate(perk.description), status:earned?translate('UNLOCKED'):translate('LOCKED PREVIEW'), world:false })),
-      ...(feature ? [{ name:translate(feature.name), description:translate(feature.description), status:earned?translate('PERMANENT · UNLOCKED'):translate('LOCKED PREVIEW'), world:false, feature:true }] : []),
+      ...(feature ? [{ name:translate(feature.name), description:translate(feature.description), status:earned?translate('UNLOCKED'):translate('LOCKED PREVIEW'), world:false, feature:true }] : []),
       ...(world ? [{ name:translate('Worlds access'), description:translate(world.description), status:worldUnlocked?translate('WORLD UNLOCKED'):translate('WORLD ACCESS LOCKED'), world:true,
         requirement:!worldUnlocked&&worldProgress?[(!worldProgress.prestigeUnlocked?translate('Requires {count} Prestige in {world}.',{count:worldProgress.required,world:translate(WORLDS.find(item=>item.id===worldProgress.sourceWorld)?.name||worldProgress.sourceWorld)}):''),(!worldProgress.saveRankUnlocked?translate('Requires Save Rank {rank}.',{rank:worldProgress.requiredSaveRank}):'')].filter(Boolean).join(' '):'' }] : [])
     ];

@@ -51,7 +51,7 @@ const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 test('live Save Rank controller summarizes every queued rank and consumes the range on Continue', async () => {
   const state = { saveRank: { rank: 5, exp: 0, lifetimeExp: 500 }, pendingSaveRankReveals: [3, 4, 5] };
   const writes = [];
-  const { controller, elements } = harness(state, async () => writes.push([...state.pendingSaveRankReveals]));
+  const { controller, elements, modalMarkup } = harness(state, async () => writes.push([...state.pendingSaveRankReveals]));
   controller.renderSaveRank();
   await flush();
   assert.equal(elements.get('#rank-up-counter').textContent, 'SR 5');

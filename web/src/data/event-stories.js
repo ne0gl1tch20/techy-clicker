@@ -1,5 +1,60 @@
 // Reusable seasonal story content. The event engine owns progression and persistence.
 export const NARRATIVE_EVENT_STORIES = {
+
+  valentine: {
+    title: 'Hearts in Sync', character: 'Mira', role: 'Keeper of the Signal Garden',
+    currency: 'Heart Bits', currencyIcon: '💗',
+    badge: 'Signal Sweetheart', shop: [
+      { id: 'valentine-badge', title: 'Heart Antenna', description: 'A little signal with a lot of heart.', icon: '💗', cost: 20 },
+      { id: 'valentine-companion', title: 'Lovebug', description: 'A tiny friend for the signal garden.', icon: '🐞', cost: 30 }
+    ],
+    chapters: [
+      { title: 'Reconnect the Heartline', dialogue: [
+        'The Signal Garden has gone quiet. Every heart-shaped antenna has lost its glow.',
+        'The garden runs on little signals sent between its lights. Could you help reconnect them?'
+      ], quest: { title: 'Signal Boost', description: 'Purchase 3 generator upgrades.', metric: 'generatorUpgrades', target: 3, reward: 20 } },
+      { title: 'Broadcast a Little Kindness', dialogue: [
+        'There it is! The whole garden is glowing again, and the signals are reaching everyone.',
+        'One last thing: a garden works best when its crew grows together. Let us strengthen the team!'
+      ], quest: { title: 'Stronger Together', description: 'Reach 5 combined team levels.', metric: 'teamLevels', target: 5, reward: 35 } }
+    ]
+  },
+  easter: {
+    title: 'Egg Hunt at Dawn', character: 'Pipkin', role: 'Courier of the Spring Garden',
+    currency: 'Egg Tokens', currencyIcon: '🥚',
+    badge: 'Golden Egg Finder', shop: [
+      { id: 'easter-badge', title: 'Golden Basket', description: 'A keepsake from the spring garden hunt.', icon: '🧺', cost: 20 },
+      { id: 'easter-companion', title: 'Chick Buddy', description: 'A cheerful little garden companion.', icon: '🐥', cost: 30 }
+    ],
+    chapters: [
+      { title: 'The Missing Map', dialogue: [
+        'The spring egg hunt is ready, but the garden map has blown away!',
+        'The trail markers are still here. Help me power the garden so we can find the path.'
+      ], quest: { title: 'Build the Trail', description: 'Own 5 generators in total.', metric: 'generators', target: 5, reward: 20 } },
+      { title: 'The Last Golden Egg', dialogue: [
+        'We found the map! The golden egg is tucked beside the oldest bloom.',
+        'The garden is almost ready for its visitors. Give it one final burst of power!'
+      ], quest: { title: 'Power the Nest', description: 'Earn 5,000 lifetime Tech Points.', metric: 'lifetimePoints', target: 5000, reward: 35 } }
+    ]
+  },
+  anniversary: {
+    title: 'The First Signal', character: 'Byte', role: 'Curator of the Game Archive',
+    currency: 'Memory Chips', currencyIcon: '💾',
+    badge: 'Founding Technician', shop: [
+      { id: 'anniversary-badge', title: 'First Build Badge', description: 'A keepsake from the very first release.', icon: '🏅', cost: 20 },
+      { id: 'anniversary-companion', title: 'Pixel Pal', description: 'A tiny friend from the archive.', icon: '👾', cost: 30 }
+    ],
+    chapters: [
+      { title: 'The Archive Wakes', dialogue: [
+        'Welcome to the archive! The first Techy Clicker build is waiting, but its signal is fading.',
+        'Every tap leaves a little history behind. Help me bring the old signal back to life!'
+      ], quest: { title: 'Leave Your Mark', description: 'Tap the core 100 times.', metric: 'totalClicks', target: 100, reward: 20 } },
+      { title: 'A Future Worth Building', dialogue: [
+        'The archive is glowing again. Look at how far this little project has come!',
+        'The next chapter belongs to everyone still building. Let us make one more lasting upgrade.'
+      ], quest: { title: 'Build the Next Chapter', description: 'Purchase a Core upgrade.', metric: 'coreUpgrades', target: 1, reward: 35 } }
+    ]
+  },
   winter: {
     title: 'Christmas Wonderland', character: 'Santa Claus', role: 'Keeper of the Christmas Core',
     currency: 'Snowflakes', currencyIcon: '❄️',

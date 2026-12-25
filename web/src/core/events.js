@@ -11,7 +11,10 @@ export const SEASONAL_EVENTS = {
   summer: { id: 'summer', name: 'Summer Splash', subtitle: 'Sunny colors, warm skies and bright particles.', dates: 'June to August', icon: '☀️', theme: 'summer' },
   newyear: { id: 'newyear', name: 'Happy New Year', subtitle: 'A fresh year with a sky full of celebratory sparks.', dates: 'December 26 to January 5', icon: '🎆', theme: 'newyear' },
   spring: { id: 'spring', name: 'Spring Bloom', subtitle: 'Soft blossoms and fresh seasonal colors.', dates: 'March to May', icon: '🌸', theme: 'spring' },
-  autumn: { id: 'autumn', name: 'Autumn Harvest', subtitle: 'Warm amber tones and drifting leaves.', dates: 'September', icon: '🍂', theme: 'autumn' }
+  autumn: { id: 'autumn', name: 'Autumn Harvest', subtitle: 'Warm amber tones and drifting leaves.', dates: 'September', icon: '🍂', theme: 'autumn' },
+  valentine: { id: 'valentine', name: "Valentine's Day", subtitle: 'A little extra warmth, kindness and color.', dates: 'February 10 to 16', icon: '💗', theme: 'valentine' },
+  easter: { id: 'easter', name: 'Easter Celebration', subtitle: 'Fresh spring colors and a cheerful seasonal hunt.', dates: 'Easter weekend', icon: '🐣', theme: 'easter' },
+  anniversary: { id: 'anniversary', name: 'Techy Clicker Anniversary', subtitle: 'A yearly celebration of the game and its players.', dates: 'December 6 to 12', icon: '🎂', theme: 'anniversary' }
 };
 
 const BETA_TASKS = [
@@ -57,9 +60,27 @@ export function saveEventConfig(changes) {
   return next;
 }
 
+function getEasterSunday(year) {
+  // Gregorian computus, used to keep Easter visuals aligned with the calendar.
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(year, month - 1, day);
+}
+
 export function getAutomaticSeason(now = new Date()) {
   const month = now.getMonth() + 1;
   const day = now.getDate();
+  if (month === 12 && day >= 6 && day <= 12) return 'anniversary';
+  if (month === 2 && day >= 10 && day <= 16) return 'valentine';
+  const easter = getEasterSunday(now.getFullYear());
+  const easterStart = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() - 2);
+  const easterEnd = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() + 1);
+  if (now >= easterStart && now <= easterEnd) return 'easter';
   if ((month === 12 && day >= 26) || (month === 1 && day <= 5)) return 'newyear';
   if (month === 10) return 'halloween';
   if (month === 6 || month === 7 || month === 8) return 'summer';

@@ -17,6 +17,14 @@ const config = source('capacitor.config.ts');
 const css = source('src/styles/01-foundation.css') + source('src/styles/09-cinematics-world.css');
 const packageJson = JSON.parse(source('package.json'));
 
+test('annual holiday greetings wait until the first normal launch after setup', () => {
+  assert.match(webMain, /if \(firstLaunchConfirmed\) showPendingOfflineSummary\?\.\(\);\s*else void showAnnualGreeting\(\);/);
+  const greetingCall = webMain.indexOf('else void showAnnualGreeting();');
+  const greetingDefinition = webMain.indexOf('const showAnnualGreeting = async () =>');
+  assert.ok(greetingCall > greetingDefinition, 'the greeting is defined before its guarded startup invocation');
+  assert.doesNotMatch(webMain, /\n\s*void showAnnualGreeting\(\);/, 'the greeting must not also run unconditionally');
+});
+
 test('Android app uses the custom unsigned bundle updater, not Capgo', () => {
   assert.match(mainActivity, /registerPlugin\(BundleUpdaterPlugin\.class\)/);
   assert.match(mainActivity, /recoverInterruptedUpdate/);

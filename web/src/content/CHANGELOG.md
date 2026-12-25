@@ -1,162 +1,99 @@
-- Fixed mobile hold-to-buy pointer capture, prevented long-press text selection and made repeat purchases stop cleanly on release.
+# Techy Clicker Changelog
 
-# Upgrade purchase responsiveness and hold-to-buy
-- Upgrade purchases now debounce local IndexedDB persistence during rapid input, avoiding a queued full-save write for every repeat.
-- Holding a generator, Gem, Core or tap upgrade button purchases immediately, then repeats with a short accelerating interval until release, cancellation, hiding the app or insufficient currency.
-- Pointer-generated click events are suppressed after the hold action so the initial upgrade is never purchased twice.
+## Current build identity
 
-## Currency store and simulated checkout
-- Added a dedicated Currency Store page. Tapping the World Points or Gems balance in the top wallet opens the matching store panel.
-- Added starter, value and mega bundles for both currencies. World Points bundles apply to the currently active world.
-- Added a debug-build-only simulated checkout. Test prices are clearly marked as placeholders and no payment provider or real billing flow is called.
-- Added keyboard-accessible wallet entry points and translated store copy across all 23 locale packs.
-- Added regression coverage for wallet navigation, debug purchase guards and locale translations.
+- **App version:** 0.3.0
+- **Web Play CI build number:** 6089
+- **Resource bundle version:** 1.0.6089
+- **Build ID:** `web-6089-78636d7`
+- **Channel:** Web
+- **Source commit:** [`78636d77e1ae3133e47251b02efb45fc273e97c6`](https://github.com/ne0gl1tch20/techy-clicker/commit/78636d77e1ae3133e47251b02efb45fc273e97c6)
+- **CI result:** Web Play publish build 6089 completed successfully on 2026-12-25.
 
-## Unified interface sizing and spacing
-- Extended the shared design tokens across React-owned and legacy-rendered screens so page gutters, card geometry, typography, focus states and touch targets follow one consistent system.
-- Consolidated the Mailbox stylesheet into one responsive layout instead of layered compact overrides, and connected its surfaces, borders, spacing and controls to the app-wide tokens.
-- Added regression checks for stylesheet order, shared component contracts, mailbox responsiveness, reduced-motion handling and React localization-observer integration.
-- No new player-facing copy or translation keys were introduced; existing 23-language dictionaries remain unchanged.
+The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
-## Advanced Android notification engine
-- Reworked native notification reconciliation around Android's pending-notification list, with a versioned local registry and stable IDs scoped to the active save slot.
-- Quiet hours now defer eligible reminders until the configured local end time instead of clearing them; snoozes, expiration and outdated content are reconciled before delivery.
-- Added localized Android channels, non-blocking startup reconciliation, Dev Menu diagnostics, a 10-second native test notification and daily check-in reminders scheduled for the next local midnight after a check-in is claimed.
-- Kept event reward notices connected to their real game-state conditions and preserved the in-game Mailbox as a separate save-backed system.
-- Added regression and 23-locale translation checks. Energy refill and finite production-completion reminders remain unregistered because those mechanics are not currently part of the game; remote push delivery remains unconfigured.
+## Latest updates (December 24-25, 2026)
 
-- Localized the More Settings heading and category descriptions in all 23 languages, and clarified the interface-language label to avoid repeating the section heading.
-## Optional download-popup diagnostics
-- Added a Dev menu switch to show live updater diagnostics inside the main HTML download popup.
-- Kept the popup clean by default; enabling diagnostics is saved locally and remains restricted to debug builds.
-- File paths and detailed per-file events remain confined to the diagnostics panel, never the normal progress line.
+### Seasonal stories, calendar events and annual greetings
+- Added dedicated Valentine, Easter and anniversary seasonal story chapters, unique event artwork and varied quest objectives instead of repeating the same tapping task.
+- Seasonal story rewards grant points to the currently active world, and the wallet refreshes after rewards are claimed.
+- Added once-yearly holiday greetings for major calendar dates, with persisted greeting state and localized greeting copy across the supported 23 locales.
+- Expanded seasonal story translations for the existing New Year, spring, summer, autumn and Halloween story sets. Added locale-coverage checks so untranslated story prose is not silently counted as a completed translation.
 
-## Cleaner resource download progress
-- Kept file paths and per-file preparation details out of the visible update status; those details are now recorded in developer diagnostics only.
-- During active transfers, show one stable progress line with MB/s, percentage and downloaded MB / total MB. Connecting, verification and preparation use concise phase labels.
+### Returning-player startup and interaction feedback
+- Returning players with an existing save now skip first-run setup. The setup screen waits for save detection, preventing a first-launch flash while existing progress is checked.
+- Added consistent delegated click feedback across interactive controls and buttons, with reduced-motion support.
+- Improved tap particles, dialog transitions and tap feedback timing without forcing synchronous layout or excessive save writes.
+- Added accelerating hold-to-buy for generators and upgrades, including mobile pointer-capture fixes, clean release handling and debounced persistence.
+- Added progressive purchase-pitch audio, generator oscillator pitch glide, Wish impact audio synchronization and Prestige purchase feedback. Reduced-motion behavior is respected.
 
-## Expanded world character collections
-- Added 50 new original characters to each of Techy World, Candy World and Cosmic World, increasing the total roster from 230 to 380.
-- Kept every Wish pool exclusive to its home world, with the existing rarity, perk, pity and duplicate-fragment systems unchanged.
-- Reused existing localized role and description copy; character names remain proper names, so no new translation keys or English fallbacks were introduced.
-- Updated roster-size and world-pool regression tests.
+### Worlds, Prestige and progression
+- Expanded the multi-world unlock requirements and added an expandable Prestige roadmap with per-world requirements, progress states and a coming-soon destination.
+- Added a starry galaxy backdrop to the planetary Worlds map, clearer selected-planet presentation and improved travel return behavior.
+- Successful Prestige now returns the player to Home.
+- Added the Save Rank 5 Wish and Teams unlock, with lock indicators hidden after the corresponding feature is unlocked.
+- Improved world-specific currency icons and live currency presentation.
 
-## Independent Objective Rank and download-rate fixes
-- Restored the 12-level Objective Rank as its own seasonal progression, driven by Objective EXP rather than Save Rank.
-- Objective roadmap rewards unlock every 100 Objective EXP; season rollover resets seasonal reward claims while keeping Save Rank untouched.
-- Rehydrated settings SVG icons after React static-island mounting so Notifications and Data & System headings retain their icons.
-- Fixed tailored-download throughput measurement to exclude manifest comparison, file hashing, staging and reuse time. Main HTML now reports active transfer throughput and uses KB/s for rates below 0.01 MB/s.
+### Shop, economy and performance
+- Added accurate per-generator production previews and refreshed generator, tap and Core upgrade affordability when entering the Shop.
+- Kept generator and upgrade prices visible when purchases are unavailable, and improved BigInt-safe price calculations.
+- Made MAX affordability refresh constant-time and reduced unnecessary markup replacement during live wallet updates.
+- Kept tap strength and generator purchase calculations precise at very large values.
+- Honored the automatic app-update preference during startup and updater checks.
 
-## Objectives vertical Save Rank roadmap
-- Rebuilt the Objectives reward track as a compact vertical three-lane roadmap: free rewards on the left, connected Save Rank nodes in the middle and paid rewards on the right.
-- Roadmap levels now follow the active save's Save Rank progression rather than the old 12-level Objective EXP track.
-- Added a one-time 1,000,000-Gem paid pass per save, with separate paid reward claims for every unlocked and future level.
-- Preserved daily and weekly Objective EXP as a separate task progression system.
+### Visual systems, assets and native preferences
+- Unified current game artwork under the public asset directory and centralized runtime asset paths.
+- Refined ambient world depth, seasonal sky palettes, Wish cinematics and the 3D ping-pong preview while retaining mobile-conscious rendering and reduced-motion paths.
+- Added crash-safe native JSON preferences using atomic file writes and removed the unused AppPreferences plugin.
+- Added regression coverage for seasonal progression, returning-player startup, interaction feedback, world requirements, shop refresh behavior and native preference persistence.
 
-- Made resource transfer speed visible in the bootstrap with readable B/s, KB/s and MB/s values instead of rounded zeroes.
-- Automatically remove obsolete resource versions after a successful game startup, retaining the active bundle and one rollback copy. Unchanged files remain shared through hard links.
+---
 
-- Simplified Quick Access generator actions to purchase-only buttons. Buying generators no longer bundles an automatic ×1.5 production upgrade; production upgrades remain separate in the shop.
+## Core Keeper early-exit handling
+- Reaching the exit before collecting both energy cores no longer fails the run. The exit activates only after both cores are collected, allowing valid routes that pass through it early.
+- Added a regression test for crossing the exit, collecting both cores and returning to complete the stage.
 
-- Made the global app topbar more compact: reduced its vertical footprint, brand mark and title typography, plus the Gems wallet padding, icon and balance text. Preserved safe-area spacing and the custom faceted gem icon.\n\n- Moved the Event Archive shortcut to a fixed top-right position directly below the app topbar, keeping it clear of the title and navigation controls.\n\n## Debug build and About screen reliability
-- Resolve the installed Android APK channel through the native BundleUpdater before game-session diagnostics initialize. Debug APKs now keep the developer menu and updater diagnostics available even when the shared OTA game resources are stamped as Web.
-- Reuse the resolved native build identity during Web Play sync so a second, delayed native bridge lookup cannot hide the developer entry again.
-- Bound About version metadata lookups and fetch native app/resource status concurrently, so a stalled WebView bridge cannot leave the version panel waiting indefinitely.
-- Ignore stale About refresh responses and avoid remounting static About React groups every time the screen is opened.
+## Core Keeper procedural stage puzzles
+- Replaced the repeated fixed maze with seeded, stage-specific layouts. Wall placement, both core locations and the exit route vary across stages.
+- Generated mazes are checked for a valid route through both cores to the exit, with a small move allowance for player navigation.
+- Added rotating puzzle labels (Switchback, Crossroads, Core Circuit and Vault Maze) and displayed the current puzzle identity in the game.
+- Replaying a stage recreates its same layout. Added regression coverage across all 20 stages for deterministic layouts, route solvability and wall collision.
 
-## About app updater React migration
-- Migrated Debug APK update status, download progress, download and install actions into a React-owned About panel.
-- The resource manager publishes app-update view models; APK checking, download progress events and Android package installation remain in the updater controller.
-
-## Resource updater dialog React migration
-- Replaced the static resource-update dialog with a React-owned progress and confirmation view.
-- Resource updater logic now publishes progress phase, percent, status text and confirmation callbacks to React. Manifest checks, SHA-256 verification, native installation, activation and rollback remain outside React.
-- Moved live updater diagnostics into the React dialog view without changing the bootstrap flow.
-
-## Incremental React UI migration
-- Migrated About version metadata and the About updater, bootstrap-preference and open-source presentation groups into React-owned UI islands. Existing IDs and updater actions remain connected to the resource/app update controllers.
-- Migrated Settings presentation groups and the category menu into independent React-owned UI islands. Preference persistence, notification permissions, ambient previews and resource cleanup remain in the existing settings/controller modules.
-- Migrated Developer menu presentation groups and diagnostics log list into React-owned UI islands. Developer commands, file exploration, save editing and test tools remain in their specialized controllers.
-
-## Incremental React UI migration
-- Migrated Team roster, Chill slots, hiring candidates and saved presets into React-owned presentation subtrees. Team calculations and hire, promote, rest, preset and expansion actions remain in the existing controllers.
-- Migrated Wishes result cards and character collection cards into React-owned presentation subtrees. Wish rolls, pity, collection filters and character actions remain outside React.
-- Migrated Shop generator, Gem Shop and Core upgrade cards, including Home generator cards, into React-owned presentation subtrees. Purchase validation, pricing, balances and game state remain in the existing economy/controller modules.
-- Added a compatibility fragment adapter that preserves the existing DOM structure and delegated data attributes while React takes ownership of each migrated subtree. PixiJS, Three.js, live HUD counters, game loop and bootstrap remain outside React.
-
-## Production History\n- Added rolling hourly and daily Tech Point production records to Statistics, including period totals, peak production rates and a best-ever rate.\n- History is saved with the active save and starts tracking after this update; earlier periods are not fabricated.\n- Retains up to 48 hourly periods and 30 daily periods to keep save growth bounded.\n\n## Daily and weekly Objectives progression
-- Added a dedicated Objectives page with daily check-in, Tech Core tapping and generator purchase goals, plus weekly milestones.
-- Added a 12-level, 28-day reward roadmap with separate Objective EXP and claimable Gem rewards.
-- Progress is saved locally, daily tasks reset each day and weekly tasks reset on Monday. Missed days do not create punitive streaks.
-- Replaced the automatic daily Gem popup with an optional claim flow inside Objectives and a quiet ready-to-claim indicator.
+## Ten-game Three.js Arcade visual overhaul
+- Added a lazy-loaded Three.js scene for all ten minigames, with distinct crystal, holographic number, reactor, memory-grid, falling-crystal, circuit, factory, signal, data-sorting and maze environments.
+- Kept all gameplay rules, scoring, medals, rewards, touch controls and save records in the existing JavaScript/DOM game systems; Three.js is a decorative rendering layer only.
+- Added mobile-conscious low-power rendering, a capped pixel ratio, responsive resizing, reduced-motion support, background-tab pause and WebGL resource cleanup on exit.
+- Added a CSS fallback when WebGL is unavailable and a regression test covering all ten scene themes.
 
 ## Three-dimensional ping pong Easter egg
 - Added a lazy-loaded, fully playable Three.js ping pong match from About → App version → Preview 3D Ping Pong.
-- Built a detailed table, net, paddles, ball, arena lighting, score display, rival paddle AI, rally physics, pause/resume and first-to-seven matches.
-- Added touch and mouse drag controls for the player's paddle, responsive portrait/landscape camera framing, capped pixel ratio, low-power rendering and automatic pause when the app is backgrounded.
-- The mini-game is isolated from the player's save data and is loaded only when Preview is tapped.
+- Includes a detailed 3D table and arena, draggable player paddle, rival AI, ball/table/net collision, scoring, pause/resume and first-to-seven matches.
+- Optimized for mobile with capped pixel ratio, low-power rendering, responsive camera framing and background pause. No player save data is changed.
 
-## Shared bootstrap settings in About
-- Added Wi-Fi-only downloads and automatic app-update checks to About.
-- About, regular Settings and the built-in bootstrap now use the same updater preference record. Controls synchronize when About opens and whenever a preference changes.
-
-## Planetary roadmap, rocket travel and Wish cinematic polish
+## Save Rank vertical progression roadmap\n- Replaced the flat milestone list with a vertically connected, scrollable rank path showing earned, current, next and future ranks.\n- Added selectable milestone details with permanent perk states, locked previews, Candy/Cosmic World previews at SR 10 and SR 20, and current-rank EXP progress. Actual world access continues to use the existing per-world Prestige requirements.\n- Added restrained node/detail entrance animations and disabled roadmap motion when the in-game reduced-motion setting or the device preference requests it.\n- Kept progression read-only: selecting roadmap nodes never grants EXP or unlocks, and the roadmap reads the active save's current Save Rank.\n\n## Planetary roadmap, rocket travel and Wish cinematic polish
 - Rebuilt Worlds as a zoomable and pannable 2D planetary roadmap with bounded camera movement, locked/unlocked planet states, contextual details and direct travel actions.
 - Added a skippable 8-second Three.js rocket journey between unlocked planets, with origin/destination planet detail, engine effects, starfield travel and layered launch/cruise/arrival audio. Successful travel returns to the Home screen.
 - Added a reduced-motion path and direct handoff when ambient 3D backgrounds are disabled. World unlock checks remain based on the existing Prestige-in-source-world rules.
 - Enriched the 3D Wish reveal with orbiting planetary shards, an expanding energy portal and layered charge, portal, approach, impact, reveal and summary audio.
 
-## World-specific Prestige progression
-- Candy World unlocks at 10 Prestige earned in Techy World; Cosmic World unlocks at 25 Prestige earned in Candy World.
-- Prestige earned in one world never advances another world's unlock requirement. Save Rank no longer unlocks worlds.
-- Added the `unlockworld <home|candy|cosmic>` developer command for isolated world-access testing without granting Prestige.
-- Removed command typeahead suggestions so the command field stays clear while the mobile keyboard is open.
+## Mobile idle-performance and Settings icon polish
+- Added a 12-second inactivity pause for the Three.js ambient scene. Static scenes render only when needed and resume animation on user interaction.
+- Capped the PixiJS stage ticker at 30 FPS and stop it after 12 seconds without interaction; it resumes when the player interacts.
+- Reduced idle game-loop ticks from 4 Hz to 1 Hz and throttled live DOM refreshes to once per second while idle. Passive production and periodic autosave remain enabled.
+- Added semantic icons to the Notifications and Data & System Settings headings and resource-management actions.
 
-## Handcrafted Save Rank world environments\n- Replaced the shared centered Save Rank stage with three separately composed Three.js environments: a detailed Techy research lab, an outdoor Candy valley and a Cosmic observatory.\n- Added deliberately offset foreground, middle-ground and distant landmarks, room architecture, windows, furniture, landscape elements and world-specific sky palettes.\n- Kept the center visually breathable for the Save Rank interface and preserved the existing low-power renderer, reduced-motion behavior and 2D overlay.\n\n## Independent world economies
-- Techy World, Candy World and Cosmic World now have separate balances: Tech Points, Candy Points and Cosmic Points.
-- Each world keeps its own generator counts, tap strength and tap-upgrade progression. First-time visits to Candy and Cosmic start at zero; returning restores that world's saved economy.
-- Save Rank, Gems, team progression, Prestige and permanent Core/Gem upgrades remain global.
-- Existing shared-economy saves preserve their current progress in Techy World and start alternate worlds fresh.
-- Migrated saves to schema version 14 and added world-switching and migration regression tests.
+## Wish reveal final-card controls
+- On the tenth card of a ten-pull, remove the header Skip action and hide Skip Reveal.
+- Leave only the View Summary button on the final wish card. Earlier cards retain Skip Reveal.
 
-## Unified Save Rank progression
-- Removed the separate Save Slot Level track. Save Rank is now the single progression level and EXP pool.
-- Converted the former Save Slot permanent bonuses into Save Rank milestone rewards.
-- Migrated existing saves to schema version 13 without adding the duplicated EXP from the two former tracks together.
-- Existing saves retain the higher earned progression, lifetime EXP and pending level-up reveals.
-- Save slot management remains unchanged.
-
-## World-exclusive teams, Wish pools and orbital reveal
-- Each world now stores its own team roster, levels, resting members and hiring slots. Existing team progress migrates to Techy World and remains protected through Prestige.
-- Added 65 Candy World and 65 Cosmic World characters alongside the existing Techy World collection, giving every world its own 60+ character Wish pool.
-- Wish pulls, pity counters, active character bonuses and team eligibility are world-scoped. Characters cannot be wished for, activated or hired outside their home world.
-- Added individual world-themed character emblems for Wish cards, collection entries, result summaries and team portraits.
-- Rebuilt the Wish reveal as a fixed orbital viewpoint: a shooting star crosses the starfield, strikes the active world's planet and triggers a surface flash, expanding shockwave and particle burst before the character reveal.
-- Added separate Techy, Candy and Cosmic planet palettes, atmosphere, surface detail, rings and companion moons. The scene keeps a reduced-motion path and WebGL fallback.
-- Migrated saves to schema version 15 and added world-team, character-pool and wish-isolation regression coverage.
-
-# Generator production upgrades
-- Added a separate upgrade for every generator tier. Each purchase multiplies that tier's production by ×1.5, with escalating costs.
-- Upgrade levels persist independently in each world and reset with that world's generator progress on Prestige.
-
-# Techy Clicker changelog
-
-## Event Archive
-- Added a bottom-left archive shortcut to the Events screen.
-- Seasonal events are recorded when the active event changes or is disabled, retaining their icon, name, dates and description.
-- Added an Event Archive screen with an empty state before the first event ends.
-- Archive history is stored locally and does not affect event rewards or save progression.
-
-
-## Generator Encyclopedia
-- Added a searchable catalog under More for all six generator tiers.
-- Each entry shows live ownership, actual production contribution, next-unit cost, base output and cost growth.
-- Production and purchase values reuse the existing economy calculations and update from the active save.
-- Clarified that all six tiers are currently available in the Shop; unowned tiers are not falsely shown as locked.
-
+## Handcrafted 3D environments across the app
+- Expanded the ambient scene system beyond Save Rank: Shop, Team, Worlds, Achievements, Statistics, Wishes, Events, Mailbox, More, Settings, Profile, Save Slots, Music, Arcade, Changelog, About, Licenses and Developer now receive layered architectural backdrops.
+- Added grounded floor planes, rear architecture, recessed display bays, side framing, overhead structure and page-specific set pieces such as market awnings, studio partitions, world gates, trophy galleries, control walls, festival lanterns, post counters, vault doors, arcade cabinets and library stacks.
+- Kept Save Rank's Techy, Candy and Cosmic environments individually composed and untouched. Only the active page's scene remains visible.
+- Reuses shared geometry and materials, keeps ambient motion subtle, and retains the existing low-power renderer, reduced-motion handling and 65% UI overlay with 24px blur.
 
 ## Ambient 3D overlay and curated meshes
-- Preserved the middle plane's existing 45% opacity and enabled a 12px backdrop blur between the Three.js canvas and the 2D interface.
+- Increased the middle plane to 65% opacity with a 24px backdrop blur between the Three.js canvas and the 2D interface, reducing background distraction while keeping the 3D scene visible.
 - Added a build-time downloader for six curated Poly Haven CC0 1.0 glTF models: a potted plant, retail display shelves, portable cassette player, pocket watch, postcard set and wooden lantern.
 - Models are downloaded at 1K resolution, bundled with their glTF buffers and textures, and loaded locally. The running game does not hotlink third-party model servers.
 - Added a per-model manifest and source/license credits. Procedural objects remain as graceful fallbacks when downloaded assets are unavailable.
@@ -176,16 +113,123 @@
 - Reused the existing low-power renderer, capped pixel ratio, limited geometry and retained reduced-motion, background-tab pause and WebGL fallback behavior.
 - Added tests for world palette and page environment selection.
 
-## Character collection browsing
-- Added live character search plus ownership, rarity and role filters for the 100-character collection.
-- Added a localized empty state and translated all filter labels across the 23 supported languages.
-- Kept collection filters session-only; character ownership, Wish economy and save data are unchanged.
+## Independent world economies
+- Techy World, Candy World and Cosmic World now have separate balances: Tech Points, Candy Points and Cosmic Points.
+- Each world keeps its own generator counts, tap strength and tap-upgrade progression. First-time visits to Candy and Cosmic start at zero; returning restores that world's saved economy.
+- Save Rank, Gems, team progression, Prestige and permanent Core/Gem upgrades remain global.
+- Existing shared-economy saves preserve their current progress in Techy World and start alternate worlds fresh.
+- Migrated saves to schema version 14 and added world-switching and migration regression tests.
 
-## Wish collection expansion
-- Expanded the character database from 63 to 100 unique characters across 3★, 4★ and 5★ rarities.
-- Added regression coverage for character ID uniqueness, valid rarity/perk types, starter selection membership and the starter pack's one-time claim behavior.
-- Corrected the Wish Shop's displayed rarity odds to match the wish engine: 3★ 90%, 4★ 9%, 5★ 1%.
-- Added economy and pity regression checks for Wish ×1 / ×10 costs, the ten-pull 4★ guarantee, pity limits and insufficient-Gem handling.
+
+## Unified Save Rank progression
+- Retired Save Slot Level as a separate progression system. Save Rank is now the single progression level and the only EXP pool.
+- Moved the former Save Slot permanent bonuses into Save Rank milestones, preserving their original unlock ranks.
+- Migrated existing saves to schema version 13. Legacy slot progress is merged into Save Rank without double-counting duplicated EXP, and newly gained ranks receive one consolidated reveal.
+- The Save Rank screen and level-up popup now show one progression track, one reward list and one Continue action.
+- Save slots remain available for creating, switching, backing up and restoring separate saves.
+- Added regression coverage for migration, perk retention, multi-rank jumps and single-track EXP awards..
+
+## Fixed-point incremental production
+- Replaced floating-point production accrual with 9-decimal fixed-point BigInt rates and a persisted sub-point carry.
+- Generator production, team automation, prestige/core/Gem/slot multipliers, seasonal tick multipliers and offline earnings now use the same fixed-point calculation.
+- Large TP-per-second values are displayed from the authoritative scaled rate rather than a Number approximation.
+- Migrated legacy fractional passive progress into the new carry and bumped the save schema to version 12.
+- Fixed save validation so decimal-string Tech Point balances are validated independently of generator arrays.
+- Added regression coverage for rates above Number.MAX_SAFE_INTEGER, fractional accumulation and legacy fractional-progress migration.
+
+## Arbitrary-precision currency migration
+- Added BigInt-backed exact arithmetic for Tech Points and Gems, with decimal-string values used when balances exceed JavaScript's safe integer range.
+- Updated tapping, passive balance accrual, offline rewards, generators, tap upgrades, Wishes, Gem shop purchases, team hiring and promotions to preserve large balances.
+- Updated mailbox reward storage and bulk claiming, achievement grants, developer currency commands, save normalization, save validation and the Dev JSON editor.
+- Updated currency formatting and the TP counter so large balances display without converting them through Number.
+- Bumped the save schema to version 12. Existing saves migrate their fractional passive progress into a persisted fixed-point carry.
+- Production rates now use 9-decimal fixed-point BigInt arithmetic. Active ticks and offline earnings share the same exact carry, so fractional production is not lost and huge rates do not pass through Number.
+- Added regression tests for large balances, spending, save migration, team purchases and mailbox bulk claims.
+
+## Progression and achievement follow-up
+- Audited Gem grant paths: daily rewards, mailbox rewards, minigame rewards, achievement claims and developer grants use the shared lifetime-aware grant helper; Wish and shop spending remain deductions only.
+- Added five progression achievements for 5/10 Prestiges and Save Rank 5/10/20, bringing the catalog from 46 to 51.
+- Improved the achievement attention cue so it names the exact ready achievement and displays both reward amounts before the player claims it.
+- Added regression coverage for progression thresholds, reward claims and the expanded achievement catalog.
+
+## Lifetime Gem earnings
+- Added a centralized, safe Gem grant service and a persisted `lifetimeGemsEarned` statistic. Daily rewards, achievement claims, mailbox claims and minigame rewards now update the same counter; purchases and Wishes do not.
+- Added four lifetime Gem milestones at 100, 500, 2,000 and 10,000 Gems, each with one-time Gems and Save Rank EXP rewards.
+- Added the statistic to the Stats overview and localized its label and achievement metric across all 23 locales.
+- Bumped the save schema to version 10. Existing wallet balances are preserved; old saves start the new lifetime counter at zero because spent historical Gems cannot be reconstructed reliably.
+- Added regression coverage for grant limits, migration behavior, achievement progress and reward claims.
+
+
+## Achievement expansion
+- Added 32 long-term milestones across Clicking, Earnings, Production, Upgrades, Team, Wishes, Collection and Challenges, bringing the achievement catalog to 42.
+- Milestones read existing saved counters and arcade completion records; no new save fields or migrations are required. Every reward remains an explicit, one-time Gems + Save Rank EXP claim.
+- Expanded five-star collection tracking to the full character database and added regression coverage for milestone progress, stable IDs and atomic claims.
+
+## Achievement localization
+- Localized Wish-related achievement titles and descriptions across all 23 language dictionaries, and routed all achievement names and descriptions through the translation runtime.
+- Added regression coverage to ensure every shipped locale has real translations for all Wish achievement copy.
+
+## Recent additions and follow-up fixes
+- Enabled Android edge-to-edge status-bar rendering so the game top bar extends behind system icons, respects the top safe-area inset and follows the active world's theme color.
+- Serialized native Android resource installations so a timed-out or retried request cannot overwrite the same archive/staging paths concurrently; failed installs now remove partial download archives. Added native updater regression coverage.
+- Hardened Save Rank and Save Slot save normalization against non-finite and unsafe numeric values, preventing corrupted progression counters and daily ledgers from propagating into live state; added regression coverage.
+- Paused Crystal Breaker’s falling-crystal loop while the document is hidden, preventing background time from silently advancing the minigame.
+- Fixed arcade medal accuracy: mistakes in Gem Rush, Number Sprint, Reaction Strike, Memory Grid and Crystal Breaker now count toward medal grading, including missed falling crystals and false starts. Added regression coverage for shared mistake counting.
+- Added a Three.js ambient world behind the existing 2D game interface, with an animated sky, stars and seasonal atmosphere.
+- Added day/night control for the ambient scene, including phone-local time sync and a manually selected time.
+- Added a staged game-engine preparation step to both the first-launch bootstrap and the in-app resource updater. After download and integrity verification, the staged bundle is opened in an isolated frame to load JavaScript modules and warm up WebGL shaders where supported, then resources are activated and the main game is opened.
+- Improved resource cleanup so the active bundle, rollback bundle and newest previous game bundle are protected from accidental removal.
+- Replaced the browser prompt used for Base64 save imports with a scrollable, mobile-friendly import dialog and clearer confirmation controls.
+- Added standalone seasonal SVG artwork and anchored seasonal decorations to their individual cards and surfaces.
+- Added regression coverage for seasonal decoration positioning, save-import dialog behavior, resource retention and the staged update flow.
+- Fixed beta milestone reward delivery so the Events-ready notice and its claimable Mailbox reward use separate deduplication keys; claiming a milestone no longer suppresses its reward letter.
+- Separated seasonal production scaling from real active-playtime accounting, keeping the seasonal 10% bonus on passive production without accelerating Save Rank active-time EXP.
+- Extended locale packs with the ambient-world settings and time-source labels.
+
+## Additional gameplay, presentation and system work from the full history
+
+### Gameplay, worlds and progression
+- Added the Mailbox as a dedicated destination for player-facing messages, with localized navigation, unread-state indicators and a cleaner reward-claim experience.
+- Added character Wishes with cinematic reveal sequences, tappable result cards, procedural audio, reduced-motion handling and a shared character roster.
+- Documented the Wish economy: 160 Gems per pull, 1% five-star / 9% four-star / 90% three-star base rates, a 50-pull five-star pity limit, a ten-pull four-star guarantee, rarity-based duplicate fragments and character upgrades capped at level 10.
+- Added owned Wish characters as optional team recruits alongside the six legacy employees, with up to eight hiring slots, employee levels capped at 20, saved Chill-slot rehires and combined team/character production perks.
+- Set permanent world unlock milestones at Save Rank 1, 10 and 20; each Prestige adds a global 50% production multiplier while preserving unlocked worlds and the selected world.
+- Expanded the character roster with three original starter characters and additional Wish recruits, while preserving existing employee data and starter ownership across save compatibility paths.
+- Added Save Rank progression, earned EXP, manual achievement rewards, rank-up reveals and world-unlock progression.
+- Added permanent world access, teleport navigation, distinct world themes and global Prestige bonuses.
+- Clarified the Prestige reset boundary: current-run Tech Points, tap strength, tap-upgrade levels, generator ownership and fractional passive progress reset, while lifetime history, Cores, permanent upgrades, team progression, collection and world progression remain.
+- Added wall-clock offline earnings based on the saved production rate, capped at eight hours per absence, with lifetime totals and achievement progress updated on return.
+- Added Save Rank EXP from active playtime in five-minute intervals, plus daily action caps and unique reward keys to limit repeatable progression.
+- Added Candy and Cosmic world themes and improved the full-screen portrait Wish cinematic.
+
+### Seasonal presentation, sound and interface
+- Added full-screen winter snowfall and layered snow caps across supported game surfaces, with seasonal artwork, more natural particle motion and reduced-motion handling.
+- Improved the Tech Point counter so it animates toward the latest balance in either direction and retargets from live HUD updates rather than jumping between stale values.
+- Increased procedural sound-effect output for clearer playback in noisy environments and added a dedicated Web Audio soundscape and hexadecimal sound audition controls.
+- Added bundled variable fonts with offline fallbacks, removing the runtime dependency on externally hosted Google Fonts.
+- Added team roster expand/collapse controls and grid/list presentation, plus layout and mobile interaction refinements.
+- Added UI and animation test launchers and an isolated first-launch UI preview for developer testing.
+
+### Save integrity and recovery
+- Hardened save-slot creation, duplication, switching, import, restore, reset and deletion with atomic IndexedDB transactions and rollback handling.
+- Added per-slot revisions and cross-tab conflict protection so stale tabs cannot overwrite newer progress.
+- Added portable FNV-1a save checksums for accidental corruption detection (not cryptographic authenticity), backup integrity states, backup import/export/deletion controls and indexed backup lookup.
+- Added strict live-save validation while retaining safe normalization for compatible legacy saves.
+- Added forward-compatibility guards for future-version saves and backups, preventing older app versions from overwriting or destructively resetting data they cannot understand.
+- Added bounded metadata normalization, identifier validation, safe revision arithmetic and payload-size limits for imported files and Base64 text.
+- Improved recovery of corrupted or stale active-slot pointers and preservation of distinct legacy progress during migration and reset.
+
+### Launcher, developer tools and resource management
+- Separated the download-only Android bootstrap from the actual game setup. The bootstrap handles resource delivery and verification, then hands off to a three-step in-game first-launch flow for profile creation, save-slot setup and starting the game.
+- Persisted the launcher profile in native Android storage so it can be restored independently of the downloaded web bundle and browser storage. Native profile restoration is kept non-blocking during startup.
+- Added a destructive **Delete downloaded game resources** action for returning to the lightweight bootstrap. It removes downloaded OTA bundles and updater routing metadata, preserves IndexedDB saves and launcher preferences, then closes the Android app so the next launch starts from bootstrap.
+- Added Base64 text save export and import alongside file-based save transfers, including UTF-8 encoding, whitespace normalization and validation of malformed input.
+- Added a resource-storage manager that reports downloaded bundle usage and supports safe cleanup of outdated resource versions while retaining active and rollback resources.
+- Added a developer Files section with local file browsing, HTML editing and Android shared-folder export.
+- Improved the compact first-launch download screen, confirmation flow, progress reporting, bundled typography and actionable startup recovery dialogs.
+- Made optional native profile restoration non-blocking so Android storage cleanup or a delayed native callback cannot hold the first-launch setup hostage.
+- Refactored the game runtime, navigation, settings, notifications, events, team, shop, audio and rendering code into focused modules while preserving the existing game behavior.
+- Added local audio metadata parsing and improved playback queue, shuffle, Android audio-focus and background-resume handling.
 
 ## Interface localization coverage
 - Expanded the English source dictionary with additional static interface labels, accessibility text, game data, minigame descriptions, team roles, seasonal event copy, dynamic dialogs and update-status messages.
@@ -197,7 +241,7 @@
 - Localization coverage now distinguishes genuinely translated entries from strings that silently fall back to English.
 - Coverage diagnostics report missing keys and English-identical fallback entries separately, preventing incomplete locale packs from appearing fully translated.
 
-**History reviewed:** 545 commits on main. The changelog scope begins at the Capacitor + PixiJS foundation commit (483e088330) and excludes Rust-only implementation and build commits. Related implementation commits, tests and follow-up fixes are grouped by feature so the player-facing changes are readable.
+**History reviewed:** 2,593 commits on main in the audited history snapshot, retrieved in 100-commit pages (the final page contained 93). The changelog scope begins at the Capacitor + PixiJS foundation commit (483e088330) and excludes Rust-only implementation and build commits. Related implementation commits, tests and follow-up fixes are grouped by feature so the player-facing changes are readable.
 
 ## 0.3.0 · Team, seasons and expanded progression
 
@@ -212,7 +256,6 @@
 - Fixed Thai locale metadata and added its native display name and localized locale-test sentence, restoring the 23-locale metadata validation.
 - Aligned the download-only bootstrap launcher with the main game's shared color, typography, brand-mark, panel, border and focus tokens while retaining its compact responsive download flow.
 - Added regression coverage to keep bootstrap styling synchronized with the main HTML application's design tokens and mobile behavior.
-
 
 ### Localization
 - Added consistent locale metadata to all 23 JSON packs: regional `locale_code`, English `locale_language`, native-language display name (`locale_native_name`) and a localized `test` string for the Dev menu.
@@ -262,6 +305,8 @@
 - Added automatic update checks on launch, app resume, focus and network reconnection.
 - Added versioned Web Play caching and GitHub Pages publishing for browser builds.
 - Added checksum-verified Android web-bundle updates, activation/reload handling and rollback-aware updater state.
+- Hardened native bundle installation with an approved HTTPS GitHub Pages host/path, SHA-256 verification, archive and extracted-size limits, ZIP path-traversal rejection, required entry-point and local-asset validation, and staged activation.
+- Added pre-WebView recovery for incomplete active bundles and automatic rollback to the previous usable bundle when the updated game fails to reach its ready state.
 - Kept native plugin, permission and Android code changes on the APK-build path while HTML, CSS and JavaScript game changes can ship as web resources.
 - Added app/resource update controls and version reporting in About.
 
@@ -328,79 +373,19 @@ A release changes the app version only when the product release changes. Every C
 - [Complete commit history on main](https://github.com/ne0gl1tch20/techy-clicker/commits/main)
 - [Capacitor + PixiJS foundation commit](https://github.com/ne0gl1tch20/techy-clicker/commit/483e088330)
 
+## Arcade scene architecture correction
+- Moved the ten game-specific Three.js environments into `web/src/minigames/`, with one scene module per minigame and shared geometry helpers.
+- Minigames now mount their scene groups into the already-running ambient Three.js world. Switching from the ambient background to a minigame reuses the existing WebGL renderer and context instead of creating a second renderer or canvas; gameplay controls and scoring remain DOM/JavaScript-driven.
+- Added regression coverage for all ten scene modules and the shared-renderer handoff.
 
-## Arcade 2.5D presentation pass
-- Reworked the shared minigame session shell with clearer score/time/streak panels and game-specific arena identity across all ten Arcade titles.
-- Added layered 2.5D playfield surfaces, tactile raised controls, distinct color treatments for circuit, factory, signal, data-sort and Core Keeper boards, and stronger success/failure feedback.
-- Kept gameplay DOM-driven and the existing shared Three.js renderer intact; no additional WebGL contexts, renderers or heavy per-frame effects were introduced.
-- Added responsive sizing and reduced-motion fallbacks for the new presentation layer.
-
-
-## Arcade interaction feedback pass
-- Added compact floating score/action callouts and arena-level success/failure pulses across the ten Arcade games.
-- Added optional light device vibration on successful actions where the browser supports it, with reduced-motion and unsupported-device fallbacks.
-- Improved visible keyboard focus and disabled-control states for touch and keyboard accessibility.
+## Settings background toggle cleanup
+- Removed the duplicate “Disable 3D backgrounds” switch from Ambient World settings. The existing “3D background scene” toggle is now the single player-facing control for ambient backgrounds.
+- Kept compatibility with previously saved `ambientBackgroundDisabled` preferences so existing players do not unexpectedly re-enable backgrounds after updating. Wish reveal cinematics remain independent.
 
 
-## Arcade stage difficulty progression
-- Made the five original Arcade games scale with their unlocked stage: Gem Rush gains a controlled shard increase, Number Sprint introduces larger arithmetic earlier, Reaction Strike tightens its randomized signal window, Memory Grid starts later stages with longer patterns, and Crystal Breaker starts faster.
-- Kept all difficulty values bounded for mobile play and added regression tests for stage progression and invalid stage inputs.
-- Crystal Breaker now gives explicit feedback when a falling crystal is missed, not only when the player taps the wrong lane.
-
-
-## Arcade reactive 3D environments
-- Connected gameplay feedback to each minigame's existing Three.js scene: successful and failed actions now trigger a brief scene pulse and directional tilt.
-- Kept the effect on the shared ambient renderer with no extra WebGL context, renderer or per-game animation loop; the scene returns to rest automatically.
-- Added regression coverage for scene event hooks and the single-renderer architecture.
-
-
-## Save Slot Comparison
-- Added a side-by-side progress comparison to the save-slot selection screen.
-- Compare Save Rank, Tech Points, Gems, total generators, Prestige, playtime and last-played time across every slot.
-- Unsupported saves are clearly marked and are never loaded or modified by the comparison.
-- Comparison data is read-only and does not alter save contents.
-
-
-## Localization rule: static main-screen copy
-- Added localized “Generator Encyclopedia” labels to all 23 supported language packs.
-- Extended localization regression tests so every non-exempt static phrase on the main screen must exist in every locale pack.
-- Added an explicit no-English-fallback assertion for the Generator Encyclopedia label in all non-English locales.
-
-
-## Main-screen localization follow-up
-- Added the missing generator-catalog description to the English source and translated it across all 23 supported locales.
-- Kept the static main-screen localization regression test strict so future visible copy must be represented in every locale pack.
-
-
-## Main-screen localization coverage
-- Added the missing Production Database and Event Archive interface copy to the English source dictionary and all 22 other locale packs.
-- Extended localization regression coverage to require actual translations for the generator catalog and event archive copy, not just the presence of dictionary keys.
-
-
-## Save recovery, complete team presets and event archive history
-- Kept backup restore and its automatic pre-restore safety snapshot in one IndexedDB read/write transaction. A failed or interrupted restore aborts both writes, leaving the current slot untouched.
-- Added regression coverage that checks backup validation, checksum capture, transaction ordering, rollback and error propagation.
-- Team presets now capture the active owned character alongside active and resting members. Applying a preset restores only characters still owned in the current world, skips unavailable entries safely and preserves legacy presets that predate character snapshots.
-- The Event Archive now records the event badge, seasonal decoration and a reward snapshot with claimed, earned-but-unclaimed and missed outcomes. Archive history is bounded to the latest 60 completed events.
-- Added translated archive labels, reward-status copy and active-character preset labels to all 23 locale packs, with regression checks for complete translated coverage.
-
-- Fixed generator price overflow handling so extreme ownership levels no longer crash Home rendering or purchase previews; unavailable prices are safely disabled.
-
-
-## Narrative seasonal events
-
-- Added a reusable seasonal story experience to Events, with character dialogue, chapter quests, event-specific currency and claimable chapter rewards.
-- Added two persistent story chapters for Winter/Christmas, Halloween, Summer, New Year, Spring and Autumn.
-- Narrative progress and earned event currency are stored independently from the main game save and remain available when players revisit an event.
-- Existing seasonal visuals, beta milestones and Event Archive remain in place.
-
-- Added event-exclusive keepsake exchanges, permanent story badges and Mailbox notices when chapter rewards are claimed.
-
-
-## Calendar celebrations and annual greetings
-
-- Added unique two-chapter Valentine, Easter and Techy Clicker Anniversary stories with character dialogue, distinct objectives, keepsakes and permanent event progress.
-- Seasonal story chapter rewards now grant active-world points as well as event currency.
-- Added once-per-year New Year, Valentine's Day, Easter, Halloween, December 6 anniversary and Christmas greetings. Delivery flags use the shared JavaScript-managed settings record; the existing Christmas flag and legacy migration are preserved.
-- Localized all annual greeting titles, messages and actions across the 23 supported locale packs.
-- Added automated coverage for the new story objectives, calendar dates, greeting persistence and localization dictionary coverage.
+## Responsive input and gameplay performance
+- Tap handling now updates the live HUD immediately instead of rebuilding every game panel on each tap; full rendering remains for achievement unlocks.
+- Tap saves are debounced during rapid input and are flushed by periodic, lifecycle and other immediate save operations.
+- Removed pointer-activity timer resets that could postpone simulation ticks and drop passive-production time during continuous tapping.
+- MAX purchase buttons now check whether at least one unit is affordable instead of looping through 10,000 purchase candidates on every live HUD refresh.
+- Added regression coverage for immediate tap rendering, debounced saves and uninterrupted simulation scheduling.

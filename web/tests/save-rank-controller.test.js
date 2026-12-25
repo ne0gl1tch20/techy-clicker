@@ -161,8 +161,20 @@ test('Save Rank 5 milestone visibly previews the Wish and Teams navigation unloc
   const state = { saveRank: { rank: 4, exp: 0, lifetimeExp: 400 }, pendingSaveRankReveals: [] };
   const { controller, elements } = harness(state);
   controller.renderSaveRank();
-  assert.match(elements.get('#save-rank-unlocks').innerHTML, /Wish &amp; Teams Access|Wish & Teams Access/);
+  assert.match(elements.get('#save-rank-unlocks').innerHTML, /Wish, Teams, Events &amp; Worlds Access|Wish, Teams, Events & Worlds Access/);
   assert.match(elements.get('#save-rank-unlocks').innerHTML, /is-feature/);
+});
+
+test('SR 5 reward sequence includes all four feature destinations and the animated counter', async () => {
+  const state = { saveRank: { rank: 5, exp: 0, lifetimeExp: 500 }, pendingSaveRankReveals: [5] };
+  const { controller, elements } = harness(state);
+  controller.renderSaveRank();
+  await flush();
+  assert.equal(elements.get('#rank-up-counter').textContent, 'SR 5');
+  const rewards = elements.get('#rank-up-unlocks').innerHTML;
+  for (const feature of ['Wish', 'Teams', 'Events', 'Worlds']) assert.ok(rewards.includes(feature));
+  assert.match(rewards, /data-unlock-rank="5"/);
+  assert.match(rewards, /rank-reward-locked/);
 });
 
 test('Save Rank 20 shows no milestone reward', () => {

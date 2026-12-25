@@ -224,3 +224,13 @@ test('Wish pull panel has no stray text between its heading and result copy', as
   const gap = source.slice(headingEnd + 'class="wish-pull-note">160 Gems</span></div>'.length, footnoteStart);
   assert.equal(gap.trim(), '', 'no stray text or markup may appear between the Wish heading and footnote');
 });
+
+
+test('Wish collection cards share grid sizing and locked cards do not force a square aspect ratio', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /\.character-collection\{align-items:stretch\}/);
+  assert.match(html, /\.character-collection \.character-card\{box-sizing:border-box;min-height:112px\}/);
+  assert.match(html, /\.character-collection \.character-card\.is-locked\{min-height:112px;aspect-ratio:auto;display:grid;place-items:center/);
+  assert.doesNotMatch(html, /\.character-collection \.character-card\.is-locked\{[^}]*aspect-ratio:1\s*\/\s*1/);
+});

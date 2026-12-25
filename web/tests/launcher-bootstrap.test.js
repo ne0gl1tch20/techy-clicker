@@ -50,7 +50,8 @@ test('Wish and Teams navigation unlock together at Save Rank 5', async () => {
   assert.match(renderer, /selector: '#open-worlds', label: 'Worlds'/);
   assert.match(renderer, /lockIndicator\.hidden = unlocked/);
   assert.match(renderer, /classList\.toggle\('is-locked', !unlocked\)/);
-  assert.match(navigation, /next === 'wishes' \|\| next === 'team'/);
+  assert.match(navigation, /saveRankFeature && saveRank < 5/);
+  for (const feature of ['Wish', 'Teams', 'Events', 'Worlds']) assert.ok(navigation.includes(feature));
   assert.match(navigation, /saveRank < 5/);
   assert.match(html, /id="nav-team" data-page="team"/);
   assert.match(html, /id="nav-team"[\s\S]*?nav-lock-indicator/);

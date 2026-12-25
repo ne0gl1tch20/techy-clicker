@@ -22,7 +22,7 @@ The app version, CI build number, resource bundle version and source commit are 
 
 ## Pending Web Play build · v0.3.0 (2026-12-25)
 
-- Make archived event cards follow the live Events card layout, with a full-width themed banner above the event details and reward history.\n- Fix the archived-card regression test so it checks the new heading wrapper instead of falsely matching its valid nested icon markup.
+- Make archived event cards follow the live Events card layout, with a full-width themed banner above the event details and reward history.\n- Fix the archived-card regression test to use a literal source check for its heading wrapper, avoiding an over-escaped regex syntax error.
 
 ## Pending Web Play build · v0.3.0 (2026-12-25)
 

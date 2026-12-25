@@ -1,6 +1,6 @@
 // Interactive 2D planetary roadmap. Progression authority remains core/worlds.js.
 export function createWorldMapController({ target, worlds, getState, translate = value => value, getWorldProductionMultiplier, onTravel, onNodes }) {
-  let selectedId = 'home';
+  let selectedId = null;
   let zoom = 1;
   let panX = 0;
   let panY = 0;
@@ -39,22 +39,14 @@ export function createWorldMapController({ target, worlds, getState, translate =
       selectedId = id;
       renderDetails();
       focusSelectedPlanet(id);
-      target.querySelectorAll('[data-world-node]').forEach(node => {
-        const active = node.dataset.worldNode === id;
-        node.classList.toggle('is-selected', active);
-        node.setAttribute('aria-pressed', String(active));
-      });
+      onNodes?.(buildNodeModel());
       return;
     }
     if (!worlds.some(world => world.id === id)) return;
     selectedId = id;
     renderDetails();
     focusSelectedPlanet(id);
-    target.querySelectorAll('[data-world-node]').forEach(node => {
-      const active = node.dataset.worldNode === id;
-      node.classList.toggle('is-selected', active);
-      node.setAttribute('aria-pressed', String(active));
-    });
+    onNodes?.(buildNodeModel());
   }
   function renderDetails() {
     const targetPanel = target.querySelector('.world-map-details');
@@ -93,7 +85,9 @@ export function createWorldMapController({ target, worlds, getState, translate =
   }
   function render() {
     const state=getState(), worldState=state.worldState||{};
-    selectedId=worldState.activeWorldId||selectedId||'home';
+    if (!selectedId || (selectedId !== 'coming-soon' && !worlds.some(world => world.id === selectedId))) {
+      selectedId = worldState.activeWorldId || 'home';
+    }
     target.innerHTML='<div class="world-map-toolbar"><div><span class="kicker">'+translate('PLANETARY NETWORK')+'</span><p>'+translate('Explore unlocked worlds and preview what lies beyond.')+'</p></div><div class="world-map-controls"><button type="button" data-world-map-zoom="-1" aria-label="'+translate('Zoom out')+'">−</button><span data-world-zoom-value>100%</span><button type="button" data-world-map-zoom="1" aria-label="'+translate('Zoom in')+'">+</button><button type="button" data-world-map-reset aria-label="'+translate('Recenter map')+'">◎</button></div></div><div class="world-map-viewport" aria-label="'+translate('Zoomable planetary roadmap')+'"><div class="world-map-canvas"><svg class="world-map-route" viewBox="0 0 1220 410" aria-hidden="true"><defs><linearGradient id="world-route-gradient"><stop stop-color="#72dfe0"/><stop offset="1" stop-color="#b69cff"/></linearGradient></defs><path d="M145 225 Q300 15 470 125 T785 235 Q930 330 1080 125" fill="none" stroke="url(#world-route-gradient)" stroke-width="3" stroke-dasharray="8 12" opacity=".55"/></svg><div class="world-map-nodes"></div></div></div><section class="world-map-details" aria-live="polite"></section><p class="world-map-hint">'+translate('Drag to explore · pinch or use + / − to zoom')+'</p>';
     onNodes?.(buildNodeModel());
     if(target.dataset.worldNodesBound!=='true'){

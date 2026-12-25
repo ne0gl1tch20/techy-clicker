@@ -95,3 +95,13 @@ test('planet selection rerenders React nodes and keeps the selection halo on the
   assert.ok(design.includes('.world-map-node.is-selected {'));
   assert.ok(!design.includes('outline: 2px solid color-mix(in srgb, var(--mint) 78%, white 22%)'));
 });
+
+test('holding a planet does not pan the map until a deliberate drag threshold is crossed', async () => {
+  const map = await read('../src/ui/world-map-controller.js');
+  const styles = await read('../src/styles/13-world-map-travel.css');
+  assert.match(map, /const dragThreshold = 7/);
+  assert.match(map, /!pointer\.dragging&&Math\.hypot\(dx,dy\)<dragThreshold/);
+  assert.match(map, /suppressClickUntil/);
+  assert.match(styles, /\.world-map-node:active\{transform:translate\(-50%,-50%\)\}/);
+  assert.match(styles, /touch-action:manipulation/);
+});

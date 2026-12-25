@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6296
-- **Resource bundle version:** 1.0.6296
-- **Build ID:** `web-6296-dd66b38`
+- **Web Play CI build number:** 6309
+- **Resource bundle version:** 1.0.6309
+- **Build ID:** `web-6309-880b2b7`
 - **Channel:** Web
-- **Source commit:** [`dd66b38`](https://github.com/ne0gl1tch20/techy-clicker/commit/dd66b383d16f9cd7a4e52d1020a736e6f0474e7d)
-- **CI result:** Web Play build #6296 was published after validation on 2026-12-25.
+- **Source commit:** [`880b2b7`](https://github.com/ne0gl1tch20/techy-clicker/commit/880b2b7cc133d17441e50b6a3c84fc3847dac4ca)
+- **CI result:** Web Play build #6309 was published after validation on 2026-12-25.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -19,6 +19,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6309 · v0.3.0 (2026-12-25)
+
+- Fix PixiJS banner scale regression assertion
+- Resource bundle: `1.0.6309`.
+- Source: [`880b2b7`](https://github.com/ne0gl1tch20/techy-clicker/commit/880b2b7cc133d17441e50b6a3c84fc3847dac4ca).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6296 · v0.3.0 (2026-12-25)
 

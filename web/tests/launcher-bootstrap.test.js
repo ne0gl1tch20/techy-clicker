@@ -847,6 +847,15 @@ test('download popup diagnostics are opt-in from the debug developer menu', asyn
 });
 
 
+test('Nimmy tutorial stays above navigation and within the safe mobile viewport', () => {
+  const styles = readStyles();
+  assert.match(styles, /\.nimmy-tutorial-layer\{z-index:1402\}/);
+  assert.match(styles, /\.nimmy-tutorial-arrow\{z-index:1403\}/);
+  assert.match(styles, /\.nimmy-tutorial-dialog\{[\s\S]*?bottom:calc\(78px \+ env\(safe-area-inset-bottom,0px\)\)[\s\S]*?max-height:min\(56dvh,calc\(100dvh[\s\S]*?overflow-y:auto[\s\S]*?-webkit-overflow-scrolling:touch/);
+  assert.match(styles, /\.nimmy-tutorial-actions\{flex-wrap:wrap\}/);
+  assert.match(styles, /@media\(max-height:520px\)[\s\S]*?\.nimmy-tutorial-dialog\{[\s\S]*?max-height:calc\(100dvh/);
+});
+
 test('all mobile popup and guide dialogs stay inside the visible WebView and remain scrollable', () => {
   const styles = readStyles();
   assert.match(styles, /\[role="dialog"\], \.modal, \.dialog, \.popup, \.confirm-dialog[\s\S]*?max-height: calc\(100dvh/);

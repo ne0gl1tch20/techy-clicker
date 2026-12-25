@@ -25,6 +25,8 @@ The app version, CI build number, resource bundle version and source commit are 
 - Fix Web Play build-history stamping so older changelog files without an insertion marker are handled automatically.
 - Add regression coverage for missing markers, fallback history headings and duplicate build entries.
 - Fix history-marker insertion spacing so archived build headings stay in the right place.
+- Normalize Windows and Unix line endings before stamping, keep only one history marker, and reject malformed build numbers.
+- Expand regression coverage for CRLF files, duplicate markers and unsafe build-number input.
 - Keep Save Rank reward reveals inside the phone viewport and make long reward lists scroll independently while CONTINUE stays visible.
 - Remove the redundant rank-range summary and explanatory EXP-overflow paragraph; keep the animated SR counter and individual reward reveals.
 - Add regression coverage for bounded popup layout, scrollable rewards and the simplified reveal content.

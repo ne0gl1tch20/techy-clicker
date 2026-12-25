@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6169
-- **Resource bundle version:** 1.0.6169
-- **Build ID:** `web-6169-ef8d8d4`
+- **Web Play CI build number:** 6171
+- **Resource bundle version:** 1.0.6171
+- **Build ID:** `web-6171-e3da26b`
 - **Channel:** Web
-- **Source commit:** [`ef8d8d4`](https://github.com/ne0gl1tch20/techy-clicker/commit/ef8d8d49d2dcd5e5b9f0120bda768935b0d1970a)
-- **CI result:** Web Play build #6169 was published after validation on 2026-12-25.
+- **Source commit:** [`e3da26b`](https://github.com/ne0gl1tch20/techy-clicker/commit/e3da26bc415395252de8d888f860ab2c09b33fe7)
+- **CI result:** Web Play build #6171 was published after validation on 2026-12-25.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -19,6 +19,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6171 · v0.3.0 (2026-12-25)
+
+- Test stationary planet selection
+- Resource bundle: `1.0.6171`.
+- Source: [`e3da26b`](https://github.com/ne0gl1tch20/techy-clicker/commit/e3da26bc415395252de8d888f860ab2c09b33fe7).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6169 · v0.3.0 (2026-12-25)
 

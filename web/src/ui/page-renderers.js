@@ -41,7 +41,7 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
       if (button && root.contains(button)) activate(button.dataset.wishTab);
     });
     root.addEventListener('keydown', event => {
-      if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+      if (!event.target.closest('[data-wish-tab]') || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
       const buttons = [...root.querySelectorAll('[data-wish-tab]')];
       const current = buttons.findIndex(button => button.dataset.wishTab === activeWishTab);
       const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;

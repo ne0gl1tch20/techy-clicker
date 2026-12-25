@@ -14,6 +14,7 @@ export function createStageController({ $, window, document=window.document, get
     pixi.ticker.add(ticker=>{
       const settings=getSettings();
       if(!settings.reducedMotion&&ringRoot)ringRoot.rotation+=ticker.deltaTime*0.0008;
+      if(!settings.reducedMotion&&particleNodes.length)for(const particle of particleNodes){particle.angle+=particle.speed*ticker.deltaTime;const drift=Math.sin(particle.angle*1.65+particle.phase)*particle.drift;particle.graphic.position.set(Math.cos(particle.angle)*(particle.radius+drift),Math.sin(particle.angle)*(particle.radius+drift));particle.graphic.alpha=particle.baseAlpha*(.68+.32*Math.sin(particle.angle*2.2+particle.phase));}
       if(!settings.reducedMotion&&getCoreVisual()&&getTapPulse()>0){
         const tapPulse=Math.max(0,getTapPulse()-ticker.deltaMS/180);
         setTapPulse(tapPulse);

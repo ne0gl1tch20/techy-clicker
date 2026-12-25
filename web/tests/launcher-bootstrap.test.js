@@ -901,5 +901,5 @@ test('published Web Play builds are recorded by build number and app version', a
   for (const field of ['BUILD_NUMBER', 'APP_VERSION', 'RESOURCE_VERSION', 'BUILD_ID', 'COMMIT_SHA']) {
     assert.ok(recorder.includes(field), 'recorder should include ' + field);
   }
-  assert.match(recorder, /You can view more in \\[the commits\\]/);
+  assert.match(recorder, /You can view more in \[the commits\]/);
 });

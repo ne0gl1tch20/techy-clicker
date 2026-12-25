@@ -12,7 +12,28 @@ export function HomeQuickBarView({ quantity=1,description='',t=value=>value }) {
       h('select',{id:'home-purchase-quantity','data-purchase-quantity':'',defaultValue:String(quantity),'aria-label':'Home generator purchase quantity'},
         ...['1','10','100','MAX'].map(value=>h('option',{value,key:value},value==='MAX'?'MAX':'×'+value)))),
     h('button',{type:'button',className:'text-button home-compact-systems','data-nav':'shop'},'ALL SYSTEMS'),
-    h('button',{type:'button',className:'home-compact-dollar','data-nav':'production','aria-label':t('Open production breakdown'),title:t('Production')},'({ groups = [], t = value => value }) {
+    h('button',{type:'button',className:'home-compact-dollar','data-nav':'production','aria-label':t('Open production breakdown'),title:t('Production')},"$")
+  );
+}
+
+export function WishCardGoalsView({summary,format=value=>String(value),t=value=>value}) {
+  if(!summary)return null;
+  return h('section',{className:'wish-card-goals','aria-label':t('Daily objectives')},
+    h('div',{className:'wish-card-goals-heading'},
+      h('div',null,h('span',{className:'kicker'},t('Daily objectives')),h('small',null,t('RESET EVERY DAY'))),
+      h('span',{className:'wish-card-goals-count'},summary.claimedCount+' / 3')),
+    h('div',{className:'wish-card-goals-grid'},...summary.goals.map(goal=>h('article',{className:'wish-card-goal'+(goal.claimed?' is-claimed':goal.claimable?' is-ready':''),key:goal.id},
+      h('div',{className:'wish-card-goal-copy'},
+        h('strong',null,t(goal.title)),h('small',null,t(goal.description)),
+        h('span',{className:'wish-card-goal-progress'},format(goal.progress)+' / '+format(goal.target)),
+        h('span',{className:'wish-card-goal-track'},h('i',{style:{width:goal.percent+'%'}}))),
+      goal.claimed?h('span',{className:'wish-card-goal-claimed'},"✓"):
+      goal.claimable?h('button',{type:'button',className:'buy-button wish-card-goal-claim','data-wish-card-goal-claim':goal.id},'+'+format(goal.gems)+' ◆'):
+      h('span',{className:'wish-card-goal-reward'},'+'+format(goal.gems)+' ◆'))))
+  );
+}
+
+export function AchievementsView({ groups = [], t = value => value }) {
   return fragment(...groups.map(group => h('details', { className: 'achievement-category', open: true, key: group.category },
     h('summary', { className: 'achievement-category-toggle' },
       h('span', { className: 'achievement-category-title' },

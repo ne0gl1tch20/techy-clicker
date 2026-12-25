@@ -7,7 +7,7 @@ import {
 } from '../core/save-rank-reveals.js';
 
 const ROADMAP_WORLD_MILESTONES = Object.freeze({ 10: 'candy' });
-const SAVE_RANK_FEATURE_MILESTONES = Object.freeze({ 5: { id: 'wish-teams-access', name: 'Wish & Teams Access', description: 'Unlock Wish and Teams in the navigation bar' } });
+const SAVE_RANK_FEATURE_MILESTONES = Object.freeze({ 5: { id: 'feature-access', name: 'Wish, Teams, Events & Worlds Access', description: 'Unlock Wish, Teams, Events and the Worlds screen', features: ['Wish', 'Teams', 'Events', 'Worlds'] } });
 
 
 export function buildSaveRankRoadmapModel({ rank = 1, translate = value => value } = {}) {
@@ -66,6 +66,58 @@ export function createSaveRankController({
   let activeReveal = false;
   let activeRevealThrough = null;
   let queueWrite = Promise.resolve();
+  let revealAnimationToken = 0;
+  let revealAnimationTimers = [];
+
+  function cancelRevealAnimation() {
+    revealAnimationToken += 1;
+    for (const timer of revealAnimationTimers) clearTimeout(timer);
+    revealAnimationTimers = [];
+  }
+
+  function animateRankSequence(from, to) {
+    cancelRevealAnimation();
+    const token = revealAnimationToken;
+    const counter = $('#rank-up-counter');
+    const rewards = $('#rank-up-unlocks');
+    if (!counter) return;
+    counter.textContent = 'SR ' + from;
+    const cards = [...(rewards?.querySelectorAll?.('[data-unlock-rank]') || [])];
+    if (reducedMotion()) {
+      counter.textContent = 'SR ' + to;
+      for (const card of cards) {
+        card.classList.add('is-unlocked');
+        const status = card.querySelector?.('.rank-reward-state');
+        if (status) status.textContent = translate('UNLOCKED');
+      }
+      return;
+    }
+    let elapsed = 0;
+    const total = Math.max(1, to - from);
+    for (let rank = from + 1; rank <= to; rank += 1) {
+      const progress = (rank - from) / total;
+      elapsed += 85 + Math.round(progress * 285);
+      const timer = setTimeout(() => {
+        if (token !== revealAnimationToken) return;
+        counter.textContent = 'SR ' + rank;
+        counter.classList.remove('is-ticking');
+        void counter.offsetWidth;
+        counter.classList.add('is-ticking');
+        for (const card of cards.filter(item => Number(item.dataset.unlockRank) === rank)) {
+          card.classList.add('is-unlocking');
+          const unlockTimer = setTimeout(() => {
+            if (token !== revealAnimationToken) return;
+            card.classList.remove('is-unlocking');
+            card.classList.add('is-unlocked');
+            const status = card.querySelector?.('.rank-reward-state');
+            if (status) status.textContent = translate('UNLOCKED');
+          }, 260);
+          revealAnimationTimers.push(unlockTimer);
+        }
+      }, elapsed);
+      revealAnimationTimers.push(timer);
+    }
+  }
 
   function reducedMotion() {
     if (getSettings()?.reducedMotion) return true;
@@ -88,7 +140,7 @@ export function createSaveRankController({
     const earned = rank <= currentRank, current = rank === currentRank;
     const threshold = rank >= MAX_SAVE_RANK ? SAVE_RANK_GEM_CONVERSION_RATE : saveRankThreshold(rank);
     const rewards = [
-      ...perks.map(perk => ({ name:translate(perk.name), description:translate(perk.description), status:earned?translate('PERMANENT · UNLOCKED'):translate('LOCKED PREVIEW'), world:false })),
+      ...perks.map(perk => ({ name:translate(perk.name), description:translate(perk.description), status:earned?translate('UNLOCKED'):translate('LOCKED PREVIEW'), world:false })),
       ...(feature ? [{ name:translate(feature.name), description:translate(feature.description), status:earned?translate('PERMANENT · UNLOCKED'):translate('LOCKED PREVIEW'), world:false, feature:true }] : []),
       ...(world ? [{ name:translate('Worlds access'), description:translate(world.description), status:worldUnlocked?translate('WORLD UNLOCKED'):translate('WORLD ACCESS LOCKED'), world:true,
         requirement:!worldUnlocked&&worldProgress?[(!worldProgress.prestigeUnlocked?translate('Requires {count} Prestige in {world}.',{count:worldProgress.required,world:translate(WORLDS.find(item=>item.id===worldProgress.sourceWorld)?.name||worldProgress.sourceWorld)}):''),(!worldProgress.saveRankUnlocked?translate('Requires Save Rank {rank}.',{rank:worldProgress.requiredSaveRank}):'')].filter(Boolean).join(' '):'' }] : [])
@@ -133,12 +185,13 @@ export function createSaveRankController({
 
     let modal = $('#save-rank-up-modal');
     if (!modal) {
-      document.body.insertAdjacentHTML('beforeend', '<div id="save-rank-up-modal" class="rank-up-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rank-up-title" aria-hidden="true"><section class="rank-up-card"><span class="kicker">PERMANENT PROGRESSION</span><div class="rank-up-emblem">SR</div><h2 id="rank-up-title">SAVE RANK UP</h2><strong id="rank-up-value"></strong><p id="rank-up-description"></p><div id="rank-up-unlocks" class="slot-level-reveal-perks"></div><button type="button" class="buy-button" id="rank-up-continue"><b>CONTINUE</b></button><small class="rank-up-queue" id="rank-up-queue"></small></section></div>');
+      document.body.insertAdjacentHTML('beforeend', '<div id="save-rank-up-modal" class="rank-up-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rank-up-title" aria-hidden="true"><section class="rank-up-card"><span class="kicker">PERMANENT PROGRESSION</span><div class="rank-up-emblem">SR</div><h2 id="rank-up-title">SAVE RANK UP</h2><strong id="rank-up-counter" class="rank-up-counter" aria-live="off">SR</strong><strong id="rank-up-value"></strong><p id="rank-up-description"></p><div id="rank-up-unlocks" class="slot-level-reveal-perks"></div><button type="button" class="buy-button" id="rank-up-continue"><b>CONTINUE</b></button><small class="rank-up-queue" id="rank-up-queue"></small></section></div>');
       modal = $('#save-rank-up-modal');
       $('#rank-up-continue').addEventListener('click', async () => {
         const button = $('#rank-up-continue');
         if (button.disabled || !activeReveal) return;
         button.disabled = true;
+        cancelRevealAnimation();
         const current = getState();
         const before = normalizePendingSaveRankReveals(current.pendingSaveRankReveals);
         current.pendingSaveRankReveals = activeRevealThrough === null
@@ -176,11 +229,11 @@ export function createSaveRankController({
 
     const unlocked = SAVE_RANK_PERKS.filter(perk => perk.rank > from && perk.rank <= to);
     const milestoneCards = unlocked.map(perk =>
-      '<article><strong>SR ' + perk.rank + ' · ' + translate(perk.name) + '</strong><small>' + translate(perk.description) + '</small></article>'
+      '<article class="rank-reward-card" data-unlock-rank="' + perk.rank + '"><span class="rank-reward-icon" aria-hidden="true"><span class="rank-reward-locked">🔒</span><span class="rank-reward-open">✓</span></span><span class="rank-reward-copy"><strong>SR ' + perk.rank + ' · ' + translate(perk.name) + '</strong><small>' + translate(perk.description) + '</small><small class="rank-reward-state">LOCKED</small></span></article>'
     );
     for (const [rank, feature] of Object.entries(SAVE_RANK_FEATURE_MILESTONES)) {
       if (Number(rank) > from && Number(rank) <= to) milestoneCards.push(
-        '<article class="rank-feature-unlock"><strong>SR ' + rank + ' · ✦ ' + translate(feature.name) + '</strong><small>' + translate(feature.description) + '</small></article>'
+        '<article class="rank-feature-unlock rank-reward-card" data-unlock-rank="' + rank + '"><span class="rank-reward-icon" aria-hidden="true"><span class="rank-reward-locked">🔒</span><span class="rank-reward-open">✓</span></span><span class="rank-reward-copy"><strong>SR ' + rank + ' · ✦ ' + translate(feature.name) + '</strong><small>' + translate(feature.description) + '</small><small class="rank-reward-state">LOCKED</small></span></article>'
       );
     }
     $('#rank-up-unlocks').innerHTML = milestoneCards.length
@@ -191,6 +244,7 @@ export function createSaveRankController({
 
     modal.classList.remove('hidden');
     modal.setAttribute('aria-hidden', 'false');
+    animateRankSequence(from, to);
     if (!reducedMotion()) {
       const card = modal.querySelector('.rank-up-card');
       card.classList.remove('rank-up-enter');

@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, unlink } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const rootChangelog = fileURLToPath(new URL('../../CHANGELOG.md', import.meta.url));
@@ -10,13 +10,22 @@ const commitSha = String(process.env.COMMIT_SHA || '').trim();
 const resourceVersion = String(process.env.RESOURCE_VERSION || '').trim();
 const buildDate = String(process.env.BUILD_DATE || new Date().toISOString().slice(0, 10)).trim();
 const buildId = String(process.env.BUILD_ID || '').trim();
-const subject = String(process.env.CHANGELOG_TITLE || process.env.COMMIT_SUBJECT || 'Gameplay updates and fixes')
+let subject = String(process.env.CHANGELOG_TITLE || process.env.COMMIT_SUBJECT || 'Gameplay updates and fixes')
   .split(/\r?\n/, 1)[0]
   .trim()
   .replace(/[<>]/g, '');
 
 if (!buildNumber || !appVersion || !commitSha || !resourceVersion || !buildId) {
   throw new Error('BUILD_NUMBER, APP_VERSION, COMMIT_SHA, RESOURCE_VERSION and BUILD_ID are required.');
+}
+
+const oneTimeNotesPath = fileURLToPath(new URL('../CHANGELOG_NEXT.md', import.meta.url));
+try {
+  const oneTimeNotes = (await readFile(oneTimeNotesPath, 'utf8')).trim();
+  if (oneTimeNotes) subject = oneTimeNotes.split(/\\r?\\n/, 1)[0].trim().replace(/[<>]/g, '');
+  await unlink(oneTimeNotesPath);
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
 }
 
 const commitUrl = 'https://github.com/ne0gl1tch20/techy-clicker/commit/' + commitSha;

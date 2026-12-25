@@ -558,6 +558,11 @@ The notes below preserve earlier project history. New builds get their own numbe
 
 ## 0.3.0 · Team, seasons and expanded progression
 
+### Resource bundle cleanup and production details
+- Kept the download-only bootstrap, OTA manifest folder and test-fixture folders out of `techy-clicker-resources.zip` and its file index. The standalone bootstrap and OTA publishing paths remain available where the app and website need them.
+- Opened the Production multipliers panel by default so the full breakdown is visible as soon as the production section loads.
+
+
 ### Event banner regression-test cleanup
 - Fix the PixiJS scale assertion so the responsive banner regression test matches the actual `scene.scale.set(scale)` source.
 - Updated archive and shared-renderer checks to match saved-theme resolution and the current PixiJS 8 teardown call.

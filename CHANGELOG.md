@@ -425,6 +425,10 @@ The notes below preserve earlier project history. New builds get their own numbe
 
 ## 0.3.0 · Team, seasons and expanded progression
 
+### Event banner regression-test cleanup
+- Updated archive and shared-renderer checks to match saved-theme resolution and the current PixiJS 8 teardown call.
+- Kept the checks focused on the real renderer import, archive theme mapping, responsive sizing and cleanup behavior.
+
 ### Wish controls and seasonal banner stability
 - Anchored the compact Wish ×1 and ×10 buttons to the phone viewport with safe-area spacing, so they no longer travel inside the scrolling Wish panel.
 - Fixed banner fitting on narrow screens, resolved archive artwork from saved event themes, and hardened PixiJS 8 teardown plus off-screen ticker pausing for safer event navigation.

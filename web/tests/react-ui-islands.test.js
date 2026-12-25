@@ -409,3 +409,14 @@ test('Home quick bar and Cards daily goals are React-powered compact components'
   assert.doesNotMatch(html, /class="quick-stats"/);
   assert.match(main, /claimWishCardGoalReward/);
 });
+
+test('Home quick bar routes objective hints by context and uses a circular animated production shortcut', async () => {
+  assert.match(screenViews, /onObjectiveHint/);
+  assert.match(screenViews, /home-compact-dollar-progress/);
+  assert.match(main, /setPage\('wishes'\);requestAnimationFrame\(\(\)=>\$\('#cards-tab'\)\?\.click\(\)\)/);
+  assert.match(main, /else setPage\('objectives'\)/);
+  assert.match(html, /id="home-quick-bar-react-root"/);
+  assert.doesNotMatch(html, /wallet-production-link/);
+  assert.match(screenViews, /onOpenUpgrades/);
+  assert.match(screenViews, /onOpenProduction/);
+});

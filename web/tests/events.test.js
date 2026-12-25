@@ -86,13 +86,16 @@ test('beta playtime only advances through recorded visible play seconds', () => 
   assert.equal(task.percent, 40);
 });
 
-test('active seasonal events grant a 10 percent passive production bonus', () => {
+test('minor seasonal events grant ×2 and major annual days grant ×3 production', () => {
   installStorage();
-  assert.equal(getSeasonalProductionMultiplier(), 1.1);
-  saveEventConfig({ enabled: true, seasonalEvent: 'winter' });
-  assert.equal(getSeasonalProductionMultiplier(), 1.1);
-  saveEventConfig({ seasonalEvent: 'none' });
-  assert.equal(getSeasonalProductionMultiplier(), 1);
+  const enabled = { enabled: true, seasonalEvent: 'auto' };
+  assert.equal(getSeasonalProductionMultiplier(enabled, new Date(2026, 9, 20)), 2, 'Halloween season uses the standard boost');
+  assert.equal(getSeasonalProductionMultiplier(enabled, new Date(2026, 11, 24)), 2, 'regular winter days use the standard boost');
+  assert.equal(getSeasonalProductionMultiplier(enabled, new Date(2026, 11, 25)), 3, 'Christmas Day is a major celebration');
+  assert.equal(getSeasonalProductionMultiplier(enabled, new Date(2027, 0, 1)), 3, 'New Year Day is a major celebration');
+  assert.equal(getSeasonalProductionMultiplier({ enabled: true, seasonalEvent: 'none' }, new Date(2026, 11, 25)), 3, 'major calendar days keep their boost even when the theme is hidden');
+  assert.equal(getSeasonalProductionMultiplier({ enabled: false, seasonalEvent: 'auto' }, new Date(2026, 11, 25)), 1, 'the master event switch disables celebration boosts');
+  assert.equal(getSeasonalProductionMultiplier({ enabled: true, seasonalEvent: 'none' }, new Date(2026, 6, 10)), 1);
 });
 
 

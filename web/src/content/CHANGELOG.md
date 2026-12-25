@@ -10,12 +10,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6384
-- **Resource bundle version:** 1.0.6384
-- **Build ID:** `web-6384-5ada7e2`
+- **Web Play CI build number:** 6407
+- **Resource bundle version:** 1.0.6407
+- **Build ID:** `web-6407-812807f`
 - **Channel:** Web
-- **Source commit:** [`5ada7e2`](https://github.com/ne0gl1tch20/techy-clicker/commit/5ada7e21c2a2c877a0134355f3184ef05036100f)
-- **CI result:** Web Play build #6384 was published after validation on 2026-12-25.
+- **Source commit:** [`812807f`](https://github.com/ne0gl1tch20/techy-clicker/commit/812807fa0ad62f1302a637db5004d91558e1fcfa)
+- **CI result:** Web Play build #6407 was published after validation on 2026-12-25.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -24,6 +24,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6407 · v0.3.0 (2026-12-25)
+
+- fix: restore clean React views and preserve Home actions
+- Resource bundle: `1.0.6407`.
+- Source: [`812807f`](https://github.com/ne0gl1tch20/techy-clicker/commit/812807fa0ad62f1302a637db5004d91558e1fcfa).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6384 · v0.3.0 (2026-12-25)
 

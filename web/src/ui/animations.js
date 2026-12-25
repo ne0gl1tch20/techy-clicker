@@ -66,7 +66,9 @@ export function createUIAnimations({ $, format, getSettings }) {
     document.addEventListener('click', event => {
       if (!event.isTrusted) return;
       const target = event.target?.closest?.('button:not(:disabled),[role="button"],[data-clickable],a[href]');
-      if (!target || target.getAttribute('aria-disabled') === 'true' || settings.reducedMotion) return;
+      // Planet buttons own their map-position transform. A generic button
+      // animation would replace translate(-50%, -50%) and visibly teleport them.
+      if (!target || target.classList.contains('world-map-node') || target.getAttribute('aria-disabled') === 'true' || settings.reducedMotion) return;
       try { if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return; } catch { return; }
       target.classList.remove('ui-click-feedback');
       void target.offsetWidth;

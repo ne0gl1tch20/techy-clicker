@@ -10,6 +10,7 @@
   "{current} / {target} EXP": "{current} / {target} EXP",
   "{task} is complete. Open Events to review and claim its Gem reward.": "「{task}」が完了しました。イベントを開いて Gem 報酬を確認し、受け取ってください。",
   "/ SEC": "/ 秒",
+  "/ TAP": " / タップ",
   "＋ CREATE SAVE SLOT": "＋ セーブスロットを作成",
   "+10% manual tap power per level.": "レベルごとに手動タップ力が10%上昇。",
   "+10% PASSIVE PRODUCTION": "パッシブ生産量 +10%",

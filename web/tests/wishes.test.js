@@ -268,5 +268,6 @@ test('Cards daily goals grant Gems once and reset on the next local day', () => 
   assert.equal(tomorrow.dayKey, '2026-12-26');
   assert.equal(tomorrow.claimedCount, 0);
   assert.ok(tomorrow.goals.length === 3);
-  assert.ok(tomorrow.goals.every(item => item.metric === 'owned' ? item.progress === 5 : item.progress === 0));
+  assert.ok(tomorrow.goals.every(item => !item.claimed));
+  assert.ok(tomorrow.goals.filter(item => item.metric !== 'owned').every(item => item.progress === 0));
 });

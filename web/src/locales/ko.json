@@ -10,6 +10,7 @@
   "{current} / {target} EXP": "{current} / {target} EXP",
   "{task} is complete. Open Events to review and claim its Gem reward.": "{task}이(가) 완료되었습니다. 이벤트를 열어 Gem 보상을 확인하고 받으세요.",
   "/ SEC": "/초",
+  "/ TAP": " / 탭",
   "＋ CREATE SAVE SLOT": "＋ 저장 슬롯 만들기",
   "+10% manual tap power per level.": "레벨당 수동 탭 위력 +10%.",
   "+10% PASSIVE PRODUCTION": "+10% 자동 생산량",

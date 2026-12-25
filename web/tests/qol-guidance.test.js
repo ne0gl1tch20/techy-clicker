@@ -9,7 +9,9 @@ test('Home and Shop share the persisted generator purchase quantity and preview 
   const renderer = await read('../src/ui/shop-renderers.js');
   const main = await read('../src/main.js');
   const gameplay = await read('../src/interactions/gameplay.js');
-  assert.match(html, /id="home-purchase-quantity" data-purchase-quantity/);
+  assert.match(html, /id="home-quick-bar-react-root"/);
+  const homeBar = await read('../src/ui/react/screen-views.js');
+  assert.match(homeBar, /id:'home-purchase-quantity','data-purchase-quantity'/);
   assert.match(html, /id="purchase-quantity" data-purchase-quantity/);
   assert.match(renderer, /target\.id === 'home-generators'/);
   assert.match(renderer, /data-buy-quantity=.*selectedQuantity/);

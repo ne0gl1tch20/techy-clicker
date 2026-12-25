@@ -661,9 +661,6 @@ export function AboutAppUpdateView({ model = {}, onCheck, onDownload, onInstall 
     )
   );
 }
-))
-  );
-}
 
 export function WishCardGoalsView({summary,format=value=>String(value),t=value=>value}) {
   if(!summary)return null;

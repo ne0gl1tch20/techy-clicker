@@ -334,13 +334,13 @@ export function bindGameplayInteractions({
       if (result?.ok) {
         addNotification(getState(), {
           type: 'event', title: 'Seasonal story reward',
-          body: '+' + result.reward + ' ' + result.currencyName + ' from ' + result.chapterTitle + '.',
+          body: '+' + format(result.worldPointsReward) + ' ' + t('World Points') + ' · +' + result.reward + ' ' + result.currencyName + ' from ' + result.chapterTitle + '.',
           dedupeKey: 'seasonal-story-reward:' + storyClaim.dataset.eventStoryClaim + ':' + result.chapterTitle,
           action: { page: 'events' }
         }, { force: true });
         persist();
         renderEventsPage(); renderNotificationCenter(); renderAttentionIndicators();
-        toast('+' + result.reward + ' ' + result.currencyName + (result.completed ? ' · Story complete!' : ' · Chapter complete!'));
+        toast('+' + format(result.worldPointsReward) + ' ' + t('World Points') + ' · +' + result.reward + ' ' + result.currencyName + (result.completed ? ' · Story complete!' : ' · Chapter complete!'));
       } else if (result?.message) toast(result.message);
       return;
     }

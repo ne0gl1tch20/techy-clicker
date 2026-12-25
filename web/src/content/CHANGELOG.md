@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6316
-- **Resource bundle version:** 1.0.6316
-- **Build ID:** `web-6316-3a68a59`
+- **Web Play CI build number:** 6320
+- **Resource bundle version:** 1.0.6320
+- **Build ID:** `web-6320-1a46fc7`
 - **Channel:** Web
-- **Source commit:** [`3a68a59`](https://github.com/ne0gl1tch20/techy-clicker/commit/3a68a59d145bc032ec3f856a2b1daecf27b0cf51)
-- **CI result:** Web Play build #6316 was published after validation on 2026-12-25.
+- **Source commit:** [`1a46fc7`](https://github.com/ne0gl1tch20/techy-clicker/commit/1a46fc7f9121889adbb1767a5b598022ed901441)
+- **CI result:** Web Play build #6320 was published after validation on 2026-12-25.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -19,6 +19,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6320 · v0.3.0 (2026-12-25)
+
+- test: inspect full Wish screen animation keyframes
+- Resource bundle: `1.0.6320`.
+- Source: [`1a46fc7`](https://github.com/ne0gl1tch20/techy-clicker/commit/1a46fc7f9121889adbb1767a5b598022ed901441).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6316 · v0.3.0 (2026-12-25)
 

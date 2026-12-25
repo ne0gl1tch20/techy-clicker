@@ -94,7 +94,7 @@ export function createUISoundscape() {
       oscillator.frequency.exponentialRampToValueAtTime(pitch, start + duration * 0.78);
       oscillator.frequency.exponentialRampToValueAtTime(pitch * (isUpgrade ? 1.08 : 1.045), start + duration);
       envelope.gain.setValueAtTime(0.0001, start);
-      envelope.gain.linearRampToValueAtTime((isUpgrade ? 0.012 : 0.008) * volume, start + 0.012);
+      envelope.gain.linearRampToValueAtTime((isUpgrade ? 0.012 : 0.0055) * volume, start + 0.012);
       envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
       oscillator.connect(envelope);
       envelope.connect(ctx.destination);

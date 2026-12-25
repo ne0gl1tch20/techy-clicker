@@ -318,3 +318,41 @@ test('Events screen routes seasonal story and seasonal metadata through the tran
   assert.ok(eventsView.includes('t(model.story.currencyName)'), 'Story currency name must be translated');
   assert.doesNotMatch(eventsView, /\)Icon|\)Name/, 'Currency translation must not corrupt property access');
 });
+
+
+test('seasonal stories use varied progression objectives instead of click-only quests', async () => {
+  installStorage();
+  const { NARRATIVE_EVENT_STORIES } = await import('../src/data/event-stories.js');
+  const expectedMetrics = {
+    winter: ['generators', 'lifetimePoints'],
+    halloween: ['prestige', 'coreUpgrades'],
+    summer: ['generators', 'generators'],
+    newyear: ['wishes', 'wishes'],
+    spring: ['coreUpgrades', 'lifetimePoints'],
+    autumn: ['generators', 'prestige']
+  };
+  for (const [eventId, metrics] of Object.entries(expectedMetrics)) {
+    assert.deepEqual(
+      NARRATIVE_EVENT_STORIES[eventId].chapters.map(chapter => chapter.quest.metric || 'totalClicks'),
+      metrics,
+      eventId + ' should have event-specific progression objectives'
+    );
+  }
+
+  saveEventConfig({ enabled: true, seasonalEvent: 'winter' });
+  const state = { totalClicks: 0, generatorCounts: [0, 0], lifetimePoints: 0, generatorUpgradeLevels: [], prestige: 0 };
+  let view = getNarrativeEventView(state);
+  for (let i = 0; i < view.dialogueCount; i++) advanceNarrativeEvent('winter');
+  state.generatorCounts[0] = 10;
+  view = getNarrativeEventView(state);
+  assert.equal(view.quest.progress, 10);
+  assert.equal(view.canClaim, true);
+  assert.equal(claimNarrativeEventReward(state, 'winter').ok, true);
+
+  view = getNarrativeEventView(state);
+  assert.equal(view.quest.metric, 'lifetimePoints');
+  state.lifetimePoints = 10000;
+  view = getNarrativeEventView(state);
+  assert.equal(view.quest.progress, 10000);
+  assert.equal(view.canClaim, false, 'the next chapter still requires its own dialogue');
+});

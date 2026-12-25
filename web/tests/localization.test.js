@@ -209,3 +209,24 @@ test('team preset active-character labels are translated in all 23 locale packs'
     }
   }
 });
+
+
+test('annual holiday greetings are translated in every supported locale', async () => {
+  const keys = [
+    'Happy New Year!', 'A fresh year, a fresh save of memories, and another chance to build something wonderful. Thank you for growing with Techy Clicker!',
+    'Happy Valentine’s Day!', 'A little reminder that the best things grow when we share them. Thanks for being part of this little corner of the internet!',
+    'Happy Easter!', 'Wishing you a bright day, a peaceful break, and a few lovely surprises along the way. Thanks for playing Techy Clicker!',
+    'Happy Halloween!', 'May your night be full of cozy lights, silly scares, and treats worth collecting. Thanks for spending a little of your spooky season here!',
+    'Happy Techy Clicker Anniversary!', 'Another year of taps, ideas, fixes, and tiny victories. This project keeps growing because you are here. Thank you for being part of it!',
+    'Merry Christmas!', 'May your progress get stronger, and may our family keep growing together. Thank you for being part of Techy Clicker!',
+    'A LITTLE HOLIDAY MESSAGE', 'LET’S PLAY'
+  ];
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
+    for (const key of keys) {
+      assert.equal(typeof locale[key], 'string', file + ': missing greeting translation ' + key);
+      assert.ok(locale[key].trim(), file + ': empty greeting translation ' + key);
+      if (file !== 'en.json') assert.notEqual(locale[key], english[key], file + ': greeting must be translated: ' + key);
+    }
+  }
+});

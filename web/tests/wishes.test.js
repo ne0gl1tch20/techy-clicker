@@ -195,6 +195,8 @@ test('Wish pull controls stay fixed to the viewport and use compact tap targets'
   const { readFile } = await import('node:fs/promises');
   const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(source, /\.wishes-screen \.wish-actions-premium\{position:fixed;z-index:60/);
-  assert.match(source, /\.wish-actions-premium \.wish-pull-button\{min-height:40px/);
-  assert.match(source, /\.wish-button-end\{display:none\}/);
+  assert.match(source, /\.wish-actions-premium\{position:fixed;z-index:90/);
+  assert.match(source, /bottom:calc\(env\(safe-area-inset-bottom,0px\) \+ 72px\)/);
+  assert.match(source, /\.wish-actions-premium \.wish-pull-button\{position:relative;min-height:40px/);
+  assert.match(source, /\.wish-actions-premium \.wish-button-end\{display:none\}/);
 });

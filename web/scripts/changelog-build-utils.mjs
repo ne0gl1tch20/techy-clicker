@@ -2,8 +2,8 @@ export function updateChangelogContent(content, { buildNumber, appVersion, commi
   const marker = '<!-- BUILD_HISTORY -->';
   let next = content;
   if (!next.includes(marker)) {
-    const historyHeading = /^## Build history\s*$/m;
-    if (historyHeading.test(next)) next = next.replace(historyHeading, (heading) => heading + '\n\n' + marker);
+    const historyHeading = /^## Build history[ \t]*$/m;
+    if (historyHeading.test(next)) next = next.replace(historyHeading, (heading) => heading + '\n' + marker);
     else next = next.trimEnd() + '\n\n## Build history\n\n' + marker + '\n';
   }
   const heading = new RegExp('^## Build #' + buildNumber + ' · v', 'm');

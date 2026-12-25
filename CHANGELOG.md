@@ -20,6 +20,13 @@ The app version, CI build number, resource bundle version and source commit are 
 
 <!-- BUILD_HISTORY -->
 
+## Pending Web Play build · v0.3.0 (2026-12-25)
+
+- Keep Wish ×1 and Wish ×10 in a smaller fixed bottom bar with compact labels and icons, clear of the bottom navigation and device safe area.
+- Render unowned character collection entries as simple question-mark cards without revealing their portrait, name, role, rarity, description, perk or collection details.
+- Add regression coverage for the fixed Wish controls and detail-free locked cards.
+
+
 ## Build #6288 · v0.3.0 (2026-12-25)
 
 - Fix Web Play changelog push race

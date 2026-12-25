@@ -47,7 +47,13 @@ test('Tech Point counter retargets smoothly upward and downward without stale fr
     const midway = Number(points.textContent);
     assert.ok(midway > 100 && midway < 200, `expected an intermediate value, got ${midway}`);
 
-    // Spending during an active gain retargets from the current displayed value.
+    // Prestige resets the balance instantly, cancelling any active tween.
+    animations.animateTPCount(0);
+    assert.equal(points.textContent, '0');
+    assert.equal(animations.isTPCounterAnimating(), false);
+    assert.equal(frames.size, 0);
+
+    // Spending during a normal purchase still animates downward.
     animations.animateTPCount(50);
     frame(1000);
     assert.equal(points.textContent, '50');

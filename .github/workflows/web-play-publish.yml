@@ -258,6 +258,8 @@ jobs:
     steps:
       - name: Check out the published source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -269,21 +271,42 @@ jobs:
           BUILD_NUMBER: ${{ github.run_number }}
           COMMIT_SHA: ${{ github.sha }}
         run: |
+          set -e
+          SOURCE_SUBJECT="$(git show -s --format=%s "$COMMIT_SHA")"
           APP_VERSION="$(node -p "require('./web/package.json').version")"
           RESOURCE_VERSION="1.0.${BUILD_NUMBER}"
           BUILD_ID="web-${BUILD_NUMBER}-${COMMIT_SHA:0:7}"
           BUILD_DATE="$(date -u +'%Y-%m-%d')"
-          COMMIT_SUBJECT="$(git log -1 --pretty=%s)"
-          BUILD_NUMBER="${BUILD_NUMBER}" APP_VERSION="$APP_VERSION" COMMIT_SHA="$COMMIT_SHA" RESOURCE_VERSION="$RESOURCE_VERSION" BUILD_ID="$BUILD_ID" BUILD_DATE="$BUILD_DATE" COMMIT_SUBJECT="$COMMIT_SUBJECT" node web/scripts/update-changelog-build.mjs
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add CHANGELOG.md web/src/content/CHANGELOG.md
-          if git ls-files --error-unmatch web/CHANGELOG_NEXT.md >/dev/null 2>&1; then
-            git add -u -- web/CHANGELOG_NEXT.md
-          fi
-          if git diff --cached --quiet; then
-            echo "This build is already recorded."
-          else
-            git commit -m "docs: record Web Play build ${BUILD_NUMBER} (v${APP_VERSION})"
-            git push
-          fi
+
+          # Build records are appended to the latest main, not the possibly stale
+          # commit that started this workflow. Retry if another push wins the race.
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git checkout -B main origin/main
+
+            BUILD_NUMBER="$BUILD_NUMBER" APP_VERSION="$APP_VERSION" COMMIT_SHA="$COMMIT_SHA" RESOURCE_VERSION="$RESOURCE_VERSION" BUILD_ID="$BUILD_ID" BUILD_DATE="$BUILD_DATE" CHANGELOG_TITLE="$SOURCE_SUBJECT" node web/scripts/update-changelog-build.mjs
+
+            git add CHANGELOG.md web/src/content/CHANGELOG.md
+            if git ls-files --error-unmatch web/CHANGELOG_NEXT.md >/dev/null 2>&1; then
+              git add -u -- web/CHANGELOG_NEXT.md
+            fi
+
+            if git diff --cached --quiet; then
+              echo "Build #$BUILD_NUMBER is already recorded."
+              exit 0
+            fi
+
+            git commit -m "docs: record Web Play build $BUILD_NUMBER (v$APP_VERSION)"
+            if git push origin HEAD:main; then
+              echo "Recorded Web Play build #$BUILD_NUMBER."
+              exit 0
+            fi
+
+            echo "main moved during the push (attempt $attempt); retrying against its latest commit."
+          done
+
+          echo "Could not record Web Play build #$BUILD_NUMBER after five attempts."
+          exit 1

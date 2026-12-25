@@ -1,5 +1,6 @@
 // Shrink dense numeric labels only when their own box cannot contain the value.
 const counterFitObservers = new WeakMap();
+const counterFitFrames = new WeakMap();
 export function fitCounterText(node) {
   if (!node || node.isConnected === false || !node.dataset || !node.style ||
       typeof node.clientWidth !== 'number' || typeof node.scrollWidth !== 'number') return;
@@ -15,18 +16,40 @@ export function fitCounterText(node) {
   const fit = () => {
     const base = Number(node.dataset.counterFitBaseSize);
     if (!Number.isFinite(base) || base <= 0) return;
-    node.style.fontSize = base + 'px';
+    if (node.style.fontSize !== base + 'px') node.style.fontSize = base + 'px';
     const available = node.clientWidth;
     const needed = node.scrollWidth;
     if (available > 0 && needed > available + 1) {
-      node.style.fontSize = Math.max(base * 0.72, base * available / needed) + 'px';
+      const fittedSize = Math.max(base * 0.72, base * available / needed);
+      if (Math.abs(Number.parseFloat(node.style.fontSize) - fittedSize) > 0.05) {
+        node.style.fontSize = fittedSize + 'px';
+      }
     }
   };
   fit();
-  if (typeof ResizeObserver === 'function' && !counterFitObservers.has(node)) {
-    const observer = new ResizeObserver(fit);
-    observer.observe(node);
-    if (node.parentElement) observer.observe(node.parentElement);
+
+  // Observe the stable containing box, never the text node whose font size this
+  // function changes. ResizeObserver callbacks are coalesced into one frame so
+  // layout writes happen after the observer delivery cycle has completed.
+  const view = node.ownerDocument?.defaultView;
+  const Observer = view?.ResizeObserver || globalThis.ResizeObserver;
+  const container = node.parentElement;
+  if (typeof Observer === 'function' && container && !counterFitObservers.has(node)) {
+    const scheduleFit = () => {
+      if (counterFitFrames.has(node)) return;
+      const requestFrame = view?.requestAnimationFrame?.bind(view) || globalThis.requestAnimationFrame;
+      if (typeof requestFrame !== 'function') {
+        fit();
+        return;
+      }
+      const frame = requestFrame(() => {
+        counterFitFrames.delete(node);
+        if (node.isConnected !== false) fit();
+      });
+      counterFitFrames.set(node, frame);
+    };
+    const observer = new Observer(scheduleFit);
+    observer.observe(container);
     counterFitObservers.set(node, observer);
   }
 }

@@ -457,7 +457,7 @@ test('every live and archived event card uses the shared PixiJS banner renderer'
   const styles = readFileSync(new URL('../src/styles/04-seasonal.css', import.meta.url), 'utf8');
   assert.match(views, /import \{ EventBanner, resolveEventBannerTheme \} from '\.\/event-banner\.js'/);
   assert.match(views, /h\(EventBanner, \{ eventId: 'beta'/);
-  assert.match(views, /h\(EventBanner, \{ eventId: item\.id/);
+  assert.match(views, /h\(EventBanner, \{ eventId: resolveEventBannerTheme\(item\.theme, item\.id, item\.name\)/);
   assert.match(views, /h\(EventBanner, \{ eventId: seasonal\.id/);
   assert.match(banner, /from 'pixi\.js'/);
   assert.match(banner, /prefers-reduced-motion/);

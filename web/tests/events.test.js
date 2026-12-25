@@ -191,7 +191,7 @@ test('Event Archive renders badge, decoration and all reward outcome states', ()
 test('every seasonal event has a persistent two-chapter narrative storyline', async () => {
   installStorage();
   const { NARRATIVE_EVENT_STORIES } = await import('../src/data/event-stories.js');
-  for (const id of ['winter','halloween','summer','newyear','spring','autumn']) {
+  for (const id of ['winter','halloween','summer','newyear','spring','autumn','valentine','easter','anniversary']) {
     assert.equal(NARRATIVE_EVENT_STORIES[id].chapters.length, 2, id + ' has two chapters');
     assert.ok(NARRATIVE_EVENT_STORIES[id].character, id + ' has an NPC');
     assert.ok(NARRATIVE_EVENT_STORIES[id].currency, id + ' has event currency');
@@ -334,7 +334,10 @@ test('seasonal stories use varied progression objectives instead of click-only q
     summer: ['generators', 'generators'],
     newyear: ['wishes', 'wishes'],
     spring: ['coreUpgrades', 'lifetimePoints'],
-    autumn: ['generators', 'prestige']
+    autumn: ['generators', 'prestige'],
+    valentine: ['generatorUpgrades', 'teamLevels'],
+    easter: ['generators', 'lifetimePoints'],
+    anniversary: ['totalClicks', 'coreUpgrades']
   };
   for (const [eventId, metrics] of Object.entries(expectedMetrics)) {
     assert.deepEqual(
@@ -368,4 +371,35 @@ test('calendar automatically activates Valentine, Easter and the December 6 anni
   assert.equal(getAutomaticSeason(new Date(2026, 3, 5)), 'easter');
   assert.equal(getAutomaticSeason(new Date(2026, 11, 6)), 'anniversary');
   assert.equal(getAutomaticSeason(new Date(2027, 11, 6)), 'anniversary');
+});
+
+
+test('new seasonal stories have unique characters, two distinct chapters and valid objective metrics', async () => {
+  const { NARRATIVE_EVENT_STORIES } = await import('../src/data/event-stories.js');
+  const expected = {
+    valentine: ['Mira', 'generatorUpgrades', 'teamLevels'],
+    easter: ['Pipkin', 'generators', 'lifetimePoints'],
+    anniversary: ['Byte', 'totalClicks', 'coreUpgrades']
+  };
+  for (const [id, [character, firstMetric, secondMetric]] of Object.entries(expected)) {
+    const story = NARRATIVE_EVENT_STORIES[id];
+    assert.equal(story.character, character);
+    assert.equal(story.chapters.length, 2);
+    assert.notEqual(story.chapters[0].title, story.chapters[1].title);
+    assert.deepEqual(story.chapters.map(chapter => chapter.quest.metric), [firstMetric, secondMetric]);
+    assert.ok(story.chapters.every(chapter => chapter.dialogue.length >= 2));
+  }
+});
+
+test('annual greeting calendar covers New Year, Valentine, Easter, Halloween, anniversary and Christmas', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  for (const id of ['newyear','valentine','easter','halloween','anniversary','christmas']) {
+    assert.ok(main.includes("id: '" + id + "'"), 'annual greeting missing ' + id);
+  }
+  assert.match(main, /annualGreeting-' \+ event\.id \+ '-' \+ year/);
+  assert.match(main, /settings\[key\] = 'shown'/);
+  assert.match(main, /await saveSettings\(settings\)/);
+  assert.match(main, /t\(event\.title\)/);
+  assert.match(main, /t\(event\.message\)/);
+  assert.match(main, /easterSunday\(year\)/);
 });

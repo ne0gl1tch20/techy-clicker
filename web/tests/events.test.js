@@ -478,3 +478,21 @@ test('event banners use PixiJS and preserve a static reduced-motion frame', () =
   assert.match(renderer, /reducedMotion/);
   assert.match(renderer, /ticker\.stop/);
 });
+
+
+test('every supported locale includes translated names and descriptions for new celebrations', async () => {
+  const { readdirSync } = await import('node:fs');
+  const localeDir = new URL('../src/locales/', import.meta.url);
+  const files = readdirSync(localeDir).filter(file => file.endsWith('.json'));
+  assert.equal(files.length, 23);
+  for (const file of files) {
+    const locale = JSON.parse(readFileSync(new URL(file, localeDir), 'utf8'));
+    for (const key of ['Lunar New Year Festival','Earth Day Celebration','World Music Day','Friendship Festival',
+      'Welcome a bright new year with lanterns, lucky colors and fresh beginnings.',
+      'A little greener, a little brighter. Celebrate the world we share.',
+      'A celebration of rhythm, creativity and music from everywhere.',
+      'Celebrate the connections that make every adventure better.']) {
+      assert.ok(locale[key], file + ' missing ' + key);
+    }
+  }
+});

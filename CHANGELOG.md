@@ -29,6 +29,8 @@ The app version, CI build number, resource bundle version and source commit are 
 
 ## Pending Web Play build · v0.3.0 (2026-12-25)
 
+- Remove an accidental `>` character between the Wish pull heading and its explanatory text.
+- Add a Wish markup regression test so stray text cannot reappear in that gap.
 - Fix Nimmy's tutorial panel drifting off the right edge when its entrance animation overrides the dialog transform.
 - Center the panel with opposing viewport insets and automatic margins, independently of animated transforms, while retaining safe-area-aware width limits.
 - Add a regression test covering horizontal centering and bounded width so the animation cannot break the mobile layout again.

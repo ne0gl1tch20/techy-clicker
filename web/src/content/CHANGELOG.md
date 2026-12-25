@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6211
-- **Resource bundle version:** 1.0.6211
-- **Build ID:** `web-6211-676c210`
+- **Web Play CI build number:** 6212
+- **Resource bundle version:** 1.0.6212
+- **Build ID:** `web-6212-1fa33ec`
 - **Channel:** Web
-- **Source commit:** [`676c210`](https://github.com/ne0gl1tch20/techy-clicker/commit/676c2104565f628839981fc028eccbbc16954eee)
-- **CI result:** Web Play build #6211 was published after validation on 2026-12-25.
+- **Source commit:** [`1fa33ec`](https://github.com/ne0gl1tch20/techy-clicker/commit/1fa33ec9592dd67096c08219352f505ba041656f)
+- **CI result:** Web Play build #6212 was published after validation on 2026-12-25.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -19,6 +19,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6212 · v0.3.0 (2026-12-25)
+
+- Document premium Wish Shop in player changelog
+- Resource bundle: `1.0.6212`.
+- Source: [`1fa33ec`](https://github.com/ne0gl1tch20/techy-clicker/commit/1fa33ec9592dd67096c08219352f505ba041656f).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6211 · v0.3.0 (2026-12-25)
 

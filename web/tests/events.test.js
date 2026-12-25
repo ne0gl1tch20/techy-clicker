@@ -451,7 +451,7 @@ test('archived event cards use the full-width Events-page banner layout', () => 
   assert.match(styles, /\.event-archive-heading\{display:flex/);
 });
 
-test('every live and archived event card uses the shared PixiJS banner renderer', () => {
+test('every live and archived event card uses the shared native SVG banner renderer', () => {
   const views = readFileSync(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
   const banner = readFileSync(new URL('../src/ui/react/event-banner.js', import.meta.url), 'utf8');
   const styles = readFileSync(new URL('../src/styles/04-seasonal.css', import.meta.url), 'utf8');

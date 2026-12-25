@@ -167,3 +167,22 @@ body[data-season=lunarnewyear] #pixi-stage canvas{filter:saturate(1.2) hue-rotat
 body[data-season=earthday] #pixi-stage canvas{filter:saturate(1.12) hue-rotate(-20deg)}
 body[data-season=worldmusic] #pixi-stage canvas{filter:saturate(1.2) hue-rotate(28deg)}
 body[data-season=friendship] #pixi-stage canvas{filter:saturate(1.15) hue-rotate(330deg)}
+
+
+/* Event banners use the Wish banner's native SVG and CSS motion system. */
+.event-banner-art{position:relative;height:148px;margin:-18px -18px 16px;overflow:hidden;border-radius:15px 15px 0 0;isolation:isolate;contain:paint;background:#173b48}
+.event-banner-svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+.event-banner-glow{transform-origin:548px 49px;animation:eventBannerGlow 7s ease-in-out infinite alternate}
+.event-banner-orbit{stroke-dasharray:8 12;animation:eventBannerOrbit 32s linear infinite}
+.event-banner-star{fill:#e7fff8;filter:drop-shadow(0 0 5px rgba(179,255,243,.8));transform-box:fill-box;transform-origin:center;animation:wishStarPulse 3.8s ease-in-out infinite}
+.event-banner-orbit-dot{filter:drop-shadow(0 0 9px currentColor);animation:eventBannerOrbitDot 5s ease-in-out infinite}
+@keyframes eventBannerGlow{from{opacity:.48;transform:scale(.92)}to{opacity:.92;transform:scale(1.08)}}
+@keyframes eventBannerOrbit{to{stroke-dashoffset:-240}}
+@keyframes eventBannerOrbitDot{0%,100%{opacity:.35}50%{opacity:1}}
+.event-banner-art--lunarnewyear{background:linear-gradient(130deg,#681e27,#c45c35)}
+.event-banner-art--earthday{background:linear-gradient(130deg,#174b42,#75b77b)}
+.event-banner-art--worldmusic{background:linear-gradient(130deg,#25265e,#6a62a8)}
+.event-banner-art--friendship{background:linear-gradient(130deg,#713d46,#d07c73)}
+@media(max-width:520px){.event-banner-art{height:124px}.beta-event-card .event-banner-art{height:112px}.event-archive-entry .event-banner-art{height:124px}}
+@media(prefers-reduced-motion:reduce){.event-banner-glow,.event-banner-orbit,.event-banner-star,.event-banner-orbit-dot{animation:none!important}.event-banner-star{opacity:.5}}
+html.reduced-motion .event-banner-glow,html.reduced-motion .event-banner-orbit,html.reduced-motion .event-banner-star,html.reduced-motion .event-banner-orbit-dot{animation:none!important}

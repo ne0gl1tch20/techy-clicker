@@ -211,8 +211,9 @@ test('World map nodes are React-owned while map camera, travel and selection con
   const designSystem = await read('../src/styles/16-design-system.css');
   assert.match(designSystem, /\.world-map-node\s*\{[^}]*animation:\s*none\s*!important/s);
   assert.match(designSystem, /\.world-map-node\.is-selected\s*\{[^}]*filter:\s*brightness\(1\.1\)/s);
-  assert.match(designSystem, /\.world-map-node\.is-selected \\.world-map-planet-art/);
-  assert.match(designSystem, /\.world-map-node:focus-visible \\.world-map-planet-art/);
+  const worldStyles = await read('../src/styles/13-world-map-travel.css');
+  assert.match(worldStyles, /\.world-map-node\.is-selected \\.world-map-planet-art/);
+  assert.match(worldStyles, /\.world-map-node:focus-visible \\.world-map-planet-art/);
   assert.match(designSystem, /\.world-map-node\s*\{[^}]*transition:\s*none\s*!important/s);
 });
 

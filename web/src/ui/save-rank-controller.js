@@ -185,7 +185,7 @@ export function createSaveRankController({
 
     let modal = $('#save-rank-up-modal');
     if (!modal) {
-      document.body.insertAdjacentHTML('beforeend', '<div id="save-rank-up-modal" class="rank-up-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rank-up-title" aria-hidden="true"><section class="rank-up-card"><span class="kicker">PERMANENT PROGRESSION</span><div class="rank-up-emblem">SR</div><h2 id="rank-up-title">SAVE RANK UP</h2><strong id="rank-up-counter" class="rank-up-counter" aria-live="off">SR</strong><strong id="rank-up-value"></strong><p id="rank-up-description"></p><div id="rank-up-unlocks" class="slot-level-reveal-perks"></div><button type="button" class="buy-button" id="rank-up-continue"><b>CONTINUE</b></button><small class="rank-up-queue" id="rank-up-queue"></small></section></div>');
+      document.body.insertAdjacentHTML('beforeend', '<div id="save-rank-up-modal" class="rank-up-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rank-up-title" aria-hidden="true"><section class="rank-up-card"><span class="kicker">PERMANENT PROGRESSION</span><div class="rank-up-emblem">SR</div><h2 id="rank-up-title">SAVE RANK UP</h2><strong id="rank-up-counter" class="rank-up-counter" aria-live="off">SR</strong><div id="rank-up-unlocks" class="slot-level-reveal-perks"></div><button type="button" class="buy-button" id="rank-up-continue"><b>CONTINUE</b></button><small class="rank-up-queue" id="rank-up-queue"></small></section></div>');
       modal = $('#save-rank-up-modal');
       $('#rank-up-continue').addEventListener('click', async () => {
         const button = $('#rank-up-continue');
@@ -208,8 +208,8 @@ export function createSaveRankController({
         } catch {
           current.pendingSaveRankReveals = before;
           button.disabled = false;
-          const description = $('#rank-up-description');
-          if (description) description.textContent = 'Could not save this progression update. Tap CONTINUE to retry.';
+          const queueStatus = $('#rank-up-queue');
+          if (queueStatus) queueStatus.textContent = 'SAVE FAILED · TAP CONTINUE TO RETRY';
         }
       });
     }
@@ -220,12 +220,7 @@ export function createSaveRankController({
     const count = queued.length;
     activeRevealThrough = to;
 
-    $('#rank-up-value').textContent = count > 1
-      ? 'SAVE RANK ' + from + ' → ' + to
-      : 'SAVE RANK ' + to;
-    $('#rank-up-description').textContent = count > 1
-      ? 'You gained ' + count + ' Save Ranks. Watch each rank unlock in sequence. All EXP overflow is preserved.'
-      : 'Your Save Rank increased. EXP overflow is preserved.';
+    // The animated SR counter and reward cards already communicate rank progress.
 
     const unlocked = SAVE_RANK_PERKS.filter(perk => perk.rank > from && perk.rank <= to);
     const milestoneCards = unlocked.map(perk =>

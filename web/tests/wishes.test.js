@@ -254,7 +254,7 @@ test('Cards daily goals grant Gems once and reset on the next local day', () => 
   const first = getWishCardGoalsSummary(state, day);
   const goal = first.goals[0];
   if (goal.metric === 'owned') {
-    state.collection.characters = Object.fromEntries(Array.from({length:5},(_,i)=>['owned-'+i,{copies:1,level:0,fragments:0}]));
+    state.collection.characters = Object.fromEntries(CHARACTERS.slice(0,5).map(item=>[item.id,{copies:1,level:0,fragments:0}]));
   } else {
     state.collection.cardGoals.progress[goal.metric] = goal.target;
   }

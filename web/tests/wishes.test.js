@@ -244,6 +244,7 @@ test('Cards tab goals select three unique tasks and persist the daily set', () =
   const first = getWishCardGoalsSummary(state, day);
   assert.equal(first.goals.length, 3);
   assert.equal(new Set(first.goals.map(goal => goal.id)).size, 3);
+  assert.ok(first.goals.some(goal => goal.metric === 'owned'), 'the five-card collection goal is always present');
   const second = getWishCardGoalsSummary(state, new Date(2026,11,25,18).getTime());
   assert.deepEqual(second.goals.map(goal => goal.id), first.goals.map(goal => goal.id));
 });

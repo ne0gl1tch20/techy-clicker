@@ -20,7 +20,7 @@ export const DAILY_CARD_GOAL_POOL = Object.freeze([
 ]);
 const cardGoalDayKey = now => { const date = new Date(Math.max(0, Number(now) || Date.now())); return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-'); };
 const hashCardGoal = value => { let hash=2166136261; for (const character of String(value)) hash=Math.imul(hash ^ character.charCodeAt(0),16777619); return hash>>>0; };
-const dailyCardGoalIds = day => DAILY_CARD_GOAL_POOL.map(goal=>({id:goal.id,order:hashCardGoal(day+':'+goal.id)})).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id)).slice(0,3).map(item=>item.id);
+const dailyCardGoalIds = day => ['own-five',...DAILY_CARD_GOAL_POOL.filter(goal=>goal.id!=='own-five').map(goal=>({id:goal.id,order:hashCardGoal(day+':'+goal.id)})).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id)).slice(0,2).map(item=>item.id)];
 function normalizeCardGoals(value, now=Date.now()) {
   const today=cardGoalDayKey(now),source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
   if(source.dayKey!==today)return{dayKey:today,goalIds:dailyCardGoalIds(today),progress:{wishes:0,newCards:0,fragments:0,upgrades:0},claimed:[]};

@@ -18,6 +18,14 @@ The app version, CI build number, resource bundle version and source commit are 
 
 ## Build history
 
+## Pending Web Play build · v0.3.0 (2026-12-25)
+
+- Fix Wish ×1 and ×10 staying attached to the phone viewport above the bottom navigation.
+- Remove the screen-transition transform that trapped fixed controls inside the scrolling screen.
+- Shrink the Wish pull bar and tap targets so it takes up less room without becoming fiddly.
+- Add a regression test for transformed ancestors, nav clearance and compact button sizing.
+
+
 <!-- BUILD_HISTORY -->
 
 ## Build #6316 · v0.3.0 (2026-12-25)

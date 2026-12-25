@@ -28,7 +28,7 @@ export function syncWishNavigation(state, documentRef = globalThis.document) {
 }
 
 export function createGameRenderer({
-  $, getState, format, formatRate, animateTPCount, animateChangedText,
+  $, getState, format, formatRate, getSeasonalProductionMultiplier = () => 1, animateTPCount, animateChangedText,
   renderSaveRank, renderGenerators, renderGemShop, renderCoreUpgrades, renderTeam,
   renderStatsDashboard, renderProductionBreakdown, getTeamBonuses,
   gemShopItems, coreUpgrades, coreUpgradeCost, dailyInfo, renderAchievements,
@@ -186,7 +186,10 @@ function renderLive(forceShopRefresh = false) {
   const tapButton = $('#tap-button');
   if (tapButton) tapButton.setAttribute('aria-label', 'Generate ' + world.currency);
   animateTPCount(state.points);
-  animateChangedText($('#rate'), formatRate(state.productionRateScaled || state.perSecond, true));
+  const baseRateScaled = BigInt(String(state.productionRateScaled || '0'));
+  const liveBoost = Math.max(1, Math.min(10, Number(getSeasonalProductionMultiplier()) || 1));
+  const liveRateScaled = (baseRateScaled * BigInt(Math.round(liveBoost * 100)) / 100n).toString();
+  animateChangedText($('#rate'), formatRate(liveRateScaled, true));
   animateChangedText($('#gems'), format(state.gems||0));
   syncWishNavigation(state);
   animateChangedText($('#gem-shop-balance'), format(state.gems||0));

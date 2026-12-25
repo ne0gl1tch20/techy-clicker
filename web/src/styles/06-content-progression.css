@@ -262,3 +262,35 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 .prestige-roadmap:not(.is-expanded){pointer-events:none}
 
 .reduced-motion .prestige-roadmap{transition:none;transform:none}
+
+
+/* Markdown tables stay inside their screen card and scroll on both axes. */
+.changelog-content .markdown-table-scroll,
+.markdown-table-scroll {
+  max-width: 100%;
+  max-height: min(56vh, 360px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  scrollbar-gutter: stable;
+  border: 1px solid var(--border-color, rgba(120,160,155,.18));
+  border-radius: 10px;
+}
+.markdown-table-scroll table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+}
+.markdown-table-scroll th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel, #172126);
+}
+.markdown-table-scroll th,
+.markdown-table-scroll td {
+  min-width: 110px;
+  max-width: 280px;
+  overflow-wrap: anywhere;
+}

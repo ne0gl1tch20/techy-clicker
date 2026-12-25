@@ -251,10 +251,14 @@ export function EventsView({ model = {}, t = value => value }) {
 export function EventArchiveView({ items = [], t = value => value }) {
   return items.length ? fragment(...items.map(item => h('article', { className: 'event-archive-entry event-card-has-banner event-archive-'+(item.theme || 'seasonal'), key: item.id || item.completedAt },
     h(EventBanner, { eventId: item.id || item.theme || 'spring', label: t(item.name) }),
-    h('span', { className: 'event-archive-icon' }, item.icon),
-    h('div', null,
-      h('span', { className: 'kicker' }, t('COMPLETED EVENT')),
-      h('h2', null, t(item.name)),
+    h('div', { className: 'event-archive-heading' },
+      h('span', { className: 'event-archive-icon' }, item.icon),
+      h('div', null,
+        h('span', { className: 'kicker' }, t('COMPLETED EVENT')),
+        h('h2', null, t(item.name))
+      )
+    ),
+    h('div', { className: 'event-archive-content' },
       h('p', null, t(item.subtitle)),
       h('small', null, t(item.dates)+' · '+t('Archived')+' '+new Date(item.completedAt).toLocaleDateString()),
       h('div', { className: 'event-archive-badges' }, h('span', null, t('EVENT BADGE')), h('span', null, t('SEASONAL DECORATION SAVED'))),

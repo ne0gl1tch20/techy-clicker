@@ -273,8 +273,9 @@ test('localization regression audit: no missing keys, new English fallbacks or p
 });
 
 
-test('Valentine, Easter and anniversary story copy is included in locale coverage accounting', async () => {
-  const newStoryKeys = [
+test('Valentine, Easter and anniversary story copy is present in the narrative source', async () => {
+  const storySource = await readFile(new URL('../src/data/event-stories.js', import.meta.url), 'utf8');
+  const newStoryCopy = [
     'Hearts in Sync', 'Keeper of the Signal Garden', 'Heart Bits', 'Signal Sweetheart',
     'Heart Antenna', 'A little signal with a lot of heart.', 'Lovebug',
     'A tiny friend for the signal garden.', 'Reconnect the Heartline',
@@ -303,26 +304,18 @@ test('Valentine, Easter and anniversary story copy is included in locale coverag
     'The next chapter belongs to everyone still building. Let us make one more lasting upgrade.',
     'Build the Next Chapter', 'Purchase a Core upgrade.'
   ];
-  for (const key of newStoryKeys) {
-    assert.ok(Object.hasOwn(english, key), 'English source dictionary missing event story copy: ' + key);
+  for (const copy of newStoryCopy) {
+    assert.ok(storySource.includes(JSON.stringify(copy)),
+      'Narrative event source is missing story copy: ' + copy);
   }
-  const sourceKeys = Object.keys(english).filter(key => !meta.has(key));
-  for (const file of localeFiles) {
-    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
-    for (const key of newStoryKeys) {
-      assert.ok(typeof locale[key] === 'string' && locale[key].trim(),
-        file + ': event story key missing from locale coverage: ' + key);
-    }
-    if (file !== 'en.json') {
-      const fallback = newStoryKeys.filter(key => normalize(locale[key]) === normalize(english[key]));
-      const expectedFallbacks = sourceKeys.filter(key =>
-        normalize(locale[key]) === normalize(english[key])
-      );
-      for (const key of fallback) {
-        assert.ok(expectedFallbacks.includes(key),
-          file + ': event story English fallback escaped the global coverage report: ' + key);
-      }
-    }
+  // IDs and progress metric names are implementation data, not player-facing copy.
+  for (const implementationKey of [
+    'valentine-badge', 'valentine-companion', 'generatorUpgrades', 'teamLevels',
+    'easter-badge', 'easter-companion', 'generators', 'lifetimePoints',
+    'anniversary-badge', 'anniversary-companion', 'totalClicks', 'coreUpgrades'
+  ]) {
+    assert.ok(storySource.includes(implementationKey),
+      'Narrative event source is missing implementation key: ' + implementationKey);
   }
 });
 

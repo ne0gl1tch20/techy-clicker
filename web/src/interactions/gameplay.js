@@ -227,7 +227,7 @@ export function bindGameplayInteractions({
         if (result.rewards.gems) grantGems(getState(), result.rewards.gems);
         if (result.rewards.saveRankExp) awardSaveRankExp(getState(), 'mailReward', { amount: result.rewards.saveRankExp, bypassDailyCap: true });
         render(); renderNotificationCenter(); renderAttentionIndicators(); persist();
-        if (result.rewards.gems) animateGemsToWallet(result.rewards.gems);
+        if (result.rewards.gems) animateGemsToWallet(result.rewards.gems, sourceRect);
         toast('Claimed rewards from ' + result.count + ' letters');
       }
       return;

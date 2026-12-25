@@ -206,14 +206,14 @@ function claimObjective(period, id, sourceRect = null) {
 function claimObjectiveLevel(level, sourceRect = null) {
   const result = claimObjectiveLevelReward(state, level);
   if (!result.ok) { toast('This level reward is not ready.'); return result; }
-  render(); renderObjectives(); void persist(); animateGemsToWallet(result.gems);
+  render(); renderObjectives(); void persist(); animateGemsToWallet(result.gems, sourceRect);
   toast('Level ' + result.level + ' reward · +' + format(result.gems) + ' Gems');
   return result;
 }
 function claimObjectivePaidLevel(level, sourceRect = null) {
   const result = claimObjectivePaidLevelReward(state, level);
   if (!result.ok) { toast(result.reason === 'pass-required' ? 'Buy the paid pass first.' : 'This paid level reward is not ready to claim.'); return result; }
-  render(); renderObjectives(); void persist(); animateGemsToWallet(result.gems);
+  render(); renderObjectives(); void persist(); animateGemsToWallet(result.gems, sourceRect);
   toast('Paid level ' + result.level + ' reward · +' + format(result.gems) + ' Gems');
   return result;
 }

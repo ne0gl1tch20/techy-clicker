@@ -60,17 +60,26 @@ const markStage = name => {
   const diagnostics = document?.defaultView?.__TC_STARTUP_DIAGNOSTICS__;
   if (diagnostics) diagnostics.mark(name);
 };
+function getTapOutputScaled(state) {
+  let tapScaled = toCurrencyBigInt(state.perClick, 1n) * RATE_SCALE;
+  for (const factor of [getEconomicScale(state), state.prestigeMultiplier, 1+(state.permanentClickLevel||0)*.25, 1+(state.gemUpgrades?.tap||0)*.1, getTeamBonuses(state).tapMultiplier, getSaveRankBonuses?.(state).tapMultiplier||1]) {
+    tapScaled = multiplyScaled(tapScaled, toScaledBigInt(factor), RATE_SCALE);
+  }
+  return tapScaled;
+}
 function updateTapUpgradeCard(state, world) {
   const target = $('#tap-upgrade');
   if (!target) return;
   const affordable = compareCurrency(state.points, state.upgradeCost) >= 0;
   let button = target.querySelector('#buy-tap');
   if (!button) {
-    target.innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p>Increase your manual production.</p></div><button class="buy-button" id="buy-tap" '+(!affordable?'disabled':'')+'><b></b><small>UPGRADE</small></button>';
+    target.innerHTML = '<div><span class="kicker">TAP POWER · LEVEL '+state.upgradeLevel+'</span><h3>Double tap strength</h3><p class="tap-upgrade-rate"></p></div><button class="buy-button" id="buy-tap" '+(!affordable?'disabled':'')+'><b></b><small>UPGRADE</small></button>';
     button = target.querySelector('#buy-tap');
   }
   const kicker = target.querySelector('.kicker');
   if (kicker) kicker.textContent = 'TAP POWER · LEVEL ' + state.upgradeLevel;
+  const rate = target.querySelector('.tap-upgrade-rate');
+  if (rate) rate.textContent = '+' + formatScaledRate(getTapOutputScaled(state)) + ' ' + world.shortCurrency + '/tap';
   button.disabled = !affordable;
   const price = button.querySelector('b');
   if (price) price.textContent = state.upgradeCost !== Infinity && state.upgradeCost !== null && state.upgradeCost !== undefined
@@ -180,8 +189,7 @@ function renderLive(forceShopRefresh = false) {
   syncWishNavigation(state);
   animateChangedText($('#gem-shop-balance'), format(state.gems||0));
   markStage('renderLive: per-tap calculation');
-  let tapScaled = toCurrencyBigInt(state.perClick, 1n) * RATE_SCALE;
-  for (const factor of [getEconomicScale(state), state.prestigeMultiplier, 1+(state.permanentClickLevel||0)*.25, 1+(state.gemUpgrades?.tap||0)*.1, getTeamBonuses(state).tapMultiplier, getSaveRankBonuses?.(state).tapMultiplier||1]) tapScaled = multiplyScaled(tapScaled, toScaledBigInt(factor), RATE_SCALE);
+  const tapScaled = getTapOutputScaled(state);
   animateChangedText($('#per-tap'), '+'+formatScaledRate(tapScaled));
   markStage('renderLive: lifetime points');
   animateChangedText($('#lifetime'), format(state.lifetimePoints));
@@ -200,15 +208,7 @@ function renderLive(forceShopRefresh = false) {
     const price=button.querySelector('b');
     if(price)price.textContent=maxed?'MAX':Number.isFinite(cost)&&cost>=0?format(cost)+' ◆':t('UNAVAILABLE');
   });
-  const tap=$('#buy-tap');
-  if(tap){
-    const kicker=tap.closest('#tap-upgrade')?.querySelector('.kicker');
-    if(kicker)kicker.textContent='TAP POWER · LEVEL '+state.upgradeLevel;
-    const affordable=compareCurrency(state.points,state.upgradeCost)>=0;
-    tap.disabled=!affordable;
-    const price=tap.querySelector('b');
-    if(price)price.textContent=state.upgradeCost!==Infinity&&state.upgradeCost!==null&&state.upgradeCost!==undefined?format(state.upgradeCost)+' '+world.shortCurrency:t('UNAVAILABLE');
-  }
+  updateTapUpgradeCard(state, world);
   const prestigeButton=$('#prestige');
   const prestigeAffordable = syncPrestigeRecommendation(state);
   if(prestigeButton) prestigeButton.disabled = !prestigeAffordable;

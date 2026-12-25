@@ -31,3 +31,13 @@
   .nimmy-tutorial-hint{margin-top:4px;font-size:9px}
   .nimmy-tutorial-actions{margin-top:6px}
 }
+
+
+/* Keep the tutorial centered independently of transform-based entrance animation. */
+.nimmy-tutorial-dialog{
+  left:max(12px,env(safe-area-inset-left,0px));
+  right:max(12px,env(safe-area-inset-right,0px));
+  width:min(470px,calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 24px));
+  margin-inline:auto;
+  transform:none;
+}

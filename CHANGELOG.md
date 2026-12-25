@@ -20,6 +20,13 @@ The app version, CI build number, resource bundle version and source commit are 
 
 <!-- BUILD_HISTORY -->
 
+## Pending Web Play build · v0.3.0 (2026-12-25)
+
+- Fix Nimmy's tutorial panel drifting off the right edge when its entrance animation overrides the dialog transform.
+- Center the panel with opposing viewport insets and automatic margins, independently of animated transforms, while retaining safe-area-aware width limits.
+- Add a regression test covering horizontal centering and bounded width so the animation cannot break the mobile layout again.
+
+
 ## Build #6343 · v0.3.0 (2026-12-25)
 
 - Fix newline assertions in changelog tests

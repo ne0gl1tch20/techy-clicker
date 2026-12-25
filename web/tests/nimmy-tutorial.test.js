@@ -36,3 +36,12 @@ test('Nimmy is enabled by default for first launch unless the player explicitly 
   assert.ok(tutorial.includes("saved === null ? true : saved === 'true'"));
   assert.match(html, /id="launcher-nimmy-tutorial" type="checkbox" checked/);
 });
+
+
+test('Nimmy dialog stays horizontally centered when the shared entrance animation changes transform', async () => {
+  const styles = await readFile(new URL('../src/styles/15-nimmy-tutorial.css', import.meta.url), 'utf8');
+  assert.match(styles, /\.nimmy-tutorial-dialog\s*\{[^}]*left:\s*max\(12px,\s*env\(safe-area-inset-left,\s*0px\)\)/s);
+  assert.match(styles, /\.nimmy-tutorial-dialog\s*\{[^}]*right:\s*max\(12px,\s*env\(safe-area-inset-right,\s*0px\)\)/s);
+  assert.match(styles, /\.nimmy-tutorial-dialog\s*\{[^}]*margin-inline:\s*auto/s);
+  assert.match(styles, /\.nimmy-tutorial-dialog\s*\{[^}]*width:\s*min\(470px,/s);
+});

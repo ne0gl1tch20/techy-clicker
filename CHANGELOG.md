@@ -22,18 +22,15 @@ The app version, CI build number, resource bundle version and source commit are 
 
 ## Build #6211 · v0.3.0 (2026-12-25)
 
-- Localize Wish guarantee section accessibility label
+- Give the Wish page a full premium makeover: cinematic starfield banner, layered orbital crystal artwork, framed signal identity and a much clearer visual hierarchy.
+- Add guarantee highlight cards, a rarity-rate breakdown with expandable details, separate 5★ and 4★ guarantee trackers with live progress bars, and a clearer all-time Wish counter.
+- Give single and ten-pull actions compact Gem/star icons, stronger button feedback and clearer cost labels.
+- Keep the page responsive on narrow phones, offline-friendly, accessible and respectful of reduced motion.
+- Keep the existing 1% / 9% / 90% rates, 50 / 10 pity limits, live Wish counters, pull costs and handlers intact. No economy or save-data rules changed.
+- Reuse existing localized copy across all 23 supported locales, without adding English fallback phrases.
 - Resource bundle: `1.0.6211`.
 - Source: [`676c210`](https://github.com/ne0gl1tch20/techy-clicker/commit/676c2104565f628839981fc028eccbbc16954eee).
 - You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
-
-## Wish Shop premium presentation · pending CI build
-
-- Turn the Wish page into a full premium signal destination with a cinematic starfield banner, layered orbital crystal artwork, framed event identity and a stronger visual hierarchy.
-- Add guarantee highlight chips, a rarity-rate breakdown with expandable details, separate 5★ and 4★ guarantee trackers with live progress bars, and a clearer all-time Wish counter.
-- Give single and ten-pull actions their own compact Gem/star icons, stronger visual states and clearer cost labels while preserving the existing wish handlers and costs.
-- Keep the page responsive down to narrow phones, offline-friendly, accessible and respectful of reduced-motion settings. The displayed rates, pity values, Wish totals and pull behavior remain connected to the existing game elements; no economy or save-data rules changed.
-- Keep the expanded Wish Shop copy on the existing 23-locale translation keys, without adding untranslated fallback phrases.
 
 
 ## Build #6177 · v0.3.0 (2026-12-25)

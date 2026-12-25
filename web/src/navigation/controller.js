@@ -103,6 +103,7 @@ export function createNavigationController({
     document.querySelectorAll('.home-screen,.shop-screen,.currency-store-screen,.team-screen,.stats-screen,.achievements-screen,.objectives-screen,.generator-encyclopedia-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.event-archive-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen,.privacy-policy-screen,.tutorials-screen').forEach(node => node.classList.add('hidden'));
     targetScreen.classList.remove('hidden');
     document.querySelector('.event-archive-launcher')?.classList.toggle('hidden', next !== 'events');
+    document.querySelector('.wish-actions-premium')?.classList.toggle('hidden', next !== 'wishes');
     if (next === 'achievements') requestAnimationFrame(() => {
       const target = document.querySelector('.achievement-row.claimable');
       if (target) target.scrollIntoView({ behavior: getSettings().reducedMotion ? 'instant' : 'smooth', block: 'center' });

@@ -35,12 +35,12 @@ function skyMaterial() {
   return new THREE.ShaderMaterial({
     side:THREE.BackSide,depthWrite:false,
     uniforms:{
-      uDay:{value:.5},uSeason:{value:new THREE.Color(PALETTES.none)},
+      uDay:{value:.5},uAmoled:{value:0},uSeason:{value:new THREE.Color(PALETTES.none)},
       uWorldTop:{value:new THREE.Color(WORLD_SCENES.home.top)},
       uWorldBottom:{value:new THREE.Color(WORLD_SCENES.home.bottom)}
     },
     vertexShader:`varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-    fragmentShader:`uniform float uDay;uniform vec3 uSeason;uniform vec3 uWorldTop;uniform vec3 uWorldBottom;varying vec3 vDir;void main(){float h=clamp(normalize(vDir).y*.5+.5,0.0,1.0);vec3 night=mix(uWorldBottom,uWorldBottom*.62,h);vec3 day=mix(uWorldBottom,uWorldTop,h);vec3 c=mix(night,day,uDay);float horizon=pow(1.0-abs(h-.46)*2.0,4.0);float seasonMix=.10+.13*(1.0-uDay);c=mix(c,uSeason,horizon*seasonMix);float zenith=smoothstep(.72,1.0,h);c=mix(c,uWorldTop,zenith*.12*uDay);gl_FragColor=vec4(c,1.0);}`
+    fragmentShader:`uniform float uDay;uniform float uAmoled;uniform vec3 uSeason;uniform vec3 uWorldTop;uniform vec3 uWorldBottom;varying vec3 vDir;void main(){float h=clamp(normalize(vDir).y*.5+.5,0.0,1.0);vec3 night=mix(vec3(.008,.022,.065),vec3(.025,.055,.13),h);vec3 day=mix(vec3(.16,.43,.76),vec3(.36,.68,.94),h);day=mix(day,uWorldTop,.12);night=mix(night,uWorldBottom,.16);vec3 c=mix(night,day,uDay);if(uAmoled>.5){c=vec3(0.0);}else{float horizon=pow(1.0-abs(h-.46)*2.0,4.0);float seasonMix=.10+.13*(1.0-uDay);c=mix(c,uSeason,horizon*seasonMix);float zenith=smoothstep(.72,1.0,h);c=mix(c,vec3(.42,.73,.98),zenith*.08*uDay);}gl_FragColor=vec4(c,1.0);}`
   });
 }
 function buildPageLandmarks(scene) {
@@ -766,7 +766,9 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     world.farPlanetRing.material.color.setHex(worldPalette.particle);
     loadModelsForPage?.(scene.mode);
     const sky=world.scene.children[0].material;
-    sky.uniforms.uDay.value=day;sky.uniforms.uSeason.value.copy(color);
+    sky.uniforms.uDay.value=day;
+    sky.uniforms.uAmoled.value=document.documentElement.classList.contains('amoled-mode')?1:0;
+    sky.uniforms.uSeason.value.copy(color);
     sky.uniforms.uWorldTop.value.setHex(scene.top);sky.uniforms.uWorldBottom.value.setHex(scene.bottom);
     world.pageProps.root.children.forEach((item,index)=>{item.visible=!activeMinigameScene&&Object.keys(world.pageProps.groups)[index]===scene.mode;});
     if(activeMinigameScene)activeMinigameScene.visible=scene.mode==='minigame';

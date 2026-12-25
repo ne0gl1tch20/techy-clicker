@@ -1,4 +1,5 @@
 import { NARRATIVE_EVENT_STORIES } from '../data/event-stories.js';
+import { currencyStateValue, toCurrencyBigInt } from './bigint-currency.js';
 
 const STORY_KEY = 'techy-clicker-narrative-events-v1';
 const CONFIG_KEY = 'techy-clicker-events-config-v1';
@@ -305,6 +306,11 @@ export function claimNarrativeEventReward(state, eventId, now = new Date()) {
   const questProgress = narrativeQuestProgress(state, progress, chapter.quest);
   if (questProgress < chapter.quest.target) return { ok: false, message: 'Complete the event quest first.' };
   const reward = chapter.quest.reward;
+  // Seasonal chapter rewards also contribute to the active world's own points.
+  // The points balance is world-scoped; lifetimePoints remains the shared total.
+  const worldPointsReward = Math.max(100, reward * 100);
+  state.points = currencyStateValue(toCurrencyBigInt(state.points) + BigInt(worldPointsReward));
+  state.lifetimePoints = currencyStateValue(toCurrencyBigInt(state.lifetimePoints) + BigInt(worldPointsReward));
   progress.currency = Math.max(0, Number(progress.currency) || 0) + reward;
   progress.claimedChapters = Array.isArray(progress.claimedChapters) ? progress.claimedChapters : [];
   progress.claimedChapters.push(progress.chapterIndex);
@@ -316,7 +322,7 @@ export function claimNarrativeEventReward(state, eventId, now = new Date()) {
   if (completed) { progress.completed = true; progress.badgeUnlocked = true; }
   store[eventId] = progress;
   writeNarrativeStore(store);
-  return { ok: true, reward, currencyName: story.currency, currencyIcon: story.currencyIcon,
+  return { ok: true, reward, worldPointsReward, currencyName: story.currency, currencyIcon: story.currencyIcon,
     chapterTitle: chapter.title, completed, currency: progress.currency };
 }
 

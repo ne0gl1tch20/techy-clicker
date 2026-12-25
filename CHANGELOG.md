@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6212
-- **Resource bundle version:** 1.0.6212
-- **Build ID:** `web-6212-1fa33ec`
+- **Web Play CI build number:** 6288
+- **Resource bundle version:** 1.0.6288
+- **Build ID:** `web-6288-3269b3c`
 - **Channel:** Web
-- **Source commit:** [`1fa33ec`](https://github.com/ne0gl1tch20/techy-clicker/commit/1fa33ec9592dd67096c08219352f505ba041656f)
-- **CI result:** Web Play build #6212 was published after validation on 2026-12-25.
+- **Source commit:** [`3269b3c`](https://github.com/ne0gl1tch20/techy-clicker/commit/3269b3c79781db1f00bfe3107d3d32986f2409d9)
+- **CI result:** Web Play build #6288 was published after validation on 2026-12-25.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -19,6 +19,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6288 · v0.3.0 (2026-12-25)
+
+- Fix Web Play changelog push race
+- Resource bundle: `1.0.6288`.
+- Source: [`3269b3c`](https://github.com/ne0gl1tch20/techy-clicker/commit/3269b3c79781db1f00bfe3107d3d32986f2409d9).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Pending Web Play build · v0.3.0 (2026-12-25)
 - Make the automatic Web Play build record retry against the latest `main` when concurrent commits race with its push.

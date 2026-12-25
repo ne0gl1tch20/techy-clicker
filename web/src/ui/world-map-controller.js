@@ -26,26 +26,16 @@ export function createWorldMapController({ target, worlds, getState, translate =
     const label=target.querySelector('[data-world-zoom-value]');
     if(label)label.textContent=Math.round(zoom*100)+'%';
   }
-  function focusSelectedPlanet(id) {
-    const position = positions[id];
-    const viewport = target.querySelector('.world-map-viewport');
-    if (!position || !viewport) return;
-    panX = (viewport.clientWidth || 320) / 2 - position[0] * zoom;
-    panY = (viewport.clientHeight || 360) / 2 - position[1] * zoom;
-    applyCamera();
-  }
   function select(id) {
     if (id === 'coming-soon') {
       selectedId = id;
       renderDetails();
-      focusSelectedPlanet(id);
       onNodes?.(buildNodeModel());
       return;
     }
     if (!worlds.some(world => world.id === id)) return;
     selectedId = id;
     renderDetails();
-    focusSelectedPlanet(id);
     onNodes?.(buildNodeModel());
   }
   function renderDetails() {

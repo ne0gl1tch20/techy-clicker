@@ -876,3 +876,13 @@ test('shared dialog sizing rules do not cap full-screen overlay width', () => {
   assert.match(styles, /\.first-launch\s*\{[^}]*inset-inline:\s*0/);
   assert.match(styles, /\.context-help-dialog\s*\{[^}]*inset-inline:\s*0/);
 });
+
+
+test('returning installs never flash first-run setup while save data is detected', () => {
+  assert.match(html, /id="first-launch" class="first-launch is-hidden"[^>]*aria-hidden="true"/);
+  assert.match(launcher, /overlay\.classList\.add\('is-hidden'\)/);
+  assert.match(launcher, /listSaveSlots\(\{ createDefault: false \}\)/);
+  assert.match(launcher, /usableExistingSlots\.length/);
+  assert.match(launcher, /overlay\.classList\.remove\('is-hidden'\)/);
+  assert.match(launcher, /Existing save detected; restored launcher profile without showing first-run setup/);
+});

@@ -52,7 +52,7 @@ test('resource bundle excludes bootstrap, OTA manifests and test fixtures from t
     assert.deepEqual(readdirSync(output).sort(), ['assets', 'index.html']);
     const index = buildResourceFileIndex(output, 'https://ne0gl1tch20.github.io/techy-clicker/');
     assert.deepEqual(index.files.map(file => file.path), ['assets/engine.js', 'index.html']);
-    assert.equal(index.files.some(file => /^(bootstrap|ota|test-fixtures|text-fixtures)\\//.test(file.path)), false);
+    assert.equal(index.files.some(file => ['bootstrap', 'ota', 'test-fixtures', 'text-fixtures'].includes(file.path.split('/')[0])), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

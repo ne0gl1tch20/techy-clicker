@@ -110,7 +110,7 @@ test('rapid double taps strengthen purchase pitch without increasing volume', as
   assert.match(audio, /Math\.min\(5, rhythm\.streak \+ 1\)/);
   assert.ok(audio.includes('const rhythmProgress = rhythm.streak / 5'));
   assert.ok(audio.includes('const combinedProgress = Math.min(1, Math.max(0, progress, rhythmProgress))'));
-  assert.match(audio, /envelope\.gain\.linearRampToValueAtTime\(\(isUpgrade \? 0\.012 : 0\.008\) \* volume/);
+  assert.match(audio, /envelope\.gain\.linearRampToValueAtTime\(\(isUpgrade \? 0\.012 : 0\.0055\) \* volume/);
 });
 
 test('[+] generator purchase has a unique bright tone separate from upgrades', async () => {

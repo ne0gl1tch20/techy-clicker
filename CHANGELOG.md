@@ -21,6 +21,8 @@ The app version, CI build number, resource bundle version and source commit are 
 <!-- BUILD_HISTORY -->
 
 ## Pending Web Play build · v0.3.0 (2026-12-25)
+- Reuse the complete existing translated Wish cost-and-base-rate sentence in the pull panel, fixing the missing English dictionary phrase without adding another locale key.
+- Update the Wish Shop regression test to require that complete shared dictionary sentence.
 - Reuse the complete existing translated Wish pity-guarantee sentence so the visible copy matches the English dictionary key shared by all 23 locale packs.
 - Extend the Wish Shop regression test to prevent shortened guarantee copy from returning.
 

@@ -191,7 +191,7 @@ test('Event Archive renders badge, decoration and all reward outcome states', ()
 test('every seasonal event has a persistent two-chapter narrative storyline', async () => {
   installStorage();
   const { NARRATIVE_EVENT_STORIES } = await import('../src/data/event-stories.js');
-  for (const id of ['winter','halloween','summer','newyear','spring','autumn','valentine','easter','anniversary']) {
+  for (const id of ['winter','halloween','summer','newyear','spring','autumn','valentine','easter','anniversary','lunarnewyear','earthday','worldmusic','friendship']) {
     assert.equal(NARRATIVE_EVENT_STORIES[id].chapters.length, 2, id + ' has two chapters');
     assert.ok(NARRATIVE_EVENT_STORIES[id].character, id + ' has an NPC');
     assert.ok(NARRATIVE_EVENT_STORIES[id].currency, id + ' has event currency');

@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
-import { buildResourceFileIndex } from './resource-index.mjs';
+import { buildResourceFileIndex, copyResourceBundle } from './resource-index.mjs';
 
 const root = process.cwd();
 const dist = resolve(root, 'dist');
@@ -18,16 +19,27 @@ mkdirSync(outDir, { recursive: true });
 const archiveName = 'techy-clicker-resources.zip';
 const archive = join(outDir, archiveName);
 if (existsSync(archive)) rmSync(archive);
-execFileSync('zip', ['-qr', archive, '.'], { cwd: dist });
-const buildMetaPath = join(dist, 'build-meta.json');
-if (!existsSync(buildMetaPath)) throw new Error('The built resource bundle is missing build-meta.json.');
-const buildMeta = JSON.parse(readFileSync(buildMetaPath, 'utf8'));
-if (Number(buildMeta.buildNumber) !== buildNumber || String(buildMeta.commit || '').toLowerCase() !== commit.toLowerCase() || String(buildMeta.resourceVersion || '') !== version) {
-  throw new Error('Resource build metadata does not match this workflow run.');
+const staging = mkdtempSync(join(tmpdir(), 'techy-clicker-resource-bundle-'));
+let sizeBytes;
+let hash;
+let fileIndex;
+try {
+  copyResourceBundle(dist, staging);
+  const buildMetaPath = join(staging, 'build-meta.json');
+  if (!existsSync(buildMetaPath)) throw new Error('The built resource bundle is missing build-meta.json.');
+  const buildMeta = JSON.parse(readFileSync(buildMetaPath, 'utf8'));
+  if (Number(buildMeta.buildNumber) !== buildNumber || String(buildMeta.commit || '').toLowerCase() !== commit.toLowerCase() || String(buildMeta.resourceVersion || '') !== version) {
+    throw new Error('Resource build metadata does not match this workflow run.');
+  }
+  fileIndex = buildResourceFileIndex(staging, 'https://ne0gl1tch20.github.io/techy-clicker/');
+  const forbidden = fileIndex.files.find(file => /^(bootstrap|ota|test-fixtures|text-fixtures)\\//.test(file.path));
+  if (forbidden) throw new Error('Excluded directory unexpectedly entered resource index: ' + forbidden.path);
+  execFileSync('zip', ['-qr', archive, '.'], { cwd: staging });
+  sizeBytes = statSync(archive).size;
+  hash = createHash('sha256').update(readFileSync(archive)).digest('hex');
+} finally {
+  rmSync(staging, { recursive: true, force: true });
 }
-const sizeBytes = statSync(archive).size;
-const hash = createHash('sha256').update(readFileSync(archive)).digest('hex');
-const fileIndex = buildResourceFileIndex(dist, 'https://ne0gl1tch20.github.io/techy-clicker/');
 const manifest = {
   enabled: true,
   version,

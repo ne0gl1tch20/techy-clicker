@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { buildResourceFileIndex } from '../scripts/resource-index.mjs';
+import { buildResourceFileIndex, copyResourceBundle } from '../scripts/resource-index.mjs';
 
 test('resource file index is deterministic and contains byte sizes and SHA-256 hashes', () => {
   const root = mkdtempSync(join(tmpdir(), 'techy-resource-index-'));
@@ -33,6 +33,26 @@ test('resource file index rejects an untrusted base URL and bundles without inde
     writeFileSync(join(root, 'asset.txt'), 'asset');
     assert.throws(() => buildResourceFileIndex(root, 'https://example.com/'), /approved Techy Clicker/);
     assert.throws(() => buildResourceFileIndex(root, 'https://ne0gl1tch20.github.io/techy-clicker/'), /root index.html/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+
+test('resource bundle excludes bootstrap, OTA manifests and test fixtures from the downloadable game archive', () => {
+  const root = mkdtempSync(join(tmpdir(), 'techy-resource-filter-'));
+  const source = join(root, 'source');
+  const output = join(root, 'filtered');
+  try {
+    for (const directory of ['bootstrap', 'ota', 'test-fixtures', 'text-fixtures', 'assets']) mkdirSync(join(source, directory), { recursive: true });
+    writeFileSync(join(source, 'index.html'), '<main>game</main>');
+    for (const directory of ['bootstrap', 'ota', 'test-fixtures', 'text-fixtures']) writeFileSync(join(source, directory, 'excluded.txt'), 'not for players');
+    writeFileSync(join(source, 'assets', 'engine.js'), 'export const ready = true;');
+    copyResourceBundle(source, output);
+    assert.deepEqual(readdirSync(output).sort(), ['assets', 'index.html']);
+    const index = buildResourceFileIndex(output, 'https://ne0gl1tch20.github.io/techy-clicker/');
+    assert.deepEqual(index.files.map(file => file.path), ['assets/engine.js', 'index.html']);
+    assert.equal(index.files.some(file => /^(bootstrap|ota|test-fixtures|text-fixtures)\\//.test(file.path)), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

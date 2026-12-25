@@ -217,6 +217,9 @@ test('winter story dialogue, quest progress and rewards persist independently', 
   const reward = claimNarrativeEventReward(state, 'winter');
   assert.equal(reward.ok, true);
   assert.equal(reward.reward, 20);
+  assert.equal(reward.worldPointsReward, 2000);
+  assert.equal(String(state.points), '2000', 'the active world receives its own point reward');
+  assert.equal(String(state.lifetimePoints), '2000', 'shared lifetime earnings include the reward');
   assert.equal(reward.completed, false);
   story = getNarrativeEventView(state);
   assert.equal(story.chapterIndex, 1);

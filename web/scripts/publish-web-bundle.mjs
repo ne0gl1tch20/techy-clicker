@@ -32,7 +32,7 @@ try {
     throw new Error('Resource build metadata does not match this workflow run.');
   }
   fileIndex = buildResourceFileIndex(staging, 'https://ne0gl1tch20.github.io/techy-clicker/');
-  const forbidden = fileIndex.files.find(file => /^(bootstrap|ota|test-fixtures|text-fixtures)\\//.test(file.path));
+  const forbidden = fileIndex.files.find(file => ['bootstrap', 'ota', 'test-fixtures', 'text-fixtures'].includes(file.path.split('/')[0]));
   if (forbidden) throw new Error('Excluded directory unexpectedly entered resource index: ' + forbidden.path);
   execFileSync('zip', ['-qr', archive, '.'], { cwd: staging });
   sizeBytes = statSync(archive).size;

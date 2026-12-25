@@ -600,8 +600,9 @@ test('More menu opens a rendered Markdown changelog', async () => {
   assert.match(navigation, /\.changelog-screen/);
   assert.match(main, /CHANGELOG from '.\/content\/CHANGELOG\.md\?raw'/);
   assert.match(parser, /export function parseMarkdown/);
-  assert.match(changelog, /6,281 commits/);
-  assert.match(changelog, /Rust-only/);
+  assert.match(changelog, /## Build history/);
+  assert.match(changelog, /Older entries are kept as a feature archive/);
+  assert.match(changelog, /You can view more in \\[the commits\\]/);
 });
 
 

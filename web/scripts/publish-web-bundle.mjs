@@ -35,6 +35,9 @@ try {
   const forbidden = fileIndex.files.find(file => ['bootstrap', 'ota', 'test-fixtures', 'text-fixtures'].includes(file.path.split('/')[0]));
   if (forbidden) throw new Error('Excluded directory unexpectedly entered resource index: ' + forbidden.path);
   execFileSync('zip', ['-qr', archive, '.'], { cwd: staging });
+  const archivePaths = execFileSync('unzip', ['-Z1', archive], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
+  const leakedPath = archivePaths.find(path => ['bootstrap', 'ota', 'test-fixtures', 'text-fixtures'].includes(path.split('/')[0]));
+  if (leakedPath) throw new Error('Excluded directory unexpectedly entered resource archive: ' + leakedPath);
   sizeBytes = statSync(archive).size;
   hash = createHash('sha256').update(readFileSync(archive)).digest('hex');
 } finally {

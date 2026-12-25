@@ -157,8 +157,14 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
     const state = getState();
     const worldId=state.worldState?.activeWorldId || 'home';
     const collection=normalizeCollection(state.collection, worldId);
-      const pity5=$('#wishes-pity-five');if(pity5)pity5.textContent=String(Math.max(0,fiveStarPity-collection.wish.pity5));
-      const pity4=$('#wishes-pity-four');if(pity4)pity4.textContent=String(Math.max(0,fourStarPity-collection.wish.pity4));
+      const pity5Remaining=Math.max(0,fiveStarPity-collection.wish.pity5);
+      const pity4Remaining=Math.max(0,fourStarPity-collection.wish.pity4);
+      const pity5=$('#wishes-pity-five');if(pity5)pity5.textContent=String(pity5Remaining);
+      const pity4=$('#wishes-pity-four');if(pity4)pity4.textContent=String(pity4Remaining);
+      const pity5Track=$('.wish-guarantee-five .wish-guarantee-track i');
+      const pity4Track=$('.wish-guarantee-four .wish-guarantee-track i');
+      if(pity5Track)pity5Track.style.width=(Math.min(100,Math.max(0,collection.wish.pity5/fiveStarPity*100)))+'%';
+      if(pity4Track)pity4Track.style.width=(Math.min(100,Math.max(0,collection.wish.pity4/fourStarPity*100)))+'%';
       const total=$('#wishes-total');if(total)total.textContent=format(collection.wish.totalWishes);
       const results=$('#wish-results');
       if(results){

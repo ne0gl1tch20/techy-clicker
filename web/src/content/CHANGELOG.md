@@ -22,7 +22,12 @@ The app version, CI build number, resource bundle version and source commit are 
 
 ## Build #6211 · v0.3.0 (2026-12-25)
 
-- Localize Wish guarantee section accessibility label
+- Give the Wish page a full premium makeover: cinematic starfield banner, layered orbital crystal artwork, framed signal identity and a much clearer visual hierarchy.
+- Add guarantee highlight cards, a rarity-rate breakdown with expandable details, separate 5★ and 4★ guarantee trackers with live progress bars, and a clearer all-time Wish counter.
+- Give single and ten-pull actions compact Gem/star icons, stronger button feedback and clearer cost labels.
+- Keep the page responsive on narrow phones, offline-friendly, accessible and respectful of reduced motion.
+- Keep the existing 1% / 9% / 90% rates, 50 / 10 pity limits, live Wish counters, pull costs and handlers intact. No economy or save-data rules changed.
+- Reuse existing localized copy across all 23 supported locales, without adding English fallback phrases.
 - Resource bundle: `1.0.6211`.
 - Source: [`676c210`](https://github.com/ne0gl1tch20/techy-clicker/commit/676c2104565f628839981fc028eccbbc16954eee).
 - You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).

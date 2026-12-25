@@ -179,3 +179,14 @@ test('world backdrops carry detailed Techy, Candy and Cosmic environments plus s
   }
   assert.ok(renderer.includes('world.backdrop.animated'), 'backdrop props should animate through the existing idle-aware renderer');
 });
+
+
+test('day sky is bright blue, night retains deep-blue detail, and AMOLED stays pure black', async () => {
+  const renderer = await readFile(new URL('../src/ui/ambient-world.js', import.meta.url), 'utf8');
+  assert.ok(renderer.includes('uAmoled:{value:0}'));
+  assert.ok(renderer.includes('vec3(.16,.43,.76)'));
+  assert.ok(renderer.includes('vec3(.36,.68,.94)'));
+  assert.ok(renderer.includes('vec3(.008,.022,.065)'));
+  assert.ok(renderer.includes("document.documentElement.classList.contains('amoled-mode')?1:0"));
+  assert.ok(renderer.includes('if(uAmoled>.5){c=vec3(0.0);}'));
+});

@@ -1,0 +1,1 @@
+Cinematic Save Rank progression: ranks count up one by one with slowing transitions, earned perks and SR 5 Wish, Teams, Events and Worlds access unlock with animated lock reveals, and Wish summaries put obtained characters first.

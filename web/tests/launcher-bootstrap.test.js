@@ -890,3 +890,15 @@ test('returning installs never flash first-run setup while save data is detected
   assert.match(launcher, /overlay\.classList\.remove\('is-hidden'\)/);
   assert.match(launcher, /Existing save detected; restored launcher profile without showing first-run setup/);
 });
+
+test('published Web Play builds are recorded by build number and app version', async () => {
+  const workflow = await readFile(new URL('../../.github/workflows/web-play-publish.yml', import.meta.url), 'utf8');
+  const recorder = await readFile(new URL('../scripts/update-changelog-build.mjs', import.meta.url), 'utf8');
+  assert.match(workflow, /Add this build to the player changelog/);
+  assert.match(workflow, /record-build-changelog/);
+  assert.match(workflow, /git push/);
+  for (const field of ['BUILD_NUMBER', 'APP_VERSION', 'RESOURCE_VERSION', 'BUILD_ID', 'COMMIT_SHA']) {
+    assert.ok(recorder.includes(field), 'recorder should include ' + field);
+  }
+  assert.match(recorder, /You can view more in \\[the commits\\]/);
+});

@@ -21,6 +21,34 @@ export function filterCharacterCollection(characters, collection, filters = {}, 
 export function createPageRenderers({ $, getState, format, formatRate, t, achievements, getAchievementProgress, normalizeCollection, characters, fiveStarPity, fourStarPity, renderMarkup }) {
   const writeMarkup = (target, markup) => { if (renderMarkup) renderMarkup(target, markup); else target.innerHTML = markup; };
   const characterFilters = { query:'', ownership:'all', rarity:'all', role:'all' };
+  let activeWishTab = 'wish';
+  const bindWishTabs = () => {
+    const root = $('.wishes-screen');
+    if (!root || root.dataset.wishTabsBound === 'true') return;
+    root.dataset.wishTabsBound = 'true';
+    const activate = tab => {
+      activeWishTab = tab === 'cards' ? 'cards' : 'wish';
+      root.querySelectorAll('[data-wish-tab]').forEach(button => {
+        const selected = button.dataset.wishTab === activeWishTab;
+        button.classList.toggle('is-active', selected);
+        button.setAttribute('aria-selected', selected ? 'true' : 'false');
+        button.tabIndex = selected ? 0 : -1;
+      });
+      root.querySelectorAll('[data-wish-panel]').forEach(panel => { panel.hidden = panel.dataset.wishPanel !== activeWishTab; });
+    };
+    root.addEventListener('click', event => {
+      const button = event.target.closest('[data-wish-tab]');
+      if (button && root.contains(button)) activate(button.dataset.wishTab);
+    });
+    root.addEventListener('keydown', event => {
+      if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+      const buttons = [...root.querySelectorAll('[data-wish-tab]')];
+      const current = buttons.findIndex(button => button.dataset.wishTab === activeWishTab);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+      event.preventDefault(); activate(buttons[next]?.dataset.wishTab); buttons[next]?.focus();
+    });
+    activate(activeWishTab);
+  };
   const bindCharacterFilters = () => {
     const search = $('#character-search');
     if (search && search.dataset.filterBound !== 'true') {
@@ -125,6 +153,7 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
     if (guidedTarget) guidedTarget.classList.add('attention-guided-target');
   };
   const renderWishes = () => {
+    bindWishTabs();
     const state = getState();
     const worldId=state.worldState?.activeWorldId || 'home';
     const collection=normalizeCollection(state.collection, worldId);

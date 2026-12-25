@@ -20,6 +20,14 @@ The app version, CI build number, resource bundle version and source commit are 
 
 <!-- BUILD_HISTORY -->
 
+## Build #6176 · v0.3.0 (2026-12-25)
+
+- Give Wish and Cards their own compact, illustrated tabs.
+- Keep Wish pulls and character collection filters in focused pages.
+- Add the Cards label across all 23 supported locales.
+- Resource bundle: `1.0.6176`.
+
+
 ## Build #6175 · v0.3.0 (2026-12-25)
 
 - Test static tap gain feedback in reduced motion

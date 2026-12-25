@@ -317,3 +317,15 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 @keyframes rank-reward-unlock{0%{transform:scale(.96);filter:brightness(.8)}45%{transform:scale(1.035);filter:brightness(1.45)}100%{transform:scale(1);filter:brightness(1)}}
 .more-action.is-locked:after,#open-worlds.is-locked:after{content:"🔒";margin-left:auto;flex:none;font-size:12px;opacity:.8}
 @media(prefers-reduced-motion:reduce){.rank-up-counter.is-ticking,.rank-reward-card.is-unlocking{animation:none!important}.rank-reward-card,.rank-reward-locked,.rank-reward-open{transition:none!important}}
+
+/* Compact Wish / Cards switcher. */
+.wish-subtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:5px;margin:12px 0 14px;border:1px solid var(--line);border-radius:13px;background:#101a20}
+.wish-subtab{min-width:0;min-height:43px;display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font:700 11px/1 var(--font-display,'Space Grotesk',system-ui,sans-serif);letter-spacing:.07em;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+.wish-subtab svg{width:23px;height:23px;flex:none;overflow:visible}
+.wish-subtab.is-active{color:var(--mint,#8fffe0);border-color:rgba(112,226,205,.32);background:linear-gradient(135deg,rgba(91,205,185,.16),rgba(105,132,232,.12));box-shadow:inset 0 0 0 1px rgba(139,255,231,.06),0 3px 14px rgba(55,177,163,.1)}
+.wish-subtab:active{transform:translateY(1px) scale(.985)}
+.wish-subtab:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.wish-tab-panel[hidden]{display:none!important}
+.wish-tab-panel{min-width:0;animation:wishPanelIn .2s ease both}
+@keyframes wishPanelIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.wish-subtab,.wish-tab-panel{transition:none;animation:none}}

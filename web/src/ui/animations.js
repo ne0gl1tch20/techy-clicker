@@ -86,6 +86,20 @@ export function createUIAnimations({ $, format, getSettings }) {
       return;
     }
 
+    // Prestige is a hard reset, not a purchase. When the balance is reset
+    // to zero, snap the HUD immediately instead of counting all the way down.
+    if (safeEnd === 0 && tpCounterValue > 0) {
+      tpCounterRun++;
+      cancelAnimationFrame(tpCounterAnimationFrame);
+      tpCounterAnimating = false;
+      tpCounterAnimationFrame = 0;
+      tpCounterValue = 0;
+      tpCounterTarget = 0;
+      node.textContent = format(0);
+      fitCounterText(node);
+      return;
+    }
+
     // renderLive may run frequently. Do not restart an animation for an unchanged target.
     if (safeEnd === tpCounterTarget) return;
     tpCounterTarget = safeEnd;

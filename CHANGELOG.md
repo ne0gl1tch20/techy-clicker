@@ -20,13 +20,9 @@ The app version, CI build number, resource bundle version and source commit are 
 
 ## Pending Web Play build · v0.3.0 (2026-12-25)
 
-- Move Wish ×1 and ×10 outside the scrollable screen, matching the Events Archive launcher's app-level placement.
-- Show the compact Wish pull bar only while the Wish page is active, keeping its existing pull handlers and bottom-navigation spacing.
-- Add a regression test that verifies both pull buttons sit outside the scrolling screen and the bar is hidden on other pages.
-
-
-<!-- BUILD_HISTORY -->
-
+- Keep Nimmy's tutorial card above the bottom navigation and within the phone's safe viewport, with scrollable content and wrapping actions for short screens.
+- Defer annual holiday greetings after fresh profile setup so Christmas and other date messages appear on the next normal app launch, without consuming the once-yearly greeting early.
+- Add regression coverage for tutorial viewport fit, navigation stacking and first-launch greeting deferral.
 ## Build #6324 · v0.3.0 (2026-12-25)
 
 - Fix Wish controls wrapper markup

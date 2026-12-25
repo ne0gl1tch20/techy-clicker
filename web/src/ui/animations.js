@@ -16,14 +16,15 @@ export function fitCounterText(node) {
   const fit = () => {
     const base = Number(node.dataset.counterFitBaseSize);
     if (!Number.isFinite(base) || base <= 0) return;
-    if (node.style.fontSize !== base + 'px') node.style.fontSize = base + 'px';
+    const currentSize = Number.parseFloat(node.style.fontSize) || base;
     const available = node.clientWidth;
-    const needed = node.scrollWidth;
-    if (available > 0 && needed > available + 1) {
-      const fittedSize = Math.max(base * 0.72, base * available / needed);
-      if (Math.abs(Number.parseFloat(node.style.fontSize) - fittedSize) > 0.05) {
-        node.style.fontSize = fittedSize + 'px';
-      }
+    const neededAtCurrentSize = node.scrollWidth;
+    const neededAtBaseSize = neededAtCurrentSize * base / currentSize;
+    const fittedSize = available > 0 && neededAtBaseSize > available + 1
+      ? Math.max(base * 0.72, base * available / neededAtBaseSize)
+      : base;
+    if (Math.abs(currentSize - fittedSize) > 0.05) {
+      node.style.fontSize = fittedSize + 'px';
     }
   };
   fit();

@@ -193,12 +193,9 @@ function renderLive(forceShopRefresh = false) {
   animateChangedText($('#gems'), format(state.gems||0));
   syncWishNavigation(state);
   animateChangedText($('#gem-shop-balance'), format(state.gems||0));
-  markStage('renderLive: per-tap calculation');
+  markStage('renderLive: tap power');
   const tapScaled = getTapOutputScaled(state);
-  animateChangedText($('#per-tap'), '+'+formatScaledRate(tapScaled));
-  markStage('renderLive: lifetime points');
-  animateChangedText($('#lifetime'), format(state.lifetimePoints));
-  animateChangedText($('#taps'), format(state.totalClicks));
+  animateChangedText($('#tap-power'), '+'+formatScaledRate(tapScaled));
   markStage('renderLive: Save Rank');
   renderSaveRank();
   markStage('renderLive: purchase button states');

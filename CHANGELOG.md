@@ -16,6 +16,29 @@ The app version, CI build number, resource bundle version and source commit are 
 
 **History reviewed:** Older entries are kept as a feature archive because they were not originally recorded with reliable build-number metadata. New Web Play builds are now logged individually below.
 
+## Latest UI and collection updates
+- Added three rotating, save-backed daily goals to the Wish Shop Cards tab. Each goal has its own Gem claim, and the set refreshes on the device's local calendar day.
+- Replaced Home's three quick-stat cards with a compact React action bar: daily objective hint, purchase quantity, ALL SYSTEMS and a text-only `# Techy Clicker Changelog
+
+Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
+
+## Current build identity
+
+- **App version:** 0.3.0
+- **Web Play CI build number:** 6377
+- **Resource bundle version:** 1.0.6377
+- **Build ID:** `web-6377-b1e1631`
+- **Channel:** Web
+- **Source commit:** [`b1e1631`](https://github.com/ne0gl1tch20/techy-clicker/commit/b1e1631048db55a20d449e3552330e96bd51cbb2)
+- **CI result:** Web Play build #6377 was published after validation on 2026-12-25.
+
+The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
+
+**History reviewed:** Older entries are kept as a feature archive because they were not originally recorded with reliable build-number metadata. New Web Play builds are now logged individually below.
+
+ production shortcut.
+- Moved tap power into the top resource wallet with a finger-tap icon. Lifetime points and total taps remain in Statistics.
+
 ## Build history
 
 <!-- BUILD_HISTORY -->

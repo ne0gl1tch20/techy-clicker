@@ -396,3 +396,16 @@ test('world map previews both Prestige and Save Rank requirements for locked wor
   assert.ok(worlds.includes("requiredSaveRank: 20"));
   assert.ok(renderer.includes('activeWorld.currencyIcon'));
 });
+
+
+test('Home quick bar and Cards daily goals are React-powered compact components', async () => {
+  const views = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(views, /export function HomeQuickBarView/);
+  assert.match(views, /export function WishCardGoalsView/);
+  assert.match(html, /id="home-quick-bar-react-root"/);
+  assert.match(html, /id="wish-card-goals-react-root"/);
+  assert.doesNotMatch(html, /class="quick-stats"/);
+  assert.match(main, /claimWishCardGoalReward/);
+});

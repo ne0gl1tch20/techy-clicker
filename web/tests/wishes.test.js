@@ -234,3 +234,39 @@ test('Wish collection cards share grid sizing and locked cards do not force a sq
   assert.match(html, /\.character-collection \.character-card\.is-locked\{min-height:112px;aspect-ratio:auto;display:grid;place-items:center/);
   assert.doesNotMatch(html, /\.character-collection \.character-card\.is-locked\{[^}]*aspect-ratio:1\s*\/\s*1/);
 });
+
+
+import { getWishCardGoalsSummary, claimWishCardGoalReward } from '../src/core/wishes.js';
+
+test('Cards tab goals select three unique tasks and persist the daily set', () => {
+  const state = structuredClone(DEFAULT_SAVE);
+  const day = new Date(2026,11,25,12).getTime();
+  const first = getWishCardGoalsSummary(state, day);
+  assert.equal(first.goals.length, 3);
+  assert.equal(new Set(first.goals.map(goal => goal.id)).size, 3);
+  const second = getWishCardGoalsSummary(state, new Date(2026,11,25,18).getTime());
+  assert.deepEqual(second.goals.map(goal => goal.id), first.goals.map(goal => goal.id));
+});
+
+test('Cards daily goals grant Gems once and reset on the next local day', () => {
+  const state = structuredClone(DEFAULT_SAVE);
+  const day = new Date(2026,11,25,12).getTime();
+  const first = getWishCardGoalsSummary(state, day);
+  const goal = first.goals[0];
+  if (goal.metric === 'owned') {
+    state.collection.characters = Object.fromEntries(Array.from({length:5},(_,i)=>['owned-'+i,{copies:1,level:0,fragments:0}]));
+  } else {
+    state.collection.cardGoals.progress[goal.metric] = goal.target;
+  }
+  const ready = getWishCardGoalsSummary(state, day).goals.find(item => item.id === goal.id);
+  assert.equal(ready.claimable, true);
+  const claim = claimWishCardGoalReward(state, goal.id, day);
+  assert.equal(claim.ok, true);
+  assert.equal(claim.gems, goal.gems);
+  assert.equal(claimWishCardGoalReward(state, goal.id, day).reason, 'already-claimed');
+  const tomorrow = getWishCardGoalsSummary(state, new Date(2026,11,26,12).getTime());
+  assert.equal(tomorrow.dayKey, '2026-12-26');
+  assert.equal(tomorrow.claimedCount, 0);
+  assert.ok(tomorrow.goals.length === 3);
+  assert.ok(tomorrow.goals.every(item => item.metric === 'owned' ? item.progress === 5 : item.progress === 0));
+});

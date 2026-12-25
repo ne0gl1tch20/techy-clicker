@@ -1,5 +1,6 @@
 import { compareCurrency, subtractCurrencyValue } from './bigint-currency.js';
 import { awardSaveRankExp } from './progression.js';
+import { grantGems } from './currency.js';
 import { CHARACTER_DATABASE } from '../data/game-data.js';
 
 export const WISH_COST = 160;
@@ -10,10 +11,34 @@ export const FOUR_STAR_PITY = 10;
 export const DUPLICATE_FRAGMENTS = Object.freeze({ 3: 5, 4: 15, 5: 40 });
 export const CHARACTER_UPGRADE_COST = 50;
 
+export const DAILY_CARD_GOAL_POOL = Object.freeze([
+  { id:'own-five', title:'Characters collected', description:'Collect five unique characters.', metric:'owned', target:5, gems:15 },
+  { id:'make-wishes', title:'Total Wishes', description:'Make three Wishes today.', metric:'wishes', target:3, gems:10 },
+  { id:'new-card', title:'New character', description:'Add a new character to your collection.', metric:'newCards', target:1, gems:15 },
+  { id:'fragments', title:'FRAGMENTS', description:'Collect 30 character fragments.', metric:'fragments', target:30, gems:10 },
+  { id:'upgrade', title:'UPGRADE', description:'Upgrade one character today.', metric:'upgrades', target:1, gems:15 }
+]);
+const cardGoalDayKey = now => { const date = new Date(Math.max(0, Number(now) || Date.now())); return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-'); };
+const hashCardGoal = value => { let hash=2166136261; for (const character of String(value)) hash=Math.imul(hash ^ character.charCodeAt(0),16777619); return hash>>>0; };
+const dailyCardGoalIds = day => DAILY_CARD_GOAL_POOL.map(goal=>({id:goal.id,order:hashCardGoal(day+':'+goal.id)})).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id)).slice(0,3).map(item=>item.id);
+function normalizeCardGoals(value, now=Date.now()) {
+  const today=cardGoalDayKey(now),source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+  if(source.dayKey!==today)return{dayKey:today,goalIds:dailyCardGoalIds(today),progress:{wishes:0,newCards:0,fragments:0,upgrades:0},claimed:[]};
+  const valid=new Set(DAILY_CARD_GOAL_POOL.map(goal=>goal.id));
+  const ids=Array.isArray(source.goalIds)?[...new Set(source.goalIds.filter(id=>valid.has(id)))].slice(0,3):[];
+  const number=n=>Math.min(1e9,Math.max(0,Math.floor(Number(n)||0)));
+  return{dayKey:today,goalIds:ids.length===3?ids:dailyCardGoalIds(today),progress:{wishes:number(source.progress?.wishes),newCards:number(source.progress?.newCards),fragments:number(source.progress?.fragments),upgrades:number(source.progress?.upgrades)},claimed:Array.isArray(source.claimed)?[...new Set(source.claimed.filter(id=>ids.includes(id)))].slice(0,3):[]};
+}
+function recordCardGoalProgress(collection,metric,amount,now=Date.now()) {
+  const goals=collection.cardGoals=normalizeCardGoals(collection.cardGoals,now);
+  if(!['wishes','newCards','fragments','upgrades'].includes(metric))return;
+  goals.progress[metric]=Math.min(1e9,goals.progress[metric]+Math.min(1e6,Math.max(0,Math.floor(Number(amount)||0))));
+}
+
 export const CHARACTERS = CHARACTER_DATABASE;
 export const STARTER_CHARACTER_IDS = Object.freeze(['nova','echo','orbit']);
 
-export function normalizeCollection(value = {}, worldId = 'home') {
+export function normalizeCollection(value = {}, worldId = 'home', now = Date.now()) {
   const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   const raw = source.characters && typeof source.characters === 'object' && !Array.isArray(source.characters) ? source.characters : {};
   const characters = {};
@@ -43,6 +68,7 @@ export function normalizeCollection(value = {}, worldId = 'home') {
     activeCharacterId,
     activeCharacterIds,
     starterPackClaimed: source.starterPackClaimed === true,
+    cardGoals: normalizeCardGoals(source.cardGoals, now),
     lastResults: Array.isArray(source.lastResults) ? source.lastResults.filter(item => item && CHARACTERS.some(character => character.id === item.characterId)).slice(-10).map(item => ({ characterId:item.characterId, worldId:CHARACTERS.find(character => character.id === item.characterId)?.world || 'home', rarity:Math.max(3,Math.min(5,Math.floor(Number(item.rarity)||3))), duplicate:item.duplicate===true, fragments:Math.max(0,Math.floor(Number(item.fragments)||0)) })) : [],
     wish: { ...byWorld[worldId], byWorld, totalWishes: Math.max(0, Math.floor(Number(source.wish?.totalWishes) || 0)) }
   };
@@ -92,6 +118,9 @@ export function performWishes(state, count = 1, options = {}) {
     collection.wish.totalWishes++;
     results.push({ character, duplicate, fragments, worldId });
   }
+  recordCardGoalProgress(collection,'wishes',amount);
+  recordCardGoalProgress(collection,'newCards',results.filter(item=>!item.duplicate).length);
+  recordCardGoalProgress(collection,'fragments',results.reduce((sum,item)=>sum+item.fragments,0));
   collection.lastResults = results.map(item => ({ characterId:item.character.id, worldId, rarity:item.character.rarity, duplicate:item.duplicate, fragments:item.fragments }));
   collection.wish.byWorld[worldId] = { pity5: collection.wish.pity5, pity4: collection.wish.pity4 };
   state.gems = subtractCurrencyValue(state.gems, cost);
@@ -108,7 +137,9 @@ export function claimStarterCharacter(state, characterId) {
   const collection = normalizeCollection(state.collection, worldId);
   if (collection.starterPackClaimed) return { ok:false, reason:'already-claimed' };
   collection.starterPackClaimed = true;
-  for (const starterId of STARTER_CHARACTER_IDS) collection.characters[starterId] ||= { copies:1, level:0, fragments:0 };
+  let newStarters=0;
+  for (const starterId of STARTER_CHARACTER_IDS) { if(!collection.characters[starterId])newStarters++; collection.characters[starterId] ||= { copies:1, level:0, fragments:0 }; }
+  recordCardGoalProgress(collection,'newCards',newStarters);
   collection.activeCharacterId = id;
   collection.activeCharacterIds.home = id;
   state.collection = collection;
@@ -137,8 +168,31 @@ export function upgradeCharacter(state, characterId) {
   if (entry.fragments < CHARACTER_UPGRADE_COST) return { ok:false, reason:'insufficient-fragments' };
   entry.fragments -= CHARACTER_UPGRADE_COST;
   entry.level++;
+  recordCardGoalProgress(collection,'upgrades',1);
   state.collection = collection;
   return { ok:true, level:entry.level, fragments:entry.fragments };
+}
+
+export function getWishCardGoalsSummary(state,now=Date.now()) {
+  const before=JSON.stringify(state.collection?.cardGoals??null),worldId=state.worldState?.activeWorldId||'home';
+  const collection=normalizeCollection(state.collection,worldId,now);state.collection=collection;
+  const owned=Object.keys(collection.characters).length;
+  const goals=collection.cardGoals.goalIds.map(id=>{
+    const definition=DAILY_CARD_GOAL_POOL.find(item=>item.id===id);
+    const progress=definition.metric==='owned'?owned:collection.cardGoals.progress[definition.metric];
+    const current=Math.min(definition.target,progress),claimed=collection.cardGoals.claimed.includes(id),complete=current>=definition.target;
+    return{...definition,progress:current,claimed,complete,claimable:complete&&!claimed,percent:Math.round(current/definition.target*100)};
+  });
+  return{dayKey:collection.cardGoals.dayKey,goals,claimedCount:goals.filter(x=>x.claimed).length,readyCount:goals.filter(x=>x.claimable).length,changed:before!==JSON.stringify(collection.cardGoals)};
+}
+export function claimWishCardGoalReward(state,goalId,now=Date.now()) {
+  const summary=getWishCardGoalsSummary(state,now),goal=summary.goals.find(item=>item.id===goalId);
+  if(!goal)return{ok:false,reason:'unknown-goal'};
+  if(goal.claimed)return{ok:false,reason:'already-claimed'};
+  if(!goal.complete)return{ok:false,reason:'not-complete'};
+  const reward=grantGems(state,goal.gems);if(!reward.ok)return{ok:false,reason:'gem-grant-failed'};
+  state.collection.cardGoals.claimed.push(goal.id);
+  return{ok:true,gems:reward.amount,goal};
 }
 
 export function getActiveCharacterBonus(state) {

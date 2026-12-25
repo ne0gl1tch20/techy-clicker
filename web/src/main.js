@@ -5,7 +5,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
-import { AboutVersionsView, AboutAppUpdateView, SettingsCategoryMenuView, DeveloperLogsView, ReactMarkupFragment, ResourceUpdateDialogView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
+import { AboutVersionsView, AboutAppUpdateView, SettingsCategoryMenuView, DeveloperLogsView, ReactMarkupFragment, ResourceUpdateDialogView, HomeQuickBarView, WishCardGoalsView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -73,7 +73,7 @@ import { addNotification, getNotifications, hasUnreadEventContent, markEventCont
 import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications, syncAndroidNotifications, addAndroidNotificationActionListener, getAndroidNotificationDiagnostics, scheduleAndroidTestNotification } from './core/android-notifications.js';
 import { parseMarkdown } from './core/markdown.js';
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp, getSaveRankBonuses } from './core/progression.js';
-import { CHARACTERS, WISH_COST, WISH_TEN_COST, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection } from './core/wishes.js';
+import { CHARACTERS, WISH_COST, WISH_TEN_COST, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection, getWishCardGoalsSummary, claimWishCardGoalReward } from './core/wishes.js';
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
 import { createAnimationLab } from './core/animation-lab.js';
 import { createUiTestLab } from './core/ui-test-lab.js';
@@ -195,6 +195,12 @@ function renderObjectives() {
   objectivesRoot.render(createElement(ObjectivesView, { summary, format }));
 }
 function updateObjectivesIndicator() { return objectivesRenderer.refreshIndicator(); }
+function claimWishCardGoal(id,sourceRect=null) {
+  const result=claimWishCardGoalReward(state,id);
+  if(!result.ok){toast('This card goal is not ready to claim.');return result;}
+  render();renderWishes();void persist();animateGemsToWallet(result.gems,sourceRect);
+  toast('Card goal claimed · +'+format(result.gems)+' Gems');return result;
+}
 function claimObjective(period, id, sourceRect = null) {
   const result = claimObjectiveReward(state, period, id);
   if (!result.ok) { toast('This objective is not ready to claim.'); return result; }
@@ -443,7 +449,24 @@ const closeWishReveal = () => wishCinematic.closeWishReveal();
 const showWishSummary = () => wishCinematic.showWishSummary();
 const revealNextWish = () => wishCinematic.revealNextWish();
 const startWishReveal = (results, count) => wishCinematic.startWishReveal(results);
-function renderWishes() { return pageRenderers.renderWishes(); }
+let wishCardGoalsRoot=null,homeQuickBarRoot=null;
+function renderWishCardGoals() {
+  const target=$('#wish-card-goals-react-root');if(!target)return;
+  const summary=getWishCardGoalsSummary(state);
+  wishCardGoalsRoot ||= createRoot(target);
+  wishCardGoalsRoot.render(createElement(WishCardGoalsView,{summary,format,t}));
+  if(summary.changed)schedulePersist(0);
+}
+function renderHomeQuickBar() {
+  const target=$('#home-quick-bar-react-root');if(!target)return;
+  homeQuickBarRoot ||= createRoot(target);
+  homeQuickBarRoot.render(createElement(HomeQuickBarView,{quantity:state.purchaseQuantity||1,t}));
+}
+function renderWishes() {
+  const result=pageRenderers.renderWishes();
+  renderWishCardGoals();
+  return result;
+}
 
 async function teleportToWorld(worldId) {
   const initial = normalizeWorldState(state?.worldState, state?.prestige);
@@ -714,6 +737,7 @@ async function boot() {
   setStartupStatus('Preparing your game screen…');
   startupDiagnostics.mark('first game render');
   render();
+  renderHomeQuickBar();
   // The local game engine and first UI render succeeded. Only now may a
   // previously calculated offline-earnings summary be shown.
   const showPendingOfflineSummary = window.__TC_PENDING_OFFLINE_SUMMARY__;
@@ -814,7 +838,7 @@ async function boot() {
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyGeneratorUpgrade, buyCoreUpgrade,
   buyTapUpgrade, getPrestigeSaveRankExp, getPrestigeRequirement, prestige,
   recordObjectiveProgress: (target, action, amount) => { recordObjectiveProgress(target, action, amount); updateObjectivesIndicator(); },
-  claimObjective, claimObjectiveLevel, claimObjectivePaidLevel, buyObjectivePass, teleportToWorld,
+  claimObjective, claimObjectiveLevel, claimObjectivePaidLevel, buyObjectivePass, claimWishCardGoal, teleportToWorld,
   playPurchaseTone
 });
   startupDiagnostics.mark('setupSettings');

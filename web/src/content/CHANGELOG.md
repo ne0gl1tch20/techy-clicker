@@ -1,3 +1,8 @@
+## Daily card goals and a simpler Home HUD
+- Added three rotating daily goals to the Wish Shop's Cards tab. Claim each completed goal for Gems; progress and claims are saved and reset with the local day.
+- Replaced Home's quick-stat strip with a compact action bar for daily objectives, generator quantity, ALL SYSTEMS and the `$` production shortcut.
+- Moved tap power into the resource wallet with a finger-tap icon. Lifetime points and total taps are available in Statistics.
+
 # Techy Clicker Changelog
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).

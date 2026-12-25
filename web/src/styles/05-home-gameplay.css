@@ -310,3 +310,12 @@ body[data-season=autumn] .seasonal-effects:after{content:"";position:absolute;in
 #prestige-card.is-recommended{border-color:rgba(255,211,112,.82);box-shadow:0 0 0 1px rgba(255,211,112,.2),0 8px 28px rgba(255,190,75,.12)}
 #prestige-card .prestige-recommended-badge{position:absolute;top:9px;right:11px;z-index:1;padding:5px 8px;border:1px solid rgba(255,211,112,.55);border-radius:999px;background:rgba(255,190,75,.14);color:#ffd778;font:700 9px/1.2 'SFMono-Regular',Consolas,monospace;letter-spacing:.08em}
 #prestige-card .prestige-recommended-badge[hidden]{display:none}
+
+
+/* Compact React-powered Home action rail. */
+.home-compact-bar{display:flex;align-items:center;gap:7px;min-width:0;margin:10px 0 12px;padding:8px 9px;border:1px solid rgba(112,151,177,.2);border-radius:12px;background:linear-gradient(110deg,rgba(22,34,45,.96),rgba(17,27,37,.96));box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.home-compact-bar-description{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a9c0d0;font-size:9px;line-height:1.25}
+.home-compact-buy{flex:0 0 auto;gap:4px;font-size:8px;letter-spacing:.4px}.home-compact-buy select{padding:6px 5px;border-radius:7px;font-size:9px}
+.home-compact-systems{flex:0 0 auto;padding:6px 4px;color:#a9d7ff;font-size:8px;letter-spacing:.35px;white-space:nowrap}
+.home-compact-dollar{flex:0 0 29px;width:29px;height:29px;display:grid;place-items:center;border:1px solid rgba(126,218,204,.35);border-radius:9px;background:rgba(87,183,164,.12);color:#9fffea;font:800 17px/1 Inter,system-ui,sans-serif}
+@media(max-width:360px){.home-compact-bar{gap:5px;padding:7px 6px}.home-compact-bar-description{font-size:8px}.home-compact-systems{font-size:7px}.home-compact-dollar{flex-basis:27px;width:27px;height:27px}}

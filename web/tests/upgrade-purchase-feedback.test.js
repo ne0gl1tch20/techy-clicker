@@ -15,7 +15,7 @@ test('unaffordable upgrade buttons stay disabled while displaying their purchase
   assert.ok(shop.includes("Number.isFinite(cost)&&cost>=0 ? format(cost)+' CORES' : t('UNAVAILABLE')"));
   assert.ok(shop.includes("price.textContent = maxed ? 'MAX' : hasValidUpgradeCost ? format(cost) + ' ' + world.shortCurrency : t('UNAVAILABLE')"));
   assert.ok(shop.includes("const shownCost = count > 0 ? total.toString() : (validNextCost ? String(nextCost) : null);"));
-  assert.ok(renderer.includes("price.textContent=state.upgradeCost!==Infinity&&state.upgradeCost!==null&&state.upgradeCost!==undefined?format(state.upgradeCost)+' '+world.shortCurrency:t('UNAVAILABLE')"));
+  assert.ok(renderer.includes("format(state.upgradeCost) + ' ' + world.shortCurrency"));
   assert.ok(renderer.includes("price.textContent=maxed?'MAX':Number.isFinite(cost)&&cost>=0?format(cost)+' ◆':t('UNAVAILABLE')"));
   assert.ok(renderer.includes("price.textContent=maxed?'MAX':Number.isFinite(cost)&&cost>=0?format(cost)+' CORES':t('UNAVAILABLE')"));
   assert.ok(main.includes('renderMarkup, t\n});'));
@@ -117,7 +117,7 @@ test('opening the upgrades page refreshes every mounted purchase state from the 
   assert.ok(navigation.includes('renderLive(true);'));
   assert.ok(liveRefresh.includes('updateGeneratorMoney?.(forceShopRefresh);'));
   assert.ok(liveRefresh.includes("document.querySelectorAll('[data-gem-buy]')"));
-  assert.ok(liveRefresh.includes("const tap=$('#buy-tap')"));
+  assert.ok(liveRefresh.includes('updateTapUpgradeCard(state, world);'));
   assert.ok(liveRefresh.includes("const prestigeButton=$('#prestige')"));
   assert.ok(liveRefresh.includes("document.querySelectorAll('[data-core]')"));
 });

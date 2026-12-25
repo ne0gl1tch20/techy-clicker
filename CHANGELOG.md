@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6344
-- **Resource bundle version:** 1.0.6344
-- **Build ID:** `web-6344-556f422`
+- **Web Play CI build number:** 6347
+- **Resource bundle version:** 1.0.6347
+- **Build ID:** `web-6347-7cd5f8d`
 - **Channel:** Web
-- **Source commit:** [`556f422`](https://github.com/ne0gl1tch20/techy-clicker/commit/556f422ba107b767812acce7489525ecde0ee950)
-- **CI result:** Web Play build #6344 was published after validation on 2026-12-25.
+- **Source commit:** [`7cd5f8d`](https://github.com/ne0gl1tch20/techy-clicker/commit/7cd5f8d92acdd3df3f2af54e765709b31ea92374)
+- **CI result:** Web Play build #6347 was published after validation on 2026-12-25.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -19,6 +19,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6347 · v0.3.0 (2026-12-25)
+
+- test: tighten Wish panel stray-content guard
+- Resource bundle: `1.0.6347`.
+- Source: [`7cd5f8d`](https://github.com/ne0gl1tch20/techy-clicker/commit/7cd5f8d92acdd3df3f2af54e765709b31ea92374).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6344 · v0.3.0 (2026-12-25)
 

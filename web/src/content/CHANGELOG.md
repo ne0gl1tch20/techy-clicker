@@ -10,12 +10,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6407
-- **Resource bundle version:** 1.0.6407
-- **Build ID:** `web-6407-812807f`
+- **Web Play CI build number:** 6414
+- **Resource bundle version:** 1.0.6414
+- **Build ID:** `web-6414-1a90d7d`
 - **Channel:** Web
-- **Source commit:** [`812807f`](https://github.com/ne0gl1tch20/techy-clicker/commit/812807fa0ad62f1302a637db5004d91558e1fcfa)
-- **CI result:** Web Play build #6407 was published after validation on 2026-12-25.
+- **Source commit:** [`1a90d7d`](https://github.com/ne0gl1tch20/techy-clicker/commit/1a90d7d30a7347ed74b2b3ecb22904fb5f77f839)
+- **CI result:** Web Play build #6414 was published after validation on 2026-12-25.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -24,6 +24,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6414 · v0.3.0 (2026-12-25)
+
+- test: correct Home dock markup assertion regex
+- Resource bundle: `1.0.6414`.
+- Source: [`1a90d7d`](https://github.com/ne0gl1tch20/techy-clicker/commit/1a90d7d30a7347ed74b2b3ecb22904fb5f77f839).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6407 · v0.3.0 (2026-12-25)
 

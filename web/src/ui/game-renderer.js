@@ -7,7 +7,9 @@ export function syncWishNavigation(state, documentRef = globalThis.document) {
   const rank = Number(state?.saveRank?.rank);
   const features = [
     { selector: '#nav-wish', label: 'Wish' },
-    { selector: '#nav-team', label: 'Teams' }
+    { selector: '#nav-team', label: 'Teams' },
+    { selector: '#open-events', label: 'Events' },
+    { selector: '#open-worlds', label: 'Worlds' }
   ];
   const unlocked = Number.isFinite(rank) && rank >= 5;
   for (const feature of features) {

@@ -378,9 +378,10 @@ export function setupSettingsInteractions({
       if(key==='reducedMotion')document.documentElement.classList.toggle('reduced-motion',!!settings.reducedMotion);
       input.addEventListener('change',async()=>{
         settings[key]=input.checked;
+        // The 3D sky reads the AMOLED class during refresh, so update it first.
+        if(key==='amoled') document.documentElement.classList.toggle('amoled-mode', !!settings.amoled);
         await saveSettings(settings);
         ambientWorld?.refresh();
-        if(key==='amoled') document.documentElement.classList.toggle('amoled-mode', !!settings.amoled);
         if(key==='reducedMotion'){
           document.documentElement.classList.toggle('reduced-motion',!!settings.reducedMotion);
           setTapPulse(0);

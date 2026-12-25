@@ -442,7 +442,7 @@ test('archived event cards use the full-width Events-page banner layout', () => 
   const start = views.indexOf('export function EventArchiveView');
   const end = views.indexOf('export function NotificationCenterView', start);
   const archive = views.slice(start, end);
-  assert.match(archive, /h\(EventBanner, \{ eventId: item\.id/);
+  assert.match(archive, /h\(EventBanner, \{ eventId: resolveEventBannerTheme\(item\.theme, item\.id, item\.name\)/);
   assert.match(archive, /event-archive-heading/);
   assert.match(archive, /event-archive-content/);
   assert.ok(archive.includes("h('div', { className: 'event-archive-heading' }"));
@@ -455,7 +455,7 @@ test('every live and archived event card uses the shared PixiJS banner renderer'
   const views = readFileSync(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
   const banner = readFileSync(new URL('../src/ui/react/event-banner.js', import.meta.url), 'utf8');
   const styles = readFileSync(new URL('../src/styles/04-seasonal.css', import.meta.url), 'utf8');
-  assert.match(views, /import \{ EventBanner \} from '\.\/event-banner\.js'/);
+  assert.match(views, /import \{ EventBanner, resolveEventBannerTheme \} from '\.\/event-banner\.js'/);
   assert.match(views, /h\(EventBanner, \{ eventId: 'beta'/);
   assert.match(views, /h\(EventBanner, \{ eventId: item\.id/);
   assert.match(views, /h\(EventBanner, \{ eventId: seasonal\.id/);

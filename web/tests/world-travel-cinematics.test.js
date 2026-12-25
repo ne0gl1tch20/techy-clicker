@@ -69,3 +69,21 @@ test('main flow keeps locked-world validation and always runs travel cinematic i
   assert.match(main, /setPage\('home'\)/);
   assert.doesNotMatch(main, /threeDisabled|ambientBackgroundDisabled.*completeArrival/);
 });
+
+
+test('planet selection rerenders React nodes and keeps the selection halo on the circular artwork', async () => {
+  const map = await read('../src/ui/world-map-controller.js');
+  const animations = await read('../src/ui/animations.js');
+  const styles = await read('../src/styles/13-world-map-travel.css');
+  const design = await read('../src/styles/16-design-system.css');
+
+  assert.ok(map.includes('onNodes?.(buildNodeModel());'));
+  assert.ok(map.includes("if (!selectedId || (selectedId !== 'coming-soon' && !worlds.some(world => world.id === selectedId)))"));
+  assert.ok(!map.includes("classList.toggle('is-selected', active)"));
+  assert.ok(animations.includes("target.classList.contains('world-map-node')"));
+  assert.ok(styles.includes('.world-map-node.is-selected .world-map-planet-art{outline:2px solid'));
+  assert.ok(styles.includes('.world-map-node:focus-visible .world-map-planet-art'));
+  assert.ok(!styles.includes('planet-selected-arrive'));
+  assert.ok(design.includes('.world-map-node.is-selected {'));
+  assert.ok(!design.includes('outline: 2px solid color-mix(in srgb, var(--mint) 78%, white 22%)'));
+});

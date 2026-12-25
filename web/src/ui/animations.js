@@ -21,7 +21,7 @@ export function fitCounterText(node) {
     const neededAtCurrentSize = node.scrollWidth;
     const neededAtBaseSize = neededAtCurrentSize * base / currentSize;
     const fittedSize = available > 0 && neededAtBaseSize > available + 1
-      ? Math.max(base * 0.72, base * available / neededAtBaseSize)
+      ? Math.round(Math.max(base * 0.72, base * available / neededAtBaseSize) * 100) / 100
       : base;
     if (Math.abs(currentSize - fittedSize) > 0.05) {
       node.style.fontSize = fittedSize + 'px';

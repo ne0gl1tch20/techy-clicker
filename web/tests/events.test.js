@@ -403,3 +403,31 @@ test('annual greeting calendar covers New Year, Valentine, Easter, Halloween, an
   assert.match(main, /t\(event\.message\)/);
   assert.match(main, /easterSunday\(year\)/);
 });
+
+
+test('Valentine Easter and anniversary quests can be completed through their own gameplay systems', async () => {
+  installStorage();
+  const cases = [
+    { id: 'valentine', state: { totalClicks: 0, generatorUpgradeLevels: [0], team: { levels: {} } },
+      progress: [state => { state.generatorUpgradeLevels[0] = 3; }, state => { state.team.levels = { nova: 2, echo: 3 }; }] },
+    { id: 'easter', state: { totalClicks: 0, generatorCounts: [0], lifetimePoints: 0 },
+      progress: [state => { state.generatorCounts[0] = 5; }, state => { state.lifetimePoints += 5000; }] },
+    { id: 'anniversary', state: { totalClicks: 0, permanentClickLevel: 0 },
+      progress: [state => { state.totalClicks = 100; }, state => { state.permanentClickLevel = 1; }] }
+  ];
+  for (const entry of cases) {
+    saveEventConfig({ enabled: true, seasonalEvent: entry.id });
+    const state = entry.state;
+    for (let chapter = 0; chapter < 2; chapter++) {
+      let view = getNarrativeEventView(state);
+      for (let line = 0; line < view.dialogueCount; line++) assert.equal(advanceNarrativeEvent(entry.id).ok, true);
+      entry.progress[chapter](state);
+      view = getNarrativeEventView(state);
+      assert.equal(view.canClaim, true, entry.id + ' chapter ' + chapter);
+      const reward = claimNarrativeEventReward(state, entry.id);
+      assert.equal(reward.ok, true, entry.id + ' chapter ' + chapter);
+      assert.ok(reward.worldPointsReward > 0);
+    }
+    assert.equal(getNarrativeEventView(state).completed, true, entry.id + ' story completion');
+  }
+});

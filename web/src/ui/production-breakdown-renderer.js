@@ -67,7 +67,7 @@ export function createProductionBreakdownRenderer({ $, getState, getProductionBr
     target.innerHTML =
       '<div class="production-insights"><article><small>CURRENT AUTOMATION</small><strong>'+formatRate(totalScaled.toString(), true)+' '+currency+'/s</strong></article><article><small>TAP POWER</small><strong>'+formatRate(tapPower)+' TP</strong></article><article><small>GENERATORS</small><strong>'+formatRate(generatorCount)+'</strong></article></div>' +
       '<div class="production-source-list">'+sourceRows+'</div>' +
-      '<details class="production-formula"><summary>Production multipliers <span>How your rate is scaled</span></summary><div class="production-multiplier-list">'+multipliers.map(([label,value])=>'<div><span>'+label+'</span><strong>×'+value.toFixed(2)+'</strong></div>').join('')+'</div><p>Generator output uses your economic stage, Prestige, Core income, Gem income, team income and Save Rank income bonuses. Automatic taps also use the separate Core, Gem, Team and Save Rank tap multipliers. Team bonuses include hired employee and active-character perks.</p></details>';
+      '<details class="production-formula" open><summary>Production multipliers <span>How your rate is scaled</span></summary><div class="production-multiplier-list">'+multipliers.map(([label,value])=>'<div><span>'+label+'</span><strong>×'+value.toFixed(2)+'</strong></div>').join('')+'</div><p>Generator output uses your economic stage, Prestige, Core income, Gem income, team income and Save Rank income bonuses. Automatic taps also use the separate Core, Gem, Team and Save Rank tap multipliers. Team bonuses include hired employee and active-character perks.</p></details>';
   }
 
 

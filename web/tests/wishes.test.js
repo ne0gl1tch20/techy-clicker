@@ -163,3 +163,13 @@ test('premium Wish Shop keeps live guarantee hooks, real rates and both existing
   assert.match(source, /1,600 Gems/);
   assert.ok(source.includes('@media(prefers-reduced-motion:reduce)'));
 });
+
+
+test('premium Wish guarantee bars reflect live pity progress without changing guarantee counters', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../src/ui/page-renderers.js', import.meta.url), 'utf8');
+  assert.ok(source.includes('collection.wish.pity5/fiveStarPity*100'));
+  assert.ok(source.includes('collection.wish.pity4/fourStarPity*100'));
+  assert.ok(source.includes("pity5Track.style.width"));
+  assert.ok(source.includes("pity4Track.style.width"));
+});

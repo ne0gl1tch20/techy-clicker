@@ -882,7 +882,7 @@ test('returning installs never flash first-run setup while save data is detected
   assert.match(html, /id="first-launch" class="first-launch is-hidden"[^>]*aria-hidden="true"/);
   assert.match(launcher, /overlay\.classList\.add\('is-hidden'\)/);
   assert.match(launcher, /listSaveSlots\(\{ createDefault: false \}\)/);
-  assert.match(launcher, /usableExistingSlots\.length/);
+  assert.match(launcher, /if \(existingSlots\.length\)/);
   assert.match(launcher, /overlay\.classList\.remove\('is-hidden'\)/);
   assert.match(launcher, /Existing save detected; restored launcher profile without showing first-run setup/);
 });

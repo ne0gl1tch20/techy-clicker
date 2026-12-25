@@ -161,3 +161,20 @@ test('delegated click feedback covers button-like controls and respects reduced 
   assert.match(interactionStyles, /@keyframes ui-click-feedback/);
   assert.match(interactionStyles, /prefers-reduced-motion: reduce/);
 });
+
+
+test('reduced motion keeps tap gain feedback visible as a static label', () => {
+  assert.match(animations, /function showTapFeedback\(amount\) \{\s*if \(!amount\) return;/);
+  assert.ok(animations.includes("node.classList.add('tap-feedback-static')"));
+  assert.ok(animations.includes("setTimeout(() => node.remove(), reducedMotion ? 1400 : 1200)"));
+  assert.match(interactionStyles, /\.tap-feedback-static\{[^}]*opacity:1!important[^}]*transform:translateX\(-50%\)!important/);
+  assert.match(interactionStyles, /\.reduced-motion \.tap-feedback-layer\{display:block!important\}/);
+  assert.doesNotMatch(interactionStyles, /\.reduced-motion \.tap-feedback-layer,[\s\S]{0,100}display:none!important/);
+});
+
+test('reduced-motion Pixi scene updates render on demand while the decorative ticker stays paused', async () => {
+  const stage = await readFile(new URL('../src/ui/stage-controller.js', import.meta.url), 'utf8');
+  assert.ok(stage.includes('if(getSettings().reducedMotion)pixi.ticker.stop()'));
+  assert.ok(stage.includes('if (settings.reducedMotion) pixi.renderer.render(pixi.stage)'));
+  assert.ok(stage.includes('if(!settings.reducedMotion&&ringRoot)'));
+});

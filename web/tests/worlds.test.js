@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { DEFAULT_SAVE, GENERATORS } from '../src/data/game-data.js';
 import { getWorldPointsPackAmounts } from '../src/core/currency-store.js';
@@ -6,6 +7,13 @@ import { getWorldProductionMultiplier, getWorldUnlockProgress, getWorldPrestige,
 import { normalizeSaveData } from '../src/database/save-normalization.js';
 import { icon } from '../src/ui/icons.js';
 import { recalculateRate, prestige, getPrestigeRequirement } from '../src/core/economy.js';
+
+test('Prestige roadmap omits rewards when every world is already unlocked in save data', () => {
+  const renderer = readFileSync(new URL('../src/ui/game-renderer.js', import.meta.url), 'utf8');
+  assert.match(renderer, /const allWorldsUnlocked = WORLDS\.every\(item => unlockedWorldSet\.has\(item\.id\)\)/);
+  assert.match(renderer, /const nextWorld = allWorldsUnlocked \? null/);
+  assert.match(renderer, /const perksMarkup = allWorldsUnlocked \? ''/);
+});
 
 test('worlds unlock only after both Prestige and Save Rank requirements are met', () => {
   const migrated = normalizeSaveData({ ...structuredClone(DEFAULT_SAVE), saveRank: { rank: 99, exp: 0 } });

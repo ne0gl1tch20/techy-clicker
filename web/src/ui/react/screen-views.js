@@ -1,5 +1,6 @@
 import { createElement as h, Fragment, useEffect, useState } from 'react';
 import { OBJECTIVE_MAX_LEVEL } from '../../core/objectives.js';
+import { EventBanner } from './event-banner.js';
 
 const fragment = (...children) => h('div', { style: { display: 'contents' } }, ...children);
 
@@ -189,7 +190,8 @@ export function EventsView({ model = {}, t = value => value }) {
       h('p', null, t('Seasonal celebrations, visual effects and rewards for helping test Techy Clicker.'))
     ),
     !enabled ? h('div', { className: 'event-empty-card' }, h('span', null, '◌'), h('h2', null, t('Events are resting')), h('p', null, t('There are no live events right now. Seasonal events are activated by the game team.'))) : null,
-    enabled && seasonal ? h('div', { className: 'seasonal-event-card' },
+    enabled && seasonal ? h('div', { className: 'seasonal-event-card event-card-has-banner' },
+      h(EventBanner, { eventId: seasonal.id, label: t(seasonal.name) }),
       h('span', { className: 'kicker' }, t('SEASONAL CELEBRATION')),
       h('div', { className: 'seasonal-event-hero' }, h('span', null, seasonal.icon), h('div', null, h('h2', null, t(seasonal.name)), h('small', null, t(seasonal.dates)))),
       h('p', null, t(seasonal.subtitle)),
@@ -230,7 +232,8 @@ export function EventsView({ model = {}, t = value => value }) {
       ),
       h('div', { className: 'event-story-wallet' }, model.story.currencyIcon + ' ' + model.story.currency.toLocaleString() + ' ' + t(model.story.currencyName) + ' collected')
     ) : null,
-    enabled ? h('div', { className: 'beta-event-card' },
+    enabled ? h('div', { className: 'beta-event-card event-card-has-banner' },
+      h(EventBanner, { eventId: 'beta', label: t('Beta Testing Program') }),
       h('div', { className: 'beta-event-heading' }, h('div', null, h('span', { className: 'kicker' }, t('ONGOING COMMUNITY EVENT')), h('h2', null, t('Beta Testing Program'))), h('span', { className: 'beta-event-mark' }, t('BETA'))),
       h('p', null, t('Help put the game through its paces. Complete real in-game milestones and claim each Gem reward once.')),
       h('div', { className: 'beta-event-summary' }, claimed+' / '+tasks.length+' rewards claimed · '+Math.max(0, (model.betaRewardTotal || 0)-claimed)+' Gems remaining'),
@@ -246,7 +249,8 @@ export function EventsView({ model = {}, t = value => value }) {
 }
 
 export function EventArchiveView({ items = [], t = value => value }) {
-  return items.length ? fragment(...items.map(item => h('article', { className: 'event-archive-entry event-archive-'+(item.theme || 'seasonal'), key: item.id || item.completedAt },
+  return items.length ? fragment(...items.map(item => h('article', { className: 'event-archive-entry event-card-has-banner event-archive-'+(item.theme || 'seasonal'), key: item.id || item.completedAt },
+    h(EventBanner, { eventId: item.id || item.theme || 'spring', label: t(item.name) }),
     h('span', { className: 'event-archive-icon' }, item.icon),
     h('div', null,
       h('span', { className: 'kicker' }, t('COMPLETED EVENT')),

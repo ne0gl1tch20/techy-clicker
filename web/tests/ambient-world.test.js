@@ -199,3 +199,12 @@ test('AMOLED setting updates the document theme before refreshing the 3D sky', a
   const handler = settings.slice(handlerStart, handlerEnd);
   assert.ok(handler.indexOf("document.documentElement.classList.toggle('amoled-mode'") < handler.indexOf("ambientWorld?.refresh()"), 'AMOLED class must be updated before the 3D scene refreshes');
 });
+
+test('Pixi stage renders moving particles when enabled and reduced motion is off', async () => {
+  const stage = await readFile(new URL('../src/ui/stage-controller.js', import.meta.url), 'utf8');
+  assert.match(stage, /particleNodes=\[\]/);
+  assert.match(stage, /settings\.particles!==false&&!settings\.reducedMotion/);
+  assert.match(stage, /particle\.angle\+=particle\.speed\*ticker\.deltaTime/);
+  assert.match(stage, /particle\.graphic\.position\.set/);
+  assert.match(stage, /particle\.graphic\.alpha=/);
+});

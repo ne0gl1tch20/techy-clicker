@@ -141,3 +141,25 @@ test('wish cinematic uses reference-level planetary shading, denser starfields a
     assert.ok(source.includes(token), 'missing cinematic refinement: '+token);
   }
 });
+
+
+test('premium Wish Shop keeps live guarantee hooks, real rates and both existing pull actions', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(source.includes('class="wish-panel-premium"'));
+  assert.ok(source.includes('class="wish-banner-stars"'));
+  assert.ok(source.includes('class="wish-feature-strip"'));
+  assert.ok(source.includes('class="wish-rate-details"'));
+  assert.ok(source.includes('class="wish-guarantee-grid"'));
+  assert.equal((source.match(/id="wishes-pity-five"/g) || []).length, 1);
+  assert.equal((source.match(/id="wishes-pity-four"/g) || []).length, 1);
+  assert.equal((source.match(/id="wishes-total"/g) || []).length, 1);
+  assert.match(source, /wish-rate-five[\s\S]*?1%/);
+  assert.match(source, /wish-rate-four[\s\S]*?9%/);
+  assert.match(source, /wish-rate-three[\s\S]*?90%/);
+  assert.match(source, /data-wish-count="1"/);
+  assert.match(source, /data-wish-count="10"/);
+  assert.match(source, /160 Gems/);
+  assert.match(source, /1,600 Gems/);
+  assert.ok(source.includes('@media(prefers-reduced-motion:reduce)'));
+});

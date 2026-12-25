@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6343
-- **Resource bundle version:** 1.0.6343
-- **Build ID:** `web-6343-8cd9973`
+- **Web Play CI build number:** 6344
+- **Resource bundle version:** 1.0.6344
+- **Build ID:** `web-6344-556f422`
 - **Channel:** Web
-- **Source commit:** [`8cd9973`](https://github.com/ne0gl1tch20/techy-clicker/commit/8cd99732b3d6c12545b75ca020297eae1003a715)
-- **CI result:** Web Play build #6343 was published after validation on 2026-12-25.
+- **Source commit:** [`556f422`](https://github.com/ne0gl1tch20/techy-clicker/commit/556f422ba107b767812acce7489525ecde0ee950)
+- **CI result:** Web Play build #6344 was published after validation on 2026-12-25.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -19,6 +19,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6344 · v0.3.0 (2026-12-25)
+
+- Fix Nimmy tutorial panel centering on mobile
+- Resource bundle: `1.0.6344`.
+- Source: [`556f422`](https://github.com/ne0gl1tch20/techy-clicker/commit/556f422ba107b767812acce7489525ecde0ee950).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6343 · v0.3.0 (2026-12-25)
 

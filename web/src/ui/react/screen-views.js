@@ -203,7 +203,7 @@ export function EventsView({ model = {}, t = value => value }) {
         h('span', { className: 'event-story-currency' }, model.story.currencyIcon + ' ' + t(model.story.currencyName))
       ),
       h('div', { className: 'event-story-character' },
-        h('span', { className: 'event-story-avatar', 'aria-hidden': 'true' }, model.story.eventId === 'winter' ? '🎅' : model.story.eventId === 'halloween' ? '🏮' : model.story.eventId === 'summer' ? '🛟' : model.story.eventId === 'newyear' ? '🎆' : model.story.eventId === 'spring' ? '🌷' : model.story.eventId === 'valentine' ? '💗' : model.story.eventId === 'easter' ? '🐣' : model.story.eventId === 'anniversary' ? '🎂' : '🍂'),
+        h('span', { className: 'event-story-avatar', 'aria-hidden': 'true' }, model.story.eventId === 'winter' ? '🎅' : model.story.eventId === 'halloween' ? '🏮' : model.story.eventId === 'summer' ? '🛟' : model.story.eventId === 'newyear' ? '🎆' : model.story.eventId === 'spring' ? '🌷' : model.story.eventId === 'valentine' ? '💗' : model.story.eventId === 'easter' ? '🐣' : model.story.eventId === 'anniversary' ? '🎂' : model.story.eventId === 'lunarnewyear' ? '🏮' : model.story.eventId === 'earthday' ? '🌍' : model.story.eventId === 'worldmusic' ? '🎵' : model.story.eventId === 'friendship' ? '🤝' : '🍂'),
         h('div', null, h('strong', null, t(model.story.character)), h('small', null, t(model.story.role)))
       ),
       h('div', { className: 'event-story-progress' }, h('span', null, 'CHAPTER ' + Math.min(model.story.chapterIndex + 1, model.story.chapterCount) + ' / ' + model.story.chapterCount), h('strong', null, t(model.story.chapterTitle))),

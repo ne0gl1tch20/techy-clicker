@@ -79,6 +79,11 @@ test('planet selection rerenders React nodes and keeps the selection halo on the
   const interactions = await read('../src/styles/02-interactions.css');
 
   assert.ok(map.includes('onNodes?.(buildNodeModel());'));
+  assert.doesNotMatch(map, /function focusSelectedPlanet/);
+  const selection = map.match(/function select\(id\) \{([\s\S]*?)\n  \}/)?.[1] || '';
+  assert.ok(selection, 'planet selection handler should exist');
+  assert.doesNotMatch(selection, /panX|panY|applyCamera|focusSelectedPlanet/,
+    'selecting a planet must not move or recenter the map camera');
   assert.ok(map.includes("if (!selectedId || (selectedId !== 'coming-soon' && !worlds.some(world => world.id === selectedId)))"));
   assert.ok(!map.includes("classList.toggle('is-selected', active)"));
   assert.ok(animations.includes("target.classList.contains('world-map-node')"));

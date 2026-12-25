@@ -21,7 +21,7 @@ function installStorage() {
 
 test('season calendar selects the expected seasonal event', () => {
   assert.equal(getAutomaticSeason(new Date(2026, 0, 2)), 'newyear');
-  assert.equal(getAutomaticSeason(new Date(2026, 1, 12)), 'winter');
+  assert.equal(getAutomaticSeason(new Date(2026, 1, 18)), 'winter');
   assert.equal(getAutomaticSeason(new Date(2026, 9, 20)), 'halloween');
   assert.equal(getAutomaticSeason(new Date(2026, 6, 10)), 'summer');
   assert.equal(getAutomaticSeason(new Date(2026, 3, 10)), 'spring');
@@ -202,7 +202,7 @@ test('every seasonal event has a persistent two-chapter narrative storyline', as
 test('winter story dialogue, quest progress and rewards persist independently', () => {
   installStorage();
   saveEventConfig({ enabled: true, seasonalEvent: 'winter' });
-  const state = { totalClicks: 100 };
+  const state = { totalClicks: 100, generatorCounts: [0], lifetimePoints: 0 };
   let story = getNarrativeEventView(state);
   assert.equal(story.title, 'Christmas Wonderland');
   assert.equal(story.character, 'Santa Claus');
@@ -211,7 +211,7 @@ test('winter story dialogue, quest progress and rewards persist independently', 
   story = getNarrativeEventView(state);
   assert.equal(story.dialogueComplete, true);
   assert.equal(story.canClaim, false);
-  state.totalClicks += 15;
+  state.generatorCounts[0] = 10;
   story = getNarrativeEventView(state);
   assert.equal(story.canClaim, true);
   const reward = claimNarrativeEventReward(state, 'winter');
@@ -232,7 +232,8 @@ test('narrative story completion is permanent and event currency survives season
   let story = getNarrativeEventView(state);
   for (let chapter = 0; chapter < 2; chapter++) {
     for (let i = 0; i < story.dialogueCount; i++) advanceNarrativeEvent('winter');
-    state.totalClicks += story.quest.target;
+    if (story.quest.metric === 'generators') state.generatorCounts = [10];
+    else if (story.quest.metric === 'lifetimePoints') state.lifetimePoints += story.quest.target;
     const result = claimNarrativeEventReward(state, 'winter');
     assert.equal(result.ok, true);
     story = getNarrativeEventView(state);
@@ -262,10 +263,10 @@ test('Events view renders story dialogue, quest progression and chapter reward a
 test('seasonal event shop spends event currency once and permanently saves keepsakes', () => {
   installStorage();
   saveEventConfig({ enabled: true, seasonalEvent: 'winter' });
-  const state = { totalClicks: 0 };
+  const state = { totalClicks: 0, generatorCounts: [0] };
   let story = getNarrativeEventView(state);
   for (let i = 0; i < story.dialogueCount; i++) advanceNarrativeEvent('winter');
-  state.totalClicks += 15;
+  state.generatorCounts[0] = 10;
   assert.equal(claimNarrativeEventReward(state, 'winter').ok, true);
   const purchase = buyNarrativeEventItem('winter', 'winter-badge');
   assert.equal(purchase.ok, true);
@@ -279,11 +280,12 @@ test('seasonal event shop spends event currency once and permanently saves keeps
 test('finishing a seasonal story unlocks its permanent event badge', () => {
   installStorage();
   saveEventConfig({ enabled: true, seasonalEvent: 'winter' });
-  const state = { totalClicks: 0 };
+  const state = { totalClicks: 0, generatorCounts: [0], lifetimePoints: 0 };
   let story = getNarrativeEventView(state);
   for (let chapter = 0; chapter < 2; chapter++) {
     for (let i = 0; i < story.dialogueCount; i++) advanceNarrativeEvent('winter');
-    state.totalClicks += story.quest.target;
+    if (story.quest.metric === 'generators') state.generatorCounts = [10];
+    else if (story.quest.metric === 'lifetimePoints') state.lifetimePoints += story.quest.target;
     claimNarrativeEventReward(state, 'winter');
     story = getNarrativeEventView(state);
   }

@@ -20,9 +20,9 @@ The app version, CI build number, resource bundle version and source commit are 
 
 ## Pending Web Play build · v0.3.0 (2026-12-25)
 
-- Keep Nimmy's tutorial card above the bottom navigation and within the phone's safe viewport, with scrollable content and wrapping actions for short screens.
-- Defer annual holiday greetings after fresh profile setup so Christmas and other date messages appear on the next normal app launch, without consuming the once-yearly greeting early.
-- Add regression coverage for tutorial viewport fit, navigation stacking and first-launch greeting deferral.
+- Keep Save Rank reward reveals inside the phone viewport and make long reward lists scroll independently while CONTINUE stays visible.
+- Remove the redundant rank-range summary and explanatory EXP-overflow paragraph; keep the animated SR counter and individual reward reveals.
+- Add regression coverage for bounded popup layout, scrollable rewards and the simplified reveal content.
 ## Build #6324 · v0.3.0 (2026-12-25)
 
 - Fix Wish controls wrapper markup

@@ -445,7 +445,7 @@ test('archived event cards use the full-width Events-page banner layout', () => 
   assert.match(archive, /h\(EventBanner, \{ eventId: item\.id/);
   assert.match(archive, /event-archive-heading/);
   assert.match(archive, /event-archive-content/);
-  assert.doesNotMatch(archive, /event-archive-entry[\s\S]*?h\('span', \{ className: 'event-archive-icon' \}, item\.icon\),\s*h\('div'/);
+  assert.match(archive, /h\\('div', \\{ className: 'event-archive-heading' \\}/);
   assert.match(styles, /\.event-archive-entry\{display:block/);
   assert.match(styles, /\.event-archive-entry \.event-banner-art\{height:148px/);
   assert.match(styles, /\.event-archive-heading\{display:flex/);

@@ -21,6 +21,8 @@ The app version, CI build number, resource bundle version and source commit are 
 <!-- BUILD_HISTORY -->
 
 ## Pending Web Play build · v0.3.0 (2026-12-25)
+- Reuse the complete existing translated Wish pity-guarantee sentence so the visible copy matches the English dictionary key shared by all 23 locale packs.
+- Extend the Wish Shop regression test to prevent shortened guarantee copy from returning.
 
 - Add four new calendar celebrations: Lunar New Year, Earth Day, World Music Day and Friendship Festival, each with its own two-chapter story and keepsakes.
 - Give seasonal, beta and archived event cards a shared PixiJS banner renderer with themed scenery and gentle animated details.

@@ -27,7 +27,7 @@ The app version, CI build number, resource bundle version and source commit are 
 - Remove repeated signal labels and duplicate pull explanations.
 - Keep Wish ×1 and Wish ×10 as compact, icon-led buttons above the bottom navigation.
 - Resource bundle: `1.0.6213`.
-- Source: [`4a74599`](https://github.com/ne0gl1tch20/techy-clicker/commit/4a7459992f70c4aa60b38e2898a1a40033cd31ea).
+- Source: [`ba993c6`](https://github.com/ne0gl1tch20/techy-clicker/commit/ba993c6ddc57793b4527c2f2187e3506af45bddb).
 - You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 

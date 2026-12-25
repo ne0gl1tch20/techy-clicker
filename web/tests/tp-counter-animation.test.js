@@ -78,3 +78,83 @@ test('Tech Point counter retargets smoothly upward and downward without stale fr
     else delete globalThis.performance;
   }
 });
+
+
+test('Gem rewards fly from the claim control into the top-right wallet', () => {
+  const originalDocument = globalThis.document;
+  const originalWindow = globalThis.window;
+  const spawned = [];
+  const wallet = {
+    classList: { remove() {}, add() {} },
+    getBoundingClientRect: () => ({ left: 300, top: 12, width: 54, height: 28 }),
+    querySelector: () => ({ addEventListener() {} }),
+    offsetWidth: 54
+  };
+  globalThis.document = {
+    addEventListener() {},
+    createElement() {
+      return {
+        style: {},
+        animate() {
+          return { finished: Promise.resolve() };
+        },
+        remove() {}
+      };
+    },
+    body: { appendChild(node) { spawned.push(node); } }
+  };
+  globalThis.window = { matchMedia: () => ({ matches: false }) };
+
+  try {
+    const animations = createUIAnimations({
+      $: selector => selector === '#gem-wallet' ? wallet : null,
+      format: String,
+      getSettings: () => ({ reducedMotion: false })
+    });
+    const claimButtonRect = { left: 18, top: 420, width: 112, height: 42 };
+    animations.animateGemsToWallet(100, claimButtonRect);
+
+    assert.equal(spawned.length, 5);
+    assert.equal(spawned[0].className, 'gem-flight');
+    assert.equal(spawned[0].style.left, '74px');
+    assert.equal(spawned[0].style.top, '441px');
+  } finally {
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
+  }
+});
+
+test('Gem reward collection respects the in-game reduced-motion setting', () => {
+  const originalDocument = globalThis.document;
+  const originalWindow = globalThis.window;
+  const spawned = [];
+  const wallet = {
+    classList: { remove() {}, add() {} },
+    getBoundingClientRect: () => ({ left: 300, top: 12, width: 54, height: 28 }),
+    querySelector: () => ({ addEventListener() {} }),
+    offsetWidth: 54
+  };
+  globalThis.document = {
+    addEventListener() {},
+    createElement() { return { style: {}, animate() {} }; },
+    body: { appendChild(node) { spawned.push(node); } }
+  };
+  globalThis.window = { matchMedia: () => ({ matches: false }) };
+
+  try {
+    const animations = createUIAnimations({
+      $: selector => selector === '#gem-wallet' ? wallet : null,
+      format: String,
+      getSettings: () => ({ reducedMotion: true })
+    });
+    animations.animateGemsToWallet(100, { left: 10, top: 10, width: 20, height: 20 });
+    assert.equal(spawned.length, 0);
+  } finally {
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
+  }
+});

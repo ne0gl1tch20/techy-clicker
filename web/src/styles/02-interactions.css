@@ -530,3 +530,43 @@ button:focus-visible, input:focus-visible {
   .ui-click-feedback { animation: none !important; }
 }
 html.reduced-motion .ui-click-feedback { animation: none !important; }
+
+
+/* Gem reward collection: source particles fly into the top-right wallet. */
+.gem-flight {
+  position: fixed;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 19px;
+  pointer-events: none;
+  color: #8cddff;
+  font-size: 17px;
+  line-height: 1;
+  font-weight: 900;
+  text-shadow: 0 0 5px rgba(93, 199, 255, .95), 0 0 13px rgba(75, 165, 255, .72);
+  will-change: transform, opacity;
+}
+.resource-gems.gem-wallet-receiving .gem-wallet-icon,
+.resource-gems.gem-wallet-receiving #gems,
+#gem-shop-balance.gem-wallet-receiving {
+  animation: gem-wallet-receive 560ms cubic-bezier(.2,.8,.2,1);
+  transform-origin: center;
+}
+@keyframes gem-wallet-receive {
+  0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(93,199,255,0)); }
+  32% { transform: scale(1.2); filter: drop-shadow(0 0 9px rgba(93,199,255,.8)); }
+  68% { transform: scale(.96); filter: drop-shadow(0 0 5px rgba(93,199,255,.45)); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(93,199,255,0)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gem-flight,
+  .resource-gems.gem-wallet-receiving .gem-wallet-icon,
+  .resource-gems.gem-wallet-receiving #gems,
+  #gem-shop-balance.gem-wallet-receiving { animation: none !important; }
+}
+.reduced-motion .gem-flight,
+.reduced-motion .resource-gems.gem-wallet-receiving .gem-wallet-icon,
+.reduced-motion .resource-gems.gem-wallet-receiving #gems,
+.reduced-motion #gem-shop-balance.gem-wallet-receiving { animation: none !important; }

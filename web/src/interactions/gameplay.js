@@ -191,11 +191,11 @@ export function bindGameplayInteractions({
       return;
     }
     const objectiveClaim = event.target.closest('[data-objective-claim]');
-    if (objectiveClaim) { const [period, taskId] = objectiveClaim.dataset.objectiveClaim.split(':'); claimObjective(period, taskId); return; }
+    if (objectiveClaim) { const [period, taskId] = objectiveClaim.dataset.objectiveClaim.split(':'); claimObjective(period, taskId, objectiveClaim.getBoundingClientRect()); return; }
     const objectiveLevelClaim = event.target.closest('[data-objective-level-claim]');
-    if (objectiveLevelClaim) { claimObjectiveLevel(Number(objectiveLevelClaim.dataset.objectiveLevelClaim)); return; }
+    if (objectiveLevelClaim) { claimObjectiveLevel(Number(objectiveLevelClaim.dataset.objectiveLevelClaim), objectiveLevelClaim.getBoundingClientRect()); return; }
     const objectivePaidLevelClaim = event.target.closest('[data-objective-paid-level-claim]');
-    if (objectivePaidLevelClaim) { claimObjectivePaidLevel(Number(objectivePaidLevelClaim.dataset.objectivePaidLevelClaim)); return; }
+    if (objectivePaidLevelClaim) { claimObjectivePaidLevel(Number(objectivePaidLevelClaim.dataset.objectivePaidLevelClaim), objectivePaidLevelClaim.getBoundingClientRect()); return; }
     if (event.target.closest('[data-objective-pass-buy]')) { buyObjectivePass(); return; }
     const worldTeleport = event.target.closest('[data-world-teleport]');
     if (worldTeleport) {
@@ -206,17 +206,20 @@ export function bindGameplayInteractions({
     if (mailClaim) {
       const pending = getNotifications(getState()).find(item => item.id === mailClaim.dataset.mailClaim && !item.dismissedAt && !item.claimedAt && item.rewards);
       if (pending?.rewards?.gems > 0 && !canGrantGems(getState(), pending.rewards.gems)) { toast('Gem wallet is full. Spend some Gems before claiming this reward.'); return; }
+      const sourceRect = mailClaim.getBoundingClientRect();
       const result = claimNotificationRewards(getState(), mailClaim.dataset.mailClaim);
       if (result.ok) {
         if (result.rewards.gems) grantGems(getState(), result.rewards.gems);
         if (result.rewards.saveRankExp) awardSaveRankExp(getState(), 'mailReward', { amount: result.rewards.saveRankExp, bypassDailyCap: true });
         render(); renderNotificationCenter(); renderAttentionIndicators(); persist();
-        if (result.rewards.gems) animateGemsToWallet(result.rewards.gems);
+        if (result.rewards.gems) animateGemsToWallet(result.rewards.gems, sourceRect);
         toast('Mail rewards claimed');
       }
       return;
     }
-    if (event.target.closest('#mail-claim-all')) {
+    const mailClaimAll = event.target.closest('#mail-claim-all');
+    if (mailClaimAll) {
+      const sourceRect = mailClaimAll.getBoundingClientRect();
       const pendingGems = getNotifications(getState()).filter(item => !item.dismissedAt && !item.claimedAt && item.rewards).reduce((sum, item) => addCurrencyValue(sum, item.rewards.gems), 0);
       if (pendingGems > 0 && !canGrantGems(getState(), pendingGems)) { toast('Gem wallet is full. Spend some Gems before claiming these rewards.'); return; }
       const result = claimAllNotificationRewards(getState());
@@ -291,7 +294,9 @@ export function bindGameplayInteractions({
     if(activeCharacter){if(setActiveCharacter(getState(),activeCharacter.dataset.activeCharacter)){recalculateRate(getState());render();persist();renderWishes();toast(t('Active character updated'));}return;}
     const characterUpgrade=event.target.closest('[data-upgrade-character]');
     if(characterUpgrade){const result=upgradeCharacter(getState(),characterUpgrade.dataset.upgradeCharacter);if(result.ok){recalculateRate(getState());render();persist();renderWishes();toast(t('Character upgraded'));}else toast(t('Not enough fragments'));return;}
-    if (event.target.closest('#achievement-claim-all')) {
+    const achievementClaimAll = event.target.closest('#achievement-claim-all');
+    if (achievementClaimAll) {
+      const sourceRect = achievementClaimAll.getBoundingClientRect();
       const state = getState();
       const pending = achievements.filter(item => state.achievementStates?.[item.id]?.status === 'claimable');
       if (!pending.length) return;
@@ -307,16 +312,17 @@ export function bindGameplayInteractions({
         rankUps.push(...(result.rankUps || []));
       }
       if (claimed) {
-        render(); persist(); animateGemsToWallet(gems);
+        render(); persist(); animateGemsToWallet(gems, sourceRect);
         toast('Claimed ' + claimed + ' achievements · +' + format(gems) + ' Gems · +' + format(saveRankExp) + ' SR EXP' + (rankUps.length ? ' · SR ' + getState().saveRank.rank : ''));
       }
       return;
     }
     const achievementClaim = event.target.closest('[data-claim-achievement]');
     if (achievementClaim) {
+      const sourceRect = achievementClaim.getBoundingClientRect();
       const result = claimAchievementReward(getState(), achievementClaim.dataset.claimAchievement);
       if (result.ok) {
-        render(); persist(); animateGemsToWallet(result.rewards.gems);
+        render(); persist(); animateGemsToWallet(result.rewards.gems, sourceRect);
         toast('Achievement claimed · +'+result.rewards.gems+' Gems · +'+result.rewards.saveRankExp+' SR EXP'+(result.rankUps?.length?' · SR '+getState().saveRank.rank:''));
       } else toast('This achievement reward is no longer available.');
       return;

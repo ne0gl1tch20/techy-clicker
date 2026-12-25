@@ -154,31 +154,56 @@ export function createUIAnimations({ $, format, getSettings }) {
   }
   function animateGemsToWallet(amount, sourceRect = null) {
     if (!amount) return;
-    const wallet = $('#gem-wallet');
+    const wallet = $('#gem-wallet') || $('#gems')?.closest?.('.resource-gems') || $('.resource-gems');
     const shopBalance = $('#gem-shop-balance');
-    const visible = node => { if(!node)return false; const r=node.getBoundingClientRect(); return r.width>0&&r.height>0; };
+    const visible = node => {
+      if (!node || node.isConnected === false) return false;
+      const rect = node.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    };
     const target = visible(wallet) ? wallet : visible(shopBalance) ? shopBalance : null;
     if (!target) return;
     const end = target.getBoundingClientRect();
-    const start = sourceRect || { left: end.left, top: end.top, width: end.width, height: end.height };
+    const source = typeof sourceRect?.getBoundingClientRect === 'function'
+      ? sourceRect.getBoundingClientRect()
+      : sourceRect;
+    const hasSource = source &&
+      Number.isFinite(source.left) && Number.isFinite(source.top) &&
+      Number.isFinite(source.width) && Number.isFinite(source.height) &&
+      source.width >= 0 && source.height >= 0;
+    const start = hasSource ? source : end;
     const sx = start.left + start.width / 2, sy = start.top + start.height / 2;
     const ex = end.left + end.width / 2, ey = end.top + end.height / 2;
+    const walletIcon = target.querySelector?.('.gem-wallet-icon');
     target.classList.remove('gem-wallet-receiving');
     void target.offsetWidth;
     target.classList.add('gem-wallet-receiving');
-    if (settings?.reducedMotion || typeof document.createElement('span').animate !== 'function') return;
+    let systemReducedMotion = false;
+    try { systemReducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches); } catch {}
+    const supportsFlight = typeof document.createElement('span').animate === 'function';
+    if (settings.reducedMotion || systemReducedMotion || !supportsFlight) {
+      target.classList.remove('gem-wallet-receiving');
+      return;
+    }
+    (walletIcon || target).addEventListener?.('animationend', () => {
+      target.classList.remove('gem-wallet-receiving');
+    }, { once: true });
     const count = Math.min(8, Math.max(3, Math.ceil(Math.log10(Number(amount) + 1) * 2)));
-    for (let i=0;i<count;i++) {
-      const gem=document.createElement('span'); gem.className='gem-flight'; gem.textContent='◆';
-      gem.style.left=sx+'px'; gem.style.top=sy+'px'; document.body.appendChild(gem);
-      const spread=(i-(count-1)/2)*7;
-      const dx=ex-sx+spread, dy=ey-sy+spread*.35;
-      const animation=gem.animate([
-        { transform:'translate(-50%,-50%) scale(.65) rotate(0deg)', opacity:0 },
-        { transform:'translate(calc(-50% + '+(dx*.35)+'px),calc(-50% + '+(dy*.35)+'px)) scale(1.15) rotate(90deg)', opacity:1, offset:.28 },
-        { transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(.25) rotate(240deg)', opacity:0 }
-      ],{duration:620+i*35,delay:i*38,easing:'cubic-bezier(.2,.75,.25,1)',fill:'forwards'});
-      animation.finished.catch(()=>{}).finally(()=>gem.remove());
+    for (let i = 0; i < count; i++) {
+      const gem = document.createElement('span');
+      gem.className = 'gem-flight';
+      gem.textContent = '◆';
+      gem.style.left = sx + 'px';
+      gem.style.top = sy + 'px';
+      document.body.appendChild(gem);
+      const spread = (i - (count - 1) / 2) * 7;
+      const dx = ex - sx + spread, dy = ey - sy + spread * .35;
+      const animation = gem.animate([
+        { transform: 'translate(-50%,-50%) scale(.65) rotate(0deg)', opacity: 0 },
+        { transform: 'translate(calc(-50% + ' + (dx * .35) + 'px),calc(-50% + ' + (dy * .35) + 'px)) scale(1.15) rotate(90deg)', opacity: 1, offset: .28 },
+        { transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px)) scale(.25) rotate(240deg)', opacity: 0 }
+      ], { duration: 620 + i * 35, delay: i * 38, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'forwards' });
+      animation.finished.catch(() => {}).finally(() => gem.remove());
     }
   }
   let lastTapParticleAt = 0;

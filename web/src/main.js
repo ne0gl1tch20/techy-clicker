@@ -195,22 +195,22 @@ function renderObjectives() {
   objectivesRoot.render(createElement(ObjectivesView, { summary, format }));
 }
 function updateObjectivesIndicator() { return objectivesRenderer.refreshIndicator(); }
-function claimObjective(period, id) {
+function claimObjective(period, id, sourceRect = null) {
   const result = claimObjectiveReward(state, period, id);
   if (!result.ok) { toast('This objective is not ready to claim.'); return result; }
-  render(); renderObjectives(); void persist(); animateGemsToWallet(result.gems);
+  render(); renderObjectives(); void persist(); animateGemsToWallet(result.gems, sourceRect);
   if (period === 'daily' && id === 'login') void syncAndroidNotificationDelivery();
   toast('Objective claimed · +' + format(result.gems) + ' Gems · +' + result.exp + ' Objective EXP');
   return result;
 }
-function claimObjectiveLevel(level) {
+function claimObjectiveLevel(level, sourceRect = null) {
   const result = claimObjectiveLevelReward(state, level);
   if (!result.ok) { toast('This level reward is not ready.'); return result; }
   render(); renderObjectives(); void persist(); animateGemsToWallet(result.gems);
   toast('Level ' + result.level + ' reward · +' + format(result.gems) + ' Gems');
   return result;
 }
-function claimObjectivePaidLevel(level) {
+function claimObjectivePaidLevel(level, sourceRect = null) {
   const result = claimObjectivePaidLevelReward(state, level);
   if (!result.ok) { toast(result.reason === 'pass-required' ? 'Buy the paid pass first.' : 'This paid level reward is not ready to claim.'); return result; }
   render(); renderObjectives(); void persist(); animateGemsToWallet(result.gems);

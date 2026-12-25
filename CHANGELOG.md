@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6377
-- **Resource bundle version:** 1.0.6377
-- **Build ID:** `web-6377-b1e1631`
+- **Web Play CI build number:** 6384
+- **Resource bundle version:** 1.0.6384
+- **Build ID:** `web-6384-5ada7e2`
 - **Channel:** Web
-- **Source commit:** [`b1e1631`](https://github.com/ne0gl1tch20/techy-clicker/commit/b1e1631048db55a20d449e3552330e96bd51cbb2)
-- **CI result:** Web Play build #6377 was published after validation on 2026-12-25.
+- **Source commit:** [`5ada7e2`](https://github.com/ne0gl1tch20/techy-clicker/commit/5ada7e21c2a2c877a0134355f3184ef05036100f)
+- **CI result:** Web Play build #6384 was published after validation on 2026-12-25.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -42,6 +42,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6384 · v0.3.0 (2026-12-25)
+
+- Remove duplicated React view tail
+- Resource bundle: `1.0.6384`.
+- Source: [`5ada7e2`](https://github.com/ne0gl1tch20/techy-clicker/commit/5ada7e21c2a2c877a0134355f3184ef05036100f).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6377 · v0.3.0 (2026-12-25)
 

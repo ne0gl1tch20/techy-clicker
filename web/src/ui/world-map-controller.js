@@ -8,6 +8,8 @@ export function createWorldMapController({ target, worlds, getState, translate =
   let pointers = new Map();
   let pinchDistance = 0;
   const minZoom = 0.72, maxZoom = 1.65;
+  const dragThreshold = 7;
+  let suppressClickUntil = 0;
   const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const positions = { home:[145,225], candy:[470,125], cosmic:[785,235], 'coming-soon':[1080,125] };
@@ -82,7 +84,7 @@ export function createWorldMapController({ target, worlds, getState, translate =
     onNodes?.(buildNodeModel());
     if(target.dataset.worldNodesBound!=='true'){
       target.dataset.worldNodesBound='true';
-      target.addEventListener('click',event=>{const node=event.target?.closest?.('[data-world-node]');if(node&&target.contains(node))select(node.dataset.worldNode);});
+      target.addEventListener('click',event=>{if(Date.now()<suppressClickUntil)return;const node=event.target?.closest?.('[data-world-node]');if(node&&target.contains(node))select(node.dataset.worldNode);});
     }
     target.querySelectorAll('[data-world-map-zoom]').forEach(button=>button.addEventListener('click',()=>zoomAt(zoom+Number(button.dataset.worldMapZoom)*.16)));
     target.querySelector('[data-world-map-reset]')?.addEventListener('click',()=>{zoom=1;const p=positions[selectedId]||positions.home,v=target.querySelector('.world-map-viewport');panX=(v?.clientWidth||320)/2-p[0];panY=(v?.clientHeight||360)/2-p[1];applyCamera();});
@@ -91,14 +93,14 @@ export function createWorldMapController({ target, worlds, getState, translate =
     viewport?.addEventListener('pointerdown',event=>{
       if(event.target.closest('button'))return;
       pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
-      if(pointers.size===1){pointer={id:event.pointerId,x:event.clientX,y:event.clientY,panX,panY};viewport.setPointerCapture?.(event.pointerId);}
-      if(pointers.size===2){const values=[...pointers.values()];pinchDistance=Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y);pointer=null;}
+      if(pointers.size===1){pointer={id:event.pointerId,x:event.clientX,y:event.clientY,panX,panY,dragging:false};}
+      if(pointers.size===2){const values=[...pointers.values()];pinchDistance=Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y);pointer=null;for(const id of pointers.keys())viewport.setPointerCapture?.(id);}
     });
     viewport?.addEventListener('pointermove',event=>{
       if(!pointers.has(event.pointerId))return;
       pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
       if(pointers.size===2){const values=[...pointers.values()],distance=Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y);if(pinchDistance>0)zoomAt(zoom*(distance/pinchDistance));pinchDistance=distance;return;}
-      if(pointer?.id===event.pointerId){panX=pointer.panX+(event.clientX-pointer.x);panY=pointer.panY+(event.clientY-pointer.y);applyCamera();}
+      if(pointer?.id===event.pointerId){const dx=event.clientX-pointer.x,dy=event.clientY-pointer.y;if(!pointer.dragging&&Math.hypot(dx,dy)<dragThreshold)return;if(!pointer.dragging){pointer.dragging=true;viewport.setPointerCapture?.(event.pointerId);suppressClickUntil=Date.now()+260;}panX=pointer.panX+dx;panY=pointer.panY+dy;applyCamera();}
     });
     const endPointer=event=>{pointers.delete(event.pointerId);if(pointer?.id===event.pointerId)pointer=null;if(pointers.size<2)pinchDistance=0;};
     viewport?.addEventListener('pointerup',endPointer);viewport?.addEventListener('pointercancel',endPointer);viewport?.addEventListener('lostpointercapture',endPointer);

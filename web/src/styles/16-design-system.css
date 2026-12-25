@@ -291,24 +291,22 @@ html, body, #app { min-width: 0; }
 }
 
 
-/* Planet selection should feel deliberate, not wobble or nudge sideways. */
+/* Planet selection stays anchored to the circular artwork, never the button box. */
 .world-map-node {
   animation: none !important;
-  transition:
-    scale 180ms ease,
-    filter 180ms ease,
-    box-shadow 180ms ease,
-    outline-color 180ms ease;
-  scale: 1;
+  transition: none !important;
+  scale: 1 !important;
+  outline: none;
+  box-shadow: none;
 }
 .world-map-node.is-selected {
-  scale: 1.07;
-  filter: brightness(1.12) saturate(1.08);
-  outline: 2px solid color-mix(in srgb, var(--mint) 78%, white 22%);
-  outline-offset: 5px;
-  box-shadow: 0 0 0 7px color-mix(in srgb, var(--mint) 16%, transparent),
-    0 0 28px color-mix(in srgb, var(--mint) 32%, transparent);
+  filter: brightness(1.1) saturate(1.08);
 }
-@media (prefers-reduced-motion: reduce) {
-  .world-map-node { transition: none; }
+.world-map-node:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.world-map-node:focus-visible .world-map-planet-art {
+  outline: 2px solid var(--mint);
+  outline-offset: 7px;
 }

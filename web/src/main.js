@@ -461,9 +461,11 @@ function renderHomeQuickBar() {
   const target=$('#home-quick-bar-react-root');if(!target)return;
   const summary=getWishCardGoalsSummary(state);
   if(summary.changed)schedulePersist(0);
-  const description=summary.goals.find(goal=>!goal.claimed)?.description||'';
+  const activeGoal=summary.goals.find(goal=>!goal.claimed);
+  const description=activeGoal?.description||'';
+  const onObjectiveHint=()=>{if(activeGoal){setPage('wishes');requestAnimationFrame(()=>$('#cards-tab')?.click());}else setPage('objectives');};
   homeQuickBarRoot ||= createRoot(target);
-  homeQuickBarRoot.render(createElement(HomeQuickBarView,{quantity:state.purchaseQuantity||1,description,t}));
+  homeQuickBarRoot.render(createElement(HomeQuickBarView,{quantity:state.purchaseQuantity||1,description,onObjectiveHint,onOpenUpgrades:()=>setPage('shop'),onOpenProduction:()=>setPage('production'),t}));
 }
 function renderWishes() {
   const result=pageRenderers.renderWishes();

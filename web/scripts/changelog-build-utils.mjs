@@ -1,18 +1,32 @@
 export function updateChangelogContent(content, { buildNumber, appVersion, commitSha, resourceVersion, buildId, buildDate, entry }) {
+  if (!/^\\d+$/.test(String(buildNumber))) throw new TypeError('buildNumber must contain digits only.');
   const marker = '<!-- BUILD_HISTORY -->';
-  let next = content;
-  if (!next.includes(marker)) {
-    const historyHeading = /^## Build history[ \t]*$/m;
-    if (historyHeading.test(next)) next = next.replace(historyHeading, (heading) => heading + '\n' + marker);
-    else next = next.trimEnd() + '\n\n## Build history\n\n' + marker + '\n';
+  let next = String(content).replace(/\\r\\n?/g, '\\n');
+
+  // Keep the first marker and remove accidental duplicates before repairing placement.
+  const firstMarker = next.indexOf(marker);
+  if (firstMarker >= 0) {
+    next = next.slice(0, firstMarker + marker.length) + next.slice(firstMarker + marker.length).replaceAll(marker, '');
+  } else {
+    const historyHeading = /^## Build history[ \\t]*$/m;
+    if (historyHeading.test(next)) {
+      next = next.replace(historyHeading, (heading) => heading + '\\n' + marker);
+    } else {
+      next = next.trimEnd() + '\\n\\n## Build history\\n' + marker + '\\n';
+    }
   }
-  const heading = new RegExp('^## Build #' + buildNumber + ' · v', 'm');
-  if (!heading.test(next)) next = next.replace(marker, marker + '\n\n' + entry.trimEnd());
-  return next
-    .replace(/- \*\*App version:\*\* .*/, '- **App version:** ' + appVersion)
-    .replace(/- \*\*Web Play CI build number:\*\* .*/, '- **Web Play CI build number:** ' + buildNumber)
-    .replace(/- \*\*Resource bundle version:\*\* .*/, '- **Resource bundle version:** ' + resourceVersion)
-    .replace(/- \*\*Build ID:\*\* .*/, '- **Build ID:** `' + buildId + '`')
-    .replace(/- \*\*Source commit:\*\* .*/, '- **Source commit:** [`' + commitSha.slice(0, 7) + '`](https://github.com/ne0gl1tch20/techy-clicker/commit/' + commitSha + ')')
-    .replace(/- \*\*CI result:\*\* .*/, '- **CI result:** Web Play build #' + buildNumber + ' was published after validation on ' + buildDate + '.');
+
+  const buildHeading = new RegExp('^## Build #' + buildNumber + ' · v', 'm');
+  if (!buildHeading.test(next)) next = next.replace(marker, marker + '\\n\\n' + entry.trim());
+
+  const replacements = [
+    [/^- \\*\\*App version:\\*\\* .*/m, '- **App version:** ' + appVersion],
+    [/^- \\*\\*Web Play CI build number:\\*\\* .*/m, '- **Web Play CI build number:** ' + buildNumber],
+    [/^- \\*\\*Resource bundle version:\\*\\* .*/m, '- **Resource bundle version:** ' + resourceVersion],
+    [/^- \\*\\*Build ID:\\*\\* .*/m, '- **Build ID:** \`' + buildId + '\`'],
+    [/^- \\*\\*Source commit:\\*\\* .*/m, '- **Source commit:** [\`' + commitSha.slice(0, 7) + '\`](https://github.com/ne0gl1tch20/techy-clicker/commit/' + commitSha + ')'],
+    [/^- \\*\\*CI result:\\*\\* .*/m, '- **CI result:** Web Play build #' + buildNumber + ' was published after validation on ' + buildDate + '.']
+  ];
+  for (const [pattern, replacement] of replacements) next = next.replace(pattern, replacement);
+  return next;
 }

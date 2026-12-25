@@ -228,7 +228,7 @@ test('winter story dialogue, quest progress and rewards persist independently', 
 test('narrative story completion is permanent and event currency survives seasonal changes', () => {
   installStorage();
   saveEventConfig({ enabled: true, seasonalEvent: 'winter' });
-  const state = { totalClicks: 0 };
+  const state = { totalClicks: 0, generatorCounts: [0], lifetimePoints: 0 };
   let story = getNarrativeEventView(state);
   for (let chapter = 0; chapter < 2; chapter++) {
     for (let i = 0; i < story.dialogueCount; i++) advanceNarrativeEvent('winter');

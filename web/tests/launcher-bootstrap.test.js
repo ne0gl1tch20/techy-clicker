@@ -26,6 +26,7 @@ const bootstrap = await readFile(new URL('../bootstrap/bootstrap.js', import.met
 
 test('first-launch save-slot setup shrink-wraps its content without a forced blank card area', () => {
   const styles = readStyles();
+  assert.match(styles, /\.more-action\.is-locked:after,[^}]*#open-worlds\.is-locked:after/);
   assert.match(styles, /\.launcher-card\{min-height:0\}/);
   assert.match(styles, /#launcher-profile-form\{flex:0 0 auto\}/);
   assert.match(styles, /#launcher-profile-form>\.launcher-step\{flex:0 0 auto\}/);
@@ -48,7 +49,6 @@ test('Wish and Teams navigation unlock together at Save Rank 5', async () => {
   assert.match(renderer, /selector: '#nav-team', label: 'Teams'/);
   assert.match(renderer, /selector: '#open-events', label: 'Events'/);
   assert.match(renderer, /selector: '#open-worlds', label: 'Worlds'/);
-  assert.match(styles, /\.more-action\.is-locked:after,[^}]*#open-worlds\.is-locked:after/);
   assert.match(renderer, /lockIndicator\.hidden = unlocked/);
   assert.match(renderer, /classList\.toggle\('is-locked', !unlocked\)/);
   assert.match(navigation, /saveRankFeature && saveRank < 5/);

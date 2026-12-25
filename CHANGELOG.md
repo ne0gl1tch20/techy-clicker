@@ -21,6 +21,7 @@ The app version, CI build number, resource bundle version and source commit are 
 <!-- BUILD_HISTORY -->
 
 ## Pending Web Play build · v0.3.0 (2026-12-25)
+- Remove the redundant Dev Menu event description; the event controls already explain themselves.
 - Fix the localization audit to decode apostrophes and common HTML entities before checking visible interface phrases against all locale dictionaries.
 - Reuse the complete existing translated Wish cost-and-base-rate sentence in the pull panel, fixing the missing English dictionary phrase without adding another locale key.
 - Update the Wish Shop regression test to require that complete shared dictionary sentence.

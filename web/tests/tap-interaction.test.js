@@ -144,3 +144,15 @@ test('confirmation, update and other dialogs receive entrance motion with reduce
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.resource-update-card[\s\S]*?animation: none !important/);
   assert.match(styles, /\.reduced-motion \.resource-update-card[\s\S]*?animation: none !important/);
 });
+
+
+test('delegated click feedback covers button-like controls and respects reduced motion', () => {
+  const animations = source('src/ui/animations.js');
+  const styles = source('src/styles/02-interactions.css');
+  assert.match(animations, /button:not\(:disabled\),\[role="button"\],\[data-clickable\],a\[href\]/);
+  assert.match(animations, /event\.isTrusted/);
+  assert.match(animations, /settings\.reducedMotion/);
+  assert.match(animations, /ui-click-feedback/);
+  assert.match(styles, /@keyframes ui-click-feedback/);
+  assert.match(styles, /prefers-reduced-motion: reduce/);
+});

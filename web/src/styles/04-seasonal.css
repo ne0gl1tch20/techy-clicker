@@ -81,12 +81,12 @@ html.amoled-mode .tap-hint{color:#9cebb5}
 .event-archive-launcher{position:fixed;top:calc(env(safe-area-inset-top,0px) + 72px);right:max(12px,env(safe-area-inset-right,0px));left:auto;z-index:80;width:42px;height:42px;border:1px solid rgba(124,205,190,.38);border-radius:13px;background:rgba(17,28,34,.96);color:var(--accent,#68d9c5);font-size:20px;box-shadow:0 8px 24px rgba(0,0,0,.3);display:grid;place-items:center}
 .event-archive-launcher:active{transform:scale(.96)}
 .event-archive-list{display:grid;gap:12px;padding-bottom:24px}
-.event-archive-entry{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--card-bg,rgba(255,255,255,.025))}
+.event-archive-entry{display:block;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
 .event-archive-icon{flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:rgba(104,217,197,.1);font-size:25px}
-.event-archive-entry .kicker{font-size:9px}.event-archive-entry h2{margin:4px 0;font-size:16px}.event-archive-entry p{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.5}.event-archive-entry small{color:var(--muted);font-size:10px}
+.event-archive-entry .kicker{font-size:9px}.event-archive-entry h2{margin:4px 0;font-size:18px}.event-archive-entry p{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.5}.event-archive-entry small{color:var(--muted);font-size:10px}
 .event-archive-empty{padding:32px 20px;text-align:center;border:1px dashed var(--line);border-radius:16px}.event-archive-empty>span{font-size:30px;color:var(--accent,#68d9c5)}.event-archive-empty h2{font-size:16px}.event-archive-empty p{max-width:280px;margin:0 auto;color:var(--muted);font-size:12px;line-height:1.6}
 
-.event-archive-entry>div{min-width:0;flex:1}
+.event-archive-entry>div{min-width:0}.event-archive-heading{display:flex;align-items:center;gap:12px;margin-bottom:8px}.event-archive-heading>div{min-width:0;flex:1}.event-archive-content{display:block}
 .event-archive-badges{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .event-archive-badges span{padding:5px 8px;border:1px solid var(--line);border-radius:999px;color:var(--accent,#68d9c5);font:700 9px 'DM Mono',monospace}
 .event-archive-entry h3{margin:12px 0 7px;font-size:11px;letter-spacing:.08em}
@@ -144,7 +144,7 @@ body[data-season=anniversary] #pixi-stage canvas{filter:saturate(1.16) hue-rotat
 .event-banner-fallback{background:radial-gradient(circle at 75% 25%,rgba(255,255,255,.24),transparent 32%),linear-gradient(135deg,#173b48,#386f72)}
 .event-card-has-banner{position:relative;isolation:isolate;overflow:hidden}
 .beta-event-card .event-banner-art{height:132px}
-.event-archive-entry .event-banner-art{height:112px;margin:-18px -18px 14px}
+.event-archive-entry .event-banner-art{height:148px;margin:-18px -18px 16px}
 .event-archive-entry{position:relative;overflow:hidden}
 .event-banner-art--lunarnewyear{background:linear-gradient(130deg,#681e27,#c45c35)}
 .event-banner-art--earthday{background:linear-gradient(130deg,#174b42,#75b77b)}

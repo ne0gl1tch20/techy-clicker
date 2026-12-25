@@ -436,6 +436,21 @@ test('Valentine Easter and anniversary quests can be completed through their own
 });
 
 
+test('archived event cards use the full-width Events-page banner layout', () => {
+  const views = readFileSync(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../src/styles/04-seasonal.css', import.meta.url), 'utf8');
+  const start = views.indexOf('export function EventArchiveView');
+  const end = views.indexOf('export function NotificationCenterView', start);
+  const archive = views.slice(start, end);
+  assert.match(archive, /h\(EventBanner, \{ eventId: item\.id/);
+  assert.match(archive, /event-archive-heading/);
+  assert.match(archive, /event-archive-content/);
+  assert.doesNotMatch(archive, /event-archive-entry[\s\S]*?h\('span', \{ className: 'event-archive-icon' \}, item\.icon\),\s*h\('div'/);
+  assert.match(styles, /\.event-archive-entry\{display:block/);
+  assert.match(styles, /\.event-archive-entry \.event-banner-art\{height:148px/);
+  assert.match(styles, /\.event-archive-heading\{display:flex/);
+});
+
 test('every live and archived event card uses the shared PixiJS banner renderer', () => {
   const views = readFileSync(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
   const banner = readFileSync(new URL('../src/ui/react/event-banner.js', import.meta.url), 'utf8');

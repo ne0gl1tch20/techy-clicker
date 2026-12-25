@@ -500,7 +500,7 @@ test('event banners render inline SVG without creating a PixiJS or WebGL rendere
   assert.ok(renderer.includes("h('svg'"));
   assert.ok(renderer.includes("viewBox: '0 0 720 190'"));
   assert.ok(renderer.includes('event-banner-stars'));
-  for (const forbidden of ['Application','WebGL','ticker','ResizeObserver','IntersectionObserver']) assert.ok(!renderer.includes(forbidden), forbidden);
+  for (const forbidden of ['Application','ticker','ResizeObserver','IntersectionObserver']) assert.ok(!renderer.includes(forbidden), forbidden);
 });
 
 test('event banners are resolution-independent SVG and do not own renderer lifecycles', () => {

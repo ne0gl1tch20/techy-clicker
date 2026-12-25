@@ -46,6 +46,8 @@ test('Wish and Teams navigation unlock together at Save Rank 5', async () => {
   assert.match(renderer, /export function syncWishNavigation/);
   assert.match(renderer, /selector: '#nav-wish', label: 'Wish'/);
   assert.match(renderer, /selector: '#nav-team', label: 'Teams'/);
+  assert.match(renderer, /selector: '#open-events', label: 'Events'/);
+  assert.match(renderer, /selector: '#open-worlds', label: 'Worlds'/);
   assert.match(renderer, /lockIndicator\.hidden = unlocked/);
   assert.match(renderer, /classList\.toggle\('is-locked', !unlocked\)/);
   assert.match(navigation, /next === 'wishes' \|\| next === 'team'/);

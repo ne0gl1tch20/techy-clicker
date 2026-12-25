@@ -106,7 +106,13 @@ export function getSeasonalEvent(config = getEventConfig(), now = new Date()) {
 }
 
 export function getSeasonalProductionMultiplier(config = getEventConfig(), now = new Date()) {
-  return getSeasonalEvent(config, now) ? 1.1 : 1;
+  if (!config?.enabled) return 1;
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
+  // Christmas Day and New Year's Day are the two major annual celebrations.
+  if ((month === 12 && day === 25) || (month === 1 && day === 1)) return 3;
+  // Every active seasonal event/day gets the standard celebration boost.
+  return getSeasonalEvent(config, now) ? 2 : 1;
 }
 
 function readArchive() {

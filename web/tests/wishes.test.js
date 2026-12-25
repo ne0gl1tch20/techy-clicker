@@ -214,3 +214,13 @@ test('Wish pull controls live outside the scroll container and stay viewport-fix
   assert.doesNotMatch(screenArrival, /transform\s*:/, 'screen animation must not create a fixed-position containing block');
   assert.match(styles, /\.screen:not\(\.hidden\)\s*\{\s*animation:\s*screen-arrive/);
 });
+
+test('Wish pull panel has no stray text between its heading and result copy', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const headingEnd = source.indexOf('class="wish-pull-note">160 Gems</span></div>');
+  const footnoteStart = source.indexOf('<p class="wish-pull-footnote">', headingEnd);
+  assert.ok(headingEnd >= 0 && footnoteStart > headingEnd, 'Wish heading and footnote remain in the expected order');
+  const gap = source.slice(headingEnd + 'class="wish-pull-note">160 Gems</span></div>'.length, footnoteStart);
+  assert.doesNotMatch(gap, /(?:^|>)\s*>\s*(?:<|$)/, 'no standalone greater-than text node may appear between the Wish heading and footnote');
+});

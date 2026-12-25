@@ -440,7 +440,7 @@ test('every live and archived event card uses the shared PixiJS banner renderer'
   assert.match(views, /import \\{ EventBanner \\} from '\\.\\/event-banner\\.js'/);
   assert.match(views, /h\\(EventBanner, \\{ eventId: 'beta'/);
   assert.match(views, /h\\(EventBanner, \\{ eventId: item\\.id/);
-  assert.match(views, /h\\(EventBanner, \\{ eventId: seasonal\\.theme/);
+  assert.match(views, /h\\(EventBanner, \\{ eventId: seasonal\\.id/);
   assert.match(banner, /from 'pixi\\.js'/);
   assert.match(banner, /prefers-reduced-motion/);
   assert.match(banner, /ticker\\.stop/);

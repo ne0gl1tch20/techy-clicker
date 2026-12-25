@@ -17,6 +17,7 @@ The app version, CI build number, resource bundle version and source commit are 
 **History reviewed:** Older entries are kept as a feature archive because they were not originally recorded with reliable build-number metadata. New Web Play builds are now logged individually below.
 
 ## Latest UI and collection updates
+- Center the Home TAP TO GENERATE hit target inside the device's safe-area midpoint, accounting for unequal left and right insets without changing its PixiJS stage or tap behavior.
 - Keep the three Home generator purchase cards pinned directly above the bottom navigation, even while the Home screen scrolls.
 - Dock the compact Home action line above the three purchase cards as one attached quick-access group, with safe-area spacing and responsive sizing.
 - Reserve scroll space below Home content so the fixed quick-access dock never covers tappable content.

@@ -426,6 +426,7 @@ The notes below preserve earlier project history. New builds get their own numbe
 ## 0.3.0 · Team, seasons and expanded progression
 
 ### Event banner regression-test cleanup
+- Fix the PixiJS scale assertion so the responsive banner regression test matches the actual `scene.scale.set(scale)` source.
 - Updated archive and shared-renderer checks to match saved-theme resolution and the current PixiJS 8 teardown call.
 - Kept the checks focused on the real renderer import, archive theme mapping, responsive sizing and cleanup behavior.
 

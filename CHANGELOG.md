@@ -754,3 +754,10 @@ A release changes the app version only when the product release changes. Every C
 - Removed pointer-activity timer resets that could postpone simulation ticks and drop passive-production time during continuous tapping.
 - MAX purchase buttons now check whether at least one unit is affordable instead of looping through 10,000 purchase candidates on every live HUD refresh.
 - Added regression coverage for immediate tap rendering, debounced saves and uninterrupted simulation scheduling.
+
+## Latest interaction and Home polish
+- Fixed Worlds planet presses so holding a planet no longer drags the map; panning starts only after a deliberate 7px movement.
+- Replaced the Pixi ring's static dots with a visible, lightweight orbiting particle field. It respects the particle setting and reduced-motion preference.
+- Removed the duplicate Production `$` shortcut from the top wallet. The compact Home bar now owns the circular `$` button with a one-second green sweep and a gentle bounce.
+- ALL SYSTEMS opens Upgrades. The objective hint opens Wish → Cards when it represents a Wish card goal, or the existing Objectives page for regular objectives.
+- Shifted the compact Home bar down slightly to use the empty space more naturally.

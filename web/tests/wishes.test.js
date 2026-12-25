@@ -200,7 +200,7 @@ test('Wish pull controls stay viewport-fixed above navigation without an ancesto
   assert.match(source, /\.wishes-screen \.wish-actions-premium \.wish-pull-button\{min-height:36px/);
   assert.match(source, /\.wishes-screen \.wish-button-icon,\.wishes-screen \.wish-button-icon svg\{width:15px;height:15px\}/);
   assert.match(source, /\.wish-actions-premium \.wish-button-end\{display:none\}/);
-  const screenArrival = styles.match(/@keyframes screen-arrive\s*\{([^}]+)\}/)?.[1] || '';
+  const screenArrival = styles.match(/@keyframes screen-arrive\s*\{([\s\S]*?)\n\}/)?.[1] || '';
   assert.ok(screenArrival, 'screen arrival animation remains defined');
   assert.doesNotMatch(screenArrival, /transform\s*:/, 'screen animation must not create a fixed-position containing block');
   assert.match(styles, /\.screen:not\(\.hidden\)\s*\{\s*animation:\s*screen-arrive/);

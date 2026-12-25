@@ -437,15 +437,15 @@ test('every live and archived event card uses the shared PixiJS banner renderer'
   const views = readFileSync(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
   const banner = readFileSync(new URL('../src/ui/react/event-banner.js', import.meta.url), 'utf8');
   const styles = readFileSync(new URL('../src/styles/04-seasonal.css', import.meta.url), 'utf8');
-  assert.match(views, /import \\{ EventBanner \\} from '\\.\\/event-banner\\.js'/);
-  assert.match(views, /h\\(EventBanner, \\{ eventId: 'beta'/);
-  assert.match(views, /h\\(EventBanner, \\{ eventId: item\\.id/);
-  assert.match(views, /h\\(EventBanner, \\{ eventId: seasonal\\.id/);
-  assert.match(banner, /from 'pixi\\.js'/);
+  assert.match(views, /import \{ EventBanner \} from '\.\/event-banner\.js'/);
+  assert.match(views, /h\(EventBanner, \{ eventId: 'beta'/);
+  assert.match(views, /h\(EventBanner, \{ eventId: item\.id/);
+  assert.match(views, /h\(EventBanner, \{ eventId: seasonal\.id/);
+  assert.match(banner, /from 'pixi\.js'/);
   assert.match(banner, /prefers-reduced-motion/);
   assert.match(banner, /ticker\\.stop/);
-  assert.match(styles, /\\.event-banner-art/);
-  assert.match(styles, /\\.event-banner-canvas/);
+  assert.match(styles, /\.event-banner-art/);
+  assert.match(styles, /\.event-banner-canvas/);
 });
 test('Dev Menu can select every registered seasonal event for live preview', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');

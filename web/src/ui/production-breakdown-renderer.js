@@ -2,8 +2,9 @@ import { WORLDS } from '../core/worlds.js';
 import { getProductionHistorySummary } from '../core/production-history.js';
 import { getEconomicProgress } from '../core/economy-progression.js';
 import { getSaveRankBonuses } from '../core/progression.js';
+import { GENERATORS } from '../data/game-data.js';
 import { toCurrencyBigInt, toScaledBigInt, multiplyScaled, formatScaledRate, RATE_SCALE } from '../core/bigint-currency.js';
-export function createProductionBreakdownRenderer({ $, getState, getProductionBreakdown, getTeamBonuses, formatRate }) {
+export function createProductionBreakdownRenderer({ $, getState, getProductionBreakdown, getTeamBonuses, getSeasonalProductionMultiplier = () => 1, formatRate }) {
   function renderProductionBreakdown() {
     const target = $('#production-breakdown');
     if (!target) return;
@@ -11,7 +12,11 @@ export function createProductionBreakdownRenderer({ $, getState, getProductionBr
     const state = getState();
     const currency = (WORLDS.find(world => world.id === state.worldState?.activeWorldId) || WORLDS[0]).shortCurrency;
     const rows = getProductionBreakdown(state);
-    const totalScaled = rows.reduce((sum, item) => sum + BigInt(item.rateScaled || '0'), 0n);
+    const baseTotalScaled = rows.reduce((sum, item) => sum + BigInt(item.rateScaled || '0'), 0n);
+    const seasonalBoost = Math.max(1, Math.min(10, Number(getSeasonalProductionMultiplier()) || 1));
+    const boostScale = BigInt(Math.round(seasonalBoost * 100));
+    const applyCelebrationBoost = value => value * boostScale / 100n;
+    const totalScaled = applyCelebrationBoost(baseTotalScaled);
     const team = getTeamBonuses ? getTeamBonuses(state) : { incomeMultiplier: 1, tapMultiplier: 1 };
     const economic = getEconomicProgress(state);
     const rankBonuses = getSaveRankBonuses(state);
@@ -33,12 +38,16 @@ export function createProductionBreakdownRenderer({ $, getState, getProductionBr
     }
 
     const sourceRows = rows.map(item => {
-      const share = Number(BigInt(item.rateScaled || '0') * 10000n / totalScaled) / 100;
+      const baseRate = BigInt(item.rateScaled || '0');
+      const share = Number(baseRate * 10000n / baseTotalScaled) / 100;
       const owned = item.id === 'team-automation' ? 'Automated taps' : item.owned + ' owned';
+      const generatorIndex = GENERATORS.findIndex(generator => generator.id === item.id);
+      const upgradeLevel = generatorIndex >= 0 ? Math.max(0, Number(state.generatorUpgradeLevels?.[generatorIndex]) || 0) : 0;
+      const upgradeDetail = generatorIndex >= 0 ? ' · Lv ' + upgradeLevel + ' · ×' + Math.pow(1.65, upgradeLevel).toFixed(2) + ' upgrade' : '';
       return '<article class="production-row"><div class="production-row-head"><strong>' +
-        item.name + '</strong><span>+' + formatRate(item.rateScaled, true) +
+        item.name + '</strong><span>+' + formatRate(applyCelebrationBoost(baseRate).toString(), true) +
         ' '+currency+'/s</span></div><div class="production-track"><span style="width:' +
-        share.toFixed(2) + '%"></span></div><small>' + owned + ' · ' +
+        share.toFixed(2) + '%"></span></div><small>' + owned + upgradeDetail + ' · ' +
         share.toFixed(1) + '% of automation</small></article>';
     }).join('');
 
@@ -48,7 +57,8 @@ export function createProductionBreakdownRenderer({ $, getState, getProductionBr
       ['Core income', coreIncome],
       ['Gem upgrades', gemIncome],
       ['Team income', teamIncome],
-      ['Save Rank income', rankBonuses.incomeMultiplier]
+      ['Save Rank income', rankBonuses.incomeMultiplier],
+      ['Celebration boost', seasonalBoost]
     ];
     target.innerHTML =
       '<div class="production-insights"><article><small>CURRENT AUTOMATION</small><strong>'+formatRate(totalScaled.toString(), true)+' '+currency+'/s</strong></article><article><small>TAP POWER</small><strong>'+formatRate(tapPower)+' TP</strong></article><article><small>GENERATORS</small><strong>'+formatRate(generatorCount)+'</strong></article></div>' +

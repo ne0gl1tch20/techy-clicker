@@ -26,3 +26,12 @@ test('renders Markdown tables as semantic HTML tables', () => {
   assert.match(html, /<td>Version<\/td>/);
   assert.match(html, /<td>CI number<\/td>/);
 });
+
+
+test('wraps Markdown tables in a keyboard-focusable region scrollable on both axes', () => {
+  const rows = Array.from({ length: 18 }, (_, index) => `| Row ${index + 1} | ${'A long value that may need horizontal scrolling '.repeat(3)} |`).join('\\n');
+  const html = parseMarkdown(`| Name | Description |\\n| --- | --- |\\n${rows}`);
+  assert.match(html, /<div class="markdown-table-scroll" role="region" aria-label="Scrollable table" tabindex="0">/);
+  assert.match(html, /<table>[\\s\\S]*<thead>[\\s\\S]*<tbody>/);
+  assert.match(html, /<td>Row 18<\\/td>/);
+});

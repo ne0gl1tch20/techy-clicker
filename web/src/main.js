@@ -332,7 +332,7 @@ const profileInteractions = createProfileInteractions({
 });
 const navigationController = createNavigationController({
   $, Capacitor, App, history, location, window, document, requestAnimationFrame,
-  getCurrentPage: () => currentPage, setCurrentPage: value => { currentPage = value; },
+  getCurrentPage: () => currentPage, setCurrentPage: value => { currentPage = value; const app = $('#app'); if (app) app.dataset.page = value; const screen = $('#screen'); if (screen) screen.classList.toggle('home-dock-active', value === 'home'); },
   getBackNavigationReady: () => backNavigationReady, setBackNavigationReady: value => { backNavigationReady = value; },
   getMinigameDevLaunch: () => minigameDevLaunch, setMinigameDevLaunch: value => { minigameDevLaunch = value; },
   getSettings: () => settings, getState: () => state, getPixi: () => pixi, getAmbientWorld: () => ambientWorld,

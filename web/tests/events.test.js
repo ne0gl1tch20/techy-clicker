@@ -504,7 +504,7 @@ test('event banners use PixiJS and preserve a static reduced-motion frame', () =
 test('event banners use PixiJS 8-safe teardown, fit their container and pause off-screen', () => {
  const banner=readFileSync(new URL('../src/ui/react/event-banner.js',import.meta.url),'utf8');
  assert.match(banner,/app\.destroy\(\{removeView:true\},\{children:true,texture:true,textureSource:true\}\)/);
- assert.match(banner,/ResizeObserver/);assert.match(banner,/IntersectionObserver/);assert.match(banner,/scene\\.scale\\.set\\(scale\\)/);assert.match(banner,/disposed=true/);
+ assert.match(banner,/ResizeObserver/);assert.match(banner,/IntersectionObserver/);assert.match(banner,/scene\.scale\.set\(scale\)/);assert.match(banner,/disposed=true/);
 });
 test('archived event banners resolve the saved theme before the record id', () => {
  const views=readFileSync(new URL('../src/ui/react/screen-views.js',import.meta.url),'utf8'),banner=readFileSync(new URL('../src/ui/react/event-banner.js',import.meta.url),'utf8');

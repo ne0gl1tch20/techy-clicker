@@ -54,18 +54,18 @@ test('music library persists named playlists and uses Android audio focus', () =
   assert.match(manager, /requestAudioFocus/);
   assert.match(manager, /audioFocusChanged/);
   assert.match(manager, /continue-after-audio-focus-loss/);
-  assert.doesNotMatch(manager.slice(manager.indexOf('async function setupAudioFocus'), manager.indexOf('async function requestMusicFocus')), /audio\\.pause\\(/);
+  assert.doesNotMatch(manager.slice(manager.indexOf('async function setupAudioFocus'), manager.indexOf('async function requestMusicFocus')), /audio\.pause\(/);
   assert.match(manager, /backgroundMute = false/);
   assert.match(manager, /backgroundMuteModeVersion===2/);
   assert.match(manager, /audio-focus-not-granted-continuing-playback/);
   assert.match(manager, /resumeAfterBackground/);
-  assert.match(native, /AudioManager\\.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK/);
-  assert.match(native, /setWillPauseWhenDucked\\(false\\)/);
+  assert.match(native, /AudioManager\.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK/);
+  assert.match(native, /setWillPauseWhenDucked\(false\)/);
   assert.match(native, /requestAudioFocus/);
   assert.match(native, /abandonAudioFocus/);
   const html = source('index.html');
   assert.match(html, /id="music-background-mute" type="checkbox">/);
-  assert.match(html, /Background muting is optional/);
+  assert.match(html, /Mute while app is in background/);
 });
 
 test('audio mixer volume controls stack title, description and full-width slider', () => {

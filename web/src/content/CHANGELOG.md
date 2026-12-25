@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6147
-- **Resource bundle version:** 1.0.6147
-- **Build ID:** `web-6147-55030eb`
+- **Web Play CI build number:** 6162
+- **Resource bundle version:** 1.0.6162
+- **Build ID:** `web-6162-8b8853b`
 - **Channel:** Web
-- **Source commit:** [`55030eb`](https://github.com/ne0gl1tch20/techy-clicker/commit/55030ebd7ff95e51ed0286ea3817ec8cf42337f6)
-- **CI result:** Web Play build #6147 was published after validation on 2026-12-25.
+- **Source commit:** [`8b8853b`](https://github.com/ne0gl1tch20/techy-clicker/commit/8b8853b926682ed59be067f652325bf1bb516f63)
+- **CI result:** Web Play build #6162 was published after validation on 2026-12-25.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -19,6 +19,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6162 · v0.3.0 (2026-12-25)
+
+- Fix world map selection CSS test selectors
+- Resource bundle: `1.0.6162`.
+- Source: [`8b8853b`](https://github.com/ne0gl1tch20/techy-clicker/commit/8b8853b926682ed59be067f652325bf1bb516f63).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6147 · v0.3.0 (2026-12-25)
 

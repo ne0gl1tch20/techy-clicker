@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6162
-- **Resource bundle version:** 1.0.6162
-- **Build ID:** `web-6162-8b8853b`
+- **Web Play CI build number:** 6169
+- **Resource bundle version:** 1.0.6169
+- **Build ID:** `web-6169-ef8d8d4`
 - **Channel:** Web
-- **Source commit:** [`8b8853b`](https://github.com/ne0gl1tch20/techy-clicker/commit/8b8853b926682ed59be067f652325bf1bb516f63)
-- **CI result:** Web Play build #6162 was published after validation on 2026-12-25.
+- **Source commit:** [`ef8d8d4`](https://github.com/ne0gl1tch20/techy-clicker/commit/ef8d8d49d2dcd5e5b9f0120bda768935b0d1970a)
+- **CI result:** Web Play build #6169 was published after validation on 2026-12-25.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -19,6 +19,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6169 · v0.3.0 (2026-12-25)
+
+- Use localized background music mute label
+- Resource bundle: `1.0.6169`.
+- Source: [`ef8d8d4`](https://github.com/ne0gl1tch20/techy-clicker/commit/ef8d8d49d2dcd5e5b9f0120bda768935b0d1970a).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6162 · v0.3.0 (2026-12-25)
 

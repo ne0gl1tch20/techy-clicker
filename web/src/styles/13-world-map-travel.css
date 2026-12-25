@@ -16,7 +16,7 @@
 .world-map-viewport:after{background:linear-gradient(90deg,#080e1a66,transparent 18%,transparent 82%,#080e1a66)}
 .world-map-canvas{position:absolute;left:0;top:0;width:1220px;height:410px;transform-origin:top left;will-change:transform}
 .world-map-route{position:absolute;inset:0;width:1220px;height:410px;overflow:visible;pointer-events:none}
-.world-map-node{position:absolute;left:var(--node-x);top:var(--node-y);z-index:2;display:flex;flex-direction:column;align-items:center;gap:7px;width:150px;min-height:124px;padding:0 8px;border:0;background:transparent;color:#eef7ff;transform:translate(-50%,-50%);text-align:center;cursor:pointer}
+.world-map-node{position:absolute;left:var(--node-x);top:var(--node-y);z-index:2;display:flex;flex-direction:column;align-items:center;gap:7px;width:150px;min-height:124px;padding:0 8px;border:0;background:transparent;color:#eef7ff;transform:translate(-50%,-50%);text-align:center;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}.world-map-node:active{transform:translate(-50%,-50%)}.world-map-node .world-map-planet-art{pointer-events:none}
 .world-map-node strong{font:700 13px 'Space Grotesk',sans-serif;text-shadow:0 2px 10px #000}
 .world-map-node small{font:9px 'JetBrains Mono',monospace;letter-spacing:.07em;color:#b8c9df;text-shadow:0 2px 8px #000}
 .world-map-planet-art{position:relative;display:block;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 30% 24%,#a5f0f3 0%,#3e9ca9 22%,#15516e 65%,#091d37 100%);box-shadow:inset -13px -9px 19px #020b1caa,0 0 0 2px #b3f4f044,0 0 28px #58d6e255}

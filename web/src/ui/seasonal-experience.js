@@ -6,7 +6,10 @@ export function createSeasonalExperience({ document, $, getState, getEventConfig
     halloween: seasonalAssetUrl('halloween.svg'),
     summer: seasonalAssetUrl('summer-splash.svg'),
     spring: seasonalAssetUrl('spring-bloom.svg'),
-    autumn: seasonalAssetUrl('autumn-harvest.svg')
+    autumn: seasonalAssetUrl('autumn-harvest.svg'),
+    valentine: seasonalAssetUrl('valentine.svg'),
+    easter: seasonalAssetUrl('easter.svg'),
+    anniversary: seasonalAssetUrl('anniversary.svg')
   };
 
   function applySeasonalExperience() {
@@ -30,7 +33,10 @@ export function createSeasonalExperience({ document, $, getState, getEventConfig
       summer: ['○', '◌', '✦'],
       newyear: ['✦', '✧', '✴'],
       spring: ['🌸', '✿', '❀'],
-      autumn: ['🍂', '🍁', '✧']
+      autumn: ['🍂', '🍁', '✧'],
+      valentine: ['♥', '♡', '✧'],
+      easter: ['🐣', '🥚', '✿'],
+      anniversary: ['✦', '🎉', '✧']
     }[theme] || ['✧'];
     const fragment = document.createDocumentFragment();
     const particleCount = theme === 'winter' ? 38 : theme === 'newyear' ? 8 : theme === 'halloween' ? 6 : 5;

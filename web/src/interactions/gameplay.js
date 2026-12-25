@@ -339,6 +339,7 @@ export function bindGameplayInteractions({
           action: { page: 'events' }
         }, { force: true });
         persist();
+        renderLive();
         renderEventsPage(); renderNotificationCenter(); renderAttentionIndicators();
         toast('+' + format(result.worldPointsReward) + ' ' + t('World Points') + ' · +' + result.reward + ' ' + result.currencyName + (result.completed ? ' · Story complete!' : ' · Chapter complete!'));
       } else if (result?.message) toast(result.message);

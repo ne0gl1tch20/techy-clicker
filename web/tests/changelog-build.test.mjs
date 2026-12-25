@@ -21,7 +21,7 @@ test('does not duplicate an entry when the same build is stamped twice', () => {
 });
 
 test('updates build identity metadata while preserving history', () => {
-  const input = '# Changelog\r\n\r\n## Build history\r\n<!-- BUILD_HISTORY -->\r\n\r\n## Older build\r\n<!-- BUILD_HISTORY -->\r\n';
+  const input = '# Changelog\n\n- **App version:** old\n- **Web Play CI build number:** 1\n- **Resource bundle version:** old\n- **Build ID:** old\n- **Source commit:** old\n- **CI result:** old\n\n## Build history\n';
   const result = updateChangelogContent(input, metadata);
   assert.match(result, /\*\*Web Play CI build number:\*\* 6333/);
   assert.match(result, /\*\*Build ID:\*\* `web-6333-aaaaaaa`/);

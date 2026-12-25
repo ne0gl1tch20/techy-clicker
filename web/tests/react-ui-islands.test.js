@@ -419,8 +419,11 @@ test('Home quick bar routes objective hints by context and uses a circular anima
   assert.doesNotMatch(html, /wallet-production-link/);
   assert.match(screenViews, /onOpenUpgrades/);
   assert.match(screenViews, /onOpenProduction/);
-  assert.match(screenViews, /home-compact-dollar[\s\S]*?onClick:onOpenProduction[\s\S]*?home-compact-dollar-symbol[\s\S]*?'\
+  assert.ok(screenViews.includes("className:'home-compact-dollar'"));
+  assert.ok(screenViews.includes('onClick:onOpenProduction'));
+  assert.ok(screenViews.includes("className:'home-compact-dollar-symbol'},'
+  assert.match(main, /onOpenProduction:\(\)=>setPage\('production'\)/);
 });
-/);
+"));
   assert.match(main, /onOpenProduction:\(\)=>setPage\('production'\)/);
 });

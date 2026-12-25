@@ -6,12 +6,12 @@ const metadata = { buildNumber: '6333', appVersion: '0.3.0', commitSha: 'aaaaaaa
 
 test('restores a missing marker after the existing history heading', () => {
   const result = updateChangelogContent('# Changelog\n\n## Build history\n\n## Older build\n', metadata);
-  assert.match(result, /## Build history\\n<!-- BUILD_HISTORY -->\\n\\n## Build #6333/);
+  assert.match(result, /## Build history\n<!-- BUILD_HISTORY -->\n\n## Build #6333/);
 });
 
 test('creates a history section when both heading and marker are missing', () => {
   const result = updateChangelogContent('# Changelog\n', metadata);
-  assert.match(result, /## Build history\\n<!-- BUILD_HISTORY -->\\n\\n## Build #6333/);
+  assert.match(result, /## Build history\n<!-- BUILD_HISTORY -->\n\n## Build #6333/);
 });
 
 test('does not duplicate an entry when the same build is stamped twice', () => {
@@ -31,7 +31,7 @@ test('normalizes CRLF input and removes duplicate history markers', () => {
   const result = updateChangelogContent(input, metadata);
   assert.equal((result.match(/<!-- BUILD_HISTORY -->/g) || []).length, 1);
   assert.doesNotMatch(result, /\r/);
-  assert.match(result, /## Build history\\n<!-- BUILD_HISTORY -->\\n\\n## Build #6333/);
+  assert.match(result, /## Build history\n<!-- BUILD_HISTORY -->\n\n## Build #6333/);
 });
 
 test('rejects malformed build numbers instead of creating unsafe headings', () => {

@@ -494,6 +494,13 @@ const gameRenderer = createGameRenderer({
 function render() { return gameRenderer.render(); }
 function renderLive(forceShopRefresh = false) { return gameRenderer.renderLive(forceShopRefresh); }
 
+// Recheck mounted upgrade buttons while the Shop is open. This catches wallet
+// changes from passive production and other systems even after the player stops tapping.
+window.setInterval(() => {
+  if (document.hidden || currentPage !== 'shop') return;
+  renderLive(true);
+}, 5000);
+
 let aboutVersionsRequest = 0;
 async function refreshAboutVersions() {
   const request = ++aboutVersionsRequest;

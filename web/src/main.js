@@ -710,36 +710,46 @@ async function boot() {
   // previously calculated offline-earnings summary be shown.
   const showPendingOfflineSummary = window.__TC_PENDING_OFFLINE_SUMMARY__;
   delete window.__TC_PENDING_OFFLINE_SUMMARY__;
-  const showChristmasGreeting = async () => {
+  const showAnnualGreeting = async () => {
     const now = new Date();
-    if (now.getMonth() !== 11 || now.getDate() !== 25) {
-      showPendingOfflineSummary?.();
-      return;
-    }
     const year = now.getFullYear();
-    const key = 'christmasGreeting-' + year;
-    const legacyKey = 'techy-clicker-christmas-greeting-' + year;
+    const easterSunday = currentYear => {
+      const a = currentYear % 19, b = Math.floor(currentYear / 100), c = currentYear % 100;
+      const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31);
+      return new Date(currentYear, month - 1, ((h + l - 7 * m + 114) % 31) + 1);
+    };
+    const easter = easterSunday(year);
+    const calendarDay = now.getMonth() * 100 + now.getDate();
+    const events = [
+      { id: 'newyear', month: 0, day: 1, icon: '🎆', title: 'Happy New Year!', message: 'A fresh year, a fresh save of memories, and another chance to build something wonderful. Thank you for growing with Techy Clicker!' },
+      { id: 'valentine', month: 1, day: 14, icon: '💗', title: 'Happy Valentine’s Day!', message: 'A little reminder that the best things grow when we share them. Thanks for being part of this little corner of the internet!' },
+      { id: 'easter', month: easter.getMonth(), day: easter.getDate(), icon: '🐣', title: 'Happy Easter!', message: 'Wishing you a bright day, a peaceful break, and a few lovely surprises along the way. Thanks for playing Techy Clicker!' },
+      { id: 'halloween', month: 9, day: 31, icon: '🎃', title: 'Happy Halloween!', message: 'May your night be full of cozy lights, silly scares, and treats worth collecting. Thanks for spending a little of your spooky season here!' },
+      { id: 'anniversary', month: 11, day: 6, icon: '🎂', title: 'Happy Techy Clicker Anniversary!', message: 'Another year of taps, ideas, fixes, and tiny victories. This project keeps growing because you are here. Thank you for being part of it!' },
+      { id: 'christmas', month: 11, day: 25, icon: '🎄', title: 'Merry Christmas!', message: 'May your progress get stronger, and may our family keep growing together. Thank you for being part of Techy Clicker!' }
+    ];
+    const event = events.find(item => now.getMonth() === item.month && now.getDate() === item.day);
+    if (!event) { showPendingOfflineSummary?.(); return; }
+    const key = event.id === 'christmas' ? 'christmasGreeting-' + year : 'annualGreeting-' + event.id + '-' + year;
+    const legacyKey = event.id === 'christmas' ? 'techy-clicker-christmas-greeting-' + year : null;
     try {
-      // Settings are loaded from the shared IndexedDB settings store during
-      // initializeGameSession. Keep this one-time flag in that same JS-managed
-      // preferences record, exposed by the developer file explorer as settings.json.
-      if (settings?.[key] === 'shown') {
-        showPendingOfflineSummary?.();
-        return;
-      }
-      // Migrate the previous localStorage flag once, then remove the legacy copy.
-      if (localStorage.getItem(legacyKey) === 'shown') {
+      // All yearly greeting flags live in the same JS-managed settings.json preferences record.
+      if (settings?.[key] === 'shown') { showPendingOfflineSummary?.(); return; }
+      if (legacyKey && localStorage.getItem(legacyKey) === 'shown') {
         settings[key] = 'shown';
         await saveSettings(settings);
         localStorage.removeItem(legacyKey);
         showPendingOfflineSummary?.();
         return;
       }
-      // Persist before displaying so a quick app close cannot replay the greeting.
       settings[key] = 'shown';
       await saveSettings(settings);
     } catch (error) {
-      console.warn('[SETTINGS] Christmas greeting state could not be saved; skipping one-time greeting.', error);
+      console.warn('[SETTINGS] Annual greeting state could not be saved; skipping one-time greeting.', error);
       showPendingOfflineSummary?.();
       return;
     }
@@ -750,27 +760,24 @@ async function boot() {
     dialog.className = 'christmas-greeting-card';
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'christmas-greeting-title');
+    dialog.setAttribute('aria-labelledby', 'annual-greeting-title');
     const icon = document.createElement('div');
     icon.className = 'christmas-greeting-icon';
-    icon.textContent = '🎄';
+    icon.textContent = event.icon;
     const eyebrow = document.createElement('p');
     eyebrow.className = 'christmas-greeting-eyebrow';
-    eyebrow.textContent = 'A LITTLE HOLIDAY MESSAGE';
+    eyebrow.textContent = t('A LITTLE HOLIDAY MESSAGE');
     const title = document.createElement('h2');
-    title.id = 'christmas-greeting-title';
-    title.textContent = 'Merry Christmas!';
+    title.id = 'annual-greeting-title';
+    title.textContent = t(event.title);
     const message = document.createElement('p');
     message.className = 'christmas-greeting-message';
-    message.textContent = 'May your progress get stronger, and may our family keep growing together. Thank you for being part of Techy Clicker!';
+    message.textContent = t(event.message);
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'christmas-greeting-continue';
-    close.textContent = 'LET’S PLAY';
-    const finish = () => {
-      overlay.remove();
-      showPendingOfflineSummary?.();
-    };
+    close.textContent = t('LET’S PLAY');
+    const finish = () => { overlay.remove(); showPendingOfflineSummary?.(); };
     close.addEventListener('click', finish, { once: true });
     overlay.addEventListener('click', event => { if (event.target === overlay) finish(); });
     dialog.append(icon, eyebrow, title, message, close);
@@ -778,7 +785,7 @@ async function boot() {
     document.body.append(overlay);
     close.focus();
   };
-  void showChristmasGreeting();
+  void showAnnualGreeting();
   startupDiagnostics.mark('setupUISoundscape');
   setupUISoundscape();
   bindGameplayInteractions({

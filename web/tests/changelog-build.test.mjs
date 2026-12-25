@@ -26,3 +26,14 @@ test('updates build identity metadata while preserving history', () => {
   assert.match(result, /\*\*Web Play CI build number:\*\* 6333/);
   assert.match(result, /\*\*Build ID:\*\* `web-6333-aaaaaaa`/);
 });
+test('normalizes CRLF input and removes duplicate history markers', () => {
+  const input = '# Changelog\\r\\n\\r\\n## Build history\\r\\n<!-- BUILD_HISTORY -->\\r\\n\\r\\n## Older build\\r\\n<!-- BUILD_HISTORY -->\\r\\n';
+  const result = updateChangelogContent(input, metadata);
+  assert.equal((result.match(/<!-- BUILD_HISTORY -->/g) || []).length, 1);
+  assert.doesNotMatch(result, /\\r/);
+  assert.match(result, /## Build history\\n<!-- BUILD_HISTORY -->\\n\\n## Build #6333/);
+});
+
+test('rejects malformed build numbers instead of creating unsafe headings', () => {
+  assert.throws(() => updateChangelogContent('# Changelog\\n', { ...metadata, buildNumber: '6333\\n## Injected' }), /digits only/);
+});

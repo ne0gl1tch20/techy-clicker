@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6171
-- **Resource bundle version:** 1.0.6171
-- **Build ID:** `web-6171-e3da26b`
+- **Web Play CI build number:** 6175
+- **Resource bundle version:** 1.0.6175
+- **Build ID:** `web-6175-cb3a78a`
 - **Channel:** Web
-- **Source commit:** [`e3da26b`](https://github.com/ne0gl1tch20/techy-clicker/commit/e3da26bc415395252de8d888f860ab2c09b33fe7)
-- **CI result:** Web Play build #6171 was published after validation on 2026-12-25.
+- **Source commit:** [`cb3a78a`](https://github.com/ne0gl1tch20/techy-clicker/commit/cb3a78a4932e93e1a1a7f5777ef9b4ee22571402)
+- **CI result:** Web Play build #6175 was published after validation on 2026-12-25.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -19,6 +19,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6175 · v0.3.0 (2026-12-25)
+
+- Test static tap gain feedback in reduced motion
+- Resource bundle: `1.0.6175`.
+- Source: [`cb3a78a`](https://github.com/ne0gl1tch20/techy-clicker/commit/cb3a78a4932e93e1a1a7f5777ef9b4ee22571402).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6171 · v0.3.0 (2026-12-25)
 

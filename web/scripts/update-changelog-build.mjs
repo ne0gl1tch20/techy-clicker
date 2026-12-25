@@ -1,5 +1,6 @@
 import { readFile, writeFile, unlink } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { updateChangelogContent } from './changelog-build-utils.mjs';
 
 const rootChangelog = fileURLToPath(new URL('../../CHANGELOG.md', import.meta.url));
 const gameChangelog = fileURLToPath(new URL('../src/content/CHANGELOG.md', import.meta.url));
@@ -40,24 +41,8 @@ const entry = [
   ''
 ].join('\n');
 
-function update(content) {
-  const marker = '<!-- BUILD_HISTORY -->';
-  if (!content.includes(marker)) throw new Error('Missing BUILD_HISTORY marker in changelog.');
-  const escapedNumber = buildNumber.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const heading = new RegExp('^## Build #' + escapedNumber + ' · v', 'm');
-  let next = content;
-  if (!heading.test(next)) next = next.replace(marker, marker + '\n\n' + entry.trimEnd());
-  next = next
-    .replace(/- \*\*App version:\*\* .*/, '- **App version:** ' + appVersion)
-    .replace(/- \*\*Web Play CI build number:\*\* .*/, '- **Web Play CI build number:** ' + buildNumber)
-    .replace(/- \*\*Resource bundle version:\*\* .*/, '- **Resource bundle version:** ' + resourceVersion)
-    .replace(/- \*\*Build ID:\*\* .*/, '- **Build ID:** `' + buildId + '`')
-    .replace(/- \*\*Source commit:\*\* .*/, '- **Source commit:** [`' + commitSha.slice(0, 7) + '`](' + commitUrl + ')')
-    .replace(/- \*\*CI result:\*\* .*/, '- **CI result:** Web Play build #' + buildNumber + ' was published after validation on ' + buildDate + '.');
-  return next;
-}
 
 for (const path of [rootChangelog, gameChangelog]) {
   const current = await readFile(path, 'utf8');
-  await writeFile(path, update(current), 'utf8');
+  await writeFile(path, updateChangelogContent(current, { buildNumber, appVersion, commitSha, resourceVersion, buildId, buildDate, entry }), 'utf8');
 }

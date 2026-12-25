@@ -791,7 +791,10 @@ async function boot() {
     document.body.append(overlay);
     close.focus();
   };
-  void showAnnualGreeting();
+  // A fresh setup session stays quiet. Leave the yearly greeting unclaimed so
+  // it can welcome the player on the next normal app launch.
+  if (firstLaunchConfirmed) showPendingOfflineSummary?.();
+  else void showAnnualGreeting();
   startupDiagnostics.mark('setupUISoundscape');
   setupUISoundscape();
   bindGameplayInteractions({

@@ -443,7 +443,7 @@ test('every live and archived event card uses the shared PixiJS banner renderer'
   assert.match(views, /h\(EventBanner, \{ eventId: seasonal\.id/);
   assert.match(banner, /from 'pixi\.js'/);
   assert.match(banner, /prefers-reduced-motion/);
-  assert.match(banner, /ticker\\.stop/);
+  assert.match(banner, /ticker\.stop/);
   assert.match(styles, /\.event-banner-art/);
   assert.match(styles, /\.event-banner-canvas/);
 });

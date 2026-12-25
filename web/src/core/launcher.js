@@ -199,6 +199,10 @@ async function restoreNativeLauncherProfile() {
 export async function runFirstLaunchSetup() {
   const overlay = $('#first-launch');
   if (!overlay) { window.__TC_STARTUP_GUARD__?.ready(); return false; }
+  // Keep the first-run wizard hidden while local save/profile state is checked.
+  // This prevents returning installs from flashing setup UI before the loading screen.
+  overlay.classList.add('is-hidden');
+  overlay.setAttribute('aria-hidden', 'true');
   const resourceStatus = $('#launcher-resource-status');
   if (resourceStatus) resourceStatus.textContent = t('✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE');
 
@@ -213,13 +217,41 @@ export async function runFirstLaunchSetup() {
     resolve(value);
   }; });
   if (isInitialSetupComplete()) {
-    overlay.classList.add('is-hidden');
-    overlay.setAttribute('aria-hidden', 'true');
     log('PROFILE', 'Existing player profile restored; skipping first-time setup');
     window.__TC_STARTUP_GUARD__?.ready();
     return false;
   }
 
+  // An existing save is proof that this is not a first launch, even if an older
+  // install is missing the separate launcher-profile record. Restore a minimal
+  // local profile silently instead of asking the player to choose again.
+  let existingSlots = [];
+  try { existingSlots = await listSaveSlots({ createDefault: false }); }
+  catch (error) { log('WARN', 'Could not inspect existing save slots before setup: ' + (error.message || String(error))); }
+  const usableExistingSlots = existingSlots.filter(slot => slot?.supported !== false);
+  if (usableExistingSlots.length) {
+    const selected = usableExistingSlots.find(slot => slot.active) || usableExistingSlots[0];
+    try { await setActiveSaveSlot(selected.id); } catch (error) {
+      log('WARN', 'Could not restore the existing active save slot: ' + (error.message || String(error)));
+    }
+    const profile = {
+      schemaVersion: 1, accountId: accountId(), displayName: 'Technician',
+      avatar: '◈', banner: 'aurora', activeSlotId: selected.id,
+      slots: usableExistingSlots.map(slot => ({ id: slot.id, name: slot.name })),
+      setupComplete: true, createdAt: Date.now()
+    };
+    const serialized = JSON.stringify(profile);
+    localStorage.setItem(STORAGE_KEY, serialized);
+    Promise.resolve().then(() => SharedAudio.setLauncherProfile({ value: serialized }))
+      .catch(error => log('WARN', 'Native profile backup unavailable: ' + (error.message || String(error))));
+    log('PROFILE', 'Existing save detected; restored launcher profile without showing first-run setup');
+    window.__TC_STARTUP_GUARD__?.ready();
+    return false;
+  }
+
+  // Only a genuinely empty install reaches the visible first-run wizard.
+  overlay.classList.remove('is-hidden');
+  overlay.setAttribute('aria-hidden', 'false');
   const form = $('#launcher-profile-form');
   const nameInput = $('#launcher-display-name');
   const idLabel = $('#launcher-account-id');

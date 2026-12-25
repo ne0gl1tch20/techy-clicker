@@ -31,6 +31,19 @@ test('currency store is connected to both wallet balances and has a dedicated pa
   assert.match(html, /data-mock-purchase="gems:starter"/);
 });
 
+test('wallet production shortcut opens a dedicated breakdown page with reduced-motion support', () => {
+  const html = read('../index.html');
+  const styles = read('styles/17-currency-store.css');
+  const renderer = read('ui/production-breakdown-renderer.js');
+  assert.match(html, /class="wallet-production-link" data-nav="production"/);
+  assert.match(html, /class="production-screen hidden"/);
+  assert.match(html, /id="production-breakdown"/);
+  assert.match(styles, /@keyframes wallet-production-cycle/);
+  assert.match(styles, /prefers-reduced-motion:reduce\).*wallet-production-ring/);
+  assert.match(renderer, /Celebration boost/);
+  assert.match(renderer, /upgradeDetail/);
+});
+
 test('simulated purchases are guarded by the debug-build check', () => {
   const interactions = read('interactions/gameplay.js');
   assert.match(interactions, /if \(!isDebugBuild\?\.\(\)\)/);

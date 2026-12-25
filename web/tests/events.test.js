@@ -455,15 +455,17 @@ test('every live and archived event card uses the shared native SVG banner rende
   const views = readFileSync(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
   const banner = readFileSync(new URL('../src/ui/react/event-banner.js', import.meta.url), 'utf8');
   const styles = readFileSync(new URL('../src/styles/04-seasonal.css', import.meta.url), 'utf8');
-  assert.match(views, /import \{ EventBanner, resolveEventBannerTheme \} from '\.\/event-banner\.js'/);
-  assert.match(views, /h\(EventBanner, \{ eventId: 'beta'/);
-  assert.match(views, /h\(EventBanner, \{ eventId: resolveEventBannerTheme\(item\.theme, item\.id, item\.name\)/);
-  assert.match(views, /h\(EventBanner, \{ eventId: seasonal\.id/);
-  assert.match(banner, /from 'pixi\.js'/);
-  assert.match(banner, /prefers-reduced-motion/);
-  assert.match(banner, /ticker\.stop/);
-  assert.match(styles, /\.event-banner-art/);
-  assert.match(styles, /\.event-banner-canvas/);
+  assert.match(views, /import \\{ EventBanner, resolveEventBannerTheme \\} from '\\.\\/event-banner\\.js'/);
+  assert.match(views, /h\\(EventBanner, \\{ eventId: 'beta'/);
+  assert.match(views, /h\\(EventBanner, \\{ eventId: resolveEventBannerTheme\\(item\\.theme, item\\.id, item\\.name\\)/);
+  assert.match(views, /h\\(EventBanner, \\{ eventId: seasonal\\.id/);
+  assert.doesNotMatch(banner, /from ['"]pixi\\.js['"]/);
+  assert.match(banner, /viewBox: '0 0 720 190'/);
+  assert.match(banner, /event-banner-stars/);
+  assert.match(styles, /\\.event-banner-art/);
+  assert.match(styles, /\\.event-banner-svg/);
+  assert.match(styles, /@media\\(prefers-reduced-motion:reduce\\).*?event-banner-star/s);
+  assert.doesNotMatch(styles, /event-banner-canvas/);
 });
 
 test('Dev Menu can select every registered seasonal event for live preview', () => {
@@ -492,26 +494,32 @@ test('new calendar events have complete narrative story packs', async () => {
   }
 });
 
-test('event banners use PixiJS and preserve a static reduced-motion frame', () => {
+test('event banners render inline SVG without creating a PixiJS or WebGL renderer', () => {
   const renderer = readFileSync(new URL('../src/ui/react/event-banner.js', import.meta.url), 'utf8');
-  assert.match(renderer, /from 'pixi\.js'/);
-  assert.match(renderer, /prefers-reduced-motion/);
-  assert.match(renderer, /reducedMotion/);
-  assert.match(renderer, /ticker\.stop/);
+  assert.doesNotMatch(renderer, /from ['"]pixi\\.js['"]/);
+  assert.match(renderer, /h\\('svg'/);
+  assert.match(renderer, /viewBox: '0 0 720 190'/);
+  assert.match(renderer, /event-banner-stars/);
+  assert.doesNotMatch(renderer, /Application|WebGL|ticker|ResizeObserver|IntersectionObserver/);
 });
 
-
-test('event banners use PixiJS 8-safe teardown, fit their container and pause off-screen', () => {
- const banner=readFileSync(new URL('../src/ui/react/event-banner.js',import.meta.url),'utf8');
- assert.match(banner,/app\.destroy\(\{removeView:true\},\{children:true,texture:true,textureSource:true\}\)/);
- assert.match(banner,/ResizeObserver/);assert.match(banner,/IntersectionObserver/);assert.match(banner,/scene\.scale\.set\(scale\)/);assert.match(banner,/disposed=true/);
+test('event banners are resolution-independent SVG and do not own renderer lifecycles', () => {
+  const banner = readFileSync(new URL('../src/ui/react/event-banner.js', import.meta.url), 'utf8');
+  assert.match(banner, /preserveAspectRatio: 'xMidYMid slice'/);
+  assert.match(banner, /className: 'event-banner-svg'/);
+  assert.doesNotMatch(banner, /Application|app\\.destroy|ResizeObserver|IntersectionObserver|ticker/);
 });
+
 test('archived event banners resolve the saved theme before the record id', () => {
  const views=readFileSync(new URL('../src/ui/react/screen-views.js',import.meta.url),'utf8'),banner=readFileSync(new URL('../src/ui/react/event-banner.js',import.meta.url),'utf8');
  assert.match(views,/resolveEventBannerTheme\(item\.theme, item\.id, item\.name\)/);assert.match(banner,/export function resolveEventBannerTheme/);assert.match(banner,/ALIASES/);
 });
-test('navigation pauses event banner canvases after leaving event screens', () => {
- const navigation=readFileSync(new URL('../src/navigation/controller.js',import.meta.url),'utf8');assert.match(navigation,/event-banner-paused/);
+test('event banner motion uses CSS and respects reduced-motion preferences', () => {
+  const navigation = readFileSync(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../src/styles/04-seasonal.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(navigation, /event-banner-paused|event-banner-canvas/);
+  assert.match(styles, /@media\\(prefers-reduced-motion:reduce\\).*?event-banner-star/s);
+  assert.doesNotMatch(styles, /event-banner-canvas|event-banner-paused/);
 });
 
 test('every supported locale includes translated names and descriptions for new celebrations', async () => {

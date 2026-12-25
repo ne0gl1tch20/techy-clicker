@@ -140,9 +140,6 @@ body[data-season=anniversary] #pixi-stage canvas{filter:saturate(1.16) hue-rotat
 
 /* PixiJS universal event banner stage. Each card owns and disposes its scene. */
 .event-banner-art{position:relative;height:148px;margin:-18px -18px 16px;overflow:hidden;border-radius:15px 15px 0 0;background:linear-gradient(135deg,#173b48,#386f72);isolation:isolate;contain:paint}
-.event-banner-canvas{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
-.event-banner-fallback{background:radial-gradient(circle at 75% 25%,rgba(255,255,255,.24),transparent 32%),linear-gradient(135deg,#173b48,#386f72)}
-.event-banner-paused .event-banner-canvas{visibility:hidden}
 .event-card-has-banner{position:relative;isolation:isolate;overflow:hidden}
 .beta-event-card .event-banner-art{height:132px}
 .event-archive-entry .event-banner-art{height:148px;margin:-18px -18px 16px;aspect-ratio:720/190}
@@ -152,8 +149,6 @@ body[data-season=anniversary] #pixi-stage canvas{filter:saturate(1.16) hue-rotat
 .event-banner-art--worldmusic{background:linear-gradient(130deg,#25265e,#6a62a8)}
 .event-banner-art--friendship{background:linear-gradient(130deg,#713d46,#d07c73)}
 @media(max-width:520px){.event-banner-art{height:124px}.beta-event-card .event-banner-art{height:112px}.event-archive-entry .event-banner-art{height:124px}}
-@media(prefers-reduced-motion:reduce){.event-banner-canvas{animation:none}}
-html.reduced-motion .event-banner-canvas{animation:none}
 
 .stage-wrap[data-season=lunarnewyear]:before{background:radial-gradient(circle,#f1b74f 0%,rgba(197,70,59,.24) 48%,transparent 72%)}
 .stage-wrap[data-season=earthday]:before{background:radial-gradient(circle,#9bd68b 0%,rgba(67,154,103,.22) 48%,transparent 72%)}

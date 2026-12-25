@@ -120,8 +120,24 @@ export function createNavigationController({
     });
   };
 
+  // Settings categories are nested inside Settings, not separate app pages.
+  // Handle Back locally before the app page stack returns to More.
+  const returnFromSettingsCategory = () => {
+    if (getCurrentPage() !== 'settings') return false;
+    const detail = document.querySelector('.settings-screen .settings-category-detail');
+    if (!detail || detail.classList.contains('hidden')) return false;
+    const backButton = detail.querySelector('.settings-category-heading button');
+    if (backButton) backButton.click();
+    else detail.classList.add('hidden');
+    return true;
+  };
+
   if (!isNative) {
     window.addEventListener('popstate', event => {
+      if (returnFromSettingsCategory()) {
+        history.pushState({ ...(history.state || {}), techyClickerPage: 'settings' }, '', location.href);
+        return;
+      }
       const target = event.state?.techyClickerPage || 'home';
       if (target !== getCurrentPage()) setPage(target, { fromHistory: true });
     });
@@ -131,6 +147,7 @@ export function createNavigationController({
     if (!isNative || getBackNavigationReady()) return;
     try {
       await App.addListener('backButton', async () => {
+        if (returnFromSettingsCategory()) return;
         if (nativePageStack.length > 1) {
           nativePageStack.pop();
           const previous = nativePageStack[nativePageStack.length - 1] || 'home';

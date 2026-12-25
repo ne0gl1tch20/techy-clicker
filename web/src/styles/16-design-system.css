@@ -263,3 +263,29 @@ html, body, #app { min-width: 0; }
 @media (prefers-reduced-motion: reduce) {
   :where(button, a, input, select, textarea) { scroll-behavior: auto; }
 }
+
+
+/* Keep the Settings gear crisp, centered and fully inside its touch target. */
+.topbar-settings {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  min-width: 42px;
+  padding: 0;
+  overflow: visible;
+}
+.topbar-settings [data-icon] {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  line-height: 0;
+}
+.topbar-settings [data-icon] svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  max-width: none;
+  overflow: visible;
+  stroke-width: 1.8;
+}

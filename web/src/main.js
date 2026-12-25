@@ -723,7 +723,6 @@ async function boot() {
       return new Date(currentYear, month - 1, ((h + l - 7 * m + 114) % 31) + 1);
     };
     const easter = easterSunday(year);
-    const calendarDay = now.getMonth() * 100 + now.getDate();
     const events = [
       { id: 'newyear', month: 0, day: 1, icon: '🎆', title: 'Happy New Year!', message: 'A fresh year, a fresh save of memories, and another chance to build something wonderful. Thank you for growing with Techy Clicker!' },
       { id: 'valentine', month: 1, day: 14, icon: '💗', title: 'Happy Valentine’s Day!', message: 'A little reminder that the best things grow when we share them. Thanks for being part of this little corner of the internet!' },

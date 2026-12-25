@@ -76,11 +76,14 @@ test('planet selection rerenders React nodes and keeps the selection halo on the
   const animations = await read('../src/ui/animations.js');
   const styles = await read('../src/styles/13-world-map-travel.css');
   const design = await read('../src/styles/16-design-system.css');
+  const interactions = await read('../src/styles/02-interactions.css');
 
   assert.ok(map.includes('onNodes?.(buildNodeModel());'));
   assert.ok(map.includes("if (!selectedId || (selectedId !== 'coming-soon' && !worlds.some(world => world.id === selectedId)))"));
   assert.ok(!map.includes("classList.toggle('is-selected', active)"));
   assert.ok(animations.includes("target.classList.contains('world-map-node')"));
+  assert.ok(interactions.includes('button:not(:disabled):not(.world-map-node):active'));
+  assert.ok(interactions.includes('button:not(:disabled):not(.world-map-node):hover'));
   assert.ok(styles.includes('.world-map-node.is-selected .world-map-planet-art{outline:2px solid'));
   assert.ok(styles.includes('.world-map-node:focus-visible .world-map-planet-art'));
   assert.ok(!styles.includes('planet-selected-arrive'));

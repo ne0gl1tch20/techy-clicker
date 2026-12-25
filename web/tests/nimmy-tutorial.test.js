@@ -45,3 +45,10 @@ test('Nimmy dialog stays horizontally centered when the shared entrance animatio
   assert.match(styles, /\.nimmy-tutorial-dialog\s*\{[^}]*margin-inline:\s*auto/s);
   assert.match(styles, /\.nimmy-tutorial-dialog\s*\{[^}]*width:\s*min\(470px,/s);
 });
+
+
+test('initial Nimmy walkthrough skips Teams until its Save Rank unlock', () => {
+  assert.doesNotMatch(tutorial, /page: 'team'|#team-roster|Build your team/);
+  assert.equal((tutorial.match(/\{ page:/g) || []).length, 4, 'the walkthrough contains four available steps');
+  assert.match(tutorial, /total: steps\.length/);
+});

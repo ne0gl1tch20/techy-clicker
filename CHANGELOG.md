@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6141
-- **Resource bundle version:** 1.0.6141
-- **Build ID:** `web-6141-f176099`
+- **Web Play CI build number:** 6145
+- **Resource bundle version:** 1.0.6145
+- **Build ID:** `web-6145-9203c1b`
 - **Channel:** Web
-- **Source commit:** [`f176099`](https://github.com/ne0gl1tch20/techy-clicker/commit/f176099561573aa99d94b95b244b1da80a491277)
-- **CI result:** Web Play build #6141 was published after validation on 2026-12-25.
+- **Source commit:** [`9203c1b`](https://github.com/ne0gl1tch20/techy-clicker/commit/9203c1ba84edb9c0384ff38bd15ba917cedbf14c)
+- **CI result:** Web Play build #6145 was published after validation on 2026-12-25.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -19,6 +19,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6145 · v0.3.0 (2026-12-25)
+
+- test: align upgrade assertions with shared tap card updater
+- Resource bundle: `1.0.6145`.
+- Source: [`9203c1b`](https://github.com/ne0gl1tch20/techy-clicker/commit/9203c1ba84edb9c0384ff38bd15ba917cedbf14c).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6141 · v0.3.0 (2026-12-25)
 

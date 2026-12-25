@@ -52,7 +52,12 @@ test('upgrade buttons support immediate hold-to-buy with accelerated repeats and
   assert.ok(gameplay.includes("recordObjectiveProgress(state, 'generators', boughtCount)"));
   assert.ok(gameplay.includes("suppressedUpgradeClick.type === 'generator-buy'"));
   assert.ok(gameplay.includes('scheduleUpgradeRepeat'));
-  assert.ok(gameplay.includes('105 - (55 * progress)'));
+  assert.ok(gameplay.includes('FIRST_UPGRADE_REPEAT_DELAY_MS = 220'));
+  assert.ok(gameplay.includes('START_UPGRADE_REPEAT_INTERVAL_MS = 150'));
+  assert.ok(gameplay.includes('MIN_UPGRADE_REPEAT_INTERVAL_MS = 32'));
+  assert.ok(gameplay.includes('UPGRADE_ACCELERATION_DURATION_MS = 1400'));
+  assert.ok(gameplay.includes('progress * progress * (3 - 2 * progress)'));
+  assert.ok(gameplay.includes('scheduleUpgradeRepeat(FIRST_UPGRADE_REPEAT_DELAY_MS)'));
   assert.ok(gameplay.includes('setSelectionLock(true)'));
   assert.ok(gameplay.includes("style.userSelect = 'none'"));
   assert.ok(gameplay.includes('setPointerCapture(event.pointerId)'));

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createUIAnimations } from '../src/ui/animations.js';
+import { createUIAnimations, fitCounterText } from '../src/ui/animations.js';
 
 test('Tech Point counter retargets smoothly upward and downward without stale frames', () => {
   const original = {
@@ -162,5 +162,55 @@ test('Gem reward collection respects the in-game reduced-motion setting', () => 
     else globalThis.document = originalDocument;
     if (originalWindow === undefined) delete globalThis.window;
     else globalThis.window = originalWindow;
+  }
+});
+
+
+test('counter text fitting observes its container without resizing the observed element', () => {
+  const originalObserver = globalThis.ResizeObserver;
+  const originalFrame = globalThis.requestAnimationFrame;
+  const observed = [];
+  let resizeCallback;
+  let queuedFrame;
+  class MockResizeObserver {
+    constructor(callback) { resizeCallback = callback; }
+    observe(target) { observed.push(target); }
+  }
+  globalThis.ResizeObserver = MockResizeObserver;
+  globalThis.requestAnimationFrame = callback => { queuedFrame = callback; return 1; };
+
+  try {
+    const container = {};
+    const node = {
+      isConnected: true,
+      dataset: {},
+      style: { fontSize: '' },
+      parentElement: container,
+      clientWidth: 50,
+      get scrollWidth() {
+        const size = Number.parseFloat(this.style.fontSize) || 20;
+        return 100 * size / 20;
+      },
+      ownerDocument: {
+        defaultView: {
+          getComputedStyle: () => ({ fontSize: '20px' })
+        }
+      }
+    };
+
+    fitCounterText(node);
+    assert.equal(node.style.fontSize, '10px');
+    assert.deepEqual(observed, [container]);
+
+    resizeCallback();
+    assert.equal(typeof queuedFrame, 'function');
+    queuedFrame();
+    assert.equal(node.style.fontSize, '10px');
+    assert.deepEqual(observed, [container]);
+  } finally {
+    if (originalObserver === undefined) delete globalThis.ResizeObserver;
+    else globalThis.ResizeObserver = originalObserver;
+    if (originalFrame === undefined) delete globalThis.requestAnimationFrame;
+    else globalThis.requestAnimationFrame = originalFrame;
   }
 });

@@ -35,6 +35,9 @@ The app version, CI build number, resource bundle version and source commit are 
 - You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Pending Web Play build · v0.3.0 (2026-12-25)
+- Make locked and unlocked Wish collection cards share the same minimum sizing and grid-row stretching; remove the locked-only square aspect ratio so mixed rows stay consistent.
+- Remove the Teams step from Nimmy's initial walkthrough because Teams unlocks at Save Rank 5; the progress counter now reflects the remaining four steps.
+- Add regression tests for mixed locked/unlocked card sizing and the four-step Nimmy walkthrough.
 
 - Remove an accidental `>` character between the Wish pull heading and its explanatory text.
 - Add a Wish markup regression test so stray text cannot reappear in that gap.

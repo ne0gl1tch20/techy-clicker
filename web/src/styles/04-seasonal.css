@@ -138,7 +138,7 @@ body[data-season=valentine] #pixi-stage canvas{filter:saturate(1.18) hue-rotate(
 body[data-season=easter] #pixi-stage canvas{filter:saturate(1.12) hue-rotate(-18deg)}
 body[data-season=anniversary] #pixi-stage canvas{filter:saturate(1.16) hue-rotate(18deg)}
 
-/* PixiJS universal event banner stage. Each card owns and disposes its scene. */
+/* Shared native SVG event banners use the Wish banner's CSS motion system. */
 .event-banner-art{position:relative;height:148px;margin:-18px -18px 16px;overflow:hidden;border-radius:15px 15px 0 0;background:linear-gradient(135deg,#173b48,#386f72);isolation:isolate;contain:paint}
 
 

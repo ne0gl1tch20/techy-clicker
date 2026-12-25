@@ -34,8 +34,7 @@
 .world-map-node.is-locked .world-map-planet-art:before{opacity:.28}
 .world-map-node.is-locked:after{content:"🔒";position:absolute;top:26px;left:calc(50% + 19px);font-size:15px;filter:drop-shadow(0 2px 5px #000)}
 .world-map-node.is-current .world-map-planet-art{box-shadow:inset -13px -9px 19px #020b1caa,0 0 0 2px var(--mint),0 0 35px #72e8d577}
-.world-map-node.is-selected .world-map-planet-art{outline:2px solid #fff;outline-offset:7px}
-.world-map-node:focus-visible{outline:2px solid var(--mint);outline-offset:4px;border-radius:14px}
+.world-map-node:focus-visible{outline:none;box-shadow:none}.world-map-node:focus-visible .world-map-planet-art{outline:2px solid var(--mint);outline-offset:7px}
 .world-map-details{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px;padding:16px;border:1px solid var(--line);border-radius:17px;background:var(--panel)}
 .world-map-detail-copy{min-width:0}.world-map-detail-copy h2{margin:4px 0;font:700 20px 'Space Grotesk',sans-serif}.world-map-detail-copy p{margin:0 0 8px;color:var(--muted);font-size:12px;line-height:1.5}.world-map-detail-copy small{display:block;color:var(--muted);font:10px 'JetBrains Mono',monospace;line-height:1.6}
 .world-map-detail-copy .world-map-economy{margin-top:5px;color:var(--mint)}
@@ -86,9 +85,8 @@
 @media(max-width:520px){.world-travel-hud{top:calc(env(safe-area-inset-top,0px) + 12px);padding:11px 12px}.world-travel-hud strong{font-size:20px}.world-travel-skip{bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}}
 
 
-/* Selected planet focus: a compact scale-and-glow arrival, never a sideways wobble. */
-.world-map-node.is-selected .world-map-planet-art{animation:planet-selected-arrive .42s cubic-bezier(.18,.82,.24,1) both;outline:2px solid #fff;outline-offset:7px}
-@keyframes planet-selected-arrive{0%{transform:scale(.78);filter:brightness(.78)}65%{transform:scale(1.09);filter:brightness(1.22)}100%{transform:scale(1);filter:brightness(1)}}
+/* Selection is a steady halo around the actual planet, not its rectangular button. */
+.world-map-node.is-selected .world-map-planet-art{outline:2px solid color-mix(in srgb,var(--mint) 78%,white 22%);outline-offset:7px;box-shadow:0 0 0 5px color-mix(in srgb,var(--mint) 16%,transparent),0 0 32px color-mix(in srgb,var(--mint) 34%,transparent)}
 .world-map-node.is-coming-soon .world-map-planet-art{background:radial-gradient(circle at 32% 25%,#d8e5f5,#71849c 30%,#35465e 70%,#151e30);box-shadow:inset -13px -9px 19px #020b1caa,0 0 0 2px #b9d1ed44,0 0 28px #9dbde455;filter:saturate(.55)}
 .world-map-node.is-coming-soon .world-map-planet-art:before{background:#b8c8da;opacity:.36}
 .world-map-node.is-coming-soon .world-map-planet-art:after{border-color:#b9d1ed77}

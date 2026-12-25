@@ -453,3 +453,28 @@ test('Dev Menu can select every registered seasonal event for live preview', () 
   }
   assert.match(sync, /seasonSelect\.value=eventConfig\.seasonalEvent/);
 });
+
+
+test('expanded celebration calendar selects new fixed and lunar festival dates', () => {
+  assert.equal(getAutomaticSeason(new Date(2026, 1, 17)), 'lunarnewyear');
+  assert.equal(getAutomaticSeason(new Date(2026, 3, 22)), 'earthday');
+  assert.equal(getAutomaticSeason(new Date(2026, 5, 21)), 'worldmusic');
+  assert.equal(getAutomaticSeason(new Date(2026, 7, 30)), 'friendship');
+});
+
+test('new calendar events have complete narrative story packs', async () => {
+  const { NARRATIVE_EVENT_STORIES } = await import('../src/data/event-stories.js');
+  for (const id of ['lunarnewyear','earthday','worldmusic','friendship']) {
+    assert.equal(NARRATIVE_EVENT_STORIES[id].chapters.length, 2, id);
+    assert.equal(NARRATIVE_EVENT_STORIES[id].shop.length, 2, id);
+    assert.ok(NARRATIVE_EVENT_STORIES[id].character);
+  }
+});
+
+test('event banners use PixiJS and preserve a static reduced-motion frame', () => {
+  const renderer = readFileSync(new URL('../src/ui/react/event-banner.js', import.meta.url), 'utf8');
+  assert.match(renderer, /from 'pixi\.js'/);
+  assert.match(renderer, /prefers-reduced-motion/);
+  assert.match(renderer, /reducedMotion/);
+  assert.match(renderer, /ticker\.stop/);
+});

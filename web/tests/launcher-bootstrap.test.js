@@ -48,6 +48,7 @@ test('Wish and Teams navigation unlock together at Save Rank 5', async () => {
   assert.match(renderer, /selector: '#nav-team', label: 'Teams'/);
   assert.match(renderer, /selector: '#open-events', label: 'Events'/);
   assert.match(renderer, /selector: '#open-worlds', label: 'Worlds'/);
+  assert.match(styles, /\.more-action\.is-locked:after,[^}]*#open-worlds\.is-locked:after/);
   assert.match(renderer, /lockIndicator\.hidden = unlocked/);
   assert.match(renderer, /classList\.toggle\('is-locked', !unlocked\)/);
   assert.match(navigation, /saveRankFeature && saveRank < 5/);

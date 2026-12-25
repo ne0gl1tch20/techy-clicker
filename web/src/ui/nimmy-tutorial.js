@@ -4,7 +4,6 @@ const PROGRESS_KEY = 'techy-clicker-nimmy-tutorial-progress';
 const steps = [
   { page: 'home', target: '#tap-button', title: 'Meet your processor', text: 'Tap the processor to generate Tech Points. This is your main way to kick-start production.', action: 'tap' },
   { page: 'shop', target: '#shop-generators', title: 'Grow production', text: 'The Shop turns Tech Points into generators and upgrades. Your production rate keeps working while you explore.', action: 'next' },
-  { page: 'team', target: '#team-roster', title: 'Build your team', text: 'Your specialists add useful bonuses. You can manage your roster and presets here.', action: 'next' },
   { page: 'more', target: '.more-action[data-nav="tutorials"]', title: 'Your extra systems', text: 'More is the home for progression, collection, events, objectives and help. Open the Encyclopedia any time to explore the game in more detail.', action: 'next' },
   { page: 'tutorials', target: '#encyclopedia-search', title: 'Keep exploring', text: 'You can read much more in the Encyclopedia. It explains the game mechanics, systems, characters and world lore whenever you want to look something up.', action: 'finish' }
 ];

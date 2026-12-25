@@ -356,3 +356,11 @@ test('seasonal stories use varied progression objectives instead of click-only q
   assert.equal(view.quest.progress, 10000);
   assert.equal(view.canClaim, false, 'the next chapter still requires its own dialogue');
 });
+
+
+test('calendar automatically activates Valentine, Easter and the December 6 anniversary week', () => {
+  assert.equal(getAutomaticSeason(new Date(2026, 1, 14)), 'valentine');
+  assert.equal(getAutomaticSeason(new Date(2026, 3, 5)), 'easter');
+  assert.equal(getAutomaticSeason(new Date(2026, 11, 6)), 'anniversary');
+  assert.equal(getAutomaticSeason(new Date(2027, 11, 6)), 'anniversary');
+});

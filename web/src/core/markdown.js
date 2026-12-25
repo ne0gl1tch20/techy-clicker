@@ -76,7 +76,7 @@ export function parseMarkdown(markdown) {
       }
       const head = '<thead><tr>' + headers.map(cell => '<th>' + renderInline(cell) + '</th>').join('') + '</tr></thead>';
       const body = '<tbody>' + rows.map(row => '<tr>' + headers.map((_, index) => '<td>' + renderInline(row[index] || '') + '</td>').join('') + '</tr>').join('') + '</tbody>';
-      output.push('<table>' + head + body + '</table>');
+      output.push('<div class="markdown-table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table>' + head + body + '</table></div>');
       continue;
     }
     const heading = line.match(/^(#{1,6})\s+(.+?)\s*#*$/);

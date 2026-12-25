@@ -356,7 +356,7 @@ test('seasonal stories use varied progression objectives instead of click-only q
 
   view = getNarrativeEventView(state);
   assert.equal(view.quest.metric, 'lifetimePoints');
-  state.lifetimePoints = 10000;
+  state.lifetimePoints = 12000; // includes the 2,000 World Points earned in chapter one
   view = getNarrativeEventView(state);
   assert.equal(view.quest.progress, 10000);
   assert.equal(view.canClaim, false, 'the next chapter still requires its own dialogue');

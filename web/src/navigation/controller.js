@@ -85,6 +85,7 @@ export function createNavigationController({
 
     if (next === 'events') renderEventsPage();
     if (next === 'event-archive') renderEventArchive();
+    document.querySelectorAll('.event-banner-art').forEach(node => node.classList.toggle('event-banner-paused', next !== 'events' && next !== 'event-archive'));
     if (next === 'notifications') renderNotificationCenter();
     if (next === 'achievements') renderAchievements();
     if (next === 'objectives') renderObjectives();

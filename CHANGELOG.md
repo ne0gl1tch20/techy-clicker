@@ -42,6 +42,53 @@ The app version, CI build number, resource bundle version and source commit are 
 - You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Pending Web Play build · v0.3.0 (2026-12-25)
+- Hide the Prestige Rewards panel when the save already has every world unlocked, including saves whose unlock list was populated directly.
+- Add a wallet `# Techy Clicker Changelog
+
+Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
+
+## Current build identity
+
+- **App version:** 0.3.0
+- **Web Play CI build number:** 6351
+- **Resource bundle version:** 1.0.6351
+- **Build ID:** `web-6351-8637c25`
+- **Channel:** Web
+- **Source commit:** [`8637c25`](https://github.com/ne0gl1tch20/techy-clicker/commit/8637c25b9d71cab54ce4bbb91227379ca0b81f91)
+- **CI result:** Web Play build #6351 was published after validation on 2026-12-25.
+
+The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
+
+**History reviewed:** Older entries are kept as a feature archive because they were not originally recorded with reliable build-number metadata. New Web Play builds are now logged individually below.
+
+## Build history
+
+<!-- BUILD_HISTORY -->
+
+## Build #6351 · v0.3.0 (2026-12-25)
+
+- test: cover consistent locked Wish card sizing
+- Resource bundle: `1.0.6351`.
+- Source: [`8637c25`](https://github.com/ne0gl1tch20/techy-clicker/commit/8637c25b9d71cab54ce4bbb91227379ca0b81f91).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
+
+## Build #6347 · v0.3.0 (2026-12-25)
+
+- test: tighten Wish panel stray-content guard
+- Resource bundle: `1.0.6347`.
+- Source: [`7cd5f8d`](https://github.com/ne0gl1tch20/techy-clicker/commit/7cd5f8d92acdd3df3f2af54e765709b31ea92374).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
+
+## Build #6344 · v0.3.0 (2026-12-25)
+
+- Fix Nimmy tutorial panel centering on mobile
+- Resource bundle: `1.0.6344`.
+- Source: [`556f422`](https://github.com/ne0gl1tch20/techy-clicker/commit/556f422ba107b767812acce7489525ecde0ee950).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
+
+ shortcut with a one-second circular earning indicator and a dedicated live production page covering generator tiers, upgrade levels, automation, and income multipliers. The indicator becomes static when reduced motion is enabled.
+- Seasonal celebrations now multiply passive production by ×2; Christmas Day and New Year's Day use ×3. The same boosts apply to offline earnings and the live `/SEC` display.
+- Add regression coverage for fully unlocked Prestige roadmaps, holiday multipliers, offline boosted earnings, and the production shortcut.
 - Make locked and unlocked Wish collection cards share the same minimum sizing and grid-row stretching; remove the locked-only square aspect ratio so mixed rows stay consistent.
 - Remove the Teams step from Nimmy's initial walkthrough because Teams unlocks at Save Rank 5; the progress counter now reflects the remaining four steps.
 - Add regression tests for mixed locked/unlocked card sizing and the four-step Nimmy walkthrough.

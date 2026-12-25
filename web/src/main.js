@@ -459,12 +459,16 @@ function renderWishCardGoals() {
 }
 function renderHomeQuickBar() {
   const target=$('#home-quick-bar-react-root');if(!target)return;
+  const summary=getWishCardGoalsSummary(state);
+  if(summary.changed)schedulePersist(0);
+  const description=summary.goals.find(goal=>!goal.claimed)?.description||'';
   homeQuickBarRoot ||= createRoot(target);
-  homeQuickBarRoot.render(createElement(HomeQuickBarView,{quantity:state.purchaseQuantity||1,t}));
+  homeQuickBarRoot.render(createElement(HomeQuickBarView,{quantity:state.purchaseQuantity||1,description,t}));
 }
 function renderWishes() {
   const result=pageRenderers.renderWishes();
   renderWishCardGoals();
+  renderHomeQuickBar();
   return result;
 }
 

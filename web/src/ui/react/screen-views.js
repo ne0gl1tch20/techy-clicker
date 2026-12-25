@@ -4,9 +4,10 @@ import { EventBanner, resolveEventBannerTheme } from './event-banner.js';
 
 const fragment = (...children) => h('div', { style: { display: 'contents' } }, ...children);
 
-export function HomeQuickBarView({ quantity=1,t=value=>value }) {
+export function HomeQuickBarView({ quantity=1,description='',t=value=>value }) {
+  const copy=description?t(description):t('Daily objectives')+' · '+t('Gems');
   return h('div',{className:'home-compact-bar'},
-    h('span',{className:'home-compact-bar-description',title:t('Daily objectives')},t('Daily objectives')+' · '+t('Gems')),
+    h('span',{className:'home-compact-bar-description',title:copy},copy),
     h('label',{className:'home-compact-buy purchase-quantity-control'},'BUY',
       h('select',{id:'home-purchase-quantity','data-purchase-quantity':'',defaultValue:String(quantity),'aria-label':'Home generator purchase quantity'},
         ...['1','10','100','MAX'].map(value=>h('option',{value,key:value},value==='MAX'?'MAX':'×'+value)))),

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createSaveRankController } from '../src/ui/save-rank-controller.js';
 
 function makeElement() {
@@ -26,9 +27,11 @@ function makeElement() {
 
 function harness(state, persist = async () => {}) {
   const elements = new Map();
+  let modalMarkup = '';
   const $ = selector => elements.get(selector) || null;
-  const document = { body: { insertAdjacentHTML: () => {
-    for (const selector of ['#save-rank-up-modal','#rank-up-continue','#rank-up-value','#rank-up-counter','#rank-up-description','#rank-up-unlocks','#rank-up-queue']) {
+  const document = { body: { insertAdjacentHTML: markup => {
+    modalMarkup = markup;
+    for (const selector of ['#save-rank-up-modal','#rank-up-continue','#rank-up-counter','#rank-up-unlocks','#rank-up-queue']) {
       if (!elements.has(selector)) elements.set(selector, makeElement());
     }
     elements.get('#save-rank-up-modal').classList.add('hidden');
@@ -41,7 +44,7 @@ function harness(state, persist = async () => {}) {
     format: value => String(value), translate: (value, args) => value.replace('{rank}', args?.rank ?? '').replace('{current}', args?.current ?? '').replace('{target}', args?.target ?? '').replace('{level}', args?.level ?? '').replace('{count}', args?.count ?? '').replace('{amount}', args?.amount ?? '').replace('{name}', args?.name ?? ''),
     persist
   });
-  return { controller, elements };
+  return { controller, elements, get modalMarkup() { return modalMarkup; } };
 }
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 
@@ -51,8 +54,8 @@ test('live Save Rank controller summarizes every queued rank and consumes the ra
   const { controller, elements } = harness(state, async () => writes.push([...state.pendingSaveRankReveals]));
   controller.renderSaveRank();
   await flush();
-  assert.equal(elements.get('#rank-up-value').textContent, 'SAVE RANK 2 → 5');
-  assert.match(elements.get('#rank-up-description').textContent, /3 Save Ranks/);
+  assert.equal(elements.get('#rank-up-counter').textContent, 'SR 5');
+  assert.doesNotMatch(modalMarkup, /rank-up-value|rank-up-description/);
   assert.match(elements.get('#rank-up-unlocks').innerHTML, /Idle Optimizer/);
   assert.deepEqual(state.pendingSaveRankReveals, [3, 4, 5]);
 
@@ -67,7 +70,7 @@ test('Save Rank summaries do not claim to unlock worlds', async () => {
   const { controller, elements } = harness(state);
   controller.renderSaveRank();
   await flush();
-  assert.equal(elements.get('#rank-up-value').textContent, 'SAVE RANK 6 → 20');
+  assert.equal(elements.get('#rank-up-counter').textContent, 'SR 20');
   assert.doesNotMatch(elements.get('#rank-up-unlocks').innerHTML, /Worlds|Candy World|Cosmic World/);
   await elements.get('#rank-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, []);
@@ -79,8 +82,7 @@ test('multi-rank summaries also work above all defined Save Rank milestones', as
   controller.renderSaveRank();
   await flush();
 
-  assert.equal(elements.get('#rank-up-value').textContent, 'SAVE RANK 23 → 27');
-  assert.match(elements.get('#rank-up-description').textContent, /4 Save Ranks/);
+  assert.equal(elements.get('#rank-up-counter').textContent, 'SR 27');
   assert.match(elements.get('#rank-up-unlocks').innerHTML, /No new rank rewards/);
   await elements.get('#rank-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, []);
@@ -91,13 +93,13 @@ test('a restored controller resumes the pending reveal without consuming it duri
   const first = harness(state);
   first.controller.renderSaveRank();
   await flush();
-  assert.equal(first.elements.get('#rank-up-value').textContent, 'SAVE RANK 6 → 8');
+  assert.equal(first.elements.get('#rank-up-counter').textContent, 'SR 8');
   assert.deepEqual(state.pendingSaveRankReveals, [7, 8]);
 
   const restored = harness(state);
   restored.controller.renderSaveRank();
   await flush();
-  assert.equal(restored.elements.get('#rank-up-value').textContent, 'SAVE RANK 6 → 8');
+  assert.equal(restored.elements.get('#rank-up-counter').textContent, 'SR 8');
   assert.deepEqual(state.pendingSaveRankReveals, [7, 8]);
 });
 
@@ -111,7 +113,7 @@ test('a failed Continue save keeps the same rank pending and allows retry', asyn
   await flush();
   await elements.get('#rank-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, [3]);
-  assert.equal(elements.get('#rank-up-description').textContent, 'Could not save this progression update. Tap CONTINUE to retry.');
+  assert.equal(elements.get('#rank-up-queue').textContent, 'SAVE FAILED · TAP CONTINUE TO RETRY');
   fail = false;
   await elements.get('#rank-up-continue').dispatch('click');
   assert.deepEqual(state.pendingSaveRankReveals, []);
@@ -187,4 +189,15 @@ test('Save Rank 20 shows no milestone reward', () => {
   const rank20 = rank20Start >= 0 && rank20End >= 0 ? roadmap.slice(roadmap.lastIndexOf('<button', rank20Start), rank20End + 9) : '';
   assert.ok(rank20, 'SR20 roadmap node should exist');
   assert.doesNotMatch(rank20, /Rank milestone|Worlds access|Candy World|Cosmic World/);
+});
+
+
+test('Save Rank reward list scrolls inside a viewport-bounded card with Continue outside the scroll area', async () => {
+  const styles = await readFile(new URL('../src/styles/06-content-progression.css', import.meta.url), 'utf8');
+  assert.ok(styles.includes('max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px)'));
+  assert.ok(styles.includes('overflow-y:auto'));
+  assert.ok(styles.includes('max-height:min(44dvh,360px)'));
+  assert.ok(styles.includes('grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto'));
+  assert.ok(styles.includes('.rank-up-card #rank-up-continue{width:100%;min-height:44px}'));
+  assert.ok(styles.includes('@media(max-height:560px)'));
 });

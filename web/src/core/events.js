@@ -15,7 +15,11 @@ export const SEASONAL_EVENTS = {
   autumn: { id: 'autumn', name: 'Autumn Harvest', subtitle: 'Warm amber tones and drifting leaves.', dates: 'September', icon: '🍂', theme: 'autumn' },
   valentine: { id: 'valentine', name: "Valentine's Day", subtitle: 'A little extra warmth, kindness and color.', dates: 'February 10 to 16', icon: '💗', theme: 'valentine' },
   easter: { id: 'easter', name: 'Easter Celebration', subtitle: 'Fresh spring colors and a cheerful seasonal hunt.', dates: 'Easter weekend', icon: '🐣', theme: 'easter' },
-  anniversary: { id: 'anniversary', name: 'Techy Clicker Anniversary', subtitle: 'A yearly celebration of the game and its players.', dates: 'December 6 to 12', icon: '🎂', theme: 'anniversary' }
+  anniversary: { id: 'anniversary', name: 'Techy Clicker Anniversary', subtitle: 'A yearly celebration of the game and its players.', dates: 'December 6 to 12', icon: '🎂', theme: 'anniversary' },
+  lunarnewyear: { id: 'lunarnewyear', name: 'Lunar New Year Festival', subtitle: 'Welcome a bright new year with lanterns, lucky colors and fresh beginnings.', dates: 'Lunar New Year', icon: '🏮', theme: 'lunarnewyear' },
+  earthday: { id: 'earthday', name: 'Earth Day Celebration', subtitle: 'A little greener, a little brighter. Celebrate the world we share.', dates: 'April 22', icon: '🌍', theme: 'earthday' },
+  worldmusic: { id: 'worldmusic', name: 'World Music Day', subtitle: 'A celebration of rhythm, creativity and music from everywhere.', dates: 'June 21', icon: '🎵', theme: 'worldmusic' },
+  friendship: { id: 'friendship', name: 'Friendship Festival', subtitle: 'Celebrate the connections that make every adventure better.', dates: 'August 30', icon: '🤝', theme: 'friendship' }
 };
 
 const BETA_TASKS = [
@@ -77,6 +81,11 @@ export function getAutomaticSeason(now = new Date()) {
   const month = now.getMonth() + 1;
   const day = now.getDate();
   if (month === 12 && day >= 6 && day <= 12) return 'anniversary';
+  if (month === 4 && day === 22) return 'earthday';
+  if (month === 6 && day === 21) return 'worldmusic';
+  if (month === 8 && day === 30) return 'friendship';
+  const lunarNewYear = {2026:[2,17],2027:[2,6],2028:[1,26],2029:[2,13],2030:[2,3],2031:[1,23],2032:[2,11],2033:[1,31],2034:[2,19],2035:[2,8],2036:[1,28]}[now.getFullYear()];
+  if (lunarNewYear && month === lunarNewYear[0] && day >= lunarNewYear[1] && day <= lunarNewYear[1] + 6) return 'lunarnewyear';
   if (month === 2 && day >= 10 && day <= 16) return 'valentine';
   const easter = getEasterSunday(now.getFullYear());
   const easterStart = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() - 2);

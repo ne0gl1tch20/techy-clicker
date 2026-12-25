@@ -190,3 +190,12 @@ test('day sky is bright blue, night retains deep-blue detail, and AMOLED stays p
   assert.ok(renderer.includes("document.documentElement.classList.contains('amoled-mode')?1:0"));
   assert.ok(renderer.includes('if(uAmoled>.5){c=vec3(0.0);}'));
 });
+
+test('AMOLED setting updates the document theme before refreshing the 3D sky', async () => {
+  const settings = await readFile(new URL('../src/interactions/settings.js', import.meta.url), 'utf8');
+  const handlerStart = settings.indexOf("settings[key]=input.checked;");
+  const handlerEnd = settings.indexOf("if(key==='reducedMotion')", handlerStart);
+  assert.ok(handlerStart >= 0 && handlerEnd > handlerStart, 'settings change handler should exist');
+  const handler = settings.slice(handlerStart, handlerEnd);
+  assert.ok(handler.indexOf("document.documentElement.classList.toggle('amoled-mode'") < handler.indexOf("ambientWorld?.refresh()"), 'AMOLED class must be updated before the 3D scene refreshes');
+});

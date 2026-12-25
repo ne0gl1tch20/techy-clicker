@@ -127,7 +127,8 @@ button:not(:disabled):hover { filter: brightness(1.12); }
   border-color: rgba(116,216,198,.38);
 }
 .nav-item:active { transform: translateY(2px) scale(.96); }
-.screen:not(.hidden) { animation: screen-arrive 300ms cubic-bezier(.2,.75,.25,1) both; }
+/* Keep screen transitions opacity-only: transforms create a containing block for viewport-fixed UI inside #screen. */
+.screen:not(.hidden) { animation: screen-arrive 220ms ease-out both; }
 .generator-card, .upgrade-card, .stat-card, .achievement-row {
   animation: card-arrive 360ms cubic-bezier(.2,.75,.25,1) both;
 }
@@ -135,8 +136,8 @@ button:not(:disabled):hover { filter: brightness(1.12); }
 .generator-card:nth-child(3), .stat-card:nth-child(3), .achievement-row:nth-child(3) { animation-delay: 65ms; }
 .generator-card:nth-child(4), .stat-card:nth-child(4), .achievement-row:nth-child(4) { animation-delay: 90ms; }
 @keyframes screen-arrive {
-  from { opacity: .55; transform: translateY(7px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: .55; }
+  to { opacity: 1; }
 }
 @keyframes card-arrive {
   from { opacity: .55; transform: translateY(9px) scale(.985); }

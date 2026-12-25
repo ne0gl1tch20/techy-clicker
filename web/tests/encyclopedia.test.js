@@ -41,7 +41,7 @@ test('encyclopedia formulas stay aligned with implemented game systems', async (
   const article = title => ENCYCLOPEDIA_ARTICLES.find(item => item.title === title);
   assert.match(article('Manual tapping').body.join(' '), /perClick.*2\.35/);
   assert.match(article('Passive production').body.join(' '), /1\.5\^generator upgrade level/);
-  assert.match(article('Passive production').body.join(' '), /seasonal event.*1\.1/i);
+  assert.match(article('Passive production').body.join(' '), /seasonal events boost production by ×2.*Christmas Day and New Year's Day.*×3/i);
   assert.match(article('Character copies and fragments').body.join(' '), /character level.*0\.10/i);
   assert.match(article('Arcade rewards and records').body.join(' '), /floor\(active seconds \/ 20\).*floor\(score \/ 80\)/);
   assert.match(article('Prestige').body.join(' '), /50 \+ \(current Prestige count × 25\)/);
@@ -69,6 +69,8 @@ test('encyclopedia formulas stay aligned with implemented game systems', async (
   assert.match(progression, /return 100 \+ \(safeRank - 1\) \* 50/);
   assert.match(objectives, /OBJECTIVE_SEASON_DAYS = 28/);
   assert.match(team, /member\.id==='daniel'\?0\.05:0\.08/);
-  assert.match(events, /return getSeasonalEvent\(config, now\) \? 1\.1 : 1/);
+  assert.match(events, /return getSeasonalEvent\(config, now\) \? 2 : 1/);
+  assert.match(events, /month === 12 && day === 25.*return 3/);
+  assert.match(events, /month === 1 && day === 1.*return 3/);
   assert.match(minigames, /Math\.floor\(active \/ 20\) \+ Math\.floor\(game\.score \/ 80\)/);
 });

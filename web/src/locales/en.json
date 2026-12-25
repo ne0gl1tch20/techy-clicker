@@ -137,7 +137,7 @@
   "AMBIENT WORLD": "AMBIENT WORLD",
   "Ambient world time source": "Ambient world time source",
   "AMOLED mode": "AMOLED mode",
-  "An active seasonal event applies a further 1.1 production multiplier. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "An active seasonal event applies a further 1.1 production multiplier. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.",
+  "Seasonal events boost production by ×2. Christmas Day and New Year's Day boost it by ×3. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "Seasonal events boost production by ×2. Christmas Day and New Year's Day boost it by ×3. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.",
   "An active seasonal event gives a 1.1 production multiplier. Event effects can be disabled separately from the event itself. You can choose automatic selection, a specific event or none. Automatic selection follows the device’s local calendar.": "An active seasonal event gives a 1.1 production multiplier. Event effects can be disabled separately from the event itself. You can choose automatic selection, a specific event or none. Automatic selection follows the device’s local calendar.",
   "An autonomous point-production network.": "An autonomous point-production network.",
   "Analyst": "Analyst",

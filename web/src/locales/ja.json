@@ -137,7 +137,7 @@
   "AMBIENT WORLD": "アンビエントワールド",
   "Ambient world time source": "アンビエントワールドの時刻設定",
   "AMOLED mode": "AMOLED モード",
-  "An active seasonal event applies a further 1.1 production multiplier. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "シーズンイベントが有効な場合、生産量にさらに1.1倍の倍率が適用されます。生産計算ではスケーリングした整数演算を使い、端数を次の更新に繰り越すことで、各フレームで少量が失われないようにします。",
+  "Seasonal events boost production by ×2. Christmas Day and New Year's Day boost it by ×3. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "季節イベント中は生産量が×2になります。クリスマス当日と元日は×3になります。生産にはスケーリングされた整数演算を使用し、小さな量が失われないよう小数の余りを次のティックに引き継ぎます。",
   "An active seasonal event gives a 1.1 production multiplier. Event effects can be disabled separately from the event itself. You can choose automatic selection, a specific event or none. Automatic selection follows the device’s local calendar.": "シーズンイベントが有効な間、生産倍率が1.1になります。イベント自体を有効にしたまま、演出効果だけを無効にすることもできます。自動選択、特定イベント、またはイベントなしを選べます。自動選択は端末のローカルカレンダーに従います。",
   "An autonomous point-production network.": "自律型ポイント生産ネットワーク。",
   "Analyst": "アナリスト",

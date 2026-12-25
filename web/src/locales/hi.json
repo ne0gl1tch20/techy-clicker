@@ -137,7 +137,7 @@
   "AMBIENT WORLD": "परिवेशी दुनिया",
   "Ambient world time source": "परिवेशी दुनिया का समय स्रोत",
   "AMOLED mode": "AMOLED मोड",
-  "An active seasonal event applies a further 1.1 production multiplier. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "सक्रिय मौसमी इवेंट उत्पादन पर अतिरिक्त 1.1 मल्टीप्लायर लागू करता है। उत्पादन में स्केल की गई पूर्णांक गणना का उपयोग होता है और हर टिक के बीच भिन्नात्मक शेष सुरक्षित रहता है, जिससे हर फ़्रेम में छोटी मात्राएँ खोती नहीं हैं।",
+  "Seasonal events boost production by ×2. Christmas Day and New Year's Day boost it by ×3. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "मौसमी इवेंट उत्पादन को ×2 कर देते हैं। क्रिसमस दिवस और नववर्ष दिवस पर यह ×3 होता है। उत्पादन में स्केल की गई पूर्णांक गणना होती है और भिन्नात्मक शेष अगले टिक तक सुरक्षित रहता है, ताकि छोटी मात्राएँ न खोएँ।",
   "An active seasonal event gives a 1.1 production multiplier. Event effects can be disabled separately from the event itself. You can choose automatic selection, a specific event or none. Automatic selection follows the device’s local calendar.": "सक्रिय मौसमी इवेंट 1.1 उत्पादन मल्टीप्लायर देता है। इवेंट प्रभावों को स्वयं इवेंट से अलग बंद किया जा सकता है। आप स्वचालित चयन, कोई विशिष्ट इवेंट या कोई इवेंट नहीं चुन सकते हैं। स्वचालित चयन डिवाइस के स्थानीय कैलेंडर का अनुसरण करता है।",
   "An autonomous point-production network.": "पॉइंट बनाने वाला स्वचालित नेटवर्क।",
   "Analyst": "विश्लेषक",

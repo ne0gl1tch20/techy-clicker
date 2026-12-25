@@ -137,7 +137,7 @@
   "AMBIENT WORLD": "环境世界",
   "Ambient world time source": "环境世界时间来源",
   "AMOLED mode": "AMOLED 模式",
-  "An active seasonal event applies a further 1.1 production multiplier. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "当前生效的季节活动还会额外提供 1.1 倍生产倍率。生产计算采用缩放后的整数运算，并在每个计时周期之间保留小数余数，避免微小产出在每一帧中被丢弃。",
+  "Seasonal events boost production by ×2. Christmas Day and New Year's Day boost it by ×3. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "季节活动会使产量变为 ×2。圣诞节和元旦当天则变为 ×3。生产使用缩放整数运算，并将小数余数保留到下一次计算，避免微小产量被丢弃。",
   "An active seasonal event gives a 1.1 production multiplier. Event effects can be disabled separately from the event itself. You can choose automatic selection, a specific event or none. Automatic selection follows the device’s local calendar.": "启用季节活动时，生产倍率为1.1。活动本身与活动特效可以分别关闭。你可以选择自动选择、指定某个活动或不启用活动。自动选择会遵循设备的本地日历。",
   "An autonomous point-production network.": "自主运行的点数生产网络。",
   "Analyst": "分析师",

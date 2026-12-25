@@ -137,7 +137,7 @@
   "AMBIENT WORLD": "অ্যাম্বিয়েন্ট ওয়ার্ল্ড",
   "Ambient world time source": "অ্যাম্বিয়েন্ট ওয়ার্ল্ডের সময়ের উৎস",
   "AMOLED mode": "AMOLED মোড",
-  "An active seasonal event applies a further 1.1 production multiplier. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "সক্রিয় মৌসুমি ইভেন্ট উৎপাদনে অতিরিক্ত 1.1 গুণক প্রয়োগ করে। উৎপাদনের হিসাব স্কেল করা পূর্ণসংখ্যা দিয়ে করা হয় এবং প্রতিটি টিকের মধ্যে ভগ্নাংশের অবশিষ্টাংশ ধরে রাখা হয়, যাতে প্রতি ফ্রেমে অতি সামান্য পরিমাণও হারিয়ে না যায়।",
+  "Seasonal events boost production by ×2. Christmas Day and New Year's Day boost it by ×3. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "মৌসুমি ইভেন্ট উৎপাদন ×2 বাড়ায়। বড়দিন ও নববর্ষের দিনে এটি ×3 হয়। উৎপাদনে স্কেল করা পূর্ণসংখ্যার হিসাব ব্যবহার করা হয় এবং ভগ্নাংশের অবশিষ্টাংশ পরবর্তী টিকে রাখা হয়, যাতে ছোট পরিমাণ হারিয়ে না যায়।",
   "An active seasonal event gives a 1.1 production multiplier. Event effects can be disabled separately from the event itself. You can choose automatic selection, a specific event or none. Automatic selection follows the device’s local calendar.": "সক্রিয় মৌসুমি ইভেন্ট উৎপাদনে 1.1 গুণক দেয়। ইভেন্ট বন্ধ না করেও এর প্রভাব আলাদাভাবে বন্ধ করা যায়। আপনি স্বয়ংক্রিয় নির্বাচন, নির্দিষ্ট কোনো ইভেন্ট অথবা কোনো ইভেন্ট নয়, এমন বিকল্প বেছে নিতে পারেন। স্বয়ংক্রিয় নির্বাচন ডিভাইসের স্থানীয় ক্যালেন্ডার অনুসরণ করে।",
   "An autonomous point-production network.": "স্বয়ংক্রিয় পয়েন্ট উৎপাদন নেটওয়ার্ক।",
   "Analyst": "বিশ্লেষক",

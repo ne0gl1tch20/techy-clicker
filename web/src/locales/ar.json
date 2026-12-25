@@ -137,7 +137,7 @@
   "AMBIENT WORLD": "العالم المحيط",
   "Ambient world time source": "مصدر وقت العالم المحيط",
   "AMOLED mode": "وضع AMOLED",
-  "An active seasonal event applies a further 1.1 production multiplier. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "يطبّق الحدث الموسمي النشط معامل إنتاج إضافيًا قدره 1.1. يستخدم الإنتاج حسابًا صحيحًا مُقاسًا ويحتفظ بالبواقي الكسرية بين النبضات، مما يمنع فقدان الكميات الصغيرة في كل إطار.",
+  "Seasonal events boost production by ×2. Christmas Day and New Year's Day boost it by ×3. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "تزيد الأحداث الموسمية الإنتاج بمقدار ×2. ويزيده يوم عيد الميلاد ورأس السنة بمقدار ×3. يستخدم الإنتاج حسابات صحيحة مُقاسة ويحمل البواقي الكسرية بين النبضات حتى لا تضيع الكميات الصغيرة.",
   "An active seasonal event gives a 1.1 production multiplier. Event effects can be disabled separately from the event itself. You can choose automatic selection, a specific event or none. Automatic selection follows the device’s local calendar.": "يمنح الحدث الموسمي النشط معامل إنتاج قدره 1.1. يمكن تعطيل تأثيرات الحدث بشكل منفصل عن الحدث نفسه. يمكنك اختيار التحديد التلقائي أو حدث معين أو عدم اختيار أي حدث. يتبع التحديد التلقائي التقويم المحلي للجهاز.",
   "An autonomous point-production network.": "شبكة مستقلة لإنتاج النقاط.",
   "Analyst": "محلل",

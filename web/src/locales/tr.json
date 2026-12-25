@@ -137,7 +137,7 @@
   "AMBIENT WORLD": "Ortam dünyası",
   "Ambient world time source": "Ortam dünyası zaman kaynağı",
   "AMOLED mode": "AMOLED modu",
-  "An active seasonal event applies a further 1.1 production multiplier. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "Etkin bir sezonluk etkinlik, üretime ayrıca 1.1 çarpanı uygular. Üretim, ölçeklendirilmiş tam sayı aritmetiği kullanır ve kesirli kalanları tikler arasında taşır; böylece küçük miktarlar her karede kaybolmaz.",
+  "Seasonal events boost production by ×2. Christmas Day and New Year's Day boost it by ×3. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "Mevsimsel etkinlikler üretimi ×2 artırır. Noel Günü ve Yılbaşı Günü bu çarpan ×3 olur. Üretim, küçük miktarların kaybolmaması için ölçeklenmiş tam sayı aritmetiği kullanır ve kesirli kalanı sonraki tike aktarır.",
   "An active seasonal event gives a 1.1 production multiplier. Event effects can be disabled separately from the event itself. You can choose automatic selection, a specific event or none. Automatic selection follows the device’s local calendar.": "Etkin bir mevsim etkinliği üretime 1,1 çarpanı uygular. Etkinliğin kendisinden bağımsız olarak etkinlik etkileri kapatılabilir. Otomatik seçimi, belirli bir etkinliği veya hiçbirini seçebilirsin. Otomatik seçim cihazın yerel takvimini izler.",
   "An autonomous point-production network.": "Otonom bir puan üretim ağı.",
   "Analyst": "Analist",

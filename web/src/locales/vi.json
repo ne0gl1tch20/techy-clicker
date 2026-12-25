@@ -137,7 +137,7 @@
   "AMBIENT WORLD": "Thế giới nền",
   "Ambient world time source": "Nguồn thời gian của thế giới nền",
   "AMOLED mode": "Chế độ AMOLED",
-  "An active seasonal event applies a further 1.1 production multiplier. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "Sự kiện theo mùa đang hoạt động áp dụng thêm hệ số sản xuất 1.1. Sản lượng sử dụng phép tính số nguyên theo tỷ lệ và giữ lại phần dư thập phân giữa các nhịp, tránh làm mất những lượng rất nhỏ ở mỗi khung hình.",
+  "Seasonal events boost production by ×2. Christmas Day and New Year's Day boost it by ×3. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "Sự kiện theo mùa tăng sản lượng lên ×2. Vào Giáng sinh và ngày đầu năm mới, hệ số tăng lên ×3. Hệ thống sản xuất dùng phép tính số nguyên theo tỷ lệ và giữ phần dư cho nhịp tiếp theo để không làm mất các lượng nhỏ.",
   "An active seasonal event gives a 1.1 production multiplier. Event effects can be disabled separately from the event itself. You can choose automatic selection, a specific event or none. Automatic selection follows the device’s local calendar.": "Sự kiện theo mùa đang hoạt động cung cấp hệ số sản lượng 1.1. Có thể tắt hiệu ứng sự kiện riêng biệt với chính sự kiện đó. Bạn có thể chọn tự động, một sự kiện cụ thể hoặc không chọn sự kiện nào. Chế độ tự động tuân theo lịch địa phương của thiết bị.",
   "An autonomous point-production network.": "Mạng lưới sản xuất điểm tự động.",
   "Analyst": "Nhà phân tích",

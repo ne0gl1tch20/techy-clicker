@@ -42,6 +42,7 @@ The app version, CI build number, resource bundle version and source commit are 
 - You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Pending Web Play build · v0.3.0 (2026-12-25)
+- Update the Encyclopedia's production formula and all 23 locale packs to explain the ×2 seasonal and ×3 major-day boosts.
 - Hide the Prestige Rewards panel when the save already has every world unlocked, including saves whose unlock list was populated directly.
 - Add a wallet `# Techy Clicker Changelog
 

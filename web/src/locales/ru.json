@@ -137,7 +137,7 @@
   "AMBIENT WORLD": "Окружающий мир",
   "Ambient world time source": "Источник времени окружающего мира",
   "AMOLED mode": "Режим AMOLED",
-  "An active seasonal event applies a further 1.1 production multiplier. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "Активное сезонное событие дополнительно применяет множитель производства 1.1. В производстве используется масштабированная целочисленная арифметика с сохранением дробных остатков между тактами, поэтому небольшие значения не теряются на каждом кадре.",
+  "Seasonal events boost production by ×2. Christmas Day and New Year's Day boost it by ×3. Production uses scaled integer arithmetic and carries fractional remainders between ticks, preventing tiny amounts from being discarded each frame.": "Сезонные события умножают производство на ×2. В Рождество и Новый год множитель повышается до ×3. Производство использует масштабированную целочисленную арифметику и переносит дробные остатки на следующий такт, чтобы небольшие значения не терялись.",
   "An active seasonal event gives a 1.1 production multiplier. Event effects can be disabled separately from the event itself. You can choose automatic selection, a specific event or none. Automatic selection follows the device’s local calendar.": "Активное сезонное событие даёт множитель производства 1.1. Эффекты события можно отключить отдельно от самого события. Можно выбрать автоматический режим, конкретное событие или отсутствие события. Автоматический выбор следует местному календарю устройства.",
   "An autonomous point-production network.": "Автономная сеть производства очков.",
   "Analyst": "Аналитик",

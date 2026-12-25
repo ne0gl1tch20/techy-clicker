@@ -1,6 +1,6 @@
 import { createElement as h, Fragment, useEffect, useState } from 'react';
 import { OBJECTIVE_MAX_LEVEL } from '../../core/objectives.js';
-import { EventBanner } from './event-banner.js';
+import { EventBanner, resolveEventBannerTheme } from './event-banner.js';
 
 const fragment = (...children) => h('div', { style: { display: 'contents' } }, ...children);
 
@@ -250,7 +250,7 @@ export function EventsView({ model = {}, t = value => value }) {
 
 export function EventArchiveView({ items = [], t = value => value }) {
   return items.length ? fragment(...items.map(item => h('article', { className: 'event-archive-entry event-card-has-banner event-archive-'+(item.theme || 'seasonal'), key: item.id || item.completedAt },
-    h(EventBanner, { eventId: item.id || item.theme || 'spring', label: t(item.name) }),
+    h(EventBanner, { eventId: resolveEventBannerTheme(item.theme, item.id, item.name), label: t(item.name) }),
     h('div', { className: 'event-archive-heading' },
       h('span', { className: 'event-archive-icon' }, item.icon),
       h('div', null,

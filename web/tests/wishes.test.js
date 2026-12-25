@@ -177,3 +177,24 @@ test('premium Wish guarantee bars reflect live pity progress without changing gu
   assert.ok(source.includes("pity5Track.style.width"));
   assert.ok(source.includes("pity4Track.style.width"));
 });
+
+
+test('unowned collection entries render only a question-mark card with no character details', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../src/ui/page-renderers.js', import.meta.url), 'utf8');
+  assert.ok(source.includes("if (!owned) return '<article class=\"character-card is-locked\""));
+  assert.ok(source.includes('class=\"character-locked-icon\" aria-hidden=\"true\">?</span></article>'));
+  assert.ok(source.includes("t('Unowned character')"));
+  const lockedBranch = source.slice(source.indexOf("if (!owned) return"), source.indexOf("return '<article class=\"character-card rarity-", source.indexOf("if (!owned) return")));
+  for (const hiddenDetail of ['item.name','item.role','item.description','item.perk','renderCharacterPortrait(item)']) {
+    assert.ok(!lockedBranch.includes(hiddenDetail), 'unowned cards must not expose '+hiddenDetail);
+  }
+});
+
+test('Wish pull controls stay fixed to the viewport and use compact tap targets', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(source, /\.wishes-screen \.wish-actions-premium\{position:fixed;z-index:60/);
+  assert.match(source, /\.wish-actions-premium \.wish-pull-button\{min-height:40px/);
+  assert.match(source, /\.wish-button-end\{display:none\}/);
+});

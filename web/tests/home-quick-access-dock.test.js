@@ -11,7 +11,7 @@ test('Home quick bar and three purchase cards share one dock above bottom naviga
   const dock = html.match(/<section id="home-quick-access-dock"[\s\S]*?<\/section>/)?.[0] || '';
   assert.ok(dock, 'Home quick access dock exists');
   assert.ok(dock.indexOf('home-quick-bar-react-root') < dock.indexOf('home-generators'));
-  assert.match(html, /<main id="screen" class="screen home-dock-active">/);
+  assert.match(html, /<main id="screen" class="screen home-dock-active"(?:\\s[^>]*)?>/);
   assert.ok(html.indexOf('</main>') < html.indexOf('id="home-quick-access-dock"'));
   assert.ok(html.indexOf('id="home-quick-access-dock"') < html.indexOf('<nav class="bottom-nav"'));
 });

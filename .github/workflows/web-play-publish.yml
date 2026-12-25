@@ -277,7 +277,10 @@ jobs:
           BUILD_NUMBER="${BUILD_NUMBER}" APP_VERSION="$APP_VERSION" COMMIT_SHA="$COMMIT_SHA" RESOURCE_VERSION="$RESOURCE_VERSION" BUILD_ID="$BUILD_ID" BUILD_DATE="$BUILD_DATE" COMMIT_SUBJECT="$COMMIT_SUBJECT" node web/scripts/update-changelog-build.mjs
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add CHANGELOG.md web/src/content/CHANGELOG.md web/CHANGELOG_NEXT.md
+          git add CHANGELOG.md web/src/content/CHANGELOG.md
+          if git ls-files --error-unmatch web/CHANGELOG_NEXT.md >/dev/null 2>&1; then
+            git add -u -- web/CHANGELOG_NEXT.md
+          fi
           if git diff --cached --quiet; then
             echo "This build is already recorded."
           else

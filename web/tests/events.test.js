@@ -500,6 +500,19 @@ test('event banners use PixiJS and preserve a static reduced-motion frame', () =
 });
 
 
+test('event banners use PixiJS 8-safe teardown, fit their container and pause off-screen', () => {
+ const banner=readFileSync(new URL('../src/ui/react/event-banner.js',import.meta.url),'utf8');
+ assert.match(banner,/app\\.destroy\\(\\{removeView:true\\},\\{children:true,texture:true,textureSource:true\\}\\)/);
+ assert.match(banner,/ResizeObserver/);assert.match(banner,/IntersectionObserver/);assert.match(banner,/scene\\.scale\\.set\\(scale\\)/);assert.match(banner,/disposed=true/);
+});
+test('archived event banners resolve the saved theme before the record id', () => {
+ const views=readFileSync(new URL('../src/ui/react/screen-views.js',import.meta.url),'utf8'),banner=readFileSync(new URL('../src/ui/react/event-banner.js',import.meta.url),'utf8');
+ assert.match(views,/resolveEventBannerTheme\\(item\\.theme,item\\.id,item\\.name\\)/);assert.match(banner,/export function resolveEventBannerTheme/);assert.match(banner,/ALIASES/);
+});
+test('navigation pauses event banner canvases after leaving event screens', () => {
+ const navigation=readFileSync(new URL('../src/navigation/controller.js',import.meta.url),'utf8');assert.match(navigation,/event-banner-paused/);
+});
+
 test('every supported locale includes translated names and descriptions for new celebrations', async () => {
   const { readdirSync } = await import('node:fs');
   const localeDir = new URL('../src/locales/', import.meta.url);

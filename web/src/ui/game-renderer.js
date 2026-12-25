@@ -110,8 +110,10 @@ function render() {
   const prestigeAffordable = compareCurrency(state.points, prestigeCost) >= 0;
   const prestigeCard = $('#prestige-card');
   const currentRank = Math.max(1, Math.floor(Number(state.saveRank?.rank) || 1));
-  const unlockedWorlds = state.worldState?.unlocked || ['home'];
-  const nextWorld = WORLDS.slice(1).find(item => !unlockedWorlds.includes(item.id));
+  const unlockedWorlds = Array.isArray(state.worldState?.unlocked) ? state.worldState.unlocked : ['home'];
+  const unlockedWorldSet = new Set(unlockedWorlds);
+  const allWorldsUnlocked = WORLDS.every(item => unlockedWorldSet.has(item.id));
+  const nextWorld = allWorldsUnlocked ? null : WORLDS.slice(1).find(item => !unlockedWorldSet.has(item.id));
   let roadmapMarkup = '';
   if (nextWorld) {
     const requiredPrestiges = nextWorld.requiredPrestiges || [{ worldId: nextWorld.requiredInWorld, required: nextWorld.requiredPrestige }];
@@ -129,7 +131,7 @@ function render() {
       { title: t('Core reward'), detail: t('+1 Core every time you Prestige') },
       { title: t('Save Rank EXP reward'), detail: t('Next Prestige grants {amount} Save Rank EXP', { amount: format(nextPrestigeExp) }) }
     ];
-    const perksMarkup = '<div class="prestige-roadmap-perks"><strong>'+t('PRESTIGE REWARDS')+'</strong>'+prestigePerks.map(perk=>'<article><b>'+perk.title+'</b><small>'+perk.detail+'</small></article>').join('')+'</div>';
+    const perksMarkup = allWorldsUnlocked ? '' : '<div class="prestige-roadmap-perks"><strong>'+t('PRESTIGE REWARDS')+'</strong>'+prestigePerks.map(perk=>'<article><b>'+perk.title+'</b><small>'+perk.detail+'</small></article>').join('')+'</div>';
     roadmapMarkup = '<section class="prestige-roadmap '+(prestigeRoadmapExpanded?'is-expanded':'')+'" aria-hidden="'+String(!prestigeRoadmapExpanded)+'" '+(prestigeRoadmapExpanded?'':'inert')+'><div class="prestige-roadmap-heading"><div><span class="kicker">'+t('NEXT DESTINATION')+'</span><h4>'+t(nextWorld.name)+'</h4></div><button type="button" class="text-button prestige-roadmap-world" data-prestige-world="'+nextWorld.id+'">'+t(nextWorld.name)+' ↗</button></div><ul class="prestige-roadmap-requirements">'+requirementMarkup+rankRequirement+'</ul>'+perksMarkup+'</section>';
   } else {
     roadmapMarkup = '<section class="prestige-roadmap '+(prestigeRoadmapExpanded?'is-expanded':'')+'" aria-hidden="'+String(!prestigeRoadmapExpanded)+'" '+(prestigeRoadmapExpanded?'':'inert')+'><p>'+t('You have reached every currently available world.')+'</p></section>';

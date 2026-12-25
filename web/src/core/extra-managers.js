@@ -24,7 +24,7 @@ let shuffle = false;
 let musicVolume = 0.65;
 let sfxVolume = 0.8;
 let fadeTimer = null;
-let backgroundMute = true;
+let backgroundMute = false;
 let playlists = [];
 let activePlaylistId = null;
 let focusListener = null;
@@ -91,7 +91,7 @@ function requestBase64SaveText() {
   });
 }
 function saveMusicPrefs() {
-  localStorage.setItem(MUSIC_KEY, JSON.stringify({ activeTrackId, activePlaylistId, repeatMode, shuffle, musicVolume, sfxVolume, backgroundMute, position: audio?.currentTime || 0 }));
+  localStorage.setItem(MUSIC_KEY, JSON.stringify({ activeTrackId, activePlaylistId, repeatMode, shuffle, musicVolume, sfxVolume, backgroundMute, backgroundMuteModeVersion: 2, position: audio?.currentTime || 0 }));
 }
 function fadeTo(target, duration = 450) {
   clearInterval(fadeTimer);
@@ -150,16 +150,15 @@ async function setupAudioFocus() {
   try {
     focusListener = await SharedAudio.addListener('audioFocusChanged', event => {
       logMusicDiagnostic('audio-focus-change', { change: event.change, event });
-      if (event.change === 'duck') { audioDucked = true; if (!audio.paused) audio.volume = Math.min(audio.volume, musicVolume * 0.22); }
-      else if (event.change === 'transient-loss' || event.change === 'loss') {
-        resumeAfterFocus = !audio.paused;
-        if (resumeAfterFocus) { clearTimeout(focusPauseTimer); fadeTo(0, 120); focusPauseTimer = setTimeout(() => { logMusicDiagnostic('pause-after-transient-focus-loss'); audio.pause(); }, 140); }
-        if (event.change === 'loss') resumeAfterFocus = false;
+      if (event.change === 'duck' || event.change === 'transient-loss' || event.change === 'loss') {
+        audioDucked = true;
+        clearTimeout(focusPauseTimer);
+        if (!audio.paused) fadeTo(musicVolume * 0.22, 180);
+        logMusicDiagnostic('continue-after-audio-focus-loss', { change: event.change });
       } else if (event.change === 'gain') {
         audioDucked = false;
         clearTimeout(focusPauseTimer);
-        if (resumeAfterFocus) { resumeAfterFocus = false; audio.play().then(() => fadeTo(musicVolume, 350)).catch(() => {}); }
-        else if (!audio.paused) fadeTo(musicVolume, 250);
+        if (!audio.paused) fadeTo(musicVolume, 300);
       }
     });
   } catch {}
@@ -171,10 +170,11 @@ async function requestMusicFocus() {
     focusReady = !!result.granted;
     if (focusReady) audioDucked = false;
     logMusicDiagnostic('audio-focus-request', { granted: focusReady, result });
-    return focusReady;
+    if (!focusReady) logMusicDiagnostic('audio-focus-not-granted-continuing-playback', { result });
+    return true;
   } catch (error) {
-    logMusicDiagnostic('audio-focus-request-error', { error: String(error) });
-    return false;
+    logMusicDiagnostic('audio-focus-request-error-continuing-playback', { error: String(error) });
+    return true;
   }
 }
 async function releaseMusicFocus() {
@@ -550,7 +550,7 @@ export async function setupExtraManagers({ persist, setPage, onSaveSlots, onMusi
   activeTrackId=prefs.activeTrackId||null; activePlaylistId=prefs.activePlaylistId||null; repeatMode=prefs.repeatMode||'all'; shuffle=!!prefs.shuffle;
   musicVolume=Number.isFinite(prefs.musicVolume)?prefs.musicVolume:.65;
   sfxVolume=Number.isFinite(prefs.sfxVolume)?prefs.sfxVolume:.8;
-  backgroundMute=prefs.backgroundMute!==false;
+  backgroundMute=prefs.backgroundMuteModeVersion===2&&prefs.backgroundMute===true;
   await refreshTracks();
   await ensurePlaylists();
   await setupAudioFocus();

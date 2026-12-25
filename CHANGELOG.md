@@ -20,6 +20,13 @@ The app version, CI build number, resource bundle version and source commit are 
 
 <!-- BUILD_HISTORY -->
 
+## Wish Shop promotional presentation · pending CI build
+
+- Give the Standard Signal banner a richer, limited-banner-style promotional treatment with layered glow, orbital artwork and a clearer information hierarchy.
+- Add compact Gem and multi-wish icons to the ×1 and ×10 pull buttons while keeping the existing costs, labels and wish actions intact.
+- Keep the presentation responsive, offline-friendly and respectful of reduced motion. No wish rates, pity, rewards or save data changed.
+
+
 ## Build #6177 · v0.3.0 (2026-12-25)
 
 - fix: scope Wish tab keyboard navigation

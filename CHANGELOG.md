@@ -22,14 +22,13 @@ The app version, CI build number, resource bundle version and source commit are 
 
 ## Pending Web Play build · v0.3.0 (2026-12-25)
 
-- Give every Events card its own lively SVG banner, including seasonal celebrations, the Beta Testing Program and archived events.
-- Add layered seasonal scenery, event-specific colors and decorative motifs, plus a gentle banner glint that respects reduced motion and background pausing.
-- Sync all nine existing seasonal themes in the Dev Menu selector so Valentine's Day, Easter and the Anniversary can be previewed alongside the original themes.
-- Keep the existing event stories, rewards, calendar rules and player progress intact.
-- Add regression checks for banner coverage, reduced-motion behavior and Dev Menu seasonal options.
-- Add translated names for Valentine's Day, Easter and the Anniversary across all 23 supported locales.
+- Add four new calendar celebrations: Lunar New Year, Earth Day, World Music Day and Friendship Festival, each with its own two-chapter story and keepsakes.
+- Give seasonal, beta and archived event cards a shared PixiJS banner renderer with themed scenery and gentle animated details.
+- Keep banners static when reduced motion is enabled, and clean up the Pixi renderer when cards leave the screen.
+- Add automatic dates and Dev Menu preview options for all four new celebrations.
+- Translate the new event names and promotional descriptions across all 23 supported locales.
+- Fix the new story-pack object syntax and update the banner regression test to match the PixiJS implementation.
 - Resource bundle/build number: pending CI.
-
 
 ## Pending Web Play build · v0.3.0 (2026-12-25)
 

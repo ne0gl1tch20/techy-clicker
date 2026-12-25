@@ -34,7 +34,68 @@
       @media(max-width:520px){.wishes-screen .wish-banner-premium{min-height:285px;grid-template-columns:minmax(0,1fr) 126px;padding:18px 14px 39px;gap:0}.wish-banner-art{min-height:160px}.wish-banner-art>svg{width:150px;max-width:115%}.wish-banner-copy h2{font-size:1.65rem}.wish-banner-copy p{font-size:.7rem;line-height:1.48}.wish-banner-kicker{margin-top:14px;font-size:.55rem}.wish-banner-tags{gap:5px}.wish-banner-tags span{font-size:.46rem;padding:5px 6px}.wish-banner-live{display:none}.wish-feature-chip{padding:9px;gap:7px}.wish-chip-icon{width:29px;height:29px}.wish-feature-chip b{font-size:.64rem}.wish-section-card,.wish-pull-panel{padding:12px}.wish-guarantee-grid{gap:7px}.wish-guarantee-item{padding:10px 8px}.wish-actions-premium .wish-pull-button{min-height:62px;padding:8px 7px;gap:6px}.wish-button-icon,.wish-button-icon svg{width:21px;height:21px}.wish-button-copy b{font-size:.72rem}.wish-button-copy small{font-size:.43rem}.wish-button-end{font-size:.75rem}}
       @media(max-width:360px){.wishes-screen .wish-banner-premium{grid-template-columns:minmax(0,1fr) 94px;min-height:260px}.wish-banner-art>svg{width:120px}.wish-feature-strip{gap:6px}.wish-feature-chip{padding:8px 6px}.wish-feature-chip small{font-size:.46rem}.wish-feature-chip b{font-size:.58rem}.wish-guarantee-top{font-size:.49rem}.wish-guarantee-item>strong{font-size:1.3rem}}
       @media(prefers-reduced-motion:reduce){.wish-banner-stars i,.wish-art-orbit{animation:none!important}.wish-actions-premium .wish-pull-button{transition:none!important}}
-    </style>
+    
+      /* Compact Wish layout and persistent pull controls. */
+      .wishes-screen .wish-banner-premium{min-height:238px;padding-top:15px;padding-bottom:18px}
+      .wishes-screen .wish-banner-kicker{margin-top:10px}
+      .wishes-screen .wish-banner-copy h2{margin:6px 0 8px}
+      .wishes-screen .wish-banner-copy p{font-size:.72rem;line-height:1.42}
+      .wishes-screen .wish-banner-art{min-height:165px}
+      .wishes-screen .wish-banner-art>svg{width:min(100%,220px)}
+      .wishes-screen .wish-banner-bottomline{display:none}
+      .wishes-screen .wish-panel-premium{gap:9px;padding-bottom:142px}
+      .wishes-screen .wish-status-card{padding:11px;display:grid;gap:9px}
+      .wishes-screen .wish-status-card .wish-section-heading{align-items:center;margin:0}
+      .wishes-screen .wish-status-card .wish-section-overline{margin:0 0 2px}
+      .wishes-screen .wish-status-card .wish-section-heading h3{font-size:.88rem}
+      .wishes-screen .wish-status-card .wish-section-emblem{width:29px;height:29px}
+      .wishes-screen .wish-status-card .wish-rates-premium{gap:6px}
+      .wishes-screen .wish-status-card .wish-rates-premium>div{padding:7px 4px;gap:2px;border-radius:9px}
+      .wishes-screen .wish-status-card .wish-rates-premium strong{font-size:1rem}
+      .wishes-screen .wish-status-card .wish-rates-premium span{font-size:.65rem}
+      .wishes-screen .wish-status-card .wish-guarantee-grid{gap:7px}
+      .wishes-screen .wish-status-card .wish-guarantee-item{padding:7px 9px;border-radius:9px}
+      .wishes-screen .wish-status-card .wish-guarantee-item>strong{display:flex;align-items:baseline;gap:4px;margin-top:5px;font-size:1.08rem}
+      .wishes-screen .wish-status-card .wish-guarantee-item>strong small{font-size:.46rem}
+      .wishes-screen .wish-status-card .wish-guarantee-track{height:4px;margin:6px 0 0}
+      .wishes-screen .wish-status-card .wish-guarantee-top{font-size:.55rem}
+      .wishes-screen .wish-status-card .wish-total-row{margin:0;padding:7px 9px;font-size:.55rem}
+      .wishes-screen .wish-status-card .wish-rate-details{margin:0;padding-top:7px}
+      .wishes-screen .wish-status-card .wish-rate-details summary{font-size:.62rem}
+      .wishes-screen .wish-pull-panel{display:contents}
+      .wishes-screen .wish-pull-heading,.wishes-screen .wish-pull-footnote{display:none}
+      .wishes-screen .wish-actions-premium{position:fixed;z-index:60;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:auto;max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .wishes-screen .wish-actions-premium .wish-pull-button{min-height:49px;padding:6px 10px;gap:7px;border-radius:12px;justify-content:center}
+      .wishes-screen .wish-button-icon,.wishes-screen .wish-button-icon svg{width:20px;height:20px}
+      .wishes-screen .wish-button-copy{gap:1px}
+      .wishes-screen .wish-button-copy b{font-size:.72rem}
+      .wishes-screen .wish-button-copy small{font-size:.48rem;letter-spacing:.08em}
+      .wishes-screen .wish-button-end{display:none}
+      @media(max-width:520px){
+        .wishes-screen .wish-banner-premium{min-height:205px;padding:12px 12px 14px;grid-template-columns:minmax(0,1fr) 112px}
+        .wishes-screen .wish-banner-art{min-height:135px}
+        .wishes-screen .wish-banner-art>svg{width:128px}
+        .wishes-screen .wish-banner-copy h2{font-size:1.42rem}
+        .wishes-screen .wish-banner-copy p{font-size:.64rem;line-height:1.35}
+        .wishes-screen .wish-banner-kicker{margin-top:7px;font-size:.5rem}
+        .wishes-screen .wish-banner-tags{margin-top:9px}
+        .wishes-screen .wish-banner-tags span{font-size:.42rem;padding:4px 5px}
+        .wishes-screen .wish-status-card{padding:9px;gap:7px}
+        .wishes-screen .wish-actions-premium{bottom:calc(72px + env(safe-area-inset-bottom,0px));left:9px;right:9px;gap:6px}
+        .wishes-screen .wish-actions-premium .wish-pull-button{min-height:46px;padding:5px 7px}
+      }
+      @media(max-width:360px){
+        .wishes-screen .wish-banner-premium{min-height:184px;grid-template-columns:minmax(0,1fr) 88px}
+        .wishes-screen .wish-banner-art{min-height:115px}
+        .wishes-screen .wish-banner-art>svg{width:104px}
+        .wishes-screen .wish-banner-copy h2{font-size:1.25rem}
+        .wishes-screen .wish-banner-copy p{font-size:.58rem}
+        .wishes-screen .wish-status-card .wish-rates-premium strong{font-size:.9rem}
+        .wishes-screen .wish-actions-premium .wish-pull-button{gap:4px}
+        .wishes-screen .wish-button-icon,.wishes-screen .wish-button-icon svg{width:17px;height:17px}
+      }
+      @media(prefers-reduced-motion:reduce){.wishes-screen .wish-actions-premium .wish-pull-button{transition:none!important}}
+</style>
   </head>
   <body>
     <section id="first-launch" class="first-launch is-hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="launcher-title">
@@ -161,28 +222,19 @@
     <div class="wish-banner-bottomline"><span>✧</span> STANDARD SIGNAL <span>✧</span></div>
   </section>
 
-  <section class="wish-feature-strip" aria-label="Wishes, rarity and pity">
-    <article class="wish-feature-chip wish-chip-five"><span class="wish-chip-icon">✦</span><span><small>5★</small><b>50 <span>Wish</span></b></span><span class="wish-chip-arrow">↗</span></article>
-    <article class="wish-feature-chip wish-chip-four"><span class="wish-chip-icon">✧</span><span><small>4★</small><b>10 <span>Wish</span></b></span><span class="wish-chip-arrow">↗</span></article>
-  </section>
-
-  <section class="wish-section-card wish-rate-card">
-    <div class="wish-section-heading"><div><span class="wish-section-overline">RARITY</span><h3>Wishes, rarity and pity</h3><p>Pull costs, rates, guarantees and world-specific pools.</p></div><span class="wish-section-emblem">✧</span></div>
+  <section class="wish-section-card wish-status-card">
+    <div class="wish-section-heading"><div><span class="wish-section-overline">RARITY</span><h3>Wishes, rarity and pity</h3></div><span class="wish-section-emblem">✧</span></div>
     <div class="wish-rates wish-rates-premium">
       <div class="wish-rate-five"><span>✦ 5★</span><strong>1%</strong></div>
       <div class="wish-rate-four"><span>✧ 4★</span><strong>9%</strong></div>
       <div class="wish-rate-three"><span>◇ 3★</span><strong>90%</strong></div>
     </div>
-    <details class="wish-rate-details"><summary>Pull costs, rates, guarantees and world-specific pools. <span>＋</span></summary><div class="wish-rate-detail-body"><p>A single Wish costs 160 Gems. Ten Wishes cost 1,600 Gems. Base rates are 1% for 5-star, 9% for 4-star and 90% for 3-star characters.</p><p>A 5-star is guaranteed no later than the 50th pull in that world. A 4-star or higher is guaranteed no later than the 10th pull. A 5-star resets both pity counters; a 4-star resets the 4-star counter. Pity is tracked separately per world.</p></div></details>
-  </section>
-
-  <section class="wish-section-card wish-guarantee-card">
-    <div class="wish-section-heading"><div><span class="wish-section-overline">Progression</span><h3>Wishes, rarity and pity</h3><p>Every 10th Wish guarantees a 4★ or higher character. A 5★ character is guaranteed by the 50th Wish.</p></div><span class="wish-section-emblem">◈</span></div>
     <div class="wish-guarantee-grid">
-      <article class="wish-guarantee-item wish-guarantee-five"><div class="wish-guarantee-top"><span>✦ 5★</span><b>50</b></div><strong><span id="wishes-pity-five">50</span><small>Wish</small></strong><div class="wish-guarantee-track"><i></i></div><p>A 5-star is guaranteed no later than the 50th pull in that world. A 4-star or higher is guaranteed no later than the 10th pull. A 5-star resets both pity counters; a 4-star resets the 4-star counter. Pity is tracked separately per world.</p></article>
-      <article class="wish-guarantee-item wish-guarantee-four"><div class="wish-guarantee-top"><span>✧ 4★</span><b>10</b></div><strong><span id="wishes-pity-four">10</span><small>Wish</small></strong><div class="wish-guarantee-track"><i></i></div><p>Every 10th Wish guarantees a 4★ or higher character. A 5★ character is guaranteed by the 50th Wish.</p></article>
+      <article class="wish-guarantee-item wish-guarantee-five"><div class="wish-guarantee-top"><span>✦ 5★</span><b>50</b></div><strong><span id="wishes-pity-five">50</span><small>Wish</small></strong><div class="wish-guarantee-track"><i></i></div></article>
+      <article class="wish-guarantee-item wish-guarantee-four"><div class="wish-guarantee-top"><span>✧ 4★</span><b>10</b></div><strong><span id="wishes-pity-four">10</span><small>Wish</small></strong><div class="wish-guarantee-track"><i></i></div></article>
     </div>
     <div class="wish-total-row"><span>Total Wishes</span><strong id="wishes-total">0</strong></div>
+    <details class="wish-rate-details"><summary>Pull details <span>＋</span></summary><div class="wish-rate-detail-body"><p>A single Wish costs 160 Gems. Ten Wishes cost 1,600 Gems.</p><p>A 5-star is guaranteed no later than the 50th pull in that world. A 4-star or higher is guaranteed no later than the 10th pull. Pity is tracked separately per world.</p></div></details>
   </section>
 
   <section class="wish-pull-panel">

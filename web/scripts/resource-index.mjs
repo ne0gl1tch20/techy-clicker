@@ -1,6 +1,22 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+
+const EXCLUDED_RESOURCE_DIRECTORIES = new Set(['bootstrap', 'ota', 'test-fixtures', 'text-fixtures']);
+
+export function copyResourceBundle(sourceRoot, destinationRoot) {
+  mkdirSync(destinationRoot, { recursive: true });
+  cpSync(sourceRoot, destinationRoot, {
+    recursive: true,
+    filter(source) {
+      const path = relative(sourceRoot, source).split(sep).join('/');
+      if (!path || path === '.') return true;
+      const topLevel = path.split('/')[0];
+      return !EXCLUDED_RESOURCE_DIRECTORIES.has(topLevel);
+    }
+  });
+  return destinationRoot;
+}
 
 export function buildResourceFileIndex(root, baseUrl) {
   const normalizedBase = new URL(baseUrl);
@@ -13,6 +29,7 @@ export function buildResourceFileIndex(root, baseUrl) {
   const visit = directory => {
     const entries = readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
     for (const entry of entries) {
+      if (directory === root && EXCLUDED_RESOURCE_DIRECTORIES.has(entry.name)) continue;
       const absolute = join(directory, entry.name);
       if (entry.isDirectory()) { visit(absolute); continue; }
       if (!entry.isFile()) throw new Error('Resource bundle contains a non-regular file: ' + absolute);

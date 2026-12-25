@@ -484,7 +484,7 @@ function renderStatsDashboard() {
 }
 function renderProductionBreakdown() { productionBreakdownRenderer.renderProductionBreakdown(); productionBreakdownRenderer.renderProductionHistory(); }
 const gameRenderer = createGameRenderer({
-  $, getState: () => state, format, formatRate, animateTPCount, animateChangedText,
+  $, getState: () => state, format, formatRate, getSeasonalProductionMultiplier, animateTPCount, animateChangedText,
   renderSaveRank, renderGenerators, renderGemShop, renderCoreUpgrades, renderTeam,
   renderStatsDashboard, renderProductionBreakdown, getTeamBonuses,
   gemShopItems: GEM_SHOP_ITEMS, coreUpgrades: CORE_UPGRADES, coreUpgradeCost,

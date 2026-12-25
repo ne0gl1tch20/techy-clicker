@@ -1,5 +1,7 @@
 # Techy Clicker Changelog
 
+Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
+
 ## Current build identity
 
 - **App version:** 0.3.0
@@ -12,9 +14,13 @@
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
-**History reviewed:** 6,281 commits on `main`, in 50-commit batches. The player-facing changelog excludes Rust-only implementation and build commits, grouping related implementation commits, tests and follow-up fixes by feature.
+**History reviewed:** Older entries are kept as a feature archive because they were not originally recorded with reliable build-number metadata. New Web Play builds are now logged individually below.
 
-## Latest updates (December 24-25, 2026)
+## Build history
+
+<!-- BUILD_HISTORY -->
+
+## Build #6089 · v0.3.0 (December 24-25, 2026)
 
 ### Seasonal stories, calendar events and annual greetings
 - Added dedicated Valentine, Easter and anniversary seasonal story chapters, unique event artwork and varied quest objectives instead of repeating the same tapping task.
@@ -50,6 +56,10 @@ The app version, CI build number, resource bundle version and source commit are 
 - Added regression coverage for seasonal progression, returning-player startup, interaction feedback, world requirements, shop refresh behavior and native preference persistence.
 
 ---
+
+## Older feature notes (before per-build logging)
+
+The notes below preserve earlier project history. New builds get their own numbered entry above.
 
 ## Core Keeper early-exit handling
 - Reaching the exit before collecting both energy cores no longer fails the run. The exit activates only after both cores are collected, allowing valid routes that pass through it early.

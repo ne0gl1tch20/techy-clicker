@@ -26,6 +26,10 @@ The app version, CI build number, resource bundle version and source commit are 
 - Give seasonal, beta and archived event cards a shared PixiJS banner renderer with themed scenery and gentle animated details.
 - Keep banners static when reduced motion is enabled, and clean up the Pixi renderer when cards leave the screen.
 - Add automatic dates and Dev Menu preview options for all four new celebrations.
+- Fix the February calendar test to cover Lunar New Year from February 17–23 and the Winter fallback from February 24.
+- Keep Wish costs on existing translated dictionary keys instead of adding a new hardcoded sentence that every locale would need to duplicate.
+- Update the Wish Shop regression check to match the current compact banner footer rather than retired feature-strip markup.
+- Strengthen the regression checks around special-date boundaries and localized Wish cost labels.
 - Translate the new event names and promotional descriptions across all 23 supported locales.
 - Fix the new story-pack object syntax and update the banner regression test to match the PixiJS implementation.
 - Resource bundle/build number: pending CI.

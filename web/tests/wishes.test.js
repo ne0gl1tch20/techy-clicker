@@ -148,7 +148,9 @@ test('premium Wish Shop keeps live guarantee hooks, real rates and both existing
   const source = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(source.includes('wish-panel-premium'));
   assert.ok(source.includes('class="wish-banner-stars"'));
-  assert.ok(source.includes('class="wish-feature-strip"'));
+  assert.ok(source.includes('class="wish-banner-bottomline"'), "the current premium banner keeps its compact footer treatment");
+  assert.ok(source.includes('<span>160 Gems</span> · <span>1,600 Gems</span>'), "costs stay split into existing locale dictionary keys");
+  assert.ok(!source.includes("A single Wish costs 160 Gems. Ten Wishes cost 1,600 Gems."), "avoid introducing a new untranslated hardcoded sentence");
   assert.ok(source.includes('class="wish-rate-details"'));
   assert.ok(source.includes('class="wish-guarantee-grid"'));
   assert.equal((source.match(/id="wishes-pity-five"/g) || []).length, 1);

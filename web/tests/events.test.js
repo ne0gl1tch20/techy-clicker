@@ -21,7 +21,10 @@ function installStorage() {
 
 test('season calendar selects the expected seasonal event', () => {
   assert.equal(getAutomaticSeason(new Date(2026, 0, 2)), 'newyear');
-  assert.equal(getAutomaticSeason(new Date(2026, 1, 18)), 'winter');
+  assert.equal(getAutomaticSeason(new Date(2026, 1, 17)), 'lunarnewyear');
+  assert.equal(getAutomaticSeason(new Date(2026, 1, 18)), 'lunarnewyear');
+  assert.equal(getAutomaticSeason(new Date(2026, 1, 23)), 'lunarnewyear');
+  assert.equal(getAutomaticSeason(new Date(2026, 1, 24)), 'winter');
   assert.equal(getAutomaticSeason(new Date(2026, 9, 20)), 'halloween');
   assert.equal(getAutomaticSeason(new Date(2026, 6, 10)), 'summer');
   assert.equal(getAutomaticSeason(new Date(2026, 3, 10)), 'spring');

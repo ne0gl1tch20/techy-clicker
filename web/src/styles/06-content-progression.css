@@ -315,5 +315,5 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 .rank-reward-card.is-unlocked .rank-reward-open{opacity:1;transform:scale(1)}
 .rank-reward-card.is-unlocked .rank-reward-state{color:#78d7bd!important}
 @keyframes rank-reward-unlock{0%{transform:scale(.96);filter:brightness(.8)}45%{transform:scale(1.035);filter:brightness(1.45)}100%{transform:scale(1);filter:brightness(1)}}
-.more-action.is-locked:after{content:"🔒";margin-left:auto;flex:none;font-size:12px;opacity:.8}
+.more-action.is-locked:after,#open-worlds.is-locked:after{content:"🔒";margin-left:auto;flex:none;font-size:12px;opacity:.8}
 @media(prefers-reduced-motion:reduce){.rank-up-counter.is-ticking,.rank-reward-card.is-unlocking{animation:none!important}.rank-reward-card,.rank-reward-locked,.rank-reward-open{transition:none!important}}

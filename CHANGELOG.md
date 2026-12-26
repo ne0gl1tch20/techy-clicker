@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6458
-- **Resource bundle version:** 1.0.6458
-- **Build ID:** `web-6458-5d405b2`
+- **Web Play CI build number:** 6465
+- **Resource bundle version:** 1.0.6465
+- **Build ID:** `web-6465-547d529`
 - **Channel:** Web
-- **Source commit:** [`5d405b2`](https://github.com/ne0gl1tch20/techy-clicker/commit/5d405b2be3351abd9cc80fb3a7ec6567b396a6f1)
-- **CI result:** Web Play build #6458 was published after validation on 2026-12-26.
+- **Source commit:** [`547d529`](https://github.com/ne0gl1tch20/techy-clicker/commit/547d52954f2ca302fc22f56f8148688fe5183b6c)
+- **CI result:** Web Play build #6465 was published after validation on 2026-12-26.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -29,6 +29,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6465 · v0.3.0 (2026-12-26)
+
+- Log Worlds map drag and planet positioning fixes
+- Resource bundle: `1.0.6465`.
+- Source: [`547d529`](https://github.com/ne0gl1tch20/techy-clicker/commit/547d52954f2ca302fc22f56f8148688fe5183b6c).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6458 · v0.3.0 (2026-12-26)
 

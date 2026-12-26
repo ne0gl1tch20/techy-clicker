@@ -200,7 +200,7 @@ test('Releases resource manifest downloads the verified archive instead of Pages
   const publisher = source('scripts/publish-web-bundle.mjs');
   const webPlaySync = source('src/core/web-play-sync.js');
   assert.match(publisher, /const \{ files: _pagesFiles, fileBaseUrl: _pagesFileBaseUrl, \.\.\.releaseArchiveManifest \} = manifest/);
-  assert.match(publisher, /releases\/download\/debug-latest\/\+ archiveName/);
+  assert.match(publisher, /releases\/download\/debug-latest\/' \+ archiveName/);
   assert.match(webPlaySync, /releases\/download\/debug-latest\/manifest\.json/);
   assert.match(webPlaySync, /installed v' \+ installed/);
   assert.match(resourceUpdates, /status\.version && status\.version !== 'builtin'[\s\S]*bundledResourceVersion/);

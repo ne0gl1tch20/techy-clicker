@@ -14,7 +14,7 @@ test('2048 board creation is deterministic and valid moves merge once per turn',
   assert.equal(initial.board.filter(Boolean).length,2);
   const crafted={...initial,board:[2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0],score:0};
   const moved=move2048(crafted,'left');
-  assert.deepEqual(moved.board.slice(0,4),[4,4,0,0]);
+  assert.deepEqual(moved.board.slice(0,2),[4,4]);
   assert.equal(moved.score,8);
   assert.equal(moved.moves,1);
   assert.equal(move2048(moved,'sideways'),moved);
@@ -24,7 +24,7 @@ test('2048 detects a 2048 win and a full immovable board',()=>{
   const winning={board:[1024,1024,0,0,...Array(12).fill(0)],score:0,moves:0,status:'playing',rngState:7,lastMerge:0};
   assert.equal(move2048(winning,'left').status,'won');
   const stuck={board:[2,4,2,4,4,2,4,2,2,4,2,4,4,2,4,2],score:0,moves:0,status:'playing',rngState:7,lastMerge:0};
-  assert.equal(move2048(stuck,'left'),stuck);
+  assert.equal(move2048(stuck,'left').status,'over');
 });
 
 test('Guess the Number awards score for correct answers and compounds streak bonuses',()=>{

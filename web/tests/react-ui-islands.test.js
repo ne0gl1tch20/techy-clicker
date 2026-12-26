@@ -422,7 +422,7 @@ test('Home quick bar routes objective hints by context and uses a circular anima
   assert.ok(screenViews.includes("className:'home-compact-dollar'"));
   assert.ok(screenViews.includes('onClick:onOpenProduction'));
   assert.ok(screenViews.includes("className:'home-compact-dollar-symbol'"));
-  assert.match(screenViews, /home-compact-dollar-symbol'\},'\\\
+  assert.ok(screenViews.includes('String.fromCharCode(36)'));
   assert.match(main, /onOpenProduction:\(\)=>setPage\('production'\)/);
 });
 \)\)/);

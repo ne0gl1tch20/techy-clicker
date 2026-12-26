@@ -4,7 +4,8 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 
 ## Pending · Android resource version alignment
 - Fix Android APK build metadata so `resourceVersion` comes from `web/game-version.json`, the same source used to publish the downloadable game bundle.
-- Add a build-time guard and regression test to catch APK metadata drifting away from the published resource version.
+- Add build-time and runtime guards so APK metadata matches the resource source and an older published manifest cannot replace a newer APK-bundled game version.
+- Add regression coverage for both version-alignment checks.
 
 ## Build 6517 · Team tab localization fix
 - Added the missing English source strings and translations for the compact Team tabs: Hired, resting count, Candidates, Recruitment and Saved setups.

@@ -48,9 +48,19 @@ export function createNimmyPet({ document = globalThis.document, window = global
   const $ = selector => document.querySelector(selector);
   const clearTimer = name => { if (name) window.clearTimeout(name); };
   const pageIsHome = () => ($('#app')?.dataset.page || 'home') === 'home';
+  const placeBubble = () => {
+    if (!bubble || !habitat || !pet) return;
+    const width = Math.min(230, Math.max(120, habitat.clientWidth - 16));
+    const onLeft = x > habitat.clientWidth * .62;
+    const left = onLeft ? Math.max(8, x - width - 5) : Math.min(Math.max(8, habitat.clientWidth - width - 8), x + pet.offsetWidth + 6);
+    bubble.style.left = left + 'px';
+    bubble.style.maxWidth = Math.max(110, Math.min(width, habitat.clientWidth - left - 8)) + 'px';
+    bubble.classList.toggle('is-left', onLeft);
+  };
   const showBubble = (message, duration = 3600) => {
     if (!active || !pageIsHome() || !bubble) return;
     clearTimer(hideTimer);
+    placeBubble();
     bubble.textContent = t(message);
     bubble.classList.add('is-visible');
     hideTimer = window.setTimeout(() => bubble?.classList.remove('is-visible'), duration);
@@ -78,6 +88,7 @@ export function createNimmyPet({ document = globalThis.document, window = global
     x = next;
     pet.classList.toggle('is-facing-left', direction < 0);
     pet.style.left = x + 'px';
+    if (bubble?.classList.contains('is-visible')) placeBubble();
     pet.classList.add('is-walking');
     window.setTimeout(() => pet?.classList.remove('is-walking'), 1050);
     moveTimer = window.setTimeout(move, 3200 + Math.floor(random() * 2600));
@@ -88,6 +99,10 @@ export function createNimmyPet({ document = globalThis.document, window = global
     clearTimer(moveTimer);
     clearTimer(chatterTimer);
     if (active && pageIsHome()) {
+      pet?.classList.remove('is-arriving');
+      void pet?.offsetWidth;
+      pet?.classList.add('is-arriving');
+      window.setTimeout(() => pet?.classList.remove('is-arriving'), 850);
       move();
       scheduleChatter();
     }

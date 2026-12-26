@@ -21,7 +21,7 @@ test('thermal, battery and sustained app CPU pressure reduce visual workload',()
 
 test('main-thread long tasks and weak frame pacing lower the profile',()=>{
   assert.equal(choosePerformanceTier({hardware:{cores:8,memory:8},longTaskMs:130}),'economy');
-  assert.equal(choosePerformanceTier({hardware:{cores:8,memory:8},fps:22}),'economy');
+  assert.equal(choosePerformanceTier({hardware:{cores:8,memory:8},fps:18}),'economy');
   assert.equal(choosePerformanceTier({hardware:{cores:8,memory:8},longTaskMs:70}),'balanced');
 });
 

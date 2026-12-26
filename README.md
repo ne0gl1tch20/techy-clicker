@@ -2,7 +2,9 @@
 
 🎮 Techy clicker is a mobile-first incremental game for Android. You can tap to earn Tech Points, build automated production, grow your team and keep progressing through Prestige!
 
-**Built with Capacitor, PixiJS, ThreeJS and JavaScript.**
+**Built with Capacitor, PixiJS, Three.js, React UI views and JavaScript.**
+
+**[Open the Techy Clicker Discovery Hub](https://ne0gl1tch20.github.io/techy-clicker/)** for the landing page, searchable wiki and short no-save feature preview.
 
 ## Play and progress
 
@@ -29,7 +31,7 @@ Most game changes are web-resource updates, so they do not need an app update.  
 - **PixiJS 8** renders the interactive processor stage.
 - **Three.js** renders the ambient 3D background.
 - **IndexedDB** stores local game progress and settings.
-- **GitHub Pages** hosts browser builds and downloadable game resources.
+- **GitHub Pages** hosts the static discovery hub and wiki; the full game is played in the official Android app.
 - **GitHub Actions** runs tests, builds resources and makes any apps!
 
 The project is played without internet. Game progress and settings are stored in your device, and the bundled resource you download remains there without an internet! connection. Please note that any resource updates need an active internet connection to download!

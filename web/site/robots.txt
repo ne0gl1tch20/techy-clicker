@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ne0gl1tch20.github.io/techy-clicker/sitemap.xml

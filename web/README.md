@@ -1,69 +1,78 @@
-# Techy Clicker Web Client
+# Techy Clicker Android Client & Web Resources
 
-The web/ directory contains the current Capacitor Android client and its shared web build. The game is an offline-first JavaScript application.
+The `web/` directory contains the active Capacitor Android client, its shared game-resource build, automated tests and the static GitHub Pages discovery hub. The game is an offline-first JavaScript application; the public website is a separate static companion.
 
 ## Runtime stack
 
 - **Capacitor 7** provides the Android WebView container and native plugin bridge.
 - **Vite 6** builds the game and its bootstrap experience.
 - **PixiJS 8** renders the interactive processor stage.
-- **Three.js** powers selected 3D scenes.
-- **IndexedDB**, accessed through idb, stores local game data and save slots.
+- **Three.js** powers ambient 3D scenes.
+- **React 19** renders selected UI views; the rest of the application continues to use its existing DOM renderers and controllers.
+- **IndexedDB** stores local game data and save slots.
 - **JavaScript ES modules** organize game logic, data, UI rendering, navigation, interactions and persistence.
 
-The current interface is built with HTML, CSS and JavaScript DOM rendering. React is not currently part of the application.
-
-All current web-game artwork lives under `public/assets/`. Keep new seasonal, generator, interface and ambient assets in their matching subfolders; do not add runtime artwork under `src/assets/` or `public/resources/`. The root `resources/` directory belongs to the archived Rust client and is intentionally separate.
+The current game entry point requires the official Capacitor Android environment. Ordinary browser access is intentionally rejected by the browser integration test. GitHub Pages therefore serves the discovery hub and wiki rather than pretending to be a browser-playable version of the full game.
 
 ## Source layout
 
-- src/core/: game systems, economy, progression, resource updates and runtime services.
-- src/data/: game content and build metadata.
-- src/ui/: page renderers, visual effects, audio and interface components.
-- public/assets/: the single source of truth for runtime artwork, organized into generators/, seasonal/, ui/ and ambient/.
-- src/navigation/: page navigation and Android back handling.
-- src/interactions/: input and UI interaction bindings.
-- src/database/: IndexedDB persistence and save-slot operations.
-- bootstrap/: startup and first-launch/update flow.
-- native/android/: custom Android native integration, including the resource updater.
-- tests/: Node test-runner and browser integration tests.
+- `src/core/`: economy, progression, worlds, events, notifications, minigames and runtime services.
+- `src/data/`: game definitions, content and build metadata.
+- `src/ui/`: page renderers, visual effects, audio and React UI views.
+- `src/styles/`: modular game styles.
+- `src/locales/`: 23 JSON locale packs.
+- `src/navigation/` and `src/interactions/`: navigation and input bindings.
+- `src/database/`: IndexedDB persistence and save-slot operations.
+- `public/assets/`: runtime artwork, organized by generators, seasonal themes and UI.
+- `bootstrap/`: startup and first-launch/update flow.
+- `native/android/`: custom Android native integration, including the resource updater.
+- `minigames/`: lazily loaded arcade scenes.
+- `tests/`: Node regression tests and Playwright browser integration.
+- `site/`: static landing page, searchable wiki and no-save Try Me sandbox.
+- `scripts/assemble-discovery-site.mjs`: assembles the public site into the Pages artifact after the game resource archive is generated.
 
-src/main.js currently acts as the application composition root, wiring these modules together.
+`src/main.js` is the application composition root. The legacy Rust/Cargo project is archived under the repository's `old/` directory and is not the active client.
 
 ## Local development
 
-From the web/ directory, run npm install, npm test, npm run dev and npm run build.
+From this directory:
 
-Useful additional checks: npm run test:bootstrap, npm run test:browser and npm run build:bootstrap:check.
+```sh
+npm install
+npm test
+npm run dev
+npm run build
+```
+
+Useful additional checks:
+
+```sh
+npm run test:bootstrap
+npm run test:browser
+npm run build:bootstrap:check
+npm run site:assemble
+```
+
+`site:assemble` is for the GitHub Pages publishing artifact. It overwrites the generated `dist/index.html` with the static landing page after the production game bundle and Android resource archive have already been built. It does not change the normal Capacitor Android build output.
 
 ## Android
 
-From the web/ directory, run npm install, npm run android:sync and npm run android:debug.
-
-The debug APK is written to web/android/app/build/outputs/apk/debug/app-debug.apk.
+From this directory, run `npm run android:sync` and `npm run android:debug`. The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Saves
 
-Player saves are stored locally in IndexedDB and organized into save slots. The current save schema version is recorded in src/data/build-info.js. Game resource updates are separate from save data; updating web resources must not erase player saves.
+Player saves are stored locally in IndexedDB and organized into save slots. Resource updates are separate from save data; updating web resources must not erase player saves.
 
 ## Android resource updates
 
-The Android app uses the custom Capacitor plugin BundleUpdater. Its current update flow:
+The Android app uses the custom Capacitor plugin `BundleUpdater`. Its update flow checks the published manifest, downloads a versioned ZIP, verifies SHA-256, stages and validates the archive, activates it and retains rollback capability until startup is confirmed. Resource updates do not replace native Android code, Capacitor plugins, permissions or APK signing changes; those require a new APK.
 
-1. Checks the published resource manifest.
-2. Downloads a versioned ZIP archive.
-3. Verifies the archive's SHA-256 checksum.
-4. Extracts into app-private staging storage and validates the bundle.
-5. Activates the staged version.
-6. Keeps the previous bundle available until startup is confirmed.
-7. Rolls back to the previous bundle if the updated game fails its startup confirmation.
+## GitHub Pages discovery hub
 
-Resource versions are currently stored in separate versioned directories. Changed-file-only updates and lower-peak-storage installation are future improvements, not current behavior.
+The public site is plain HTML, CSS and JavaScript. It has no backend, API, account system, analytics, cookie use or player-save integration. Wiki search filters bundled static guide content locally. Try Me is a bounded sample calculation and does not award rewards or modify a game save.
 
-SHA-256 detects archive corruption or a checksum mismatch. It does not authenticate the publisher. Web asset updates do not replace native Android code, Capacitor plugins, permissions or APK signing changes; those require a new APK.
+The landing page and wiki content live in `site/`. Update the guides when the corresponding game systems change, and keep descriptions aligned with the active source and tests. The primary site action links to the latest Android release so the full game remains the focus.
 
 ## Build and publishing
 
-The package scripts in package.json define the supported build and test commands. GitHub Actions validates the game before publishing Web Play resources. Check the workflow run for the exact commit before treating a build or deployment as successful.
-
-The debug Developer menu exposes build and resource information in debug builds. Build metadata is defined in src/data/build-info.js and stamped by the relevant build workflows.
+GitHub Actions validates the game before assembling and publishing the static discovery hub. The checksum resource archive is generated from the unmodified game build before the Pages landing page replaces the public entry document. Check the workflow run for the exact commit before treating a build or deployment as successful.

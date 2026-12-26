@@ -155,6 +155,9 @@ jobs:
           mkdir -p dist/updates
           cp -a public/updates/. dist/updates/
 
+      - name: Assemble the static discovery hub
+        run: npm run site:assemble
+
       - name: Upload Web Play site
         uses: actions/upload-artifact@v4
         with:

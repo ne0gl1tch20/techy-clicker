@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, mkdtemp, mkdir, writeFile, rm, access } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { assembleDiscoverySite } from '../scripts/assemble-discovery-site.mjs';
+
+const read = path => readFile(new URL(path, import.meta.url), 'utf8');
+const localeNames = ['ar','bn','de','en','es','fil','fr','hi','id','it','ja','ko','ms','nl','pl','pt-BR','ru','th','tr','uk','vi','zh-CN','zh-TW'];
+
+test('discovery hub has a clear full-game destination and companion positioning', async () => {
+  const html = await read('../site/index.html');
+  assert.match(html, /Get the full Android game/);
+  assert.match(html, /releases\/latest/);
+  assert.match(html, /not a replacement game/);
+  assert.match(html, /wiki\.html/);
+  assert.match(html, /id="try-me"/);
+  assert.match(html, /id="systems"/);
+});
+
+test('wiki covers the current major game systems and can be searched locally', async () => {
+  const html = await read('../site/wiki.html');
+  const js = await read('../site/site.js');
+  for (const topic of ['Getting started','Economy & production','Progression','Collection & teams','Activities & rewards','Player tools','Developer notes']) assert.ok(js.includes(topic), 'missing wiki category: '+topic);
+  for (const topic of ['Wishes, rarity & pity','Save Rank','Worlds & unlock requirements','Events & seasonal celebrations','Arcade & minigames','Save slots, backups & exports','Languages & localization']) assert.ok(js.includes(topic), 'missing wiki article: '+topic);
+  assert.match(html, /id="wiki-search"/);
+  assert.match(js, /addEventListener\('input'/);
+  assert.match(js, /toLowerCase\(\)/);
+});
+
+test('Try Me is a short, bounded sample and never touches player storage or network APIs', async () => {
+  const html = await read('../site/index.html');
+  const js = await read('../site/site.js');
+  assert.match(html, /type="range" min="0" max="5"/);
+  assert.match(js, /6\*Math\.pow\(1\.65,n\)/);
+  assert.match(js, /This preview does not change a real save/);
+  for (const forbidden of [/\blocalStorage\s*(?:\.|\[)/,/\bsessionStorage\s*(?:\.|\[)/,/\bindexedDB\s*(?:\.|\[)/,/\bfetch\s*\(/,/\bXMLHttpRequest\b/,/\bWebSocket\b/,/\bserviceWorker\b/,/\bdocument\.cookie\b/]) {
+    assert.doesNotMatch(js, forbidden, 'website script must not access player storage or network APIs');
+  }
+});
+
+test('static website has no remote font or backend dependency', async () => {
+  const html = await read('../site/index.html');
+  const css = await read('../site/styles.css');
+  const js = await read('../site/site.js');
+  assert.doesNotMatch(css, /@import|url\(\s*https?:/i);
+  assert.doesNotMatch(html, /<script[^>]+src="https?:/i);
+  assert.doesNotMatch(js, /https?:\/\//i);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(html, /name="viewport"/);
+  assert.match(html, /class="skip"/);
+});
+
+test('all 23 locale packs show the implemented ×1.65 generator upgrade factor', async () => {
+  for (const locale of localeNames) {
+    const pack = JSON.parse(await readFile(new URL('../src/locales/'+locale+'.json', import.meta.url), 'utf8'));
+    const key = Object.keys(pack).find(value => value.startsWith('For each generator:'));
+    assert.ok(key, locale+' is missing the generator formula translation key');
+    assert.match(pack[key], /1[.,]65\^/, locale+' has an outdated generator upgrade factor');
+  }
+  const renderer = await read('../src/ui/shop-renderers.js');
+  assert.match(renderer, /BOOST ×1\.65/);
+  assert.doesNotMatch(renderer, /BOOST ×1\.5(?!\d)/);
+});
+
+test('Pages assembly replaces only the public entry page and preserves game resources', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'techy-site-'));
+  const dist = join(root, 'dist'), site = join(root, 'site');
+  try {
+    await mkdir(join(dist, 'assets'), { recursive: true });
+    await mkdir(join(dist, 'updates'), { recursive: true });
+    await mkdir(site, { recursive: true });
+    await writeFile(join(dist, 'index.html'), '<script src="./assets/game.js"></script>');
+    await writeFile(join(dist, 'assets/game.js'), 'game bundle');
+    await writeFile(join(dist, 'updates/release-manifest.json'), '{}');
+    for (const file of ['index.html','wiki.html','styles.css','site.js','favicon.svg','404.html','robots.txt','sitemap.xml']) {
+      await writeFile(join(site, file), file === 'index.html' ? '<a href="./wiki.html"></a><script src="./site.js"></script><a href="https://github.com/ne0gl1tch20/techy-clicker/releases/latest">Get game</a>' : file);
+    }
+    const result = await assembleDiscoverySite({ distDir: dist, siteDir: site });
+    assert.equal(result.files.length, 8);
+    assert.match(await readFile(join(dist, 'index.html'), 'utf8'), /wiki\.html/);
+    assert.equal(await readFile(join(dist, 'assets/game.js'), 'utf8'), 'game bundle');
+    assert.equal(await readFile(join(dist, 'updates/release-manifest.json'), 'utf8'), '{}');
+    await access(join(dist, 'wiki.html'));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

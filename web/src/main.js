@@ -710,6 +710,11 @@ window.addEventListener('unhandledrejection', event => {
   startupDiagnostics.capture('unhandledrejection', reason);
 });
 async function boot() {
+  // A downloaded installer APK is only a handoff file. Once main.html launches,
+  // remove stale APK update files without delaying gameplay startup.
+  void BundleUpdater.cleanupTemporaryApkDownloads().catch(error => {
+    startupDiagnostics.capture('apk.cleanup', error);
+  });
   // Resolve APK identity in the background. Native metadata must not delay
   // gameplay initialization or prevent navigation handlers from attaching.
   void resolveLauncherDebugMode();

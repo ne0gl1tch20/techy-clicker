@@ -18,13 +18,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6507
+- **Web Play CI build number:** 6515
 - **Resource bundle version:** 1.0.6508
 - **Website version:** 1.0.0
-- **Build ID:** `web-6507-afe2379`
+- **Build ID:** `web-6515-b6223b5`
 - **Channel:** Web
-- **Source commit:** [`afe2379`](https://github.com/ne0gl1tch20/techy-clicker/commit/afe23794be1f3a7385b4c5e5a79d4ad907088764)
-- **CI result:** Web Play build #6507 was published after validation on 2026-12-26.
+- **Source commit:** [`b6223b5`](https://github.com/ne0gl1tch20/techy-clicker/commit/b6223b513d1dea719dfa0d9467df2220932a5f92)
+- **CI result:** Web Play build #6515 was published after validation on 2026-12-26.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -42,6 +42,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6515 · v0.3.0 (2026-12-26)
+
+- Separate the discovery website from versioned game resources and give each its own version identity.\n\n- Fix the Pages assembly regression test to build its fixture in dist/game/, matching the packaged production layout.\n- Assert the game entry point and assets remain untouched while the root discovery site is assembled.\n
+- Resource bundle: `1.0.6508`.
+- Website: `1.0.0`.
+- Source: [`b6223b5`](https://github.com/ne0gl1tch20/techy-clicker/commit/b6223b513d1dea719dfa0d9467df2220932a5f92).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6503 · v0.3.0 (2026-12-26)
 

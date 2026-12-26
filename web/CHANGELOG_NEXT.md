@@ -1,1 +1,0 @@
-Separate the discovery website from versioned game resources and give each its own version identity.\n\n- Fix the Pages assembly regression test to build its fixture in dist/game/, matching the packaged production layout.\n- Assert the game entry point and assets remain untouched while the root discovery site is assembled.\n

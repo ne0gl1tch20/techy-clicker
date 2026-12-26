@@ -5,18 +5,19 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6416
-- **Resource bundle version:** 1.0.6416
-- **Build ID:** `web-6416-cfa2cb6`
+- **Web Play CI build number:** 6418
+- **Resource bundle version:** 1.0.6418
+- **Build ID:** `web-6418-4016927`
 - **Channel:** Web
-- **Source commit:** [`cfa2cb6`](https://github.com/ne0gl1tch20/techy-clicker/commit/cfa2cb6350d722e4436b00092d069d46807bbe16)
-- **CI result:** Web Play build #6416 was published after validation on 2026-12-25.
+- **Source commit:** [`4016927`](https://github.com/ne0gl1tch20/techy-clicker/commit/40169271743bb6123dd37fdc83ae78770963520b)
+- **CI result:** Web Play build #6418 is running validation and publishing for the Home tap-centering fix.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
 **History reviewed:** Older entries are kept as a feature archive because they were not originally recorded with reliable build-number metadata. New Web Play builds are now logged individually below.
 
 ## Latest UI and collection updates
+- Anchor TAP TO GENERATE directly to the Pixi stage center, then apply the safe-area offset independently. This avoids grid-margin drift when the Home layout and dock change.
 - Center the Home TAP TO GENERATE hit target inside the device's safe-area midpoint, accounting for unequal left and right insets without changing its PixiJS stage or tap behavior.
 - Keep the three Home generator purchase cards pinned directly above the bottom navigation, even while the Home screen scrolls.
 - Dock the compact Home action line above the three purchase cards as one attached quick-access group, with safe-area spacing and responsive sizing.
@@ -28,6 +29,16 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6418 · v0.3.0 (2026-12-26)
+
+- Fix TAP TO GENERATE centering after the Home quick-access dock was repositioned.
+- Keep the HTML tap hitbox centered over the PixiJS stage, with asymmetric safe-area correction that does not depend on grid margins.
+- Add a regression test for the absolute stage-centered hit target.
+- Resource bundle: `1.0.6418`.
+- Source: [`4016927`](https://github.com/ne0gl1tch20/techy-clicker/commit/40169271743bb6123dd37fdc83ae78770963520b).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
+
 
 ## Build #6416 · v0.3.0 (2026-12-25)
 

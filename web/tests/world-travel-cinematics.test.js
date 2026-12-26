@@ -105,3 +105,26 @@ test('holding a planet does not pan the map until a deliberate drag threshold is
   assert.match(styles, /\.world-map-node:active\{transform:translate\(-50%,-50%\)\}/);
   assert.match(styles, /touch-action:manipulation/);
 });
+
+
+test('world map supports direct dragging from planets and keeps the camera unpinned near the first world', async () => {
+  const map = await read('../src/ui/world-map-controller.js');
+  const styles = await read('../src/styles/13-world-map-travel.css');
+  assert.ok(map.includes('event.target.closest(\'[data-world-map-zoom],[data-world-map-reset]\')'));
+  assert.ok(!map.includes('if(event.target.closest(\'button\'))return'));
+  assert.ok(map.includes('viewport.setPointerCapture?.(event.pointerId)'));
+  assert.ok(map.includes('bounds = { left:70, right:1150, top:60, bottom:330 }'));
+  assert.ok(map.includes('translate3d(\'+panX+\'px,\'+panY+\'px,0) scale(\'+zoom+\')'));
+  assert.ok(map.includes('After a pinch, let the remaining finger continue as a one-finger pan.'));
+  assert.ok(styles.includes('transform:none!important;translate:-50% -50%'));
+  assert.ok(styles.includes('touch-action:none'));
+});
+
+test('planet anchor position cannot be replaced by hover, focus or press transforms', async () => {
+  const styles = await read('../src/styles/13-world-map-travel.css');
+  const design = await read('../src/styles/16-design-system.css');
+  const animations = await read('../src/ui/animations.js');
+  assert.ok(styles.includes('.world-map-node:hover,.world-map-node:focus,.world-map-node:focus-visible,.world-map-node:active{transform:none!important;translate:-50% -50%!important}'));
+  assert.ok(design.includes('.world-map-node {'));
+  assert.ok(animations.includes('target.classList.contains(\'world-map-node\')'));
+});

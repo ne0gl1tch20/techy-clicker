@@ -574,3 +574,13 @@ test('event banners use layered ornate CSS artwork for every seasonal theme and 
   assert.ok(styles.includes('linear-gradient(115deg,transparent 0 35%'));
   assert.ok(styles.includes('prefers-reduced-motion:reduce'));
 });
+
+
+test('Beta Testing Program summary displays the number of claimed rewards, not their Gem value', () => {
+  const renderer = readFileSync(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+  assert.match(renderer, /const claimedCount = tasks\.filter\(task => task\.claimed\)\.length/);
+  assert.match(renderer, /const claimedGems = tasks\.filter\(task => task\.claimed\)\.reduce\(\(sum, task\) => sum \+ task\.reward, 0\)/);
+  assert.match(renderer, /claimedCount\+' \/ '\+tasks\.length\+' rewards claimed/);
+  assert.match(renderer, /betaRewardTotal \|\| 0\)-claimedGems/);
+  assert.doesNotMatch(renderer, /claimed\+' \/ '\+tasks\.length\+' rewards claimed/);
+});

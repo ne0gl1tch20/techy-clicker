@@ -296,19 +296,23 @@ public class BundleUpdaterPlugin extends Plugin {
         IO.execute(() -> {
             Exception releaseError = null;
             try {
-                call.resolve(readManifest(
+                JSObject manifest = readManifest(
                     "https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/manifest.json",
                     true
-                ));
+                );
+                manifest.put("source", "GitHub Releases");
+                call.resolve(manifest);
                 return;
             } catch (Exception error) {
                 releaseError = error;
             }
             try {
-                call.resolve(readManifest(
+                JSObject manifest = readManifest(
                     "https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json",
                     false
-                ));
+                );
+                manifest.put("source", "GitHub Pages fallback");
+                call.resolve(manifest);
             } catch (Exception pagesError) {
                 pagesError.addSuppressed(releaseError);
                 call.reject("Could not read the resource manifest from GitHub Releases or GitHub Pages.", pagesError);
@@ -321,8 +325,8 @@ public class BundleUpdaterPlugin extends Plugin {
         try {
             URL url = new URL(manifestUrl);
             connection = (HttpURLConnection) url.openConnection();
-            connection.setConnectTimeout(5000);
-            connection.setReadTimeout(10000);
+            connection.setConnectTimeout(3500);
+            connection.setReadTimeout(6000);
             connection.setInstanceFollowRedirects(true);
             connection.setUseCaches(false);
             connection.setRequestMethod("GET");

@@ -17,6 +17,7 @@ test('2048 board creation is deterministic and valid moves merge once per turn',
   assert.deepEqual(moved.board.slice(0,2),[4,4]);
   assert.equal(moved.score,8);
   assert.equal(moved.moves,1);
+  assert.equal(moved.board.reduce((sum,value)=>sum+value,0),12);
   assert.equal(move2048(moved,'sideways'),moved);
 });
 

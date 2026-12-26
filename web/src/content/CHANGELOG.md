@@ -1,5 +1,10 @@
 # Techy Clicker Changelog
 
+## Pending · Temporary APK update cleanup
+- Remove downloaded APK installer files from app-private storage when the full game launches through `main.html`; these are temporary handoff files, not permanent app data.
+- Clear the saved APK path and in-memory reference after cleanup, and reserve the APK download lock so cleanup cannot race an active transfer.
+- Run cleanup in the background so it never delays game startup, and add regression coverage for the native cleanup and launch hook.
+
 - Remove the last Dino Run emoji icon from the Arcade card; the runner, clouds and cactus obstacles use animated SVG artwork.
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).

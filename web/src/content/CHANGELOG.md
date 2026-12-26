@@ -15,12 +15,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6457
-- **Resource bundle version:** 1.0.6457
-- **Build ID:** `web-6457-82deff8`
+- **Web Play CI build number:** 6458
+- **Resource bundle version:** 1.0.6458
+- **Build ID:** `web-6458-5d405b2`
 - **Channel:** Web
-- **Source commit:** [`82deff8`](https://github.com/ne0gl1tch20/techy-clicker/commit/82deff8ddf9bc70cff2aba81be29b195c5d44acf)
-- **CI result:** Web Play build #6457 passed game tests, browser integration tests, production build and site upload on 2026-12-26.
+- **Source commit:** [`5d405b2`](https://github.com/ne0gl1tch20/techy-clicker/commit/5d405b2be3351abd9cc80fb3a7ec6567b396a6f1)
+- **CI result:** Web Play build #6458 was published after validation on 2026-12-26.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -29,6 +29,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6458 · v0.3.0 (2026-12-26)
+
+- Log ornate seasonal and beta event banners
+- Resource bundle: `1.0.6458`.
+- Source: [`5d405b2`](https://github.com/ne0gl1tch20/techy-clicker/commit/5d405b2be3351abd9cc80fb3a7ec6567b396a6f1).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6457 · v0.3.0 (2026-12-26)
 

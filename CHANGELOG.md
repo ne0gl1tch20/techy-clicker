@@ -24,6 +24,7 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 - Make Android APK metadata read the currently published Releases manifest instead of using the stale static resource version, while keeping the older-manifest protection.
 - Add regression coverage for the Web Play build-number mapping and Android published-version lookup.
 - Update the bootstrap workflow regression test to expect build-derived resource versions instead of the old static `game-version.json` source.
+- Fix shell quoting in the final Web Play version verification command so its JavaScript runs correctly in CI.
 
 ## Build 6517 · Team tab localization fix
 - Added the missing English source strings and translations for the compact Team tabs: Hired, resting count, Candidates, Recruitment and Saved setups.

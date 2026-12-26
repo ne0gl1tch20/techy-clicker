@@ -176,7 +176,7 @@ test('reduced motion keeps tap gain feedback visible as a static label', () => {
 
 test('reduced-motion Pixi scene updates render on demand while the decorative ticker stays paused', async () => {
   const stage = await readFile(new URL('../src/ui/stage-controller.js', import.meta.url), 'utf8');
-  assert.ok(stage.includes('if(getSettings().reducedMotion)pixi.ticker.stop()'));
-  assert.ok(stage.includes('if (settings.reducedMotion) pixi.renderer.render(pixi.stage)'));
-  assert.ok(stage.includes('if(!settings.reducedMotion&&ringRoot)'));
+  assert.match(stage, /if\s*\(getSettings\(\)\.reducedMotion\)\s*pixi\.ticker\.stop\(\)/);
+  assert.match(stage, /if\s*\(settings\.reducedMotion\)\s*pixi\.renderer\.render\(pixi\.stage\)/);
+  assert.match(stage, /if\s*\(!settings\.reducedMotion\s*&&\s*ringRoot\)/);
 });

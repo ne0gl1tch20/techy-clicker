@@ -1,7 +1,7 @@
 // Three.js-powered, in-world Tech Core wish sequence. Wish results remain owned by core/wishes.js.
 import * as THREE from 'three';
 import { renderCharacterPortrait } from './team-portraits.js';
-export function createWishCinematic({ document, window, getSettings, getWorldId = () => 'home', translate, playSound, cinematicAudio }) {
+export function createWishCinematic({ document, window, getSettings, getWorldId = () => 'home', getPerformanceProfile = () => ({tier:'balanced',ambientPixelRatio:1,particleRatio:.65,ambientFPS:24}), translate, playSound, cinematicAudio }) {
   let activeReveal = null;
   let renderer = null;
   let animationFrame = 0;
@@ -9,7 +9,9 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
   let sceneCleanup = null;
 
   async function mountThreeScene(host, rarity, worldId) {
-    let scene=null, webgl=null, observer=null, visibilityHandler=null;
+    let scene=null, webgl=null, observer=null, visibilityHandler=null, profileHandler=null;
+    let profile=getPerformanceProfile()||{},targetFPS=profile.tier==='economy'?20:profile.tier==='high'?30:24;
+    let particleRatio=Math.max(.2,Math.min(1,Number(profile.particleRatio)||.65));
     try {
       if(!host.isConnected||host.closest('.wish-reveal-backdrop')?.classList.contains('is-summary'))return;
       const themes={home:{surface:0x245c78,land:0x4b9d9c,light:0x75dcff,haze:0x24658e,ring:0x8cecff},candy:{surface:0xa94d82,land:0xf3a7b9,light:0xffc0e0,haze:0x8f3d82,ring:0xffd4e8},cosmic:{surface:0x403b83,land:0x8c78c9,light:0xbca5ff,haze:0x493b8e,ring:0xe0c6ff}};
@@ -17,7 +19,7 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
       scene=new THREE.Scene();scene.background=new THREE.Color(0x02040d);scene.fog=new THREE.FogExp2(0x050817,.012);
       const camera=new THREE.PerspectiveCamera(46,1,.1,120);camera.position.set(0,.25,8.8);camera.lookAt(0,0,-3.6);
       webgl=new THREE.WebGLRenderer({alpha:false,antialias:(window.devicePixelRatio||1)<=1.5,powerPreference:'low-power'});
-      webgl.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));webgl.setSize(host.clientWidth||320,host.clientHeight||600);
+      webgl.setPixelRatio(Math.min(window.devicePixelRatio||1,Number(profile.ambientPixelRatio)||1));webgl.setSize(host.clientWidth||320,host.clientHeight||600);
       webgl.outputColorSpace=THREE.SRGBColorSpace;webgl.toneMapping=THREE.ACESFilmicToneMapping;webgl.toneMappingExposure=1.18;
       webgl.domElement.className='wish-three-canvas';host.prepend(webgl.domElement);renderer=webgl;
       scene.add(new THREE.HemisphereLight(0xaacaff,0x080b1a,1.15));
@@ -26,7 +28,7 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
       const stars=new Float32Array(1100*3);
       for(let i=0;i<1100;i++){const a=i*2.399963,r=2+(i%43)*.27;stars[i*3]=Math.cos(a)*r*2.8;stars[i*3+1]=Math.sin(a*1.17)*r*1.8;stars[i*3+2]=-1-(i%67)*.58;}
       const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.BufferAttribute(stars,3));
-      const starfield=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xd9e8ff,size:.032,transparent:true,opacity:.86,depthWrite:false}));scene.add(starfield);
+      const starfield=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xd9e8ff,size:.032,transparent:true,opacity:.86,depthWrite:false}));starGeo.setDrawRange(0,Math.max(180,Math.floor(1100*particleRatio)));scene.add(starfield);
       const planet=new THREE.Group();planet.position.set(0,-.05,-4.2);scene.add(planet);
       planet.add(new THREE.Mesh(new THREE.SphereGeometry(2.05,72,56),new THREE.ShaderMaterial({
         uniforms:{surface:{value:new THREE.Color(theme.surface)},land:{value:new THREE.Color(theme.land)},glow:{value:new THREE.Color(theme.light)},world:{value:worldId==='home'?0:worldId==='candy'?1:2}},
@@ -64,24 +66,27 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
       for(const [radius,tube,rx,ry,rz] of [[.52,.024,0,0,0],[.72,.016,.45,.2,.1],[.94,.012,-.35,.5,-.2],[1.18,.008,.9,-.35,.28],[1.38,.006,-.72,.65,-.4]]){const gate=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,96),new THREE.MeshBasicMaterial({color:theme.ring,transparent:true,opacity:.82,depthWrite:false}));gate.rotation.set(rx,ry,rz);portal.add(gate);}
       const portalGlow=new THREE.PointLight(glow,0,8,1.5);portal.add(portalGlow);
       const portalDust=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:theme.ring,size:.035,transparent:true,opacity:0,depthWrite:false}));
-      const portalDustPositions=new Float32Array(96*3);portalDust.geometry.setAttribute('position',new THREE.BufferAttribute(portalDustPositions,3));portal.add(portalDust);
-      const count=rarity>=5?520:rarity===4?320:180,burstPositions=new Float32Array(count*3),directions=[];
+      const portalDustPositions=new Float32Array(96*3);portalDust.geometry.setAttribute('position',new THREE.BufferAttribute(portalDustPositions,3));let activePortalDustCount=Math.max(20,Math.floor(96*particleRatio));portalDust.geometry.setDrawRange(0,activePortalDustCount);portal.add(portalDust);
+      const count=rarity>=5?520:rarity===4?320:180,burstPositions=new Float32Array(count*3),directions=[];let activeBurstCount=Math.max(80,Math.floor(count*particleRatio));
       for(let i=0;i<count;i++){const y=1-i/(count-1)*2,r=Math.sqrt(1-y*y),a=i*2.399963;directions.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r).normalize());}
       const burstGeo=new THREE.BufferGeometry();burstGeo.setAttribute('position',new THREE.BufferAttribute(burstPositions,3));
       const burst=new THREE.Points(burstGeo,new THREE.PointsMaterial({color:glow,size:.055,transparent:true,opacity:0,depthWrite:false}));scene.add(burst);
-      const clock=new THREE.Clock(),smooth=v=>{const t=THREE.MathUtils.clamp(v,0,1);return t*t*(3-2*t);};
+      const clock=new THREE.Clock();let lastRenderAt=0;const smooth=v=>{const t=THREE.MathUtils.clamp(v,0,1);return t*t*(3-2*t);};
       const resize=()=>{if(!host.isConnected)return;const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();webgl.setSize(w,h);};
       observer=window.ResizeObserver?new window.ResizeObserver(resize):null;observer?.observe(host);
-      const render=()=>{
+      const render=now=>{
         if(!host.isConnected||renderer!==webgl)return;if(document.hidden){animationFrame=0;return;}
+        const frameNow=Number.isFinite(now)?now:window.performance.now();
+        if(frameNow-lastRenderAt<1000/targetFPS){animationFrame=window.requestAnimationFrame(render);return;}
+        lastRenderAt=frameNow;
         const elapsed=clock.getElapsedTime(),flight=smooth(elapsed/3.9),inv=1-flight,u=flight;
         wish.position.set(inv*inv*from.x+2*inv*u*control.x+u*u*hit.x,inv*inv*from.y+2*inv*u*control.y+u*u*hit.y,inv*inv*from.z+2*inv*u*control.z+u*u*hit.z);
         wish.rotation.set(elapsed*2.4,elapsed*3.2,elapsed*1.8);wish.scale.setScalar(.7+flight*.65);
-        planet.rotation.y=elapsed*.035;cloud.rotation.y=-elapsed*.048;ring.rotation.z=-.25+elapsed*.025;outerOrbit.rotation.y=-elapsed*.018;outerOrbit.rotation.x=Math.sin(elapsed*.22)*.035;key.intensity=95+Math.sin(elapsed*1.8)*8;orbitingShards.rotation.y=elapsed*.12;orbitingShards.rotation.x=Math.sin(elapsed*.3)*.08;portal.visible=elapsed>3.65;const portalProgress=THREE.MathUtils.clamp((elapsed-3.65)/.9,0,1);portal.scale.setScalar(.35+portalProgress*2.4);portal.rotation.z=-elapsed*.22;portalGlow.intensity=portal.visible?24*(1-portalProgress*.35):0;portalDust.material.opacity=portal.visible?Math.min(.8,portalProgress):0;for(let i=0;i<96;i++){const a=i*2.399963+elapsed*.2,r=.55+(i%12)*.055;portalDustPositions[i*3]=Math.cos(a)*r;portalDustPositions[i*3+1]=Math.sin(a)*r;portalDustPositions[i*3+2]=Math.sin(a*2)*.12;}portalDust.geometry.attributes.position.needsUpdate=true;
+        planet.rotation.y=elapsed*.035;cloud.rotation.y=-elapsed*.048;ring.rotation.z=-.25+elapsed*.025;outerOrbit.rotation.y=-elapsed*.018;outerOrbit.rotation.x=Math.sin(elapsed*.22)*.035;key.intensity=95+Math.sin(elapsed*1.8)*8;orbitingShards.rotation.y=elapsed*.12;orbitingShards.rotation.x=Math.sin(elapsed*.3)*.08;portal.visible=elapsed>3.65;const portalProgress=THREE.MathUtils.clamp((elapsed-3.65)/.9,0,1);portal.scale.setScalar(.35+portalProgress*2.4);portal.rotation.z=-elapsed*.22;portalGlow.intensity=portal.visible?24*(1-portalProgress*.35):0;portalDust.material.opacity=portal.visible?Math.min(.8,portalProgress):0;for(let i=0;i<activePortalDustCount;i++){const a=i*2.399963+elapsed*.2,r=.55+(i%12)*.055;portalDustPositions[i*3]=Math.cos(a)*r;portalDustPositions[i*3+1]=Math.sin(a)*r;portalDustPositions[i*3+2]=Math.sin(a*2)*.12;}portalDust.geometry.attributes.position.needsUpdate=true;
         trailPoints.push(wish.position.clone());if(trailPoints.length>120)trailPoints.shift();trailArray.fill(0);trailPoints.forEach((point,index)=>point.toArray(trailArray,index*3));trailGeo.attributes.position.needsUpdate=true;trailGeo.setDrawRange(0,trailPoints.length);
         const impact=THREE.MathUtils.clamp((elapsed-3.82)/1.05,0,1),blast=smooth((elapsed-3.82)/.3);wish.visible=elapsed<3.96;
         flash.material.opacity=Math.max(0,1-impact)*.88;flash.scale.setScalar(.6+impact*8.5);shock.scale.setScalar(.2+impact*7.5);shock.material.opacity=Math.max(0,Math.sin(impact*Math.PI))*.85;shockHalo.scale.setScalar(.15+impact*9.2);shockHalo.material.opacity=Math.max(0,Math.sin(impact*Math.PI))*.42;
-        directions.forEach((dir,index)=>hit.clone().addScaledVector(dir,blast*(.35+(index%17)*.075)).toArray(burstPositions,index*3));burstGeo.attributes.position.needsUpdate=true;
+        for(let index=0;index<activeBurstCount;index++){const dir=directions[index];hit.clone().addScaledVector(dir,blast*(.35+(index%17)*.075)).toArray(burstPositions,index*3);}burstGeo.attributes.position.needsUpdate=true;burstGeo.setDrawRange(0,activeBurstCount);
         burst.material.opacity=Math.min(.95,blast*1.15)*(1-impact*.45);burst.material.size=.035+blast*.035;
         const approach=smooth(elapsed/3.9),retreat=smooth((elapsed-4.15)/1.05);
         const dolly=THREE.MathUtils.lerp(8.8,6.65,approach)*(1-retreat)+8.8*retreat;
@@ -92,11 +97,13 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
         webgl.render(scene,camera);animationFrame=window.requestAnimationFrame(render);
       };
       visibilityHandler=()=>{if(!document.hidden&&host.isConnected&&renderer===webgl&&!animationFrame)animationFrame=window.requestAnimationFrame(render);};
+      profileHandler=event=>{profile=event.detail||getPerformanceProfile()||{};targetFPS=profile.tier==='economy'?20:profile.tier==='high'?30:24;particleRatio=Math.max(.2,Math.min(1,Number(profile.particleRatio)||.65));webgl.setPixelRatio(Math.min(window.devicePixelRatio||1,Number(profile.ambientPixelRatio)||1));starGeo.setDrawRange(0,Math.max(180,Math.floor(1100*particleRatio)));activePortalDustCount=Math.max(20,Math.floor(96*particleRatio));portalDust.geometry.setDrawRange(0,activePortalDustCount);activeBurstCount=Math.max(80,Math.floor(count*particleRatio));burstGeo.setDrawRange(0,activeBurstCount);resize();};
+      window.addEventListener('techy-performance-profile',profileHandler);
       document.addEventListener('visibilitychange',visibilityHandler);render();
       host.querySelectorAll('.wish-scene-rings,.wish-scene-crystal,.wish-scene-horizon').forEach(node=>node.remove());host.classList.add('wish-three-ready');
-      sceneCleanup=()=>{observer?.disconnect();if(visibilityHandler)document.removeEventListener('visibilitychange',visibilityHandler);window.cancelAnimationFrame(animationFrame);scene.traverse(object=>{object.geometry?.dispose?.();if(Array.isArray(object.material))object.material.forEach(material=>material.dispose());else object.material?.dispose?.();});webgl.dispose();webgl.domElement.remove();if(renderer===webgl)renderer=null;};
+      sceneCleanup=()=>{observer?.disconnect();if(profileHandler)window.removeEventListener('techy-performance-profile',profileHandler);if(visibilityHandler)document.removeEventListener('visibilitychange',visibilityHandler);window.cancelAnimationFrame(animationFrame);scene.traverse(object=>{object.geometry?.dispose?.();if(Array.isArray(object.material))object.material.forEach(material=>material.dispose());else object.material?.dispose?.();});webgl.dispose();webgl.domElement.remove();if(renderer===webgl)renderer=null;};
     } catch(error) {
-      observer?.disconnect();if(visibilityHandler)document.removeEventListener('visibilitychange',visibilityHandler);if(animationFrame)window.cancelAnimationFrame(animationFrame);
+      observer?.disconnect();if(profileHandler)window.removeEventListener('techy-performance-profile',profileHandler);if(visibilityHandler)document.removeEventListener('visibilitychange',visibilityHandler);if(animationFrame)window.cancelAnimationFrame(animationFrame);
       scene?.traverse(object=>{object.geometry?.dispose?.();if(Array.isArray(object.material))object.material.forEach(material=>material.dispose());else object.material?.dispose?.();});webgl?.dispose?.();webgl?.domElement?.remove?.();if(renderer===webgl)renderer=null;animationFrame=0;sceneCleanup=null;
       host.classList.remove('wish-three-ready');host.classList.add('wish-three-fallback');console.warn('3D orbital wish scene unavailable; using the CSS fallback.',error);
     }

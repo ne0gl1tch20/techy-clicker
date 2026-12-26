@@ -4,6 +4,8 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
+- Turn the live performance readout into a compact status panel with a clear power profile and small metric cards. Highlight heat, CPU, low battery, weak FPS and memory pressure instead of squeezing everything into one long text line.
+
 - Add adaptive performance management with optional Android thermal, battery, memory and app-CPU signals; scale ambient 3D rendering, Pixi particles, Wish cinematics and visual HUD refreshes without changing simulation timing; skip optional 3D mesh loading in Power Saver.
 - Keep unknown or untested devices on a conservative balanced profile, with automatic workload reduction for heat, low battery, sustained CPU pressure and long main-thread tasks.
 

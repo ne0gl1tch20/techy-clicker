@@ -5,20 +5,20 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6418
-- **Resource bundle version:** 1.0.6418
-- **Build ID:** `web-6418-4016927`
+- **Web Play CI build number:** 6423
+- **Resource bundle version:** 1.0.6423
+- **Build ID:** `web-6423-67e04ad`
 - **Channel:** Web
-- **Source commit:** [`4016927`](https://github.com/ne0gl1tch20/techy-clicker/commit/40169271743bb6123dd37fdc83ae78770963520b)
-- **CI result:** Web Play build #6418 was published after validation on 2026-12-26.
+- **Source commit:** [`67e04ad`](https://github.com/ne0gl1tch20/techy-clicker/commit/67e04adff58b50ee12b11e8c469e917c3d4cd2c1)
+- **CI result:** Web Play build #6423 is running; final result pending.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
 **History reviewed:** Older entries are kept as a feature archive because they were not originally recorded with reliable build-number metadata. New Web Play builds are now logged individually below.
 
 ## Latest UI and collection updates
-- Anchor TAP TO GENERATE directly to the Pixi stage center, then apply the safe-area offset independently. This avoids grid-margin drift when the Home layout and dock change.
-- Center the Home TAP TO GENERATE hit target inside the device's safe-area midpoint, accounting for unequal left and right insets without changing its PixiJS stage or tap behavior.
+- Center TAP TO GENERATE with equal insets and automatic margins inside the Pixi stage, so the hitbox and processor share the exact same midpoint.
+- Restore tap-burst particles as native PixiJS Graphics objects emitted from the processor center, with a bounded particle count and reduced-motion/settings support.
 - Keep the three Home generator purchase cards pinned directly above the bottom navigation, even while the Home screen scrolls.
 - Dock the compact Home action line above the three purchase cards as one attached quick-access group, with safe-area spacing and responsive sizing.
 - Reserve scroll space below Home content so the fixed quick-access dock never covers tappable content.
@@ -30,13 +30,13 @@ The app version, CI build number, resource bundle version and source commit are 
 
 <!-- BUILD_HISTORY -->
 
-## Build #6418 · v0.3.0 (2026-12-26)
+## Build #6423 · v0.3.0 (2026-12-26)
 
-- Fix TAP TO GENERATE centering after the Home quick-access dock was repositioned.
-- Keep the HTML tap hitbox centered over the PixiJS stage, with asymmetric safe-area correction that does not depend on grid margins.
-- Add a regression test for the absolute stage-centered hit target.
-- Resource bundle: `1.0.6418`.
-- Source: [`4016927`](https://github.com/ne0gl1tch20/techy-clicker/commit/40169271743bb6123dd37fdc83ae78770963520b).
+- Put the TAP TO GENERATE hitbox dead-center inside the Pixi stage, without a safe-area offset pulling it sideways.
+- Bring back real PixiJS tap-burst particles around the processor. They respect the particle toggle and reduced-motion setting, and the burst stays capped during rapid tapping.
+- Add regression coverage for stage centering and native Pixi particle emission.
+- Resource bundle: `1.0.6423`.
+- Source: [`67e04ad`](https://github.com/ne0gl1tch20/techy-clicker/commit/67e04adff58b50ee12b11e8c469e917c3d4cd2c1).
 - You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 

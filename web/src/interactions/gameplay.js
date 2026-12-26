@@ -91,6 +91,7 @@ export function bindGameplayInteractions({
       selector = '#tap-upgrade';
     }
     if (!purchased) return false;
+    window.dispatchEvent(new CustomEvent(action.type === 'generator-buy' ? 'generator-purchased' : 'upgrade-purchased', { detail: { type: action.type, id: action.id } }));
     if (action.type === 'generator-buy' || action.type === 'generator' || action.type === 'tap') {
       const progress = Math.min(1, Math.max(0, (window.performance.now() - upgradeHoldStartedAt) / 1400));
       playPurchaseTone?.(action.type === 'generator-buy' ? 'generator-buy' : 'upgrade-buy', progress);
@@ -204,11 +205,11 @@ export function bindGameplayInteractions({
     const cardGoalClaim=event.target.closest('[data-wish-card-goal-claim]');
     if(cardGoalClaim){claimWishCardGoal(cardGoalClaim.dataset.wishCardGoalClaim,cardGoalClaim.getBoundingClientRect());return;}
     const objectiveClaim = event.target.closest('[data-objective-claim]');
-    if (objectiveClaim) { const [period, taskId] = objectiveClaim.dataset.objectiveClaim.split(':'); claimObjective(period, taskId, objectiveClaim.getBoundingClientRect()); return; }
+    if (objectiveClaim) { const [period, taskId] = objectiveClaim.dataset.objectiveClaim.split(':'); const result = claimObjective(period, taskId, objectiveClaim.getBoundingClientRect()); if (result?.ok) window.dispatchEvent(new CustomEvent('objective-claimed', { detail: { period, taskId } })); return; }
     const objectiveLevelClaim = event.target.closest('[data-objective-level-claim]');
-    if (objectiveLevelClaim) { claimObjectiveLevel(Number(objectiveLevelClaim.dataset.objectiveLevelClaim), objectiveLevelClaim.getBoundingClientRect()); return; }
+    if (objectiveLevelClaim) { const level = Number(objectiveLevelClaim.dataset.objectiveLevelClaim); const result = claimObjectiveLevel(level, objectiveLevelClaim.getBoundingClientRect()); if (result?.ok) window.dispatchEvent(new CustomEvent('objective-claimed', { detail: { level } })); return; }
     const objectivePaidLevelClaim = event.target.closest('[data-objective-paid-level-claim]');
-    if (objectivePaidLevelClaim) { claimObjectivePaidLevel(Number(objectivePaidLevelClaim.dataset.objectivePaidLevelClaim), objectivePaidLevelClaim.getBoundingClientRect()); return; }
+    if (objectivePaidLevelClaim) { const level = Number(objectivePaidLevelClaim.dataset.objectivePaidLevelClaim); const result = claimObjectivePaidLevel(level, objectivePaidLevelClaim.getBoundingClientRect()); if (result?.ok) window.dispatchEvent(new CustomEvent('objective-claimed', { detail: { level, paid: true } })); return; }
     if (event.target.closest('[data-objective-pass-buy]')) { buyObjectivePass(); return; }
     const worldTeleport = event.target.closest('[data-world-teleport]');
     if (worldTeleport) {
@@ -295,6 +296,7 @@ export function bindGameplayInteractions({
       if(!window.confirm(t('Spend {cost} Gems on {count} Wish(es)?',{cost:format(cost),count})))return;
       const result=performWishes(getState(),count);
       if(result.ok){
+        window.dispatchEvent(new CustomEvent('wish-completed', { detail: { count, results: result.results?.length || count } }));
         evaluateAchievements(getState());
         // Open the cinematic immediately after the wish result is secured.
         // Keep the underlying UI refresh and save work from delaying its first frame.

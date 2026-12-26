@@ -16,7 +16,7 @@ test('medal mistake counting safely handles missing and malformed counters', () 
 
 
 test('each minigame owns a Three.js scene module that reuses the shared renderer', async () => {
-  const games = ['gem-rush','number-sprint','reaction-strike','memory-grid','crystal-breaker','circuit-connect','factory-flow','signal-sequence','data-sort','core-keeper'];
+  const games = ['gem-rush','number-sprint','reaction-strike','memory-grid','crystal-breaker','2048','guess-number','dino-run','circuit-connect','factory-flow','signal-sequence','data-sort','core-keeper'];
   for (const id of games) {
     const module = await import('../src/minigames/' + id + '.js');
     const scene = module.createScene();

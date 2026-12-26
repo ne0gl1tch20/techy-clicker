@@ -914,13 +914,16 @@ test('published Web Play builds are recorded by build number and app version', a
 });
 
 
-test('Android APK metadata uses the published game resource version, not its own workflow run number', async () => {
-  const workflow = await readFile(new URL('../../.github/workflows/capacitor-android.yml', import.meta.url), 'utf8');
-  const gameVersion = JSON.parse(await readFile(new URL('../game-version.json', import.meta.url), 'utf8'));
-  assert.match(workflow, /RESOURCE_VERSION="\$\(node -p "require\('\.\/game-version\.json'\)\.version"\)"/);
-  assert.match(workflow, /m\.resourceVersion !== expected/);
-  assert.match(gameVersion.version, /^\d+\.\d+\.\d+$/);
-  assert.doesNotMatch(workflow, /RESOURCE_VERSION="1\.0\.\$\{BUILD_NUMBER\}"/);
+test('resource bundle version follows the Web Play build number and APK metadata uses the published bundle version', async () => {
+  const webWorkflow = await readFile(new URL('../../.github/workflows/web-play-publish.yml', import.meta.url), 'utf8');
+  const androidWorkflow = await readFile(new URL('../../.github/workflows/capacitor-android.yml', import.meta.url), 'utf8');
+  assert.match(webWorkflow, /RESOURCE_VERSION="1\.0\.\$\{BUILD_NUMBER\}"/);
+  assert.match(webWorkflow, /UPDATE_VERSION="1\.0\.\$\{BUILD_NUMBER\}"/);
+  assert.match(webWorkflow, /expectedResourceVersion="1\.0\."\+process\.env\.BUILD_NUMBER/);
+  assert.match(androidWorkflow, /releases\/download\/debug-latest\/manifest\.json/);
+  assert.match(androidWorkflow, /RESOURCE_VERSION="\$\(node -e/);
+  assert.match(androidWorkflow, /m\.resourceVersion/);
+  assert.doesNotMatch(androidWorkflow, /require\('\.\/game-version\.json'\)\.version/);
 });
 
 

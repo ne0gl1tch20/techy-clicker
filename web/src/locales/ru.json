@@ -1428,5 +1428,6 @@
   "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP": "✓ РЕСУРСЫ ИГРЫ ГОТОВЫ · ВХОДЯТ В СОСТАВ ПРИЛОЖЕНИЯ",
   "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE": "✓ РЕСУРСЫ ИГРЫ ГОТОВЫ · СОЗДАЙТЕ ПРОФИЛЬ, ЧТОБЫ ПРОДОЛЖИТЬ",
   "✦ Earn Gems by playing": "✦ Зарабатывайте самоцветы за игру",
-  "＋ CREATE SAVE SLOT": "＋ СОЗДАТЬ СЛОТ СОХРАНЕНИЯ"
+  "＋ CREATE SAVE SLOT": "＋ СОЗДАТЬ СЛОТ СОХРАНЕНИЯ",
+  "Active time played: {time}": "Активное время игры: {time}"
 }

@@ -74,3 +74,17 @@ test('encyclopedia formulas stay aligned with implemented game systems', async (
   assert.match(events, /month === 1 && day === 1.*return 3/);
   assert.match(minigames, /Math\.floor\(active \/ 20\) \+ Math\.floor\(game\.score \/ 80\)/);
 });
+
+test('About links to the landing page and Encyclopedia links to the online Wiki', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const landingPage = 'https://ne0gl1tch20.github.io/techy-clicker/';
+  const onlineWiki = 'https://ne0gl1tch20.github.io/techy-clicker/wiki.html';
+  const about = html.slice(html.indexOf('<section class="about-screen'), html.indexOf('<section class="licenses-screen'));
+  const encyclopedia = html.slice(html.indexOf('<section class="tutorials-screen'), html.indexOf('<section class="generator-encyclopedia-screen'));
+  assert.match(about, new RegExp(landingPage.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(about, new RegExp(onlineWiki.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(about, /Techy Clicker website/);
+  assert.match(about, /Online game Wiki/);
+  assert.match(encyclopedia, new RegExp(onlineWiki.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(encyclopedia, /OPEN THE ONLINE WIKI/);
+});

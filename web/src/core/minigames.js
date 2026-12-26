@@ -1,4 +1,5 @@
 import { NEW_ARCADE_GAMES, createArcadeRun, applyArcadeAction, startSignalInput, validateArcadeCompletion, getUnlockedArcadeStage, getArcadeMedal } from './arcade-games.js';
+import { create2048State, move2048, createGuessNumberState, submitNumberGuess, createDinoState, jumpDino, stepDino } from '../minigames/arcade-extra.js';
 const GAMES = [
   { id: 'gem-rush', name: 'Gem Rush', icon: '💎', description: 'Grab the gems. Avoid the unstable shards.', hint: 'Build a streak for bonus points.' },
   { id: 'number-sprint', name: 'Number Sprint', icon: '∑', description: 'Solve quick equations before the clock runs out.', hint: 'Correct answers build a combo. Wrong answers cost time.' },
@@ -279,7 +280,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     } else if(id==='guess-number') {
       game.engine=createGuessNumberState(gameStage,gameStage*3571+29);
       shell(def,'<div class="mini-instruction">A NUMBER IS HIDING IN THE RANGE</div><div class="mini-guess-range" id="mini-guess-range"></div><div class="mini-guess-display" id="mini-guess-display">Your first clue is waiting.</div><form class="mini-guess-form" id="mini-guess-form"><input id="mini-guess-input" type="number" inputmode="numeric" min="1" max="120" placeholder="Enter your guess" autocomplete="off" required><button type="submit">GUESS</button></form><div class="mini-guess-stats" id="mini-guess-stats"></div>');
-      const input=root.querySelector('#mini-guess-input');
+      const input=root.querySelector('#mini-guess-input');input.max=String(game.engine.range);
       const draw=()=>{const e=game.engine;root.querySelector('#mini-guess-range').textContent='1  —  '+e.range;root.querySelector('#mini-guess-stats').textContent='CORRECT '+e.correct+' · STREAK '+e.streak+' · ATTEMPTS LEFT '+e.attemptsLeft;};
       draw();root.querySelector('#mini-guess-form').addEventListener('submit',event=>{event.preventDefault();if(!game||game.finished)return;const value=Number(input.value);if(!Number.isInteger(value)||value<1||value>game.engine.range){feedback('OUT OF RANGE','bad');return;}activity();const result=submitNumberGuess(game.engine,value);game.engine=result.state;game.score=game.engine.score;game.streak=game.engine.streak;game.bestStreak=game.engine.bestStreak;draw();const display=root.querySelector('#mini-guess-display');if(result.result==='correct'){feedback('+'+result.points+' PTS · CORRECT','good');display.textContent='Correct! New number, streak '+game.engine.streak+'.';playArcadeSound('signal');}else if(result.result==='reveal'){feedback('NUMBER WAS '+result.answer,'bad');display.textContent='New round. The hidden number was '+result.answer+'.';}else{feedback(result.result==='higher'?'GO HIGHER':'GO LOWER','bad');display.textContent=result.result==='higher'?'Too low. Go higher!':'Too high. Go lower!';}input.value='';input.focus();hud();});
     } else if(id==='dino-run') {
@@ -288,7 +289,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
       const world=root.querySelector('#mini-dino-world'),player=root.querySelector('#mini-dino-player'),obstacles=root.querySelector('#mini-dino-obstacles');
       const jump=()=>{if(!game||game.finished)return;const next=jumpDino(game.engine);if(next!==game.engine){game.engine=next;activity();playArcadeSound('move');}};
       root.querySelector('[data-dino-jump]').addEventListener('click',jump);
-      root.addEventListener('keydown',event=>{if((event.code==='Space'||event.code==='ArrowUp')&&gameId==='dino-run'){event.preventDefault();jump();}});
+      root.tabIndex=0;root.focus({preventScroll:true});
       world.addEventListener('pointerdown',event=>{if(event.target.closest('[data-dino-jump]'))return;jump();});
       animation=setInterval(()=>{if(!game||game.finished||document.hidden)return;game.engine=stepDino(game.engine);activity();player.style.transform=game.engine.jumpFrames>0?'translateY(-42px)':'translateY(0)';const live=new Set();for(const obstacle of game.engine.obstacles){live.add(String(obstacle.id));let node=obstacles.querySelector('[data-dino-obstacle="'+obstacle.id+'"]');if(!node){node=document.createElement('span');node.className='mini-dino-cactus';node.dataset.dinoObstacle=obstacle.id;node.textContent='🌵';obstacles.append(node);}node.style.left=obstacle.x+'%';}obstacles.querySelectorAll('[data-dino-obstacle]').forEach(node=>{if(!live.has(node.dataset.dinoObstacle))node.remove();});game.score=game.engine.score;if(game.engine.tick%4===0)hud();if(game.engine.status==='over'){gameSuccess=game.score>0;finish();}},50);
     } else if(id==='core-keeper') {
@@ -308,6 +309,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     const start=e.target.closest('[data-mini-start]');if(start)init(start.dataset.miniStart,Number(start.dataset.stage)||1);
     const replay=e.target.closest('[data-mini-replay]');if(replay)init(replay.dataset.game,Number(replay.dataset.stage)||1);
   });
+  root.addEventListener('keydown',event=>{if((event.code==='Space'||event.code==='ArrowUp')&&gameId==='dino-run'&&game&&!game.finished){event.preventDefault();const next=jumpDino(game.engine);if(next!==game.engine){game.engine=next;activity();playArcadeSound('move');}}});
   menu();
   if(testLaunch?.id)init(testLaunch.id,testLaunch.stage);
   return { destroy(){clearTimers();game=null;root.replaceChildren();} };

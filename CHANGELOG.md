@@ -37,14 +37,14 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 
 - **App version:** 0.3.0
 - **Web Play CI build number:** 6727
-- **Resource bundle version:** 1.0.6727
+- **Resource bundle version:** 1.0.6509
 - **Website version:** 1.0.0
 - **Build ID:** `web-6727-032ecc6`
 - **Channel:** Web
 - **Source commit:** [`032ecc6`](https://github.com/ne0gl1tch20/techy-clicker/commit/032ecc6aaaed33e604bc62d6acb1069927fe181d)
 - **CI result:** Web Play build #6727 was published after validation on 2026-12-26.
 
-The app version and website version remain separate identifiers. Each Web Play resource bundle now uses `1.0.<Web Play build number>`, so build `6727` produces resource version `1.0.6727`. The discovery website is versioned separately in `web/site-version.json`.
+The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
 **History reviewed:** Older entries are kept as a feature archive because they were not originally recorded with reliable build-number metadata. New Web Play builds are now logged individually below.
 

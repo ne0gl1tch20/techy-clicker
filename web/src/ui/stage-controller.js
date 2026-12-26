@@ -42,6 +42,7 @@ export function createStageController({
     window.addEventListener('techy-performance-profile', event => {
       const next = event.detail || getPerformanceProfile();
       pixi.ticker.maxFPS = Math.max(15, Math.min(30, Number(next.stageFPS) || 30));
+      if (!document.querySelector('.home-screen')?.classList.contains('hidden')) drawStage();
     });
 
     if (!activityAttached) {

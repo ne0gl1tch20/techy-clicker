@@ -308,7 +308,7 @@
 .mini-dino-player .dino-tail{transform-box:fill-box;transform-origin:100% 50%;animation:dino-tail .28s ease-in-out infinite alternate;}
 .mini-dino-player .dino-body{fill:#8ee0a8;}.mini-dino-player .dino-eye{fill:#102d36;}.mini-dino-player .dino-mouth{fill:none;stroke:#17433d;stroke-width:2;stroke-linecap:round;}.mini-dino-player .dino-belly{fill:#d2f2b7;}
 .mini-dino-player .dino-leg{fill:#71c98f;transform-box:fill-box;transform-origin:50% 0;}.mini-dino-player .dino-leg-front{animation:dino-leg .2s ease-in-out infinite alternate;}.mini-dino-player .dino-leg-back{animation:dino-leg .2s ease-in-out -.1s infinite alternate;}
-.mini-dino-player.is-jumping{animation:dino-jump .46s cubic-bezier(.2,.72,.3,1) both!important;}
+.mini-dino-player.is-jumping{animation:dino-jump .7s cubic-bezier(.2,.72,.3,1) both!important;}
 .mini-dino-world.is-airborne .dino-leg{animation-play-state:paused;}
 .mini-dino-ground{bottom:19px;height:8px;display:flex;gap:44px;align-items:center;overflow:hidden;background:linear-gradient(180deg,#9bdfb2 0 2px,#315d50 2px 100%);box-shadow:0 0 16px rgba(142,224,168,.24);}
 .mini-dino-ground span{flex:0 0 34px;height:2px;background:#c0e6a5;opacity:.65;transform:skewX(-35deg);animation:dino-ground 0.48s linear infinite;}

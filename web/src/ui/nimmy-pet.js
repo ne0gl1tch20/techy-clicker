@@ -1,6 +1,7 @@
 export const NIMMY_SVG = "<svg class=\"nimmy-svg\" viewBox=\"0 0 96 96\" role=\"img\" aria-label=\"Nimmy, your little companion\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs>\n <linearGradient id=\"nimmyBody\" x1=\"12\" y1=\"8\" x2=\"80\" y2=\"88\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#c5fff0\"/><stop offset=\".42\" stop-color=\"#69d9c0\"/><stop offset=\"1\" stop-color=\"#278b83\"/></linearGradient>\n <linearGradient id=\"nimmyEar\" x1=\"25\" y1=\"8\" x2=\"38\" y2=\"43\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#e1fff7\"/><stop offset=\"1\" stop-color=\"#55bcae\"/></linearGradient>\n <radialGradient id=\"nimmyCheek\"><stop stop-color=\"#ffb8bd\" stop-opacity=\".85\"/><stop offset=\"1\" stop-color=\"#ffb8bd\" stop-opacity=\"0\"/></radialGradient>\n <filter id=\"nimmyShadow\" x=\"-30%\" y=\"-30%\" width=\"160%\" height=\"170%\"><feGaussianBlur stdDeviation=\"3\"/></filter>\n</defs>\n<ellipse cx=\"48\" cy=\"85\" rx=\"26\" ry=\"5\" fill=\"#071a20\" opacity=\".28\" filter=\"url(#nimmyShadow)\"/>\n<path d=\"M22 40 24 13Q25 7 30 12L44 27M53 27 67 12Q72 7 73 14L75 42\" fill=\"url(#nimmyEar)\" stroke=\"#d9fff5\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n<path d=\"m29 19 11 12-13 3ZM68 19 57 31l13 3Z\" fill=\"#e7a6bb\" opacity=\".9\"/>\n<path d=\"M18 51Q17 29 37 25Q48 20 59 25Q80 31 78 53L75 68Q70 84 48 84Q25 84 20 68Z\" fill=\"url(#nimmyBody)\" stroke=\"#d8fff5\" stroke-width=\"2.5\"/>\n<path d=\"M25 51Q28 34 47 33Q66 33 71 51\" fill=\"none\" stroke=\"#effff9\" stroke-opacity=\".6\" stroke-width=\"2\"/>\n<path d=\"M37 53Q39 49 42 53M55 53Q58 49 60 53\" fill=\"none\" stroke=\"#143b43\" stroke-width=\"3.4\" stroke-linecap=\"round\"/>\n<path d=\"M45 61Q48 65 52 61\" fill=\"none\" stroke=\"#17454b\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n<ellipse cx=\"30\" cy=\"61\" rx=\"7\" ry=\"4.5\" fill=\"url(#nimmyCheek)\"/><ellipse cx=\"66\" cy=\"61\" rx=\"7\" ry=\"4.5\" fill=\"url(#nimmyCheek)\"/>\n<path d=\"M36 79Q32 87 25 84M60 79Q65 87 72 83\" fill=\"none\" stroke=\"#d4fff3\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n<path d=\"m47 22 3-7 4 7\" fill=\"#f9e8a8\" stroke=\"#fff5cb\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\n<circle cx=\"48\" cy=\"9\" r=\"2\" fill=\"#fff4c2\"/><path d=\"m15 34 3-5 3 5 5 3-5 2-3 5-3-5-5-2z\" fill=\"#b7f5e6\" opacity=\".8\"/>\n</svg>";
 
 const PROGRESS_KEY = 'techy-clicker-nimmy-tutorial-progress';
+const UNLOCK_KEY = 'techy-clicker-nimmy-pet-unlocked';
 const IDLE_LINES = [
   'Psst! I live here now. Tap me!',
   'Your little helper is on patrol!',
@@ -24,8 +25,9 @@ const EVENT_LINES = {
 };
 
 function completedTutorial() {
-  try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null')?.completed === true; }
-  catch { return false; }
+  try {
+    return localStorage.getItem(UNLOCK_KEY) === 'true' || JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null')?.completed === true;
+  } catch { return false; }
 }
 
 export function createNimmyPet({ document = globalThis.document, window = globalThis.window, t = value => value, random = Math.random } = {}) {
@@ -41,6 +43,8 @@ export function createNimmyPet({ document = globalThis.document, window = global
   let x = 0;
   let direction = 1;
   let lastLine = '';
+  const registeredEvents = [];
+  let unlocked = false;
   const $ = selector => document.querySelector(selector);
   const clearTimer = name => { if (name) window.clearTimeout(name); };
   const pageIsHome = () => ($('#app')?.dataset.page || 'home') === 'home';
@@ -60,7 +64,7 @@ export function createNimmyPet({ document = globalThis.document, window = global
   };
   const scheduleChatter = () => {
     clearTimer(chatterTimer);
-    if (!active) return;
+    if (!active || !pageIsHome()) return;
     chatterTimer = window.setTimeout(() => {
       sayRandom();
       scheduleChatter();
@@ -89,13 +93,23 @@ export function createNimmyPet({ document = globalThis.document, window = global
     }
   };
   const onTutorialStarted = () => setVisible(false);
-  const onTutorialClosed = event => setVisible(Boolean(event.detail?.completed));
+  const onTutorialClosed = event => {
+    if (event.detail?.completed) {
+      unlocked = true;
+      try { localStorage.setItem(UNLOCK_KEY, 'true'); } catch {}
+    }
+    setVisible(unlocked);
+  };
   const onPageChange = () => {
     if (habitat) habitat.hidden = !active || !pageIsHome();
     if (active && pageIsHome()) {
       clearTimer(moveTimer);
       move();
-    } else clearTimer(moveTimer);
+      scheduleChatter();
+    } else {
+      clearTimer(moveTimer);
+      clearTimer(chatterTimer);
+    }
   };
   const onPetTap = () => {
     if (!active) return;
@@ -124,11 +138,16 @@ export function createNimmyPet({ document = globalThis.document, window = global
     window.addEventListener('nimmy-tutorial-started', onTutorialStarted);
     window.addEventListener('nimmy-tutorial-closed', onTutorialClosed);
     window.addEventListener('page-changed', onPageChange);
-    eventHandlers.forEach(([name, kind]) => window.addEventListener(name, () => showBubble(EVENT_LINES[kind], 4600)));
+    eventHandlers.forEach(([name, kind]) => {
+      const handler = () => showBubble(EVENT_LINES[kind], 4600);
+      window.addEventListener(name, handler);
+      registeredEvents.push([name, handler]);
+    });
     observer = new MutationObserver(onPageChange);
     const app = $('#app');
     if (app) observer.observe(app, { attributes: true, attributeFilter: ['data-page'] });
-    setVisible(completedTutorial());
+    unlocked = completedTutorial();
+    setVisible(unlocked);
   };
   const destroy = () => {
     clearTimer(moveTimer); clearTimer(chatterTimer); clearTimer(hideTimer);
@@ -136,6 +155,8 @@ export function createNimmyPet({ document = globalThis.document, window = global
     window.removeEventListener('nimmy-tutorial-started', onTutorialStarted);
     window.removeEventListener('nimmy-tutorial-closed', onTutorialClosed);
     window.removeEventListener('page-changed', onPageChange);
+    registeredEvents.forEach(([name, handler]) => window.removeEventListener(name, handler));
+    registeredEvents.length = 0;
     pet?.removeEventListener('click', onPetTap);
     habitat?.replaceChildren();
     mounted = false; active = false;

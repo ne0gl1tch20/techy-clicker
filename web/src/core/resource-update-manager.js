@@ -184,7 +184,11 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
         ? 'Preparing file-level update · reading manifest, comparing installed files and calculating changed download size…'
         : 'Preparing full resource bundle download · validating archive URL and checksum…');
       const installRequest = useFileUpdates
-        ? BundleUpdater.installFiles({ manifest })
+        ? BundleUpdater.installFiles({ manifest }).catch(error => {
+          emitLauncherLog('WARN', 'File-level resource update failed; retrying with the verified full bundle: ' + (error?.message || String(error)));
+          progress('Switching to the verified full resource bundle download…');
+          return BundleUpdater.install({ url: manifest.url, version: manifest.version, sha256: manifest.sha256 });
+        })
         : BundleUpdater.install({ url: manifest.url, version: manifest.version, sha256: manifest.sha256 });
       const timeoutRequest = new Promise((_, reject) => {
         installTimeout = setTimeout(() => reject(new Error(

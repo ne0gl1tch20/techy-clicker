@@ -425,6 +425,3 @@ test('Home quick bar routes objective hints by context and uses a circular anima
   assert.ok(screenViews.includes('String.fromCharCode(36)'));
   assert.match(main, /onOpenProduction:\(\)=>setPage\('production'\)/);
 });
-\)\)/);
-  assert.match(main, /onOpenProduction:\(\)=>setPage\('production'\)/);
-});

@@ -2,6 +2,12 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
+## Pending · Releases-first resource updater
+- Made the Dev Menu manifest check use the same GitHub Releases-first source as the Android updater, and show the published resource version beside the installed bundle version.
+- Shortened each native manifest-source timeout so a slow Releases response reaches the Pages fallback sooner.
+- Changed the Releases manifest to advertise the verified ZIP archive only. Android now downloads game resources from the GitHub Releases asset first instead of silently switching to Pages-hosted per-file downloads; Pages remains the fallback source.
+- Added regression checks for the Releases archive path, version comparison display and native manifest timeouts.
+
 ## Pending · Node test compatibility
 - Replaced Vite-only `import.meta.glob()` locale discovery with explicit JSON module imports, so the same 23 locale dictionaries load in both Vite and Node's native test runner.
 - This fixes the shared `glob is not a function` crash that stopped the Arcade and minigame test files before their tests could run.

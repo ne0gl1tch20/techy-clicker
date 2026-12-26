@@ -14,12 +14,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6441
-- **Resource bundle version:** 1.0.6441
-- **Build ID:** `web-6441-477c9be`
+- **Web Play CI build number:** 6446
+- **Resource bundle version:** 1.0.6446
+- **Build ID:** `web-6446-a9d86cb`
 - **Channel:** Web
-- **Source commit:** [`477c9be`](https://github.com/ne0gl1tch20/techy-clicker/commit/477c9bef84488885524bc692d7a6899091b93be6)
-- **CI result:** Web Play build #6441 was published after validation on 2026-12-26.
+- **Source commit:** [`a9d86cb`](https://github.com/ne0gl1tch20/techy-clicker/commit/a9d86cb3f9cc403e812865367cc64f5e01c5d6a3)
+- **CI result:** Web Play build #6446 was published after validation on 2026-12-26.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -28,6 +28,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6446 · v0.3.0 (2026-12-26)
+
+- Respect Reduce Motion in seasonal effects
+- Resource bundle: `1.0.6446`.
+- Source: [`a9d86cb`](https://github.com/ne0gl1tch20/techy-clicker/commit/a9d86cb3f9cc403e812865367cc64f5e01c5d6a3).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6441 · v0.3.0 (2026-12-26)
 

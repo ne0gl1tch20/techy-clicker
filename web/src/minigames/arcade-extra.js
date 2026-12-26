@@ -55,19 +55,19 @@ function guessRandom(state) {
 export function createGuessNumberState(stage=1,seed=1) {
   const level=Math.max(1,Math.min(20,Math.floor(Number(stage)||1)));
   const range=100+level*20;
-  const base={range,attemptLimit:Math.max(5,8-Math.floor(level/5)),attemptsLeft:Math.max(5,8-Math.floor(level/5)),correct:0,streak:0,bestStreak:0,score:0,misses:0,seed:normalizeSeed(seed),target:1};
+  const base={range,attemptLimit:Math.max(5,8-Math.floor(level/5)),attemptsLeft:Math.max(5,8-Math.floor(level/5)),correct:0,streak:0,bestStreak:0,score:0,misses:0,mistakes:0,seed:normalizeSeed(seed),target:1};
   return guessRandom(base);
 }
 export function submitNumberGuess(state,value) {
   if(!state||!Number.isInteger(value)||value<1||value>state.range||state.attemptsLeft<=0)return {result:'invalid',state,points:0};
   if(value===state.target){
-    const streak=state.streak+1,points=35+state.attemptsLeft*4+Math.min(10,streak-1)*10;
+    const streak=state.streak+1,points=70+state.attemptsLeft*5+Math.min(10,streak-1)*20;
     let next={...state,correct:state.correct+1,streak,bestStreak:Math.max(state.bestStreak,streak),score:state.score+points,attemptsLeft:state.attemptLimit};
     next=guessRandom(next);
     return {result:'correct',state:next,points,answer:value};
   }
   const attemptsLeft=state.attemptsLeft-1,answer=state.target;
-  let next={...state,streak:0,attemptsLeft,misses:state.misses+1};
+  let next={...state,streak:0,attemptsLeft,misses:state.misses+1,mistakes:state.mistakes+1};
   if(attemptsLeft===0){next={...next,attemptsLeft:state.attemptLimit};next=guessRandom(next);return {result:'reveal',state:next,points:0,answer};}
   return {result:value<state.target?'higher':'lower',state:next,points:0};
 }

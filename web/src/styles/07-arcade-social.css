@@ -240,3 +240,58 @@
 @media(prefers-reduced-motion:reduce){
  .mini-arena,.mini-hud>div,.mini-tile,.mini-answer,.mini-memory-tile,.mini-lane-controls button,.arcade-circuit-tile,.core-cell{transition:none!important;transform:none!important}
 }
+
+
+/* Arcade hub and new playable classics: vivid, touch-first, low-cost 2D surfaces. */
+.mini-arcade-heading{margin-bottom:12px}
+.mini-arcade-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;overflow:hidden;margin:10px 0 13px;padding:18px 17px;border:1px solid rgba(112,211,197,.24);border-radius:19px;background:radial-gradient(circle at 88% 18%,rgba(86,221,198,.2),transparent 34%),linear-gradient(125deg,#142d38,#101b2c 72%);box-shadow:0 14px 30px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.07)}
+.mini-arcade-hero>div{display:grid;gap:5px;min-width:0}
+.mini-arcade-overline{color:#8fe8d4;font-size:9px;font-weight:900;letter-spacing:.18em}
+.mini-arcade-hero strong{font-size:clamp(17px,4.8vw,23px);letter-spacing:-.035em}
+.mini-arcade-hero small{color:#a6bdc5;font-size:10px}
+.mini-arcade-hero-mark{display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;border:1px solid rgba(151,244,221,.34);border-radius:18px;background:linear-gradient(145deg,rgba(105,235,205,.2),rgba(56,106,142,.15));color:#a8ffe5;font-size:31px;text-shadow:0 0 20px #64e5ca;transform:rotate(8deg)}
+.mini-arcade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.mini-arcade-grid .mini-game-entry{min-width:0}
+.mini-arcade-grid .mini-game-card{position:relative;display:grid;grid-template-columns:62px minmax(0,1fr) 14px;align-items:center;gap:10px;min-height:150px;padding:12px 10px;border:1px solid rgba(126,190,192,.2);border-radius:17px;background:linear-gradient(150deg,rgba(28,53,65,.96),rgba(12,23,36,.98));box-shadow:0 8px 17px rgba(0,0,0,.17),inset 0 1px rgba(255,255,255,.055);text-align:left;transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease}
+.mini-arcade-grid .mini-game-card:active{transform:translateY(2px) scale(.985)}
+.mini-game-art{position:relative;display:grid;place-items:center;width:60px;height:72px;overflow:hidden;border:1px solid rgba(146,225,213,.22);border-radius:15px;background:radial-gradient(circle at 50% 28%,rgba(112,235,210,.25),transparent 55%),linear-gradient(145deg,rgba(49,106,112,.6),rgba(16,35,52,.98));box-shadow:inset 0 1px rgba(255,255,255,.12),0 7px 15px rgba(0,0,0,.2)}
+.mini-game-icon{position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%;font-size:31px;font-weight:900;color:#c5fff2;text-shadow:0 0 17px rgba(109,235,211,.5)}
+.mini-game-art i,.mini-game-art b{position:absolute;display:block;border:1px solid rgba(163,239,224,.17);border-radius:50%;width:48px;height:48px;transform:translate(18px,25px)}
+.mini-game-art b{width:28px;height:28px;transform:translate(-21px,-25px)}
+.mini-game-copy{display:grid;gap:5px;min-width:0}
+.mini-game-copy>b{font-size:13px;line-height:1.2}
+.mini-game-copy>small{font-size:9px;line-height:1.4;color:#a9c0c5}
+.mini-game-copy>em{font-size:9px;line-height:1.35;color:#80d9c8;font-style:normal}
+.mini-game-copy .mini-game-record{font-size:8px;color:#7fe1ce}
+.mini-game-arrow{color:#9cebd9;font-size:22px}
+.mini-arcade-grid .mini-stage-list{grid-column:1/-1;padding:0 4px 3px}
+.mini-reward-note{border-color:rgba(111,224,192,.22);background:linear-gradient(110deg,rgba(29,91,77,.2),rgba(21,44,55,.55))}
+.mini-2048-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:min(100%,360px);margin:14px auto;padding:8px;border:1px solid rgba(126,218,201,.24);border-radius:15px;background:rgba(13,29,41,.94);box-shadow:inset 0 2px 12px rgba(0,0,0,.28)}
+.mini-2048-cell{display:grid;place-items:center;aspect-ratio:1;min-width:0;border-radius:9px;background:rgba(105,147,153,.13);color:#d9f5ef;font-size:clamp(17px,5vw,27px);font-weight:900;font-variant-numeric:tabular-nums}
+.mini-2048-cell.has-value{background:linear-gradient(145deg,#d9e8d8,#91b9b0);color:#18333b;box-shadow:0 3px 0 rgba(0,0,0,.2),inset 0 1px #ffffffa8}
+.mini-2048-cell.value-4{background:linear-gradient(145deg,#b9e7d8,#65b9a8)}
+.mini-2048-cell.value-8{background:linear-gradient(145deg,#a7dcf0,#559cc4);color:#092b42}
+.mini-2048-cell.value-16,.mini-2048-cell.value-32{background:linear-gradient(145deg,#b8b0f2,#7769c8);color:white}
+.mini-2048-cell.value-64,.mini-2048-cell.value-128{background:linear-gradient(145deg,#f4cb8b,#d68b43);color:#42260c}
+.mini-2048-cell.value-256,.mini-2048-cell.value-512{background:linear-gradient(145deg,#ffad9d,#db5c6b);color:#fff}
+.mini-2048-cell.value-1024,.mini-2048-cell.value-2048{background:linear-gradient(145deg,#fff0a4,#d9ae42);color:#39280b;box-shadow:0 0 16px rgba(255,211,106,.28)}
+.mini-2048-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,360px);margin:12px auto}
+.mini-2048-controls button,.mini-guess-form button,.mini-dino-jump{min-height:48px;border:1px solid rgba(133,231,211,.32);border-radius:12px;background:linear-gradient(145deg,#256d68,#173e4b);color:#eafff8;font-size:19px;font-weight:900;box-shadow:0 5px 0 #0b252f,0 8px 16px rgba(0,0,0,.18);touch-action:manipulation}
+.mini-guess-range{margin:12px auto 7px;color:#8fe8d4;font:800 12px 'JetBrains Mono',monospace;letter-spacing:.14em}
+.mini-guess-display{min-height:52px;display:grid;place-items:center;margin:8px 0;padding:12px;border:1px solid rgba(126,218,201,.22);border-radius:13px;background:rgba(13,31,43,.86);color:#d7fff3;font-size:14px;font-weight:750;text-align:center}
+.mini-guess-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px auto;width:min(100%,420px)}
+.mini-guess-form input{min-width:0;width:100%;min-height:48px;padding:10px 12px;border:1px solid rgba(127,214,203,.3);border-radius:12px;background:#0d202c;color:#effffb;font:700 16px 'JetBrains Mono',monospace}
+.mini-guess-form button{padding:0 16px;font-size:11px;letter-spacing:.08em}
+.mini-guess-stats{color:#9cc9c4;font:800 9px 'JetBrains Mono',monospace;letter-spacing:.06em}
+.mini-dino-world{position:relative;overflow:hidden;height:190px;margin:15px 0 10px;border:1px solid rgba(134,207,207,.22);border-radius:15px;background:linear-gradient(180deg,#1b3850,#1c3444 68%,#142936);box-shadow:inset 0 -25px 35px rgba(0,0,0,.24)}
+.mini-dino-cloud{position:absolute;top:35px;width:55px;height:12px;border-radius:20px;background:rgba(192,231,224,.16)}
+.mini-dino-cloud:after{content:"";position:absolute;left:14px;top:-8px;width:24px;height:18px;border-radius:50%;background:inherit}
+.mini-dino-cloud-one{left:16%;}.mini-dino-cloud-two{right:17%;top:62px;transform:scale(.7)}
+.mini-dino-player{position:absolute;z-index:2;left:12%;bottom:24px;font-size:37px;line-height:1;transform-origin:bottom center;transition:transform .12s ease}
+.mini-dino-ground{position:absolute;left:0;right:0;bottom:18px;height:3px;background:linear-gradient(90deg,transparent,#8ed5c5 12%,#8ed5c5 80%,transparent);box-shadow:0 0 10px rgba(126,229,202,.4)}
+.mini-dino-cactus{position:absolute;bottom:21px;font-size:28px;line-height:1}
+.mini-dino-jump{width:min(100%,260px);font-size:12px;letter-spacing:.13em}
+.mini-dino-jump span{margin-left:8px;font-size:18px}
+@media(max-width:560px){.mini-arcade-grid{grid-template-columns:1fr}.mini-arcade-grid .mini-game-card{min-height:132px;grid-template-columns:64px minmax(0,1fr) 14px}.mini-game-art{width:62px;height:68px}}
+@media(max-width:360px){.mini-arcade-hero{padding:13px}.mini-arcade-hero-mark{flex-basis:46px;width:46px;height:46px}.mini-2048-board{gap:5px;padding:6px}.mini-2048-cell{border-radius:7px;font-size:16px}.mini-guess-form{grid-template-columns:1fr}.mini-guess-form button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.mini-arcade-grid .mini-game-card,.mini-dino-player{transition:none!important}.mini-2048-controls button,.mini-guess-form button,.mini-dino-jump{box-shadow:none}}

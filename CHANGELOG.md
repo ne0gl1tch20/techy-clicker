@@ -26,6 +26,12 @@ The app version, CI build number, resource bundle version, website version and s
 
 **History reviewed:** Older entries are kept as a feature archive because they were not originally recorded with reliable build-number metadata. New Web Play builds are now logged individually below.
 
+## Latest Arcade rebuild
+- Expanded the playable Arcade from 10 to 13 games with 2048 tile-merging, Guess the Number streak scoring and a touch-friendly Dino Run.
+- Reworked the Arcade landing page into a responsive game-card hub with individual visual treatments, progress summaries and clearer score-plus-active-time Gem reward messaging.
+- Added deterministic 2048 and number-guess engines plus a lightweight obstacle-runner simulation; all three new games use the shared HUD, stage progression, result and reward flow.
+- Added compact 2D gameplay styling for small screens, touch controls and reduced-motion preferences. Three.js scenes remain decorative and reuse the existing shared renderer.
+
 ## Latest UI and collection updates
 - Fix Nimmy's missing mint body by removing duplicate SVG paint/filter IDs from dynamic pet instances and sizing the inline mascot consistently in its tutorial hosts.
 - Unlock Nimmy automatically for existing saves with a completed launcher profile, without requiring the optional tutorial to be replayed.

@@ -386,15 +386,94 @@ export function setupSettingsInteractions({
     const updatePerformanceSummary = () => {
       if (!performanceSummary || !performanceManager) return;
       const metrics = performanceManager.getSnapshot();
-      const parts = [t(metrics.tier === 'economy' ? 'POWER SAVER' : metrics.tier === 'high' ? 'HIGH PERFORMANCE' : 'BALANCED')];
-      if (Number.isFinite(metrics.appCpuPercent) && metrics.appCpuPercent >= 0) parts.push('App CPU ' + Math.round(metrics.appCpuPercent) + '%');
-      if (Number.isFinite(metrics.batteryTemperatureC)) parts.push('Battery ' + metrics.batteryTemperatureC.toFixed(1) + '°C');
-      if (Number.isFinite(metrics.thermalStatus) && metrics.thermalStatus >= 0) parts.push('Thermal status ' + metrics.thermalStatus + '/6');
-      if (Number.isFinite(metrics.batteryLevel)) parts.push('Battery ' + Math.round(metrics.batteryLevel * 100) + '%');
-      if (Number.isFinite(metrics.estimatedFps)) parts.push('Display ' + Math.round(metrics.estimatedFps) + ' FPS');
-      if (Number.isFinite(metrics.memoryAvailablePercent)) parts.push('Free memory ' + Math.round(metrics.memoryAvailablePercent) + '%');
-      if (metrics.longTaskAverageMs > 0) parts.push('Main-thread tasks ' + metrics.longTaskAverageMs + ' ms');
-      performanceSummary.textContent = parts.join(' · ');
+      const tier = metrics.tier === 'economy' ? 'economy' : metrics.tier === 'high' ? 'high' : 'balanced';
+      const tierLabel = t(tier === 'economy' ? 'POWER SAVER' : tier === 'high' ? 'HIGH PERFORMANCE' : 'BALANCED');
+      let panel = performanceSummary;
+      if (panel.tagName !== 'DIV' || !panel.classList.contains('performance-status-panel')) {
+        panel = document.createElement('div');
+        panel.id = 'performance-monitor-summary';
+        panel.className = 'performance-status-panel';
+        panel.setAttribute('role', 'status');
+        panel.setAttribute('aria-live', 'polite');
+        performanceSummary.replaceWith(panel);
+      }
+      if (!document.getElementById('performance-status-styles')) {
+        const style = document.createElement('style');
+        style.id = 'performance-status-styles';
+        style.textContent = `
+          .performance-status-panel{display:grid;gap:9px;margin:12px 0 2px;padding:11px;border:1px solid var(--border-color,rgba(150,170,210,.16));border-radius:14px;background:linear-gradient(145deg,rgba(95,115,155,.09),rgba(35,45,70,.13));}
+          .performance-status-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+          .performance-status-caption{font-size:9px;font-weight:800;letter-spacing:.13em;color:var(--text-muted,#8994aa)}
+          .performance-tier-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid rgba(130,160,210,.2);border-radius:999px;background:rgba(110,140,195,.12);font-size:9px;font-weight:900;letter-spacing:.06em;white-space:nowrap}
+          .performance-tier-pill:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--performance-dot,#8ba9dc);box-shadow:0 0 8px var(--performance-dot,#8ba9dc)}
+          .performance-tier-pill[data-tier="economy"]{--performance-dot:#e6ae58;background:rgba(230,174,88,.1);border-color:rgba(230,174,88,.24)}
+          .performance-tier-pill[data-tier="high"]{--performance-dot:#65d6a1;background:rgba(101,214,161,.1);border-color:rgba(101,214,161,.24)}
+          .performance-metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+          .performance-metric{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 9px;border:1px solid rgba(140,160,195,.12);border-radius:10px;background:rgba(120,140,180,.055)}
+          .performance-metric-icon{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:8px;background:rgba(130,155,205,.11);color:var(--text-secondary,#b5c1d5);font-size:10px;font-weight:900}
+          .performance-metric-copy{display:grid;gap:2px;min-width:0}
+          .performance-metric-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-muted,#8994aa);font-size:9px;font-weight:700}
+          .performance-metric-value{color:var(--text-primary,#eef2fb);font-size:12px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1.1}
+          .performance-metric[data-tone="warning"] .performance-metric-icon{color:#e6ae58;background:rgba(230,174,88,.12)}
+          .performance-metric[data-tone="critical"] .performance-metric-icon{color:#f17e83;background:rgba(241,126,131,.12)}
+          .performance-status-empty{color:var(--text-muted,#8994aa);font-size:11px}
+          @media(min-width:520px){.performance-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+          @media(max-width:350px){.performance-metric-grid{grid-template-columns:1fr}}
+        `;
+        document.head.append(style);
+      }
+      const heading = document.createElement('div');
+      heading.className = 'performance-status-heading';
+      const caption = document.createElement('span');
+      caption.className = 'performance-status-caption';
+      caption.textContent = t('LIVE DEVICE SNAPSHOT');
+      const pill = document.createElement('span');
+      pill.className = 'performance-tier-pill';
+      pill.dataset.tier = tier;
+      pill.textContent = tierLabel;
+      heading.append(caption, pill);
+      const grid = document.createElement('div');
+      grid.className = 'performance-metric-grid';
+      const definitions = [
+        { key:'appCpuPercent', label:'App CPU', icon:'CPU', format:v=>Math.round(v)+'%', tone:v=>v>=65?'critical':v>=40?'warning':'' },
+        { key:'batteryTemperatureC', label:'Battery temp', icon:'TEMP', format:v=>v.toFixed(1)+'°C', tone:v=>v>=42?'critical':v>=39?'warning':'' },
+        { key:'thermalStatus', label:'Thermal', icon:'HEAT', format:v=>Math.round(v)+'/6', tone:v=>v>=4?'critical':v>=3?'warning':'' , valid:v=>v>=0},
+        { key:'batteryLevel', label:'Battery', icon:'BAT', format:v=>Math.round(v*100)+'%', tone:v=>v<=.15?'critical':v<=.25?'warning':'' },
+        { key:'estimatedFps', label:'Display FPS', icon:'FPS', format:v=>Math.round(v)+' FPS', tone:v=>v<20?'critical':v<26?'warning':'' },
+        { key:'memoryAvailablePercent', label:'Free memory', icon:'RAM', format:v=>Math.round(v)+'%', tone:v=>v<=8?'critical':v<=15?'warning':'' },
+        { key:'longTaskAverageMs', label:'Main-thread tasks', icon:'TASK', format:v=>Math.round(v)+' ms', tone:v=>v>=120?'critical':v>=65?'warning':'' , valid:v=>v>0}
+      ];
+      let count = 0;
+      for (const item of definitions) {
+        const value = metrics[item.key];
+        if (!Number.isFinite(value) || (item.valid && !item.valid(value))) continue;
+        count++;
+        const chip = document.createElement('div');
+        chip.className = 'performance-metric';
+        chip.dataset.tone = item.tone(value);
+        const icon = document.createElement('span');
+        icon.className = 'performance-metric-icon';
+        icon.textContent = item.icon;
+        const copy = document.createElement('span');
+        copy.className = 'performance-metric-copy';
+        const label = document.createElement('span');
+        label.className = 'performance-metric-label';
+        label.textContent = t(item.label);
+        const result = document.createElement('strong');
+        result.className = 'performance-metric-value';
+        result.textContent = item.format(value);
+        copy.append(label, result);
+        chip.append(icon, copy);
+        grid.append(chip);
+      }
+      panel.replaceChildren(heading);
+      if (count) panel.append(grid);
+      else {
+        const empty = document.createElement('span');
+        empty.className = 'performance-status-empty';
+        empty.textContent = t('Collecting device signals…');
+        panel.append(empty);
+      }
     };
     updatePerformanceSummary();
     window.addEventListener('techy-performance-metrics', updatePerformanceSummary);

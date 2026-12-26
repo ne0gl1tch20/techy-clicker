@@ -58,13 +58,13 @@ test('each major game page has its own purpose-built environment', () => {
   assert.equal(new Set(modes).size, pages.length);
 });
 
-test('the 2D-to-3D vignette preserves scenery detail without a heavy backdrop blur', async () => {
+test('the middle veil gently dims and softens the 3D scenery below the 2D interface', async () => {
   const css = await readFile(new URL('../src/styles/11-winter-world.css', import.meta.url), 'utf8');
-  assert.ok(css.includes('opacity:.58'));
-  assert.ok(css.includes('radial-gradient('));
   const vignette = css.match(/\.ambient-world-vignette\s*\{[^}]*\}/)?.[0] || '';
-  assert.ok(vignette, 'ambient vignette rule should exist');
-  assert.ok(!/backdrop-filter:\s*blur\(/.test(vignette), 'only the ambient vignette must stay free of backdrop blur');
+  assert.ok(vignette, 'ambient middle veil should exist');
+  assert.ok(vignette.includes('rgba(0,0,0,.16)'), 'the scene should receive a subtle black tint');
+  assert.ok(vignette.includes('backdrop-filter:blur(2px)'), 'the scene should receive a slight blur');
+  assert.ok(vignette.includes('-webkit-backdrop-filter:blur(2px)'), 'the blur should support WebKit browsers');
 });
 
 test('curated ambient meshes are locally bundled from verified Poly Haven CC0 models', async () => {

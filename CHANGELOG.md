@@ -17,7 +17,7 @@ The app version, CI build number, resource bundle version and source commit are 
 **History reviewed:** Older entries are kept as a feature archive because they were not originally recorded with reliable build-number metadata. New Web Play builds are now logged individually below.
 
 ## Latest UI and collection updates
-- Center TAP TO GENERATE with equal insets and automatic margins inside the Pixi stage, so the hitbox and processor share the exact same midpoint.
+- Nudge the TAP TO GENERATE button box 6px downward while keeping it horizontally centered; leave the Pixi processor and particle origin in place.
 - Restore tap-burst particles as native PixiJS Graphics objects emitted from the processor center, with a bounded particle count and reduced-motion/settings support.
 - Keep the three Home generator purchase cards pinned directly above the bottom navigation, even while the Home screen scrolls.
 - Dock the compact Home action line above the three purchase cards as one attached quick-access group, with safe-area spacing and responsive sizing.

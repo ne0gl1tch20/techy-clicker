@@ -132,7 +132,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     clearTimers(); game = null;
     root.innerHTML = `
       <div class="page-heading mini-arcade-heading"><button class="text-button" data-mini-back data-nav="more">‹ BACK TO MORE</button><span class="kicker">TECHY ARCADE · GEM REWARDS</span><h1>Arcade</h1><p>${GAMES.length} bite-sized games. Chase records, build streaks and turn skill into Gems.</p></div>
-      <div class="mini-arcade-hero"><div><span class="mini-arcade-overline">PLAYER ARCADE</span><strong>Pick your next high score.</strong><small>13 games · 20 stages each · personal records</small></div><span class="mini-arcade-hero-mark" aria-hidden="true">✦</span></div>
+      <div class="mini-arcade-hero"><div><span class="mini-arcade-overline">PLAYER ARCADE</span><strong>Pick your next high score.</strong><small>${GAMES.length} games · 20 stages each · personal records</small></div><span class="mini-arcade-hero-mark" aria-hidden="true">✦</span></div>
       <div class="mini-reward-note"><b>✦ Score + active time = Gems</b><span>Every run calculates rewards from your score and active playtime. Stronger runs earn more, up to 25 Gems.</span></div>
       <div class="mini-game-list mini-arcade-grid">${GAMES.map(g=>{const record=records[g.id]||{},completed=Array.isArray(record.completedStages)?record.completedStages:[],unlocked=getUnlockedArcadeStage(completed);const medals=record.medals||{};return `<section class="mini-game-entry"><button class="mini-game-card mini-game-card-${g.id}" data-mini-start="${g.id}" data-stage="${unlocked}"><span class="mini-game-art" aria-hidden="true"><span class="mini-game-icon">${g.icon}</span><i></i><b></b></span><span class="mini-game-copy"><b>${g.name}</b><small>${g.description}</small><em>${g.hint}</em><small class="mini-game-record">BEST ${Number(record.bestScore)||0} · ${completed.length} STAGES · ${Object.keys(medals).length} MEDALS</small><small class="mini-next-stage">NEXT STAGE <b>${unlocked}</b></small></span><span class="mini-game-arrow">›</span></button>${unlocked>1?`<div class="mini-stage-list" aria-label="Unlocked stages">${Array.from({length:unlocked},(_,i)=>{const stage=i+1,medal=medals[stage],symbol=medal==='gold'?'🥇':medal==='silver'?'🥈':medal==='bronze'?'🥉':'';return `<button class="mini-stage-button" data-mini-start="${g.id}" data-stage="${stage}" aria-label="Stage ${stage}${medal?', '+medal+' medal':''}">${stage}${symbol?'<span>'+symbol+'</span>':''}</button>`;}).join('')}</div>`:''}</section>`;}).join('')}</div>`;
   };
@@ -164,7 +164,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
       if (!game || document.hidden) return;
       const now = Date.now();
       if (now - game.lastAction <= 18000) game.activeSeconds = Math.min(300, game.activeSeconds + 1);
-      if (game.remaining != null) { game.remaining -= 1; hud(); if (game.remaining <= 0) finish(); }
+      if (game.remaining != null) { game.remaining -= 1; hud(); if (game.remaining <= 0) { if (gameId === 'guess-number' && !(game.engine?.correct > 0)) gameSuccess = false; finish(); } }
     }, 1000);
   };
   const activity = () => { if (game) game.lastAction = Date.now(); };

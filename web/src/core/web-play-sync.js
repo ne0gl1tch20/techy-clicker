@@ -48,18 +48,43 @@ async function setupWebPlaySync() {
     $('#ota-test-manifest')?.addEventListener('click', async () => {
       const output = $('#ota-test-status');
       output.textContent = 'Requesting manifest…';
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
       try {
-        const response = await fetch('https://ne0gl1tch20.github.io/techy-clicker/updates/manifest.json', {
-          cache: 'no-store',
-          headers: { Accept: 'application/json' }
-        });
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        const manifest = await response.json();
-        output.textContent = 'HTTP 200 · v' + (manifest.version || 'unknown') + ' · ' + (manifest.enabled === true ? 'enabled' : 'disabled');
-        toast('Manifest connection successful');
+        let manifest;
+        let source = 'GitHub Releases';
+        if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')
+          && typeof BundleUpdater.getManifest === 'function') {
+          manifest = await BundleUpdater.getManifest();
+          source = manifest.source || source;
+        } else {
+          const response = await fetch('https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/manifest.json', {
+            cache: 'no-store', headers: { Accept: 'application/json' }, signal: controller.signal
+          });
+          if (!response.ok) throw new Error('GitHub Releases HTTP ' + response.status);
+          manifest = await response.json();
+        }
+        if (!manifest || manifest.enabled !== true || !manifest.version || !manifest.url
+          || !/^[a-f0-9]{64}$/i.test(manifest.sha256 || '')) throw new Error('Release manifest is disabled or invalid.');
+        let installed = 'unknown';
+        let comparison = 'published';
+        if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')) {
+          const status = await BundleUpdater.getStatus();
+          installed = status.version && status.version !== 'builtin' ? status.version : 'bundled';
+          if (installed !== 'bundled') {
+            const parts = value => String(value).split('.').map(Number);
+            const a = parts(manifest.version), b = parts(installed);
+            const newer = a.some((value, index) => value !== b[index] && a.slice(0, index).every((v, i) => v === b[i]) && value > b[index]);
+            comparison = newer ? 'UPDATE AVAILABLE' : (manifest.version === installed ? 'LATEST' : 'CHECK VERSION');
+          } else comparison = 'UPDATE AVAILABLE';
+        }
+        output.textContent = 'OK · ' + source + ' · published v' + manifest.version + ' · installed v' + installed + ' · ' + comparison;
+        toast('Release resource manifest checked');
       } catch (error) {
-        output.textContent = 'FAILED · ' + (error.message || String(error));
+        output.textContent = 'FAILED · ' + (error.name === 'AbortError' ? 'Manifest check timed out after 10 seconds.' : (error.message || String(error)));
         console.warn('OTA manifest test failed.', error);
+      } finally {
+        clearTimeout(timeout);
       }
     });
     $('#ota-test-install')?.addEventListener('click', async event => {

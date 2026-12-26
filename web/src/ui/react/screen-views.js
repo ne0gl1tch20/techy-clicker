@@ -12,7 +12,11 @@ export function HomeQuickBarView({ quantity=1,description='',onObjectiveHint,onO
       h('select',{id:'home-purchase-quantity','data-purchase-quantity':'',defaultValue:String(quantity),'aria-label':'Home generator purchase quantity'},
         ...['1','10','100','MAX'].map(value=>h('option',{value,key:value},value==='MAX'?'MAX':'×'+value)))),
     h('button',{type:'button',className:'text-button home-compact-systems',onClick:onOpenUpgrades},'ALL SYSTEMS'),
-    h('button',{type:'button',className:'home-compact-dollar','aria-label':t('Open production breakdown'),title:t('Production'),onClick:onOpenProduction},h('svg',{className:'home-compact-dollar-progress','aria-hidden':'true',viewBox:'0 0 34 34'},h('circle',{className:'home-compact-dollar-track',cx:'17',cy:'17',r:'13'}),h('circle',{className:'home-compact-dollar-fill',cx:'17',cy:'17',r:'13'})),h('span',{className:'home-compact-dollar-symbol'},'
+    h('button',{type:'button',className:'home-compact-dollar','aria-label':t('Open production breakdown'),title:t('Production'),onClick:onOpenProduction},
+      h('svg',{className:'home-compact-dollar-progress','aria-hidden':'true',viewBox:'0 0 34 34'},
+        h('circle',{className:'home-compact-dollar-track',cx:'17',cy:'17',r:'13'}),
+        h('circle',{className:'home-compact-dollar-fill',cx:'17',cy:'17',r:'13'})),
+      h('span',{className:'home-compact-dollar-symbol'},String.fromCharCode(36)))
   );
 }
 

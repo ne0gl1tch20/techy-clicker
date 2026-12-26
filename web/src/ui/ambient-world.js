@@ -764,7 +764,7 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     for(const [id,group] of Object.entries(world.backdrop.seasonGroups))group.visible=id===activeSeason;
     world.farPlanetMaterial.color.setHex(worldPalette.accent);world.farPlanetMaterial.emissive.setHex(worldPalette.accent);
     world.farPlanetRing.material.color.setHex(worldPalette.particle);
-    loadModelsForPage?.(scene.mode);
+    if(getPerformanceProfile()?.tier!=='economy')loadModelsForPage?.(scene.mode);
     const sky=world.scene.children[0].material;
     sky.uniforms.uDay.value=day;
     sky.uniforms.uAmoled.value=document.documentElement.classList.contains('amoled-mode')?1:0;
@@ -871,7 +871,7 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
         const next=event.detail||getPerformanceProfile()||{};
         renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,Number(next.ambientPixelRatio)||1));
         world.geo.setDrawRange(0,Math.max(12,Math.floor(world.seeds.length*Math.max(.2,Math.min(1,Number(next.particleRatio)||1)))));
-        resize();
+        update();resize();
       });
       timer=window.setInterval(update,60000);
       document.addEventListener('visibilitychange',()=>{

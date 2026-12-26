@@ -213,7 +213,7 @@ function setupContextualHelp(document, t) {
 export function setupSettingsInteractions({
   $, document, settings, getLanguages, t, setLanguage, saveSettings,
   setupProfileEditor, setupResourceStorage, renderCategoryMenu, ambientWorld, setTapPulse,
-  getCoreVisual, getPixi, renderLive, drawStage, playSoundTest, applySeasonalExperience, getWorldId=()=> 'home', getPage=()=> 'home'
+  getCoreVisual, getPixi, renderLive, drawStage, playSoundTest, applySeasonalExperience, performanceManager, getWorldId=()=> 'home', getPage=()=> 'home'
 }) {
   setupSettingsCategories(document, t, setupResourceStorage, renderCategoryMenu);
   setupContextualHelp(document, t);
@@ -371,6 +371,31 @@ export function setupSettingsInteractions({
         }
       });
     }
+
+    const adaptivePerformance = $('#adaptive-performance');
+    const performanceSummary = $('#performance-monitor-summary');
+    if (adaptivePerformance) {
+      adaptivePerformance.checked = settings.adaptivePerformance !== false;
+      adaptivePerformance.addEventListener('change', async () => {
+        settings.adaptivePerformance = adaptivePerformance.checked;
+        await saveSettings(settings);
+        performanceManager?.setAdaptiveEnabled(adaptivePerformance.checked);
+        if (performanceSummary) updatePerformanceSummary();
+      });
+    }
+    const updatePerformanceSummary = () => {
+      if (!performanceSummary || !performanceManager) return;
+      const metrics = performanceManager.getSnapshot();
+      const parts = [metrics.tier.toUpperCase()];
+      if (Number.isFinite(metrics.appCpuPercent) && metrics.appCpuPercent >= 0) parts.push('App CPU ' + Math.round(metrics.appCpuPercent) + '%');
+      if (Number.isFinite(metrics.batteryTemperatureC)) parts.push('Battery ' + metrics.batteryTemperatureC.toFixed(1) + '°C');
+      if (Number.isFinite(metrics.thermalStatus) && metrics.thermalStatus >= 0) parts.push('Thermal status ' + metrics.thermalStatus + '/6');
+      if (Number.isFinite(metrics.batteryLevel)) parts.push('Battery ' + Math.round(metrics.batteryLevel * 100) + '%');
+      if (metrics.longTaskAverageMs > 0) parts.push('Main-thread tasks ' + metrics.longTaskAverageMs + ' ms');
+      performanceSummary.textContent = parts.join(' · ');
+    };
+    updatePerformanceSummary();
+    window.addEventListener('techy-performance-metrics', updatePerformanceSummary);
 
     document.documentElement.classList.toggle('amoled-mode', !!settings.amoled);
     for(const [key,id] of [['reducedMotion','reduced-motion'],['particles','particles'],['haptics','haptics'],['compact','compact'],['amoled','amoled']]){

@@ -1,5 +1,7 @@
 # Techy Clicker Changelog
 
+- Remove the last Dino Run emoji icon from the Arcade card; the runner, clouds and cactus obstacles use animated SVG artwork.
+
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 - Give Dino Run a proper animated SVG runner, SVG cactus obstacles, drifting clouds and scrolling ground using lightweight HTML/CSS. Keep its existing jump, collision and score engine.

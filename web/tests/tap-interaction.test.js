@@ -9,8 +9,8 @@ const animations = await readFile(new URL('../src/ui/animations.js', import.meta
 const interactionStyles = await readFile(new URL('../src/styles/02-interactions.css', import.meta.url), 'utf8');
 const foundationStyles = await readFile(new URL('../src/styles/01-foundation.css', import.meta.url), 'utf8');
 
-test('tap-to-generate target centers within asymmetric device safe-area insets', () => {
-  assert.match(foundationStyles, /\.tap-hit\{[^}]*margin-left:calc\(\(env\(safe-area-inset-left,0px\) - env\(safe-area-inset-right,0px\)\) \/ 2\)/);
+test('tap-to-generate target is anchored to the stage center and corrected for asymmetric safe areas', () => {
+  assert.match(foundationStyles, /\.tap-hit\{[^}]*position:absolute[^}]*left:calc\(50% \+ \(env\(safe-area-inset-left,0px\) - env\(safe-area-inset-right,0px\)\) \/ 2\)[^}]*top:50%[^}]*translate:-50% -50%[^}]*margin:0/);
 });
 
 test('primary tap button behavior is isolated and keeps pointer feedback', () => {

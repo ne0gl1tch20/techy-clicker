@@ -30,6 +30,8 @@ The app version, CI build number, resource bundle version, website version and s
 - Expanded the playable Arcade from 10 to 13 games with 2048 tile-merging, Guess the Number streak scoring and a touch-friendly Dino Run.
 - Reworked the Arcade landing page into a responsive game-card hub with individual visual treatments, progress summaries and clearer score-plus-active-time Gem reward messaging.
 - Added deterministic 2048 and number-guess engines plus a lightweight obstacle-runner simulation; all three new games use the shared HUD, stage progression, result and reward flow.
+- Made Gem payouts strictly score-and-active-time based: 1 Gem per 20 active seconds plus 1 Gem per 80 points, capped at 25 per run. Failed runs still receive earned score/time Gems; Dev test runs remain reward-free.
+- Added an explicit reward breakdown to each result screen and made Guess the Number award score for correct guesses, with an increasing consecutive-correct streak bonus.
 - Added compact 2D gameplay styling for small screens, touch controls and reduced-motion preferences. Three.js scenes remain decorative and reuse the existing shared renderer.
 
 ## Latest UI and collection updates

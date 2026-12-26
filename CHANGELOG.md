@@ -14,13 +14,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6515
+- **Web Play CI build number:** 6520
 - **Resource bundle version:** 1.0.6508
 - **Website version:** 1.0.0
-- **Build ID:** `web-6515-b6223b5`
+- **Build ID:** `web-6520-d7b25cf`
 - **Channel:** Web
-- **Source commit:** [`b6223b5`](https://github.com/ne0gl1tch20/techy-clicker/commit/b6223b513d1dea719dfa0d9467df2220932a5f92)
-- **CI result:** Web Play build #6515 was published after validation on 2026-12-26.
+- **Source commit:** [`d7b25cf`](https://github.com/ne0gl1tch20/techy-clicker/commit/d7b25cfaa9d628b8fd250e04baf5d02233327df5)
+- **CI result:** Web Play build #6520 was published after validation on 2026-12-26.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -51,6 +51,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6520 · v0.3.0 (2026-12-26)
+
+- Fix Team tab localization across all locales
+- Resource bundle: `1.0.6508`.
+- Website: `1.0.0`.
+- Source: [`d7b25cf`](https://github.com/ne0gl1tch20/techy-clicker/commit/d7b25cfaa9d628b8fd250e04baf5d02233327df5).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6515 · v0.3.0 (2026-12-26)
 

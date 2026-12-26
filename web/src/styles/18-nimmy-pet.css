@@ -1,0 +1,21 @@
+/* Nimmy's tiny Home-only companion. The habitat sits just above the quick-access dock. */
+#nimmy-pet-habitat{position:absolute;left:0;right:0;bottom:100%;height:54px;overflow:hidden;pointer-events:none;z-index:7}
+#nimmy-pet-habitat[hidden]{display:none}
+.nimmy-pet{position:absolute;left:8px;bottom:0;width:52px;height:52px;padding:0;border:0;background:transparent;overflow:visible;pointer-events:auto;transform-origin:50% 88%;filter:drop-shadow(0 5px 8px rgba(0,0,0,.28));transition:left 1.15s cubic-bezier(.22,.72,.2,1),filter .2s ease}
+.nimmy-pet .nimmy-svg{display:block;width:100%;height:100%;overflow:visible}
+.nimmy-pet.is-facing-left{transform:scaleX(-1)}
+.nimmy-pet.is-walking .nimmy-svg{animation:nimmy-waddle .34s ease-in-out infinite alternate}
+.nimmy-pet.is-petted .nimmy-svg{animation:nimmy-boop .55s cubic-bezier(.2,.8,.2,1)}
+.nimmy-pet:focus-visible{outline:2px solid var(--mint);outline-offset:2px;border-radius:16px}
+.nimmy-pet-spark{position:absolute;right:0;top:3px;color:#fff0a8;font-size:12px;opacity:0;transform:scale(.4) rotate(-25deg);transition:opacity .18s,transform .25s}
+.nimmy-pet:hover .nimmy-pet-spark,.nimmy-pet.is-petted .nimmy-pet-spark{opacity:1;transform:scale(1) rotate(0)}
+.nimmy-pet-bubble{position:absolute;left:64px;bottom:27px;max-width:min(230px,calc(100% - 78px));padding:7px 10px;border:1px solid rgba(140,225,207,.45);border-radius:11px 11px 11px 3px;background:rgba(15,29,34,.96);box-shadow:0 5px 18px rgba(0,0,0,.28);color:#e5fff7;font-size:9px;line-height:1.35;opacity:0;visibility:hidden;transform:translateY(5px) scale(.97);transform-origin:left bottom;transition:opacity .18s ease,transform .18s ease,visibility .18s;pointer-events:none}
+.nimmy-pet-bubble.is-visible{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.nimmy-tutorial-mascot{flex:0 0 46px;width:46px;height:46px;padding:0;border:0;background:transparent;box-shadow:none}
+.nimmy-tutorial-mascot .nimmy-svg{width:100%;height:100%}
+.tutorial-library-mascot{flex:0 0 54px;width:54px;height:54px;padding:0;border:0;background:transparent;box-shadow:none}
+.tutorial-library-mascot .nimmy-svg{width:100%;height:100%}
+@keyframes nimmy-waddle{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-3px) rotate(3deg)}}
+@keyframes nimmy-boop{0%,100%{transform:scale(1)}28%{transform:scale(1.13,.9) rotate(-5deg)}56%{transform:scale(.94,1.08) rotate(5deg)}}
+@media(max-width:380px){.nimmy-pet{width:46px;height:46px}.nimmy-pet-bubble{left:56px;max-width:calc(100% - 66px);font-size:8px}}
+@media(prefers-reduced-motion:reduce){.nimmy-pet,.nimmy-pet-bubble,.nimmy-pet-spark{transition:none!important}.nimmy-pet.is-walking .nimmy-svg,.nimmy-pet.is-petted .nimmy-svg{animation:none!important}}

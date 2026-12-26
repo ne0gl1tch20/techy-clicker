@@ -6,7 +6,7 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 
 - **App version:** 0.3.0
 - **Web Play CI build number:** 6507
-- **Resource bundle version:** 1.0.6507
+- **Resource bundle version:** 1.0.6508
 - **Website version:** 1.0.0
 - **Build ID:** `web-6507-afe2379`
 - **Channel:** Web
@@ -840,7 +840,7 @@ These identifiers describe different things and must never be substituted for on
 | **Build number** | A single CI build sequence number | Use the GitHub Actions run_number. It increases independently of the app version and is never appended to the version string. |
 | **Commit SHA** | Exact source revision used to build | Store the full 40-character github.sha. It is immutable and identifies the source, not the build. |
 | **Build ID** | Human-readable unique build label | Combine channel, build number and short SHA, for example web-123-a1b2c3d or android-124-a1b2c3d. |
-| **Resource version** | Version of the downloadable HTML/CSS/JS game bundle | A separate resource-only SemVer sequence (currently 1.0.BUILD_NUMBER), independent from app version and hosted under `/game/`. |
+| **Resource version** | Version of the downloadable HTML/CSS/JS game bundle | Independent SemVer stored in `web/game-version.json`; bump it only when game resources change. The game lives under `/game/` and does not inherit website version changes. |
 | **Website version** | Version of the discovery hub and wiki | Independent SemVer stored in `web/site-version.json`; bump it only for website changes. Website files live at the Pages root and never share the game's resource manifest. |
 
 A release changes the app version only when the product release changes. Every CI run gets its own build number and commit SHA, even when the app version stays the same. A Web Play update does not imply that a new Android APK was built.

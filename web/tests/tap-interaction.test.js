@@ -9,8 +9,8 @@ const animations = await readFile(new URL('../src/ui/animations.js', import.meta
 const interactionStyles = await readFile(new URL('../src/styles/02-interactions.css', import.meta.url), 'utf8');
 const foundationStyles = await readFile(new URL('../src/styles/01-foundation.css', import.meta.url), 'utf8');
 
-test('tap-to-generate target is anchored to the stage center and corrected for asymmetric safe areas', () => {
-  assert.match(foundationStyles, /\.tap-hit\{[^}]*position:absolute[^}]*left:calc\(50% \+ \(env\(safe-area-inset-left,0px\) - env\(safe-area-inset-right,0px\)\) \/ 2\)[^}]*top:50%[^}]*translate:-50% -50%[^}]*margin:0/);
+test('tap-to-generate hitbox is centered directly inside the Pixi stage', () => {
+  assert.match(foundationStyles, /\.tap-hit\{[^}]*position:absolute[^}]*inset:0[^}]*margin:auto[^}]*width:142px[^}]*height:142px[^}]*translate:none/);
 });
 
 test('primary tap button behavior is isolated and keeps pointer feedback', () => {
@@ -132,17 +132,14 @@ test('primary generate tap gain is quieter while retaining its dedicated audible
   assert.doesNotMatch(audio, /linearRampToValueAtTime\(0\.012 \* volume \* 10/);
 });
 
-test('tap particles are sparse, capped, configurable and disabled for reduced motion', async () => {
-  const animations = await readFile(new URL('../src/ui/animations.js', import.meta.url), 'utf8');
-  const styles = await readFile(new URL('../src/styles/02-interactions.css', import.meta.url), 'utf8');
-  assert.ok(animations.includes('function showTapParticles()'));
-  assert.ok(animations.includes('preferences.particles === false'));
-  assert.ok(animations.includes("window.matchMedia?.('(prefers-reduced-motion: reduce)')"));
-  assert.ok(animations.includes('now - lastTapParticleAt < 90'));
-  assert.ok(animations.includes('existing.length + offsets.length - 20'));
-  assert.ok(main.includes('showTapParticles();'));
-  assert.match(styles, /@keyframes tap-particle-burst/);
-  assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.tap-particle[\s\S]*?animation: none !important/);
+test('tap particles are emitted as bounded Pixi display objects and respect motion settings', async () => {
+  const stage = await readFile(new URL('../src/ui/stage-controller.js', import.meta.url), 'utf8');
+  assert.ok(stage.includes('function emitTapParticles()'));
+  assert.ok(stage.includes('new Graphics().circle(0, 0, size).fill'));
+  assert.ok(stage.includes('settings.reducedMotion || settings.particles === false'));
+  assert.ok(stage.includes('while (tapBurstNodes.length > 50)'));
+  assert.ok(main.includes('stageController.emitTapParticles();'));
+  assert.doesNotMatch(main, /showTapParticles\(\)/);
 });
 
 test('confirmation, update and other dialogs receive entrance motion with reduced-motion overrides', async () => {

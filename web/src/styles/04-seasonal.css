@@ -106,6 +106,7 @@ html.amoled-mode .tap-hint{color:#9cebb5}
 .event-story-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:rgba(116,216,198,.12);font-size:28px}
 .event-story-character strong,.event-story-character small{display:block}.event-story-character small{margin-top:4px;color:var(--muted);font-size:10px}
 .event-story-progress{align-items:flex-start;flex-direction:column;margin:12px 0}.event-story-progress>span,.event-story-dialogue>.kicker,.event-story-quest>.kicker{color:var(--mint);font:9px 'DM Mono',monospace;letter-spacing:.08em}
+.event-story-quest>.kicker{display:block;margin-bottom:6px}
 .event-story-progress strong{font-size:14px}
 .event-story-dialogue,.event-story-quest,.event-story-finale{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
 .event-story-dialogue p,.event-story-quest p,.event-story-finale p{font-size:13px;line-height:1.6;color:var(--text)}

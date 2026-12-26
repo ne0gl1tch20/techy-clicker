@@ -59,6 +59,7 @@ export function createPerformanceManager({ window, document, getSettings=()=>({}
       try{const result=await getNativeMetrics();if(result&&typeof result==='object'){nativeMetrics=result;if(!Number.isFinite(batteryLevel)&&Number.isFinite(result.batteryLevel))batteryLevel=result.batteryLevel;}}catch{}
     }
     apply();
+    window?.dispatchEvent?.(new window.CustomEvent('techy-performance-metrics',{detail:getSnapshot()}));
     longTaskWindow=0;longTaskTotal=0;
   };
   try{

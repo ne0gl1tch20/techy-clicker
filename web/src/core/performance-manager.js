@@ -55,8 +55,9 @@ export function createPerformanceManager({ window, document, getSettings=()=>({}
   });
   const sampleFramePacing=()=>new Promise(resolve=>{
     if(!window?.requestAnimationFrame){resolve(null);return;}
-    let first=0,last=0,count=0;
-    const step=now=>{if(!first)first=now;last=now;count++;if(count>=12){const span=last-first;resolve(span>0?(count-1)*1000/span:null);}else window.requestAnimationFrame(step);};
+    let first=0,last=0,count=0,settled=false;
+    const timeout=window.setTimeout(()=>{if(!settled){settled=true;resolve(null);}},750);
+    const step=now=>{if(settled)return;if(!first)first=now;last=now;count++;if(count>=12){settled=true;window.clearTimeout(timeout);const span=last-first;resolve(span>0?(count-1)*1000/span:null);}else window.requestAnimationFrame(step);};
     window.requestAnimationFrame(step);
   });
   const poll=async()=>{

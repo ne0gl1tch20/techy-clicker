@@ -98,6 +98,12 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
     if (!manifest.version || !manifest.url || !/^[a-f0-9]{64}$/i.test(manifest.sha256 || '')) {
       throw new Error('Update manifest is missing version, URL or SHA-256 checksum.');
     }
+    const bundledResourceVersion = String(BUILD_INFO.resourceVersion || '').trim();
+    if (bundledResourceVersion && bundledResourceVersion !== 'local'
+      && compareVersions(manifest.version, bundledResourceVersion) < 0) {
+      throw new Error('Published resource manifest v' + manifest.version
+        + ' is older than this APK\'s bundled resource version v' + bundledResourceVersion + '.');
+    }
     const bundleUrl = new URL(manifest.url);
     const isReleaseAsset = bundleUrl.protocol === 'https:' && bundleUrl.hostname === 'github.com' &&
       bundleUrl.pathname === '/ne0gl1tch20/techy-clicker/releases/download/debug-latest/techy-clicker-resources.zip';

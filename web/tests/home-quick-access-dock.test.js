@@ -23,3 +23,14 @@ test('Home dock stays pinned above the navigation and only appears on Home', () 
   assert.match(main, /app\.dataset\.page = value/);
   assert.match(main, /screen\.classList\.toggle\('home-dock-active', value === 'home'\)/);
 });
+
+
+test('Home dollar shortcut fills a real circular stroke over one second and bounces only at cycle completion', async () => {
+  const screenViews = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+  assert.match(screenViews, /home-compact-dollar-fill/);
+  assert.match(screenViews, /h\('circle'.*cx:'17'.*cy:'17'.*r:'13'/);
+  assert.match(styles, /\.home-compact-dollar-fill\{[^}]*stroke-dasharray:81\.68[^}]*stroke-dashoffset:81\.68[^}]*animation:home-dollar-progress 1s linear infinite/);
+  assert.match(styles, /@keyframes home-dollar-progress\{from\{stroke-dashoffset:81\.68\}to\{stroke-dashoffset:0\}\}/);
+  assert.match(styles, /@keyframes home-dollar-bounce\{0%,88%,100%\{translate:0 0\}92%\{translate:0 -2px\}96%\{translate:0 0\}\}/);
+  assert.doesNotMatch(styles, /\.home-compact-dollar\{[^}]*animation:home-dollar-bounce \.72s/);
+});

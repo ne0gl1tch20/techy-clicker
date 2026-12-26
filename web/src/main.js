@@ -657,6 +657,7 @@ function doTap(tapSoundProgress = 0) {
   recordObjectiveProgress(state, 'taps', 1);
   updateObjectivesIndicator();
   const unlocked = (state.achievements || []).filter(id => !before.has(id));
+  if (unlocked.length) window.dispatchEvent(new CustomEvent('achievement-unlocked', { detail: { ids: unlocked } }));
 
   if (unlocked.length) render();
   else renderLive();

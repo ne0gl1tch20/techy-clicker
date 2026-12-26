@@ -239,10 +239,15 @@ test('file-level resource updater validates manifest entries and reuses unchange
   assert.ok(java.includes('Os.link('));
   assert.ok(java.includes('sha256(current).equalsIgnoreCase(digest)'));
   assert.ok(java.includes('approvedFileBaseUrl(baseUrlValue)'));
+  assert.ok(java.includes('"/techy-clicker/game/".equals(url.getPath())'));
+  assert.ok(java.includes('resourceUrl.getPath().startsWith("/techy-clicker/game/")'));
+  assert.ok(java.includes('finalUrl.getPath().startsWith("/techy-clicker/game/")'));
   assert.ok(java.includes('Resource SHA-256 mismatch'));
   assert.ok(java.includes('File update is missing root index.html'));
   assert.ok(java.includes('directoryReclaimableSize'));
   assert.ok(resourceUpdates.includes('BundleUpdater.installFiles({ manifest })'));
+  assert.ok(resourceUpdates.includes('retrying with the verified full bundle'));
+  assert.ok(resourceUpdates.includes('BundleUpdater.install({ url: manifest.url, version: manifest.version, sha256: manifest.sha256 })'));
   assert.ok(resourceUpdates.includes('Array.isArray(manifest.files)'));
 });
 

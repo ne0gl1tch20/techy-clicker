@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6453
-- **Resource bundle version:** 1.0.6453
-- **Build ID:** `web-6453-4ac3932`
+- **Web Play CI build number:** 6454
+- **Resource bundle version:** 1.0.6454
+- **Build ID:** `web-6454-2c7bc07`
 - **Channel:** Web
-- **Source commit:** [`4ac3932`](https://github.com/ne0gl1tch20/techy-clicker/commit/4ac393270f6b51035c82963ac44d192d1df9f5e5)
-- **CI result:** Web Play build #6453 was published after validation on 2026-12-26.
+- **Source commit:** [`2c7bc07`](https://github.com/ne0gl1tch20/techy-clicker/commit/2c7bc07f00f059513e8a9d06d19860702136b53a)
+- **CI result:** Web Play build #6454 was published after validation on 2026-12-26.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -29,6 +29,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6454 · v0.3.0 (2026-12-26)
+
+- Move changelog introduction to the top
+- Resource bundle: `1.0.6454`.
+- Source: [`2c7bc07`](https://github.com/ne0gl1tch20/techy-clicker/commit/2c7bc07f00f059513e8a9d06d19860702136b53a).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6453 · v0.3.0 (2026-12-26)
 

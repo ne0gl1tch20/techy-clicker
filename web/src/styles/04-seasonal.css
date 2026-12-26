@@ -186,3 +186,32 @@ body[data-season=friendship] #pixi-stage canvas{filter:saturate(1.15) hue-rotate
 @media(max-width:520px){.event-banner-art{height:124px}.beta-event-card .event-banner-art{height:112px}.event-archive-entry .event-banner-art{height:124px}}
 @media(prefers-reduced-motion:reduce){.event-banner-glow,.event-banner-orbit,.event-banner-star,.event-banner-orbit-dot{animation:none!important}.event-banner-star{opacity:.5}}
 html.reduced-motion .event-banner-glow,html.reduced-motion .event-banner-orbit,html.reduced-motion .event-banner-star,html.reduced-motion .event-banner-orbit-dot{animation:none!important}
+
+
+/* Rich layered celebration banners: CSS-built frame, foil, ribbon and corner ornaments. */
+.event-banner-art{border:1px solid color-mix(in srgb,var(--banner-foil,#d8f3e9),transparent 48%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.2)}
+.event-banner-art:before,.event-banner-art:after{content:"";position:absolute;inset:7px;z-index:2;pointer-events:none}
+.event-banner-art:before{border:1px solid color-mix(in srgb,var(--banner-foil,#e7fff8),transparent 48%);border-left-color:transparent;border-right-color:transparent;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);opacity:.78}
+.event-banner-art:after{inset:0;background:linear-gradient(115deg,transparent 0 35%,rgba(255,255,255,.075) 48%,transparent 60%),linear-gradient(0deg,rgba(4,9,20,.3),transparent 48%);mix-blend-mode:screen;opacity:.8}
+.event-banner-corner{position:absolute;z-index:3;width:38px;height:38px;pointer-events:none;border-color:var(--banner-foil,#e7fff8);opacity:.88}
+.event-banner-corner--tl{top:8px;left:8px;border-top:1px solid;border-left:1px solid}
+.event-banner-corner--br{right:8px;bottom:8px;border-right:1px solid;border-bottom:1px solid}
+.event-banner-ribbon{position:absolute;z-index:4;left:18px;bottom:13px;padding:5px 10px;border:1px solid color-mix(in srgb,var(--banner-foil,#e7fff8),transparent 48%);background:linear-gradient(100deg,rgba(5,13,24,.78),rgba(5,13,24,.38));color:var(--banner-foil,#effcff);font:800 8px 'DM Mono',monospace;letter-spacing:.19em;text-shadow:0 1px 8px rgba(0,0,0,.7);box-shadow:0 3px 12px rgba(0,0,0,.16)}
+.event-banner-seal{position:absolute;z-index:4;right:22px;bottom:12px;width:27px;height:27px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--banner-foil,#e7fff8),transparent 32%);border-radius:50%;background:rgba(7,16,28,.36);color:var(--banner-foil,#effcff);font-size:14px;box-shadow:0 0 18px color-mix(in srgb,var(--banner-foil,#e7fff8),transparent 68%)}
+.event-banner-crest{filter:drop-shadow(0 5px 16px rgba(0,0,0,.28))}
+.event-banner-art--winter{--banner-foil:#d8f6ff}
+.event-banner-art--halloween{--banner-foil:#ffd5a0}
+.event-banner-art--summer{--banner-foil:#fff1b5}
+.event-banner-art--newyear{--banner-foil:#f3e5ff}
+.event-banner-art--spring{--banner-foil:#e5ffe8}
+.event-banner-art--autumn{--banner-foil:#ffe0b2}
+.event-banner-art--valentine{--banner-foil:#ffe0eb}
+.event-banner-art--easter{--banner-foil:#f0ffd8}
+.event-banner-art--anniversary{--banner-foil:#fff0bd}
+.event-banner-art--lunarnewyear{--banner-foil:#ffe8ad}
+.event-banner-art--earthday{--banner-foil:#e4ffd6}
+.event-banner-art--worldmusic{--banner-foil:#f4e3ff}
+.event-banner-art--friendship{--banner-foil:#ffe3bd}
+.event-banner-art--beta{--banner-foil:#d4fff4}
+@media(max-width:520px){.event-banner-ribbon{left:12px;bottom:10px;padding:4px 7px;font-size:7px;letter-spacing:.13em}.event-banner-seal{right:14px;bottom:9px;width:24px;height:24px}.event-banner-corner{width:28px;height:28px}}
+@media(prefers-reduced-motion:reduce){.event-banner-art:after{opacity:.45}}

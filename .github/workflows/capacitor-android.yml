@@ -64,7 +64,7 @@ jobs:
           BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
           RELEASE_MANIFEST="$(mktemp)"
           curl --fail --silent --show-error --location "https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/manifest.json" --output "$RELEASE_MANIFEST"
-          RESOURCE_VERSION="$(node -e "const m=require(process.argv[1]); if(!/^1\\.0\\.\\d+$/.test(m.version||'')) throw new Error('Published resource manifest has an invalid version'); process.stdout.write(m.version)" "$RELEASE_MANIFEST")"
+          RESOURCE_VERSION="$(node -e "const m=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); if(!/^1\\.0\\.\\d+$/.test(m.version||'')) throw new Error('Published resource manifest has an invalid version'); process.stdout.write(m.version)" "$RELEASE_MANIFEST")"
           rm -f "$RELEASE_MANIFEST"
           printf '{"appVersion":"%s","resourceVersion":"%s","buildId":"%s","buildNumber":%s,"channel":"debug","commit":"%s","builtAt":"%s"}\n' "$APP_VERSION" "$RESOURCE_VERSION" "$BUILD_ID" "$BUILD_NUMBER" "$COMMIT_SHA" "$BUILD_DATE" > dist/build-meta.json
           node -e "const m=require('./dist/build-meta.json'); if (!m.commit || !m.buildNumber || !/^1\\.0\\.\\d+$/.test(m.resourceVersion || '')) throw new Error('APK metadata is missing the published resource version'); console.log('APK metadata:', m.commit, 'build', m.buildNumber, 'resources', m.resourceVersion)"

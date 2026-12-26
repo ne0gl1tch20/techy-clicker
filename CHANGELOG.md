@@ -32,7 +32,7 @@ The app version, CI build number, resource bundle version and source commit are 
 
 ## Build #6483 · v0.3.0 (2026-12-26)
 
-- - Give the Wiki a friendlier README-style voice, with more conversational explanations and less formal documentation wording.
+- Give the Wiki a friendlier README-style voice, with more conversational explanations and less formal documentation wording.
 - Resource bundle: `1.0.6483`.
 - Source: [`ae020b5`](https://github.com/ne0gl1tch20/techy-clicker/commit/ae020b5508e8ae795de3e67c0fbdfefbd090f70e).
 - You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).

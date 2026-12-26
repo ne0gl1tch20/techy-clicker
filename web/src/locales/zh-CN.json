@@ -1428,5 +1428,6 @@
   "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP": "✓ 游戏资源已就绪 · 已随应用打包",
   "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE": "✓ 游戏资源已就绪 · 创建个人资料以继续",
   "✦ Earn Gems by playing": "✦ 通过游戏赢取宝石",
-  "＋ CREATE SAVE SLOT": "＋ 创建存档槽"
+  "＋ CREATE SAVE SLOT": "＋ 创建存档槽",
+  "Active time played: {time}": "有效游戏时间：{time}"
 }

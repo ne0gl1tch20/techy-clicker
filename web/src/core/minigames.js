@@ -200,7 +200,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     clearTimers();
     const active = Math.min(300, Math.floor(game.activeSeconds || 0));
     const reward = calculateMinigameGemReward(game.score, active, testMode);
-    const rewardBreakdown = testMode ? 'TEST MODE · REWARDS DISABLED' : 'TIME +'+Math.floor(active/20)+' · SCORE +'+Math.floor(Math.max(0,score)/80)+' · TOTAL '+reward+' GEMS';
+    const rewardBreakdown = testMode ? 'TEST MODE · REWARDS DISABLED' : 'TIME +'+Math.floor(active/20)+' · SCORE +'+Math.floor(Math.max(0,game.score)/80)+' · TOTAL '+reward+' GEMS';
     const score = game.score, name = game.name, successful = gameSuccess !== false;
     const mistakes = getMinigameMistakeCount(game);
     const medal = getArcadeMedal(successful,mistakes,active);

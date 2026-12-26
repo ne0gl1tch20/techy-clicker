@@ -1,4 +1,5 @@
-export const NIMMY_SVG = "<svg class=\"nimmy-svg\" viewBox=\"0 0 96 96\" role=\"img\" aria-label=\"Nimmy, your little companion\" xmlns=\"http://www.w3.org/2000/svg\">\n<defs>\n <linearGradient id=\"nimmyBody\" x1=\"12\" y1=\"8\" x2=\"80\" y2=\"88\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#c5fff0\"/><stop offset=\".42\" stop-color=\"#69d9c0\"/><stop offset=\"1\" stop-color=\"#278b83\"/></linearGradient>\n <linearGradient id=\"nimmyEar\" x1=\"25\" y1=\"8\" x2=\"38\" y2=\"43\" gradientUnits=\"userSpaceOnUse\"><stop stop-color=\"#e1fff7\"/><stop offset=\"1\" stop-color=\"#55bcae\"/></linearGradient>\n <radialGradient id=\"nimmyCheek\"><stop stop-color=\"#ffb8bd\" stop-opacity=\".85\"/><stop offset=\"1\" stop-color=\"#ffb8bd\" stop-opacity=\"0\"/></radialGradient>\n <filter id=\"nimmyShadow\" x=\"-30%\" y=\"-30%\" width=\"160%\" height=\"170%\"><feGaussianBlur stdDeviation=\"3\"/></filter>\n</defs>\n<ellipse cx=\"48\" cy=\"85\" rx=\"26\" ry=\"5\" fill=\"#071a20\" opacity=\".28\" filter=\"url(#nimmyShadow)\"/>\n<path d=\"M22 40 24 13Q25 7 30 12L44 27M53 27 67 12Q72 7 73 14L75 42\" fill=\"url(#nimmyEar)\" stroke=\"#d9fff5\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n<path d=\"m29 19 11 12-13 3ZM68 19 57 31l13 3Z\" fill=\"#e7a6bb\" opacity=\".9\"/>\n<path d=\"M18 51Q17 29 37 25Q48 20 59 25Q80 31 78 53L75 68Q70 84 48 84Q25 84 20 68Z\" fill=\"url(#nimmyBody)\" stroke=\"#d8fff5\" stroke-width=\"2.5\"/>\n<path d=\"M25 51Q28 34 47 33Q66 33 71 51\" fill=\"none\" stroke=\"#effff9\" stroke-opacity=\".6\" stroke-width=\"2\"/>\n<path d=\"M37 53Q39 49 42 53M55 53Q58 49 60 53\" fill=\"none\" stroke=\"#143b43\" stroke-width=\"3.4\" stroke-linecap=\"round\"/>\n<path d=\"M45 61Q48 65 52 61\" fill=\"none\" stroke=\"#17454b\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n<ellipse cx=\"30\" cy=\"61\" rx=\"7\" ry=\"4.5\" fill=\"url(#nimmyCheek)\"/><ellipse cx=\"66\" cy=\"61\" rx=\"7\" ry=\"4.5\" fill=\"url(#nimmyCheek)\"/>\n<path d=\"M36 79Q32 87 25 84M60 79Q65 87 72 83\" fill=\"none\" stroke=\"#d4fff3\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n<path d=\"m47 22 3-7 4 7\" fill=\"#f9e8a8\" stroke=\"#fff5cb\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\n<circle cx=\"48\" cy=\"9\" r=\"2\" fill=\"#fff4c2\"/><path d=\"m15 34 3-5 3 5 5 3-5 2-3 5-3-5-5-2z\" fill=\"#b7f5e6\" opacity=\".8\"/>\n</svg>";
+import { isInitialSetupComplete } from '../core/launcher.js';
+export const NIMMY_SVG = "<svg class=\"nimmy-svg\" viewBox=\"0 0 96 96\" role=\"img\" aria-label=\"Nimmy, your little companion\" xmlns=\"http://www.w3.org/2000/svg\">\n<ellipse cx=\"48\" cy=\"85\" rx=\"26\" ry=\"5\" fill=\"#071a20\" opacity=\".2\"/>\n<path d=\"M22 40 24 13Q25 7 30 12L44 27M53 27 67 12Q72 7 73 14L75 42\" fill=\"#a5eadb\" stroke=\"#d9fff5\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n<path d=\"m29 19 11 12-13 3ZM68 19 57 31l13 3Z\" fill=\"#e7a6bb\" opacity=\".9\"/>\n<path d=\"M18 51Q17 29 37 25Q48 20 59 25Q80 31 78 53L75 68Q70 84 48 84Q25 84 20 68Z\" fill=\"#69d9c0\" stroke=\"#d8fff5\" stroke-width=\"2.5\"/>\n<path d=\"M25 51Q28 34 47 33Q66 33 71 51\" fill=\"none\" stroke=\"#effff9\" stroke-opacity=\".6\" stroke-width=\"2\"/>\n<path d=\"M37 53Q39 49 42 53M55 53Q58 49 60 53\" fill=\"none\" stroke=\"#143b43\" stroke-width=\"3.4\" stroke-linecap=\"round\"/>\n<path d=\"M45 61Q48 65 52 61\" fill=\"none\" stroke=\"#17454b\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n<ellipse cx=\"30\" cy=\"61\" rx=\"7\" ry=\"4.5\" fill=\"#ffb8bd\" opacity=\".38\"/><ellipse cx=\"66\" cy=\"61\" rx=\"7\" ry=\"4.5\" fill=\"#ffb8bd\" opacity=\".38\"/>\n<path d=\"M36 79Q32 87 25 84M60 79Q65 87 72 83\" fill=\"none\" stroke=\"#d4fff3\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n<path d=\"m47 22 3-7 4 7\" fill=\"#f9e8a8\" stroke=\"#fff5cb\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\n<circle cx=\"48\" cy=\"9\" r=\"2\" fill=\"#fff4c2\"/><path d=\"m15 34 3-5 3 5 5 3-5 2-3 5-3-5-5-2z\" fill=\"#b7f5e6\" opacity=\".8\"/>\n</svg>";
 
 const PROGRESS_KEY = 'techy-clicker-nimmy-tutorial-progress';
 const UNLOCK_KEY = 'techy-clicker-nimmy-pet-unlocked';
@@ -25,9 +26,18 @@ const EVENT_LINES = {
 };
 
 function completedTutorial() {
+  let unlocked = false;
   try {
-    return localStorage.getItem(UNLOCK_KEY) === 'true' || JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null')?.completed === true;
-  } catch { return false; }
+    unlocked = localStorage.getItem(UNLOCK_KEY) === 'true' ||
+      JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null')?.completed === true;
+  } catch {}
+  // Existing players already passed the launcher setup. Do not make them replay
+  // the optional Nimmy walkthrough just to receive their Home companion.
+  try { unlocked = unlocked || isInitialSetupComplete(); } catch {}
+  if (unlocked) {
+    try { localStorage.setItem(UNLOCK_KEY, 'true'); } catch {}
+  }
+  return unlocked;
 }
 
 export function createNimmyPet({ document = globalThis.document, window = globalThis.window, t = value => value, random = Math.random } = {}) {

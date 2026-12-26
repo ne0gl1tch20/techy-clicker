@@ -11,6 +11,8 @@ const styles = await readFile(new URL('../src/styles/18-nimmy-pet.css', import.m
 
 test('Nimmy tutorial and Home pet share one detailed SVG character asset', () => {
   assert.match(pet, /export const NIMMY_SVG/);
+  assert.match(pet, /fill="#69d9c0"/, 'the dynamic mascot body must have a direct mint fill');
+  assert.doesNotMatch(pet.match(/export const NIMMY_SVG = "([\\s\\S]*?)";/)[1], /url\\(#|id="nimmy/, 'dynamic SVG instances must not depend on duplicate document-wide paint IDs');
   assert.match(tutorial, /import \{ NIMMY_SVG \} from '\.\/nimmy-pet\.js'/);
   assert.match(tutorial, /nimmy-tutorial-mascot.*\+ NIMMY_SVG/s);
   assert.match(html, /tutorial-library-mascot[^>]*>\s*<svg[^>]*nimmy-svg/s);
@@ -21,6 +23,8 @@ test('Nimmy becomes a Home-only pet after tutorial completion and is hidden duri
   assert.match(main, /createNimmyPet/);
   assert.match(main, /nimmyPet\.mount\(\)/);
   assert.match(pet, /completedTutorial\(\)/);
+  assert.match(pet, /isInitialSetupComplete\(\)/, 'a completed launcher profile should unlock Nimmy for existing saves');
+  assert.match(pet, /localStorage\.setItem\(UNLOCK_KEY, 'true'\)/, 'existing players should keep the unlock after the first visit');
   assert.match(pet, /nimmy-tutorial-started/);
   assert.match(pet, /nimmy-tutorial-closed/);
   assert.match(pet, /pageIsHome\(\)/);
@@ -47,4 +51,8 @@ test('Nimmy animation respects reduced motion and cleans up timers/listeners', (
   assert.match(styles, /prefers-reduced-motion:reduce/);
   assert.match(pet, /const destroy = \(\) =>/);
   assert.match(pet, /observer\?\.disconnect\(\)/);
+});
+
+test('Nimmy SVG hosts size the inline character instead of clipping it to text metrics', () => {
+  assert.match(styles, /\.nimmy-tutorial-mascot \.nimmy-svg,\.tutorial-library-mascot \.nimmy-svg\{display:block;flex:0 0 auto;width:100%;height:100%/);
 });

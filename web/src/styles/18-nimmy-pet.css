@@ -22,3 +22,6 @@
 @keyframes nimmy-boop{0%,100%{transform:scale(1)}28%{transform:scale(1.13,.9) rotate(-5deg)}56%{transform:scale(.94,1.08) rotate(5deg)}}
 @media(max-width:380px){.nimmy-pet{width:46px;height:46px}.nimmy-pet-bubble{left:56px;max-width:calc(100% - 66px);font-size:8px}}
 @media(prefers-reduced-motion:reduce){.nimmy-pet,.nimmy-pet-bubble,.nimmy-pet-spark{transition:none!important}.nimmy-pet.is-walking .nimmy-svg,.nimmy-pet.is-petted .nimmy-svg,.nimmy-pet.is-arriving .nimmy-svg{animation:none!important}}
+
+/* SVGs are inline character art, not text glyphs. Give every host a real box. */
+.nimmy-tutorial-mascot .nimmy-svg,.tutorial-library-mascot .nimmy-svg{display:block;flex:0 0 auto;width:100%;height:100%;overflow:visible}

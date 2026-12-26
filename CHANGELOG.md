@@ -17,6 +17,8 @@ The app version, CI build number, resource bundle version and source commit are 
 **History reviewed:** Older entries are kept as a feature archive because they were not originally recorded with reliable build-number metadata. New Web Play builds are now logged individually below.
 
 ## Latest UI and collection updates
+- Fix Nimmy's missing mint body by removing duplicate SVG paint/filter IDs from dynamic pet instances and sizing the inline mascot consistently in its tutorial hosts.
+- Unlock Nimmy automatically for existing saves with a completed launcher profile, without requiring the optional tutorial to be replayed.
 - Turn Nimmy from the tutorial's dialogue mascot into a tiny Home-only pet, using one detailed SVG design for the tutorial and companion. Nimmy now wanders above the quick-access dock, reacts to taps and shares small helper bubbles.
 - Nudge the TAP TO GENERATE button box 6px downward while keeping it horizontally centered; leave the Pixi processor and particle origin in place.
 - Restore tap-burst particles as native PixiJS Graphics objects emitted from the processor center, with a bounded particle count and reduced-motion/settings support.
@@ -26,6 +28,15 @@ The app version, CI build number, resource bundle version and source commit are 
 - Keep the Home dock hidden on every other page and restore it when navigating back Home.
 - Preserve the Home objective shortcut, purchase quantity selector, ALL SYSTEMS action and the `$` Production shortcut.
 - Repair the duplicated React screen-view source and keep the production shortcut's click action intact.
+
+## Build #6504 · v0.3.0 (2026-12-26)
+
+- Fix Nimmy's missing mint body in the tutorial dialogue and Home pet.
+- Existing players with completed initial setup now get Nimmy without replaying the optional tutorial.
+- Add regression checks for SVG rendering safety and existing-save unlock behavior.
+- Resource bundle: `1.0.6504`.
+- Source: pending CI build source.
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build history
 

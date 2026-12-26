@@ -19,7 +19,9 @@
     "build:bootstrap:check": "vite build bootstrap --config vite.config.js --outDir ../dist-bootstrap --emptyOutDir",
     "test:bootstrap": "node --test tests/bootstrap-flow.test.js tests/launcher-bootstrap.test.js tests/native-updater-registration.test.js",
     "test:browser": "playwright test",
-    "assets:ambient": "node scripts/download-ambient-models.mjs"
+    "assets:ambient": "node scripts/download-ambient-models.mjs",
+    "site:package-game": "node scripts/package-game-site.mjs",
+    "site:stamp": "node scripts/stamp-discovery-site.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",

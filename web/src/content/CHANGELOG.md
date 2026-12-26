@@ -24,13 +24,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6547
+- **Web Play CI build number:** 6551
 - **Resource bundle version:** 1.0.6509
 - **Website version:** 1.0.0
-- **Build ID:** `web-6547-cadb980`
+- **Build ID:** `web-6551-be782f0`
 - **Channel:** Web
-- **Source commit:** [`cadb980`](https://github.com/ne0gl1tch20/techy-clicker/commit/cadb9800b8f902eec886a32d92c40e7f1a0cc291)
-- **CI result:** Web Play build #6547 was published after validation on 2026-12-26.
+- **Source commit:** [`be782f0`](https://github.com/ne0gl1tch20/techy-clicker/commit/be782f0de5bfdcecf7d80dfb7987640bc69763fe)
+- **CI result:** Web Play build #6551 was published after validation on 2026-12-26.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -48,6 +48,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6551 · v0.3.0 (2026-12-26)
+
+- Match Dino Run jump animation to gameplay timing
+- Resource bundle: `1.0.6509`.
+- Website: `1.0.0`.
+- Source: [`be782f0`](https://github.com/ne0gl1tch20/techy-clicker/commit/be782f0de5bfdcecf7d80dfb7987640bc69763fe).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6547 · v0.3.0 (2026-12-26)
 

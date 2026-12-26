@@ -297,3 +297,30 @@
 @media(prefers-reduced-motion:reduce){.mini-arcade-grid .mini-game-card,.mini-dino-player{transition:none!important}.mini-2048-controls button,.mini-guess-form button,.mini-dino-jump{box-shadow:none}}
 
 .mini-result-breakdown{display:block;margin:7px 0 2px;color:#8fe8d4;font:800 9px 'JetBrains Mono',monospace;letter-spacing:.07em;font-variant-numeric:tabular-nums}
+
+/* Dino Run: lightweight HTML/SVG runner. No canvas or extra renderer. */
+.mini-dino-world{height:210px;isolation:isolate;background:linear-gradient(180deg,#122b45 0%,#254a5a 67%,#274a43 100%);border-color:rgba(151,231,204,.28);}
+.mini-dino-skyline{position:absolute;inset:auto 0 22px;height:85px;opacity:.38;background:linear-gradient(145deg,transparent 22%,#173b42 22.5% 43%,transparent 43.5%) 0 0/145px 85px repeat-x;animation:dino-skyline 13s linear infinite;}
+.mini-dino-skyline span{position:absolute;bottom:0;width:100%;height:45px;background:linear-gradient(155deg,transparent 35%,#1b4144 35.5% 65%,transparent 65.5%) 0 0/190px 45px repeat-x;}
+.mini-dino-cloud{position:absolute;top:34px;width:78px;height:27px;fill:rgba(205,239,229,.45);animation:dino-cloud-drift 15s linear infinite;}
+.mini-dino-cloud-one{left:8%;}.mini-dino-cloud-two{top:67px;left:62%;width:58px;opacity:.65;animation-duration:21s;animation-delay:-8s;}
+.mini-dino-player{position:absolute;z-index:3;left:10%;bottom:26px;width:82px;height:66px;overflow:visible;fill:#8ee0a8;filter:drop-shadow(0 5px 4px rgba(0,0,0,.25));transform-origin:50% 100%;animation:dino-bob .22s ease-in-out infinite alternate;}
+.mini-dino-player .dino-tail{transform-box:fill-box;transform-origin:100% 50%;animation:dino-tail .28s ease-in-out infinite alternate;}
+.mini-dino-player .dino-body{fill:#8ee0a8;}.mini-dino-player .dino-eye{fill:#102d36;}.mini-dino-player .dino-mouth{fill:none;stroke:#17433d;stroke-width:2;stroke-linecap:round;}.mini-dino-player .dino-belly{fill:#d2f2b7;}
+.mini-dino-player .dino-leg{fill:#71c98f;transform-box:fill-box;transform-origin:50% 0;}.mini-dino-player .dino-leg-front{animation:dino-leg .2s ease-in-out infinite alternate;}.mini-dino-player .dino-leg-back{animation:dino-leg .2s ease-in-out -.1s infinite alternate;}
+.mini-dino-player.is-jumping{animation:dino-jump .46s cubic-bezier(.2,.72,.3,1) both!important;}
+.mini-dino-world.is-airborne .dino-leg{animation-play-state:paused;}
+.mini-dino-ground{bottom:19px;height:8px;display:flex;gap:44px;align-items:center;overflow:hidden;background:linear-gradient(180deg,#9bdfb2 0 2px,#315d50 2px 100%);box-shadow:0 0 16px rgba(142,224,168,.24);}
+.mini-dino-ground span{flex:0 0 34px;height:2px;background:#c0e6a5;opacity:.65;transform:skewX(-35deg);animation:dino-ground 0.48s linear infinite;}
+.mini-dino-cactus{position:absolute;z-index:2;bottom:25px;width:27px;height:39px;display:block;will-change:left;filter:drop-shadow(0 3px 2px rgba(0,0,0,.2));}
+.mini-dino-cactus svg{display:block;width:100%;height:100%;fill:#9bdc91;}
+.mini-dino-distance{position:absolute;right:12px;top:10px;color:rgba(216,246,225,.45);font-size:10px;font-weight:900;letter-spacing:.2em;}
+.mini-dino-jump{background:linear-gradient(145deg,#368b70,#205a59);border-color:rgba(160,244,203,.42);}
+@keyframes dino-cloud-drift{from{translate:110px 0}to{translate:-460px 0}}
+@keyframes dino-skyline{from{background-position:0 0}to{background-position:-290px 0}}
+@keyframes dino-ground{from{translate:78px 0}to{translate:-78px 0}}
+@keyframes dino-bob{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-2px) rotate(1deg)}}
+@keyframes dino-tail{from{rotate:-9deg}to{rotate:9deg}}
+@keyframes dino-leg{from{rotate:-24deg}to{rotate:24deg}}
+@keyframes dino-jump{0%{transform:translateY(0) rotate(0)}38%{transform:translateY(-52px) rotate(-7deg)}72%{transform:translateY(-50px) rotate(3deg)}100%{transform:translateY(0) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.mini-dino-skyline,.mini-dino-cloud,.mini-dino-player,.mini-dino-player .dino-tail,.mini-dino-player .dino-leg,.mini-dino-ground span{animation:none!important}.mini-dino-player.is-jumping{animation:none!important;transform:translateY(-30px)!important}.mini-dino-cactus{transition:none!important}}

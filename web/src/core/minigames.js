@@ -171,7 +171,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
       if (!game || document.hidden) return;
       const now = Date.now();
       if (now - game.lastAction <= 18000) game.activeSeconds = Math.min(300, game.activeSeconds + 1);
-      if (game.remaining != null) { game.remaining -= 1; hud(); if (game.remaining <= 0) { if (gameId === 'guess-number' && !(game.engine?.correct > 0)) gameSuccess = false; finish(); } }
+      if (game.remaining != null) { game.remaining -= 1; hud(); if (game.remaining <= 0) { if (gameId === 'guess-number' && !(game.engine?.correct > 0)) gameSuccess = false; if (gameId === '2048' && game.engine?.status !== 'won') gameSuccess = false; finish(); } }
     }, 1000);
   };
   const activity = () => { if (game) game.lastAction = Date.now(); };
@@ -279,7 +279,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
       shell(def,'<div class="mini-instruction">MERGE MATCHING TILES · REACH 2048</div><div class="mini-2048-board" id="mini-2048-board" role="grid" aria-label="2048 game board"></div><div class="mini-2048-controls"><button data-2048="up" aria-label="Move up">↑</button><button data-2048="left" aria-label="Move left">←</button><button data-2048="down" aria-label="Move down">↓</button><button data-2048="right" aria-label="Move right">→</button></div><p class="mini-lane-status" id="mini-2048-status">Combine equal tiles. Swipes and arrow buttons both work.</p>');
       const board=root.querySelector('#mini-2048-board');
       const draw=()=>{board.innerHTML=game.engine.board.map((value,index)=>'<span class="mini-2048-cell '+(value?'has-value value-'+Math.min(value,2048):'')+'" role="gridcell" aria-label="'+(value||'Empty')+'">'+(value||'')+'</span>').join('');root.querySelector('#mini-2048-status').textContent='Moves '+game.engine.moves+' · Best tile '+Math.max(...game.engine.board);};
-      const move=direction=>{if(!game||game.finished)return;const result=move2048(game.engine,direction);if(result===game.engine)return;activity();game.engine=result;game.score=result.score;game.streak=result.lastMerge?game.streak+1:0;game.bestStreak=Math.max(game.bestStreak,game.streak);draw();hud();feedback(result.lastMerge?'+'+result.lastMerge+' MERGE':'MOVED',result.lastMerge?'good':'good');if(result.status==='won'){gameSuccess=true;finish();}else if(result.status==='over'){gameSuccess=true;finish();}};
+      const move=direction=>{if(!game||game.finished)return;const result=move2048(game.engine,direction);if(result===game.engine)return;activity();game.engine=result;game.score=result.score;game.streak=result.lastMerge?game.streak+1:0;game.bestStreak=Math.max(game.bestStreak,game.streak);draw();hud();feedback(result.lastMerge?'+'+result.lastMerge+' MERGE':'MOVED',result.lastMerge?'good':'good');if(result.status==='won'){gameSuccess=true;finish();}else if(result.status==='over'){gameSuccess=false;finish();}};
       root.querySelector('.mini-2048-controls').addEventListener('click',event=>{const b=event.target.closest('[data-2048]');if(b)move(b.getAttribute('data-2048'));});
       let swipe=null;
       board.addEventListener('pointerdown',event=>{swipe={x:event.clientX,y:event.clientY};});
@@ -299,7 +299,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
       root.querySelector('[data-dino-jump]').addEventListener('click',jump);
       root.tabIndex=0;root.focus({preventScroll:true});
       world.addEventListener('pointerdown',event=>{if(event.target.closest('[data-dino-jump]'))return;jump();});
-      animation=setInterval(()=>{if(!game||game.finished||document.hidden)return;game.engine=stepDino(game.engine);activity();player.style.transform=game.engine.jumpFrames>0?'translateY(-42px)':'translateY(0)';const live=new Set();for(const obstacle of game.engine.obstacles){live.add(String(obstacle.id));let node=obstacles.querySelector('[data-dino-obstacle="'+obstacle.id+'"]');if(!node){node=document.createElement('span');node.className='mini-dino-cactus';node.dataset.dinoObstacle=obstacle.id;node.textContent='🌵';obstacles.append(node);}node.style.left=obstacle.x+'%';}obstacles.querySelectorAll('[data-dino-obstacle]').forEach(node=>{if(!live.has(node.dataset.dinoObstacle))node.remove();});game.score=game.engine.score;if(game.engine.tick%4===0)hud();if(game.engine.status==='over'){gameSuccess=game.score>0;finish();}},50);
+      animation=setInterval(()=>{if(!game||game.finished||document.hidden)return;game.engine=stepDino(game.engine);activity();player.style.transform=game.engine.jumpFrames>0?'translateY(-42px)':'translateY(0)';const live=new Set();for(const obstacle of game.engine.obstacles){live.add(String(obstacle.id));let node=obstacles.querySelector('[data-dino-obstacle="'+obstacle.id+'"]');if(!node){node=document.createElement('span');node.className='mini-dino-cactus';node.dataset.dinoObstacle=obstacle.id;node.textContent='🌵';obstacles.append(node);}node.style.left=obstacle.x+'%';}obstacles.querySelectorAll('[data-dino-obstacle]').forEach(node=>{if(!live.has(node.dataset.dinoObstacle))node.remove();});game.score=game.engine.score;if(game.engine.tick%4===0)hud();if(game.engine.status==='over'){gameSuccess=false;finish();}},50);
     } else if(id==='core-keeper') {
       game.engine=createArcadeRun(id,gameStage,gameStage*31+13);
       shell(def,'<div class="mini-instruction" id="core-keeper-instruction"></div><div class="core-keeper-grid" id="core-keeper-grid"></div><div class="mini-lane-controls core-keeper-controls"><button data-move="up">↑</button><button data-move="left">←</button><button data-move="down">↓</button><button data-move="right">→</button></div><p class="mini-lane-status" id="core-keeper-status"></p>');
@@ -308,7 +308,8 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
       draw();root.querySelector('.core-keeper-controls').addEventListener('click',event=>{const b=event.target.closest('[data-move]');if(!b||!game||game.finished)return;activity();const result=applyArcadeAction(game.engine,{type:'move',direction:b.dataset.move});if(!result.ok)return;playArcadeSound('move');game.engine=result.run;draw();feedback('MOVE','good');if(game.engine.status==='complete' && validateArcadeCompletion(game.engine)){game.score=game.engine.score;finish();}else if(game.engine.status==='complete'){gameSuccess=false;finish();}else if(game.engine.status==='failed'){gameSuccess=false;finish();}});
       game.remaining=null;
     }
-    if(id!=='reaction-strike'&&id!=='signal-sequence'&&id!=='core-keeper')startClock(45);
+    if(id==='2048')startClock(90);
+    else if(id!=='reaction-strike'&&id!=='signal-sequence'&&id!=='core-keeper')startClock(45);
     else { game.activeSeconds=0;game.startedAt=Date.now(); game.lastAction=Date.now(); timer=setInterval(()=>{if(!game||document.hidden)return;if(Date.now()-game.lastAction<=18000)game.activeSeconds=Math.min(300,game.activeSeconds+1);},1000); }
   };
   root.addEventListener('click',e=>{

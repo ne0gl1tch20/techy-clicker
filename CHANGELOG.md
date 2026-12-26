@@ -10,7 +10,7 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 - **Build ID:** `web-6418-4016927`
 - **Channel:** Web
 - **Source commit:** [`4016927`](https://github.com/ne0gl1tch20/techy-clicker/commit/40169271743bb6123dd37fdc83ae78770963520b)
-- **CI result:** Web Play build #6418 is running validation and publishing for the Home tap-centering fix.
+- **CI result:** Web Play build #6418 was published after validation on 2026-12-26.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 

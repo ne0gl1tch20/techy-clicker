@@ -20,12 +20,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 - **App version:** 0.3.0
 - **Web Play CI build number:** 6507
 - **Resource bundle version:** 1.0.6507
+- **Website version:** 1.0.0
 - **Build ID:** `web-6507-afe2379`
 - **Channel:** Web
 - **Source commit:** [`afe2379`](https://github.com/ne0gl1tch20/techy-clicker/commit/afe23794be1f3a7385b4c5e5a79d4ad907088764)
 - **CI result:** Web Play build #6507 was published after validation on 2026-12-26.
 
-The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
+The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. The game resource version follows its own Web Play build sequence; the website version is maintained independently in `web/site-version.json`.
 
 **History reviewed:** Older entries are kept as a feature archive because they were not originally recorded with reliable build-number metadata. New Web Play builds are now logged individually below.
 
@@ -757,7 +758,8 @@ These identifiers describe different things and must never be substituted for on
 | **Build number** | A single CI build sequence number | Use the GitHub Actions run_number. It increases independently of the app version and is never appended to the version string. |
 | **Commit SHA** | Exact source revision used to build | Store the full 40-character github.sha. It is immutable and identifies the source, not the build. |
 | **Build ID** | Human-readable unique build label | Combine channel, build number and short SHA, for example web-123-a1b2c3d or android-124-a1b2c3d. |
-| **Resource version** | Version of the downloadable HTML/CSS/JS game bundle | A separate resource-only SemVer sequence (currently 1.0.BUILD_NUMBER), independent from app version. |
+| **Resource version** | Version of the downloadable HTML/CSS/JS game bundle | A separate resource-only SemVer sequence (currently 1.0.BUILD_NUMBER), independent from app version and hosted under `/game/`. |
+| **Website version** | Version of the discovery hub and wiki | Independent SemVer stored in `web/site-version.json`; bump it only for website changes. Website files live at the Pages root and never share the game's resource manifest. |
 
 A release changes the app version only when the product release changes. Every CI run gets its own build number and commit SHA, even when the app version stays the same. A Web Play update does not imply that a new Android APK was built.
 

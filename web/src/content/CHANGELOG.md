@@ -26,7 +26,7 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 - **Source commit:** [`afe2379`](https://github.com/ne0gl1tch20/techy-clicker/commit/afe23794be1f3a7385b4c5e5a79d4ad907088764)
 - **CI result:** Web Play build #6507 was published after validation on 2026-12-26.
 
-The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. The game resource version follows its own Web Play build sequence; the website version is maintained independently in `web/site-version.json`.
+The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
 **History reviewed:** Older entries are kept as a feature archive because they were not originally recorded with reliable build-number metadata. New Web Play builds are now logged individually below.
 

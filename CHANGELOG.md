@@ -28,13 +28,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6692
+- **Web Play CI build number:** 6718
 - **Resource bundle version:** 1.0.6509
 - **Website version:** 1.0.0
-- **Build ID:** `web-6692-0965d3a`
+- **Build ID:** `web-6718-af6d714`
 - **Channel:** Web
-- **Source commit:** [`0965d3a`](https://github.com/ne0gl1tch20/techy-clicker/commit/0965d3a6d92e27ae16131442762a3025f1b60fa2)
-- **CI result:** Web Play build #6692 was published after validation on 2026-12-26.
+- **Source commit:** [`af6d714`](https://github.com/ne0gl1tch20/techy-clicker/commit/af6d7141ffc8b9411d335a29706d046a736f5efc)
+- **CI result:** Web Play build #6718 was published after validation on 2026-12-26.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -73,6 +73,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6718 · v0.3.0 (2026-12-26)
+
+- Make locale loading compatible with Node tests
+- Resource bundle: `1.0.6509`.
+- Website: `1.0.0`.
+- Source: [`af6d714`](https://github.com/ne0gl1tch20/techy-clicker/commit/af6d7141ffc8b9411d335a29706d046a736f5efc).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6692 · v0.3.0 (2026-12-26)
 

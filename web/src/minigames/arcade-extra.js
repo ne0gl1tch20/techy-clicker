@@ -42,7 +42,7 @@ export function move2048(state,direction) {
     while(merged.length<4)merged.push(0);
     indexes.forEach((index,i)=>board[index]=merged[i]);
   }
-  if(board.every((value,index)=>value===state.board[index]))return state;
+  if(board.every((value,index)=>value===state.board[index]))return canMove2048(state.board)?state:{...state,status:'over'};
   let next={...state,board,score,moves:state.moves+1,lastMerge};
   next=spawn2048Tile(next);
   next.status=board.some(value=>value>=2048)?'won':canMove2048(next.board)?'playing':'over';

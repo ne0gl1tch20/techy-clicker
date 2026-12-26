@@ -1,3 +1,7 @@
+# Techy Clicker Changelog
+
+Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
+
 - Reduce Motion now completely hides seasonal particle effects, falling snow and fireworks while keeping static seasonal artwork, snow caps and theme styling visible. Changing the setting applies immediately across every seasonal event.
 
 ## Daily card goals and a simpler Home HUD
@@ -7,9 +11,6 @@
 - Replaced Home's quick-stat strip with a compact action bar for daily objectives, generator quantity, ALL SYSTEMS and the `$` production shortcut.
 - Moved tap power into the resource wallet with a finger-tap icon. Lifetime points and total taps are available in Statistics.
 
-# Techy Clicker Changelog
-
-Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Current build identity
 

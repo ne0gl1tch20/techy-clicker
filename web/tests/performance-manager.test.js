@@ -57,6 +57,7 @@ test('adaptive profiles reach Pixi, Three.js, the game loop and Settings',async(
   assert.ok(stage.includes('pixi.ticker.maxFPS = Math.max(15'));
   assert.ok(ambient.includes('renderer.setPixelRatio(Math.min'));
   assert.ok(ambient.includes('world.geo.setDrawRange'));
+  assert.ok(ambient.includes("if(getPerformanceProfile()?.tier!=='economy')loadModelsForPage?.(scene.mode)"));
   assert.ok(wish.includes('targetFPS=profile.tier'));
   assert.ok(wish.includes('techy-performance-profile'));
   assert.ok(wish.includes('activeBurstCount=Math.max(80'));

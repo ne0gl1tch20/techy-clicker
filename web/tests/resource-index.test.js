@@ -12,7 +12,7 @@ test('resource file index is deterministic and contains byte sizes and SHA-256 h
     mkdirSync(join(root, 'assets'));
     writeFileSync(join(root, 'index.html'), '<main>game</main>');
     writeFileSync(join(root, 'assets', 'engine.js'), 'export const ready = true;');
-    const index = buildResourceFileIndex(root, 'https://ne0gl1tch20.github.io/techy-clicker/');
+    const index = buildResourceFileIndex(root, 'https://ne0gl1tch20.github.io/techy-clicker/game/');
     assert.deepEqual(index.files.map(file => file.path), ['assets/engine.js', 'index.html']);
     const engine = Buffer.from('export const ready = true;');
     assert.deepEqual(index.files[0], {
@@ -20,7 +20,7 @@ test('resource file index is deterministic and contains byte sizes and SHA-256 h
       size: engine.length,
       sha256: createHash('sha256').update(engine).digest('hex')
     });
-    assert.equal(index.baseUrl, 'https://ne0gl1tch20.github.io/techy-clicker/');
+    assert.equal(index.baseUrl, 'https://ne0gl1tch20.github.io/techy-clicker/game/');
     assert.equal(index.totalBytes, Buffer.byteLength('<main>game</main>') + engine.length);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -32,6 +32,7 @@ test('resource file index rejects an untrusted base URL and bundles without inde
   try {
     writeFileSync(join(root, 'asset.txt'), 'asset');
     assert.throws(() => buildResourceFileIndex(root, 'https://example.com/'), /approved Techy Clicker/);
+    assert.throws(() => buildResourceFileIndex(root, 'https://ne0gl1tch20.github.io/techy-clicker/'), /approved Techy Clicker/);
     assert.throws(() => buildResourceFileIndex(root, 'https://ne0gl1tch20.github.io/techy-clicker/'), /root index.html/);
   } finally {
     rmSync(root, { recursive: true, force: true });

@@ -295,7 +295,7 @@ jobs:
           set -e
           SOURCE_SUBJECT="$(git show -s --format=%s "$COMMIT_SHA")"
           APP_VERSION="$(node -p "require('./web/package.json').version")"
-          RESOURCE_VERSION="$(node -p "require('./game-version.json').version")"
+          RESOURCE_VERSION="$(node -p "require('./web/game-version.json').version")"
           BUILD_ID="web-${BUILD_NUMBER}-${COMMIT_SHA:0:7}"
           BUILD_DATE="$(date -u +'%Y-%m-%d')"
 

@@ -114,7 +114,7 @@ jobs:
           BUILD_ID="web-${BUILD_NUMBER}-${BUILD_SHA:0:7}"
           BUILD_DATE="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
           APP_VERSION="$(node -p "require('./package.json').version")"
-          RESOURCE_VERSION="$(node -p "require('./game-version.json').version")"
+          RESOURCE_VERSION="1.0.${BUILD_NUMBER}"
           printf '{"appVersion":"%s","resourceVersion":"%s","buildId":"%s","buildNumber":%s,"channel":"web","commit":"%s","builtAt":"%s"}\n' "$APP_VERSION" "$RESOURCE_VERSION" "$BUILD_ID" "$BUILD_NUMBER" "$BUILD_SHA" "$BUILD_DATE" > public/build-meta.json
           sed -i "s/__BUILD_ID__/$BUILD_ID/" public/sw.js
 
@@ -152,7 +152,7 @@ jobs:
           BUILD_NUMBER: ${{ github.run_number }}
           COMMIT_SHA: ${{ github.sha }}
         run: |
-          UPDATE_VERSION="$(node -p "require('./game-version.json').version")"
+          UPDATE_VERSION="1.0.${BUILD_NUMBER}"
           UPDATE_VERSION="$UPDATE_VERSION" npm run bundle:publish
           mkdir -p dist/updates
           cp -a public/updates/. dist/updates/
@@ -167,6 +167,8 @@ jobs:
         run: npm run site:stamp
 
       - name: Verify website and game outputs stay independent
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
         run: |
           test -s dist/index.html
           test -s dist/wiki.html
@@ -174,7 +176,7 @@ jobs:
           test -s dist/game/index.html
           test -s dist/game/build-meta.json
           test -s dist/site-meta.json
-          node --input-type=module -e "import fs from 'node:fs'; const site=JSON.parse(fs.readFileSync('dist/site-meta.json','utf8')); const source=JSON.parse(fs.readFileSync('site-version.json','utf8')); const game=JSON.parse(fs.readFileSync('dist/game/build-meta.json','utf8')); const gameSource=JSON.parse(fs.readFileSync('game-version.json','utf8')); if(site.websiteVersion!==source.version) throw new Error('Website version metadata drifted from site-version.json'); if(game.resourceVersion!==gameSource.version) throw new Error('Game resource version drifted from game-version.json'); console.log('Website v'+site.websiteVersion+' and game resources v'+game.resourceVersion+' are isolated.');"
+          node --input-type=module -e "import fs from 'node:fs'; const site=JSON.parse(fs.readFileSync('dist/site-meta.json','utf8')); const source=JSON.parse(fs.readFileSync('site-version.json','utf8')); const game=JSON.parse(fs.readFileSync('dist/game/build-meta.json','utf8')); if(site.websiteVersion!==source.version) throw new Error('Website version metadata drifted from site-version.json'); const expectedResourceVersion="1.0."+process.env.BUILD_NUMBER; if(game.resourceVersion!==expectedResourceVersion) throw new Error("Game resource version "+game.resourceVersion+" does not match Web Play build "+expectedResourceVersion); console.log("Website v"+site.websiteVersion+" and game resources v"+game.resourceVersion+" are isolated.");"
           echo "Independent website and game version sources verified."
 
       - name: Upload Web Play site

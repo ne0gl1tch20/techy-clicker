@@ -742,8 +742,8 @@ function buildWorld() {
   key.position.set(-4,5,3);scene.add(hemi,key);
   return{scene,camera,stars,worldBodies,farPlanetMaterial,farPlanetRing,distantMoon,sun,moon,halo,orbit,particles,geo,pos,seeds,hemi,key,pageProps,backdrop,accentMaterial:pageProps.accent};
 }
-export function createAmbientWorld({document,window,getSettings,getSeasonalEvent,getWorldId=()=> 'home',getPage=()=> 'home'}) {
-  let renderer=null,world=null,frame=0,started=false,elapsed=0,lastFrame=0,timer=0,idleTimer=0,idle=false,lastSeason='',preview=null,loadModelsForPage=null,activityAttached=false,activeMinigameScene=null;
+export function createAmbientWorld({document,window,getSettings,getSeasonalEvent,getWorldId=()=> 'home',getPage=()=> 'home',getPerformanceProfile=()=>({ambientPixelRatio:1,ambientFPS:30,particleRatio:1})}) {
+  let renderer=null,world=null,frame=0,started=false,elapsed=0,lastFrame=0,lastRender=0,timer=0,idleTimer=0,idle=false,lastSeason='',preview=null,loadModelsForPage=null,activityAttached=false,activeMinigameScene=null;
   const reduced=()=>!!(getSettings()?.reducedMotion||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const ambientOff=()=>!preview&&(getSettings()?.ambientEnabled===false||getSettings()?.ambientBackgroundDisabled===true);
   const armIdlePause=()=>{window.clearTimeout(idleTimer);idleTimer=window.setTimeout(()=>{idle=true;window.cancelAnimationFrame(frame);frame=0;},12000);};
@@ -798,6 +798,10 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     frame=0;
     if(!renderer||!world||document.hidden||ambientOff())return;
     const dt=Math.min(.05,Math.max(0,(now-(lastFrame||now))/1000));lastFrame=now;
+    const profile=getPerformanceProfile()||{};
+    const minimumFrameMs=1000/Math.max(12,Math.min(30,Number(profile.ambientFPS)||30));
+    if(now-lastRender<minimumFrameMs){frame=window.requestAnimationFrame(draw);return;}
+    lastRender=now;
     if(!reduced())elapsed+=dt;
     world.orbit.rotation.y=elapsed*.018;world.stars.rotation.y=elapsed*.0015;world.worldBodies.rotation.y=Math.sin(elapsed*.035)*.035;
     world.backdrop.worldGroups.cosmic.rotation.y=elapsed*.006;
@@ -843,6 +847,7 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
       }
       attr.needsUpdate=true;
     }
+    world.geo.setDrawRange(0,Math.max(12,Math.floor(world.seeds.length*Math.max(.2,Math.min(1,Number(profile.particleRatio)||1)))));
     renderer.render(world.scene,world.camera);
     if(!reduced())frame=window.requestAnimationFrame(draw);
   };
@@ -855,12 +860,19 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
       veil.className='ambient-world-vignette';veil.setAttribute('aria-hidden','true');
       document.body.prepend(canvas);document.body.insertBefore(veil,canvas.nextSibling);
       renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'low-power'});
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));renderer.setClearColor(0,0);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,Number(getPerformanceProfile()?.ambientPixelRatio)||1));renderer.setClearColor(0,0);
       world=buildWorld();loadModelsForPage=createBundledAmbientModelLoader(world,document);resize();update();
       attachActivityListeners();idle=false;armIdlePause();
       if(reduced())renderer.render(world.scene,world.camera);
       else frame=window.requestAnimationFrame(draw);
       window.addEventListener('resize',resize,{passive:true});
+      window.addEventListener('techy-performance-profile', event=>{
+        if(!renderer)return;
+        const next=event.detail||getPerformanceProfile()||{};
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,Number(next.ambientPixelRatio)||1));
+        world.geo.setDrawRange(0,Math.max(12,Math.floor(world.seeds.length*Math.max(.2,Math.min(1,Number(next.particleRatio)||1)))));
+        resize();
+      });
       timer=window.setInterval(update,60000);
       document.addEventListener('visibilitychange',()=>{
         if(document.hidden){idle=true;window.clearTimeout(idleTimer);window.cancelAnimationFrame(frame);frame=0;}

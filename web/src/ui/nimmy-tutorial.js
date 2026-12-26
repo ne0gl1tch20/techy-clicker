@@ -1,3 +1,5 @@
+import { NIMMY_SVG } from './nimmy-pet.js';
+
 const PREFERENCE_KEY = 'techy-clicker-nimmy-tutorial-enabled';
 const PROGRESS_KEY = 'techy-clicker-nimmy-tutorial-progress';
 
@@ -139,7 +141,7 @@ export function createNimmyTutorial({ document = globalThis.document, window = g
     active = true;
     overlay = document.createElement('div');
     overlay.className = 'nimmy-tutorial-layer';
-    overlay.innerHTML = '<div class="nimmy-tutorial-arrow" aria-hidden="true">⌄</div><section class="nimmy-tutorial-dialog" id="nimmy-tutorial-dialog" role="dialog" aria-modal="true" aria-labelledby="nimmy-tutorial-title"><div class="nimmy-tutorial-mascot" aria-hidden="true">N</div><div class="nimmy-tutorial-body"><div class="nimmy-tutorial-meta"><span class="nimmy-tutorial-progress"></span><button type="button" data-nimmy-close aria-label="Close tutorial">×</button></div><h2 class="nimmy-tutorial-title" id="nimmy-tutorial-title"></h2><p class="nimmy-tutorial-copy"></p><small class="nimmy-tutorial-hint"></small><div class="nimmy-tutorial-actions"><button type="button" class="text-button" data-nimmy-back>Back</button><button type="button" class="text-button" data-nimmy-skip>Skip</button><button type="button" class="buy-button" data-nimmy-next>Next</button></div></div></section>';
+    overlay.innerHTML = '<div class="nimmy-tutorial-arrow" aria-hidden="true">⌄</div><section class="nimmy-tutorial-dialog" id="nimmy-tutorial-dialog" role="dialog" aria-modal="true" aria-labelledby="nimmy-tutorial-title"><div class="nimmy-tutorial-mascot" aria-hidden="true">' + NIMMY_SVG + '</div><div class="nimmy-tutorial-body"><div class="nimmy-tutorial-meta"><span class="nimmy-tutorial-progress"></span><button type="button" data-nimmy-close aria-label="Close tutorial">×</button></div><h2 class="nimmy-tutorial-title" id="nimmy-tutorial-title"></h2><p class="nimmy-tutorial-copy"></p><small class="nimmy-tutorial-hint"></small><div class="nimmy-tutorial-actions"><button type="button" class="text-button" data-nimmy-back>Back</button><button type="button" class="text-button" data-nimmy-skip>Skip</button><button type="button" class="buy-button" data-nimmy-next>Next</button></div></div></section>';
     document.body.append(overlay);
     panel = overlay.querySelector('.nimmy-tutorial-dialog');
     overlay.querySelector('[data-nimmy-close]').addEventListener('click', () => close(false));

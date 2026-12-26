@@ -278,6 +278,22 @@ test('resource cleanup cannot race an install and only counts reclaimable hard-l
 });
 
 
+test('main.html launch removes temporary downloaded APK updates without blocking startup', () => {
+  assert.match(java, /public void cleanupTemporaryApkDownloads\\(PluginCall call\\)/);
+  const cleanupStart = java.indexOf('public void cleanupTemporaryApkDownloads');
+  const cleanupEnd = java.indexOf('private static String readStream', cleanupStart);
+  const cleanup = java.slice(cleanupStart, cleanupEnd);
+  assert.match(cleanup, /APK_DOWNLOAD_IN_PROGRESS\\.compareAndSet\\(false, true\\)/);
+  assert.match(cleanup, /new File\\(getContext\\(\\)\\.getFilesDir\\(\\), "apk-downloads"\\)/);
+  assert.match(cleanup, /deleteTreeStrict\\(root\\)/);
+  assert.match(cleanup, /remove\\("downloadedApkPath"\\)\\.commit\\(\\)/);
+  assert.match(cleanup, /DOWNLOADED_APK = null/);
+  assert.match(webMain, /void BundleUpdater\\.cleanupTemporaryApkDownloads\\(\\)\\.catch/);
+  const boot = webMain.slice(webMain.indexOf('async function boot()'));
+  assert.ok(boot.indexOf('cleanupTemporaryApkDownloads') < boot.indexOf('initializeGameSession'));
+  assert.match(boot, /startupDiagnostics\\.capture\\('apk\\.cleanup'/);
+});
+
 test('APK installer FileProvider declaration is normalized to the downloaded APK directory', () => {
   assert.match(nativeInstaller, /<files-path name="apk_downloads" path="apk-downloads\/" \/>/);
   assert.match(nativeInstaller, /Replace any generated FileProvider declaration/);

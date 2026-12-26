@@ -246,35 +246,6 @@ export function createUIAnimations({ $, format, getSettings }) {
       animation.finished.catch(() => {}).finally(() => gem.remove());
     }
   }
-  let lastTapParticleAt = 0;
-  function showTapParticles() {
-    const preferences = getSettings() || {};
-    if (preferences.reducedMotion || preferences.particles === false) return;
-    try {
-      if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    } catch { return; }
-    const layer = $('#tap-feedback-layer');
-    if (!layer) return;
-    const now = globalThis.performance?.now?.() ?? Date.now();
-    // Limit bursts during rapid auto-tapping. Four tiny CSS particles per burst
-    // keep the effect readable without creating a canvas or a per-frame loop.
-    if (now - lastTapParticleAt < 90) return;
-    lastTapParticleAt = now;
-    const offsets = [[-24, -8], [-10, -27], [13, -23], [25, -5]];
-    const existing = layer.querySelectorAll('.tap-particle');
-    const overflow = Math.max(0, existing.length + offsets.length - 20);
-    for (let i = 0; i < overflow; i++) existing[i]?.remove();
-    offsets.forEach(([x, y], index) => {
-      const particle = document.createElement('i');
-      particle.className = 'tap-particle tap-particle-' + index;
-      particle.style.setProperty('--particle-x', x + 'px');
-      particle.style.setProperty('--particle-y', y + 'px');
-      particle.style.setProperty('--particle-delay', (index * 14) + 'ms');
-      layer.appendChild(particle);
-      particle.addEventListener('animationend', () => particle.remove(), { once: true });
-    });
-  }
-
   function showTapFeedback(amount) {
     if (!amount) return;
     const layer = $('#tap-feedback-layer');
@@ -298,5 +269,5 @@ export function createUIAnimations({ $, format, getSettings }) {
     // a cleanup fallback rather than relying only on animationend.
     setTimeout(() => node.remove(), reducedMotion ? 1400 : 1200);
   }
-  return { animateTPCount, isTPCounterAnimating: () => tpCounterAnimating, animateChangedText, animatePurchase, animateGemsToWallet, showTapFeedback, showTapParticles };
+  return { animateTPCount, isTPCounterAnimating: () => tpCounterAnimating, animateChangedText, animatePurchase, animateGemsToWallet, showTapFeedback };
 }

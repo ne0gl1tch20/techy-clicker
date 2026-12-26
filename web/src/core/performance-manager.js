@@ -82,7 +82,7 @@ export function createPerformanceManager({ window, document, getSettings=()=>({}
   const onVisibility=()=>{if(document?.hidden){window.clearInterval(timer);timer=0;}else{void poll();if(!timer)timer=window.setInterval(poll,intervalMs);}};
   document?.addEventListener?.('visibilitychange',onVisibility);
   void poll();
-  timer=window?.setInterval?.(poll,intervalMs)||0;
+  timer=!document?.hidden?(window?.setInterval?.(poll,intervalMs)||0):0;
   apply();
   return {
     getProfile:()=>profile,

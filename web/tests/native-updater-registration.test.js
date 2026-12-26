@@ -196,6 +196,17 @@ test('native resource deletion cleanup remains independent of the browser confir
 });
 
 
+test('Releases resource manifest downloads the verified archive instead of Pages file URLs', () => {
+  const publisher = source('scripts/publish-web-bundle.mjs');
+  const webPlaySync = source('src/core/web-play-sync.js');
+  assert.match(publisher, /const \{ files: _pagesFiles, fileBaseUrl: _pagesFileBaseUrl, \.\.\.releaseArchiveManifest \} = manifest/);
+  assert.match(publisher, /releases\/download\/debug-latest\/\+ archiveName/);
+  assert.match(webPlaySync, /releases\/download\/debug-latest\/manifest\.json/);
+  assert.match(webPlaySync, /installed v' \+ installed/);
+  assert.match(java, /connection\.setConnectTimeout\(3500\)/);
+  assert.match(java, /connection\.setReadTimeout\(6000\)/);
+});
+
 test('Android native manifest lookup tries GitHub Releases before GitHub Pages', () => {
   const releaseIndex = java.indexOf('releases/download/debug-latest/manifest.json');
   const pagesIndex = java.indexOf('updates/manifest.json');

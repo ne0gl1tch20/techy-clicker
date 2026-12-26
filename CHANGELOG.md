@@ -2,6 +2,10 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
+## Pending · Node test compatibility
+- Replaced Vite-only `import.meta.glob()` locale discovery with explicit JSON module imports, so the same 23 locale dictionaries load in both Vite and Node's native test runner.
+- This fixes the shared `glob is not a function` crash that stopped the Arcade and minigame test files before their tests could run.
+
 ## Pending · Arcade active-time summary
 - Show active gameplay time in a clear `MM:SS` format on every Arcade result screen, using the existing active-time tracker and recorded `activeSeconds` result field.
 - Add the active-time label across all 23 locale dictionaries.

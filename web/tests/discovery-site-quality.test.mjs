@@ -21,6 +21,12 @@ test('static site scripts pass Node syntax checks and all local page links resol
   assert.match(wiki, /src="\.\/site\.js"/);
 });
 
+test('service worker caches each static page at its own request URL', async () => {
+  const sw = await readFile(new URL('../public/sw.js', import.meta.url), 'utf8');
+  assert.match(sw, /cache\.put\(request, response\.clone\(\)\)/);
+  assert.match(sw, /cache\.match\(request\).*cache\.match\(INDEX_URL\)/s);
+});
+
 test('wiki content has a broad searchable catalogue rather than placeholder cards', async () => {
   const js = await read('site.js');
   const articleTitles = ['What is Techy Clicker?','Your first minutes','Currencies at a glance','How production works','The 10 generator types','Upgrade systems','Prestige','Save Rank','Worlds & unlock requirements','Wishes, rarity & pity','Teams & character bonuses','Objectives & reward track','Daily rewards & achievements','Events & seasonal celebrations','Arcade & minigames','Save slots, backups & exports','Settings, profile & accessibility','Notifications','Music & audio','World visuals & animation','Architecture overview','Languages & localization','Tests & quality checks','About this website','FAQ & troubleshooting'];

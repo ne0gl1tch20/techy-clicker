@@ -30,10 +30,10 @@ self.addEventListener('fetch', event => {
       const cache = await caches.open(CACHE_NAME);
       try {
         const response = await fetch(request, { cache: 'no-store' });
-        if (response.ok) await cache.put(INDEX_URL, response.clone());
+        if (response.ok) await cache.put(request, response.clone());
         return response;
       } catch {
-        return (await cache.match(INDEX_URL)) || Response.error();
+        return (await cache.match(request)) || (await cache.match(INDEX_URL)) || Response.error();
       }
     })());
     return;

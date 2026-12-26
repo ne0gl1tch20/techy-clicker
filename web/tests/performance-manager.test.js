@@ -64,5 +64,8 @@ test('adaptive profiles reach Pixi, Three.js, the game loop and Settings',async(
   assert.ok(loop.includes('getPerformanceProfile()?.tier'));
   assert.ok(settings.includes("$('#adaptive-performance')"));
   assert.ok(settings.includes("techy-performance-metrics"));
+  assert.ok(settings.includes('performance-status-panel'));
+  assert.ok(settings.includes('performance-metric-grid'));
+  for(const metric of ['appCpuPercent','batteryTemperatureC','thermalStatus','batteryLevel','estimatedFps','memoryAvailablePercent','longTaskAverageMs']) assert.ok(settings.includes(metric));
   assert.ok(html.includes('id="performance-monitor-summary"'));
 });

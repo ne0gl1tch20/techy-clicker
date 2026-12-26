@@ -1,4 +1,4 @@
-export function updateChangelogContent(content, { buildNumber, appVersion, commitSha, resourceVersion, buildId, buildDate, entry }) {
+export function updateChangelogContent(content, { buildNumber, appVersion, commitSha, resourceVersion, websiteVersion, buildId, buildDate, entry }) {
   if (!/^\d+$/.test(String(buildNumber))) throw new TypeError('buildNumber must contain digits only.');
   const marker = '<!-- BUILD_HISTORY -->';
   let next = String(content).replace(/\r\n?/g, '\n');
@@ -20,6 +20,7 @@ export function updateChangelogContent(content, { buildNumber, appVersion, commi
     [/^- \*\*App version:\*\* .*/m, '- **App version:** ' + appVersion],
     [/^- \*\*Web Play CI build number:\*\* .*/m, '- **Web Play CI build number:** ' + buildNumber],
     [/^- \*\*Resource bundle version:\*\* .*/m, '- **Resource bundle version:** ' + resourceVersion],
+    [/^- \*\*Website version:\*\* .*/m, '- **Website version:** ' + websiteVersion],
     [/^- \*\*Build ID:\*\* .*/m, '- **Build ID:** ' + String.fromCharCode(96) + buildId + String.fromCharCode(96)],
     [/^- \*\*Source commit:\*\* .*/m, '- **Source commit:** [' + String.fromCharCode(96) + commitSha.slice(0, 7) + String.fromCharCode(96) + '](https://github.com/ne0gl1tch20/techy-clicker/commit/' + commitSha + ')'],
     [/^- \*\*CI result:\*\* .*/m, '- **CI result:** Web Play build #' + buildNumber + ' was published after validation on ' + buildDate + '.']

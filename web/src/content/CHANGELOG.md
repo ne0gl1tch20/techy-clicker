@@ -2,6 +2,8 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
+- Give Dino Run a proper animated SVG runner, SVG cactus obstacles, drifting clouds and scrolling ground using lightweight HTML/CSS. Keep its existing jump, collision and score engine.
+
 - Revamp the Arcade hub into a visual, responsive game-card grid and add three fully playable classics: 2048, Guess the Number and Dino Run.
 - Add 2048 merging and swipe controls, correct-guess and streak scoring, and Dino jumping with obstacle collisions.
 - Calculate Gem rewards from active playtime and score (1 Gem per 20 active seconds plus 1 Gem per 80 points, capped at 25 per run), including score/time earned on failed runs. Developer test runs remain reward-free.

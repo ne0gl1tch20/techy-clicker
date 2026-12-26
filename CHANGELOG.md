@@ -6,6 +6,7 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 - Made the Dev Menu manifest check use the same GitHub Releases-first source as the Android updater, and show the published resource version beside the installed bundle version.
 - Shortened each native manifest-source timeout so a slow Releases response reaches the Pages fallback sooner.
 - Changed the Releases manifest to advertise the verified ZIP archive only. Android now downloads game resources from the GitHub Releases asset first instead of silently switching to Pages-hosted per-file downloads; Pages remains the fallback source.
+- Fixed the first-install version comparison so the updater checks against the resource version already bundled in the APK instead of treating the built-in game as version 0.0.0.
 - Added regression checks for the Releases archive path, version comparison display and native manifest timeouts.
 
 ## Pending · Node test compatibility

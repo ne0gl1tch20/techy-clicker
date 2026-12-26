@@ -32,7 +32,7 @@ test('high profile requires strong positive hardware evidence and healthy signal
 
 test('Android native monitor exposes only optional, non-blocking system metrics',async()=>{
   const {readFile}=await import('node:fs/promises');
-  const plugin=await readFile(new URL('../../native/android/DevicePerformancePlugin.java',import.meta.url),'utf8');
+  const plugin=await readFile(new URL('../native/android/DevicePerformancePlugin.java',import.meta.url),'utf8');
   const activity=await readFile(new URL('../../native/android/MainActivity.java',import.meta.url),'utf8');
   const installer=await readFile(new URL('../../scripts/install-native-updater.mjs',import.meta.url),'utf8');
   for(const token of ['getCurrentThermalStatus','getElapsedCpuTime','EXTRA_TEMPERATURE','isPowerSaveMode','availMem'])assert.ok(plugin.includes(token));

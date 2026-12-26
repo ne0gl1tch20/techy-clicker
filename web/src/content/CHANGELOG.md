@@ -10,12 +10,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6418
-- **Resource bundle version:** 1.0.6418
-- **Build ID:** `web-6418-4016927`
+- **Web Play CI build number:** 6423
+- **Resource bundle version:** 1.0.6423
+- **Build ID:** `web-6423-67e04ad`
 - **Channel:** Web
-- **Source commit:** [`4016927`](https://github.com/ne0gl1tch20/techy-clicker/commit/40169271743bb6123dd37fdc83ae78770963520b)
-- **CI result:** Web Play build #6418 was published after validation on 2026-12-26.
+- **Source commit:** [`67e04ad`](https://github.com/ne0gl1tch20/techy-clicker/commit/67e04adff58b50ee12b11e8c469e917c3d4cd2c1)
+- **CI result:** Web Play build #6423 is running; final result pending.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -25,11 +25,13 @@ The app version, CI build number, resource bundle version and source commit are 
 
 <!-- BUILD_HISTORY -->
 
-## Build #6418 · v0.3.0 (2026-12-26)
+## Build #6423 · v0.3.0 (2026-12-26)
 
-- Test absolute safe-area tap target centering
-- Resource bundle: `1.0.6418`.
-- Source: [`4016927`](https://github.com/ne0gl1tch20/techy-clicker/commit/40169271743bb6123dd37fdc83ae78770963520b).
+- Center TAP TO GENERATE directly inside the Pixi stage, without a safe-area offset.
+- Restore native PixiJS tap-burst particles around the processor, with reduced-motion and particle-setting support.
+- Add regression coverage for centering and Pixi particle emission.
+- Resource bundle: `1.0.6423`.
+- Source: [`67e04ad`](https://github.com/ne0gl1tch20/techy-clicker/commit/67e04adff58b50ee12b11e8c469e917c3d4cd2c1).
 - You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6416 · v0.3.0 (2026-12-25)

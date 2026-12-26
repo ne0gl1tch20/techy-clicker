@@ -102,8 +102,8 @@ test('holding a planet does not pan the map until a deliberate drag threshold is
   assert.match(map, /const dragThreshold = 7/);
   assert.match(map, /!pointer\.dragging&&Math\.hypot\(dx,dy\)<dragThreshold/);
   assert.match(map, /suppressClickUntil/);
-  assert.match(styles, /\.world-map-node:active\{transform:translate\(-50%,-50%\)\}/);
-  assert.match(styles, /touch-action:manipulation/);
+  assert.match(styles, /\.world-map-node:active\{transform:none!important;translate:-50% -50%!important\}/);
+  assert.match(styles, /touch-action:none/);
 });
 
 

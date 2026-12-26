@@ -5,6 +5,7 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 - Reduce Motion now completely hides seasonal particle effects, falling snow and fireworks while keeping static seasonal artwork, snow caps and theme styling visible. Changing the setting applies immediately across every seasonal event.
 
 ## Daily card goals and a simpler Home HUD
+- Turn Nimmy from the tutorial's dialogue mascot into a tiny Home-only pet, using one detailed SVG design for the tutorial and companion. Nimmy now wanders above the quick-access dock, reacts to taps and shares small helper bubbles.
 - Fix the Home ` shortcut's one-second circular progress so it fills smoothly, resets cleanly, and gives one small bounce at the end of each cycle.
 - Nudge the TAP TO GENERATE button box 6px downward while keeping it horizontally centered; leave the Pixi processor and particle origin in place.
 - Added three rotating daily goals to the Wish Shop's Cards tab. Claim each completed goal for Gems; progress and claims are saved and reset with the local day.

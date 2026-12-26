@@ -18,23 +18,23 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6503
-- **Resource bundle version:** 1.0.6503
-- **Build ID:** `web-6503-f227e81`
+- **Web Play CI build number:** 6507
+- **Resource bundle version:** 1.0.6507
+- **Build ID:** `web-6507-afe2379`
 - **Channel:** Web
-- **Source commit:** [`f227e81`](https://github.com/ne0gl1tch20/techy-clicker/commit/f227e81136fc5d3e592a1ecb199534902ad505a1)
-- **CI result:** Web Play build #6503 was published after validation on 2026-12-26.
+- **Source commit:** [`afe2379`](https://github.com/ne0gl1tch20/techy-clicker/commit/afe23794be1f3a7385b4c5e5a79d4ad907088764)
+- **CI result:** Web Play build #6507 was published after validation on 2026-12-26.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
 **History reviewed:** Older entries are kept as a feature archive because they were not originally recorded with reliable build-number metadata. New Web Play builds are now logged individually below.
 
-## Build #6504 · v0.3.0 (2026-12-26)
+## Build #6507 · v0.3.0 (2026-12-26)
 
 - Fix Nimmy's missing mint body in the tutorial dialogue and Home pet.
 - Existing players with completed initial setup now get Nimmy without replaying the optional tutorial.
 - Add regression checks for SVG rendering safety and existing-save unlock behavior.
-- Resource bundle: `1.0.6504`.
+- Resource bundle: `1.0.6507`.
 - Source: [`eb4d91b`](https://github.com/ne0gl1tch20/techy-clicker/commit/eb4d91bb0398aa7f9dec555ea9ccda1d29d1c471).
 - You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 

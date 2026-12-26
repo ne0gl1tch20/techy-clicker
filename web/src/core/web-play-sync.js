@@ -55,7 +55,10 @@ async function setupWebPlaySync() {
         let source = 'GitHub Releases';
         if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')
           && typeof BundleUpdater.getManifest === 'function') {
-          manifest = await BundleUpdater.getManifest();
+          manifest = await Promise.race([
+            BundleUpdater.getManifest(),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Releases and fallback manifest checks exceeded 20 seconds.')), 20000))
+          ]);
           source = manifest.source || source;
         } else {
           const response = await fetch('https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/manifest.json', {
@@ -70,13 +73,17 @@ async function setupWebPlaySync() {
         let comparison = 'published';
         if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')) {
           const status = await BundleUpdater.getStatus();
-          installed = status.version && status.version !== 'builtin' ? status.version : 'bundled';
-          if (installed !== 'bundled') {
-            const parts = value => String(value).split('.').map(Number);
-            const a = parts(manifest.version), b = parts(installed);
-            const newer = a.some((value, index) => value !== b[index] && a.slice(0, index).every((v, i) => v === b[i]) && value > b[index]);
-            comparison = newer ? 'UPDATE AVAILABLE' : (manifest.version === installed ? 'LATEST' : 'CHECK VERSION');
-          } else comparison = 'UPDATE AVAILABLE';
+          installed = status.version && status.version !== 'builtin'
+            ? status.version : (BUILD_INFO.resourceVersion || 'bundled');
+          if (/^\\d+\\.\\d+\\.\\d+$/.test(installed)) {
+            const compare = (left, right) => {
+              const a = left.split('.').map(Number), b = right.split('.').map(Number);
+              for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i] ? 1 : -1;
+              return 0;
+            };
+            const relation = compare(manifest.version, installed);
+            comparison = relation > 0 ? 'UPDATE AVAILABLE' : relation === 0 ? 'LATEST' : 'PUBLISHED VERSION IS OLDER';
+          } else comparison = 'INSTALLED VERSION UNAVAILABLE';
         }
         output.textContent = 'OK · ' + source + ' · published v' + manifest.version + ' · installed v' + installed + ' · ' + comparison;
         toast('Release resource manifest checked');

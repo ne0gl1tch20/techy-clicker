@@ -386,7 +386,7 @@ export function setupSettingsInteractions({
     const updatePerformanceSummary = () => {
       if (!performanceSummary || !performanceManager) return;
       const metrics = performanceManager.getSnapshot();
-      const parts = [metrics.tier === 'balanced' ? t('BALANCED') : metrics.tier.toUpperCase()];
+      const parts = [t(metrics.tier === 'economy' ? 'POWER SAVER' : metrics.tier === 'high' ? 'HIGH PERFORMANCE' : 'BALANCED')];
       if (Number.isFinite(metrics.appCpuPercent) && metrics.appCpuPercent >= 0) parts.push('App CPU ' + Math.round(metrics.appCpuPercent) + '%');
       if (Number.isFinite(metrics.batteryTemperatureC)) parts.push('Battery ' + metrics.batteryTemperatureC.toFixed(1) + '°C');
       if (Number.isFinite(metrics.thermalStatus) && metrics.thermalStatus >= 0) parts.push('Thermal status ' + metrics.thermalStatus + '/6');

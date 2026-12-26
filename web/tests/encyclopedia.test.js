@@ -72,7 +72,8 @@ test('encyclopedia formulas stay aligned with implemented game systems', async (
   assert.match(events, /return getSeasonalEvent\(config, now\) \? 2 : 1/);
   assert.match(events, /month === 12 && day === 25.*return 3/);
   assert.match(events, /month === 1 && day === 1.*return 3/);
-  assert.match(minigames, /Math\.floor\(active \/ 20\) \+ Math\.floor\(game\.score \/ 80\)/);
+  assert.match(minigames, /calculateMinigameGemReward\(game\.score, active, testMode\)/);
+  assert.match(minigames, /Math\.floor\(seconds \/ 20\) \+ Math\.floor\(points \/ 80\)/);
 });
 
 test('About links to the landing page and Encyclopedia links to the online Wiki', async () => {

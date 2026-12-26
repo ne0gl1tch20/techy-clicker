@@ -20,7 +20,7 @@ let subject = String(process.env.CHANGELOG_TITLE || process.env.COMMIT_SUBJECT |
 if (!buildNumber || !appVersion || !commitSha || !resourceVersion || !websiteVersion || !buildId) {
   throw new Error('BUILD_NUMBER, APP_VERSION, COMMIT_SHA, RESOURCE_VERSION, WEBSITE_VERSION and BUILD_ID are required.');
 }
-if (!/^[0-9]+\\.[0-9]+\\.[0-9]+$/.test(websiteVersion)) {
+if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(websiteVersion)) {
   throw new Error('WEBSITE_VERSION must be semantic versioning.');
 }
 

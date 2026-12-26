@@ -2,6 +2,10 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
+## Build 6517 · Team tab localization fix
+- Added the missing English source strings and translations for the compact Team tabs: Hired, resting count, Candidates, Recruitment and Saved setups.
+- Filled the five missing phrases across all 23 locale packs so the static-interface localization check can validate the Team screen.
+
 ## Build 6516 · Team hub quality-of-life
 - Brought Hired employees, Chill slots, Available candidates and Team presets into one compact, switchable tab bar with detailed inline SVG icons and clear labels.
 - Moved Expand hiring capacity directly into the Hired panel, beside the roster it affects.

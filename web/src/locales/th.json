@@ -1417,5 +1417,10 @@
   "Your Team": "ทีมของคุณ",
   "Your team is already at maximum capacity.": "ทีมของคุณมีสมาชิกเต็มจำนวนแล้ว",
   "Your wish results will appear here.": "ผลการอธิษฐานของคุณจะแสดงที่นี่",
-  "Zoe Park": "โซอี พาร์ก"
+  "Zoe Park": "โซอี พาร์ก",
+  "Hired": "จ้างแล้ว",
+  "0 resting": "0 คนกำลังพัก",
+  "Candidates": "ผู้สมัคร",
+  "Recruitment": "การรับสมัคร",
+  "Saved setups": "ชุดที่บันทึกไว้"
 }

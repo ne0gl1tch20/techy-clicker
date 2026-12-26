@@ -210,7 +210,8 @@ export function WorldMapNodesView({ nodes = [] }) {
 
 export function EventsView({ model = {}, t = value => value }) {
   const enabled = Boolean(model.enabled), seasonal = model.seasonal, tasks = model.tasks || [];
-  const claimed = tasks.filter(task => task.claimed).reduce((sum, task) => sum + task.reward, 0);
+  const claimedCount = tasks.filter(task => task.claimed).length;
+  const claimedGems = tasks.filter(task => task.claimed).reduce((sum, task) => sum + task.reward, 0);
   return fragment(
     h('div', { className: 'page-heading' },
       h('button', { className: 'text-button', 'data-nav': 'more' }, t('‹ BACK TO MORE')),
@@ -265,7 +266,7 @@ export function EventsView({ model = {}, t = value => value }) {
       h(EventBanner, { eventId: 'beta', label: t('Beta Testing Program') }),
       h('div', { className: 'beta-event-heading' }, h('div', null, h('span', { className: 'kicker' }, t('ONGOING COMMUNITY EVENT')), h('h2', null, t('Beta Testing Program'))), h('span', { className: 'beta-event-mark' }, t('BETA'))),
       h('p', null, t('Help put the game through its paces. Complete real in-game milestones and claim each Gem reward once.')),
-      h('div', { className: 'beta-event-summary' }, claimed+' / '+tasks.length+' rewards claimed · '+Math.max(0, (model.betaRewardTotal || 0)-claimed)+' Gems remaining'),
+      h('div', { className: 'beta-event-summary' }, claimedCount+' / '+tasks.length+' rewards claimed · '+Math.max(0, (model.betaRewardTotal || 0)-claimedGems)+' Gems remaining'),
       h('div', { className: 'beta-task-list' }, ...tasks.map(task => h('article', { className: 'beta-task'+(task.complete&&!task.claimed?' event-reward-ready event-guided-target':''), 'data-event-task-ready': String(task.complete&&!task.claimed), 'data-event-task-id': task.id, key: task.id },
         task.complete&&!task.claimed ? h('div', { className: 'event-attention-cue' }, '↓ REWARD READY · CLAIM YOUR EVENT REWARD') : null,
         h('div', { className: 'beta-task-top' }, h('div', null, h('strong', null, t(task.title)), h('p', null, t(task.description))), h('span', { className: 'beta-task-reward' }, '+'+task.reward+' ◆')),

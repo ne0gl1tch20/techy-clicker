@@ -32,7 +32,7 @@ test('Try Me preview calculates one sample upgrade and resets without a game sav
 
 test('wiki search filters the bundled guides and opens matching details', async ({ page }) => {
   await page.goto('/site/wiki.html');
-  await expect(page.getByRole('heading', { name: /Know your systems/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Want to know how it works/ })).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search the wiki' }).fill('Worlds & unlock requirements');
   await expect(page.getByText('Worlds & unlock requirements')).toBeVisible();
   await expect(page.locator('#wiki-result-count')).toContainText('1 guide');

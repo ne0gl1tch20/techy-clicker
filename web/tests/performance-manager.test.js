@@ -43,19 +43,23 @@ test('Android native monitor exposes only optional, non-blocking system metrics'
 test('adaptive profiles reach Pixi, Three.js, the game loop and Settings',async()=>{
   const {readFile}=await import('node:fs/promises');
   const root=new URL('../',import.meta.url);
-  const [main,stage,ambient,loop,settings,html]=await Promise.all([
+  const [main,stage,ambient,loop,settings,html,wish]=await Promise.all([
     readFile(new URL('../src/main.js',import.meta.url),'utf8'),
     readFile(new URL('../src/ui/stage-controller.js',import.meta.url),'utf8'),
     readFile(new URL('../src/ui/ambient-world.js',import.meta.url),'utf8'),
     readFile(new URL('../src/core/game-loop.js',import.meta.url),'utf8'),
     readFile(new URL('../src/interactions/settings.js',import.meta.url),'utf8'),
-    readFile(new URL('../index.html',import.meta.url),'utf8')
+    readFile(new URL('../index.html',import.meta.url),'utf8'),
+    readFile(new URL('../src/ui/wish-cinematic.js',import.meta.url),'utf8')
   ]);
   assert.ok(main.includes('createPerformanceManager'));
   assert.ok(stage.includes('pixi.renderer.resolution = resolution'));
   assert.ok(stage.includes('pixi.ticker.maxFPS = Math.max(15'));
   assert.ok(ambient.includes('renderer.setPixelRatio(Math.min'));
   assert.ok(ambient.includes('world.geo.setDrawRange'));
+  assert.ok(wish.includes('targetFPS=profile.tier'));
+  assert.ok(wish.includes('techy-performance-profile'));
+  assert.ok(wish.includes('activeBurstCount=Math.max(80'));
   assert.ok(loop.includes('getPerformanceProfile()?.tier'));
   assert.ok(settings.includes("$('#adaptive-performance')"));
   assert.ok(settings.includes("techy-performance-metrics"));

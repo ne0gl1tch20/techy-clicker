@@ -1,3 +1,5 @@
+- Reduce Motion now completely hides seasonal particle effects, falling snow and fireworks while keeping static seasonal artwork, snow caps and theme styling visible. Changing the setting applies immediately across every seasonal event.
+
 ## Daily card goals and a simpler Home HUD
 - Fix the Home ` shortcut's one-second circular progress so it fills smoothly, resets cleanly, and gives one small bounce at the end of each cycle.
 - Nudge the TAP TO GENERATE button box 6px downward while keeping it horizontally centered; leave the Pixi processor and particle origin in place.

@@ -272,7 +272,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
       const board=root.querySelector('#mini-2048-board');
       const draw=()=>{board.innerHTML=game.engine.board.map((value,index)=>'<span class="mini-2048-cell '+(value?'has-value value-'+Math.min(value,2048):'')+'" role="gridcell" aria-label="'+(value||'Empty')+'">'+(value||'')+'</span>').join('');root.querySelector('#mini-2048-status').textContent='Moves '+game.engine.moves+' · Best tile '+Math.max(...game.engine.board);};
       const move=direction=>{if(!game||game.finished)return;const result=move2048(game.engine,direction);if(result===game.engine)return;activity();game.engine=result;game.score=result.score;game.streak=result.lastMerge?game.streak+1:0;game.bestStreak=Math.max(game.bestStreak,game.streak);draw();hud();feedback(result.lastMerge?'+'+result.lastMerge+' MERGE':'MOVED',result.lastMerge?'good':'good');if(result.status==='won'){gameSuccess=true;finish();}else if(result.status==='over'){gameSuccess=true;finish();}};
-      root.querySelector('.mini-2048-controls').addEventListener('click',event=>{const b=event.target.closest('[data-2048]');if(b)move(b.dataset['2048']);});
+      root.querySelector('.mini-2048-controls').addEventListener('click',event=>{const b=event.target.closest('[data-2048]');if(b)move(b.getAttribute('data-2048'));});
       let swipe=null;
       board.addEventListener('pointerdown',event=>{swipe={x:event.clientX,y:event.clientY};});
       board.addEventListener('pointerup',event=>{if(!swipe)return;const dx=event.clientX-swipe.x,dy=event.clientY-swipe.y;swipe=null;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));});

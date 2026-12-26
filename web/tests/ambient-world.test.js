@@ -102,8 +102,8 @@ test('ambient 3D rendering pauses after 12 seconds without interaction and redra
 
 test('Pixi ticker is capped and stopped while the player is idle', async () => {
   const stage = await readFile(new URL('../src/ui/stage-controller.js', import.meta.url), 'utf8');
-  assert.ok(stage.includes('pixi.ticker.maxFPS=30'));
-  assert.ok(stage.includes('setTimeout(()=>pixiRef?.ticker.stop(),12000)'));
+  assert.match(stage, /pixi\.ticker\.maxFPS\s*=\s*30/);
+  assert.match(stage, /window\.setTimeout\(\(\)\s*=>\s*pixiRef\?\.ticker\.stop\(\),\s*12000\)/);
   assert.ok(stage.includes('pixiRef?.ticker.start()'));
 });
 
@@ -202,9 +202,9 @@ test('AMOLED setting updates the document theme before refreshing the 3D sky', a
 
 test('Pixi stage renders moving particles when enabled and reduced motion is off', async () => {
   const stage = await readFile(new URL('../src/ui/stage-controller.js', import.meta.url), 'utf8');
-  assert.match(stage, /particleNodes=\[\]/);
-  assert.match(stage, /settings\.particles!==false&&!settings\.reducedMotion/);
-  assert.match(stage, /particle\.angle\+=particle\.speed\*ticker\.deltaTime/);
+  assert.match(stage, /particleNodes\s*=\s*\[\]/);
+  assert.match(stage, /settings\.particles\s*!==\s*false\s*&&\s*!settings\.reducedMotion/);
+  assert.match(stage, /particle\.angle\s*\+=\s*particle\.speed\s*\*\s*ticker\.deltaTime/);
   assert.match(stage, /particle\.graphic\.position\.set/);
-  assert.match(stage, /particle\.graphic\.alpha=/);
+  assert.match(stage, /particle\.graphic\.alpha\s*=/);
 });

@@ -2,6 +2,10 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
+## Pending · Android resource version alignment
+- Fix Android APK build metadata so `resourceVersion` comes from `web/game-version.json`, the same source used to publish the downloadable game bundle.
+- Add a build-time guard and regression test to catch APK metadata drifting away from the published resource version.
+
 ## Build 6517 · Team tab localization fix
 - Added the missing English source strings and translations for the compact Team tabs: Hired, resting count, Candidates, Recruitment and Saved setups.
 - Filled the five missing phrases across all 23 locale packs so the static-interface localization check can validate the Team screen.

@@ -15,12 +15,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6454
-- **Resource bundle version:** 1.0.6454
-- **Build ID:** `web-6454-2c7bc07`
+- **Web Play CI build number:** 6457
+- **Resource bundle version:** 1.0.6457
+- **Build ID:** `web-6457-82deff8`
 - **Channel:** Web
-- **Source commit:** [`2c7bc07`](https://github.com/ne0gl1tch20/techy-clicker/commit/2c7bc07f00f059513e8a9d06d19860702136b53a)
-- **CI result:** Web Play build #6454 was published after validation on 2026-12-26.
+- **Source commit:** [`82deff8`](https://github.com/ne0gl1tch20/techy-clicker/commit/82deff8ddf9bc70cff2aba81be29b195c5d44acf)
+- **CI result:** Web Play build #6457 passed game tests, browser integration tests, production build and site upload on 2026-12-26.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -29,6 +29,15 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6457 · v0.3.0 (2026-12-26)
+
+- Reworked every seasonal and Beta Testing event banner with richer layered scenery, extra starfields, orbital details, a glowing central crest, ornamental frames, foil highlights and themed ribbons/seals.
+- Built the added decoration with inline vector shapes and vanilla CSS; no external image assets, Pixi renderer or WebGL canvas.
+- Kept the shared renderer across live and archived event banners, with responsive sizing and reduced-motion support.
+- Resource bundle: `1.0.6457`.
+- Source: [`82deff8`](https://github.com/ne0gl1tch20/techy-clicker/commit/82deff8ddf9bc70cff2aba81be29b195c5d44acf).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6454 · v0.3.0 (2026-12-26)
 

@@ -29,6 +29,14 @@ The app version, CI build number, resource bundle version and source commit are 
 
 <!-- BUILD_HISTORY -->
 
+## Build #6450 · v0.3.0 (2026-12-26)
+
+- Added a soft black tint and 2px backdrop blur between the 3D world and the 2D interface, keeping the background atmospheric instead of distracting.
+- Updated regression tests to require the middle veil and its WebKit blur fallback.
+- Resource bundle: `1.0.6450`.
+- Source: [`f26593f`](https://github.com/ne0gl1tch20/techy-clicker/commit/f26593fafb6cfd50f36e31fde27774ac886ce42c).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
+
 ## Build #6448 · v0.3.0 (2026-12-26)
 
 - Log Chapter Quest layout fix

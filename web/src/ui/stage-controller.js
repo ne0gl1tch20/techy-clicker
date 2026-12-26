@@ -3,7 +3,7 @@ import { Application, Container, Graphics, Sprite } from 'pixi.js';
 
 export function createStageController({
   $, window, document = window.document, getSettings, getPixi, setPixi,
-  getProcessorTexture, getTapPulse, setTapPulse, getCoreVisual, setCoreVisual
+  getProcessorTexture, getTapPulse, setTapPulse, getCoreVisual, setCoreVisual, getPerformanceProfile=()=>({stageFPS:30,stageResolution:1.5,particleRatio:1})
 }) {
   let ringRoot = null;
   let tapBurstRoot = null;
@@ -31,14 +31,18 @@ export function createStageController({
     await pixi.init({
       backgroundAlpha: 0,
       antialias: true,
-      resolution: Math.min(window.devicePixelRatio || 1, 2),
+      resolution: Math.min(window.devicePixelRatio || 1, getPerformanceProfile().stageResolution || 1.25),
       autoDensity: true,
       resizeTo: $('#pixi-stage')
     });
     $('#pixi-stage').appendChild(pixi.canvas);
     pixi.canvas.setAttribute('aria-hidden', 'true');
     drawStage();
-    pixi.ticker.maxFPS = 30;
+    pixi.ticker.maxFPS = getPerformanceProfile().stageFPS || 30;
+    window.addEventListener('techy-performance-profile', event => {
+      const next = event.detail || getPerformanceProfile();
+      pixi.ticker.maxFPS = Math.max(15, Math.min(30, Number(next.stageFPS) || 30));
+    });
 
     if (!activityAttached) {
       activityAttached = true;
@@ -133,7 +137,8 @@ export function createStageController({
     ringRoot.addChild(ring, inner);
 
     if (settings.particles !== false && !settings.reducedMotion) {
-      const count = Math.min(28, Math.max(18, Math.round(radius / 13)));
+      const quality = Math.max(.2, Math.min(1, Number(getPerformanceProfile().particleRatio) || 1));
+      const count = Math.max(5, Math.round(Math.min(28, Math.max(18, Math.round(radius / 13))) * quality));
       for (let i = 0; i < count; i++) {
         const angle = (i / count) * Math.PI * 2 + (i % 3) * 0.12;
         const orbit = radius * (0.405 + (i % 4) * 0.026);

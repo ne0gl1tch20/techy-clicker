@@ -919,7 +919,7 @@ test('Android APK metadata uses the published game resource version, not its own
   const gameVersion = JSON.parse(await readFile(new URL('../game-version.json', import.meta.url), 'utf8'));
   assert.match(workflow, /RESOURCE_VERSION="\$\(node -p "require\('\.\/game-version\.json'\)\.version"\)"/);
   assert.match(workflow, /m\.resourceVersion !== expected/);
-  assert.match(gameVersion.version, /^\\d+\\.\\d+\\.\\d+$/);
+  assert.match(gameVersion.version, /^\d+\.\d+\.\d+$/);
   assert.doesNotMatch(workflow, /RESOURCE_VERSION="1\.0\.\$\{BUILD_NUMBER\}"/);
 });
 

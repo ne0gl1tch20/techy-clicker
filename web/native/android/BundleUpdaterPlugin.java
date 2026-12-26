@@ -654,7 +654,7 @@ public class BundleUpdaterPlugin extends Plugin {
                     URL resourceUrl = new URL(baseUrl, encodeResourcePath(path));
                     if (!"https".equalsIgnoreCase(resourceUrl.getProtocol())
                         || !"ne0gl1tch20.github.io".equalsIgnoreCase(resourceUrl.getHost())
-                        || !resourceUrl.getPath().startsWith("/techy-clicker/")) {
+                        || !resourceUrl.getPath().startsWith("/techy-clicker/game/")) {
                         throw new SecurityException("Resource URL is outside the approved GitHub Pages location.");
                     }
                     HttpURLConnection connection = (HttpURLConnection) resourceUrl.openConnection();
@@ -679,7 +679,7 @@ public class BundleUpdaterPlugin extends Plugin {
                         URL finalUrl = connection.getURL();
                         if (!"https".equalsIgnoreCase(finalUrl.getProtocol())
                             || !"ne0gl1tch20.github.io".equalsIgnoreCase(finalUrl.getHost())
-                            || !finalUrl.getPath().startsWith("/techy-clicker/")) {
+                            || !finalUrl.getPath().startsWith("/techy-clicker/game/")) {
                             throw new SecurityException("Resource download redirected outside the approved GitHub Pages location.");
                         }
                         long declared = connection.getContentLengthLong();
@@ -775,7 +775,7 @@ public class BundleUpdaterPlugin extends Plugin {
                 && "ne0gl1tch20.github.io".equalsIgnoreCase(url.getHost())
                 && (url.getPort() == -1 || url.getPort() == 443)
                 && url.getUserInfo() == null && url.getQuery() == null && url.getRef() == null
-                && "/techy-clicker/".equals(url.getPath());
+                && "/techy-clicker/game/".equals(url.getPath());
         } catch (Exception ignored) { return false; }
     }
 

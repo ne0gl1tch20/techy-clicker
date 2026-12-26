@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { buildResourceFileIndex, copyResourceBundle } from './resource-index.mjs';
 
 const root = process.cwd();
-const dist = resolve(root, '../dist/game');
+const dist = resolve(root, 'dist/game');
 const outDir = resolve(root, 'public/updates');
 const version = process.env.UPDATE_VERSION || JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 const buildNumber = Number(process.env.BUILD_NUMBER || process.env.GITHUB_RUN_NUMBER || 0);

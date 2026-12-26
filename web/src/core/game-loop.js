@@ -2,7 +2,7 @@
 export function startGameLoop({
   state, tick, getSeasonalProductionMultiplier, document, window, $,
   getEventConfig, recordEventPlaytime, renderEventsPage, render, persist, syncContextualNotifications,
-  renderLive, drawStage, recordProductionHistory
+  renderLive, drawStage, recordProductionHistory, getPerformanceProfile=()=>({tier:'balanced'})
 }) {
   let eventPlaytimeRemainder = 0;
   let lastEventRender = 0;
@@ -41,7 +41,7 @@ export function startGameLoop({
       render();
       persist();
       lastLiveRender=now;
-    } else if(now-lastInteraction<12000||now-lastLiveRender>=1000) {
+    } else if((now-lastInteraction<12000 && now-lastLiveRender >= (getPerformanceProfile()?.tier==='economy'?900:getPerformanceProfile()?.tier==='balanced'?500:250)) || now-lastLiveRender>=1000) {
       renderLive();
       lastLiveRender=now;
     }

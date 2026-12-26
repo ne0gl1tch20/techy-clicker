@@ -33,7 +33,7 @@ test('resource file index rejects an untrusted base URL and bundles without inde
     writeFileSync(join(root, 'asset.txt'), 'asset');
     assert.throws(() => buildResourceFileIndex(root, 'https://example.com/'), /approved Techy Clicker/);
     assert.throws(() => buildResourceFileIndex(root, 'https://ne0gl1tch20.github.io/techy-clicker/'), /approved Techy Clicker/);
-    assert.throws(() => buildResourceFileIndex(root, 'https://ne0gl1tch20.github.io/techy-clicker/'), /root index.html/);
+    assert.throws(() => buildResourceFileIndex(root, 'https://ne0gl1tch20.github.io/techy-clicker/game/'), /root index.html/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -51,7 +51,7 @@ test('resource bundle excludes bootstrap, OTA manifests and test fixtures from t
     writeFileSync(join(source, 'assets', 'engine.js'), 'export const ready = true;');
     copyResourceBundle(source, output);
     assert.deepEqual(readdirSync(output).sort(), ['assets', 'index.html']);
-    const index = buildResourceFileIndex(output, 'https://ne0gl1tch20.github.io/techy-clicker/');
+    const index = buildResourceFileIndex(output, 'https://ne0gl1tch20.github.io/techy-clicker/game/');
     assert.deepEqual(index.files.map(file => file.path), ['assets/engine.js', 'index.html']);
     assert.equal(index.files.some(file => ['bootstrap', 'ota', 'test-fixtures', 'text-fixtures'].includes(file.path.split('/')[0])), false);
   } finally {

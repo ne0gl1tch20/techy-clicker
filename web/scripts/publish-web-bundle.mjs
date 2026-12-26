@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { buildResourceFileIndex, copyResourceBundle } from './resource-index.mjs';
 
 const root = process.cwd();
-const dist = resolve(root, 'dist');
+const dist = resolve(root, '../dist/game');
 const outDir = resolve(root, 'public/updates');
 const version = process.env.UPDATE_VERSION || JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 const buildNumber = Number(process.env.BUILD_NUMBER || process.env.GITHUB_RUN_NUMBER || 0);
@@ -31,7 +31,7 @@ try {
   if (Number(buildMeta.buildNumber) !== buildNumber || String(buildMeta.commit || '').toLowerCase() !== commit.toLowerCase() || String(buildMeta.resourceVersion || '') !== version) {
     throw new Error('Resource build metadata does not match this workflow run.');
   }
-  fileIndex = buildResourceFileIndex(staging, 'https://ne0gl1tch20.github.io/techy-clicker/');
+  fileIndex = buildResourceFileIndex(staging, 'https://ne0gl1tch20.github.io/techy-clicker/game/');
   const forbidden = fileIndex.files.find(file => ['bootstrap', 'ota', 'test-fixtures', 'text-fixtures'].includes(file.path.split('/')[0]));
   if (forbidden) throw new Error('Excluded directory unexpectedly entered resource index: ' + forbidden.path);
   execFileSync('zip', ['-qr', archive, '.'], { cwd: staging });

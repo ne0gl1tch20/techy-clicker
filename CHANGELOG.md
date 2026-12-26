@@ -19,9 +19,10 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 - Add regression coverage for active-time formatting.
 
 ## Pending · Android resource version alignment
-- Fix Android APK build metadata so `resourceVersion` comes from `web/game-version.json`, the same source used to publish the downloadable game bundle.
-- Add build-time and runtime guards so APK metadata matches the resource source and an older published manifest cannot replace a newer APK-bundled game version.
-- Add regression coverage for both version-alignment checks.
+- Generate every Web Play resource version directly from its CI build number using `1.0.<BUILD_NUMBER>`, so build `6727` publishes resource version `1.0.6727`.
+- Stamp the same generated version into the resource bundle metadata and Release manifest, then verify it against the Web Play build number before publishing.
+- Make Android APK metadata read the currently published Releases manifest instead of using the stale static resource version, while keeping the older-manifest protection.
+- Add regression coverage for the Web Play build-number mapping and Android published-version lookup.
 
 ## Build 6517 · Team tab localization fix
 - Added the missing English source strings and translations for the compact Team tabs: Hired, resting count, Candidates, Recruitment and Saved setups.

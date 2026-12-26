@@ -21,6 +21,7 @@ import { setupSettingsInteractions } from './interactions/settings.js';
 import { setupNotificationPreferencesInteractions } from './interactions/notification-settings.js';
 import { bindShellInteractions } from './interactions/shell.js';
 import { startGameLoop } from './core/game-loop.js';
+import { createPerformanceManager } from './core/performance-manager.js';
 import { bindTapInteraction } from './interactions/tap.js';
 import { createProfileInteractions } from './interactions/profile.js';
 import { createShopRenderers } from './ui/shop-renderers.js';
@@ -60,6 +61,7 @@ import { compareVersions } from './core/version-utils.js';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 const BundleUpdater = registerPlugin('BundleUpdater');
+const DevicePerformance = registerPlugin('DevicePerformance');
 import { GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from './data/game-data.js';
 import { db, loadSave, loadSaveSession, saveGame, loadSettings, saveSettings } from './core/database.js';
 import { listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups, getActiveSaveSlotId } from './database/save-slots.js';
@@ -122,11 +124,12 @@ const cinematicAudio = createCinematicAudio({
 
 let saveQueue = Promise.resolve();
 let state, settings, pixi, processorTexture, coreVisual, tapPulse = 0, toastTimer;
+const performanceManager = createPerformanceManager({ window, document, getSettings: () => settings, getNativeMetrics: Capacitor.isNativePlatform() ? () => DevicePerformance.getMetrics() : null });
 let activeSaveSlotId = null;
 const { format, formatRate } = createFormatters({ getSettings: () => settings, getLanguage });
 const seasonalExperience = createSeasonalExperience({ document, $, getState: () => state, getEventConfig, getEventView, getSettings: () => settings, baseUrl: import.meta.env.BASE_URL });
-const ambientWorld = createAmbientWorld({ document, window, getSettings: () => settings, getSeasonalEvent: () => getEventView(state).seasonal, getWorldId: () => state?.worldState?.activeWorldId || 'home', getPage: () => currentPage || 'home' });
-const stageController = createStageController({ $, window, getSettings: () => settings, getPixi: () => pixi, setPixi: value => { pixi = value; }, getProcessorTexture: () => processorTexture, getTapPulse: () => tapPulse, setTapPulse: value => { tapPulse = value; }, getCoreVisual: () => coreVisual, setCoreVisual: value => { coreVisual = value; } });
+const ambientWorld = createAmbientWorld({ document, window, getSettings: () => settings, getPerformanceProfile: () => performanceManager.getProfile(), getSeasonalEvent: () => getEventView(state).seasonal, getWorldId: () => state?.worldState?.activeWorldId || 'home', getPage: () => currentPage || 'home' });
+const stageController = createStageController({ $, window, getSettings: () => settings, getPerformanceProfile: () => performanceManager.getProfile(), getPixi: () => pixi, setPixi: value => { pixi = value; }, getProcessorTexture: () => processorTexture, getTapPulse: () => tapPulse, setTapPulse: value => { tapPulse = value; }, getCoreVisual: () => coreVisual, setCoreVisual: value => { coreVisual = value; } });
 let worldMapNodesRoot = null;
 let worldMapNodesRootTarget = null;
 const worldRenderer = createWorldRenderer({
@@ -638,7 +641,7 @@ function setupSettings() {
     renderCategoryMenu: model => { const target = $('.settings-category-menu'); if (!target) return; settingsCategoryRoot ||= createRoot(target); settingsCategoryRoot.render(createElement(SettingsCategoryMenuView, model)); },
     ambientWorld, applySeasonalExperience,
     setTapPulse: value => { tapPulse = value; },
-    getCoreVisual: () => coreVisual, getPixi: () => pixi,
+    getCoreVisual: () => coreVisual, getPixi: () => pixi, performanceManager,
     renderLive, drawStage, playSoundTest,
     getWorldId: () => state?.worldState?.activeWorldId || 'home', getPage: () => currentPage || 'home'
   });
@@ -899,7 +902,7 @@ async function boot() {
   startGameLoop({
     state, tick, getSeasonalProductionMultiplier, document, window, $,
     getEventConfig, recordEventPlaytime, renderEventsPage, render, persist, syncContextualNotifications,
-    renderLive, drawStage, recordProductionHistory
+    renderLive, drawStage, recordProductionHistory, getPerformanceProfile: () => performanceManager.getProfile()
   });
 
   startupDiagnostics.mark('startOptionalServices');

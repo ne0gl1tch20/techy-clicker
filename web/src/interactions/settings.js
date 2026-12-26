@@ -388,7 +388,7 @@ export function setupSettingsInteractions({
       const metrics = performanceManager.getSnapshot();
       const tier = metrics.tier === 'economy' ? 'economy' : metrics.tier === 'high' ? 'high' : 'balanced';
       const tierLabel = t(tier === 'economy' ? 'POWER SAVER' : tier === 'high' ? 'HIGH PERFORMANCE' : 'BALANCED');
-      let panel = performanceSummary;
+      let panel = document.getElementById('performance-monitor-summary') || performanceSummary;
       if (panel.tagName !== 'DIV' || !panel.classList.contains('performance-status-panel')) {
         panel = document.createElement('div');
         panel.id = 'performance-monitor-summary';

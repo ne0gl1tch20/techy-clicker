@@ -8,7 +8,7 @@ import { buildResourceFileIndex, copyResourceBundle } from './resource-index.mjs
 const root = process.cwd();
 const dist = resolve(root, 'dist/game');
 const outDir = resolve(root, 'public/updates');
-const version = process.env.UPDATE_VERSION || JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
+const version = process.env.UPDATE_VERSION || JSON.parse(readFileSync(join(root, 'game-version.json'), 'utf8')).version;
 const buildNumber = Number(process.env.BUILD_NUMBER || process.env.GITHUB_RUN_NUMBER || 0);
 const commit = String(process.env.COMMIT_SHA || process.env.GITHUB_SHA || '').trim();
 if (!Number.isSafeInteger(buildNumber) || buildNumber < 1) throw new Error('BUILD_NUMBER must be a positive integer.');

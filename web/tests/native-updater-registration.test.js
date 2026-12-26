@@ -203,6 +203,7 @@ test('Releases resource manifest downloads the verified archive instead of Pages
   assert.match(publisher, /releases\/download\/debug-latest\/\+ archiveName/);
   assert.match(webPlaySync, /releases\/download\/debug-latest\/manifest\.json/);
   assert.match(webPlaySync, /installed v' \+ installed/);
+  assert.match(resourceUpdates, /status\.version && status\.version !== 'builtin'[\s\S]*bundledResourceVersion/);
   assert.match(java, /connection\.setConnectTimeout\(3500\)/);
   assert.match(java, /connection\.setReadTimeout\(6000\)/);
 });

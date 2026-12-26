@@ -269,6 +269,36 @@ public class BundleUpdaterPlugin extends Plugin {
         } catch (Exception error) { call.reject("Could not open Android's package installer: " + error.getMessage(), error); }
     }
 
+    @PluginMethod
+    public void cleanupTemporaryApkDownloads(PluginCall call) {
+        // Reserve the APK transfer lock so cleanup cannot race a new download.
+        if (!APK_DOWNLOAD_IN_PROGRESS.compareAndSet(false, true)) {
+            JSObject skipped = new JSObject();
+            skipped.put("cleaned", false);
+            skipped.put("reason", "APK download in progress");
+            call.resolve(skipped);
+            return;
+        }
+        IO.execute(() -> {
+            try {
+                File root = new File(getContext().getFilesDir(), "apk-downloads");
+                deleteTreeStrict(root);
+                boolean cleared = getContext().getSharedPreferences(APK_PREFS, Context.MODE_PRIVATE)
+                    .edit().remove("downloadedApkPath").commit();
+                if (!cleared) throw new IllegalStateException("Could not clear the temporary APK download reference.");
+                DOWNLOADED_APK = null;
+                JSObject result = new JSObject();
+                result.put("cleaned", true);
+                result.put("directoryRemoved", !root.exists());
+                call.resolve(result);
+            } catch (Exception error) {
+                call.reject("Could not clean temporary APK update files.", error);
+            } finally {
+                APK_DOWNLOAD_IN_PROGRESS.set(false);
+            }
+        });
+    }
+
     private static String readStream(InputStream input, int limit) throws Exception {
         try (InputStream in = input; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             byte[] buffer = new byte[8192]; int count;

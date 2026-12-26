@@ -2,6 +2,11 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
+## Pending · Temporary APK update cleanup
+- Remove downloaded APK installer files from app-private storage when the full game launches through `main.html`; these are temporary handoff files, not permanent app data.
+- Clear the saved APK path and in-memory reference after cleanup, and reserve the APK download lock so cleanup cannot race an active transfer.
+- Run cleanup in the background so it never delays game startup, and add regression coverage for the native cleanup and launch hook.
+
 ## Pending · Releases-first resource updater
 - Made the Dev Menu manifest check use the same GitHub Releases-first source as the Android updater, and show the published resource version beside the installed bundle version.
 - Shortened each native manifest-source timeout so a slow Releases response reaches the Pages fallback sooner.

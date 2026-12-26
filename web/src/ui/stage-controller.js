@@ -42,6 +42,14 @@ export function createStageController({
     window.addEventListener('techy-performance-profile', event => {
       const next = event.detail || getPerformanceProfile();
       pixi.ticker.maxFPS = Math.max(15, Math.min(30, Number(next.stageFPS) || 30));
+      try {
+        const stage = $('#pixi-stage');
+        const resolution = Math.min(window.devicePixelRatio || 1, Number(next.stageResolution) || 1.25);
+        if (stage && pixi.renderer.resolution !== resolution) {
+          pixi.renderer.resolution = resolution;
+          pixi.renderer.resize(Math.max(1, stage.clientWidth), Math.max(1, stage.clientHeight));
+        }
+      } catch (error) { console.info('Pixi adaptive resolution update unavailable:', error); }
       if (!document.querySelector('.home-screen')?.classList.contains('hidden')) drawStage();
     });
 

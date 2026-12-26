@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6484
-- **Resource bundle version:** 1.0.6484
-- **Build ID:** `web-6484-a295ecb`
+- **Web Play CI build number:** 6489
+- **Resource bundle version:** 1.0.6489
+- **Build ID:** `web-6489-5b913b8`
 - **Channel:** Web
-- **Source commit:** [`a295ecb`](https://github.com/ne0gl1tch20/techy-clicker/commit/a295ecb7cca1afdb797e47eb6a0af4008255e123)
-- **CI result:** Web Play build #6484 was published after validation on 2026-12-26.
+- **Source commit:** [`5b913b8`](https://github.com/ne0gl1tch20/techy-clicker/commit/5b913b846ffe77b6dc223b291b8d36cf60cab9b4)
+- **CI result:** Web Play build #6489 was published after validation on 2026-12-26.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -29,6 +29,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6489 · v0.3.0 (2026-12-26)
+
+- fix: use localized About section heading
+- Resource bundle: `1.0.6489`.
+- Source: [`5b913b8`](https://github.com/ne0gl1tch20/techy-clicker/commit/5b913b846ffe77b6dc223b291b8d36cf60cab9b4).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6484 · v0.3.0 (2026-12-26)
 

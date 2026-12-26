@@ -21,7 +21,7 @@ export function copyResourceBundle(sourceRoot, destinationRoot) {
 export function buildResourceFileIndex(root, baseUrl) {
   const normalizedBase = new URL(baseUrl);
   if (normalizedBase.protocol !== 'https:' || normalizedBase.hostname !== 'ne0gl1tch20.github.io'
-    || normalizedBase.pathname !== '/techy-clicker/' || normalizedBase.search || normalizedBase.hash) {
+    || normalizedBase.pathname !== '/techy-clicker/game/' || normalizedBase.search || normalizedBase.hash) {
     throw new Error('Resource file base URL must be the approved Techy Clicker GitHub Pages root.');
   }
   const files = [];

@@ -1428,5 +1428,6 @@
   "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP": "✓ TÀI NGUYÊN ĐÃ SẴN SÀNG · ĐƯỢC ĐÓNG GÓI TRONG ỨNG DỤNG",
   "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE": "✓ TÀI NGUYÊN TRÒ CHƠI ĐÃ SẴN SÀNG · TẠO HỒ SƠ ĐỂ TIẾP TỤC",
   "✦ Earn Gems by playing": "✦ Chơi để nhận Ngọc",
-  "＋ CREATE SAVE SLOT": "＋ TẠO Ô LƯU"
+  "＋ CREATE SAVE SLOT": "＋ TẠO Ô LƯU",
+  "Active time played: {time}": "Thời gian chơi thực tế: {time}"
 }

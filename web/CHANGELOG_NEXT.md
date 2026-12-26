@@ -1,0 +1,1 @@
+- Give the Wiki a friendlier README-style voice, with more conversational explanations and less formal documentation wording.

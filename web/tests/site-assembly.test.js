@@ -23,8 +23,9 @@ test('game build is moved into its own directory before website assembly', () =>
     assert.equal(result.gameDir, join(dist, 'game'));
     assert.equal(readFileSync(join(dist, 'game', 'index.html'), 'utf8'), '<script src="./assets/game.js"></script>');
     assert.equal(readFileSync(join(dist, 'game', 'build-meta.json'), 'utf8'), '{"resourceVersion":"1.0.7"}');
-    assert.equal(readFileSync(join(dist, 'game', 'bootstrap', 'index.html'), 'utf8'), 'bootstrap');
+    assert.equal(readFileSync(join(dist, 'bootstrap', 'index.html'), 'utf8'), 'bootstrap');
     assert.equal(existsSync(join(dist, 'index.html')), false);
+    assert.equal(existsSync(join(dist, 'game', 'bootstrap')), false);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

@@ -9,6 +9,7 @@ const buildNumber = String(process.env.BUILD_NUMBER || '').trim();
 const appVersion = String(process.env.APP_VERSION || '').trim();
 const commitSha = String(process.env.COMMIT_SHA || '').trim();
 const resourceVersion = String(process.env.RESOURCE_VERSION || '').trim();
+const websiteVersion = String(process.env.WEBSITE_VERSION || '').trim();
 const buildDate = String(process.env.BUILD_DATE || new Date().toISOString().slice(0, 10)).trim();
 const buildId = String(process.env.BUILD_ID || '').trim();
 let subject = String(process.env.CHANGELOG_TITLE || process.env.COMMIT_SUBJECT || 'Gameplay updates and fixes')
@@ -16,8 +17,11 @@ let subject = String(process.env.CHANGELOG_TITLE || process.env.COMMIT_SUBJECT |
   .trim()
   .replace(/[<>]/g, '');
 
-if (!buildNumber || !appVersion || !commitSha || !resourceVersion || !buildId) {
-  throw new Error('BUILD_NUMBER, APP_VERSION, COMMIT_SHA, RESOURCE_VERSION and BUILD_ID are required.');
+if (!buildNumber || !appVersion || !commitSha || !resourceVersion || !websiteVersion || !buildId) {
+  throw new Error('BUILD_NUMBER, APP_VERSION, COMMIT_SHA, RESOURCE_VERSION, WEBSITE_VERSION and BUILD_ID are required.');
+}
+if (!/^[0-9]+\\.[0-9]+\\.[0-9]+$/.test(websiteVersion)) {
+  throw new Error('WEBSITE_VERSION must be semantic versioning.');
 }
 
 const oneTimeNotesPath = fileURLToPath(new URL('../CHANGELOG_NEXT.md', import.meta.url));
@@ -36,6 +40,7 @@ const entry = [
   '',
   '- ' + subject,
   '- Resource bundle: `' + resourceVersion + '`.',
+  '- Website: `' + websiteVersion + '`.',
   '- Source: [`' + commitSha.slice(0, 7) + '`](' + commitUrl + ').',
   '- You can view more in [the commits](' + commitsUrl + ').',
   ''
@@ -44,5 +49,5 @@ const entry = [
 
 for (const path of [rootChangelog, gameChangelog]) {
   const current = await readFile(path, 'utf8');
-  await writeFile(path, updateChangelogContent(current, { buildNumber, appVersion, commitSha, resourceVersion, buildId, buildDate, entry }), 'utf8');
+  await writeFile(path, updateChangelogContent(current, { buildNumber, appVersion, commitSha, resourceVersion, websiteVersion, buildId, buildDate, entry }), 'utf8');
 }

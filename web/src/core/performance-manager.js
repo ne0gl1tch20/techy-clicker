@@ -13,17 +13,18 @@ export function choosePerformanceTier({ hardware={}, native={}, batteryLevel=nul
   const cpu=Number(native.appCpuPercent);
   const lowBattery=Number.isFinite(batteryLevel)&&batteryLevel<=.15&&!native.charging;
   const hot=Number.isFinite(batteryTemp)&&batteryTemp>=42;
+  const memoryLow=native.lowMemory===true||(Number.isFinite(native.memoryAvailablePercent)&&native.memoryAvailablePercent<=8);
   const warm=Number.isFinite(batteryTemp)&&batteryTemp>=39;
-  if(native.powerSaveMode||native.thermalStatus>=3||hot||lowBattery||cpu>=65||longTaskMs>=120||(fps&&fps<20))return 'economy';
-  if(native.thermalStatus>=2||warm||cpu>=40||longTaskMs>=65||(fps&&fps<26)||memory>0&&memory<=3||cores>0&&cores<=4)return 'balanced';
+  if(native.powerSaveMode||native.thermalStatus>=3||hot||lowBattery||memoryLow||cpu>=65||longTaskMs>=120||(fps&&fps<20))return 'economy';
+  if(native.thermalStatus>=2||warm||cpu>=40||longTaskMs>=65||(fps&&fps<26)||(Number.isFinite(native.memoryAvailablePercent)&&native.memoryAvailablePercent<=15)||memory>0&&memory<=3||cores>0&&cores<=4)return 'balanced';
   // Unknown hardware is deliberately balanced, never assumed flagship.
   if(!cores&&!memory)return 'balanced';
-  if(cores>=8&&memory>=8&&native.thermalStatus<2&&cpu<30)return 'high';
+  if(cores>=8&&memory>=8&&native.thermalStatus>=0&&cpu>=0&&native.thermalStatus<2&&cpu<30)return 'high';
   return 'balanced';
 }
 
 export function createPerformanceManager({ window, document, getSettings=()=>({}), getNativeMetrics=null, intervalMs=15000 }={}) {
-  let timer=0, observer=null, battery=null, nativeMetrics={}, batteryLevel=null, longTaskWindow=0, longTaskTotal=0, profile=PERFORMANCE_PROFILES.balanced, destroyed=false;
+  let timer=0, observer=null, battery=null, nativeMetrics={}, batteryLevel=null, longTaskWindow=0, longTaskTotal=0, measuredFps=null, profile=PERFORMANCE_PROFILES.balanced, destroyed=false;
   const hardware={ cores:Number(window?.navigator?.hardwareConcurrency)||0, memory:Number(window?.navigator?.deviceMemory)||0 };
   const getBattery=async()=>{
     try{
@@ -44,7 +45,7 @@ export function createPerformanceManager({ window, document, getSettings=()=>({}
     return profile;
   };
   const getSnapshot=()=>({
-    tier:profile.tier, hardware:{...hardware}, appCpuPercent:Number.isFinite(nativeMetrics.appCpuPercent)?nativeMetrics.appCpuPercent:null,
+    tier:profile.tier, estimatedFps:measuredFps, hardware:{...hardware}, appCpuPercent:Number.isFinite(nativeMetrics.appCpuPercent)?nativeMetrics.appCpuPercent:null,
     thermalStatus:Number.isFinite(nativeMetrics.thermalStatus)?nativeMetrics.thermalStatus:null,
     batteryTemperatureC:Number.isFinite(nativeMetrics.batteryTemperatureC)?nativeMetrics.batteryTemperatureC:null,
     batteryLevel, powerSaveMode:!!nativeMetrics.powerSaveMode,
@@ -52,8 +53,15 @@ export function createPerformanceManager({ window, document, getSettings=()=>({}
     longTaskAverageMs:longTaskWindow?Math.round(longTaskTotal/longTaskWindow):0,
     sensors:{native:!!getNativeMetrics,battery:!!battery, longTasks:!!observer}
   });
+  const sampleFramePacing=()=>new Promise(resolve=>{
+    if(!window?.requestAnimationFrame){resolve(null);return;}
+    let first=0,last=0,count=0;
+    const step=now=>{if(!first)first=now;last=now;count++;if(count>=12){const span=last-first;resolve(span>0?(count-1)*1000/span:null);}else window.requestAnimationFrame(step);};
+    window.requestAnimationFrame(step);
+  });
   const poll=async()=>{
     if(destroyed||document?.hidden)return;
+    measuredFps=await sampleFramePacing();
     await getBattery();
     if(getNativeMetrics){
       try{const result=await getNativeMetrics();if(result&&typeof result==='object'){nativeMetrics=result;if(!Number.isFinite(batteryLevel)&&Number.isFinite(result.batteryLevel))batteryLevel=result.batteryLevel;}}catch{}

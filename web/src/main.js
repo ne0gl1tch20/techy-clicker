@@ -444,7 +444,7 @@ function renderAchievements() {
   achievementsRoot.render(createElement(AchievementsView, { ...model, t }));
 }
 const wishCinematic = createWishCinematic({
-  document, window, getSettings: () => settings, translate: t,
+  document, window, getSettings: () => settings, getPerformanceProfile: () => performanceManager.getProfile(), translate: t,
   getWorldId: () => state?.worldState?.activeWorldId || 'home',
   playSound: (...args) => playWishSound(...args), cinematicAudio
 });

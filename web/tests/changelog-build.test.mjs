@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { updateChangelogContent } from '../scripts/changelog-build-utils.mjs';
 
-const metadata = { buildNumber: '6333', appVersion: '0.3.0', commitSha: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', resourceVersion: '1.0.6333', buildId: 'web-6333-aaaaaaa', buildDate: '2026-12-25', entry: ['## Build #6333 · v0.3.0 (2026-12-25)', '', '- Fix changelog build history insertion.', '- Resource bundle: `1.0.6333`.'].join('\n') };
+const metadata = { buildNumber: '6333', appVersion: '0.3.0', commitSha: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', resourceVersion: '1.0.6333', websiteVersion: '1.0.0', buildId: 'web-6333-aaaaaaa', buildDate: '2026-12-25', entry: ['## Build #6333 · v0.3.0 (2026-12-25)', '', '- Fix changelog build history insertion.', '- Resource bundle: `1.0.6333`.', '- Website: `1.0.0`.'].join('\n') };
 
 test('restores a missing marker after the existing history heading', () => {
   const result = updateChangelogContent('# Changelog\n\n## Build history\n\n## Older build\n', metadata);
@@ -21,7 +21,7 @@ test('does not duplicate an entry when the same build is stamped twice', () => {
 });
 
 test('updates build identity metadata while preserving history', () => {
-  const input = '# Changelog\n\n- **App version:** old\n- **Web Play CI build number:** 1\n- **Resource bundle version:** old\n- **Build ID:** old\n- **Source commit:** old\n- **CI result:** old\n\n## Build history\n';
+  const input = '# Changelog\n\n- **App version:** old\n- **Web Play CI build number:** 1\n- **Resource bundle version:** old\n- **Website version:** old\n- **Build ID:** old\n- **Source commit:** old\n- **CI result:** old\n\n## Build history\n';
   const result = updateChangelogContent(input, metadata);
   assert.match(result, /\*\*Web Play CI build number:\*\* 6333/);
   assert.match(result, /\*\*Build ID:\*\* `web-6333-aaaaaaa`/);

@@ -426,7 +426,7 @@ export function setupSettingsInteractions({
       heading.className = 'performance-status-heading';
       const caption = document.createElement('span');
       caption.className = 'performance-status-caption';
-      caption.textContent = t('LIVE DEVICE SNAPSHOT');
+      caption.textContent = 'LIVE';
       const pill = document.createElement('span');
       pill.className = 'performance-tier-pill';
       pill.dataset.tier = tier;
@@ -435,13 +435,13 @@ export function setupSettingsInteractions({
       const grid = document.createElement('div');
       grid.className = 'performance-metric-grid';
       const definitions = [
-        { key:'appCpuPercent', label:'App CPU', icon:'CPU', format:v=>Math.round(v)+'%', tone:v=>v>=65?'critical':v>=40?'warning':'' },
-        { key:'batteryTemperatureC', label:'Battery temp', icon:'TEMP', format:v=>v.toFixed(1)+'°C', tone:v=>v>=42?'critical':v>=39?'warning':'' },
-        { key:'thermalStatus', label:'Thermal', icon:'HEAT', format:v=>Math.round(v)+'/6', tone:v=>v>=4?'critical':v>=3?'warning':'' , valid:v=>v>=0},
-        { key:'batteryLevel', label:'Battery', icon:'BAT', format:v=>Math.round(v*100)+'%', tone:v=>v<=.15?'critical':v<=.25?'warning':'' },
-        { key:'estimatedFps', label:'Display FPS', icon:'FPS', format:v=>Math.round(v)+' FPS', tone:v=>v<20?'critical':v<26?'warning':'' },
-        { key:'memoryAvailablePercent', label:'Free memory', icon:'RAM', format:v=>Math.round(v)+'%', tone:v=>v<=8?'critical':v<=15?'warning':'' },
-        { key:'longTaskAverageMs', label:'Main-thread tasks', icon:'TASK', format:v=>Math.round(v)+' ms', tone:v=>v>=120?'critical':v>=65?'warning':'' , valid:v=>v>0}
+        { key:'appCpuPercent', label:'APP CPU', icon:'CPU', format:v=>Math.round(v)+'%', tone:v=>v>=65?'critical':v>=40?'warning':'' },
+        { key:'batteryTemperatureC', label:'BATTERY TEMP', icon:'TEMP', format:v=>v.toFixed(1)+'°C', tone:v=>v>=42?'critical':v>=39?'warning':'' },
+        { key:'thermalStatus', label:'THERMAL', icon:'HEAT', format:v=>Math.round(v)+'/6', tone:v=>v>=4?'critical':v>=3?'warning':'' , valid:v=>v>=0},
+        { key:'batteryLevel', label:'BATTERY', icon:'BAT', format:v=>Math.round(v*100)+'%', tone:v=>v<=.15?'critical':v<=.25?'warning':'' },
+        { key:'estimatedFps', label:'DISPLAY FPS', icon:'FPS', format:v=>Math.round(v)+' FPS', tone:v=>v<20?'critical':v<26?'warning':'' },
+        { key:'memoryAvailablePercent', label:'FREE RAM', icon:'RAM', format:v=>Math.round(v)+'%', tone:v=>v<=8?'critical':v<=15?'warning':'' },
+        { key:'longTaskAverageMs', label:'MAIN THREAD', icon:'TASK', format:v=>Math.round(v)+' ms', tone:v=>v>=120?'critical':v>=65?'warning':'' , valid:v=>v>0}
       ];
       let count = 0;
       for (const item of definitions) {
@@ -458,7 +458,7 @@ export function setupSettingsInteractions({
         copy.className = 'performance-metric-copy';
         const label = document.createElement('span');
         label.className = 'performance-metric-label';
-        label.textContent = t(item.label);
+        label.textContent = item.label;
         const result = document.createElement('strong');
         result.className = 'performance-metric-value';
         result.textContent = item.format(value);
@@ -471,7 +471,7 @@ export function setupSettingsInteractions({
       else {
         const empty = document.createElement('span');
         empty.className = 'performance-status-empty';
-        empty.textContent = t('Collecting device signals…');
+        empty.textContent = 'Waiting for metrics…';
         panel.append(empty);
       }
     };

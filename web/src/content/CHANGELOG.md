@@ -15,11 +15,11 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6467
-- **Resource bundle version:** 1.0.6467
-- **Build ID:** `web-6467-pending`
+- **Web Play CI build number:** 6468
+- **Resource bundle version:** 1.0.6468
+- **Build ID:** `web-6468-67e92af`
 - **Channel:** Web
-- **Source commit:** pending CI build source
+- **Source commit:** [`67e92af`](https://github.com/ne0gl1tch20/techy-clicker/commit/67e92afabdb188278f63c721d9f1df845f18d999)
 - **CI result:** Web Play build #6465 was published after validation on 2026-12-26.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.

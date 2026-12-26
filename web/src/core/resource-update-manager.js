@@ -114,7 +114,12 @@ async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, au
     }
     progress('Comparing installed version with published version…');
     const status = await withStartupTimeout(BundleUpdater.getStatus(), 4000, 'Native updater status check timed out. The installed game remains available.');
-    const activeVersion = status.version && status.version !== 'builtin' ? status.version : '0.0.0';
+    // Before the first OTA install, the active bundle is the resource version
+    // shipped inside this APK, not version 0.0.0. Compare against that baseline
+    // so an identical Release manifest is correctly reported as already current.
+    const activeVersion = status.version && status.version !== 'builtin'
+      ? status.version
+      : (bundledResourceVersion && /^\d+\.\d+\.\d+$/.test(bundledResourceVersion) ? bundledResourceVersion : '0.0.0');
     if (compareVersions(manifest.version, activeVersion) <= 0) {
       progress('You already have the latest build · v' + activeVersion);
       if (showFeedback) toast('You already have the latest game build');

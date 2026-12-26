@@ -86,3 +86,14 @@ test('Pages assembly replaces only the public entry page and preserves game reso
     await rm(root, { recursive: true, force: true });
   }
 });
+
+
+test('wiki copy keeps the friendly README-style voice', async () => {
+  const html = await read('../site/wiki.html');
+  const js = await read('../site/site.js');
+  assert.match(html, /Got questions about the game\\?/);
+  assert.match(html, /PICK A TOPIC/);
+  assert.match(js, /Your little setup won't stay little for long/);
+  assert.match(js, /Pinky promise/);
+  assert.match(js, /No guide found for that one/);
+});

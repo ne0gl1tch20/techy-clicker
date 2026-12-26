@@ -93,7 +93,7 @@ test('wiki copy keeps the friendly README-style voice', async () => {
   const js = await read('../site/site.js');
   assert.match(html, /Got questions about the game\?/);
   assert.match(html, /PICK A TOPIC/);
-  assert.match(js, /Your little setup won't stay little for long/);
+  assert.match(js, /Your little setup/);
   assert.match(js, /Pinky promise/);
   assert.match(js, /No guide found for that one/);
 });

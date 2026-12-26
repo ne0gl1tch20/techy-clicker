@@ -72,10 +72,10 @@ async function setupWebPlaySync() {
         let installed = 'unknown';
         let comparison = 'published';
         if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')) {
-          const status = await BundleUpdater.getStatus();
+          const status = await Promise.race([BundleUpdater.getStatus(), new Promise((_, reject) => setTimeout(() => reject(new Error('Installed resource status check timed out.')), 4000))]);
           installed = status.version && status.version !== 'builtin'
             ? status.version : (BUILD_INFO.resourceVersion || 'bundled');
-          if (/^\\d+\\.\\d+\\.\\d+$/.test(installed)) {
+          if (/^\d+\.\d+\.\d+$/.test(installed)) {
             const compare = (left, right) => {
               const a = left.split('.').map(Number), b = right.split('.').map(Number);
               for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i] ? 1 : -1;

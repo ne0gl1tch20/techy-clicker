@@ -16,15 +16,25 @@ export function createWorldMapController({ target, worlds, getState, translate =
   function cameraLimits() {
     const viewport = target.querySelector('.world-map-viewport');
     const width = viewport?.clientWidth || 320, height = viewport?.clientHeight || 360;
-    const contentWidth = 1220 * zoom, contentHeight = 410 * zoom;
-    return { minX:Math.min(24,width-contentWidth-24), maxX:24, minY:Math.min(24,height-contentHeight-24), maxY:24 };
+    // Bound the camera by the actual outer planet hit areas, not the empty
+    // 1220px canvas edge. This lets the first planet move both ways instead of
+    // pinning the camera at +24px and making rightward drags feel stuck.
+    const bounds = { left:70, right:1150, top:60, bottom:330 };
+    return {
+      minX:width/2-bounds.right*zoom,
+      maxX:width/2-bounds.left*zoom,
+      minY:height/2-bounds.bottom*zoom,
+      maxY:height/2-bounds.top*zoom
+    };
   }
   function applyCamera() {
     const canvas = target.querySelector('.world-map-canvas');
     if (!canvas) return;
     const limits = cameraLimits();
     panX=clamp(panX,limits.minX,limits.maxX); panY=clamp(panY,limits.minY,limits.maxY);
-    canvas.style.transform='translate('+panX+'px,'+panY+'px) scale('+zoom+')';
+    // Apply the pointer delta directly. No easing/auto-follow: the map stays
+    // attached to the user's finger instead of trailing behind it.
+    canvas.style.transform='translate3d('+panX+'px,'+panY+'px,0) scale('+zoom+')';
     const label=target.querySelector('[data-world-zoom-value]');
     if(label)label.textContent=Math.round(zoom*100)+'%';
   }
@@ -91,10 +101,15 @@ export function createWorldMapController({ target, worlds, getState, translate =
     const viewport=target.querySelector('.world-map-viewport');
     viewport?.addEventListener('wheel',event=>{event.preventDefault();zoomAt(zoom+(event.deltaY<0?.08:-.08));},{passive:false});
     viewport?.addEventListener('pointerdown',event=>{
-      if(event.target.closest('button'))return;
+      // Planet nodes are draggable map surface too. Only the toolbar controls
+      // are excluded; capturing on the viewport keeps moves flowing even when
+      // the pointer starts on a planet and then leaves its hit area.
+      if(event.target.closest('[data-world-map-zoom],[data-world-map-reset]'))return;
+      if(event.pointerType==='mouse'&&event.button!==0)return;
       pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+      try{viewport.setPointerCapture?.(event.pointerId);}catch{}
       if(pointers.size===1){pointer={id:event.pointerId,x:event.clientX,y:event.clientY,panX,panY,dragging:false};}
-      if(pointers.size===2){const values=[...pointers.values()];pinchDistance=Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y);pointer=null;for(const id of pointers.keys())viewport.setPointerCapture?.(id);}
+      if(pointers.size===2){const values=[...pointers.values()];pinchDistance=Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y);pointer=null;}
     });
     viewport?.addEventListener('pointermove',event=>{
       if(!pointers.has(event.pointerId))return;
@@ -102,7 +117,18 @@ export function createWorldMapController({ target, worlds, getState, translate =
       if(pointers.size===2){const values=[...pointers.values()],distance=Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y);if(pinchDistance>0)zoomAt(zoom*(distance/pinchDistance));pinchDistance=distance;return;}
       if(pointer?.id===event.pointerId){const dx=event.clientX-pointer.x,dy=event.clientY-pointer.y;if(!pointer.dragging&&Math.hypot(dx,dy)<dragThreshold)return;if(!pointer.dragging){pointer.dragging=true;viewport.setPointerCapture?.(event.pointerId);suppressClickUntil=Date.now()+260;}panX=pointer.panX+dx;panY=pointer.panY+dy;applyCamera();}
     });
-    const endPointer=event=>{pointers.delete(event.pointerId);if(pointer?.id===event.pointerId)pointer=null;if(pointers.size<2)pinchDistance=0;};
+    const endPointer=event=>{
+      pointers.delete(event.pointerId);
+      if(pointers.size===1){
+        const [id,remaining]=[...pointers.entries()][0];
+        // After a pinch, let the remaining finger continue as a one-finger pan.
+        pointer={id,x:remaining.x,y:remaining.y,panX,panY,dragging:false};
+        pinchDistance=0;
+      }else{
+        if(pointer?.id===event.pointerId)pointer=null;
+        if(pointers.size===0)pinchDistance=0;
+      }
+    };
     viewport?.addEventListener('pointerup',endPointer);viewport?.addEventListener('pointercancel',endPointer);viewport?.addEventListener('lostpointercapture',endPointer);
     window.removeEventListener('resize',applyCamera);window.addEventListener('resize',applyCamera,{passive:true});
     const selectedPosition=positions[selectedId]||positions.home;

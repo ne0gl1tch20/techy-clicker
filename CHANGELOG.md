@@ -2,6 +2,11 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
+## Pending · Arcade active-time summary
+- Show active gameplay time in a clear `MM:SS` format on every Arcade result screen, using the existing active-time tracker and recorded `activeSeconds` result field.
+- Add the active-time label to the English and Filipino locale dictionaries; other languages safely fall back to the English source until their translations are added.
+- Add regression coverage for active-time formatting.
+
 ## Pending · Android resource version alignment
 - Fix Android APK build metadata so `resourceVersion` comes from `web/game-version.json`, the same source used to publish the downloadable game bundle.
 - Add build-time and runtime guards so APK metadata matches the resource source and an older published manifest cannot replace a newer APK-bundled game version.

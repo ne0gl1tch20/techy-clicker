@@ -6,6 +6,7 @@ const pet = await readFile(new URL('../src/ui/nimmy-pet.js', import.meta.url), '
 const tutorial = await readFile(new URL('../src/ui/nimmy-tutorial.js', import.meta.url), 'utf8');
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+const gameplay = await readFile(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
 const styles = await readFile(new URL('../src/styles/18-nimmy-pet.css', import.meta.url), 'utf8');
 
 test('Nimmy tutorial and Home pet share one detailed SVG character asset', () => {
@@ -34,6 +35,10 @@ test('Nimmy wanders, reacts to taps, and offers contextual helper bubbles', () =
   assert.match(pet, /objective-claimed/);
   assert.match(pet, /achievement-unlocked/);
   assert.match(pet, /generator-purchased/);
+  assert.match(gameplay, /new CustomEvent\(action\.type === 'generator-buy' \? 'generator-purchased' : 'upgrade-purchased'/);
+  assert.match(gameplay, /new CustomEvent\('objective-claimed'/);
+  assert.match(gameplay, /new CustomEvent\('wish-completed'/);
+  assert.match(main, /new CustomEvent\('achievement-unlocked'/);
   assert.match(styles, /@keyframes nimmy-waddle/);
   assert.match(styles, /@keyframes nimmy-boop/);
 });

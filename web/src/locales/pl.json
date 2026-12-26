@@ -1428,5 +1428,6 @@
   "✓ GAME RESOURCES READY · BUNDLED WITH THIS APP": "✓ ZASOBY GRY GOTOWE · DOŁĄCZONE DO APLIKACJI",
   "✓ GAME RESOURCES READY · CREATE YOUR PROFILE TO CONTINUE": "✓ ZASOBY GRY GOTOWE · UTWÓRZ PROFIL, ABY KONTYNUOWAĆ",
   "✦ Earn Gems by playing": "✦ Zdobywaj klejnoty podczas gry",
-  "＋ CREATE SAVE SLOT": "＋ UTWÓRZ SLOT ZAPISU"
+  "＋ CREATE SAVE SLOT": "＋ UTWÓRZ SLOT ZAPISU",
+  "Active time played: {time}": "Aktywny czas gry: {time}"
 }

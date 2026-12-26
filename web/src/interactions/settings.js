@@ -213,7 +213,7 @@ function setupContextualHelp(document, t) {
 export function setupSettingsInteractions({
   $, document, settings, getLanguages, t, setLanguage, saveSettings,
   setupProfileEditor, setupResourceStorage, renderCategoryMenu, ambientWorld, setTapPulse,
-  getCoreVisual, getPixi, renderLive, drawStage, playSoundTest, getWorldId=()=> 'home', getPage=()=> 'home'
+  getCoreVisual, getPixi, renderLive, drawStage, playSoundTest, applySeasonalExperience, getWorldId=()=> 'home', getPage=()=> 'home'
 }) {
   setupSettingsCategories(document, t, setupResourceStorage, renderCategoryMenu);
   setupContextualHelp(document, t);
@@ -384,6 +384,7 @@ export function setupSettingsInteractions({
         ambientWorld?.refresh();
         if(key==='reducedMotion'){
           document.documentElement.classList.toggle('reduced-motion',!!settings.reducedMotion);
+          applySeasonalExperience?.();
           setTapPulse(0);
           getCoreVisual()?.scale.set(1);
           $('#tap-feedback-layer')?.replaceChildren();

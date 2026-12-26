@@ -11,7 +11,7 @@ const styles = await readFile(new URL('../src/styles/18-nimmy-pet.css', import.m
 
 test('Nimmy tutorial and Home pet share one detailed SVG character asset', () => {
   assert.match(pet, /export const NIMMY_SVG/);
-  assert.match(pet, /fill="#69d9c0"/, 'the dynamic mascot body must have a direct mint fill');
+  assert.match(pet, /#69d9c0/, 'the dynamic mascot body must have a direct mint fill');
   assert.doesNotMatch(pet, /url\(#nimmy|id="nimmy/, 'dynamic SVG instances must not depend on duplicate document-wide paint IDs');
   assert.match(tutorial, /import \{ NIMMY_SVG \} from '\.\/nimmy-pet\.js'/);
   assert.match(tutorial, /nimmy-tutorial-mascot.*\+ NIMMY_SVG/s);

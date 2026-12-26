@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getMinigameMistakeCount, getMinigameDifficulty, calculateMinigameGemReward } from '../src/core/minigames.js';
+import { getMinigameMistakeCount, getMinigameDifficulty, calculateMinigameGemReward, formatMinigameActiveTime } from '../src/core/minigames.js';
 
 test('medal mistake counting includes legacy minigame errors', () => {
   assert.equal(getMinigameMistakeCount({ mistakes: 3 }), 3);
@@ -92,4 +92,13 @@ test('Arcade Gem rewards calculate from active time and score, including capped 
   assert.equal(calculateMinigameGemReward(5000, 300), 25);
   assert.equal(calculateMinigameGemReward(5000, 300, true), 0);
   assert.equal(calculateMinigameGemReward(-50, -10), 0);
+});
+
+
+test('Arcade active playtime is formatted as mm:ss', () => {
+  assert.equal(formatMinigameActiveTime(0), '00:00');
+  assert.equal(formatMinigameActiveTime(9), '00:09');
+  assert.equal(formatMinigameActiveTime(65), '01:05');
+  assert.equal(formatMinigameActiveTime(300), '05:00');
+  assert.equal(formatMinigameActiveTime(-4), '00:00');
 });

@@ -102,7 +102,7 @@ test('ambient 3D rendering pauses after 12 seconds without interaction and redra
 
 test('Pixi ticker is capped and stopped while the player is idle', async () => {
   const stage = await readFile(new URL('../src/ui/stage-controller.js', import.meta.url), 'utf8');
-  assert.match(stage, /pixi\.ticker\.maxFPS\s*=\s*30/);
+  assert.match(stage, /pixi\.ticker\.maxFPS\s*=\s*getPerformanceProfile\(\)\.stageFPS/);
   assert.match(stage, /window\.setTimeout\(\(\)\s*=>\s*pixiRef\?\.ticker\.stop\(\),\s*12000\)/);
   assert.ok(stage.includes('pixiRef?.ticker.start()'));
 });

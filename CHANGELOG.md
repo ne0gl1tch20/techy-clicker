@@ -4,7 +4,7 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 
 ## Pending · Arcade active-time summary
 - Show active gameplay time in a clear `MM:SS` format on every Arcade result screen, using the existing active-time tracker and recorded `activeSeconds` result field.
-- Add the active-time label to the English and Filipino locale dictionaries; other languages safely fall back to the English source until their translations are added.
+- Add the active-time label across all 23 locale dictionaries.
 - Add regression coverage for active-time formatting.
 
 ## Pending · Android resource version alignment

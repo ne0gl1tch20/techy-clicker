@@ -391,6 +391,8 @@ export function setupSettingsInteractions({
       if (Number.isFinite(metrics.batteryTemperatureC)) parts.push('Battery ' + metrics.batteryTemperatureC.toFixed(1) + '°C');
       if (Number.isFinite(metrics.thermalStatus) && metrics.thermalStatus >= 0) parts.push('Thermal status ' + metrics.thermalStatus + '/6');
       if (Number.isFinite(metrics.batteryLevel)) parts.push('Battery ' + Math.round(metrics.batteryLevel * 100) + '%');
+      if (Number.isFinite(metrics.estimatedFps)) parts.push('Display ' + Math.round(metrics.estimatedFps) + ' FPS');
+      if (Number.isFinite(metrics.memoryAvailablePercent)) parts.push('Free memory ' + Math.round(metrics.memoryAvailablePercent) + '%');
       if (metrics.longTaskAverageMs > 0) parts.push('Main-thread tasks ' + metrics.longTaskAverageMs + ' ms');
       performanceSummary.textContent = parts.join(' · ');
     };

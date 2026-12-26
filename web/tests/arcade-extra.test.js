@@ -32,7 +32,7 @@ test('Guess the Number awards score for correct answers and compounds streak bon
   let state=createGuessNumberState(1,123);
   const first=submitNumberGuess(state,state.target);
   assert.equal(first.result,'correct');
-  assert.ok(first.points>0);
+  assert.ok(first.points>=95,'a correct guess scores enough to contribute Gem progress');
   assert.equal(first.state.streak,1);
   const second=submitNumberGuess(first.state,first.state.target);
   assert.equal(second.state.streak,2);

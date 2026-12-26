@@ -557,3 +557,20 @@ test('every supported locale includes translated names and descriptions for new 
     }
   }
 });
+
+
+test('event banners use layered ornate CSS artwork for every seasonal theme and beta', () => {
+  const banner = readFileSync(new URL('../src/ui/react/event-banner.js', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../src/styles/04-seasonal.css', import.meta.url), 'utf8');
+  for (const id of ['winter','halloween','summer','newyear','spring','autumn','valentine','easter','anniversary','lunarnewyear','earthday','worldmusic','friendship','beta']) {
+    assert.ok(banner.includes(id + ': ['), 'missing banner palette: ' + id);
+    assert.ok(styles.includes('.event-banner-art--' + id + '{--banner-foil:'), 'missing ornamental foil: ' + id);
+  }
+  for (const layer of ['event-banner-crest','event-banner-corner','event-banner-ribbon','event-banner-seal']) {
+    assert.ok(banner.includes(layer), 'missing art layer ' + layer);
+    assert.ok(styles.includes('.' + layer), 'missing CSS for ' + layer);
+  }
+  assert.ok(banner.includes('COMMUNITY TEST PROGRAM'));
+  assert.ok(styles.includes('linear-gradient(115deg,transparent 0 35%'));
+  assert.ok(styles.includes('prefers-reduced-motion:reduce'));
+});

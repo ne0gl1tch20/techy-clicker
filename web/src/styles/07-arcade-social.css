@@ -295,3 +295,5 @@
 @media(max-width:560px){.mini-arcade-grid{grid-template-columns:1fr}.mini-arcade-grid .mini-game-card{min-height:132px;grid-template-columns:64px minmax(0,1fr) 14px}.mini-game-art{width:62px;height:68px}}
 @media(max-width:360px){.mini-arcade-hero{padding:13px}.mini-arcade-hero-mark{flex-basis:46px;width:46px;height:46px}.mini-2048-board{gap:5px;padding:6px}.mini-2048-cell{border-radius:7px;font-size:16px}.mini-guess-form{grid-template-columns:1fr}.mini-guess-form button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.mini-arcade-grid .mini-game-card,.mini-dino-player{transition:none!important}.mini-2048-controls button,.mini-guess-form button,.mini-dino-jump{box-shadow:none}}
+
+.mini-result-breakdown{display:block;margin:7px 0 2px;color:#8fe8d4;font:800 9px 'JetBrains Mono',monospace;letter-spacing:.07em;font-variant-numeric:tabular-nums}

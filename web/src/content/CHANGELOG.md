@@ -29,6 +29,14 @@ The app version, CI build number, resource bundle version and source commit are 
 
 <!-- BUILD_HISTORY -->
 
+## Build #6447 · v0.3.0 (2026-12-26)
+
+- Put the Chapter Quest label above its title so the two read as separate lines.
+- Resource bundle: `1.0.6447`.
+- Source: [`6c3e740`](https://github.com/ne0gl1tch20/techy-clicker/commit/6c3e7404582add1501d89a4ac51d408d56b6abee).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
+
+
 ## Build #6446 · v0.3.0 (2026-12-26)
 
 - Respect Reduce Motion in seasonal effects

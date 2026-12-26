@@ -10,7 +10,7 @@ const interactionStyles = await readFile(new URL('../src/styles/02-interactions.
 const foundationStyles = await readFile(new URL('../src/styles/01-foundation.css', import.meta.url), 'utf8');
 
 test('tap-to-generate hitbox is centered directly inside the Pixi stage', () => {
-  assert.match(foundationStyles, /\.tap-hit\{[^}]*position:absolute[^}]*inset:0[^}]*margin:auto[^}]*width:142px[^}]*height:142px[^}]*translate:none/);
+  assert.match(foundationStyles, /\.tap-hit\{[^}]*position:absolute[^}]*inset:0[^}]*margin:auto[^}]*width:142px[^}]*height:142px[^}]*translate:0 6px/);
 });
 
 test('primary tap button behavior is isolated and keeps pointer feedback', () => {

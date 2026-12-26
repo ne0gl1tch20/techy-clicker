@@ -8,7 +8,7 @@ const GAMES = [
   { id: 'crystal-breaker', name: 'Crystal Breaker', icon: '◇', description: 'Track the falling crystal and catch its lane.', hint: 'The crystal accelerates as your score rises.' },
   { id: '2048', name: '2048', icon: '▦', description: 'Slide, merge and build your way to the 2048 tile.', hint: 'Use swipes or the arrow controls. Every move spawns a new tile.' },
   { id: 'guess-number', name: 'Guess the Number', icon: '？', description: 'Crack the hidden number before your attempts run out.', hint: 'Correct guesses build a streak. Faster, longer streaks score more.' },
-  { id: 'dino-run', name: 'Dino Run', icon: '🦖', description: 'Jump over obstacles and survive the endless run.', hint: 'Tap JUMP or use Space. Your distance becomes your score.' },
+  { id: 'dino-run', name: 'Dino Run', icon: 'DINO', description: 'Jump over obstacles and survive the endless run.', hint: 'Tap JUMP or use Space. Your distance becomes your score.' },
   ...NEW_ARCADE_GAMES
 ];
 export const ARCADE_GAME_IDS = GAMES.map(game => game.id);

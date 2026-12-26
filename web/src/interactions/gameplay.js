@@ -409,6 +409,8 @@ export function bindGameplayInteractions({
     if(updatePreset){const result=saveTeamPreset(getState(),null,updatePreset.dataset.teamPresetUpdate);if(result.ok){renderTeam();persist();}toast(result.message);return;}
     const deletePreset=event.target.closest('[data-team-preset-delete]');
     if(deletePreset){if(!window.confirm('Delete this team preset? Your active team will not change.'))return;const result=deleteTeamPreset(getState(),deletePreset.dataset.teamPresetDelete);if(result.ok){renderTeam();persist();}toast(result.message);return;}
+    const teamTab=event.target.closest('[data-team-tab]');
+    if(teamTab){teamRenderer.setTeamTab(teamTab.dataset.teamTab);renderTeam();return;}
     const layoutButton=event.target.closest('[data-team-layout]');
     if(layoutButton){teamRenderer.setLayoutMode(layoutButton.dataset.teamLayout);renderTeam();return;}
     const teamExpandButton=event.target.closest('[data-team-expand-section]');

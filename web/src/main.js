@@ -53,6 +53,7 @@ import { createDeveloperTools } from './core/developer-tools.js';
 import { createWebPlaySync } from './core/web-play-sync.js';
 import { createDeveloperConsole } from './core/developer-console.js';
 import { createNimmyTutorial, getNimmyTutorialPreference } from './ui/nimmy-tutorial.js';
+import { createNimmyPet } from './ui/nimmy-pet.js';
 
 import { compareVersions } from './core/version-utils.js';
 
@@ -850,6 +851,8 @@ async function boot() {
   setupSettings();
   const nimmyTutorial = createNimmyTutorial({ document, window, setPage, t });
   nimmyTutorial.mount();
+  const nimmyPet = createNimmyPet({ document, window, t });
+  nimmyPet.mount();
   encyclopediaRenderer.render();
   // Allow the browser to paint the completed home screen before fading the cover.
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));

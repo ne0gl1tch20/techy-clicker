@@ -797,11 +797,11 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
   const draw=now=>{
     frame=0;
     if(!renderer||!world||document.hidden||ambientOff())return;
-    const dt=Math.min(.05,Math.max(0,(now-(lastFrame||now))/1000));lastFrame=now;
+    const dt=Math.min(.05,Math.max(0,(now-(lastFrame||now))/1000));
     const profile=getPerformanceProfile()||{};
     const minimumFrameMs=1000/Math.max(12,Math.min(30,Number(profile.ambientFPS)||30));
     if(now-lastRender<minimumFrameMs){frame=window.requestAnimationFrame(draw);return;}
-    lastRender=now;
+    lastFrame=now;lastRender=now;
     if(!reduced())elapsed+=dt;
     world.orbit.rotation.y=elapsed*.018;world.stars.rotation.y=elapsed*.0015;world.worldBodies.rotation.y=Math.sin(elapsed*.035)*.035;
     world.backdrop.worldGroups.cosmic.rotation.y=elapsed*.006;

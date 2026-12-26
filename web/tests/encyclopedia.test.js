@@ -83,8 +83,8 @@ test('About links to the landing page and Encyclopedia links to the online Wiki'
   const encyclopedia = html.slice(html.indexOf('<section class="tutorials-screen'), html.indexOf('<section class="generator-encyclopedia-screen'));
   assert.match(about, new RegExp(landingPage.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.match(about, new RegExp(onlineWiki.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(about, /Techy Clicker website/);
-  assert.match(about, /Online game Wiki/);
+  assert.match(about, /<b>Techy Clicker<\/b>/);
+  assert.match(about, /<b>Encyclopedia<\/b>/);
   assert.match(encyclopedia, new RegExp(onlineWiki.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(encyclopedia, /OPEN THE ONLINE WIKI/);
+  assert.match(encyclopedia, />Encyclopedia<\/a>/);
 });

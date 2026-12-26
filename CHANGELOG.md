@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6469
-- **Resource bundle version:** 1.0.6469
-- **Build ID:** `web-6469-f1ccc98`
+- **Web Play CI build number:** 6474
+- **Resource bundle version:** 1.0.6474
+- **Build ID:** `web-6474-f68994c`
 - **Channel:** Web
-- **Source commit:** [`f1ccc98`](https://github.com/ne0gl1tch20/techy-clicker/commit/f1ccc986424fcee772b48a8bafa2462428ebd995)
-- **CI result:** Web Play build #6469 was published after validation on 2026-12-26.
+- **Source commit:** [`f68994c`](https://github.com/ne0gl1tch20/techy-clicker/commit/f68994c14de908766c2d51d01ea933280b2994c5)
+- **CI result:** Web Play build #6474 was published after validation on 2026-12-26.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -29,6 +29,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6474 · v0.3.0 (2026-12-26)
+
+- Add a static discovery hub and searchable wiki for the game, plus a short no-save Try Me preview.
+- Resource bundle: `1.0.6474`.
+- Source: [`f68994c`](https://github.com/ne0gl1tch20/techy-clicker/commit/f68994c14de908766c2d51d01ea933280b2994c5).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6469 · v0.3.0 (2026-12-26)
 

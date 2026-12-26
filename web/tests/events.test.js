@@ -19,6 +19,19 @@ function installStorage() {
   return values;
 }
 
+test('Reduce Motion removes seasonal particles and fireworks while keeping static seasonal decoration', () => {
+  const seasonal = readFileSync(new URL('../src/ui/seasonal-experience.js', import.meta.url), 'utf8');
+  const settings = readFileSync(new URL('../src/interactions/settings.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(seasonal, /const reducedMotion = !!getSettings\(\)\?\.reducedMotion/);
+  assert.match(seasonal, /layer\.classList\.toggle\('hidden', theme === 'none' \|\| reducedMotion\)/);
+  assert.match(seasonal, /if \(!reducedMotion\) \{[\s\S]*?for \(let i = 0; i < particleCount; i\+\+\)/);
+  assert.match(seasonal, /if \(theme === 'winter'\)[\s\S]*?winter-snow-cap/);
+  assert.match(seasonal, /seasonalSurfaceArt\[theme\]/);
+  assert.match(settings, /applySeasonalExperience\?\.\(\)/);
+  assert.match(main, /getSettings: \(\) => settings/);
+});
+
 test('season calendar selects the expected seasonal event', () => {
   assert.equal(getAutomaticSeason(new Date(2026, 0, 2)), 'newyear');
   assert.equal(getAutomaticSeason(new Date(2026, 1, 17)), 'lunarnewyear');

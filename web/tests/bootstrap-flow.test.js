@@ -48,7 +48,7 @@ test('main HTML owns profile, account ID and save-slot setup after bundle instal
 test('published resource manifest contains the exact ZIP size for the bootstrap estimate', () => {
   assert.match(publishScript, /statSync\(archive\)\.size/);
   assert.match(publishScript, /sizeBytes/);
-  assert.match(publishScript, /resolve\(root, '\.\.\/dist\/game'\)/);
+  assert.match(publishScript, /resolve\(root, 'dist\/game'\)/);
   assert.match(publishScript, /techy-clicker\/game\//);
 });
 

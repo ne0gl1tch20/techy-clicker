@@ -14,6 +14,13 @@ const GAMES = [
 export const ARCADE_GAME_IDS = GAMES.map(game => game.id);
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
+export function calculateMinigameGemReward(score, activeSeconds, testMode = false) {
+  if (testMode) return 0;
+  const points = Math.max(0, Math.floor(Number(score) || 0));
+  const seconds = clamp(Math.floor(Number(activeSeconds) || 0), 0, 300);
+  return clamp(Math.floor(seconds / 20) + Math.floor(points / 80), 0, 25);
+}
+
 export function getMinigameDifficulty(stage = 1) {
   const level = clamp(Math.floor(Number(stage) || 1), 1, 20);
   return {
@@ -133,7 +140,7 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     root.innerHTML = `
       <div class="page-heading mini-arcade-heading"><button class="text-button" data-mini-back data-nav="more">‹ BACK TO MORE</button><span class="kicker">TECHY ARCADE · GEM REWARDS</span><h1>Arcade</h1><p>${GAMES.length} bite-sized games. Chase records, build streaks and turn skill into Gems.</p></div>
       <div class="mini-arcade-hero"><div><span class="mini-arcade-overline">PLAYER ARCADE</span><strong>Pick your next high score.</strong><small>${GAMES.length} games · 20 stages each · personal records</small></div><span class="mini-arcade-hero-mark" aria-hidden="true">✦</span></div>
-      <div class="mini-reward-note"><b>✦ Score + active time = Gems</b><span>Every run calculates rewards from your score and active playtime. Stronger runs earn more, up to 25 Gems.</span></div>
+      <div class="mini-reward-note"><b>✦ Score + active time = Gems</b><span>1 Gem per 20 active seconds + 1 Gem per 80 points. Failed runs still earn for the score and time you put in. 25 Gems max per run.</span></div>
       <div class="mini-game-list mini-arcade-grid">${GAMES.map(g=>{const record=records[g.id]||{},completed=Array.isArray(record.completedStages)?record.completedStages:[],unlocked=getUnlockedArcadeStage(completed);const medals=record.medals||{};return `<section class="mini-game-entry"><button class="mini-game-card mini-game-card-${g.id}" data-mini-start="${g.id}" data-stage="${unlocked}"><span class="mini-game-art" aria-hidden="true"><span class="mini-game-icon">${g.icon}</span><i></i><b></b></span><span class="mini-game-copy"><b>${g.name}</b><small>${g.description}</small><em>${g.hint}</em><small class="mini-game-record">BEST ${Number(record.bestScore)||0} · ${completed.length} STAGES · ${Object.keys(medals).length} MEDALS</small><small class="mini-next-stage">NEXT STAGE <b>${unlocked}</b></small></span><span class="mini-game-arrow">›</span></button>${unlocked>1?`<div class="mini-stage-list" aria-label="Unlocked stages">${Array.from({length:unlocked},(_,i)=>{const stage=i+1,medal=medals[stage],symbol=medal==='gold'?'🥇':medal==='silver'?'🥈':medal==='bronze'?'🥉':'';return `<button class="mini-stage-button" data-mini-start="${g.id}" data-stage="${stage}" aria-label="Stage ${stage}${medal?', '+medal+' medal':''}">${stage}${symbol?'<span>'+symbol+'</span>':''}</button>`;}).join('')}</div>`:''}</section>`;}).join('')}</div>`;
   };
   const shell = (g, body, sub='') => {
@@ -192,7 +199,8 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
   const award = () => {
     clearTimers();
     const active = Math.min(300, Math.floor(game.activeSeconds || 0));
-    const reward = gameSuccess === false || testMode ? 0 : clamp(Math.floor(active / 20) + Math.floor(game.score / 80), 0, 25);
+    const reward = calculateMinigameGemReward(game.score, active, testMode);
+    const rewardBreakdown = testMode ? 'TEST MODE · REWARDS DISABLED' : 'TIME +'+Math.floor(active/20)+' · SCORE +'+Math.floor(Math.max(0,score)/80)+' · TOTAL '+reward+' GEMS';
     const score = game.score, name = game.name, successful = gameSuccess !== false;
     const mistakes = getMinigameMistakeCount(game);
     const medal = getArcadeMedal(successful,mistakes,active);
@@ -201,10 +209,10 @@ export function mountMinigames(root, { onReward, onResult, reducedMotion = false
     game = null;
     root.innerHTML = `
       <div class="page-heading"><button class="text-button" data-mini-menu>‹ ARCADE</button><span class="kicker">SESSION COMPLETE · STAGE <b>${gameStage}</b></span><h1>${successful?'RUN COMPLETE':'RUN ENDED'}</h1><p><b>${esc(name)}</b><span>Final score: ${score}</span></p></div>
-      <div class="mini-result-card"><span class="mini-result-gem">${medal==='gold'?'🥇':medal==='silver'?'🥈':medal==='bronze'?'🥉':'✦'}</span><small>${medal?medal.toUpperCase()+' MEDAL':'NO MEDAL'}</small><strong>${medal?'STAGE CLEARED':'TRY AGAIN'}</strong><p>${active}s active playtime · ${score} points</p><span class="mini-result-caption">${testMode ? 'Test mode: no rewards or player records are changed.' : reward ? 'Reward added to your Gem wallet.' : 'Play a little longer or score higher to earn Gems.'}</span></div>
+      <div class="mini-result-card"><span class="mini-result-gem">${medal==='gold'?'🥇':medal==='silver'?'🥈':medal==='bronze'?'🥉':'✦'}</span><small>${medal?medal.toUpperCase()+' MEDAL':'NO MEDAL'}</small><strong>${medal?'STAGE CLEARED':'TRY AGAIN'}</strong><p>${active}s active playtime · ${score} points</p><small class="mini-result-breakdown">${rewardBreakdown}</small><span class="mini-result-caption">${testMode ? 'Test mode: no rewards or player records are changed.' : reward ? 'Reward added to your Gem wallet.' : 'Play a little longer or score higher to earn Gems.'}</span></div>
       <div class="mini-result-actions"><button class="buy-button" data-mini-menu>ARCADE</button><button class="buy-button" data-mini-replay data-game="${gameId}" data-stage="${gameStage}">REPLAY STAGE</button>${successful&&gameStage<20?`<button class="buy-button" data-mini-replay data-game="${gameId}" data-stage="${nextStage}">NEXT STAGE ${nextStage}</button>`:''}</div>`;
     onResult?.({ game: gameId, name, score, activeSeconds: active, stage: gameStage, successful, medal, testMode });
-    if (reward > 0 && successful && !testMode) onReward?.(reward, { score, activeSeconds: active, game: name });
+    if (reward > 0 && !testMode) onReward?.(reward, { score, activeSeconds: active, game: name });
   };
   function finish() { if (!game || game.finished) return; game.finished = true; award(); }
   const init = (id, stage = 1) => {

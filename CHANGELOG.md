@@ -32,6 +32,40 @@ The app version, CI build number, resource bundle version and source commit are 
 
 ## Build #6426 · v0.3.0 (2026-12-26)
 
+- Fix the Home `# Techy Clicker Changelog
+
+Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
+
+## Current build identity
+
+- **App version:** 0.3.0
+- **Web Play CI build number:** 6426
+- **Resource bundle version:** 1.0.6426
+- **Build ID:** `web-6426-82ae12c`
+- **Channel:** Web
+- **Source commit:** [`82ae12c`](https://github.com/ne0gl1tch20/techy-clicker/commit/82ae12cb2a3df4bb8c46805cd3e801d565369f72)
+- **CI result:** Web Play build #6426 was published after validation on 2026-12-26.
+
+The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
+
+**History reviewed:** Older entries are kept as a feature archive because they were not originally recorded with reliable build-number metadata. New Web Play builds are now logged individually below.
+
+## Latest UI and collection updates
+- Nudge the TAP TO GENERATE button box 6px downward while keeping it horizontally centered; leave the Pixi processor and particle origin in place.
+- Restore tap-burst particles as native PixiJS Graphics objects emitted from the processor center, with a bounded particle count and reduced-motion/settings support.
+- Keep the three Home generator purchase cards pinned directly above the bottom navigation, even while the Home screen scrolls.
+- Dock the compact Home action line above the three purchase cards as one attached quick-access group, with safe-area spacing and responsive sizing.
+- Reserve scroll space below Home content so the fixed quick-access dock never covers tappable content.
+- Keep the Home dock hidden on every other page and restore it when navigating back Home.
+- Preserve the Home objective shortcut, purchase quantity selector, ALL SYSTEMS action and the `$` Production shortcut.
+- Repair the duplicated React screen-view source and keep the production shortcut's click action intact.
+
+## Build history
+
+<!-- BUILD_HISTORY -->
+
+ shortcut's one-second circular progress so it fills smoothly, resets cleanly, and gives one small bounce at the end of each cycle.
+- Add a regression test for the progress stroke and end-of-cycle bounce timing.
 - Update reduced-motion Pixi assertions
 - Resource bundle: `1.0.6426`.
 - Source: [`82ae12c`](https://github.com/ne0gl1tch20/techy-clicker/commit/82ae12cb2a3df4bb8c46805cd3e801d565369f72).

@@ -1,4 +1,5 @@
 ## Daily card goals and a simpler Home HUD
+- Nudge the TAP TO GENERATE button box 6px downward while keeping it horizontally centered; leave the Pixi processor and particle origin in place.
 - Added three rotating daily goals to the Wish Shop's Cards tab. Claim each completed goal for Gems; progress and claims are saved and reset with the local day.
 - Replaced Home's quick-stat strip with a compact action bar for daily objectives, generator quantity, ALL SYSTEMS and the `$` production shortcut.
 - Moved tap power into the resource wallet with a finger-tap icon. Lifetime points and total taps are available in Statistics.

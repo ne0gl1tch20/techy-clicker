@@ -125,10 +125,11 @@ jobs:
         run: |
           APP_VERSION="$(node -p "require('./package.json').version")"
           RESOURCE_VERSION="1.0.${BUILD_NUMBER}"
+          WEBSITE_VERSION="$(node -p "require('./site-version.json').version")"
           BUILD_ID="web-${BUILD_NUMBER}-${COMMIT_SHA:0:7}"
           BUILD_DATE="$(date -u +'%Y-%m-%d')"
           COMMIT_SUBJECT="$(git log -1 --pretty=%s)"
-          BUILD_NUMBER="${BUILD_NUMBER}" APP_VERSION="$APP_VERSION" COMMIT_SHA="$COMMIT_SHA" RESOURCE_VERSION="$RESOURCE_VERSION" BUILD_ID="$BUILD_ID" BUILD_DATE="$BUILD_DATE" COMMIT_SUBJECT="$COMMIT_SUBJECT" node scripts/update-changelog-build.mjs
+          BUILD_NUMBER="${BUILD_NUMBER}" APP_VERSION="$APP_VERSION" COMMIT_SHA="$COMMIT_SHA" RESOURCE_VERSION="$RESOURCE_VERSION" WEBSITE_VERSION="$WEBSITE_VERSION" BUILD_ID="$BUILD_ID" BUILD_DATE="$BUILD_DATE" COMMIT_SUBJECT="$COMMIT_SUBJECT" node scripts/update-changelog-build.mjs
 
       - name: Build production web game
         env:
@@ -143,6 +144,7 @@ jobs:
           npm run build:bootstrap:check
           mkdir -p dist/bootstrap
           cp -a dist-bootstrap/. dist/bootstrap/
+          npm run site:package-game
 
       - name: Publish checksum web bundle
         if: github.event_name != 'pull_request'
@@ -157,6 +159,12 @@ jobs:
 
       - name: Assemble the static discovery hub
         run: npm run site:assemble
+
+      - name: Stamp independent website version metadata
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: npm run site:stamp
 
       - name: Upload Web Play site
         uses: actions/upload-artifact@v4
@@ -290,7 +298,8 @@ jobs:
             git fetch origin main
             git checkout -B main origin/main
 
-            BUILD_NUMBER="$BUILD_NUMBER" APP_VERSION="$APP_VERSION" COMMIT_SHA="$COMMIT_SHA" RESOURCE_VERSION="$RESOURCE_VERSION" BUILD_ID="$BUILD_ID" BUILD_DATE="$BUILD_DATE" CHANGELOG_TITLE="$SOURCE_SUBJECT" node web/scripts/update-changelog-build.mjs
+            WEBSITE_VERSION="$(node -p "require('./web/site-version.json').version")"
+            BUILD_NUMBER="$BUILD_NUMBER" APP_VERSION="$APP_VERSION" COMMIT_SHA="$COMMIT_SHA" RESOURCE_VERSION="$RESOURCE_VERSION" WEBSITE_VERSION="$WEBSITE_VERSION" BUILD_ID="$BUILD_ID" BUILD_DATE="$BUILD_DATE" CHANGELOG_TITLE="$SOURCE_SUBJECT" node web/scripts/update-changelog-build.mjs
 
             git add CHANGELOG.md web/src/content/CHANGELOG.md
             if git ls-files --error-unmatch web/CHANGELOG_NEXT.md >/dev/null 2>&1; then

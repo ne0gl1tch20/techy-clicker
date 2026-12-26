@@ -8,6 +8,7 @@ export function createTeamRenderer({
 }) {
   const writeMarkup = (target, markup) => { if (renderMarkup) renderMarkup(target, markup); else target.innerHTML = markup; };
   let teamLayoutMode = 'grid';
+  let activeTeamTab = 'hired';
   const teamExpandedSections = new Set();
   function renderTeam() {
     const state = getState();
@@ -17,6 +18,11 @@ export function createTeamRenderer({
   if(power)power.textContent='+'+Math.round((bonuses.tapMultiplier-1)*100)+'% TAP';
   if(count)count.textContent=team.employees.length+' HIRED';
   if(chillCount)chillCount.textContent=team.resting.length+' RESTING';
+  const hiredTabCount=$('#team-tab-hired-count'), chillTabCount=$('#team-tab-chill-count');
+  if(hiredTabCount)hiredTabCount.textContent=team.employees.length+' / '+team.slots;
+  if(chillTabCount)chillTabCount.textContent=team.resting.length+' resting';
+  document.querySelectorAll('[data-team-tab]').forEach(button=>{const active=button.dataset.teamTab===activeTeamTab;button.classList.toggle('is-active',active);button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;});
+  document.querySelectorAll('[data-team-panel]').forEach(panel=>{panel.hidden=panel.dataset.teamPanel!==activeTeamTab;});
   document.querySelectorAll('[data-team-layout]').forEach(button=>{
     const active=button.dataset.teamLayout===teamLayoutMode;
     button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));
@@ -57,9 +63,10 @@ export function createTeamRenderer({
   if(expand){expand.disabled=!Number.isFinite(cost)||compareCurrency(state.points,cost)<0;$('#team-expand-cost').textContent=Number.isFinite(cost)?format(cost)+' TP':'MAX';$('#team-slot-description').textContent=team.slots>=8?'Maximum hiring capacity reached.':'Unlock a permanent hiring slot ('+team.slots+' / 8).';}
   }
   function setLayoutMode(mode) { teamLayoutMode = mode === 'list' ? 'list' : 'grid'; }
+  function setTeamTab(tab) { activeTeamTab = ['hired','chill','candidates','presets'].includes(tab) ? tab : 'hired'; }
   function toggleExpandedSection(section) {
     if (teamExpandedSections.has(section)) teamExpandedSections.delete(section);
     else teamExpandedSections.add(section);
   }
-  return { renderTeam, setLayoutMode, toggleExpandedSection };
+  return { renderTeam, setLayoutMode, setTeamTab, toggleExpandedSection };
 }

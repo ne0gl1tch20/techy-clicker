@@ -175,6 +175,7 @@ jobs:
           test -s dist/game/build-meta.json
           test -s dist/site-meta.json
           node --input-type=module -e "import fs from 'node:fs'; const site=JSON.parse(fs.readFileSync('dist/site-meta.json','utf8')); const source=JSON.parse(fs.readFileSync('site-version.json','utf8')); const game=JSON.parse(fs.readFileSync('dist/game/build-meta.json','utf8')); const gameSource=JSON.parse(fs.readFileSync('game-version.json','utf8')); if(site.websiteVersion!==source.version) throw new Error('Website version metadata drifted from site-version.json'); if(game.resourceVersion!==gameSource.version) throw new Error('Game resource version drifted from game-version.json'); console.log('Website v'+site.websiteVersion+' and game resources v'+game.resourceVersion+' are isolated.');"
+          echo "Independent website and game version sources verified."
 
       - name: Upload Web Play site
         uses: actions/upload-artifact@v4

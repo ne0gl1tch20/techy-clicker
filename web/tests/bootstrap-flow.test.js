@@ -80,7 +80,8 @@ test('bootstrap receives an independent production build and is included in the 
   assert.match(publishWorkflow, /cp -a dist-bootstrap\/\. dist\/bootstrap\//);
   assert.match(publishWorkflow, /npm run site:package-game/);
   assert.match(publishWorkflow, /npm run site:stamp/);
-  assert.match(publishWorkflow, /game-version\.json/);
+  assert.match(publishWorkflow, /RESOURCE_VERSION="1\.0\.\$\{BUILD_NUMBER\}"/);
+  assert.match(publishWorkflow, /UPDATE_VERSION="1\.0\.\$\{BUILD_NUMBER\}"/);
   assert.match(publishWorkflow, /site-version\.json/);
 });
 

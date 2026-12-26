@@ -1,5 +1,52 @@
-const localeModules = import.meta.glob('../locales/*.json', { eager: true, import: 'default' });
-const dictionaries = Object.fromEntries(Object.entries(localeModules).map(([path, value]) => [path.split('/').pop().replace('.json',''), value]));
+import locale_ar from '../locales/ar.json' with { type: 'json' };
+import locale_bn from '../locales/bn.json' with { type: 'json' };
+import locale_de from '../locales/de.json' with { type: 'json' };
+import locale_en from '../locales/en.json' with { type: 'json' };
+import locale_es from '../locales/es.json' with { type: 'json' };
+import locale_fil from '../locales/fil.json' with { type: 'json' };
+import locale_fr from '../locales/fr.json' with { type: 'json' };
+import locale_hi from '../locales/hi.json' with { type: 'json' };
+import locale_id from '../locales/id.json' with { type: 'json' };
+import locale_it from '../locales/it.json' with { type: 'json' };
+import locale_ja from '../locales/ja.json' with { type: 'json' };
+import locale_ko from '../locales/ko.json' with { type: 'json' };
+import locale_ms from '../locales/ms.json' with { type: 'json' };
+import locale_nl from '../locales/nl.json' with { type: 'json' };
+import locale_pl from '../locales/pl.json' with { type: 'json' };
+import locale_pt_BR from '../locales/pt-BR.json' with { type: 'json' };
+import locale_ru from '../locales/ru.json' with { type: 'json' };
+import locale_th from '../locales/th.json' with { type: 'json' };
+import locale_tr from '../locales/tr.json' with { type: 'json' };
+import locale_uk from '../locales/uk.json' with { type: 'json' };
+import locale_vi from '../locales/vi.json' with { type: 'json' };
+import locale_zh_CN from '../locales/zh-CN.json' with { type: 'json' };
+import locale_zh_TW from '../locales/zh-TW.json' with { type: 'json' };
+
+const dictionaries = {
+  'ar': locale_ar,
+  'bn': locale_bn,
+  'de': locale_de,
+  'en': locale_en,
+  'es': locale_es,
+  'fil': locale_fil,
+  'fr': locale_fr,
+  'hi': locale_hi,
+  'id': locale_id,
+  'it': locale_it,
+  'ja': locale_ja,
+  'ko': locale_ko,
+  'ms': locale_ms,
+  'nl': locale_nl,
+  'pl': locale_pl,
+  'pt-BR': locale_pt_BR,
+  'ru': locale_ru,
+  'th': locale_th,
+  'tr': locale_tr,
+  'uk': locale_uk,
+  'vi': locale_vi,
+  'zh-CN': locale_zh_CN,
+  'zh-TW': locale_zh_TW,
+};
 const sourceText = new WeakMap();
 const renderedText = new WeakMap();
 const sourceAttributes = new WeakMap();

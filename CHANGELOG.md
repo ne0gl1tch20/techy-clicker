@@ -5,12 +5,12 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6426
-- **Resource bundle version:** 1.0.6426
-- **Build ID:** `web-6426-82ae12c`
+- **Web Play CI build number:** 6441
+- **Resource bundle version:** 1.0.6441
+- **Build ID:** `web-6441-477c9be`
 - **Channel:** Web
-- **Source commit:** [`82ae12c`](https://github.com/ne0gl1tch20/techy-clicker/commit/82ae12cb2a3df4bb8c46805cd3e801d565369f72)
-- **CI result:** Web Play build #6426 was published after validation on 2026-12-26.
+- **Source commit:** [`477c9be`](https://github.com/ne0gl1tch20/techy-clicker/commit/477c9bef84488885524bc692d7a6899091b93be6)
+- **CI result:** Web Play build #6441 was published after validation on 2026-12-26.
 
 The app version, CI build number, resource bundle version and source commit are separate identifiers. The resource bundle version follows the Web Play build number; it is not appended to the app version.
 
@@ -29,6 +29,13 @@ The app version, CI build number, resource bundle version and source commit are 
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6441 · v0.3.0 (2026-12-26)
+
+- Test full dollar ring before the bounce
+- Resource bundle: `1.0.6441`.
+- Source: [`477c9be`](https://github.com/ne0gl1tch20/techy-clicker/commit/477c9bef84488885524bc692d7a6899091b93be6).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6426 · v0.3.0 (2026-12-26)
 
@@ -62,7 +69,7 @@ The app version, CI build number, resource bundle version and source commit are 
 
 ## Build history
 
-<!-- BUILD_HISTORY -->
+
 
  shortcut's one-second circular progress so it fills smoothly, resets cleanly, and gives one small bounce at the end of each cycle.
 - Add a regression test for the progress stroke and end-of-cycle bounce timing.

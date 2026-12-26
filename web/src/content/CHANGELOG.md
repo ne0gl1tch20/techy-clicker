@@ -35,7 +35,7 @@ The app version, CI build number, resource bundle version and source commit are 
 - Existing players with completed initial setup now get Nimmy without replaying the optional tutorial.
 - Add regression checks for SVG rendering safety and existing-save unlock behavior.
 - Resource bundle: `1.0.6507`.
-- Source: [`afe2379`](https://github.com/ne0gl1tch20/techy-clicker/commit/afe2379b0398aa7f9dec555ea9ccda1d29d1c471).
+- Source: [`afe2379`](https://github.com/ne0gl1tch20/techy-clicker/commit/afe23794be1f3a7385b4c5e5a79d4ad907088764).
 - You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build history

@@ -1,12 +1,12 @@
 # Techy Clicker Changelog
 
+Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
+
 - Revamp the Arcade hub into a visual, responsive game-card grid and add three fully playable classics: 2048, Guess the Number and Dino Run.
 - Add 2048 merging and swipe controls, correct-guess and streak scoring, and Dino jumping with obstacle collisions.
 - Calculate Gem rewards from active playtime and score (1 Gem per 20 active seconds plus 1 Gem per 80 points, capped at 25 per run), including score/time earned on failed runs. Developer test runs remain reward-free.
 
 - Fixed Nimmy's missing mint body in the tutorial dialogue and Home pet by removing duplicate SVG paint IDs and making the inline mascot size explicit. Existing saves with completed initial setup now unlock Nimmy automatically, without replaying the optional tutorial.
-
-Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 - Reduce Motion now completely hides seasonal particle effects, falling snow and fireworks while keeping static seasonal artwork, snow caps and theme styling visible. Changing the setting applies immediately across every seasonal event.
 

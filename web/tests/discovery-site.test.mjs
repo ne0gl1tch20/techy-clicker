@@ -65,13 +65,13 @@ test('all 23 locale packs show the implemented ×1.65 generator upgrade factor',
 
 test('Pages assembly replaces only the public entry page and preserves game resources', async () => {
   const root = await mkdtemp(join(tmpdir(), 'techy-site-'));
-  const dist = join(root, 'dist'), site = join(root, 'site');
+  const dist = join(root, 'dist'), game = join(dist, 'game'), site = join(root, 'site');
   try {
-    await mkdir(join(dist, 'assets'), { recursive: true });
+    await mkdir(join(game, 'assets'), { recursive: true });
     await mkdir(join(dist, 'updates'), { recursive: true });
     await mkdir(site, { recursive: true });
-    await writeFile(join(dist, 'index.html'), '<script src="./assets/game.js"></script>');
-    await writeFile(join(dist, 'assets/game.js'), 'game bundle');
+    await writeFile(join(game, 'index.html'), '<script src="./assets/game.js"></script>');
+    await writeFile(join(game, 'assets/game.js'), 'game bundle');
     await writeFile(join(dist, 'updates/release-manifest.json'), '{}');
     for (const file of ['index.html','wiki.html','styles.css','site.js','favicon.svg','404.html','robots.txt','sitemap.xml']) {
       await writeFile(join(site, file), file === 'index.html' ? '<a href="./wiki.html"></a><script src="./site.js"></script><a href="https://github.com/ne0gl1tch20/techy-clicker/releases/latest">Get game</a>' : file);
@@ -79,7 +79,8 @@ test('Pages assembly replaces only the public entry page and preserves game reso
     const result = await assembleDiscoverySite({ distDir: dist, siteDir: site });
     assert.equal(result.files.length, 8);
     assert.match(await readFile(join(dist, 'index.html'), 'utf8'), /wiki\.html/);
-    assert.equal(await readFile(join(dist, 'assets/game.js'), 'utf8'), 'game bundle');
+    assert.equal(await readFile(join(game, 'index.html'), 'utf8'), '<script src="./assets/game.js"></script>');
+    assert.equal(await readFile(join(game, 'assets/game.js'), 'utf8'), 'game bundle');
     assert.equal(await readFile(join(dist, 'updates/release-manifest.json'), 'utf8'), '{}');
     await access(join(dist, 'wiki.html'));
   } finally {

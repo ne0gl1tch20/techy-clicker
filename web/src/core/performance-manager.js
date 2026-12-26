@@ -56,7 +56,7 @@ export function createPerformanceManager({ window, document, getSettings=()=>({}
     if(destroyed||document?.hidden)return;
     await getBattery();
     if(getNativeMetrics){
-      try{const result=await getNativeMetrics();if(result&&typeof result==='object')nativeMetrics=result;}catch{}
+      try{const result=await getNativeMetrics();if(result&&typeof result==='object'){nativeMetrics=result;if(!Number.isFinite(batteryLevel)&&Number.isFinite(result.batteryLevel))batteryLevel=result.batteryLevel;}}catch{}
     }
     apply();
     longTaskWindow=0;longTaskTotal=0;

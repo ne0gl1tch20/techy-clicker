@@ -107,7 +107,8 @@ export function createWorldMapController({ target, worlds, getState, translate =
       if(event.target.closest('[data-world-map-zoom],[data-world-map-reset]'))return;
       if(event.pointerType==='mouse'&&event.button!==0)return;
       pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
-      try{viewport.setPointerCapture?.(event.pointerId);}catch{}
+      const captureTarget=event.target.closest?.('[data-world-node]')||viewport;
+      try{captureTarget.setPointerCapture?.(event.pointerId);}catch{}
       if(pointers.size===1){pointer={id:event.pointerId,x:event.clientX,y:event.clientY,panX,panY,dragging:false};}
       if(pointers.size===2){const values=[...pointers.values()];pinchDistance=Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y);pointer=null;}
     });

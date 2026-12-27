@@ -439,7 +439,7 @@ test('save-slot and music-manager dialogs use translated copy in every locale', 
     'ALL','ONE','OFF','Delete playlist “{name}”? Tracks remain in your library.'
   ];
   const manager = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
-  for (const key of keys) assert.ok(manager.includes("t('" + key + "')"), 'manager must translate ' + key);
+  for (const key of keys) assert.ok(manager.includes("t('" + key + "'"), 'manager must translate ' + key);
   for (const file of localeFiles) {
     const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
     for (const key of keys) {

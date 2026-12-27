@@ -1711,5 +1711,6 @@
   "This removes {size} of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.": "এতে {size} পুরোনো ফাইল সরানো হবে। আপনার বর্তমান গেম, রোলব্যাক নিরাপত্তা কপি, সেভ স্লট, প্লেয়ার প্রোফাইল এবং সেটিংস অপরিবর্তিত থাকবে।",
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "এতে ডাউনলোড করা সব গেম বান্ডেল সরিয়ে অ্যাপকে বিল্ট-ইন বুটস্ট্র্যাপে ফিরিয়ে নেওয়া হবে। সেভ স্লট, প্লেয়ার প্রোফাইল, সেটিংস এবং ইমপোর্ট করা মিউজিক অক্ষত থাকবে। অ্যাপ বন্ধ হবে। পরের বার চালু করলে গেম রিসোর্স আবার ডাউনলোড করতে পারবেন।",
   "UPDATE IN PROGRESS": "আপডেট চলছে",
-  "Version {version}": "সংস্করণ {version}"
+  "Version {version}": "সংস্করণ {version}",
+  "PLAYER HISTORY": "খেলোয়াড়ের ইতিহাস"
 }

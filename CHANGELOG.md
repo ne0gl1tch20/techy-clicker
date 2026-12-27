@@ -2,6 +2,7 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 ## Pending · React localization foundation
+- Fixed the startup loader's early script-error filter so failed `.js` and `.mjs` resources are captured by the WebView error listener; added regression coverage for module URL matching, query strings and non-JavaScript assets.
 - Fixed the shared game stylesheet loading path: core and mailbox CSS now enter through the lightweight startup entry instead of waiting for the dynamically imported game chunk, keeping Chrome and Capacitor interfaces styled from the start.
 - Replaced direct loading of the large game module with a lightweight independent startup loader, so Chrome can report module-graph failures before the game code executes.
 - Added external module-resource tracking and copyable diagnostics with the failing JavaScript URL and HTTP status when Chrome exposes it; startup reports now distinguish slow downloads, missing modules, other HTTP/network failures and JavaScript evaluation errors.

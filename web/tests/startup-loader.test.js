@@ -74,8 +74,14 @@ test('the lightweight loader runs before the game graph and observes module reso
   const html = await (await import('node:fs/promises')).readFile(new URL('../index.html', import.meta.url), 'utf8');
   const loader = await (await import('node:fs/promises')).readFile(new URL('../src/startup-loader.js', import.meta.url), 'utf8');
 
-  assert.match(html, /src="\.\/src\/startup-loader\.js"/);
+  assert.match(html, /src="\.\/src\/startup-entry\.js"/);
   assert.doesNotMatch(html, /src="\/src\/main\.js"/);
+  const entry = await (await import('node:fs/promises')).readFile(new URL('../src/startup-entry.js', import.meta.url), 'utf8');
+  const main = await (await import('node:fs/promises')).readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(entry, /import ['"]\.\/styles\.css['"]/);
+  assert.match(entry, /import ['"]\.\/ui\/react\/mailbox\.css['"]/);
+  assert.doesNotMatch(main, /import ['"]\.\/styles\.css['"]/);
+  assert.doesNotMatch(main, /import ['"]\.\/ui\/react\/mailbox\.css['"]/);
   assert.match(html, /getTimeoutReport/);
   assert.match(html, /Module: '\s*\+/);
   assert.match(loader, /import\('\.\/main\.js'\)/);

@@ -455,7 +455,7 @@ test('generator, save-slot, music and React utility copy is translated in all 23
     'Play {title}','PREVIOUS TRACK','REPEAT · {mode}','No runtime logs captured.',
     'COMPLETE','EARNED','CHAPTER QUEST','EVENT EXCHANGE','Seasonal Keepsakes','MARK READ','UNREAD',
     'Your mailbox is empty.','Profile picture','PREVIEW','Restore backup',
-    'This backup is damaged and cannot be restored.','Remove track'
+    'This backup is damaged and cannot be restored.','Remove track','CLAIM','SEASONAL STORY','EXPORT FILE','IMPORT FILE','EXPORT TEXT','IMPORT TEXT','CREATE BACKUP','IMPORT BACKUP','RESTORE','Statistics overview'
   ];
   for (const label of labels) assert.equal(english[label], label, 'Missing English source key: ' + label);
   for (const file of localeFiles.filter(file => file !== 'en.json')) {

@@ -327,7 +327,7 @@ export async function runFirstLaunchSetup() {
       const supported = slot.supported !== false;
       const active = supported && slot.id === selectedSlot;
       return `<article class="save-slot-card launcher-slot-card ${active ? 'is-active' : ''} ${supported ? '' : 'is-unsupported'}">
-        <div class="save-slot-heading"><div><b>${escapeHtml(slot.name)}</b><small>${supported ? (active ? t('SELECTED FOR NEW PROFILE') : t('LOCAL SAVE SLOT')) : t('UNSUPPORTED VERSION')} · ${slot.lastPlayed ? t('Last played {date}', { date: escapeHtml(new Date(slot.lastPlayed).toLocaleDateString()) }) : t('Not played yet')}</small></div></div>
+        <div class="save-slot-heading"><div><b>${escapeHtml(slot.name)}</b><small>${supported ? (active ? t('SELECTED FOR NEW PROFILE') : t('LOCAL SAVE SLOT')) : t('UNAVAILABLE')} · ${slot.lastPlayed ? t('Last played {date}', { date: escapeHtml(new Date(slot.lastPlayed).toLocaleDateString()) }) : t('Not played yet')}</small></div></div>
         <div class="save-slot-actions"><button type="button" data-launcher-slot-select="${escapeHtml(slot.id)}" ${active || !supported ? 'disabled' : ''}>${active ? t('SELECTED') : t('SELECT')}</button><button type="button" data-launcher-slot-rename="${escapeHtml(slot.id)}">${t('RENAME')}</button><button type="button" data-launcher-slot-duplicate="${escapeHtml(slot.id)}" ${supported ? '' : 'disabled'}>${t('DUPLICATE')}</button><button type="button" data-launcher-slot-export="${escapeHtml(slot.id)}" ${supported ? '' : 'disabled'}>${t('EXPORT')}</button><button type="button" data-launcher-slot-import="${escapeHtml(slot.id)}" ${supported ? '' : 'disabled'}>${t('IMPORT')}</button><button type="button" data-launcher-slot-delete="${escapeHtml(slot.id)}" ${active || slots.length === 1 ? 'disabled' : ''}>${t('DELETE')}</button></div></article>`;
     }).join('');
 
@@ -386,7 +386,7 @@ export async function runFirstLaunchSetup() {
     try {
       if (button.dataset.launcherSlotSelect) {
         const targetSlot = (await listSaveSlots({ createDefault: false })).find(slot => slot.id === id);
-        if (!targetSlot?.supported) throw new Error(t('This save was created by a newer app version. Update Techy Clicker before opening it.'));
+        if (!targetSlot?.supported) throw new Error(t('If a save was created by a newer unsupported game version, the game protects it instead of overwriting it. When possible, it opens another compatible slot. Use a backup or export before deleting slots or resetting data.'));
         selectedSlot = id;
       }
       else if (button.dataset.launcherSlotRename) {
@@ -395,7 +395,7 @@ export async function runFirstLaunchSetup() {
         const name = prompt(t('Rename save slot:'), current?.name || t('Save Slot'));
         if (name !== null) await renameSaveSlot(id, name);
       } else if (button.dataset.launcherSlotDuplicate) {
-        const name = prompt(t('Name for the copied save slot:'), t('Backup copy'));
+        const name = prompt(t('Name your new save slot:'), t('Backup copy'));
         if (name !== null) selectedSlot = await duplicateSaveSlot(id, name);
       } else if (button.dataset.launcherSlotDelete) {
         if (confirm(t('Delete this save slot permanently?'))) await deleteSaveSlot(id);

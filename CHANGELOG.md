@@ -2,6 +2,8 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 ## Pending · React localization foundation
+- Registered and translated eight save-slot validation and compatibility errors across all 22 non-English dictionaries, including safe-duplicate and unsupported-version messages.
+- Extended localization regression coverage to require translated save-slot validation and compatibility copy in every supported locale.
 - Added the nine missing Profile Editor account and image-feedback messages to all 22 non-English dictionaries, including matching `{error}` interpolation.
 - Added a strict localization regression test that requires every locale to have the exact English key set and identical interpolation variable names.
 - Added a dedicated all-locale regression check for Profile Editor account-copy, image validation, decoding, compression and save feedback.

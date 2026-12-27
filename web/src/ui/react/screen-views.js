@@ -6,27 +6,29 @@ import { EventBanner, resolveEventBannerTheme } from './event-banner.js';
 
 const fragment = (...children) => h('div', { style: { display: 'contents' } }, ...children);
 
-export function HomeQuickBarView({ quantity=1,description='',onObjectiveHint,onOpenUpgrades,onOpenProduction,t=value=>value }) {
-  const copy=description?t(description):t('Daily objectives')+' · '+t('Gems');
+export function HomeQuickBarView({
+  const { t: translate } = useTranslation(); quantity=1,description='',onObjectiveHint,onOpenUpgrades,onOpenProduction }) {
+  const copy=description?translate(description):translate('Daily objectives')+' · '+translate('Gems');
   return h('div',{className:'home-compact-bar'},
-    h('button',{type:'button',className:'home-compact-bar-description','aria-label':t('Open objectives'),title:copy,onClick:onObjectiveHint},copy),
+    h('button',{type:'button',className:'home-compact-bar-description','aria-label':translate('Open objectives'),title:copy,onClick:onObjectiveHint},copy),
     h('label',{className:'home-compact-buy purchase-quantity-control'},'BUY',
       h('select',{id:'home-purchase-quantity','data-purchase-quantity':'',defaultValue:String(quantity),'aria-label':'Home generator purchase quantity'},
         ...['1','10','100','MAX'].map(value=>h('option',{value,key:value},value==='MAX'?'MAX':'×'+value)))),
     h('button',{type:'button',className:'text-button home-compact-systems',onClick:onOpenUpgrades},'ALL SYSTEMS'),
-    h('button',{type:'button',className:'home-compact-dollar','aria-label':t('Open production breakdown'),title:t('Production'),onClick:onOpenProduction},h('svg',{className:'home-compact-dollar-progress','aria-hidden':'true',viewBox:'0 0 34 34'},h('circle',{className:'home-compact-dollar-track',cx:'17',cy:'17',r:'13'}),h('circle',{className:'home-compact-dollar-fill',cx:'17',cy:'17',r:'13'})),h('span',{className:'home-compact-dollar-symbol'},String.fromCharCode(36)))
+    h('button',{type:'button',className:'home-compact-dollar','aria-label':translate('Open production breakdown'),title:translate('Production'),onClick:onOpenProduction},h('svg',{className:'home-compact-dollar-progress','aria-hidden':'true',viewBox:'0 0 34 34'},h('circle',{className:'home-compact-dollar-track',cx:'17',cy:'17',r:'13'}),h('circle',{className:'home-compact-dollar-fill',cx:'17',cy:'17',r:'13'})),h('span',{className:'home-compact-dollar-symbol'},String.fromCharCode(36)))
   );
 }
 
-export function WishCardGoalsView({summary,format=value=>String(value),t=value=>value}) {
+export function WishCardGoalsView({
+  const { t: translate } = useTranslation();summary,format=value=>String(value)}) {
   if(!summary)return null;
-  return h('section',{className:'wish-card-goals','aria-label':t(translate('Daily objectives'))},
+  return h('section',{className:'wish-card-goals','aria-label':translate(translate('Daily objectives'))},
     h('div',{className:'wish-card-goals-heading'},
-      h('div',null,h('span',{className:'kicker'},t(translate('Daily objectives'))),h('small',null,t('RESET EVERY DAY'))),
+      h('div',null,h('span',{className:'kicker'},translate(translate('Daily objectives'))),h('small',null,translate('RESET EVERY DAY'))),
       h('span',{className:'wish-card-goals-count'},summary.claimedCount+' / 3')),
     h('div',{className:'wish-card-goals-grid'},...summary.goals.map(goal=>h('article',{className:'wish-card-goal'+(goal.claimed?' is-claimed':goal.claimable?' is-ready':''),key:goal.id},
       h('div',{className:'wish-card-goal-copy'},
-        h('strong',null,t(goal.title)),h('small',null,t(goal.description)),
+        h('strong',null,translate(goal.title)),h('small',null,translate(goal.description)),
         h('span',{className:'wish-card-goal-progress'},format(goal.progress)+' / '+format(goal.target)),
         h('span',{className:'wish-card-goal-track'},h('i',{style:{width:goal.percent+'%'}}))),
       goal.claimed?h('span',{className:'wish-card-goal-claimed'},"✓"):
@@ -35,16 +37,17 @@ export function WishCardGoalsView({summary,format=value=>String(value),t=value=>
   );
 }
 
-export function AchievementsView({ groups = [], t = value => value }) {
+export function AchievementsView({
+  const { t: translate } = useTranslation(); groups = [] }) {
   return fragment(...groups.map(group => h('details', { className: 'achievement-category', open: true, key: group.category },
     h('summary', { className: 'achievement-category-toggle' },
       h('span', { className: 'achievement-category-title' },
-        h('span', { className: 'kicker' }, t('CATEGORY')),
+        h('span', { className: 'kicker' }, translate('CATEGORY')),
         h('strong', null, group.category)
       ),
       h('span', { className: 'achievement-category-meta' },
         h('span', { className: 'achievement-category-count' }, group.completedCount+' / '+group.total),
-        group.readyCount ? h('span', { className: 'achievement-ready-count' }, group.readyCount+' '+t('READY')) : null,
+        group.readyCount ? h('span', { className: 'achievement-ready-count' }, group.readyCount+' '+translate('READY')) : null,
         h('span', { className: 'achievement-category-chevron', 'aria-hidden': 'true' }, '⌄')
       )
     ),
@@ -57,16 +60,16 @@ export function AchievementsView({ groups = [], t = value => value }) {
       },
         h('span', { className: 'achievement-mark' }, item.claimed?'✓':item.ready?'!':'·'),
         h('div', null,
-          item.ready ? h('span', { className: 'attention-guide-cue' }, '↓ '+t('REWARD READY')) : null,
+          item.ready ? h('span', { className: 'attention-guide-cue' }, '↓ '+translate('REWARD READY')) : null,
           h('strong', null, item.name),
           h('small', null, item.description),
-          h('small', { className: 'achievement-state' }, (item.claimed?t('CLAIMED'):item.ready?t('REWARD READY'):t('IN PROGRESS'))+' · '+item.current+' / '+item.target),
+          h('small', { className: 'achievement-state' }, (item.claimed?translate('CLAIMED'):item.ready?translate('REWARD READY'):translate('IN PROGRESS'))+' · '+item.current+' / '+item.target),
           h('span', { className: 'achievement-progress-track' }, h('span', { style: { width: item.percent+'%' } }))
         ),
         h('div', { className: 'achievement-reward' },
           h('span', null, '+'+item.gems+' ◆'),
-          h('small', null, '+'+item.saveRankExp+' '+t('SR EXP')),
-          item.ready ? h('button', { className: 'buy-button achievement-claim', 'data-claim-achievement': item.id }, t('Claim')) : null
+          h('small', null, '+'+item.saveRankExp+' '+translate('SR EXP')),
+          item.ready ? h('button', { className: 'buy-button achievement-claim', 'data-claim-achievement': item.id }, translate('Claim')) : null
         )
       ))
     )
@@ -212,101 +215,104 @@ export function WorldMapNodesView({ nodes = [] }) {
   )));
 }
 
-export function EventsView({ model = {}, t = value => value }) {
+export function EventsView({
+  const { t: translate } = useTranslation(); model = {} }) {
   const enabled = Boolean(model.enabled), seasonal = model.seasonal, tasks = model.tasks || [];
   const claimedCount = tasks.filter(task => task.claimed).length;
   const claimedGems = tasks.filter(task => task.claimed).reduce((sum, task) => sum + task.reward, 0);
   return fragment(
     h('div', { className: 'page-heading' },
-      h('button', { className: 'text-button', 'data-nav': 'more' }, t('‹ BACK TO MORE')),
-      h('span', { className: 'kicker' }, t('LIVE GAME EVENTS')),
-      h('h1', null, t('Events')),
-      h('p', null, t('Seasonal celebrations, visual effects and rewards for helping test Techy Clicker.'))
+      h('button', { className: 'text-button', 'data-nav': 'more' }, translate('‹ BACK TO MORE')),
+      h('span', { className: 'kicker' }, translate('LIVE GAME EVENTS')),
+      h('h1', null, translate('Events')),
+      h('p', null, translate('Seasonal celebrations, visual effects and rewards for helping test Techy Clicker.'))
     ),
-    !enabled ? h('div', { className: 'event-empty-card' }, h('span', null, '◌'), h('h2', null, t('Events are resting')), h('p', null, t('There are no live events right now. Seasonal events are activated by the game team.'))) : null,
+    !enabled ? h('div', { className: 'event-empty-card' }, h('span', null, '◌'), h('h2', null, translate('Events are resting')), h('p', null, translate('There are no live events right now. Seasonal events are activated by the game team.'))) : null,
     enabled && seasonal ? h('div', { className: 'seasonal-event-card event-card-has-banner' },
-      h(EventBanner, { eventId: seasonal.id, label: t(seasonal.name) }),
-      h('span', { className: 'kicker' }, t('SEASONAL CELEBRATION')),
-      h('div', { className: 'seasonal-event-hero' }, h('span', null, seasonal.icon), h('div', null, h('h2', null, t(seasonal.name)), h('small', null, t(seasonal.dates)))),
-      h('p', null, t(seasonal.subtitle)),
-      h('div', { className: 'event-feature-tags' }, h('span', null, t('THEMED COLORS')), h('span', null, t('AMBIENT EFFECTS')), h('span', null, '+10% PASSIVE PRODUCTION'))
+      h(EventBanner, { eventId: seasonal.id, label: translate(seasonal.name) }),
+      h('span', { className: 'kicker' }, translate('SEASONAL CELEBRATION')),
+      h('div', { className: 'seasonal-event-hero' }, h('span', null, seasonal.icon), h('div', null, h('h2', null, translate(seasonal.name)), h('small', null, translate(seasonal.dates)))),
+      h('p', null, translate(seasonal.subtitle)),
+      h('div', { className: 'event-feature-tags' }, h('span', null, translate('THEMED COLORS')), h('span', null, translate('AMBIENT EFFECTS')), h('span', null, '+10% PASSIVE PRODUCTION'))
     ) : null,
     enabled && model.story ? h('section', { className: 'event-story-card' },
       h('div', { className: 'event-story-heading' },
-        h('div', null, h('span', { className: 'kicker' }, t('SEASONAL STORY')), h('h2', null, t(model.story.title))),
-        h('span', { className: 'event-story-currency' }, model.story.currencyIcon + ' ' + t(model.story.currencyName))
+        h('div', null, h('span', { className: 'kicker' }, translate('SEASONAL STORY')), h('h2', null, translate(model.story.title))),
+        h('span', { className: 'event-story-currency' }, model.story.currencyIcon + ' ' + translate(model.story.currencyName))
       ),
       h('div', { className: 'event-story-character' },
         h('span', { className: 'event-story-avatar', 'aria-hidden': 'true' }, model.story.eventId === 'winter' ? '🎅' : model.story.eventId === 'halloween' ? '🏮' : model.story.eventId === 'summer' ? '🛟' : model.story.eventId === 'newyear' ? '🎆' : model.story.eventId === 'spring' ? '🌷' : model.story.eventId === 'valentine' ? '💗' : model.story.eventId === 'easter' ? '🐣' : model.story.eventId === 'anniversary' ? '🎂' : model.story.eventId === 'lunarnewyear' ? '🏮' : model.story.eventId === 'earthday' ? '🌍' : model.story.eventId === 'worldmusic' ? '🎵' : model.story.eventId === 'friendship' ? '🤝' : '🍂'),
-        h('div', null, h('strong', null, t(model.story.character)), h('small', null, t(model.story.role)))
+        h('div', null, h('strong', null, translate(model.story.character)), h('small', null, translate(model.story.role)))
       ),
-      h('div', { className: 'event-story-progress' }, h('span', null, 'CHAPTER ' + Math.min(model.story.chapterIndex + 1, model.story.chapterCount) + ' / ' + model.story.chapterCount), h('strong', null, t(model.story.chapterTitle))),
-      model.story.completed ? h('div', { className: 'event-story-finale' }, h('strong', null, '✦ Story complete!'), h('p', null, 'You helped ' + t(model.story.character) + ' finish the seasonal adventure. Your event currency is yours to keep.'), h('b', null, model.story.currencyIcon + ' ' + t(model.story.currency) + ' ' + t(model.story.currencyName))) :
+      h('div', { className: 'event-story-progress' }, h('span', null, 'CHAPTER ' + Math.min(model.story.chapterIndex + 1, model.story.chapterCount) + ' / ' + model.story.chapterCount), h('strong', null, translate(model.story.chapterTitle))),
+      model.story.completed ? h('div', { className: 'event-story-finale' }, h('strong', null, '✦ Story complete!'), h('p', null, 'You helped ' + translate(model.story.character) + ' finish the seasonal adventure. Your event currency is yours to keep.'), h('b', null, model.story.currencyIcon + ' ' + translate(model.story.currency) + ' ' + translate(model.story.currencyName))) :
       !model.story.dialogueComplete ? h('div', { className: 'event-story-dialogue' },
-        h('span', { className: 'kicker' }, t(model.story.character).toUpperCase()),
-        h('p', null, '“' + t(model.story.dialogueLine) + '”'),
+        h('span', { className: 'kicker' }, translate(model.story.character).toUpperCase()),
+        h('p', null, '“' + translate(model.story.dialogueLine) + '”'),
         h('small', null, (model.story.dialogueIndex + 1) + ' / ' + model.story.dialogueCount),
-        h('button', { className: 'buy-button event-story-continue', 'data-event-story-continue': model.story.eventId }, t('CONTINUE ›'))
+        h('button', { className: 'buy-button event-story-continue', 'data-event-story-continue': model.story.eventId }, translate('CONTINUE ›'))
       ) : h('div', { className: 'event-story-quest' },
-        h('span', { className: 'kicker' }, t('CHAPTER QUEST')),
-        h('strong', null, t(model.story.quest.title)),
-        h('p', null, t(model.story.quest.description)),
+        h('span', { className: 'kicker' }, translate('CHAPTER QUEST')),
+        h('strong', null, translate(model.story.quest.title)),
+        h('p', null, translate(model.story.quest.description)),
         h('div', { className: 'event-story-quest-track' }, h('span', { style: { width: model.story.quest.percent + '%' } })),
         h('div', { className: 'event-story-quest-meta' }, h('small', null, model.story.quest.progress.toLocaleString() + ' / ' + model.story.quest.target.toLocaleString()), h('b', null, '+' + model.story.quest.reward + ' ' + model.story.currencyIcon)),
-        h('button', { className: 'buy-button event-story-claim', 'data-event-story-claim': model.story.eventId, disabled: !model.story.canClaim }, model.story.canClaim ? t('CLAIM CHAPTER REWARD') : t('QUEST IN PROGRESS'))
+        h('button', { className: 'buy-button event-story-claim', 'data-event-story-claim': model.story.eventId, disabled: !model.story.canClaim }, model.story.canClaim ? translate('CLAIM CHAPTER REWARD') : translate('QUEST IN PROGRESS'))
       ),
-      model.story.badgeUnlocked ? h('div', { className: 'event-story-badge' }, '🏆 STORY BADGE UNLOCKED · ' + t(model.story.badgeName)) : null,
+      model.story.badgeUnlocked ? h('div', { className: 'event-story-badge' }, '🏆 STORY BADGE UNLOCKED · ' + translate(model.story.badgeName)) : null,
       h('section', { className: 'event-story-shop' },
-        h('div', { className: 'event-story-shop-heading' }, h('div', null, h('span', { className: 'kicker' }, t('EVENT EXCHANGE')), h('strong', null, t('Seasonal Keepsakes')))),
+        h('div', { className: 'event-story-shop-heading' }, h('div', null, h('span', { className: 'kicker' }, translate('EVENT EXCHANGE')), h('strong', null, translate('Seasonal Keepsakes')))),
         ...model.story.shop.map(item => h('article', { className: 'event-story-shop-item', key: item.id },
           h('span', { className: 'event-story-shop-icon' }, item.icon),
-          h('div', { className: 'event-story-shop-copy' }, h('strong', null, t(item.title)), h('small', null, t(item.description))),
-          h('button', { className: 'text-button event-story-shop-buy', 'data-event-shop-buy': model.story.eventId + ':' + item.id, disabled: item.owned || !item.canAfford }, item.owned ? t('OWNED') : item.currencyLabel || (item.cost + ' ' + model.story.currencyIcon))
+          h('div', { className: 'event-story-shop-copy' }, h('strong', null, translate(item.title)), h('small', null, translate(item.description))),
+          h('button', { className: 'text-button event-story-shop-buy', 'data-event-shop-buy': model.story.eventId + ':' + item.id, disabled: item.owned || !item.canAfford }, item.owned ? translate('OWNED') : item.currencyLabel || (item.cost + ' ' + model.story.currencyIcon))
         ))
       ),
-      h('div', { className: 'event-story-wallet' }, model.story.currencyIcon + ' ' + model.story.currency.toLocaleString() + ' ' + t(model.story.currencyName) + ' collected')
+      h('div', { className: 'event-story-wallet' }, model.story.currencyIcon + ' ' + model.story.currency.toLocaleString() + ' ' + translate(model.story.currencyName) + ' collected')
     ) : null,
     enabled ? h('div', { className: 'beta-event-card event-card-has-banner' },
-      h(EventBanner, { eventId: 'beta', label: t('Beta Testing Program') }),
-      h('div', { className: 'beta-event-heading' }, h('div', null, h('span', { className: 'kicker' }, t('ONGOING COMMUNITY EVENT')), h('h2', null, t('Beta Testing Program'))), h('span', { className: 'beta-event-mark' }, t('BETA'))),
-      h('p', null, t('Help put the game through its paces. Complete real in-game milestones and claim each Gem reward once.')),
+      h(EventBanner, { eventId: 'beta', label: translate('Beta Testing Program') }),
+      h('div', { className: 'beta-event-heading' }, h('div', null, h('span', { className: 'kicker' }, translate('ONGOING COMMUNITY EVENT')), h('h2', null, translate('Beta Testing Program'))), h('span', { className: 'beta-event-mark' }, translate('BETA'))),
+      h('p', null, translate('Help put the game through its paces. Complete real in-game milestones and claim each Gem reward once.')),
       h('div', { className: 'beta-event-summary' }, claimedCount+' / '+tasks.length+' rewards claimed · '+Math.max(0, (model.betaRewardTotal || 0)-claimedGems)+' Gems remaining'),
       h('div', { className: 'beta-task-list' }, ...tasks.map(task => h('article', { className: 'beta-task'+(task.complete&&!task.claimed?' event-reward-ready event-guided-target':''), 'data-event-task-ready': String(task.complete&&!task.claimed), 'data-event-task-id': task.id, key: task.id },
         task.complete&&!task.claimed ? h('div', { className: 'event-attention-cue' }, '↓ REWARD READY · CLAIM YOUR EVENT REWARD') : null,
-        h('div', { className: 'beta-task-top' }, h('div', null, h('strong', null, t(task.title)), h('p', null, t(task.description))), h('span', { className: 'beta-task-reward' }, '+'+task.reward+' ◆')),
+        h('div', { className: 'beta-task-top' }, h('div', null, h('strong', null, translate(task.title)), h('p', null, translate(task.description))), h('span', { className: 'beta-task-reward' }, '+'+task.reward+' ◆')),
         h('div', { className: 'beta-task-progress' }, h('span', { style: { width: task.percent+'%' } })),
-        h('div', { className: 'beta-task-bottom' }, h('small', null, task.metric === 'playSeconds' ? Math.floor(task.progress/60)+' / 5 min' : Math.floor(task.progress).toLocaleString()+' / '+task.target.toLocaleString()), h('button', { className: 'buy-button', 'data-claim-beta': task.id, disabled: !task.complete || task.claimed }, task.claimed?t('CLAIMED'):task.complete?t('CLAIM REWARD'):t('IN PROGRESS')))
+        h('div', { className: 'beta-task-bottom' }, h('small', null, task.metric === 'playSeconds' ? Math.floor(task.progress/60)+' / 5 min' : Math.floor(task.progress).toLocaleString()+' / '+task.target.toLocaleString()), h('button', { className: 'buy-button', 'data-claim-beta': task.id, disabled: !task.complete || task.claimed }, task.claimed?translate('CLAIMED'):task.complete?translate('CLAIM REWARD'):translate('IN PROGRESS')))
       ))),
-      h('p', { className: 'about-description' }, t('Progress is saved on this device. Playtime counts only while the game is open and visible.'))
+      h('p', { className: 'about-description' }, translate('Progress is saved on this device. Playtime counts only while the game is open and visible.'))
     ) : null
   );
 }
 
-export function EventArchiveView({ items = [], t = value => value }) {
+export function EventArchiveView({
+  const { t: translate } = useTranslation(); items = [] }) {
   return items.length ? fragment(...items.map(item => h('article', { className: 'event-archive-entry event-card-has-banner event-archive-'+(item.theme || 'seasonal'), key: item.id || item.completedAt },
-    h(EventBanner, { eventId: resolveEventBannerTheme(item.theme, item.id, item.name), label: t(item.name) }),
+    h(EventBanner, { eventId: resolveEventBannerTheme(item.theme, item.id, item.name), label: translate(item.name) }),
     h('div', { className: 'event-archive-heading' },
       h('span', { className: 'event-archive-icon' }, item.icon),
       h('div', null,
-        h('span', { className: 'kicker' }, t('COMPLETED EVENT')),
-        h('h2', null, t(item.name))
+        h('span', { className: 'kicker' }, translate('COMPLETED EVENT')),
+        h('h2', null, translate(item.name))
       )
     ),
     h('div', { className: 'event-archive-content' },
-      h('p', null, t(item.subtitle)),
-      h('small', null, t(item.dates)+' · '+t('Archived')+' '+new Date(item.completedAt).toLocaleDateString()),
-      h('div', { className: 'event-archive-badges' }, h('span', null, t('EVENT BADGE')), h('span', null, t('SEASONAL DECORATION SAVED'))),
-      h('h3', null, t('REWARD HISTORY')),
+      h('p', null, translate(item.subtitle)),
+      h('small', null, translate(item.dates)+' · '+translate('Archived')+' '+new Date(item.completedAt).toLocaleDateString()),
+      h('div', { className: 'event-archive-badges' }, h('span', null, translate('EVENT BADGE')), h('span', null, translate('SEASONAL DECORATION SAVED'))),
+      h('h3', null, translate('REWARD HISTORY')),
       h('ul', { className: 'event-archive-rewards' }, ...(item.rewards || []).map((reward, index) => h('li', { className: 'event-archive-reward event-archive-reward-'+reward.status, key: index },
-        h('span', null, t(reward.title)),
-        h('b', null, t(reward.status === 'claimed' ? 'CLAIMED' : reward.status === 'earned' ? 'EARNED · NOT CLAIMED' : 'MISSED')),
+        h('span', null, translate(reward.title)),
+        h('b', null, translate(reward.status === 'claimed' ? 'CLAIMED' : reward.status === 'earned' ? 'EARNED · NOT CLAIMED' : 'MISSED')),
         h('small', null, Number(reward.progress || 0).toLocaleString()+' / '+Number(reward.target || 0).toLocaleString()+' · +'+Number(reward.reward || 0)+' Gems')
       )))
     )
-  ))) : h('div', { className: 'event-archive-empty' }, h('span', null, '▣'), h('h2', null, t('No completed events yet')), h('p', null, t('When a seasonal event ends or changes, it will be saved here for you to revisit.')));
+  ))) : h('div', { className: 'event-archive-empty' }, h('span', null, '▣'), h('h2', null, translate('No completed events yet')), h('p', null, translate('When a seasonal event ends or changes, it will be saved here for you to revisit.')));
 }
 
-export function NotificationCenterView({ model = {}, t = value => value }) {
+export function NotificationCenterView({
+  const { t: translate } = useTranslation(); model = {} }) {
   const filters = ['all', 'unread', 'rewards', 'event', 'system'];
   const icons = { reminder:'◷', event:'✦', achievement:'★', reward:'◇', nudge:'↗', system:'▣' };
   const items = model.filtered || [];
@@ -332,7 +338,7 @@ export function NotificationCenterView({ model = {}, t = value => value }) {
             !item.readAt ? h('span', { className: 'mail-unread-dot', 'aria-label': 'Unread' }) : null
           ),
           h('div', { className: 'mail-card-meta' },
-            h('span', { className: 'mail-type-label' }, t(String(item.type).toUpperCase())),
+            h('span', { className: 'mail-type-label' }, translate(String(item.type).toUpperCase())),
             date ? h('time', { className: 'mail-date', dateTime: timestamp.toISOString() }, date) : null
           ),
           h('p', { className: 'mail-card-body' }, item.body)
@@ -346,10 +352,10 @@ export function NotificationCenterView({ model = {}, t = value => value }) {
         item.claimedAt ? h('span', { className: 'mail-claimed' }, '✓ CLAIMED') : null
       ) : null,
       h('div', { className: 'notification-card-actions' },
-        item.rewards && !item.claimedAt ? h('button', { className: 'buy-button mail-claim', 'data-mail-claim': item.id }, t('CLAIM REWARDS')) : null,
-        item.action?.page && ['home','shop','team','more','events','minigames','achievements','wishes'].includes(item.action.page) ? h('button', { className: 'text-button', 'data-notification-open': item.id }, t('OPEN')) : null,
-        !item.readAt ? h('button', { className: 'text-button', 'data-notification-read': item.id }, t('MARK READ')) : null,
-        h('button', { className: 'text-button mail-delete', 'data-notification-dismiss': item.id }, t('DELETE'))
+        item.rewards && !item.claimedAt ? h('button', { className: 'buy-button mail-claim', 'data-mail-claim': item.id }, translate('CLAIM REWARDS')) : null,
+        item.action?.page && ['home','shop','team','more','events','minigames','achievements','wishes'].includes(item.action.page) ? h('button', { className: 'text-button', 'data-notification-open': item.id }, translate('OPEN')) : null,
+        !item.readAt ? h('button', { className: 'text-button', 'data-notification-read': item.id }, translate('MARK READ')) : null,
+        h('button', { className: 'text-button mail-delete', 'data-notification-dismiss': item.id }, translate('DELETE'))
       )
     );
   });
@@ -360,20 +366,20 @@ export function NotificationCenterView({ model = {}, t = value => value }) {
       h('h1', null, 'Mailbox'),
       h('p', null, 'Useful reminders, rewards and event updates. You control what appears here.'),
       h('div', { className: 'mailbox-summary', 'aria-label': 'Mailbox summary' },
-        h('div', { className: 'mailbox-stat' }, h('strong', null, String(unread)), h('span', null, t('UNREAD'))),
-        h('div', { className: 'mailbox-stat' }, h('strong', null, String(claimable)), h('span', null, t('REWARDS READY'))),
-        h('div', { className: 'mailbox-stat' }, h('strong', null, String(total)), h('span', null, t('MESSAGES')))
+        h('div', { className: 'mailbox-stat' }, h('strong', null, String(unread)), h('span', null, translate('UNREAD'))),
+        h('div', { className: 'mailbox-stat' }, h('strong', null, String(claimable)), h('span', null, translate('REWARDS READY'))),
+        h('div', { className: 'mailbox-stat' }, h('strong', null, String(total)), h('span', null, translate('MESSAGES')))
       )
     ),
     h('section', { className: 'mailbox-panel', 'aria-label': 'Mailbox messages' },
       h('div', { className: 'mail-toolbar' },
         h('div', { className: 'mail-toolbar-copy' },
-          h('strong', null, t('YOUR INBOX')),
-          h('span', null, t('0 unread').replace('0', String(unread)))
+          h('strong', null, translate('YOUR INBOX')),
+          h('span', null, translate('0 unread').replace('0', String(unread)))
         ),
         h('div', { className: 'mail-toolbar-actions' },
-          h('button', { className: 'buy-button', id: 'mail-claim-all', disabled: !claimable }, t('CLAIM ALL') + (claimable ? ' · ' + claimable : '')),
-          h('button', { className: 'text-button mail-mark-all', id: 'mail-mark-all-read', 'aria-label': t('0 unread').replace('0', String(unread)), title: t('0 unread').replace('0', String(unread)), disabled: !unread }, '✓')
+          h('button', { className: 'buy-button', id: 'mail-claim-all', disabled: !claimable }, translate('CLAIM ALL') + (claimable ? ' · ' + claimable : '')),
+          h('button', { className: 'text-button mail-mark-all', id: 'mail-mark-all-read', 'aria-label': translate('0 unread').replace('0', String(unread)), title: translate('0 unread').replace('0', String(unread)), disabled: !unread }, '✓')
         )
       ),
       h('div', { className: 'mail-filters', role: 'group', 'aria-label': 'Mailbox filters' },
@@ -382,7 +388,7 @@ export function NotificationCenterView({ model = {}, t = value => value }) {
       h('div', { className: 'notification-list', id: 'notification-list', 'aria-live': 'polite' },
         ...(cards.length ? cards : [h('div', { className: 'notification-empty mailbox-empty', key: 'empty' },
           h('span', { className: 'mail-empty-icon', 'aria-hidden': 'true' }, total ? '✓' : '✉'),
-          h('strong', null, total ? t('Nothing here yet') : t('Your mailbox is empty')),
+          h('strong', null, total ? translate('Nothing here yet') : translate('Your mailbox is empty')),
           h('p', null, model.emptyText || 'Game updates, event letters and reward deliveries will appear here.')
         )])
       )
@@ -667,27 +673,28 @@ export function AboutAppUpdateView({ model = {}, onCheck, onDownload, onInstall 
   );
 }
 
-export function EventCalendarView({ events = [], activeId = null, onClose = () => {}, t = value => value }) {
+export function EventCalendarView({
+  const { t: translate } = useTranslation(); events = [], activeId = null, onClose = () => {} }) {
   const now = new Date();
   const monthLabel = now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
   return h('section', { className: 'event-calendar-card' },
     h('div', { className: 'event-calendar-heading' },
-      h('div', null, h('span', { className: 'kicker' }, t('SEASONAL CELEBRATION')), h('h2', null, monthLabel)),
-      h('button', { type: 'button', className: 'event-calendar-close', onClick: onClose, 'aria-label': t('Close'), title: t('Close') }, '×')
+      h('div', null, h('span', { className: 'kicker' }, translate('SEASONAL CELEBRATION')), h('h2', null, monthLabel)),
+      h('button', { type: 'button', className: 'event-calendar-close', onClick: onClose, 'aria-label': translate('Close'), title: translate('Close') }, '×')
     ),
     h('div', { className: 'event-calendar-current' },
       h('span', { className: 'event-calendar-current-dot', 'aria-hidden': 'true' }),
       activeId && events.some(event => event.id === activeId)
-        ? h('span', null, t('ACTIVE') + ': ' + t(events.find(event => event.id === activeId).name))
-        : h('span', null, t('Seasonal events'))
+        ? h('span', null, translate('ACTIVE') + ': ' + translate(events.find(event => event.id === activeId).name))
+        : h('span', null, translate('Seasonal events'))
     ),
     h('div', { className: 'event-calendar-list' }, ...events.map(event => h('article', {
       className: 'event-calendar-item' + (event.id === activeId ? ' is-active' : ''),
       key: event.id
     },
       h('span', { className: 'event-calendar-item-icon', 'aria-hidden': 'true' }, event.icon),
-      h('div', null, h('strong', null, t(event.name)), h('small', null, t(event.dates))),
-      event.id === activeId ? h('span', { className: 'event-calendar-active-tag' }, t('ACTIVE')) : null
+      h('div', null, h('strong', null, translate(event.name)), h('small', null, translate(event.dates))),
+      event.id === activeId ? h('span', { className: 'event-calendar-active-tag' }, translate('ACTIVE')) : null
     )))
   );
 }

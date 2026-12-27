@@ -237,7 +237,7 @@ export function performCombinedWishes(state, count = 1, options = {}) {
   }
   state.gems=subtractCurrencyValue(state.gems,cost);
   const collection=normalizeCollection(state.collection,worldId,now);
-  if(petResults.length)recordCardGoalProgress(collection,'wishes',petResults.length,now);
+  if(petResults.length){recordCardGoalProgress(collection,'wishes',petResults.length,now);collection.wish.totalWishes+=petResults.length;}
   if(characterResults.length){
     collection.lastResults=characterResults.slice(-10).map(entry=>({characterId:entry.character.id,worldId:entry.worldId,rarity:entry.character.rarity,duplicate:entry.duplicate,fragments:entry.fragments}));
   }
@@ -245,7 +245,7 @@ export function performCombinedWishes(state, count = 1, options = {}) {
   state.collection=collection;
   const pets=normalizePetState(state,now);
   if(petResults.length)pets.lastResults=petResults.slice(-10).map(entry=>({petId:entry.petId,rarity:entry.rarity,duplicate:entry.duplicate}));
-  const rankAward=awardSaveRankExp(state,'wish',{amount});
+  const rankAward=awardSaveRankExp(state,'wish',{amount,now});
   return{
     ok:true,cost,results:combinedResults,combinedResults,characterResults,petResults,
     remainingGems:state.gems,pity:{...collection.wish},petPity:{...pets.pity.standard},rankAward

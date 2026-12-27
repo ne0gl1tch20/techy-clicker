@@ -293,7 +293,7 @@ test('Wish x10 grants ten total independently randomized character or pet reward
   assert.equal(result.characterResults.length,5);assert.equal(result.petResults.length,5);
   assert.deepEqual(result.results.map(item=>item.kind),['character','pet','character','pet','character','pet','character','pet','character','pet']);
   assert.equal(state.collection.wish.totalWishes,5);assert.equal(state.pets.pity.standard.total,5);
-  assert.equal(result.rankAward?.amount??result.rankAward?.awardedAmount??10,10);
+  assert.equal(result.rankAward?.awarded,10);
 });
 test('randomized Wish rejects insufficient Gems without partially granting either reward',()=>{
   const state=structuredClone(DEFAULT_SAVE);state.saveRank.rank=5;state.gems=WISH_COST-1;normalizePetState(state);

@@ -17,11 +17,11 @@
 .pet-team-actions button{min-width:0;white-space:normal;padding:8px 5px;font-size:9px}
 .pet-team-card-collection{align-content:start}
 .pet-team-card-collection .team-perk{margin-top:0}
-.pet-wish-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.pet-wish-actions button{min-width:0;padding:9px 5px;font-size:.7rem}
-.pet-limited-banner{overflow:hidden;position:relative;background:radial-gradient(ellipse at 80% 10%,rgba(140,185,255,.18),transparent 50%),linear-gradient(145deg,var(--panel),var(--panel-2))}
+
+
+
 .pet-wish-result{margin:0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:.68rem;line-height:1.4;color:var(--mint)}
-.pet-limited-art{font-size:1.4rem;letter-spacing:.35em;color:#b7d8ff}
+
 .pets-expansion{grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .pets-expansion p{margin:3px 0 0;color:var(--muted);font-size:.68rem;line-height:1.4}
 .pets-expansion button{max-width:180px;font-size:.68rem;padding:8px}

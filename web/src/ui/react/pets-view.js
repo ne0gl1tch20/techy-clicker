@@ -48,8 +48,8 @@ export function PetsView({model,onEquip,onUnequip,onFeed,onExpand,onBack}) {
   const owned=model.owned||[];
   const equipped=owned.filter(item=>item.equipped);
   const unequipped=owned.filter(item=>!item.equipped);
-  const visible=activeTab==='equipped'?equipped:unequipped;
   const reactLines=[t('Tiny high-five!'),t('Hehe! That tickles!'),t('I wonder what we will unlock next...')];
+  const renderPanel=(kind,items)=>h('div',{className:'pets-tab-panel',id:'pets-panel-'+kind,role:'tabpanel','aria-labelledby':'pets-tab-'+kind,hidden:activeTab!==kind},items.length?h('div',{className:'team-grid pets-grid'},...items.map(pet)):h('p',{className:'team-footnote'},t('No pets yet. Make a Wish to find one.')));
   const pet=item=>h(PetTeamCard,{
     item,t,model,reaction:reaction[item.id],
     onPet:id=>setReaction(current=>({...current,[id]:reactLines[Math.floor(Math.random()*reactLines.length)]})),
@@ -71,9 +71,8 @@ export function PetsView({model,onEquip,onUnequip,onFeed,onExpand,onBack}) {
         tab('unequipped','Equip',unequipped.length),
         tab('equipped','Equipped',equipped.length)
       ),
-      h('div',{className:'pets-tab-panel',id:'pets-panel-'+activeTab,role:'tabpanel','aria-labelledby':'pets-tab-'+activeTab},
-        visible.length?h('div',{className:'team-grid pets-grid'},...visible.map(pet)):h('p',{className:'team-footnote'},t('No pets yet. Make a Wish to find one.'))
-      )
+      renderPanel('unequipped',unequipped),
+      renderPanel('equipped',equipped)
     ),
     h('section',{className:'pets-expansion'},
       h('div',null,h('span',{className:'kicker'},t('Expansion capacity'))),

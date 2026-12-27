@@ -10,8 +10,7 @@ test('regular browser access starts the supported Web Play runtime', async ({ pa
   await expect(page).toHaveTitle('Techy Clicker');
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toBe('#101418');
   await expect.poll(() => page.evaluate(() => [...document.styleSheets].some(sheet => {
-    if (!sheet.href || !sheet.href.includes('/src/styles.css')) return false;
-    try { return sheet.cssRules.length > 0; } catch { return false; }
+    try { return [...sheet.cssRules].some(rule => rule.cssText.includes('--bg') && rule.cssText.includes('#101418')); } catch { return false; }
   }))).toBe(true);
   await expect(page.locator('.topbar')).toBeVisible();
   await expect(page.locator('#tap-button')).toBeAttached();

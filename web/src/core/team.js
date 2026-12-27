@@ -84,12 +84,13 @@ export function hireEmployee(state,id) {
  team.levels[id]=Math.max(0,Math.min(20,Math.floor(Number(team.levels[id])||0)));
  return{ok:true,cost:isRehire?0:gemCost,currency:isRehire?null:'gems',rehired:isRehire,message:member.name+(isRehire?' returned to work at no cost':' joined your team for '+gemCost+' Gems')+'.'};
 }
+export function getTeamSlotExpansionCost(slots) { return Math.floor(2500*Math.pow(2.15,Math.max(0,Math.floor(Number(slots)||MIN_TEAM_SLOTS)-2))); }
 export function expandTeam(state) {
  const team=normalizeTeamState(state),capacity=getTeamSlotCapacityForRank(state.saveRank?.rank);
  if(team.slots>=capacity)return{ok:false,message:'Your team has reached its unlocked hiring capacity.'};
  // Calculate from the already-normalized snapshot. Calling nextSlotCost here
  // would normalize again, replace state.team, and leave this local reference stale.
- const cost=Math.floor(2500*Math.pow(2.15,team.slots-2));
+ const cost=getTeamSlotExpansionCost(team.slots);
  if(compareCurrency(state.gems,cost)<0)return{ok:false,message:'Not enough Gems.'};
  state.gems=subtractCurrencyValue(state.gems,cost);team.slots+=1;
  return{ok:true,cost,currency:'gems',message:'A new hiring slot is ready.'};
@@ -106,7 +107,7 @@ export function upgradeEmployee(state,id) {
  const cost=Math.floor(500*Math.pow(level+1,2)*(1+member.cost/12000));if(compareCurrency(state.points,cost)<0)return{ok:false,message:'Not enough Tech Points.'};
  state.points=subtractCurrencyValue(state.points,cost);team.levels[id]=level+1;return{ok:true,cost,message:member.name+' was promoted to level '+(level+1)+'.'};
 }
-export function nextSlotCost(state){const team=normalizeTeamState(state),capacity=getTeamSlotCapacityForRank(state.saveRank?.rank);return team.slots>=capacity?Infinity:Math.floor(2500*Math.pow(2.15,team.slots-2));}
+export function nextSlotCost(state){const team=normalizeTeamState(state),capacity=getTeamSlotCapacityForRank(state.saveRank?.rank);return team.slots>=capacity?Infinity:getTeamSlotExpansionCost(team.slots);}
 
 
 export function saveTeamPreset(state, name, presetId = null) {

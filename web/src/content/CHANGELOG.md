@@ -1,6 +1,6 @@
 # Techy Clicker Changelog
 
-Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
+Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).\n- Expanded Nimmy's gameplay chatter into separate 5-line pools for generator purchases, upgrades, tap upgrades, objectives, achievements, Wishes, world changes, Prestige and offline returns; increased tap reactions to 10. Each pool cycles without repeating until exhausted. Direct generator-upgrade and tap-upgrade purchases now emit the events Nimmy listens for, and all dialogue uses existing localized source strings.\n
 - Corrected Teams capacity: every save starts with 4 purchased hiring slots.
 - SR5 unlocks expansion up to 8 slots, and SR10 raises the limit to 12. Neither rank grants free slots.
 - Added a separate one-slot-at-a-time expansion button paid with Gems. Hiring candidates still costs Gems, returning Chill teammates stays free, and employee promotions still use Tech Points.

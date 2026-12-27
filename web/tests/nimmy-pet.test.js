@@ -92,8 +92,8 @@ const nimmyDialogue = [
   'Explore event stories, activities, rewards, and seasonal shops.',
   'Close help',
   'Help topics',
-  'Home', 'Upgrades', 'Daily objectives', 'Wish', 'Teams', 'Worlds', 'Events', 'Achievements', 'Production', 'Settings', 'Close'
-];
+ ];
+const nimmyMenuLabels = ['Home', 'Upgrades', 'Daily objectives', 'Wish', 'Teams', 'Worlds', 'Events', 'Achievements', 'Production', 'Settings', 'Close'];
 const localeCodes = ['en', 'id', 'pl', 'ms', 'nl', 'tr', 'de', 'es', 'it', 'ko', 'fr', 'ja', 'vi', 'ar', 'fil', 'uk', 'ru', 'hi', 'th', 'bn', 'zh-TW', 'zh-CN', 'pt-BR'];
 
 test('all Nimmy pet bubbles are localized in every supported locale', async () => {
@@ -129,4 +129,14 @@ test('Nimmy help exposes scrollable contextual destinations without replacing th
   assert.match(pet, /const leftSpace/);
   assert.match(pet, /const rightSpace/);
   assert.match(pet, /const onLeft = leftSpace > rightSpace/);
+});
+
+
+test('Nimmy help navigation labels are registered in every supported locale', async () => {
+  for (const locale of localeCodes) {
+    const dictionary = JSON.parse(await readFile(new URL('../src/locales/' + locale + '.json', import.meta.url), 'utf8'));
+    for (const label of nimmyMenuLabels) {
+      assert.ok(Object.hasOwn(dictionary, label), locale + ' is missing Nimmy help topic label: ' + label);
+    }
+  }
 });

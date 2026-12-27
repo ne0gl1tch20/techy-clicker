@@ -186,3 +186,71 @@ test('generator cards keep a compact current-to-after-buy rate preview visible w
   assert.match(main, /getGeneratorPurchasePreview/);
   assert.match(styles, /\.generator-impact-preview/);
 });
+
+
+test('universal quick search is compact, keyboard-accessible and covers navigation, generators, characters and settings', async () => {
+  const html = await read('../index.html');
+  const main = await read('../src/main.js');
+  const view = await read('../src/ui/react/qol-tools.js');
+  const styles = await read('../src/styles/19-qol-tools.css');
+  assert.match(html, /id="quick-search-open"/);
+  assert.match(main, /Control\+K|event\.key\.toLowerCase\(\) === 'k'/);
+  assert.match(main, /getQuickSearchItems/);
+  assert.match(main, /GENERATORS\.map/);
+  assert.match(main, /CHARACTERS\.map/);
+  assert.match(view, /ArrowDown/);
+  assert.match(view, /ArrowUp/);
+  assert.match(view, /role: 'dialog'/);
+  assert.match(styles, /\.tc-quick-search-backdrop/);
+  assert.match(styles, /\.resource-wallet\{max-width:calc\(100% - 98px\)\}/);
+});
+
+test('returning players get one combined compact recap after three days, with offline details collapsed', async () => {
+  const session = await read('../src/core/game-session.js');
+  const main = await read('../src/main.js');
+  const view = await read('../src/ui/react/qol-tools.js');
+  const styles = await read('../src/styles/19-qol-tools.css');
+  assert.match(session, /offline\.awayElapsed >= 3 \* 24 \* 60 \* 60/);
+  assert.match(session, /__TC_PENDING_OFFLINE_RECAP__/);
+  assert.match(main, /ReturningPlayerRecapView/);
+  assert.match(view, /tc-return-recap-details/);
+  assert.match(view, /summary\.earned/);
+  assert.match(styles, /\.tc-return-recap-earnings/);
+});
+
+test('interface customization and purchase comparison remain lightweight and localized', async () => {
+  const settings = await read('../src/interactions/settings.js');
+  const defaults = await read('../src/data/defaults.js');
+  const html = await read('../index.html');
+  const renderer = await read('../src/ui/shop-renderers.js');
+  const styles = await read('../src/styles/19-qol-tools.css');
+  assert.match(settings, /applyInterfacePreferences/);
+  assert.match(settings, /--tc-ui-scale/);
+  assert.match(settings, /compactInterface/);
+  assert.match(defaults, /uiScale: 1, compactInterface: false/);
+  assert.match(html, /id="interface-scale"/);
+  assert.match(html, /id="compact-interface"/);
+  assert.match(renderer, /purchasePreview\.gainRateScaled/);
+  assert.match(renderer, /purchasePreview\.percent/);
+  assert.match(styles, /tc-compact-interface/);
+});
+
+test('new player QoL copy is present and translated in every shipped locale', async () => {
+  const keys = [
+    'QUICK ACCESS','Quick Search','Search anything...','Search results','Navigation','Generators','Characters',
+    'No results found','Use ↑ ↓ to navigate · Enter to open · Esc to close','A LITTLE CATCH-UP','SESSION SUMMARY',
+    'Welcome back!','You were away for {duration}.','Offline earnings','Offline progress is capped at 8 hours.',
+    'Production details','No automated production was active.','Continue','INTERFACE','Interface scale',
+    'Adjust the size of game controls and text.','Compact interface','Reduce spacing across screens without hiding features.',
+    'day','days','hours','minutes','Close'
+  ];
+  const english = JSON.parse(await read('../src/locales/en.json'));
+  const localeFiles = ['ar','bn','de','es','fil','fr','hi','id','it','ja','ko','ms','nl','pl','pt-BR','ru','th','tr','uk','vi','zh-CN','zh-TW'];
+  for (const locale of localeFiles) {
+    const dictionary = JSON.parse(await read('../src/locales/' + locale + '.json'));
+    for (const key of keys) {
+      assert.ok(dictionary[key]?.trim(), locale + ' is missing ' + key);
+      assert.notEqual(dictionary[key], english[key], locale + ' falls back to English for ' + key);
+    }
+  }
+});

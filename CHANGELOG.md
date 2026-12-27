@@ -2,6 +2,8 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 ## Pending · React localization foundation
+- Added a dedicated UI Test Lab to the Dev Menu with interactive button, card, input, tab and state previews, theme and device-width controls, and a safe demo-only test runner.
+- Kept every preview isolated from the live save, currencies, purchases and progression; resetting the lab only resets its own preview state.
 - Added all 30 missing resource-storage interface translations across the 22 non-English locale packs, including cleanup states, confirmations, protected-version labels and error messages.
 - Updated two stale regression assertions to match the localized DELETE ALL label and the playlist confirmation currently used by Music Studio.
 - Fixed locale-audit edge cases in German and French version labels and completed the Filipino Base64 save label.

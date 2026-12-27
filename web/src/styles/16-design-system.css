@@ -59,6 +59,13 @@ html, body, #app { min-width: 0; }
 
 /* One heading rhythm across React and non-React pages. */
 .page-heading { margin: 2px 0 22px; }
+/* Back navigation always occupies its own row before the page kicker.
+   This shared rule covers both static HTML and React-rendered headings. */
+.page-heading > .text-button {
+  display: block;
+  width: fit-content;
+  margin: 0 0 8px;
+}
 .page-heading h1, .section-heading h2 { line-height: 1.18; }
 .page-heading h1 { font-size: var(--tc-title); letter-spacing: -.65px; }
 .page-heading p { max-width: 42ch; line-height: 1.55; }

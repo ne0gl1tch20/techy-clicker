@@ -59,13 +59,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 7503
-- **Resource bundle version:** 1.0.7503
+- **Web Play CI build number:** 7509
+- **Resource bundle version:** 1.0.7509
 - **Website version:** 1.0.0
-- **Build ID:** `web-7503-7612964`
+- **Build ID:** `web-7509-5a66d38`
 - **Channel:** Web
-- **Source commit:** [`7612964`](https://github.com/ne0gl1tch20/techy-clicker/commit/761296455f6eff4e534a1aa14c4bcb863868d0e7)
-- **CI result:** Web Play build #7503 was published after validation on 2026-12-27.
+- **Source commit:** [`5a66d38`](https://github.com/ne0gl1tch20/techy-clicker/commit/5a66d386c397a0a5f51b04341dd0a1a3a7a679a0)
+- **CI result:** Web Play build #7509 was published after validation on 2026-12-27.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -83,6 +83,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #7509 · v0.3.0 (2026-12-27)
+
+- Make startup matcher regression assertion exact
+- Resource bundle: `1.0.7509`.
+- Website: `1.0.0`.
+- Source: [`5a66d38`](https://github.com/ne0gl1tch20/techy-clicker/commit/5a66d386c397a0a5f51b04341dd0a1a3a7a679a0).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #7503 · v0.3.0 (2026-12-27)
 

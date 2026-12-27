@@ -1,5 +1,5 @@
 /* Compact, searchable utility surfaces. Keep these overlays outside the screen flow. */
-.topbar-actions{display:flex;align-items:center;gap:7px;flex:none}
+.topbar-actions{display:flex;align-items:center;gap:7px;flex:none}\n.topbar{gap:8px}\n.resource-wallet{max-width:calc(100% - 98px)}
 .topbar-actions .topbar-settings{width:40px;height:40px}
 .topbar-search{width:40px;height:40px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text)}
 .topbar-search svg{width:18px;height:18px}

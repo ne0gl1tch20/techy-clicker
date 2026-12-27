@@ -1,9 +1,35 @@
 import { createElement as h, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+// Pet cards deliberately use the Teams card primitives so both screens share
+// the same card geometry, portrait, typography, perk panel and action layout.
+function PetTeamCard({item,collection=false,reaction,onPet,onEquip,onUnequip,onFeed,model,t}) {
+  const bonus=t(item.bonus==='tap'?'Tap power':'Production')+' +'+Math.round(item.value*(1+item.level*.08)*100)+'%';
+  return h('article',{className:'team-card pet-team-card'+(item.equipped?' is-equipped':'')+(collection?' pet-team-card-collection':''),key:item.id},
+    h('div',{className:'team-card-top'},
+      h('button',{type:'button',className:'team-portrait violet pet-card-pet','aria-label':t('Pet')+' '+item.name,onClick:collection?undefined:()=>onPet(item.id)},
+        h('span',{className:'pet-card-emoji','aria-hidden':'true'},item.emoji)
+      ),
+      h('div',{className:'team-card-title'},
+        h('strong',null,item.name),
+        h('small',null,t('Pet level')+' '+item.level),
+        h('span',{className:'team-essential pet-team-rarity'},'★'.repeat(item.rarity))
+      )
+    ),
+    h('div',{className:'team-perk'},bonus),
+    collection?null:h('div',{className:'team-card-description pet-team-reaction','aria-live':'polite'},reaction||t('A loyal companion with a small passive bonus.')),
+    collection?null:h('div',{className:'team-card-actions pet-team-actions'},
+      item.equipped
+        ?h('button',{type:'button',className:'team-rest-button',onClick:()=>onUnequip(item.id)},t('Unequip'))
+        :h('button',{type:'button',className:'buy-button',disabled:model.equippedCount>=model.slots||!item.availableInWorld,onClick:()=>onEquip(item.id)},t('Equip')),
+      h('button',{type:'button',className:'team-rest-button',disabled:item.level>=20,onClick:()=>onFeed(item.id)},t('Feed')+' · '+(500*(item.level+1)*(item.level+1)).toLocaleString())
+    )
+  );
+}
+
 export function PetsCollectionView({model}) {
   const {t}=useTranslation();if(!model)return null;
-  return h('div',{className:'pets-collection-grid'},...(model.owned||[]).map(item=>h('article',{className:'pet-card pet-card-collection'+(item.equipped?' is-equipped':''),key:item.id},h('span',{className:'pet-card-emoji','aria-hidden':'true'},item.emoji),h('strong',{className:'pet-card-name'},item.name),h('span',{className:'pet-card-rarity'},'★'.repeat(item.rarity)),h('small',{className:'pet-card-meta'},t(item.bonus==='tap'?'Tap power':'Production')+' +'+Math.round(item.value*(1+item.level*.08)*100)+'% · '+t('Pet level')+' '+item.level))));
+  return h('div',{className:'team-grid pets-collection-grid'},...(model.owned||[]).map(item=>h(PetTeamCard,{item,collection:true,t})));
 }
 
 export function PetsView({model,onEquip,onUnequip,onFeed,onExpand,onWish,onBack}) {
@@ -12,19 +38,11 @@ export function PetsView({model,onEquip,onUnequip,onFeed,onExpand,onWish,onBack}
   if(!model)return null;
   const owned=model.owned||[];
   const reactLines=[t('Tiny high-five!'),t('Hehe! That tickles!'),t('I wonder what we will unlock next...')];
-  const pet=(item)=>h('article',{className:'pet-card'+(item.equipped?' is-equipped':'') ,key:item.id},
-    h('button',{type:'button',className:'pet-card-pet','aria-label':t('Pet')+' '+item.name,onClick:()=>setReaction(current=>({...current,[item.id]:reactLines[Math.floor(Math.random()*reactLines.length)]}))},
-      h('span',{className:'pet-card-emoji','aria-hidden':'true'},item.emoji),
-      h('span',{className:'pet-card-name'},item.name),
-      h('span',{className:'pet-card-rarity'},'★'.repeat(item.rarity))
-    ),
-    h('div',{className:'pet-card-meta'},t(item.bonus==='tap'?'Tap power':'Production')+' +'+Math.round(item.value*(1+item.level*.08)*100)+'% · '+t('Pet level')+' '+item.level),
-    h('div',{className:'pet-card-reaction','aria-live':'polite'},reaction[item.id]||t('A loyal companion with a small passive bonus.')),
-    h('div',{className:'pet-card-actions'},
-      item.equipped?h('button',{type:'button',className:'text-button',onClick:()=>onUnequip(item.id)},t('Unequip')):h('button',{type:'button',className:'buy-button',disabled:model.equippedCount>=model.slots||!item.availableInWorld,onClick:()=>onEquip(item.id)},t('Equip')),
-      h('button',{type:'button',className:'text-button',disabled:item.level>=20,onClick:()=>onFeed(item.id)},t('Feed')+' · '+(500*(item.level+1)*(item.level+1)).toLocaleString())
-    )
-  );
+  const pet=item=>h(PetTeamCard,{
+    item,t,model,reaction:reaction[item.id],
+    onPet:id=>setReaction(current=>({...current,[id]:reactLines[Math.floor(Math.random()*reactLines.length)]})),
+    onEquip,onUnequip,onFeed
+  });
   return h('div',{className:'pets-hub'},
     h('div',{className:'pets-overview'},
       h('div',null,h('span',{className:'kicker'},t('Equipped')),h('strong',null,model.equippedCount+' / '+model.slots)),
@@ -32,7 +50,7 @@ export function PetsView({model,onEquip,onUnequip,onFeed,onExpand,onWish,onBack}
     ),
     h('section',{className:'pets-section'},
       h('div',{className:'section-heading'},h('div',null,h('span',{className:'kicker'},t('Pets')),h('h2',null,t('Pets'))),h('span',{className:'status-pill'},owned.length+'')),
-      owned.length?h('div',{className:'pets-grid'},...owned.map(pet)):h('p',{className:'team-footnote'},t('No pets yet. Make a Wish to find one.'))
+      owned.length?h('div',{className:'team-grid pets-grid'},...owned.map(pet)):h('p',{className:'team-footnote'},t('No pets yet. Make a Wish to find one.'))
     ),
     h('section',{className:'pets-section pet-limited-banner'},
       h('div',{className:'pet-limited-art','aria-hidden':'true'},'❄️ ✦ 🦌 ✦ ❄️'),

@@ -113,13 +113,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 7432
-- **Resource bundle version:** 1.0.7432
+- **Web Play CI build number:** 7435
+- **Resource bundle version:** 1.0.7435
 - **Website version:** 1.0.0
-- **Build ID:** `web-7432-b872a7c`
+- **Build ID:** `web-7435-73120f4`
 - **Channel:** Web
-- **Source commit:** [`b872a7c`](https://github.com/ne0gl1tch20/techy-clicker/commit/b872a7cf43209fccd7010e9f9f401fe7a9e0362a)
-- **CI result:** Web Play build #7432 was published after validation on 2026-12-27.
+- **Source commit:** [`73120f4`](https://github.com/ne0gl1tch20/techy-clicker/commit/73120f4b2a32df08ebdbd423d588ce93955b3f2e)
+- **CI result:** Web Play build #7435 was published after validation on 2026-12-27.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -158,6 +158,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #7435 · v0.3.0 (2026-12-27)
+
+- Log Teams navigation icon in web changelog
+- Resource bundle: `1.0.7435`.
+- Website: `1.0.0`.
+- Source: [`73120f4`](https://github.com/ne0gl1tch20/techy-clicker/commit/73120f4b2a32df08ebdbd423d588ce93955b3f2e).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #7432 · v0.3.0 (2026-12-27)
 

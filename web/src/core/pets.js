@@ -1,5 +1,6 @@
 import { compareCurrency, subtractCurrencyValue } from './bigint-currency.js';
 import { awardSaveRankExp } from './progression.js';
+import { MIN_EXPANSION_SLOTS, MAX_EXPANSION_SLOTS, getSlotExpansionCost, getSlotCapacityForRank } from './slot-expansion.js';
 
 export const PET_WISH_COST = 160;
 export const PET_WISH_TEN_COST = PET_WISH_COST * 10;
@@ -30,10 +31,9 @@ export const PET_WISH_BANNERS = Object.freeze([{
   endsAt:Date.UTC(2027,0,11,0,0,0),
   petIds:['aurora-fawn','frostbyte-fox','snowglobe-sprite']
 }]);
-export const MIN_PET_SLOTS = 4;
-export const MAX_PET_SLOTS = 12;
-export function getPetSlotCapacityForRank(rank) { const level=Math.max(1,Math.floor(Number(rank)||1)); return level>=10?12:level>=5?8:MIN_PET_SLOTS; }
-function getPetSlotExpansionCost(slots) { return Math.floor(2500*Math.pow(2.15,Math.max(0,Math.floor(Number(slots)||MIN_PET_SLOTS)-2))); }
+export const MIN_PET_SLOTS = MIN_EXPANSION_SLOTS;
+export const MAX_PET_SLOTS = MAX_EXPANSION_SLOTS;
+export function getPetSlotCapacityForRank(rank) { return getSlotCapacityForRank(rank); }
 const WORLD_IDS=['home','candy','cosmic'];
 const safeInt=(value,min=0,max=1e9)=>Math.min(max,Math.max(min,Math.floor(Number(value)||0)));
 function activeWorld(state){return WORLD_IDS.includes(state?.worldState?.activeWorldId)?state.worldState.activeWorldId:'home';}
@@ -70,12 +70,12 @@ export function getActivePetWishBanner(now=Date.now()) {
 }
 export function getPetSlotCost(state) {
   const pets=normalizePetState(state),world=activeWorld(state),slots=pets.slotsByWorld[world],capacity=getPetSlotCapacityForRank(state.saveRank?.rank);
-  return slots>=capacity?Infinity:getPetSlotExpansionCost(slots);
+  return slots>=capacity?Infinity:getSlotExpansionCost(slots);
 }
 export function expandPetSlots(state) {
   const pets=normalizePetState(state),world=activeWorld(state),capacity=getPetSlotCapacityForRank(state.saveRank?.rank),slots=pets.slotsByWorld[world];
   if(slots>=capacity)return{ok:false,reason:'capacity'};
-  const cost=getTeamSlotExpansionCost(slots);
+  const cost=getSlotExpansionCost(slots);
   if(compareCurrency(state.gems,cost)<0)return{ok:false,reason:'insufficient-gems',cost};
   state.gems=subtractCurrencyValue(state.gems,cost);
   pets.slotsByWorld[world]=slots+1;

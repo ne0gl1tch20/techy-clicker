@@ -39,11 +39,12 @@ test('Nimmy wanders, reacts to taps, and offers contextual helper bubbles', () =
   assert.match(pet, /const move = \(\) =>/);
   assert.match(pet, /is-walking/);
   assert.match(pet, /const onPetTap/);
-  assert.match(pet, /const usedDialogueLines = new Set\(\)/);
-  assert.match(pet, /const pickUniqueLine = preferredLines/);
-  assert.match(pet, /ALL_DIALOGUE_LINES\.filter\(line => !usedDialogueLines\.has\(line\)\)/);
+  assert.match(pet, /createNimmyDialoguePicker/);
+  assert.match(pet, /pickFromPool\('tap', TAP_LINES\)/);
+  assert.match(pet, /pickFromPool\('event:' \+ kind/);
+  assert.doesNotMatch(pet, /ALL_DIALOGUE_LINES|usedDialogueLines/);
   assert.match(pet, /EVENT_LINES/);
-  assert.match(pet, /message !== 'Need something\\? I am all ears!'/);
+  assert.ok(pet.includes("message !== 'Need something? I am all ears!'"));
   assert.match(pet, /objective-claimed/);
   assert.match(pet, /achievement-unlocked/);
   assert.match(pet, /generator-purchased/);

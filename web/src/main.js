@@ -767,6 +767,7 @@ const startupDiagnostics = window.__TC_STARTUP_DIAGNOSTICS__ = {
     this.currentStage = stage;
     this.breadcrumbs.push({ stage, at: Date.now() - this.startedAt });
     if (this.breadcrumbs.length > 80) this.breadcrumbs.shift();
+    window.__TC_STARTUP_GUARD__?.mark(stage);
   },
   capture(kind, error, extra = {}) {
     const detail = {

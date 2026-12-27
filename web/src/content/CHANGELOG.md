@@ -62,13 +62,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 7543
-- **Resource bundle version:** 1.0.7543
+- **Web Play CI build number:** 7544
+- **Resource bundle version:** 1.0.7544
 - **Website version:** 1.0.0
-- **Build ID:** `web-7543-0108119`
+- **Build ID:** `web-7544-81a5c39`
 - **Channel:** Web
-- **Source commit:** [`0108119`](https://github.com/ne0gl1tch20/techy-clicker/commit/0108119072232c84a096dac17ffdbf6c81790dca)
-- **CI result:** Web Play build #7543 was published after validation on 2026-12-27.
+- **Source commit:** [`81a5c39`](https://github.com/ne0gl1tch20/techy-clicker/commit/81a5c39ecbb0c4eceb4ca0a6af1a66866a2f6dc5)
+- **CI result:** Web Play build #7544 was published after validation on 2026-12-27.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -86,6 +86,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #7544 · v0.3.0 (2026-12-27)
+
+- feat: combine character and pet wishes
+- Resource bundle: `1.0.7544`.
+- Website: `1.0.0`.
+- Source: [`81a5c39`](https://github.com/ne0gl1tch20/techy-clicker/commit/81a5c39ecbb0c4eceb4ca0a6af1a66866a2f6dc5).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #7543 · v0.3.0 (2026-12-27)
 

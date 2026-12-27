@@ -232,7 +232,7 @@
   "BALANCED": "BALANCED",
   "Base costs, output rates and price growth for every generator.": "Mga panimulang gastos, bilis ng output at pagtaas ng presyo ng bawat generator.",
   "Base output: {rate}/s per unit. Cost grows ×{growth} per purchase.": "Base output: {rate}/s bawat unit. Tataas nang ×{growth} ang gastos sa bawat bili.",
-  "Base64 save text": "Base64 save text",
+  "Base64 save text": "Tekstong Base64 ng save",
   "Base64 save text copied to clipboard.": "Nakopya na ang Base64 save text sa clipboard.",
   "Beach Ball": "Bolang Pang-dalampasigan",
   "Bengali": "Bengali",

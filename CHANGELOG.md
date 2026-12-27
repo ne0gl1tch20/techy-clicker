@@ -114,13 +114,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 7435
-- **Resource bundle version:** 1.0.7435
+- **Web Play CI build number:** 7438
+- **Resource bundle version:** 1.0.7438
 - **Website version:** 1.0.0
-- **Build ID:** `web-7435-73120f4`
+- **Build ID:** `web-7438-ef2a3ad`
 - **Channel:** Web
-- **Source commit:** [`73120f4`](https://github.com/ne0gl1tch20/techy-clicker/commit/73120f4b2a32df08ebdbd423d588ce93955b3f2e)
-- **CI result:** Web Play build #7435 was published after validation on 2026-12-27.
+- **Source commit:** [`ef2a3ad`](https://github.com/ne0gl1tch20/techy-clicker/commit/ef2a3adbdd5c98fefa21114ae783ff117153d3be)
+- **CI result:** Web Play build #7438 was published after validation on 2026-12-27.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -159,6 +159,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #7438 · v0.3.0 (2026-12-27)
+
+- Log premium currency store redesign in web changelog
+- Resource bundle: `1.0.7438`.
+- Website: `1.0.0`.
+- Source: [`ef2a3ad`](https://github.com/ne0gl1tch20/techy-clicker/commit/ef2a3adbdd5c98fefa21114ae783ff117153d3be).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #7435 · v0.3.0 (2026-12-27)
 

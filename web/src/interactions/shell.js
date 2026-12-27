@@ -4,7 +4,7 @@ export function bindShellInteractions({
   saveEventConfig, applySeasonalExperience, renderEventsPage, checkApkUpdate, downloadApkUpdate, installApkUpdate,
   closeResourceUpdateDialog, checkBundleUpdate, renderSaveEditor, applySaveEditor,
   runDevCommand, devLogs, renderDeveloperLogs, claimDailyReward,
-  openDevFileExplorer = () => {}
+  openDevFileExplorer = () => {}, renderEventCalendar = () => {}
 }) {
     $('#daily-reward-claim')?.addEventListener('click', event => claimDailyReward(event.currentTarget));
     $('#daily-reward-later')?.addEventListener('click', () => {
@@ -14,6 +14,26 @@ export function bindShellInteractions({
     });
     document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => setPage(button.dataset.page)));
     document.querySelectorAll('[data-nav]').forEach(button => button.addEventListener('click', () => setPage(button.dataset.nav)));
+    const calendarLauncher = $('#event-calendar-launcher');
+    const calendarPopover = $('#event-calendar-popover');
+    const closeEventCalendar = () => {
+      calendarPopover?.classList.add('hidden');
+      calendarLauncher?.setAttribute('aria-expanded', 'false');
+    };
+    calendarLauncher?.addEventListener('click', () => {
+      const opening = calendarPopover?.classList.contains('hidden');
+      if (opening) {
+        renderEventCalendar();
+        calendarPopover?.classList.remove('hidden');
+        calendarLauncher.setAttribute('aria-expanded', 'true');
+      } else closeEventCalendar();
+    });
+    document.addEventListener('click', event => {
+      if (!calendarPopover?.contains(event.target) && !calendarLauncher?.contains(event.target)) closeEventCalendar();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !calendarPopover?.classList.contains('hidden')) closeEventCalendar();
+    });
     const moreScreen = $('.more-screen');
     const applyMoreLayout = mode => {
       const layout = mode === 'grid' ? 'grid' : 'list';

@@ -2,6 +2,7 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 ## Pending · React localization foundation
+- Made generator BUY respond immediately on press and stay smooth while held: repeat timing matches the primary boost/tap control, while purchases refresh the live HUD and shop cards instead of triggering a full screen render each time.
 - Gave the Currency Store a premium celestial-vault makeover: richer layered lighting, a framed crystal balance hero, distinct Starter/Value/Mega tier colors, glossy offer cards and sharper purchase-button feedback. Kept the simulated-only purchase guard, existing prices and mobile/reduced-motion behavior intact.
 - Added a dedicated three-person group icon for Teams in the bottom navigation, fixing the missing icon glyph instead of showing the generic CPU fallback.
 - Fixed the missing localized Player History heading in the Statistics Memory Museum across all 23 supported languages.

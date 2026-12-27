@@ -35,10 +35,12 @@ test('mailbox uses the shared palette, spacing and control geometry without stac
 
 test('React mailbox remains inside the shared localization observer and controller boundary', async () => {
   const main = await read('../src/main.js');
+  const entry = await read('../src/startup-entry.js');
   const i18n = await read('../src/core/i18n.js');
   const views = await read('../src/ui/react/screen-views.js');
-  assert.ok(main.includes("import './styles.css';"));
-  assert.ok(main.includes("import './ui/react/mailbox.css';"));
+  assert.ok(entry.includes("import './styles.css';"));
+  assert.ok(entry.includes("import './ui/react/mailbox.css';"));
+  assert.ok(main.includes("import './startup-loader.js'") === false);
   assert.ok(main.includes('mailboxRoot.render(createElement(NotificationCenterView, { model, t }))'));
   assert.ok(i18n.includes('new MutationObserver'));
   assert.ok(i18n.includes('translateTree(node)'));

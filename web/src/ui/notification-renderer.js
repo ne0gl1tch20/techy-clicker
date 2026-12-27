@@ -16,7 +16,7 @@ export function createNotificationRenderer({ getState, format, t, getNotificatio
         all: t('Notifications'), unread: t('0 unread').replace('0', String(unread)),
         rewards: t('REWARD READY'), event: t('Events'), system: t('DATA & SYSTEM')
       },
-      emptyText: all.length ? 'Nothing in this mailbox category.' : 'Your mailbox is empty. Game updates, event letters and reward deliveries will appear here.',
+      emptyText: all.length ? t('No completed events yet') : t('Your mailbox is empty.'),
       format
     });
   };

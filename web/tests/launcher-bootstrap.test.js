@@ -521,7 +521,7 @@ test('settings can inspect and remove only outdated OTA bundles while protecting
   assert.match(resourceCleanup, /This removes every downloaded game bundle and returns the app to its built-in bootstrap/);
   assert.match(resourceCleanup, /This removes every downloaded game bundle and returns the app to its built-in bootstrap/);
   assert.match(resourceCleanup, /await confirmResourceAction\(/);
-  assert.match(resourceCleanup, /button\.textContent = 'DELETE ALL'/);
+  assert.match(resourceCleanup, /button\.textContent = t\('DELETE ALL'\)/);
   assert.match(resourceCleanup, /formatSize\(removableBytes\)/);
   assert.match(resourceCleanup, /setupResourceStorage/);
   assert.match(main, /setupResourceStorage/);

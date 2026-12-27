@@ -126,4 +126,7 @@ test('Nimmy help exposes scrollable contextual destinations without replacing th
   assert.match(helpBar, /useTranslation/);
   assert.match(styles, /\.nimmy-pet\.is-help-open/);
   assert.match(styles, /transition:left 1\.15s/);
+  assert.match(pet, /const leftSpace/);
+  assert.match(pet, /const rightSpace/);
+  assert.match(pet, /const onLeft = leftSpace > rightSpace/);
 });

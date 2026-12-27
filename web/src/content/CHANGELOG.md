@@ -8,7 +8,7 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 - Grandfathered already-filled legacy rosters above the new rank cap, so existing teammates stay active without granting any additional expansion slots.
 - Fixed purchased Team slots persisting correctly after expansion; the expansion flow no longer mutates an outdated in-memory team snapshot.
 - Increased the slot-expansion test balance so all four rank-5 purchases are affordable; the test now reaches the capacity limit instead of failing early from insufficient Gems.
-- Added Nimmy's five-tap help mode: she pauses, her speech bubble says hello, and a localized React help panel temporarily takes over the Home quick-access dock. The scrollable, context-aware topic buttons navigate to game systems; closing help restores the original action bar and all three generator shortcuts.
+- Added Nimmy's five-tap help mode: she pauses, her speech bubble says hello, and a localized React help panel temporarily takes over the Home quick-access dock. The scrollable, context-aware topic buttons navigate to game systems; closing help restores the original action bar and all three generator shortcuts. Her speech bubble tracks her movement and flips to the roomier side to stay inside screen bounds.
 
 ## Pending · Compact player QoL tools
 - Aligned the generator-upgrade regression test with the existing shared live-refresh path for both generator upgrades and generator purchases; no gameplay behavior changed.

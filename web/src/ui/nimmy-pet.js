@@ -64,11 +64,17 @@ export function createNimmyPet({ document = globalThis.document, window = global
   const pageIsHome = () => ($('#app')?.dataset.page || 'home') === 'home';
   const placeBubble = () => {
     if (!bubble || !habitat || !pet) return;
-    const width = Math.min(230, Math.max(120, habitat.clientWidth - 16));
-    const onLeft = x > habitat.clientWidth * .62;
-    const left = onLeft ? Math.max(8, x - width - 5) : Math.min(Math.max(8, habitat.clientWidth - width - 8), x + pet.offsetWidth + 6);
+    const edge = 8;
+    const gap = 6;
+    const leftSpace = Math.max(0, x - gap - edge);
+    const rightStart = x + pet.offsetWidth + gap;
+    const rightSpace = Math.max(0, habitat.clientWidth - rightStart - edge);
+    const onLeft = leftSpace > rightSpace;
+    const available = onLeft ? leftSpace : rightSpace;
+    const width = Math.max(80, Math.min(230, available));
+    const left = onLeft ? Math.max(edge, x - gap - width) : Math.min(habitat.clientWidth - edge - width, rightStart);
     bubble.style.left = left + 'px';
-    bubble.style.maxWidth = Math.max(110, Math.min(width, habitat.clientWidth - left - 8)) + 'px';
+    bubble.style.maxWidth = Math.max(80, Math.min(width, habitat.clientWidth - left - edge)) + 'px';
     bubble.classList.toggle('is-left', onLeft);
   };
   const showBubble = (message, duration = 3600) => {

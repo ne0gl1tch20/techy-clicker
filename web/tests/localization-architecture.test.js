@@ -462,6 +462,19 @@ test('Objective Rank roadmap labels are translated in all 23 locales', async () 
   }
 });
 
+test('React screen components subscribe to react-i18next instead of injected legacy translators', async () => {
+  const reactViews = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+  for (const name of ['HomeQuickBarView','WishCardGoalsView','AchievementsView','ObjectivesView','EventsView','EventArchiveView','NotificationCenterView','EventCalendarView']) {
+    const start = reactViews.indexOf('export function ' + name + '(');
+    assert.notEqual(start, -1, 'Missing React view: ' + name);
+    const next = reactViews.indexOf('\nexport function ', start + 1);
+    const body = reactViews.slice(start, next === -1 ? reactViews.length : next);
+    assert.match(body, /const \{ t: translate \} = useTranslation\(\)/, name + ' must subscribe to react-i18next');
+    assert.doesNotMatch(body.slice(0, body.indexOf('{') + 1), /\bt\s*=\s*value\s*=>/,
+      name + ' must not accept an injected identity translator');
+  }
+});
+
 test('Objective Rank details and Premium Pass copy are translated in every locale', async () => {
   const reactViews = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
   const start = reactViews.indexOf('export function ObjectivesView');

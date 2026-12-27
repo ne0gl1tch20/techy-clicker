@@ -455,3 +455,12 @@ test('Dev Menu UI Test Lab provides interactive previews and stays isolated from
   assert.ok(lab.includes('useState'));
   assert.ok(lab.includes('No currency, purchases, progression or player save is read or changed.'));
 });
+
+test('Teams navigation icon resolves to a dedicated group-of-people glyph', async () => {
+  const icons = await read('../src/ui/icons.js');
+  const html = await read('../index.html');
+  assert.match(icons, /\busers\s*:/);
+  assert.match(html, /id="nav-team"[^>]*>[\s\S]*?<span data-icon="users"><\/span>[\s\S]*?<small>Teams<\/small>/);
+  assert.match(icons, /users:'<circle cx="9" cy="8" r="3"\/>/);
+});
+

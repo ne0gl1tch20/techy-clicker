@@ -2,6 +2,9 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 ## Pending · React localization foundation
+- Finished routing the Objective Rank and Premium Pass copy through `useTranslation`, including interpolation for levels and Objective EXP, progress explanations, reward lanes, ownership and purchase labels.
+- Added translated Premium Pass and roadmap copy across all 23 locale dictionaries, with a regression test for missing translations and interpolation placeholders.
+- Corrected the prior broad replacement in the Home quick bar and Wish card so those components continue using their injected legacy translation callback.
 - Localized the React Objective Rank roadmap headings and daily/weekly labels through react-i18next, with translated entries added across all 23 locale dictionaries.
 - Added regression coverage to verify every new Objective Rank label exists in English and is translated in all 22 non-English locales.
 - Corrected the React Objectives regression assertion to recognize the `useTranslation` hook's `translate` function, matching the actual React implementation.

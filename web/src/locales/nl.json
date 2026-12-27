@@ -1712,5 +1712,16 @@
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "Hiermee worden alle gedownloade gamebundels verwijderd en wordt de ingebouwde startmodule hersteld. Opslagvakken, spelersprofiel, instellingen en geïmporteerde muziek blijven behouden. De app wordt gesloten. Bij de volgende start kun je de gamebronnen opnieuw downloaden.",
   "UPDATE IN PROGRESS": "UPDATE BEZIG",
   "Version {version}": "Versie {version}",
-  "PLAYER HISTORY": "SPELERSGESCHIEDENIS"
+  "PLAYER HISTORY": "SPELERSGESCHIEDENIS",
+  "Need a hand?": "Hulp nodig?",
+  "Choose a topic and I'll help you out.": "Kies een onderwerp, dan help ik je verder!",
+  "Help for this screen": "Hulp bij dit scherm",
+  "Your Home base is where you tap, buy generators, and grow production.": "Dit is je thuisbasis. Tik, koop generators en verhoog je productie.",
+  "Upgrades strengthen generators, tap power, and production.": "Upgrades versterken generators, tikvermogen en productie.",
+  "Spend Gems on Wishes to discover characters and grow your collection.": "Besteed Gems aan Wishes om personages te ontdekken en je verzameling uit te breiden.",
+  "Hire and train teammates to earn production bonuses.": "Neem teamgenoten aan en train ze voor productiebonussen.",
+  "Explore unlocked worlds and use prestige to grow stronger.": "Verken vrijgespeelde werelden en word sterker met prestige.",
+  "Explore event stories, activities, rewards, and seasonal shops.": "Ontdek eventverhalen, activiteiten, beloningen en seizoenswinkels.",
+  "Close help": "Hulp sluiten",
+  "Help topics": "Hulponderwerpen"
 }

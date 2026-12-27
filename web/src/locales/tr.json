@@ -1712,5 +1712,16 @@
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "Bu işlem indirilen tüm oyun paketlerini kaldırır ve uygulamayı yerleşik başlangıç ekranına döndürür. Kayıt yuvaları, oyuncu profili, ayarlar ve içe aktarılan müzik korunur. Uygulama kapanır. Bir sonraki açılışta oyun kaynaklarını yeniden indirebilirsin.",
   "UPDATE IN PROGRESS": "GÜNCELLEME SÜRÜYOR",
   "Version {version}": "Sürüm {version}",
-  "PLAYER HISTORY": "OYUNCU GEÇMİŞİ"
+  "PLAYER HISTORY": "OYUNCU GEÇMİŞİ",
+  "Need a hand?": "Yardıma ihtiyacın var mı?",
+  "Choose a topic and I'll help you out.": "Bir konu seç, sana yardımcı olayım!",
+  "Help for this screen": "Bu ekran için yardım",
+  "Your Home base is where you tap, buy generators, and grow production.": "Burası ana üssün. Dokun, jeneratör satın al ve üretimi artır.",
+  "Upgrades strengthen generators, tap power, and production.": "Yükseltmeler jeneratörleri, dokunma gücünü ve üretimi geliştirir.",
+  "Spend Gems on Wishes to discover characters and grow your collection.": "Karakterleri keşfetmek ve koleksiyonunu büyütmek için Mücevherlerle Dilek dile.",
+  "Hire and train teammates to earn production bonuses.": "Üretim bonusları kazanmak için takım arkadaşlarını işe al ve eğit.",
+  "Explore unlocked worlds and use prestige to grow stronger.": "Kilidi açılmış dünyaları keşfet ve güçlenmek için prestij kullan.",
+  "Explore event stories, activities, rewards, and seasonal shops.": "Etkinlik hikâyelerini, aktiviteleri, ödülleri ve sezonluk mağazaları keşfet.",
+  "Close help": "Yardımı kapat",
+  "Help topics": "Yardım konuları"
 }

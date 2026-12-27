@@ -350,3 +350,24 @@ body[data-season=autumn] .seasonal-effects:after{content:"";position:absolute;in
 @keyframes team-panel-in{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:360px){.team-hub-tabs{gap:3px;padding:4px}.team-hub-tab{min-height:66px;padding:6px 1px}.team-hub-tab svg{width:29px;height:29px}.team-hub-tab b{font-size:8px}.team-hub-tab small{font-size:6px}}
 @media(prefers-reduced-motion:reduce){.team-hub-panel{animation:none}}
+
+
+/* Nimmy help temporarily replaces the compact action rail and all three generator shortcuts. */
+.home-quick-access-dock.is-nimmy-help-open{padding-top:9px}
+.home-quick-access-dock.is-nimmy-help-open #home-generators{display:none!important}
+#screen.nimmy-help-dock-active{padding-bottom:clamp(260px,48vh,350px)}
+.nimmy-help-bar{display:flex;flex-direction:column;gap:8px;max-height:min(44vh,330px);min-height:0;color:var(--text)}
+.nimmy-help-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.nimmy-help-heading-copy{display:grid;gap:2px;min-width:0}
+.nimmy-help-heading-copy strong{font-size:13px;color:#baf4e4;letter-spacing:.01em}
+.nimmy-help-heading-copy small{font-size:9px;color:var(--muted);line-height:1.35}
+.nimmy-help-close{flex:none;padding:6px 10px;border:1px solid rgba(140,225,207,.3);border-radius:9px;background:rgba(116,216,198,.08);color:#d9fff5;font-size:10px}
+.nimmy-help-context-toggle{align-self:flex-start;padding:5px 9px;border:1px solid rgba(140,225,207,.22);border-radius:8px;background:rgba(116,216,198,.07);color:#aee9dc;font-size:9px}
+.nimmy-help-context{margin:0;padding:7px 9px;border-left:2px solid var(--mint);border-radius:0 8px 8px 0;background:rgba(116,216,198,.07);color:#d5e9e5;font-size:9px;line-height:1.45}
+.nimmy-help-scroll{display:flex;flex-direction:column;gap:5px;min-height:0;max-height:min(27vh,205px);overflow-y:auto;overscroll-behavior:contain;padding:1px 3px 3px 0;scrollbar-width:thin;scrollbar-color:rgba(116,216,198,.45) transparent}
+.nimmy-help-topic{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;min-height:34px;padding:7px 10px;border:1px solid rgba(112,151,177,.22);border-radius:9px;background:linear-gradient(110deg,rgba(30,48,59,.96),rgba(20,34,43,.96));color:#e1f3f0;text-align:left;font-size:10px}
+.nimmy-help-topic:active{border-color:rgba(116,216,198,.6);background:rgba(116,216,198,.13)}
+.nimmy-help-topic:focus-visible,.nimmy-help-close:focus-visible,.nimmy-help-context-toggle:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+@media(max-width:380px){#screen.nimmy-help-dock-active{padding-bottom:clamp(250px,49vh,330px)}.nimmy-help-bar{gap:6px}.nimmy-help-topic{min-height:32px;padding:6px 8px;font-size:9px}}
+@media(max-height:650px){.nimmy-help-bar{max-height:42vh}.nimmy-help-scroll{max-height:23vh}}
+@media(prefers-reduced-motion:reduce){.nimmy-help-topic{transition:none!important}}

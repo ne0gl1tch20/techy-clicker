@@ -1712,5 +1712,16 @@
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "इससे डाउनलोड किए गए सभी गेम बंडल हट जाएँगे और ऐप बिल्ट-इन बूटस्ट्रैप पर लौट आएगा। सेव स्लॉट, प्लेयर प्रोफ़ाइल, सेटिंग्स और इंपोर्ट किया गया संगीत सुरक्षित रहेगा। ऐप बंद हो जाएगा। अगली बार खोलने पर आप गेम रिसोर्स फिर से डाउनलोड कर सकते हैं।",
   "UPDATE IN PROGRESS": "अपडेट जारी है",
   "Version {version}": "वर्ज़न {version}",
-  "PLAYER HISTORY": "खिलाड़ी का इतिहास"
+  "PLAYER HISTORY": "खिलाड़ी का इतिहास",
+  "Need a hand?": "मदद चाहिए?",
+  "Choose a topic and I'll help you out.": "कोई विषय चुनो, मैं मदद करूँगी!",
+  "Help for this screen": "इस स्क्रीन के लिए मदद",
+  "Your Home base is where you tap, buy generators, and grow production.": "यह तुम्हारा होम बेस है। टैप करो, जनरेटर खरीदो और उत्पादन बढ़ाओ।",
+  "Upgrades strengthen generators, tap power, and production.": "अपग्रेड जनरेटर, टैप की ताकत और उत्पादन को बेहतर बनाते हैं।",
+  "Spend Gems on Wishes to discover characters and grow your collection.": "नए किरदार खोजने और अपना संग्रह बढ़ाने के लिए Gems से Wishes करो।",
+  "Hire and train teammates to earn production bonuses.": "उत्पादन बोनस पाने के लिए टीम के साथियों को भर्ती करो और प्रशिक्षित करो।",
+  "Explore unlocked worlds and use prestige to grow stronger.": "अनलॉक की गई दुनियाएँ खोजो और ताकत बढ़ाने के लिए Prestige का उपयोग करो।",
+  "Explore event stories, activities, rewards, and seasonal shops.": "इवेंट की कहानियाँ, गतिविधियाँ, इनाम और मौसमी दुकानें देखो।",
+  "Close help": "मदद बंद करें",
+  "Help topics": "मदद के विषय"
 }

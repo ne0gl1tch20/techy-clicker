@@ -8,6 +8,7 @@ const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const gameplay = await readFile(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
 const styles = await readFile(new URL('../src/styles/18-nimmy-pet.css', import.meta.url), 'utf8');
+const helpBar = await readFile(new URL('../src/ui/react/nimmy-help-bar.js', import.meta.url), 'utf8');
 
 test('Nimmy tutorial and Home pet share one detailed SVG character asset', () => {
   assert.match(pet, /export const NIMMY_SVG/);
@@ -79,7 +80,19 @@ const nimmyDialogue = [
   'Boop! I am listening!',
   'You found my happy spot!',
   'Need something? I am all ears!',
-  'Tiny high-five!'
+  'Tiny high-five!',
+  'Need a hand?',
+  "Choose a topic and I'll help you out.",
+  'Help for this screen',
+  'Your Home base is where you tap, buy generators, and grow production.',
+  'Upgrades strengthen generators, tap power, and production.',
+  'Spend Gems on Wishes to discover characters and grow your collection.',
+  'Hire and train teammates to earn production bonuses.',
+  'Explore unlocked worlds and use prestige to grow stronger.',
+  'Explore event stories, activities, rewards, and seasonal shops.',
+  'Close help',
+  'Help topics',
+  'Home', 'Upgrades', 'Daily objectives', 'Wish', 'Teams', 'Worlds', 'Events', 'Achievements', 'Production', 'Settings', 'Close'
 ];
 const localeCodes = ['en', 'id', 'pl', 'ms', 'nl', 'tr', 'de', 'es', 'it', 'ko', 'fr', 'ja', 'vi', 'ar', 'fil', 'uk', 'ru', 'hi', 'th', 'bn', 'zh-TW', 'zh-CN', 'pt-BR'];
 
@@ -92,4 +105,25 @@ test('all Nimmy pet bubbles are localized in every supported locale', async () =
       if (locale !== 'en') assert.notEqual(dictionary[phrase], phrase, locale + ' still uses English for: ' + phrase);
     }
   }
+});
+
+
+test('five Nimmy taps open the React help dock and closing it restores wandering', () => {
+  assert.match(pet, /tapCount >= 5/);
+  assert.match(pet, /helpOpen = true/);
+  assert.match(pet, /window\.dispatchEvent\(new CustomEvent\('nimmy-help-open'/);
+  assert.match(pet, /window\.addEventListener\('nimmy-help-closed'/);
+  assert.match(pet, /if \(active && pageIsHome\(\)\) \{ move\(\); scheduleChatter\(\); \}/);
+  assert.match(main, /NimmyHelpBarView/);
+  assert.match(main, /setNimmyHelpDock\(true\)/);
+  assert.match(main, /setNimmyHelpDock\(false\)/);
+  assert.match(helpBar, /nimmy-help-scroll/);
+  assert.match(helpBar, /onNavigate\(destination\)/);
+});
+
+test('Nimmy help exposes scrollable contextual destinations without replacing the React quick-bar root', () => {
+  assert.match(helpBar, /SCREEN_HELP/);
+  assert.match(helpBar, /useTranslation/);
+  assert.match(styles, /\.nimmy-pet\.is-help-open/);
+  assert.match(styles, /transition:left 1\.15s/);
 });

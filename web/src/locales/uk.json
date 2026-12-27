@@ -1712,5 +1712,16 @@
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "Це видалить усі завантажені пакети гри та поверне застосунок до вбудованого завантажувача. Слоти збережень, профіль гравця, налаштування та імпортована музика залишаться недоторканими. Застосунок закриється. Під час наступного запуску можна буде знову завантажити ресурси гри.",
   "UPDATE IN PROGRESS": "ТРИВАЄ ОНОВЛЕННЯ",
   "Version {version}": "Версія {version}",
-  "PLAYER HISTORY": "ІСТОРІЯ ГРАВЦЯ"
+  "PLAYER HISTORY": "ІСТОРІЯ ГРАВЦЯ",
+  "Need a hand?": "Потрібна допомога?",
+  "Choose a topic and I'll help you out.": "Обери тему, і я тобі допоможу!",
+  "Help for this screen": "Допомога для цього екрана",
+  "Your Home base is where you tap, buy generators, and grow production.": "Це твоя база. Натискай, купуй генератори та збільшуй виробництво.",
+  "Upgrades strengthen generators, tap power, and production.": "Покращення посилюють генератори, силу натискання та виробництво.",
+  "Spend Gems on Wishes to discover characters and grow your collection.": "Витрачай самоцвіти на Бажання, відкривай персонажів і розширюй колекцію.",
+  "Hire and train teammates to earn production bonuses.": "Наймай і тренуй товаришів, щоб отримувати бонуси до виробництва.",
+  "Explore unlocked worlds and use prestige to grow stronger.": "Досліджуй відкриті світи та ставай сильнішим завдяки престижу.",
+  "Explore event stories, activities, rewards, and seasonal shops.": "Переглядай історії подій, активності, нагороди та сезонні крамниці.",
+  "Close help": "Закрити допомогу",
+  "Help topics": "Теми допомоги"
 }

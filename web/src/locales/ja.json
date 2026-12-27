@@ -1712,5 +1712,16 @@
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "ダウンロード済みのゲームバンドルをすべて削除し、内蔵ブートストラップに戻します。セーブスロット、プレイヤープロフィール、設定、インポートした音楽は保持されます。アプリは終了します。次回起動時にゲームリソースを再ダウンロードできます。",
   "UPDATE IN PROGRESS": "アップデート中",
   "Version {version}": "バージョン {version}",
-  "PLAYER HISTORY": "プレイヤーの記録"
+  "PLAYER HISTORY": "プレイヤーの記録",
+  "Need a hand?": "お手伝いしようか？",
+  "Choose a topic and I'll help you out.": "トピックを選んでね。案内するよ！",
+  "Help for this screen": "この画面のヘルプ",
+  "Your Home base is where you tap, buy generators, and grow production.": "ここがホームだよ。タップして、ジェネレーターを買って、生産を増やそう。",
+  "Upgrades strengthen generators, tap power, and production.": "アップグレードでジェネレーター、タップ力、生産力を強化できるよ。",
+  "Spend Gems on Wishes to discover characters and grow your collection.": "ジェムで願いを引いて、新しいキャラクターを見つけてコレクションを増やそう。",
+  "Hire and train teammates to earn production bonuses.": "仲間を採用して育成すると、生産ボーナスがもらえるよ。",
+  "Explore unlocked worlds and use prestige to grow stronger.": "解放した世界を探検して、プレステージでさらに強くなろう。",
+  "Explore event stories, activities, rewards, and seasonal shops.": "イベントの物語、アクティビティ、報酬、シーズンショップを見てみよう。",
+  "Close help": "ヘルプを閉じる",
+  "Help topics": "ヘルプのトピック"
 }

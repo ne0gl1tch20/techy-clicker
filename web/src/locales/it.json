@@ -1712,5 +1712,16 @@
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "Questa operazione rimuove tutti i pacchetti di gioco scaricati e ripristina l'avvio integrato. Slot di salvataggio, profilo giocatore, impostazioni e musica importata restano intatti. L'app si chiuderà. Al prossimo avvio potrai scaricare di nuovo le risorse del gioco.",
   "UPDATE IN PROGRESS": "AGGIORNAMENTO IN CORSO",
   "Version {version}": "Versione {version}",
-  "PLAYER HISTORY": "CRONOLOGIA DEL GIOCATORE"
+  "PLAYER HISTORY": "CRONOLOGIA DEL GIOCATORE",
+  "Need a hand?": "Ti serve una mano?",
+  "Choose a topic and I'll help you out.": "Scegli un argomento e ti aiuterò!",
+  "Help for this screen": "Aiuto per questa schermata",
+  "Your Home base is where you tap, buy generators, and grow production.": "Questa è la tua base. Tocca, acquista generatori e aumenta la produzione.",
+  "Upgrades strengthen generators, tap power, and production.": "I potenziamenti migliorano generatori, potenza dei tocchi e produzione.",
+  "Spend Gems on Wishes to discover characters and grow your collection.": "Spendi Gemme nei Desideri per scoprire personaggi e ampliare la collezione.",
+  "Hire and train teammates to earn production bonuses.": "Assumi e allena i compagni per ottenere bonus alla produzione.",
+  "Explore unlocked worlds and use prestige to grow stronger.": "Esplora i mondi sbloccati e usa il prestigio per diventare più forte.",
+  "Explore event stories, activities, rewards, and seasonal shops.": "Scopri storie, attività, ricompense e negozi stagionali degli eventi.",
+  "Close help": "Chiudi aiuto",
+  "Help topics": "Argomenti di aiuto"
 }

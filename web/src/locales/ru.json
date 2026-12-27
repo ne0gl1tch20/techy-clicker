@@ -1712,5 +1712,16 @@
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "Это удалит все загруженные игровые пакеты и вернёт приложение к встроенному загрузчику. Слоты сохранения, профиль игрока, настройки и импортированная музыка останутся нетронутыми. Приложение закроется. При следующем запуске ресурсы игры можно будет загрузить снова.",
   "UPDATE IN PROGRESS": "ИДЁТ ОБНОВЛЕНИЕ",
   "Version {version}": "Версия {version}",
-  "PLAYER HISTORY": "ИСТОРИЯ ИГРОКА"
+  "PLAYER HISTORY": "ИСТОРИЯ ИГРОКА",
+  "Need a hand?": "Нужна помощь?",
+  "Choose a topic and I'll help you out.": "Выбери тему, и я помогу!",
+  "Help for this screen": "Помощь по этому экрану",
+  "Your Home base is where you tap, buy generators, and grow production.": "Это твоя база. Нажимай, покупай генераторы и увеличивай производство.",
+  "Upgrades strengthen generators, tap power, and production.": "Улучшения усиливают генераторы, силу нажатия и производство.",
+  "Spend Gems on Wishes to discover characters and grow your collection.": "Трать самоцветы на желания, открывай персонажей и пополняй коллекцию.",
+  "Hire and train teammates to earn production bonuses.": "Нанимай и тренируй товарищей, чтобы получать бонусы к производству.",
+  "Explore unlocked worlds and use prestige to grow stronger.": "Исследуй открытые миры и становись сильнее с помощью престижа.",
+  "Explore event stories, activities, rewards, and seasonal shops.": "Изучай истории событий, активности, награды и сезонные магазины.",
+  "Close help": "Закрыть помощь",
+  "Help topics": "Темы помощи"
 }

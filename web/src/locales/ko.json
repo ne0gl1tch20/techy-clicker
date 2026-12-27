@@ -1712,5 +1712,16 @@
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "다운로드한 게임 번들을 모두 삭제하고 내장 부트스트랩으로 돌아가요. 저장 슬롯, 플레이어 프로필, 설정 및 가져온 음악은 그대로 유지돼요. 앱이 종료되며 다음 실행 시 게임 리소스를 다시 다운로드할 수 있어요.",
   "UPDATE IN PROGRESS": "업데이트 진행 중",
   "Version {version}": "버전 {version}",
-  "PLAYER HISTORY": "플레이어 기록"
+  "PLAYER HISTORY": "플레이어 기록",
+  "Need a hand?": "도움이 필요해?",
+  "Choose a topic and I'll help you out.": "주제를 고르면 내가 도와줄게!",
+  "Help for this screen": "이 화면 도움말",
+  "Your Home base is where you tap, buy generators, and grow production.": "여기가 홈 베이스야. 탭하고 생성기를 구매해서 생산량을 늘려 봐.",
+  "Upgrades strengthen generators, tap power, and production.": "업그레이드로 생성기, 탭 파워, 생산량을 강화할 수 있어.",
+  "Spend Gems on Wishes to discover characters and grow your collection.": "젬으로 소원을 빌어 새 캐릭터를 발견하고 컬렉션을 늘려 봐.",
+  "Hire and train teammates to earn production bonuses.": "팀원을 고용하고 훈련해 생산 보너스를 얻어 봐.",
+  "Explore unlocked worlds and use prestige to grow stronger.": "해금된 월드를 탐험하고 프레스티지로 더 강해져 봐.",
+  "Explore event stories, activities, rewards, and seasonal shops.": "이벤트 스토리, 활동, 보상과 시즌 상점을 둘러봐.",
+  "Close help": "도움말 닫기",
+  "Help topics": "도움말 주제"
 }

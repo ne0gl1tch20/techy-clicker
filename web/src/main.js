@@ -7,6 +7,7 @@ import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
 import { QuickSearchView, ReturningPlayerRecapView } from './ui/react/qol-tools.js';
 import { AboutVersionsView, AboutAppUpdateView, SettingsCategoryMenuView, DeveloperLogsView, DevUITestLabView, ReactMarkupFragment, ResourceUpdateDialogView, HomeQuickBarView, WishCardGoalsView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, EventCalendarView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
+import { NimmyHelpBarView } from './ui/react/nimmy-help-bar.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -478,16 +479,35 @@ function renderWishCardGoals() {
   wishCardGoalsRoot.render(createElement(WishCardGoalsView,{summary,format,t}));
   if(summary.changed)schedulePersist(0);
 }
+let nimmyHelpOpen=false;
 function renderHomeQuickBar() {
   const target=$('#home-quick-bar-react-root');if(!target)return;
+  homeQuickBarRoot ||= createRoot(target);
+  if(nimmyHelpOpen){
+    homeQuickBarRoot.render(createElement(NimmyHelpBarView,{
+      page:$('#app')?.dataset.page||'home',
+      onNavigate:page=>{window.dispatchEvent(new CustomEvent('nimmy-help-closed'));setPage(page);},
+      onClose:()=>window.dispatchEvent(new CustomEvent('nimmy-help-closed'))
+    }));
+    return;
+  }
   const summary=getWishCardGoalsSummary(state);
   if(summary.changed)schedulePersist(0);
   const activeGoal=summary.goals.find(goal=>!goal.claimed);
   const description=activeGoal?.description||'';
   const onObjectiveHint=()=>{if(activeGoal){setPage('wishes');requestAnimationFrame(()=>$('#cards-tab')?.click());}else setPage('objectives');};
-  homeQuickBarRoot ||= createRoot(target);
   homeQuickBarRoot.render(createElement(HomeQuickBarView,{quantity:state.purchaseQuantity||1,description,onObjectiveHint,onOpenUpgrades:()=>setPage('shop'),onOpenProduction:()=>setPage('production'),t}));
 }
+function setNimmyHelpDock(open){
+  nimmyHelpOpen=Boolean(open);
+  $('#home-quick-access-dock')?.classList.toggle('is-nimmy-help-open',nimmyHelpOpen);
+  $('#screen')?.classList.toggle('nimmy-help-dock-active',nimmyHelpOpen);
+  const generators=$('#home-generators');if(generators)generators.hidden=nimmyHelpOpen;
+  renderHomeQuickBar();
+}
+window.addEventListener('nimmy-help-open',()=>setNimmyHelpDock(true));
+window.addEventListener('nimmy-help-closed',()=>setNimmyHelpDock(false));
+window.addEventListener('page-changed',()=>{if(nimmyHelpOpen&&($('#app')?.dataset.page||'home')!=='home')window.dispatchEvent(new CustomEvent('nimmy-help-closed'));});
 function renderWishes() {
   const result=pageRenderers.renderWishes();
   renderWishCardGoals();

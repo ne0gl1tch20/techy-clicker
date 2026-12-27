@@ -1712,5 +1712,16 @@
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "Aalisin nito ang lahat ng na-download na game bundle at ibabalik ang app sa built-in bootstrap. Mananatili ang save slot, player profile, settings at imported music. Magsasara ang app. Maaari mong i-download muli ang game resources sa susunod na pagbukas.",
   "UPDATE IN PROGRESS": "MAY UPDATE NA TUMATAKBO",
   "Version {version}": "Bersyon {version}",
-  "PLAYER HISTORY": "KASAYSAYAN NG MANLALARO"
+  "PLAYER HISTORY": "KASAYSAYAN NG MANLALARO",
+  "Need a hand?": "Kailangan mo ba ng tulong?",
+  "Choose a topic and I'll help you out.": "Pumili ng paksa at tutulungan kita!",
+  "Help for this screen": "Tulong para sa screen na ito",
+  "Your Home base is where you tap, buy generators, and grow production.": "Dito ang iyong Home base. Mag-tap, bumili ng mga generator, at palaguin ang produksyon.",
+  "Upgrades strengthen generators, tap power, and production.": "Pinapalakas ng mga upgrade ang mga generator, lakas ng tap, at produksyon.",
+  "Spend Gems on Wishes to discover characters and grow your collection.": "Gumamit ng Gems sa Wishes para makatuklas ng mga karakter at palawakin ang koleksyon mo.",
+  "Hire and train teammates to earn production bonuses.": "Mag-hire at magsanay ng mga kakampi para makakuha ng production bonus.",
+  "Explore unlocked worlds and use prestige to grow stronger.": "Tuklasin ang mga na-unlock na mundo at gumamit ng prestige para lumakas.",
+  "Explore event stories, activities, rewards, and seasonal shops.": "Tuklasin ang mga kuwento, aktibidad, gantimpala, at seasonal shop ng event.",
+  "Close help": "Isara ang tulong",
+  "Help topics": "Mga paksa ng tulong"
 }

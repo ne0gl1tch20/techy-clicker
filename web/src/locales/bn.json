@@ -1712,5 +1712,16 @@
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "এতে ডাউনলোড করা সব গেম বান্ডেল সরিয়ে অ্যাপকে বিল্ট-ইন বুটস্ট্র্যাপে ফিরিয়ে নেওয়া হবে। সেভ স্লট, প্লেয়ার প্রোফাইল, সেটিংস এবং ইমপোর্ট করা মিউজিক অক্ষত থাকবে। অ্যাপ বন্ধ হবে। পরের বার চালু করলে গেম রিসোর্স আবার ডাউনলোড করতে পারবেন।",
   "UPDATE IN PROGRESS": "আপডেট চলছে",
   "Version {version}": "সংস্করণ {version}",
-  "PLAYER HISTORY": "খেলোয়াড়ের ইতিহাস"
+  "PLAYER HISTORY": "খেলোয়াড়ের ইতিহাস",
+  "Need a hand?": "সাহায্য লাগবে?",
+  "Choose a topic and I'll help you out.": "একটি বিষয় বেছে নাও, আমি সাহায্য করব!",
+  "Help for this screen": "এই স্ক্রিনের সাহায্য",
+  "Your Home base is where you tap, buy generators, and grow production.": "এটাই তোমার হোম বেস। ট্যাপ করো, জেনারেটর কিনো আর উৎপাদন বাড়াও।",
+  "Upgrades strengthen generators, tap power, and production.": "আপগ্রেড জেনারেটর, ট্যাপের শক্তি ও উৎপাদন বাড়ায়।",
+  "Spend Gems on Wishes to discover characters and grow your collection.": "জেম খরচ করে উইশ করো, নতুন চরিত্র খুঁজে নাও এবং সংগ্রহ বাড়াও।",
+  "Hire and train teammates to earn production bonuses.": "দলের সদস্য নিয়োগ ও প্রশিক্ষণ দিয়ে উৎপাদন বোনাস পাও।",
+  "Explore unlocked worlds and use prestige to grow stronger.": "আনলক করা বিশ্ব ঘুরে দেখো এবং আরও শক্তিশালী হতে প্রেস্টিজ ব্যবহার করো।",
+  "Explore event stories, activities, rewards, and seasonal shops.": "ইভেন্টের গল্প, কার্যক্রম, পুরস্কার ও মৌসুমি দোকান ঘুরে দেখো।",
+  "Close help": "সাহায্য বন্ধ করো",
+  "Help topics": "সাহায্যের বিষয়"
 }

@@ -1712,5 +1712,16 @@
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "การดำเนินการนี้จะลบชุดเกมที่ดาวน์โหลดทั้งหมดและกลับไปยังตัวเริ่มต้นที่ติดตั้งมา ช่องบันทึก โปรไฟล์ผู้เล่น การตั้งค่า และเพลงที่นำเข้าจะยังอยู่ แอปจะปิดลง คุณสามารถดาวน์โหลดทรัพยากรเกมอีกครั้งได้เมื่อเปิดแอปครั้งถัดไป",
   "UPDATE IN PROGRESS": "กำลังอัปเดต",
   "Version {version}": "เวอร์ชัน {version}",
-  "PLAYER HISTORY": "ประวัติผู้เล่น"
+  "PLAYER HISTORY": "ประวัติผู้เล่น",
+  "Need a hand?": "ต้องการความช่วยเหลือไหม?",
+  "Choose a topic and I'll help you out.": "เลือกหัวข้อ แล้วฉันจะช่วยเอง!",
+  "Help for this screen": "วิธีใช้หน้าจอนี้",
+  "Your Home base is where you tap, buy generators, and grow production.": "นี่คือฐานหลักของคุณ แตะ ซื้อเครื่องกำเนิด และเพิ่มการผลิตได้เลย",
+  "Upgrades strengthen generators, tap power, and production.": "การอัปเกรดช่วยเพิ่มประสิทธิภาพเครื่องกำเนิด พลังแตะ และการผลิต",
+  "Spend Gems on Wishes to discover characters and grow your collection.": "ใช้ Gems เพื่ออธิษฐาน ค้นพบตัวละครใหม่ และเพิ่มคอลเลกชันของคุณ",
+  "Hire and train teammates to earn production bonuses.": "จ้างและฝึกเพื่อนร่วมทีมเพื่อรับโบนัสการผลิต",
+  "Explore unlocked worlds and use prestige to grow stronger.": "สำรวจโลกที่ปลดล็อกแล้วและใช้ Prestige เพื่อเพิ่มความแข็งแกร่ง",
+  "Explore event stories, activities, rewards, and seasonal shops.": "สำรวจเนื้อเรื่อง กิจกรรม รางวัล และร้านค้าตามฤดูกาลของอีเวนต์",
+  "Close help": "ปิดความช่วยเหลือ",
+  "Help topics": "หัวข้อช่วยเหลือ"
 }

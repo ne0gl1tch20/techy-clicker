@@ -1712,5 +1712,16 @@
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "此操作将移除所有已下载的游戏包，并返回内置启动程序。存档槽、玩家资料、设置和导入的音乐都会保留。应用将关闭。下次启动时，你可以重新下载游戏资源。",
   "UPDATE IN PROGRESS": "更新进行中",
   "Version {version}": "版本 {version}",
-  "PLAYER HISTORY": "玩家历程"
+  "PLAYER HISTORY": "玩家历程",
+  "Need a hand?": "需要帮忙吗？",
+  "Choose a topic and I'll help you out.": "选一个主题，我来帮你！",
+  "Help for this screen": "此界面帮助",
+  "Your Home base is where you tap, buy generators, and grow production.": "这里是你的基地。点击、购买发电机并提升产量。",
+  "Upgrades strengthen generators, tap power, and production.": "升级可以强化发电机、点击力量和产量。",
+  "Spend Gems on Wishes to discover characters and grow your collection.": "使用宝石许愿，发现新角色并扩充收藏。",
+  "Hire and train teammates to earn production bonuses.": "招募并训练队友，获得产量加成。",
+  "Explore unlocked worlds and use prestige to grow stronger.": "探索已解锁的世界，并通过声望变得更强。",
+  "Explore event stories, activities, rewards, and seasonal shops.": "探索活动剧情、玩法、奖励和季节商店。",
+  "Close help": "关闭帮助",
+  "Help topics": "帮助主题"
 }

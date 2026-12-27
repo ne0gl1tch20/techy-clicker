@@ -1712,5 +1712,16 @@
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "此操作會移除所有已下載的遊戲套件，並返回內建啟動程式。存檔欄位、玩家個人資料、設定和匯入的音樂都會保留。應用程式將會關閉。下次啟動時，你可以重新下載遊戲資源。",
   "UPDATE IN PROGRESS": "更新進行中",
   "Version {version}": "版本 {version}",
-  "PLAYER HISTORY": "玩家歷程"
+  "PLAYER HISTORY": "玩家歷程",
+  "Need a hand?": "需要幫忙嗎？",
+  "Choose a topic and I'll help you out.": "選一個主題，我來幫你！",
+  "Help for this screen": "此畫面說明",
+  "Your Home base is where you tap, buy generators, and grow production.": "這裡是你的基地。點擊、購買發電機並提升產量。",
+  "Upgrades strengthen generators, tap power, and production.": "升級可以強化發電機、點擊力量和產量。",
+  "Spend Gems on Wishes to discover characters and grow your collection.": "使用寶石許願，發現新角色並擴充收藏。",
+  "Hire and train teammates to earn production bonuses.": "招募並訓練隊友，獲得產量加成。",
+  "Explore unlocked worlds and use prestige to grow stronger.": "探索已解鎖的世界，並透過聲望變得更強。",
+  "Explore event stories, activities, rewards, and seasonal shops.": "探索活動劇情、玩法、獎勵和季節商店。",
+  "Close help": "關閉說明",
+  "Help topics": "說明主題"
 }

@@ -1712,5 +1712,16 @@
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "سيؤدي هذا إلى إزالة جميع حزم اللعبة التي تم تنزيلها وإعادة التطبيق إلى أداة التشغيل المدمجة. ستبقى خانات الحفظ وملف اللاعب والإعدادات والموسيقى المستوردة كما هي. سيُغلق التطبيق. يمكنك تنزيل موارد اللعبة مجددًا عند تشغيله في المرة القادمة.",
   "UPDATE IN PROGRESS": "التحديث جارٍ",
   "Version {version}": "الإصدار {version}",
-  "PLAYER HISTORY": "سجل اللاعب"
+  "PLAYER HISTORY": "سجل اللاعب",
+  "Need a hand?": "هل تحتاج إلى مساعدة؟",
+  "Choose a topic and I'll help you out.": "اختر موضوعًا وسأساعدك!",
+  "Help for this screen": "مساعدة لهذه الشاشة",
+  "Your Home base is where you tap, buy generators, and grow production.": "هذه قاعدتك الرئيسية. انقر واشترِ المولدات وزِد الإنتاج.",
+  "Upgrades strengthen generators, tap power, and production.": "تعزّز الترقيات المولدات وقوة النقر والإنتاج.",
+  "Spend Gems on Wishes to discover characters and grow your collection.": "أنفق الجواهر على الأمنيات لاكتشاف الشخصيات وتوسيع مجموعتك.",
+  "Hire and train teammates to earn production bonuses.": "وظّف زملاء الفريق ودرّبهم لتحصل على مكافآت الإنتاج.",
+  "Explore unlocked worlds and use prestige to grow stronger.": "استكشف العوالم المفتوحة واستخدم الهيبة لتصبح أقوى.",
+  "Explore event stories, activities, rewards, and seasonal shops.": "استكشف قصص الفعاليات وأنشطتها ومكافآتها ومتاجر المواسم.",
+  "Close help": "إغلاق المساعدة",
+  "Help topics": "مواضيع المساعدة"
 }

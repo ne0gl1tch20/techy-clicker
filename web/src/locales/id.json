@@ -1712,5 +1712,16 @@
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "Ini akan menghapus semua bundel game yang diunduh dan mengembalikan aplikasi ke bootstrap bawaan. Slot simpanan, profil pemain, pengaturan, dan musik impor tetap aman. Aplikasi akan ditutup. Kamu dapat mengunduh sumber daya game lagi saat dibuka berikutnya.",
   "UPDATE IN PROGRESS": "PEMBARUAN BERLANGSUNG",
   "Version {version}": "Versi {version}",
-  "PLAYER HISTORY": "RIWAYAT PEMAIN"
+  "PLAYER HISTORY": "RIWAYAT PEMAIN",
+  "Need a hand?": "Butuh bantuan?",
+  "Choose a topic and I'll help you out.": "Pilih topik, aku akan bantu!",
+  "Help for this screen": "Bantuan untuk layar ini",
+  "Your Home base is where you tap, buy generators, and grow production.": "Ini markas Home-mu. Ketuk, beli generator, dan tingkatkan produksi.",
+  "Upgrades strengthen generators, tap power, and production.": "Upgrade memperkuat generator, kekuatan ketukan, dan produksi.",
+  "Spend Gems on Wishes to discover characters and grow your collection.": "Gunakan Gems untuk Wish, temukan karakter, dan perluas koleksimu.",
+  "Hire and train teammates to earn production bonuses.": "Rekrut dan latih rekan tim untuk mendapatkan bonus produksi.",
+  "Explore unlocked worlds and use prestige to grow stronger.": "Jelajahi dunia yang terbuka dan gunakan prestige agar makin kuat.",
+  "Explore event stories, activities, rewards, and seasonal shops.": "Jelajahi cerita event, aktivitas, hadiah, dan toko musiman.",
+  "Close help": "Tutup bantuan",
+  "Help topics": "Topik bantuan"
 }

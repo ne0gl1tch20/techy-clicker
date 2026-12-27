@@ -34,3 +34,12 @@ test('Home dollar shortcut fills a real circular stroke over one second and boun
   assert.match(styles, /@keyframes home-dollar-bounce\{0%,88%,100%\{translate:0 0\}92%\{translate:0 -2px\}96%\{translate:0 0\}\}/);
   assert.doesNotMatch(styles, /\.home-compact-dollar\{[^}]*animation:home-dollar-bounce \.72s/);
 });
+
+
+test('Nimmy help temporarily takes over the quick-access dock and restores all three generator shortcuts', () => {
+  assert.match(main, /generators\.hidden=nimmyHelpOpen/);
+  assert.match(main, /classList\.toggle\('is-nimmy-help-open',nimmyHelpOpen\)/);
+  assert.match(styles, /\.home-quick-access-dock\.is-nimmy-help-open #home-generators\{display:none!important\}/);
+  assert.match(styles, /#screen\.nimmy-help-dock-active\{padding-bottom:/);
+  assert.match(styles, /\.nimmy-help-scroll\{[^}]*overflow-y:auto/s);
+});

@@ -1712,5 +1712,16 @@
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "Tindakan ini membuang semua pakej permainan yang dimuat turun dan mengembalikan aplikasi kepada pemula terbina dalam. Slot simpanan, profil pemain, tetapan dan muzik yang diimport kekal. Aplikasi akan ditutup. Anda boleh memuat turun sumber permainan semula pada pelancaran seterusnya.",
   "UPDATE IN PROGRESS": "KEMAS KINI SEDANG BERJALAN",
   "Version {version}": "Versi {version}",
-  "PLAYER HISTORY": "SEJARAH PEMAIN"
+  "PLAYER HISTORY": "SEJARAH PEMAIN",
+  "Need a hand?": "Perlukan bantuan?",
+  "Choose a topic and I'll help you out.": "Pilih topik dan saya akan bantu!",
+  "Help for this screen": "Bantuan untuk skrin ini",
+  "Your Home base is where you tap, buy generators, and grow production.": "Inilah pangkalan Home kamu. Ketik, beli penjana dan tingkatkan pengeluaran.",
+  "Upgrades strengthen generators, tap power, and production.": "Naik taraf menguatkan penjana, kuasa ketikan dan pengeluaran.",
+  "Spend Gems on Wishes to discover characters and grow your collection.": "Gunakan Gems untuk Wishes, temui watak baharu dan besarkan koleksi kamu.",
+  "Hire and train teammates to earn production bonuses.": "Upah dan latih rakan sepasukan untuk memperoleh bonus pengeluaran.",
+  "Explore unlocked worlds and use prestige to grow stronger.": "Terokai dunia yang dibuka dan gunakan prestige untuk menjadi lebih kuat.",
+  "Explore event stories, activities, rewards, and seasonal shops.": "Terokai cerita acara, aktiviti, ganjaran dan kedai bermusim.",
+  "Close help": "Tutup bantuan",
+  "Help topics": "Topik bantuan"
 }

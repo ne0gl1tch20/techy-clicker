@@ -48,6 +48,9 @@ export function createNimmyPet({ document = globalThis.document, window = global
   let moveTimer = null;
   let chatterTimer = null;
   let hideTimer = null;
+  let tapResetTimer = null;
+  let tapCount = 0;
+  let helpOpen = false;
   let observer = null;
   let active = false;
   let mounted = false;
@@ -69,12 +72,12 @@ export function createNimmyPet({ document = globalThis.document, window = global
     bubble.classList.toggle('is-left', onLeft);
   };
   const showBubble = (message, duration = 3600) => {
-    if (!active || !pageIsHome() || !bubble) return;
+    if (!active || !pageIsHome() || !bubble || (helpOpen && message !== 'Need a hand?')) return;
     clearTimer(hideTimer);
     placeBubble();
     bubble.textContent = t(message);
     bubble.classList.add('is-visible');
-    hideTimer = window.setTimeout(() => bubble?.classList.remove('is-visible'), duration);
+    if (duration > 0) hideTimer = window.setTimeout(() => bubble?.classList.remove('is-visible'), duration);
   };
   const sayRandom = () => {
     if (!active || !pageIsHome()) return;
@@ -85,14 +88,14 @@ export function createNimmyPet({ document = globalThis.document, window = global
   };
   const scheduleChatter = () => {
     clearTimer(chatterTimer);
-    if (!active || !pageIsHome()) return;
+    if (!active || !pageIsHome() || helpOpen) return;
     chatterTimer = window.setTimeout(() => {
       sayRandom();
       scheduleChatter();
     }, 14000 + Math.floor(random() * 12000));
   };
   const move = () => {
-    if (!active || !pageIsHome() || !habitat || !pet) return;
+    if (!active || !pageIsHome() || helpOpen || !habitat || !pet) return;
     const max = Math.max(0, habitat.clientWidth - pet.offsetWidth - 12);
     const next = Math.round(random() * max);
     direction = next >= x ? 1 : -1;
@@ -106,6 +109,7 @@ export function createNimmyPet({ document = globalThis.document, window = global
   };
   const setVisible = visible => {
     active = Boolean(visible);
+    if (!active && helpOpen) closeHelp(true);
     if (habitat) habitat.hidden = !active || !pageIsHome();
     clearTimer(moveTimer);
     clearTimer(chatterTimer);
@@ -127,6 +131,7 @@ export function createNimmyPet({ document = globalThis.document, window = global
     setVisible(unlocked);
   };
   const onPageChange = () => {
+    if (helpOpen && !pageIsHome()) closeHelp(true);
     if (habitat) habitat.hidden = !active || !pageIsHome();
     if (active && pageIsHome()) {
       clearTimer(moveTimer);
@@ -137,11 +142,39 @@ export function createNimmyPet({ document = globalThis.document, window = global
       clearTimer(chatterTimer);
     }
   };
+  const closeHelp = (notify = false) => {
+    if (!helpOpen) return;
+    helpOpen = false;
+    pet?.classList.remove('is-help-open');
+    bubble?.classList.remove('is-visible');
+    if (notify) window.dispatchEvent(new CustomEvent('nimmy-help-closed'));
+    if (active && pageIsHome()) { move(); scheduleChatter(); }
+  };
+  const onHelpClosed = () => closeHelp(false);
+  const openHelp = () => {
+    if (helpOpen || !active || !pageIsHome()) return;
+    helpOpen = true;
+    clearTimer(moveTimer);
+    clearTimer(chatterTimer);
+    pet?.classList.remove('is-walking');
+    pet?.classList.add('is-help-open');
+    showBubble('Need a hand?', 0);
+    window.dispatchEvent(new CustomEvent('nimmy-help-open', { detail: { page: $('#app')?.dataset.page || 'home' } }));
+  };
   const onPetTap = () => {
-    if (!active) return;
+    if (!active || helpOpen) return;
+    tapCount += 1;
+    clearTimer(tapResetTimer);
+    tapResetTimer = window.setTimeout(() => { tapCount = 0; }, 1800);
     pet?.classList.remove('is-petted');
     void pet?.offsetWidth;
     pet?.classList.add('is-petted');
+    if (tapCount >= 5) {
+      tapCount = 0;
+      clearTimer(tapResetTimer);
+      openHelp();
+      return;
+    }
     const line = ['Hehe! That tickles!', 'Boop! I am listening!', 'You found my happy spot!', 'Need something? I am all ears!', 'Tiny high-five!'][Math.floor(random() * 5)];
     showBubble(line, 4200);
     scheduleChatter();
@@ -164,6 +197,7 @@ export function createNimmyPet({ document = globalThis.document, window = global
     window.addEventListener('nimmy-tutorial-started', onTutorialStarted);
     window.addEventListener('nimmy-tutorial-closed', onTutorialClosed);
     window.addEventListener('page-changed', onPageChange);
+    window.addEventListener('nimmy-help-closed', onHelpClosed);
     eventHandlers.forEach(([name, kind]) => {
       const handler = () => showBubble(EVENT_LINES[kind], 4600);
       window.addEventListener(name, handler);
@@ -176,11 +210,12 @@ export function createNimmyPet({ document = globalThis.document, window = global
     setVisible(unlocked);
   };
   const destroy = () => {
-    clearTimer(moveTimer); clearTimer(chatterTimer); clearTimer(hideTimer);
+    clearTimer(moveTimer); clearTimer(chatterTimer); clearTimer(hideTimer); clearTimer(tapResetTimer);
     observer?.disconnect();
     window.removeEventListener('nimmy-tutorial-started', onTutorialStarted);
     window.removeEventListener('nimmy-tutorial-closed', onTutorialClosed);
     window.removeEventListener('page-changed', onPageChange);
+    window.removeEventListener('nimmy-help-closed', onHelpClosed);
     registeredEvents.forEach(([name, handler]) => window.removeEventListener(name, handler));
     registeredEvents.length = 0;
     pet?.removeEventListener('click', onPetTap);

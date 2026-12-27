@@ -1712,5 +1712,16 @@
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "Cette action supprime tous les packs de jeu téléchargés et rétablit le lanceur intégré. Les sauvegardes, le profil du joueur, les paramètres et la musique importée sont conservés. L'application va se fermer. Vous pourrez télécharger à nouveau les ressources du jeu au prochain lancement.",
   "UPDATE IN PROGRESS": "MISE À JOUR EN COURS",
   "Version {version}": "Version du jeu {version}",
-  "PLAYER HISTORY": "HISTORIQUE DU JOUEUR"
+  "PLAYER HISTORY": "HISTORIQUE DU JOUEUR",
+  "Need a hand?": "Besoin d'aide ?",
+  "Choose a topic and I'll help you out.": "Choisis un sujet et je vais t'aider !",
+  "Help for this screen": "Aide pour cet écran",
+  "Your Home base is where you tap, buy generators, and grow production.": "C'est ton camp de base. Touche, achète des générateurs et augmente la production.",
+  "Upgrades strengthen generators, tap power, and production.": "Les améliorations renforcent les générateurs, la puissance des taps et la production.",
+  "Spend Gems on Wishes to discover characters and grow your collection.": "Dépense des Gemmes dans les Vœux pour découvrir des personnages et agrandir ta collection.",
+  "Hire and train teammates to earn production bonuses.": "Recrute et entraîne des équipiers pour obtenir des bonus de production.",
+  "Explore unlocked worlds and use prestige to grow stronger.": "Explore les mondes débloqués et utilise la prestige pour devenir plus fort.",
+  "Explore event stories, activities, rewards, and seasonal shops.": "Découvre les histoires, activités, récompenses et boutiques saisonnières des événements.",
+  "Close help": "Fermer l'aide",
+  "Help topics": "Sujets d'aide"
 }

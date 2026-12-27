@@ -2,6 +2,7 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 ## Pending · React localization foundation
+- Fixed the missing localized Player History heading in the Statistics Memory Museum across all 23 supported languages.
 - Added a React-owned Statistics Memory Museum that presents real player metrics as a compact overview and earned achievements as collectible memory exhibits. The museum is display-only and derives its memories from the existing achievement conditions, so it does not invent dates or alter save data.
 - Added a dedicated UI Test Lab to the Dev Menu with interactive button, card, input, tab and state previews, theme and device-width controls, and a safe demo-only test runner.
 - Kept every preview isolated from the live save, currencies, purchases and progression; resetting the lab only resets its own preview state.

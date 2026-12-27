@@ -405,7 +405,9 @@
           if (copy) {
             copy.classList.remove('hidden');
             copy.onclick = () => {
-              const report = 'Techy Clicker startup failure | Stage: ' + stage + ' | Error: ' + message + ' | Stack: ' + (errorStack || 'unavailable') + ' | URL: ' + location.href;
+              const diagnostics = window.__TC_STARTUP_DIAGNOSTICS__;
+              const progress = diagnostics?.breadcrumbs?.slice(-12).map(item => item.stage + ' (+' + item.at + 'ms)').join(' > ') || 'unavailable';
+              const report = 'Techy Clicker startup failure | Stage: ' + stage + ' | Error: ' + message + ' | Stack: ' + (errorStack || 'unavailable') + ' | Progress: ' + progress + ' | URL: ' + location.href;
               if (navigator.clipboard?.writeText) navigator.clipboard.writeText(report).catch(() => window.prompt('Copy startup diagnostics', report));
               else window.prompt('Copy startup diagnostics', report);
             };
@@ -414,7 +416,7 @@
         };
         const arm = () => {
           clearTimeout(timer);
-          timer = setTimeout(() => fail('The game engine did not initialize. The resource may be incomplete or a JavaScript module failed to load.'), 18000);
+          timer = setTimeout(() => fail('The game engine did not initialize within 60 seconds. The resource may be incomplete, the connection may be slow, or a JavaScript module may have failed to load.', 'No exception stack was captured before the startup watchdog expired.'), 60000);
         };
         window.__TC_STARTUP_GUARD__ = {
           mark(nextStage) { if (!ready) { stage = String(nextStage || stage); arm(); } },
@@ -430,6 +432,6 @@
         arm();
       })();
     </script>
-    <script type="module" src="/src/main.js" onerror="window.__TC_STARTUP_GUARD__?.fail('Could not load the main game module. Check the installed resource bundle.')"></script>
+    <script type="module" src="/src/main.js" onload="window.__TC_STARTUP_GUARD__?.mark('Game module loaded; starting game')" onerror="window.__TC_STARTUP_GUARD__?.fail('Could not load the main game module. Check the installed resource bundle.')"></script>
   </body>
 </html>

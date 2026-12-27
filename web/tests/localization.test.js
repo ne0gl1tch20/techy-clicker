@@ -347,3 +347,10 @@ test('ambient world preview controls and every scene option are localized', asyn
     }
   }
 });
+
+
+test('explicit data-i18n elements translate from their declared English source key', () => {
+  assert.match(i18n, /else if \(element\.hasAttribute\('data-i18n'\)\)/);
+  assert.match(i18n, /const source = element\.getAttribute\('data-i18n'\) \|\| ''/);
+  assert.match(i18n, /const nextText = t\(source\)/);
+});

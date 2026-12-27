@@ -2,6 +2,7 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 ## Pending · React localization foundation
+- Fixed the early Chrome/Web Play startup watchdog so module-load failures appear on the visible loading screen, with retry and copyable diagnostics instead of getting trapped inside the hidden first-launch panel.
 - Enabled browser play over HTTP(S) across modern browsers, including Chrome, while keeping Capacitor native sessions supported and clearly blocking locally opened HTML files in browsers.
 - Added a mobile-only Android app promotion at the top of More and Upgrades, linking to the official GitHub Releases page with localized copy across all 23 languages.
 - Made generator BUY respond immediately on press and stay smooth while held: repeat timing matches the primary boost/tap control, while purchases refresh the live HUD and shop cards instead of triggering a full screen render each time.

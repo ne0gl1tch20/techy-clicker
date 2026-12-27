@@ -352,14 +352,14 @@ test('Events screen routes seasonal story and seasonal metadata through the tran
   const end = views.indexOf('export function EventArchiveView', start);
   const eventsView = views.slice(start, end);
   for (const expression of [
-    't(model.story.title)', 't(model.story.character)', 't(model.story.role)',
-    't(model.story.chapterTitle)', 't(model.story.dialogueLine)',
-    't(model.story.quest.title)', 't(model.story.quest.description)',
-    't(item.title)', 't(item.description)',
-    't(seasonal.name)', 't(seasonal.dates)', 't(seasonal.subtitle)'
+    'translate(model.story.title)', 'translate(model.story.character)', 'translate(model.story.role)',
+    'translate(model.story.chapterTitle)', 'translate(model.story.dialogueLine)',
+    'translate(model.story.quest.title)', 'translate(model.story.quest.description)',
+    'translate(item.title)', 'translate(item.description)',
+    'translate(seasonal.name)', 'translate(seasonal.dates)', 'translate(seasonal.subtitle)'
   ]) assert.ok(eventsView.includes(expression), 'Events screen must translate ' + expression);
   assert.ok(eventsView.includes('model.story.currencyIcon'), 'Story currency icon must remain a separate field');
-  assert.ok(eventsView.includes('t(model.story.currencyName)'), 'Story currency name must be translated');
+  assert.ok(eventsView.includes('translate(model.story.currencyName)'), 'Story currency name must be translated');
   assert.doesNotMatch(eventsView, /\)Icon|\)Name/, 'Currency translation must not corrupt property access');
 });
 

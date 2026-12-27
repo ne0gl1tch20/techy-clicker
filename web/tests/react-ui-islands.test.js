@@ -97,13 +97,18 @@ test('source licenses are React-rendered with the original entries and links', (
 });
 
 test('statistics dashboard is a display-only React island with controller-owned values', () => {
-  for (const value of ['stats-dashboard-react-view', 'stats-group', 'stats-grid-inner', 'stat-card', 'team-footnote']) {
+  for (const value of ['stats-dashboard-react-view', 'stats-museum-intro', 'stats-museum-summary', 'stats-memory-gallery', 'stats-memory-exhibit', 'stats-group', 'stats-grid-inner', 'stat-card', 'team-footnote']) {
     assert.ok(statsView.includes(value), 'Missing statistics presentation class: ' + value);
   }
   for (const value of ['OVERVIEW', 'PRODUCTION', 'CLICKING', 'UPGRADES & TEAM', 'WISHES', 'PLAYER HISTORY', 'MILESTONES', 'No lifetime Gem total is recorded for this save.']) {
     assert.ok(pageRenderers.includes(value), 'Missing statistics data: ' + value);
   }
   assert.ok(pageRenderers.includes('getStatsDashboardModel'));
+  assert.ok(pageRenderers.includes('earnedMemories'));
+  assert.ok(pageRenderers.includes('achievement.test(state)'));
+  assert.ok(pageRenderers.includes('summary: ['));
+  assert.ok(statsView.includes('memories.map'));
+  assert.ok(statsView.includes('summary.map'));
   assert.ok(pageRenderers.includes('groups: ['));
   const statsModelBuilder = pageRenderers.slice(pageRenderers.indexOf('const getStatsDashboardModel'), pageRenderers.indexOf('return { renderAchievements'));
   assert.doesNotMatch(statsModelBuilder, /innerHTML|outerHTML/);

@@ -317,3 +317,33 @@ test('Settings tutorials, resource storage and sound-test copy is translated in 
     }
   }
 });
+
+
+test('ambient world preview controls and every scene option are localized', async () => {
+  const keys = [
+    '3D ENVIRONMENT',
+    'Background Preview',
+    'Preview scenes without teleporting or changing your save.',
+    'WORLD',
+    'SCENE',
+    'Home · Sky',
+    'Worlds · Portal',
+    'Music Studio',
+    'Profile',
+    'Save Slots',
+    'Licenses',
+    'CLEAN VIEW',
+    'CLOSE PREVIEW',
+    'EXIT CLEAN VIEW'
+  ];
+  const settings = await readFile(new URL('../src/interactions/settings.js', import.meta.url), 'utf8');
+  for (const key of keys) assert.ok(settings.includes("t('" + key + "')"), 'ambient preview must translate ' + key);
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
+    for (const key of keys) {
+      assert.equal(typeof locale[key], 'string', file + ': missing ' + key);
+      assert.ok(locale[key].trim(), file + ': empty ' + key);
+      if (file !== 'en.json') assert.notEqual(locale[key], english[key], file + ': untranslated ' + key);
+    }
+  }
+});

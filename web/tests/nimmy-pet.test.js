@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { NIMMY_FAQS } from '../src/ui/react/nimmy-help-bar.js';
 import { readFile } from 'node:fs/promises';
 
 const pet = await readFile(new URL('../src/ui/nimmy-pet.js', import.meta.url), 'utf8');
@@ -9,6 +10,7 @@ const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const gameplay = await readFile(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
 const styles = await readFile(new URL('../src/styles/18-nimmy-pet.css', import.meta.url), 'utf8');
 const helpBar = await readFile(new URL('../src/ui/react/nimmy-help-bar.js', import.meta.url), 'utf8');
+const homeStyles = await readFile(new URL('../src/styles/05-home-gameplay.css', import.meta.url), 'utf8');
 
 test('Nimmy tutorial and Home pet share one detailed SVG character asset', () => {
   assert.match(pet, /export const NIMMY_SVG/);
@@ -36,6 +38,9 @@ test('Nimmy wanders, reacts to taps, and offers contextual helper bubbles', () =
   assert.match(pet, /const move = \(\) =>/);
   assert.match(pet, /is-walking/);
   assert.match(pet, /const onPetTap/);
+  assert.match(pet, /const usedDialogueLines = new Set\(\)/);
+  assert.match(pet, /const pickUniqueLine = preferredLines/);
+  assert.match(pet, /ALL_DIALOGUE_LINES\.filter\(line => !usedDialogueLines\.has\(line\)\)/);
   assert.match(pet, /EVENT_LINES/);
   assert.match(pet, /objective-claimed/);
   assert.match(pet, /achievement-unlocked/);
@@ -137,6 +142,34 @@ test('Nimmy help navigation labels are registered in every supported locale', as
     const dictionary = JSON.parse(await readFile(new URL('../src/locales/' + locale + '.json', import.meta.url), 'utf8'));
     for (const label of nimmyMenuLabels) {
       assert.ok(Object.hasOwn(dictionary, label), locale + ' is missing Nimmy help topic label: ' + label);
+    }
+  }
+});
+
+
+test('Nimmy help speaks in her own voice and includes a broad, scrollable FAQ', () => {
+  assert.doesNotMatch(helpBar, /Need a hand\?/);
+  assert.match(helpBar, /Your little helper is on patrol!/);
+  assert.match(helpBar, /I wonder what we will unlock next/);
+  assert.match(helpBar, /export const NIMMY_FAQS = \[/);
+  assert.ok((helpBar.match(/\['(?:How|What|Why|The|Spend|Daily|Save|Offline)/g) || []).length >= 10, 'Nimmy should offer at least ten common player questions');
+  assert.match(helpBar, /nimmy-help-faq-answer/);
+  assert.match(helpBar, /translate\(question\)/);
+  assert.match(homeStyles, /\.nimmy-help-faq\{/);
+});
+
+
+test('Nimmy FAQ questions and answers are translated in every supported locale', async () => {
+  assert.equal(NIMMY_FAQS.length, 12);
+  for (const locale of localeCodes) {
+    const dictionary = JSON.parse(await readFile(new URL('../src/locales/' + locale + '.json', import.meta.url), 'utf8'));
+    for (const [question, answers] of NIMMY_FAQS) {
+      assert.ok(Object.hasOwn(dictionary, question), locale + ' is missing Nimmy FAQ question: ' + question);
+      if (locale !== 'en' && question !== 'Prestige') assert.notEqual(dictionary[question], question, locale + ' has an untranslated FAQ question: ' + question);
+      for (const answer of answers) {
+        assert.ok(Object.hasOwn(dictionary, answer), locale + ' is missing Nimmy FAQ answer: ' + answer);
+        if (locale !== 'en') assert.notEqual(dictionary[answer], answer, locale + ' has an untranslated FAQ answer: ' + answer);
+      }
     }
   }
 });

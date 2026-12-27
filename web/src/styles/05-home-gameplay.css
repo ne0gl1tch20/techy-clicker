@@ -367,7 +367,14 @@ body[data-season=autumn] .seasonal-effects:after{content:"";position:absolute;in
 .nimmy-help-scroll{display:flex;flex-direction:column;gap:5px;min-height:0;max-height:min(27vh,205px);overflow-y:auto;overscroll-behavior:contain;padding:1px 3px 3px 0;scrollbar-width:thin;scrollbar-color:rgba(116,216,198,.45) transparent}
 .nimmy-help-topic{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;min-height:34px;padding:7px 10px;border:1px solid rgba(112,151,177,.22);border-radius:9px;background:linear-gradient(110deg,rgba(30,48,59,.96),rgba(20,34,43,.96));color:#e1f3f0;text-align:left;font-size:10px}
 .nimmy-help-topic:active{border-color:rgba(116,216,198,.6);background:rgba(116,216,198,.13)}
-.nimmy-help-topic:focus-visible,.nimmy-help-close:focus-visible,.nimmy-help-context-toggle:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.nimmy-help-faq-heading{margin:7px 0 1px;padding:5px 2px 3px;border-bottom:1px solid rgba(140,225,207,.18);color:#baf4e4;font-size:10px;letter-spacing:.03em}
+.nimmy-help-faq{flex:none;border:1px solid rgba(112,151,177,.2);border-radius:9px;background:rgba(20,34,43,.78);color:#e1f3f0}
+.nimmy-help-faq summary{padding:8px 9px;cursor:pointer;font-size:9px;line-height:1.4;list-style-position:inside}
+.nimmy-help-faq[open] summary{color:#baf4e4;border-bottom:1px solid rgba(140,225,207,.16)}
+.nimmy-help-faq-answer{padding:7px 9px;color:#c4d9d6;font-size:9px;line-height:1.5;overflow-wrap:anywhere}
+.nimmy-help-faq-answer p{margin:0 0 6px}
+.nimmy-help-faq-answer p:last-child{margin-bottom:0}
+.nimmy-help-topic:focus-visible,.nimmy-help-close:focus-visible,.nimmy-help-context-toggle:focus-visible,.nimmy-help-faq summary:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 @media(max-width:380px){#screen.nimmy-help-dock-active{padding-bottom:clamp(250px,49vh,330px)}.nimmy-help-bar{gap:6px}.nimmy-help-topic{min-height:32px;padding:6px 8px;font-size:9px}}
 @media(max-height:650px){.nimmy-help-bar{max-height:42vh}.nimmy-help-scroll{max-height:23vh}}
 @media(prefers-reduced-motion:reduce){.nimmy-help-topic{transition:none!important}}

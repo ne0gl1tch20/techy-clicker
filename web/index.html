@@ -152,7 +152,7 @@
     <div id="startup-cover" class="startup-cover" role="status" aria-live="polite">
       <div class="startup-mark">T</div><div class="startup-title">TECHY CLICKER</div>
       <div id="startup-spinner" class="startup-spinner"></div><p id="startup-status">Preparing your game…</p>
-      <p id="startup-error-detail" class="startup-error-detail hidden"></p><div class="startup-error-actions"><button id="startup-retry" class="buy-button hidden" type="button">RETRY</button><button id="startup-check-updates" class="buy-button hidden" type="button">CHECK RESOURCE UPDATES</button></div>
+      <p id="startup-error-detail" class="startup-error-detail hidden"></p><div class="startup-error-actions"><button id="startup-retry" class="buy-button hidden" type="button">RETRY</button><button id="startup-copy-diagnostics" class="text-button hidden" type="button">COPY DIAGNOSTICS</button><button id="startup-check-updates" class="buy-button hidden" type="button">CHECK RESOURCE UPDATES</button></div>
     </div>
     <div id="resource-update-react-root"></div>
     <section id="prestige-confirm-modal" class="prestige-confirm-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="prestige-confirm-title" aria-hidden="true"><div class="prestige-confirm-card"><span class="kicker">PERMANENT PROGRESSION</span><h2 id="prestige-confirm-title">Confirm Prestige?</h2><p>Prestige resets your current production run. Review the effects before confirming.</p><div class="prestige-confirm-detail"><small>REQUIREMENT</small><strong id="prestige-confirm-requirement"></strong></div><div class="prestige-confirm-detail"><small>YOU WILL RECEIVE</small><strong id="prestige-confirm-reward"></strong></div><div class="prestige-confirm-detail"><small>RETAINED</small><p id="prestige-confirm-retain"></p></div><div class="prestige-confirm-detail"><small>RESET</small><p id="prestige-confirm-reset"></p></div><p class="prestige-confirm-note">Save Rank increases only when your EXP reaches the next threshold. Prestige does not directly set your rank.</p><div class="prestige-confirm-actions"><button class="text-button" id="prestige-confirm-cancel">CANCEL</button><button class="buy-button" id="prestige-confirm-accept">CONFIRM PRESTIGE</button></div></div></section>
@@ -385,36 +385,31 @@
           ready = true;
           clearTimeout(timer);
           const message = String(reason || 'Unknown startup failure');
-          const status = document.getElementById('launcher-resource-status');
-          if (status) status.textContent = 'Game startup failed. Your save data has not been changed.';
-          let panel = document.getElementById('launcher-startup-recovery');
-          if (!panel) {
-            panel = document.createElement('div');
-            panel.id = 'launcher-startup-recovery';
-            panel.className = 'launcher-id-note';
-            panel.setAttribute('role', 'alert');
-            const detail = document.createElement('p');
-            detail.id = 'launcher-startup-recovery-detail';
-            detail.style.cssText = 'overflow-wrap:anywhere;white-space:pre-wrap;color:#ffaaaa';
-            const retry = document.createElement('button');
-            retry.type = 'button';
-            retry.className = 'buy-button launcher-start';
-            retry.textContent = 'RELOAD GAME';
-            retry.addEventListener('click', () => location.reload());
-            const copy = document.createElement('button');
-            copy.type = 'button';
-            copy.className = 'text-button';
-            copy.textContent = 'COPY DIAGNOSTICS';
-            copy.addEventListener('click', () => {
-              const report = 'Techy Clicker startup failure | Stage: ' + stage + ' | Error: ' + message + ' | Stack: ' + (errorStack || 'unavailable') + ' | URL: ' + location.href;
-              if (navigator.clipboard?.writeText) navigator.clipboard.writeText(report).catch(() => {});
-              else window.prompt('Copy startup diagnostics', report);
-            });
-            panel.append(detail, retry, copy);
-            status?.insertAdjacentElement('afterend', panel);
+          const launcherStatus = document.getElementById('launcher-resource-status');
+          if (launcherStatus) launcherStatus.textContent = 'Game startup failed. Your save data has not been changed.';
+          const visibleStatus = document.getElementById('startup-status');
+          const visibleDetail = document.getElementById('startup-error-detail');
+          const spinner = document.getElementById('startup-spinner');
+          const retry = document.getElementById('startup-retry');
+          const copy = document.getElementById('startup-copy-diagnostics');
+          if (visibleStatus) visibleStatus.textContent = 'Game startup failed';
+          if (visibleDetail) {
+            visibleDetail.textContent = 'Stage: ' + stage + ' | ' + message + ' Your save data has not been changed.';
+            visibleDetail.classList.remove('hidden');
           }
-          const detail = document.getElementById('launcher-startup-recovery-detail');
-          if (detail) detail.textContent = 'Stage: ' + stage + ' | ' + message;
+          spinner?.classList.add('hidden');
+          if (retry) {
+            retry.classList.remove('hidden');
+            retry.onclick = () => location.reload();
+          }
+          if (copy) {
+            copy.classList.remove('hidden');
+            copy.onclick = () => {
+              const report = 'Techy Clicker startup failure | Stage: ' + stage + ' | Error: ' + message + ' | Stack: ' + (errorStack || 'unavailable') + ' | URL: ' + location.href;
+              if (navigator.clipboard?.writeText) navigator.clipboard.writeText(report).catch(() => window.prompt('Copy startup diagnostics', report));
+              else window.prompt('Copy startup diagnostics', report);
+            };
+          }
           console.error('[Techy Clicker startup guard]', stage, reason);
         };
         const arm = () => {

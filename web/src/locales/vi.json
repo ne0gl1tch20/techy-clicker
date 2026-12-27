@@ -1711,5 +1711,6 @@
   "This removes {size} of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.": "Thao tác này xóa {size} tệp lỗi thời. Trò chơi hiện tại, bản sao an toàn để khôi phục, ô lưu, hồ sơ người chơi và cài đặt sẽ được giữ nguyên.",
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "Thao tác này xóa tất cả gói trò chơi đã tải xuống và đưa ứng dụng về trình khởi chạy tích hợp. Ô lưu, hồ sơ người chơi, cài đặt và nhạc đã nhập vẫn được giữ nguyên. Ứng dụng sẽ đóng. Bạn có thể tải lại tài nguyên trò chơi vào lần mở tiếp theo.",
   "UPDATE IN PROGRESS": "ĐANG CẬP NHẬT",
-  "Version {version}": "Phiên bản {version}"
+  "Version {version}": "Phiên bản {version}",
+  "PLAYER HISTORY": "LỊCH SỬ NGƯỜI CHƠI"
 }

@@ -514,47 +514,50 @@ export function MusicControlsView({ playing = false, repeatMode = 'all', shuffle
 }
 
 export function SaveRankDetailView({ model = {}, onClose }) {
+  const { t: translate } = useTranslation();
   return fragment(
     h('div', { className:'save-rank-detail-heading' },
-      h('div', null, h('span',{className:'kicker'},'Rank milestones'),h('h3',{id:'save-rank-detail-title'},model.title||'Save Rank')),
-      h('button',{type:'button',className:'text-button',id:'save-rank-detail-close','aria-label':'Back from milestone details',onClick:onClose},'BACK')
+      h('div', null, h('span',{className:'kicker'},translate('Rank milestones')),h('h3',{id:'save-rank-detail-title'},translate(model.title||'Save Rank'))),
+      h('button',{type:'button',className:'text-button',id:'save-rank-detail-close','aria-label':'Back from milestone details',onClick:onClose},translate('BACK'))
     ),
     h('div',{id:'save-rank-detail-content'},
-      h('p',{className:'save-rank-detail-status'},model.status+(model.current?' · CURRENT RANK':'')),
+      h('p',{className:'save-rank-detail-status'},translate(model.status)+(model.current?' · '+translate('CURRENT RANK'):'')),
       model.rewards?.length?h('div',{className:'save-rank-detail-rewards'},...model.rewards.map((reward,index)=>h('article',{className:'save-rank-detail-reward'+(reward.world?' is-world':'')+(reward.feature?' is-feature':''),key:index},
         h('span',{className:'save-rank-detail-icon','aria-hidden':'true'},reward.world?'◉':reward.feature?'★':'✦'),
-        h('div',null,h('strong',null,reward.name),h('small',null,reward.description),h('span',{className:'save-rank-reward-state'},reward.status),reward.requirement?h('small',null,reward.requirement):null)
-      ))):h('p',{className:'save-rank-detail-empty'},model.emptyText),
+        h('div',null,h('strong',null,translate(reward.name)),h('small',null,translate(reward.description)),h('span',{className:'save-rank-reward-state'},translate(reward.status)),translate(reward.requirement)?h('small',null,reward.requirement):null)
+      ))):h('p',{className:'save-rank-detail-empty'},translate(model.emptyText)),
       model.progress?h('div',{className:'save-rank-detail-progress'},
-        h('div',null,h('span',null,'CURRENT EXP'),h('strong',null,model.progress.current+' / '+model.progress.target)),
+        h('div',null,h('span',null,translate('CURRENT EXP')),h('strong',null,model.progress.current+' / '+model.progress.target)),
         h('div',{className:'save-rank-track'},h('span',{style:{width:model.progress.percent.toFixed(2)+'%'}})),
-        h('small',null,model.progress.next)
+        h('small',null,translate(model.progress.next))
       ):null
     )
   );
 }
 
 export function SaveRankProgressView({ model = {} }) {
+  const { t: translate } = useTranslation();
   return fragment(
     h('div',{className:'save-rank-card'},
-      h('span',{className:'kicker'},'CURRENT SAVE RANK'),
-      h('strong',{id:'save-rank-level'},model.levelLabel||'Save Rank'),
+      h('span',{className:'kicker'},translate('CURRENT SAVE RANK')),
+      h('strong',{id:'save-rank-level'},translate(model.levelLabel||'Save Rank')),
       h('div',{className:'save-rank-track'},h('span',{id:'save-rank-progress-fill',style:{width:(model.percent||0).toFixed(2)+'%'}})),
-      h('strong',{id:'save-rank-exp'},model.expLabel||'Save Rank'),
-      h('small',{id:'save-rank-next'},model.nextLabel||'Save Rank')
+      h('strong',{id:'save-rank-exp'},translate(model.expLabel||'Save Rank')),
+      h('small',{id:'save-rank-next'},translate(model.nextLabel||'Save Rank'))
     ),
-    h('div',{className:'stats-grid'},h('div',{className:'stat-card'},h('span',null,'LIFETIME SAVE RANK EXP'),h('strong',{id:'save-rank-lifetime'},model.lifetimeLabel||'0')))
+    h('div',{className:'stats-grid'},h('div',{className:'stat-card'},h('span',null,translate('LIFETIME SAVE RANK EXP')),h('strong',{id:'save-rank-lifetime'},model.lifetimeLabel||'0')))
   );
 }
 
 
 export function AboutVersionsView({ appVersion, channel, buildNumber, commitLabel, commitUrl, resourceVersion }) {
+  const { t: translate } = useTranslation();
   return h('div', { className: 'settings-group' },
-    h('h3', null, 'APPLICATION'),
-    h('div', { className: 'setting-row' }, h('span', null, h('b', null, 'App version'), h('small', { id: 'about-app-version' }, appVersion)), h('span', { className: 'status-pill', id: 'about-channel' }, channel)),
-    h('div', { className: 'setting-row' }, h('span', null, h('b', null, 'Build number'), h('small', { id: 'about-build-number' }, buildNumber)), h('span', { className: 'status-pill' }, 'CI BUILD')),
-    h('div', { className: 'setting-row' }, h('span', null, h('b', null, 'Source commit'), h('small', null, h('a', { id: 'about-commit', href: commitUrl, target: '_blank', rel: 'noopener noreferrer' }, commitLabel))), h('span', { className: 'status-pill' }, 'GIT')),
-    h('div', { className: 'setting-row' }, h('span', null, h('b', null, 'Resource version'), h('small', { id: 'about-resource-version' }, resourceVersion)), h('span', { className: 'status-pill' }, 'RESOURCES'))
+    h('h3', null, translate('APPLICATION')),
+    h('div', { className: 'setting-row' }, h('span', null, h('b', null, translate('App version')), h('small', { id: 'about-app-version' }, appVersion)), h('span', { className: 'status-pill', id: 'about-channel' }, channel)),
+    h('div', { className: 'setting-row' }, h('span', null, h('b', null, translate('Build number')), h('small', { id: 'about-build-number' }, buildNumber)), h('span', { className: 'status-pill' }, translate('CI BUILD'))),
+    h('div', { className: 'setting-row' }, h('span', null, h('b', null, translate('Source commit')), h('small', null, h('a', { id: 'about-commit', href: commitUrl, target: '_blank', rel: 'noopener noreferrer' }, commitLabel))), h('span', { className: 'status-pill' }, translate('GIT'))),
+    h('div', { className: 'setting-row' }, h('span', null, h('b', null, translate('Resource version')), h('small', { id: 'about-resource-version' }, resourceVersion)), h('span', { className: 'status-pill' }, translate('RESOURCES')))
   );
 }
 

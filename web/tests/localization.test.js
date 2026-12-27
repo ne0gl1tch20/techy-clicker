@@ -265,3 +265,25 @@ test('Profile Editor image and account feedback is translated in every locale', 
     }
   }
 });
+
+
+test('save-slot validation and compatibility errors are translated in every locale', async () => {
+  const keys = [
+    'A valid backup ID is required.',
+    'A valid save slot ID is required.',
+    'At least one save slot must remain.',
+    'Save slot not found.',
+    'Switch to another slot before deleting this one.',
+    'That save slot already exists.',
+    'This save was created by a newer or unsupported version and cannot be duplicated safely.',
+    'This save was created by a newer or unsupported version. Update the app before opening it.'
+  ];
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
+    for (const key of keys) {
+      assert.equal(typeof locale[key], 'string', file + ': missing ' + key);
+      assert.ok(locale[key].trim(), file + ': empty ' + key);
+      if (file !== 'en.json') assert.notEqual(locale[key], english[key], file + ': untranslated ' + key);
+    }
+  }
+});

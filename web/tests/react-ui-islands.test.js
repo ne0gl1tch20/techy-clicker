@@ -435,3 +435,18 @@ test('Shared page headings place back navigation above the kicker in React and l
   assert.match(html, /<section class="developer-screen[\s\S]*?<div class="page-heading"><button class="text-button"[^>]*>‹ BACK TO SETTINGS<\/button><span class="kicker">INTERNAL TOOLS<\/span>/);
   assert.match(views, /h\('div', \{ className: 'page-heading' \},\s*h\('button', \{ className: 'text-button'/);
 });
+
+
+test('Dev Menu UI Test Lab provides interactive previews and stays isolated from player data', async () => {
+  assert.ok(main.includes("import { DevUITestLabView } from './ui/react/screen-views.js';"));
+  assert.ok(main.includes("createRoot($('#dev-ui-test-lab-root'))"));
+  assert.ok(html.includes('id="dev-ui-test-lab-root"'));
+  assert.ok(screenViews.includes('export function DevUITestLabView'));
+  for (const feature of ['Buttons','Cards','Controls','States','RUN UI CHECKS','RESET LAB','DEMO DATA ONLY','phone','tablet','desktop','light','dark']) {
+    assert.ok(screenViews.includes(feature), 'Missing UI Test Lab feature: ' + feature);
+  }
+  const lab = screenViews.slice(screenViews.indexOf('export function DevUITestLabView'));
+  assert.doesNotMatch(lab, /loadSave|saveGame|setState\(await|Gems|Tech Points|claimReward|purchaseUpgrade/);
+  assert.ok(lab.includes('useState'));
+  assert.ok(lab.includes('No currency, purchases, progression or player save is read or changed.'));
+});

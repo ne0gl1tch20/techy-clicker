@@ -1,6 +1,6 @@
 import { createElement as h, useEffect, useMemo, useRef, useState } from 'react';
 
-const normalize = value => String(value ?? '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase().trim();
+const normalize = value => String(value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase().trim();
 
 export function QuickSearchView({ open = false, items = [], onClose, onNavigate, t = value => value }) {
   const [query, setQuery] = useState('');

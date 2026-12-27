@@ -668,14 +668,14 @@ export function EventCalendarView({ events = [], activeId = null, onClose = () =
   const monthLabel = now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
   return h('section', { className: 'event-calendar-card' },
     h('div', { className: 'event-calendar-heading' },
-      h('div', null, h('span', { className: 'kicker' }, t('SEASON SCHEDULE')), h('h2', null, monthLabel)),
-      h('button', { type: 'button', className: 'event-calendar-close', onClick: onClose, 'aria-label': t('Close event calendar'), title: t('Close') }, '×')
+      h('div', null, h('span', { className: 'kicker' }, t('SEASONAL CELEBRATION')), h('h2', null, monthLabel)),
+      h('button', { type: 'button', className: 'event-calendar-close', onClick: onClose, 'aria-label': t('Close'), title: t('Close') }, '×')
     ),
     h('div', { className: 'event-calendar-current' },
       h('span', { className: 'event-calendar-current-dot', 'aria-hidden': 'true' }),
       activeId && events.some(event => event.id === activeId)
-        ? h('span', null, t('Currently featured') + ': ' + t(events.find(event => event.id === activeId).name))
-        : h('span', null, t('No seasonal event is currently featured'))
+        ? h('span', null, t('ACTIVE') + ': ' + t(events.find(event => event.id === activeId).name))
+        : h('span', null, t('Seasonal events'))
     ),
     h('div', { className: 'event-calendar-list' }, ...events.map(event => h('article', {
       className: 'event-calendar-item' + (event.id === activeId ? ' is-active' : ''),
@@ -683,7 +683,7 @@ export function EventCalendarView({ events = [], activeId = null, onClose = () =
     },
       h('span', { className: 'event-calendar-item-icon', 'aria-hidden': 'true' }, event.icon),
       h('div', null, h('strong', null, t(event.name)), h('small', null, t(event.dates))),
-      event.id === activeId ? h('span', { className: 'event-calendar-active-tag' }, t('LIVE')) : null
+      event.id === activeId ? h('span', { className: 'event-calendar-active-tag' }, t('ACTIVE')) : null
     )))
   );
 }

@@ -58,7 +58,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
       if (deleteButton) {
         deleteButton.disabled = cleanupBusy || removableBytes <= 0;
         deleteButton.textContent = cleanupBusy ? t('UPDATE IN PROGRESS')
-          : removableBytes > 0 ? 'DELETE OLD DATA' : t('NOTHING TO CLEAN');
+          : removableBytes > 0 ? t('DELETE OLD DATA') : t('NOTHING TO CLEAN');
       }
       if (list) {
         list.replaceChildren();
@@ -98,7 +98,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
       lastKnownRemovableBytes = 0;
       if (deleteButton) deleteButton.disabled = true;
     } finally {
-      if (refreshButton) { refreshButton.disabled = false; refreshButton.textContent = 'REFRESH'; }
+      if (refreshButton) { refreshButton.disabled = false; refreshButton.textContent = t('REFRESH'); }
     }
   }
 
@@ -126,7 +126,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
   async function deletePastResources() {
     const button = $('#delete-game-resources');
     if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
-      toast('Resource cleanup is available in the Android app.');
+      toast(t('Resource cleanup is available in the Android app.'));
       return;
     }
     const removableBytes = lastKnownRemovableBytes;

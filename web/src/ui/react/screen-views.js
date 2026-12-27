@@ -169,8 +169,8 @@ export function GeneratorEncyclopediaView({ cards = [], query = '' }) {
     ),
     h('details', { className: 'encyclopedia-generator-details' },
       h('summary', null, translate('Generator details')),
-      h('p', null, translate('Base output before multipliers: {rate} per unit. Cost growth: ×{growth} per purchase.', { rate: card.baseOutput, growth: card.growth })),
-      h('p', null, translate('Current production includes Economic stage {stage} ×{economicScale}, Prestige ×{prestige}, Core income ×{core}, Gem income ×{gems}, Save Rank income ×{saveRank} and active team bonuses.', { stage: card.economicStage, economicScale: card.economicScale, prestige: card.prestige, core: card.core, gems: card.gems, saveRank: card.saveRankIncome }))
+      h('p', null, translate('Base output: {rate}/s per unit. Cost grows ×{growth} per purchase.', { rate: card.baseOutput, growth: card.growth })),
+      h('p', null, translate('Factors: Economy {stage} ×{economicScale}, Prestige ×{prestige}, Core ×{core}, Gems ×{gems}, Save Rank ×{saveRank}, plus team bonuses.', { stage: card.economicStage, economicScale: card.economicScale, prestige: card.prestige, core: card.core, gems: card.gems, saveRank: card.saveRankIncome }))
     )
   )));
 }

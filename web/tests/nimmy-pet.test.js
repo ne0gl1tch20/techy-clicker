@@ -56,3 +56,40 @@ test('Nimmy animation respects reduced motion and cleans up timers/listeners', (
 test('Nimmy SVG hosts size the inline character instead of clipping it to text metrics', () => {
   assert.match(styles, /\.nimmy-tutorial-mascot \.nimmy-svg,\.tutorial-library-mascot \.nimmy-svg\{display:block;flex:0 0 auto;width:100%;height:100%/);
 });
+
+const nimmyDialogue = [
+  'Psst! I live here now. Tap me!',
+  'Your little helper is on patrol!',
+  'The machines are doing great. Keep growing!',
+  'I like this spot. Great view of the upgrades!',
+  'Need a tiny reminder? I am right here!',
+  'You can tap me whenever you need a boost.',
+  'A little progress is still progress!',
+  'I wonder what we will unlock next...',
+  'Stretch break! Even tiny pets need one.',
+  'Your generators never sleep. I sometimes do.',
+  'New machinery! I love shiny upgrades.',
+  'You finished a goal! That deserves a tiny celebration!',
+  'A new milestone! I saw that!',
+  'A new friend? Tell me who you found!',
+  'A whole new world to explore. Let us go!',
+  'Fresh start, bigger dreams. You have got this!',
+  'Welcome back! Your machines kept working.',
+  'Hehe! That tickles!',
+  'Boop! I am listening!',
+  'You found my happy spot!',
+  'Need something? I am all ears!',
+  'Tiny high-five!'
+];
+const localeCodes = ['en', 'id', 'pl', 'ms', 'nl', 'tr', 'de', 'es', 'it', 'ko', 'fr', 'ja', 'vi', 'ar', 'fil', 'uk', 'ru', 'hi', 'th', 'bn', 'zh-TW', 'zh-CN', 'pt-BR'];
+
+test('all Nimmy pet bubbles are localized in every supported locale', async () => {
+  assert.match(pet, /bubble\.textContent = t\(message\)/);
+  for (const locale of localeCodes) {
+    const dictionary = JSON.parse(await readFile(new URL('../src/locales/' + locale + '.json', import.meta.url), 'utf8'));
+    for (const phrase of nimmyDialogue) {
+      assert.ok(Object.hasOwn(dictionary, phrase), locale + ' is missing Nimmy dialogue: ' + phrase);
+      if (locale !== 'en') assert.notEqual(dictionary[phrase], phrase, locale + ' still uses English for: ' + phrase);
+    }
+  }
+});

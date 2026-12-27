@@ -3,6 +3,7 @@
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Pending · Compact player QoL tools
+- Added a dedicated three-person group icon for Teams in the bottom navigation, fixing the missing icon glyph instead of showing the generic CPU fallback.
 - Fixed the missing localized Player History heading in the Statistics Memory Museum across all 23 supported languages.
 - Added a React-owned Statistics Memory Museum that presents real player metrics as a compact overview and earned achievements as collectible memory exhibits. The museum is display-only and derives its memories from the existing achievement conditions, so it does not invent dates or alter save data.
 - Added a universal Quick Search overlay with keyboard shortcuts and searchable navigation, generators, characters and key settings.

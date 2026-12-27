@@ -399,3 +399,14 @@ test('all index.html accessibility labels have translated source entries in ever
     }
   }
 });
+
+
+test('every static index.html text node and accessibility attribute has an English source key', () => {
+  const markup = html.replace(/<script\\b[\\s\\S]*?<\\/script>/gi, '').replace(/<style\\b[\\s\\S]*?<\\/style>/gi, '');
+  const decode = value => value.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/[\\t\\n\\r ]+/g, ' ').trim();
+  const textNodes = [...markup.matchAll(/>([^<>]+)</g)].map(match => decode(match[1])).filter(value => value && /[A-Za-z]{2}/.test(value));
+  const attributes = [...markup.matchAll(/(?:aria-label|placeholder|title)="([^"]+)"/g)].map(match => decode(match[1])).filter(value => value && /[A-Za-z]{2}/.test(value));
+  for (const value of [...new Set([...textNodes, ...attributes])]) {
+    assert.ok(Object.hasOwn(english, value), 'missing English source key for visible HTML copy: ' + value);
+  }
+});

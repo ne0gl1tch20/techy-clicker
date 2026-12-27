@@ -2,6 +2,7 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 ## Pending · React localization foundation
+- Localized all 22 Nimmy Home-pet chat lines across all 23 locales, including idle chatter, tap reactions, purchase/upgrade feedback, objectives, achievements, Wishes, world changes, Prestige and offline returns; added an all-locale regression check.
 - Localized save-slot reset/delete/import prompts, Base64 import dialogs, playlist management confirmations, audio import errors and repeat-mode labels across all 23 locales; dynamic errors now retain their interpolation values.
 - Added regression coverage for save-slot and Music Studio dialog copy so those actions cannot silently fall back to English.
 - Added an automated source-key audit for all 529 static HTML text nodes and 67 accessibility attributes so new visible copy cannot silently ship without an English dictionary entry.

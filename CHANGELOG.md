@@ -2,6 +2,10 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 ## Pending · React localization foundation
+- Filled the missing Settings tutorial and downloaded-resource copy across all 22 non-English locales, including the initial Nimmy setup guidance and resource-storage status labels.
+- Translated the Settings sound-test heading in all 22 non-English locales instead of leaving the English label visible.
+- Localized the ambient 3D background preview dialog, including world/scene selectors, scene names, clean-view controls and its explanatory copy across all 23 locales.
+- Added regression coverage for the complete Settings tutorial/resource copy and every ambient preview control, plus all-locale sound-test heading checks.
 - Registered and translated eight save-slot validation and compatibility errors across all 22 non-English dictionaries, including safe-duplicate and unsupported-version messages.
 - Extended localization regression coverage to require translated save-slot validation and compatibility copy in every supported locale.
 - Added the nine missing Profile Editor account and image-feedback messages to all 22 non-English dictionaries, including matching `{error}` interpolation.

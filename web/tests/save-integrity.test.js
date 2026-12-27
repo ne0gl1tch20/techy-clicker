@@ -516,7 +516,7 @@ test('first-launch slot picker excludes unsupported entries from selection', asy
 test('unsupported first-launch slots remain manageable without allowing unsafe exports', async () => {
   const launcher = await readFile(new URL('../src/core/launcher.js', import.meta.url), 'utf8');
   const render = launcher.slice(launcher.indexOf('const refreshSlots = async () =>'), launcher.indexOf("slotCreate?.addEventListener"));
-  assert.ok(render.includes("t('UNSUPPORTED VERSION')"));
+  assert.ok(render.includes("t('UNAVAILABLE')"));
   assert.ok(render.includes("supported ? '' : 'disabled'"));
   assert.ok(render.includes('data-launcher-slot-delete='));
 });

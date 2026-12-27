@@ -404,7 +404,7 @@ The app version and website version remain separate identifiers. Starting with t
 
 ## Build #6515 · v0.3.0 (2026-12-26)
 
-- Separate the discovery website from versioned game resources and give each its own version identity.\n\n- Fix the Pages assembly regression test to build its fixture in dist/game/, matching the packaged production layout.\n- Assert the game entry point and assets remain untouched while the root discovery site is assembled.\n
+- Separate the discovery website from versioned game resources and give each its own version identity.\- The HTML startup guard now captures failed entry/dependency module scripts and keeps fallback module-resource and progress diagnostics even when the independent loader never initializes.\nn\n- Fix the Pages assembly regression test to build its fixture in dist/game/, matching the packaged production layout.\n- Assert the game entry point and assets remain untouched while the root discovery site is assembled.\n
 - Resource bundle: `1.0.6508`.
 - Website: `1.0.0`.
 - Source: [`b6223b5`](https://github.com/ne0gl1tch20/techy-clicker/commit/b6223b513d1dea719dfa0d9467df2220932a5f92).

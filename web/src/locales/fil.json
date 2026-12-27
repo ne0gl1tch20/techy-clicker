@@ -1711,5 +1711,6 @@
   "This removes {size} of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.": "Aalisin nito ang {size} na lumang file. Hindi gagalawin ang kasalukuyang laro, rollback safety copy, save slot, player profile at settings mo.",
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "Aalisin nito ang lahat ng na-download na game bundle at ibabalik ang app sa built-in bootstrap. Mananatili ang save slot, player profile, settings at imported music. Magsasara ang app. Maaari mong i-download muli ang game resources sa susunod na pagbukas.",
   "UPDATE IN PROGRESS": "MAY UPDATE NA TUMATAKBO",
-  "Version {version}": "Bersyon {version}"
+  "Version {version}": "Bersyon {version}",
+  "PLAYER HISTORY": "KASAYSAYAN NG MANLALARO"
 }

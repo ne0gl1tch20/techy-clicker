@@ -404,6 +404,7 @@
   "Data Center": "Veri Merkezi",
   "Data Center starts at 8,500, produces 125 per second and grows by ×1.27. Quantum Core starts at 65,000, produces 720 per second and grows by ×1.29. AI Factory starts at 520,000, produces 4,200 per second and grows by ×1.31. Their descriptions progress from a building of compute power to fast quantum calculations and an autonomous point-production network. Generator upgrades multiply the base output separately.": "Data Center 8.500 puandan başlar, saniyede 125 puan üretir ve fiyatı ×1,27 oranında artar. Quantum Core 65.000 puandan başlar, saniyede 720 puan üretir ve fiyatı ×1,29 oranında artar. AI Factory 520.000 puandan başlar, saniyede 4.200 puan üretir ve fiyatı ×1,31 oranında artar. Açıklamaları; işlem gücüyle dolu bir binadan hızlı kuantum hesaplamalarına ve otonom bir puan üretim ağına doğru ilerler. Jeneratör yükseltmeleri temel üretimi ayrıca çarpar.",
   "Data Sort asks you to classify each tile as EVEN or ODD. Correct answers add 15 points and wrong answers subtract 5. Each stage contains min(12, 5 + stage) tiles and allows 3 mistakes.": "Data Sort, her kutucuğu ÇİFT veya TEK olarak sınıflandırmanı ister. Doğru cevaplar 15 puan kazandırır, yanlış cevaplar 5 puan düşürür. Her aşamada min(12, 5 + aşama) kutucuk bulunur ve 3 hata hakkın vardır.",
+  "day": "gün",
   "Day 1 streak": "1. gün serisi",
   "days": "gün",
   "DEBUG": "HATA AYIKLAMA",

@@ -60,13 +60,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 7527
-- **Resource bundle version:** 1.0.7527
+- **Web Play CI build number:** 7528
+- **Resource bundle version:** 1.0.7528
 - **Website version:** 1.0.0
-- **Build ID:** `web-7527-980cdcb`
+- **Build ID:** `web-7528-b71ad9e`
 - **Channel:** Web
-- **Source commit:** [`980cdcb`](https://github.com/ne0gl1tch20/techy-clicker/commit/980cdcb9733cbe3bfc66e52c9881509a05b460b3)
-- **CI result:** Web Play build #7527 was published after validation on 2026-12-27.
+- **Source commit:** [`b71ad9e`](https://github.com/ne0gl1tch20/techy-clicker/commit/b71ad9ee311dd240716a9accd13672b649450fb0)
+- **CI result:** Web Play build #7528 was published after validation on 2026-12-27.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -84,6 +84,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #7528 · v0.3.0 (2026-12-27)
+
+- feat: give Nimmy a unique chatter and player FAQ
+- Resource bundle: `1.0.7528`.
+- Website: `1.0.0`.
+- Source: [`b71ad9e`](https://github.com/ne0gl1tch20/techy-clicker/commit/b71ad9ee311dd240716a9accd13672b649450fb0).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #7527 · v0.3.0 (2026-12-27)
 

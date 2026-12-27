@@ -456,8 +456,8 @@ function bindSlotActions(persist, reload) {
         await setActiveSaveSlot(id);
         reload();
       }
-      else if (button.dataset.slotRename) { const name=prompt('New slot name:'); if(name!==null){await renameSaveSlot(id,name);await renderSaveSlots();} }
-      else if (button.dataset.slotDuplicate) { const name=prompt('Name for the copy:','Backup copy'); if(name!==null){if (id === await getActiveSaveSlotId()) await persistRequired(); await duplicateSaveSlot(id,name);await renderSaveSlots();} }
+      else if (button.dataset.slotRename) { const name=prompt(t('New slot name:')); if(name!==null){await renameSaveSlot(id,name);await renderSaveSlots();} }
+      else if (button.dataset.slotDuplicate) { const name=prompt(t('Name for the copy:'),t('Backup copy')); if(name!==null){if (id === await getActiveSaveSlotId()) await persistRequired(); await duplicateSaveSlot(id,name);await renderSaveSlots();} }
       else if (button.dataset.slotDelete) { if(confirm('Delete this save slot permanently?')){await deleteSaveSlot(id);await renderSaveSlots();} }
       else if (button.dataset.slotExport) { if (id === await getActiveSaveSlotId()) await persistRequired(); downloadText('techy-clicker-'+id+'.json',await exportSaveSlot(id)); }
       else if (button.dataset.slotImport) { const input=$('#save-slot-import-file'); input.dataset.targetSlot=id; input.click(); }
@@ -574,7 +574,7 @@ export async function setupExtraManagers({ persist, setPage, onSaveSlots, onMusi
   $('#music-playlist-create')?.addEventListener('click', async()=>{const name=prompt(t('Name your playlist:'),t('New Playlist'));if(!name?.trim())return;const item={id:'playlist-'+crypto.randomUUID(),name:name.trim().slice(0,40),trackIds:[],createdAt:Date.now(),updatedAt:Date.now()};playlists.push(item);await saveMusicPlaylist(item);activePlaylistId=item.id;if(activeTrackId){audio.pause();activeTrackId=null;await releaseMusicFocus();}renderTracks();saveMusicPrefs();});
   $('#music-playlist-select')?.addEventListener('change',async event=>{activePlaylistId=event.target.value;const queue=playlistTracks();if(queue.length&&!queue.some(t=>t.id===activeTrackId))await playTrack(queue[0].id);else if(!queue.length&&activeTrackId){audio.pause();activeTrackId=null;await releaseMusicFocus();}renderTracks();saveMusicPrefs();});
   $('#music-playlist-rename')?.addEventListener('click',async()=>{const item=activePlaylist();if(!item)return;const name=prompt(t('Rename playlist:'),item.name);if(name?.trim()){item.name=name.trim().slice(0,40);item.updatedAt=Date.now();await saveMusicPlaylist(item);renderTracks();}});
-  $('#music-playlist-delete')?.addEventListener('click',async()=>{if(playlists.length<=1){alert(t('At least one playlist must remain.'));return;}const item=activePlaylist();if(!item||!confirm('Delete playlist “'+item.name+'”? Tracks remain in your library.'))return;await deleteMusicPlaylist(item.id);playlists=playlists.filter(p=>p.id!==item.id);activePlaylistId=playlists[0].id;if(activeTrackId&&!playlistTracks().some(t=>t.id===activeTrackId)){audio.pause();activeTrackId=null;await releaseMusicFocus();}renderTracks();saveMusicPrefs();});
+  $('#music-playlist-delete')?.addEventListener('click',async()=>{if(playlists.length<=1){alert(t('At least one playlist must remain.'));return;}const item=activePlaylist();if(!item||!confirm(t('Delete playlist “{name}”? Tracks remain in your library.', { name: item.name })))return;await deleteMusicPlaylist(item.id);playlists=playlists.filter(p=>p.id!==item.id);activePlaylistId=playlists[0].id;if(activeTrackId&&!playlistTracks().some(t=>t.id===activeTrackId)){audio.pause();activeTrackId=null;await releaseMusicFocus();}renderTracks();saveMusicPrefs();});
   $('#music-import')?.addEventListener('change',async event=>{
     const files=Array.from(event.target.files||[]);
     for(const file of files){

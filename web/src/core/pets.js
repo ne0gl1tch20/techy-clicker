@@ -77,7 +77,7 @@ export function getPetSlotCost(state) {
 export function expandPetSlots(state) {
   const pets=normalizePetState(state),world=activeWorld(state),capacity=getPetSlotCapacityForRank(state.saveRank?.rank),slots=pets.slotsByWorld[world];
   if(slots>=capacity)return{ok:false,reason:'capacity'};
-  const cost=getPetSlotCost(state);
+  const cost=Math.floor(2500*Math.pow(2.15,slots-2));
   if(compareCurrency(state.gems,cost)<0)return{ok:false,reason:'insufficient-gems',cost};
   state.gems=subtractCurrencyValue(state.gems,cost);
   pets.slotsByWorld[world]=slots+1;

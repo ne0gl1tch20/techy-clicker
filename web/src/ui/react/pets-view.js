@@ -50,6 +50,6 @@ export function PetsView({model,onEquip,onUnequip,onFeed,onExpand,onWish,onBack}
       h('div',null,h('span',{className:'kicker'},t('Expansion capacity'))),
       h('button',{type:'button',className:'buy-button',disabled:!Number.isFinite(model.expansionCost),onClick:onExpand},t('Expand slots')+' · '+(Number.isFinite(model.expansionCost)?model.expansionCost.toLocaleString()+' ◆':t('Max capacity')))
     ),
-    model.lastResults?.length?h('p',{className:'pet-wish-result'},t('A new friend? Tell me who you found!')+' '+model.lastResults.map(item=>item.name+(item.duplicate?' · +EXP':'')).join(' · ')):null
+    model.lastResults?.length?h('p',{className:'pet-wish-result'},t('A new friend? Tell me who you found!')+' '+model.lastResults.map(item=>item.name).join(' · ')):null
   );
 }

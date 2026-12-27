@@ -124,7 +124,7 @@ export function performPetWishes(state,count=1,mode='standard',options={}) {
   const pool=mode==='limited'?banner.petIds.map(id=>PETS.find(pet=>pet.id===id)).filter(Boolean):PETS.filter(pet=>pet.world===world&&!pet.starter&&!pet.limited);
   if(!pool.length)return{ok:false,reason:'empty-pool',results:[]};
   const cost=count===10?PET_WISH_TEN_COST:PET_WISH_COST;
-  if(compareCurrency(state.gems,cost)<0)return{ok:false,reason:'insufficient-gems',cost,results:[]};
+  if(!options.skipCost&&compareCurrency(state.gems,cost)<0)return{ok:false,reason:'insufficient-gems',cost,results:[]};
   const pity=pets.pity[mode],rng=typeof options.rng==='function'?options.rng:Math.random,results=[];
   for(let index=0;index<count;index++){
     pity.pity5++;pity.pity4++;
@@ -141,9 +141,9 @@ export function performPetWishes(state,count=1,mode='standard',options={}) {
     pity.total++;
     results.push({petId:pet.id,rarity:pet.rarity,duplicate});
   }
-  state.gems=subtractCurrencyValue(state.gems,cost);
+  if(!options.skipCost)state.gems=subtractCurrencyValue(state.gems,cost);
   pets.lastResults=results;
-  const rankAward=awardSaveRankExp(state,'wish',{amount:count});
+  const rankAward=options.skipRankAward?null:awardSaveRankExp(state,'wish',{amount:count});
   return{ok:true,cost,mode,results,remainingGems:state.gems,pity:{...pity},rankAward};
 }
 export function getPetBonuses(state) {

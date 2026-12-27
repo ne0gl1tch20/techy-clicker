@@ -2,6 +2,7 @@ import { compareCurrency, subtractCurrencyValue } from './bigint-currency.js';
 import { awardSaveRankExp } from './progression.js';
 import { grantGems } from './currency.js';
 import { CHARACTER_DATABASE } from '../data/game-data.js';
+import { performPetWishes, PETS } from './pets.js';
 
 export const WISH_COST = 160;
 export const WISH_TEN_COST = WISH_COST * 10;
@@ -203,4 +204,22 @@ export function getActiveCharacterBonus(state) {
   const level = collection.characters[character.id]?.level || 0;
   const bonus = character.bonus * (1 + level * 0.1);
   return { tap:character.perk==='tap'?bonus:0, income:character.perk==='income'?bonus:0, discount:character.perk==='discount'?bonus:0, auto:character.perk==='auto'?bonus:0 };
+}
+
+ 
+// One paid Wish grants one character and one companion. Each collection keeps
+// its own pity counters, while Gems and Save Rank Wish EXP are charged once.
+export function performCombinedWishes(state, count = 1, options = {}) {
+  const characterResult = performWishes(state, count, options);
+  if (!characterResult.ok) return characterResult;
+  const petResult = performPetWishes(state, count, 'standard', { ...options, skipCost:true, skipRankAward:true });
+  if (!petResult.ok) return { ...characterResult, ok:false, reason:petResult.reason };
+  const combinedResults = [];
+  for (let index = 0; index < count; index++) {
+    const character = characterResult.results[index], petEntry = petResult.results[index];
+    const pet = PETS.find(item => item.id === petEntry.petId);
+    combinedResults.push({ kind:'character', ...character });
+    combinedResults.push({ kind:'pet', pet, duplicate:petEntry.duplicate, rarity:petEntry.rarity });
+  }
+  return { ...characterResult, petResults:petResult.results.map(entry => ({ ...entry, pet:PETS.find(item => item.id === entry.petId) })), petPity:petResult.pity, combinedResults };
 }

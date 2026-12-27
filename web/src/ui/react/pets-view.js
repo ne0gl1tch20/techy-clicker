@@ -1,6 +1,11 @@
 import { createElement as h, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+export function PetsCollectionView({model}) {
+  const {t}=useTranslation();if(!model)return null;
+  return h('div',{className:'pets-collection-grid'},...(model.owned||[]).map(item=>h('article',{className:'pet-card pet-card-collection'+(item.equipped?' is-equipped':''),key:item.id},h('span',{className:'pet-card-emoji','aria-hidden':'true'},item.emoji),h('strong',{className:'pet-card-name'},item.name),h('span',{className:'pet-card-rarity'},'★'.repeat(item.rarity)),h('small',{className:'pet-card-meta'},t(item.bonus==='tap'?'Tap power':'Production')+' +'+Math.round(item.value*(1+item.level*.08)*100)+'% · '+t('Pet level')+' '+item.level))));
+}
+
 export function PetsView({model,onEquip,onUnequip,onFeed,onExpand,onWish,onBack}) {
   const {t}=useTranslation();
   const [reaction,setReaction]=useState({});
@@ -28,13 +33,6 @@ export function PetsView({model,onEquip,onUnequip,onFeed,onExpand,onWish,onBack}
     h('section',{className:'pets-section'},
       h('div',{className:'section-heading'},h('div',null,h('span',{className:'kicker'},t('Pets')),h('h2',null,t('Pets'))),h('span',{className:'status-pill'},owned.length+'')),
       owned.length?h('div',{className:'pets-grid'},...owned.map(pet)):h('p',{className:'team-footnote'},t('No pets yet. Make a Wish to find one.'))
-    ),
-    h('section',{className:'pets-section'},
-      h('div',{className:'section-heading'},h('div',null,h('span',{className:'kicker'},t('Pets')),h('h2',null,t('Standard Pet Wish'))),h('span',{className:'status-pill'},String(model.standardCount))),
-      h('div',{className:'pet-wish-actions'},
-        h('button',{type:'button',className:'buy-button',onClick:()=>onWish('standard',1)},t('WISH ×1')+' · 160 ◆'),
-        h('button',{type:'button',className:'buy-button',onClick:()=>onWish('standard',10)},t('WISH ×10')+' · 1,600 ◆')
-      )
     ),
     h('section',{className:'pets-section pet-limited-banner'},
       h('div',{className:'pet-limited-art','aria-hidden':'true'},'❄️ ✦ 🦌 ✦ ❄️'),

@@ -79,3 +79,5 @@ test('Pets is a React More-menu feature gated at SR5',async()=>{
   assert.match(navigation,/pets: 'Pets'/);assert.match(navigation,/if \(next === 'pets'\) renderPets\(\)/);
   assert.match(petsView,/useTranslation/);assert.match(petsView,/useState/);
 });
+
+test('Pets cards stay two-column and Wish > Cards mounts a React pet collection',async()=>{const css=await readFile(new URL('../src/styles/20-pets.css',import.meta.url),'utf8');const view=await readFile(new URL('../src/ui/react/pets-view.js',import.meta.url),'utf8');const html=await readFile(new URL('../index.html',import.meta.url),'utf8');assert.match(css,/\.pets-grid,\.pets-collection-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);assert.match(css,/\.pet-card\{[^}]*padding:8px/);assert.match(view,/export function PetsCollectionView/);assert.match(html,/wish-pet-collection-react-root/);assert.doesNotMatch(view,/Standard Pet Wish/);});

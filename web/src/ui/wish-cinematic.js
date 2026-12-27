@@ -131,13 +131,14 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
   }
 
   function buildCharacterCard(entry, index) {
-    const item = entry.character;
+    const isPet = entry.kind === 'pet' || Boolean(entry.pet);
+    const item = isPet ? entry.pet : entry.character;
     const card = document.createElement('article');
     card.className = 'wish-reveal-card wish-card-3d rarity-' + item.rarity;
     card.tabIndex = 0;
     card.setAttribute('role', 'button');
     card.setAttribute('aria-label', 'Continue to next wish');
-    card.innerHTML = '<span class="wish-card-orbit wish-card-orbit-back"></span><span class="wish-card-orbit wish-card-orbit-front"></span><span class="wish-reveal-stars">' + '★'.repeat(item.rarity) + '</span><span class="wish-reveal-portrait">' + renderCharacterPortrait(item) + '</span><strong>' + translate(item.name) + '</strong><small>' + translate(item.role) + '</small><span class="wish-reveal-detail">' + (entry.duplicate ? 'DUPLICATE · +' + entry.fragments + ' FRAGMENTS' : 'NEW CHARACTER') + '</span><span class="wish-card-index">WISH ' + (index + 1) + '</span>';
+    card.innerHTML = '<span class="wish-card-orbit wish-card-orbit-back"></span><span class="wish-card-orbit wish-card-orbit-front"></span><span class="wish-reveal-stars">' + '★'.repeat(item.rarity) + '</span><span class="wish-reveal-portrait">' + (isPet ? item.emoji : renderCharacterPortrait(item)) + '</span><strong>' + translate(item.name) + '</strong><small>' + (isPet ? translate('Pet') : translate(item.role)) + '</small><span class="wish-reveal-detail">' + (entry.duplicate ? (isPet ? translate('Pet level') : 'DUPLICATE · +' + entry.fragments + ' FRAGMENTS') : translate('New character')) + '</span><span class="wish-card-index">WISH ' + (index + 1) + '</span>';
     const tilt = event => {
       const bounds = card.getBoundingClientRect();
       const x = (event.clientX - bounds.left) / Math.max(1, bounds.width) - 0.5;
@@ -159,7 +160,7 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
     if (!overlay) return;
     activeReveal.summaryShown = true;
     stopScene();
-    const summaryRarity = Math.max(...activeReveal.results.map(entry => entry.character.rarity || 3));
+    const summaryRarity = Math.max(...activeReveal.results.map(entry => (entry.character || entry.pet)?.rarity || 3));
     cinematicAudio?.stop?.();
     cinematicAudio?.playWish?.('summary', summaryRarity);
     playSound('summary', summaryRarity);
@@ -168,10 +169,10 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
     const stage = overlay.querySelector('.wish-reveal-stage');
     overlay.querySelector('.wish-reveal-modal').insertBefore(stage, overlay.querySelector('.wish-reveal-title'));
     stage.innerHTML = '<div class="wish-summary-grid">' + activeReveal.results.map((entry, index) => {
-      const item = entry.character;
-      return '<article class="wish-summary-item wish-summary-3d rarity-' + item.rarity + '" style="--card-order:' + index + '"><span class="wish-summary-index">' + (index + 1) + '</span><span class="wish-summary-portrait">' + renderCharacterPortrait(item) + '</span><strong>' + translate(item.name) + '</strong><small>' + item.rarity + '★ · ' + (entry.duplicate ? '+' + entry.fragments + ' fragments' : 'NEW') + '</small></article>';
+      const isPet = entry.kind === 'pet' || Boolean(entry.pet), item = isPet ? entry.pet : entry.character;
+      return '<article class="wish-summary-item wish-summary-3d rarity-' + item.rarity + '" style="--card-order:' + index + '"><span class="wish-summary-index">' + (index + 1) + '</span><span class="wish-summary-portrait">' + (isPet ? item.emoji : renderCharacterPortrait(item)) + '</span><strong>' + translate(item.name) + '</strong><small>' + item.rarity + '★ · ' + (isPet ? translate('Pet') : (entry.duplicate ? '+' + entry.fragments + ' fragments' : translate('New character'))) + '</small></article>';
     }).join('') + '</div>';
-    overlay.querySelector('.wish-reveal-progress').textContent = activeReveal.results.length + ' characters obtained';
+    overlay.querySelector('.wish-reveal-progress').textContent = activeReveal.results.length + ' rewards obtained';
     overlay.querySelector('.wish-reveal-controls').innerHTML = '<button class="buy-button" data-wish-reveal-close>CONTINUE</button>';
   }
 
@@ -183,8 +184,9 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
     stopScene();
     const entry = activeReveal.results[activeReveal.index];
     if (!keepImpact) cinematicAudio?.stop?.();
-    cinematicAudio?.playWish?.('reveal', entry.character.rarity);
-    playSound('reveal', entry.character.rarity);
+    const revealRarity = (entry.character || entry.pet)?.rarity || 3;
+    cinematicAudio?.playWish?.('reveal', revealRarity);
+    playSound('reveal', revealRarity);
     const stage = overlay.querySelector('.wish-reveal-stage');
     stage.classList.remove('wish-stage-impact');
     stage.replaceChildren(buildCharacterCard(entry, activeReveal.index));
@@ -207,13 +209,13 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
     overlay.className = 'wish-reveal-backdrop wish-cinematic wish-world-' + worldId;
     overlay.innerHTML = '<section class="wish-reveal-modal" role="dialog" aria-modal="true" aria-label="Wish reveal"><header><span class="kicker">'+worldName+' · ORBITAL WISH</span><button class="text-button" data-wish-reveal-skip>SKIP</button></header><h2 class="wish-reveal-title">A SHOOTING STAR IS APPROACHING</h2><div class="wish-reveal-progress">Tracking incoming wish…</div><div class="wish-reveal-stage"><div class="wish-three-scene" aria-hidden="true"><div class="wish-scene-rings"></div><div class="wish-scene-crystal">✦</div><div class="wish-scene-horizon"></div></div><p>Watching the wish descend toward '+worldName+'</p></div><div class="wish-reveal-controls"><span class="wish-countdown">TRACKING INCOMING STAR</span></div></section>';
     document.body.append(overlay);
-    const maxRarity = Math.max(...results.map(entry => entry.character.rarity || 3));
+    const maxRarity = Math.max(...results.map(entry => (entry.character || entry.pet)?.rarity || 3));
     cinematicAudio?.stop?.();
     cinematicAudio?.scheduleWishSequence?.(maxRarity);
     playSound('launch');
     const host = overlay.querySelector('.wish-three-scene');
     const reduceMotion = Boolean(getSettings()?.reducedMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-    if (!reduceMotion) void mountThreeScene(host, Math.max(...results.map(entry => entry.character.rarity || 3)), worldId);
+    if (!reduceMotion) void mountThreeScene(host, maxRarity, worldId);
     const revealDelay = reduceMotion ? 100 : 5000;
     fallbackTimer = window.setTimeout(() => {
       if (!activeReveal || activeReveal.summaryShown || !overlay.isConnected) return;

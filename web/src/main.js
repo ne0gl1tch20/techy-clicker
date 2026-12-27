@@ -5,7 +5,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
-import { PetsView } from './ui/react/pets-view.js';
+import { PetsView, PetsCollectionView } from './ui/react/pets-view.js';
 import { QuickSearchView, ReturningPlayerRecapView } from './ui/react/qol-tools.js';
 import { AboutVersionsView, AboutAppUpdateView, SettingsCategoryMenuView, DeveloperLogsView, DevUITestLabView, ReactMarkupFragment, ResourceUpdateDialogView, HomeQuickBarView, WishCardGoalsView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, EventCalendarView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
 import { NimmyHelpBarView } from './ui/react/nimmy-help-bar.js';
@@ -80,7 +80,7 @@ import { addNotification, getNotifications, hasUnreadEventContent, markEventCont
 import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications, syncAndroidNotifications, addAndroidNotificationActionListener, getAndroidNotificationDiagnostics, scheduleAndroidTestNotification } from './core/android-notifications.js';
 import { parseMarkdown } from './core/markdown.js';
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp, getSaveRankBonuses } from './core/progression.js';
-import { CHARACTERS, WISH_COST, WISH_TEN_COST, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection, getWishCardGoalsSummary, claimWishCardGoalReward } from './core/wishes.js';
+import { CHARACTERS, WISH_COST, WISH_TEN_COST, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, performCombinedWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection, getWishCardGoalsSummary, claimWishCardGoalReward } from './core/wishes.js';
 import { getLanguage, getLanguages, initI18n, setLanguage, t, setLocalizedText } from './core/i18n.js';
 import { createAnimationLab } from './core/animation-lab.js';
 import { createUiTestLab } from './core/ui-test-lab.js';
@@ -442,7 +442,11 @@ const teamRenderer = createTeamRenderer({
   getTeamChillRoster, getTeamCandidates, getTeamPresets, renderPersonPortrait, format, nextSlotCost, translate: t, renderMarkup
 });
 const renderTeam = () => teamRenderer.renderTeam();
-let petsRoot = null;
+let petsRoot = null, petsCollectionRoot = null;
+function renderPetsCollection() {
+  const target = $('#wish-pet-collection-react-root');if(!target||!state)return;
+  petsCollectionRoot ||= createRoot(target);petsCollectionRoot.render(createElement(PetsCollectionView,{model:getPetScreenModel(state)}));
+}
 function renderPets() {
   const target = $('#pets-react-root');
   if (!target || !state) return;
@@ -532,6 +536,7 @@ window.addEventListener('page-changed',()=>{if(nimmyHelpOpen&&($('#app')?.datase
 function renderWishes() {
   const result=pageRenderers.renderWishes();
   renderWishCardGoals();
+  renderPetsCollection();
   renderHomeQuickBar();
   return result;
 }
@@ -969,7 +974,7 @@ async function boot() {
   openCurrencyStore, renderCurrencyStore, isDebugBuild,
   revealNextWish, showWishSummary, closeWishReveal, dismissNotification,
   snoozeNotification, setPage, claimStarterCharacter, setActiveCharacter,
-  recalculateRate, t, WISH_TEN_COST, WISH_COST, format, performWishes,
+  recalculateRate, t, WISH_TEN_COST, WISH_COST, format, performWishes:performCombinedWishes,
   evaluateAchievements, renderWishes, startWishReveal, upgradeCharacter,
   claimAchievementReward, achievements: ACHIEVEMENTS, claimBetaReward, advanceNarrativeEvent, claimNarrativeEventReward, buyNarrativeEventItem, addNotification, renderEventsPage,
   teamRenderer, renderTeam, restEmployee, hireEmployee, upgradeEmployee, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset,

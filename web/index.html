@@ -392,7 +392,7 @@
           try {
             for (const entry of performance.getEntriesByType('resource')) {
               const url = String(entry.name || '');
-              if (!/\\.m?js(?:[?#]|$)/i.test(url)) continue;
+              if (!/\.m?js(?:[?#]|$)/i.test(url)) continue;
               resources.push(url + ' (status ' + (entry.responseStatus || 'unavailable') + ')');
             }
           } catch {}
@@ -460,7 +460,7 @@
           const target = event.target;
           const url = String(target?.src || target?.href || event.filename || '');
           const isModuleScript = target?.tagName === 'SCRIPT' && target.type === 'module';
-          const isJavaScriptUrl = /\\.m?js(?:[?#]|$)/i.test(url);
+          const isJavaScriptUrl = /\.m?js(?:[?#]|$)/i.test(url);
           if (isModuleScript || isJavaScriptUrl) {
             inlineModuleErrors.push({
               url,

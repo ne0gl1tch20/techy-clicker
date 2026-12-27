@@ -6,8 +6,8 @@ import { EventBanner, resolveEventBannerTheme } from './event-banner.js';
 
 const fragment = (...children) => h('div', { style: { display: 'contents' } }, ...children);
 
-export function HomeQuickBarView({
-  const { t: translate } = useTranslation(); quantity=1,description='',onObjectiveHint,onOpenUpgrades,onOpenProduction }) {
+export function HomeQuickBarView({ quantity=1,description='',onObjectiveHint,onOpenUpgrades,onOpenProduction }) {
+  const { t: translate } = useTranslation();
   const copy=description?translate(description):translate('Daily objectives')+' · '+translate('Gems');
   return h('div',{className:'home-compact-bar'},
     h('button',{type:'button',className:'home-compact-bar-description','aria-label':translate('Open objectives'),title:copy,onClick:onObjectiveHint},copy),
@@ -19,12 +19,12 @@ export function HomeQuickBarView({
   );
 }
 
-export function WishCardGoalsView({
-  const { t: translate } = useTranslation();summary,format=value=>String(value)}) {
+export function WishCardGoalsView({summary,format=value=>String(value)}) {
+  const { t: translate } = useTranslation();
   if(!summary)return null;
-  return h('section',{className:'wish-card-goals','aria-label':translate(translate('Daily objectives'))},
+  return h('section',{className:'wish-card-goals','aria-label':translate('Daily objectives')},
     h('div',{className:'wish-card-goals-heading'},
-      h('div',null,h('span',{className:'kicker'},translate(translate('Daily objectives'))),h('small',null,translate('RESET EVERY DAY'))),
+      h('div',null,h('span',{className:'kicker'},translate('Daily objectives')),h('small',null,translate('RESET EVERY DAY'))),
       h('span',{className:'wish-card-goals-count'},summary.claimedCount+' / 3')),
     h('div',{className:'wish-card-goals-grid'},...summary.goals.map(goal=>h('article',{className:'wish-card-goal'+(goal.claimed?' is-claimed':goal.claimable?' is-ready':''),key:goal.id},
       h('div',{className:'wish-card-goal-copy'},
@@ -37,8 +37,8 @@ export function WishCardGoalsView({
   );
 }
 
-export function AchievementsView({
-  const { t: translate } = useTranslation(); groups = [] }) {
+export function AchievementsView({ groups = [] }) {
+  const { t: translate } = useTranslation();
   return fragment(...groups.map(group => h('details', { className: 'achievement-category', open: true, key: group.category },
     h('summary', { className: 'achievement-category-toggle' },
       h('span', { className: 'achievement-category-title' },
@@ -215,8 +215,8 @@ export function WorldMapNodesView({ nodes = [] }) {
   )));
 }
 
-export function EventsView({
-  const { t: translate } = useTranslation(); model = {} }) {
+export function EventsView({ model = {} }) {
+  const { t: translate } = useTranslation();
   const enabled = Boolean(model.enabled), seasonal = model.seasonal, tasks = model.tasks || [];
   const claimedCount = tasks.filter(task => task.claimed).length;
   const claimedGems = tasks.filter(task => task.claimed).reduce((sum, task) => sum + task.reward, 0);
@@ -286,8 +286,8 @@ export function EventsView({
   );
 }
 
-export function EventArchiveView({
-  const { t: translate } = useTranslation(); items = [] }) {
+export function EventArchiveView({ items = [] }) {
+  const { t: translate } = useTranslation();
   return items.length ? fragment(...items.map(item => h('article', { className: 'event-archive-entry event-card-has-banner event-archive-'+(item.theme || 'seasonal'), key: item.id || item.completedAt },
     h(EventBanner, { eventId: resolveEventBannerTheme(item.theme, item.id, item.name), label: translate(item.name) }),
     h('div', { className: 'event-archive-heading' },
@@ -311,8 +311,8 @@ export function EventArchiveView({
   ))) : h('div', { className: 'event-archive-empty' }, h('span', null, '▣'), h('h2', null, translate('No completed events yet')), h('p', null, translate('When a seasonal event ends or changes, it will be saved here for you to revisit.')));
 }
 
-export function NotificationCenterView({
-  const { t: translate } = useTranslation(); model = {} }) {
+export function NotificationCenterView({ model = {} }) {
+  const { t: translate } = useTranslation();
   const filters = ['all', 'unread', 'rewards', 'event', 'system'];
   const icons = { reminder:'◷', event:'✦', achievement:'★', reward:'◇', nudge:'↗', system:'▣' };
   const items = model.filtered || [];
@@ -673,8 +673,8 @@ export function AboutAppUpdateView({ model = {}, onCheck, onDownload, onInstall 
   );
 }
 
-export function EventCalendarView({
-  const { t: translate } = useTranslation(); events = [], activeId = null, onClose = () => {} }) {
+export function EventCalendarView({ events = [], activeId = null, onClose = () => {} }) {
+  const { t: translate } = useTranslation();
   const now = new Date();
   const monthLabel = now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
   return h('section', { className: 'event-calendar-card' },

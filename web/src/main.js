@@ -5,6 +5,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
+import { PetsView } from './ui/react/pets-view.js';
 import { QuickSearchView, ReturningPlayerRecapView } from './ui/react/qol-tools.js';
 import { AboutVersionsView, AboutAppUpdateView, SettingsCategoryMenuView, DeveloperLogsView, DevUITestLabView, ReactMarkupFragment, ResourceUpdateDialogView, HomeQuickBarView, WishCardGoalsView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, EventCalendarView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
 import { NimmyHelpBarView } from './ui/react/nimmy-help-bar.js';
@@ -57,6 +58,7 @@ import { createWebPlaySync } from './core/web-play-sync.js';
 import { createDeveloperConsole } from './core/developer-console.js';
 import { createNimmyTutorial, getNimmyTutorialPreference } from './ui/nimmy-tutorial.js';
 import { createNimmyPet } from './ui/nimmy-pet.js';
+import { getPetScreenModel, equipPet, unequipPet, feedPet, expandPetSlots, performPetWishes } from './core/pets.js';
 
 import { compareVersions } from './core/version-utils.js';
 
@@ -172,6 +174,7 @@ function renderMoreMenu() {
     onProfile: () => { renderProfileEditor(); setPage('profile'); },
     onEvents: () => setPage('events'),
     onSettings: () => setPage('settings'),
+    saveRank: state?.saveRank?.rank || 1,
     t
   }));
 }
@@ -359,7 +362,7 @@ const navigationController = createNavigationController({
   getMinigameDevLaunch: () => minigameDevLaunch, setMinigameDevLaunch: value => { minigameDevLaunch = value; },
   getSettings: () => settings, getState: () => state, getPixi: () => pixi, getAmbientWorld: () => ambientWorld,
   mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements, renderObjectives, renderGeneratorEncyclopedia, renderEventArchive: (...args) => eventRenderer.renderEventArchive(...args),
-  renderSaveRank, renderWorlds, renderWishes, renderChangelog, renderLicenses,
+  renderSaveRank, renderWorlds, renderWishes, renderChangelog, renderLicenses, renderPets: (...args) => renderPets(...args), renderMoreMenu, translate: t,
   renderProductionBreakdown,
   // renderTeam is declared below; defer its lookup until a navigation event invokes it.
   renderTeam: (...args) => renderTeam(...args),
@@ -439,6 +442,24 @@ const teamRenderer = createTeamRenderer({
   getTeamChillRoster, getTeamCandidates, getTeamPresets, renderPersonPortrait, format, nextSlotCost, translate: t, renderMarkup
 });
 const renderTeam = () => teamRenderer.renderTeam();
+let petsRoot = null;
+function renderPets() {
+  const target = $('#pets-react-root');
+  if (!target || !state) return;
+  const model = getPetScreenModel(state);
+  petsRoot ||= createRoot(target);
+  const refresh = () => { renderPets(); render(); void persist(); };
+  petsRoot.render(createElement(PetsView, {
+    model,
+    onEquip: id => { const result = equipPet(state,id); if (!result.ok) { if(result.reason === 'full') toast(t('No hiring slots available. Expand your team first.')); return; } refresh(); },
+    onUnequip: id => { const result = unequipPet(state,id); if (result.ok) refresh(); },
+    onFeed: id => { const result = feedPet(state,id); if (!result.ok) { if(result.reason === 'insufficient-points') toast(t('Not enough Tech Points.')); return; } refresh(); },
+    onExpand: () => { const result = expandPetSlots(state); if (!result.ok) { if(result.reason === 'insufficient-gems') toast(t('Not enough Gems.')); return; } refresh(); },
+    onWish: (mode,count) => { const result = performPetWishes(state,count,mode); if (!result.ok) { toast(t(result.reason === 'insufficient-gems' ? 'Not enough Gems.' : 'The limited-time banner has ended.')); return; } refresh(); },
+    onBack: () => setPage('more')
+  }));
+}
+
 
 const attentionIndicators = createAttentionIndicators({ $, getState: () => state, getEventView, hasUnreadEventContent, getNotifications, translate: t });
 const renderAttentionIndicators = () => attentionIndicators.renderAttentionIndicators();

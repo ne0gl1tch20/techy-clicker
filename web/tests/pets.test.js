@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
+import { DEFAULT_SAVE } from '../src/data/game-data.js';
+import { STARTER_PET_IDS, getPetSlotCapacityForRank, normalizePetState, getPetBonuses, equipPet, unequipPet, expandPetSlots, performPetWishes, feedPet, getPetScreenModel } from '../src/core/pets.js';
+import { click, recalculateRate } from '../src/core/economy.js';
+
+function state(rank=5,world='home') {
+  const save=structuredClone(DEFAULT_SAVE);
+  save.saveRank.rank=rank;save.worldState.activeWorldId=world;save.gems=1000000;save.points=1000000;
+  return save;
+}
+test('Pets unlock at SR5 and grant five starter companions exactly once',()=>{
+  const locked=state(4);normalizePetState(locked);assert.deepEqual(locked.pets.owned,[]);
+  const unlocked=state(5);normalizePetState(unlocked);assert.deepEqual(unlocked.pets.owned,STARTER_PET_IDS);
+  unlocked.saveRank.rank=8;normalizePetState(unlocked);assert.deepEqual(unlocked.pets.owned,STARTER_PET_IDS);
+});
+test('Pet slots begin at four and capacity follows the Teams SR5/SR10 milestones',()=>{
+  assert.equal(getPetSlotCapacityForRank(4),4);assert.equal(getPetSlotCapacityForRank(5),8);assert.equal(getPetSlotCapacityForRank(9),8);assert.equal(getPetSlotCapacityForRank(10),12);
+  const save=state(5);const model=getPetScreenModel(save);assert.equal(model.slots,4);assert.equal(model.capacity,8);
+});
+test('equipping respects world, ownership and slot capacity; unequipping preserves ownership',()=>{
+  const save=state(5);normalizePetState(save);
+  for(const id of STARTER_PET_IDS.slice(0,4))assert.equal(equipPet(save,id).ok,true);
+  assert.equal(equipPet(save,STARTER_PET_IDS[4]).reason,'full');
+  assert.equal(unequipPet(save,STARTER_PET_IDS[0]).ok,true);
+  assert.ok(save.pets.owned.includes(STARTER_PET_IDS[0]));
+});
+test('pet capacity expands one paid slot at a time without exceeding rank capacity',()=>{
+  const save=state(5);normalizePetState(save);
+  for(let i=0;i<4;i++)assert.equal(expandPetSlots(save).ok,true);
+  assert.equal(save.pets.slotsByWorld.home,8);assert.equal(expandPetSlots(save).reason,'capacity');
+  save.saveRank.rank=10;assert.equal(expandPetSlots(save).ok,true);assert.equal(save.pets.slotsByWorld.home,9);
+});
+test('standard pet Wishes add current-world pets and track pity separately from character Wishes',()=>{
+  const save=state(5);normalizePetState(save);
+  const result=performPetWishes(save,1,'standard',{rng:()=>0.5,now:Date.UTC(2026,11,28)});
+  assert.equal(result.ok,true);assert.equal(result.results.length,1);
+  assert.ok(save.pets.owned.includes(result.results[0].petId));
+  assert.equal(save.collection.wish.totalWishes,0);
+});
+test('limited-time Wishes return only event pets and stop after the banner ends',()=>{
+  const save=state(5);normalizePetState(save);
+  const result=performPetWishes(save,1,'limited',{rng:()=>0.5,now:Date.UTC(2026,11,28)});
+  assert.equal(result.ok,true);assert.ok(['aurora-fawn','frostbyte-fox','snowglobe-sprite'].includes(result.results[0].petId));
+  assert.equal(performPetWishes(save,1,'limited',{now:Date.UTC(2027,0,12)}).reason,'banner-ended');
+});
+test('feeding levels pets and equipped bonuses affect gameplay multipliers',()=>{
+  const save=state(5);normalizePetState(save);equipPet(save,'byte-bunny');
+  const before=getPetBonuses(save);assert.ok(before.tapMultiplier>1);
+  const fed=feedPet(save,'byte-bunny');assert.equal(fed.ok,true);assert.equal(fed.level,1);
+  assert.ok(getPetBonuses(save).tapMultiplier>before.tapMultiplier);
+});
+
+test('equipped pets apply their passive tap and production bonuses to the game economy',()=>{
+  const plain=state(5);const boosted=state(5);plain.perClick=1000;boosted.perClick=1000;normalizePetState(boosted);equipPet(boosted,'byte-bunny');equipPet(boosted,'pixel-fox');
+  assert.ok(click(boosted)>click(plain));
+  boosted.generatorCounts[0]=100;plain.generatorCounts[0]=100;
+  assert.ok(recalculateRate(boosted)>recalculateRate(plain));
+});
+test('pet collection copy is present and translated in all 23 supported locales',async()=>{
+  const keys=["Pets","Collect, equip and care for your companions.","Equipped","Expansion capacity","Standard Pet Wish","Limited-Time Pet Wish","Equip","Unequip","Feed","Pet","Pet level","A loyal companion with a small passive bonus.","No pets yet. Make a Wish to find one.","Exclusive event pets","The limited-time banner has ended.","Expand slots","Max capacity","Unlocks at Save Rank 5."];
+  const files=(await readdir(new URL('../src/locales/',import.meta.url))).filter(file=>file.endsWith('.json'));
+  assert.equal(files.length,23);
+  for(const file of files){
+    const dictionary=JSON.parse(await readFile(new URL('../src/locales/'+file,import.meta.url),'utf8'));
+    for(const key of keys){
+      assert.equal(typeof dictionary[key],'string',file+' missing '+key);
+      assert.ok(dictionary[key].trim(),file+' has empty '+key);
+      if(file!=='en.json')assert.notEqual(dictionary[key],key,file+' has untranslated '+key);
+    }
+  }
+});
+test('Pets is a React More-menu feature gated at SR5',async()=>{
+  const view=await readFile(new URL('../src/ui/react/more-menu-view.js',import.meta.url),'utf8');
+  const navigation=await readFile(new URL('../src/navigation/controller.js',import.meta.url),'utf8');
+  const petsView=await readFile(new URL('../src/ui/react/pets-view.js',import.meta.url),'utf8');
+  assert.match(view,/paw-print/);assert.match(view,/disabled: page === 'pets' && saveRank < 5/);
+  assert.match(navigation,/pets: 'Pets'/);assert.match(navigation,/if \(next === 'pets'\) renderPets\(\)/);
+  assert.match(petsView,/useTranslation/);assert.match(petsView,/useState/);
+});

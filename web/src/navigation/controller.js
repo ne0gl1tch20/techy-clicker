@@ -6,9 +6,9 @@ export function createNavigationController({
   getCurrentPage, setCurrentPage, getBackNavigationReady, setBackNavigationReady,
   getMinigameDevLaunch, setMinigameDevLaunch, getSettings, getState, getPixi, getAmbientWorld,
   mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements, renderObjectives, renderGeneratorEncyclopedia, renderEventArchive,
-  renderSaveRank, renderWorlds, renderWishes, renderChangelog, renderLicenses, renderTeam,
+  renderSaveRank, renderWorlds, renderWishes, renderChangelog, renderLicenses, renderTeam, renderPets, renderMoreMenu,
   renderDeveloperLogs, renderSaveEditor, drawStage, persist, awardSaveRankExp,
-  renderProductionBreakdown, render, animateGemsToWallet, toast
+  renderProductionBreakdown, render, animateGemsToWallet, toast, translate = value => value
 }) {
   let minigamesController = null;
   // Native Android back navigation uses an in-memory page stack. WebView history
@@ -21,10 +21,10 @@ export function createNavigationController({
     syncWishNavigation(getState(), document);
     if (next === getCurrentPage() && !replaceHistory) return;
     const saveRank = Math.max(1, Number(getState()?.saveRank?.rank) || 1);
-    const saveRankFeature = { wishes: 'Wish', team: 'Teams', events: 'Events', worlds: 'Worlds' }[next];
+    const saveRankFeature = { wishes: 'Wish', team: 'Teams', events: 'Events', worlds: 'Worlds', pets: 'Pets' }[next];
     if (saveRankFeature && saveRank < 5) {
       const feature = saveRankFeature;
-      toast(feature + ' unlocks at Save Rank 5. Your current rank is ' + saveRank + '.');
+      toast(next === 'pets' ? translate('Unlocks at Save Rank 5.') : feature + ' unlocks at Save Rank 5. Your current rank is ' + saveRank + '.');
       return;
     }
     const targetScreen = $('.' + next + '-screen');
@@ -97,11 +97,13 @@ export function createNavigationController({
     if (next === 'changelog') renderChangelog();
     if (next === 'licenses') renderLicenses();
     if (next === 'team') renderTeam();
+    if (next === 'pets') renderPets();
+    if (next === 'more') renderMoreMenu?.();
     if (next === 'developer' && !$('#developer-menu')?.classList.contains('hidden')) {
       renderDeveloperLogs();
       renderSaveEditor();
     }
-    document.querySelectorAll('.home-screen,.shop-screen,.currency-store-screen,.production-screen,.team-screen,.stats-screen,.achievements-screen,.objectives-screen,.generator-encyclopedia-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.event-archive-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen,.privacy-policy-screen,.tutorials-screen').forEach(node => node.classList.add('hidden'));
+    document.querySelectorAll('.home-screen,.shop-screen,.currency-store-screen,.production-screen,.team-screen,.stats-screen,.achievements-screen,.objectives-screen,.generator-encyclopedia-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.pets-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.event-archive-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen,.privacy-policy-screen,.tutorials-screen').forEach(node => node.classList.add('hidden'));
     targetScreen.classList.remove('hidden');
     document.querySelector('.event-archive-launcher')?.classList.toggle('hidden', next !== 'events');
     document.querySelector('.event-calendar-launcher')?.classList.toggle('hidden', next !== 'events');
@@ -118,7 +120,7 @@ export function createNavigationController({
       const target = document.querySelector('.beta-task.event-guided-target');
       if (target) target.scrollIntoView({ behavior: getSettings().reducedMotion ? 'instant' : 'smooth', block: 'center' });
     });
-    const activeNavPage = next === 'currency-store' ? 'shop' : (['settings','about','licenses','stats','production','achievements','objectives','generator-encyclopedia','save-rank','worlds','events','profile','slots','music','developer','minigames','changelog','notifications','privacy-policy','tutorials'].includes(next) ? 'more' : next);
+    const activeNavPage = next === 'currency-store' ? 'shop' : (['settings','about','licenses','stats','production','achievements','objectives','generator-encyclopedia','save-rank','worlds','events','pets','profile','slots','music','developer','minigames','changelog','notifications','privacy-policy','tutorials'].includes(next) ? 'more' : next);
     document.querySelectorAll('.nav-item').forEach(node => node.classList.toggle('active', node.dataset.page === activeNavPage));
     $('#screen').scrollTo({ top: 0, behavior: getSettings().reducedMotion ? 'instant' : 'smooth' });
     if (next === 'home') requestAnimationFrame(() => {

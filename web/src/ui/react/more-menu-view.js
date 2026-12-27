@@ -9,6 +9,7 @@ const entries = [
   [null, 'database', 'Save Rank', "Your save's long-term level. Earn EXP through meaningful gameplay and reach thresholds to rank up.", 'save-rank'],
   ['open-worlds', 'cloud', 'Worlds', 'Explore planets, unlock new worlds and travel between their independent economies', 'worlds'],
   [null, 'sparkles', 'Wishes', 'Spend Gems to collect characters and discover perks', 'wishes'],
+  [null, 'paw-print', 'Pets', 'Collect, equip and care for your companions.', 'pets'],
   [null, 'chart', 'Statistics', 'Lifetime progress and production breakdown', 'stats'],
   ['open-achievements', 'scale', 'Achievements', 'Track milestones and claim Gems + Save Rank EXP', 'achievements'],
   ['open-minigames', 'brain', 'Minigames', 'Play arcade challenges and earn Gems', 'minigames'],
@@ -19,18 +20,19 @@ const entries = [
   ['open-settings', 'settings', 'Settings', 'Motion, effects, haptics and local save', 'settings']
 ];
 
-export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings }) {
+export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings, saveRank = 1 }) {
   const { t: translate } = useTranslation();
   return h(Fragment, null,
     h('h3', { key: 'heading' }, translate('GAME & APP')),
     ...entries.map(([id, iconName, title, description, page]) => h('button', {
       type: 'button', key: page, id: id || undefined,
-      className: 'more-action' + (page === 'worlds' ? ' hidden' : ''),
+      className: 'more-action' + (page === 'worlds' ? ' hidden' : '') + (page === 'pets' && saveRank < 5 ? ' is-locked' : ''),
+      disabled: page === 'pets' && saveRank < 5,
       'data-nav': ['profile','events','settings'].includes(page) ? undefined : page,
       onClick: page === 'profile' ? onProfile : page === 'events' ? undefined : page === 'settings' ? onSettings : () => onNavigate(page)
     },
       h('span', { className: 'more-action-icon', dangerouslySetInnerHTML: { __html: icon(iconName, 20) } }),
-      h('span', null, h('b', null, translate(title)), h('small', null, translate(description))),
+      h('span', null, h('b', null, translate(title)), h('small', null, translate(page === 'pets' && saveRank < 5 ? 'Unlocks at Save Rank 5.' : description))),
       h('span', { className: 'more-chevron' }, '›')
     ))
   );

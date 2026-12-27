@@ -1,6 +1,7 @@
 import { addCurrencyValue, compareCurrency, subtractCurrencyValue, toCurrencyBigInt, currencyStateValue, toScaledBigInt, multiplyScaled, scaledRateToNumber, RATE_SCALE, RATE_TIME_SCALE, RATE_DENOMINATOR } from './bigint-currency.js';
 import { DEFAULT_SAVE, GENERATORS, CORE_UPGRADES, GEM_SHOP_ITEMS, ACHIEVEMENTS } from '../data/game-data.js';
 import { getTeamBonuses, normalizeTeamState } from './team.js';
+import { getPetBonuses } from './pets.js';
 import { awardSaveRankExp, getPrestigeSaveRankExp, getSaveRankBonuses } from './progression.js';
 import { getWorldProductionMultiplier, normalizeWorldState, WORLDS } from './worlds.js';
 import { grantGems } from './currency.js';
@@ -75,6 +76,7 @@ export function getPrestigeRequirement(state) {
 }
 export const recalculateRate = state => {
   const team = getTeamBonuses(state);
+  const pets = getPetBonuses(state);
   const core = 1 + (state.permanentIncomeLevel || 0) * 0.2;
   const gems = 1 + (state.gemUpgrades?.income || 0) * 0.08;
   const rankPerks = getSaveRankBonuses(state);
@@ -83,7 +85,7 @@ export const recalculateRate = state => {
   state.upgradeCost = tapUpgradeCost === Infinity ? Infinity : currencyStateValue(tapUpgradeCost);
   let generatorRate = GENERATORS.reduce((sum, item, index) =>
     sum + BigInt(Math.max(0, Math.floor(Number(state.generatorCounts[index]) || 0))) * multiplyScaled(toScaledBigInt(item.baseRate), toScaledBigInt(Math.pow(GENERATOR_UPGRADE_MULTIPLIER, Math.min(100, Math.max(0, Number(state.generatorUpgradeLevels?.[index]) || 0))))), 0n);
-  for (const factor of [economicScale, state.prestigeMultiplier, core, gems, team.incomeMultiplier, rankPerks.incomeMultiplier]) {
+  for (const factor of [economicScale, state.prestigeMultiplier, core, gems, team.incomeMultiplier, pets.incomeMultiplier, rankPerks.incomeMultiplier]) {
     generatorRate = multiplyScaled(generatorRate, toScaledBigInt(factor));
   }
   let tapRate = toCurrencyBigInt(state.perClick, 1n) * RATE_SCALE;
@@ -93,6 +95,7 @@ export const recalculateRate = state => {
     1 + (state.permanentClickLevel || 0) * 0.25,
     1 + (state.gemUpgrades?.tap || 0) * 0.1,
     team.tapMultiplier,
+    pets.tapMultiplier,
     rankPerks.tapMultiplier
   ]) tapRate = multiplyScaled(tapRate, toScaledBigInt(factor));
   const automationRate = multiplyScaled(tapRate, toScaledBigInt(team.autoRate));
@@ -103,11 +106,12 @@ export const recalculateRate = state => {
 };
 export function getProductionBreakdown(state) {
   const team = getTeamBonuses(state);
+  const pets = getPetBonuses(state);
   const core = 1 + (state.permanentIncomeLevel || 0) * 0.2;
   const gems = 1 + (state.gemUpgrades?.income || 0) * 0.08;
   const rankPerks = getSaveRankBonuses(state);
   const economicScale = getEconomicScale(state);
-  const generatorFactors = [economicScale, state.prestigeMultiplier, core, gems, team.incomeMultiplier, rankPerks.incomeMultiplier].map(value => toScaledBigInt(value));
+  const generatorFactors = [economicScale, state.prestigeMultiplier, core, gems, team.incomeMultiplier, pets.incomeMultiplier, rankPerks.incomeMultiplier].map(value => toScaledBigInt(value));
   const rows = GENERATORS.map((item, index) => {
     let rateScaled = BigInt(Math.max(0, Math.floor(Number(state.generatorCounts[index]) || 0))) * multiplyScaled(toScaledBigInt(item.baseRate), toScaledBigInt(Math.pow(GENERATOR_UPGRADE_MULTIPLIER, Math.min(100, Math.max(0, Number(state.generatorUpgradeLevels?.[index]) || 0)))));
     for (const factor of generatorFactors) rateScaled = multiplyScaled(rateScaled, factor);
@@ -120,6 +124,7 @@ export function getProductionBreakdown(state) {
     1 + (state.permanentClickLevel || 0) * 0.25,
     1 + (state.gemUpgrades?.tap || 0) * 0.1,
     team.tapMultiplier,
+    pets.tapMultiplier,
     rankPerks.tapMultiplier
   ]) tapRate = multiplyScaled(tapRate, toScaledBigInt(factor));
   const automationRate = multiplyScaled(tapRate, toScaledBigInt(team.autoRate));
@@ -179,13 +184,14 @@ export function claimAchievementReward(state, achievementId, now = Date.now()) {
 export function click(state) {
   const economicScaleBefore = getEconomicScale(state);
   const team = getTeamBonuses(state);
+  const pets = getPetBonuses(state);
   const rankPerks = getSaveRankBonuses(state);
   let earnedScaled = toCurrencyBigInt(state.perClick, 1n) * RATE_SCALE;
   for (const factor of [
     getEconomicScale(state), state.prestigeMultiplier,
     1 + (state.permanentClickLevel || 0) * 0.25,
     1 + (state.gemUpgrades?.tap || 0) * 0.1,
-    team.tapMultiplier, rankPerks.tapMultiplier
+    team.tapMultiplier, pets.tapMultiplier, rankPerks.tapMultiplier
   ]) earnedScaled = multiplyScaled(earnedScaled, toScaledBigInt(factor), RATE_SCALE);
   let earned = earnedScaled / RATE_SCALE;
   if (earned < 1n) earned = 1n;

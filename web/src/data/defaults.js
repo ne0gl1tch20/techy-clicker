@@ -8,7 +8,8 @@ export const DEFAULT_SAVE = {
   achievements: [], achievementStates: {}, pendingSaveRankReveals: [], minigameRecords: {}, saveRank: { rank: 1, exp: 0, lifetimeExp: 0, tapProgress: 0, activeSeconds: 0, dailyAwards: { day: '', totals: {} }, awardKeys: [] },
   collection: { characters: {}, activeCharacterId: null, starterPackClaimed: false, wish: { pity5: 0, pity4: 0, totalWishes: 0 } },
   eventReadState: {}, notifications: [], notificationHistory: [],
-  team: { slots: 4, slotSchema: 2, employees: [], levels: {} }, lastSeen: Date.now()
+  team: { slots: 4, slotSchema: 2, employees: [], levels: {} },
+  pets: { owned: [], equippedByWorld: { home: [], candy: [], cosmic: [] }, slotsByWorld: { home: 4, candy: 4, cosmic: 4 }, levels: {}, experience: {}, pity: { standard: { pity5: 0, pity4: 0, total: 0 }, limited: { pity5: 0, pity4: 0, total: 0 } } }, lastSeen: Date.now()
 };
 
 export const DEFAULT_SETTINGS = { adaptivePerformance: true, reducedMotion: false, particles: true, haptics: true, compact: true, amoled: false, ambientEnabled: true, ambientTimeMode: 'device', ambientManualTime: '12:00', language: 'auto', notificationPreferences: { enabled: true, reminders: true, nudges: true, quietHours: { enabled: false, start: '22:00', end: '08:00' }, maxPerDay: 3 }, uiScale: 1, compactInterface: false };

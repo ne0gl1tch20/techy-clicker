@@ -17,16 +17,27 @@ const IDLE_LINES = [
   'Your generators never sleep. I sometimes do.'
 ];
 const EVENT_LINES = {
-  purchase: 'New machinery! I love shiny upgrades.',
-  objective: 'You finished a goal! That deserves a tiny celebration!',
-  achievement: 'A new milestone! I saw that!',
-  wish: 'A new friend? Tell me who you found!',
-  world: 'A whole new world to explore. Let us go!',
-  prestige: 'Fresh start, bigger dreams. You have got this!',
-  offline: 'Welcome back! Your machines kept working.'
+  generatorPurchase: ['Nice. You made your first Tech Points.', 'Buy your first generator.', 'Browse generator tiers, ownership and live production', 'A reliable stream of tech points.', 'Generators owned'],
+  upgradePurchase: ['Gem upgrade purchased', 'Permanent upgrade installed', 'Character upgraded', 'Core upgrades', 'Permanent Upgrade'],
+  tapUpgrade: ['Tap power +15%', 'Tap power +5%', '+10% manual tap power per level.', '+25% manual tap power per level.', 'Manual tapping'],
+  objective: ['A new daily check-in reward is ready. Open Objectives to claim it.', 'Daily reward ready', 'Complete milestones, then claim both rewards when you are ready.', 'Reward added to your Gem wallet.', 'Claim your reward today and keep your streak alive.'],
+  achievement: ['Achievements completed', 'Achievement categories and milestones', 'Milestones, claimable rewards and Save Rank EXP.', 'Achievements claimed', 'Achievements, reward ready to claim'],
+  wish: ['Add a new character to your collection.', 'New character', 'Make your first Wish.', 'Collection and wishes', 'Spend Gems on Wishes to discover characters and grow your collection.'],
+  world: ['A bright world of sweets, colorful production and new discoveries.', 'Explore planets, unlock new worlds and travel between their independent economies', 'Candy World', 'Cosmic World', 'New worlds become available as this save reaches higher Save Ranks.'],
+  prestige: ['Prestige complete · +1 Core', 'Prestige for the first time.', 'Grow production, then reset for Cores and permanent upgrades.', 'Confirm Prestige?', 'Prestige resets your current production run. Review the effects before confirming.'],
+  offline: ['Offline earnings', 'Offline progress is capped at 8 hours.', 'Welcome back! Your machines kept working.', 'Offline production and saving', 'offline TP']
 };
-const TAP_LINES = ['Hehe! That tickles!', 'Boop! I am listening!', 'You found my happy spot!', 'Need something? I am all ears!', 'Tiny high-five!'];
-export function createNimmyDialoguePicker(random = Math.random) {
+const TAP_LINES = ['Hehe! That tickles!', 'Boop! I am listening!', 'You found my happy spot!', 'Need something? I am all ears!', 'Tiny high-five!', 'Nice. You made your first Tech Points.', 'Tap the processor to generate Tech Points. This is your main way to kick-start production.', 'Tap the Tech Core 15 times to charge the clock.', 'Tap Calibration', 'A little boost for your current world.'];
+export const NIMMY_DIALOGUE_POOLS = {
+  idle: IDLE_LINES, tap: TAP_LINES,
+  generatorPurchase: EVENT_LINES.generatorPurchase,
+  upgradePurchase: EVENT_LINES.upgradePurchase,
+  tapUpgrade: EVENT_LINES.tapUpgrade,
+  objective: EVENT_LINES.objective, achievement: EVENT_LINES.achievement,
+  wish: EVENT_LINES.wish, world: EVENT_LINES.world,
+  prestige: EVENT_LINES.prestige, offline: EVENT_LINES.offline
+};
+\nexport function createNimmyDialoguePicker(random = Math.random) {
   const usedByPool = new Map();
   return (poolName, lines) => {
     if (!Array.isArray(lines) || lines.length === 0) return '';
@@ -203,7 +214,7 @@ export function createNimmyPet({ document = globalThis.document, window = global
     scheduleChatter();
   };
   const eventHandlers = [
-    ['generator-purchased', 'purchase'], ['upgrade-purchased', 'purchase'],
+    ['generator-purchased', 'generatorPurchase'], ['upgrade-purchased', 'upgradePurchase'],
     ['objective-claimed', 'objective'], ['achievement-unlocked', 'achievement'],
     ['wish-completed', 'wish'], ['world-changed', 'world'],
     ['prestige-completed', 'prestige'], ['offline-progress-applied', 'offline']
@@ -222,7 +233,7 @@ export function createNimmyPet({ document = globalThis.document, window = global
     window.addEventListener('page-changed', onPageChange);
     window.addEventListener('nimmy-help-closed', onHelpClosed);
     eventHandlers.forEach(([name, kind]) => {
-      const handler = () => showBubble(pickFromPool('event:' + kind, [EVENT_LINES[kind]]), 4600);
+      const handler = event => {\n        const pool = kind === 'upgradePurchase' && event.detail?.type === 'tap-upgrade' ? 'tapUpgrade' : kind;\n        showBubble(pickFromPool('event:' + pool, EVENT_LINES[pool]), 4600);\n      };
       window.addEventListener(name, handler);
       registeredEvents.push([name, handler]);
     });

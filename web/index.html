@@ -380,6 +380,31 @@
         let timer = 0;
         let stage = 'Loading game modules';
         let errorStack = '';
+        const inlineBreadcrumbs = [{ stage: 'inline startup guard ready', at: 0 }];
+        const inlineModuleErrors = [];
+        const markInlineProgress = nextStage => {
+          inlineBreadcrumbs.push({ stage: String(nextStage || stage), at: Math.round(performance.now()) });
+          if (inlineBreadcrumbs.length > 20) inlineBreadcrumbs.shift();
+        };
+        const collectInlineModuleReport = () => {
+          const script = document.querySelector('script[type="module"][src]');
+          const resources = [];
+          try {
+            for (const entry of performance.getEntriesByType('resource')) {
+              const url = String(entry.name || '');
+              if (!/\\.m?js(?:[?#]|$)/i.test(url)) continue;
+              resources.push(url + ' (status ' + (entry.responseStatus || 'unavailable') + ')');
+            }
+          } catch {}
+          const errors = inlineModuleErrors.slice(-4).map(item =>
+            (item.url || 'module URL unavailable') + ': ' + item.message
+          );
+          const parts = [];
+          if (script?.src) parts.push('Entry module: ' + script.src);
+          if (resources.length) parts.push('Module resources: ' + resources.slice(-8).join(', '));
+          if (errors.length) parts.push('Module errors: ' + errors.join(' || '));
+          return parts.join(' | ') || 'Entry module: ' + (script?.src || 'unavailable') + ' | No module resource error was captured';
+        };
         const fail = (reason, stack = '') => {
           if (stack) errorStack = String(stack);
           ready = true;
@@ -406,8 +431,8 @@
             copy.classList.remove('hidden');
             copy.onclick = () => {
               const diagnostics = window.__TC_STARTUP_DIAGNOSTICS__;
-              const progress = diagnostics?.breadcrumbs?.slice(-12).map(item => item.stage + ' (+' + item.at + 'ms)').join(' > ') || 'unavailable';
-              const moduleReport = window.__TC_STARTUP_LOADER__?.getReport?.() || 'unavailable';
+              const progress = diagnostics?.breadcrumbs?.slice(-12).map(item => item.stage + ' (+' + item.at + 'ms)').join(' > ') || inlineBreadcrumbs.slice(-12).map(item => item.stage + ' (+' + item.at + 'ms)').join(' > ');
+              const moduleReport = window.__TC_STARTUP_LOADER__?.getReport?.() || collectInlineModuleReport();
               const report = 'Techy Clicker startup failure | Stage: ' + stage + ' | Error: ' + message + ' | Stack: ' + (errorStack || 'unavailable') + ' | Module: ' + moduleReport + ' | Progress: ' + progress + ' | URL: ' + location.href;
               if (navigator.clipboard?.writeText) navigator.clipboard.writeText(report).catch(() => window.prompt('Copy startup diagnostics', report));
               else window.prompt('Copy startup diagnostics', report);
@@ -421,20 +446,34 @@
             const moduleReport = window.__TC_STARTUP_LOADER__?.getTimeoutReport?.();
             fail(
               moduleReport?.message || 'The game engine did not initialize within 60 seconds. The resource may be incomplete, the connection may be slow, or a JavaScript module may have failed to load.',
-              moduleReport?.details || 'No exception stack was captured before the startup watchdog expired.'
+              moduleReport?.details || collectInlineModuleReport()
             );
           }, 60000);
         };
         window.__TC_STARTUP_GUARD__ = {
-          mark(nextStage) { if (!ready) { stage = String(nextStage || stage); arm(); } },
+          mark(nextStage) { if (!ready) { stage = String(nextStage || stage); markInlineProgress(stage); arm(); } },
           ready() { ready = true; clearTimeout(timer); },
           fail
         };
         window.addEventListener('error', event => {
           if (ready) return;
-          // Module graph errors are classified by the independent dynamic-import loader.
+          const target = event.target;
+          const url = String(target?.src || target?.href || event.filename || '');
+          const isModuleScript = target?.tagName === 'SCRIPT' && target.type === 'module';
+          const isJavaScriptUrl = /\\.m?js(?:[?#]|$)/i.test(url);
+          if (isModuleScript || isJavaScriptUrl) {
+            inlineModuleErrors.push({
+              url,
+              message: String(event.message || event.error?.message || 'Module script failed to load or execute'),
+              stack: String(event.error?.stack || '')
+            });
+            markInlineProgress('module script error captured');
+            if (!window.__TC_STARTUP_LOADER__) {
+              fail('A JavaScript module failed before the game loader initialized.', collectInlineModuleReport());
+            }
+            return;
+          }
           if (window.__TC_STARTUP_LOADER__?.state === 'loading') return;
-          if (event.target?.tagName === 'SCRIPT' && event.target.type === 'module') return;
           fail(event.message || event.error?.message || 'A JavaScript resource failed to load.', event.error?.stack || (event.filename ? event.filename + ':' + event.lineno + ':' + event.colno : ''));
         }, true);
         window.addEventListener('unhandledrejection', event => {

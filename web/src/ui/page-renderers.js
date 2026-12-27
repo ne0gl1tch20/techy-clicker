@@ -1,5 +1,6 @@
 import { getEconomicProgress } from '../core/economy-progression.js';
 import { renderCharacterPortrait } from './team-portraits.js';
+import { normalizePetState } from '../core/pets.js';
 // Page-level renderers. Game state and domain logic remain owned by the controller.
 export function filterCharacterCollection(characters, collection, filters = {}, t = value => value) {
   const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
@@ -158,14 +159,23 @@ export function createPageRenderers({ $, getState, format, formatRate, t, achiev
     const state = getState();
     const worldId=state.worldState?.activeWorldId || 'home';
     const collection=normalizeCollection(state.collection, worldId);
+      const petState=normalizePetState(state);
+      const petPity=petState.pity.standard;
       const pity5Remaining=Math.max(0,fiveStarPity-collection.wish.pity5);
       const pity4Remaining=Math.max(0,fourStarPity-collection.wish.pity4);
       const pity5=$('#wishes-pity-five');if(pity5)pity5.textContent=String(pity5Remaining);
       const pity4=$('#wishes-pity-four');if(pity4)pity4.textContent=String(pity4Remaining);
+      const petPity5Remaining=Math.max(0,fiveStarPity-petPity.pity5),petPity4Remaining=Math.max(0,fourStarPity-petPity.pity4);
+      const petPity5=$('#pets-wishes-pity-five');if(petPity5)petPity5.textContent=String(petPity5Remaining);
+      const petPity4=$('#pets-wishes-pity-four');if(petPity4)petPity4.textContent=String(petPity4Remaining);
       const pity5Track=$('.wish-guarantee-five .wish-guarantee-track i');
       const pity4Track=$('.wish-guarantee-four .wish-guarantee-track i');
       if(pity5Track)pity5Track.style.width=(Math.min(100,Math.max(0,collection.wish.pity5/fiveStarPity*100)))+'%';
       if(pity4Track)pity4Track.style.width=(Math.min(100,Math.max(0,collection.wish.pity4/fourStarPity*100)))+'%';
+      const petPity5Track=$('.wish-guarantee-pet-five .wish-guarantee-track i');
+      const petPity4Track=$('.wish-guarantee-pet-four .wish-guarantee-track i');
+      if(petPity5Track)petPity5Track.style.width=(Math.min(100,Math.max(0,petPity.pity5/fiveStarPity*100)))+'%';
+      if(petPity4Track)petPity4Track.style.width=(Math.min(100,Math.max(0,petPity.pity4/fourStarPity*100)))+'%';
       const total=$('#wishes-total');if(total)total.textContent=format(collection.wish.totalWishes);
       const results=$('#wish-results');
       if(results){

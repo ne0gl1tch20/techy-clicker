@@ -176,6 +176,10 @@ test('premium Wish guarantee bars reflect live pity progress without changing gu
   assert.ok(source.includes('collection.wish.pity4/fourStarPity*100'));
   assert.ok(source.includes("pity5Track.style.width"));
   assert.ok(source.includes("pity4Track.style.width"));
+  assert.ok(source.includes("petPity.pity5/fiveStarPity*100"));
+  assert.ok(source.includes("petPity.pity4/fourStarPity*100"));
+  const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+  assert.match(html,/id="pets-wishes-pity-five"/);assert.match(html,/id="pets-wishes-pity-four"/);
 });
 
 

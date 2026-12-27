@@ -45,13 +45,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6959
-- **Resource bundle version:** 1.0.6959
+- **Web Play CI build number:** 7304
+- **Resource bundle version:** 1.0.7304
 - **Website version:** 1.0.0
-- **Build ID:** `web-6959-903235b`
+- **Build ID:** `web-7304-744e942`
 - **Channel:** Web
-- **Source commit:** [`903235b`](https://github.com/ne0gl1tch20/techy-clicker/commit/903235b1b83b42491fc79b228db56ec97337871a)
-- **CI result:** Web Play build #6959 was published after validation on 2026-12-27.
+- **Source commit:** [`744e942`](https://github.com/ne0gl1tch20/techy-clicker/commit/744e9423d839cbc0b4d2413e25208bffe87e3718)
+- **CI result:** Web Play build #7304 was published after validation on 2026-12-27.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -69,6 +69,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #7304 · v0.3.0 (2026-12-27)
+
+- Fix escaped regular expressions in HTML localization audit
+- Resource bundle: `1.0.7304`.
+- Website: `1.0.0`.
+- Source: [`744e942`](https://github.com/ne0gl1tch20/techy-clicker/commit/744e9423d839cbc0b4d2413e25208bffe87e3718).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6959 · v0.3.0 (2026-12-27)
 

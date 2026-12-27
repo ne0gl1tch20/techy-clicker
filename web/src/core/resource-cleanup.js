@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 // Manages downloaded OTA bundle storage without touching saves or essential resources.
 export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toast }) {
   const STORAGE_TIMEOUT_MS = 8000;
@@ -14,7 +15,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
     try {
       return await Promise.race([
         Promise.resolve(promise),
-        new Promise((_, reject) => { timer = window.setTimeout(() => reject(new Error('Resource storage scan timed out after 8 seconds. Tap REFRESH to try again.')), STORAGE_TIMEOUT_MS); })
+        new Promise((_, reject) => { timer = window.setTimeout(() => reject(new Error(t('Resource storage scan timed out after 8 seconds. Tap REFRESH to try again.'))), STORAGE_TIMEOUT_MS); })
       ]);
     } finally {
       if (timer) window.clearTimeout(timer);
@@ -32,15 +33,15 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
     const deleteButton = $('#delete-game-resources');
     const refreshButton = $('#refresh-resource-storage');
     if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
-      if (summary) summary.textContent = 'Available in the installed Android app';
-      if (list) list.textContent = 'Resource storage inspection requires Android native storage access.';
-      if (removable) removable.textContent = 'Removable: unavailable';
+      if (summary) summary.textContent = t('Available in the installed Android app');
+      if (list) list.textContent = t('Resource storage inspection requires Android native storage access.');
+      if (removable) removable.textContent = t('Removable: unavailable');
       lastKnownRemovableBytes = 0;
       if (deleteButton) deleteButton.disabled = true;
       return;
     }
-    if (refreshButton) { refreshButton.disabled = true; refreshButton.textContent = 'CHECKING…'; }
-    if (summary) summary.textContent = 'Scanning downloaded versions…';
+    if (refreshButton) { refreshButton.disabled = true; refreshButton.textContent = t('CHECKING…'); }
+    if (summary) summary.textContent = t('Scanning downloaded versions…');
     try {
       const storage = await withTimeout(BundleUpdater.getResourceStorage());
       const items = Array.isArray(storage.items) ? storage.items : [];
@@ -49,22 +50,22 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
       const cleanupBusy = storage.cleanupBusy === true;
       lastKnownRemovableBytes = cleanupBusy ? 0 : removableBytes;
       if (summary) summary.textContent = items.length
-        ? items.length + ' stored version' + (items.length === 1 ? '' : 's') + ' · ' + formatSize(total) + ' total'
-        : 'No downloaded game versions found';
+        ? t('Stored versions: {count} · {size} total', { count: items.length, size: formatSize(total) })
+        : t('No downloaded game versions found');
       if (removable) removable.textContent = cleanupBusy
-        ? 'Cleanup paused while an update is running'
-        : 'Can free ' + formatSize(removableBytes);
+        ? t('Cleanup paused while an update is running')
+        : t('Can free {size}', { size: formatSize(removableBytes) });
       if (deleteButton) {
         deleteButton.disabled = cleanupBusy || removableBytes <= 0;
-        deleteButton.textContent = cleanupBusy ? 'UPDATE IN PROGRESS'
-          : removableBytes > 0 ? 'DELETE OLD DATA' : 'NOTHING TO CLEAN';
+        deleteButton.textContent = cleanupBusy ? t('UPDATE IN PROGRESS')
+          : removableBytes > 0 ? 'DELETE OLD DATA' : t('NOTHING TO CLEAN');
       }
       if (list) {
         list.replaceChildren();
         if (!items.length) {
           const empty = document.createElement('p');
           empty.className = 'muted';
-          empty.textContent = 'No stored resource versions to display.';
+          empty.textContent = t('No stored resource versions to display.');
           list.append(empty);
         }
         for (const item of items) {
@@ -72,9 +73,9 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
           row.className = 'resource-storage-item';
           const details = document.createElement('span');
           const version = document.createElement('b');
-          version.textContent = 'Version ' + String(item.version || 'Unknown');
+          version.textContent = t('Version {version}', { version: String(item.version || t('Unknown')) });
           const reason = document.createElement('small');
-          reason.textContent = item.protected ? (item.reason || 'Protected resource data') : 'Old version · removable';
+          reason.textContent = item.protected ? t(item.reason || 'Protected resource data') : t('Old version · removable');
           details.append(version, reason);
           const size = document.createElement('span');
           size.className = 'resource-storage-size';
@@ -83,7 +84,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
           if (item.protected) {
             const tag = document.createElement('span');
             tag.className = 'status-pill';
-            tag.textContent = 'KEEP';
+            tag.textContent = t('KEEP');
             row.append(tag);
           }
           list.append(row);
@@ -91,9 +92,9 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
       }
     } catch (error) {
       console.error('Could not inspect downloaded resource storage.', error);
-      if (summary) summary.textContent = 'Could not read resource storage';
-      if (list) list.textContent = error?.message || 'Resource storage is unavailable.';
-      if (removable) removable.textContent = 'Removable: unavailable';
+      if (summary) summary.textContent = t('Could not read resource storage');
+      if (list) list.textContent = t(error?.message || 'Resource storage is unavailable.');
+      if (removable) removable.textContent = t('Removable: unavailable');
       lastKnownRemovableBytes = 0;
       if (deleteButton) deleteButton.disabled = true;
     } finally {
@@ -105,20 +106,20 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
   async function deleteDownloadedResources() {
     const button = $('#reset-downloaded-resources');
     if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
-      toast('Resource cleanup is available in the installed Android app.');
+      toast(t('Resource cleanup is available in the Android app.'));
       return;
     }
-    const confirmed = await confirmResourceAction('This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.', 'Delete all downloaded resources?');
+    const confirmed = await confirmResourceAction(t('This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.'), t('Delete all downloaded resources?'));
     if (!confirmed) return;
-    if (button) { button.disabled = true; button.textContent = 'RESTARTING…'; }
+    if (button) { button.disabled = true; button.textContent = t('RESTARTING…'); }
     try {
       await BundleUpdater.clearResources();
       // The native method closes the Android Activity after resolving.
       // Keep the control disabled if the host takes a moment to exit.
     } catch (error) {
       console.error('Could not reset downloaded game resources.', error);
-      toast('Could not reset game resources. Your save data was not changed.');
-      if (button) { button.disabled = false; button.textContent = 'DELETE ALL'; }
+      toast(t('Could not reset game resources. Your save data was not changed.'));
+      if (button) { button.disabled = false; button.textContent = t('DELETE ALL'); }
     }
   }
 
@@ -130,28 +131,28 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
     }
     const removableBytes = lastKnownRemovableBytes;
     if (!removableBytes) {
-      toast('There are no old resource versions to remove.');
+      toast(t('There are no old resource versions to remove.'));
       void refreshResourceStorage();
       return;
     }
     // Ask immediately in the click handler, before awaiting native storage I/O.
     // This preserves the browser's transient user activation for window.confirm().
-    const confirmed = confirmResourceAction('This removes ' + formatSize(removableBytes) + ' of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.', 'Delete old resource versions?');
+    const confirmed = confirmResourceAction(t('This removes {size} of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.', { size: formatSize(removableBytes) }), t('Delete old resource versions?'));
     if (!confirmed) return;
-    if (button) { button.disabled = true; button.textContent = 'CLEANING…'; }
+    if (button) { button.disabled = true; button.textContent = t('CLEANING…'); }
     try {
       const storage = await withTimeout(BundleUpdater.getResourceStorage());
       if (!(Number(storage?.removableBytes) > 0)) {
-        toast('There are no old resource versions to remove.');
+        toast(t('There are no old resource versions to remove.'));
         await refreshResourceStorage();
         return;
       }
       const result = await BundleUpdater.deletePastResources();
-      toast('Removed ' + Number(result.deletedBundles || 0) + ' old version(s) · freed ' + formatSize(result.deletedBytes));
+      toast(t('Removed {count} old version(s) · freed {size}', { count: Number(result.deletedBundles || 0), size: formatSize(result.deletedBytes) }));
       await refreshResourceStorage();
     } catch (error) {
       console.error('Could not delete old game resources.', error);
-      toast('Could not remove old resource data. Your current game is safe.');
+      toast(t('Could not remove old resource data. Your current game is safe.'));
       await refreshResourceStorage();
     }
   }

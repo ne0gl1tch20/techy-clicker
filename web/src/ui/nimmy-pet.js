@@ -17,17 +17,69 @@ const IDLE_LINES = [
   'Your generators never sleep. I sometimes do.'
 ];
 const EVENT_LINES = {
-  generatorPurchase: ['Nice. You made your first Tech Points.', 'Buy your first generator.', 'Browse generator tiers, ownership and live production', 'A reliable stream of tech points.', 'Generators owned'],
-  upgradePurchase: ['Gem upgrade purchased', 'Permanent upgrade installed', 'Character upgraded', 'Core upgrades', 'Permanent Upgrade'],
-  tapUpgrade: ['Tap power +15%', 'Tap power +5%', '+10% manual tap power per level.', '+25% manual tap power per level.', 'Manual tapping'],
-  objective: ['A new daily check-in reward is ready. Open Objectives to claim it.', 'Daily reward ready', 'Complete milestones, then claim both rewards when you are ready.', 'Reward added to your Gem wallet.', 'Claim your reward today and keep your streak alive.'],
-  achievement: ['Achievements completed', 'Achievement categories and milestones', 'Milestones, claimable rewards and Save Rank EXP.', 'Achievements claimed', 'Achievements, reward ready to claim'],
-  wish: ['Add a new character to your collection.', 'New character', 'Make your first Wish.', 'Collection and wishes', 'Spend Gems on Wishes to discover characters and grow your collection.'],
-  world: ['A bright world of sweets, colorful production and new discoveries.', 'Explore planets, unlock new worlds and travel between their independent economies', 'Candy World', 'Cosmic World', 'New worlds become available as this save reaches higher Save Ranks.'],
-  prestige: ['Prestige complete · +1 Core', 'Prestige for the first time.', 'Grow production, then reset for Cores and permanent upgrades.', 'Confirm Prestige?', 'Prestige resets your current production run. Review the effects before confirming.'],
-  offline: ['Offline earnings', 'Offline progress is capped at 8 hours.', 'Welcome back! Your machines kept working.', 'Offline production and saving', 'offline TP']
+  generatorPurchase: [
+    'New machinery! I love shiny upgrades.',
+    'The machines are doing great. Keep growing!',
+    'I like this spot. Great view of the upgrades!',
+    'A little progress is still progress!',
+    'Your generators never sleep. I sometimes do.'
+  ],
+  upgradePurchase: [
+    'New machinery! I love shiny upgrades.',
+    'You can tap me whenever you need a boost.',
+    'Need a tiny reminder? I am right here!',
+    'A little progress is still progress!',
+    'Your little helper is on patrol!'
+  ],
+  tapUpgrade: [
+    'Hehe! That tickles!', 'Boop! I am listening!',
+    'You found my happy spot!', 'Need something? I am all ears!',
+    'Tiny high-five!'
+  ],
+  objective: [
+    'You finished a goal! That deserves a tiny celebration!',
+    'A new milestone! I saw that!',
+    'A little progress is still progress!',
+    'Tiny high-five!',
+    'I wonder what we will unlock next...'
+  ],
+  achievement: [
+    'A new milestone! I saw that!',
+    'You finished a goal! That deserves a tiny celebration!',
+    'Tiny high-five!',
+    'A little progress is still progress!',
+    'Stretch break! Even tiny pets need one.'
+  ],
+  wish: [
+    'A new friend? Tell me who you found!',
+    'I wonder what we will unlock next...',
+    'Need a tiny reminder? I am right here!',
+    'You can tap me whenever you need a boost.',
+    'Psst! I live here now. Tap me!'
+  ],
+  world: [
+    'A whole new world to explore. Let us go!',
+    'I wonder what we will unlock next...',
+    'The machines are doing great. Keep growing!',
+    'A little progress is still progress!',
+    'Your little helper is on patrol!'
+  ],
+  prestige: [
+    'Fresh start, bigger dreams. You have got this!',
+    'A little progress is still progress!',
+    'Stretch break! Even tiny pets need one.',
+    'Your generators never sleep. I sometimes do.',
+    'I wonder what we will unlock next...'
+  ],
+  offline: [
+    'Welcome back! Your machines kept working.',
+    'Your generators never sleep. I sometimes do.',
+    'Need a tiny reminder? I am right here!',
+    'Stretch break! Even tiny pets need one.',
+    'Your little helper is on patrol!'
+  ]
 };
-const TAP_LINES = ['Hehe! That tickles!', 'Boop! I am listening!', 'You found my happy spot!', 'Need something? I am all ears!', 'Tiny high-five!', 'Nice. You made your first Tech Points.', 'Tap the processor to generate Tech Points. This is your main way to kick-start production.', 'Tap the Tech Core 15 times to charge the clock.', 'Tap Calibration', 'A little boost for your current world.'];
+const TAP_LINES = ['Hehe! That tickles!', 'Boop! I am listening!', 'You found my happy spot!', 'Need something? I am all ears!', 'Tiny high-five!', 'You can tap me whenever you need a boost.', 'Psst! I live here now. Tap me!', 'Need a tiny reminder? I am right here!', 'A little progress is still progress!', 'Stretch break! Even tiny pets need one.'];
 export const NIMMY_DIALOGUE_POOLS = {
   idle: IDLE_LINES, tap: TAP_LINES,
   generatorPurchase: EVENT_LINES.generatorPurchase,
@@ -233,7 +285,10 @@ export function createNimmyPet({ document = globalThis.document, window = global
     window.addEventListener('page-changed', onPageChange);
     window.addEventListener('nimmy-help-closed', onHelpClosed);
     eventHandlers.forEach(([name, kind]) => {
-      const handler = event => {\n        const pool = kind === 'upgradePurchase' && event.detail?.type === 'tap-upgrade' ? 'tapUpgrade' : kind;\n        showBubble(pickFromPool('event:' + pool, EVENT_LINES[pool]), 4600);\n      };
+      const handler = event => {
+        const pool = kind === 'upgradePurchase' && event.detail?.type === 'tap-upgrade' ? 'tapUpgrade' : kind;
+        showBubble(pickFromPool('event:' + pool, EVENT_LINES[pool]), 4600);
+      };
       window.addEventListener(name, handler);
       registeredEvents.push([name, handler]);
     });

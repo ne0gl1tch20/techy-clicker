@@ -1,4 +1,5 @@
 import { createElement as h, Fragment, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { OBJECTIVE_MAX_LEVEL } from '../../core/objectives.js';
 import { t } from '../../core/i18n.js';
 import { EventBanner, resolveEventBannerTheme } from './event-banner.js';
@@ -73,22 +74,23 @@ export function AchievementsView({ groups = [], t = value => value }) {
 }
 
 function ObjectiveTask({ task, period, format }) {
+  const { t: translate } = useTranslation();
   const status = task.claimed
-    ? h('span', { className: 'objective-state is-claimed' }, t('CLAIMED'))
+    ? h('span', { className: 'objective-state is-claimed' }, translate('CLAIMED'))
     : task.claimable
-      ? h('span', { className: 'objective-state is-ready' }, t('READY'))
-      : h('span', { className: 'objective-state' }, task.complete ? t('COMPLETE') : t('IN PROGRESS'));
+      ? h('span', { className: 'objective-state is-ready' }, translate('READY'))
+      : h('span', { className: 'objective-state' }, task.complete ? translate('COMPLETE') : translate('IN PROGRESS'));
   const count = task.metric === 'login' ? '1 / 1' : format(task.progress)+' / '+format(task.target);
   const action = task.claimable
     ? h('button', { className: 'buy-button objective-claim', 'data-objective-claim': period+':'+task.id },
-        h('b', null, t('CLAIM')),
-        h('small', null, '+'+task.gems+' '+t('GEMS')+' · +'+task.exp+' EXP')
+        h('b', null, translate('CLAIM')),
+        h('small', null, '+'+task.gems+' '+translate('GEMS')+' · +'+task.exp+' EXP')
       )
-    : h('span', { className: 'objective-reward-preview' }, '+'+task.gems+' '+t('GEMS')+' · +'+task.exp+' EXP');
+    : h('span', { className: 'objective-reward-preview' }, '+'+task.gems+' '+translate('GEMS')+' · +'+task.exp+' EXP');
   return h('article', { className: 'objective-task'+(task.claimed?' is-claimed':task.claimable?' is-ready':''), key: task.id },
     h('div', { className: 'objective-task-copy' },
-      h('div', { className: 'objective-task-heading' }, h('h3', null, t(task.title)), status),
-      h('p', null, t(task.description)),
+      h('div', { className: 'objective-task-heading' }, h('h3', null, translate(task.title)), status),
+      h('p', null, translate(task.description)),
       h('div', { className: 'objective-task-progress' }, h('span', { style: { width: Math.min(100, task.progress/task.target*100)+'%' } })),
       h('small', null, count)
     ),
@@ -97,11 +99,12 @@ function ObjectiveTask({ task, period, format }) {
 }
 
 export function ObjectivesView({ summary: v, format }) {
+  const { t: translate } = useTranslation();
   if (!v) return null;
   const levels = (v.roadmapLevels || []).map(item => {
     const n = item.level;
-    const freeAction = item.freeClaimed ? h('span', { className: 'objective-state is-claimed' }, t('CLAIMED')) : item.unlocked ? h('button', { className: 'text-button objective-level-claim', 'data-objective-level-claim': n }, t('CLAIM')) : h('span', { className: 'objective-state' }, t('LOCKED'));
-    const paidAction = item.paidClaimed ? h('span', { className: 'objective-state is-claimed' }, t('CLAIMED')) : !v.objectives.passPurchased ? h('span', { className: 'objective-state' }, 'PASS REQUIRED') : item.unlocked ? h('button', { className: 'text-button objective-paid-level-claim', 'data-objective-paid-level-claim': n }, t('CLAIM')) : h('span', { className: 'objective-state' }, t('LOCKED'));
+    const freeAction = item.freeClaimed ? h('span', { className: 'objective-state is-claimed' }, translate('CLAIMED')) : item.unlocked ? h('button', { className: 'text-button objective-level-claim', 'data-objective-level-claim': n }, translate('CLAIM')) : h('span', { className: 'objective-state' }, translate('LOCKED'));
+    const paidAction = item.paidClaimed ? h('span', { className: 'objective-state is-claimed' }, translate('CLAIMED')) : !v.objectives.passPurchased ? h('span', { className: 'objective-state' }, 'PASS REQUIRED') : item.unlocked ? h('button', { className: 'text-button objective-paid-level-claim', 'data-objective-paid-level-claim': n }, translate('CLAIM')) : h('span', { className: 'objective-state' }, translate('LOCKED'));
     return h('div', { className: 'objective-roadmap-row' + (item.unlocked ? ' is-unlocked' : ''), key: n },
       h('article', { className: 'objective-roadmap-reward objective-roadmap-free' + (item.freeClaimed ? ' is-claimed' : '') },
         h('span', { className: 'objective-roadmap-lane-label' }, 'FREE'),

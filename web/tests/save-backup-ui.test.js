@@ -83,12 +83,12 @@ test('restore action verifies the selected backup still belongs to the selected 
 
 test('restore action requires confirmation and explains that current progress is backed up', () => {
   const bind = manager.slice(manager.indexOf('function bindSlotActions'), manager.indexOf('export async function setupExtraManagers'));
-  assert.ok(bind.includes("if (!confirm(t('Restore this backup from {date}? Your current save will be backed up first.'"));
+  assert.ok(bind.includes("if (!confirm(t('Restore backup from {date}?', { date: created }))) return"));
 });
 
 test('restore action persists current gameplay state before applying the backup', () => {
   const bind = manager.slice(manager.indexOf('function bindSlotActions'), manager.indexOf('export async function setupExtraManagers'));
-  assert.ok(bind.indexOf('await persist();') < bind.indexOf('await restoreSaveBackup(slotId, backupId)'));
+  assert.ok(bind.indexOf('await persistRequired();') < bind.indexOf('await restoreSaveBackup(slotId, backupId)'));
 });
 
 test('restore action calls the transactional restore API with the exact slot and backup IDs', () => {

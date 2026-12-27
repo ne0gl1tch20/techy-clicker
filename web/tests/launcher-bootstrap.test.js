@@ -626,7 +626,9 @@ test('HTML startup guard reports module-load failures before the game module ini
   assert.match(html, /window\.__TC_STARTUP_GUARD__/);
   assert.match(html, /addEventListener\('error'/);
   assert.match(html, /addEventListener\('unhandledrejection'/);
-  assert.match(html, /18000/);
+  assert.match(html, /60000/);
+  assert.match(html, /Game module loaded; starting game/);
+  assert.match(html, /Progress: '\s*\+ progress/);
   assert.match(html, /id="startup-error-detail"/);
   assert.match(html, /id="startup-retry"/);
   assert.match(html, /id="startup-copy-diagnostics"/);
@@ -643,6 +645,8 @@ test('launcher releases its startup guard only after first-launch controls are w
   assert.match(resourceUpdates, /window\.__TC_STARTUP_GUARD__\?\.fail\('Game initialization failed at '/);
   assert.match(resourceUpdates, /diagnostics\?\.currentStage/);
   assert.match(resourceUpdates, /diagnostics\?\.capture\('startup-failure-screen', error\)/);
+  assert.match(resourceUpdates, /window\.__TC_STARTUP_GUARD__\?\.ready\(\)/);
+  assert.match(main, /window\.__TC_STARTUP_GUARD__\?\.mark\(stage\)/);
 });
 
 test('bootstrap native metadata and resource installation cannot block the launcher forever', () => {

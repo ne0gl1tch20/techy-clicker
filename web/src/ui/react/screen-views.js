@@ -1,5 +1,6 @@
 import { createElement as h, Fragment, useEffect, useState } from 'react';
 import { OBJECTIVE_MAX_LEVEL } from '../../core/objectives.js';
+import { t } from '../../core/i18n.js';
 import { EventBanner, resolveEventBannerTheme } from './event-banner.js';
 
 const fragment = (...children) => h('div', { style: { display: 'contents' } }, ...children);
@@ -73,21 +74,21 @@ export function AchievementsView({ groups = [], t = value => value }) {
 
 function ObjectiveTask({ task, period, format }) {
   const status = task.claimed
-    ? h('span', { className: 'objective-state is-claimed' }, 'CLAIMED')
+    ? h('span', { className: 'objective-state is-claimed' }, t('CLAIMED'))
     : task.claimable
-      ? h('span', { className: 'objective-state is-ready' }, 'READY')
-      : h('span', { className: 'objective-state' }, task.complete ? 'COMPLETE' : 'IN PROGRESS');
+      ? h('span', { className: 'objective-state is-ready' }, t('READY'))
+      : h('span', { className: 'objective-state' }, task.complete ? t('COMPLETE') : t('IN PROGRESS'));
   const count = task.metric === 'login' ? '1 / 1' : format(task.progress)+' / '+format(task.target);
   const action = task.claimable
     ? h('button', { className: 'buy-button objective-claim', 'data-objective-claim': period+':'+task.id },
-        h('b', null, 'CLAIM'),
-        h('small', null, '+'+task.gems+' GEMS · +'+task.exp+' EXP')
+        h('b', null, t('CLAIM')),
+        h('small', null, '+'+task.gems+' '+t('GEMS')+' · +'+task.exp+' EXP')
       )
     : h('span', { className: 'objective-reward-preview' }, '+'+task.gems+' GEMS · +'+task.exp+' EXP');
   return h('article', { className: 'objective-task'+(task.claimed?' is-claimed':task.claimable?' is-ready':''), key: task.id },
     h('div', { className: 'objective-task-copy' },
-      h('div', { className: 'objective-task-heading' }, h('h3', null, task.title), status),
-      h('p', null, task.description),
+      h('div', { className: 'objective-task-heading' }, h('h3', null, t(task.title)), status),
+      h('p', null, t(task.description)),
       h('div', { className: 'objective-task-progress' }, h('span', { style: { width: Math.min(100, task.progress/task.target*100)+'%' } })),
       h('small', null, count)
     ),

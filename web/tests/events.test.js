@@ -178,6 +178,26 @@ test('Event Archive shortcut is fixed at the top-right below the topbar', () => 
   assert.match(styles, /\.event-archive-launcher\{position:fixed;top:calc\(env\(safe-area-inset-top,0px\) \+ 72px\);right:max\(12px,env\(safe-area-inset-right,0px\)\);left:auto;/);
 });
 
+test('Event Calendar shortcut sits immediately left of Event Archive and opens a compact schedule panel', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const nav = readFileSync(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
+  const shell = readFileSync(new URL('../src/interactions/shell.js', import.meta.url), 'utf8');
+  const views = readFileSync(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../src/styles/04-seasonal.css', import.meta.url), 'utf8');
+  const calendarAt = html.indexOf('event-calendar-launcher');
+  const archiveAt = html.indexOf('event-archive-launcher');
+  assert.ok(calendarAt >= 0 && calendarAt < archiveAt, 'calendar launcher appears before the archive launcher');
+  assert.match(html, /id="event-calendar-popover"[^>]*role="dialog"/);
+  assert.match(html, /id="event-calendar-root"/);
+  assert.match(shell, /calendarLauncher\?\.addEventListener\('click'/);
+  assert.match(shell, /event\.key === 'Escape'/);
+  assert.match(nav, /event-calendar-launcher[\s\S]*?next !== 'events'/);
+  assert.match(views, /export function EventCalendarView/);
+  assert.match(views, /event\.dates/);
+  assert.match(styles, /\.event-calendar-launcher\{right:max\(62px/);
+  assert.match(styles, /\.event-calendar-popover\{position:fixed/);
+});
+
 test('event archive preserves claimed, earned-unclaimed and missed reward history', async () => {
   installStorage();
   const { getCompletedEventArchive } = await import('../src/core/events.js');

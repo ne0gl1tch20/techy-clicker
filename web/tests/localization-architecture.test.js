@@ -482,7 +482,7 @@ test('Objective Rank details and Premium Pass copy are translated in every local
   const objectivesView = reactViews.slice(start, end);
   const labels = [
     'LEVEL {{level}}','OBJECTIVE EXP {{current}} / 100','Progress is earned through Objective EXP',
-    'Daily and weekly tasks grant Objective EXP. Every 100 Objective EXP unlock the next reward level.',
+    'Daily and weekly tasks grant Objective EXP. Every 100 Objective EXP unlocks the next reward level.',
     'PREMIUM PASS ACTIVE','PREMIUM PASS','Paid rewards unlocked','Unlock the right-side reward lane',
     'Paid rewards can now be claimed at every unlocked Objective Rank level.',
     'One purchase unlocks the paid reward at every current and future Objective Rank level this season.',

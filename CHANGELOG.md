@@ -77,13 +77,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6850
-- **Resource bundle version:** 1.0.6850
+- **Web Play CI build number:** 6855
+- **Resource bundle version:** 1.0.6855
 - **Website version:** 1.0.0
-- **Build ID:** `web-6850-617075f`
+- **Build ID:** `web-6855-afd5bca`
 - **Channel:** Web
-- **Source commit:** [`617075f`](https://github.com/ne0gl1tch20/techy-clicker/commit/617075feda71a733e5f1803511481c9ddafe145c)
-- **CI result:** Web Play build #6850 was published after validation on 2026-12-27.
+- **Source commit:** [`afd5bca`](https://github.com/ne0gl1tch20/techy-clicker/commit/afd5bca42df6af349527e253b1aa8bea1ca324b3)
+- **CI result:** Web Play build #6855 was published after validation on 2026-12-27.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -122,6 +122,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6855 · v0.3.0 (2026-12-27)
+
+- Fix React Objectives localization assertion
+- Resource bundle: `1.0.6855`.
+- Website: `1.0.0`.
+- Source: [`afd5bca`](https://github.com/ne0gl1tch20/techy-clicker/commit/afd5bca42df6af349527e253b1aa8bea1ca324b3).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6850 · v0.3.0 (2026-12-27)
 

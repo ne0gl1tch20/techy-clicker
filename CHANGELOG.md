@@ -127,13 +127,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 7532
-- **Resource bundle version:** 1.0.7532
+- **Web Play CI build number:** 7541
+- **Resource bundle version:** 1.0.7541
 - **Website version:** 1.0.0
-- **Build ID:** `web-7532-d5b4723`
+- **Build ID:** `web-7541-d4736e8`
 - **Channel:** Web
-- **Source commit:** [`d5b4723`](https://github.com/ne0gl1tch20/techy-clicker/commit/d5b47239a12e91ca691cbd888cc81bb89d695448)
-- **CI result:** Web Play build #7532 was published after validation on 2026-12-27.
+- **Source commit:** [`d4736e8`](https://github.com/ne0gl1tch20/techy-clicker/commit/d4736e8536d976c0f643f1f34095c0326c010a34)
+- **CI result:** Web Play build #7541 was published after validation on 2026-12-27.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -172,6 +172,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #7541 · v0.3.0 (2026-12-27)
+
+- Keep purchase refresh sequence intact while notifying Nimmy
+- Resource bundle: `1.0.7541`.
+- Website: `1.0.0`.
+- Source: [`d4736e8`](https://github.com/ne0gl1tch20/techy-clicker/commit/d4736e8536d976c0f643f1f34095c0326c010a34).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #7532 · v0.3.0 (2026-12-27)
 

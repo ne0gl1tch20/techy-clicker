@@ -88,8 +88,6 @@ import CHANGELOG from './content/CHANGELOG.md?raw';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/jetbrains-mono';
-import './styles.css';
-import './ui/react/mailbox.css';
 
 // Browser play is supported over HTTP(S). Local HTML files are blocked before
 // this module loads; Capacitor remains supported on its native WebView origin.

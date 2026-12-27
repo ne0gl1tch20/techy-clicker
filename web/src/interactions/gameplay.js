@@ -96,7 +96,9 @@ export function bindGameplayInteractions({
       const progress = Math.min(1, Math.max(0, (window.performance.now() - upgradeHoldStartedAt) / 1400));
       playPurchaseTone?.(action.type === 'generator-buy' ? 'generator-buy' : 'upgrade-buy', progress);
     }
-    if (action.type === 'generator') renderLive?.(true);
+    // Generator purchases only need the live HUD and mounted shop cards refreshed.
+    // Avoid a full screen render on every repeat tick so holding BUY stays snappy.
+    if (action.type === 'generator' || action.type === 'generator-buy') renderLive?.(true);
     else render();
     schedulePersist(300);
     if (action.animate) animatePurchase(selector);

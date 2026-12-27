@@ -4,6 +4,7 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Pending · Objectives status localization
 - Routed the Objectives task and reward states through the shared localization runtime, so CLAIMED, READY, IN PROGRESS, LOCKED and GEMS use each selected locale instead of fixed English labels.
 - Kept objective progress, claim eligibility and reward behavior unchanged.
+- Added regression coverage to keep these labels translated across all 23 locale packs.
 
 ## Pending · Compact player QoL tools
 - Added a universal Quick Search overlay with keyboard shortcuts and searchable navigation, generators, characters and key settings.

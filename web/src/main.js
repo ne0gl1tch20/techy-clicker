@@ -595,7 +595,7 @@ function getQuickSearchItems() {
     ['Achievements','achievements','◇'],['Save Rank','save-rank','↑'],['Statistics','stats','▥'],
     ['Arcade','minigames','▣'],['Notifications','notifications','♧'],['More','more','＋'],['Settings','settings','⚙']
   ].map(([label,page,icon]) => ({ id:'page-'+page,label:t(label),category:t('Navigation'),page,icon,keywords:label }));
-  const generators = GENERATORS.map((item,index) => ({ id:'generator-'+item.id,label:t(item.name),category:t('Generators'),page:'shop',target:'#shop-generators [data-buy="'+index+'"]',icon:item.icon || '▦',keywords:[item.description,item.id].join(' ') }));
+  const generators = GENERATORS.map((item,index) => ({ id:'generator-'+item.id,label:t(item.name),category:t('Generators'),page:'shop',target:'#shop-generators [data-buy="'+index+'"]',icon:'▦',keywords:[item.description,item.id].join(' ') }));
   const characters = CHARACTERS.map(item => ({ id:'character-'+item.id,label:t(item.name),category:t('Characters'),page:'wishes',icon:item.portrait || '✦',keywords:[item.description,item.role,item.rarity+' star'].join(' ') }));
   const settingsItems = [
     {id:'setting-language',label:t('Interface language'),category:t('Settings'),page:'settings',target:'#language-select',icon:'文'},

@@ -59,7 +59,7 @@ export function ReturningPlayerRecapView({ summary, awayLabel = '', returning = 
   return h('div', { className: 'tc-return-recap-backdrop', role: 'presentation', onMouseDown: event => { if (event.target === event.currentTarget) onClose?.(); } },
     h('section', { className: 'tc-return-recap', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tc-return-recap-title' },
       h('div', { className: 'tc-return-recap-topline' }, h('span', { className: 'tc-return-recap-orbit', 'aria-hidden': 'true' }, '✦'), h('span', { className: 'kicker' }, returning ? t('A LITTLE CATCH-UP') : t('SESSION SUMMARY'))),
-      h('h2', { id: 'tc-return-recap-title' }, returning ? t('Welcome back!') : t('Welcome back')),
+      h('h2', { id: 'tc-return-recap-title' }, t('Welcome back!')),
       returning ? h('p', { className: 'tc-return-recap-away' }, awayLabel) : null,
       h('div', { className: 'tc-return-recap-earnings' },
         h('span', null, t('Offline earnings')),

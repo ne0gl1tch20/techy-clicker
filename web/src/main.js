@@ -268,6 +268,7 @@ const renderEventCalendar = () => {
   eventCalendarRoot.render(createElement(EventCalendarView, {
     events: Object.values(SEASONAL_EVENTS),
     activeId,
+    t,
     onClose: () => {
       $('#event-calendar-popover')?.classList.add('hidden');
       $('#event-calendar-launcher')?.setAttribute('aria-expanded', 'false');

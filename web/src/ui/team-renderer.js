@@ -1,5 +1,5 @@
 import { compareCurrency } from '../core/bigint-currency.js';
-import { getEmployeePerkLabel } from '../core/team.js';
+import { getEmployeePerkLabel, getTeamHireGemCost } from '../core/team.js';
 function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[char]));}
 // Team roster presentation. Hiring, leveling and rest actions remain in the game controller.
 export function createTeamRenderer({
@@ -14,9 +14,9 @@ export function createTeamRenderer({
     const state = getState();
   const team=normalizeTeamState(state), bonuses=getTeamBonuses(state);
   const capacity=$('#team-capacity'), power=$('#team-power'), count=$('#team-roster-count'), chillCount=$('#team-chill-count');
-  if(capacity)capacity.textContent=team.employees.length+' / '+team.slots;
+  if(capacity)capacity.textContent=team.employees.length+' / '+team.slots+' HIRED';
   if(power)power.textContent='+'+Math.round((bonuses.tapMultiplier-1)*100)+'% TAP';
-  if(count)count.textContent=team.employees.length+' HIRED';
+  if(count)count.textContent=team.employees.length+' / '+team.slots+' HIRED';
   if(chillCount)chillCount.textContent=team.resting.length+' RESTING';
   const hiredTabCount=$('#team-tab-hired-count'), chillTabCount=$('#team-tab-chill-count');
   if(hiredTabCount)hiredTabCount.textContent=team.employees.length+' / '+team.slots;
@@ -32,10 +32,12 @@ export function createTeamRenderer({
   [roster,chill,candidates].forEach(target=>{if(target)target.className=layoutClass;});
   const cardTop=item=>'<div class="team-card-top"><div class="team-portrait '+(item.color||'violet')+'">'+renderPersonPortrait(item)+'</div><div class="team-card-title"><strong>'+item.name+'</strong><small>'+item.role+'</small>'+(item.essential?'<span class="team-essential">ESSENTIAL PERSONNEL</span>':item.isCharacter?'<span class="team-essential">'+item.rarity+'★ WISH CHARACTER</span>':'')+'</div></div>';
   const renderPeople=(items,section,renderCard)=>items.slice(0,teamExpandedSections.has(section)?items.length:8).map(renderCard).join('')+(items.length>8?'<button type="button" class="team-expand-toggle" data-team-expand-section="'+section+'" aria-expanded="'+teamExpandedSections.has(section)+'">'+(teamExpandedSections.has(section)?'SHOW LESS':'SHOW ALL · '+(items.length-8)+' MORE')+'</button>':'');
-  if(roster)writeMarkup(roster,hired.length?renderPeople(hired,'hired',item=>{
+  if(roster)writeMarkup(roster,Array.from({length:team.slots},(_,slotIndex)=>{
+    const item=hired[slotIndex];
+    if(!item)return '<button type="button" class="team-empty-slot" data-team-empty-slot="'+slotIndex+'" aria-label="'+escapeHtml(translate('Candidates'))+' · '+(slotIndex+1)+'"><span class="team-empty-slot-plus" aria-hidden="true">+</span><small>'+(slotIndex+1)+'</small></button>';
     const level=team.levels[item.id]||0,cost=Math.floor(500*Math.pow(level+1,2)*(1+item.cost/12000));
-    return '<article class="team-card">'+cardTop(item)+'<p class="team-card-description">'+item.description+'</p><div class="team-perk">'+getEmployeePerkLabel(item,level)+'</div><div class="team-card-actions"><button class="buy-button" data-level-employee="'+item.id+'" '+(level>=20||compareCurrency(state.points,cost)<0?'disabled':'')+'><b>'+(level>=20?'MAX LEVEL':format(cost)+' TP')+'</b><small>'+(level>=20?'MAXED':'PROMOTE')+'</small></button><button class="team-rest-button" data-rest-employee="'+item.id+'" aria-label="Send '+item.name+' to the Chill slots">☕ Take a break</button></div></article>';
-  }):'<div class="team-empty"><span>◈</span><strong>Your company is waiting for its first hire.</strong><small>Recruit a specialist below to unlock your first team perk.</small></div>');
+    return '<article class="team-card team-slot-card" data-team-slot="'+slotIndex+'">'+cardTop(item)+'<p class="team-card-description">'+item.description+'</p><div class="team-perk">'+getEmployeePerkLabel(item,level)+'</div><div class="team-card-actions"><button class="buy-button" data-level-employee="'+item.id+'" '+(level>=20||compareCurrency(state.points,cost)<0?'disabled':'')+'><b>'+(level>=20?'MAX LEVEL':format(cost)+' TP')+'</b><small>'+(level>=20?'MAXED':'PROMOTE')+'</small></button><button class="team-rest-button" data-rest-employee="'+item.id+'" aria-label="Send '+item.name+' to the Chill slots">☕ Take a break</button></div></article>';
+  }).join(''));
   const resting=getTeamChillRoster(state);
   if(chill)writeMarkup(chill,resting.length?renderPeople(resting,'break',item=>{
     const level=team.levels[item.id]||0;
@@ -44,8 +46,8 @@ export function createTeamRenderer({
   }):'<p class="team-footnote">No one is on break right now. Send a teammate here whenever they need time off.</p>');
   const available=getTeamCandidates(state);
   if(candidates)writeMarkup(candidates,available.length?renderPeople(available,'inventory',item=>{
-    const full=team.employees.length>=team.slots;
-    return '<article class="team-card">'+cardTop(item)+'<p class="team-card-description">'+item.description+'</p><div class="team-perk">'+item.perk+'</div><button class="buy-button" data-hire-employee="'+item.id+'" '+(full||compareCurrency(state.points,item.cost)<0?'disabled':'')+'><b>'+format(item.cost)+' TP</b><small>'+(full?'NO OPEN SLOT':'HIRE')+'</small></button></article>';
+    const full=team.employees.length>=team.slots,gemCost=getTeamHireGemCost(item);
+    return '<article class="team-card">'+cardTop(item)+'<p class="team-card-description">'+item.description+'</p><div class="team-perk">'+item.perk+'</div><button class="buy-button" data-hire-employee="'+item.id+'" '+(full||compareCurrency(state.gems,gemCost)<0?'disabled':'')+'><b>'+format(gemCost)+' '+escapeHtml(translate('Gems'))+'</b><small>'+(full?'NO OPEN SLOT':'HIRE')+'</small></button></article>';
   }):'<p class="team-footnote">Every available specialist has joined your company or is taking a break.</p>');
   const presetHost=$('#team-presets');
   if(presetHost){
@@ -60,7 +62,7 @@ export function createTeamRenderer({
     }).join(''):'<p class="team-footnote">No saved setups yet. Save your current roster to build your first preset.</p>');
   }
   const expand=$('#team-expand'),cost=nextSlotCost(state);
-  if(expand){expand.disabled=!Number.isFinite(cost)||compareCurrency(state.points,cost)<0;$('#team-expand-cost').textContent=Number.isFinite(cost)?format(cost)+' TP':'MAX';$('#team-slot-description').textContent=team.slots>=8?'Maximum hiring capacity reached.':'Unlock a permanent hiring slot ('+team.slots+' / 8).';}
+  if(expand){expand.hidden=true;}
   }
   function setLayoutMode(mode) { teamLayoutMode = mode === 'list' ? 'list' : 'grid'; }
   function setTeamTab(tab) { activeTeamTab = ['hired','chill','candidates','presets'].includes(tab) ? tab : 'hired'; }

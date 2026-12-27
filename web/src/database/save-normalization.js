@@ -252,8 +252,8 @@ export function normalizeEventReadState(value) {
 export function normalizeTeamSave(team) {
   const source = team && typeof team === 'object' ? team : {};
   const allEmployees = Array.isArray(source.employees) ? [...new Set(source.employees.filter(id => typeof id === 'string' && id.length > 0))] : [];
-  const employees = allEmployees.slice(0, 8);
-  const resting = Array.isArray(source.resting) ? [...new Set(source.resting.filter(id => typeof id === 'string' && id.length > 0 && !allEmployees.includes(id)))].slice(0, 8) : [];
+  const employees = allEmployees.slice(0, 12);
+  const resting = Array.isArray(source.resting) ? [...new Set(source.resting.filter(id => typeof id === 'string' && id.length > 0 && !allEmployees.includes(id)))] .slice(0, 12) : [];
   const rawLevels = source.levels && typeof source.levels === 'object' && !Array.isArray(source.levels) ? source.levels : {};
   const levels = Object.fromEntries(Object.entries(rawLevels).filter(([id, value]) =>
     isSafeSaveRecordKey(id) && Number.isSafeInteger(Number(value)) && Number(value) >= 0
@@ -261,11 +261,11 @@ export function normalizeTeamSave(team) {
   const requestedSlots = Math.floor(Number(source.slots) || 2);
   const presets = Array.isArray(source.presets) ? source.presets.slice(0,12).flatMap(item => {
     if (!item || typeof item !== 'object' || Array.isArray(item) || typeof item.id !== 'string' || !item.id || typeof item.name !== 'string') return [];
-    const safeIds = value => Array.isArray(value) ? [...new Set(value.filter(id => typeof id === 'string' && id.length > 0 && id.length <= 96))].slice(0,8) : [];
+    const safeIds = value => Array.isArray(value) ? [...new Set(value.filter(id => typeof id === 'string' && id.length > 0 && id.length <= 96))] .slice(0,12) : [];
     return [{id:item.id.slice(0,96),name:item.name.trim().slice(0,32) || 'Team preset',employees:safeIds(item.employees),resting:safeIds(item.resting),...(Object.hasOwn(item,'activeCharacterId')?{activeCharacterId:typeof item.activeCharacterId==='string'&&item.activeCharacterId.length<=96?item.activeCharacterId:null}:{})}];
   }) : [];
   return {
-    slots: Math.max(2, Math.min(8, Math.max(requestedSlots, employees.length))),
+    slots: Math.max(2, Math.min(12, Math.max(requestedSlots, employees.length))),
     employees,
     resting,
     levels,

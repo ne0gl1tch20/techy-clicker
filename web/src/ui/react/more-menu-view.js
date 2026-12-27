@@ -1,4 +1,5 @@
 import { createElement as h, Fragment } from 'react';
+import { useTranslation } from 'react-i18next';
 import { icon } from '../icons.js';
 
 const entries = [
@@ -18,9 +19,10 @@ const entries = [
   ['open-settings', 'settings', 'Settings', 'Motion, effects, haptics and local save', 'settings']
 ];
 
-export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings, t = value => value }) {
+export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings }) {
+  const { t: translate } = useTranslation();
   return h(Fragment, null,
-    h('h3', { key: 'heading' }, 'GAME & APP'),
+    h('h3', { key: 'heading' }, translate('GAME & APP')),
     ...entries.map(([id, iconName, title, description, page]) => h('button', {
       type: 'button', key: page, id: id || undefined,
       className: 'more-action' + (page === 'worlds' ? ' hidden' : ''),
@@ -28,7 +30,7 @@ export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings, t = 
       onClick: page === 'profile' ? onProfile : page === 'events' ? undefined : page === 'settings' ? onSettings : () => onNavigate(page)
     },
       h('span', { className: 'more-action-icon', dangerouslySetInnerHTML: { __html: icon(iconName, 20) } }),
-      h('span', null, h('b', null, t(title)), h('small', null, t(description))),
+      h('span', null, h('b', null, translate(title)), h('small', null, translate(description))),
       h('span', { className: 'more-chevron' }, '›')
     ))
   );

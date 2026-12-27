@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   classifyModuleFailure,
-  formatModuleFailure
+  formatModuleFailure,
+  isModuleScriptUrl
 } from '../src/startup-loader.js';
 
 test('startup loader identifies a stalled module graph as a slow download', () => {
@@ -89,4 +90,14 @@ test('the lightweight loader runs before the game graph and observes module reso
   assert.match(loader, /responseStatus/);
   assert.match(loader, /addEventListener\('error'[\s\S]*?true\)/);
   assert.match(loader, /classifyModuleFailure/);
+});
+
+test('startup loader recognizes JavaScript module URLs in resource and element error events', () => {
+  assert.equal(isModuleScriptUrl('https://example.test/assets/main.js'), true);
+  assert.equal(isModuleScriptUrl('https://example.test/assets/chunk.mjs'), true);
+  assert.equal(isModuleScriptUrl('https://example.test/assets/chunk.js?v=42'), true);
+  assert.equal(isModuleScriptUrl('https://example.test/assets/chunk.mjs#module'), true);
+  assert.equal(isModuleScriptUrl('https://example.test/assets/styles.css'), false);
+  assert.equal(isModuleScriptUrl('https://example.test/assets/image.png'), false);
+  assert.equal(isModuleScriptUrl(''), false);
 });

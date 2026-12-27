@@ -68,3 +68,17 @@ test('all 23 locale packs contain translated currency-store copy', () => {
     }
   }
 });
+
+
+test('currency storefront uses premium tier styling and remains responsive and motion-safe', () => {
+  const styles = read('styles/17-currency-store.css');
+  assert.match(styles, /Celestial vault storefront polish/);
+  assert.match(styles, /\.currency-offer-starter\{--offer-accent:#80dcff/);
+  assert.match(styles, /\.currency-offer-value\{--offer-accent:#d0b4ff/);
+  assert.match(styles, /\.currency-offer-mega\{--offer-accent:#ffdc9b/);
+  assert.match(styles, /@media\(max-width:420px\)/);
+  assert.match(styles, /@media\(max-width:340px\)/);
+  assert.match(styles, /prefers-reduced-motion:reduce/);
+  assert.match(styles, /\.currency-offer \.buy-button:focus-visible/);
+  assert.match(styles, /\.currency-offer \.buy-button:disabled/);
+});

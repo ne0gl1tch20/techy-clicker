@@ -47,13 +47,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 7403
-- **Resource bundle version:** 1.0.7403
+- **Web Play CI build number:** 7432
+- **Resource bundle version:** 1.0.7432
 - **Website version:** 1.0.0
-- **Build ID:** `web-7403-762b52f`
+- **Build ID:** `web-7432-b872a7c`
 - **Channel:** Web
-- **Source commit:** [`762b52f`](https://github.com/ne0gl1tch20/techy-clicker/commit/762b52fb0351b3151058de6a38db4a0fe9afdbd5)
-- **CI result:** Web Play build #7403 was published after validation on 2026-12-27.
+- **Source commit:** [`b872a7c`](https://github.com/ne0gl1tch20/techy-clicker/commit/b872a7cf43209fccd7010e9f9f401fe7a9e0362a)
+- **CI result:** Web Play build #7432 was published after validation on 2026-12-27.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -71,6 +71,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #7432 · v0.3.0 (2026-12-27)
+
+- Fix and document Statistics Museum localization
+- Resource bundle: `1.0.7432`.
+- Website: `1.0.0`.
+- Source: [`b872a7c`](https://github.com/ne0gl1tch20/techy-clicker/commit/b872a7cf43209fccd7010e9f9f401fe7a9e0362a).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #7403 · v0.3.0 (2026-12-27)
 

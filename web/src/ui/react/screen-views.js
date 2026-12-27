@@ -100,8 +100,8 @@ export function ObjectivesView({ summary: v, format }) {
   if (!v) return null;
   const levels = (v.roadmapLevels || []).map(item => {
     const n = item.level;
-    const freeAction = item.freeClaimed ? h('span', { className: 'objective-state is-claimed' }, 'CLAIMED') : item.unlocked ? h('button', { className: 'text-button objective-level-claim', 'data-objective-level-claim': n }, 'CLAIM') : h('span', { className: 'objective-state' }, 'LOCKED');
-    const paidAction = item.paidClaimed ? h('span', { className: 'objective-state is-claimed' }, 'CLAIMED') : !v.objectives.passPurchased ? h('span', { className: 'objective-state' }, 'PASS REQUIRED') : item.unlocked ? h('button', { className: 'text-button objective-paid-level-claim', 'data-objective-paid-level-claim': n }, 'CLAIM') : h('span', { className: 'objective-state' }, 'LOCKED');
+    const freeAction = item.freeClaimed ? h('span', { className: 'objective-state is-claimed' }, 'CLAIMED') : item.unlocked ? h('button', { className: 'text-button objective-level-claim', 'data-objective-level-claim': n }, 'CLAIM') : h('span', { className: 'objective-state' }, t('LOCKED'));
+    const paidAction = item.paidClaimed ? h('span', { className: 'objective-state is-claimed' }, 'CLAIMED') : !v.objectives.passPurchased ? h('span', { className: 'objective-state' }, 'PASS REQUIRED') : item.unlocked ? h('button', { className: 'text-button objective-paid-level-claim', 'data-objective-paid-level-claim': n }, 'CLAIM') : h('span', { className: 'objective-state' }, t('LOCKED'));
     return h('div', { className: 'objective-roadmap-row' + (item.unlocked ? ' is-unlocked' : ''), key: n },
       h('article', { className: 'objective-roadmap-reward objective-roadmap-free' + (item.freeClaimed ? ' is-claimed' : '') },
         h('span', { className: 'objective-roadmap-lane-label' }, 'FREE'),

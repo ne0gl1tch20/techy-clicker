@@ -296,6 +296,13 @@ test('native game layout applies the bottom system inset only once', async () =>
   assert.match(bootstrapStyles, /env\(safe-area-inset-bottom/);
 });
 
+test('early module watchdog exposes startup failures on the visible loading cover', () => {
+  assert.match(html, /startup-copy-diagnostics/);
+  assert.match(html, /visibleDetail\\.classList\\.remove\\('hidden'\\)/);
+  assert.match(html, /retry\\.onclick = \\(\\) => location\\.reload\\(\\)/);
+  assert.match(html, /startup-status/);
+});
+
 test('game startup exposes the actual local engine error and a retry action', () => {
   assert.match(resourceUpdates, /function showStartupFailure\(error\)/);
   assert.match(resourceUpdates, /startup-error-detail/);

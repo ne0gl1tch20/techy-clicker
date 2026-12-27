@@ -1711,5 +1711,6 @@
   "This removes {size} of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.": "此操作将移除 {size} 的过期文件。当前游戏、回滚安全副本、存档槽、玩家资料和设置都不会受到影响。",
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "此操作将移除所有已下载的游戏包，并返回内置启动程序。存档槽、玩家资料、设置和导入的音乐都会保留。应用将关闭。下次启动时，你可以重新下载游戏资源。",
   "UPDATE IN PROGRESS": "更新进行中",
-  "Version {version}": "版本 {version}"
+  "Version {version}": "版本 {version}",
+  "PLAYER HISTORY": "玩家历程"
 }

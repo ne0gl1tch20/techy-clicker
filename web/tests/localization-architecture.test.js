@@ -430,6 +430,22 @@ test('all seasonal story copy is translated in all 23 locales', async () => {
   }
 });
 
+test('React localization is backed by i18next and react-i18next', async () => {
+  const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  const reactViews = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+  assert.ok(packageJson.dependencies.i18next, 'i18next dependency is missing');
+  assert.ok(packageJson.dependencies['react-i18next'], 'react-i18next dependency is missing');
+  assert.match(i18nRuntime, /from 'i18next'/);
+  assert.match(i18nRuntime, /from 'react-i18next'/);
+  assert.match(i18nRuntime, /initReactI18next/);
+  assert.match(i18nRuntime, /Object\.entries\(dictionaries\)/);
+  assert.match(i18nRuntime, /keySeparator: false/);
+  assert.match(i18nRuntime, /syncReactI18next\(\)/);
+  assert.match(reactViews, /import \{ useTranslation \} from 'react-i18next'/);
+  assert.match(reactViews, /function ObjectiveTask[\s\S]*?useTranslation\(\)/);
+  assert.match(reactViews, /export function ObjectivesView[\s\S]*?useTranslation\(\)/);
+});
+
 test('Objectives status labels use the shared localization runtime', async () => {
   const renderer = await readFile(new URL('../src/ui/objectives-renderer.js', import.meta.url), 'utf8');
   const reactViews = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');

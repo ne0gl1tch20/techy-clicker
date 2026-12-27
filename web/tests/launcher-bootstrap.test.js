@@ -344,8 +344,8 @@ test('save reset actions live in Save Slots and use an in-app confirmation dialo
   assert.match(html, /id="reset-save"/);
   assert.match(html, /id="full-app-reset"/);
   assert.doesNotMatch(settings, /id="reset-save"/);
-  assert.match(extra, /confirm\('Reset the active save slot\?/);
-  assert.match(extra, /confirm\('Reset everything\?/);
+  assert.match(extra, /confirm\(t\('Reset the active save slot\?/);
+  assert.match(extra, /confirm\(t\('Reset everything\?/);
   assert.match(extra, /await resetDatabase\(\)/);
   assert.match(extra, /SharedAudio\.openAppInfo\(\)/);
   assert.match(native, /Settings\.ACTION_APPLICATION_DETAILS_SETTINGS/);

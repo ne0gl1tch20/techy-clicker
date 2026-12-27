@@ -425,3 +425,13 @@ test('Home quick bar routes objective hints by context and uses a circular anima
   assert.ok(screenViews.includes('String.fromCharCode(36)'));
   assert.match(main, /onOpenProduction:\(\)=>setPage\('production'\)/);
 });
+
+
+test('Shared page headings place back navigation above the kicker in React and legacy screens', async () => {
+  const styles = await read('../src/styles/16-design-system.css');
+  const html = await read('../index.html');
+  const views = await read('../src/ui/react/screen-views.js');
+  assert.match(styles, /\.page-heading\s*>\s*\.text-button\s*\{[^}]*display:\s*block;[^}]*width:\s*fit-content;[^}]*margin:\s*0 0 8px;/s);
+  assert.match(html, /<section class="developer-screen[\s\S]*?<div class="page-heading"><button class="text-button"[^>]*>‹ BACK TO SETTINGS<\/button><span class="kicker">INTERNAL TOOLS<\/span>/);
+  assert.match(views, /h\('div', \{ className: 'page-heading' \},\s*h\('button', \{ className: 'text-button'/);
+});

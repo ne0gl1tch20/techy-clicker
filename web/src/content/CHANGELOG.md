@@ -36,13 +36,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 6738
-- **Resource bundle version:** 1.0.6738
+- **Web Play CI build number:** 6748
+- **Resource bundle version:** 1.0.6748
 - **Website version:** 1.0.0
-- **Build ID:** `web-6738-0a10193`
+- **Build ID:** `web-6748-2b7085f`
 - **Channel:** Web
-- **Source commit:** [`0a10193`](https://github.com/ne0gl1tch20/techy-clicker/commit/0a10193c766640bfdf6b555d23fd407d1aa30f7d)
-- **CI result:** Web Play build #6738 was published after validation on 2026-12-26.
+- **Source commit:** [`2b7085f`](https://github.com/ne0gl1tch20/techy-clicker/commit/2b7085f7aa15b72ab300057e65fc98daa04783fc)
+- **CI result:** Web Play build #6748 was published after validation on 2026-12-27.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -60,6 +60,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #6748 · v0.3.0 (2026-12-27)
+
+- Fix event calendar launcher stylesheet
+- Resource bundle: `1.0.6748`.
+- Website: `1.0.0`.
+- Source: [`2b7085f`](https://github.com/ne0gl1tch20/techy-clicker/commit/2b7085f7aa15b72ab300057e65fc98daa04783fc).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #6738 · v0.3.0 (2026-12-26)
 

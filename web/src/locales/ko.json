@@ -1711,5 +1711,6 @@
   "This removes {size} of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.": "오래된 파일 {size}을(를) 삭제해요. 현재 게임, 롤백 안전 사본, 저장 슬롯, 플레이어 프로필 및 설정은 그대로 유지돼요.",
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "다운로드한 게임 번들을 모두 삭제하고 내장 부트스트랩으로 돌아가요. 저장 슬롯, 플레이어 프로필, 설정 및 가져온 음악은 그대로 유지돼요. 앱이 종료되며 다음 실행 시 게임 리소스를 다시 다운로드할 수 있어요.",
   "UPDATE IN PROGRESS": "업데이트 진행 중",
-  "Version {version}": "버전 {version}"
+  "Version {version}": "버전 {version}",
+  "PLAYER HISTORY": "플레이어 기록"
 }

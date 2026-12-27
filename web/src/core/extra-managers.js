@@ -329,7 +329,7 @@ async function renderSaveSlots() {
       status: !supported ? 'UNSUPPORTED VERSION' : slot.id === active ? 'ACTIVE SLOT' : 'LOCAL SAVE SLOT',
       lastPlayed: slot.lastPlayed ? new Date(slot.lastPlayed).toLocaleString() : 'Not played yet',
       backups: backups.map(backup => {
-        const created = Number.isFinite(Number(backup.createdAt)) ? new Date(Number(backup.createdAt)).toLocaleString() : t('Unknown date');
+        const created = Number.isFinite(Number(backup.createdAt)) ? new Date(Number(backup.createdAt)).toLocaleString() : t('Not played yet');
         const save = backup.save || {};
         const hasChecksum = Object.prototype.hasOwnProperty.call(backup, 'checksum');
         const integrity = !isValidSavePayload(backup.save) || !isSupportedSavePayloadVersion(backup.save) || (hasChecksum && !hasValidSaveChecksum(backup.save, backup.checksum)) ? 'DAMAGED' : hasChecksum ? 'VERIFIED' : 'LEGACY';
@@ -340,13 +340,13 @@ async function renderSaveSlots() {
           [t('Prestige'), Number(save.prestige||0).toLocaleString(), Number(slot.prestige||0).toLocaleString()],
           [t('Save Rank'), 'SR '+(Number(save.saveRank?.rank)||1), 'SR '+Number(slot.saveRank||1)],
           [t('Generators owned'), generatorCount.toLocaleString(), Number(slot.totalGenerators||0).toLocaleString()],
-          [t('Lifetime TP'), Number(save.lifetimePoints||0).toLocaleString(), Number(slot.lifetimePoints||0).toLocaleString()]
+          [t('Lifetime Tech Points'), Number(save.lifetimePoints||0).toLocaleString(), Number(slot.lifetimePoints||0).toLocaleString()]
         ];
         const difference = (Number(save.points)||0) - (Number(slot.points)||0);
         return {
           id:Number(backup.id), reason:t(backup.reason||'Recovery'), created, points:Number(save.points||0).toLocaleString(),
           integrity, exportable:integrity!=='DAMAGED', restorable:supported&&integrity!=='DAMAGED',
-          comparison:difference===0?t('Same TP as current slot'):(difference>0?'+':'')+difference.toLocaleString()+' TP '+t('vs current slot'),
+          comparison:difference===0?t('Current: {value}', { value: Number(save.points||0).toLocaleString()+' TP' }):(difference>0?'+':'')+difference.toLocaleString()+' TP',
           rows, damaged:integrity==='DAMAGED'
         };
       })
@@ -419,7 +419,7 @@ function bindSlotActions(persist, reload) {
         const backup = (await listSaveBackups(slotId)).find(item => Number(item.id) === backupId);
         if (!backup) throw new Error('This backup no longer exists.');
         const created = Number.isFinite(Number(backup.createdAt)) ? new Date(Number(backup.createdAt)).toLocaleString() : t('Unknown date');
-        if (!confirm(t('Restore this backup from {date}? Your current save will be backed up first.', { date: created }))) return;
+        if (!confirm(t('Restore backup from {date}?', { date: created }))) return;
         if (slotId === await getActiveSaveSlotId()) await persistRequired();
         await restoreSaveBackup(slotId, backupId);
         if (slotId === await getActiveSaveSlotId()) reload();
@@ -433,7 +433,7 @@ function bindSlotActions(persist, reload) {
       else if (button.dataset.backupDelete) {
         const slotId = button.dataset.backupSlot, backupId = Number(button.dataset.backupDelete);
         if (!slotId || !Number.isInteger(backupId) || backupId <= 0) throw new Error('Invalid backup selection.');
-        if (!confirm(t('Delete this backup permanently?'))) return;
+        if (!confirm(t('DELETE')+'?')) return;
         await deleteSaveBackup(slotId, backupId);
         await renderSaveSlots();
       }
@@ -510,9 +510,9 @@ function bindSlotActions(persist, reload) {
       if (file.size > MAX_SAVE_IMPORT_BYTES) throw new Error('Backup file exceeds the 10 MB import limit.');
       await importSaveBackup(slotId, await file.text());
       await renderSaveSlots();
-      alert(t('Backup imported. It is available in this slot’s backup list.'));
+      alert(t('Backup imported.'));
     } catch (error) {
-      alert(t('Backup import failed: {error}', { error: error.message }));
+      alert(t('Import failed: {error}', { error: error.message }));
     } finally {
       event.target.value = '';
       delete event.target.dataset.targetSlot;

@@ -111,7 +111,7 @@ test('statistics dashboard is a display-only React island with controller-owned 
   assert.ok(main.includes('statsDashboardRoot.render(createElement(StatsDashboardView, pageRenderers.getStatsDashboardModel()))'));
   assert.ok(statsView.includes("className: 'stats-dashboard stats-dashboard-react-view'"));
   assert.ok(statsStyles.includes('.stats-dashboard{display:grid;gap:18px}'));
-  assert.ok(statsView.includes("'aria-label': 'Statistics overview'"));
+  assert.ok(statsView.includes("'aria-label': translate('Statistics overview')"));
   assert.ok(!statsView.includes('getState'));
   assert.ok(!statsView.includes('localStorage'));
 });

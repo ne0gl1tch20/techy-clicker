@@ -463,11 +463,11 @@ export function SaveSlotsView({ slots = [], profileName = 'Player' }) {
       h('button', { 'data-slot-duplicate':slot.id, disabled:!slot.supported }, translate('DUPLICATE')),
       h('button', { 'data-slot-export':slot.id, disabled:!slot.supported }, translate('EXPORT FILE')),
       h('button', { 'data-slot-import':slot.id, disabled:!slot.supported }, translate('IMPORT FILE')),
-      h('button', { 'data-slot-export-text':slot.id, disabled:!slot.supported }, translate('EXPORT FILE')),
-      h('button', { 'data-slot-import-text':slot.id, disabled:!slot.supported }, translate('IMPORT FILE')),
+      h('button', { 'data-slot-export-text':slot.id, disabled:!slot.supported }, translate('EXPORT TEXT')),
+      h('button', { 'data-slot-import-text':slot.id, disabled:!slot.supported }, translate('IMPORT TEXT')),
       h('button', { 'data-slot-backups':slot.id, 'aria-expanded':'false' }, translate('BACKUPS · {count}', { count: slot.backups.length })),
       h('button', { 'data-slot-backup-create':slot.id, disabled:!slot.supported }, translate('CREATE BACKUP')),
-      h('button', { 'data-slot-backup-import':slot.id }, translate('IMPORT FILE')),
+      h('button', { 'data-slot-backup-import':slot.id }, translate('IMPORT BACKUP')),
       h('button', { 'data-slot-delete':slot.id, disabled:slot.active||slots.length===1 }, translate('DELETE'))
     ),
     h('div', { className:'save-backup-list hidden', 'data-slot-backups-panel':slot.id, role:'region', 'aria-label':slot.name+' backups' },
@@ -475,7 +475,7 @@ export function SaveSlotsView({ slots = [], profileName = 'Player' }) {
         h('span', null, h('b', null, translate('Backup · {reason}', { reason: backup.reason })), h('small', null, backup.created+' · '+backup.points+' TP'), h('small', { className:'save-backup-integrity', 'data-integrity':backup.integrity.toLowerCase() }, translate(backup.integrity))),
         h('div', { className:'save-backup-actions' },
           h('button', { className:'text-button', 'data-backup-preview':String(backup.id), 'aria-expanded':'false', 'aria-controls':'backup-preview-'+backup.id }, translate('PREVIEW')),
-          h('button', { 'data-backup-restore':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.restorable }, translate('Restore backup')),
+          h('button', { 'data-backup-restore':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.restorable }, translate('RESTORE')),
           h('button', { 'data-backup-export':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.exportable }, translate('EXPORT FILE')),
           h('button', { 'data-backup-delete':String(backup.id), 'data-backup-slot':slot.id }, translate('DELETE'))
         ),

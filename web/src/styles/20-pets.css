@@ -29,3 +29,17 @@
 .pets-collection-heading{margin-top:18px}
 @media(max-width:420px){.pets-grid,.pets-collection-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pet-team-actions{grid-template-columns:1fr}.pet-team-card .team-card-top{gap:7px}.pet-team-card .team-portrait{width:40px;height:40px;font-size:23px}.pet-card-emoji{font-size:23px}}
 @media(max-width:380px){.pets-expansion{grid-template-columns:1fr}.pets-expansion button{max-width:none}}
+
+.pet-card-svg,.pet-card-svg svg{display:block;width:100%;height:100%}
+.pet-card-svg{width:100%;height:100%}
+.pet-avatar-svg{display:block;width:100%;height:100%}
+.pets-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--panel-2)}
+.pets-tab{min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);font:700 10px 'Space Grotesk',sans-serif;transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease}
+.pets-tab svg{flex:none;opacity:.8}
+.pets-tab.is-active{color:var(--text);border-color:rgba(142,223,255,.32);background:linear-gradient(135deg,rgba(85,161,194,.2),rgba(127,103,190,.2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.035)}
+.pets-tab.is-active svg{color:var(--mint);opacity:1}
+.pets-tab:active{transform:scale(.98)}
+.pets-tab-count{min-width:18px;padding:2px 5px;border-radius:99px;background:rgba(255,255,255,.08);font:700 9px 'DM Mono',monospace;color:inherit}
+.pets-tab-panel{min-width:0}
+.wish-reveal-portrait .pet-avatar-svg,.wish-summary-portrait .pet-avatar-svg{width:100%;height:100%;max-width:100%;max-height:100%}
+@media(max-width:360px){.pets-tab{gap:5px;padding:9px 5px;font-size:9px}.pets-tab svg{width:17px;height:17px}}

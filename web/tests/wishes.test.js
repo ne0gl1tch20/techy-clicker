@@ -275,6 +275,29 @@ test('Cards daily goals grant Gems once and reset on the next local day', () => 
 
 import { performCombinedWishes } from '../src/core/wishes.js';
 import { normalizePetState } from '../src/core/pets.js';
-test('one Wish grants one character and one pet for one Gem cost with independent pity',()=>{const state=structuredClone(DEFAULT_SAVE);state.saveRank.rank=5;state.gems=WISH_COST;normalizePetState(state);const r=performCombinedWishes(state,1,{rng:()=>.999,now:Date.UTC(2026,11,28)});assert.equal(r.ok,true);assert.equal(state.gems,0);assert.equal(r.results.length,1);assert.equal(r.petResults.length,1);assert.equal(r.combinedResults.length,2);assert.deepEqual(r.combinedResults.map(x=>x.kind),['character','pet']);assert.equal(state.collection.wish.totalWishes,1);assert.equal(state.pets.pity.standard.total,1);});
-test('Wish x10 grants ten characters and ten pets with separate guarantees and one charge',()=>{const state=structuredClone(DEFAULT_SAVE);state.saveRank.rank=5;state.gems=WISH_TEN_COST;normalizePetState(state);const r=performCombinedWishes(state,10,{rng:()=>.999,now:Date.UTC(2026,11,28)});assert.equal(r.ok,true);assert.equal(state.gems,0);assert.equal(r.results.length,10);assert.equal(r.petResults.length,10);assert.equal(r.combinedResults.length,20);assert.ok(r.results[9].character.rarity>=4);assert.ok(r.petResults[9].rarity>=4);assert.equal(state.collection.wish.totalWishes,10);assert.equal(state.pets.pity.standard.total,10);});
-test('combined Wish rejects insufficient Gems without partially granting either reward',()=>{const state=structuredClone(DEFAULT_SAVE);state.saveRank.rank=5;state.gems=WISH_COST-1;normalizePetState(state);const before=Object.keys(state.collection.characters||{}).length;assert.equal(performCombinedWishes(state,1,{rng:()=>.999,now:Date.UTC(2026,11,28)}).reason,'insufficient-gems');assert.equal(Object.keys(state.collection.characters||{}).length,before);assert.equal(state.pets.pity.standard.total,0);assert.equal(state.gems,WISH_COST-1);});
+test('Wish x1 grants exactly one randomized reward: character or pet',()=>{
+  const characterState=structuredClone(DEFAULT_SAVE);characterState.saveRank.rank=5;characterState.gems=WISH_COST;normalizePetState(characterState);
+  const character=performCombinedWishes(characterState,1,{rng:()=>0.1,now:Date.UTC(2026,11,28)});
+  assert.equal(character.ok,true);assert.equal(character.results.length,1);assert.equal(character.results[0].kind,'character');
+  assert.equal(characterState.gems,0);assert.equal(characterState.collection.wish.totalWishes,1);assert.equal(characterState.pets.pity.standard.total,0);
+  const petState=structuredClone(DEFAULT_SAVE);petState.saveRank.rank=5;petState.gems=WISH_COST;normalizePetState(petState);
+  const pet=performCombinedWishes(petState,1,{rng:()=>0.9,now:Date.UTC(2026,11,28)});
+  assert.equal(pet.ok,true);assert.equal(pet.results.length,1);assert.equal(pet.results[0].kind,'pet');
+  assert.equal(petState.gems,0);assert.equal(petState.collection.wish.totalWishes,0);assert.equal(petState.pets.pity.standard.total,1);
+});
+test('Wish x10 grants ten total independently randomized character or pet rewards for one charge',()=>{
+  const state=structuredClone(DEFAULT_SAVE);state.saveRank.rank=5;state.gems=WISH_TEN_COST;normalizePetState(state);
+  const sequence=Array.from({length:10},(_,index)=>[index%2===0?0.1:0.9,0.999,0.999]).flat();let cursor=0;
+  const result=performCombinedWishes(state,10,{rng:()=>sequence[cursor++]??0.999,now:Date.UTC(2026,11,28)});
+  assert.equal(result.ok,true);assert.equal(state.gems,0);assert.equal(result.results.length,10);
+  assert.equal(result.characterResults.length,5);assert.equal(result.petResults.length,5);
+  assert.deepEqual(result.results.map(item=>item.kind),['character','pet','character','pet','character','pet','character','pet','character','pet']);
+  assert.equal(state.collection.wish.totalWishes,5);assert.equal(state.pets.pity.standard.total,5);
+  assert.equal(result.rankAward?.amount??result.rankAward?.awardedAmount??10,10);
+});
+test('randomized Wish rejects insufficient Gems without partially granting either reward',()=>{
+  const state=structuredClone(DEFAULT_SAVE);state.saveRank.rank=5;state.gems=WISH_COST-1;normalizePetState(state);
+  const before=Object.keys(state.collection.characters||{}).length;
+  assert.equal(performCombinedWishes(state,1,{rng:()=>0.9,now:Date.UTC(2026,11,28)}).reason,'insufficient-gems');
+  assert.equal(Object.keys(state.collection.characters||{}).length,before);assert.equal(state.pets.pity.standard.total,0);assert.equal(state.gems,WISH_COST-1);
+});

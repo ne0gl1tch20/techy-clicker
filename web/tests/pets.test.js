@@ -59,7 +59,7 @@ test('equipped pets apply their passive tap and production bonuses to the game e
   assert.ok(recalculateRate(boosted)>recalculateRate(plain));
 });
 test('pet collection copy is present and translated in all 23 supported locales',async()=>{
-  const keys=["Pets","Collect, equip and care for your companions.","Equipped","Expansion capacity","Standard Pet Wish","Limited-Time Pet Wish","Equip","Unequip","Feed","Pet","Pet level","A loyal companion with a small passive bonus.","No pets yet. Make a Wish to find one.","Exclusive event pets","The limited-time banner has ended.","Expand slots","Max capacity","Unlocks at Save Rank 5."];
+  const keys=["Pets","Collect, equip and care for your companions.","Equipped","Expansion capacity","Standard Pet Wish","Limited-Time Pet Wish", "Unequipped","Equip","Unequip","Feed","Pet","Pet level","A loyal companion with a small passive bonus.","No pets yet. Make a Wish to find one.","Exclusive event pets","The limited-time banner has ended.","Expand slots","Max capacity","Unlocks at Save Rank 5."];
   const files=(await readdir(new URL('../src/locales/',import.meta.url))).filter(file=>file.endsWith('.json'));
   assert.equal(files.length,23);
   for(const file of files){
@@ -81,3 +81,13 @@ test('Pets is a React More-menu feature gated at SR5',async()=>{
 });
 
 test('Pets cards fully inherit the Teams card primitives on Pets and Wish > Cards',async()=>{const css=await readFile(new URL('../src/styles/20-pets.css',import.meta.url),'utf8');const teamCss=await readFile(new URL('../src/styles/05-home-gameplay.css',import.meta.url),'utf8');const view=await readFile(new URL('../src/ui/react/pets-view.js',import.meta.url),'utf8');const html=await readFile(new URL('../index.html',import.meta.url),'utf8');assert.match(teamCss,/\.team-card\{/);assert.match(teamCss,/\.team-card-top\{/);assert.match(teamCss,/\.team-portrait\{/);assert.match(view,/className:'team-card pet-team-card/);assert.match(view,/className:'team-card-top'/);assert.match(view,/className:'team-portrait violet pet-card-pet'/);assert.match(view,/className:'team-perk'/);assert.match(view,/className:'team-card-actions pet-team-actions'/);assert.match(view,/className:'team-grid pets-grid'/);assert.match(view,/className:'team-grid pets-collection-grid'/);assert.match(css,/\.pet-team-card\{/);assert.doesNotMatch(css,/\.pet-card\{/);assert.match(html,/wish-pet-collection-react-root/);assert.doesNotMatch(view,/Standard Pet Wish/);});
+
+test('pet portraits are custom accessible SVG artwork and are used in both collections and Wish reveals',async()=>{
+  const {renderPetPortrait}=await import('../src/ui/team-portraits.js');
+  const pet=renderPetPortrait({id:'byte-bunny',name:'Byte Bunny',world:'home'});
+  assert.match(pet,/<svg class="pet-avatar-svg"/);assert.match(pet,/aria-label="Byte Bunny portrait"/);assert.match(pet,/linearGradient/);
+  const view=await readFile(new URL('../src/ui/react/pets-view.js',import.meta.url),'utf8');
+  const cinematic=await readFile(new URL('../src/ui/wish-cinematic.js',import.meta.url),'utf8');
+  assert.match(view,/renderPetPortrait\(item\)/);assert.match(cinematic,/renderPetPortrait\(item\)/);
+  assert.doesNotMatch(view,/item\.emoji/);assert.doesNotMatch(cinematic,/isPet \? item\.emoji/);
+});

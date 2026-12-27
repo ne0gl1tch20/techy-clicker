@@ -2,7 +2,7 @@ import { compareCurrency, subtractCurrencyValue } from './bigint-currency.js';
 import { awardSaveRankExp } from './progression.js';
 import { grantGems } from './currency.js';
 import { CHARACTER_DATABASE } from '../data/game-data.js';
-import { performPetWishes, PETS } from './pets.js';
+import { performPetWishes, normalizePetState, PETS } from './pets.js';
 
 export const WISH_COST = 160;
 export const WISH_TEN_COST = WISH_COST * 10;
@@ -90,7 +90,7 @@ export function performWishes(state, count = 1, options = {}) {
   const amount = Number(count);
   if (amount !== 1 && amount !== 10) return { ok:false, reason:'invalid-count', results:[] };
   const cost = amount === 10 ? WISH_TEN_COST : WISH_COST;
-  if (compareCurrency(state.gems, cost) < 0) return { ok:false, reason:'insufficient-gems', cost, results:[] };
+  if (!options.skipCost && compareCurrency(state.gems, cost) < 0) return { ok:false, reason:'insufficient-gems', cost, results:[] };
   const rng = typeof options.rng === 'function' ? options.rng : Math.random;
   const worldId = state.worldState?.activeWorldId || 'home';
   const collection = normalizeCollection(state.collection, worldId);
@@ -124,9 +124,9 @@ export function performWishes(state, count = 1, options = {}) {
   recordCardGoalProgress(collection,'fragments',results.reduce((sum,item)=>sum+item.fragments,0));
   collection.lastResults = results.map(item => ({ characterId:item.character.id, worldId, rarity:item.character.rarity, duplicate:item.duplicate, fragments:item.fragments }));
   collection.wish.byWorld[worldId] = { pity5: collection.wish.pity5, pity4: collection.wish.pity4 };
-  state.gems = subtractCurrencyValue(state.gems, cost);
+  if (!options.skipCost) state.gems = subtractCurrencyValue(state.gems, cost);
   state.collection = collection;
-  const rankAward = awardSaveRankExp(state, 'wish', { amount });
+  const rankAward = options.skipRankAward ? null : awardSaveRankExp(state, 'wish', { amount });
   return { ok:true, cost, results, remainingGems:state.gems, pity: { ...collection.wish }, rankAward };
 }
 
@@ -207,19 +207,47 @@ export function getActiveCharacterBonus(state) {
 }
 
  
-// One paid Wish grants one character and one companion. Each collection keeps
-// its own pity counters, while Gems and Save Rank Wish EXP are charged once.
+// Each paid pull grants exactly one reward. The reward type is randomized per
+// pull, while character and pet rarity guarantees remain on independent counters.
 export function performCombinedWishes(state, count = 1, options = {}) {
-  const characterResult = performWishes(state, count, options);
-  if (!characterResult.ok) return characterResult;
-  const petResult = performPetWishes(state, count, 'standard', { ...options, skipCost:true, skipRankAward:true });
-  if (!petResult.ok) return { ...characterResult, ok:false, reason:petResult.reason };
-  const combinedResults = [];
-  for (let index = 0; index < count; index++) {
-    const character = characterResult.results[index], petEntry = petResult.results[index];
-    const pet = PETS.find(item => item.id === petEntry.petId);
-    combinedResults.push({ kind:'character', ...character });
-    combinedResults.push({ kind:'pet', pet, duplicate:petEntry.duplicate, rarity:petEntry.rarity });
+  const amount=Number(count);
+  if(amount!==1&&amount!==10)return{ok:false,reason:'invalid-count',results:[]};
+  const cost=amount===10?WISH_TEN_COST:WISH_COST;
+  if(compareCurrency(state.gems,cost)<0)return{ok:false,reason:'insufficient-gems',cost,results:[]};
+  const rng=typeof options.rng==='function'?options.rng:Math.random;
+  const now=Number(options.now)||Date.now();
+  normalizePetState(state,now);
+  const worldId=state.worldState?.activeWorldId||'home';
+  const combinedResults=[],characterResults=[],petResults=[];
+  for(let index=0;index<amount;index++){
+    if(rng()<0.5){
+      const result=performWishes(state,1,{...options,rng,skipCost:true,skipRankAward:true});
+      if(!result.ok)return{ok:false,reason:result.reason,cost,results:[]};
+      const entry={kind:'character',...result.results[0]};
+      characterResults.push(entry);
+      combinedResults.push(entry);
+    }else{
+      const result=performPetWishes(state,1,'standard',{...options,rng,skipCost:true,skipRankAward:true});
+      if(!result.ok)return{ok:false,reason:result.reason,cost,results:[]};
+      const petEntry=result.results[0],pet=PETS.find(item=>item.id===petEntry.petId);
+      const entry={kind:'pet',pet,petId:petEntry.petId,duplicate:petEntry.duplicate,rarity:petEntry.rarity};
+      petResults.push(entry);
+      combinedResults.push(entry);
+    }
   }
-  return { ...characterResult, petResults:petResult.results.map(entry => ({ ...entry, pet:PETS.find(item => item.id === entry.petId) })), petPity:petResult.pity, combinedResults };
+  state.gems=subtractCurrencyValue(state.gems,cost);
+  const collection=normalizeCollection(state.collection,worldId,now);
+  if(petResults.length)recordCardGoalProgress(collection,'wishes',petResults.length,now);
+  if(characterResults.length){
+    collection.lastResults=characterResults.slice(-10).map(entry=>({characterId:entry.character.id,worldId:entry.worldId,rarity:entry.character.rarity,duplicate:entry.duplicate,fragments:entry.fragments}));
+  }
+  collection.wish.byWorld[worldId]={pity5:collection.wish.pity5,pity4:collection.wish.pity4};
+  state.collection=collection;
+  const pets=normalizePetState(state,now);
+  if(petResults.length)pets.lastResults=petResults.slice(-10).map(entry=>({petId:entry.petId,rarity:entry.rarity,duplicate:entry.duplicate}));
+  const rankAward=awardSaveRankExp(state,'wish',{amount});
+  return{
+    ok:true,cost,results:combinedResults,combinedResults,characterResults,petResults,
+    remainingGems:state.gems,pity:{...collection.wish},petPity:{...pets.pity.standard},rankAward
+  };
 }

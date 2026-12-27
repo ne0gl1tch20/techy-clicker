@@ -82,3 +82,53 @@ export function renderPersonPortrait(item) {
   // characters retain their own world palette; regular starters use Techy.
   return renderCharacterPortrait({ ...item, world: item?.world || 'home' });
 }
+
+function escapePetLabel(value) {
+  return String(value??'Pet').replace(/[&<>"']/g,character=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
+}
+
+export function renderPetPortrait(item) {
+  const palettes={
+    home:{background:'#173c55',accent:'#8edfff',fur:['#8ed9d1','#a9c6ff','#e3b7ff','#e8c18d','#9ed6f0']},
+    candy:{background:'#63345f',accent:'#ffb6dc',fur:['#f2a8c8','#f6cf9b','#c9a8f0','#f49caa','#b8d7ff']},
+    cosmic:{background:'#30265e',accent:'#c6a5ff',fur:['#a99be8','#83b7d9','#c7a4ec','#8bd2c5','#d1b4ff']}
+  };
+  const theme=palettes[item?.world]||palettes.home;
+  const seed=hash(item?.id||item?.name);
+  const pick=(values,offset=0)=>values[(seed+offset*19)%values.length];
+  const fur=pick(theme.fur,1),deep=pick(['#25324a','#3c3159','#294b58','#59405a','#4a3b32'],2);
+  const inner=pick(['#f4a5b7','#e8a4bd','#f3c1a0','#d8a9f4','#9fd6df'],3);
+  const earShapes=[
+    '<path d="M23 35 Q8 5 18 9 Q34 14 36 31Z" fill="url(#'+ 'FUR' +')"/><path d="M57 35 Q72 5 62 9 Q46 14 44 31Z" fill="url(#'+ 'FUR' +')"/>',
+    '<path d="M23 34 17 8 Q31 12 37 30Z" fill="url(#'+ 'FUR' +')"/><path d="M57 34 63 8 Q49 12 43 30Z" fill="url(#'+ 'FUR' +')"/>',
+    '<path d="M23 35 Q12 12 27 15 Q38 17 37 32Z" fill="url(#'+ 'FUR' +')"/><path d="M57 35 Q68 12 53 15 Q42 17 43 32Z" fill="url(#'+ 'FUR' +')"/>',
+    '<path d="M24 31 Q11 13 18 8 Q35 13 37 31Z" fill="url(#'+ 'FUR' +')"/><path d="M56 31 Q69 13 62 8 Q45 13 43 31Z" fill="url(#'+ 'FUR' +')"/>'
+  ];
+  const ear=pick(earShapes,1).replaceAll('FUR','pet-'+String(item?.id||seed).replace(/[^a-zA-Z0-9_-]/g,'')+'-fur');
+  const mark=seed%4;
+  const marking=[
+    '<path d="M40 20 34 34 40 31 46 34Z" fill="'+theme.accent+'" opacity=".9"/>',
+    '<path d="M24 43 Q29 35 34 42" fill="none" stroke="'+theme.accent+'" stroke-width="3" stroke-linecap="round"/><path d="M46 42 Q51 35 56 43" fill="none" stroke="'+theme.accent+'" stroke-width="3" stroke-linecap="round"/>',
+    '<circle cx="40" cy="25" r="5" fill="'+theme.accent+'" opacity=".8"/>',
+    '<path d="M28 29 Q40 21 52 29" fill="none" stroke="'+theme.accent+'" stroke-width="3" stroke-linecap="round"/>'
+  ][mark];
+  const id='pet-'+String(item?.id||seed).replace(/[^a-zA-Z0-9_-]/g,'');
+  const label=escapePetLabel(item?.name||'Pet');
+  return '<svg class="pet-avatar-svg" viewBox="0 0 80 80" width="100%" height="100%" role="img" aria-label="'+label+' portrait" xmlns="http://www.w3.org/2000/svg">'+
+    '<defs><linearGradient id="'+id+'-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+theme.accent+'" stop-opacity=".48"/><stop offset="1" stop-color="'+theme.background+'"/></linearGradient><linearGradient id="'+id+'-fur" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+fur+'"/><stop offset="1" stop-color="'+deep+'"/></linearGradient><linearGradient id="'+id+'-body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+fur+'"/><stop offset="1" stop-color="'+deep+'"/></linearGradient></defs>'+
+    '<rect x="1" y="1" width="78" height="78" rx="22" fill="url(#'+id+'-bg)" stroke="'+theme.accent+'" stroke-opacity=".65"/>'+
+    '<circle cx="13" cy="18" r="2" fill="'+theme.accent+'" opacity=".8"/><circle cx="67" cy="59" r="2" fill="'+theme.accent+'" opacity=".65"/>'+
+    '<path d="M12 80 Q14 55 29 54 L51 54 Q66 55 68 80Z" fill="url(#'+id+'-body)"/>'+
+    '<path d="M30 61 Q40 53 50 61 L55 80 25 80Z" fill="'+inner+'" opacity=".8"/>'+
+    ear+
+    '<path d="M19 42 Q18 20 40 20 Q62 20 61 42 Q61 63 40 65 Q19 63 19 42Z" fill="url(#'+id+'-fur)" stroke="'+theme.accent+'" stroke-opacity=".42" stroke-width="1.2"/>'+
+    marking+
+    '<ellipse cx="31" cy="43" rx="3" ry="4" fill="'+deep+'"/><ellipse cx="49" cy="43" rx="3" ry="4" fill="'+deep+'"/>'+
+    '<circle cx="32" cy="42" r="1" fill="#fff"/><circle cx="50" cy="42" r="1" fill="#fff"/>'+
+    '<ellipse cx="40" cy="51" rx="8" ry="6" fill="'+inner+'" opacity=".95"/><path d="M37 49 Q40 46 43 49 Q40 53 37 49Z" fill="'+deep+'"/>'+
+    '<path d="M40 52 Q36 57 32 54 M40 52 Q44 57 48 54" fill="none" stroke="'+deep+'" stroke-width="1.5" stroke-linecap="round"/>'+
+    '<circle cx="26" cy="51" r="3" fill="#ff9eae" opacity=".45"/><circle cx="54" cy="51" r="3" fill="#ff9eae" opacity=".45"/>'+
+    '<path d="M28 34 Q32 30 36 33 M44 33 Q48 30 52 34" fill="none" stroke="'+deep+'" stroke-width="2" stroke-linecap="round"/>'+
+    '<path d="M31 62 Q40 67 49 62" fill="none" stroke="'+theme.accent+'" stroke-width="1.5" stroke-opacity=".8"/>'+
+    '</svg>';
+}

@@ -1,6 +1,6 @@
 // Three.js-powered, in-world Tech Core wish sequence. Wish results remain owned by core/wishes.js.
 import * as THREE from 'three';
-import { renderCharacterPortrait } from './team-portraits.js';
+import { renderCharacterPortrait, renderPetPortrait } from './team-portraits.js';
 export function createWishCinematic({ document, window, getSettings, getWorldId = () => 'home', getPerformanceProfile = () => ({tier:'balanced',ambientPixelRatio:1,particleRatio:.65,ambientFPS:24}), translate, playSound, cinematicAudio }) {
   let activeReveal = null;
   let renderer = null;
@@ -138,7 +138,7 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
     card.tabIndex = 0;
     card.setAttribute('role', 'button');
     card.setAttribute('aria-label', 'Continue to next wish');
-    card.innerHTML = '<span class="wish-card-orbit wish-card-orbit-back"></span><span class="wish-card-orbit wish-card-orbit-front"></span><span class="wish-reveal-stars">' + '★'.repeat(item.rarity) + '</span><span class="wish-reveal-portrait">' + (isPet ? item.emoji : renderCharacterPortrait(item)) + '</span><strong>' + translate(item.name) + '</strong><small>' + (isPet ? translate('Pet') : translate(item.role)) + '</small><span class="wish-reveal-detail">' + (entry.duplicate ? (isPet ? translate('Pet level') : 'DUPLICATE · +' + entry.fragments + ' FRAGMENTS') : translate('New character')) + '</span><span class="wish-card-index">WISH ' + (index + 1) + '</span>';
+    card.innerHTML = '<span class="wish-card-orbit wish-card-orbit-back"></span><span class="wish-card-orbit wish-card-orbit-front"></span><span class="wish-reveal-stars">' + '★'.repeat(item.rarity) + '</span><span class="wish-reveal-portrait">' + (isPet ? renderPetPortrait(item) : renderCharacterPortrait(item)) + '</span><strong>' + translate(item.name) + '</strong><small>' + (isPet ? translate('Pet') : translate(item.role)) + '</small><span class="wish-reveal-detail">' + (entry.duplicate ? (isPet ? translate('Pet level') : 'DUPLICATE · +' + entry.fragments + ' FRAGMENTS') : (isPet ? translate('Pet') : translate('New character'))) + '</span><span class="wish-card-index">WISH ' + (index + 1) + '</span>';
     const tilt = event => {
       const bounds = card.getBoundingClientRect();
       const x = (event.clientX - bounds.left) / Math.max(1, bounds.width) - 0.5;
@@ -170,7 +170,7 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
     overlay.querySelector('.wish-reveal-modal').insertBefore(stage, overlay.querySelector('.wish-reveal-title'));
     stage.innerHTML = '<div class="wish-summary-grid">' + activeReveal.results.map((entry, index) => {
       const isPet = entry.kind === 'pet' || Boolean(entry.pet), item = isPet ? entry.pet : entry.character;
-      return '<article class="wish-summary-item wish-summary-3d rarity-' + item.rarity + '" style="--card-order:' + index + '"><span class="wish-summary-index">' + (index + 1) + '</span><span class="wish-summary-portrait">' + (isPet ? item.emoji : renderCharacterPortrait(item)) + '</span><strong>' + translate(item.name) + '</strong><small>' + item.rarity + '★ · ' + (isPet ? translate('Pet') : (entry.duplicate ? '+' + entry.fragments + ' fragments' : translate('New character'))) + '</small></article>';
+      return '<article class="wish-summary-item wish-summary-3d rarity-' + item.rarity + '" style="--card-order:' + index + '"><span class="wish-summary-index">' + (index + 1) + '</span><span class="wish-summary-portrait">' + (isPet ? renderPetPortrait(item) : renderCharacterPortrait(item)) + '</span><strong>' + translate(item.name) + '</strong><small>' + item.rarity + '★ · ' + (isPet ? translate('Pet') : (entry.duplicate ? '+' + entry.fragments + ' fragments' : translate('New character'))) + '</small></article>';
     }).join('') + '</div>';
     overlay.querySelector('.wish-reveal-progress').textContent = activeReveal.results.length + ' rewards obtained';
     overlay.querySelector('.wish-reveal-controls').innerHTML = '<button class="buy-button" data-wish-reveal-close>CONTINUE</button>';

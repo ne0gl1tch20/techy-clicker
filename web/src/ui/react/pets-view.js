@@ -1,5 +1,6 @@
 import { createElement as h, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { renderPetPortrait } from '../team-portraits.js';
 
 // Pet cards deliberately use the Teams card primitives so both screens share
 // the same card geometry, portrait, typography, perk panel and action layout.
@@ -8,7 +9,7 @@ function PetTeamCard({item,collection=false,reaction,onPet,onEquip,onUnequip,onF
   return h('article',{className:'team-card pet-team-card'+(item.equipped?' is-equipped':'')+(collection?' pet-team-card-collection':''),key:item.id},
     h('div',{className:'team-card-top'},
       h('button',{type:'button',className:'team-portrait violet pet-card-pet','aria-label':t('Pet')+' '+item.name,onClick:collection?undefined:()=>onPet(item.id)},
-        h('span',{className:'pet-card-emoji','aria-hidden':'true'},item.emoji)
+        h('span',{className:'pet-card-svg',dangerouslySetInnerHTML:{__html:renderPetPortrait(item)}})
       ),
       h('div',{className:'team-card-title'},
         h('strong',null,item.name),
@@ -32,35 +33,47 @@ export function PetsCollectionView({model}) {
   return h('div',{className:'team-grid pets-collection-grid'},...(model.owned||[]).map(item=>h(PetTeamCard,{item,collection:true,t})));
 }
 
-export function PetsView({model,onEquip,onUnequip,onFeed,onExpand,onWish,onBack}) {
+function PetTabIcon({kind}) {
+  const common={viewBox:'0 0 24 24',width:'19',height:'19',fill:'none',stroke:'currentColor',strokeWidth:'1.8',strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':'true'};
+  return kind==='equipped'
+    ?h('svg',common,h('path',{d:'M12 3 19 6v5c0 4.5-3 7.5-7 10-4-2.5-7-5.5-7-10V6l7-3Z'}),h('path',{d:'m8.5 12 2.2 2.2 4.8-5'}))
+    :h('svg',common,h('path',{d:'M12 3c-2.2 0-3.3 2.2-4.4 3.2C5.3 5.7 3.5 7.4 3.5 10c0 4.8 3.6 8 8.5 8s8.5-3.2 8.5-8c0-2.6-1.8-4.3-4.1-3.8C15.3 5.2 14.2 3 12 3Z'}),h('circle',{cx:'8.5',cy:'10',r:'1'}),h('circle',{cx:'15.5',cy:'10',r:'1'}),h('path',{d:'M10 14q2 2 4 0'}));
+}
+
+export function PetsView({model,onEquip,onUnequip,onFeed,onExpand,onBack}) {
   const {t}=useTranslation();
   const [reaction,setReaction]=useState({});
+  const [activeTab,setActiveTab]=useState('unequipped');
   if(!model)return null;
   const owned=model.owned||[];
+  const equipped=owned.filter(item=>item.equipped);
+  const unequipped=owned.filter(item=>!item.equipped);
+  const visible=activeTab==='equipped'?equipped:unequipped;
   const reactLines=[t('Tiny high-five!'),t('Hehe! That tickles!'),t('I wonder what we will unlock next...')];
   const pet=item=>h(PetTeamCard,{
     item,t,model,reaction:reaction[item.id],
     onPet:id=>setReaction(current=>({...current,[id]:reactLines[Math.floor(Math.random()*reactLines.length)]})),
     onEquip,onUnequip,onFeed
   });
+  const tab=(kind,label,count)=>h('button',{
+    type:'button',role:'tab',id:'pets-tab-'+kind,'aria-selected':String(activeTab===kind),
+    'aria-controls':'pets-panel-'+kind,className:'pets-tab'+(activeTab===kind?' is-active':''),
+    onClick:()=>setActiveTab(kind)
+  },h(PetTabIcon,{kind}),h('span',{className:'pets-tab-label'},t(label)),h('span',{className:'pets-tab-count'},String(count)));
   return h('div',{className:'pets-hub'},
     h('div',{className:'pets-overview'},
-      h('div',null,h('span',{className:'kicker'},t('Equipped')),h('strong',null,model.equippedCount+' / '+model.slots)),
+      h('div',null,h('span',{className:'kicker'},t('Equipped')),h('strong',null,equipped.length+' / '+model.slots)),
       h('div',null,h('span',{className:'kicker'},t('Expansion capacity')),h('strong',null,String(model.capacity)))
     ),
     h('section',{className:'pets-section'},
       h('div',{className:'section-heading'},h('div',null,h('span',{className:'kicker'},t('Pets')),h('h2',null,t('Pets'))),h('span',{className:'status-pill'},owned.length+'')),
-      owned.length?h('div',{className:'team-grid pets-grid'},...owned.map(pet)):h('p',{className:'team-footnote'},t('No pets yet. Make a Wish to find one.'))
-    ),
-    h('section',{className:'pets-section pet-limited-banner'},
-      h('div',{className:'pet-limited-art','aria-hidden':'true'},'❄️ ✦ 🦌 ✦ ❄️'),
-      h('span',{className:'kicker'},t('Limited-Time Pet Wish')),
-      h('h2',null,t(model.limitedBanner?.name||'Winter Festival')),
-      h('p',null,model.limitedBanner?t('Exclusive event pets'):t('The limited-time banner has ended.')),
-      model.limitedBanner?h('div',{className:'pet-wish-actions'},
-        h('button',{type:'button',className:'buy-button',onClick:()=>onWish('limited',1)},t('WISH ×1')+' · 160 ◆'),
-        h('button',{type:'button',className:'buy-button',onClick:()=>onWish('limited',10)},t('WISH ×10')+' · 1,600 ◆')
-      ):null
+      h('div',{className:'pets-tabs',role:'tablist','aria-label':t('Pets')},
+        tab('unequipped','Equip',unequipped.length),
+        tab('equipped','Equipped',equipped.length)
+      ),
+      h('div',{className:'pets-tab-panel',id:'pets-panel-'+activeTab,role:'tabpanel','aria-labelledby':'pets-tab-'+activeTab},
+        visible.length?h('div',{className:'team-grid pets-grid'},...visible.map(pet)):h('p',{className:'team-footnote'},t('No pets yet. Make a Wish to find one.'))
+      )
     ),
     h('section',{className:'pets-expansion'},
       h('div',null,h('span',{className:'kicker'},t('Expansion capacity'))),

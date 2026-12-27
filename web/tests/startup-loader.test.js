@@ -27,6 +27,17 @@ test('startup loader identifies missing modules and preserves the failing URL an
   assert.equal(result.status, 404);
 });
 
+test('startup loader keeps a known missing-module response distinct from a later timeout', () => {
+  const result = classifyModuleFailure({
+    timedOut: true,
+    error: new Error('startup timeout'),
+    resources: [{ url: 'https://example.test/assets/missing.js', status: 404, failed: true }]
+  });
+  assert.equal(result.kind, 'missing-module');
+  assert.equal(result.url, 'https://example.test/assets/missing.js');
+  assert.equal(result.status, 404);
+});
+
 test('startup loader preserves non-404 HTTP failures for module requests', () => {
   const result = classifyModuleFailure({
     error: new TypeError('Failed to fetch dynamically imported module'),

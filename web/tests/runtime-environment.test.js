@@ -40,6 +40,7 @@ test('mobile app promos are mounted in More and Upgrades', async () => {
   ]);
   assert.match(main, /showAppDownload:\s*isMobileWeb/);
   assert.match(main, /createElement\(AppDownloadPromo,\s*\{\s*show:\s*isMobileWeb/);
+  assert.match(main, /if \(next === 'shop'\) \{ renderShopAppDownload\(\)/);
   assert.match(more, /AppDownloadPromo/);
   assert.ok(index.indexOf('id="shop-app-download-root"') < index.indexOf('class="page-heading"'));
   assert.match(appPromo, /ANDROID_APP_RELEASES_URL/);

@@ -40,7 +40,8 @@ test('React mailbox remains inside the shared localization observer and controll
   const views = await read('../src/ui/react/screen-views.js');
   assert.ok(entry.includes("import './styles.css';"));
   assert.ok(entry.includes("import './ui/react/mailbox.css';"));
-  assert.ok(main.includes("import './startup-loader.js'") === false);
+  assert.equal(main.includes("import './styles.css';"), false);
+  assert.equal(main.includes("import './ui/react/mailbox.css';"), false);
   assert.ok(main.includes('mailboxRoot.render(createElement(NotificationCenterView, { model, t }))'));
   assert.ok(i18n.includes('new MutationObserver'));
   assert.ok(i18n.includes('translateTree(node)'));

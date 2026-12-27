@@ -183,6 +183,10 @@ function translateElement(element) {
   if (localized) {
     const nextText = t(localized.source, localized.values);
     if (element.textContent !== nextText) element.textContent = nextText;
+  } else if (element.hasAttribute('data-i18n')) {
+    const source = element.getAttribute('data-i18n') || '';
+    const nextText = t(source);
+    if (element.textContent !== nextText) element.textContent = nextText;
   }
   const attrs = [...ATTRIBUTES];
   if (element instanceof HTMLInputElement && ['button','submit','reset'].includes(element.type)) attrs.push('value');

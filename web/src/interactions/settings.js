@@ -210,6 +210,13 @@ function setupContextualHelp(document, t) {
   }))).observe(document.body, { childList: true, subtree: true });
 }
 
+export function applyInterfacePreferences(settings, documentRef = document) {
+  const scale = Math.min(1.15, Math.max(0.9, Number(settings?.uiScale) || 1));
+  documentRef.documentElement.style.setProperty('--tc-ui-scale', scale.toFixed(2));
+  documentRef.documentElement.classList.toggle('tc-compact-interface', settings?.compactInterface === true);
+  return { scale, compact: settings?.compactInterface === true };
+}
+
 export function setupSettingsInteractions({
   $, document, settings, getLanguages, t, setLanguage, saveSettings,
   setupProfileEditor, setupResourceStorage, renderCategoryMenu, ambientWorld, setTapPulse,
@@ -274,6 +281,29 @@ export function setupSettingsInteractions({
         settings.language = languageSelect.value;
         setLanguage(settings.language);
         await saveSettings(settings);
+      });
+    }
+    applyInterfacePreferences(settings, document);
+    const interfaceScale = $('#interface-scale');
+    const interfaceScaleValue = $('#interface-scale-value');
+    if (interfaceScale) {
+      interfaceScale.value = String(Math.min(1.15, Math.max(0.9, Number(settings.uiScale) || 1)));
+      const updateScaleLabel = () => { if (interfaceScaleValue) interfaceScaleValue.textContent = Math.round(Number(interfaceScale.value) * 100) + '%'; };
+      updateScaleLabel();
+      interfaceScale.addEventListener('input', () => {
+        settings.uiScale = Number(interfaceScale.value);
+        applyInterfacePreferences(settings, document);
+        updateScaleLabel();
+      });
+      interfaceScale.addEventListener('change', () => { void saveSettings(settings); });
+    }
+    const compactInterface = $('#compact-interface');
+    if (compactInterface) {
+      compactInterface.checked = settings.compactInterface === true;
+      compactInterface.addEventListener('change', () => {
+        settings.compactInterface = compactInterface.checked;
+        applyInterfacePreferences(settings, document);
+        void saveSettings(settings);
       });
     }
     const soundTestValue = $('#sound-test-value');

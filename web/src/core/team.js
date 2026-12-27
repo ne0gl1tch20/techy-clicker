@@ -87,7 +87,9 @@ export function hireEmployee(state,id) {
 export function expandTeam(state) {
  const team=normalizeTeamState(state),capacity=getTeamSlotCapacityForRank(state.saveRank?.rank);
  if(team.slots>=capacity)return{ok:false,message:'Your team has reached its unlocked hiring capacity.'};
- const cost=nextSlotCost(state);
+ // Calculate from the already-normalized snapshot. Calling nextSlotCost here
+ // would normalize again, replace state.team, and leave this local reference stale.
+ const cost=Math.floor(2500*Math.pow(2.15,team.slots-2));
  if(compareCurrency(state.gems,cost)<0)return{ok:false,message:'Not enough Gems.'};
  state.gems=subtractCurrencyValue(state.gems,cost);team.slots+=1;
  return{ok:true,cost,currency:'gems',message:'A new hiring slot is ready.'};

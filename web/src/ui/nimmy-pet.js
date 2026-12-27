@@ -89,7 +89,8 @@ export const NIMMY_DIALOGUE_POOLS = {
   wish: EVENT_LINES.wish, world: EVENT_LINES.world,
   prestige: EVENT_LINES.prestige, offline: EVENT_LINES.offline
 };
-\nexport function createNimmyDialoguePicker(random = Math.random) {
+
+export function createNimmyDialoguePicker(random = Math.random) {
   const usedByPool = new Map();
   return (poolName, lines) => {
     if (!Array.isArray(lines) || lines.length === 0) return '';

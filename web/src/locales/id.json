@@ -1711,5 +1711,6 @@
   "This removes {size} of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.": "Ini akan menghapus {size} file lama. Game saat ini, salinan keamanan rollback, slot simpanan, profil pemain, dan pengaturan tetap aman.",
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "Ini akan menghapus semua bundel game yang diunduh dan mengembalikan aplikasi ke bootstrap bawaan. Slot simpanan, profil pemain, pengaturan, dan musik impor tetap aman. Aplikasi akan ditutup. Kamu dapat mengunduh sumber daya game lagi saat dibuka berikutnya.",
   "UPDATE IN PROGRESS": "PEMBARUAN BERLANGSUNG",
-  "Version {version}": "Versi {version}"
+  "Version {version}": "Versi {version}",
+  "PLAYER HISTORY": "RIWAYAT PEMAIN"
 }

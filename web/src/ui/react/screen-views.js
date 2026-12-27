@@ -518,13 +518,13 @@ export function SaveRankDetailView({ model = {}, onClose }) {
   return fragment(
     h('div', { className:'save-rank-detail-heading' },
       h('div', null, h('span',{className:'kicker'},translate('Rank milestones')),h('h3',{id:'save-rank-detail-title'},translate(model.title||'Save Rank'))),
-      h('button',{type:'button',className:'text-button',id:'save-rank-detail-close','aria-label':'Back from milestone details',onClick:onClose},translate('BACK'))
+      h('button',{type:'button',className:'text-button',id:'save-rank-detail-close','aria-label':translate('BACK'),onClick:onClose},translate('BACK'))
     ),
     h('div',{id:'save-rank-detail-content'},
       h('p',{className:'save-rank-detail-status'},translate(model.status)+(model.current?' · '+translate('CURRENT RANK'):'')),
       model.rewards?.length?h('div',{className:'save-rank-detail-rewards'},...model.rewards.map((reward,index)=>h('article',{className:'save-rank-detail-reward'+(reward.world?' is-world':'')+(reward.feature?' is-feature':''),key:index},
         h('span',{className:'save-rank-detail-icon','aria-hidden':'true'},reward.world?'◉':reward.feature?'★':'✦'),
-        h('div',null,h('strong',null,translate(reward.name)),h('small',null,translate(reward.description)),h('span',{className:'save-rank-reward-state'},translate(reward.status)),translate(reward.requirement)?h('small',null,reward.requirement):null)
+        h('div',null,h('strong',null,translate(reward.name)),h('small',null,translate(reward.description)),h('span',{className:'save-rank-reward-state'},translate(reward.status)),reward.requirement?h('small',null,translate(reward.requirement)):null)
       ))):h('p',{className:'save-rank-detail-empty'},translate(model.emptyText)),
       model.progress?h('div',{className:'save-rank-detail-progress'},
         h('div',null,h('span',null,translate('CURRENT EXP')),h('strong',null,model.progress.current+' / '+model.progress.target)),

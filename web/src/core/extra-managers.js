@@ -189,7 +189,7 @@ function renderTracks() {
   });
   const list = $('#music-track-list');
   if (list && !onMusicTracksCallback) {
-    list.innerHTML = visibleTracks.map((track,index) => `<div class="music-track ${track.id===activeTrackId?'is-active':''}" data-track="${safeText(track.id)}"><button class="music-track-play" data-play-track="${safeText(track.id)}" aria-label="${safeText(t('Play {track}', { track: track.name }))}">${track.id===activeTrackId&&!audio.paused?'Ⅱ':'▶'}</button><span class="music-track-meta"><b>${safeText(track.title||track.name)}</b><small>${safeText(track.artist||track.type||t('Audio'))}</small></span><button class="music-track-up" data-move-up="${safeText(track.id)}" ${index===0?'disabled':''}>↑</button><button class="music-track-down" data-move-down="${safeText(track.id)}" ${index===visibleTracks.length-1?'disabled':''}>↓</button><button data-remove-track="${safeText(track.id)}" aria-label="Remove track">×</button></div>`).join('') || '<p class="about-description">'+t('Your playlist is empty. Import a local audio file to begin.')+'</p>';
+    list.innerHTML = visibleTracks.map((track,index) => `<div class="music-track ${track.id===activeTrackId?'is-active':''}" data-track="${safeText(track.id)}"><button class="music-track-play" data-play-track="${safeText(track.id)}" aria-label="${safeText(t('Play {track}', { track: track.name }))}">${track.id===activeTrackId&&!audio.paused?'Ⅱ':'▶'}</button><span class="music-track-meta"><b>${safeText(track.title||track.name)}</b><small>${safeText(track.artist||track.type||t('Audio'))}</small></span><button class="music-track-up" data-move-up="${safeText(track.id)}" ${index===0?'disabled':''}>↑</button><button class="music-track-down" data-move-down="${safeText(track.id)}" ${index===visibleTracks.length-1?'disabled':''}>↓</button><button data-remove-track="${safeText(track.id)}" aria-label="${t('Remove track')}">×</button></div>`).join('') || '<p class="about-description">'+t('Your playlist is empty. Import a local audio file to begin.')+'</p>';
   }
   const current = activeTrack();
   const title = $('#music-track-title'); if (title) title.textContent = current ? (current.title || current.name) : t('Nothing playing');
@@ -383,7 +383,7 @@ function bindSlotActions(persist, reload) {
     catch (error) { alert(t('Could not delete all saves: {error}', { error: error.message })); }
   });
   $('#save-slot-create')?.addEventListener('click', async () => {
-    const name = prompt('Name your new save slot:', 'New Slot'); if (name === null) return;
+    const name = prompt(t('Name your new save slot:'), t('New Slot')); if (name === null) return;
     try { await createSaveSlot(name); await renderSaveSlots(); } catch (error) { alert(error.message); }
   });
   $('#save-slot-list')?.addEventListener('click', async event => {
@@ -458,7 +458,7 @@ function bindSlotActions(persist, reload) {
       }
       else if (button.dataset.slotRename) { const name=prompt(t('New slot name:')); if(name!==null){await renameSaveSlot(id,name);await renderSaveSlots();} }
       else if (button.dataset.slotDuplicate) { const name=prompt(t('Name for the copy:'),t('Backup copy')); if(name!==null){if (id === await getActiveSaveSlotId()) await persistRequired(); await duplicateSaveSlot(id,name);await renderSaveSlots();} }
-      else if (button.dataset.slotDelete) { if(confirm('Delete this save slot permanently?')){await deleteSaveSlot(id);await renderSaveSlots();} }
+      else if (button.dataset.slotDelete) { if(confirm(t('Delete this save slot permanently?'))){await deleteSaveSlot(id);await renderSaveSlots();} }
       else if (button.dataset.slotExport) { if (id === await getActiveSaveSlotId()) await persistRequired(); downloadText('techy-clicker-'+id+'.json',await exportSaveSlot(id)); }
       else if (button.dataset.slotImport) { const input=$('#save-slot-import-file'); input.dataset.targetSlot=id; input.click(); }
       else if (button.dataset.slotExportText) {

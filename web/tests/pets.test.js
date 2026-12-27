@@ -47,8 +47,8 @@ test('limited-time Wishes return only event pets and stop after the banner ends'
 });
 test('feeding levels pets and equipped bonuses affect gameplay multipliers',()=>{
   const save=state(5);normalizePetState(save);equipPet(save,'byte-bunny');
-  const before=getPetBonuses(save);assert.ok(before.tapMultiplier>1);
-  const fed=feedPet(save,'byte-bunny');assert.equal(fed.ok,true);assert.equal(fed.level,1);
+  const before=getPetBonuses(save),pointsBefore=save.points,gemsBefore=save.gems;assert.ok(before.tapMultiplier>1);
+  const fed=feedPet(save,'byte-bunny');assert.equal(fed.ok,true);assert.equal(fed.level,1);assert.equal(save.points,pointsBefore);assert.equal(save.gems,gemsBefore-500);
   assert.ok(getPetBonuses(save).tapMultiplier>before.tapMultiplier);
 });
 
@@ -91,3 +91,6 @@ test('pet portraits are custom accessible SVG artwork and are used in both colle
   assert.match(view,/renderPetPortrait\(item\)/);assert.match(cinematic,/renderPetPortrait\(item\)/);
   assert.doesNotMatch(view,/item\.emoji/);assert.doesNotMatch(cinematic,/isPet \? item\.emoji/);
 });
+
+test('feeding pets charges Gems and leaves Tech Points untouched when funds are insufficient',()=>{const save=state(5);normalizePetState(save);save.gems=499;const points=save.points;const result=feedPet(save,'byte-bunny');assert.equal(result.ok,false);assert.equal(result.reason,'insufficient-gems');assert.equal(save.points,points);assert.equal(save.gems,499);});
+test('equipped pet panel renders outlined plus slots that switch to the unequipped tab',async()=>{const view=await readFile(new URL('../src/ui/react/pets-view.js',import.meta.url),'utf8');const css=await readFile(new URL('../src/styles/20-pets.css',import.meta.url),'utf8');assert.match(view,/team-empty-slot pet-empty-slot/);assert.match(view,/team-empty-slot-plus/);assert.match(view,/onClick:\(\)=>setActiveTab\('unequipped'\)/);assert.match(view,/model\.slots-equipped\.length/);assert.match(css,/\.pet-empty-slot/);});

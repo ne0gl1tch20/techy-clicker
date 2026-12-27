@@ -429,3 +429,18 @@ test('all seasonal story copy is translated in all 23 locales', async () => {
     }
   }
 });
+
+test('Objectives status labels use the shared localization runtime', async () => {
+  const renderer = await readFile(new URL('../src/ui/objectives-renderer.js', import.meta.url), 'utf8');
+  assert.match(renderer, /import\s*\{\s*t\s*\}/);
+  for (const label of ['CLAIMED', 'READY', 'IN PROGRESS', 'LOCKED', 'GEMS']) {
+    assert.ok(renderer.includes("t('" + label + "')"), 'Objectives status is not localized: ' + label);
+  }
+  for (const file of localeFiles.filter(file => file !== 'en.json')) {
+    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
+    for (const label of ['CLAIMED', 'READY', 'IN PROGRESS', 'LOCKED', 'GEMS']) {
+      assert.notEqual(normalize(locale[label]), normalize(english[label]),
+        file + ': Objectives status still falls back to English: ' + label);
+    }
+  }
+});

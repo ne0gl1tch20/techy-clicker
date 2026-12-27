@@ -1711,5 +1711,6 @@
   "This removes {size} of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.": "سيؤدي هذا إلى إزالة {size} من الملفات القديمة. ستظل لعبتك الحالية ونسخة الاستعادة الاحتياطية وخانات الحفظ وملف اللاعب والإعدادات دون تغيير.",
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "سيؤدي هذا إلى إزالة جميع حزم اللعبة التي تم تنزيلها وإعادة التطبيق إلى أداة التشغيل المدمجة. ستبقى خانات الحفظ وملف اللاعب والإعدادات والموسيقى المستوردة كما هي. سيُغلق التطبيق. يمكنك تنزيل موارد اللعبة مجددًا عند تشغيله في المرة القادمة.",
   "UPDATE IN PROGRESS": "التحديث جارٍ",
-  "Version {version}": "الإصدار {version}"
+  "Version {version}": "الإصدار {version}",
+  "PLAYER HISTORY": "سجل اللاعب"
 }

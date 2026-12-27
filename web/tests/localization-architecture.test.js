@@ -464,7 +464,7 @@ test('Objective Rank roadmap labels are translated in all 23 locales', async () 
 
 test('React screen components subscribe to react-i18next instead of injected legacy translators', async () => {
   const reactViews = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
-  for (const name of ['HomeQuickBarView','WishCardGoalsView','AchievementsView','ObjectivesView','EventsView','EventArchiveView','NotificationCenterView','EventCalendarView']) {
+  for (const name of ['HomeQuickBarView','WishCardGoalsView','AchievementsView','ObjectivesView','EventsView','EventArchiveView','NotificationCenterView','EventCalendarView','SaveRankRoadmapView','WorldMapNodesView']) {
     const start = reactViews.indexOf('export function ' + name + '(');
     assert.notEqual(start, -1, 'Missing React view: ' + name);
     const next = reactViews.indexOf('\nexport function ', start + 1);

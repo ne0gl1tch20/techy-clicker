@@ -69,6 +69,8 @@ test('upgrade buttons support immediate hold-to-buy with accelerated repeats and
   assert.ok(gameplay.includes("addEventListener('pointerup', stopUpgradeHold, true)"));
   assert.ok(gameplay.includes("addEventListener('pointercancel', stopUpgradeHold, true)"));
   assert.ok(gameplay.includes('schedulePersist(300)'));
+  assert.ok(gameplay.includes("if (action.type === 'generator' || action.type === 'generator-buy') renderLive?.(true);"));
+  assert.ok(gameplay.includes('if (!purchaseUpgradeAction(action)) {'));
   assert.ok(gameplay.includes('suppressedUpgradeClick'));
   assert.ok(gameplay.includes('Date.now() + 60000'));
 });

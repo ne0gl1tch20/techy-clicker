@@ -31,7 +31,7 @@ test('equipping respects world, ownership and slot capacity; unequipping preserv
 test('pet capacity expands one paid slot at a time without exceeding rank capacity',()=>{
   const save=state(5);normalizePetState(save);
   assert.equal(getPetSlotCost(save),getTeamSlotExpansionCost(save.pets.slotsByWorld.home));
-  for(let i=0;i<4;i++){const expected=nextSlotCost(save);const result=expandPetSlots(save);assert.equal(result.ok,true);assert.equal(result.cost,expected);}
+  for(let i=0;i<4;i++){const expected=getTeamSlotExpansionCost(save.pets.slotsByWorld.home);const result=expandPetSlots(save);assert.equal(result.ok,true);assert.equal(result.cost,expected);}
   assert.equal(save.pets.slotsByWorld.home,8);assert.equal(expandPetSlots(save).reason,'capacity');
   save.saveRank.rank=10;assert.equal(expandPetSlots(save).ok,true);assert.equal(save.pets.slotsByWorld.home,9);
 });

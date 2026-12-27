@@ -1711,5 +1711,6 @@
   "This removes {size} of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.": "Bu işlem {size} eski dosyayı kaldırır. Mevcut oyun, geri alma güvenlik kopyası, kayıt yuvaları, oyuncu profili ve ayarlar korunur.",
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "Bu işlem indirilen tüm oyun paketlerini kaldırır ve uygulamayı yerleşik başlangıç ekranına döndürür. Kayıt yuvaları, oyuncu profili, ayarlar ve içe aktarılan müzik korunur. Uygulama kapanır. Bir sonraki açılışta oyun kaynaklarını yeniden indirebilirsin.",
   "UPDATE IN PROGRESS": "GÜNCELLEME SÜRÜYOR",
-  "Version {version}": "Sürüm {version}"
+  "Version {version}": "Sürüm {version}",
+  "PLAYER HISTORY": "OYUNCU GEÇMİŞİ"
 }

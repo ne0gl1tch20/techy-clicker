@@ -11,7 +11,7 @@ export function AppDownloadPromo({ show = true, compact = false }) {
     className: 'app-download-promo' + (compact ? ' is-compact' : ''),
     'aria-label': translate('Techy Clicker is better on the app')
   },
-    h('span', { className: 'app-download-promo-icon', 'aria-hidden': 'true', dangerouslySetInnerHTML: { __html: icon('smartphone', 22) } }),
+    h('span', { className: 'app-download-promo-icon', 'aria-hidden': 'true', dangerouslySetInnerHTML: { __html: icon('store', 22) } }),
     h('span', { className: 'app-download-promo-copy' },
       h('strong', null, translate('Techy Clicker is better on the app')),
       h('small', null, translate('Get the full mobile experience with smoother performance and native features.'))

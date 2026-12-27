@@ -446,6 +446,22 @@ test('React localization is backed by i18next and react-i18next', async () => {
   assert.match(reactViews, /export function ObjectivesView[\s\S]*?useTranslation\(\)/);
 });
 
+test('Objective Rank roadmap labels are translated in all 23 locales', async () => {
+  const reactViews = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+  const labels = ['PASS REQUIRED','FREE','PAID','TRACK COMPLETE','OBJECTIVE RANK TRACK','READY TO CLAIM','KEEP PROGRESSING','RESET EVERY DAY','Daily objectives','RESET EVERY MONDAY','Weekly objectives','FREE + PAID REWARDS','Level roadmap'];
+  for (const label of labels) {
+    assert.ok(reactViews.includes("translate('" + label + "')"), 'React Objectives label is not localized: ' + label);
+    assert.equal(english[label], label, 'English source key missing or not self-labelled: ' + label);
+  }
+  for (const file of localeFiles.filter(file => file !== 'en.json')) {
+    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
+    for (const label of labels) {
+      assert.notEqual(normalize(locale[label]), normalize(english[label]),
+        file + ': Objective Rank label still falls back to English: ' + label);
+    }
+  }
+});
+
 test('Objectives status labels use the shared localization runtime', async () => {
   const renderer = await readFile(new URL('../src/ui/objectives-renderer.js', import.meta.url), 'utf8');
   const reactViews = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');

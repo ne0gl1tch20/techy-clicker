@@ -1711,5 +1711,6 @@
   "This removes {size} of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.": "Это удалит {size} устаревших файлов. Текущая игра, резервная копия для отката, слоты сохранения, профиль игрока и настройки останутся нетронутыми.",
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "Это удалит все загруженные игровые пакеты и вернёт приложение к встроенному загрузчику. Слоты сохранения, профиль игрока, настройки и импортированная музыка останутся нетронутыми. Приложение закроется. При следующем запуске ресурсы игры можно будет загрузить снова.",
   "UPDATE IN PROGRESS": "ИДЁТ ОБНОВЛЕНИЕ",
-  "Version {version}": "Версия {version}"
+  "Version {version}": "Версия {version}",
+  "PLAYER HISTORY": "ИСТОРИЯ ИГРОКА"
 }

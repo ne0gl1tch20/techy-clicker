@@ -85,6 +85,7 @@ test('the lightweight loader runs before the game graph and observes module reso
   assert.doesNotMatch(main, /import ['"]\.\/ui\/react\/mailbox\.css['"]/);
   assert.match(html, /getTimeoutReport/);
   assert.match(html, /collectInlineModuleReport/);
+  assert.match(html, /\\\\\\.m\?js/);
   assert.match(html, /inlineBreadcrumbs/);
   assert.match(html, /A JavaScript module failed before the game loader initialized/);
   assert.doesNotMatch(html, /Module graph errors are classified by the independent dynamic-import loader/);

@@ -283,7 +283,7 @@ test('Wish x1 grants exactly one randomized reward: character or pet',()=>{
   const petState=structuredClone(DEFAULT_SAVE);petState.saveRank.rank=5;petState.gems=WISH_COST;normalizePetState(petState);
   const pet=performCombinedWishes(petState,1,{rng:()=>0.9,now:Date.UTC(2026,11,28)});
   assert.equal(pet.ok,true);assert.equal(pet.results.length,1);assert.equal(pet.results[0].kind,'pet');
-  assert.equal(petState.gems,0);assert.equal(petState.collection.wish.totalWishes,0);assert.equal(petState.pets.pity.standard.total,1);
+  assert.equal(petState.gems,0);assert.equal(petState.collection.wish.totalWishes,1);assert.equal(petState.pets.pity.standard.total,1);
 });
 test('Wish x10 grants ten total independently randomized character or pet rewards for one charge',()=>{
   const state=structuredClone(DEFAULT_SAVE);state.saveRank.rank=5;state.gems=WISH_TEN_COST;normalizePetState(state);
@@ -292,7 +292,7 @@ test('Wish x10 grants ten total independently randomized character or pet reward
   assert.equal(result.ok,true);assert.equal(state.gems,0);assert.equal(result.results.length,10);
   assert.equal(result.characterResults.length,5);assert.equal(result.petResults.length,5);
   assert.deepEqual(result.results.map(item=>item.kind),['character','pet','character','pet','character','pet','character','pet','character','pet']);
-  assert.equal(state.collection.wish.totalWishes,5);assert.equal(state.pets.pity.standard.total,5);
+  assert.equal(state.collection.wish.totalWishes,10);assert.equal(state.pets.pity.standard.total,5);
   assert.equal(result.rankAward?.awarded,10);
 });
 test('randomized Wish rejects insufficient Gems without partially granting either reward',()=>{

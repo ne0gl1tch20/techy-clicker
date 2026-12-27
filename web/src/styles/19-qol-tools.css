@@ -56,7 +56,7 @@ html.tc-compact-interface .settings-group{margin-block:9px 12px}
 html.tc-compact-interface .setting-row{min-height:52px}
 html.tc-compact-interface .section-heading{margin-block:19px 9px}
 html.tc-compact-interface .stat-card{padding:10px}
-html[style*="--tc-ui-scale"] .screen{font-size:calc(14px * var(--tc-ui-scale,1))}
+html[style*="--tc-ui-scale"]{--tc-space-1:calc(4px * var(--tc-ui-scale));--tc-space-2:calc(8px * var(--tc-ui-scale));--tc-space-3:calc(12px * var(--tc-ui-scale));--tc-space-4:calc(16px * var(--tc-ui-scale));--tc-space-5:calc(20px * var(--tc-ui-scale));--tc-control-height:calc(44px * var(--tc-ui-scale));--tc-control-height-compact:calc(38px * var(--tc-ui-scale));--tc-page-gutter:calc(clamp(16px,4.5vw,24px) * var(--tc-ui-scale));--tc-text-xs:calc(10px * var(--tc-ui-scale));--tc-text-sm:calc(12px * var(--tc-ui-scale));--tc-text-md:calc(14px * var(--tc-ui-scale));--tc-text-lg:calc(18px * var(--tc-ui-scale))}\nhtml[style*="--tc-ui-scale"] .screen{font-size:calc(14px * var(--tc-ui-scale))}
 @keyframes tc-qol-fade-in{from{opacity:0}to{opacity:1}}
 @keyframes tc-qol-rise{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:380px){.tc-quick-search-footer{font-size:8px}.tc-return-recap{padding:16px}.topbar-actions{gap:5px}.topbar-actions .topbar-settings,.topbar-search{width:37px;height:37px}}

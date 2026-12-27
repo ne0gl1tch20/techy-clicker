@@ -949,13 +949,13 @@ test('save normalization resets invalid revision tokens to zero', async () => {
   assert.equal(normalizeSaveData(baseSave({ saveRevision: 7 })).saveRevision, 7);
 });
 
-test('team normalization caps employees and resting entries at eight', async () => {
+test('team normalization caps employees and resting entries at twelve', async () => {
   const { normalizeTeamSave } = await import('../src/database/save-normalization.js');
-  const ids = Array.from({ length: 12 }, (_, index) => 'employee-' + index);
+  const ids = Array.from({ length: 15 }, (_, index) => 'employee-' + index);
   const normalized = normalizeTeamSave({ employees: ids, resting: ids, slots: 99 });
-  assert.equal(normalized.employees.length, 8);
+  assert.equal(normalized.employees.length, 12);
   assert.equal(normalized.resting.length, 0);
-  assert.equal(normalized.slots, 8);
+  assert.equal(normalized.slots, 12);
 });
 
 test('team normalization removes duplicate and active employees from resting list', async () => {

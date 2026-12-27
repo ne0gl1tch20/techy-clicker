@@ -1,6 +1,7 @@
 # Techy Clicker Changelog
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
+- Updated the Teams regression checks for the new fixed-slot hiring board and 12-employee save limit; the old capacity-expansion and eight-slot assumptions are gone.
 - Reworked Teams into a real hiring-slot board: empty outlined slots open Candidates, hired teammates stay seated in their slots, and the roster shows `hired / capacity`.
 - Save Rank now unlocks 8 team slots at SR 5 and 12 at SR 10; recruitment costs 50% of each candidate's listed price in Gems, while returning Chill teammates stays free.
 - Kept employee upgrades on Tech Points and preserved existing team perks, levels, presets and per-world rosters.

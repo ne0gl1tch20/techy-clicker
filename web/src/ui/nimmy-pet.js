@@ -26,7 +26,26 @@ const EVENT_LINES = {
   offline: 'Welcome back! Your machines kept working.'
 };
 const TAP_LINES = ['Hehe! That tickles!', 'Boop! I am listening!', 'You found my happy spot!', 'Need something? I am all ears!', 'Tiny high-five!'];
-const ALL_DIALOGUE_LINES = [...IDLE_LINES, ...Object.values(EVENT_LINES), ...TAP_LINES];
+export function createNimmyDialoguePicker(random = Math.random) {
+  const usedByPool = new Map();
+  return (poolName, lines) => {
+    if (!Array.isArray(lines) || lines.length === 0) return '';
+    let used = usedByPool.get(poolName);
+    if (!used) {
+      used = new Set();
+      usedByPool.set(poolName, used);
+    }
+    let available = lines.filter(line => !used.has(line));
+    if (!available.length) {
+      used.clear();
+      available = lines;
+    }
+    const roll = Math.max(0, Math.min(0.999999999, Number(random()) || 0));
+    const line = available[Math.min(available.length - 1, Math.floor(roll * available.length))];
+    used.add(line);
+    return line;
+  };
+}
 
 function completedTutorial() {
   let unlocked = false;
@@ -58,7 +77,7 @@ export function createNimmyPet({ document = globalThis.document, window = global
   let mounted = false;
   let x = 0;
   let direction = 1;
-  const usedDialogueLines = new Set();
+  const pickFromPool = createNimmyDialoguePicker(random);
   const registeredEvents = [];
   let unlocked = false;
   const $ = selector => document.querySelector(selector);
@@ -80,28 +99,16 @@ export function createNimmyPet({ document = globalThis.document, window = global
     bubble.classList.toggle('is-left', onLeft);
   };
   const showBubble = (message, duration = 3600) => {
-    if (!active || !pageIsHome() || !bubble || (helpOpen && message !== 'Need a hand?')) return;
+    if (!active || !pageIsHome() || !bubble || (helpOpen && message !== 'Need something? I am all ears!')) return;
     clearTimer(hideTimer);
     placeBubble();
     bubble.textContent = t(message);
     bubble.classList.add('is-visible');
     if (duration > 0) hideTimer = window.setTimeout(() => bubble?.classList.remove('is-visible'), duration);
   };
-  const pickUniqueLine = preferredLines => {
-    let available = preferredLines.filter(line => !usedDialogueLines.has(line));
-    if (!available.length) available = ALL_DIALOGUE_LINES.filter(line => !usedDialogueLines.has(line));
-    if (!available.length) {
-      usedDialogueLines.clear();
-      available = preferredLines;
-    }
-    const roll = Math.max(0, Math.min(0.999999999, Number(random()) || 0));
-    const line = available[Math.min(available.length - 1, Math.floor(roll * available.length))];
-    usedDialogueLines.add(line);
-    return line;
-  };
   const sayRandom = () => {
     if (!active || !pageIsHome()) return;
-    showBubble(pickUniqueLine(IDLE_LINES));
+    showBubble(pickFromPool('idle', IDLE_LINES));
   };
   const scheduleChatter = () => {
     clearTimer(chatterTimer);
@@ -192,7 +199,7 @@ export function createNimmyPet({ document = globalThis.document, window = global
       openHelp();
       return;
     }
-    showBubble(pickUniqueLine(TAP_LINES), 4200);
+    showBubble(pickFromPool('tap', TAP_LINES), 4200);
     scheduleChatter();
   };
   const eventHandlers = [
@@ -215,7 +222,7 @@ export function createNimmyPet({ document = globalThis.document, window = global
     window.addEventListener('page-changed', onPageChange);
     window.addEventListener('nimmy-help-closed', onHelpClosed);
     eventHandlers.forEach(([name, kind]) => {
-      const handler = () => showBubble(pickUniqueLine([EVENT_LINES[kind]]), 4600);
+      const handler = () => showBubble(pickFromPool('event:' + kind, [EVENT_LINES[kind]]), 4600);
       window.addEventListener(name, handler);
       registeredEvents.push([name, handler]);
     });

@@ -46,7 +46,7 @@ test('hiring respects capacity and deducts the listed price',()=>{
  assert.equal(hireEmployee(state,'daniel').ok,false);
 });
 test('slot expansion spends Gems one slot at a time and respects Save Rank capacity',()=>{
- const state={...structuredClone(DEFAULT_SAVE),points:100000,gems:100000,saveRank:{...DEFAULT_SAVE.saveRank,rank:5}};
+ const state={...structuredClone(DEFAULT_SAVE),points:100000,gems:500000,saveRank:{...DEFAULT_SAVE.saveRank,rank:5}};
  hireEmployee(state,'alex'); const pointsBefore=state.points;
  assert.equal(upgradeEmployee(state,'alex').ok,true);
  assert.equal(state.points,pointsBefore-510);

@@ -7,6 +7,7 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 - Migrated the previous automatic 8/12-slot grants back to the 4-slot base while preserving existing employees, levels and team presets.
 - Grandfathered already-filled legacy rosters above the new rank cap, so existing teammates stay active without granting any additional expansion slots.
 - Fixed purchased Team slots persisting correctly after expansion; the expansion flow no longer mutates an outdated in-memory team snapshot.
+- Increased the slot-expansion test balance so all four rank-5 purchases are affordable; the test now reaches the capacity limit instead of failing early from insufficient Gems.
 ## Pending · React localization foundation
 - Aligned the generator-upgrade regression test with the existing shared live-refresh path for both generator upgrades and generator purchases; no gameplay behavior changed.
 - Made generator BUY respond immediately on press and stay smooth while held: repeat timing matches the primary boost/tap control, while purchases refresh the live HUD and shop cards instead of triggering a full screen render each time.

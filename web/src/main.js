@@ -5,6 +5,8 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
+import { AppDownloadPromo } from './ui/react/app-download-promo.js';
+import { getRuntimeEnvironment, isMobileBrowser } from './core/runtime-environment.js';
 import { QuickSearchView, ReturningPlayerRecapView } from './ui/react/qol-tools.js';
 import { AboutVersionsView, AboutAppUpdateView, SettingsCategoryMenuView, DeveloperLogsView, DevUITestLabView, ReactMarkupFragment, ResourceUpdateDialogView, HomeQuickBarView, WishCardGoalsView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, EventCalendarView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
@@ -89,13 +91,17 @@ import '@fontsource-variable/jetbrains-mono';
 import './styles.css';
 import './ui/react/mailbox.css';
 
-// Techy Clicker is a native Capacitor app, not a supported browser game.
-// Fail closed before initializing storage, gameplay, or optional web services.
-if (!Capacitor.isNativePlatform()) {
-  const message = 'Techy Clicker must be launched from its official Capacitor app.';
-  document.documentElement.innerHTML = `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsupported environment · Techy Clicker</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#101418;color:#e8f1f7;font:16px system-ui,sans-serif"><main style="max-width:30rem;padding:2rem;text-align:center"><h1>Unsupported environment</h1><p>${message}</p><p>Please open Techy Clicker using the installed Android app.</p></main></body></html>`;
+// Browser play is supported over HTTP(S). Local HTML files are blocked before
+// this module loads; Capacitor remains supported on its native WebView origin.
+const runtimeEnvironment = getRuntimeEnvironment({ isNative: Capacitor.isNativePlatform(), protocol: location.protocol });
+if (runtimeEnvironment !== 'browser' && runtimeEnvironment !== 'capacitor') {
+  const message = runtimeEnvironment === 'unsupported-local'
+    ? 'A local HTML copy cannot run in a browser. Open the hosted game or install the Android app.'
+    : 'Open Techy Clicker through its hosted browser version or the installed Capacitor app.';
+  document.documentElement.innerHTML = `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsupported environment · Techy Clicker</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#101418;color:#e8f1f7;font:16px system-ui,sans-serif"><main style="max-width:30rem;padding:2rem;text-align:center"><h1>Unsupported environment</h1><p>${message}</p><p><a href="https://ne0gl1tch20.github.io/techy-clicker/game/">Open browser version</a></p><p><a href="https://github.com/ne0gl1tch20/techy-clicker/releases">Android app releases</a></p></main></body></html>`;
   throw new Error(message);
 }
+const isMobileWeb = runtimeEnvironment === 'browser' && isMobileBrowser({ userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints, innerWidth: window.innerWidth });
 
 const $ = selector => document.querySelector(selector);
 const reactMarkupRoots = new Map();
@@ -157,10 +163,19 @@ const objectivesRenderer = createObjectivesRenderer({ $, getState: () => state, 
 const generatorEncyclopediaRenderer = createGeneratorEncyclopediaRenderer({ $, getState: () => state, generators: GENERATORS, getProductionBreakdown, generatorCost, format, formatRate, icon, onSearch: () => renderGeneratorEncyclopedia() });
 const encyclopediaRenderer = createEncyclopediaRenderer({ root: $('#encyclopedia-articles'), search: $('#encyclopedia-search'), t });
 let moreMenuRoot = null;
+let shopAppDownloadRoot = null;
 let achievementsRoot = null;
 let objectivesRoot = null;
 let generatorEncyclopediaRoot = null;
 let saveRankRoadmapRoot = null;
+
+function renderShopAppDownload() {
+  const target = $('#shop-app-download-root');
+  if (!target) return;
+  shopAppDownloadRoot ||= createRoot(target);
+  shopAppDownloadRoot.render(createElement(AppDownloadPromo, { show: isMobileWeb }));
+}
+renderShopAppDownload();
 
 function renderMoreMenu() {
   const target = $('#more-menu-react-root');
@@ -171,6 +186,7 @@ function renderMoreMenu() {
     onProfile: () => { renderProfileEditor(); setPage('profile'); },
     onEvents: () => setPage('events'),
     onSettings: () => setPage('settings'),
+    showAppDownload: isMobileWeb,
     t
   }));
 }

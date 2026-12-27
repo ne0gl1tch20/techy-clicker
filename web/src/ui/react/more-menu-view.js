@@ -1,6 +1,7 @@
 import { createElement as h, Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { icon } from '../icons.js';
+import { AppDownloadPromo } from './app-download-promo.js';
 
 const entries = [
   ['open-profile', 'user-round', 'My Profile', 'View and edit your player identity, picture and bio', 'profile'],
@@ -19,9 +20,10 @@ const entries = [
   ['open-settings', 'settings', 'Settings', 'Motion, effects, haptics and local save', 'settings']
 ];
 
-export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings }) {
+export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings, showAppDownload = false }) {
   const { t: translate } = useTranslation();
   return h(Fragment, null,
+    h(AppDownloadPromo, { show: showAppDownload, compact: true }),
     h('h3', { key: 'heading' }, translate('GAME & APP')),
     ...entries.map(([id, iconName, title, description, page]) => h('button', {
       type: 'button', key: page, id: id || undefined,

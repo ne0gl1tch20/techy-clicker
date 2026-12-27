@@ -5,7 +5,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
-import { AboutVersionsView, AboutAppUpdateView, SettingsCategoryMenuView, DeveloperLogsView, ReactMarkupFragment, ResourceUpdateDialogView, HomeQuickBarView, WishCardGoalsView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
+import { AboutVersionsView, AboutAppUpdateView, SettingsCategoryMenuView, DeveloperLogsView, ReactMarkupFragment, ResourceUpdateDialogView, HomeQuickBarView, WishCardGoalsView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, EventCalendarView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -67,7 +67,7 @@ import { db, loadSave, loadSaveSession, saveGame, loadSettings, saveSettings } f
 import { listSaveSlots, exportSaveSlot, importSaveSlot, listSaveBackups, getActiveSaveSlotId } from './database/save-slots.js';
 import { runFirstLaunchSetup, getLauncherProfile, getLauncherProfilePicture, updateLauncherProfile, emitLauncherLog, isLauncherDebugEnabled, isDebugBuild, resolveLauncherDebugMode } from './core/launcher.js';
 import { setupExtraManagers } from './core/extra-managers.js';
-import { getEventConfig, saveEventConfig, getEventView, getNarrativeEventView, advanceNarrativeEvent, claimNarrativeEventReward, buyNarrativeEventItem, getCompletedEventArchive, getVisibleEventContent, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier } from './core/events.js';
+import { getEventConfig, saveEventConfig, getEventView, getNarrativeEventView, advanceNarrativeEvent, claimNarrativeEventReward, buyNarrativeEventItem, getCompletedEventArchive, getVisibleEventContent, claimBetaReward, recordEventPlaytime, getSeasonalProductionMultiplier, getAutomaticSeason, SEASONAL_EVENTS } from './core/events.js';
 import { normalizeTeamState, getTeamBonuses, getTeamRoster, getTeamCandidates, getTeamChillRoster, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset, restEmployee, hireEmployee, expandTeam, upgradeEmployee, nextSlotCost } from './core/team.js';
 import { getProductionBreakdown, getGeneratorPurchasePreview, click, tick, buyGenerator, buyGeneratorUpgrade, generatorUpgradeCost, buyTapUpgrade, buyCoreUpgrade, buyGemShopItem, gemShopCost, prestige, applyOfflineProgress, generatorCost, coreUpgradeCost, getPrestigeRequirement, recalculateRate, claimAchievementReward, getAchievementProgress, evaluateAchievements } from './core/economy.js';
 import { icon, mountIcons } from './ui/icons.js';
@@ -258,7 +258,22 @@ const notificationSync = createNotificationSync({
 const productionBreakdownRenderer = createProductionBreakdownRenderer({
   $, getState: () => state, getProductionBreakdown, getTeamBonuses, getSeasonalProductionMultiplier, formatRate
 });
-let eventsRoot = null, eventArchiveRoot = null;
+let eventsRoot = null, eventArchiveRoot = null, eventCalendarRoot = null;
+const renderEventCalendar = () => {
+  const target = $('#event-calendar-root');
+  if (!target) return;
+  const config = getEventConfig();
+  const activeId = config.enabled ? (config.seasonalEvent === 'auto' ? getAutomaticSeason() : config.seasonalEvent) : null;
+  eventCalendarRoot ||= createRoot(target);
+  eventCalendarRoot.render(createElement(EventCalendarView, {
+    events: Object.values(SEASONAL_EVENTS),
+    activeId,
+    onClose: () => {
+      $('#event-calendar-popover')?.classList.add('hidden');
+      $('#event-calendar-launcher')?.setAttribute('aria-expanded', 'false');
+    }
+  }));
+};
 const eventRenderer = createEventRenderer({ $, getState: () => state, getEventView, getNarrativeEventView, getCompletedEventArchive, setLocalizedText, getVisibleEventContent: () => getVisibleEventContent(state), hasUnreadEventContent, markEventContentRead, persist, renderAttentionIndicators: () => renderAttentionIndicators(), translate: t,
   onEvents: model => { const target = $('.events-screen'); if (!target) return; eventsRoot ||= createRoot(target); eventsRoot.render(createElement(EventsView, { model, t })); },
   onArchive: items => { const target = $('.event-archive-screen'); if (!target) return; eventArchiveRoot ||= createRoot(target); eventArchiveRoot.render(createElement(EventArchiveView, { items, t })); }
@@ -898,7 +913,7 @@ async function boot() {
     saveEventConfig, applySeasonalExperience, renderEventsPage, checkApkUpdate, downloadApkUpdate, installApkUpdate,
     closeResourceUpdateDialog, checkBundleUpdate, renderSaveEditor, applySaveEditor,
     runDevCommand, devLogs, renderDeveloperLogs,
-    openDevFileExplorer
+    openDevFileExplorer, renderEventCalendar
   });
 
   bindTapInteraction({ $, doTap });

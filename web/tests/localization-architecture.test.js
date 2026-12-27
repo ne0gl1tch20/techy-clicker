@@ -435,6 +435,12 @@ test('Objectives status labels use the shared localization runtime', async () =>
   assert.match(renderer, /import\s*\{\s*t\s*\}/);
   for (const label of ['CLAIMED', 'READY', 'IN PROGRESS', 'LOCKED', 'GEMS']) {
     assert.ok(renderer.includes("t('" + label + "')"), 'Objectives status is not localized: ' + label);
+  assert.match(renderer, /const task=\(taskData,p\)/, 'task data must not shadow the localization function');
+  assert.doesNotMatch(renderer, /const task=\(t,p\)/, 'task data shadows the localization function');
+  const reactViews = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+  for (const label of ['CLAIMED', 'READY', 'COMPLETE', 'IN PROGRESS', 'CLAIM', 'GEMS']) {
+    assert.ok(reactViews.includes("t('" + label + "')"), 'React Objectives status is not localized: ' + label);
+  }
   }
   for (const file of localeFiles.filter(file => file !== 'en.json')) {
     const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));

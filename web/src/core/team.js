@@ -43,13 +43,16 @@ export function normalizeTeamState(state) {
  const valid=id=>EMPLOYEES.some(item=>item.id===id)||(CHARACTERS.some(item=>item.id===id&&item.world===worldId)&&Boolean(owned[id]));
  const rankSlots=getTeamSlotCapacityForRank(state.saveRank?.rank);
  const rawEmployees=Array.isArray(team.employees)?[...new Set(team.employees.filter(valid))]:[];
- const employees=rawEmployees.slice(0,rankSlots);
+ // Existing active employees are grandfathered during the capacity change.
+ // This preserves occupied legacy rosters without unlocking extra expansion.
+ const rosterCapacity=Math.max(rankSlots,rawEmployees.length);
+ const employees=rawEmployees.slice(0,rosterCapacity);
  const resting=Array.isArray(team.resting)?[...new Set(team.resting.filter(id=>valid(id)&&!employees.includes(id)))]:[];
  const levels={}; for(const id of [...employees,...resting])levels[id]=Math.max(0,Math.min(20,Math.floor(Number(team.levels?.[id])||0)));
  const savedSlots=Math.floor(Number(team.slots)||MIN_TEAM_SLOTS);
  const migratedAutoGrant=team.slotSchema!==2&&savedSlots>=8;
  const purchasedSlots=migratedAutoGrant?MIN_TEAM_SLOTS:Math.max(MIN_TEAM_SLOTS,savedSlots);
- state.team={slots:Math.max(MIN_TEAM_SLOTS,Math.min(rankSlots,Math.max(purchasedSlots,employees.length))),slotSchema:2,employees,resting,levels,presets:Array.isArray(team.presets)?team.presets:[]};
+ state.team={slots:Math.max(MIN_TEAM_SLOTS,Math.min(rosterCapacity,Math.max(purchasedSlots,employees.length))),slotSchema:2,employees,resting,levels,presets:Array.isArray(team.presets)?team.presets:[]};
  if(state.worldState){state.worldState.teams ||= {};state.worldState.teams[worldId]=state.team;}
  return state.team;
 }

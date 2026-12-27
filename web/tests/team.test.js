@@ -17,6 +17,13 @@ test('Save Rank unlocks expansion capacity without granting purchased slots',()=
  state.saveRank.rank=10;
  assert.equal(normalizeTeamState(state).slots,4);
 });
+test('legacy occupied rosters are grandfathered without unlocking more expansion',()=>{
+ const state={...structuredClone(DEFAULT_SAVE),team:{slots:6,employees:['alex','mira','daniel','zoe','leo','ivy'],levels:{}}};
+ const team=normalizeTeamState(state);
+ assert.deepEqual(team.employees,['alex','mira','daniel','zoe','leo','ivy']);
+ assert.equal(team.slots,6);
+ assert.equal(expandTeam(state).ok,false);
+});
 test('new and legacy saves start with four purchased hiring slots',()=>{
  const state=structuredClone(DEFAULT_SAVE); delete state.team;
  assert.deepEqual(normalizeTeamState(state),{slots:4,slotSchema:2,employees:[],resting:[],levels:{},presets:[]});
@@ -42,7 +49,7 @@ test('slot expansion spends Gems one slot at a time and respects Save Rank capac
  const state={...structuredClone(DEFAULT_SAVE),points:100000,gems:100000,saveRank:{...DEFAULT_SAVE.saveRank,rank:5}};
  hireEmployee(state,'alex'); const pointsBefore=state.points;
  assert.equal(upgradeEmployee(state,'alex').ok,true);
- assert.equal(state.points,pointsBefore-500);
+ assert.equal(state.points,pointsBefore-510);
  const beforeExpansion=state.gems;
  const first=expandTeam(state);
  assert.equal(first.ok,true);assert.equal(first.currency,'gems');

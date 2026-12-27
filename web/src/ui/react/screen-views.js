@@ -420,7 +420,7 @@ export function ProfileEditorView({ model = {}, onSave, onPicture, onCopy }) {
   return h('form', { id: 'profile-edit-form', onSubmit: event => { event.preventDefault(); onSave?.(values()); } },
     h('div', { className: 'profile-preview-card', id: 'profile-preview', 'data-banner': banner },
       h('div', { className: 'profile-photo-frame' },
-        picture ? h('img', { id: 'profile-photo-preview', src: picture, alt: translate('Your profile picture') }) : null,
+        picture ? h('img', { id: 'profile-photo-preview', src: picture, alt: translate('Profile picture') }) : null,
         !picture ? h('span', { id: 'profile-preview-avatar' }, avatar) : null
       ),
       h('div', null, h('strong', { id: 'profile-preview-name' }, displayName.trim() || translate('Player')), h('small', null, translate('TECHY CLICKER PLAYER')))
@@ -443,7 +443,7 @@ export function ProfileEditorView({ model = {}, onSave, onPicture, onCopy }) {
       h('div', { className: 'launcher-choices launcher-banners' }, ...banners.map(value => h('button', { type: 'button', 'data-profile-banner': value, className: banner === value ? 'selected' : '', 'aria-pressed': String(banner === value), onClick: () => setBanner(value), key: value }, value.toUpperCase())))
     ),
     h('div', { className: 'settings-group' }, h('h3', null, translate('ACCOUNT ID')),
-      h('div', { className: 'account-id-inline' }, h('button', { type: 'button', className: 'account-id-copy', id: 'profile-account-id-copy', 'aria-label': translate('Copy account ID'), title: translate('Copy account ID'), onClick: onCopy }, '⧉'), h('p', { id: 'profile-account-id', className: 'about-description' }, profile.accountId || '')),
+      h('div', { className: 'account-id-inline' }, h('button', { type: 'button', className: 'account-id-copy', id: 'profile-account-id-copy', 'aria-label': translate('ACCOUNT ID'), title: translate('ACCOUNT ID'), onClick: onCopy }, '⧉'), h('p', { id: 'profile-account-id', className: 'about-description' }, profile.accountId || '')),
       h('p', { className: 'about-description' }, translate('Your account ID is generated locally and stays on this device.'))
     ),
     h('button', { className: 'buy-button launcher-start', type: 'submit' }, translate('SAVE PROFILE CHANGES'))
@@ -457,7 +457,7 @@ export function SaveSlotsView({ slots = [], profileName = 'Player' }) {
     h('div', { className: 'save-slot-actions' },
       h('button', { className: 'save-slot-icon-action', 'data-slot-switch': slot.id, disabled: slot.active||!slot.supported, 'aria-label':translate('Switch save'), title:translate('Switch save') }, '⇄'),
       h('button', { className: 'save-slot-icon-action', 'data-slot-rename': slot.id, 'aria-label':translate('Rename save'), title:translate('Rename save') }, '✎'),
-      h('button', { className: 'save-slot-icon-action', 'data-slot-more-toggle': slot.id, 'aria-label':translate('More save actions'), title:'More', 'aria-expanded':'false' }, '⋯')
+      h('button', { className: 'save-slot-icon-action', 'data-slot-more-toggle': slot.id, 'aria-label':translate('More save actions'), title:translate('More save actions'), 'aria-expanded':'false' }, '⋯')
     ),
     h('div', { className: 'save-slot-more-menu hidden', role:'group', 'aria-label':translate('More save actions') },
       h('button', { 'data-slot-duplicate':slot.id, disabled:!slot.supported }, translate('DUPLICATE')),
@@ -472,7 +472,7 @@ export function SaveSlotsView({ slots = [], profileName = 'Player' }) {
     ),
     h('div', { className:'save-backup-list hidden', 'data-slot-backups-panel':slot.id, role:'region', 'aria-label':slot.name+' backups' },
       ...(slot.backups.length ? slot.backups.map(backup => h('div', { className:'save-backup-row', key:backup.id },
-        h('span', null, h('b', null, translate('Backup · {reason}', { reason: backup.reason })), h('small', null, backup.created+' · '+backup.points+' TP'), h('small', { className:'save-backup-integrity', 'data-integrity':backup.integrity.toLowerCase() }, backup.integrity)),
+        h('span', null, h('b', null, translate('Backup · {reason}', { reason: backup.reason })), h('small', null, backup.created+' · '+backup.points+' TP'), h('small', { className:'save-backup-integrity', 'data-integrity':backup.integrity.toLowerCase() }, translate(backup.integrity))),
         h('div', { className:'save-backup-actions' },
           h('button', { className:'text-button', 'data-backup-preview':String(backup.id), 'aria-expanded':'false', 'aria-controls':'backup-preview-'+backup.id }, translate('PREVIEW')),
           h('button', { 'data-backup-restore':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.restorable }, translate('RESTORE')),
@@ -485,7 +485,7 @@ export function SaveSlotsView({ slots = [], profileName = 'Player' }) {
           h('small', null, translate('Player profile: {name} · Shared across save slots', { name: profileName })),
           h('small', null, backup.comparison),
           h('dl', null, ...backup.rows.map(([label,value,current])=>h('div',{key:label},h('dt',null,label),h('dd',null,value,h('small',null,translate('Current: {value}', { value: current })))))),
-          h('p', null, backup.damaged?'This backup is damaged and cannot be restored.':translate('Your current save remains untouched until you confirm a restore.'))
+          h('p', null, backup.damaged?translate('This backup is damaged and cannot be restored.'):translate('Your current save stays safe until you confirm the restore.'))
         )
       )) : [h('p',{className:'save-backup-empty',key:'empty'},translate('No backups found for this slot.'))])
     )
@@ -507,7 +507,7 @@ export function MusicControlsView({ playing = false, repeatMode = 'all', shuffle
   const { t: translate } = useTranslation();
   return fragment(
     h('div', { className: 'music-controls' },
-      h('button', { id: 'music-play', className: 'buy-button', 'aria-label': playing ? translate('Pause') : translate('Play') }, playing ? translate('PAUSE') : translate('PLAY')),
+      h('button', { id: 'music-play', className: 'buy-button', 'aria-label': playing ? translate('Pause') : translate('Play') }, playing ? translate('Pause').toUpperCase() : translate('Play').toUpperCase()),
       h('button', { id: 'music-previous', className: 'buy-button' }, translate('PREVIOUS TRACK')),
       h('button', { id: 'music-next', className: 'buy-button' }, translate('NEXT TRACK'))
     ),

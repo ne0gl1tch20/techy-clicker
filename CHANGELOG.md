@@ -1,6 +1,13 @@
 # Techy Clicker Changelog
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
+## Pending · React localization foundation
+- Added i18next and react-i18next as the shared translation foundation for React screens.
+- Loaded all 23 existing locale dictionaries into one i18next instance, keeping the flat English source keys and the existing legacy translation bridge intact.
+- Connected the React Objectives task cards and rank roadmap to `useTranslation`, so those views subscribe to language changes instead of relying on a one-time imported translation function.
+- Kept the vanilla UI compatibility layer in place while the remaining screens are migrated, avoiding a risky all-at-once rewrite.
+- Added architecture regression checks for the shared resources, runtime setup and React hook usage.
+
 ## Pending · Objectives status localization
 - Routed the Objectives task and reward states through the shared localization runtime, so CLAIMED, READY, IN PROGRESS, LOCKED and GEMS use each selected locale instead of fixed English labels.
 - Fixed the legacy task renderer's localization callback shadowing bug and applied the same localized status/reward labels to the React Objectives task cards.

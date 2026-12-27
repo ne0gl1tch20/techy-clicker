@@ -69,7 +69,7 @@ export function AchievementsView({ groups = [] }) {
         h('div', { className: 'achievement-reward' },
           h('span', null, '+'+item.gems+' ◆'),
           h('small', null, '+'+item.saveRankExp+' '+translate('SR EXP')),
-          item.ready ? h('button', { className: 'buy-button achievement-claim', 'data-claim-achievement': item.id }, translate('Claim')) : null
+          item.ready ? h('button', { className: 'buy-button achievement-claim', 'data-claim-achievement': item.id }, translate('CLAIM')) : null
         )
       ))
     )
@@ -86,7 +86,7 @@ function ObjectiveTask({ task, period, format }) {
   const count = task.metric === 'login' ? '1 / 1' : format(task.progress)+' / '+format(task.target);
   const action = task.claimable
     ? h('button', { className: 'buy-button objective-claim', 'data-objective-claim': period+':'+task.id },
-        h('b', null, translate('Claim')),
+        h('b', null, translate('CLAIM')),
         h('small', null, '+'+task.gems+' '+translate('GEMS')+' · +'+task.exp+' EXP')
       )
     : h('span', { className: 'objective-reward-preview' }, '+'+task.gems+' '+translate('GEMS')+' · +'+task.exp+' EXP');
@@ -106,8 +106,8 @@ export function ObjectivesView({ summary: v, format }) {
   if (!v) return null;
   const levels = (v.roadmapLevels || []).map(item => {
     const n = item.level;
-    const freeAction = item.freeClaimed ? h('span', { className: 'objective-state is-claimed' }, translate('CLAIMED')) : item.unlocked ? h('button', { className: 'text-button objective-level-claim', 'data-objective-level-claim': n }, translate('Claim')) : h('span', { className: 'objective-state' }, translate('LOCKED'));
-    const paidAction = item.paidClaimed ? h('span', { className: 'objective-state is-claimed' }, translate('CLAIMED')) : !v.objectives.passPurchased ? h('span', { className: 'objective-state' }, translate('PASS REQUIRED')) : item.unlocked ? h('button', { className: 'text-button objective-paid-level-claim', 'data-objective-paid-level-claim': n }, translate('Claim')) : h('span', { className: 'objective-state' }, translate('LOCKED'));
+    const freeAction = item.freeClaimed ? h('span', { className: 'objective-state is-claimed' }, translate('CLAIMED')) : item.unlocked ? h('button', { className: 'text-button objective-level-claim', 'data-objective-level-claim': n }, translate('CLAIM')) : h('span', { className: 'objective-state' }, translate('LOCKED'));
+    const paidAction = item.paidClaimed ? h('span', { className: 'objective-state is-claimed' }, translate('CLAIMED')) : !v.objectives.passPurchased ? h('span', { className: 'objective-state' }, translate('PASS REQUIRED')) : item.unlocked ? h('button', { className: 'text-button objective-paid-level-claim', 'data-objective-paid-level-claim': n }, translate('CLAIM')) : h('span', { className: 'objective-state' }, translate('LOCKED'));
     return h('div', { className: 'objective-roadmap-row' + (item.unlocked ? ' is-unlocked' : ''), key: n },
       h('article', { className: 'objective-roadmap-reward objective-roadmap-free' + (item.freeClaimed ? ' is-claimed' : '') },
         h('span', { className: 'objective-roadmap-lane-label' }, translate('FREE')),
@@ -240,7 +240,7 @@ export function EventsView({ model = {} }) {
     ) : null,
     enabled && model.story ? h('section', { className: 'event-story-card' },
       h('div', { className: 'event-story-heading' },
-        h('div', null, h('span', { className: 'kicker' }, translate('Seasonal events')), h('h2', null, translate(model.story.title))),
+        h('div', null, h('span', { className: 'kicker' }, translate('SEASONAL STORY')), h('h2', null, translate(model.story.title))),
         h('span', { className: 'event-story-currency' }, model.story.currencyIcon + ' ' + translate(model.story.currencyName))
       ),
       h('div', { className: 'event-story-character' },
@@ -461,13 +461,13 @@ export function SaveSlotsView({ slots = [], profileName = 'Player' }) {
     ),
     h('div', { className: 'save-slot-more-menu hidden', role:'group', 'aria-label':translate('More save actions') },
       h('button', { 'data-slot-duplicate':slot.id, disabled:!slot.supported }, translate('DUPLICATE')),
-      h('button', { 'data-slot-export':slot.id, disabled:!slot.supported }, translate('EXPORT')),
-      h('button', { 'data-slot-import':slot.id, disabled:!slot.supported }, translate('IMPORT')),
-      h('button', { 'data-slot-export-text':slot.id, disabled:!slot.supported }, translate('EXPORT')),
-      h('button', { 'data-slot-import-text':slot.id, disabled:!slot.supported }, translate('IMPORT')),
+      h('button', { 'data-slot-export':slot.id, disabled:!slot.supported }, translate('EXPORT FILE')),
+      h('button', { 'data-slot-import':slot.id, disabled:!slot.supported }, translate('IMPORT FILE')),
+      h('button', { 'data-slot-export-text':slot.id, disabled:!slot.supported }, translate('EXPORT FILE')),
+      h('button', { 'data-slot-import-text':slot.id, disabled:!slot.supported }, translate('IMPORT FILE')),
       h('button', { 'data-slot-backups':slot.id, 'aria-expanded':'false' }, translate('BACKUPS · {count}', { count: slot.backups.length })),
-      h('button', { 'data-slot-backup-create':slot.id, disabled:!slot.supported }, translate('Backup copy')),
-      h('button', { 'data-slot-backup-import':slot.id }, translate('IMPORT')),
+      h('button', { 'data-slot-backup-create':slot.id, disabled:!slot.supported }, translate('CREATE BACKUP')),
+      h('button', { 'data-slot-backup-import':slot.id }, translate('IMPORT FILE')),
       h('button', { 'data-slot-delete':slot.id, disabled:slot.active||slots.length===1 }, translate('DELETE'))
     ),
     h('div', { className:'save-backup-list hidden', 'data-slot-backups-panel':slot.id, role:'region', 'aria-label':slot.name+' backups' },
@@ -476,7 +476,7 @@ export function SaveSlotsView({ slots = [], profileName = 'Player' }) {
         h('div', { className:'save-backup-actions' },
           h('button', { className:'text-button', 'data-backup-preview':String(backup.id), 'aria-expanded':'false', 'aria-controls':'backup-preview-'+backup.id }, translate('PREVIEW')),
           h('button', { 'data-backup-restore':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.restorable }, translate('Restore backup')),
-          h('button', { 'data-backup-export':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.exportable }, translate('EXPORT')),
+          h('button', { 'data-backup-export':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.exportable }, translate('EXPORT FILE')),
           h('button', { 'data-backup-delete':String(backup.id), 'data-backup-slot':slot.id }, translate('DELETE'))
         ),
         h('div', { className:'save-backup-preview hidden', id:'backup-preview-'+backup.id, role:'region', 'aria-label':translate('Backup details') },
@@ -700,7 +700,7 @@ export function EventCalendarView({ events = [], activeId = null, onClose = () =
       h('span', { className: 'event-calendar-current-dot', 'aria-hidden': 'true' }),
       activeId && events.some(event => event.id === activeId)
         ? h('span', null, translate('ACTIVE') + ': ' + translate(events.find(event => event.id === activeId).name))
-        : h('span', null, translate('Seasonal events'))
+        : h('span', null, translate('SEASONAL STORY'))
     ),
     h('div', { className: 'event-calendar-list' }, ...events.map(event => h('article', {
       className: 'event-calendar-item' + (event.id === activeId ? ' is-active' : ''),

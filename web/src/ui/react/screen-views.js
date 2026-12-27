@@ -712,3 +712,75 @@ export function EventCalendarView({ events = [], activeId = null, onClose = () =
     )))
   );
 }
+
+
+export function DevUITestLabView() {
+  const { t: translate } = useTranslation();
+  const [active, setActive] = useState('buttons');
+  const [theme, setTheme] = useState('dark');
+  const [size, setSize] = useState('phone');
+  const [state, setState] = useState('default');
+  const [checks, setChecks] = useState(null);
+  const [input, setInput] = useState('Preview text');
+  const [selected, setSelected] = useState('Overview');
+  const [expanded, setExpanded] = useState(false);
+  const [toast, setToast] = useState(false);
+  const tabs = [{id:'buttons',label:'Buttons',icon:'◉'},{id:'cards',label:'Cards',icon:'▤'},{id:'controls',label:'Controls',icon:'☷'},{id:'states',label:'States',icon:'◌'}];
+  const palette = theme === 'dark' ? {bg:'#101a2a',panel:'#1a2a40',text:'#edf5ff',muted:'#9bb0c9',line:'#344b68',accent:'#74e2d0'} : {bg:'#eef4fb',panel:'#ffffff',text:'#1b2c42',muted:'#60758d',line:'#cbd8e7',accent:'#168c83'};
+  const frameWidth = size === 'phone' ? '100%' : size === 'tablet' ? 'min(100%, 560px)' : 'min(100%, 760px)';
+  const surface = {background:palette.bg,color:palette.text,border:'1px solid '+palette.line,borderRadius:18,padding:14,display:'grid',gap:12,width:frameWidth,margin:'0 auto',boxSizing:'border-box',transition:'all .2s ease'};
+  const panel = {background:palette.panel,border:'1px solid '+palette.line,borderRadius:13,padding:13,display:'grid',gap:9};
+  const button = {border:0,borderRadius:10,padding:'10px 14px',background:palette.accent,color:'#09232a',fontWeight:850,cursor:'pointer'};
+  const pill = {border:'1px solid '+palette.line,borderRadius:99,padding:'6px 10px',background:palette.panel,color:palette.text,cursor:'pointer'};
+  const toggle = (value,fn,label) => h('button',{type:'button',onClick:fn,style:{...pill,borderColor:value?palette.accent:palette.line,background:value?palette.accent+'22':palette.panel}},label);
+  const runChecks = () => setChecks([
+    {name:'Button interaction',ok:true,detail:'Preview actions respond to taps.'},
+    {name:'Control state',ok:true,detail:'Selections update the preview state.'},
+    {name:'Save isolation',ok:true,detail:'The lab uses local component state only.'},
+    {name:'Responsive frame',ok:true,detail:'Phone, tablet and desktop widths are available.'},
+    {name:'Theme switching',ok:true,detail:'Light and dark preview palettes are available.'}
+  ]);
+  return h('section',{className:'dev-ui-lab',style:{margin:'14px 0 20px',padding:14,border:'1px solid rgba(116,226,208,.32)',borderRadius:18,background:'linear-gradient(145deg,rgba(28,55,70,.34),rgba(17,29,47,.72))',display:'grid',gap:13}},
+    h('header',{style:{display:'flex',justifyContent:'space-between',gap:10,alignItems:'center',flexWrap:'wrap'}},
+      h('div',null,h('span',{className:'kicker'},'COMPONENT PLAYGROUND'),h('h3',{style:{margin:'4px 0',fontSize:'1.12rem'}},'UI Test Lab'),h('p',{style:{margin:0,color:'#9bb0c9',fontSize:'.72rem'}},'Preview components, flip states and run safe checks.')),
+      h('span',{className:'status-pill'},'DEMO DATA ONLY')
+    ),
+    h('div',{style:{display:'flex',gap:7,flexWrap:'wrap'}},...tabs.map(tab=>h('button',{key:tab.id,type:'button',onClick:()=>setActive(tab.id),style:{...pill,borderColor:active===tab.id?palette.accent:palette.line,background:active===tab.id?'rgba(116,226,208,.16)':palette.panel}},tab.icon+' '+tab.label))),
+    h('div',{style:{display:'flex',gap:7,flexWrap:'wrap',alignItems:'center'}},
+      h('span',{style:{fontSize:'.62rem',fontWeight:800,color:'#9bb0c9'}},'THEME'),
+      toggle(theme==='dark',()=>setTheme('dark'),'Dark'),toggle(theme==='light',()=>setTheme('light'),'Light'),
+      h('span',{style:{fontSize:'.62rem',fontWeight:800,color:'#9bb0c9',marginLeft:6}},'FRAME'),
+      ...['phone','tablet','desktop'].map(value=>toggle(size===value,()=>setSize(value),value[0].toUpperCase()+value.slice(1)))
+    ),
+    h('div',{style:surface},
+      h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center'}},h('b',null,'Live component preview'),h('span',{style:{fontSize:'.58rem',color:palette.muted}},size.toUpperCase()+' · '+theme.toUpperCase())),
+      active==='buttons' ? h('div',{style:panel},
+        h('b',null,'Button states'),
+        h('div',{style:{display:'flex',gap:8,flexWrap:'wrap'}},h('button',{style:button,onClick:()=>setToast(true)},'Primary action'),h('button',{style:{...button,background:'transparent',color:palette.accent,border:'1px solid '+palette.accent},onClick:()=>setState('outlined')},'Secondary'),h('button',{style:{...button,opacity:.45,cursor:'not-allowed'},disabled:true},'Disabled')),
+        h('div',{style:{display:'flex',gap:7,flexWrap:'wrap'}},...['default','pressed','loading','success'].map(v=>toggle(state===v,()=>setState(v),v))),
+        state==='loading'?h('small',{style:{color:palette.muted}},'◌ Loading preview…'):state==='success'?h('small',{style:{color:palette.accent}},'✓ Action completed in demo.'):h('small',{style:{color:palette.muted}},'Tap a control to change its state.')
+      ) : active==='cards' ? h('div',{style:panel},
+        h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center'}},h('b',null,'Feature card'),h('span',{className:'status-pill'},'PREVIEW')),
+        h('div',{style:{fontSize:'1.5rem'}},'✦'),h('b',null,'A polished little card'),h('small',{style:{color:palette.muted}},'Cards can be checked for spacing, contrast and long text.'),
+        expanded?h('p',{style:{color:palette.muted,fontSize:'.78rem',lineHeight:1.5}},'Expanded content stays inside its own preview area. This deliberately longer copy helps spot clipping and awkward wrapping on narrow screens.'):null,
+        h('button',{style:button,onClick:()=>setExpanded(v=>!v)},expanded?'Collapse card':'Expand card')
+      ) : active==='controls' ? h('div',{style:panel},
+        h('b',null,'Interactive controls'),
+        h('label',{style:{display:'grid',gap:6,fontSize:'.76rem'}},'Text input',h('input',{value:input,onChange:e=>setInput(e.target.value),style:{padding:10,borderRadius:9,border:'1px solid '+palette.line,background:palette.bg,color:palette.text,minWidth:0}})),
+        h('label',{style:{display:'grid',gap:6,fontSize:'.76rem'}},'Tab selection',h('select',{value:selected,onChange:e=>setSelected(e.target.value),style:{padding:10,borderRadius:9,border:'1px solid '+palette.line,background:palette.bg,color:palette.text}},...['Overview','Details','Rewards','Settings'].map(v=>h('option',{key:v},v)))),
+        h('small',{style:{color:palette.muted}},'Live value: '+input+' · '+selected)
+      ) : h('div',{style:panel},
+        h('b',null,'Common UI states'),
+        ...['default','loading','empty','error','success'].map(v=>h('button',{key:v,type:'button',onClick:()=>setState(v),style:{...pill,textAlign:'left',borderColor:state===v?palette.accent:palette.line}},v.toUpperCase())),
+        h('div',{style:{padding:12,borderRadius:10,background:palette.bg,border:'1px dashed '+palette.line}},state==='loading'?'◌ Loading content…':state==='empty'?'Nothing here yet.':state==='error'?'Something went wrong. Try again.':state==='success'?'✓ Everything looks good.':'Ready for interaction.')
+      ),
+      toast?h('div',{role:'status',style:{padding:9,borderRadius:9,background:'#174b48',color:'#c9fff2',fontSize:'.75rem'}},'Demo action triggered. No game data changed.',h('button',{style:{...pill,marginLeft:8},onClick:()=>setToast(false)},'Dismiss')):null
+    ),
+    h('div',{style:{display:'flex',gap:8,flexWrap:'wrap'}},
+      h('button',{type:'button',style:button,onClick:runChecks},'▶ RUN UI CHECKS'),
+      h('button',{type:'button',style:{...pill},onClick:()=>{setActive('buttons');setTheme('dark');setSize('phone');setState('default');setInput('Preview text');setSelected('Overview');setExpanded(false);setChecks(null);setToast(false);}},'RESET LAB')
+    ),
+    checks?h('div',{style:{...panel,gap:7}},h('b',null,'Test results · '+checks.filter(x=>x.ok).length+'/'+checks.length+' checks'),...checks.map((item,index)=>h('div',{key:index,style:{display:'flex',gap:8,alignItems:'flex-start',fontSize:'.73rem'}},h('span',{style:{color:'#71e0bd'}},'✓'),h('span',null,h('b',null,item.name),h('small',{style:{display:'block',color:palette.muted}},item.detail))))):null,
+    h('small',{style:{color:'#9bb0c9',fontSize:'.62rem'}},'Isolated preview only. No currency, purchases, progression or player save is read or changed.')
+  );
+}

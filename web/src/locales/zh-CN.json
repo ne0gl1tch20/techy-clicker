@@ -404,6 +404,7 @@
   "Data Center": "数据中心",
   "Data Center starts at 8,500, produces 125 per second and grows by ×1.27. Quantum Core starts at 65,000, produces 720 per second and grows by ×1.29. AI Factory starts at 520,000, produces 4,200 per second and grows by ×1.31. Their descriptions progress from a building of compute power to fast quantum calculations and an autonomous point-production network. Generator upgrades multiply the base output separately.": "数据中心起价8,500点，每秒产出125点，价格增长倍率为1.27。量子核心起价65,000点，每秒产出720点，价格增长倍率为1.29。AI工厂起价520,000点，每秒产出4,200点，价格增长倍率为1.31。它们的描述从强大的计算设施，逐步发展到高速量子计算和自主点数生产网络。发电机升级会另外乘算基础产出。",
   "Data Sort asks you to classify each tile as EVEN or ODD. Correct answers add 15 points and wrong answers subtract 5. Each stage contains min(12, 5 + stage) tiles and allows 3 mistakes.": "数据分类要求你判断每个方块属于EVEN（偶数）还是ODD（奇数）。答对加15分，答错扣5分。每关包含 min(12, 5 + stage) 个方块，最多允许3次失误。",
+  "day": "天",
   "Day 1 streak": "连续第 1 天",
   "days": "天",
   "DEBUG": "调试",

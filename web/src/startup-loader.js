@@ -1,3 +1,7 @@
+export function isModuleScriptUrl(value) {
+  return /\.m?js(?:[?#]|$)/i.test(String(value || ''));
+}
+
 export function classifyModuleFailure({ error, resources = [], timedOut = false } = {}) {
   const candidates = Array.isArray(resources) ? resources : [];
   const failed = candidates.find(item => Number(item?.status) >= 400)
@@ -60,7 +64,7 @@ function collectModuleResources() {
   try {
     for (const entry of performance.getEntriesByType('resource')) {
       const url = String(entry.name || '');
-      if (entry.initiatorType !== 'script' && !/\.m?js(?:[?#]|$)/i.test(url)) continue;
+      if (entry.initiatorType !== 'script' && !isModuleScriptUrl(url)) continue;
       const statusValue = Number(entry.responseStatus);
       const status = Number.isFinite(statusValue) && statusValue > 0 ? statusValue : null;
       resources.push({
@@ -86,7 +90,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     ? new PerformanceObserver(list => {
         for (const entry of list.getEntries()) {
           const url = String(entry.name || '');
-          if (entry.initiatorType !== 'script' && !/\.m?js(?:[?#]|$)/i.test(url)) continue;
+          if (entry.initiatorType !== 'script' && !isModuleScriptUrl(url)) continue;
           const statusValue = Number(entry.responseStatus);
           const status = Number.isFinite(statusValue) && statusValue > 0 ? statusValue : null;
           if (status !== null && status >= 400) {
@@ -105,7 +109,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   window.addEventListener('error', event => {
     const target = event.target;
     const url = target?.src || target?.href;
-    if (!url || !/\\.m?js(?:[?#]|$)/i.test(String(url))) return;
+    if (!url || !isModuleScriptUrl(url)) return;
     const matching = collectModuleResources().find(item => item.url === url);
     failedResources.push({
       url: String(url),

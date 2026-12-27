@@ -230,3 +230,38 @@ test('annual holiday greetings are translated in every supported locale', async 
     }
   }
 });
+
+
+test('all locale dictionaries preserve the exact English key set and interpolation placeholders', async () => {
+  const keys = Object.keys(english).filter(key => !['locale_code','locale_language','locale_native_name','test'].includes(key));
+  const placeholders = value => [...String(value).matchAll(/\\{([A-Za-z0-9_]+)\\}/g)].map(match => match[1]).sort();
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
+    assert.deepEqual(Object.keys(locale).sort(), Object.keys(english).sort(), file + ': locale key set must exactly match English');
+    for (const key of keys) {
+      assert.deepEqual(placeholders(locale[key]), placeholders(english[key]), file + ': interpolation mismatch for ' + key);
+    }
+  }
+});
+
+test('Profile Editor image and account feedback is translated in every locale', async () => {
+  const keys = [
+    'Account ID copied',
+    'Choose an image no larger than 10 MB.',
+    'Clipboard access is unavailable.',
+    'Could not copy account ID: {error}',
+    'Could not decode that image. Try another file.',
+    'Image compression is unavailable on this device.',
+    'Profile picture could not be saved: {error}',
+    'Profile picture saved',
+    'This image could not be compressed enough to store safely. Try a smaller image.'
+  ];
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
+    for (const key of keys) {
+      assert.equal(typeof locale[key], 'string', file + ': missing ' + key);
+      assert.ok(locale[key].trim(), file + ': empty ' + key);
+      if (file !== 'en.json') assert.notEqual(locale[key], english[key], file + ': untranslated ' + key);
+    }
+  }
+});

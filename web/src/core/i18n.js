@@ -1,3 +1,5 @@
+import i18next from 'i18next';
+import { initReactI18next } from 'react-i18next';
 import locale_ar from '../locales/ar.json' with { type: 'json' };
 import locale_bn from '../locales/bn.json' with { type: 'json' };
 import locale_de from '../locales/de.json' with { type: 'json' };
@@ -63,6 +65,29 @@ const languageNames = {
 };
 const localeTags = { en:'en-US', fil:'fil-PH', es:'es-ES', fr:'fr-FR', de:'de-DE', 'pt-BR':'pt-BR', ja:'ja-JP', ko:'ko-KR', 'zh-CN':'zh-CN', 'zh-TW':'zh-TW', id:'id-ID', th:'th-TH', vi:'vi-VN', ru:'ru-RU', ar:'ar', hi:'hi-IN', tr:'tr-TR', it:'it-IT', nl:'nl-NL', pl:'pl-PL', uk:'uk-UA', bn:'bn-BD', ms:'ms-MY' };
 let activeLanguage = 'en';
+let reactI18nextInitialized = false;
+
+function syncReactI18next() {
+  if (!reactI18nextInitialized) {
+    const resources = Object.fromEntries(Object.entries(dictionaries).map(([language, translation]) => [language, { translation }]));
+    i18next.use(initReactI18next).init({
+      resources,
+      lng: activeLanguage,
+      fallbackLng: 'en',
+      supportedLngs: Object.keys(dictionaries),
+      defaultNS: 'translation',
+      keySeparator: false,
+      nsSeparator: false,
+      interpolation: { escapeValue: false },
+      returnNull: false,
+      returnEmptyString: false,
+      initImmediate: false
+    });
+    reactI18nextInitialized = true;
+    return;
+  }
+  if (i18next.language !== activeLanguage) i18next.changeLanguage(activeLanguage);
+}
 let observer;
 let nativeDialogsPatched = false;
 
@@ -201,6 +226,7 @@ function resolveLanguage(language) {
 }
 export function setLanguage(language) {
   activeLanguage = resolveLanguage(language);
+  syncReactI18next();
   document.documentElement.lang = localeTags[activeLanguage] || activeLanguage;
   document.documentElement.dir = activeLanguage === 'ar' ? 'rtl' : 'ltr';
   translateTree(document);

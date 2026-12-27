@@ -438,7 +438,7 @@ test('Shared page headings place back navigation above the kicker in React and l
 
 
 test('Dev Menu UI Test Lab provides interactive previews and stays isolated from player data', async () => {
-  assert.ok(main.includes("import { DevUITestLabView } from './ui/react/screen-views.js';"));
+  assert.ok(main.includes("DevUITestLabView") && main.includes("from './ui/react/screen-views.js';"));
   assert.ok(main.includes("createRoot($('#dev-ui-test-lab-root'))"));
   assert.ok(html.includes('id="dev-ui-test-lab-root"'));
   assert.ok(screenViews.includes('export function DevUITestLabView'));

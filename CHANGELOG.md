@@ -2,6 +2,9 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 ## Pending · React localization foundation
+- Replaced direct loading of the large game module with a lightweight independent startup loader, so Chrome can report module-graph failures before the game code executes.
+- Added external module-resource tracking and copyable diagnostics with the failing JavaScript URL and HTTP status when Chrome exposes it; startup reports now distinguish slow downloads, missing modules, other HTTP/network failures and JavaScript evaluation errors.
+- Added regression tests for slow module loads, missing modules (404), other HTTP failures, network errors, evaluation errors and diagnostic URL/status reporting.
 - Fixed the early Chrome/Web Play startup watchdog
 - Increased Chrome/Web Play's startup watchdog to 60 seconds, connected real boot-stage breadcrumbs to the recovery screen, and release the guard only after the game cover is safely dismissed. Timeout reports now explain when no exception stack was captured. so module-load failures appear on the visible loading screen, with retry and copyable diagnostics instead of getting trapped inside the hidden first-launch panel.
 - Enabled browser play over HTTP(S) across modern browsers, including Chrome, while keeping Capacitor native sessions supported and clearly blocking locally opened HTML files in browsers.

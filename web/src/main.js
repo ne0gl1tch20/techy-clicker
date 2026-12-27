@@ -457,7 +457,7 @@ function renderPets() {
     model,
     onEquip: id => { const result = equipPet(state,id); if (!result.ok) { if(result.reason === 'full') toast(t('No hiring slots available. Expand your team first.')); return; } refresh(); },
     onUnequip: id => { const result = unequipPet(state,id); if (result.ok) refresh(); },
-    onFeed: id => { const result = feedPet(state,id); if (!result.ok) { if(result.reason === 'insufficient-points') toast(t('Not enough Tech Points.')); return; } refresh(); },
+    onFeed: id => { const result = feedPet(state,id); if (!result.ok) { if(result.reason === 'insufficient-gems') toast(t('Not enough Gems.')); return; } refresh(); },
     onExpand: () => { const result = expandPetSlots(state); if (!result.ok) { if(result.reason === 'insufficient-gems') toast(t('Not enough Gems.')); return; } refresh(); },
     onWish: (mode,count) => { const result = performPetWishes(state,count,mode); if (!result.ok) { toast(t(result.reason === 'insufficient-gems' ? 'Not enough Gems.' : 'The limited-time banner has ended.')); return; } refresh(); },
     onBack: () => setPage('more')

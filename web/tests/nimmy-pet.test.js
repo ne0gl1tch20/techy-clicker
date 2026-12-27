@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { NIMMY_FAQS } from '../src/ui/react/nimmy-help-bar.js';
-import { createNimmyDialoguePicker } from '../src/ui/nimmy-pet.js';
+import { createNimmyDialoguePicker, NIMMY_DIALOGUE_POOLS } from '../src/ui/nimmy-pet.js';
 import { readFile } from 'node:fs/promises';
 
 const pet = await readFile(new URL('../src/ui/nimmy-pet.js', import.meta.url), 'utf8');
@@ -41,7 +41,7 @@ test('Nimmy wanders, reacts to taps, and offers contextual helper bubbles', () =
   assert.match(pet, /const onPetTap/);
   assert.match(pet, /createNimmyDialoguePicker/);
   assert.match(pet, /pickFromPool\('tap', TAP_LINES\)/);
-  assert.match(pet, /pickFromPool\('event:' \+ kind/);
+  assert.match(pet, /pickFromPool\('event:' \+ pool/);
   assert.doesNotMatch(pet, /ALL_DIALOGUE_LINES|usedDialogueLines/);
   assert.match(pet, /EVENT_LINES/);
   assert.ok(pet.includes("message !== 'Need something? I am all ears!'"));
@@ -70,6 +70,17 @@ test('Nimmy keeps idle, tap and each game-event dialogue pool completely separat
   assert.equal(pick('tap', taps), 'Hehe!', 'using another pool must not reset or consume tap lines');
   assert.equal(pick('event:objective', ['Goal complete!']), 'Goal complete!');
   assert.equal(pick('event:purchase', purchases), 'Upgrade one!', 'purchase chatter must not borrow objective or tap lines');
+});
+
+
+test('Nimmy production dialogue pools contain 5–10 unique lines and do not repeat before cycling', () => {
+  for (const [name, lines] of Object.entries(NIMMY_DIALOGUE_POOLS)) {
+    assert.ok(lines.length >= 5 && lines.length <= 10, name + ' must contain 5–10 lines');
+    assert.equal(new Set(lines).size, lines.length, name + ' must not contain duplicate lines');
+    const pick = createNimmyDialoguePicker(() => 0);
+    const firstCycle = lines.map(() => pick(name, lines));
+    assert.equal(new Set(firstCycle).size, lines.length, name + ' repeated before exhausting its pool');
+  }
 });
 
 test('Nimmy animation respects reduced motion and cleans up timers/listeners', () => {
@@ -116,7 +127,51 @@ const nimmyDialogue = [
   'Explore event stories, activities, rewards, and seasonal shops.',
   'Close help',
   'Help topics',
- ];
+ 
+  "Nice. You made your first Tech Points.",
+  "Buy your first generator.",
+  "Browse generator tiers, ownership and live production",
+  "A reliable stream of tech points.",
+  "Generators owned",
+  "Gem upgrade purchased",
+  "Permanent upgrade installed",
+  "Character upgraded",
+  "Core upgrades",
+  "Permanent Upgrade",
+  "Tap power +15%",
+  "Tap power +5%",
+  "+10% manual tap power per level.",
+  "+25% manual tap power per level.",
+  "Manual tapping",
+  "A new daily check-in reward is ready. Open Objectives to claim it.",
+  "Daily reward ready",
+  "Complete milestones, then claim both rewards when you are ready.",
+  "Reward added to your Gem wallet.",
+  "Claim your reward today and keep your streak alive.",
+  "Achievements completed",
+  "Achievement categories and milestones",
+  "Milestones, claimable rewards and Save Rank EXP.",
+  "Achievements claimed",
+  "Achievements, reward ready to claim",
+  "Add a new character to your collection.",
+  "New character",
+  "Make your first Wish.",
+  "Collection and wishes",
+  "Spend Gems on Wishes to discover characters and grow your collection.",
+  "A bright world of sweets, colorful production and new discoveries.",
+  "Explore planets, unlock new worlds and travel between their independent economies",
+  "Candy World",
+  "Cosmic World",
+  "New worlds become available as this save reaches higher Save Ranks.",
+  "Prestige complete · +1 Core",
+  "Prestige for the first time.",
+  "Grow production, then reset for Cores and permanent upgrades.",
+  "Confirm Prestige?",
+  "Prestige resets your current production run. Review the effects before confirming.",
+  "Offline earnings",
+  "Offline progress is capped at 8 hours.",
+  "Offline production and saving",
+  "offline TP",];
 const nimmyMenuLabels = ['Home', 'Upgrades', 'Daily objectives', 'Wish', 'Teams', 'Worlds', 'Events', 'Achievements', 'Production', 'Settings', 'Close'];
 const localeCodes = ['en', 'id', 'pl', 'ms', 'nl', 'tr', 'de', 'es', 'it', 'ko', 'fr', 'ja', 'vi', 'ar', 'fil', 'uk', 'ru', 'hi', 'th', 'bn', 'zh-TW', 'zh-CN', 'pt-BR'];
 

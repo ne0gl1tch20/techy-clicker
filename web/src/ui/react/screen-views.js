@@ -10,12 +10,12 @@ export function HomeQuickBarView({ quantity=1,description='',onObjectiveHint,onO
   const { t: translate } = useTranslation();
   const copy=description?translate(description):translate('Daily objectives')+' · '+translate('Gems');
   return h('div',{className:'home-compact-bar'},
-    h('button',{type:'button',className:'home-compact-bar-description','aria-label':translate('Open objectives'),title:copy,onClick:onObjectiveHint},copy),
+    h('button',{type:'button',className:'home-compact-bar-description','aria-label':translate('Daily objectives'),title:copy,onClick:onObjectiveHint},copy),
     h('label',{className:'home-compact-buy purchase-quantity-control'},'BUY',
       h('select',{id:'home-purchase-quantity','data-purchase-quantity':'',defaultValue:String(quantity),'aria-label':'Home generator purchase quantity'},
         ...['1','10','100','MAX'].map(value=>h('option',{value,key:value},value==='MAX'?'MAX':'×'+value)))),
     h('button',{type:'button',className:'text-button home-compact-systems',onClick:onOpenUpgrades},'ALL SYSTEMS'),
-    h('button',{type:'button',className:'home-compact-dollar','aria-label':translate('Open production breakdown'),title:translate('Production'),onClick:onOpenProduction},h('svg',{className:'home-compact-dollar-progress','aria-hidden':'true',viewBox:'0 0 34 34'},h('circle',{className:'home-compact-dollar-track',cx:'17',cy:'17',r:'13'}),h('circle',{className:'home-compact-dollar-fill',cx:'17',cy:'17',r:'13'})),h('span',{className:'home-compact-dollar-symbol'},String.fromCharCode(36)))
+    h('button',{type:'button',className:'home-compact-dollar','aria-label':translate('Production breakdown'),title:translate('Production'),onClick:onOpenProduction},h('svg',{className:'home-compact-dollar-progress','aria-hidden':'true',viewBox:'0 0 34 34'},h('circle',{className:'home-compact-dollar-track',cx:'17',cy:'17',r:'13'}),h('circle',{className:'home-compact-dollar-fill',cx:'17',cy:'17',r:'13'})),h('span',{className:'home-compact-dollar-symbol'},String.fromCharCode(36)))
   );
 }
 
@@ -86,7 +86,7 @@ function ObjectiveTask({ task, period, format }) {
   const count = task.metric === 'login' ? '1 / 1' : format(task.progress)+' / '+format(task.target);
   const action = task.claimable
     ? h('button', { className: 'buy-button objective-claim', 'data-objective-claim': period+':'+task.id },
-        h('b', null, translate('CLAIM')),
+        h('b', null, translate('Claim')),
         h('small', null, '+'+task.gems+' '+translate('GEMS')+' · +'+task.exp+' EXP')
       )
     : h('span', { className: 'objective-reward-preview' }, '+'+task.gems+' '+translate('GEMS')+' · +'+task.exp+' EXP');
@@ -106,8 +106,8 @@ export function ObjectivesView({ summary: v, format }) {
   if (!v) return null;
   const levels = (v.roadmapLevels || []).map(item => {
     const n = item.level;
-    const freeAction = item.freeClaimed ? h('span', { className: 'objective-state is-claimed' }, translate('CLAIMED')) : item.unlocked ? h('button', { className: 'text-button objective-level-claim', 'data-objective-level-claim': n }, translate('CLAIM')) : h('span', { className: 'objective-state' }, translate('LOCKED'));
-    const paidAction = item.paidClaimed ? h('span', { className: 'objective-state is-claimed' }, translate('CLAIMED')) : !v.objectives.passPurchased ? h('span', { className: 'objective-state' }, translate('PASS REQUIRED')) : item.unlocked ? h('button', { className: 'text-button objective-paid-level-claim', 'data-objective-paid-level-claim': n }, translate('CLAIM')) : h('span', { className: 'objective-state' }, translate('LOCKED'));
+    const freeAction = item.freeClaimed ? h('span', { className: 'objective-state is-claimed' }, translate('CLAIMED')) : item.unlocked ? h('button', { className: 'text-button objective-level-claim', 'data-objective-level-claim': n }, translate('Claim')) : h('span', { className: 'objective-state' }, translate('LOCKED'));
+    const paidAction = item.paidClaimed ? h('span', { className: 'objective-state is-claimed' }, translate('CLAIMED')) : !v.objectives.passPurchased ? h('span', { className: 'objective-state' }, translate('PASS REQUIRED')) : item.unlocked ? h('button', { className: 'text-button objective-paid-level-claim', 'data-objective-paid-level-claim': n }, translate('Claim')) : h('span', { className: 'objective-state' }, translate('LOCKED'));
     return h('div', { className: 'objective-roadmap-row' + (item.unlocked ? ' is-unlocked' : ''), key: n },
       h('article', { className: 'objective-roadmap-reward objective-roadmap-free' + (item.freeClaimed ? ' is-claimed' : '') },
         h('span', { className: 'objective-roadmap-lane-label' }, translate('FREE')),
@@ -193,10 +193,10 @@ export function SaveRankRoadmapView({ nodes = [] }) {
     h('span', { className: 'save-rank-node-card' },
       h('span', { className: 'save-rank-node-top' },
         h('strong', null, 'SR ' + node.level),
-        h('small', null, node.status === 'complete' ? translate('EARNED') : node.status === 'current' ? translate('YOU ARE HERE') : node.status === 'next' ? translate('NEXT RANK') : translate('UPCOMING'))
+        h('small', null, node.status === 'complete' ? translate('EARNED') : node.status === 'current' ? translate('CURRENT RANK') : node.status === 'next' ? translate('Next milestone') : translate('Upcoming daily rewards'))
       ),
       h('span', { className: 'save-rank-node-rewards' },
-        ...(node.rewards.length ? node.rewards.map((reward, i) => h('span', { className: 'save-rank-node-reward' + (reward.includes('WORLD ACCESS') ? ' is-world' : ''), key: i }, translate(reward))) : [h('span', { className: 'save-rank-node-reward is-generic', key: 'generic' }, translate('Rank milestone'))])
+        ...(node.rewards.length ? node.rewards.map((reward, i) => h('span', { className: 'save-rank-node-reward' + (reward.includes('WORLD ACCESS') ? ' is-world' : ''), key: i }, translate(reward))) : [h('span', { className: 'save-rank-node-reward is-generic', key: 'generic' }, translate('Rank milestones'))])
       )
     )
   )));
@@ -240,7 +240,7 @@ export function EventsView({ model = {} }) {
     ) : null,
     enabled && model.story ? h('section', { className: 'event-story-card' },
       h('div', { className: 'event-story-heading' },
-        h('div', null, h('span', { className: 'kicker' }, translate('SEASONAL STORY')), h('h2', null, translate(model.story.title))),
+        h('div', null, h('span', { className: 'kicker' }, translate('Seasonal events')), h('h2', null, translate(model.story.title))),
         h('span', { className: 'event-story-currency' }, model.story.currencyIcon + ' ' + translate(model.story.currencyName))
       ),
       h('div', { className: 'event-story-character' },
@@ -253,14 +253,14 @@ export function EventsView({ model = {} }) {
         h('span', { className: 'kicker' }, translate(model.story.character).toUpperCase()),
         h('p', null, '“' + translate(model.story.dialogueLine) + '”'),
         h('small', null, (model.story.dialogueIndex + 1) + ' / ' + model.story.dialogueCount),
-        h('button', { className: 'buy-button event-story-continue', 'data-event-story-continue': model.story.eventId }, translate('CONTINUE ›'))
+        h('button', { className: 'buy-button event-story-continue', 'data-event-story-continue': model.story.eventId }, translate('Continue when you are ready.') + ' ›')
       ) : h('div', { className: 'event-story-quest' },
         h('span', { className: 'kicker' }, translate('CHAPTER QUEST')),
         h('strong', null, translate(model.story.quest.title)),
         h('p', null, translate(model.story.quest.description)),
         h('div', { className: 'event-story-quest-track' }, h('span', { style: { width: model.story.quest.percent + '%' } })),
         h('div', { className: 'event-story-quest-meta' }, h('small', null, model.story.quest.progress.toLocaleString() + ' / ' + model.story.quest.target.toLocaleString()), h('b', null, '+' + model.story.quest.reward + ' ' + model.story.currencyIcon)),
-        h('button', { className: 'buy-button event-story-claim', 'data-event-story-claim': model.story.eventId, disabled: !model.story.canClaim }, model.story.canClaim ? translate('CLAIM CHAPTER REWARD') : translate('QUEST IN PROGRESS'))
+        h('button', { className: 'buy-button event-story-claim', 'data-event-story-claim': model.story.eventId, disabled: !model.story.canClaim }, model.story.canClaim ? translate('CLAIM REWARD') : translate('IN PROGRESS'))
       ),
       model.story.badgeUnlocked ? h('div', { className: 'event-story-badge' }, '🏆 STORY BADGE UNLOCKED · ' + translate(model.story.badgeName)) : null,
       h('section', { className: 'event-story-shop' },
@@ -355,8 +355,8 @@ export function NotificationCenterView({ model = {} }) {
         item.claimedAt ? h('span', { className: 'mail-claimed' }, '✓ CLAIMED') : null
       ) : null,
       h('div', { className: 'notification-card-actions' },
-        item.rewards && !item.claimedAt ? h('button', { className: 'buy-button mail-claim', 'data-mail-claim': item.id }, translate('CLAIM REWARDS')) : null,
-        item.action?.page && ['home','shop','team','more','events','minigames','achievements','wishes'].includes(item.action.page) ? h('button', { className: 'text-button', 'data-notification-open': item.id }, translate('OPEN')) : null,
+        item.rewards && !item.claimedAt ? h('button', { className: 'buy-button mail-claim', 'data-mail-claim': item.id }, translate('CLAIM ALL')) : null,
+        item.action?.page && ['home','shop','team','more','events','minigames','achievements','wishes'].includes(item.action.page) ? h('button', { className: 'text-button', 'data-notification-open': item.id }, translate('Continue')) : null,
         !item.readAt ? h('button', { className: 'text-button', 'data-notification-read': item.id }, translate('MARK READ')) : null,
         h('button', { className: 'text-button mail-delete', 'data-notification-dismiss': item.id }, translate('DELETE'))
       )
@@ -370,14 +370,14 @@ export function NotificationCenterView({ model = {} }) {
       h('p', null, 'Useful reminders, rewards and event updates. You control what appears here.'),
       h('div', { className: 'mailbox-summary', 'aria-label': 'Mailbox summary' },
         h('div', { className: 'mailbox-stat' }, h('strong', null, String(unread)), h('span', null, translate('UNREAD'))),
-        h('div', { className: 'mailbox-stat' }, h('strong', null, String(claimable)), h('span', null, translate('REWARDS READY'))),
-        h('div', { className: 'mailbox-stat' }, h('strong', null, String(total)), h('span', null, translate('MESSAGES')))
+        h('div', { className: 'mailbox-stat' }, h('strong', null, String(claimable)), h('span', null, translate('REWARD READY'))),
+        h('div', { className: 'mailbox-stat' }, h('strong', null, String(total)), h('span', null, translate('Mailbox')))
       )
     ),
     h('section', { className: 'mailbox-panel', 'aria-label': 'Mailbox messages' },
       h('div', { className: 'mail-toolbar' },
         h('div', { className: 'mail-toolbar-copy' },
-          h('strong', null, translate('YOUR INBOX')),
+          h('strong', null, translate('IN-GAME INBOX')),
           h('span', null, translate('0 unread').replace('0', String(unread)))
         ),
         h('div', { className: 'mail-toolbar-actions' },
@@ -391,7 +391,7 @@ export function NotificationCenterView({ model = {} }) {
       h('div', { className: 'notification-list', id: 'notification-list', 'aria-live': 'polite' },
         ...(cards.length ? cards : [h('div', { className: 'notification-empty mailbox-empty', key: 'empty' },
           h('span', { className: 'mail-empty-icon', 'aria-hidden': 'true' }, total ? '✓' : '✉'),
-          h('strong', null, total ? translate('Nothing here yet') : translate('Your mailbox is empty')),
+          h('strong', null, total ? translate('No completed events yet') : translate('Your mailbox is empty')),
           h('p', null, model.emptyText || 'Game updates, event letters and reward deliveries will appear here.')
         )])
       )
@@ -461,13 +461,13 @@ export function SaveSlotsView({ slots = [], profileName = 'Player' }) {
     ),
     h('div', { className: 'save-slot-more-menu hidden', role:'group', 'aria-label':translate('More save actions') },
       h('button', { 'data-slot-duplicate':slot.id, disabled:!slot.supported }, translate('DUPLICATE')),
-      h('button', { 'data-slot-export':slot.id, disabled:!slot.supported }, translate('EXPORT FILE')),
-      h('button', { 'data-slot-import':slot.id, disabled:!slot.supported }, translate('IMPORT FILE')),
-      h('button', { 'data-slot-export-text':slot.id, disabled:!slot.supported }, translate('EXPORT TEXT')),
-      h('button', { 'data-slot-import-text':slot.id, disabled:!slot.supported }, translate('IMPORT TEXT')),
+      h('button', { 'data-slot-export':slot.id, disabled:!slot.supported }, translate('EXPORT')),
+      h('button', { 'data-slot-import':slot.id, disabled:!slot.supported }, translate('IMPORT')),
+      h('button', { 'data-slot-export-text':slot.id, disabled:!slot.supported }, translate('EXPORT')),
+      h('button', { 'data-slot-import-text':slot.id, disabled:!slot.supported }, translate('IMPORT')),
       h('button', { 'data-slot-backups':slot.id, 'aria-expanded':'false' }, translate('BACKUPS · {count}', { count: slot.backups.length })),
-      h('button', { 'data-slot-backup-create':slot.id, disabled:!slot.supported }, translate('CREATE BACKUP')),
-      h('button', { 'data-slot-backup-import':slot.id }, translate('IMPORT BACKUP')),
+      h('button', { 'data-slot-backup-create':slot.id, disabled:!slot.supported }, translate('Backup copy')),
+      h('button', { 'data-slot-backup-import':slot.id }, translate('IMPORT')),
       h('button', { 'data-slot-delete':slot.id, disabled:slot.active||slots.length===1 }, translate('DELETE'))
     ),
     h('div', { className:'save-backup-list hidden', 'data-slot-backups-panel':slot.id, role:'region', 'aria-label':slot.name+' backups' },
@@ -475,14 +475,14 @@ export function SaveSlotsView({ slots = [], profileName = 'Player' }) {
         h('span', null, h('b', null, translate('Backup · {reason}', { reason: backup.reason })), h('small', null, backup.created+' · '+backup.points+' TP'), h('small', { className:'save-backup-integrity', 'data-integrity':backup.integrity.toLowerCase() }, translate(backup.integrity))),
         h('div', { className:'save-backup-actions' },
           h('button', { className:'text-button', 'data-backup-preview':String(backup.id), 'aria-expanded':'false', 'aria-controls':'backup-preview-'+backup.id }, translate('PREVIEW')),
-          h('button', { 'data-backup-restore':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.restorable }, translate('RESTORE')),
+          h('button', { 'data-backup-restore':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.restorable }, translate('Restore backup')),
           h('button', { 'data-backup-export':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.exportable }, translate('EXPORT')),
           h('button', { 'data-backup-delete':String(backup.id), 'data-backup-slot':slot.id }, translate('DELETE'))
         ),
         h('div', { className:'save-backup-preview hidden', id:'backup-preview-'+backup.id, role:'region', 'aria-label':translate('Backup details') },
           h('strong', null, translate('Backup snapshot')),
           h('small', null, translate('Save Slot: {name} · {id}', { name: slot.name, id: slot.id })),
-          h('small', null, translate('Player profile: {name} · Shared across save slots', { name: profileName })),
+          h('small', null, translate('Player profile: {name} · Shared across slots', { name: profileName })),
           h('small', null, backup.comparison),
           h('dl', null, ...backup.rows.map(([label,value,current])=>h('div',{key:label},h('dt',null,label),h('dd',null,value,h('small',null,translate('Current: {value}', { value: current })))))),
           h('p', null, backup.damaged?translate('This backup is damaged and cannot be restored.'):translate('Your current save stays safe until you confirm the restore.'))

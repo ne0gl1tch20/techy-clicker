@@ -2,6 +2,12 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
+## Pending · Compact Event Calendar shortcut
+- Added a compact floating Event Calendar button immediately to the left of the Event Archive shortcut on the Events screen.
+- Open a small, scrollable seasonal schedule panel showing all 13 event themes, their date ranges and the currently featured event.
+- Keep the panel attached to the screen with safe-area spacing, outside-click and Escape dismissal, mobile sizing and reduced-motion support.
+- Added regression coverage for launcher placement, calendar panel wiring and navigation visibility.
+
 ## Pending · Temporary APK update cleanup
 - Remove downloaded APK installer files from app-private storage when the full game launches through `main.html`; these are temporary handoff files, not permanent app data.
 - Clear the saved APK path and in-memory reference after cleanup, and reserve the APK download lock so cleanup cannot race an active transfer.

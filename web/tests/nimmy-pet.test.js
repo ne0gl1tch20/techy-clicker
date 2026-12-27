@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { NIMMY_FAQS } from '../src/ui/react/nimmy-help-bar.js';
+import { createNimmyDialoguePicker } from '../src/ui/nimmy-pet.js';
 import { readFile } from 'node:fs/promises';
 
 const pet = await readFile(new URL('../src/ui/nimmy-pet.js', import.meta.url), 'utf8');
@@ -42,6 +43,7 @@ test('Nimmy wanders, reacts to taps, and offers contextual helper bubbles', () =
   assert.match(pet, /const pickUniqueLine = preferredLines/);
   assert.match(pet, /ALL_DIALOGUE_LINES\.filter\(line => !usedDialogueLines\.has\(line\)\)/);
   assert.match(pet, /EVENT_LINES/);
+  assert.match(pet, /message !== 'Need something\\? I am all ears!'/);
   assert.match(pet, /objective-claimed/);
   assert.match(pet, /achievement-unlocked/);
   assert.match(pet, /generator-purchased/);
@@ -51,6 +53,22 @@ test('Nimmy wanders, reacts to taps, and offers contextual helper bubbles', () =
   assert.match(main, /new CustomEvent\('achievement-unlocked'/);
   assert.match(styles, /@keyframes nimmy-waddle/);
   assert.match(styles, /@keyframes nimmy-boop/);
+});
+
+test('Nimmy keeps idle, tap and each game-event dialogue pool completely separate', () => {
+  const pick = createNimmyDialoguePicker(() => 0);
+  const taps = ['Boop!', 'Hehe!'];
+  const purchases = ['Upgrade one!', 'Upgrade two!'];
+  const idle = ['Just wandering!'];
+  assert.equal(pick('tap', taps), 'Boop!');
+  assert.equal(pick('tap', taps), 'Hehe!');
+  assert.equal(pick('tap', taps), 'Boop!', 'a pool may cycle only through its own lines');
+  assert.equal(pick('event:purchase', purchases), 'Upgrade one!');
+  assert.equal(pick('event:purchase', purchases), 'Upgrade two!');
+  assert.equal(pick('idle', idle), 'Just wandering!');
+  assert.equal(pick('tap', taps), 'Hehe!', 'using another pool must not reset or consume tap lines');
+  assert.equal(pick('event:objective', ['Goal complete!']), 'Goal complete!');
+  assert.equal(pick('event:purchase', purchases), 'Upgrade one!', 'purchase chatter must not borrow objective or tap lines');
 });
 
 test('Nimmy animation respects reduced motion and cleans up timers/listeners', () => {

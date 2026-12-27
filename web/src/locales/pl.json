@@ -404,6 +404,7 @@
   "Data Center": "Centrum danych",
   "Data Center starts at 8,500, produces 125 per second and grows by ×1.27. Quantum Core starts at 65,000, produces 720 per second and grows by ×1.29. AI Factory starts at 520,000, produces 4,200 per second and grows by ×1.31. Their descriptions progress from a building of compute power to fast quantum calculations and an autonomous point-production network. Generator upgrades multiply the base output separately.": "Data Center zaczyna od 8 500, produkuje 125 na sekundę i rośnie ×1.27. Quantum Core zaczyna od 65 000, produkuje 720 na sekundę i rośnie ×1.29. AI Factory zaczyna od 520 000, produkuje 4 200 na sekundę i rośnie ×1.31. Ich opisy przechodzą od budynku pełnego mocy obliczeniowej do szybkich obliczeń kwantowych i autonomicznej sieci produkcji punktów. Ulepszenia generatorów osobno mnożą podstawową produkcję.",
   "Data Sort asks you to classify each tile as EVEN or ODD. Correct answers add 15 points and wrong answers subtract 5. Each stage contains min(12, 5 + stage) tiles and allows 3 mistakes.": "Data Sort prosi o sklasyfikowanie każdej płytki jako PARZYSTEJ lub NIEPARZYSTEJ. Poprawne odpowiedzi dodają 15 punktów, a błędne odejmują 5. Każdy etap zawiera min(12, 5 + etap) płytek i pozwala na 3 błędy.",
+  "day": "dzień",
   "Day 1 streak": "Seria: dzień 1",
   "days": "dni",
   "DEBUG": "DEBUG",

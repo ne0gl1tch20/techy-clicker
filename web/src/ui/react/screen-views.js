@@ -176,11 +176,12 @@ export function GeneratorEncyclopediaView({ cards = [], query = '' }) {
 
 
 export function SaveRankRoadmapView({ nodes = [] }) {
+  const { t: translate } = useTranslation();
   return fragment(...nodes.map(node => h('button', {
     type: 'button',
     className: 'save-rank-node is-' + node.status,
     'data-save-rank-node': String(node.level),
-    'aria-label': node.label,
+    'aria-label': translate(node.label),
     'aria-current': node.status === 'current' ? 'step' : undefined,
     style: { '--roadmap-index': node.level - 1 },
     key: node.level
@@ -191,16 +192,17 @@ export function SaveRankRoadmapView({ nodes = [] }) {
     h('span', { className: 'save-rank-node-card' },
       h('span', { className: 'save-rank-node-top' },
         h('strong', null, 'SR ' + node.level),
-        h('small', null, node.status === 'complete' ? 'EARNED' : node.status === 'current' ? 'YOU ARE HERE' : node.status === 'next' ? 'NEXT RANK' : 'UPCOMING')
+        h('small', null, node.status === 'complete' ? translate('EARNED') : node.status === 'current' ? translate('YOU ARE HERE') : node.status === 'next' ? translate('NEXT RANK') : translate('UPCOMING'))
       ),
       h('span', { className: 'save-rank-node-rewards' },
-        ...(node.rewards.length ? node.rewards.map((reward, i) => h('span', { className: 'save-rank-node-reward' + (reward.includes('WORLD ACCESS') ? ' is-world' : ''), key: i }, reward)) : [h('span', { className: 'save-rank-node-reward is-generic', key: 'generic' }, 'Rank milestone')])
+        ...(node.rewards.length ? node.rewards.map((reward, i) => h('span', { className: 'save-rank-node-reward' + (reward.includes('WORLD ACCESS') ? ' is-world' : ''), key: i }, translate(reward))) : [h('span', { className: 'save-rank-node-reward is-generic', key: 'generic' }, translate('Rank milestone'))])
       )
     )
   )));
 }
 
 export function WorldMapNodesView({ nodes = [] }) {
+  const { t: translate } = useTranslation();
   return fragment(...nodes.map(node => h('button', {
     type: 'button',
     className: 'world-map-node world-node-' + node.id + (node.unlocked ? ' is-unlocked' : ' is-locked') + (node.active ? ' is-current' : '') + (node.selected ? ' is-selected' : '') + (node.comingSoon ? ' is-coming-soon' : ''),
@@ -210,8 +212,8 @@ export function WorldMapNodesView({ nodes = [] }) {
     key: node.id
   },
     h('span', { className: 'world-map-planet-art', 'aria-hidden': 'true' }, h('i'), h('b')),
-    h('strong', null, node.name),
-    h('small', null, node.status)
+    h('strong', null, translate(node.name)),
+    h('small', null, translate(node.status))
   )));
 }
 

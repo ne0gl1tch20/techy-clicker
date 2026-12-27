@@ -4,7 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { DEFAULT_SAVE } from '../src/data/game-data.js';
 import { STARTER_PET_IDS, getPetSlotCapacityForRank, getPetSlotCost, normalizePetState, getPetBonuses, equipPet, unequipPet, expandPetSlots, performPetWishes, feedPet, getPetScreenModel } from '../src/core/pets.js';
 import { click, recalculateRate } from '../src/core/economy.js';
-import { nextSlotCost } from '../src/core/team.js';
+import { nextSlotCost, getTeamSlotExpansionCost } from '../src/core/team.js';
 
 
 function state(rank=5,world='home') {
@@ -30,7 +30,8 @@ test('equipping respects world, ownership and slot capacity; unequipping preserv
 });
 test('pet capacity expands one paid slot at a time without exceeding rank capacity',()=>{
   const save=state(5);normalizePetState(save);
-  for(let i=0;i<4;i++)assert.equal(expandPetSlots(save).ok,true);
+  assert.equal(getPetSlotCost(save),getTeamSlotExpansionCost(save.pets.slotsByWorld.home));
+  for(let i=0;i<4;i++){const expected=nextSlotCost(save);const result=expandPetSlots(save);assert.equal(result.ok,true);assert.equal(result.cost,expected);}
   assert.equal(save.pets.slotsByWorld.home,8);assert.equal(expandPetSlots(save).reason,'capacity');
   save.saveRank.rank=10;assert.equal(expandPetSlots(save).ok,true);assert.equal(save.pets.slotsByWorld.home,9);
 });
@@ -97,4 +98,4 @@ test('pet portraits are custom accessible SVG artwork and are used in both colle
 test('feeding pets charges Gems and leaves Tech Points untouched when funds are insufficient',()=>{const save=state(5);normalizePetState(save);save.gems=499;const points=save.points;const result=feedPet(save,'byte-bunny');assert.equal(result.ok,false);assert.equal(result.reason,'insufficient-gems');assert.equal(save.points,points);assert.equal(save.gems,499);});
 test('equipped pet panel renders outlined plus slots that switch to the unequipped tab',async()=>{const view=await readFile(new URL('../src/ui/react/pets-view.js',import.meta.url),'utf8');const css=await readFile(new URL('../src/styles/20-pets.css',import.meta.url),'utf8');assert.match(view,/team-empty-slot pet-empty-slot/);assert.match(view,/team-empty-slot-plus/);assert.match(view,/onClick:\(\)=>setActiveTab\('unequipped'\)/);assert.match(view,/model\.slots-equipped\.length/);assert.match(css,/\.pet-empty-slot/);});
 
-test('pet expansion uses the exact same starting slot count and price tier as Teams',()=>{const pets=state(5),team=state(5);normalizePetState(pets);assert.equal(pets.pets.slotsByWorld.home,team.team?.slots||4);assert.equal(getPetSlotCost(pets),nextSlotCost(team));});
+test('pet expansion uses the exact same starting slot count and price tier as Teams',()=>{const pets=state(5),team=state(5);normalizePetState(pets);assert.equal(pets.pets.slotsByWorld.home,team.team?.slots||4);assert.equal(getPetSlotCost(pets),nextSlotCost(team));assert.equal(getPetSlotCost(pets),getTeamSlotExpansionCost(4));});

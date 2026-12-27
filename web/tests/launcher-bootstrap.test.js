@@ -627,8 +627,9 @@ test('HTML startup guard reports module-load failures before the game module ini
   assert.match(html, /addEventListener\('error'/);
   assert.match(html, /addEventListener\('unhandledrejection'/);
   assert.match(html, /18000/);
-  assert.match(html, /launcher-startup-recovery/);
-  assert.match(html, /COPY DIAGNOSTICS/);
+  assert.match(html, /id="startup-error-detail"/);
+  assert.match(html, /id="startup-retry"/);
+  assert.match(html, /id="startup-copy-diagnostics"/);
   assert.match(html, /onerror="window\.__TC_STARTUP_GUARD__/);
 });
 

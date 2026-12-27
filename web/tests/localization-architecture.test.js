@@ -462,6 +462,36 @@ test('Objective Rank roadmap labels are translated in all 23 locales', async () 
   }
 });
 
+test('Objective Rank details and Premium Pass copy are translated in every locale', async () => {
+  const reactViews = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');
+  const start = reactViews.indexOf('export function ObjectivesView');
+  const end = reactViews.indexOf('export function GeneratorEncyclopediaView', start);
+  const objectivesView = reactViews.slice(start, end);
+  const labels = [
+    'LEVEL {{level}}','OBJECTIVE EXP {{current}} / 100','Progress is earned through Objective EXP',
+    'Daily and weekly tasks grant Objective EXP. Every 100 Objective EXP unlock the next reward level.',
+    'PREMIUM PASS ACTIVE','PREMIUM PASS','Paid rewards unlocked','Unlock the right-side reward lane',
+    'Paid rewards can now be claimed at every unlocked Objective Rank level.',
+    'One purchase unlocks the paid reward at every current and future Objective Rank level this season.',
+    'OWNED','BUY PASS · 1,000,000 GEMS','FREE ZONE','OBJECTIVE RANK','PAID ZONE',
+    'Roadmap progress follows Objective EXP and resets with the 28-day season. Free rewards remain available without the pass.',
+    'OR {{level}}'
+  ];
+  for (const label of labels) {
+    assert.ok(objectivesView.includes("translate('" + label + "'"), 'React Objectives copy is not routed through react-i18next: ' + label);
+    assert.equal(english[label], label, 'English source key missing: ' + label);
+  }
+  for (const file of localeFiles.filter(file => file !== 'en.json')) {
+    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
+    for (const label of labels) {
+      assert.notEqual(normalize(locale[label]), normalize(english[label]),
+        file + ': Objective Rank copy still falls back to English: ' + label);
+      assert.deepEqual(placeholders(locale[label]), placeholders(english[label]),
+        file + ': Objective Rank interpolation mismatch: ' + label);
+    }
+  }
+});
+
 test('Objectives status labels use the shared localization runtime', async () => {
   const renderer = await readFile(new URL('../src/ui/objectives-renderer.js', import.meta.url), 'utf8');
   const reactViews = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');

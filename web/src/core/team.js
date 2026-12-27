@@ -1,5 +1,6 @@
 import { compareCurrency, subtractCurrencyValue } from './bigint-currency.js';
 import { getActiveCharacterBonus, CHARACTERS, normalizeCollection, setActiveCharacter } from './wishes.js';
+import { MIN_EXPANSION_SLOTS, MAX_EXPANSION_SLOTS, getSlotExpansionCost, getSlotCapacityForRank } from './slot-expansion.js';
 export const EMPLOYEES = [
   { id:'alex', name:'Alex Rivera', role:'Developer', specialty:'Tap power', portrait:'👨🏻‍💻', color:'mint', cost:250, essential:false, description:'Turns every tap into a stronger signal.', perk:'Tap power +15%', tap:0.15 },
   { id:'mira', name:'Mira Chen', role:'Researcher', specialty:'Production', portrait:'👩🏻‍🔬', color:'violet', cost:900, essential:true, description:'Finds smarter ways to keep production flowing.', perk:'Passive production +12%', income:0.12 },
@@ -8,9 +9,9 @@ export const EMPLOYEES = [
   { id:'leo', name:'Leo Santos', role:'Engineer', specialty:'Automation', portrait:'👨🏽‍🔧', color:'blue', cost:18000, essential:false, description:'Builds an automatic tapping rig for your company.', perk:'Automatic production +8%', auto:0.08 },
   { id:'ivy', name:'Ivy Morgan', role:'Analyst', specialty:'Optimization', portrait:'👩🏼‍💻', color:'orange', cost:42000, essential:false, description:'Connects the dots between every production system.', perk:'Tap +8% · Production +8%', tap:0.08, income:0.08 }
 ];
-export const MIN_TEAM_SLOTS = 4;
-export const MAX_TEAM_SLOTS = 12;
-export function getTeamSlotCapacityForRank(rank) { const level=Math.max(1,Math.floor(Number(rank)||1)); return level>=10?12:level>=5?8:MIN_TEAM_SLOTS; }
+export const MIN_TEAM_SLOTS = MIN_EXPANSION_SLOTS;
+export const MAX_TEAM_SLOTS = MAX_EXPANSION_SLOTS;
+export function getTeamSlotCapacityForRank(rank) { return getSlotCapacityForRank(rank); }
 export function getTeamHireGemCost(memberOrId) { const member=typeof memberOrId==='string'?EMPLOYEES.find(item=>item.id===memberOrId):memberOrId; return member?Math.max(1,Math.ceil(Number(member.cost||0)*0.5)):0; }
 function asTeamCharacter(item) {
  const cost=item.rarity===5?30000:item.rarity===4?12000:5000, amount=Math.round(item.bonus*100);
@@ -84,7 +85,7 @@ export function hireEmployee(state,id) {
  team.levels[id]=Math.max(0,Math.min(20,Math.floor(Number(team.levels[id])||0)));
  return{ok:true,cost:isRehire?0:gemCost,currency:isRehire?null:'gems',rehired:isRehire,message:member.name+(isRehire?' returned to work at no cost':' joined your team for '+gemCost+' Gems')+'.'};
 }
-export function getTeamSlotExpansionCost(slots) { return Math.floor(2500*Math.pow(2.15,Math.max(0,Math.floor(Number(slots)||MIN_TEAM_SLOTS)-2))); }
+export function getTeamSlotExpansionCost(slots) { return getSlotExpansionCost(slots); }
 export function expandTeam(state) {
  const team=normalizeTeamState(state),capacity=getTeamSlotCapacityForRank(state.saveRank?.rank);
  if(team.slots>=capacity)return{ok:false,message:'Your team has reached its unlocked hiring capacity.'};

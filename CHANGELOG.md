@@ -2,6 +2,8 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 ## Pending · React localization foundation
+- Localized the React Objective Rank roadmap headings and daily/weekly labels through react-i18next, with translated entries added across all 23 locale dictionaries.
+- Added regression coverage to verify every new Objective Rank label exists in English and is translated in all 22 non-English locales.
 - Corrected the React Objectives regression assertion to recognize the `useTranslation` hook's `translate` function, matching the actual React implementation.
 - Added i18next and react-i18next as the shared translation foundation for React screens.
 - Loaded all 23 existing locale dictionaries into one i18next instance, keeping the flat English source keys and the existing legacy translation bridge intact.

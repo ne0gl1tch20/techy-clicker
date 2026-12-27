@@ -1711,5 +1711,6 @@
   "This removes {size} of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.": "इससे {size} पुराने फ़ाइलें हटेंगी। आपका मौजूदा गेम, रोलबैक सुरक्षा कॉपी, सेव स्लॉट, प्लेयर प्रोफ़ाइल और सेटिंग्स जस की तस रहेंगी।",
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "इससे डाउनलोड किए गए सभी गेम बंडल हट जाएँगे और ऐप बिल्ट-इन बूटस्ट्रैप पर लौट आएगा। सेव स्लॉट, प्लेयर प्रोफ़ाइल, सेटिंग्स और इंपोर्ट किया गया संगीत सुरक्षित रहेगा। ऐप बंद हो जाएगा। अगली बार खोलने पर आप गेम रिसोर्स फिर से डाउनलोड कर सकते हैं।",
   "UPDATE IN PROGRESS": "अपडेट जारी है",
-  "Version {version}": "वर्ज़न {version}"
+  "Version {version}": "वर्ज़न {version}",
+  "PLAYER HISTORY": "खिलाड़ी का इतिहास"
 }

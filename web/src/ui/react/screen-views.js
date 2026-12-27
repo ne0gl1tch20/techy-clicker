@@ -7,7 +7,7 @@ import { EventBanner, resolveEventBannerTheme } from './event-banner.js';
 const fragment = (...children) => h('div', { style: { display: 'contents' } }, ...children);
 
 export function HomeQuickBarView({ quantity=1,description='',onObjectiveHint,onOpenUpgrades,onOpenProduction,t=value=>value }) {
-  const copy=description?t(description):t('Daily objectives')+' · '+t('Gems');
+  const copy=description?t(description):t(translate('Daily objectives'))+' · '+t('Gems');
   return h('div',{className:'home-compact-bar'},
     h('button',{type:'button',className:'home-compact-bar-description','aria-label':t('Open objectives'),title:copy,onClick:onObjectiveHint},copy),
     h('label',{className:'home-compact-buy purchase-quantity-control'},'BUY',
@@ -20,9 +20,9 @@ export function HomeQuickBarView({ quantity=1,description='',onObjectiveHint,onO
 
 export function WishCardGoalsView({summary,format=value=>String(value),t=value=>value}) {
   if(!summary)return null;
-  return h('section',{className:'wish-card-goals','aria-label':t('Daily objectives')},
+  return h('section',{className:'wish-card-goals','aria-label':t(translate('Daily objectives'))},
     h('div',{className:'wish-card-goals-heading'},
-      h('div',null,h('span',{className:'kicker'},t('Daily objectives')),h('small',null,t('RESET EVERY DAY'))),
+      h('div',null,h('span',{className:'kicker'},t(translate('Daily objectives'))),h('small',null,t(translate('RESET EVERY DAY')))),
       h('span',{className:'wish-card-goals-count'},summary.claimedCount+' / 3')),
     h('div',{className:'wish-card-goals-grid'},...summary.goals.map(goal=>h('article',{className:'wish-card-goal'+(goal.claimed?' is-claimed':goal.claimable?' is-ready':''),key:goal.id},
       h('div',{className:'wish-card-goal-copy'},
@@ -104,34 +104,34 @@ export function ObjectivesView({ summary: v, format }) {
   const levels = (v.roadmapLevels || []).map(item => {
     const n = item.level;
     const freeAction = item.freeClaimed ? h('span', { className: 'objective-state is-claimed' }, translate('CLAIMED')) : item.unlocked ? h('button', { className: 'text-button objective-level-claim', 'data-objective-level-claim': n }, translate('CLAIM')) : h('span', { className: 'objective-state' }, translate('LOCKED'));
-    const paidAction = item.paidClaimed ? h('span', { className: 'objective-state is-claimed' }, translate('CLAIMED')) : !v.objectives.passPurchased ? h('span', { className: 'objective-state' }, 'PASS REQUIRED') : item.unlocked ? h('button', { className: 'text-button objective-paid-level-claim', 'data-objective-paid-level-claim': n }, translate('CLAIM')) : h('span', { className: 'objective-state' }, translate('LOCKED'));
+    const paidAction = item.paidClaimed ? h('span', { className: 'objective-state is-claimed' }, translate('CLAIMED')) : !v.objectives.passPurchased ? h('span', { className: 'objective-state' }, translate('PASS REQUIRED')) : item.unlocked ? h('button', { className: 'text-button objective-paid-level-claim', 'data-objective-paid-level-claim': n }, translate('CLAIM')) : h('span', { className: 'objective-state' }, translate('LOCKED'));
     return h('div', { className: 'objective-roadmap-row' + (item.unlocked ? ' is-unlocked' : ''), key: n },
       h('article', { className: 'objective-roadmap-reward objective-roadmap-free' + (item.freeClaimed ? ' is-claimed' : '') },
-        h('span', { className: 'objective-roadmap-lane-label' }, 'FREE'),
+        h('span', { className: 'objective-roadmap-lane-label' }, translate('FREE')),
         h('strong', null, '+' + format(item.freeReward) + ' Gems'), freeAction),
       h('div', { className: 'objective-roadmap-node' },
         h('span', { className: 'objective-roadmap-rail', 'aria-hidden': 'true' }),
         h('span', { className: 'objective-roadmap-dot' }, item.unlocked ? '✓' : String(n)),
         h('small', null, 'OR ' + n)),
       h('article', { className: 'objective-roadmap-reward objective-roadmap-paid' + (item.paidClaimed ? ' is-claimed' : '') + (!v.objectives.passPurchased ? ' is-pass-locked' : '') },
-        h('span', { className: 'objective-roadmap-lane-label' }, 'PAID'),
+        h('span', { className: 'objective-roadmap-lane-label' }, translate('PAID')),
         h('strong', null, '+' + format(item.paidReward) + ' Gems'), paidAction));
   });
   const passOwned = Boolean(v.objectives.passPurchased);
-  const expLabel = v.objectiveExp >= OBJECTIVE_MAX_LEVEL * 100 ? 'TRACK COMPLETE' : format(v.objectiveExp % 100) + ' / 100 OBJECTIVE EXP';
+  const expLabel = v.objectiveExp >= OBJECTIVE_MAX_LEVEL * 100 ? translate('TRACK COMPLETE') : format(v.objectiveExp % 100) + ' / 100 OBJECTIVE EXP';
   return fragment(
     h('section', { className: 'objective-season-card' },
       h('div', { className: 'objective-season-top' },
-        h('div', null, h('span', { className: 'kicker' }, 'OBJECTIVE RANK TRACK'), h('h2', null, 'LEVEL ' + v.level)),
-        h('span', { className: 'objective-ready-count' }, v.readyCount ? v.readyCount + ' READY TO CLAIM' : 'KEEP PROGRESSING')),
+        h('div', null, h('span', { className: 'kicker' }, translate('OBJECTIVE RANK TRACK')), h('h2', null, 'LEVEL ' + v.level)),
+        h('span', { className: 'objective-ready-count' }, v.readyCount ? v.readyCount + ' READY TO CLAIM' : translate('KEEP PROGRESSING'))),
       h('div', { className: 'objective-track' }, h('span', { style: { width: v.levelExp + '%' } })),
       h('div', { className: 'objective-season-meta' }, h('span', null, expLabel), h('span', null, 'Progress is earned through Objective EXP')),
       h('p', null, 'Daily and weekly tasks grant Objective EXP. Every 100 Objective EXP unlocks the next reward level.')),
-    h('div', { className: 'objective-section-heading' }, h('div', null, h('span', { className: 'kicker' }, 'RESET EVERY DAY'), h('h2', null, 'Daily objectives')), h('span', null, v.daily.filter(item => item.claimed).length + ' / ' + v.daily.length + ' claimed')),
+    h('div', { className: 'objective-section-heading' }, h('div', null, h('span', { className: 'kicker' }, translate('RESET EVERY DAY')), h('h2', null, translate('Daily objectives'))), h('span', null, v.daily.filter(item => item.claimed).length + ' / ' + v.daily.length + ' claimed')),
     h('div', { className: 'objective-task-list' }, ...v.daily.map(task => h(ObjectiveTask, { task, period: 'daily', format, key: task.id }))),
-    h('div', { className: 'objective-section-heading' }, h('div', null, h('span', { className: 'kicker' }, 'RESET EVERY MONDAY'), h('h2', null, 'Weekly objectives')), h('span', null, v.weekly.filter(item => item.claimed).length + ' / ' + v.weekly.length + ' claimed')),
+    h('div', { className: 'objective-section-heading' }, h('div', null, h('span', { className: 'kicker' }, translate('RESET EVERY MONDAY')), h('h2', null, translate('Weekly objectives'))), h('span', null, v.weekly.filter(item => item.claimed).length + ' / ' + v.weekly.length + ' claimed')),
     h('div', { className: 'objective-task-list' }, ...v.weekly.map(task => h(ObjectiveTask, { task, period: 'weekly', format, key: task.id }))),
-    h('div', { className: 'objective-section-heading' }, h('div', null, h('span', { className: 'kicker' }, 'FREE + PAID REWARDS'), h('h2', null, 'Level roadmap')), h('span', null, v.levelReady + ' rewards ready')),
+    h('div', { className: 'objective-section-heading' }, h('div', null, h('span', { className: 'kicker' }, translate('FREE + PAID REWARDS')), h('h2', null, translate('Level roadmap'))), h('span', null, v.levelReady + ' rewards ready')),
     h('section', { className: 'objective-pass-card' + (passOwned ? ' is-owned' : '') },
       h('div', null, h('span', { className: 'kicker' }, passOwned ? 'PREMIUM PASS ACTIVE' : 'PREMIUM PASS'),
         h('strong', null, passOwned ? 'Paid rewards unlocked' : 'Unlock the right-side reward lane'),

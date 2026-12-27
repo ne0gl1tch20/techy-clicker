@@ -150,26 +150,27 @@ export function ObjectivesView({ summary: v, format }) {
 }
 
 export function GeneratorEncyclopediaView({ cards = [], query = '' }) {
+  const { t: translate } = useTranslation();
   const normalized = String(query).trim().toLocaleLowerCase();
   const visible = normalized ? cards.filter(card => card.name.toLocaleLowerCase().includes(normalized)) : cards;
   return fragment(...visible.map(card => h('article', { className: 'encyclopedia-generator-card', 'data-generator-card': '', key: card.id },
     h('div', { className: 'encyclopedia-generator-top' },
-      h('span', { className: 'encyclopedia-tier' }, 'TIER '+card.tier),
-      h('span', { className: 'encyclopedia-state' }, card.status)
+      h('span', { className: 'encyclopedia-tier' }, translate('TIER {tier}', { tier: card.tier })),
+      h('span', { className: 'encyclopedia-state' }, translate(card.status))
     ),
     h('div', { className: 'encyclopedia-generator-title' },
       h('span', { className: 'generator-icon', dangerouslySetInnerHTML: { __html: card.iconMarkup } }),
       h('div', null, h('h2', null, card.name), h('p', null, card.description))
     ),
     h('div', { className: 'encyclopedia-generator-stats' },
-      h('div', null, h('small', null, 'OWNED'), h('strong', null, card.owned.toLocaleString())),
-      h('div', null, h('small', null, 'PRODUCTION'), h('strong', null, card.production)),
-      h('div', null, h('small', null, 'NEXT UNIT'), h('strong', null, card.nextUnit))
+      h('div', null, h('small', null, translate('OWNED')), h('strong', null, card.owned.toLocaleString())),
+      h('div', null, h('small', null, translate('PRODUCTION')), h('strong', null, card.production)),
+      h('div', null, h('small', null, translate('NEXT UNIT')), h('strong', null, card.nextUnit))
     ),
     h('details', { className: 'encyclopedia-generator-details' },
-      h('summary', null, 'Generator details'),
-      h('p', null, 'Base output before multipliers: '+card.baseOutput+' per unit. Cost growth: ×'+card.growth+' per purchase.'),
-      h('p', null, 'Current production includes Economic stage '+card.economicStage+' ×'+card.economicScale+', Prestige ×'+card.prestige+', Core income ×'+card.core+', Gem income ×'+card.gems+', Save Rank income ×'+card.saveRankIncome+' and active team bonuses.')
+      h('summary', null, translate('Generator details')),
+      h('p', null, translate('Base output before multipliers: {rate} per unit. Cost growth: ×{growth} per purchase.', { rate: card.baseOutput, growth: card.growth })),
+      h('p', null, translate('Current production includes Economic stage {stage} ×{economicScale}, Prestige ×{prestige}, Core income ×{core}, Gem income ×{gems}, Save Rank income ×{saveRank} and active team bonuses.', { stage: card.economicStage, economicScale: card.economicScale, prestige: card.prestige, core: card.core, gems: card.gems, saveRank: card.saveRankIncome }))
     )
   )));
 }
@@ -399,6 +400,7 @@ export function NotificationCenterView({ model = {} }) {
 }
 
 export function ProfileEditorView({ model = {}, onSave, onPicture, onCopy }) {
+  const { t: translate } = useTranslation();
   const profile = model.profile || {};
   const [displayName, setDisplayName] = useState(profile.displayName || '');
   const [bio, setBio] = useState(profile.bio || '');
@@ -418,96 +420,99 @@ export function ProfileEditorView({ model = {}, onSave, onPicture, onCopy }) {
   return h('form', { id: 'profile-edit-form', onSubmit: event => { event.preventDefault(); onSave?.(values()); } },
     h('div', { className: 'profile-preview-card', id: 'profile-preview', 'data-banner': banner },
       h('div', { className: 'profile-photo-frame' },
-        picture ? h('img', { id: 'profile-photo-preview', src: picture, alt: 'Your profile picture' }) : null,
+        picture ? h('img', { id: 'profile-photo-preview', src: picture, alt: translate('Your profile picture') }) : null,
         !picture ? h('span', { id: 'profile-preview-avatar' }, avatar) : null
       ),
-      h('div', null, h('strong', { id: 'profile-preview-name' }, displayName.trim() || 'Player'), h('small', null, 'TECHY CLICKER PLAYER'))
+      h('div', null, h('strong', { id: 'profile-preview-name' }, displayName.trim() || translate('Player')), h('small', null, translate('TECHY CLICKER PLAYER')))
     ),
     h('div', { className: 'settings-group' },
-      h('h3', null, 'PROFILE DETAILS'),
-      h('label', { className: 'launcher-field', htmlFor: 'profile-display-name' }, 'DISPLAY NAME', h('input', { id: 'profile-display-name', maxLength: 24, required: true, placeholder: 'Your player name', value: displayName, onChange: event => setDisplayName(event.target.value) })),
-      h('label', { className: 'launcher-field', htmlFor: 'profile-bio' }, 'BIO', h('textarea', { id: 'profile-bio', maxLength: 160, rows: 3, placeholder: 'Write a little about yourself...', value: bio, onChange: event => setBio(event.target.value) })),
+      h('h3', null, translate('PROFILE DETAILS')),
+      h('label', { className: 'launcher-field', htmlFor: 'profile-display-name' }, translate('DISPLAY NAME'), h('input', { id: 'profile-display-name', maxLength: 24, required: true, placeholder: translate('Your player name'), value: displayName, onChange: event => setDisplayName(event.target.value) })),
+      h('label', { className: 'launcher-field', htmlFor: 'profile-bio' }, translate('BIO'), h('textarea', { id: 'profile-bio', maxLength: 160, rows: 3, placeholder: translate('Write a little about yourself...'), value: bio, onChange: event => setBio(event.target.value) })),
       h('div', { className: 'profile-picture-tools' },
-        h('label', { className: 'text-button profile-upload-label', htmlFor: 'profile-picture-input' }, 'CHANGE PROFILE PICTURE'),
+        h('label', { className: 'text-button profile-upload-label', htmlFor: 'profile-picture-input' }, translate('CHANGE PROFILE PICTURE')),
         h('input', { id: 'profile-picture-input', type: 'file', accept: 'image/*', hidden: true, onChange: event => { const file = event.target.files?.[0]; if (file) onPicture?.(file, values()); event.target.value = ''; } }),
-        h('button', { className: 'text-button', id: 'profile-picture-remove', type: 'button', onClick: () => setPicture('') }, 'REMOVE PICTURE')
+        h('button', { className: 'text-button', id: 'profile-picture-remove', type: 'button', onClick: () => setPicture('') }, translate('REMOVE PICTURE'))
       ),
-      h('p', { className: 'about-description' }, 'Choose an image up to 10 MB. Your picture is stored on this device.')
+      h('p', { className: 'about-description' }, translate('Choose an image up to 10 MB. Your picture is stored on this device.'))
     ),
-    h('div', { className: 'settings-group' }, h('h3', null, 'AVATAR'),
+    h('div', { className: 'settings-group' }, h('h3', null, translate('AVATAR')),
       h('div', { className: 'launcher-choices', id: 'profile-avatar-choices' }, ...avatars.map(value => h('button', { type: 'button', 'data-profile-avatar': value, className: avatar === value ? 'selected' : '', 'aria-pressed': String(avatar === value), onClick: () => setAvatar(value), key: value }, value)))
     ),
-    h('div', { className: 'settings-group' }, h('h3', null, 'PROFILE BANNER'),
+    h('div', { className: 'settings-group' }, h('h3', null, translate('PROFILE BANNER')),
       h('div', { className: 'launcher-choices launcher-banners' }, ...banners.map(value => h('button', { type: 'button', 'data-profile-banner': value, className: banner === value ? 'selected' : '', 'aria-pressed': String(banner === value), onClick: () => setBanner(value), key: value }, value.toUpperCase())))
     ),
-    h('div', { className: 'settings-group' }, h('h3', null, 'ACCOUNT ID'),
-      h('div', { className: 'account-id-inline' }, h('button', { type: 'button', className: 'account-id-copy', id: 'profile-account-id-copy', 'aria-label': 'Copy account ID', title: 'Copy account ID', onClick: onCopy }, '⧉'), h('p', { id: 'profile-account-id', className: 'about-description' }, profile.accountId || '')),
-      h('p', { className: 'about-description' }, 'Your account ID is generated locally and stays on this device.')
+    h('div', { className: 'settings-group' }, h('h3', null, translate('ACCOUNT ID')),
+      h('div', { className: 'account-id-inline' }, h('button', { type: 'button', className: 'account-id-copy', id: 'profile-account-id-copy', 'aria-label': translate('Copy account ID'), title: translate('Copy account ID'), onClick: onCopy }, '⧉'), h('p', { id: 'profile-account-id', className: 'about-description' }, profile.accountId || '')),
+      h('p', { className: 'about-description' }, translate('Your account ID is generated locally and stays on this device.'))
     ),
-    h('button', { className: 'buy-button launcher-start', type: 'submit' }, 'SAVE PROFILE CHANGES')
+    h('button', { className: 'buy-button launcher-start', type: 'submit' }, translate('SAVE PROFILE CHANGES'))
   );
 }
 
 export function SaveSlotsView({ slots = [], profileName = 'Player' }) {
+  const { t: translate } = useTranslation();
   return fragment(...slots.map(slot => h('article', { className: 'save-slot-card'+(slot.active?' is-active':'')+(slot.supported?'':' is-unsupported'), key: slot.id },
-    h('div', { className: 'save-slot-heading' }, h('div', null, h('b', null, slot.name), h('small', null, slot.status+' · '+(slot.lastPlayed==='Not played yet'?'Not played yet':'Last played '+slot.lastPlayed)))),
+    h('div', { className: 'save-slot-heading' }, h('div', null, h('b', null, slot.name), h('small', null, translate(slot.status)+' · '+(slot.lastPlayed==='Not played yet'?translate('Not played yet'):translate('Last played {date}', { date: slot.lastPlayed }))))),
     h('div', { className: 'save-slot-actions' },
-      h('button', { className: 'save-slot-icon-action', 'data-slot-switch': slot.id, disabled: slot.active||!slot.supported, 'aria-label':'Switch save', title:'Switch save' }, '⇄'),
-      h('button', { className: 'save-slot-icon-action', 'data-slot-rename': slot.id, 'aria-label':'Rename save', title:'Rename save' }, '✎'),
-      h('button', { className: 'save-slot-icon-action', 'data-slot-more-toggle': slot.id, 'aria-label':'More save actions', title:'More', 'aria-expanded':'false' }, '⋯')
+      h('button', { className: 'save-slot-icon-action', 'data-slot-switch': slot.id, disabled: slot.active||!slot.supported, 'aria-label':translate('Switch save'), title:translate('Switch save') }, '⇄'),
+      h('button', { className: 'save-slot-icon-action', 'data-slot-rename': slot.id, 'aria-label':translate('Rename save'), title:translate('Rename save') }, '✎'),
+      h('button', { className: 'save-slot-icon-action', 'data-slot-more-toggle': slot.id, 'aria-label':translate('More save actions'), title:'More', 'aria-expanded':'false' }, '⋯')
     ),
-    h('div', { className: 'save-slot-more-menu hidden', role:'group', 'aria-label':'More save actions' },
-      h('button', { 'data-slot-duplicate':slot.id, disabled:!slot.supported }, 'DUPLICATE'),
-      h('button', { 'data-slot-export':slot.id, disabled:!slot.supported }, 'EXPORT FILE'),
-      h('button', { 'data-slot-import':slot.id, disabled:!slot.supported }, 'IMPORT FILE'),
-      h('button', { 'data-slot-export-text':slot.id, disabled:!slot.supported }, 'EXPORT TEXT'),
-      h('button', { 'data-slot-import-text':slot.id, disabled:!slot.supported }, 'IMPORT TEXT'),
-      h('button', { 'data-slot-backups':slot.id, 'aria-expanded':'false' }, 'BACKUPS · '+slot.backups.length),
-      h('button', { 'data-slot-backup-create':slot.id, disabled:!slot.supported }, 'CREATE BACKUP'),
-      h('button', { 'data-slot-backup-import':slot.id }, 'IMPORT BACKUP'),
-      h('button', { 'data-slot-delete':slot.id, disabled:slot.active||slots.length===1 }, 'DELETE')
+    h('div', { className: 'save-slot-more-menu hidden', role:'group', 'aria-label':translate('More save actions') },
+      h('button', { 'data-slot-duplicate':slot.id, disabled:!slot.supported }, translate('DUPLICATE')),
+      h('button', { 'data-slot-export':slot.id, disabled:!slot.supported }, translate('EXPORT FILE')),
+      h('button', { 'data-slot-import':slot.id, disabled:!slot.supported }, translate('IMPORT FILE')),
+      h('button', { 'data-slot-export-text':slot.id, disabled:!slot.supported }, translate('EXPORT TEXT')),
+      h('button', { 'data-slot-import-text':slot.id, disabled:!slot.supported }, translate('IMPORT TEXT')),
+      h('button', { 'data-slot-backups':slot.id, 'aria-expanded':'false' }, translate('BACKUPS · {count}', { count: slot.backups.length })),
+      h('button', { 'data-slot-backup-create':slot.id, disabled:!slot.supported }, translate('CREATE BACKUP')),
+      h('button', { 'data-slot-backup-import':slot.id }, translate('IMPORT BACKUP')),
+      h('button', { 'data-slot-delete':slot.id, disabled:slot.active||slots.length===1 }, translate('DELETE'))
     ),
     h('div', { className:'save-backup-list hidden', 'data-slot-backups-panel':slot.id, role:'region', 'aria-label':slot.name+' backups' },
       ...(slot.backups.length ? slot.backups.map(backup => h('div', { className:'save-backup-row', key:backup.id },
-        h('span', null, h('b', null, 'Backup · '+backup.reason), h('small', null, backup.created+' · '+backup.points+' TP'), h('small', { className:'save-backup-integrity', 'data-integrity':backup.integrity.toLowerCase() }, backup.integrity)),
+        h('span', null, h('b', null, translate('Backup · {reason}', { reason: backup.reason })), h('small', null, backup.created+' · '+backup.points+' TP'), h('small', { className:'save-backup-integrity', 'data-integrity':backup.integrity.toLowerCase() }, backup.integrity)),
         h('div', { className:'save-backup-actions' },
-          h('button', { className:'text-button', 'data-backup-preview':String(backup.id), 'aria-expanded':'false', 'aria-controls':'backup-preview-'+backup.id }, 'PREVIEW'),
-          h('button', { 'data-backup-restore':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.restorable }, 'RESTORE'),
-          h('button', { 'data-backup-export':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.exportable }, 'EXPORT'),
-          h('button', { 'data-backup-delete':String(backup.id), 'data-backup-slot':slot.id }, 'DELETE')
+          h('button', { className:'text-button', 'data-backup-preview':String(backup.id), 'aria-expanded':'false', 'aria-controls':'backup-preview-'+backup.id }, translate('PREVIEW')),
+          h('button', { 'data-backup-restore':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.restorable }, translate('RESTORE')),
+          h('button', { 'data-backup-export':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.exportable }, translate('EXPORT')),
+          h('button', { 'data-backup-delete':String(backup.id), 'data-backup-slot':slot.id }, translate('DELETE'))
         ),
-        h('div', { className:'save-backup-preview hidden', id:'backup-preview-'+backup.id, role:'region', 'aria-label':'Backup details' },
-          h('strong', null, 'Backup snapshot'),
-          h('small', null, 'Save Slot: '+slot.name+' · '+slot.id),
-          h('small', null, 'Player profile: '+profileName+' · Shared across save slots'),
+        h('div', { className:'save-backup-preview hidden', id:'backup-preview-'+backup.id, role:'region', 'aria-label':translate('Backup details') },
+          h('strong', null, translate('Backup snapshot')),
+          h('small', null, translate('Save Slot: {name} · {id}', { name: slot.name, id: slot.id })),
+          h('small', null, translate('Player profile: {name} · Shared across save slots', { name: profileName })),
           h('small', null, backup.comparison),
-          h('dl', null, ...backup.rows.map(([label,value,current])=>h('div',{key:label},h('dt',null,label),h('dd',null,value,h('small',null,'Current: '+current))))),
-          h('p', null, backup.damaged?'This backup is damaged and cannot be restored.':'Your current save remains untouched until you confirm a restore.')
+          h('dl', null, ...backup.rows.map(([label,value,current])=>h('div',{key:label},h('dt',null,label),h('dd',null,value,h('small',null,translate('Current: {value}', { value: current })))))),
+          h('p', null, backup.damaged?'This backup is damaged and cannot be restored.':translate('Your current save remains untouched until you confirm a restore.'))
         )
-      )) : [h('p',{className:'save-backup-empty',key:'empty'},'No backups found for this slot.')])
+      )) : [h('p',{className:'save-backup-empty',key:'empty'},translate('No backups found for this slot.'))])
     )
   )));
 }
 
 export function MusicTrackListView({ tracks = [], activeTrackId = null, playing = false }) {
+  const { t: translate } = useTranslation();
   return tracks.length ? fragment(...tracks.map((track,index)=>h('div',{className:'music-track'+(track.id===activeTrackId?' is-active':''), 'data-track':track.id, key:track.id},
-    h('button',{className:'music-track-play','data-play-track':track.id,'aria-label':'Play '+track.title},track.id===activeTrackId&&playing?'Ⅱ':'▶'),
+    h('button',{className:'music-track-play','data-play-track':track.id,'aria-label':translate('Play {title}', { title: track.title })},track.id===activeTrackId&&playing?'Ⅱ':'▶'),
     h('span',{className:'music-track-meta'},h('b',null,track.title),h('small',null,track.artist+(track.album?' · '+track.album:'')+' · '+(track.duration?Math.floor(track.duration/60)+':'+String(Math.floor(track.duration%60)).padStart(2,'0'):track.durationLabel))),
     h('button',{className:'music-track-up','data-move-up':track.id,disabled:index===0},'↑'),
     h('button',{className:'music-track-down','data-move-down':track.id,disabled:index===tracks.length-1},'↓'),
-    h('button',{'data-remove-track':track.id,'aria-label':'Remove track'},'×')
-  ))) : h('p',{className:'about-description'},'Your playlist is empty. Import a local audio file to begin.');
+    h('button',{'data-remove-track':track.id,'aria-label':translate('Remove track')},'×')
+  ))) : h('p',{className:'about-description'},translate('Your playlist is empty. Import a local audio file to begin.'));
 }
 
 export function MusicControlsView({ playing = false, repeatMode = 'all', shuffle = false }) {
+  const { t: translate } = useTranslation();
   return fragment(
     h('div', { className: 'music-controls' },
-      h('button', { id: 'music-play', className: 'buy-button', 'aria-label': playing ? 'Pause' : 'Play' }, playing ? 'PAUSE' : 'PLAY'),
-      h('button', { id: 'music-previous', className: 'buy-button' }, 'PREVIOUS TRACK'),
-      h('button', { id: 'music-next', className: 'buy-button' }, 'NEXT TRACK')
+      h('button', { id: 'music-play', className: 'buy-button', 'aria-label': playing ? translate('Pause') : translate('Play') }, playing ? translate('PAUSE') : translate('PLAY')),
+      h('button', { id: 'music-previous', className: 'buy-button' }, translate('PREVIOUS TRACK')),
+      h('button', { id: 'music-next', className: 'buy-button' }, translate('NEXT TRACK'))
     ),
     h('div', { className: 'music-controls' },
-      h('button', { id: 'music-repeat', className: 'music-toggle' }, h('span', { 'data-icon': 'repeat' }), ' REPEAT · ' + String(repeatMode).toUpperCase()),
+      h('button', { id: 'music-repeat', className: 'music-toggle' }, h('span', { 'data-icon': 'repeat' }), ' '+translate('REPEAT · {mode}', { mode: translate(String(repeatMode).toUpperCase()) })),
       h('button', { id: 'music-shuffle', className: 'music-toggle' + (shuffle ? ' selected' : '') }, h('span', { 'data-icon': 'shuffle' }), ' SHUFFLE')
     )
   );
@@ -563,6 +568,7 @@ export function AboutVersionsView({ appVersion, channel, buildNumber, commitLabe
 
 
 export function SettingsCategoryMenuView({ definitions = [], onSelect }) {
+  const { t: translate } = useTranslation();
   const categoryIcon = item => item.icon === 'bell'
     ? h('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
         h('path', { d: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9' }),
@@ -571,7 +577,7 @@ export function SettingsCategoryMenuView({ definitions = [], onSelect }) {
         h('ellipse', { cx: 12, cy: 5, rx: 8, ry: 3 }),
         h('path', { d: 'M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3' }));
   return h('div', null,
-    h('h3', null, 'MORE SETTINGS'),
+    h('h3', null, translate('MORE SETTINGS')),
     ...definitions.map(item => h('button', {
       type: 'button',
       className: 'more-action settings-category-action',
@@ -580,7 +586,7 @@ export function SettingsCategoryMenuView({ definitions = [], onSelect }) {
       key: item.id
     },
       h('span', { className: 'more-action-icon settings-category-inline-icon' }, categoryIcon(item)),
-      h('span', null, h('b', null, item.label), h('small', null, item.description)),
+      h('span', null, h('b', null, translate(item.label)), h('small', null, translate(item.description))),
       h('span', { className: 'more-chevron' }, '›')
     ))
   );
@@ -588,13 +594,14 @@ export function SettingsCategoryMenuView({ definitions = [], onSelect }) {
 
 
 export function DeveloperLogsView({ entries = [] }) {
+  const { t: translate } = useTranslation();
   return h('div', null,
     h('span', { id: 'dev-log-count' }, entries.length ? '· ' + entries.length : '· 0'),
     h('div', { id: 'dev-log-list', className: 'dev-log-list' },
       ...(entries.length ? entries.map((entry, index) => h('div', { className: 'dev-log-entry ' + entry.level, key: index },
         h('span', null, entry.time + ' · ' + String(entry.level).toUpperCase()),
         h('code', null, entry.message)
-      )) : [h('p', { className: 'dev-empty', key: 'empty' }, 'No runtime logs captured.')])
+      )) : [h('p', { className: 'dev-empty', key: 'empty' }, translate('No runtime logs captured.'))])
     )
   );
 }
@@ -628,6 +635,7 @@ function ReactMarkupKey({ value }) { return value; }
 
 
 export function ResourceUpdateDialogView({ model = {}, debugEnabled = false, debugLogs = [] }) {
+  const { t: translate } = useTranslation();
   useEffect(() => {
     if (!model.visible) return;
     const output = document.getElementById('resource-update-debug-logs');
@@ -638,24 +646,24 @@ export function ResourceUpdateDialogView({ model = {}, debugEnabled = false, deb
   const percent = model.known && Number.isFinite(model.percent) ? Math.max(0, Math.min(100, model.percent)) : 0;
   return h('section', { id: 'resource-update-dialog', className: 'resource-update-backdrop', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'resource-update-title', 'aria-hidden': 'false' },
     h('div', { className: 'resource-update-card' },
-      h('span', { className: 'kicker' }, 'GAME UPDATE'),
-      h('h2', { id: 'resource-update-title' }, model.title || 'Update available'),
-      h('p', { id: 'resource-update-detail' }, model.detail || 'A new game update is ready.'),
+      h('span', { className: 'kicker' }, translate('GAME UPDATE')),
+      h('h2', { id: 'resource-update-title' }, model.title || translate('Update available')),
+      h('p', { id: 'resource-update-detail' }, model.detail || translate('A new game update is ready.')),
       h('div', { id: 'resource-update-progress-wrap', className: 'resource-update-progress-wrap' + (model.showProgress ? '' : ' hidden') },
-        h('div', { className: 'resource-update-progress-head' }, h('strong', { id: 'resource-update-progress-label' }, model.label || 'UPDATE AVAILABLE'),
+        h('div', { className: 'resource-update-progress-head' }, h('strong', { id: 'resource-update-progress-label' }, model.label || translate('UPDATE AVAILABLE')),
           h('span', { id: 'resource-update-live', className: 'resource-update-live' + (busy ? '' : ' hidden') }, h('i', { id: 'resource-update-spinner', className: 'resource-update-spinner' + (busy ? '' : ' hidden'), 'aria-hidden': 'true' }), ' LIVE')),
         h('div', { id: 'resource-update-progress', className: 'resource-update-progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': model.known ? String(percent) : undefined, 'aria-busy': String(busy) },
           h('span', { id: 'resource-update-fill', className: busy && !model.known ? 'is-indeterminate' : '', style: { width: percent + '%' } }))
       ),
-      h('p', { id: 'resource-update-detail-line', className: 'resource-update-detail-line' }, model.status || model.detail || 'Ready to download'),
+      h('p', { id: 'resource-update-detail-line', className: 'resource-update-detail-line' }, model.status || model.detail || translate('Ready to download')),
       h('div', { id: 'resource-update-debug', className: 'resource-update-debug' + (debugEnabled ? '' : ' hidden') },
-        h('div', { className: 'resource-update-debug-title' }, 'LIVE DIAGNOSTICS ', h('span', null, 'DEBUG')),
+        h('div', { className: 'resource-update-debug-title' }, 'LIVE DIAGNOSTICS ', h('span', null, translate('DEBUG'))),
         h('div', { id: 'resource-update-debug-logs', 'aria-live': 'polite' }, ...debugLogs.map((entry, index) => h('div', { key: index }, '[' + entry.time + '] ' + entry.level + ' ' + entry.message)))
       ),
       h('div', { className: 'resource-update-actions' },
-        model.showDownload ? h('button', { id: 'resource-update-download', className: 'buy-button', onClick: model.onDownload }, 'DOWNLOAD UPDATE') : null,
-        model.showLater ? h('button', { id: 'resource-update-later', className: 'text-button', onClick: model.onLater }, 'NOT NOW') : null,
-        model.showClose ? h('button', { id: 'resource-update-close', className: 'text-button', onClick: model.onClose }, 'CLOSE') : null
+        model.showDownload ? h('button', { id: 'resource-update-download', className: 'buy-button', onClick: model.onDownload }, translate('DOWNLOAD UPDATE')) : null,
+        model.showLater ? h('button', { id: 'resource-update-later', className: 'text-button', onClick: model.onLater }, translate('NOT NOW')) : null,
+        model.showClose ? h('button', { id: 'resource-update-close', className: 'text-button', onClick: model.onClose }, translate('CLOSE')) : null
       )
     )
   );
@@ -663,17 +671,18 @@ export function ResourceUpdateDialogView({ model = {}, debugEnabled = false, deb
 
 
 export function AboutAppUpdateView({ model = {}, onCheck, onDownload, onInstall }) {
+  const { t: translate } = useTranslation();
   return h('div', { className: 'settings-group' },
-    h('h3', null, 'APP UPDATES'),
-    h('div', { className: 'about-status', id: 'apk-update-status', role: 'status' }, model.status || 'Not checked yet'),
+    h('h3', null, translate('APP UPDATES')),
+    h('div', { className: 'about-status', id: 'apk-update-status', role: 'status' }, model.status || translate('Not checked yet')),
     h('div', { id: 'apk-update-progress', className: model.progressVisible ? '' : 'hidden' },
       h('div', { className: 'progress-track' }, h('span', { id: 'apk-progress-fill', className: model.progressPercent === null ? 'indeterminate' : '', style: { width: (model.progressPercent ?? 0) + '%' } })),
-      h('p', { id: 'apk-progress-meta', className: 'progress-meta' }, model.progressMeta || 'Not checked yet')
+      h('p', { id: 'apk-progress-meta', className: 'progress-meta' }, model.progressMeta || translate('Not checked yet'))
     ),
     h('div', { className: 'apk-update-actions' },
-      h('button', { className: 'buy-button about-wide-button', id: 'check-apk-update', disabled: Boolean(model.checkDisabled), onClick: onCheck }, model.checkLabel || 'CHECK FOR APP UPDATES'),
-      model.showDownload ? h('button', { className: 'buy-button about-wide-button', id: 'apk-update-download', disabled: Boolean(model.downloadDisabled), onClick: onDownload }, model.downloadLabel || 'DOWNLOAD UPDATE') : null,
-      model.showInstall ? h('button', { className: 'buy-button about-wide-button', id: 'apk-update-install', disabled: Boolean(model.installDisabled), onClick: onInstall }, model.installLabel || 'CHECK & INSTALL') : null
+      h('button', { className: 'buy-button about-wide-button', id: 'check-apk-update', disabled: Boolean(model.checkDisabled), onClick: onCheck }, model.checkLabel || translate('CHECK FOR APP UPDATES')),
+      model.showDownload ? h('button', { className: 'buy-button about-wide-button', id: 'apk-update-download', disabled: Boolean(model.downloadDisabled), onClick: onDownload }, model.downloadLabel || translate('DOWNLOAD UPDATE')) : null,
+      model.showInstall ? h('button', { className: 'buy-button about-wide-button', id: 'apk-update-install', disabled: Boolean(model.installDisabled), onClick: onInstall }, model.installLabel || translate('CHECK & INSTALL')) : null
     )
   );
 }

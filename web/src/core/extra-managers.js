@@ -54,14 +54,14 @@ function requestBase64SaveText() {
     backdrop.innerHTML = `
       <section class="save-text-import-dialog" role="dialog" aria-modal="true" aria-labelledby="save-text-import-title">
         <header class="save-text-import-heading">
-          <div><span class="kicker">SAVE SLOT IMPORT</span><h2 id="save-text-import-title">Paste Base64 save text</h2></div>
-          <button type="button" class="text-button" data-import-cancel aria-label="Close">✕</button>
+          <div><span class="kicker">${t('SAVE SLOT IMPORT')}</span><h2 id="save-text-import-title">${t('Paste Base64 save text')}</h2></div>
+          <button type="button" class="text-button" data-import-cancel aria-label="${t('Close')}">✕</button>
         </header>
-        <p class="save-text-import-hint">Paste the complete exported text below. Long saves can scroll inside this field.</p>
-        <textarea class="save-text-import-input" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Paste Base64 save text here…" aria-label="Base64 save text"></textarea>
+        <p class="save-text-import-hint">${t('Paste the complete exported text below. Long saves can scroll inside this field.')}</p>
+        <textarea class="save-text-import-input" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="${t('Paste Base64 save text here…')}" aria-label="${t('Base64 save text')}"></textarea>
         <footer class="save-text-import-actions">
-          <button type="button" class="text-button" data-import-cancel>CANCEL</button>
-          <button type="button" class="buy-button" data-import-confirm disabled>IMPORT SAVE</button>
+          <button type="button" class="text-button" data-import-cancel>${t('CANCEL')}</button>
+          <button type="button" class="buy-button" data-import-confirm disabled>${t('IMPORT SAVE')}</button>
         </footer>
       </section>`;
     const textarea = backdrop.querySelector('.save-text-import-input');
@@ -189,7 +189,7 @@ function renderTracks() {
   });
   const list = $('#music-track-list');
   if (list && !onMusicTracksCallback) {
-    list.innerHTML = visibleTracks.map((track,index) => `<div class="music-track ${track.id===activeTrackId?'is-active':''}" data-track="${safeText(track.id)}"><button class="music-track-play" data-play-track="${safeText(track.id)}" aria-label="Play ${safeText(track.name)}">${track.id===activeTrackId&&!audio.paused?'Ⅱ':'▶'}</button><span class="music-track-meta"><b>${safeText(track.title||track.name)}</b><small>${safeText(track.artist||track.type||t('Audio'))}</small></span><button class="music-track-up" data-move-up="${safeText(track.id)}" ${index===0?'disabled':''}>↑</button><button class="music-track-down" data-move-down="${safeText(track.id)}" ${index===visibleTracks.length-1?'disabled':''}>↓</button><button data-remove-track="${safeText(track.id)}" aria-label="Remove track">×</button></div>`).join('') || '<p class="about-description">'+t('Your playlist is empty. Import a local audio file to begin.')+'</p>';
+    list.innerHTML = visibleTracks.map((track,index) => `<div class="music-track ${track.id===activeTrackId?'is-active':''}" data-track="${safeText(track.id)}"><button class="music-track-play" data-play-track="${safeText(track.id)}" aria-label="${safeText(t('Play {track}', { track: track.name }))}">${track.id===activeTrackId&&!audio.paused?'Ⅱ':'▶'}</button><span class="music-track-meta"><b>${safeText(track.title||track.name)}</b><small>${safeText(track.artist||track.type||t('Audio'))}</small></span><button class="music-track-up" data-move-up="${safeText(track.id)}" ${index===0?'disabled':''}>↑</button><button class="music-track-down" data-move-down="${safeText(track.id)}" ${index===visibleTracks.length-1?'disabled':''}>↓</button><button data-remove-track="${safeText(track.id)}" aria-label="Remove track">×</button></div>`).join('') || '<p class="about-description">'+t('Your playlist is empty. Import a local audio file to begin.')+'</p>';
   }
   const current = activeTrack();
   const title = $('#music-track-title'); if (title) title.textContent = current ? (current.title || current.name) : t('Nothing playing');
@@ -200,7 +200,7 @@ function renderTracks() {
   if (selector) { selector.innerHTML = playlists.map(item => '<option value="'+safeText(item.id)+'">'+safeText(item.name)+'</option>').join(''); selector.value = activePlaylistId || ''; }
   const librarySelect = $('#music-library-track');
   if (librarySelect) { const assigned = new Set(activePlaylist()?.trackIds || []); const available = tracks.filter(track => !assigned.has(track.id)); librarySelect.innerHTML = available.length ? '<option value="">'+t('ADD AN IMPORTED TRACK…')+'</option>'+available.map(track=>'<option value="'+safeText(track.id)+'">'+safeText(track.title||track.name)+(track.artist?' · '+safeText(track.artist):'')+'</option>').join('') : '<option value="">'+t('All imported tracks are in this playlist')+'</option>'; }
-  const repeat = $('#music-repeat'); if (repeat) repeat.textContent = 'REPEAT · '+repeatMode.toUpperCase();
+  const repeat = $('#music-repeat'); if (repeat) repeat.textContent = t('REPEAT · {mode}', { mode: t(repeatMode.toUpperCase()) });
   $('#music-shuffle')?.classList.toggle('selected', shuffle);
 }
 async function refreshTracks() { tracks = (await getMusicTracks()).sort((a,b)=>(a.order||0)-(b.order||0)); renderTracks(); }
@@ -360,27 +360,27 @@ function bindSlotActions(persist, reload) {
     if (await persist() === false) throw new Error('The latest progress could not be saved. The requested operation was cancelled.');
   };
   $('#reset-save')?.addEventListener('click', async () => {
-    const confirmed = confirm('Reset the active save slot? This clears its progress only. Other slots, settings, music and your player profile stay untouched. A backup is saved first.');
+    const confirmed = confirm(t('Reset the active save slot? This clears its progress only. Other slots, settings, music and your player profile stay untouched. A backup is saved first.'));
     if (!confirmed) return;
     const button = $('#reset-save');
     button.disabled = true;
     try { await persistRequired(); await resetDatabase(); location.reload(); }
-    catch (error) { button.disabled = false; alert('Could not reset this save: ' + error.message); }
+    catch (error) { button.disabled = false; alert(t('Could not reset this save: {error}', { error: error.message })); }
   });
   $('#full-app-reset')?.addEventListener('click', async () => {
-    const confirmed = confirm('Reset everything? Android will open Techy Clicker App info. Choose Storage, then Clear data. This removes all saves, profile details, music, settings and downloaded game resources. Continue?');
+    const confirmed = confirm(t('Reset everything? Android will open Techy Clicker App info. Choose Storage, then Clear data. This removes all saves, profile details, music, settings and downloaded game resources. Continue?'));
     if (!confirmed) return;
     if (!Capacitor.isNativePlatform()) {
-      alert('On Android, open your device Settings → Apps → Techy Clicker → Storage → Clear data.');
+      alert(t('On Android, open your device Settings → Apps → Techy Clicker → Storage → Clear data.'));
       return;
     }
     try { await SharedAudio.openAppInfo(); }
-    catch (error) { alert('Could not open Android App info: ' + error.message); }
+    catch (error) { alert(t('Could not open Android App info: {error}', { error: error.message })); }
   });
   $('#save-slot-delete-all')?.addEventListener('click', async () => {
-    if (!confirm('Delete every save slot and all game progress? This cannot be undone. A fresh empty Slot 1 will be created.')) return;
+    if (!confirm(t('Delete every save slot and all game progress? This cannot be undone. A fresh empty Slot 1 will be created.'))) return;
     try { await deleteAllSaveSlots(); location.reload(); }
-    catch (error) { alert('Could not delete all saves: ' + error.message); }
+    catch (error) { alert(t('Could not delete all saves: {error}', { error: error.message })); }
   });
   $('#save-slot-create')?.addEventListener('click', async () => {
     const name = prompt('Name your new save slot:', 'New Slot'); if (name === null) return;
@@ -466,9 +466,9 @@ function bindSlotActions(persist, reload) {
         const encoded = encodeSaveAsBase64(await exportSaveSlot(id));
         try {
           await navigator.clipboard.writeText(encoded);
-          alert('Base64 save text copied to clipboard.');
+          alert(t('Base64 save text copied to clipboard.'));
         } catch {
-          prompt('Copy this Base64 save text:', encoded);
+          prompt(t('Copy this Base64 save text:'), encoded);
         }
       }
       else if (button.dataset.slotImportText) {
@@ -477,11 +477,11 @@ function bindSlotActions(persist, reload) {
         if (id === await getActiveSaveSlotId()) await persistRequired();
         await importSaveSlot(id, decodeSaveFromBase64(pasted));
         if (id === await getActiveSaveSlotId()) {
-          alert('Save imported from Base64 text. The game will reload to apply it. A backup of the previous slot was kept.');
+          alert(t('Save imported from Base64 text. The game will reload to apply it. A backup of the previous slot was kept.'));
           reload();
         } else {
           await renderSaveSlots();
-          alert('Save imported from Base64 text. A backup of the previous slot was kept.');
+          alert(t('Save imported from Base64 text. A backup of the previous slot was kept.'));
         }
       }
     } catch(error) { alert(error.message); }
@@ -494,13 +494,13 @@ function bindSlotActions(persist, reload) {
       if (id === await getActiveSaveSlotId()) await persistRequired();
       await importSaveSlot(id, await file.text());
       if (id === await getActiveSaveSlotId()) {
-        alert('Save imported. The game will reload to apply it. A backup of the previous slot was kept.');
+        alert(t('Save imported. The game will reload to apply it. A backup of the previous slot was kept.'));
         reload();
       } else {
         await renderSaveSlots();
-        alert('Save imported. A backup of the previous slot was kept.');
+        alert(t('Save imported. A backup of the previous slot was kept.'));
       }
-    } catch(error) { alert('Import failed: ' + error.message); }
+    } catch(error) { alert(t('Import failed: {error}', { error: error.message })); }
     finally{event.target.value='';}
   });
   $('#save-backup-import-file')?.addEventListener('change', async event => {
@@ -540,7 +540,7 @@ export async function setupExtraManagers({ persist, setPage, onSaveSlots, onMusi
       errorCode: audio.error?.code ?? null,
       errorMessage: audio.error?.message ?? null
     });
-    alert('This audio file could not be played. It may be damaged or use an unsupported codec.');
+    alert(t('This audio file could not be played. It may be damaged or use an unsupported codec.'));
   });
   let prefs = {}; try { prefs = JSON.parse(localStorage.getItem(MUSIC_KEY) || '{}'); } catch {}
   activeTrackId=prefs.activeTrackId||null; activePlaylistId=prefs.activePlaylistId||null; repeatMode=prefs.repeatMode||'all'; shuffle=!!prefs.shuffle;
@@ -571,15 +571,15 @@ export async function setupExtraManagers({ persist, setPage, onSaveSlots, onMusi
   $('#open-music-studio')?.addEventListener('click',()=>setPage('music'));
   bindSlotActions(persist,()=>location.reload());
   $('#music-add-library-track')?.addEventListener('click',async()=>{const id=$('#music-library-track')?.value;if(!id)return;await addTracksToActivePlaylist([id]);renderTracks();saveMusicPrefs();});
-  $('#music-playlist-create')?.addEventListener('click', async()=>{const name=prompt('Name your playlist:','New Playlist');if(!name?.trim())return;const item={id:'playlist-'+crypto.randomUUID(),name:name.trim().slice(0,40),trackIds:[],createdAt:Date.now(),updatedAt:Date.now()};playlists.push(item);await saveMusicPlaylist(item);activePlaylistId=item.id;if(activeTrackId){audio.pause();activeTrackId=null;await releaseMusicFocus();}renderTracks();saveMusicPrefs();});
+  $('#music-playlist-create')?.addEventListener('click', async()=>{const name=prompt(t('Name your playlist:'),t('New Playlist'));if(!name?.trim())return;const item={id:'playlist-'+crypto.randomUUID(),name:name.trim().slice(0,40),trackIds:[],createdAt:Date.now(),updatedAt:Date.now()};playlists.push(item);await saveMusicPlaylist(item);activePlaylistId=item.id;if(activeTrackId){audio.pause();activeTrackId=null;await releaseMusicFocus();}renderTracks();saveMusicPrefs();});
   $('#music-playlist-select')?.addEventListener('change',async event=>{activePlaylistId=event.target.value;const queue=playlistTracks();if(queue.length&&!queue.some(t=>t.id===activeTrackId))await playTrack(queue[0].id);else if(!queue.length&&activeTrackId){audio.pause();activeTrackId=null;await releaseMusicFocus();}renderTracks();saveMusicPrefs();});
-  $('#music-playlist-rename')?.addEventListener('click',async()=>{const item=activePlaylist();if(!item)return;const name=prompt('Rename playlist:',item.name);if(name?.trim()){item.name=name.trim().slice(0,40);item.updatedAt=Date.now();await saveMusicPlaylist(item);renderTracks();}});
-  $('#music-playlist-delete')?.addEventListener('click',async()=>{if(playlists.length<=1){alert('At least one playlist must remain.');return;}const item=activePlaylist();if(!item||!confirm('Delete playlist “'+item.name+'”? Tracks remain in your library.'))return;await deleteMusicPlaylist(item.id);playlists=playlists.filter(p=>p.id!==item.id);activePlaylistId=playlists[0].id;if(activeTrackId&&!playlistTracks().some(t=>t.id===activeTrackId)){audio.pause();activeTrackId=null;await releaseMusicFocus();}renderTracks();saveMusicPrefs();});
+  $('#music-playlist-rename')?.addEventListener('click',async()=>{const item=activePlaylist();if(!item)return;const name=prompt(t('Rename playlist:'),item.name);if(name?.trim()){item.name=name.trim().slice(0,40);item.updatedAt=Date.now();await saveMusicPlaylist(item);renderTracks();}});
+  $('#music-playlist-delete')?.addEventListener('click',async()=>{if(playlists.length<=1){alert(t('At least one playlist must remain.'));return;}const item=activePlaylist();if(!item||!confirm('Delete playlist “'+item.name+'”? Tracks remain in your library.'))return;await deleteMusicPlaylist(item.id);playlists=playlists.filter(p=>p.id!==item.id);activePlaylistId=playlists[0].id;if(activeTrackId&&!playlistTracks().some(t=>t.id===activeTrackId)){audio.pause();activeTrackId=null;await releaseMusicFocus();}renderTracks();saveMusicPrefs();});
   $('#music-import')?.addEventListener('change',async event=>{
     const files=Array.from(event.target.files||[]);
     for(const file of files){
-      if(!SUPPORTED.test(file.name)){alert('Unsupported audio file: '+file.name);continue;}
-      if(file.size>250*1024*1024){alert('File is larger than the 250 MB import limit.');continue;}
+      if(!SUPPORTED.test(file.name)){alert(t('Unsupported audio file: {name}', { name: file.name }));continue;}
+      if(file.size>250*1024*1024){alert(t('File is larger than the 250 MB import limit.'));continue;}
       const id='music-'+crypto.randomUUID();
       const metadata=await readTrackMetadata(file);
       const track={id,name:file.name.replace(/\.[^.]+$/,''),title:metadata.title,artist:metadata.artist,album:metadata.album,type:file.type||file.name.split('.').pop().toUpperCase(),size:file.size,blob:file,order:tracks.length,addedAt:Date.now(),duration:0};
@@ -587,14 +587,14 @@ export async function setupExtraManagers({ persist, setPage, onSaveSlots, onMusi
       await addTracksToActivePlaylist([id]);
       const probe=new Audio(URL.createObjectURL(file));
       probe.addEventListener('loadedmetadata',async()=>{track.duration=probe.duration;await saveMusicTrack(track);URL.revokeObjectURL(probe.src);await refreshTracks();},{once:true});
-      probe.addEventListener('error',async()=>{await deleteMusicTrack(id);URL.revokeObjectURL(probe.src);await refreshTracks();alert('This file could not be decoded as supported audio.');},{once:true});
+      probe.addEventListener('error',async()=>{await deleteMusicTrack(id);URL.revokeObjectURL(probe.src);await refreshTracks();alert(t('This file could not be decoded as supported audio.'));},{once:true});
     }
     await refreshTracks(); event.target.value='';
   });
   $('#music-track-list')?.addEventListener('click',async event=>{
     const b=event.target.closest('button');if(!b)return;
     if(b.dataset.playTrack)await playTrack(b.dataset.playTrack);
-    if(b.dataset.removeTrack){if(confirm('Remove this track from your library?')){await deleteMusicTrack(b.dataset.removeTrack);if(activeTrackId===b.dataset.removeTrack){audio.pause();activeTrackId=null;await releaseMusicFocus();}for(const playlist of playlists){playlist.trackIds=(playlist.trackIds||[]).filter(id=>id!==b.dataset.removeTrack);await saveMusicPlaylist(playlist);}await refreshTracks();saveMusicPrefs();}}
+    if(b.dataset.removeTrack){if(confirm(t('Remove this track from your library?'))){await deleteMusicTrack(b.dataset.removeTrack);if(activeTrackId===b.dataset.removeTrack){audio.pause();activeTrackId=null;await releaseMusicFocus();}for(const playlist of playlists){playlist.trackIds=(playlist.trackIds||[]).filter(id=>id!==b.dataset.removeTrack);await saveMusicPlaylist(playlist);}await refreshTracks();saveMusicPrefs();}}
     const move=b.dataset.moveUp||b.dataset.moveDown;
     if(move){const queue=playlistTracks(),i=queue.findIndex(t=>t.id===move),j=i+(b.dataset.moveUp?-1:1),playlist=activePlaylist();if(playlist&&j>=0&&j<queue.length){[playlist.trackIds[i],playlist.trackIds[j]]=[playlist.trackIds[j],playlist.trackIds[i]];playlist.updatedAt=Date.now();await saveMusicPlaylist(playlist);renderTracks();}}
   });

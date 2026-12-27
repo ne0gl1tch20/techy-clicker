@@ -4,6 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { DEFAULT_SAVE } from '../src/data/game-data.js';
 import { STARTER_PET_IDS, getPetSlotCapacityForRank, getPetSlotCost, normalizePetState, getPetBonuses, equipPet, unequipPet, expandPetSlots, performPetWishes, feedPet, getPetScreenModel } from '../src/core/pets.js';
 import { click, recalculateRate } from '../src/core/economy.js';
+import { nextSlotCost } from '../src/core/team.js';
 
 
 function state(rank=5,world='home') {

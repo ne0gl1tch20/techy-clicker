@@ -23,7 +23,7 @@ test('mobile browser detection includes mobile user agents and touch tablets', (
   assert.equal(isMobileBrowser({ isNative: true, userAgent: 'Android Mobile' }), false);
 });
 test('static HTML blocks local-file launches before the module game bundle loads', async () => {
-  const html = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const guard = html.indexOf("location.protocol === 'file:'");
   const moduleScript = html.indexOf('type="module"');
   assert.ok(guard >= 0);

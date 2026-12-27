@@ -2,6 +2,11 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
+## Pending · Shared page-heading layout
+- Fixed the shared page-heading layout so back buttons always sit on their own row above the kicker and page title.
+- Applied the rule in the shared design-system stylesheet, covering both React-rendered views and legacy HTML screens.
+- Added regression coverage for the developer screen heading and React heading structure.
+
 ## Pending · Compact Event Calendar shortcut
 - Added a compact floating Event Calendar button immediately to the left of the Event Archive shortcut on the Events screen.
 - Open a small, scrollable seasonal schedule panel showing all 13 event themes, their date ranges and the currently featured event.

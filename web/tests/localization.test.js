@@ -354,3 +354,26 @@ test('explicit data-i18n elements translate from their declared English source k
   assert.match(i18n, /const source = element\.getAttribute\('data-i18n'\) \|\| ''/);
   assert.match(i18n, /const nextText = t\(source\)/);
 });
+
+
+test('Nimmy tutorial setup, replay and event calendar labels are translated in every locale', async () => {
+  const keys = [
+    'Start Nimmy Tutorial',
+    'A short optional walkthrough. You can replay it from Settings or More.',
+    'INTERACTIVE GUIDE',
+    'Nimmy Tutorial',
+    'Learn the basics with highlights, a pointer and compact dialogue. You stay in control.',
+    'START NIMMY TUTORIAL',
+    'Not started',
+    'Your tutorial progress is saved separately from game progress. Replaying never resets your save.',
+    "Valentine's Day"
+  ];
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
+    for (const key of keys) {
+      assert.equal(typeof locale[key], 'string', file + ': missing ' + key);
+      assert.ok(locale[key].trim(), file + ': empty ' + key);
+      if (file !== 'en.json') assert.notEqual(locale[key], english[key], file + ': untranslated ' + key);
+    }
+  }
+});

@@ -1711,5 +1711,6 @@
   "This removes {size} of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.": "Tindakan ini membuang {size} fail lapuk. Permainan semasa, salinan keselamatan pemulihan, slot simpanan, profil pemain dan tetapan anda tidak akan disentuh.",
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "Tindakan ini membuang semua pakej permainan yang dimuat turun dan mengembalikan aplikasi kepada pemula terbina dalam. Slot simpanan, profil pemain, tetapan dan muzik yang diimport kekal. Aplikasi akan ditutup. Anda boleh memuat turun sumber permainan semula pada pelancaran seterusnya.",
   "UPDATE IN PROGRESS": "KEMAS KINI SEDANG BERJALAN",
-  "Version {version}": "Versi {version}"
+  "Version {version}": "Versi {version}",
+  "PLAYER HISTORY": "SEJARAH PEMAIN"
 }

@@ -287,3 +287,33 @@ test('save-slot validation and compatibility errors are translated in every loca
     }
   }
 });
+
+
+test('Settings tutorials, resource storage and sound-test copy is translated in every locale', async () => {
+  const keys = [
+    'TUTORIALS',
+    'Offer Nimmy during initial setup',
+    'Only affects a new player setup. Updates never restart the tutorial.',
+    'Replay Nimmy Tutorial',
+    'Start the guided walkthrough whenever you want.',
+    'REPLAY',
+    'START',
+    'END',
+    'Downloaded game resources',
+    'Checking stored resource versions…',
+    'REFRESH',
+    'Resource storage details are available in the Android app.',
+    'Removable: calculating…',
+    'DELETE OLD DATA',
+    'The current game version and its rollback safety copy are protected. Save slots, player profile and settings are never touched.',
+    'SOUND TEST'
+  ];
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
+    for (const key of keys) {
+      assert.equal(typeof locale[key], 'string', file + ': missing ' + key);
+      assert.ok(locale[key].trim(), file + ': empty ' + key);
+      if (file !== 'en.json') assert.notEqual(locale[key], english[key], file + ': untranslated ' + key);
+    }
+  }
+});

@@ -2,6 +2,7 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 ## Pending · React localization foundation
+- Migrated Save Rank milestone details, Save Rank progress and About Versions React views to `useTranslation`, including translated reward/status labels and current-rank/EXP labels across all 23 locales.
 - Connected the Save Rank roadmap and World Map node React views to `useTranslation`, including dynamic node names, status labels, milestone labels and rewards.
 - Corrected an Objective EXP source-key mismatch across all 22 translated dictionaries so every locale uses the exact English source key and the existing locale-parity checks remain meaningful.
 - Migrated the Home quick bar, Wish goals, Achievements, Events, Event Archive, Notification Center and Event Calendar React views to subscribe directly to `useTranslation` instead of depending on injected legacy translation callbacks.

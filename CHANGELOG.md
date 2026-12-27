@@ -2,6 +2,8 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 ## Pending · React localization foundation
+- Fixed the DOM localization runtime so explicit `data-i18n` elements actually translate from their declared English source key instead of being skipped by the text-node observer.
+- Added regression coverage for explicit `data-i18n` element translation, preventing static Settings labels from silently remaining English.
 - Filled the missing Settings tutorial and downloaded-resource copy across all 22 non-English locales, including the initial Nimmy setup guidance and resource-storage status labels.
 - Translated the Settings sound-test heading in all 22 non-English locales instead of leaving the English label visible.
 - Localized the ambient 3D background preview dialog, including world/scene selectors, scene names, clean-view controls and its explanatory copy across all 23 locales.

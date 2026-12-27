@@ -1711,5 +1711,5 @@
   "This removes {size} of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.": "Dadurch werden {size} veraltete Dateien entfernt. Dein aktuelles Spiel, die Rollback-Sicherheitskopie, Speicherplätze, Spielerprofil und Einstellungen bleiben unverändert.",
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "Dadurch werden alle heruntergeladenen Spielpakete entfernt und die integrierte Startumgebung wiederhergestellt. Speicherplätze, Spielerprofil, Einstellungen und importierte Musik bleiben erhalten. Die App wird geschlossen. Beim nächsten Start kannst du die Spielressourcen erneut herunterladen.",
   "UPDATE IN PROGRESS": "UPDATE LÄUFT",
-  "Version {version}": "Version {version}"
+  "Version {version}": "Spielversion {version}"
 }

@@ -94,8 +94,8 @@ function setupSettingsCategories(document, t, onSystemOpen, renderCategoryMenu) 
   const search = document.createElement('input');
   search.type = 'search';
   search.id = 'settings-search-input';
-  search.placeholder = t('Search settings...');
-  search.setAttribute('aria-label', t('Search settings'));
+  search.placeholder = t('Search');
+  search.setAttribute('aria-label', t('Search'));
   search.autocomplete = 'off';
   search.spellcheck = false;
   searchContainer.append(search);
@@ -103,7 +103,7 @@ function setupSettingsCategories(document, t, onSystemOpen, renderCategoryMenu) 
   const emptyState = document.createElement('p');
   emptyState.className = 'settings-search-empty hidden';
   emptyState.setAttribute('role', 'status');
-  emptyState.textContent = t('No settings match your search.');
+  emptyState.textContent = t('No results');
 
   const applySearch = () => {
     const query = search.value;
@@ -322,7 +322,7 @@ export function setupSettingsInteractions({
       previewButton.type = 'button';
       previewButton.id = 'ambient-preview-open';
       previewButton.className = 'buy-button ambient-preview-open';
-      previewButton.textContent = t('PREVIEW 3D BACKGROUND');
+      previewButton.textContent = t('PREVIEW');
       ambientSettings.append(previewButton);
     }
     if (!$('#ambient-preview-backdrop')) {

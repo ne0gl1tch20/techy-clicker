@@ -35,7 +35,7 @@ export function createShopRenderers({
       const previewQuantity = purchaseCount > 0 ? purchaseCount : 1;
       const purchasePreview = getGeneratorPurchasePreview?.(state, index, previewQuantity, { previewUnaffordable: true });
       const impactMarkup = purchasePreview?.projectedRateScaled !== undefined
-        ? '<span class="generator-impact-preview">'+formatRate(runningRate, true)+'/s → '+formatRate(purchasePreview.projectedRateScaled, true)+'/s</span>'
+        ? '<span class="generator-impact-preview">'+formatRate(runningRate, true)+'/s → '+formatRate(purchasePreview.projectedRateScaled, true)+'/s<small>+'+formatRate(purchasePreview.gainRateScaled || '0', true)+'/s'+(purchasePreview.percent !== null ? ' · +'+purchasePreview.percent+'%' : '')+'</small></span>'
         : '';
       const upgradeLevel = Math.max(0, Number(state.generatorUpgradeLevels?.[index]) || 0);
       const upgradeCost = generatorUpgradeCost(index, upgradeLevel, state);

@@ -267,7 +267,10 @@ function setStartupStatus(message) {
   const node = $('#startup-status');
   if (node) node.textContent = message;
 }
-function hideStartupCover() { $('#startup-cover')?.classList.add('is-hidden'); }
+function hideStartupCover() {
+  $('#startup-cover')?.classList.add('is-hidden');
+  window.__TC_STARTUP_GUARD__?.ready();
+}
 function showStartupFailure(error) {
   const message = error?.message || String(error || 'Unknown startup error');
   const diagnostics = window.__TC_STARTUP_DIAGNOSTICS__;

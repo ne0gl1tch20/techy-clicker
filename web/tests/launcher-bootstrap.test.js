@@ -644,7 +644,7 @@ test('bootstrap native metadata and resource installation cannot block the launc
 });
 
 
-test('team screen uses fixed hiring slots and removes the old capacity expansion and starter pack cards', async () => {
+test('team screen shows purchased hiring slots and a separate capacity expansion control', async () => {
   const teamRenderer = await readFile(new URL('../src/ui/team-renderer.js', import.meta.url), 'utf8');
   const hired = html.indexOf('<h2>Hired employees</h2>');
   const roster = html.indexOf('id="team-roster"');
@@ -654,6 +654,10 @@ test('team screen uses fixed hiring slots and removes the old capacity expansion
   assert.match(teamRenderer, /class="team-empty-slot"/);
   assert.match(teamRenderer, /class="team-empty-slot-plus"/);
   assert.match(teamRenderer, /data-team-empty-slot/);
+  assert.match(teamRenderer, /getTeamSlotCapacityForRank/);
+  assert.match(teamRenderer, /compareCurrency\(state\.gems,cost\)/);
+  assert.match(html, /id="team-expand"/);
+  assert.match(html, /id="team-capacity">0 \/ 4/);
   assert.doesNotMatch(html, /class="team-slot-action"/);
   assert.doesNotMatch(html, /id="starter-character-pack"/);
   assert.doesNotMatch(teamRenderer, /renderStarterPack/);

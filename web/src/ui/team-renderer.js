@@ -1,5 +1,5 @@
 import { compareCurrency } from '../core/bigint-currency.js';
-import { getEmployeePerkLabel, getTeamHireGemCost } from '../core/team.js';
+import { getEmployeePerkLabel, getTeamHireGemCost, getTeamSlotCapacityForRank } from '../core/team.js';
 function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[char]));}
 // Team roster presentation. Hiring, leveling and rest actions remain in the game controller.
 export function createTeamRenderer({
@@ -61,8 +61,13 @@ export function createTeamRenderer({
       return '<article class="team-preset-card"><div><strong>'+escapeHtml(preset.name)+'</strong><small>'+preset.employees.length+' active · '+preset.resting.length+' resting · +'+Math.round((preview.tapMultiplier-1)*100)+'% tap · +'+Math.round((preview.incomeMultiplier-1)*100)+'% production · '+(preset.activeCharacterId?escapeHtml(translate('Active character'))+': '+escapeHtml(preset.activeCharacterId):escapeHtml(translate('No active character')))+'</small></div><div class="team-preset-actions"><button type="button" data-team-preset-load="'+escapeHtml(preset.id)+'" '+(active?'disabled':'')+'>'+(active?'ACTIVE':'APPLY')+'</button><button type="button" data-team-preset-rename="'+escapeHtml(preset.id)+'">RENAME</button><button type="button" data-team-preset-update="'+escapeHtml(preset.id)+'">UPDATE</button><button type="button" data-team-preset-delete="'+escapeHtml(preset.id)+'">DELETE</button></div></article>';
     }).join(''):'<p class="team-footnote">No saved setups yet. Save your current roster to build your first preset.</p>');
   }
-  const expand=$('#team-expand'),cost=nextSlotCost(state);
-  if(expand){expand.hidden=true;}
+  const expand=$('#team-expand'),cost=nextSlotCost(state),slotLimit=getTeamSlotCapacityForRank(state.saveRank?.rank);
+  if(expand){
+    expand.hidden=team.slots>=slotLimit;
+    expand.disabled=compareCurrency(state.gems,cost)<0;
+    expand.innerHTML='<b>'+escapeHtml(translate('Expand hiring capacity'))+'</b><small>'+escapeHtml(format(cost))+' '+escapeHtml(translate('Gems'))+' · '+team.slots+'/'+slotLimit+'</small>';
+    expand.setAttribute('aria-label',translate('Expand hiring capacity')+' · '+format(cost)+' '+translate('Gems'));
+  }
   }
   function setLayoutMode(mode) { teamLayoutMode = mode === 'list' ? 'list' : 'grid'; }
   function setTeamTab(tab) { activeTeamTab = ['hired','chill','candidates','presets'].includes(tab) ? tab : 'hired'; }

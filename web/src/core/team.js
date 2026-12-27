@@ -8,8 +8,9 @@ export const EMPLOYEES = [
   { id:'leo', name:'Leo Santos', role:'Engineer', specialty:'Automation', portrait:'👨🏽‍🔧', color:'blue', cost:18000, essential:false, description:'Builds an automatic tapping rig for your company.', perk:'Automatic production +8%', auto:0.08 },
   { id:'ivy', name:'Ivy Morgan', role:'Analyst', specialty:'Optimization', portrait:'👩🏼‍💻', color:'orange', cost:42000, essential:false, description:'Connects the dots between every production system.', perk:'Tap +8% · Production +8%', tap:0.08, income:0.08 }
 ];
+export const MIN_TEAM_SLOTS = 4;
 export const MAX_TEAM_SLOTS = 12;
-export function getTeamSlotCapacityForRank(rank) { const level=Math.max(1,Math.floor(Number(rank)||1)); return level>=10?12:level>=5?8:2; }
+export function getTeamSlotCapacityForRank(rank) { const level=Math.max(1,Math.floor(Number(rank)||1)); return level>=10?12:level>=5?8:MIN_TEAM_SLOTS; }
 export function getTeamHireGemCost(memberOrId) { const member=typeof memberOrId==='string'?EMPLOYEES.find(item=>item.id===memberOrId):memberOrId; return member?Math.max(1,Math.ceil(Number(member.cost||0)*0.5)):0; }
 function asTeamCharacter(item) {
  const cost=item.rarity===5?30000:item.rarity===4?12000:5000, amount=Math.round(item.bonus*100);
@@ -40,11 +41,15 @@ export function normalizeTeamState(state) {
  const team=state.team&&typeof state.team==='object'?state.team:(worldTeams?.[worldId]&&typeof worldTeams[worldId]==='object'?worldTeams[worldId]:{});
  const owned=normalizeCollection(state.collection).characters;
  const valid=id=>EMPLOYEES.some(item=>item.id===id)||(CHARACTERS.some(item=>item.id===id&&item.world===worldId)&&Boolean(owned[id]));
- const employees=Array.isArray(team.employees)?[...new Set(team.employees.filter(valid))]:[];
+ const rankSlots=getTeamSlotCapacityForRank(state.saveRank?.rank);
+ const rawEmployees=Array.isArray(team.employees)?[...new Set(team.employees.filter(valid))]:[];
+ const employees=rawEmployees.slice(0,rankSlots);
  const resting=Array.isArray(team.resting)?[...new Set(team.resting.filter(id=>valid(id)&&!employees.includes(id)))]:[];
  const levels={}; for(const id of [...employees,...resting])levels[id]=Math.max(0,Math.min(20,Math.floor(Number(team.levels?.[id])||0)));
- const rankSlots=getTeamSlotCapacityForRank(state.saveRank?.rank);
- state.team={slots:Math.max(2,Math.min(MAX_TEAM_SLOTS,Math.max(rankSlots,Math.floor(Number(team.slots)||2),employees.length))),employees,resting,levels,presets:Array.isArray(team.presets)?team.presets:[]};
+ const savedSlots=Math.floor(Number(team.slots)||MIN_TEAM_SLOTS);
+ const migratedAutoGrant=team.slotSchema!==2&&savedSlots>=8;
+ const purchasedSlots=migratedAutoGrant?MIN_TEAM_SLOTS:Math.max(MIN_TEAM_SLOTS,savedSlots);
+ state.team={slots:Math.max(MIN_TEAM_SLOTS,Math.min(rankSlots,Math.max(purchasedSlots,employees.length))),slotSchema:2,employees,resting,levels,presets:Array.isArray(team.presets)?team.presets:[]};
  if(state.worldState){state.worldState.teams ||= {};state.worldState.teams[worldId]=state.team;}
  return state.team;
 }
@@ -77,9 +82,12 @@ export function hireEmployee(state,id) {
  return{ok:true,cost:isRehire?0:gemCost,currency:isRehire?null:'gems',rehired:isRehire,message:member.name+(isRehire?' returned to work at no cost':' joined your team for '+gemCost+' Gems')+'.'};
 }
 export function expandTeam(state) {
- const team=normalizeTeamState(state);if(team.slots>=MAX_TEAM_SLOTS)return{ok:false,message:'Your team is already at maximum capacity.'};
- const cost=Math.floor(2500*Math.pow(2.15,team.slots-2));if(compareCurrency(state.points,cost)<0)return{ok:false,message:'Not enough Tech Points.'};
- state.points=subtractCurrencyValue(state.points,cost);team.slots+=1;return{ok:true,cost,message:'A new hiring slot is ready.'};
+ const team=normalizeTeamState(state),capacity=getTeamSlotCapacityForRank(state.saveRank?.rank);
+ if(team.slots>=capacity)return{ok:false,message:'Your team has reached its unlocked hiring capacity.'};
+ const cost=nextSlotCost(state);
+ if(compareCurrency(state.gems,cost)<0)return{ok:false,message:'Not enough Gems.'};
+ state.gems=subtractCurrencyValue(state.gems,cost);team.slots+=1;
+ return{ok:true,cost,currency:'gems',message:'A new hiring slot is ready.'};
 }
 export function getEmployeePerkLabel(member, level = 0) {
  if(!member)return '';
@@ -93,7 +101,7 @@ export function upgradeEmployee(state,id) {
  const cost=Math.floor(500*Math.pow(level+1,2)*(1+member.cost/12000));if(compareCurrency(state.points,cost)<0)return{ok:false,message:'Not enough Tech Points.'};
  state.points=subtractCurrencyValue(state.points,cost);team.levels[id]=level+1;return{ok:true,cost,message:member.name+' was promoted to level '+(level+1)+'.'};
 }
-export function nextSlotCost(state){const slots=normalizeTeamState(state).slots;return slots>=MAX_TEAM_SLOTS?Infinity:Math.floor(2500*Math.pow(2.15,slots-2));}
+export function nextSlotCost(state){const team=normalizeTeamState(state),capacity=getTeamSlotCapacityForRank(state.saveRank?.rank);return team.slots>=capacity?Infinity:Math.floor(2500*Math.pow(2.15,team.slots-2));}
 
 
 export function saveTeamPreset(state, name, presetId = null) {

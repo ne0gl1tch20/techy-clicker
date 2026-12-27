@@ -7,24 +7,28 @@ import { prestige, recalculateRate, click } from '../src/core/economy.js';
 import { claimStarterCharacter, setActiveCharacter, CHARACTERS } from '../src/core/wishes.js';
 import { setActiveWorld } from '../src/core/worlds.js';
 
-test('Save Rank unlocks 8 slots at SR 5 and 12 slots at SR 10',()=>{
- assert.equal(getTeamSlotCapacityForRank(4),2);
+test('Save Rank unlocks expansion capacity without granting purchased slots',()=>{
+ assert.equal(getTeamSlotCapacityForRank(4),4);
  assert.equal(getTeamSlotCapacityForRank(5),8);
  assert.equal(getTeamSlotCapacityForRank(9),8);
  assert.equal(getTeamSlotCapacityForRank(10),12);
- const state={...structuredClone(DEFAULT_SAVE),saveRank:{...DEFAULT_SAVE.saveRank,rank:5},team:{slots:2,employees:[],levels:{}}};
- assert.equal(normalizeTeamState(state).slots,8);
+ const state={...structuredClone(DEFAULT_SAVE),saveRank:{...DEFAULT_SAVE.saveRank,rank:5},team:{slots:4,slotSchema:2,employees:[],levels:{}}};
+ assert.equal(normalizeTeamState(state).slots,4);
  state.saveRank.rank=10;
- assert.equal(normalizeTeamState(state).slots,12);
+ assert.equal(normalizeTeamState(state).slots,4);
 });
-test('legacy saves receive a safe empty team with two slots',()=>{
+test('new and legacy saves start with four purchased hiring slots',()=>{
  const state=structuredClone(DEFAULT_SAVE); delete state.team;
- assert.deepEqual(normalizeTeamState(state),{slots:2,employees:[],resting:[],levels:{},presets:[]});
+ assert.deepEqual(normalizeTeamState(state),{slots:4,slotSchema:2,employees:[],resting:[],levels:{},presets:[]});
+ assert.equal(normalizeTeamSave({}).slots,4);
 });
-test('database migration preserves expanded empty hiring slots',()=>{
- assert.deepEqual(normalizeTeamSave({slots:5,employees:[],levels:{}}),{slots:5,employees:[],resting:[],levels:{},presets:[]});
+test('save normalization preserves purchased slots and migrates old auto-granted capacity safely',()=>{
+ assert.equal(normalizeTeamSave({slots:5,employees:[],levels:{}}).slots,5);
  assert.equal(normalizeTeamSave({slots:3,employees:['alex','mira','zoe','leo'],levels:{}}).slots,4);
  assert.equal(normalizeTeamSave({slots:99,employees:[],levels:{}}).slots,12);
+ const legacy={...structuredClone(DEFAULT_SAVE),saveRank:{...DEFAULT_SAVE.saveRank,rank:5},team:{slots:8,employees:[],levels:{}}};
+ assert.equal(normalizeTeamState(legacy).slots,4);
+ assert.equal(legacy.team.slotSchema,2);
 });
 test('hiring respects capacity and deducts the listed price',()=>{
  const state={...structuredClone(DEFAULT_SAVE),points:2000,gems:1000};
@@ -34,13 +38,21 @@ test('hiring respects capacity and deducts the listed price',()=>{
  assert.equal(state.gems,425);
  assert.equal(hireEmployee(state,'daniel').ok,false);
 });
-test('slot expansion and employee leveling spend points and persist',()=>{
- const state={...structuredClone(DEFAULT_SAVE),points:100000,gems:1000};
- hireEmployee(state,'alex'); const before=state.points;
+test('slot expansion spends Gems one slot at a time and respects Save Rank capacity',()=>{
+ const state={...structuredClone(DEFAULT_SAVE),points:100000,gems:100000,saveRank:{...DEFAULT_SAVE.saveRank,rank:5}};
+ hireEmployee(state,'alex'); const pointsBefore=state.points;
  assert.equal(upgradeEmployee(state,'alex').ok,true);
- assert.ok(state.points<before);
+ assert.equal(state.points,pointsBefore-500);
+ const beforeExpansion=state.gems;
+ const first=expandTeam(state);
+ assert.equal(first.ok,true);assert.equal(first.currency,'gems');
+ assert.equal(state.team.slots,5);assert.equal(state.gems,beforeExpansion-first.cost);
+ for(let i=0;i<3;i++)assert.equal(expandTeam(state).ok,true);
+ assert.equal(state.team.slots,8);
+ assert.equal(expandTeam(state).ok,false);
+ state.saveRank.rank=10;
  assert.equal(expandTeam(state).ok,true);
- assert.equal(state.team.slots,3);
+ assert.equal(state.team.slots,9);
 });
 test('team perks affect clicking and passive production',()=>{
  const state={...structuredClone(DEFAULT_SAVE),points:10000,gems:1000,perClick:10};
@@ -53,7 +65,7 @@ test('team perks affect clicking and passive production',()=>{
  assert.ok(state.perSecond>0);
 });
 test('prestige retains employees, slots and levels',()=>{
- const state={...structuredClone(DEFAULT_SAVE),points:1100000,gems:1000};
+ const state={...structuredClone(DEFAULT_SAVE),points:1100000,gems:100000};
  hireEmployee(state,'alex'); expandTeam(state); upgradeEmployee(state,'alex');
  const team=structuredClone(state.team);
  assert.equal(prestige(state),true);
@@ -94,7 +106,7 @@ test('one active collected character adds its defined bonus to team bonuses', ()
 });
 
 test('sending an employee to Chill slots frees capacity and preserves level for rehire',()=>{
- const state={...structuredClone(DEFAULT_SAVE),points:100000,team:{slots:2,employees:['alex','mira'],levels:{alex:4,mira:2}}};
+ const state={...structuredClone(DEFAULT_SAVE),points:100000,gems:100000,team:{slots:4,employees:['alex','mira'],levels:{alex:4,mira:2}}};
  assert.equal(restEmployee(state,'alex').ok,true);
  assert.deepEqual(state.team.employees,['mira']);
  assert.deepEqual(state.team.resting,['alex']);
@@ -113,7 +125,7 @@ test('sending an employee to Chill slots frees capacity and preserves level for 
 });
 test('database save normalization preserves chill slots and employee levels',()=>{
  const saved=normalizeTeamSave({slots:3,employees:['mira'],resting:['alex','alex','mira'],levels:{alex:4,mira:2}});
- assert.deepEqual(saved,{slots:3,employees:['mira'],resting:['alex'],levels:{alex:4,mira:2},presets:[]});
+ assert.deepEqual(saved,{slots:4,slotSchema:0,employees:['mira'],resting:['alex'],levels:{alex:4,mira:2},presets:[]});
 });
 
 test('first-time hiring spends half the listed price in Gems without touching Tech Points',()=>{

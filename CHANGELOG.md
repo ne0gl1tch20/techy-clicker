@@ -1,10 +1,10 @@
 # Techy Clicker Changelog
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
-- Updated the Teams regression checks for the new fixed-slot hiring board and 12-employee save limit; the old capacity-expansion and eight-slot assumptions are gone.
-- Reworked Teams into a real hiring-slot board: empty outlined slots open Candidates, hired teammates stay seated in their slots, and the roster shows `hired / capacity`.
-- Save Rank now unlocks 8 team slots at SR 5 and 12 at SR 10; recruitment costs 50% of each candidate's listed price in Gems, while returning Chill teammates stays free.
-- Kept employee upgrades on Tech Points and preserved existing team perks, levels, presets and per-world rosters.
+- Corrected Teams capacity: every save starts with 4 purchased hiring slots.
+- SR5 unlocks expansion up to 8 slots, and SR10 raises the limit to 12. Neither rank grants free slots.
+- Added a separate one-slot-at-a-time expansion button paid with Gems. Hiring candidates still costs Gems, returning Chill teammates stays free, and employee promotions still use Tech Points.
+- Migrated the previous automatic 8/12-slot grants back to the 4-slot base while preserving existing employees, levels and team presets.
 ## Pending · React localization foundation
 - Aligned the generator-upgrade regression test with the existing shared live-refresh path for both generator upgrades and generator purchases; no gameplay behavior changed.
 - Made generator BUY respond immediately on press and stay smooth while held: repeat timing matches the primary boost/tap control, while purchases refresh the live HUD and shop cards instead of triggering a full screen render each time.

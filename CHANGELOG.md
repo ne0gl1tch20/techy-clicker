@@ -5,6 +5,7 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 - Routed the Objectives task and reward states through the shared localization runtime, so CLAIMED, READY, IN PROGRESS, LOCKED and GEMS use each selected locale instead of fixed English labels.
 - Fixed the legacy task renderer's localization callback shadowing bug and applied the same localized status/reward labels to the React Objectives task cards.
 - Routed the LOCKED state through the locale dictionaries in both Objectives renderers, and extended the regression check to cover the React status labels too.
+- Also localized the level-roadmap claim states and the unclaimed reward preview, so the same status wording stays consistent across both renderers.
 - Kept objective progress, claim eligibility and reward behavior unchanged.
 - Added regression coverage to keep these labels translated across all 23 locale packs.
 

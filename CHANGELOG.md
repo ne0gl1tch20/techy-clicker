@@ -3,6 +3,7 @@
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 ## Pending · Objectives status localization
 - Routed the Objectives task and reward states through the shared localization runtime, so CLAIMED, READY, IN PROGRESS, LOCKED and GEMS use each selected locale instead of fixed English labels.
+- Fixed the legacy task renderer's localization callback shadowing bug and applied the same localized status/reward labels to the React Objectives task cards.
 - Kept objective progress, claim eligibility and reward behavior unchanged.
 - Added regression coverage to keep these labels translated across all 23 locale packs.
 

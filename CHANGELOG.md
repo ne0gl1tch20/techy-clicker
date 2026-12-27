@@ -2,6 +2,8 @@
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 ## Pending · React localization foundation
+- Added translations for 31 previously missing accessibility labels covering account copy, event calendars, resource balances, generator controls, team layouts, search, mailbox filters, Nimmy and Save Rank unlock descriptions across all 23 locales.
+- Added regression coverage to ensure those accessible control labels never fall back to English in any supported locale.
 - Added translations for the remaining Nimmy first-run/replay/tutorial-screen labels and the Valentine calendar event label across all 23 locales, with dedicated regression coverage.
 - Fixed the DOM localization runtime so explicit `data-i18n` elements actually translate from their declared English source key instead of being skipped by the text-node observer.
 - Added regression coverage for explicit `data-i18n` element translation, preventing static Settings labels from silently remaining English.

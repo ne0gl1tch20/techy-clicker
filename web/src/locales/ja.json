@@ -1711,5 +1711,6 @@
   "This removes {size} of outdated files. Your current game, rollback safety copy, save slots, player profile and settings stay untouched.": "古いファイル {size} を削除します。現在のゲーム、ロールバック用バックアップ、セーブスロット、プレイヤープロフィール、設定には影響しません。",
   "This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.": "ダウンロード済みのゲームバンドルをすべて削除し、内蔵ブートストラップに戻します。セーブスロット、プレイヤープロフィール、設定、インポートした音楽は保持されます。アプリは終了します。次回起動時にゲームリソースを再ダウンロードできます。",
   "UPDATE IN PROGRESS": "アップデート中",
-  "Version {version}": "バージョン {version}"
+  "Version {version}": "バージョン {version}",
+  "PLAYER HISTORY": "プレイヤーの記録"
 }

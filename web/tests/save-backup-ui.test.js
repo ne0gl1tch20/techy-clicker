@@ -236,7 +236,8 @@ test('backup rows offer a collapsed, accessible metadata preview', () => {
   assert.ok(views.includes('save-backup-preview hidden'));
   assert.ok(manager.includes("t('Generators owned')"));
   assert.ok(manager.includes("t('Lifetime Tech Points')"));
-  assert.ok(manager.includes("t('vs current slot')"));
+  assert.ok(manager.includes("t('Current: {value}'"));
+  assert.ok(manager.includes('comparison:difference===0'));
 });
 
 test('backup preview toggles without restoring or mutating save data', () => {

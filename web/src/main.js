@@ -6,7 +6,7 @@ import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
 import { QuickSearchView, ReturningPlayerRecapView } from './ui/react/qol-tools.js';
-import { AboutVersionsView, AboutAppUpdateView, SettingsCategoryMenuView, DeveloperLogsView, ReactMarkupFragment, ResourceUpdateDialogView, HomeQuickBarView, WishCardGoalsView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, EventCalendarView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
+import { AboutVersionsView, AboutAppUpdateView, SettingsCategoryMenuView, DeveloperLogsView, DevUITestLabView, ReactMarkupFragment, ResourceUpdateDialogView, HomeQuickBarView, WishCardGoalsView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, EventCalendarView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
 import { GENERATOR_ART } from './data/generator-art.js';
@@ -966,6 +966,8 @@ async function boot() {
   // Mount static presentation before shell listeners attach to their existing IDs.
   mountStaticReactGroups('.about-screen > .settings-group');
   mountStaticReactGroups('.developer-screen > .developer-menu', '#dev-logs-react-root');
+  const devUiTestLabRoot = createRoot($('#dev-ui-test-lab-root'));
+  devUiTestLabRoot.render(createElement(DevUITestLabView));
   const resourceDiagnosticsToggle = $('#dev-show-download-diagnostics');
   if (resourceDiagnosticsToggle) {
     resourceDiagnosticsToggle.checked = localStorage.getItem(RESOURCE_DIAGNOSTICS_POPUP_KEY) === 'true';

@@ -377,3 +377,25 @@ test('Nimmy tutorial setup, replay and event calendar labels are translated in e
     }
   }
 });
+
+
+test('all index.html accessibility labels have translated source entries in every locale', async () => {
+  const keys = [
+    'Copy account ID','Open event calendar','Event Calendar','Open completed event archive',
+    'Event calendar','Open Settings','Quick Search · Ctrl K','Game resources',
+    'Tech Points balance and income','Gems balance','Generator purchase quantity',
+    'Team management','Team roster display','Grid view','List view','Name this team setup',
+    'Team preset name','Wish pages','Save Rank progression roadmap','Back from milestone details',
+    'More menu layout','Nimmy, your little companion','Search the Encyclopedia','Search generators…',
+    'Search generators','Mailbox filters','Try: help','Home quick access','Nimmy companion',
+    'Wish, unlocks at Save Rank 5','Teams, unlocks at Save Rank 5'
+  ];
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
+    for (const key of keys) {
+      assert.equal(typeof locale[key], 'string', file + ': missing ' + key);
+      assert.ok(locale[key].trim(), file + ': empty ' + key);
+      if (file !== 'en.json') assert.notEqual(locale[key], english[key], file + ': untranslated ' + key);
+    }
+  }
+});

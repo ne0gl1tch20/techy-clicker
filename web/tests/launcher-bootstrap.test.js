@@ -298,8 +298,8 @@ test('native game layout applies the bottom system inset only once', async () =>
 
 test('early module watchdog exposes startup failures on the visible loading cover', () => {
   assert.match(html, /startup-copy-diagnostics/);
-  assert.match(html, /visibleDetail\\.classList\\.remove\\('hidden'\\)/);
-  assert.match(html, /retry\\.onclick = \\(\\) => location\\.reload\\(\\)/);
+  assert.ok(html.includes("visibleDetail.classList.remove('hidden')"));
+  assert.ok(html.includes('retry.onclick = () => location.reload()'));
   assert.match(html, /startup-status/);
 });
 

@@ -436,7 +436,7 @@ export function bindGameplayInteractions({
     const generatorUpgrade = event.target.closest('[data-generator-upgrade]');
     if (generatorUpgrade) {
       const index = Number(generatorUpgrade.dataset.generatorUpgrade);
-      if (buyGeneratorUpgrade(getState(), index)) { playPurchaseTone?.('upgrade-buy'); window.dispatchEvent(new CustomEvent('upgrade-purchased', { detail: { type: 'generator-upgrade', id: index } })); renderLive?.(true); persist(); animatePurchase('[data-generator-upgrade="'+index+'"]'); toast('Generator production multiplied by ×1.5'); }
+      if (buyGeneratorUpgrade(getState(), index)) { playPurchaseTone?.('upgrade-buy'); renderLive?.(true); persist(); window.dispatchEvent(new CustomEvent('upgrade-purchased', { detail: { type: 'generator-upgrade', id: index } })); animatePurchase('[data-generator-upgrade="'+index+'"]'); toast('Generator production multiplied by ×1.5'); }
       else toast('Not enough ' + activeCurrency + ' or upgrade limit reached');
       return;
     }
@@ -456,7 +456,7 @@ export function bindGameplayInteractions({
       return;
     }
     if (event.target.closest('#buy-tap')) {
-      if (buyTapUpgrade(getState())) { playPurchaseTone?.('upgrade-buy'); window.dispatchEvent(new CustomEvent('upgrade-purchased', { detail: { type: 'tap-upgrade' } })); render(); persist(); animatePurchase('#tap-upgrade'); } else toast('Not enough ' + activeCurrency);
+      if (buyTapUpgrade(getState())) { playPurchaseTone?.('upgrade-buy'); render(); persist(); window.dispatchEvent(new CustomEvent('upgrade-purchased', { detail: { type: 'tap-upgrade' } })); animatePurchase('#tap-upgrade'); } else toast('Not enough ' + activeCurrency);
       return;
     }
     if (event.target.closest('#prestige')) {

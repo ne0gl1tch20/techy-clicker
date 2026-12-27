@@ -410,3 +410,42 @@ test('every static index.html text node and accessibility attribute has an Engli
     assert.ok(Object.hasOwn(english, value), 'missing English source key for visible HTML copy: ' + value);
   }
 });
+
+
+test('save-slot and music-manager dialogs use translated copy in every locale', async () => {
+  const keys = [
+    'Reset the active save slot? This clears its progress only. Other slots, settings, music and your player profile stay untouched. A backup is saved first.',
+    'Could not reset this save: {error}',
+    'Reset everything? Android will open Techy Clicker App info. Choose Storage, then Clear data. This removes all saves, profile details, music, settings and downloaded game resources. Continue?',
+    'On Android, open your device Settings → Apps → Techy Clicker → Storage → Clear data.',
+    'Could not open Android App info: {error}',
+    'Delete every save slot and all game progress? This cannot be undone. A fresh empty Slot 1 will be created.',
+    'Could not delete all saves: {error}',
+    'New slot name:','Name for the copy:','Base64 save text copied to clipboard:',
+    'Copy this Base64 save text:',
+    'Save imported from Base64 text. The game will reload to apply it. A backup of the previous slot was kept.',
+    'Save imported from Base64 text. A backup of the previous slot was kept.',
+    'Save imported. The game will reload to apply it. A backup of the previous slot was kept.',
+    'Save imported. A backup of the previous slot was kept.',
+    'This audio file could not be played. It may be damaged or use an unsupported codec.',
+    'Name your playlist:','Rename playlist:','At least one playlist must remain.',
+    'Delete playlist “{name}”?','Unsupported audio file: {name}',
+    'File is larger than the 250 MB import limit.',
+    'This file could not be decoded as supported audio.',
+    'Remove this track from your library?','New Playlist','Play {track}',
+    'SAVE SLOT IMPORT','Paste Base64 save text',
+    'Paste the complete exported text below. Long saves can scroll inside this field.',
+    'Paste Base64 save text here…','Base64 save text','IMPORT SAVE',
+    'ALL','ONE','OFF','Delete playlist “{name}”? Tracks remain in your library.'
+  ];
+  const manager = await readFile(new URL('../src/core/extra-managers.js', import.meta.url), 'utf8');
+  for (const key of keys) assert.ok(manager.includes("t('" + key + "')"), 'manager must translate ' + key);
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
+    for (const key of keys) {
+      assert.equal(typeof locale[key], 'string', file + ': missing ' + key);
+      assert.ok(locale[key].trim(), file + ': empty ' + key);
+      if (file !== 'en.json') assert.notEqual(locale[key], english[key], file + ': untranslated ' + key);
+    }
+  }
+});

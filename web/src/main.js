@@ -5,6 +5,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
+import { QuickSearchView, ReturningPlayerRecapView } from './ui/react/qol-tools.js';
 import { AboutVersionsView, AboutAppUpdateView, SettingsCategoryMenuView, DeveloperLogsView, ReactMarkupFragment, ResourceUpdateDialogView, HomeQuickBarView, WishCardGoalsView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, EventCalendarView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
 import { Assets } from 'pixi.js';
 import { BUILD_INFO } from './data/build-info.js';
@@ -580,6 +581,51 @@ function renderLicenses() {
   target.dataset.rendered = 'true';
 }
 function setPage(next, options = {}) { const result = navigationController.setPage(next, options); if (next === 'shop') { if (!$('#shop-generators')?.querySelector('[data-buy]')) renderGenerators($('#shop-generators')); if (!$('#home-generators')?.querySelector('[data-buy]')) renderGenerators($('#home-generators'), 3); renderCoreUpgrades(); renderLive(true); } ambientWorld.refresh(); return result; }
+
+let quickSearchRoot = null;
+let quickSearchOpen = false;
+const quickSearchHost = document.createElement('div');
+quickSearchHost.id = 'tc-quick-search-root';
+document.body.append(quickSearchHost);
+quickSearchRoot = createRoot(quickSearchHost);
+function getQuickSearchItems() {
+  const pages = [
+    ['Home','home','⌂'],['Shop','shop','▤'],['Team','team','♙'],['Worlds','worlds','◎'],
+    ['Wishes','wishes','✦'],['Events','events','✧'],['Objectives','objectives','✓'],
+    ['Achievements','achievements','◇'],['Save Rank','save-rank','↑'],['Statistics','stats','▥'],
+    ['Arcade','minigames','▣'],['Notifications','notifications','♧'],['More','more','＋'],['Settings','settings','⚙']
+  ].map(([label,page,icon]) => ({ id:'page-'+page,label:t(label),category:t('Navigation'),page,icon,keywords:label }));
+  const generators = GENERATORS.map((item,index) => ({ id:'generator-'+item.id,label:t(item.name),category:t('Generators'),page:'shop',target:'#shop-generators [data-buy="'+index+'"]',icon:item.icon || '▦',keywords:[item.description,item.id].join(' ') }));
+  const characters = CHARACTERS.map(item => ({ id:'character-'+item.id,label:t(item.name),category:t('Characters'),page:'wishes',icon:item.portrait || '✦',keywords:[item.description,item.role,item.rarity+' star'].join(' ') }));
+  const settingsItems = [
+    {id:'setting-language',label:t('Interface language'),category:t('Settings'),page:'settings',target:'#language-select',icon:'文'},
+    {id:'setting-scale',label:t('Interface scale'),category:t('Settings'),page:'settings',target:'#interface-scale',icon:'↔'},
+    {id:'setting-compact',label:t('Compact interface'),category:t('Settings'),page:'settings',target:'#compact-interface',icon:'▤'},
+    {id:'setting-motion',label:t('Reduced motion'),category:t('Settings'),page:'settings',target:'#reduced-motion',icon:'◌'},
+    {id:'setting-slots',label:t('Save slots'),category:t('Settings'),page:'settings',target:'#open-save-slots',icon:'▣'}
+  ];
+  return [...pages,...generators,...characters,...settingsItems];
+}
+function renderQuickSearch() {
+  quickSearchRoot.render(createElement(QuickSearchView, {
+    open:quickSearchOpen, items:getQuickSearchItems(), t,
+    onClose:() => { quickSearchOpen=false; renderQuickSearch(); },
+    onNavigate:item => {
+      setPage(item.page);
+      if (item.target) requestAnimationFrame(() => document.querySelector(item.target)?.scrollIntoView({behavior:settings?.reducedMotion?'auto':'smooth',block:'center'}));
+    }
+  }));
+}
+function openQuickSearch() { quickSearchOpen=true; renderQuickSearch(); }
+$('#quick-search-open')?.addEventListener('click', openQuickSearch);
+window.addEventListener('keydown', event => {
+  const typing = event.target?.matches?.('input,textarea,select,[contenteditable="true"]');
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault(); openQuickSearch();
+  } else if (event.key === '/' && !typing && !event.altKey && !event.ctrlKey && !event.metaKey) {
+    event.preventDefault(); openQuickSearch();
+  }
+});
 function renderCurrencyStore(currency = 'points') {
   const target = $('.currency-store-screen');
   if (!target) return;
@@ -771,8 +817,28 @@ async function boot() {
   renderHomeQuickBar();
   // The local game engine and first UI render succeeded. Only now may a
   // previously calculated offline-earnings summary be shown.
-  const showPendingOfflineSummary = window.__TC_PENDING_OFFLINE_SUMMARY__;
+  const preparePendingOfflineSummary = window.__TC_PENDING_OFFLINE_SUMMARY__;
   delete window.__TC_PENDING_OFFLINE_SUMMARY__;
+  const showPendingOfflineSummary = () => {
+    preparePendingOfflineSummary?.();
+    const model = window.__TC_PENDING_OFFLINE_RECAP__;
+    delete window.__TC_PENDING_OFFLINE_RECAP__;
+    if (!model) return;
+    const seconds = Math.max(0, Math.floor(Number(model.awayElapsed) || 0));
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor((seconds % 86400) / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const duration = [days ? days + ' ' + t(days === 1 ? 'day' : 'days') : '', hours ? hours + ' ' + t('hours') : '', (!days && !hours) ? Math.max(1, minutes) + ' ' + t('minutes') : ''].filter(Boolean).join(' ');
+    const awayLabel = t('You were away for {duration}.').replace('{duration}', duration);
+    const host = document.createElement('div');
+    host.id = 'tc-return-recap-root';
+    document.body.append(host);
+    const root = createRoot(host);
+    const close = () => { root.unmount(); host.remove(); };
+    root.render(createElement(ReturningPlayerRecapView, {
+      summary:model.summary, awayLabel, returning:model.returning, format, t, onClose:close
+    }));
+  };
   const showAnnualGreeting = async () => {
     const now = new Date();
     const year = now.getFullYear();

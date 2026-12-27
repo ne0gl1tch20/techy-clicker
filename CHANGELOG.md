@@ -127,13 +127,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 7544
-- **Resource bundle version:** 1.0.7544
+- **Web Play CI build number:** 7545
+- **Resource bundle version:** 1.0.7545
 - **Website version:** 1.0.0
-- **Build ID:** `web-7544-81a5c39`
+- **Build ID:** `web-7545-6ef7923`
 - **Channel:** Web
-- **Source commit:** [`81a5c39`](https://github.com/ne0gl1tch20/techy-clicker/commit/81a5c39ecbb0c4eceb4ca0a6af1a66866a2f6dc5)
-- **CI result:** Web Play build #7544 was published after validation on 2026-12-27.
+- **Source commit:** [`6ef7923`](https://github.com/ne0gl1tch20/techy-clicker/commit/6ef79238ead9619620fdfe76a1dc08d12ea8a6cb)
+- **CI result:** Web Play build #7545 was published after validation on 2026-12-27.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -172,6 +172,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #7545 · v0.3.0 (2026-12-27)
+
+- refactor: make pet cards inherit Teams UI
+- Resource bundle: `1.0.7545`.
+- Website: `1.0.0`.
+- Source: [`6ef7923`](https://github.com/ne0gl1tch20/techy-clicker/commit/6ef79238ead9619620fdfe76a1dc08d12ea8a6cb).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #7544 · v0.3.0 (2026-12-27)
 

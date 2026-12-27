@@ -430,6 +430,43 @@ test('all seasonal story copy is translated in all 23 locales', async () => {
   }
 });
 
+test('all React view translation calls resolve to authoritative source keys', async () => {
+  const paths = ['../src/ui/react/screen-views.js','../src/ui/react/more-menu-view.js','../src/ui/react/stats-dashboard-view.js'];
+  for (const path of paths) {
+    const source = await readFile(new URL(path, import.meta.url), 'utf8');
+    const keys = [...source.matchAll(/translate\('((?:[^'\\]|\\.)*)'/g)].map(match => match[1]);
+    for (const key of keys) assert.ok(Object.hasOwn(english, key), path + ': missing English source key ' + key);
+  }
+  const moreMenu = await readFile(new URL('../src/ui/react/more-menu-view.js', import.meta.url), 'utf8');
+  const statsView = await readFile(new URL('../src/ui/react/stats-dashboard-view.js', import.meta.url), 'utf8');
+  assert.match(moreMenu, /useTranslation\(\)/);
+  assert.match(statsView, /useTranslation\(\)/);
+});
+
+test('generator, save-slot, music and React utility copy is translated in all 23 locales', async () => {
+  const labels = [
+    'TIER {tier}','NEXT UNIT','Generator details',
+    'Base output: {rate}/s per unit. Cost grows ×{growth} per purchase.',
+    'Factors: Economy {stage} ×{economicScale}, Prestige ×{prestige}, Core ×{core}, Gems ×{gems}, Save Rank ×{saveRank}, plus team bonuses.',
+    'Switch save','Rename save','More save actions','BACKUPS · {count}','Backup · {reason}',
+    'Backup details','Backup snapshot','Save Slot: {name} · {id}',
+    'Player profile: {name} · Shared across slots','Current: {value}',
+    'Your current save stays safe until you confirm the restore.','No backups found for this slot.',
+    'Play {title}','PREVIOUS TRACK','REPEAT · {mode}','No runtime logs captured.',
+    'COMPLETE','EARNED','CHAPTER QUEST','EVENT EXCHANGE','Seasonal Keepsakes','MARK READ','UNREAD',
+    'Your mailbox is empty.','Profile picture','PREVIEW','Restore backup',
+    'This backup is damaged and cannot be restored.','Remove track'
+  ];
+  for (const label of labels) assert.equal(english[label], label, 'Missing English source key: ' + label);
+  for (const file of localeFiles.filter(file => file !== 'en.json')) {
+    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
+    for (const label of labels) {
+      assert.notEqual(normalize(locale[label]), normalize(english[label]), file + ': untranslated React utility string ' + label);
+      assert.deepEqual(placeholders(locale[label]), placeholders(english[label]), file + ': interpolation mismatch ' + label);
+    }
+  }
+});
+
 test('React localization is backed by i18next and react-i18next', async () => {
   const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   const reactViews = await readFile(new URL('../src/ui/react/screen-views.js', import.meta.url), 'utf8');

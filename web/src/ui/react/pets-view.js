@@ -23,7 +23,7 @@ function PetTeamCard({item,collection=false,reaction,onPet,onEquip,onUnequip,onF
       item.equipped
         ?h('button',{type:'button',className:'team-rest-button',onClick:()=>onUnequip(item.id)},t('Unequip'))
         :h('button',{type:'button',className:'buy-button',disabled:model.equippedCount>=model.slots||!item.availableInWorld,onClick:()=>onEquip(item.id)},t('Equip')),
-      h('button',{type:'button',className:'team-rest-button',disabled:item.level>=20,onClick:()=>onFeed(item.id)},t('Feed')+' · '+(500*(item.level+1)*(item.level+1)).toLocaleString())
+      h('button',{type:'button',className:'team-rest-button',disabled:item.level>=20,onClick:()=>onFeed(item.id)},t('Feed')+' · '+(500*(item.level+1)*(item.level+1)).toLocaleString()+' '+t('Gems'))
     )
   );
 }
@@ -72,7 +72,7 @@ export function PetsView({model,onEquip,onUnequip,onFeed,onExpand,onBack}) {
         tab('equipped','Equipped',equipped.length)
       ),
       renderPanel('unequipped',unequipped),
-      renderPanel('equipped',equipped)
+      h('div',{className:'pets-tab-panel',id:'pets-panel-equipped',role:'tabpanel','aria-labelledby':'pets-tab-equipped',hidden:activeTab!=='equipped'},h('div',{className:'team-grid pets-grid pets-equipped-grid'},...equipped.map(pet),...Array.from({length:Math.max(0,model.slots-equipped.length)},(_,index)=>h('button',{type:'button',className:'team-empty-slot pet-empty-slot',key:'empty-pet-slot-'+index,'aria-label':t('Equip')+' · '+(equipped.length+index+1),onClick:()=>setActiveTab('unequipped')},h('span',{className:'team-empty-slot-plus','aria-hidden':'true'},'+'),h('small',null,String(equipped.length+index+1)))))
     ),
     h('section',{className:'pets-expansion'},
       h('div',null,h('span',{className:'kicker'},t('Expansion capacity'))),

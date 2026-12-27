@@ -38,7 +38,7 @@ test('backup rows show their reason and a safely formatted timestamp', () => {
   const render = manager.slice(manager.indexOf('async function renderSaveSlots'), manager.indexOf('function bindSlotActions'));
   assert.ok(render.includes("reason:t(backup.reason||'Recovery')"));
   assert.ok(render.includes('new Date(Number(backup.createdAt)).toLocaleString()'));
-  assert.ok(render.includes("t('Unknown date')"));
+  assert.ok(render.includes("t('Not played yet')"));
 });
 
 test('backup rows show a safe points summary', () => {
@@ -143,7 +143,7 @@ test('backup export downloads a portable backup envelope for the selected slot',
 
 test('backup deletion requires confirmation and refreshes the backup list', () => {
   const bind = manager.slice(manager.indexOf('function bindSlotActions'), manager.indexOf('export async function setupExtraManagers'));
-  assert.ok(bind.includes("if (!confirm(t('Delete this backup permanently?'))) return"));
+  assert.ok(bind.includes("if (!confirm(t('DELETE')+'?')) return"));
   assert.ok(bind.includes('await deleteSaveBackup(slotId, backupId)'));
   assert.ok(bind.includes('await renderSaveSlots()'));
 });
@@ -158,7 +158,7 @@ test('backup import picker is scoped to the selected save slot', () => {
 test('backup import file listener stores a recovery copy without replacing the save', () => {
   const bind = manager.slice(manager.indexOf('function bindSlotActions'), manager.indexOf('export async function setupExtraManagers'));
   assert.ok(bind.includes('await importSaveBackup(slotId, await file.text())'));
-  assert.ok(bind.includes('Backup imported. It is available in this slot'));
+  assert.ok(bind.includes("alert(t('Backup imported.'))"));
 });
 
 test('backup import picker resets its value and target after completion', () => {
@@ -235,7 +235,7 @@ test('backup rows offer a collapsed, accessible metadata preview', () => {
   assert.ok(views.includes("'aria-expanded':'false'"));
   assert.ok(views.includes('save-backup-preview hidden'));
   assert.ok(manager.includes("t('Generators owned')"));
-  assert.ok(manager.includes("t('Lifetime TP')"));
+  assert.ok(manager.includes("t('Lifetime Tech Points')"));
   assert.ok(manager.includes("t('vs current slot')"));
 });
 

@@ -1,6 +1,13 @@
 # Techy Clicker Changelog
 
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
+## Pending · Compact player QoL tools
+- Added a universal Quick Search overlay with keyboard shortcuts and searchable navigation, generators, characters and key settings.
+- Combined offline earnings with a welcoming return recap after three or more days away, keeping the production breakdown collapsed by default.
+- Expanded generator purchase comparisons with the production gain and percentage improvement, alongside the existing before/after projection.
+- Added adjustable interface scale and an optional compact layout without adding another permanent navigation section.
+- Localized the new player-facing copy across all 23 supported languages and added regression coverage for the new flows.
+
 
 ## Pending · Shared page-heading layout
 - Fixed the shared page-heading layout so back buttons always sit on their own row above the kicker and page title.

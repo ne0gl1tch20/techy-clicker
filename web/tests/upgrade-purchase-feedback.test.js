@@ -98,7 +98,7 @@ test('generator upgrade purchases refresh the mounted card instead of rebuilding
   const gameplay = await read('../src/interactions/gameplay.js');
   const main = await read('../src/main.js');
   const renderer = await read('../src/ui/game-renderer.js');
-  assert.ok(gameplay.includes("if (action.type === 'generator') renderLive?.(true);"));
+  assert.ok(gameplay.includes("if (action.type === 'generator' || action.type === 'generator-buy') renderLive?.(true);"));
   assert.ok(gameplay.includes("playPurchaseTone?.('upgrade-buy'); renderLive?.(true); persist();"));
   assert.ok(main.includes('render, renderLive, schedulePersist'));
   assert.ok(renderer.includes('function renderLive(forceShopRefresh = false)'));

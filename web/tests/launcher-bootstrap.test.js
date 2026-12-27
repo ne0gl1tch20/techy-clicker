@@ -627,7 +627,7 @@ test('HTML startup guard reports module-load failures before the game module ini
   assert.match(html, /addEventListener\('error'/);
   assert.match(html, /addEventListener\('unhandledrejection'/);
   assert.match(html, /60000/);
-  assert.match(html, /Game module loaded; starting game/);
+  assert.match(html, /src="\.\/src\/startup-loader\.js"/);
   assert.match(html, /Progress: '\s*\+ progress/);
   assert.match(html, /id="startup-error-detail"/);
   assert.match(html, /id="startup-retry"/);

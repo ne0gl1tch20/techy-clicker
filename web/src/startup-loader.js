@@ -105,7 +105,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   window.addEventListener('error', event => {
     const target = event.target;
     const url = target?.src || target?.href;
-    if (!url) return;
+    if (!url || !/\\.m?js(?:[?#]|$)/i.test(String(url))) return;
     const matching = collectModuleResources().find(item => item.url === url);
     failedResources.push({
       url: String(url),

@@ -391,7 +391,7 @@ export function NotificationCenterView({ model = {} }) {
       h('div', { className: 'notification-list', id: 'notification-list', 'aria-live': 'polite' },
         ...(cards.length ? cards : [h('div', { className: 'notification-empty mailbox-empty', key: 'empty' },
           h('span', { className: 'mail-empty-icon', 'aria-hidden': 'true' }, total ? '✓' : '✉'),
-          h('strong', null, total ? translate('No completed events yet') : translate('Your mailbox is empty')),
+          h('strong', null, total ? translate('No completed events yet') : translate('Your mailbox is empty.')),
           h('p', null, model.emptyText || 'Game updates, event letters and reward deliveries will appear here.')
         )])
       )

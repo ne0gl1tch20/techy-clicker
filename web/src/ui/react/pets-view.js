@@ -29,7 +29,8 @@ function PetTeamCard({item,collection=false,reaction,onPet,onEquip,onUnequip,onF
 }
 
 export function PetsCollectionView({model}) {
-  const {t}=useTranslation();if(!model)return null;
+  const {t}=useTranslation();
+  if(!model)return null;
   return h('div',{className:'team-grid pets-collection-grid'},...(model.owned||[]).map(item=>h(PetTeamCard,{item,collection:true,t})));
 }
 
@@ -49,35 +50,61 @@ export function PetsView({model,onEquip,onUnequip,onFeed,onExpand,onBack}) {
   const equipped=owned.filter(item=>item.equipped);
   const unequipped=owned.filter(item=>!item.equipped);
   const reactLines=[t('Tiny high-five!'),t('Hehe! That tickles!'),t('I wonder what we will unlock next...')];
-  const renderPanel=(kind,items)=>h('div',{className:'pets-tab-panel',id:'pets-panel-'+kind,role:'tabpanel','aria-labelledby':'pets-tab-'+kind,hidden:activeTab!==kind},items.length?h('div',{className:'team-grid pets-grid'},...items.map(pet)):h('p',{className:'team-footnote'},t('No pets yet. Make a Wish to find one.')));
-  const pet=item=>h(PetTeamCard,{
+  const renderPetCard=item=>h(PetTeamCard,{
     item,t,model,reaction:reaction[item.id],
     onPet:id=>setReaction(current=>({...current,[id]:reactLines[Math.floor(Math.random()*reactLines.length)]})),
     onEquip,onUnequip,onFeed
   });
+  const renderPanel=(kind,items)=>h('div',{
+    className:'pets-tab-panel',id:'pets-panel-'+kind,role:'tabpanel',
+    'aria-labelledby':'pets-tab-'+kind,hidden:activeTab!==kind
+  },items.length
+    ?h('div',{className:'team-grid pets-grid'},...items.map(renderPetCard))
+    :h('p',{className:'team-footnote'},t('No pets yet. Make a Wish to find one.'))
+  );
   const tab=(kind,label,count)=>h('button',{
     type:'button',role:'tab',id:'pets-tab-'+kind,'aria-selected':String(activeTab===kind),
     'aria-controls':'pets-panel-'+kind,className:'pets-tab'+(activeTab===kind?' is-active':''),
     onClick:()=>setActiveTab(kind)
   },h(PetTabIcon,{kind}),h('span',{className:'pets-tab-label'},t(label)),h('span',{className:'pets-tab-count'},String(count)));
+  const equippedPanel=h('div',{
+    className:'pets-tab-panel',id:'pets-panel-equipped',role:'tabpanel',
+    'aria-labelledby':'pets-tab-equipped',hidden:activeTab!=='equipped'
+  },h('div',{
+    className:'team-grid pets-grid pets-equipped-grid'
+  },
+    ...equipped.map(renderPetCard),
+    ...Array.from({length:Math.max(0,model.slots-equipped.length)},(_,index)=>h('button',{
+      type:'button',className:'team-empty-slot pet-empty-slot',key:'empty-pet-slot-'+index,
+      'aria-label':t('Equip')+' · '+(equipped.length+index+1),
+      onClick:()=>setActiveTab('unequipped')
+    },h('span',{className:'team-empty-slot-plus','aria-hidden':'true'},'+'),h('small',null,String(equipped.length+index+1))))
+  ));
   return h('div',{className:'pets-hub'},
     h('div',{className:'pets-overview'},
       h('div',null,h('span',{className:'kicker'},t('Equipped')),h('strong',null,equipped.length+' / '+model.slots)),
       h('div',null,h('span',{className:'kicker'},t('Expansion capacity')),h('strong',null,String(model.capacity)))
     ),
     h('section',{className:'pets-section'},
-      h('div',{className:'section-heading'},h('div',null,h('span',{className:'kicker'},t('Pets')),h('h2',null,t('Pets'))),h('span',{className:'status-pill'},owned.length+'')),
+      h('div',{className:'section-heading'},
+        h('div',null,h('span',{className:'kicker'},t('Pets')),h('h2',null,t('Pets'))),
+        h('span',{className:'status-pill'},owned.length+'')
+      ),
       h('div',{className:'pets-tabs',role:'tablist','aria-label':t('Pets')},
         tab('unequipped','Equip',unequipped.length),
         tab('equipped','Equipped',equipped.length)
       ),
       renderPanel('unequipped',unequipped),
-      h('div',{className:'pets-tab-panel',id:'pets-panel-equipped',role:'tabpanel','aria-labelledby':'pets-tab-equipped',hidden:activeTab!=='equipped'},h('div',{className:'team-grid pets-grid pets-equipped-grid'},...equipped.map(pet),...Array.from({length:Math.max(0,model.slots-equipped.length)},(_,index)=>h('button',{type:'button',className:'team-empty-slot pet-empty-slot',key:'empty-pet-slot-'+index,'aria-label':t('Equip')+' · '+(equipped.length+index+1),onClick:()=>setActiveTab('unequipped')},h('span',{className:'team-empty-slot-plus','aria-hidden':'true'},'+'),h('small',null,String(equipped.length+index+1)))))
+      equippedPanel
     ),
     h('section',{className:'pets-expansion'},
       h('div',null,h('span',{className:'kicker'},t('Expansion capacity'))),
-      h('button',{type:'button',className:'buy-button',disabled:!Number.isFinite(model.expansionCost),onClick:onExpand},t('Expand slots')+' · '+(Number.isFinite(model.expansionCost)?model.expansionCost.toLocaleString()+' ◆':t('Max capacity')))
+      h('button',{
+        type:'button',className:'buy-button',disabled:!Number.isFinite(model.expansionCost),onClick:onExpand
+      },t('Expand slots')+' · '+(Number.isFinite(model.expansionCost)?model.expansionCost.toLocaleString()+' ◆':t('Max capacity')))
     ),
-    model.lastResults?.length?h('p',{className:'pet-wish-result'},t('A new friend? Tell me who you found!')+' '+model.lastResults.map(item=>item.name).join(' · ')):null
+    model.lastResults?.length
+      ?h('p',{className:'pet-wish-result'},t('A new friend? Tell me who you found!')+' '+model.lastResults.map(item=>item.name).join(' · '))
+      :null
   );
 }

@@ -15,6 +15,12 @@ export function classifyModuleFailure({ error, resources = [], timedOut = false 
     ? Number(failed.status)
     : null;
 
+  if (status === 404 || status === 410) {
+    return { kind: 'missing-module', url, status, message: 'A game module was not found on the server.' };
+  }
+  if (status !== null && status >= 400) {
+    return { kind: 'module-http-error', url, status, message: 'A game module request returned an HTTP error.' };
+  }
   if (timedOut) {
     return {
       kind: 'slow-download',
@@ -22,12 +28,6 @@ export function classifyModuleFailure({ error, resources = [], timedOut = false 
       status,
       message: 'The game module graph did not finish loading before the startup timeout.'
     };
-  }
-  if (status === 404 || status === 410) {
-    return { kind: 'missing-module', url, status, message: 'A game module was not found on the server.' };
-  }
-  if (status !== null && status >= 400) {
-    return { kind: 'module-http-error', url, status, message: 'A game module request returned an HTTP error.' };
   }
   if (failed || fetchFailure) {
     return {

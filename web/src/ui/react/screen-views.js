@@ -675,6 +675,7 @@ export function ResourceUpdateDialogView({ model = {}, debugEnabled = false, deb
 
 export function AboutAppUpdateView({ model = {}, onCheck, onDownload, onInstall }) {
   const { t: translate } = useTranslation();
+  if (!model.available) return null;
   return h('div', { className: 'settings-group' },
     h('h3', null, translate('APP UPDATES')),
     h('div', { className: 'about-status', id: 'apk-update-status', role: 'status' }, model.status || translate('Not checked yet')),

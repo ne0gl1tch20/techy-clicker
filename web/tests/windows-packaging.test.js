@@ -59,7 +59,9 @@ test('Windows workflow caches Rust compilation and publishes a uniquely named in
   assert.match(workflow, /gh release upload debug-latest/);
   assert.match(workflow, /COMMIT_SHA: \$\{\{ github\.sha \}\}/);
   assert.match(workflow, /github\.run_number/);
-  assert.match(workflow, /techy-clicker-windows-v\.*-build-\*/);
+  assert.match(workflow, /techy-clicker-windows-v\\$version-build-/);
+  assert.match(workflow, /id: metadata/);
+  assert.match(workflow, /steps\\.metadata\\.outputs\\.version/);
 });
 
 test('Windows workflow materializes the checked-in ICO before the Tauri build', async () => {

@@ -166,7 +166,9 @@ export async function updateLauncherProfile(changes) {
   const serialized = JSON.stringify(next);
   // Keep large binary data out of localStorage and Android SharedPreferences.
   localStorage.setItem(STORAGE_KEY, serialized);
-  try { await SharedAudio.setLauncherProfile({ value: serialized }); } catch (error) { log('WARN', 'Native profile sync unavailable: ' + (error.message || String(error))); }
+  if (hasNativeSharedAudio()) {
+    try { await SharedAudio.setLauncherProfile({ value: serialized }); } catch (error) { log('WARN', 'Native profile sync unavailable: ' + (error.message || String(error))); }
+  }
   return next;
 }
 

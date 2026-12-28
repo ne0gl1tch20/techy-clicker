@@ -137,6 +137,7 @@ async function connectAndSend(dialog) {
   const packageSlots = JSON.parse(step.dataset.package || '[]');
   try {
     await activeSession.connect(answer);
+    $('[data-share-progress-label]', step).textContent = t('Waiting for receiving device');
     await activeSession.send({ format: 'techy-clicker-transfer', version: 1, slots: packageSlots });
     $('[data-share-progress-fill]', step).style.width = '100%';
     $('[data-share-progress-label]', step).textContent = t('Transfer sent. The receiving device can now review and import the saves.');

@@ -107,6 +107,9 @@ if (UNSUPPORTED_ENVIRONMENT_ALERT_ENABLED && !isSupportedEnvironment) {
   throw new Error(message);
 }
 
+// Initialize the shared i18next instance before any React island can render useTranslation().
+initI18n('auto');
+
 const $ = selector => document.querySelector(selector);
 const reactMarkupRoots = new Map();
 function renderMarkup(target, html) { if (!target?.id) return; let root = reactMarkupRoots.get(target.id); if (!root) { root = createRoot(target); reactMarkupRoots.set(target.id, root); } root.render(createElement(ReactMarkupFragment, { html })); }

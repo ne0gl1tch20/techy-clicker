@@ -127,13 +127,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 7640
-- **Resource bundle version:** 1.0.7640
+- **Web Play CI build number:** 7642
+- **Resource bundle version:** 1.0.7642
 - **Website version:** 1.0.0
-- **Build ID:** `web-7640-9235c67`
+- **Build ID:** `web-7642-175ffcb`
 - **Channel:** Web
-- **Source commit:** [`9235c67`](https://github.com/ne0gl1tch20/techy-clicker/commit/9235c6748f9529d085e8c1a31670575eb9f9d465)
-- **CI result:** Web Play build #7640 was published after validation on 2026-12-28.
+- **Source commit:** [`175ffcb`](https://github.com/ne0gl1tch20/techy-clicker/commit/175ffcb133c5bebad815a6716628d799b3384180)
+- **CI result:** Web Play build #7642 was published after validation on 2026-12-28.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -172,6 +172,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #7642 · v0.3.0 (2026-12-28)
+
+- Cover desktop Wish action positioning and spacing
+- Resource bundle: `1.0.7642`.
+- Website: `1.0.0`.
+- Source: [`175ffcb`](https://github.com/ne0gl1tch20/techy-clicker/commit/175ffcb133c5bebad815a6716628d799b3384180).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #7640 · v0.3.0 (2026-12-28)
 

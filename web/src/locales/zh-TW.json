@@ -1741,5 +1741,12 @@
   "The limited-time banner has ended.": "限時祈願活動已結束。",
   "Expand slots": "擴充欄位",
   "Max capacity": "最大容量",
-  "Unlocks at Save Rank 5.": "在存檔等級 5 解鎖。"
+  "Unlocks at Save Rank 5.": "在存檔等級 5 解鎖。",
+  "Use preferred delivery time": "使用偏好的通知時間",
+  "Send optional reminders at the time you choose.": "在你選擇的時間傳送選用提醒。",
+  "Preferred time": "偏好時間",
+  "Category cooldown (minutes)": "類別冷卻時間（分鐘）",
+  "Minimum spacing between reminders in the same category.": "同一類別提醒之間的最短間隔。",
+  "Pause system notifications while playing": "遊玩時暫停系統通知",
+  "Deliver eligible reminders after you leave the game.": "離開遊戲後傳送符合條件的提醒。"
 }

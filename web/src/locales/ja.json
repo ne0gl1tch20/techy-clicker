@@ -1748,5 +1748,7 @@
   "Category cooldown (minutes)": "カテゴリのクールダウン（分）",
   "Minimum spacing between reminders in the same category.": "同じカテゴリのリマインダー間に設ける最短間隔です。",
   "Pause system notifications while playing": "プレイ中はシステム通知を一時停止",
-  "Deliver eligible reminders after you leave the game.": "ゲームを離れた後に対象のリマインダーを送信します。"
+  "Deliver eligible reminders after you leave the game.": "ゲームを離れた後に対象のリマインダーを送信します。",
+  "Windows notifications": "Windows 通知",
+  "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "ゲーム外で表示する任意の Windows システム通知です。Techy Clicker を閉じていても、予約したリマインダーを受け取れます。"
 }

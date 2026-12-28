@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+
+const root = resolve(import.meta.dirname, '..');
+
+test('Windows npm commands use Tauri and Inno Setup', async () => {
+  const pkg = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
+  assert.match(pkg.scripts['dev:windows'], /@tauri-apps\/cli.*tauri dev/);
+  assert.match(pkg.scripts['build:windows'], /@tauri-apps\/cli.*tauri build --no-bundle/);
+  assert.equal(pkg.scripts['installer:windows'], 'node scripts/package-windows.mjs');
+  assert.equal(pkg.scripts['package:windows'], 'npm run build:windows && npm run installer:windows');
+});
+
+test('Tauri hosts the existing Vite output and keeps the browser dev server', async () => {
+  const config = JSON.parse(await readFile(resolve(root, 'src-tauri/tauri.conf.json'), 'utf8'));
+  assert.equal(config.build.devUrl, 'http://localhost:5173');
+  assert.equal(config.build.frontendDist, '../dist');
+  assert.equal(config.build.beforeBuildCommand, 'npm run build');
+  assert.equal(config.bundle.active, false);
+});
+
+test('Rust desktop host and Inno Setup installer sources exist', async () => {
+  const cargo = await readFile(resolve(root, 'src-tauri/Cargo.toml'), 'utf8');
+  const rust = await readFile(resolve(root, 'src-tauri/src/lib.rs'), 'utf8');
+  const installer = await readFile(resolve(root, 'desktop/techy-clicker.iss'), 'utf8');
+  assert.match(cargo, /tauri = \{ version = "2"/);
+  assert.match(rust, /tauri::Builder::default\(\)/);
+  assert.match(installer, /Techy Clicker Setup/);
+  assert.match(installer, /techy-clicker\.exe/);
+});

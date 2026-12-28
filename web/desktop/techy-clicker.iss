@@ -1,7 +1,12 @@
 #define AppName "Techy Clicker Debug"
-#define AppVersion "0.3.0"
+#ifndef AppVersion
+  #define AppVersion "0.3.0"
+#endif
 #define AppPublisher "Techy Clicker"
 #define AppExeName "techy-clicker-debug.exe"
+#ifndef OutputBaseFilename
+  #define OutputBaseFilename "Techy Clicker Debug Setup"
+#endif
 
 [Setup]
 AppId={{A1C4B9A2-3D71-4F39-9B18-123456789001}
@@ -11,7 +16,7 @@ AppPublisher={#AppPublisher}
 DefaultDirName={autopf}\Techy Clicker Debug
 DefaultGroupName={#AppName}
 OutputDir=..\dist-windows
-OutputBaseFilename=Techy Clicker Debug Setup
+OutputBaseFilename={#OutputBaseFilename}
 ArchitecturesInstallIn64BitMode=x64
 ArchitecturesAllowed=x64
 Compression=lzma2

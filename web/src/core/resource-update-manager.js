@@ -29,8 +29,79 @@ function showResourceDownloadProgressDialog(manifest) {
   dialog.classList.remove('hidden');
   dialog.setAttribute('aria-hidden', 'false');
 }
+async function checkWindowsResourceUpdate(showFeedback, progress, autoAccept) {
+  if (!navigator.onLine) {
+    progress('No internet connection. Reconnect and try again.');
+    if (showFeedback) toast('Connect to the internet to check updates');
+    return false;
+  }
+  try {
+    progress('Checking GitHub Releases for the latest Windows game resources…');
+    const invoke = window.__TAURI__.core.invoke;
+    const [manifest, status] = await Promise.all([
+      withStartupTimeout(invoke('get_resource_manifest'), 32000, 'Windows resource manifest check timed out.'),
+      withStartupTimeout(invoke('get_resource_status'), 8000, 'Windows resource status check timed out.')
+    ]);
+    if (manifest?.enabled !== true || !/^\\d+\\.\\d+\\.\\d+$/.test(manifest.version || '')
+      || !/^[a-f0-9]{64}$/i.test(manifest.sha256 || '')) {
+      throw new Error('The Windows resource update manifest is missing required version or checksum data.');
+    }
+    const activeVersion = status?.version || '0.0.0';
+    if (compareVersions(manifest.version, activeVersion) <= 0) {
+      progress('You already have the latest game resources · v' + activeVersion);
+      if (showFeedback) toast('You already have the latest game resources');
+      return false;
+    }
+    const accepted = autoAccept ? true : await showResourceUpdateDialog(manifest, progress);
+    if (autoAccept) showResourceDownloadProgressDialog(manifest);
+    if (!accepted) {
+      progress('Game resource update available · v' + manifest.version);
+      return false;
+    }
+    let unlisten;
+    try {
+      if (window.__TAURI__.event?.listen) {
+        unlisten = await window.__TAURI__.event.listen('resource-progress', event => {
+          const detail = event.payload || {};
+          const statusText = detail.status || 'Installing game resources…';
+          const phase = /verif/i.test(statusText) ? 'verifying'
+            : /download/i.test(statusText) ? 'downloading'
+            : /activat/i.test(statusText) ? 'activating' : 'preparing';
+          updateResourceProgress(phase, Number(detail.percent), statusText);
+          progress(statusText);
+        });
+      }
+      progress('Downloading and verifying Windows game resources…');
+      await withStartupTimeout(invoke('install_resource_bundle', {
+        version: manifest.version, url: manifest.url, sha256: manifest.sha256
+      }), 600000, 'Windows resource download and verification timed out. Your current game remains available.');
+      progress('Launching the updated game resources…');
+      updateResourceProgress('loading', -1, 'Loading updated game…');
+      await invoke('launch_game');
+      return true;
+    } finally {
+      try { await unlisten?.(); } catch {}
+    }
+  } catch (error) {
+    const message = error?.message || String(error);
+    updateResourceProgress('failed', 0, 'Windows resource update failed · ' + message);
+    if (onResourceDialog) publishResourceDialog({ showLater: false, showClose: true, showDownload: false, onDownload: null, onLater: null });
+    else {
+      $('#resource-update-later')?.classList.add('hidden');
+      $('#resource-update-close')?.classList.remove('hidden');
+    }
+    progress('Windows resource update failed · ' + message);
+    if (showFeedback) toast('Update failed. Your current game is safe.');
+    console.warn('Windows game resource update failed.', error);
+    return false;
+  }
+}
+
 async function checkBundleUpdate(showFeedback = false, onProgress = () => {}, autoAccept = false) {
   const progress = message => { try { onProgress(message); } catch {} };
+  if (runtimeEnvironment.id === 'windows-debug' && typeof window.__TAURI__?.core?.invoke === 'function') {
+    return checkWindowsResourceUpdate(showFeedback, progress, autoAccept);
+  }
   if (!Capacitor.isNativePlatform()) { progress('Native updater is not available in this browser.'); return false; }
   progress('Checking connection…');
   if (!Capacitor.isPluginAvailable('BundleUpdater')) {

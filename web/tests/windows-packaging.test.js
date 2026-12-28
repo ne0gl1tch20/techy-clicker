@@ -38,6 +38,13 @@ test('Windows workflow materializes the checked-in ICO before the Tauri build', 
   assert.equal(icon.readUInt16LE(2), 1);
   assert.ok(icon.readUInt16LE(4) >= 1);
   assert.ok(icon.length > 1024);
+  for (let index = 0; index < icon.readUInt16LE(4); index += 1) {
+    const entry = 6 + index * 16;
+    const size = icon.readUInt32LE(entry + 8);
+    const offset = icon.readUInt32LE(entry + 12);
+    assert.ok(offset >= 6 + icon.readUInt16LE(4) * 16);
+    assert.ok(offset + size <= icon.length, `ICO image ${index} must be fully embedded`);
+  }
 
   const workflow = await readFile(resolve(root, '../.github/workflows/windows-desktop.yml'), 'utf8');
   assert.match(workflow, /Prepare Tauri Windows application icon/);

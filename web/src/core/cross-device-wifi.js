@@ -1,7 +1,7 @@
 // Local Wi-Fi save transfer for Chrome/Chromium and WebRTC-capable browsers.
 // Signaling codes are exchanged by the two people locally; save data travels
 // directly over an encrypted WebRTC data channel and is never uploaded.
-const MAX_TRANSFER_BYTES = 10 * 1024 * 1024;
+const MAX_TRANSFER_BYTES = 100 * 1024 * 1024;
 const CHUNK_SIZE = 12 * 1024;
 const ICE_TIMEOUT_MS = 12000;
 
@@ -49,6 +49,7 @@ function createPeer() {
 }
 
 function waitForChannelOpen(channel, peer) {
+  if (channel.readyState === 'open') return Promise.resolve();
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => reject(new Error('The other device did not finish connecting.')), 30000);
     channel.addEventListener('open', () => { clearTimeout(timeout); resolve(); }, { once: true });

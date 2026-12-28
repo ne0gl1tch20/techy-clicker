@@ -87,14 +87,18 @@ async function startSend(dialog) {
     <p class="cross-device-error" data-share-error hidden role="alert"></p>`);
 }
 
-async function createOffer(dialog) {
+async function createOffer(dialog, persist) {
   const selected = [...dialog.querySelectorAll('[data-share-slot]:checked')].map(input => input.value);
   if (!selected.length) throw new Error(t('Select at least one save slot.'));
   if (selected.length > 20) throw new Error(t('You can send up to 20 save slots at once.'));
   const button = $('[data-share-create-offer]', dialog);
   button.disabled = true;
   try {
-    const slots = await listSaveSlots();
+    let slots = await listSaveSlots();
+    if (slots.some(slot => selected.includes(slot.id) && slot.active)) {
+      if (typeof persist !== 'function' || await persist() === false) throw new Error(t('The active save could not be saved before sharing.'));
+      slots = await listSaveSlots();
+    }
     const packageSlots = [];
     for (const id of selected) {
       const slot = slots.find(item => item.id === id);
@@ -218,7 +222,7 @@ async function importReceived(dialog) {
   } catch (error) { button.disabled = false; throw error; }
 }
 
-export function initCrossDeviceSharing() {
+export function initCrossDeviceSharing({ persist } = {}) {
   if (initialized) return;
   const slotList = $('#save-slot-list');
   const screen = slotList?.closest('.slots-screen');
@@ -249,7 +253,7 @@ export function initCrossDeviceSharing() {
           throw new Error(bluetooth
             ? t('Bluetooth discovery is detected, but direct save transfer is not available in this build yet. Use Wi-Fi for now.')
             : t('Bluetooth save transfer needs a native Bluetooth bridge on this device. Use Wi-Fi for now.'));
-        } else if (button.hasAttribute('data-share-create-offer')) await createOffer(dialog);
+        } else if (button.hasAttribute('data-share-create-offer')) await createOffer(dialog, persist);
         else if (button.hasAttribute('data-share-connect')) await connectAndSend(dialog);
         else if (button.hasAttribute('data-share-prepare-receive')) await prepareReceive(dialog);
         else if (button.hasAttribute('data-share-approve-receive')) await approveAndReview(dialog);

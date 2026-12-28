@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deferUntilQuietHoursEnd, getNativeNotificationId, getNotificationScopeKey, isWithinQuietHours, resolveNotificationDeliveryTime } from '../src/core/notification-scheduling.js';
+import { deferUntilQuietHoursEnd, getNativeNotificationId, getNotificationScopeKey, isWithinQuietHours, resolveNotificationDeliveryTime, selectNotificationCandidates } from '../src/core/notification-scheduling.js';
 test('quiet hours defer a reminder to the configured local end time', () => {
   const now = new Date(2026, 11, 20, 23, 15).getTime();
   const deferred = deferUntilQuietHoursEnd(now, { enabled: true, start: '22:00', end: '08:00' });
@@ -57,4 +57,19 @@ test('a notice remains schedulable when quiet-hours deferral stays within expiry
   });
   assert.equal(new Date(result).getHours(), 8);
   assert.ok(result < expiresAt);
+});
+
+test('daily delivery selection prioritizes high-value notices and keeps stable ties', () => {
+  const candidates = [
+    { scopeKey: 'low', deliveryAt: 100, item: { priority: 'low' } },
+    { scopeKey: 'normal-late', deliveryAt: 300, item: { priority: 'normal' } },
+    { scopeKey: 'high', deliveryAt: 500, item: { priority: 'high' } },
+    { scopeKey: 'normal-early', deliveryAt: 200, item: { priority: 'normal' } }
+  ];
+  assert.deepEqual(selectNotificationCandidates(candidates, 2).map(item => item.scopeKey), ['high', 'normal-early']);
+});
+test('daily delivery selection handles zero limits and does not mutate its input', () => {
+  const candidates = [{ id: 'b', priority: 'normal' }, { id: 'a', priority: 'high' }];
+  assert.deepEqual(selectNotificationCandidates(candidates, 0), []);
+  assert.deepEqual(candidates.map(item => item.id), ['b', 'a']);
 });

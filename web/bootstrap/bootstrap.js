@@ -353,6 +353,8 @@ async function checkDebugApk({ quiet = false } = {}) {
       action.textContent = 'CHECKING…';
     }
     try {
+      const stamp = await withTimeout(windowsInvoke('get_windows_app_stamp'), 5000, 'Windows executable stamp check');
+      log('UPDATE', 'Installed EXE stamp · v' + stamp.version + ' · build #' + stamp.buildNumber + ' · ' + stamp.commit);
       apkUpdate = await withTimeout(windowsInvoke('check_windows_app_update'), 20000, 'Windows installer update check');
       if (!apkUpdate.updateAvailable) {
         if (!quiet) {
@@ -421,7 +423,7 @@ async function startApkDownload() {
     action.textContent = 'OPENING GITHUB…';
     try {
       await windowsInvoke('open_windows_release', { url: apkUpdate?.url || '' });
-      status.textContent = 'The Windows installer download has opened. Close Techy Clicker, then run “Techy.Clicker.Debug.Setup.exe” to update.';
+      status.textContent = 'The Windows installer download has opened. Close Techy Clicker, then run “' + (apkUpdate?.installerName || 'the downloaded installer.exe') + '” to update.';
       action.disabled = true;
       action.textContent = 'RELEASE OPENED';
       log('UPDATE', 'Opened GitHub Release page for the Windows Debug installer.');

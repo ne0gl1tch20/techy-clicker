@@ -44,7 +44,7 @@ function PetTabIcon({kind}) {
 export function PetsView({model,onEquip,onUnequip,onFeed,onExpand,onBack}) {
   const {t}=useTranslation();
   const [reaction,setReaction]=useState({});
-  const [activeTab,setActiveTab]=useState('unequipped');
+  const [activeTab,setActiveTab]=useState('equipped');
   if(!model)return null;
   const owned=model.owned||[];
   const equipped=owned.filter(item=>item.equipped);
@@ -91,8 +91,8 @@ export function PetsView({model,onEquip,onUnequip,onFeed,onExpand,onBack}) {
         h('span',{className:'status-pill'},owned.length+'')
       ),
       h('div',{className:'pets-tabs',role:'tablist','aria-label':t('Pets')},
-        tab('unequipped','Equip',unequipped.length),
-        tab('equipped','Equipped',equipped.length)
+        tab('equipped','Equipped',equipped.length),
+        tab('unequipped','Equip',unequipped.length)
       ),
       renderPanel('unequipped',unequipped),
       equippedPanel

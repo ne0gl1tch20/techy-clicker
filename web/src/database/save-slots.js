@@ -412,6 +412,52 @@ export async function importSaveSlotAsNew(json, name = 'Received Slot') {
   }
 }
 
+export async function importSaveSlotsAsNew(items) {
+  if (!Array.isArray(items) || !items.length || items.length > 20) throw new Error('Choose between 1 and 20 save slots to receive.');
+  const prepared = items.map((item, index) => {
+    const json = typeof item === 'string' ? item : item?.json;
+    validateImportText(json, 'save');
+    let parsed;
+    try { parsed = JSON.parse(json); }
+    catch { throw new Error('Save ' + (index + 1) + ' is not valid JSON.'); }
+    const isEnvelope = parsed?.format === 'techy-clicker-save';
+    if (parsed?.format && !isEnvelope) throw new Error('Save ' + (index + 1) + ' is not a Techy Clicker save.');
+    if (isEnvelope && (!Number.isInteger(parsed.schemaVersion) || parsed.schemaVersion < 1 || parsed.schemaVersion > SAVE_EXPORT_SCHEMA_VERSION)) {
+      throw new Error('Save ' + (index + 1) + ' uses a newer or unsupported format.');
+    }
+    const rawSave = isEnvelope ? parsed.save : parsed;
+    if (!isValidSavePayload(rawSave) || !isSupportedSavePayloadVersion(rawSave)
+        || (isEnvelope && parsed.checksum !== undefined && !hasValidSaveChecksum(rawSave, parsed.checksum))) {
+      throw new Error('Save ' + (index + 1) + ' failed save validation or checksum verification.');
+    }
+    const save = normalizeSaveData(rawSave);
+    return {
+      id: 'slot-' + crypto.randomUUID(),
+      save: {
+        ...structuredClone(DEFAULT_SAVE),
+        ...save,
+        slotName: normalizeSlotName(item?.name || save.slotName || ('Received Slot ' + (index + 1)), 'Received Slot'),
+        saveRevision: 0,
+        createdAt: Date.now(),
+        lastSeen: Date.now()
+      }
+    };
+  });
+  const database = await db();
+  const tx = database.transaction('slots', 'readwrite');
+  try {
+    const store = tx.objectStore('slots');
+    for (const item of prepared) await store.add(item.save, item.id);
+    await tx.done;
+    return prepared.map(item => item.id);
+  } catch (error) {
+    try { tx.abort(); } catch {}
+    try { await tx.done; } catch {}
+    if (error?.name === 'ConstraintError') throw new Error('The received save slots could not be created. Existing saves are untouched.');
+    throw error;
+  }
+}
+
 export async function restoreSaveBackup(slotId, backupId) {
   validateSlotId(slotId);
   backupId = validateBackupId(backupId);

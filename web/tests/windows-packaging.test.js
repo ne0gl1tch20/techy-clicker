@@ -34,6 +34,7 @@ test('Rust bootloader downloads, verifies, safely extracts, caches and serves re
   assert.match(cargo, /features = \[\"json\", \"rustls-tls\", \"stream\"\]/);
   assert.match(rust, /response\.chunk\(\)\.await/);
   assert.match(rust, /bytesPerSecond/);
+  assert.match(rust, /total\.min\(32 \* 1024 \* 1024\)/);
 });
 
 test('Inno Setup installs only the native bootloader executable', async () => {

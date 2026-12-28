@@ -219,3 +219,26 @@ test('Windows bootstrap status text follows the exact Android resource phase cop
   assert.doesNotMatch(bootstrapJs, /setStatus\('Loading main\.html…'/);
   assert.doesNotMatch(bootstrapJs, /setStatus\(value\.status/);
 });
+
+test('shared Android and Windows bootstrap status copy is translated in all 23 locales', () => {
+  const locales = ['ar', 'bn', 'de', 'en', 'es', 'fil', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'ms', 'nl', 'pl', 'pt-BR', 'ru', 'th', 'tr', 'uk', 'vi', 'zh-CN', 'zh-TW'];
+  const statusKeys = [
+    'Connecting to resource server…',
+    'Connecting to the resource server…',
+    'Downloading',
+    'Keep the app open while the game is downloaded and verified.',
+    'Download complete · Verifying files…',
+    'Installing update…',
+    'Installed · restarting the game…',
+    'Checking installed game resources…',
+    'Ready to download',
+    'DOWNLOAD NOT COMPLETED'
+  ];
+  for (const locale of locales) {
+    const dictionary = JSON.parse(read('../src/locales/' + locale + '.json'));
+    for (const key of statusKeys) {
+      assert.equal(typeof dictionary[key], 'string', locale + ' missing ' + key);
+      if (locale !== 'en') assert.notEqual(dictionary[key], key, locale + ' untranslated ' + key);
+    }
+  }
+});

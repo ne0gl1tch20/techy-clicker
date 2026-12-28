@@ -29,6 +29,9 @@ test('Save Slots exposes Wi-Fi send and receive with explicit pairing and import
   assert.match(slots, /const tx = database\.transaction\('slots', 'readwrite'\)/);
   assert.match(transport, /MAX_TRANSFER_BYTES = 100 \* 1024 \* 1024/);
   assert.match(transport, /createDataChannel\('techy-clicker-save-transfer'/);
+  assert.match(transport, /waitForReceiverReady\(channel\)/);
+  assert.match(transport, /kind: 'ready'/);
+  assert.match(sharing, /Waiting to start/);
   assert.match(transport, /peer\.close\(\)/);
 });
 

@@ -40,7 +40,7 @@ test('Rust bootloader downloads, verifies, safely extracts, caches and serves re
   assert.match(rust, /TC_BUILD_NUMBER/);
   assert.match(rust, /TC_COMMIT_SHA/);
   assert.match(rust, /sync_windows_notifications/);
-  assert.match(rust, /CreateToastNotifier\('TechyClicker\.Debug'\)/);
+  assert.match(rust, /CreateToastNotifier\("TechyClicker\.Debug"\)/);
   assert.match(rust, /navigate_to_installed_game/);
   assert.match(rust, /window\.show\(\)/);
   assert.match(rust, /127\.0\.0\.1/);

@@ -258,7 +258,7 @@ const notificationSync = createNotificationSync({
   normalizeNotificationPreferences, markClaimedEventNotificationsRead, addNotification,
   persist, supportsAndroidNotifications, syncAndroidNotifications,
   getAndroidNotificationPermission, saveSettings, disableAndroidNotifications,
-  getNotifications, $, toast: message => toast(message), translate: t
+  getNotifications, isAppActive: () => !document.hidden, $, toast: message => toast(message), translate: t
 });
 const productionBreakdownRenderer = createProductionBreakdownRenderer({
   $, getState: () => state, getProductionBreakdown, getTeamBonuses, getSeasonalProductionMultiplier, formatRate

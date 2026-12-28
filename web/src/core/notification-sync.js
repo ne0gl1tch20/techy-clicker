@@ -76,6 +76,11 @@ export function createNotificationSync({
           suppressWhileActive: preferences.suppressWhileActive, isAppActive: Boolean(isAppActive()), saveSlotId
         });
       }
+      // Browser/Chrome sessions must never enter the Android plugin permission or scheduling path.
+      // Keep the in-game inbox active while treating native delivery as an unavailable optional feature.
+      if (!supportsAndroidNotifications()) {
+        return { ok: true, scheduled: 0, cancelled: 0, retained: 0, failed: 0, deferred: 0, reason: 'unsupported-platform' };
+      }
       if (!preferences.androidEnabled || !preferences.enabled) {
         if (supportsAndroidNotifications()) return syncAndroidNotifications([], { enabled: false, saveSlotId });
         return { ok: true, scheduled: 0, cancelled: 0, retained: 0, failed: 0, deferred: 0 };

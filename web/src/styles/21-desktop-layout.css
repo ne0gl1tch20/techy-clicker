@@ -569,3 +569,42 @@
     }
   }
 }
+
+/* Keep Wish pull actions anchored to the desktop content area, never the sidebar
+   grid column. The compact mobile spacer is unnecessary on desktop. */
+@media (min-width: 900px) {
+  .wish-actions-premium {
+    position: fixed;
+    left: calc(var(--tc-sidebar-width) + 24px);
+    right: 24px;
+    bottom: 18px;
+    width: auto;
+    max-width: 460px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    padding: 7px;
+    gap: 8px;
+  }
+
+  .wish-actions-premium .wish-pull-button {
+    min-height: 48px;
+    justify-content: center;
+  }
+
+  .wishes-screen,
+  .wishes-screen .wish-panel-premium {
+    padding-bottom: 24px;
+  }
+}
+
+@media (min-width: 900px) and (max-height: 720px) {
+  .wish-actions-premium {
+    position: fixed;
+    left: calc(var(--tc-sidebar-width) + 24px);
+    right: 24px;
+    bottom: 14px;
+    margin: 0 auto;
+  }
+}

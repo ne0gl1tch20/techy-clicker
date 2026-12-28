@@ -205,7 +205,7 @@ test('Objectives replaces the automatic daily Gem reward popup', () => {
 
 test('failed bootstrap downloads show a dedicated failure dialog with retry and exit actions', () => {
   assert.match(bootstrap, /function showFailure\(error, retryAction = 'download'\)/);
-  assert.match(bootstrap, /\$\('#failure-title'\)\.textContent/);
+  assert.match(bootstrap, /setLocalizedText\(\$\('#failure-title'\), 'DOWNLOAD NOT COMPLETED'\)/);
   assert.match(bootstrap, /\$\('#failure-message'\)\.textContent/);
   assert.match(bootstrap, /\$\('#failure-dialog'\)\.classList\.remove\('hidden'\)/);
   assert.match(bootstrap, /\$\('#error-retry'\)\.addEventListener\('click',[\s\S]*?failureRetryAction === 'check'[\s\S]*?prepareDownload\(\)[\s\S]*?downloadResources\(\)/);

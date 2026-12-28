@@ -790,7 +790,8 @@ test('Notifications and Data & System settings headings and resource actions hav
 
 test('resource storage scan has a timeout and refreshes when Data & System opens', () => {
   assert.match(resourceCleanup, /STORAGE_TIMEOUT_MS = 8000/);
-  assert.match(resourceCleanup, /withTimeout\(BundleUpdater\.getResourceStorage\(\)\)/);
+  assert.match(resourceCleanup, /withTimeout\(isWindowsRuntime\(\) \? invokeWindows\('get_resource_storage'\) : BundleUpdater\.getResourceStorage\(\)\)/);
+  assert.match(resourceCleanup, /supportsResourceStorage/);
   assert.match(settingsInteractions, /setupSettingsCategories\(document, t, setupResourceStorage, renderCategoryMenu\)/);
   assert.match(settingsInteractions, /definition\.id === 'system'\) onSystemOpen\?\.\(\)/);
   assert.doesNotMatch(settingsInteractions, /setupResourceStorage\?\.\(\);/);

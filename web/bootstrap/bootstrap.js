@@ -291,7 +291,7 @@ let apkUpdate = null;
 let apkDownloading = false;
 let apkDownloaded = false;
 function readUpdatePrefs() {
-  try { return { wifiOnly: false, autoAppCheck: false, ...JSON.parse(localStorage.getItem(UPDATE_PREFS_KEY) || '{}') }; }
+  try { return { wifiOnly: false, autoAppCheck: isWindowsBootloader, ...JSON.parse(localStorage.getItem(UPDATE_PREFS_KEY) || '{}') }; }
   catch { return { wifiOnly: false, autoAppCheck: false }; }
 }
 function writeUpdatePrefs(prefs) {
@@ -420,7 +420,7 @@ async function startApkDownload() {
     action.disabled = true;
     action.textContent = 'OPENING GITHUB…';
     try {
-      await windowsInvoke('open_windows_release');
+      await windowsInvoke('open_windows_release', { url: apkUpdate?.url || '' });
       status.textContent = 'The Windows installer download has opened. Close Techy Clicker, then run “Techy.Clicker.Debug.Setup.exe” to update.';
       action.disabled = true;
       action.textContent = 'RELEASE OPENED';

@@ -24,8 +24,8 @@ test('Windows build compiles the bootstrap shell, not the full game', async () =
 test('Rust bootloader downloads, verifies, safely extracts, caches and serves resources', async () => {
   const cargo = await readFile(resolve(root, 'src-tauri/Cargo.toml'), 'utf8');
   const rust = await readFile(resolve(root, 'src-tauri/src/lib.rs'), 'utf8');
-  for (const dependency of ['reqwest', 'sha2', 'zip', 'tiny_http', 'tauri-plugin-single-instance']) assert.ok(cargo.includes(dependency));
-  for (const command of ['get_resource_manifest', 'get_resource_status', 'install_resource_bundle', 'launch_game']) assert.ok(rust.includes(command));
+  for (const dependency of ['reqwest', 'sha2', 'zip', 'tiny_http', 'chrono', 'open', 'tauri-plugin-single-instance']) assert.ok(cargo.includes(dependency));
+  for (const command of ['get_resource_manifest', 'get_resource_status', 'install_resource_bundle', 'launch_game', 'check_windows_app_update', 'open_windows_release']) assert.ok(rust.includes(command));
   assert.match(rust, /Sha256::digest/);
   assert.match(rust, /enclosed_name/);
   assert.match(rust, /MAX_UNPACKED_BYTES/);

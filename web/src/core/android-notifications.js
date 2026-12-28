@@ -1,6 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { getNativeNotificationId, getNotificationScopeKey, resolveNotificationDeliveryTime } from './notification-scheduling.js';
+import { getNativeNotificationId, getNotificationScopeKey, resolveNotificationDeliveryTime, selectNotificationCandidates } from './notification-scheduling.js';
 const SCHEDULED_KEY = 'techy-clicker-native-notification-registry-v2';
 const LEGACY_SCHEDULED_KEY = 'techy-clicker-native-notification-ids-v1';
 const MAX_REGISTRY_ENTRIES = 300;
@@ -16,7 +16,6 @@ const localDayKey = timestamp => {
   const date = new Date(timestamp);
   return Number.isFinite(date.getTime()) ? [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-') : '';
 };
-const priorityRank = value => value === 'high' ? 0 : value === 'low' ? 2 : 1;
 export function supportsAndroidNotifications() {
   return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 }
@@ -131,10 +130,10 @@ export async function syncAndroidNotifications(notifications, {
   const desired = new Map();
   let deferred = 0;
   for (const [day, candidates] of candidatesByDay) {
-    candidates.sort((a, b) => priorityRank(a.item.priority) - priorityRank(b.item.priority) || a.deliveryAt - b.deliveryAt || a.scopeKey.localeCompare(b.scopeKey));
     const remaining = Math.max(0, dailyLimit - (deliveredByDay.get(day) || 0));
-    for (const target of candidates.slice(0, remaining)) desired.set(target.scopeKey, target);
-    deferred += Math.max(0, candidates.length - remaining);
+    const selected = selectNotificationCandidates(candidates, remaining);
+    for (const target of selected) desired.set(target.scopeKey, target);
+    deferred += Math.max(0, candidates.length - selected.length);
   }
   const pendingByScope = new Map(), deliveredByScope = new Map(), stale = [], staleDelivered = [], staleScopes = new Set();
   for (const item of pending) {

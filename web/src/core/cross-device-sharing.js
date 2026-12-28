@@ -115,7 +115,7 @@ async function createOffer(dialog, persist) {
     const step = $('[data-share-code-step]', dialog);
     step.hidden = false;
     step.innerHTML = `
-      <h3>${t('Waiting for receiving device')}</h3>
+      <h3>${t('Waiting to start')}</h3>
       <p>${t('On the receiving device, choose RECEIVE SAVES, select Wi-Fi, and enter this code.')}</p>
       <textarea class="cross-device-code" readonly aria-label="${t('Connection code')}" data-share-offer-code></textarea>
       <button type="button" class="cross-device-method" data-share-copy-offer>${t('COPY CONNECTION CODE')}</button>

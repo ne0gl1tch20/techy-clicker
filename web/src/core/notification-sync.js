@@ -11,6 +11,8 @@ export function createNotificationSync({
   persist,
   supportsAndroidNotifications,
   syncAndroidNotifications,
+  supportsWindowsNotifications = () => false,
+  syncWindowsNotifications = async () => ({ ok: false, reason: 'unsupported' }),
   getAndroidNotificationPermission,
   saveSettings,
   disableAndroidNotifications,
@@ -60,6 +62,20 @@ export function createNotificationSync({
       if (!state || !settings) return { ok: false, reason: 'not-ready' };
       const preferences = normalizeNotificationPreferences(settings.notificationPreferences);
       const saveSlotId = getActiveSaveSlotId() || 'default';
+      if (supportsWindowsNotifications()) {
+        const eligible = (Array.isArray(state.notifications) ? state.notifications : []).filter(item =>
+          (item?.type !== 'reminder' || preferences.reminders) && (item?.type !== 'nudge' || preferences.nudges)
+        );
+        const dailyCandidates = evaluateNotificationRules({ eventView: getEventView(state), state, now: Date.now(), translate })
+          .filter(item => item.type === 'reminder' && preferences.reminders);
+        return syncWindowsNotifications([...eligible, ...dailyCandidates], {
+          enabled: preferences.windowsEnabled && preferences.enabled,
+          quietHours: preferences.quietHours, maxPerDay: preferences.maxPerDay,
+          preferredTimeEnabled: preferences.preferredTimeEnabled, preferredTime: preferences.preferredTime,
+          categoryCooldownMinutes: preferences.categoryCooldownMinutes,
+          suppressWhileActive: preferences.suppressWhileActive, isAppActive: Boolean(isAppActive()), saveSlotId
+        });
+      }
       if (!preferences.androidEnabled || !preferences.enabled) {
         if (supportsAndroidNotifications()) return syncAndroidNotifications([], { enabled: false, saveSlotId });
         return { ok: true, scheduled: 0, cancelled: 0, retained: 0, failed: 0, deferred: 0 };

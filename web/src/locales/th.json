@@ -1741,5 +1741,12 @@
   "The limited-time banner has ended.": "แบนเนอร์แบบจำกัดเวลาสิ้นสุดแล้ว",
   "Expand slots": "ขยายช่อง",
   "Max capacity": "ความจุสูงสุด",
-  "Unlocks at Save Rank 5.": "ปลดล็อกที่ Save Rank 5"
+  "Unlocks at Save Rank 5.": "ปลดล็อกที่ Save Rank 5",
+  "Use preferred delivery time": "ใช้เวลาส่งการแจ้งเตือนที่ต้องการ",
+  "Send optional reminders at the time you choose.": "ส่งการเตือนเสริมตามเวลาที่คุณเลือก",
+  "Preferred time": "เวลาที่ต้องการ",
+  "Category cooldown (minutes)": "ช่วงพักของหมวดหมู่ (นาที)",
+  "Minimum spacing between reminders in the same category.": "ช่วงเวลาขั้นต่ำระหว่างการเตือนในหมวดหมู่เดียวกัน",
+  "Pause system notifications while playing": "หยุดการแจ้งเตือนของระบบขณะเล่น",
+  "Deliver eligible reminders after you leave the game.": "ส่งการเตือนที่เข้าเงื่อนไขหลังออกจากเกม"
 }

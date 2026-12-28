@@ -10,12 +10,34 @@ import { createNotificationSync } from '../src/core/notification-sync.js';
 
 function withTauri(invoke, run) {
   const previous = globalThis.window;
-  globalThis.window = { __TAURI__: { core: { invoke } } };
+  globalThis.window = { __TAURI_INTERNALS__: {}, __TAURI__: { core: { invoke } } };
   return Promise.resolve().then(run).finally(() => {
     if (previous === undefined) delete globalThis.window;
     else globalThis.window = previous;
   });
 }
+
+test('Android never routes notification reconciliation through a present Tauri bridge', async () => {
+  let calls = 0;
+  const androidCapacitor = {
+    isNativePlatform: () => true,
+    getPlatform: () => 'android'
+  };
+  const androidWindow = {
+    __TAURI_INTERNALS__: {},
+    __TAURI__: { core: { invoke: () => { calls++; } } }
+  };
+  assert.equal(supportsWindowsNotifications({ Capacitor: androidCapacitor, window: androidWindow }), false);
+  assert.equal(calls, 0);
+});
+
+test('a Tauri-shaped browser bridge without the Windows runtime identity is not sufficient', () => {
+  const browserWindow = { __TAURI__: { core: { invoke: () => {} } } };
+  assert.equal(supportsWindowsNotifications({
+    Capacitor: { isNativePlatform: () => false },
+    window: browserWindow
+  }), false);
+});
 
 test('Windows notification bridge schedules eligible notices with shared timing preferences', async () => {
   const now = Date.now();

@@ -464,3 +464,11 @@ test('Teams navigation icon resolves to a dedicated group-of-people glyph', asyn
   assert.match(icons, /users:'<circle cx="9" cy="8" r="3"\/>/);
 });
 
+
+test('Teams list mode overrides the hiring-board two-column grid rule', async () => {
+  const styles = await readFile(new URL('../src/styles/07-arcade-social.css', import.meta.url), 'utf8');
+  const gameplay = await readFile(new URL('../src/styles/05-home-gameplay.css', import.meta.url), 'utf8');
+  assert.match(styles, /\.team-grid:not\(\.team-list\):has\(\.team-slot-card\),\.team-grid:not\(\.team-list\):has\(\.team-empty-slot\)\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(styles, /\.team-grid\.team-list:has\(\.team-slot-card\),\.team-grid\.team-list:has\(\.team-empty-slot\)\{grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(gameplay, /\.team-list > \.team-card\{grid-template-columns:minmax\(0,1fr\) minmax\(112px,150px\)/);
+});

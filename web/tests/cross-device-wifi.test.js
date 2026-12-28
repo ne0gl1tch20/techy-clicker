@@ -77,8 +77,11 @@ test('Wi-Fi transport exchanges a pairing code and transfers a complete save pac
       version: 1,
       slots: [{ name: 'Main Save', json: JSON.stringify({ format: 'techy-clicker-save', save: { points: 123 } }) }]
     };
+    const sendPromise = sender.send(packageValue);
+    await Promise.resolve();
+    assert.equal(sentProgress.length, 0, 'sender must wait for receiver approval before sending bytes');
     const receivePromise = receiver.receive();
-    await sender.send(packageValue);
+    await sendPromise;
     const raw = await receivePromise;
     assert.deepEqual(JSON.parse(raw), packageValue);
     assert.equal(sentProgress.at(-1), 1);

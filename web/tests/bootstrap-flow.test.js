@@ -93,8 +93,8 @@ test('verified bundles activate directly without a separate game-engine preparat
   const bootstrapActivate = bootstrapJs.indexOf('BundleUpdater.activate(');
   assert.ok(bootstrapInstall >= 0 && bootstrapInstall < bootstrapActivate);
   assert.doesNotMatch(bootstrapJs, /prepareStagedGameEngine|Preparing game engine|tc-engine-preparation|tc-engine-token/);
-  assert.match(bootstrapJs, /Verifying file integrity/);
-  assert.match(bootstrapJs, /Activating resources/);
+  assert.match(bootstrapJs, /Download complete · Verifying files…/);
+  assert.match(bootstrapJs, /Installed · restarting the game…/);
   const updateInstall = resourceUpdater.indexOf('BundleUpdater.install(');
   const updateActivate = resourceUpdater.indexOf('BundleUpdater.activate(');
   assert.ok(updateInstall >= 0 && updateInstall < updateActivate);

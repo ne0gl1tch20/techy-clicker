@@ -9,6 +9,7 @@
     "core:default",
     "core:event:allow-listen",
     "core:event:allow-unlisten",
-    "core:window:default"
+    "core:window:default",
+    "windows:default"
   ]
 }

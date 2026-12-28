@@ -150,7 +150,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
     if (!confirmed) return;
     if (button) { button.disabled = true; button.textContent = t('CLEANING…'); }
     try {
-      const storage = await withTimeout(isWindowsRuntime() ? invokeWindows('get_resource_storage') : BundleUpdater.getResourceStorage());
+      const storage = await withTimeout(getResourceStorage());
       if (!(Number(storage?.removableBytes) > 0)) {
         toast(t('There are no old resource versions to remove.'));
         await refreshResourceStorage();

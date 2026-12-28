@@ -44,7 +44,8 @@ import { createSaveRankController } from './ui/save-rank-controller.js';
 import { createNotificationSync } from './core/notification-sync.js';
 import { createProductionBreakdownRenderer } from './ui/production-breakdown-renderer.js';
 import { recordProductionHistory } from './core/production-history.js';
-import { ensureObjectives, recordObjectiveProgress, claimObjectiveReward, claimObjectiveLevelReward, claimObjectivePaidLevelReward, purchaseObjectivePass } from './core/objectives.js';
+import { ensureObjectives, recordObjectiveProgress, claimObjectiveReward, claimObjectiveLevelReward, claimObjectivePaidLevelReward, purchaseObjectivePass, getObjectivesSummary } from './core/objectives.js';
+import { canGrantGems } from './core/currency.js';
 import { createObjectivesRenderer } from './ui/objectives-renderer.js';
 import { createGeneratorEncyclopediaRenderer } from './ui/generator-encyclopedia-renderer.js';
 import { createEncyclopediaRenderer } from './ui/encyclopedia-renderer.js';
@@ -231,6 +232,48 @@ function claimObjectivePaidLevel(level, sourceRect = null) {
   render(); renderObjectives(); void persist(); animateGemsToWallet(result.gems, sourceRect);
   toast('Paid level ' + result.level + ' reward · +' + format(result.gems) + ' Gems');
   return result;
+}
+function claimAllObjectives(sourceRect = null) {
+  const summary = getObjectivesSummary(state);
+  const readyTasks = [...summary.daily, ...summary.weekly].filter(item => item.claimable);
+  const taskGems = readyTasks.reduce((sum, item) => sum + item.gems, 0);
+  const taskExp = readyTasks.reduce((sum, item) => sum + item.exp, 0);
+  const projectedExp = Math.min(1200, summary.objectiveExp + taskExp);
+  const readyLevels = summary.roadmapLevels.filter(item => item.level * 100 <= projectedExp);
+  const levelGems = readyLevels.reduce((sum, item) =>
+    sum + (!item.freeClaimed ? item.freeReward : 0) +
+    (summary.objectives.passPurchased && !item.paidClaimed ? item.paidReward : 0), 0);
+  const totalGems = taskGems + levelGems;
+  if (!totalGems) { toast('No objective rewards are ready to claim.'); return { ok: false, claimed: 0 }; }
+  if (!canGrantGems(state, totalGems)) {
+    toast('Gem wallet is full. Spend some Gems before claiming these rewards.');
+    return { ok: false, claimed: 0, reason: 'gem-wallet-full' };
+  }
+  let claimed = 0, gems = 0, exp = 0;
+  for (const item of readyTasks) {
+    const result = claimObjectiveReward(state, item.period || (summary.daily.includes(item) ? 'daily' : 'weekly'), item.id);
+    if (!result.ok) continue;
+    claimed++; gems += result.gems; exp += result.exp;
+    if (result.task?.id === 'login') void syncAndroidNotificationDelivery();
+  }
+  const updated = getObjectivesSummary(state);
+  for (const item of updated.roadmapLevels) {
+    if (!item.unlocked) continue;
+    if (!item.freeClaimed) {
+      const result = claimObjectiveLevelReward(state, item.level);
+      if (result.ok) { claimed++; gems += result.gems; }
+    }
+    if (updated.objectives.passPurchased && !item.paidClaimed) {
+      const result = claimObjectivePaidLevelReward(state, item.level);
+      if (result.ok) { claimed++; gems += result.gems; }
+    }
+  }
+  if (claimed) {
+    render(); renderObjectives(); void persist();
+    animateGemsToWallet(gems, sourceRect);
+    toast('Claimed ' + claimed + ' objective rewards · +' + format(gems) + ' Gems' + (exp ? ' · +' + exp + ' Objective EXP' : ''));
+  }
+  return { ok: claimed > 0, claimed, gems, exp };
 }
 function buyObjectivePass() {
   const result = purchaseObjectivePass(state);
@@ -982,7 +1025,7 @@ async function boot() {
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyGeneratorUpgrade, buyCoreUpgrade,
   buyTapUpgrade, getPrestigeSaveRankExp, getPrestigeRequirement, prestige,
   recordObjectiveProgress: (target, action, amount) => { recordObjectiveProgress(target, action, amount); updateObjectivesIndicator(); },
-  claimObjective, claimObjectiveLevel, claimObjectivePaidLevel, buyObjectivePass, claimWishCardGoal, teleportToWorld,
+  claimObjective, claimObjectiveLevel, claimObjectivePaidLevel, claimAllObjectives, buyObjectivePass, claimWishCardGoal, teleportToWorld,
   playPurchaseTone
 });
   startupDiagnostics.mark('setupSettings');

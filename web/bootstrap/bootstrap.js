@@ -8,6 +8,8 @@ import '@fontsource-variable/jetbrains-mono';
 initI18n('auto');
 
 const BundleUpdater = registerPlugin('BundleUpdater');
+const isWindowsBootloader = Boolean(window.__TAURI__?.core?.invoke);
+const windowsInvoke = (command, args = {}) => window.__TAURI__.core.invoke(command, args);
 const $ = selector => document.querySelector(selector);
 const DEBUG_KEY = 'techy-clicker-debug';
 const logs = [];
@@ -97,6 +99,13 @@ async function withTimeout(promise, milliseconds, stage) {
   } finally { clearTimeout(timer); }
 }
 async function loadManifest() {
+  if (isWindowsBootloader) {
+    if (!navigator.onLine) throw new Error('No internet connection.');
+    const data = await withTimeout(windowsInvoke('get_resource_manifest'), 32000, 'Windows resource manifest check');
+    if (data.enabled !== true || !data.version || !data.url || !/^[a-f0-9]{64}$/i.test(data.sha256 || '')) throw new Error('The published game bundle is not ready or its manifest is invalid.');
+    log('MANIFEST', 'Windows bootloader selected verified manifest v' + data.version);
+    return data;
+  }
   if (!navigator.onLine) throw new Error('No internet connection. Connect to Wi-Fi or mobile data and retry.');
   if (!Capacitor.isNativePlatform() || typeof BundleUpdater.getManifest !== 'function') {
     throw new Error('The native Releases-first resource manifest service is unavailable in this build.');
@@ -127,6 +136,36 @@ async function prepareDownload() {
   setStatus('Checking game resources…', 'Connecting to the resource server.');
   setProgress(-1);
   try {
+    if (isWindowsBootloader) {
+      const status = await withTimeout(windowsInvoke('get_resource_status'), 5000, 'Windows resource status check');
+      try {
+        manifest = await loadManifest();
+        if (status.version && status.version === manifest.version) {
+          setStatus('Game resources are up to date', 'Opening Techy Clicker…');
+          setProgress(100);
+          await windowsInvoke('launch_game');
+          return;
+        }
+      } catch (error) {
+        if (status.version) {
+          log('WARN', 'Could not check for updates; opening verified cached resources: ' + (error?.message || String(error)));
+          setStatus('Opening installed game', 'Offline · using verified cached resources v' + status.version);
+          setProgress(100);
+          await windowsInvoke('launch_game');
+          return;
+        }
+        throw error;
+      }
+      const bytes = Number(manifest.sizeBytes || manifest.size || manifest.archiveSize) || 0;
+      $('#estimated-size').textContent = bytes ? formatBytes(bytes) : 'Size unavailable';
+      setLocalizedText($('#estimate-detail'), 'Game bundle v{version}. The final download size may vary slightly.', { version: manifest.version });
+      $('#confirm-download').disabled = false;
+      setStatus(status.version ? 'Game update ready' : 'Download ready', 'Review the download details to continue.');
+      setProgress(0, 0, bytes, 0);
+      $('#download-spinner').classList.add('hidden');
+      showConfirmation();
+      return;
+    }
     if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
       throw new Error('The native game installer is unavailable in this build.');
     }
@@ -161,6 +200,37 @@ async function downloadResources() {
   if (!manifest) { await prepareDownload(); return; }
   if (!(await ensureWifiForDownload())) {
     $('#confirm-download').disabled = false;
+    return;
+  }
+  if (isWindowsBootloader) {
+    downloadInProgress = true;
+    closeConfirmation();
+    clearError();
+    $('#confirm-download').disabled = true;
+    setStatus('Downloading game resources…', 'Verifying and installing the game bundle.');
+    setProgress(-1, 0, Number(manifest.sizeBytes || 0), 0);
+    let unlisten;
+    try {
+      if (window.__TAURI__?.event?.listen) {
+        unlisten = await window.__TAURI__.event.listen('resource-progress', event => {
+          const value = event.payload || {};
+          const percent = Number(value.percent);
+          setStatus(value.status || 'Preparing game resources…', 'The existing installation remains safe until verification completes.');
+          setProgress(Number.isFinite(percent) ? percent : -1, Number(value.downloadedBytes) || 0, Number(value.totalBytes) || 0, Number(value.bytesPerSecond) || 0);
+        });
+      }
+      await windowsInvoke('install_resource_bundle', { version: manifest.version, url: manifest.url, sha256: manifest.sha256 });
+      setStatus('Game resources verified', 'Launching Techy Clicker…');
+      setProgress(100);
+      log('SUCCESS', 'Resource bundle verified and installed · v' + manifest.version);
+      await windowsInvoke('launch_game');
+    } catch (error) {
+      showFailure(error, 'download');
+    } finally {
+      try { await unlisten?.(); } catch {}
+      downloadInProgress = false;
+      $('#confirm-download').disabled = false;
+    }
     return;
   }
   downloadInProgress = true;
@@ -233,7 +303,7 @@ function openBootstrapSettings() {
   $('#bootstrap-settings-dialog').classList.remove('hidden');
 }
 async function ensureWifiForDownload() {
-  if (!readUpdatePrefs().wifiOnly) return true;
+  if (isWindowsBootloader || !readUpdatePrefs().wifiOnly) return true;
   if (!Capacitor.isNativePlatform() || typeof BundleUpdater.getNetworkStatus !== 'function') {
     setStatus('Wi-Fi required', 'Connect to Wi-Fi or turn off Wi-Fi only in Bootstrap Settings.');
     return false;
@@ -373,6 +443,10 @@ $('#error-retry').addEventListener('click', () => {
 });
 $('#dismiss-failure').addEventListener('click', async () => {
   // A failed bootstrap cannot continue into the game, so closing the error exits the native app.
+  if (isWindowsBootloader) {
+    try { await windowsInvoke('exit_app'); } catch (error) { log('ERROR', 'Could not close the app: ' + (error?.message || String(error))); }
+    return;
+  }
   if (Capacitor.isNativePlatform()) {
     try { await App.exitApp(); }
     catch (error) { log('ERROR', 'Could not close the app: ' + (error?.message || String(error))); }
@@ -392,7 +466,9 @@ $('#export-logs').addEventListener('click', () => {
 });
 if (debug) $('#debug-panel').classList.remove('hidden');
 log('BOOT', 'Minimal resource bootstrap initialized');
-void withTimeout(Promise.resolve().then(() => BundleUpdater.getAppInfo()), 2500, 'Native app metadata check')
+if (isWindowsBootloader) {
+  log('BOOT', 'Windows standalone resource bootloader initialized');
+} else void withTimeout(Promise.resolve().then(() => BundleUpdater.getAppInfo()), 2500, 'Native app metadata check')
   .then(info => {
     debug = debug || info?.channel === 'debug';
     if (info?.channel === 'debug') {

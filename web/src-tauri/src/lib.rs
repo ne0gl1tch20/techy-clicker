@@ -85,6 +85,7 @@ async fn install_resource_bundle(app: AppHandle, window: WebviewWindow, version:
     let staging = resources.join(format!(".staging-{version}-{}", std::process::id()));
     if staging.exists() { fs::remove_dir_all(&staging).map_err(|e| e.to_string())?; }
     fs::create_dir_all(&staging).map_err(|e| e.to_string())?;
+    let archive_size = bytes.len() as u64;
     let result = (|| -> Result<(), String> {
         let mut archive = ZipArchive::new(Cursor::new(bytes)).map_err(|e| format!("Invalid resource ZIP: {e}"))?;
         if archive.len() == 0 || archive.len() > MAX_FILES { return Err("Resource archive contains an invalid number of files.".into()); }
@@ -114,7 +115,7 @@ async fn install_resource_bundle(app: AppHandle, window: WebviewWindow, version:
     })();
     if result.is_err() { let _ = fs::remove_dir_all(&staging); }
     result?;
-    emit_progress(&window, "Game resources installed and verified.", 100.0, bytes.len() as u64, bytes.len() as u64);
+    emit_progress(&window, "Game resources installed and verified.", 100.0, archive_size, archive_size);
     Ok(())
 }
 fn mime_type(path: &Path) -> &'static str {

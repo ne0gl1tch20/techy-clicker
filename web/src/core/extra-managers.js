@@ -206,6 +206,9 @@ function renderTracks() {
 }
 async function refreshTracks() { tracks = (await getMusicTracks()).sort((a,b)=>(a.order||0)-(b.order||0)); renderTracks(); }
 async function importPendingSharedAudio() {
+  // Shared-file intents are an Android-only bridge. Windows uses the regular
+  // browser file picker and must not call an unimplemented Capacitor plugin.
+  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('SharedAudio')) return;
   try {
     const result = await SharedAudio.getPendingFiles();
     const pending = result.files || [];

@@ -525,6 +525,7 @@ export async function setupExtraManagers({ persist, setPage, onSaveSlots, onMusi
   onSaveSlotsCallback = onSaveSlots || null;
   onMusicTracksCallback = onMusicTracks || null;
   const database = await db();
+  initCrossDeviceSharing();
   if (!database.objectStoreNames.contains('musicTracks')) return;
   audio = new Audio(); audio.preload = 'metadata'; audio.loop = false;
   for (const eventName of ['play', 'playing', 'pause', 'waiting', 'stalled', 'suspend', 'ended', 'emptied']) {
@@ -635,5 +636,4 @@ export async function setupExtraManagers({ persist, setPage, onSaveSlots, onMusi
   const sfx=$('#sfx-volume');if(sfx)sfx.value=String(Math.round(sfxVolume*100));
   const mute=$('#music-background-mute');if(mute)mute.checked=backgroundMute;
   await renderSaveSlots();renderTracks();
-  initCrossDeviceSharing();
 }

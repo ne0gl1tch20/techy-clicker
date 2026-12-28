@@ -93,8 +93,9 @@ fn sync_windows_notifications(app: AppHandle, items: Vec<WindowsNotificationInpu
                 xml_escape(&item.body.chars().take(300).collect::<String>())
             );
             let encoded = base64_encode(toast_xml.as_bytes());
+            let suppress_ps = if suppress_while_active { "$true" } else { "$false" };
             let script = format!(r#"$ErrorActionPreference = 'Stop'
-$suppress_while_active = {suppress_while_active}
+$suppress_while_active = {suppress_ps}
 [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
 [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null
 $raw = [Convert]::FromBase64String('{encoded}')
@@ -102,7 +103,7 @@ $toastXml = [Text.Encoding]::UTF8.GetString($raw)
 $document = New-Object Windows.Data.Xml.Dom.XmlDocument
 $document.LoadXml($toastXml)
 $toast = [Windows.UI.Notifications.ToastNotification]::new($document)
-if (${suppress_while_active} -eq $true) {{
+if ($suppress_while_active) {{
   while (Get-Process -Name 'techy-clicker-debug' -ErrorAction SilentlyContinue) {{ Start-Sleep -Seconds 15 }}
 }}
 $notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('TechyClicker.Debug')

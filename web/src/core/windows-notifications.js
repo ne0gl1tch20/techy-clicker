@@ -1,7 +1,10 @@
+import { Capacitor } from '@capacitor/core';
+import { detectRuntimeEnvironment } from './runtime-environment.js';
 import { resolveNotificationDeliveryTime, selectNotificationCandidatesWithCooldown } from './notification-scheduling.js';
 
-export function supportsWindowsNotifications() {
-  return typeof window !== 'undefined' && typeof window.__TAURI__?.core?.invoke === 'function';
+export function supportsWindowsNotifications({ Capacitor: runtimeCapacitor = Capacitor, window: hostWindow = globalThis.window } = {}) {
+  if (!hostWindow || typeof hostWindow.__TAURI__?.core?.invoke !== 'function') return false;
+  return detectRuntimeEnvironment({ Capacitor: runtimeCapacitor, window: hostWindow }).platform === 'windows';
 }
 
 export async function syncWindowsNotifications(notifications, {

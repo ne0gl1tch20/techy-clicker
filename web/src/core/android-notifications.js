@@ -231,7 +231,7 @@ export async function syncAndroidNotifications(notifications, {
     try {
       await LocalNotifications.schedule({ notifications: toSchedule });
       for (const { scopeKey, target } of scheduleTargets) {
-        registry[scopeKey] = { id: target.nativeId, scheduledAt: target.deliveryAt, status: 'scheduled', expiresAt: target.item.expiresAt ?? null, snoozedUntil: target.item.snoozedUntil ?? null, title: target.item.title || '', body: target.item.body || '' };
+        registry[scopeKey] = { id: target.nativeId, scheduledAt: target.deliveryAt, status: 'scheduled', type: target.item.type || 'system', expiresAt: target.item.expiresAt ?? null, snoozedUntil: target.item.snoozedUntil ?? null, title: target.item.title || '', body: target.item.body || '' };
         scheduled++;
       }
     } catch (batchError) {

@@ -38,6 +38,18 @@ jobs:
         working-directory: web
         run: npm run verify:windows
 
+      - name: Prepare Tauri Windows application icon
+        shell: pwsh
+        run: |
+          $iconDirectory = Join-Path $env:GITHUB_WORKSPACE 'web/src-tauri/icons'
+          New-Item -ItemType Directory -Force -Path $iconDirectory | Out-Null
+          $encodedIcon = Get-Content (Join-Path $iconDirectory 'icon.ico.base64') -Raw
+          $iconBytes = [Convert]::FromBase64String($encodedIcon.Trim())
+          if ($iconBytes.Length -lt 6 -or $iconBytes[0] -ne 0 -or $iconBytes[1] -ne 0 -or $iconBytes[2] -ne 1 -or $iconBytes[3] -ne 0) {
+            throw 'The embedded Windows icon is not a valid ICO file.'
+          }
+          [IO.File]::WriteAllBytes((Join-Path $iconDirectory 'icon.ico'), $iconBytes)
+
       - name: Build Windows installer
         working-directory: web
         run: npm run package:windows

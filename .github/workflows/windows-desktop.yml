@@ -50,22 +50,39 @@ jobs:
           [IO.File]::WriteAllBytes((Join-Path $iconDirectory 'icon.ico'), $iconBytes)
       - name: Build Windows bootloader and installer
         working-directory: web
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          COMMIT_SHA: ${{ github.sha }}
         run: npm run package:windows
       - name: Upload Windows installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: techy-clicker-windows-debug-installer
-          path: web/dist-windows/Techy Clicker Debug Setup.exe
+          name: techy-clicker-windows-v${{ steps.metadata.outputs.version }}-build-${{ github.run_number }}-${{ github.sha }}
+          path: web/dist-windows/techy-clicker-windows-*.exe
           if-no-files-found: error
           retention-days: 30
       - name: Publish Windows installer to GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: debug-latest
-          files: web/dist-windows/Techy Clicker Debug Setup.exe
-          fail_on_unmatched_files: true
-          append_body: true
-          body: "Windows bootloader installer. Game resources download separately on first launch."
-          make_latest: false
+        working-directory: web
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          BUILD_NUMBER: ${{ github.run_number }}
+          COMMIT_SHA: ${{ github.sha }}
+        shell: pwsh
+        run: |
+          $version = (node -p "require('./package.json').version").Trim()
+          $shortSha = $env:COMMIT_SHA.Substring(0, 7)
+          $installer = "techy-clicker-windows-v$version-build-$($env:BUILD_NUMBER)-$shortSha.exe"
+          $notes = "Windows Debug installer for app version v$version. Build number: $($env:BUILD_NUMBER). Commit: $($env:COMMIT_SHA). Game resources download separately on first launch."
+          if (gh release view debug-latest 2>$null) {
+            $assets = gh release view debug-latest --json assets --jq '.assets[].name'
+            foreach ($asset in $assets) {
+              if ($asset -match '^techy-clicker-windows-v.*-build-.*\.exe$') {
+                Write-Host "Removing previous workflow Windows installer: $asset"
+                gh release delete-asset debug-latest $asset --yes
+              }
+            }
+            gh release edit debug-latest --title "Techy Clicker Debug · latest" --notes $notes
+            gh release upload debug-latest "dist-windows/$installer" --clobber
+          } else {
+            gh release create debug-latest "dist-windows/$installer" --title "Techy Clicker Debug · latest" --notes $notes --prerelease --target $env:GITHUB_SHA
+          }

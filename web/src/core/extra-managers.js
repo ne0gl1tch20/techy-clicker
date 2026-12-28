@@ -1,6 +1,7 @@
 import { t } from './i18n.js';
 import { parseEmbeddedTags } from './audio-metadata.js';
 import { getLauncherProfile } from './launcher.js';
+import { initCrossDeviceSharing } from './cross-device-sharing.js';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import {
   listSaveSlots, createSaveSlot, renameSaveSlot, setActiveSaveSlot,
@@ -634,4 +635,5 @@ export async function setupExtraManagers({ persist, setPage, onSaveSlots, onMusi
   const sfx=$('#sfx-volume');if(sfx)sfx.value=String(Math.round(sfxVolume*100));
   const mute=$('#music-background-mute');if(mute)mute.checked=backgroundMute;
   await renderSaveSlots();renderTracks();
+  initCrossDeviceSharing();
 }

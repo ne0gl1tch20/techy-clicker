@@ -15,7 +15,7 @@ export function bindGameplayInteractions({
   teamRenderer, renderTeam, getTeamPresets, saveTeamPreset, applyTeamPreset, renameTeamPreset, deleteTeamPreset,
   restEmployee, hireEmployee, upgradeEmployee,
   animatePurchase, expandTeam, buyGemShopItem, buyGenerator, buyGeneratorUpgrade, buyCoreUpgrade,
-  buyTapUpgrade, getPrestigeSaveRankExp, getPrestigeRequirement, prestige, recordObjectiveProgress, claimObjective, claimObjectiveLevel, claimObjectivePaidLevel, buyObjectivePass, claimWishCardGoal,
+  buyTapUpgrade, getPrestigeSaveRankExp, getPrestigeRequirement, prestige, recordObjectiveProgress, claimObjective, claimObjectiveLevel, claimObjectivePaidLevel, claimAllObjectives, buyObjectivePass, claimWishCardGoal,
   openCurrencyStore, renderCurrencyStore, isDebugBuild, playPurchaseTone
 }) {
   document.addEventListener('keydown', event => {
@@ -206,6 +206,8 @@ export function bindGameplayInteractions({
     }
     const cardGoalClaim=event.target.closest('[data-wish-card-goal-claim]');
     if(cardGoalClaim){claimWishCardGoal(cardGoalClaim.dataset.wishCardGoalClaim,cardGoalClaim.getBoundingClientRect());return;}
+    const objectiveClaimAll = event.target.closest('[data-objective-claim-all]');
+    if (objectiveClaimAll) { claimAllObjectives(objectiveClaimAll.getBoundingClientRect()); return; }
     const objectiveClaim = event.target.closest('[data-objective-claim]');
     if (objectiveClaim) { const [period, taskId] = objectiveClaim.dataset.objectiveClaim.split(':'); const result = claimObjective(period, taskId, objectiveClaim.getBoundingClientRect()); if (result?.ok) window.dispatchEvent(new CustomEvent('objective-claimed', { detail: { period, taskId } })); return; }
     const objectiveLevelClaim = event.target.closest('[data-objective-level-claim]');

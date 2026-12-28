@@ -152,6 +152,10 @@ test('bootstrap app updater is independent from resource downloads and uses shar
   assert.match(resourceUpdater, /open_windows_release/);
   assert.match(resourceUpdater, /runtimeEnvironment\.id === 'windows-debug'/);
   assert.match(resourceUpdater, /Windows installer update available/);
+  assert.match(resourceUpdater, /checkWindowsResourceUpdate/);
+  assert.match(resourceUpdater, /get_resource_manifest/);
+  assert.match(resourceUpdater, /install_resource_bundle/);
+  assert.match(resourceUpdater, /runtimeEnvironment\.id === 'windows-debug'/);
   assert.match(resourceUpdater, /BundleUpdater\.getNetworkStatus/);
 });
 

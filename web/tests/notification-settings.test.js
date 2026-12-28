@@ -27,3 +27,15 @@ test('quiet hours expose editable start and end times and persist both values', 
   assert.ok(moduleSource.includes('prefs.quietHours[key] = input.value'));
   assert.ok(moduleSource.includes('await saveQuietHours()'));
 });
+
+test('adaptive notification settings expose preferred time, cooldown and active-play suppression', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  for (const id of [
+    'notifications-preferred-enabled', 'notifications-preferred-time',
+    'notifications-category-cooldown', 'notifications-suppress-active'
+  ]) assert.ok(html.includes(id), id);
+  assert.match(moduleSource, /prefs\.preferredTimeEnabled = preferredEnabled\.checked/);
+  assert.match(moduleSource, /prefs\.categoryCooldownMinutes = Math\.floor\(value\)/);
+  assert.match(moduleSource, /prefs\.suppressWhileActive = suppressActive\.checked/);
+  assert.match(main, /isAppActive: \(\) => !document\.hidden/);
+});

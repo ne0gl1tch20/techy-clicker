@@ -211,5 +211,11 @@ test('Windows bootstrap status text follows the exact Android resource phase cop
     'Installed · restarting the game…'
   ]) assert.ok(bootstrapJs.includes(phrase), 'shared bootstrap status: ' + phrase);
   assert.match(bootstrapJs, /applyResourceProgress\(phase,/);
+  assert.match(bootstrapJs, /setStatus\('Downloading'/);
+  assert.match(bootstrapJs, /setStatus\('Ready to download'/);
+  assert.match(bootstrapJs, /setStatus\('Installed · restarting the game…'/);
+  assert.doesNotMatch(bootstrapJs, /setStatus\('Downloading resources…'/);
+  assert.doesNotMatch(bootstrapJs, /setStatus\('Activating resources…'/);
+  assert.doesNotMatch(bootstrapJs, /setStatus\('Loading main\.html…'/);
   assert.doesNotMatch(bootstrapJs, /setStatus\(value\.status/);
 });

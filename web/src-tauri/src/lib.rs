@@ -114,7 +114,8 @@ $notifier.Show($toast)
             let mut utf16: Vec<u8> = vec![0xFF, 0xFE];
             for unit in task_xml.encode_utf16() { utf16.extend_from_slice(&unit.to_le_bytes()); }
             fs::write(&xml_path, utf16).map_err(|e| e.to_string())?;
-            let output = Command::new("schtasks.exe").args(["/Create", "/TN", &task_name, "/XML", &xml_path.to_string_lossy(), "/F"]).output().map_err(|e| e.to_string())?;
+            let xml_path_arg = xml_path.to_string_lossy().to_string();
+            let output = Command::new("schtasks.exe").args(["/Create", "/TN", task_name.as_str(), "/XML", xml_path_arg.as_str(), "/F"]).output().map_err(|e| e.to_string())?;
             if !output.status.success() {
                 let message = String::from_utf8_lossy(&output.stderr).trim().to_string();
                 for created in &tasks { delete_scheduled_task(created); }

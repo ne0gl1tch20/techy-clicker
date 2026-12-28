@@ -1748,5 +1748,7 @@
   "Category cooldown (minutes)": "Thời gian chờ theo danh mục (phút)",
   "Minimum spacing between reminders in the same category.": "Khoảng cách tối thiểu giữa các lời nhắc cùng danh mục.",
   "Pause system notifications while playing": "Tạm dừng thông báo hệ thống khi đang chơi",
-  "Deliver eligible reminders after you leave the game.": "Gửi lời nhắc phù hợp sau khi bạn thoát trò chơi."
+  "Deliver eligible reminders after you leave the game.": "Gửi lời nhắc phù hợp sau khi bạn thoát trò chơi.",
+  "Windows notifications": "Thông báo Windows",
+  "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "Cảnh báo hệ thống Windows tùy chọn bên ngoài trò chơi. Lời nhắc đã lên lịch vẫn có thể đến khi Techy Clicker đóng."
 }

@@ -60,10 +60,3 @@ jobs:
           BUILD_NUMBER: ${{ github.run_number }}
           COMMIT_SHA: ${{ github.sha }}
         run: npm run build:windows
-      - name: Upload verified Windows EXE
-        uses: actions/upload-artifact@v4
-        with:
-          name: techy-clicker-windows-exe-${{ github.run_number }}-${{ github.sha }}
-          path: web/src-tauri/target/release/techy-clicker-debug.exe
-          if-no-files-found: error
-          retention-days: 14

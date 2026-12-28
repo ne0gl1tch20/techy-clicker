@@ -4,6 +4,9 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 
 const SharedAudio = registerPlugin('SharedAudio');
 const BundleUpdater = registerPlugin('BundleUpdater');
+const isWindowsRuntime = () => new URLSearchParams(location.search).get('tc-runtime') === 'windows-debug';
+const hasNativeBundleUpdater = () => !isWindowsRuntime() && Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater');
+const hasNativeSharedAudio = () => !isWindowsRuntime() && Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('SharedAudio');
 
 const STORAGE_KEY = 'techy-clicker-launcher-v1';
 const PROFILE_PICTURE_REF = 'indexeddb:profile-picture';
@@ -179,6 +182,7 @@ export function isInitialSetupComplete() {
 }
 
 async function restoreNativeLauncherProfile() {
+  if (!hasNativeSharedAudio()) return;
   try {
     // Native bridge calls can remain pending if the WebView bridge is stale.
     // Profile setup must still initialize from localStorage and remain usable.
@@ -254,7 +258,7 @@ export async function runFirstLaunchSetup() {
     };
     const serialized = JSON.stringify(profile);
     localStorage.setItem(STORAGE_KEY, serialized);
-    Promise.resolve().then(() => SharedAudio.setLauncherProfile({ value: serialized }))
+    if (hasNativeSharedAudio()) Promise.resolve().then(() => SharedAudio.setLauncherProfile({ value: serialized }))
       .catch(error => log('WARN', 'Native profile backup unavailable: ' + (error.message || String(error))));
     log('PROFILE', 'Existing save detected; restored launcher profile without showing first-run setup');
     window.__TC_STARTUP_GUARD__?.ready();
@@ -289,7 +293,7 @@ export async function runFirstLaunchSetup() {
     } catch (error) { log('ERROR', 'Could not copy account ID: ' + (error.message || String(error))); }
   });
 
-  Promise.resolve().then(() => BundleUpdater.getStatus()).then(bundle => {
+  if (hasNativeBundleUpdater()) Promise.resolve().then(() => BundleUpdater.getStatus()).then(bundle => {
     const version = bundle?.version && bundle.version !== 'builtin' ? bundle.version : null;
     if (resourceStatus) resourceStatus.textContent = version
       ? t('✓ GAME RESOURCES DOWNLOADED & VERIFIED · v{version}', { version })
@@ -488,7 +492,7 @@ export async function runFirstLaunchSetup() {
       const serialized = JSON.stringify(profile);
       localStorage.setItem(STORAGE_KEY, serialized);
       // Local storage is authoritative for this session. Native backup must never block setup.
-      Promise.resolve().then(() => SharedAudio.setLauncherProfile({ value: serialized }))
+      if (hasNativeSharedAudio()) Promise.resolve().then(() => SharedAudio.setLauncherProfile({ value: serialized }))
         .catch(error => log('WARN', 'Native profile backup unavailable: ' + (error.message || String(error))));
       localStorage.setItem('techy-clicker-suppress-daily-popup-once', 'true');
       log('PROFILE', 'Profile setup completed: ' + profile.displayName);

@@ -48,7 +48,6 @@ export function createNotificationSync({
 
     if (changed) {
       void persist();
-      // Newly-created or resolved contextual notices should reach Android promptly.
       void syncAndroidNotificationDelivery().catch(error => console.warn('Contextual notification delivery sync failed.', error));
     }
   }
@@ -62,7 +61,7 @@ export function createNotificationSync({
       const saveSlotId = getActiveSaveSlotId() || 'default';
       if (!preferences.androidEnabled || !preferences.enabled) {
         if (supportsAndroidNotifications()) return syncAndroidNotifications([], { enabled: false, saveSlotId });
-        return { ok: true, scheduled: 0, cancelled: 0, retained: 0, failed: 0 };
+        return { ok: true, scheduled: 0, cancelled: 0, retained: 0, failed: 0, deferred: 0 };
       }
       const permission = await getAndroidNotificationPermission();
       if (permission.display !== 'granted') {
@@ -86,7 +85,7 @@ export function createNotificationSync({
       }).filter(item => item.type === 'reminder');
       const scheduledItems = [...eligible, ...dailyCandidates.filter(item => preferences.reminders)];
       return syncAndroidNotifications(scheduledItems, {
-        enabled: true, quietHours: preferences.quietHours, saveSlotId, translate
+        enabled: true, quietHours: preferences.quietHours, maxPerDay: preferences.maxPerDay, saveSlotId, translate
       });
     })().catch(error => {
       console.warn('Android notification reconciliation failed.', error);

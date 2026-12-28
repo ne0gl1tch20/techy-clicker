@@ -1741,5 +1741,12 @@
   "The limited-time banner has ended.": "Banner masa terhad telah tamat.",
   "Expand slots": "Luaskan slot",
   "Max capacity": "Kapasiti maksimum",
-  "Unlocks at Save Rank 5.": "Dibuka pada Save Rank 5."
+  "Unlocks at Save Rank 5.": "Dibuka pada Save Rank 5.",
+  "Use preferred delivery time": "Gunakan masa penghantaran pilihan",
+  "Send optional reminders at the time you choose.": "Hantar peringatan pilihan pada masa yang anda pilih.",
+  "Preferred time": "Masa pilihan",
+  "Category cooldown (minutes)": "Tempoh bertenang kategori (minit)",
+  "Minimum spacing between reminders in the same category.": "Jarak minimum antara peringatan dalam kategori yang sama.",
+  "Pause system notifications while playing": "Jeda pemberitahuan sistem semasa bermain",
+  "Deliver eligible reminders after you leave the game.": "Hantar peringatan yang layak selepas anda keluar daripada permainan."
 }

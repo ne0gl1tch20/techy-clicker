@@ -119,7 +119,14 @@ export async function syncAndroidNotifications(notifications, {
     const day = localDayKey(deliveryAt);
     if (!day) continue;
     if (!candidatesByDay.has(day)) candidatesByDay.set(day, []);
-    candidatesByDay.get(day).push({ item, scopeKey, nativeId, deliveryAt });
+    const target = { item, scopeKey, nativeId, deliveryAt };
+    // Previously delivered items remain in the registry but must not consume a
+    // second slot in the same day's delivery budget.
+    if (registryBefore[scopeKey]?.status === 'delivered') {
+      desired.set(scopeKey, target);
+      continue;
+    }
+    candidatesByDay.get(day).push(target);
   }
   const desired = new Map();
   let deferred = 0;

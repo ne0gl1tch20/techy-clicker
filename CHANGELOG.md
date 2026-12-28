@@ -127,13 +127,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 7637
-- **Resource bundle version:** 1.0.7637
+- **Web Play CI build number:** 7638
+- **Resource bundle version:** 1.0.7638
 - **Website version:** 1.0.0
-- **Build ID:** `web-7637-db28fdf`
+- **Build ID:** `web-7638-62fcb27`
 - **Channel:** Web
-- **Source commit:** [`db28fdf`](https://github.com/ne0gl1tch20/techy-clicker/commit/db28fdffa53eb574f32ed8af580bf315ed2b1fdf)
-- **CI result:** Web Play build #7637 was published after validation on 2026-12-28.
+- **Source commit:** [`62fcb27`](https://github.com/ne0gl1tch20/techy-clicker/commit/62fcb27cc91d7883243e77af6434b4ea76f76ee4)
+- **CI result:** Web Play build #7638 was published after validation on 2026-12-28.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -172,6 +172,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #7638 · v0.3.0 (2026-12-28)
+
+- feat: improve desktop Wish and gameplay layouts
+- Resource bundle: `1.0.7638`.
+- Website: `1.0.0`.
+- Source: [`62fcb27`](https://github.com/ne0gl1tch20/techy-clicker/commit/62fcb27cc91d7883243e77af6434b4ea76f76ee4).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #7637 · v0.3.0 (2026-12-28)
 

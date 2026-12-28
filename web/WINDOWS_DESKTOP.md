@@ -24,9 +24,9 @@ npm run package:windows
 The installer output is dist-windows/Techy Clicker Debug Setup.exe. GitHub Actions caches npm and Rust build outputs, builds the bootstrap-only shell, creates the Inno Setup installer, uploads an artifact, and publishes the Debug installer on the debug-latest GitHub Release.
 
 ## Cross-device save sharing
-The Debug build uses the fixed localhost game origin, which is a secure context and supports WebRTC, so it is compatible with the planned Wi-Fi save-transfer transport. The existing WebRTC transport module is present, but the planned Save Slots SEND/RECEIVE popup and end-to-end transfer workflow are not yet wired into the game UI. This bootloader keeps the persistent IndexedDB origin and does not block that integration.
+The Debug build uses the fixed localhost game origin, which is a secure context and supports WebRTC. Save Slots now exposes a SEND/RECEIVE sharing dialog. Wi-Fi transfers use a direct encrypted WebRTC data channel; devices exchange offer/answer codes manually and must be able to reach one another over the same local network. Multiple selected slots are sent as validated save envelopes and imported as new slots, never overwriting existing saves. The receiver reviews the incoming slot names and explicitly approves import.
 
-Bluetooth is not yet implemented for the Windows host. Windows WebView2 does not guarantee Web Bluetooth, so a native Windows Bluetooth adapter is required before the planned Bluetooth mode can be advertised as supported. Android and compatible Chrome browsers retain their own platform capabilities.
+Bluetooth transfer is not implemented yet. The dialog exposes the Bluetooth choice but reports the platform limitation instead of pretending discovery or transfer works. Windows WebView2 does not guarantee Web Bluetooth, so a native Windows Bluetooth adapter is required. Android also needs a native BLE transport bridge for consistent support.
 
 ## Boundaries
 - Installer contains the bootloader, not the game.

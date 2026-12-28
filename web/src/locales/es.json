@@ -1741,5 +1741,12 @@
   "The limited-time banner has ended.": "El banner por tiempo limitado ha terminado.",
   "Expand slots": "Ampliar espacios",
   "Max capacity": "Capacidad máxima",
-  "Unlocks at Save Rank 5.": "Se desbloquea en el Rango de guardado 5."
+  "Unlocks at Save Rank 5.": "Se desbloquea en el Rango de guardado 5.",
+  "Use preferred delivery time": "Usar la hora de entrega preferida",
+  "Send optional reminders at the time you choose.": "Enviar recordatorios opcionales a la hora que elijas.",
+  "Preferred time": "Hora preferida",
+  "Category cooldown (minutes)": "Pausa por categoría (minutos)",
+  "Minimum spacing between reminders in the same category.": "Tiempo mínimo entre recordatorios de la misma categoría.",
+  "Pause system notifications while playing": "Pausar notificaciones del sistema mientras juegas",
+  "Deliver eligible reminders after you leave the game.": "Enviar los recordatorios adecuados cuando salgas del juego."
 }

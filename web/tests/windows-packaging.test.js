@@ -30,3 +30,17 @@ test('Rust desktop host and Inno Setup installer sources exist', async () => {
   assert.match(installer, /Techy Clicker Setup/);
   assert.match(installer, /techy-clicker\.exe/);
 });
+
+test('Windows workflow materializes the checked-in ICO before the Tauri build', async () => {
+  const encodedIcon = (await readFile(resolve(root, 'src-tauri/icons/icon.ico.base64'), 'utf8')).trim();
+  const icon = Buffer.from(encodedIcon, 'base64');
+  assert.equal(icon.readUInt16LE(0), 0);
+  assert.equal(icon.readUInt16LE(2), 1);
+  assert.ok(icon.readUInt16LE(4) >= 1);
+  assert.ok(icon.length > 1024);
+
+  const workflow = await readFile(resolve(root, '../.github/workflows/windows-desktop.yml'), 'utf8');
+  assert.match(workflow, /Prepare Tauri Windows application icon/);
+  assert.match(workflow, /FromBase64String/);
+  assert.match(workflow, /src-tauri\\icons\\icon\\.ico/);
+});

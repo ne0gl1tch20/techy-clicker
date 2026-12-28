@@ -327,7 +327,8 @@
 
 
 /* Teams hiring board: every unlocked position is a persistent visual slot. */
-.team-grid:has(.team-slot-card),.team-grid:has(.team-empty-slot){grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:stretch}
+.team-grid:not(.team-list):has(.team-slot-card),.team-grid:not(.team-list):has(.team-empty-slot){grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:stretch}
+.team-grid.team-list:has(.team-slot-card),.team-grid.team-list:has(.team-empty-slot){grid-template-columns:minmax(0,1fr);gap:10px}
 .team-slot-card{min-width:0;height:100%;animation:teamSlotFill .24s cubic-bezier(.2,.8,.2,1)}
 .team-empty-slot{position:relative;isolation:isolate;display:grid;place-items:center;align-content:center;gap:8px;min-width:0;min-height:190px;padding:16px;border:1px dashed rgba(135,184,177,.5);border-radius:16px;background:linear-gradient(145deg,rgba(25,47,51,.38),rgba(12,23,32,.64));color:var(--muted);overflow:hidden;clip-path:polygon(0 12px,12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px));transition:border-color .18s ease,background .18s ease,transform .18s ease}
 .team-empty-slot:before,.team-empty-slot:after{content:"";position:absolute;width:22px;height:1px;background:rgba(135,184,177,.8);opacity:.8}

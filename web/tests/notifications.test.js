@@ -11,7 +11,8 @@ const fresh = () => ({ notifications: [], notificationHistory: [], eventReadStat
 test('notification preferences normalize safely and support quiet hours', () => {
   assert.deepEqual(normalizeNotificationPreferences({ maxPerDay: 99, quietHours: { enabled: true, start: 'bad' } }), {
     enabled: true, reminders: true, nudges: true, androidEnabled: false,
-    quietHours: { enabled: true, start: '22:00', end: '08:00' }, maxPerDay: 10
+    quietHours: { enabled: true, start: '22:00', end: '08:00' }, maxPerDay: 10,
+    preferredTimeEnabled: false, preferredTime: '18:00', categoryCooldownMinutes: 240, suppressWhileActive: true
   });
   assert.equal(normalizeNotificationPreferences({ androidEnabled: true }).androidEnabled, true);
   assert.equal(normalizeNotificationPreferences({ androidEnabled: 'yes' }).androidEnabled, false);
@@ -247,4 +248,14 @@ test('mailbox attachments and claim-all totals preserve arbitrary-size Gem value
   assert.equal(claimed.count, 2);
   assert.equal(claimed.rewards.gems, '90071992547409931234567900');
   assert.equal(claimed.rewards.saveRankExp, 3);
+});
+
+test('adaptive notification preferences normalize preferred time, cooldown and active suppression', () => {
+  const prefs = normalizeNotificationPreferences({
+    preferredTimeEnabled: true, preferredTime: 'bad', categoryCooldownMinutes: 5000, suppressWhileActive: false
+  });
+  assert.equal(prefs.preferredTimeEnabled, true);
+  assert.equal(prefs.preferredTime, '18:00');
+  assert.equal(prefs.categoryCooldownMinutes, 1440);
+  assert.equal(prefs.suppressWhileActive, false);
 });

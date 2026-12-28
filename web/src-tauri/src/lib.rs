@@ -432,7 +432,7 @@ fn navigate_to_installed_game(app: &AppHandle, window: &WebviewWindow) -> Result
     if !pointer_path.is_file() { return Ok(false); }
     let pointer: InstalledResources = serde_json::from_slice(&fs::read(pointer_path).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
     if !valid_version(&pointer.version) { return Ok(false); }
-    let game_root = root.join("resources").join(pointer.version);
+    let game_root = root.join("resources").join(&pointer.version);
     if !game_root.join("index.html").is_file() { return Ok(false); }
     let port = start_local_game_server(game_root)?;
     let url = tauri::Url::parse(&format!("http://127.0.0.1:{port}/index.html?tc-runtime=windows-debug&tc-resource-version={}", pointer.version)).map_err(|e| e.to_string())?;

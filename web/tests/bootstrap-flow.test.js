@@ -205,11 +205,10 @@ test('Windows bootstrap status text follows the exact Android resource phase cop
   }
   for (const phrase of [
     'Connecting to resource server…',
-    'Downloading resources…',
-    'Verifying file integrity…',
-    'Installing resources…',
-    'Activating resources…',
-    'Loading main.html…'
+    'Downloading',
+    'Download complete · Verifying files…',
+    'Installing update…',
+    'Installed · restarting the game…'
   ]) assert.ok(bootstrapJs.includes(phrase), 'shared bootstrap status: ' + phrase);
   assert.match(bootstrapJs, /applyResourceProgress\(phase,/);
   assert.doesNotMatch(bootstrapJs, /setStatus\(value\.status/);

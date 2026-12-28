@@ -639,13 +639,17 @@ function readUpdaterPreferences(){
 }
 function checkAutomaticApkUpdate() {
   if (!readUpdaterPreferences().autoAppCheck || !navigator.onLine
-      || runtimeEnvironment.id !== 'android-debug' || !Capacitor.isPluginAvailable('BundleUpdater')) {
+      || !Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
     return Promise.resolve(false);
   }
   if (automaticApkCheckInFlight) return automaticApkCheckInFlight;
   if (Date.now() - lastAutomaticApkCheckAt < 10 * 60 * 1000) return Promise.resolve(false);
   lastAutomaticApkCheckAt = Date.now();
-  automaticApkCheckInFlight = checkApkUpdate({ quiet: true })
+  automaticApkCheckInFlight = (async () => {
+    if (runtimeEnvironment.id === 'android-unknown') await refreshAboutVersions();
+    if (runtimeEnvironment.id !== 'android-debug') return false;
+    return checkApkUpdate({ quiet: true });
+  })()
     .finally(() => { automaticApkCheckInFlight = null; });
   return automaticApkCheckInFlight;
 }

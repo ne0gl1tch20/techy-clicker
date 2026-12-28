@@ -1741,5 +1741,12 @@
   "The limited-time banner has ended.": "期間限定バナーは終了しました。",
   "Expand slots": "スロットを拡張",
   "Max capacity": "最大容量",
-  "Unlocks at Save Rank 5.": "セーブランク5で解放。"
+  "Unlocks at Save Rank 5.": "セーブランク5で解放。",
+  "Use preferred delivery time": "希望する通知時刻を使う",
+  "Send optional reminders at the time you choose.": "選択した時刻に任意のリマインダーを送信します。",
+  "Preferred time": "希望時刻",
+  "Category cooldown (minutes)": "カテゴリのクールダウン（分）",
+  "Minimum spacing between reminders in the same category.": "同じカテゴリのリマインダー間に設ける最短間隔です。",
+  "Pause system notifications while playing": "プレイ中はシステム通知を一時停止",
+  "Deliver eligible reminders after you leave the game.": "ゲームを離れた後に対象のリマインダーを送信します。"
 }

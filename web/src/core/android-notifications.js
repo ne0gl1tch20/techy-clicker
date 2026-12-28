@@ -12,6 +12,11 @@ const CHANNELS = [
   { id: 'system', name: 'System', description: 'Important game status information', importance: 2 }
 ];
 const translate = (fn, value) => typeof fn === 'function' ? fn(value) : value;
+const localDayKey = timestamp => {
+  const date = new Date(timestamp);
+  return Number.isFinite(date.getTime()) ? [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-') : '';
+};
+const priorityRank = value => value === 'high' ? 0 : value === 'low' ? 2 : 1;
 export function supportsAndroidNotifications() {
   return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 }
@@ -72,7 +77,10 @@ async function removeManagedDeliveredNotifications(delivered) {
   if (managed.length) await LocalNotifications.removeDeliveredNotifications({ notifications: managed.map(item => ({ id: item.id })) });
   return managed.length;
 }
-export async function syncAndroidNotifications(notifications, { enabled, quietHours, saveSlotId = 'default', translate: translateText = value => value } = {}) {
+export async function syncAndroidNotifications(notifications, {
+  enabled, quietHours, saveSlotId = 'default', maxPerDay = 3,
+  translate: translateText = value => value
+} = {}) {
   if (!supportsAndroidNotifications()) return { ok: false, reason: 'unsupported' };
   const pendingResult = await LocalNotifications.getPending();
   const pending = pendingResult.notifications || [];
@@ -82,14 +90,21 @@ export async function syncAndroidNotifications(notifications, { enabled, quietHo
     const cancelled = await cancelManagedNotifications(pending);
     const removedDelivered = await removeManagedDeliveredNotifications(delivered);
     writeRegistry({});
-    return { ok: true, scheduled: 0, cancelled, removedDelivered, retained: 0, failed: 0 };
+    return { ok: true, scheduled: 0, cancelled, removedDelivered, retained: 0, failed: 0, deferred: 0 };
   }
   const permission = await getAndroidNotificationPermission();
   if (permission.display !== 'granted') return { ok: false, reason: permission.display };
   await ensureNotificationChannels(translateText);
   const now = Date.now(), slotId = String(saveSlotId || 'default');
   const registryBefore = readRegistry();
-  const desired = new Map(), nativeIds = new Map();
+  const dailyLimit = Math.max(0, Math.min(10, Math.floor(Number(maxPerDay) || 0)));
+  const deliveredByDay = new Map();
+  for (const entry of Object.values(registryBefore)) {
+    if (entry?.status !== 'delivered') continue;
+    const day = localDayKey(Number(entry.scheduledAt));
+    if (day) deliveredByDay.set(day, (deliveredByDay.get(day) || 0) + 1);
+  }
+  const candidatesByDay = new Map(), nativeIds = new Map();
   let failed = 0;
   for (const item of notifications || []) {
     if (!item || item.readAt || item.dismissedAt || item.claimedAt) continue;
@@ -101,7 +116,18 @@ export async function syncAndroidNotifications(notifications, { enabled, quietHo
     nativeIds.set(nativeId, scopeKey);
     const deliveryAt = resolveNotificationDeliveryTime(item, { now, quietHours });
     if (deliveryAt === null) continue;
-    desired.set(scopeKey, { item, scopeKey, nativeId, deliveryAt });
+    const day = localDayKey(deliveryAt);
+    if (!day) continue;
+    if (!candidatesByDay.has(day)) candidatesByDay.set(day, []);
+    candidatesByDay.get(day).push({ item, scopeKey, nativeId, deliveryAt });
+  }
+  const desired = new Map();
+  let deferred = 0;
+  for (const [day, candidates] of candidatesByDay) {
+    candidates.sort((a, b) => priorityRank(a.item.priority) - priorityRank(b.item.priority) || a.deliveryAt - b.deliveryAt || a.scopeKey.localeCompare(b.scopeKey));
+    const remaining = Math.max(0, dailyLimit - (deliveredByDay.get(day) || 0));
+    for (const target of candidates.slice(0, remaining)) desired.set(target.scopeKey, target);
+    deferred += Math.max(0, candidates.length - remaining);
   }
   const pendingByScope = new Map(), deliveredByScope = new Map(), stale = [], staleDelivered = [], staleScopes = new Set();
   for (const item of pending) {
@@ -146,6 +172,8 @@ export async function syncAndroidNotifications(notifications, { enabled, quietHo
   }
   const registry = {};
   let scheduled = 0, retained = 0;
+  const toSchedule = [];
+  const scheduleTargets = [];
   for (const [scopeKey, target] of desired) {
     const previous = registryBefore[scopeKey];
     if (pendingByScope.has(scopeKey)) {
@@ -160,21 +188,37 @@ export async function syncAndroidNotifications(notifications, { enabled, quietHo
       retained++;
       continue;
     }
+    toSchedule.push({
+      id: target.nativeId,
+      title: String(target.item.title || 'Techy Clicker').slice(0, 100),
+      body: String(target.item.body || '').slice(0, 180),
+      schedule: { at: new Date(target.deliveryAt) },
+      channelId: channelFor(target.item.type),
+      extra: { source: 'techy-clicker', notificationId: String(target.item.id), saveSlotId: slotId, scopeKey, actionPage: target.item.action?.page || '' }
+    });
+    scheduleTargets.push({ scopeKey, target });
+  }
+  if (toSchedule.length) {
     try {
-      await LocalNotifications.schedule({ notifications: [{
-        id: target.nativeId,
-        title: String(target.item.title || 'Techy Clicker').slice(0, 100),
-        body: String(target.item.body || '').slice(0, 180),
-        schedule: { at: new Date(target.deliveryAt) },
-        channelId: channelFor(target.item.type),
-        extra: { source: 'techy-clicker', notificationId: String(target.item.id), saveSlotId: slotId, scopeKey, actionPage: target.item.action?.page || '' }
-      }] });
-      registry[scopeKey] = { id: target.nativeId, scheduledAt: target.deliveryAt, status: 'scheduled', expiresAt: target.item.expiresAt ?? null, snoozedUntil: target.item.snoozedUntil ?? null, title: target.item.title || '', body: target.item.body || '' };
-      scheduled++;
-    } catch (error) { failed++; console.warn('Could not schedule an Android notification.', error); }
+      await LocalNotifications.schedule({ notifications: toSchedule });
+      for (const { scopeKey, target } of scheduleTargets) {
+        registry[scopeKey] = { id: target.nativeId, scheduledAt: target.deliveryAt, status: 'scheduled', expiresAt: target.item.expiresAt ?? null, snoozedUntil: target.item.snoozedUntil ?? null, title: target.item.title || '', body: target.item.body || '' };
+        scheduled++;
+      }
+    } catch (batchError) {
+      console.warn('Batched Android notification scheduling failed; retrying individually.', batchError);
+      for (const { scopeKey, target } of scheduleTargets) {
+        try {
+          const notification = toSchedule.find(item => item.id === target.nativeId);
+          await LocalNotifications.schedule({ notifications: [notification] });
+          registry[scopeKey] = { id: target.nativeId, scheduledAt: target.deliveryAt, status: 'scheduled', expiresAt: target.item.expiresAt ?? null, snoozedUntil: target.item.snoozedUntil ?? null, title: target.item.title || '', body: target.item.body || '' };
+          scheduled++;
+        } catch (error) { failed++; console.warn('Could not schedule an Android notification.', error); }
+      }
+    }
   }
   writeRegistry(registry);
-  return { ok: failed === 0, scheduled, cancelled, retained, failed };
+  return { ok: failed === 0, scheduled, cancelled, retained, failed, deferred };
 }
 export async function disableAndroidNotifications() {
   if (!supportsAndroidNotifications()) return { ok: false, reason: 'unsupported' };

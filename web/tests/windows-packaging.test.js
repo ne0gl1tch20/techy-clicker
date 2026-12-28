@@ -80,3 +80,6 @@ test('Windows workflow materializes the checked-in ICO before the Tauri build', 
   assert.match(workflow, /Prepare Tauri Windows application icon/);
   assert.match(workflow, /FromBase64String/);
 });
+  assert.match(workflow, /techy-clicker-windows-v\\$version-build-/);
+  assert.match(workflow, /id: metadata/);
+  assert.match(workflow, /steps\\.metadata\\.outputs\\.version/);

@@ -86,7 +86,11 @@ export function setupNotificationPreferencesInteractions({
       });
       if (supported) {
         App.addListener('appStateChange', async ({ isActive }) => {
-          if (!isActive || !prefs.androidEnabled) return;
+          if (!prefs.androidEnabled) return;
+          if (!isActive) {
+            void syncAndroidNotificationDelivery();
+            return;
+          }
           const permission = await getAndroidNotificationPermission();
           if (permission.display !== 'granted') {
             prefs.androidEnabled = false;

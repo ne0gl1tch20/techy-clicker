@@ -128,8 +128,8 @@ fn mime_type(path: &Path) -> &'static str {
     }
 }
 fn start_local_game_server(root: PathBuf) -> Result<u16, String> {
-    let server = Server::http("127.0.0.1:0").map_err(|e| e.to_string())?;
-    let port = server.server_addr().to_ip().ok_or("Could not bind the local game server.")?.port();
+    let port: u16 = 47831;
+    let server = Server::http(format!("127.0.0.1:{port}")).map_err(|e| format!("Could not start the persistent local game host on port {port}: {e}"))?;
     thread::spawn(move || {
         for request in server.incoming_requests() {
             let raw = request.url().split('?').next().unwrap_or("/");
@@ -167,6 +167,11 @@ fn exit_app(app: AppHandle) { app.exit(0); }
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.set_focus();
+            }
+        }))
         .invoke_handler(tauri::generate_handler![get_resource_manifest, get_resource_status, install_resource_bundle, launch_game, exit_app])
         .run(tauri::generate_context!())
         .expect("error while running Techy Clicker Windows bootloader");

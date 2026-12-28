@@ -149,13 +149,19 @@ export async function createWifiReceiver(offerCode, { onProgress } = {}) {
   const answer = await peer.createAnswer();
   await peer.setLocalDescription(answer);
   await waitForIceComplete(peer);
-  const channel = await incoming;
-  const receiver = attachReceiver(channel, onProgress);
-  await waitForChannelOpen(channel, peer);
+  const code = encodeSignal(peer.localDescription);
+  let channel = null;
+  let receiver = null;
+  const ready = incoming.then(async value => {
+    channel = value;
+    receiver = attachReceiver(channel, onProgress);
+    await waitForChannelOpen(channel, peer);
+    return receiver;
+  });
   return {
-    code: encodeSignal(peer.localDescription),
-    receive: () => receiver.payload,
-    close() { channel.close(); peer.close(); }
+    code,
+    async receive() { return (await ready).payload; },
+    close() { channel?.close(); peer.close(); }
   };
 }
 

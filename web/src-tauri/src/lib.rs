@@ -73,7 +73,7 @@ async fn install_resource_bundle(app: AppHandle, window: WebviewWindow, version:
     let total = response.content_length().unwrap_or(0);
     if total > MAX_ARCHIVE_BYTES as u64 { return Err("The resource archive exceeds the 1 GB safety limit.".into()); }
     emit_progress(&window, "downloading", -1.0, 0, total, 0.0);
-    let capacity = if total > 0 { total.min(MAX_ARCHIVE_BYTES as u64) as usize } else { 0 };
+    let capacity = if total > 0 { total.min(32 * 1024 * 1024) as usize } else { 0 };
     let mut bytes = Vec::with_capacity(capacity);
     let mut downloaded = 0u64;
     let mut last_reported = 0u64;

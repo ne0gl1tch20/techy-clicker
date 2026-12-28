@@ -44,6 +44,11 @@ fn xml_escape(value: &str) -> String {
     value.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&apos;")
 }
 
+fn compare_versions(left: &str, right: &str) -> std::cmp::Ordering {
+    let parse = |value: &str| value.split('.').map(|part| part.parse::<u64>().unwrap_or(0)).collect::<Vec<_>>();
+    parse(left).cmp(&parse(right))
+}
+
 fn delete_scheduled_task(name: &str) {
     let _ = Command::new("schtasks.exe").args(["/Delete", "/TN", name, "/F"]).output();
 }
@@ -60,7 +65,7 @@ fn get_windows_app_stamp() -> serde_json::Value {
 }
 
 #[tauri::command]
-fn sync_windows_notifications(app: AppHandle, items: Vec<WindowsNotificationInput>, enabled: bool) -> Result<serde_json::Value, String> {
+fn sync_windows_notifications(app: AppHandle, items: Vec<WindowsNotificationInput>, enabled: bool, suppress_while_active: bool) -> Result<serde_json::Value, String> {
     let root = app_data(&app)?.join("windows-notifications");
     fs::create_dir_all(&root).map_err(|e| e.to_string())?;
     let registry_path = root.join("scheduled.json");
@@ -89,6 +94,7 @@ fn sync_windows_notifications(app: AppHandle, items: Vec<WindowsNotificationInpu
             );
             let encoded = base64_encode(toast_xml.as_bytes());
             let script = format!(r#"$ErrorActionPreference = 'Stop'
+$suppress_while_active = {suppress_while_active}
 [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
 [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null
 $raw = [Convert]::FromBase64String('{encoded}')
@@ -96,6 +102,9 @@ $toastXml = [Text.Encoding]::UTF8.GetString($raw)
 $document = New-Object Windows.Data.Xml.Dom.XmlDocument
 $document.LoadXml($toastXml)
 $toast = [Windows.UI.Notifications.ToastNotification]::new($document)
+if ${suppress_while_active} -eq $true {
+  while (Get-Process -Name 'techy-clicker-debug' -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 15 }
+}
 $notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('TechyClicker.Debug')
 $notifier.Show($toast)
 "#);
@@ -107,7 +116,7 @@ $notifier.Show($toast)
 <RegistrationInfo><Description>Techy Clicker scheduled local notification</Description></RegistrationInfo>
 <Triggers><TimeTrigger><StartBoundary>{boundary}</StartBoundary><Enabled>true</Enabled></TimeTrigger></Triggers>
 <Principals><Principal id="Author"><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>
-<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><StartWhenAvailable>true</StartWhenAvailable><Enabled>true</Enabled><Hidden>true</Hidden><ExecutionTimeLimit>PT2M</ExecutionTimeLimit></Settings>
+<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><StartWhenAvailable>true</StartWhenAvailable><Enabled>true</Enabled><Hidden>true</Hidden><ExecutionTimeLimit>PT24H</ExecutionTimeLimit></Settings>
 <Actions Context="Author"><Exec><Command>powershell.exe</Command><Arguments>-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File &quot;{script_arg}&quot;</Arguments></Exec></Actions>
 </Task>"#);
             // Task Scheduler requires UTF-16 XML files.
@@ -424,7 +433,9 @@ async fn check_windows_app_update() -> Result<serde_json::Value, String> {
     }
     let installed_build = env!("TC_BUILD_NUMBER").parse::<u64>().unwrap_or(0);
     let installed_version = env!("CARGO_PKG_VERSION");
-    let update_available = version != installed_version || build_number.parse::<u64>().unwrap_or(0) > installed_build;
+    let version_order = compare_versions(version, installed_version);
+    let latest_build = build_number.parse::<u64>().unwrap_or(0);
+    let update_available = version_order.is_gt() || (version_order.is_eq() && latest_build > installed_build);
     Ok(serde_json::json!({
         "updateAvailable": update_available,
         "installedStamp": {"version": installed_version, "buildNumber": env!("TC_BUILD_NUMBER"), "commit": env!("TC_COMMIT_SHA")},

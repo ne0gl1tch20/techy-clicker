@@ -1741,5 +1741,12 @@
   "The limited-time banner has ended.": "Limitowany baner dobiegł końca.",
   "Expand slots": "Rozszerz miejsca",
   "Max capacity": "Maksymalna pojemność",
-  "Unlocks at Save Rank 5.": "Odblokowuje się na Randze Zapisu 5."
+  "Unlocks at Save Rank 5.": "Odblokowuje się na Randze Zapisu 5.",
+  "Use preferred delivery time": "Użyj preferowanej godziny powiadomień",
+  "Send optional reminders at the time you choose.": "Wysyłaj opcjonalne przypomnienia o wybranej godzinie.",
+  "Preferred time": "Preferowana godzina",
+  "Category cooldown (minutes)": "Przerwa kategorii (minuty)",
+  "Minimum spacing between reminders in the same category.": "Minimalny odstęp między przypomnieniami w tej samej kategorii.",
+  "Pause system notifications while playing": "Wstrzymuj powiadomienia systemowe podczas gry",
+  "Deliver eligible reminders after you leave the game.": "Dostarczaj odpowiednie przypomnienia po opuszczeniu gry."
 }

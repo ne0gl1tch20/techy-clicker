@@ -1,10 +1,12 @@
 // Native resource updates, Android app release checks and startup-cover state.
+import { detectRuntimeEnvironment } from './runtime-environment.js';
 // The manager receives platform and UI dependencies explicitly so main.js only coordinates it.
 export function createResourceUpdateManager({
   $, window, document, navigator, location, Capacitor, BundleUpdater, App,
   compareVersions, BUILD_INFO, toast, setLocalizedText,
   isLauncherDebugEnabled, emitLauncherLog, onResourceDialog, onResourceDebugLogs, onApkUpdateModel
 }) {
+let runtimeEnvironment = detectRuntimeEnvironment({ Capacitor, window, development: Boolean(import.meta.env?.DEV) });
 let resourceDialogModel = { visible: false, phase: 'waiting', percent: 0, detail: 'Ready to download', showDownload: true, showLater: true, showClose: false };
 function publishResourceDialog(patch) {
   resourceDialogModel = { ...resourceDialogModel, ...patch };
@@ -539,7 +541,7 @@ async function resolveNativeAboutValue(request, timeoutMs = 1800) {
 
 async function refreshAboutVersions(){
   let appVersion = 'v' + BUILD_INFO.app;
-  let channel = Capacitor.isNativePlatform() ? 'ANDROID' : 'WEB';
+  let nativeAppInfo = null;
   const buildNumber = BUILD_INFO.number === 'local' ? 'Local build' : '#' + BUILD_INFO.number;
   const commit = String(BUILD_INFO.commit || 'local');
   const commitLabel = commit === 'local' ? 'Local source' : commit.slice(0, 7);
@@ -556,28 +558,28 @@ async function refreshAboutVersions(){
       resolveNativeAboutValue(() => BundleUpdater.getAppInfo()),
       resolveNativeAboutValue(() => BundleUpdater.getStatus())
     ]);
-    if (info?.versionName) {
-      appVersion = 'v' + info.versionName;
-      channel = info.channel === 'debug' ? 'PREVIEW' : 'STABLE';
-    }
+    nativeAppInfo = info;
+    if (info?.versionName) appVersion = 'v' + info.versionName;
     resourceVersion = status
       ? (status.version && status.version !== 'builtin' ? 'v' + status.version : 'Bundled with app')
       : 'Unavailable';
   }
-  return { appVersion, channel, buildNumber, commitLabel, commitUrl, resourceVersion };
+  runtimeEnvironment = detectRuntimeEnvironment({ Capacitor, window, development: Boolean(import.meta.env?.DEV), nativeAppInfo });
+  publishApkUpdate({ available: runtimeEnvironment.id === 'android-debug' });
+  return { appVersion, channel: runtimeEnvironment.label + ' · ' + runtimeEnvironment.route, buildNumber, commitLabel, commitUrl, resourceVersion, runtimeEnvironment };
 }
 
 let apkUpdateCandidate = null;
 let apkUpdateReady = false;
 let automaticApkCheckInFlight = null;
 let lastAutomaticApkCheckAt = 0;
-let apkUpdateModel = { status: 'Not checked yet', progressVisible: false, progressPercent: null, progressMeta: 'Not checked yet', checkDisabled: false, checkLabel: 'CHECK FOR APP UPDATES', showDownload: false, downloadDisabled: true, downloadLabel: 'DOWNLOAD UPDATE', showInstall: false, installDisabled: true, installLabel: 'CHECK & INSTALL' };
+let apkUpdateModel = { available: false, status: 'Not checked yet', progressVisible: false, progressPercent: null, progressMeta: 'Not checked yet', checkDisabled: false, checkLabel: 'CHECK FOR APP UPDATES', showDownload: false, downloadDisabled: true, downloadLabel: 'DOWNLOAD UPDATE', showInstall: false, installDisabled: true, installLabel: 'CHECK & INSTALL' };
 function publishApkUpdate(patch) {
   apkUpdateModel = { ...apkUpdateModel, ...patch };
   try { onApkUpdateModel?.({ ...apkUpdateModel }); } catch {}
 }
 async function checkApkUpdate({ quiet = false } = {}){
-  if (apkUpdateModel.checkDisabled) return false;
+  if (runtimeEnvironment.id !== 'android-debug' || apkUpdateModel.checkDisabled) return false;
   publishApkUpdate({ showDownload: false, showInstall: false, checkDisabled: true, checkLabel: 'CHECKING…', status: 'Checking GitHub Releases for the latest Debug APK…' });
   try {
     if(!Capacitor.isNativePlatform()||!Capacitor.isPluginAvailable('BundleUpdater')) throw new Error('Debug APK updates require the installed Android app.');
@@ -637,7 +639,7 @@ function readUpdaterPreferences(){
 }
 function checkAutomaticApkUpdate() {
   if (!readUpdaterPreferences().autoAppCheck || !navigator.onLine
-      || !Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
+      || runtimeEnvironment.id !== 'android-debug' || !Capacitor.isPluginAvailable('BundleUpdater')) {
     return Promise.resolve(false);
   }
   if (automaticApkCheckInFlight) return automaticApkCheckInFlight;

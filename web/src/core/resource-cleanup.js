@@ -2,6 +2,9 @@ import { t } from './i18n.js';
 // Manages downloaded OTA bundle storage without touching saves or essential resources.
 export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toast }) {
   const STORAGE_TIMEOUT_MS = 8000;
+  const isWindowsRuntime = () => typeof window.__TAURI__?.core?.invoke === 'function';
+  const invokeWindows = (command, args = {}) => window.__TAURI__.core.invoke(command, args);
+  const supportsResourceStorage = () => isWindowsRuntime() || (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater'));
   let lastKnownRemovableBytes = 0;
   const resourceStorageBoundButtons = new WeakSet();
   function confirmResourceAction(message, title) {
@@ -32,7 +35,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
     const removable = $('#resource-storage-removable');
     const deleteButton = $('#delete-game-resources');
     const refreshButton = $('#refresh-resource-storage');
-    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
+    if (!supportsResourceStorage()) {
       if (summary) summary.textContent = t('Available in the installed Android app');
       if (list) list.textContent = t('Resource storage inspection requires Android native storage access.');
       if (removable) removable.textContent = t('Removable: unavailable');
@@ -43,7 +46,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
     if (refreshButton) { refreshButton.disabled = true; refreshButton.textContent = t('CHECKING…'); }
     if (summary) summary.textContent = t('Scanning downloaded versions…');
     try {
-      const storage = await withTimeout(BundleUpdater.getResourceStorage());
+      const storage = await withTimeout(isWindowsRuntime() ? invokeWindows('get_resource_storage') : BundleUpdater.getResourceStorage());
       const items = Array.isArray(storage.items) ? storage.items : [];
       const total = Number(storage.totalBytes) || 0;
       const removableBytes = Number(storage.removableBytes) || 0;
@@ -105,17 +108,17 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
 
   async function deleteDownloadedResources() {
     const button = $('#reset-downloaded-resources');
-    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
-      toast(t('Resource cleanup is available in the Android app.'));
+    if (!supportsResourceStorage()) {
+      toast(t('Resource cleanup is available in the installed app.'));
       return;
     }
     const confirmed = await confirmResourceAction(t('This removes every downloaded game bundle and returns the app to its built-in bootstrap. Save slots, player profile, settings and imported music stay untouched. The app will close. On the next launch, you can download the game resources again.'), t('Delete all downloaded resources?'));
     if (!confirmed) return;
     if (button) { button.disabled = true; button.textContent = t('RESTARTING…'); }
     try {
-      await BundleUpdater.clearResources();
-      // The native method closes the Android Activity after resolving.
-      // Keep the control disabled if the host takes a moment to exit.
+      if (isWindowsRuntime()) await invokeWindows('clear_downloaded_resources');
+      else await BundleUpdater.clearResources();
+      // Native hosts close the app after clearing downloaded resources.
     } catch (error) {
       console.error('Could not reset downloaded game resources.', error);
       toast(t('Could not reset game resources. Your save data was not changed.'));
@@ -125,8 +128,8 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
 
   async function deletePastResources() {
     const button = $('#delete-game-resources');
-    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
-      toast(t('Resource cleanup is available in the Android app.'));
+    if (!supportsResourceStorage()) {
+      toast(t('Resource cleanup is available in the installed app.'));
       return;
     }
     const removableBytes = lastKnownRemovableBytes;
@@ -141,13 +144,15 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
     if (!confirmed) return;
     if (button) { button.disabled = true; button.textContent = t('CLEANING…'); }
     try {
-      const storage = await withTimeout(BundleUpdater.getResourceStorage());
+      const storage = await withTimeout(isWindowsRuntime() ? invokeWindows('get_resource_storage') : BundleUpdater.getResourceStorage());
       if (!(Number(storage?.removableBytes) > 0)) {
         toast(t('There are no old resource versions to remove.'));
         await refreshResourceStorage();
         return;
       }
-      const result = await BundleUpdater.deletePastResources();
+      const result = isWindowsRuntime()
+        ? await invokeWindows('delete_past_resources')
+        : await BundleUpdater.deletePastResources();
       toast(t('Removed {count} old version(s) · freed {size}', { count: Number(result.deletedBundles || 0), size: formatSize(result.deletedBytes) }));
       await refreshResourceStorage();
     } catch (error) {

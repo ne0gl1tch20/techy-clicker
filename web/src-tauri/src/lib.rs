@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::{fs, io::Cursor, path::{Component, Path, PathBuf}, thread, time::{SystemTime, UNIX_EPOCH}};
+use std::{fs, io::Cursor, path::{Component, Path, PathBuf}, thread, time::{Instant, SystemTime, UNIX_EPOCH}};
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 use tiny_http::{Header, Response, Server};
 use zip::ZipArchive;
@@ -58,8 +58,8 @@ fn get_resource_status(app: AppHandle) -> Result<serde_json::Value, String> {
     if !folder.join("index.html").is_file() { return Ok(serde_json::json!({"version": null, "installed": false})); }
     Ok(serde_json::json!({"version": data.version, "installed": true}))
 }
-fn emit_progress(window: &WebviewWindow, phase: &str, percent: f64, downloaded: u64, total: u64) {
-    let _ = window.emit("resource-progress", serde_json::json!({"phase": phase, "percent": percent, "downloadedBytes": downloaded, "totalBytes": total}));
+fn emit_progress(window: &WebviewWindow, phase: &str, percent: f64, downloaded: u64, total: u64, speed: f64) {
+    let _ = window.emit("resource-progress", serde_json::json!({"phase": phase, "percent": percent, "downloadedBytes": downloaded, "totalBytes": total, "bytesPerSecond": speed}));
 }
 #[tauri::command]
 async fn install_resource_bundle(app: AppHandle, window: WebviewWindow, version: String, url: String, sha256: String) -> Result<(), String> {
@@ -67,18 +67,38 @@ async fn install_resource_bundle(app: AppHandle, window: WebviewWindow, version:
         return Err("The requested resource package failed security validation.".into());
     }
     let client = reqwest::Client::builder().user_agent("TechyClicker-Windows-Bootloader").build().map_err(|e| e.to_string())?;
-    emit_progress(&window, "connecting", -1.0, 0, 0);
-    let response = client.get(&url).send().await.map_err(|e| e.to_string())?;
+    emit_progress(&window, "connecting", -1.0, 0, 0, 0.0);
+    let mut response = client.get(&url).send().await.map_err(|e| e.to_string())?;
     if !response.status().is_success() { return Err(format!("Resource download returned HTTP {}", response.status())); }
     let total = response.content_length().unwrap_or(0);
     if total > MAX_ARCHIVE_BYTES as u64 { return Err("The resource archive exceeds the 1 GB safety limit.".into()); }
-    emit_progress(&window, "downloading", -1.0, 0, total);
-    let bytes = response.bytes().await.map_err(|e| e.to_string())?;
+    emit_progress(&window, "downloading", -1.0, 0, total, 0.0);
+    let capacity = if total > 0 { total.min(MAX_ARCHIVE_BYTES as u64) as usize } else { 0 };
+    let mut bytes = Vec::with_capacity(capacity);
+    let mut downloaded = 0u64;
+    let mut last_reported = 0u64;
+    let mut last_report_at = Instant::now();
+    while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
+        downloaded = downloaded.saturating_add(chunk.len() as u64);
+        if downloaded > MAX_ARCHIVE_BYTES as u64 || (total > 0 && downloaded > total) {
+            return Err("The downloaded resource archive exceeded its declared size.".into());
+        }
+        bytes.extend_from_slice(&chunk);
+        let elapsed = last_report_at.elapsed();
+        if elapsed.as_millis() >= 120 || (total > 0 && downloaded == total) {
+            let speed = (downloaded.saturating_sub(last_reported) as f64) / elapsed.as_secs_f64().max(0.001);
+            let percent = if total > 0 { downloaded as f64 * 100.0 / total as f64 } else { -1.0 };
+            emit_progress(&window, "downloading", percent, downloaded, total, speed);
+            last_reported = downloaded;
+            last_report_at = Instant::now();
+        }
+    }
     if bytes.is_empty() || bytes.len() > MAX_ARCHIVE_BYTES { return Err("The downloaded resource archive is empty or too large.".into()); }
-    emit_progress(&window, "verifying", 85.0, bytes.len() as u64, total.max(bytes.len() as u64));
+    if total > 0 && downloaded != total { return Err("The resource download ended before all declared bytes arrived.".into()); }
+    emit_progress(&window, "verifying", 85.0, downloaded, total.max(downloaded), 0.0);
     let actual = format!("{:x}", Sha256::digest(&bytes));
     if !actual.eq_ignore_ascii_case(&sha256) { return Err("Resource archive SHA-256 verification failed. The current game was not changed.".into()); }
-    emit_progress(&window, "preparing", -1.0, bytes.len() as u64, total.max(bytes.len() as u64));
+    emit_progress(&window, "preparing", -1.0, downloaded, total.max(downloaded), 0.0);
 
     let root = app_data(&app)?;
     let resources = root.join("resources");
@@ -104,7 +124,7 @@ async fn install_resource_bundle(app: AppHandle, window: WebviewWindow, version:
             std::io::copy(&mut entry, &mut output).map_err(|e| e.to_string())?;
         }
         if !staging.join("index.html").is_file() { return Err("The resource archive does not contain the game entry point.".into()); }
-        emit_progress(&window, "activating", 98.0, unpacked, unpacked);
+        emit_progress(&window, "activating", 98.0, unpacked, unpacked, 0.0);
         let destination = resources.join(&version);
         if destination.exists() { fs::remove_dir_all(&destination).map_err(|e| e.to_string())?; }
         fs::rename(&staging, &destination).map_err(|e| e.to_string())?;
@@ -116,7 +136,7 @@ async fn install_resource_bundle(app: AppHandle, window: WebviewWindow, version:
     })();
     if result.is_err() { let _ = fs::remove_dir_all(&staging); }
     result?;
-    emit_progress(&window, "complete", 100.0, archive_size, archive_size);
+    emit_progress(&window, "complete", 100.0, archive_size, archive_size, 0.0);
     Ok(())
 }
 fn mime_type(path: &Path) -> &'static str {

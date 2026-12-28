@@ -1,6 +1,6 @@
 [[permission]]
 identifier = "allow-windows-bootloader"
-description = "Allows the Windows bootloader window to manage verified game resources and app updates."
+description = "Grants the Windows bootloader window access to the registered resource, update, notification, and lifecycle commands."
 commands.allow = [
   "get_resource_manifest",
   "get_resource_status",

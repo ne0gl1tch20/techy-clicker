@@ -64,3 +64,18 @@ test('preferred-time label uses its localized source key', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('data-i18n="Preferred time">Preferred time</span>'));
 });
+
+
+test('native notification capability callbacks are safely injected and default to browser-safe no-ops', () => {
+  assert.match(moduleSource, /supportsAndroidNotifications = \(\) => false/);
+  assert.match(moduleSource, /supportsWindowsNotifications = \(\) => false/);
+  assert.match(moduleSource, /supportsWindowsNotifications\(\)/);
+  assert.match(moduleSource, /supportsAndroidNotifications\(\)/);
+  assert.match(moduleSource, /typeof App\?\.addListener === 'function'/);
+});
+
+test('Windows verification only auto-runs when Tauri source changes', async () => {
+  const workflow = await readFile(new URL('../../../.github/workflows/windows-desktop-verify.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /paths:\s*\n\s*- ["']?web\/src-tauri\/\*\*["']?/);
+  assert.doesNotMatch(workflow, /web\/bootstrap|web\/package\.json|web\/package-lock\.json|package-windows/);
+});

@@ -14,7 +14,7 @@ export function detectRuntimeEnvironment({ Capacitor, window, development = fals
     channel = nativeAppInfo?.channel === 'debug' ? 'debug'
       : ['release', 'stable'].includes(nativeAppInfo?.channel) ? 'release' : 'unknown';
   } else if (platform === 'windows') {
-    channel = requestedRuntime === 'windows-debug' ? 'debug' : 'release';
+    channel = requestedRuntime === 'windows-debug' || (!requestedRuntime && development) ? 'debug' : 'release';
   } else {
     channel = development ? 'development' : 'release';
   }

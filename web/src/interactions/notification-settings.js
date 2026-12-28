@@ -23,6 +23,19 @@ export function setupNotificationPreferencesInteractions({
         void syncAndroidNotificationDelivery();
       });
     }
+    const windows = $('#notifications-windows');
+    if (windows) {
+      const supported = supportsWindowsNotifications();
+      windows.disabled = !supported;
+      windows.checked = supported && prefs.windowsEnabled;
+      windows.closest('.setting-row')?.classList.toggle('hidden', !supported);
+      windows.addEventListener('change', async () => {
+        prefs.windowsEnabled = windows.checked;
+        settings.notificationPreferences = normalizeNotificationPreferences(prefs);
+        await saveSettings(settings);
+        void syncAndroidNotificationDelivery();
+      });
+    }
     const quiet = $('#notifications-quiet-hours');
     const quietStart = $('#notifications-quiet-start');
     const quietEnd = $('#notifications-quiet-end');

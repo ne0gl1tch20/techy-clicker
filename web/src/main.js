@@ -875,9 +875,15 @@ window.addEventListener('unhandledrejection', event => {
 async function boot() {
   // A downloaded installer APK is only a handoff file. Once main.html launches,
   // remove stale APK update files without delaying gameplay startup.
-  void BundleUpdater.cleanupTemporaryApkDownloads().catch(error => {
-    startupDiagnostics.capture('apk.cleanup', error);
-  });
+  const canCleanupTemporaryApkDownloads = Capacitor.isNativePlatform()
+    && Capacitor.getPlatform?.() === 'android'
+    && Capacitor.isPluginAvailable('BundleUpdater')
+    && typeof BundleUpdater.cleanupTemporaryApkDownloads === 'function';
+  if (canCleanupTemporaryApkDownloads) {
+    void Promise.resolve().then(() => BundleUpdater.cleanupTemporaryApkDownloads()).catch(error => {
+      startupDiagnostics.capture('apk.cleanup', error);
+    });
+  }
   // Resolve APK identity in the background. Native metadata must not delay
   // gameplay initialization or prevent navigation handlers from attaching.
   void resolveLauncherDebugMode();

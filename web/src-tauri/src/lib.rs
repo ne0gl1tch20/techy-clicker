@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::{fs, io::Cursor, path::{Component, Path, PathBuf}, thread};
+use std::{fs, io::Cursor, path::{Component, Path, PathBuf}, thread, time::{SystemTime, UNIX_EPOCH}};
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 use tiny_http::{Header, Response, Server};
 use zip::ZipArchive;
@@ -161,6 +161,44 @@ async fn launch_game(app: AppHandle, window: WebviewWindow) -> Result<(), String
     let url = tauri::Url::parse(&format!("http://127.0.0.1:{port}/index.html?tc-runtime={channel}")).map_err(|e| e.to_string())?;
     window.navigate(url).map_err(|e| e.to_string())
 }
+
+#[tauri::command]
+async fn check_windows_app_update() -> Result<serde_json::Value, String> {
+    let client = reqwest::Client::builder().user_agent("TechyClicker-Windows-Updater").build().map_err(|e| e.to_string())?;
+    let response = client.get("https://api.github.com/repos/ne0gl1tch20/techy-clicker/releases/tags/debug-latest")
+        .header("Accept", "application/vnd.github+json").send().await.map_err(|e| e.to_string())?;
+    if !response.status().is_success() { return Err(format!("GitHub Releases returned HTTP {}", response.status())); }
+    let release: serde_json::Value = response.json().await.map_err(|e| e.to_string())?;
+    let asset = release.get("assets").and_then(|v| v.as_array())
+        .and_then(|items| items.iter().find(|item| item.get("name").and_then(|v| v.as_str()) == Some("Techy Clicker Debug Setup.exe")))
+        .ok_or("The latest GitHub Release does not contain the Windows Debug installer.")?;
+    let url = asset.get("browser_download_url").and_then(|v| v.as_str()).ok_or("The Windows installer download URL is missing.")?;
+    if !url.starts_with("https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/") ||
+       !url.ends_with("Techy%20Clicker%20Debug%20Setup.exe") {
+        return Err("The Windows installer URL failed security validation.".into());
+    }
+    let updated_at = asset.get("updated_at").and_then(|v| v.as_str()).unwrap_or("");
+    let release_time = chrono::DateTime::parse_from_rfc3339(updated_at).map_err(|e| format!("Invalid Windows installer release timestamp: {e}"))?.timestamp() as u64;
+    let executable = std::env::current_exe().map_err(|e| e.to_string())?;
+    let installed_time = fs::metadata(executable).and_then(|m| m.modified()).unwrap_or(SystemTime::UNIX_EPOCH)
+        .duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
+    // GitHub timestamps the asset just after the installer is built. Ignore that
+    // small publication delay so a freshly installed copy is not flagged again.
+    let update_available = release_time > installed_time.saturating_add(300);
+    Ok(serde_json::json!({
+        "updateAvailable": update_available,
+        "installedVersion": env!("CARGO_PKG_VERSION"),
+        "version": release.get("name").and_then(|v| v.as_str()).unwrap_or("Latest Debug installer"),
+        "updatedAt": updated_at,
+        "sizeBytes": asset.get("size").and_then(|v| v.as_u64()).unwrap_or(0),
+        "url": url
+    }))
+}
+#[tauri::command]
+fn open_windows_release() -> Result<(), String> {
+    open::that("https://github.com/ne0gl1tch20/techy-clicker/releases/tag/debug-latest").map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 fn exit_app(app: AppHandle) { app.exit(0); }
 
@@ -172,7 +210,7 @@ pub fn run() {
                 let _ = window.set_focus();
             }
         }))
-        .invoke_handler(tauri::generate_handler![get_resource_manifest, get_resource_status, install_resource_bundle, launch_game, exit_app])
+        .invoke_handler(tauri::generate_handler![get_resource_manifest, get_resource_status, install_resource_bundle, launch_game, check_windows_app_update, open_windows_release, exit_app])
         .run(tauri::generate_context!())
         .expect("error while running Techy Clicker Windows bootloader");
 }

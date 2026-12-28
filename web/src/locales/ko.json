@@ -1741,5 +1741,12 @@
   "The limited-time banner has ended.": "기간 한정 배너가 종료되었습니다.",
   "Expand slots": "슬롯 확장",
   "Max capacity": "최대 용량",
-  "Unlocks at Save Rank 5.": "세이브 랭크 5에서 해제됩니다."
+  "Unlocks at Save Rank 5.": "세이브 랭크 5에서 해제됩니다.",
+  "Use preferred delivery time": "선호하는 알림 시간 사용",
+  "Send optional reminders at the time you choose.": "선택한 시간에 선택적 알림을 보냅니다.",
+  "Preferred time": "선호 시간",
+  "Category cooldown (minutes)": "카테고리 대기 시간(분)",
+  "Minimum spacing between reminders in the same category.": "같은 카테고리 알림 사이의 최소 간격입니다.",
+  "Pause system notifications while playing": "플레이 중 시스템 알림 일시 중지",
+  "Deliver eligible reminders after you leave the game.": "게임을 나간 후 조건에 맞는 알림을 보냅니다."
 }

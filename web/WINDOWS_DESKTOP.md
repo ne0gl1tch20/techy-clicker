@@ -24,9 +24,13 @@ npm run package:windows
 The installer output is dist-windows/Techy Clicker Debug Setup.exe. GitHub Actions caches npm and Rust build outputs, builds the bootstrap-only shell, creates the Inno Setup installer, uploads an artifact, and publishes the Debug installer on the debug-latest GitHub Release.
 
 ## Cross-device save sharing
-The Debug build uses the fixed localhost game origin, which is a secure context and supports WebRTC. Save Slots now exposes a SEND/RECEIVE sharing dialog. Wi-Fi transfers use a direct encrypted WebRTC data channel; devices exchange offer/answer codes manually and must be able to reach one another over the same local network. Multiple selected slots are sent as validated save envelopes and imported as new slots, never overwriting existing saves. The receiver reviews the incoming slot names and explicitly approves import.
+The Debug build uses the fixed localhost game origin, which is a secure context and supports WebRTC. Save Slots exposes a SEND/RECEIVE sharing dialog. Wi-Fi transfers use a direct encrypted WebRTC data channel; devices exchange offer/answer codes manually and must be able to reach one another over the same local network. Multiple selected slots are sent as validated save envelopes and imported as new slots, never overwriting existing saves. The receiver reviews the incoming slot names and explicitly approves import. Connection and transfer failures have timeouts, disconnect handling and cancellation by closing the dialog.
 
-Bluetooth transfer is not implemented yet. The dialog exposes the Bluetooth choice but reports the platform limitation instead of pretending discovery or transfer works. Windows WebView2 does not guarantee Web Bluetooth, so a native Windows Bluetooth adapter is required. Android also needs a native BLE transport bridge for consistent support.
+Bluetooth transfer and automatic nearby discovery are not implemented yet. The Bluetooth choice reports the limitation rather than pretending a connection exists. A usable peer-to-peer Bluetooth feature needs a GATT peripheral/server role on both Android and Windows plus a matching client protocol; the available BLE client APIs alone do not provide that server role. Do not use Bluetooth mode for real transfers until the native server and client paths are implemented and tested on both devices.
+
+## Bootstrap status parity
+
+Android and Windows now use the same bootstrap phase identifiers (`connecting`, `downloading`, `verifying`, `preparing`, `activating`) and the same localized status copy. Windows Rust progress events report those phase identifiers instead of platform-specific raw status sentences, so both launchers display the same progress language.
 
 ## Boundaries
 - Installer contains the bootloader, not the game.

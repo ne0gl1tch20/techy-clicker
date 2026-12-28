@@ -93,8 +93,8 @@ test('verified bundles activate directly without a separate game-engine preparat
   const bootstrapActivate = bootstrapJs.indexOf('BundleUpdater.activate(');
   assert.ok(bootstrapInstall >= 0 && bootstrapInstall < bootstrapActivate);
   assert.doesNotMatch(bootstrapJs, /prepareStagedGameEngine|Preparing game engine|tc-engine-preparation|tc-engine-token/);
-  assert.match(bootstrapJs, /Verifying file integrity/);
-  assert.match(bootstrapJs, /Activating resources/);
+  assert.match(bootstrapJs, /Download complete · Verifying files…/);
+  assert.match(bootstrapJs, /Installed · restarting the game…/);
   const updateInstall = resourceUpdater.indexOf('BundleUpdater.install(');
   const updateActivate = resourceUpdater.indexOf('BundleUpdater.activate(');
   assert.ok(updateInstall >= 0 && updateInstall < updateActivate);
@@ -205,12 +205,17 @@ test('Windows bootstrap status text follows the exact Android resource phase cop
   }
   for (const phrase of [
     'Connecting to resource server…',
-    'Downloading resources…',
-    'Verifying file integrity…',
-    'Installing resources…',
-    'Activating resources…',
-    'Loading main.html…'
+    'Downloading',
+    'Download complete · Verifying files…',
+    'Installing update…',
+    'Installed · restarting the game…'
   ]) assert.ok(bootstrapJs.includes(phrase), 'shared bootstrap status: ' + phrase);
   assert.match(bootstrapJs, /applyResourceProgress\(phase,/);
+  assert.match(bootstrapJs, /setStatus\('Downloading'/);
+  assert.match(bootstrapJs, /setStatus\('Ready to download'/);
+  assert.match(bootstrapJs, /setStatus\('Installed · restarting the game…'/);
+  assert.doesNotMatch(bootstrapJs, /setStatus\('Downloading resources…'/);
+  assert.doesNotMatch(bootstrapJs, /setStatus\('Activating resources…'/);
+  assert.doesNotMatch(bootstrapJs, /setStatus\('Loading main\.html…'/);
   assert.doesNotMatch(bootstrapJs, /setStatus\(value\.status/);
 });

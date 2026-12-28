@@ -695,7 +695,7 @@ async function downloadApkUpdate(){
     try {
       publishApkUpdate({ downloadDisabled: true, downloadLabel: 'OPENING…', status: 'Opening the GitHub Release page…' });
       await window.__TAURI__.core.invoke('open_windows_release');
-      publishApkUpdate({ showDownload: false, downloadDisabled: true, status: 'Download “Techy Clicker Debug Setup.exe” from GitHub Releases, close Techy Clicker, then run the installer to update.' });
+      publishApkUpdate({ showDownload: false, downloadDisabled: true, status: 'The Windows installer download has opened. Close Techy Clicker, then run “Techy.Clicker.Debug.Setup.exe” to update.' });
     } catch (error) {
       publishApkUpdate({ status: error.message || String(error), downloadDisabled: false, downloadLabel: 'OPEN GITHUB RELEASE' });
     }

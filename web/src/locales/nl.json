@@ -1741,5 +1741,12 @@
   "The limited-time banner has ended.": "De tijdelijke banner is afgelopen.",
   "Expand slots": "Sleuven uitbreiden",
   "Max capacity": "Maximale capaciteit",
-  "Unlocks at Save Rank 5.": "Ontgrendelt bij Save Rank 5."
+  "Unlocks at Save Rank 5.": "Ontgrendelt bij Save Rank 5.",
+  "Use preferred delivery time": "Voorkeurstijd voor meldingen gebruiken",
+  "Send optional reminders at the time you choose.": "Stuur optionele herinneringen op het tijdstip dat je kiest.",
+  "Preferred time": "Voorkeurstijd",
+  "Category cooldown (minutes)": "Categoriepauze (minuten)",
+  "Minimum spacing between reminders in the same category.": "Minimale tijd tussen herinneringen in dezelfde categorie.",
+  "Pause system notifications while playing": "Systeemmeldingen pauzeren tijdens het spelen",
+  "Deliver eligible reminders after you leave the game.": "Verstuur geschikte herinneringen nadat je de game verlaat."
 }

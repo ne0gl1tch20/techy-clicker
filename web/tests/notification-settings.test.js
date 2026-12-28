@@ -59,3 +59,8 @@ test('adaptive notification controls are translated in every shipped locale', as
     }
   }
 });
+
+test('preferred-time label uses its localized source key', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('data-i18n="Preferred time">Preferred time</span>'));
+});

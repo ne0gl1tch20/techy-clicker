@@ -1,0 +1,8 @@
+{
+    "github-actions.workflows.pinned.workflows": [
+        "c:\\Users\\user\\Documents\\1Projects\\techy-clicker\\.github\\workflows\\web-play-publish.yml",
+        "c:\\Users\\user\\Documents\\1Projects\\techy-clicker\\.github\\workflows\\windows-desktop.yml",
+        "c:\\Users\\user\\Documents\\1Projects\\techy-clicker\\.github\\workflows\\web-engine.yml",
+        "c:\\Users\\user\\Documents\\1Projects\\techy-clicker\\.github\\workflows\\capacitor-android.yml"
+    ]
+}

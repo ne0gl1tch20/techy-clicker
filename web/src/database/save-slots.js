@@ -372,6 +372,46 @@ export async function importSaveSlot(id, json) {
   }
 }
 
+export async function importSaveSlotAsNew(json, name = 'Received Slot') {
+  validateImportText(json, 'save');
+  let parsed;
+  try { parsed = JSON.parse(json); }
+  catch { throw new Error('This file is not valid JSON.'); }
+  const isEnvelope = parsed?.format === 'techy-clicker-save';
+  if (parsed?.format && !isEnvelope) throw new Error('This file is not a Techy Clicker save.');
+  if (isEnvelope && (!Number.isInteger(parsed.schemaVersion) || parsed.schemaVersion < 1 || parsed.schemaVersion > SAVE_EXPORT_SCHEMA_VERSION)) {
+    throw new Error('This save was created by a newer or unsupported save format.');
+  }
+  const rawSave = isEnvelope ? parsed.save : parsed;
+  if (!isValidSavePayload(rawSave) || !isSupportedSavePayloadVersion(rawSave)
+      || (isEnvelope && parsed.checksum !== undefined && !hasValidSaveChecksum(rawSave, parsed.checksum))) {
+    throw new Error('This file is not a valid Techy Clicker save.');
+  }
+  const save = normalizeSaveData(rawSave);
+  const id = 'slot-' + crypto.randomUUID();
+  const now = Date.now();
+  const database = await db();
+  // add() guarantees a received save can never replace an existing slot.
+  const tx = database.transaction('slots', 'readwrite');
+  try {
+    await tx.objectStore('slots').add({
+      ...structuredClone(DEFAULT_SAVE),
+      ...save,
+      slotName: normalizeSlotName(name || save.slotName || 'Received Slot', 'Received Slot'),
+      saveRevision: 0,
+      createdAt: now,
+      lastSeen: now
+    }, id);
+    await tx.done;
+    return id;
+  } catch (error) {
+    try { tx.abort(); } catch {}
+    try { await tx.done; } catch {}
+    if (error?.name === 'ConstraintError') throw new Error('A new save slot could not be created. Your existing saves are untouched.');
+    throw error;
+  }
+}
+
 export async function restoreSaveBackup(slotId, backupId) {
   validateSlotId(slotId);
   backupId = validateBackupId(backupId);

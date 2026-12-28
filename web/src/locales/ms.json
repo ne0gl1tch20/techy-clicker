@@ -1748,5 +1748,7 @@
   "Category cooldown (minutes)": "Tempoh bertenang kategori (minit)",
   "Minimum spacing between reminders in the same category.": "Jarak minimum antara peringatan dalam kategori yang sama.",
   "Pause system notifications while playing": "Jeda pemberitahuan sistem semasa bermain",
-  "Deliver eligible reminders after you leave the game.": "Hantar peringatan yang layak selepas anda keluar daripada permainan."
+  "Deliver eligible reminders after you leave the game.": "Hantar peringatan yang layak selepas anda keluar daripada permainan.",
+  "Windows notifications": "Pemberitahuan Windows",
+  "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "Amaran sistem Windows pilihan di luar permainan. Peringatan berjadual boleh diterima apabila Techy Clicker ditutup."
 }

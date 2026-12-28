@@ -163,6 +163,11 @@ test('Objectives React island preserves core claim and progression ownership', (
   assert.ok(objectivesRenderer.includes('getObjectivesViewModel'));
   assert.ok(main.includes('claimObjectiveReward(state, period, id)'));
   assert.ok(main.includes('claimObjectiveLevelReward(state, level)'));
+  assert.ok(screenViews.includes('data-objective-claim-all'));
+  assert.ok(screenViews.includes("translate('CLAIM ALL')"));
+  assert.ok(main.includes('function claimAllObjectives('));
+  assert.ok(main.includes('claimAllObjectives, buyObjectivePass'));
+  assert.ok(gameplay.includes("claimAllObjectives(objectiveClaimAll.getBoundingClientRect())"));
   assert.ok(screenViews.includes('data-objective-claim'));
   assert.ok(screenViews.includes('data-objective-level-claim'));
   assert.ok(screenViews.includes('objective-roadmap-head-free'));

@@ -25,7 +25,7 @@ export function deferUntilQuietHoursEnd(timestamp, quietHours = {}) {
   if (endDate.getTime() <= timestamp) endDate.setDate(endDate.getDate() + 1);
   return endDate.getTime();
 }
-export function resolveNotificationDeliveryTime(item, { now = Date.now(), quietHours = {}, maxAgeMs = MAX_AGE_MS, deliveryDelayMs = DEFAULT_DELIVERY_DELAY_MS } = {}) {
+export function resolveNotificationDeliveryTime(item, { now = Date.now(), quietHours = {}, maxAgeMs = MAX_AGE_MS, deliveryDelayMs = DEFAULT_DELIVERY_DELAY_MS, preferredTimeEnabled = false, preferredTime = '18:00' } = {}) {
   if (!item || typeof item !== "object") return null;
   const createdAt = Number(item.createdAt);
   if (!Number.isFinite(createdAt) || createdAt < 0 || createdAt > now + MINIMUM_DELAY_MS || now - createdAt > maxAgeMs) return null;
@@ -35,7 +35,17 @@ export function resolveNotificationDeliveryTime(item, { now = Date.now(), quietH
   const deliveryAt = explicitDelivery !== null && Number.isFinite(explicitDelivery) ? explicitDelivery : createdAt + deliveryDelayMs;
   const snoozedUntil = Number(item.snoozedUntil);
   const baseTime = Number.isFinite(snoozedUntil) && snoozedUntil > deliveryAt ? snoozedUntil : deliveryAt;
-  const candidate = Math.max(now + MINIMUM_DELAY_MS, baseTime);
+  let candidate = Math.max(now + MINIMUM_DELAY_MS, baseTime);
+  if (preferredTimeEnabled && ['reminder', 'nudge'].includes(item.type)) {
+    const preferredMinute = parseClock(preferredTime, 1080);
+    const preferredDate = new Date(candidate);
+    const currentMinute = preferredDate.getHours() * 60 + preferredDate.getMinutes();
+    preferredDate.setHours(Math.floor(preferredMinute / 60), preferredMinute % 60, 0, 0);
+    if (currentMinute > preferredMinute || (currentMinute === preferredMinute && preferredDate.getTime() < candidate)) {
+      preferredDate.setDate(preferredDate.getDate() + 1);
+    }
+    candidate = Math.max(candidate, preferredDate.getTime());
+  }
   if (expiresAt !== null && candidate >= expiresAt) return null;
   const allowedAt = deferUntilQuietHoursEnd(candidate, quietHours);
   // Quiet-hours deferral must not resurrect a notice after its expiry or age limit.

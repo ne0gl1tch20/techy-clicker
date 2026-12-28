@@ -4,7 +4,7 @@
 #define AppExeName "techy-clicker.exe"
 
 [Setup]
-AppId={{A1C4B9A2-3D71-4F39-9B18-TECHYCLICKER01}
+AppId={{A1C4B9A2-3D71-4F39-9B18-123456789001}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}

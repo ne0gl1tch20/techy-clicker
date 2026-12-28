@@ -1741,5 +1741,12 @@
   "The limited-time banner has ended.": "Время действия ограниченного баннера истекло.",
   "Expand slots": "Расширить ячейки",
   "Max capacity": "Максимальная вместимость",
-  "Unlocks at Save Rank 5.": "Открывается на 5-м ранге сохранения."
+  "Unlocks at Save Rank 5.": "Открывается на 5-м ранге сохранения.",
+  "Use preferred delivery time": "Использовать предпочтительное время уведомлений",
+  "Send optional reminders at the time you choose.": "Отправлять необязательные напоминания в выбранное время.",
+  "Preferred time": "Предпочтительное время",
+  "Category cooldown (minutes)": "Пауза категории (минуты)",
+  "Minimum spacing between reminders in the same category.": "Минимальный интервал между напоминаниями одной категории.",
+  "Pause system notifications while playing": "Приостанавливать системные уведомления во время игры",
+  "Deliver eligible reminders after you leave the game.": "Отправлять подходящие напоминания после выхода из игры."
 }

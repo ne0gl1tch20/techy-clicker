@@ -483,7 +483,7 @@ test('Teams list mode overrides the hiring-board two-column grid rule', async ()
 test('runtime detection separates Android, Windows and Chrome development/release channels', async () => {
   const runtime = await read('../src/core/runtime-environment.js');
   assert.match(runtime, /nativeAppInfo\?\.channel === 'debug'/);
-  assert.match(runtime, /nativeAppInfo\?\.channel === 'release'/);
+  assert.match(runtime, /\['release', 'stable'\]\.includes\(nativeAppInfo\?\.channel\)/);
   assert.match(runtime, /Boolean\(window\?\.__TAURI_INTERNALS__\)/);
   assert.match(runtime, /development \? 'development' : 'release'/);
   assert.match(runtime, /'android-debug': 'DEBUG APK \+ RESOURCE BUNDLES'/);
@@ -498,4 +498,21 @@ test('APK updater is restricted to Android debug and hidden in other About envir
   assert.match(manager, /runtimeEnvironment\.id !== 'android-debug'/);
   assert.match(manager, /available: runtimeEnvironment\.id === 'android-debug'/);
   assert.match(views, /if \(!model\.available\) return null;/);
+});
+
+
+test('runtime detector returns the correct six environment identities and update routes', async () => {
+  const { detectRuntimeEnvironment } = await import('../src/core/runtime-environment.js');
+  const cases = [
+    [detectRuntimeEnvironment({ Capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' }, window: {}, nativeAppInfo: { channel: 'debug' } }), 'android-debug', 'DEBUG APK + RESOURCE BUNDLES'],
+    [detectRuntimeEnvironment({ Capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' }, window: {}, nativeAppInfo: { channel: 'stable' } }), 'android-release', 'RESOURCE BUNDLES'],
+    [detectRuntimeEnvironment({ window: { __TAURI_INTERNALS__: {} }, development: true }), 'windows-development', 'UPDATE ROUTE UNAVAILABLE'],
+    [detectRuntimeEnvironment({ window: { __TAURI_INTERNALS__: {} }, development: false }), 'windows-release', 'WINDOWS INSTALLER'],
+    [detectRuntimeEnvironment({ window: {}, development: true }), 'chrome-development', 'VITE DEVELOPMENT SERVER'],
+    [detectRuntimeEnvironment({ window: {}, development: false }), 'chrome-release', 'WEB HOST']
+  ];
+  for (const [environment, id, route] of cases) {
+    assert.equal(environment.id, id);
+    assert.equal(environment.route, route);
+  }
 });

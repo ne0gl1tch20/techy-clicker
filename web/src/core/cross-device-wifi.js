@@ -112,6 +112,38 @@ function waitForBufferedAmountLow(channel) {
   });
 }
 
+function waitForReceiverReady(channel) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const cleanup = () => {
+      clearTimeout(timeout);
+      channel.removeEventListener('message', onMessage);
+      channel.removeEventListener('close', onClose);
+      channel.removeEventListener('error', onError);
+    };
+    const finish = error => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (error) reject(error);
+      else resolve();
+    };
+    const onMessage = event => {
+      try {
+        const packet = JSON.parse(event.data);
+        if (packet.kind === 'ready') finish();
+        else if (packet.kind === 'cancel') finish(new Error('The receiving device cancelled the transfer.'));
+      } catch {}
+    };
+    const onClose = () => finish(new Error('The receiving device disconnected before accepting the transfer.'));
+    const onError = () => finish(new Error('The Wi-Fi channel failed before the receiver accepted the transfer.'));
+    const timeout = setTimeout(() => finish(new Error('The receiving device did not accept the transfer within two minutes.')), 120000);
+    channel.addEventListener('message', onMessage);
+    channel.addEventListener('close', onClose);
+    channel.addEventListener('error', onError);
+  });
+}
+
 function attachReceiver(channel, onProgress = () => {}) {
   let expected = 0;
   let received = 0;
@@ -193,6 +225,7 @@ export async function createWifiSender({ onProgress } = {}) {
       const text = JSON.stringify(packageValue);
       const bytes = new TextEncoder().encode(text);
       if (!bytes.length || bytes.length > MAX_TRANSFER_BYTES) throw new Error('The selected save package exceeds the 100 MB transfer limit.');
+      await waitForReceiverReady(channel);
       channel.send(JSON.stringify({ kind: 'start', size: bytes.length }));
       for (let offset = 0; offset < bytes.length; offset += CHUNK_SIZE) {
         const chunk = bytes.subarray(offset, Math.min(offset + CHUNK_SIZE, bytes.length));
@@ -247,6 +280,7 @@ export async function createWifiReceiver(offerCode, { onProgress } = {}) {
   const code = encodeSignal(peer.localDescription);
   let channel = null;
   let receiver = null;
+  let readySent = false;
   const ready = incoming.then(async value => {
     channel = value;
     receiver = attachReceiver(channel, onProgress);
@@ -255,7 +289,14 @@ export async function createWifiReceiver(offerCode, { onProgress } = {}) {
   });
   return {
     code,
-    async receive() { return (await ready).payload; },
+    async receive() {
+      const active = await ready;
+      if (!readySent) {
+        channel.send(JSON.stringify({ kind: 'ready' }));
+        readySent = true;
+      }
+      return active.payload;
+    },
     close() { channel?.close(); peer.close(); }
   };
 }

@@ -157,7 +157,8 @@ test('Achievements React island renders a controller-provided snapshot and keeps
   assert.ok(screenViews.includes('achievement-progress-track'));
 });
 
-test('Objectives React island preserves core claim and progression ownership', () => {
+test('Objectives React island preserves core claim and progression ownership', async () => {
+  const gameplay = await read('../src/interactions/gameplay.js');
   assert.ok(main.includes('objectivesRenderer.refreshIndicator()'));
   assert.ok(main.includes('createElement(ObjectivesView, { summary, format })'));
   assert.ok(objectivesRenderer.includes('getObjectivesViewModel'));

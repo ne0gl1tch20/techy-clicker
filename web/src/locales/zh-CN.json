@@ -1748,5 +1748,7 @@
   "Category cooldown (minutes)": "类别冷却时间（分钟）",
   "Minimum spacing between reminders in the same category.": "同一类别提醒之间的最短间隔。",
   "Pause system notifications while playing": "游戏时暂停系统通知",
-  "Deliver eligible reminders after you leave the game.": "离开游戏后发送符合条件的提醒。"
+  "Deliver eligible reminders after you leave the game.": "离开游戏后发送符合条件的提醒。",
+  "Windows notifications": "Windows 通知",
+  "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "游戏外的可选 Windows 系统提醒。即使 Techy Clicker 已关闭，计划提醒也可以送达。"
 }

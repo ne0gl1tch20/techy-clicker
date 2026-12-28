@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 
 const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
 const gameSession = await readFile(new URL('../src/core/game-session.js', import.meta.url), 'utf8');
@@ -38,4 +38,24 @@ test('adaptive notification settings expose preferred time, cooldown and active-
   assert.match(moduleSource, /prefs\.categoryCooldownMinutes = Math\.floor\(value\)/);
   assert.match(moduleSource, /prefs\.suppressWhileActive = suppressActive\.checked/);
   assert.match(main, /isAppActive: \(\) => !document\.hidden/);
+});
+
+test('adaptive notification controls are translated in every shipped locale', async () => {
+  const localeDir = new URL('../src/locales/', import.meta.url);
+  const files = (await readdir(localeDir)).filter(file => file.endsWith('.json'));
+  assert.equal(files.length, 23);
+  const keys = [
+    'Use preferred delivery time', 'Send optional reminders at the time you choose.',
+    'Preferred time', 'Category cooldown (minutes)',
+    'Minimum spacing between reminders in the same category.',
+    'Pause system notifications while playing',
+    'Deliver eligible reminders after you leave the game.'
+  ];
+  for (const file of files) {
+    const locale = JSON.parse(await readFile(new URL(file, localeDir), 'utf8'));
+    for (const key of keys) {
+      assert.equal(typeof locale[key], 'string', file + ' missing ' + key);
+      assert.notEqual(locale[key], '', file + ' empty ' + key);
+    }
+  }
 });

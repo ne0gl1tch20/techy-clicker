@@ -83,6 +83,35 @@ function waitForChannelOpen(channel, peer) {
   });
 }
 
+function waitForBufferedAmountLow(channel) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const cleanup = () => {
+      clearTimeout(timeout);
+      channel.removeEventListener('bufferedamountlow', onLow);
+      channel.removeEventListener('close', onClose);
+      channel.removeEventListener('error', onError);
+    };
+    const finish = error => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (error) reject(error);
+      else resolve();
+    };
+    const onLow = () => {
+      if (channel.bufferedAmount <= channel.bufferedAmountLowThreshold) finish();
+    };
+    const onClose = () => finish(new Error('The other device disconnected during transfer.'));
+    const onError = () => finish(new Error('The Wi-Fi data channel failed during transfer.'));
+    const timeout = setTimeout(() => finish(new Error('The Wi-Fi connection stalled. Reconnect and try again.')), 30000);
+    channel.addEventListener('bufferedamountlow', onLow);
+    channel.addEventListener('close', onClose);
+    channel.addEventListener('error', onError);
+    onLow();
+  });
+}
+
 function attachReceiver(channel, onProgress = () => {}) {
   let expected = 0;
   let received = 0;
@@ -109,8 +138,9 @@ function attachReceiver(channel, onProgress = () => {}) {
     clearTimeout(timeout);
     timeout = setTimeout(() => rejectPayload(new Error('The save transfer timed out. Reconnect both devices and try again.')), 20 * 60 * 1000);
   };
+  armTimeout();
   channel.addEventListener('close', () => rejectPayload(new Error('The sender disconnected before the save transfer finished.')));
-  channel.addEventListener('error', () => rejectPayload(new Error('The Bluetooth/Wi-Fi data channel reported a transfer error.')));
+  channel.addEventListener('error', () => rejectPayload(new Error('The Wi-Fi data channel reported a transfer error.')));
   channel.addEventListener('message', event => {
     try {
       const packet = JSON.parse(event.data);
@@ -170,10 +200,10 @@ export async function createWifiSender({ onProgress } = {}) {
         for (const byte of chunk) binary += String.fromCharCode(byte);
         channel.send(JSON.stringify({ kind: 'chunk', data: btoa(binary) }));
         onProgress?.(Math.min(1, (offset + chunk.length) / bytes.length));
-        if (channel.bufferedAmount > 512 * 1024) await new Promise(resolve => {
-          channel.addEventListener('bufferedamountlow', resolve, { once: true });
+        if (channel.bufferedAmount > 512 * 1024) {
           channel.bufferedAmountLowThreshold = 128 * 1024;
-        });
+          await waitForBufferedAmountLow(channel);
+        }
       }
       channel.send(JSON.stringify({ kind: 'finish' }));
     },
@@ -186,10 +216,29 @@ export async function createWifiReceiver(offerCode, { onProgress } = {}) {
   if (offer.type !== 'offer') throw new Error('Paste the sending device connection code.');
   const peer = createPeer();
   const incoming = new Promise((resolve, reject) => {
-    peer.addEventListener('datachannel', event => resolve(event.channel), { once: true });
-    peer.addEventListener('connectionstatechange', () => {
-      if (peer.connectionState === 'failed' || peer.connectionState === 'closed') reject(new Error('The sender disconnected.'));
-    });
+    let settled = false;
+    const cleanup = () => {
+      clearTimeout(timeout);
+      peer.removeEventListener('datachannel', onChannel);
+      peer.removeEventListener('connectionstatechange', onState);
+    };
+    const finish = (value, error = false) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (error) reject(value);
+      else resolve(value);
+    };
+    const onChannel = event => finish(event.channel);
+    const onState = () => {
+      if (peer.connectionState === 'failed' || peer.connectionState === 'closed' || peer.connectionState === 'disconnected') {
+        finish(new Error('The sender disconnected before the data channel opened.'), true);
+      }
+    };
+    const timeout = setTimeout(() => finish(new Error('No sender connected within 30 seconds. Create a new connection code and try again.'), true), 30000);
+    peer.addEventListener('datachannel', onChannel);
+    peer.addEventListener('connectionstatechange', onState);
+    onState();
   });
   await peer.setRemoteDescription(offer);
   const answer = await peer.createAnswer();

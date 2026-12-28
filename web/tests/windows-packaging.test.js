@@ -37,20 +37,29 @@ test('Rust bootloader downloads, verifies, safely extracts, caches and serves re
   assert.match(rust, /total\.min\(32 \* 1024 \* 1024\)/);
 });
 
-test('Inno Setup installs only the native bootloader executable', async () => {
+test('Inno Setup installs only the native bootloader executable and accepts versioned output names', async () => {
   const installer = await readFile(resolve(root, 'desktop/techy-clicker.iss'), 'utf8');
   assert.match(installer, /techy-clicker-debug\.exe/);
+  assert.match(installer, /OutputBaseFilename=\{#OutputBaseFilename\}/);
   assert.doesNotMatch(installer, /dist\\|index\.html|resources\\/);
+  const packager = await readFile(resolve(root, 'scripts/package-windows.mjs'), 'utf8');
+  assert.match(packager, /techy-clicker-windows-v\$\{version\}-build-\$\{buildNumber\}-\$\{shortSha\}/);
+  assert.match(packager, /BUILD_NUMBER/);
+  assert.match(packager, /COMMIT_SHA/);
+  assert.match(packager, /OutputBaseFilename=/);
 });
 
-test('Windows workflow caches Rust compilation and publishes the installer release asset', async () => {
+test('Windows workflow caches Rust compilation and publishes a uniquely named installer', async () => {
   const workflow = await readFile(resolve(root, '../.github/workflows/windows-desktop.yml'), 'utf8');
   assert.match(workflow, /Swatinem\/rust-cache/);
   assert.match(workflow, /npm ci/);
   assert.match(workflow, /npm run package:windows/);
-  assert.match(workflow, /softprops\/action-gh-release/);
-  assert.match(workflow, /Techy Clicker Debug Setup\.exe/);
-  assert.match(workflow, /techy-clicker-windows-debug-installer/);
+  assert.match(workflow, /techy-clicker-windows-v.*-build-/);
+  assert.match(workflow, /dist-windows\/techy-clicker-windows-\*\.exe/);
+  assert.match(workflow, /gh release upload debug-latest/);
+  assert.match(workflow, /COMMIT_SHA: \$\{\{ github\.sha \}\}/);
+  assert.match(workflow, /github\.run_number/);
+  assert.match(workflow, /techy-clicker-windows-v\.*-build-\*/);
 });
 
 test('Windows workflow materializes the checked-in ICO before the Tauri build', async () => {

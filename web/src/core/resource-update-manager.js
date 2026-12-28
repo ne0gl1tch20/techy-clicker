@@ -427,6 +427,14 @@ function closeResourceUpdateDialog() {
   $('#resource-update-progress-wrap')?.classList.add('hidden');
 }
 async function setupNativeUpdates(initialDownloadConfirmed = false) {
+  if (runtimeEnvironment.id === 'windows-debug' && typeof window.__TAURI__?.core?.invoke === 'function') {
+    hideStartupCover();
+    void checkAutomaticApkUpdate();
+    window.addEventListener('focus', () => { void checkAutomaticApkUpdate(); });
+    window.addEventListener('online', () => { void checkAutomaticApkUpdate(); });
+    setInterval(() => { void checkAutomaticApkUpdate(); }, 10 * 60 * 1000);
+    return;
+  }
   if (!Capacitor.isNativePlatform()) { hideStartupCover(); return; }
   if (!Capacitor.isPluginAvailable('BundleUpdater')) {
     hideStartupCover();
@@ -579,9 +587,20 @@ function publishApkUpdate(patch) {
   try { onApkUpdateModel?.({ ...apkUpdateModel }); } catch {}
 }
 async function checkApkUpdate({ quiet = false } = {}){
-  if (runtimeEnvironment.id !== 'android-debug' || apkUpdateModel.checkDisabled) return false;
-  publishApkUpdate({ showDownload: false, showInstall: false, checkDisabled: true, checkLabel: 'CHECKING…', status: 'Checking GitHub Releases for the latest Debug APK…' });
+  const isWindowsDebug = runtimeEnvironment.id === 'windows-debug' && typeof window.__TAURI__?.core?.invoke === 'function';
+  if ((!isWindowsDebug && runtimeEnvironment.id !== 'android-debug') || apkUpdateModel.checkDisabled) return false;
+  publishApkUpdate({ showDownload: false, showInstall: false, checkDisabled: true, checkLabel: 'CHECKING…', status: isWindowsDebug ? 'Checking GitHub Releases for the latest Windows installer…' : 'Checking GitHub Releases for the latest Debug APK…' });
   try {
+    if (isWindowsDebug) {
+      apkUpdateCandidate = await window.__TAURI__.core.invoke('check_windows_app_update');
+      if (!apkUpdateCandidate.updateAvailable) {
+        publishApkUpdate({ status: 'You have the latest Windows Debug installer.' });
+        return false;
+      }
+      publishApkUpdate({ status: 'Windows installer update available · ' + (Number(apkUpdateCandidate.sizeBytes) ? (apkUpdateCandidate.sizeBytes / 1048576).toFixed(2) + ' MB' : 'size unavailable') + '.', showDownload: true, downloadDisabled: false, downloadLabel: 'OPEN GITHUB RELEASE' });
+      if (quiet) toast('Windows installer update available. Open More → About to get it.');
+      return true;
+    }
     if(!Capacitor.isNativePlatform()||!Capacitor.isPluginAvailable('BundleUpdater')) throw new Error('Debug APK updates require the installed Android app.');
     apkUpdateCandidate=await BundleUpdater.checkAppUpdate();
     if(!apkUpdateCandidate.updateAvailable){
@@ -601,6 +620,16 @@ async function checkApkUpdate({ quiet = false } = {}){
 }
 async function downloadApkUpdate(){
   if(!apkUpdateCandidate||apkUpdateModel.downloadDisabled)return;
+  if (runtimeEnvironment.id === 'windows-debug' && typeof window.__TAURI__?.core?.invoke === 'function') {
+    try {
+      publishApkUpdate({ downloadDisabled: true, downloadLabel: 'OPENING…', status: 'Opening the GitHub Release page…' });
+      await window.__TAURI__.core.invoke('open_windows_release');
+      publishApkUpdate({ showDownload: false, downloadDisabled: true, status: 'Download “Techy Clicker Debug Setup.exe” from GitHub Releases, close Techy Clicker, then run the installer to update.' });
+    } catch (error) {
+      publishApkUpdate({ status: error.message || String(error), downloadDisabled: false, downloadLabel: 'OPEN GITHUB RELEASE' });
+    }
+    return;
+  }
   try{
     const prefs=readUpdaterPreferences();
     if(prefs.wifiOnly){
@@ -638,14 +667,16 @@ function readUpdaterPreferences(){
   catch{return {wifiOnly:false,autoAppCheck:false};}
 }
 function checkAutomaticApkUpdate() {
+  const isWindowsDebug = runtimeEnvironment.id === 'windows-debug' && typeof window.__TAURI__?.core?.invoke === 'function';
   if (!readUpdaterPreferences().autoAppCheck || !navigator.onLine
-      || !Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
+      || (!isWindowsDebug && (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')))) {
     return Promise.resolve(false);
   }
   if (automaticApkCheckInFlight) return automaticApkCheckInFlight;
   if (Date.now() - lastAutomaticApkCheckAt < 10 * 60 * 1000) return Promise.resolve(false);
   lastAutomaticApkCheckAt = Date.now();
   automaticApkCheckInFlight = (async () => {
+    if (isWindowsDebug) return checkApkUpdate({ quiet: true });
     if (runtimeEnvironment.id === 'android-unknown') await refreshAboutVersions();
     if (runtimeEnvironment.id !== 'android-debug') return false;
     return checkApkUpdate({ quiet: true });

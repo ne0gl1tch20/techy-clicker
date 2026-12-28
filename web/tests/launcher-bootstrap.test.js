@@ -223,11 +223,15 @@ test('Android APK build uses the bootstrap entrypoint instead of the full game e
 });
 
 
-test('main game entrypoint intentionally rejects ordinary browsers and non-native WebViews', () => {
-  assert.match(main, /if \(!Capacitor\.isNativePlatform\(\)\)/);
+test('unsupported-environment alert is toggleable and only blocks local HTML outside Capacitor', () => {
+  assert.match(main, /const UNSUPPORTED_ENVIRONMENT_ALERT_ENABLED = true/);
+  assert.match(main, /const isSupportedEnvironment = Capacitor\.isNativePlatform\(\)/);
+  assert.match(main, /window\.location\.protocol === 'http:'/);
+  assert.match(main, /window\.location\.protocol === 'https:'/);
+  assert.match(main, /if \(UNSUPPORTED_ENVIRONMENT_ALERT_ENABLED && !isSupportedEnvironment\)/);
   assert.match(main, /Unsupported environment/);
   assert.match(main, /throw new Error\(message\)/);
-  assert.ok(main.indexOf('if (!Capacitor.isNativePlatform())') < main.indexOf('async function boot()'));
+  assert.ok(main.indexOf('if (UNSUPPORTED_ENVIRONMENT_ALERT_ENABLED && !isSupportedEnvironment)') < main.indexOf('async function boot()'));
 });
 
 test('main entrypoint imports registerPlugin before registering BundleUpdater', () => {

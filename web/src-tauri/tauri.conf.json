@@ -11,16 +11,23 @@
   },
   "app": {
     "withGlobalTauri": true,
-    "windows": [{
-      "title": "Techy Clicker Debug",
-      "width": 1280,
-      "height": 800,
-      "minWidth": 760,
-      "minHeight": 600,
-      "resizable": true,
-      "fullscreen": false
-    }],
-    "security": { "csp": null }
+    "windows": [
+      {
+        "title": "Techy Clicker Debug",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 760,
+        "minHeight": 600,
+        "resizable": true,
+        "fullscreen": false,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
   },
-  "bundle": { "active": false }
+  "bundle": {
+    "active": false
+  }
 }

@@ -36,7 +36,7 @@ test('Inno Setup installs only the native bootloader executable', async () => {
 });
 
 test('Windows workflow caches Rust compilation and publishes the installer release asset', async () => {
-  const workflow = await readFile(resolve(root, '../../.github/workflows/windows-desktop.yml'), 'utf8');
+  const workflow = await readFile(resolve(root, '../.github/workflows/windows-desktop.yml'), 'utf8');
   assert.match(workflow, /Swatinem\/rust-cache/);
   assert.match(workflow, /npm ci/);
   assert.match(workflow, /npm run package:windows/);
@@ -58,7 +58,7 @@ test('Windows workflow materializes the checked-in ICO before the Tauri build', 
     assert.ok(offset >= 6 + icon.readUInt16LE(4) * 16);
     assert.ok(offset + size <= icon.length, 'ICO image must be fully embedded');
   }
-  const workflow = await readFile(resolve(root, '../../.github/workflows/windows-desktop.yml'), 'utf8');
+  const workflow = await readFile(resolve(root, '../.github/workflows/windows-desktop.yml'), 'utf8');
   assert.match(workflow, /Prepare Tauri Windows application icon/);
   assert.match(workflow, /FromBase64String/);
 });

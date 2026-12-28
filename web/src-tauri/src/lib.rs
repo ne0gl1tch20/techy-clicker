@@ -157,7 +157,7 @@ async fn launch_game(app: AppHandle, window: WebviewWindow) -> Result<(), String
     let game_root = root.join("resources").join(pointer.version);
     if !game_root.join("index.html").is_file() { return Err("The installed game entry point is missing.".into()); }
     let port = start_local_game_server(game_root)?;
-    let url = tauri::Url::parse(&format!("http://127.0.0.1:{port}/index.html")).map_err(|e| e.to_string())?;
+    let url = tauri::Url::parse(&format!("http://127.0.0.1:{port}/index.html?tc-runtime=windows-release")).map_err(|e| e.to_string())?;
     window.navigate(url).map_err(|e| e.to_string())
 }
 #[tauri::command]

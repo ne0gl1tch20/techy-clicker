@@ -5,7 +5,8 @@
  */
 export function detectRuntimeEnvironment({ Capacitor, window, development = false, nativeAppInfo = null } = {}) {
   const nativePlatform = Capacitor?.isNativePlatform?.() ? Capacitor.getPlatform?.() : null;
-  const isTauri = Boolean(window?.__TAURI_INTERNALS__);
+  const requestedRuntime = new URLSearchParams(window?.location?.search || '').get('tc-runtime');
+  const isTauri = Boolean(window?.__TAURI_INTERNALS__) || requestedRuntime?.startsWith('windows-');
   const platform = nativePlatform === 'android' ? 'android' : isTauri ? 'windows' : 'chrome';
 
   let channel;
@@ -13,7 +14,7 @@ export function detectRuntimeEnvironment({ Capacitor, window, development = fals
     channel = nativeAppInfo?.channel === 'debug' ? 'debug'
       : ['release', 'stable'].includes(nativeAppInfo?.channel) ? 'release' : 'unknown';
   } else if (platform === 'windows') {
-    channel = development ? 'debug' : 'release';
+    channel = requestedRuntime === 'windows-debug' ? 'debug' : 'release';
   } else {
     channel = development ? 'development' : 'release';
   }

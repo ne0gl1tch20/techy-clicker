@@ -16,6 +16,8 @@ const shellInteractions = read('../src/interactions/shell.js');
 const resourceUpdater = read('../src/core/resource-update-manager.js');
 const screenViews = read('../src/ui/react/screen-views.js');
 const ambientWorld = read('../src/ui/ambient-world.js');
+const androidUpdater = read('../native/android/BundleUpdaterPlugin.java');
+const windowsBootstrap = read('../src-tauri/src/lib.rs');
 const defaults = read('../src/data/defaults.js');
 
 test('bootstrap is download-only and does not create profiles or save slots', () => {
@@ -192,4 +194,23 @@ test('Wi-Fi-only preference gates first-time resource downloads and automatic ap
   assert.match(resourceUpdater, /readUpdaterPreferences\(\)\.autoAppCheck/);
   assert.match(resourceUpdater, /checkApkUpdate\(\{ quiet: true \}\)/);
   assert.match(resourceUpdater, /void checkAutomaticApkUpdate\(\)/);
+});
+
+test('Windows bootstrap status text follows the exact Android resource phase copy', () => {
+  const phases = ['connecting', 'downloading', 'verifying', 'preparing', 'activating'];
+  for (const phase of phases) {
+    assert.match(androidUpdater, new RegExp('put\\("phase",\\s*"' + phase + '"\\)'));
+    assert.ok(windowsBootstrap.includes('emit_progress(&window, "' + phase + '"'));
+    assert.ok(bootstrapJs.includes(phase + ': ['));
+  }
+  for (const phrase of [
+    'Connecting to resource server…',
+    'Downloading resources…',
+    'Verifying file integrity…',
+    'Installing resources…',
+    'Activating resources…',
+    'Loading main.html…'
+  ]) assert.ok(bootstrapJs.includes(phrase), 'shared bootstrap status: ' + phrase);
+  assert.match(bootstrapJs, /applyResourceProgress\(phase,/);
+  assert.doesNotMatch(bootstrapJs, /setStatus\(value\.status/);
 });

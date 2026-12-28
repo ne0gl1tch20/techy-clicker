@@ -644,7 +644,7 @@ async function refreshAboutVersions(){
       : 'Unavailable';
   }
   runtimeEnvironment = detectRuntimeEnvironment({ Capacitor, window, development: Boolean(import.meta.env?.DEV), nativeAppInfo });
-  publishApkUpdate({ available: runtimeEnvironment.id === 'android-debug' });
+  publishApkUpdate({ available: ['android-debug', 'windows-debug'].includes(runtimeEnvironment.id) });
   return { appVersion, channel: runtimeEnvironment.label + ' · ' + runtimeEnvironment.route, buildNumber, commitLabel, commitUrl, resourceVersion, runtimeEnvironment };
 }
 

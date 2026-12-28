@@ -1741,5 +1741,12 @@
   "The limited-time banner has ended.": "সীমিত সময়ের ব্যানার শেষ হয়েছে।",
   "Expand slots": "স্লট বাড়ান",
   "Max capacity": "সর্বোচ্চ ধারণক্ষমতা",
-  "Unlocks at Save Rank 5.": "Save Rank 5-এ আনলক হবে।"
+  "Unlocks at Save Rank 5.": "Save Rank 5-এ আনলক হবে।",
+  "Use preferred delivery time": "পছন্দের নোটিফিকেশন সময় ব্যবহার করুন",
+  "Send optional reminders at the time you choose.": "আপনার বেছে নেওয়া সময়ে ঐচ্ছিক রিমাইন্ডার পাঠান।",
+  "Preferred time": "পছন্দের সময়",
+  "Category cooldown (minutes)": "ক্যাটাগরি কুলডাউন (মিনিট)",
+  "Minimum spacing between reminders in the same category.": "একই ক্যাটাগরির রিমাইন্ডারের মধ্যে ন্যূনতম বিরতি।",
+  "Pause system notifications while playing": "খেলার সময় সিস্টেম নোটিফিকেশন বিরতি দিন",
+  "Deliver eligible reminders after you leave the game.": "গেম থেকে বের হওয়ার পর উপযুক্ত রিমাইন্ডার পাঠান।"
 }

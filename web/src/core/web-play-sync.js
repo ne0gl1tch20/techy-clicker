@@ -53,13 +53,30 @@ async function setupWebPlaySync() {
       try {
         let manifest;
         let source = 'GitHub Releases';
-        if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')
+        let installedStatus = null;
+        const tauriInvoke = window.__TAURI__?.core?.invoke;
+        if (typeof tauriInvoke === 'function') {
+          // Use Tauri's native network client to avoid WebView CORS/redirect restrictions.
+          manifest = await Promise.race([
+            tauriInvoke('get_resource_manifest'),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Windows manifest check timed out after 20 seconds.')), 20000))
+          ]);
+          installedStatus = await Promise.race([
+            tauriInvoke('get_resource_status'),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Installed Windows resource status check timed out.')), 4000))
+          ]);
+          source = 'Windows native updater';
+        } else if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')
           && typeof BundleUpdater.getManifest === 'function') {
           manifest = await Promise.race([
             BundleUpdater.getManifest(),
             new Promise((_, reject) => setTimeout(() => reject(new Error('Releases and fallback manifest checks exceeded 20 seconds.')), 20000))
           ]);
           source = manifest.source || source;
+          installedStatus = await Promise.race([
+            BundleUpdater.getStatus(),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Installed resource status check timed out.')), 4000))
+          ]);
         } else {
           const response = await fetch('https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/manifest.json', {
             cache: 'no-store', headers: { Accept: 'application/json' }, signal: controller.signal
@@ -71,11 +88,10 @@ async function setupWebPlaySync() {
           || !/^[a-f0-9]{64}$/i.test(manifest.sha256 || '')) throw new Error('Release manifest is disabled or invalid.');
         let installed = 'unknown';
         let comparison = 'published';
-        if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')) {
-          const status = await Promise.race([BundleUpdater.getStatus(), new Promise((_, reject) => setTimeout(() => reject(new Error('Installed resource status check timed out.')), 4000))]);
-          installed = status.version && status.version !== 'builtin'
-            ? status.version : (BUILD_INFO.resourceVersion || 'bundled');
-          if (/^\d+\.\d+\.\d+$/.test(installed)) {
+        if (installedStatus) {
+          installed = installedStatus.version && installedStatus.version !== 'builtin'
+            ? installedStatus.version : (BUILD_INFO.resourceVersion || 'bundled');
+          if (/^\\d+\\.\\d+\\.\\d+$/.test(installed)) {
             const compare = (left, right) => {
               const a = left.split('.').map(Number), b = right.split('.').map(Number);
               for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i] ? 1 : -1;

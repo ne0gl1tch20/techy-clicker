@@ -78,6 +78,8 @@ async function removeManagedDeliveredNotifications(delivered) {
 }
 export async function syncAndroidNotifications(notifications, {
   enabled, quietHours, saveSlotId = 'default', maxPerDay = 3,
+  preferredTimeEnabled = false, preferredTime = '18:00', categoryCooldownMinutes = 0,
+  isAppActive = false, suppressWhileActive = true,
   translate: translateText = value => value
 } = {}) {
   if (!supportsAndroidNotifications()) return { ok: false, reason: 'unsupported' };
@@ -96,6 +98,12 @@ export async function syncAndroidNotifications(notifications, {
   await ensureNotificationChannels(translateText);
   const now = Date.now(), slotId = String(saveSlotId || 'default');
   const registryBefore = readRegistry();
+  if (suppressWhileActive && isAppActive) {
+    const cancelled = await cancelManagedNotifications(pending);
+    const retainedRegistry = Object.fromEntries(Object.entries(registryBefore).filter(([, entry]) => entry?.status === 'delivered'));
+    writeRegistry(retainedRegistry);
+    return { ok: true, scheduled: 0, cancelled, retained: 0, failed: 0, deferred: (notifications || []).length, suppressedWhileActive: true };
+  }
   const dailyLimit = Math.max(0, Math.min(10, Math.floor(Number(maxPerDay) || 0)));
   const deliveredByDay = new Map();
   for (const entry of Object.values(registryBefore)) {
@@ -103,7 +111,7 @@ export async function syncAndroidNotifications(notifications, {
     const day = localDayKey(Number(entry.scheduledAt));
     if (day) deliveredByDay.set(day, (deliveredByDay.get(day) || 0) + 1);
   }
-  const candidatesByDay = new Map(), nativeIds = new Map();
+  const candidatesByDay = new Map(), nativeIds = new Map(), desired = new Map();
   let failed = 0;
   for (const item of notifications || []) {
     if (!item || item.readAt || item.dismissedAt || item.claimedAt) continue;
@@ -113,7 +121,7 @@ export async function syncAndroidNotifications(notifications, {
     const nativeId = getNativeNotificationId(scopeKey), collision = nativeIds.get(nativeId);
     if (collision && collision !== scopeKey) { failed++; continue; }
     nativeIds.set(nativeId, scopeKey);
-    const deliveryAt = resolveNotificationDeliveryTime(item, { now, quietHours });
+    const deliveryAt = resolveNotificationDeliveryTime(item, { now, quietHours, preferredTimeEnabled, preferredTime });
     if (deliveryAt === null) continue;
     const day = localDayKey(deliveryAt);
     if (!day) continue;
@@ -127,13 +135,33 @@ export async function syncAndroidNotifications(notifications, {
     }
     candidatesByDay.get(day).push(target);
   }
-  const desired = new Map();
   let deferred = 0;
+  const cooldownMs = Math.max(0, Math.min(1440, Number(categoryCooldownMinutes) || 0)) * 60_000;
+  const latestByType = new Map();
+  if (cooldownMs > 0) {
+    for (const [scopeKey, entry] of Object.entries(registryBefore)) {
+      if (entry?.status === 'delivered' || entry?.status === 'scheduled') {
+        const type = String(entry.type || 'system');
+        const at = Number(entry.scheduledAt);
+        if (Number.isFinite(at) && at <= now) latestByType.set(type, Math.max(latestByType.get(type) || 0, at));
+      }
+    }
+  }
   for (const [day, candidates] of candidatesByDay) {
     const remaining = Math.max(0, dailyLimit - (deliveredByDay.get(day) || 0));
-    const selected = selectNotificationCandidates(candidates, remaining);
-    for (const target of selected) desired.set(target.scopeKey, target);
-    deferred += Math.max(0, candidates.length - selected.length);
+    const selected = selectNotificationCandidates(candidates, candidates.length);
+    let accepted = 0;
+    for (const target of selected) {
+      const previous = registryBefore[target.scopeKey];
+      const lastAt = latestByType.get(String(target.item.type || 'system')) || 0;
+      const isSameExistingSchedule = previous && Number(previous.scheduledAt) === target.deliveryAt;
+      if (cooldownMs > 0 && !isSameExistingSchedule && lastAt > 0 && target.deliveryAt - lastAt < cooldownMs) continue;
+      if (accepted >= remaining) continue;
+      desired.set(target.scopeKey, target);
+      latestByType.set(String(target.item.type || 'system'), target.deliveryAt);
+      accepted++;
+    }
+    deferred += Math.max(0, candidates.length - accepted);
   }
   const pendingByScope = new Map(), deliveredByScope = new Map(), stale = [], staleDelivered = [], staleScopes = new Set();
   for (const item of pending) {
@@ -183,14 +211,14 @@ export async function syncAndroidNotifications(notifications, {
   for (const [scopeKey, target] of desired) {
     const previous = registryBefore[scopeKey];
     if (pendingByScope.has(scopeKey)) {
-      registry[scopeKey] = { id: target.nativeId, scheduledAt: target.deliveryAt, status: 'scheduled', expiresAt: target.item.expiresAt ?? null, snoozedUntil: target.item.snoozedUntil ?? null, title: target.item.title || '', body: target.item.body || '' };
+      registry[scopeKey] = { id: target.nativeId, scheduledAt: target.deliveryAt, status: 'scheduled', type: target.item.type || 'system', expiresAt: target.item.expiresAt ?? null, snoozedUntil: target.item.snoozedUntil ?? null, title: target.item.title || '', body: target.item.body || '' };
       retained++;
       continue;
     }
     const snoozedUntil = Number(target.item.snoozedUntil);
     const snoozeAdvanced = Number.isFinite(snoozedUntil) && snoozedUntil > (Number(previous?.snoozedUntil) || 0);
     if (!staleScopes.has(scopeKey) && !snoozeAdvanced && (deliveredByScope.has(scopeKey) || previous?.status === 'delivered' || (Number.isFinite(Number(previous?.scheduledAt)) && Number(previous.scheduledAt) <= now))) {
-      registry[scopeKey] = { ...(previous || {}), id: target.nativeId, scheduledAt: Number(previous?.scheduledAt) || target.deliveryAt, status: 'delivered', expiresAt: target.item.expiresAt ?? previous?.expiresAt ?? null, snoozedUntil: target.item.snoozedUntil ?? null };
+      registry[scopeKey] = { ...(previous || {}), id: target.nativeId, scheduledAt: Number(previous?.scheduledAt) || target.deliveryAt, status: 'delivered', type: target.item.type || previous?.type || 'system', deliveredAt: Number(previous?.scheduledAt) || target.deliveryAt, expiresAt: target.item.expiresAt ?? previous?.expiresAt ?? null, snoozedUntil: target.item.snoozedUntil ?? null };
       retained++;
       continue;
     }

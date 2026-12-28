@@ -105,11 +105,23 @@ export async function syncAndroidNotifications(notifications, {
     return { ok: true, scheduled: 0, cancelled, retained: 0, failed: 0, deferred: (notifications || []).length, suppressedWhileActive: true };
   }
   const dailyLimit = Math.max(0, Math.min(10, Math.floor(Number(maxPerDay) || 0)));
-  const deliveredByDay = new Map();
-  for (const entry of Object.values(registryBefore)) {
-    if (entry?.status !== 'delivered') continue;
-    const day = localDayKey(Number(entry.scheduledAt));
-    if (day) deliveredByDay.set(day, (deliveredByDay.get(day) || 0) + 1);
+  const deliveredByDay = new Map(), countedDeliveredScopes = new Set();
+  const countDelivered = (scopeKey, scheduledAt) => {
+    if (!scopeKey || countedDeliveredScopes.has(scopeKey)) return;
+    const day = localDayKey(Number(scheduledAt));
+    if (!day) return;
+    countedDeliveredScopes.add(scopeKey);
+    deliveredByDay.set(day, (deliveredByDay.get(day) || 0) + 1);
+  };
+  for (const [scopeKey, entry] of Object.entries(registryBefore)) {
+    if (entry?.status === 'delivered') countDelivered(scopeKey, entry.deliveredAt ?? entry.scheduledAt);
+  }
+  for (const item of delivered) {
+    if (!isManagedNotification(item) || item?.extra?.test === true) continue;
+    const extra = item.extra || {};
+    const scopeKey = typeof extra.scopeKey === 'string' ? extra.scopeKey :
+      (typeof extra.notificationId === 'string' ? getNotificationScopeKey(extra.saveSlotId || 'default', extra.notificationId) : null);
+    countDelivered(scopeKey, registryBefore[scopeKey]?.scheduledAt);
   }
   const candidatesByDay = new Map(), nativeIds = new Map(), desired = new Map();
   let failed = 0;

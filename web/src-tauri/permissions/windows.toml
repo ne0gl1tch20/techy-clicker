@@ -1,0 +1,15 @@
+[[permission]]
+identifier = "default"
+description = "Allows the Windows bootloader to manage verified game resources and app updates."
+commands.allow = [
+  "get_resource_manifest",
+  "get_resource_status",
+  "get_resource_storage",
+  "delete_past_resources",
+  "clear_downloaded_resources",
+  "install_resource_bundle",
+  "launch_game",
+  "check_windows_app_update",
+  "open_windows_release",
+  "exit_app"
+]

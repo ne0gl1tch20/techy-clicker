@@ -506,7 +506,7 @@ test('runtime detector returns the correct six environment identities and update
   const cases = [
     [detectRuntimeEnvironment({ Capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' }, window: {}, nativeAppInfo: { channel: 'debug' } }), 'android-debug', 'DEBUG APK + RESOURCE BUNDLES'],
     [detectRuntimeEnvironment({ Capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' }, window: {}, nativeAppInfo: { channel: 'stable' } }), 'android-release', 'RESOURCE BUNDLES'],
-    [detectRuntimeEnvironment({ window: { __TAURI_INTERNALS__: {} }, development: true }), 'windows-development', 'UPDATE ROUTE UNAVAILABLE'],
+    [detectRuntimeEnvironment({ window: { __TAURI_INTERNALS__: {} }, development: true }), 'windows-debug', 'LOCAL TAURI DEVELOPMENT'],
     [detectRuntimeEnvironment({ window: { __TAURI_INTERNALS__: {} }, development: false }), 'windows-release', 'WINDOWS INSTALLER'],
     [detectRuntimeEnvironment({ window: {}, development: true }), 'chrome-development', 'VITE DEVELOPMENT SERVER'],
     [detectRuntimeEnvironment({ window: {}, development: false }), 'chrome-release', 'WEB HOST']

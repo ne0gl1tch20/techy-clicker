@@ -7,8 +7,8 @@ const root = resolve(import.meta.dirname, '..');
 
 test('Windows npm commands use Tauri and Inno Setup', async () => {
   const pkg = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
-  assert.match(pkg.scripts['dev:windows'], /--package @tauri-apps\\/cli.*tauri dev/);
-  assert.match(pkg.scripts['build:windows'], /--package @tauri-apps\\/cli.*tauri build --no-bundle/);
+  assert.ok(pkg.scripts['dev:windows'].includes('--package @tauri-apps/cli@^2 tauri dev'));
+  assert.ok(pkg.scripts['build:windows'].includes('--package @tauri-apps/cli@^2 tauri build --no-bundle'));
   assert.equal(pkg.scripts['installer:windows'], 'node scripts/package-windows.mjs');
   assert.equal(pkg.scripts['package:windows'], 'npm run build:windows && npm run installer:windows');
 });

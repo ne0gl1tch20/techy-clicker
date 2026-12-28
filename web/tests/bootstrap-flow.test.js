@@ -148,6 +148,10 @@ test('bootstrap app updater is independent from resource downloads and uses shar
   assert.match(screenViews, /id: 'apk-update-download'/);
   assert.match(mainRuntime, /createElement\(AboutAppUpdateView/);
   assert.match(resourceUpdater, /techy-clicker-update-preferences/);
+  assert.match(resourceUpdater, /check_windows_app_update/);
+  assert.match(resourceUpdater, /open_windows_release/);
+  assert.match(resourceUpdater, /runtimeEnvironment\.id === 'windows-debug'/);
+  assert.match(resourceUpdater, /Windows installer update available/);
   assert.match(resourceUpdater, /BundleUpdater\.getNetworkStatus/);
 });
 

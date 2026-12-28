@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deferUntilQuietHoursEnd, getNativeNotificationId, getNotificationScopeKey, isWithinQuietHours, resolveNotificationDeliveryTime, selectNotificationCandidates } from '../src/core/notification-scheduling.js';
+import { deferUntilQuietHoursEnd, getNativeNotificationId, getNotificationScopeKey, isWithinQuietHours, resolveNotificationDeliveryTime, selectNotificationCandidates, selectNotificationCandidatesWithCooldown } from '../src/core/notification-scheduling.js';
 test('quiet hours defer a reminder to the configured local end time', () => {
   const now = new Date(2026, 11, 20, 23, 15).getTime();
   const deferred = deferUntilQuietHoursEnd(now, { enabled: true, start: '22:00', end: '08:00' });
@@ -72,4 +72,44 @@ test('daily delivery selection handles zero limits and does not mutate its input
   const candidates = [{ id: 'b', priority: 'normal' }, { id: 'a', priority: 'high' }];
   assert.deepEqual(selectNotificationCandidates(candidates, 0), []);
   assert.deepEqual(candidates.map(item => item.id), ['b', 'a']);
+});
+
+test('preferred local delivery time shifts reminders forward without bypassing expiry', () => {
+  const now = new Date(2026, 11, 20, 10, 0).getTime();
+  const result = resolveNotificationDeliveryTime({ id: 'preferred', type: 'reminder', createdAt: now }, {
+    now, preferredTimeEnabled: true, preferredTime: '18:30'
+  });
+  assert.equal(new Date(result).getHours(), 18);
+  assert.equal(new Date(result).getMinutes(), 30);
+  const expiresAt = new Date(2026, 11, 20, 18, 0).getTime();
+  assert.equal(resolveNotificationDeliveryTime({ id: 'expires', type: 'reminder', createdAt: now, expiresAt }, {
+    now, preferredTimeEnabled: true, preferredTime: '18:30'
+  }), null);
+});
+test('preferred delivery time does not delay explicit event delivery times', () => {
+  const now = new Date(2026, 11, 20, 10, 0).getTime();
+  const explicit = new Date(2026, 11, 20, 12, 0).getTime();
+  const result = resolveNotificationDeliveryTime({ id: 'event', type: 'event', createdAt: now, deliverAt: explicit }, {
+    now, preferredTimeEnabled: true, preferredTime: '18:30'
+  });
+  assert.equal(result, explicit);
+});
+test('category cooldown prevents repeated notices while preserving other categories', () => {
+  const candidates = [
+    { scopeKey: 'reward-1', deliveryAt: 1000, item: { type: 'reward', priority: 'high' } },
+    { scopeKey: 'reward-2', deliveryAt: 2000, item: { type: 'reward', priority: 'normal' } },
+    { scopeKey: 'event-1', deliveryAt: 2100, item: { type: 'event', priority: 'normal' } }
+  ];
+  const selected = selectNotificationCandidatesWithCooldown(candidates, 3, 5000, []);
+  assert.deepEqual(selected.map(item => item.scopeKey), ['reward-1', 'event-1']);
+});
+test('category cooldown honors prior schedules but does not block its own retained schedule', () => {
+  const candidates = [
+    { scopeKey: 'same', deliveryAt: 2000, item: { type: 'reminder' } },
+    { scopeKey: 'next', deliveryAt: 2500, item: { type: 'reminder' } }
+  ];
+  const selected = selectNotificationCandidatesWithCooldown(candidates, 5, 1000, [
+    { scopeKey: 'same', type: 'reminder', at: 2000 }
+  ]);
+  assert.deepEqual(selected.map(item => item.scopeKey), ['same']);
 });

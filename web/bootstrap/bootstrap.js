@@ -82,13 +82,12 @@ function showFailure(error, retryAction = 'download') {
   downloadInProgress = false;
   failureRetryAction = retryAction;
   $('#download-spinner').classList.add('hidden');
-  $('#failure-title').textContent = retryAction === 'check' ? 'Could not check game resources' : 'Download interrupted';
+  setLocalizedText($('#failure-title'), 'DOWNLOAD NOT COMPLETED');
   $('#failure-message').textContent = error?.message || String(error);
-  $('#error-retry').textContent = retryAction === 'check' ? 'RETRY CONNECTION' : 'RETRY DOWNLOAD';
+  setLocalizedText($('#error-retry'), 'RETRY');
   $('#failure-dialog').classList.remove('hidden');
   $('#failure-dialog').setAttribute('aria-hidden', 'false');
-  setStatus(retryAction === 'check' ? 'Could not check game resources' : 'Download interrupted',
-    'Your game has not started. Review the error and try again.');
+  setStatus('DOWNLOAD NOT COMPLETED');
   log('ERROR', error?.message || String(error));
 }
 function closeFailure() {

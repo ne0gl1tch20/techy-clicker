@@ -288,7 +288,8 @@ test('main.html launch removes temporary downloaded APK updates without blocking
   assert.match(cleanup, /deleteTreeStrict\(root\)/);
   assert.match(cleanup, /remove\("downloadedApkPath"\)\.commit\(\)/);
   assert.match(cleanup, /DOWNLOADED_APK = null/);
-  assert.match(webMain, /void BundleUpdater\.cleanupTemporaryApkDownloads\(\)\.catch/);
+  assert.match(webMain, /const canCleanupTemporaryApkDownloads = Capacitor\.isNativePlatform\(\)[\s\S]*?Capacitor\.getPlatform\?\.\(\) === 'android'[\s\S]*?Capacitor\.isPluginAvailable\('BundleUpdater'\)[\s\S]*?typeof BundleUpdater\.cleanupTemporaryApkDownloads === 'function'/);
+  assert.match(webMain, /if \(canCleanupTemporaryApkDownloads\) \{[\s\S]*?BundleUpdater\.cleanupTemporaryApkDownloads\(\)/);
   const boot = webMain.slice(webMain.indexOf('async function boot()'));
   assert.ok(boot.indexOf('cleanupTemporaryApkDownloads') < boot.indexOf('initializeGameSession'));
   assert.match(boot, /startupDiagnostics\.capture\('apk\.cleanup'/);

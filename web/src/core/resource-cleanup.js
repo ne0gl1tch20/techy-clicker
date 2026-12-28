@@ -1,10 +1,16 @@
 import { t } from './i18n.js';
+import { detectRuntimeEnvironment } from './runtime-environment.js';
 // Manages downloaded OTA bundle storage without touching saves or essential resources.
 export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toast }) {
   const STORAGE_TIMEOUT_MS = 8000;
-  const isWindowsRuntime = () => typeof window.__TAURI__?.core?.invoke === 'function';
+  const runtimePlatform = () => detectRuntimeEnvironment({ Capacitor, window }).platform;
+  const isWindowsRuntime = () => runtimePlatform() === 'windows' && typeof window.__TAURI__?.core?.invoke === 'function';
   const invokeWindows = (command, args = {}) => window.__TAURI__.core.invoke(command, args);
-  const supportsResourceStorage = () => isWindowsRuntime() || (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater'));
+  const supportsAndroidResourceMethod = method => runtimePlatform() === 'android'
+    && Capacitor.isNativePlatform() && Capacitor.getPlatform?.() === 'android'
+    && Capacitor.isPluginAvailable('BundleUpdater') && typeof BundleUpdater?.[method] === 'function';
+  const supportsResourceStorage = () => isWindowsRuntime() || supportsAndroidResourceMethod('getResourceStorage');
+  const getResourceStorage = () => isWindowsRuntime() ? invokeWindows('get_resource_storage') : BundleUpdater.getResourceStorage();
   let lastKnownRemovableBytes = 0;
   const resourceStorageBoundButtons = new WeakSet();
   function confirmResourceAction(message, title) {
@@ -46,7 +52,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
     if (refreshButton) { refreshButton.disabled = true; refreshButton.textContent = t('CHECKING…'); }
     if (summary) summary.textContent = t('Scanning downloaded versions…');
     try {
-      const storage = await withTimeout(isWindowsRuntime() ? invokeWindows('get_resource_storage') : BundleUpdater.getResourceStorage());
+      const storage = await withTimeout(getResourceStorage());
       const items = Array.isArray(storage.items) ? storage.items : [];
       const total = Number(storage.totalBytes) || 0;
       const removableBytes = Number(storage.removableBytes) || 0;
@@ -59,7 +65,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
         ? t('Cleanup paused while an update is running')
         : t('Can free {size}', { size: formatSize(removableBytes) });
       if (deleteButton) {
-        deleteButton.disabled = cleanupBusy || removableBytes <= 0;
+        deleteButton.disabled = cleanupBusy || removableBytes <= 0 || (!isWindowsRuntime() && !supportsAndroidResourceMethod('deletePastResources'));
         deleteButton.textContent = cleanupBusy ? t('UPDATE IN PROGRESS')
           : removableBytes > 0 ? t('DELETE OLD DATA') : t('NOTHING TO CLEAN');
       }
@@ -108,7 +114,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
 
   async function deleteDownloadedResources() {
     const button = $('#reset-downloaded-resources');
-    if (!supportsResourceStorage()) {
+    if (!isWindowsRuntime() && !supportsAndroidResourceMethod('clearResources')) {
       toast(t('Resource cleanup is available in the installed app.'));
       return;
     }
@@ -128,7 +134,7 @@ export function createResourceCleanup({ $, Capacitor, BundleUpdater, window, toa
 
   async function deletePastResources() {
     const button = $('#delete-game-resources');
-    if (!supportsResourceStorage()) {
+    if (!supportsResourceStorage() || (!isWindowsRuntime() && !supportsAndroidResourceMethod('deletePastResources'))) {
       toast(t('Resource cleanup is available in the installed app.'));
       return;
     }

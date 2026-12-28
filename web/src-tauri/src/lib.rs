@@ -78,6 +78,7 @@ async fn install_resource_bundle(app: AppHandle, window: WebviewWindow, version:
     emit_progress(&window, "verifying", 85.0, bytes.len() as u64, total.max(bytes.len() as u64));
     let actual = format!("{:x}", Sha256::digest(&bytes));
     if !actual.eq_ignore_ascii_case(&sha256) { return Err("Resource archive SHA-256 verification failed. The current game was not changed.".into()); }
+    emit_progress(&window, "preparing", -1.0, bytes.len() as u64, total.max(bytes.len() as u64));
 
     let root = app_data(&app)?;
     let resources = root.join("resources");

@@ -1748,5 +1748,7 @@
   "Category cooldown (minutes)": "श्रेणी कूलडाउन (मिनट)",
   "Minimum spacing between reminders in the same category.": "एक ही श्रेणी के रिमाइंडर के बीच न्यूनतम अंतर।",
   "Pause system notifications while playing": "खेलते समय सिस्टम सूचनाएँ रोकें",
-  "Deliver eligible reminders after you leave the game.": "गेम से बाहर आने के बाद योग्य रिमाइंडर भेजें।"
+  "Deliver eligible reminders after you leave the game.": "गेम से बाहर आने के बाद योग्य रिमाइंडर भेजें।",
+  "Windows notifications": "Windows सूचनाएँ",
+  "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "गेम के बाहर वैकल्पिक Windows सिस्टम अलर्ट। Techy Clicker बंद होने पर भी निर्धारित रिमाइंडर आ सकते हैं।"
 }

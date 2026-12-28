@@ -20,6 +20,9 @@ test('Desktop Wish pull actions and reveal surfaces receive desktop sizing', () 
   assert.match(desktop, /\.wish-actions-premium \.wish-pull-button\s*\{[^}]*min-height:\s*48px/s);
   assert.match(desktop, /\.wish-reveal-card,[\s\S]*?\.wish-summary-card/);
   assert.match(desktop, /\.wish-actions-premium \.wish-pull-button:focus-visible/);
+  assert.match(desktop, /left:\s*calc\(var\(--tc-sidebar-width\) \+ 24px\)/);
+  assert.match(desktop, /\.wishes-screen \.wish-panel-premium\s*\{[^}]*padding-bottom:\s*24px/s);
+  assert.match(desktop, /@media \(min-width: 900px\) and \(max-height: 720px\)\s*\{[\s\S]*?\.wish-actions-premium\s*\{[^}]*position:\s*fixed/s);
 });
 
 test('Desktop Home purchase dock uses readable horizontal generator tiles', () => {

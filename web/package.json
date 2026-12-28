@@ -23,7 +23,7 @@
     "site:package-game": "node scripts/package-game-site.mjs",
     "site:stamp": "node scripts/stamp-discovery-site.mjs",
     "dev:windows": "npx --yes @tauri-apps/cli@^2 tauri dev",
-    "build:windows": "npm run build && npx --yes @tauri-apps/cli@^2 tauri build --no-bundle",
+    "build:windows": "npx --yes @tauri-apps/cli@^2 tauri build --no-bundle",
     "installer:windows": "node scripts/package-windows.mjs",
     "package:windows": "npm run build:windows && npm run installer:windows",
     "verify:windows": "node --test tests/windows-packaging.test.js"

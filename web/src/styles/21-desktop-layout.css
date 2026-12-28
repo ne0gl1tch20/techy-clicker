@@ -18,7 +18,7 @@
     width: 100%;
     max-width: none;
     height: 100dvh;
-    min-height: 600px;
+    min-height: 0;
     margin: 0;
     overflow: hidden;
   }
@@ -301,5 +301,23 @@
     .nav-item {
       transition: none !important;
     }
+  }
+}
+
+@media (min-width: 900px) and (max-height: 540px) {
+  .bottom-nav {
+    justify-content: flex-start;
+    gap: 4px;
+    padding-block: 8px;
+  }
+
+  .nav-item {
+    flex-basis: 54px;
+    min-height: 50px;
+  }
+
+  .topbar {
+    min-height: 60px;
+    padding-block: 6px;
   }
 }

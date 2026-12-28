@@ -43,6 +43,17 @@ export function resolveNotificationDeliveryTime(item, { now = Date.now(), quietH
   if (expiresAt !== null && allowedAt >= expiresAt) return null;
   return allowedAt;
 }
+export function selectNotificationCandidates(candidates, limit) {
+  const maximum = Math.max(0, Math.floor(Number(limit) || 0));
+  return [...(Array.isArray(candidates) ? candidates : [])]
+    .sort((a, b) => {
+      const rank = value => value === 'high' ? 0 : value === 'low' ? 2 : 1;
+      return rank(a?.item?.priority ?? a?.priority) - rank(b?.item?.priority ?? b?.priority) ||
+        Number(a?.deliveryAt || 0) - Number(b?.deliveryAt || 0) ||
+        String(a?.scopeKey || a?.id || '').localeCompare(String(b?.scopeKey || b?.id || ''));
+    })
+    .slice(0, maximum);
+}
 export function getNotificationScopeKey(saveSlotId, notificationId) {
   return String(saveSlotId || "default").slice(0, 80) + "::" + String(notificationId || "").slice(0, 128);
 }

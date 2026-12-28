@@ -41,8 +41,20 @@ const log = (level, message) => {
   }
 };
 function setStatus(title, detail = '') {
-  $('#download-status').textContent = title;
-  $('#download-detail').textContent = detail;
+  setLocalizedText($('#download-status'), title);
+  setLocalizedText($('#download-detail'), detail);
+}
+const RESOURCE_PROGRESS_COPY = {
+  connecting: ['Connecting to resource server…', 'Preparing the download.'],
+  downloading: ['Downloading resources…', 'Downloading the game bundle.'],
+  verifying: ['Verifying file integrity…', 'Checking the downloaded archive checksum.'],
+  preparing: ['Installing resources…', 'Finishing resource installation.'],
+  activating: ['Activating resources…', 'Switching to the verified game bundle.']
+};
+function applyResourceProgress(phase, percent, downloaded, total, speed) {
+  const copy = RESOURCE_PROGRESS_COPY[phase];
+  if (copy) setStatus(copy[0], copy[1]);
+  setProgress(percent, downloaded, total, speed);
 }
 function setProgress(percent, downloaded = 0, total = 0, speed = 0) {
   const known = Number.isFinite(percent) && percent >= 0;
@@ -141,7 +153,7 @@ async function prepareDownload() {
       try {
         manifest = await loadManifest();
         if (status.version && status.version === manifest.version) {
-          setStatus('Game resources are up to date', 'Opening Techy Clicker…');
+          setStatus('Game resources already installed', 'Opening Techy Clicker…');
           setProgress(100);
           await windowsInvoke('launch_game');
           return;
@@ -149,7 +161,7 @@ async function prepareDownload() {
       } catch (error) {
         if (status.version) {
           log('WARN', 'Could not check for updates; opening verified cached resources: ' + (error?.message || String(error)));
-          setStatus('Opening installed game', 'Offline · using verified cached resources v' + status.version);
+          setStatus('Game resources already installed', 'Opening Techy Clicker…');
           setProgress(100);
           await windowsInvoke('launch_game');
           return;
@@ -160,7 +172,7 @@ async function prepareDownload() {
       $('#estimated-size').textContent = bytes ? formatBytes(bytes) : 'Size unavailable';
       setLocalizedText($('#estimate-detail'), 'Game bundle v{version}. The final download size may vary slightly.', { version: manifest.version });
       $('#confirm-download').disabled = false;
-      setStatus(status.version ? 'Game update ready' : 'Download ready', 'Review the download details to continue.');
+      setStatus('Download ready', 'Review the download details to continue.');
       setProgress(0, 0, bytes, 0);
       $('#download-spinner').classList.add('hidden');
       showConfirmation();
@@ -207,7 +219,7 @@ async function downloadResources() {
     closeConfirmation();
     clearError();
     $('#confirm-download').disabled = true;
-    setStatus('Downloading game resources…', 'Verifying and installing the game bundle.');
+    setStatus('Downloading resources…', 'Keep Techy Clicker open while the game files are installed.');
     setProgress(-1, 0, Number(manifest.sizeBytes || 0), 0);
     let unlisten;
     try {
@@ -215,17 +227,17 @@ async function downloadResources() {
         try {
           unlisten = await window.__TAURI__.event.listen('resource-progress', event => {
             const value = event.payload || {};
+            const phase = value.phase || 'preparing';
             const percent = Number(value.percent);
-            setStatus(value.status || 'Preparing game resources…', 'The existing installation remains safe until verification completes.');
-            setProgress(Number.isFinite(percent) ? percent : -1, Number(value.downloadedBytes) || 0, Number(value.totalBytes) || 0, Number(value.bytesPerSecond) || 0);
+            applyResourceProgress(phase, Number.isFinite(percent) ? percent : -1, Number(value.downloadedBytes) || 0, Number(value.totalBytes) || 0, Number(value.bytesPerSecond) || 0);
           });
         } catch (listenerError) {
           log('WARN', 'Progress event listener unavailable; download will continue without live progress: ' + (listenerError?.message || String(listenerError)));
         }
       }
       await windowsInvoke('install_resource_bundle', { version: manifest.version, url: manifest.url, sha256: manifest.sha256 });
-      setStatus('Game resources verified', 'Launching Techy Clicker…');
-      setProgress(100);
+      setStatus('Loading main.html…', 'Opening the installed game interface.');
+      setProgress(-1);
       log('SUCCESS', 'Resource bundle verified and installed · v' + manifest.version);
       await windowsInvoke('launch_game');
     } catch (error) {
@@ -251,21 +263,7 @@ async function downloadResources() {
       const downloaded = Number(event.downloadedBytes) || 0;
       const total = Number(event.totalBytes) || Number(manifest.sizeBytes || manifest.size || manifest.archiveSize) || 0;
       const speed = Number(event.bytesPerSecond) || 0;
-      if (phase === 'connecting') {
-        setStatus('Connecting to resource server…', 'Preparing the download.');
-        setProgress(-1, downloaded, total, speed);
-      } else if (phase === 'downloading') {
-        setStatus('Downloading resources…', 'Downloading the game bundle.');
-        setProgress(percent, downloaded, total, speed);
-      } else if (phase === 'verifying') {
-        setStatus('Verifying file integrity…', 'Checking the downloaded archive checksum.');
-        setProgress(-1, downloaded || total, total, speed);
-      } else if (phase === 'preparing') {
-        setStatus('Installing resources…', 'Finishing resource installation.');
-        setProgress(-1, downloaded || total, total, speed);
-      } else {
-        setProgress(percent, downloaded, total, speed);
-      }
+      applyResourceProgress(phase, Number.isFinite(percent) ? percent : -1, downloaded, total, speed);
       log(phase.toUpperCase(), $('#progress-meta').textContent);
     }), 5000, 'Download progress listener registration');
     const staged = await withTimeout(BundleUpdater.install({

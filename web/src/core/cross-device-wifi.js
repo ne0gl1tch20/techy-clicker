@@ -74,7 +74,7 @@ function attachReceiver(channel, onProgress = () => {}) {
     try {
       const packet = JSON.parse(event.data);
       if (packet.kind === 'start') {
-        if (!Number.isSafeInteger(packet.size) || packet.size < 1 || packet.size > MAX_TRANSFER_BYTES) throw new Error('The incoming save package exceeds the 10 MB limit.');
+        if (!Number.isSafeInteger(packet.size) || packet.size < 1 || packet.size > MAX_TRANSFER_BYTES) throw new Error('The incoming save package exceeds the 100 MB transfer limit.');
         expected = packet.size;
         received = 0;
         chunks.length = 0;
@@ -102,7 +102,7 @@ function attachReceiver(channel, onProgress = () => {}) {
 export async function createWifiSender({ onProgress } = {}) {
   const peer = createPeer();
   const channel = peer.createDataChannel('techy-clicker-save-transfer', { ordered: true });
-  const ready = waitForChannelOpen(channel, peer);
+  let ready = null;
   const offer = await peer.createOffer();
   await peer.setLocalDescription(offer);
   await waitForIceComplete(peer);
@@ -112,12 +112,14 @@ export async function createWifiSender({ onProgress } = {}) {
       const answer = decodeSignal(answerCode);
       if (answer.type !== 'answer') throw new Error('Paste the receiving device connection code.');
       await peer.setRemoteDescription(answer);
+      ready = waitForChannelOpen(channel, peer);
       await ready;
     },
     async send(packageValue) {
+      if (!ready || channel.readyState !== 'open') throw new Error('Connect to the receiving device before sending saves.');
       const text = JSON.stringify(packageValue);
       const bytes = new TextEncoder().encode(text);
-      if (!bytes.length || bytes.length > MAX_TRANSFER_BYTES) throw new Error('The selected save package exceeds the 10 MB transfer limit.');
+      if (!bytes.length || bytes.length > MAX_TRANSFER_BYTES) throw new Error('The selected save package exceeds the 100 MB transfer limit.');
       channel.send(JSON.stringify({ kind: 'start', size: bytes.length }));
       for (let offset = 0; offset < bytes.length; offset += CHUNK_SIZE) {
         const chunk = bytes.subarray(offset, Math.min(offset + CHUNK_SIZE, bytes.length));

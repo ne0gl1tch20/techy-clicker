@@ -15,6 +15,10 @@ test('Windows build compiles the bootstrap shell, not the full game', async () =
   assert.equal(config.build.beforeBuildCommand, 'npm run build:bootstrap');
   assert.equal(config.build.devUrl, 'http://localhost:5173/bootstrap/');
   assert.equal(config.app.withGlobalTauri, true);
+  assert.equal(config.productName, 'Techy Clicker Debug');
+  const capability = JSON.parse(await readFile(resolve(root, 'src-tauri/capabilities/default.json'), 'utf8'));
+  assert.ok(capability.permissions.includes('core:event:allow-listen'));
+  assert.ok(capability.permissions.includes('core:event:allow-unlisten'));
 });
 
 test('Rust bootloader downloads, verifies, safely extracts, caches and serves resources', async () => {

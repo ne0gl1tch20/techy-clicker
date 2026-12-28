@@ -1,6 +1,6 @@
 # Windows desktop bootloader
 
-The Windows installer contains a small Tauri/Rust bootloader only. It does not bundle the React, PixiJS or ThreeJS game.
+The Windows Debug installer contains a small Tauri/Rust bootloader only. Its executable and installer are stamped and named Debug, and the bootstrap log panel is enabled automatically. It does not bundle the React, PixiJS or ThreeJS game.
 
 ## Startup and resources
 1. The bootloader checks the resource manifest on GitHub Releases, with GitHub Pages as fallback.
@@ -21,10 +21,10 @@ npm run verify:windows
 npm run package:windows
 ~~~
 
-The installer output is dist-windows/Techy Clicker Setup.exe. GitHub Actions caches npm and Rust build outputs, builds the bootstrap-only shell, creates the Inno Setup installer, uploads an artifact, and publishes the installer on the debug-latest GitHub Release.
+The installer output is dist-windows/Techy Clicker Debug Setup.exe. GitHub Actions caches npm and Rust build outputs, builds the bootstrap-only shell, creates the Inno Setup installer, uploads an artifact, and publishes the Debug installer on the debug-latest GitHub Release.
 
 ## Cross-device save sharing
-The fixed localhost game origin is a secure context and supports WebRTC, so it is compatible with the planned Wi-Fi save-transfer transport. The existing WebRTC transport module is present, but the planned Save Slots SEND/RECEIVE popup and end-to-end transfer workflow are not yet wired into the game UI. This bootloader keeps the persistent IndexedDB origin and does not block that integration.
+The Debug build uses the fixed localhost game origin, which is a secure context and supports WebRTC, so it is compatible with the planned Wi-Fi save-transfer transport. The existing WebRTC transport module is present, but the planned Save Slots SEND/RECEIVE popup and end-to-end transfer workflow are not yet wired into the game UI. This bootloader keeps the persistent IndexedDB origin and does not block that integration.
 
 Bluetooth is not yet implemented for the Windows host. Windows WebView2 does not guarantee Web Bluetooth, so a native Windows Bluetooth adapter is required before the planned Bluetooth mode can be advertised as supported. Android and compatible Chrome browsers retain their own platform capabilities.
 

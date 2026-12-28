@@ -1,7 +1,7 @@
 [package]
 name = "techy-clicker"
 version = "0.3.0"
-description = "Techy Clicker lightweight Windows resource bootloader"
+description = "Techy Clicker Debug lightweight Windows resource bootloader"
 authors = ["Techy Clicker"]
 edition = "2021"
 

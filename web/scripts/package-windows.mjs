@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
@@ -9,6 +9,7 @@ if (process.platform !== 'win32') {
 
 const root = resolve(import.meta.dirname, '..');
 const appExe = resolve(root, 'src-tauri/target/release/techy-clicker.exe');
+const debugExe = resolve(root, 'src-tauri/target/release/techy-clicker-debug.exe');
 const installerScript = resolve(root, 'desktop/techy-clicker.iss');
 const outputDir = resolve(root, 'dist-windows');
 const candidates = [
@@ -27,12 +28,14 @@ if (!compiler) {
   process.exit(1);
 }
 
+if (existsSync(debugExe)) rmSync(debugExe);
+renameSync(appExe, debugExe);
 mkdirSync(outputDir, { recursive: true });
 const result = spawnSync(compiler, [installerScript], { stdio: 'inherit' });
 if (result.error) throw result.error;
 if (result.status !== 0) process.exit(result.status ?? 1);
 
-const installer = resolve(outputDir, 'Techy Clicker Setup.exe');
+const installer = resolve(outputDir, 'Techy Clicker Debug Setup.exe');
 if (!existsSync(installer)) {
   console.error('Inno Setup exited without creating the expected installer.');
   process.exit(1);

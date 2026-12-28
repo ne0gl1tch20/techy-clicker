@@ -13,7 +13,7 @@ const windowsInvoke = (command, args = {}) => window.__TAURI__.core.invoke(comma
 const $ = selector => document.querySelector(selector);
 const DEBUG_KEY = 'techy-clicker-debug';
 const logs = [];
-let debug = new URLSearchParams(location.search).get('debug') === '1';
+let debug = isWindowsBootloader || new URLSearchParams(location.search).get('debug') === '1';
 try { debug = debug || localStorage.getItem(DEBUG_KEY) === 'true'; } catch {}
 let manifest = null;
 let downloadInProgress = false;
@@ -212,12 +212,16 @@ async function downloadResources() {
     let unlisten;
     try {
       if (window.__TAURI__?.event?.listen) {
-        unlisten = await window.__TAURI__.event.listen('resource-progress', event => {
-          const value = event.payload || {};
-          const percent = Number(value.percent);
-          setStatus(value.status || 'Preparing game resources…', 'The existing installation remains safe until verification completes.');
-          setProgress(Number.isFinite(percent) ? percent : -1, Number(value.downloadedBytes) || 0, Number(value.totalBytes) || 0, Number(value.bytesPerSecond) || 0);
-        });
+        try {
+          unlisten = await window.__TAURI__.event.listen('resource-progress', event => {
+            const value = event.payload || {};
+            const percent = Number(value.percent);
+            setStatus(value.status || 'Preparing game resources…', 'The existing installation remains safe until verification completes.');
+            setProgress(Number.isFinite(percent) ? percent : -1, Number(value.downloadedBytes) || 0, Number(value.totalBytes) || 0, Number(value.bytesPerSecond) || 0);
+          });
+        } catch (listenerError) {
+          log('WARN', 'Progress event listener unavailable; download will continue without live progress: ' + (listenerError?.message || String(listenerError)));
+        }
       }
       await windowsInvoke('install_resource_bundle', { version: manifest.version, url: manifest.url, sha256: manifest.sha256 });
       setStatus('Game resources verified', 'Launching Techy Clicker…');

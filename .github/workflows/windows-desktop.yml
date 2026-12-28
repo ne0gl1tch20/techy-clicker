@@ -56,15 +56,15 @@ jobs:
       - name: Upload Windows installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: techy-clicker-windows-installer
-          path: web/dist-windows/Techy Clicker Setup.exe
+          name: techy-clicker-windows-debug-installer
+          path: web/dist-windows/Techy Clicker Debug Setup.exe
           if-no-files-found: error
           retention-days: 30
       - name: Publish Windows installer to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: debug-latest
-          files: web/dist-windows/Techy Clicker Setup.exe
+          files: web/dist-windows/Techy Clicker Debug Setup.exe
           fail_on_unmatched_files: true
           append_body: true
           body: "Windows bootloader installer. Game resources download separately on first launch."

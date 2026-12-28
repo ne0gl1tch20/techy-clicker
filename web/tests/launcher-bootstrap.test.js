@@ -822,6 +822,9 @@ test('shared Android game resources resolve the installed APK debug channel with
   assert.match(launcher, /nativeDebugBuild === true/);
   assert.match(main, /void resolveLauncherDebugMode\(\);[\s\S]*?initializeGameSession/);
   assert.match(launcher, /developer-settings-category/);
+  assert.match(launcher, /tc-runtime/);
+  assert.match(launcher, /isWindowsDebugRuntime\(\)/);
+  assert.match(launcher, /if \(isWindowsDebugRuntime\(\)\) \{[\s\S]*?nativeDebugBuild = true;[\s\S]*?revealDeveloperMenu\(\)/);
 });
 
 

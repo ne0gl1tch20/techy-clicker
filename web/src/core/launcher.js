@@ -57,7 +57,13 @@ async function deleteProfileImage() {
 const $ = (selector, root = document) => root.querySelector(selector);
 let nativeDebugBuild = null;
 let debugModeResolution = null;
-const debugEnabled = () => nativeDebugBuild === true ||
+const isWindowsDebugRuntime = () => new URLSearchParams(location.search).get('tc-runtime') === 'windows-debug';
+const revealDeveloperMenu = () => {
+  $('#developer-menu')?.classList.remove('hidden');
+  $('#open-developer')?.classList.remove('hidden');
+  $('#developer-settings-category')?.classList.remove('hidden');
+};
+const debugEnabled = () => nativeDebugBuild === true || isWindowsDebugRuntime() ||
   new URLSearchParams(location.search).get('debug') === '1' ||
   localStorage.getItem('techy-clicker-debug') === 'true' || import.meta.env.VITE_BUILD_CHANNEL === 'debug' || import.meta.env.DEV;
 
@@ -66,6 +72,14 @@ const debugEnabled = () => nativeDebugBuild === true ||
 // from its own Vite build metadata.
 export async function resolveLauncherDebugMode() {
   if (nativeDebugBuild !== null) return nativeDebugBuild;
+  // The Windows bootloader passes its build channel on the stable localhost
+  // game URL. Tauri is not a Capacitor native platform, so detect it before
+  // taking the browser-only path.
+  if (isWindowsDebugRuntime()) {
+    nativeDebugBuild = true;
+    revealDeveloperMenu();
+    return true;
+  }
   if (!Capacitor.isNativePlatform()) {
     nativeDebugBuild = false;
     return false;
@@ -91,11 +105,7 @@ export async function resolveLauncherDebugMode() {
     } finally {
       clearTimeout(timeout);
     }
-    if (nativeDebugBuild === true) {
-      $('#developer-menu')?.classList.remove('hidden');
-      $('#open-developer')?.classList.remove('hidden');
-      $('#developer-settings-category')?.classList.remove('hidden');
-    }
+    if (nativeDebugBuild === true) revealDeveloperMenu();
     return nativeDebugBuild === true;
   })().finally(() => { debugModeResolution = null; });
   return debugModeResolution;
@@ -161,7 +171,7 @@ export function isLauncherDebugEnabled() { return debugEnabled(); }
 
 /** True only for a debug build, not merely a user-enabled developer menu. */
 export function isDebugBuild() {
-  return nativeDebugBuild === true || import.meta.env.VITE_BUILD_CHANNEL === 'debug' || import.meta.env.DEV;
+  return nativeDebugBuild === true || isWindowsDebugRuntime() || import.meta.env.VITE_BUILD_CHANNEL === 'debug' || import.meta.env.DEV;
 }
 
 export function isInitialSetupComplete() {

@@ -1741,5 +1741,12 @@
   "The limited-time banner has ended.": "Tapos na ang limitadong banner.",
   "Expand slots": "Palawakin ang mga slot",
   "Max capacity": "Pinakamataas na kapasidad",
-  "Unlocks at Save Rank 5.": "Maa-unlock sa Save Rank 5."
+  "Unlocks at Save Rank 5.": "Maa-unlock sa Save Rank 5.",
+  "Use preferred delivery time": "Gamitin ang gustong oras ng pagpapadala",
+  "Send optional reminders at the time you choose.": "Ipadala ang mga opsyonal na paalala sa oras na pinili mo.",
+  "Preferred time": "Gustong oras",
+  "Category cooldown (minutes)": "Cooldown ng kategorya (minuto)",
+  "Minimum spacing between reminders in the same category.": "Pinakamaikling pagitan ng mga paalala sa parehong kategorya.",
+  "Pause system notifications while playing": "I-pause ang system notification habang naglalaro",
+  "Deliver eligible reminders after you leave the game.": "Ipadala ang mga angkop na paalala pagkatapos mong umalis sa laro."
 }

@@ -197,12 +197,13 @@ test('universal quick search is compact, keyboard-accessible and covers navigati
   assert.match(main, /Control\+K|event\.key\.toLowerCase\(\) === 'k'/);
   assert.match(main, /getQuickSearchItems/);
   assert.match(main, /GENERATORS\.map/);
-  assert.match(main, /CHARACTERS\.map/);
+  assert.match(main, /CHARACTERS\.filter\(item => ownedCharacterIds\.has\(item\.id\)\)\.map/);
   assert.match(view, /ArrowDown/);
   assert.match(view, /ArrowUp/);
   assert.match(view, /role: 'dialog'/);
   assert.match(styles, /\.tc-quick-search-backdrop/);
   assert.match(styles, /\.resource-wallet\{max-width:calc\(100% - 98px\)\}/);
+  assert.match(main, /new Set\(Object\.keys\(state\?\.collection\?\.characters \|\| \{\}\)\)/);
 });
 
 test('returning players get one combined compact recap after three days, with offline details collapsed', async () => {

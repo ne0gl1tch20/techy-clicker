@@ -10,7 +10,7 @@ const fresh = () => ({ notifications: [], notificationHistory: [], eventReadStat
 
 test('notification preferences normalize safely and support quiet hours', () => {
   assert.deepEqual(normalizeNotificationPreferences({ maxPerDay: 99, quietHours: { enabled: true, start: 'bad' } }), {
-    enabled: true, reminders: true, nudges: true, androidEnabled: false,
+    enabled: true, reminders: true, nudges: true, androidEnabled: false, windowsEnabled: false,
     quietHours: { enabled: true, start: '22:00', end: '08:00' }, maxPerDay: 10,
     preferredTimeEnabled: false, preferredTime: '18:00', categoryCooldownMinutes: 240, suppressWhileActive: true
   });

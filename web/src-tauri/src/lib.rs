@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::{fs, io::Cursor, path::{Component, Path, PathBuf}, process::Command, thread, time::{Instant, SystemTime}};
+use std::{fs, io::Cursor, path::{Component, Path, PathBuf}, process::Command, sync::{atomic::{AtomicBool, Ordering}, Arc, Mutex, OnceLock, RwLock}, thread, time::{Instant, SystemTime}};
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 use tiny_http::{Header, Response, Server};
 use zip::ZipArchive;
@@ -280,16 +280,50 @@ fn mime_type(path: &Path) -> &'static str {
         "mp4" => "video/mp4", "wasm" => "application/wasm", _ => "application/octet-stream"
     }
 }
+// Keep one localhost server for the lifetime of the app. Resource updates only
+// switch the directory it serves, so reloading the WebView never binds the port twice.
+struct LocalGameHost {
+    root: Arc<RwLock<PathBuf>>,
+    running: Arc<AtomicBool>,
+}
+static LOCAL_GAME_HOST: OnceLock<Mutex<Option<LocalGameHost>>> = OnceLock::new();
+
 fn start_local_game_server(root: PathBuf) -> Result<u16, String> {
-    let port: u16 = 47831;
-    let server = Server::http(format!("127.0.0.1:{port}")).map_err(|e| format!("Could not start the persistent local game host on port {port}: {e}"))?;
+    const PORT: u16 = 47831;
+    let host_slot = LOCAL_GAME_HOST.get_or_init(|| Mutex::new(None));
+    let mut host = host_slot.lock().map_err(|_| "The local game host state is unavailable.".to_string())?;
+
+    if let Some(existing) = host.as_ref() {
+        if existing.running.load(Ordering::Acquire) {
+            *existing.root.write().map_err(|_| "The local game host directory lock is unavailable.".to_string())? = root;
+            return Ok(PORT);
+        }
+    }
+
+    let server = Server::http(format!("127.0.0.1:{PORT}"))
+        .map_err(|e| format!("Could not start the persistent local game host on port {PORT}: {e}"))?;
+    let active_root = Arc::new(RwLock::new(root));
+    let running = Arc::new(AtomicBool::new(true));
+    let request_root = Arc::clone(&active_root);
+    let server_running = Arc::clone(&running);
+
     thread::spawn(move || {
         for request in server.incoming_requests() {
             let raw = request.url().split('?').next().unwrap_or("/");
             let relative = raw.trim_start_matches('/');
             let relative = if relative.is_empty() { "index.html" } else { relative };
             let requested = Path::new(relative);
-            if requested.components().any(|c| !matches!(c, Component::Normal(_))) { let _ = request.respond(Response::empty(400)); continue; }
+            if requested.components().any(|c| !matches!(c, Component::Normal(_))) {
+                let _ = request.respond(Response::empty(400));
+                continue;
+            }
+            let root = match request_root.read() {
+                Ok(path) => path.clone(),
+                Err(_) => {
+                    let _ = request.respond(Response::empty(500));
+                    continue;
+                }
+            };
             let path = root.join(requested);
             let path = if path.is_dir() { path.join("index.html") } else { path };
             match fs::read(&path) {
@@ -300,8 +334,11 @@ fn start_local_game_server(root: PathBuf) -> Result<u16, String> {
                 Err(_) => { let _ = request.respond(Response::empty(404)); }
             }
         }
+        server_running.store(false, Ordering::Release);
     });
-    Ok(port)
+
+    *host = Some(LocalGameHost { root: active_root, running });
+    Ok(PORT)
 }
 
 fn directory_size(path: &Path) -> u64 {
@@ -398,7 +435,7 @@ fn navigate_to_installed_game(app: &AppHandle, window: &WebviewWindow) -> Result
     let game_root = root.join("resources").join(pointer.version);
     if !game_root.join("index.html").is_file() { return Ok(false); }
     let port = start_local_game_server(game_root)?;
-    let url = tauri::Url::parse(&format!("http://127.0.0.1:{port}/index.html?tc-runtime=windows-debug")).map_err(|e| e.to_string())?;
+    let url = tauri::Url::parse(&format!("http://127.0.0.1:{port}/index.html?tc-runtime=windows-debug&tc-resource-version={}", pointer.version)).map_err(|e| e.to_string())?;
     window.navigate(url).map_err(|e| e.to_string())?;
     Ok(true)
 }

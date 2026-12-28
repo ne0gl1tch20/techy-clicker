@@ -74,7 +74,7 @@ function attachReceiver(channel, onProgress = () => {}) {
     try {
       const packet = JSON.parse(event.data);
       if (packet.kind === 'start') {
-        if (!Number.isSafeInteger(packet.size) || packet.size < 1 || packet.size > MAX_TRANSFER_BYTES) throw new Error('The incoming save package exceeds the 10 MB limit.');
+        if (!Number.isSafeInteger(packet.size) || packet.size < 1 || packet.size > MAX_TRANSFER_BYTES) throw new Error('The incoming save package exceeds the 100 MB transfer limit.');
         expected = packet.size;
         received = 0;
         chunks.length = 0;
@@ -117,7 +117,7 @@ export async function createWifiSender({ onProgress } = {}) {
     async send(packageValue) {
       const text = JSON.stringify(packageValue);
       const bytes = new TextEncoder().encode(text);
-      if (!bytes.length || bytes.length > MAX_TRANSFER_BYTES) throw new Error('The selected save package exceeds the 10 MB transfer limit.');
+      if (!bytes.length || bytes.length > MAX_TRANSFER_BYTES) throw new Error('The selected save package exceeds the 100 MB transfer limit.');
       channel.send(JSON.stringify({ kind: 'start', size: bytes.length }));
       for (let offset = 0; offset < bytes.length; offset += CHUNK_SIZE) {
         const chunk = bytes.subarray(offset, Math.min(offset + CHUNK_SIZE, bytes.length));

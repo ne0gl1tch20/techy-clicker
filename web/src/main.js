@@ -79,6 +79,7 @@ import { icon, mountIcons } from './ui/icons.js';
 import { mountMinigames, createMinigameDevSuite, ARCADE_GAME_IDS } from './core/minigames.js';
 import { addNotification, getNotifications, hasUnreadEventContent, markEventContentRead, markNotificationRead, dismissNotification, snoozeNotification, normalizeNotificationPreferences, claimNotificationRewards, claimAllNotificationRewards, markClaimedEventNotificationsRead } from './core/notifications.js';
 import { supportsAndroidNotifications, getAndroidNotificationPermission, enableAndroidNotifications, disableAndroidNotifications, syncAndroidNotifications, addAndroidNotificationActionListener, getAndroidNotificationDiagnostics, scheduleAndroidTestNotification } from './core/android-notifications.js';
+import { supportsWindowsNotifications, syncWindowsNotifications, scheduleWindowsTestNotification } from './core/windows-notifications.js';
 import { parseMarkdown } from './core/markdown.js';
 import { awardSaveRankExp, saveRankThreshold, getPrestigeSaveRankExp, getSaveRankBonuses } from './core/progression.js';
 import { CHARACTERS, WISH_COST, WISH_TEN_COST, FIVE_STAR_PITY, FOUR_STAR_PITY, performWishes, performCombinedWishes, claimStarterCharacter, setActiveCharacter, upgradeCharacter, normalizeCollection, getWishCardGoalsSummary, claimWishCardGoalReward } from './core/wishes.js';
@@ -309,6 +310,7 @@ const notificationSync = createNotificationSync({
   getActiveSaveSlotId: () => activeSaveSlotId,
   normalizeNotificationPreferences, markClaimedEventNotificationsRead, addNotification,
   persist, supportsAndroidNotifications, syncAndroidNotifications,
+  supportsWindowsNotifications, syncWindowsNotifications,
   getAndroidNotificationPermission, saveSettings, disableAndroidNotifications,
   getNotifications, isAppActive: () => !document.hidden, $, toast: message => toast(message), translate: t
 });
@@ -769,7 +771,7 @@ const developerTools = createDeveloperTools({
   getSettings: () => settings, format, awardSaveRankExp, saveRankThreshold,
   render, persist, toast, addNotification, renderNotificationCenter,
   renderAttentionIndicators, createAnimationLab, performWishes, startWishReveal,
-  translate: t, syncAndroidNotificationDelivery, getAndroidNotificationDiagnostics, scheduleAndroidTestNotification,
+  translate: t, syncAndroidNotificationDelivery, getAndroidNotificationDiagnostics, scheduleAndroidTestNotification: supportsWindowsNotifications() ? scheduleWindowsTestNotification : scheduleAndroidTestNotification,
   createMinigameDevSuite, setMinigameDevLaunch: value => { minigameDevLaunch = value; },
   setPage, createUiTestLab, ARCADE_GAME_IDS, animateGemsToWallet,
   GENERATORS, recalculateRate
@@ -884,7 +886,7 @@ async function boot() {
     $, window, runFirstLaunchSetup, setStartupStatus, setupResourceDebugLogs,
     installDeveloperLogging, applySeasonalExperience, mountIcons, loadSettings,
     setSettings: value => { settings = value; }, setupNotificationPreferencesInteractions,
-    normalizeNotificationPreferences, supportsAndroidNotifications,
+    normalizeNotificationPreferences, supportsAndroidNotifications, supportsWindowsNotifications,
     enableAndroidNotifications, disableAndroidNotifications, saveSettings,
     syncAndroidNotificationDelivery, App, getAndroidNotificationPermission,
     toast, initI18n, loadSave, loadSaveSession, setState: value => { state = value; },

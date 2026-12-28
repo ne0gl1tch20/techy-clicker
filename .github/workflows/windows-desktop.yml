@@ -1,4 +1,4 @@
-name: Windows Desktop
+name: Tauri Windows Desktop EXE (Debug)
 
 on:
   workflow_dispatch:

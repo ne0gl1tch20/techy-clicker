@@ -518,7 +518,7 @@ test('settings can inspect and remove only outdated OTA bundles while protecting
   assert.match(settings, /Remove every downloaded game bundle and return to the built-in bootstrap/i);
   assert.match(settings, /id="reset-downloaded-resources">[\s\S]*?DELETE ALL<\/button>/);
   assert.match(settings, /current game version and its rollback safety copy are protected/i);
-  assert.match(resourceCleanup, /withTimeout\(isWindowsRuntime\(\) \? invokeWindows\('get_resource_storage'\) : BundleUpdater\.getResourceStorage\(\)\)/);
+  assert.match(resourceCleanup, /const getResourceStorage = \(\) => isWindowsRuntime\(\) \? invokeWindows\('get_resource_storage'\) : BundleUpdater\.getResourceStorage\(\)/);
   assert.match(resourceCleanup, /supportsResourceStorage/);
   assert.match(resourceCleanup, /BundleUpdater\.clearResources\(\)/);
   assert.match(resourceCleanup, /reset-downloaded-resources/);
@@ -790,7 +790,7 @@ test('Notifications and Data & System settings headings and resource actions hav
 
 test('resource storage scan has a timeout and refreshes when Data & System opens', () => {
   assert.match(resourceCleanup, /STORAGE_TIMEOUT_MS = 8000/);
-  assert.match(resourceCleanup, /withTimeout\(isWindowsRuntime\(\) \? invokeWindows\('get_resource_storage'\) : BundleUpdater\.getResourceStorage\(\)\)/);
+  assert.match(resourceCleanup, /const getResourceStorage = \(\) => isWindowsRuntime\(\) \? invokeWindows\('get_resource_storage'\) : BundleUpdater\.getResourceStorage\(\)/);
   assert.match(resourceCleanup, /supportsResourceStorage/);
   assert.match(settingsInteractions, /setupSettingsCategories\(document, t, setupResourceStorage, renderCategoryMenu\)/);
   assert.match(settingsInteractions, /definition\.id === 'system'\) onSystemOpen\?\.\(\)/);
@@ -842,6 +842,11 @@ test('Music Studio controls use stable-root event delegation across React rerend
     assert.match(extraManagers, new RegExp("button\\.id === '" + id + "'"));
   }
   assert.doesNotMatch(extraManagers, /\$\('#music-(?:play|next|previous|repeat|shuffle)'\)\?\.addEventListener/);
+});
+
+test('temporary APK cleanup never invokes BundleUpdater from Web or Windows runtimes', () => {
+  assert.match(main, /const canCleanupTemporaryApkDownloads = Capacitor\.isNativePlatform\(\)[\s\S]*?Capacitor\.getPlatform\?\.\(\) === 'android'[\s\S]*?Capacitor\.isPluginAvailable\('BundleUpdater'\)[\s\S]*?typeof BundleUpdater\.cleanupTemporaryApkDownloads === 'function'/);
+  assert.match(main, /if \(canCleanupTemporaryApkDownloads\) \{[\s\S]*?BundleUpdater\.cleanupTemporaryApkDownloads\(\)/);
 });
 
 test('debug APK detection retries transient native bridge unavailability', () => {

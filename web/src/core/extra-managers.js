@@ -525,7 +525,7 @@ export async function setupExtraManagers({ persist, setPage, onSaveSlots, onMusi
   onSaveSlotsCallback = onSaveSlots || null;
   onMusicTracksCallback = onMusicTracks || null;
   const database = await db();
-  initCrossDeviceSharing();
+  initCrossDeviceSharing({ persist });
   if (!database.objectStoreNames.contains('musicTracks')) return;
   audio = new Audio(); audio.preload = 'metadata'; audio.loop = false;
   for (const eventName of ['play', 'playing', 'pause', 'waiting', 'stalled', 'suspend', 'ended', 'emptied']) {

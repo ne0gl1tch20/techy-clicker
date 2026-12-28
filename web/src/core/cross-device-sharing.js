@@ -101,7 +101,12 @@ async function createOffer(dialog) {
       if (!slot || slot.supported === false) throw new Error(t('A selected save slot is no longer available.'));
       packageSlots.push({ name: slot.name, json: await exportSaveSlot(id) });
     }
-    const sender = await createWifiSender();
+    const sender = await createWifiSender({ onProgress: fraction => {
+      const fill = $('[data-share-progress-fill]', dialog);
+      if (fill) fill.style.width = Math.round(fraction * 100) + '%';
+      const label = $('[data-share-progress-label]', dialog);
+      if (label) label.textContent = t('Sending save package') + ' · ' + Math.round(fraction * 100) + '%';
+    }});
     activeSession = sender;
     const step = $('[data-share-code-step]', dialog);
     step.hidden = false;

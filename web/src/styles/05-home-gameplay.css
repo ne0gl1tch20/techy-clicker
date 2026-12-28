@@ -378,3 +378,243 @@ body[data-season=autumn] .seasonal-effects:after{content:"";position:absolute;in
 @media(max-width:380px){#screen.nimmy-help-dock-active{padding-bottom:clamp(250px,49vh,330px)}.nimmy-help-bar{gap:6px}.nimmy-help-topic{min-height:32px;padding:6px 8px;font-size:9px}}
 @media(max-height:650px){.nimmy-help-bar{max-height:42vh}.nimmy-help-scroll{max-height:23vh}}
 @media(prefers-reduced-motion:reduce){.nimmy-help-topic{transition:none!important}}
+
+
+/* Desktop Home dock: wider purchase tiles with readable copy and larger targets. */
+@media (min-width: 900px) {
+  .home-quick-access-dock {
+    left: calc(var(--tc-sidebar-width, 196px) + var(--tc-page-gutter, 32px));
+    right: var(--tc-page-gutter, 32px);
+    bottom: 16px;
+    padding: 12px 14px 14px;
+    border: 1px solid rgba(112,151,177,.28);
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(17,28,38,.97), rgba(11,19,27,.985));
+    box-shadow: 0 -12px 36px rgba(0,0,0,.28), 0 12px 32px rgba(0,0,0,.2);
+  }
+
+  #screen.home-dock-active {
+    padding-bottom: 246px;
+  }
+
+  #home-quick-access-dock #home-quick-bar-react-root {
+    margin: 0 0 9px;
+  }
+
+  #home-quick-access-dock .home-compact-bar {
+    min-height: 48px;
+    margin: 0;
+    padding: 9px 13px;
+  }
+
+  #home-quick-access-dock #home-generators.home-quick-access {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+  }
+
+  #home-generators .home-generator-card {
+    min-width: 0;
+    min-height: 104px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 13px;
+  }
+
+  #home-generators .home-generator-top {
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  #home-generators .home-generator-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+
+  #home-generators .home-generator-tag {
+    font-size: 8px;
+    letter-spacing: .55px;
+  }
+
+  #home-generators .home-generator-copy {
+    grid-column: 2;
+    grid-row: 1;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  #home-generators .home-generator-copy strong {
+    display: block;
+    font-size: 13px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  #home-generators .home-generator-copy .home-generator-stats {
+    white-space: normal;
+    font-size: 9px;
+    line-height: 1.45;
+  }
+
+  #home-generators .home-generator-copy .home-generator-stats span {
+    display: inline;
+  }
+
+  #home-generators .home-generator-copy .home-generator-stats span + span {
+    margin-left: 5px;
+    font-size: 9px;
+  }
+
+  #home-generators .home-generator-copy .generator-impact-preview {
+    font-size: 9px;
+    line-height: 1.35;
+  }
+
+  #home-generators .home-generator-buy {
+    grid-column: 3;
+    grid-row: 1;
+    width: auto;
+    min-width: 104px;
+    min-height: 48px;
+    gap: 4px;
+    padding: 8px 11px;
+    border-radius: 10px;
+  }
+
+  #home-generators .home-generator-buy b {
+    font-size: 11px;
+  }
+
+  #home-generators .home-generator-buy b svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  #home-generators .home-generator-buy small {
+    font-size: 9px;
+  }
+
+  #home-generators .home-generator-buy:focus-visible,
+  .nimmy-help-topic:focus-visible,
+  .nimmy-help-close:focus-visible,
+  .nimmy-help-context-toggle:focus-visible {
+    outline: 2px solid var(--mint);
+    outline-offset: 3px;
+  }
+
+  .home-screen {
+    justify-content: flex-start;
+    padding-bottom: 28px;
+  }
+
+  .stage-wrap {
+    height: clamp(280px, 40vh, 470px);
+  }
+
+  .home-quick-access-dock.is-nimmy-help-open {
+    padding: 14px 16px 16px;
+  }
+
+  #screen.nimmy-help-dock-active {
+    padding-bottom: min(52vh, 420px);
+  }
+
+  .nimmy-help-bar {
+    max-height: min(42vh, 360px);
+    gap: 10px;
+  }
+
+  .nimmy-help-heading-copy strong {
+    font-size: 15px;
+  }
+
+  .nimmy-help-heading-copy small {
+    font-size: 11px;
+  }
+
+  .nimmy-help-scroll {
+    max-height: min(28vh, 240px);
+    gap: 7px;
+  }
+
+  .nimmy-help-topic {
+    min-height: 42px;
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+
+  .nimmy-help-faq summary {
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+
+  .nimmy-help-faq-answer {
+    padding: 9px 12px;
+    font-size: 11px;
+  }
+}
+
+@media (min-width: 900px) and (max-height: 720px) {
+  #screen.home-dock-active {
+    padding-bottom: 222px;
+  }
+
+  #home-generators .home-generator-card {
+    min-height: 88px;
+    padding-block: 9px;
+  }
+
+  #home-generators .home-generator-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  #screen.nimmy-help-dock-active {
+    padding-bottom: min(48vh, 350px);
+  }
+
+  .nimmy-help-bar {
+    max-height: 38vh;
+  }
+
+  .nimmy-help-scroll {
+    max-height: 23vh;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+  #home-generators .home-generator-card:hover {
+    border-color: rgba(116,216,198,.45);
+    box-shadow: 0 8px 22px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.04);
+  }
+
+  #home-generators .home-generator-buy:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+
+  .nimmy-help-topic:hover,
+  .nimmy-help-close:hover,
+  .nimmy-help-context-toggle:hover {
+    border-color: rgba(116,216,198,.55);
+    filter: brightness(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @media (min-width: 900px) {
+    #home-generators .home-generator-card,
+    #home-generators .home-generator-buy,
+    .nimmy-help-topic {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}

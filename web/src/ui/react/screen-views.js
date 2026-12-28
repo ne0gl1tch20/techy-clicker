@@ -123,6 +123,9 @@ export function ObjectivesView({ summary: v, format }) {
   const passOwned = Boolean(v.objectives.passPurchased);
   const expLabel = v.objectiveExp >= OBJECTIVE_MAX_LEVEL * 100 ? translate('TRACK COMPLETE') : translate('OBJECTIVE EXP {{current}} / 100',{ current: format(v.objectiveExp % 100) });
   return fragment(
+    h('div', { className: 'objective-claim-all-row' },
+      h('button', { type: 'button', className: 'buy-button objective-claim-all', 'data-objective-claim-all': 'true', disabled: v.readyCount === 0 },
+        translate('CLAIM ALL') + (v.readyCount ? ' · ' + v.readyCount : ''))),
     h('section', { className: 'objective-season-card' },
       h('div', { className: 'objective-season-top' },
         h('div', null, h('span', { className: 'kicker' }, translate('OBJECTIVE RANK TRACK')), h('h2', null, translate('LEVEL {{level}}',{ level: v.level }))),

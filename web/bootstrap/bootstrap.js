@@ -161,7 +161,7 @@ async function prepareDownload() {
       } catch (error) {
         if (status.version) {
           log('WARN', 'Could not check for updates; opening verified cached resources: ' + (error?.message || String(error)));
-          setStatus('Game resources already installed', 'Opening Techy Clicker…');
+          setStatus('Installed · restarting the game…');
           setProgress(100);
           await windowsInvoke('launch_game');
           return;
@@ -184,7 +184,7 @@ async function prepareDownload() {
     const status = await withTimeout(BundleUpdater.getStatus(), 5000, 'Native updater status check');
     if (status.version && status.version !== 'builtin' && status.serverPath && status.serverPath !== 'public') {
       log('BOOT', 'A game bundle is already installed; opening it.');
-      setStatus('Game resources already installed', 'Opening Techy Clicker…');
+      setStatus('Installed · restarting the game…');
       setProgress(100);
       location.reload();
       return;
@@ -194,7 +194,7 @@ async function prepareDownload() {
     $('#estimated-size').textContent = bytes ? formatBytes(bytes) : 'Size unavailable';
     setLocalizedText($('#estimate-detail'), 'Game bundle v{version}. The final download size may vary slightly.', { version: manifest.version });
     button.disabled = false;
-    setStatus('Download ready', 'Review the download details to continue.');
+    setStatus('Ready to download');
     setProgress(0, 0, bytes, 0);
     $('#download-spinner').classList.add('hidden');
     showConfirmation();
@@ -252,7 +252,7 @@ async function downloadResources() {
   downloadInProgress = true;
   closeConfirmation();
   clearError();
-  setStatus('Downloading resources…', 'Keep Techy Clicker open while the game files are installed.');
+  setStatus('Downloading', 'Keep the app open while the game is downloaded and verified.');
   setProgress(0, 0, Number(manifest.sizeBytes || manifest.size || manifest.archiveSize) || 0, 0);
   $('#confirm-download').disabled = true;
   let listener;
@@ -271,10 +271,10 @@ async function downloadResources() {
       version: manifest.version,
       sha256: manifest.sha256
     }), 300000, 'Game resource download and verification');
-    setStatus('Activating resources…', 'Switching to the verified game bundle.');
+    setStatus('Installed · restarting the game…');
     setProgress(-1);
     await withTimeout(BundleUpdater.activate({ version: manifest.version }), 10000, 'Game resource activation');
-    setStatus('Loading main.html…', 'Opening the installed game interface.');
+    setStatus('Installed · restarting the game…');
     setProgress(-1);
     log('SUCCESS', 'Verified game bundle activated; loading main HTML');
     setTimeout(() => location.reload(), 650);
@@ -482,7 +482,7 @@ $('#confirm-download').addEventListener('click', downloadResources);
 $('#cancel-download').addEventListener('click', () => {
   closeConfirmation();
   $('#download-spinner').classList.add('hidden');
-  setStatus('Download waiting', 'Your resources have not been downloaded yet.');
+  setStatus('Ready to download');
   $('#open-confirmation').classList.remove('hidden');
 });
 $('#open-confirmation').addEventListener('click', showConfirmation);

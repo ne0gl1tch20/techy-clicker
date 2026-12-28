@@ -19,7 +19,11 @@ export function startOptionalServices({
     emitLauncherLog('ERROR', 'Save-slot/music services failed: ' + (error.message || String(error)));
   });
   (async () => {
-    if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater')) {
+    const hasAndroidBundleUpdater = Capacitor.isNativePlatform()
+      && Capacitor.getPlatform?.() === 'android'
+      && Capacitor.isPluginAvailable('BundleUpdater')
+      && typeof BundleUpdater?.markReady === 'function';
+    if (hasAndroidBundleUpdater) {
       try { await BundleUpdater.markReady(); }
       catch (error) { console.warn('Could not confirm the current web bundle is ready.', error); }
     }

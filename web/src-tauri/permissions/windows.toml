@@ -1,6 +1,6 @@
 [[permission]]
-identifier = "default"
-description = "App-level default permission for the Windows bootloader to manage verified game resources and app updates."
+identifier = "allow-windows-bootloader"
+description = "Allows the Windows bootloader window to manage verified game resources and app updates."
 commands.allow = [
   "get_resource_manifest",
   "get_resource_status",

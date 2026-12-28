@@ -130,7 +130,7 @@ test('bootstrap app updater is independent from resource downloads and uses shar
   assert.match(bootstrapJs, /techy-clicker-update-preferences/);
   assert.match(bootstrapJs, /BundleUpdater\.checkAppUpdate\(\)/);
   assert.match(bootstrapJs, /windowsInvoke\('check_windows_app_update'\)/);
-  assert.match(bootstrapJs, /windowsInvoke\('open_windows_release'\)/);
+  assert.match(bootstrapJs, /windowsInvoke\('open_windows_release',/);
   assert.match(bootstrapJs, /Windows installer update available/);
   assert.match(bootstrapJs, /Windows standalone resource bootloader initialized/);
   assert.match(bootstrapJs, /BundleUpdater\.downloadApk/);

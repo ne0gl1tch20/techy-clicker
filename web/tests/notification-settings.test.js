@@ -77,5 +77,7 @@ test('native notification capability callbacks are safely injected and default t
 test('Windows verification only auto-runs when Tauri source changes', async () => {
   const workflow = await readFile(new URL('../../.github/workflows/windows-desktop-verify.yml', import.meta.url), 'utf8');
   assert.match(workflow, /paths:\s*\n\s*- ["']?web\/src-tauri\/\*\*["']?/);
-  assert.doesNotMatch(workflow, /web\/bootstrap|web\/package\.json|web\/package-lock\.json|package-windows/);
+  const pushTrigger = workflow.match(/push:[\s\S]*?workflow_dispatch:/)?.[0] ?? '';
+  assert.ok(pushTrigger, 'workflow must define a push trigger before manual dispatch');
+  assert.doesNotMatch(pushTrigger, /web\/bootstrap|web\/package\.json|web\/package-lock\.json|package-windows/);
 });

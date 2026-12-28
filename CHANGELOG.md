@@ -127,13 +127,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 7566
-- **Resource bundle version:** 1.0.7566
+- **Web Play CI build number:** 7571
+- **Resource bundle version:** 1.0.7571
 - **Website version:** 1.0.0
-- **Build ID:** `web-7566-180c7b1`
+- **Build ID:** `web-7571-2049e07`
 - **Channel:** Web
-- **Source commit:** [`180c7b1`](https://github.com/ne0gl1tch20/techy-clicker/commit/180c7b1919bb1a08ab87dcda0a0e842f5ca281aa)
-- **CI result:** Web Play build #7566 was published after validation on 2026-12-27.
+- **Source commit:** [`2049e07`](https://github.com/ne0gl1tch20/techy-clicker/commit/2049e079879511e53e8e6c54ac44cf314e3323f2)
+- **CI result:** Web Play build #7571 was published after validation on 2026-12-28.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -172,6 +172,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #7571 · v0.3.0 (2026-12-28)
+
+- Add Teams grid and list CSS regression test
+- Resource bundle: `1.0.7571`.
+- Website: `1.0.0`.
+- Source: [`2049e07`](https://github.com/ne0gl1tch20/techy-clicker/commit/2049e079879511e53e8e6c54ac44cf314e3323f2).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #7566 · v0.3.0 (2026-12-27)
 

@@ -62,13 +62,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 7642
-- **Resource bundle version:** 1.0.7642
+- **Web Play CI build number:** 7647
+- **Resource bundle version:** 1.0.7647
 - **Website version:** 1.0.0
-- **Build ID:** `web-7642-175ffcb`
+- **Build ID:** `web-7647-db638c9`
 - **Channel:** Web
-- **Source commit:** [`175ffcb`](https://github.com/ne0gl1tch20/techy-clicker/commit/175ffcb133c5bebad815a6716628d799b3384180)
-- **CI result:** Web Play build #7642 was published after validation on 2026-12-28.
+- **Source commit:** [`db638c9`](https://github.com/ne0gl1tch20/techy-clicker/commit/db638c938a6fd14fb2216502a70642c1ccd39e62)
+- **CI result:** Web Play build #7647 was published after validation on 2026-12-28.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -86,6 +86,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #7647 · v0.3.0 (2026-12-28)
+
+- Support multi-slot Wi-Fi packages and already-open channels
+- Resource bundle: `1.0.7647`.
+- Website: `1.0.0`.
+- Source: [`db638c9`](https://github.com/ne0gl1tch20/techy-clicker/commit/db638c938a6fd14fb2216502a70642c1ccd39e62).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #7642 · v0.3.0 (2026-12-28)
 

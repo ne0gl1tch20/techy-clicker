@@ -4,7 +4,7 @@ export async function initializeGameSession({
   $, window, runFirstLaunchSetup, setStartupStatus, setupResourceDebugLogs,
   installDeveloperLogging, applySeasonalExperience, mountIcons, loadSettings,
   setSettings, setupNotificationPreferencesInteractions,
-  normalizeNotificationPreferences, supportsAndroidNotifications,
+  normalizeNotificationPreferences, supportsAndroidNotifications, supportsWindowsNotifications,
   enableAndroidNotifications, disableAndroidNotifications, saveSettings,
   syncAndroidNotificationDelivery, App, getAndroidNotificationPermission,
   toast, initI18n, loadSave, loadSaveSession, setState, setActiveSaveSlotId, normalizeCollection,
@@ -31,7 +31,7 @@ export async function initializeGameSession({
   const settings = await loadSettings();
   setSettings(settings);
   setupNotificationPreferencesInteractions({
-    $, settings, normalizeNotificationPreferences, supportsAndroidNotifications,
+    $, settings, normalizeNotificationPreferences, supportsAndroidNotifications, supportsWindowsNotifications,
     window, enableAndroidNotifications, disableAndroidNotifications,
     saveSettings, syncAndroidNotificationDelivery, App,
     getAndroidNotificationPermission, toast, translate

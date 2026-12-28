@@ -11,7 +11,7 @@ export function detectRuntimeEnvironment({ Capacitor, window, development = fals
   let channel;
   if (platform === 'android') {
     channel = nativeAppInfo?.channel === 'debug' ? 'debug'
-      : nativeAppInfo?.channel === 'release' ? 'release' : 'unknown';
+      : ['release', 'stable'].includes(nativeAppInfo?.channel) ? 'release' : 'unknown';
   } else {
     channel = development ? 'development' : 'release';
   }

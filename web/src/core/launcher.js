@@ -5,8 +5,10 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 const SharedAudio = registerPlugin('SharedAudio');
 const BundleUpdater = registerPlugin('BundleUpdater');
 const isWindowsRuntime = () => new URLSearchParams(location.search).get('tc-runtime') === 'windows-debug';
-const hasNativeBundleUpdater = () => !isWindowsRuntime() && Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('BundleUpdater');
-const hasNativeSharedAudio = () => !isWindowsRuntime() && Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('SharedAudio');
+const hasNativeBundleUpdater = () => !isWindowsRuntime() && Capacitor.isNativePlatform()
+  && Capacitor.getPlatform?.() === 'android' && Capacitor.isPluginAvailable('BundleUpdater');
+const hasNativeSharedAudio = () => !isWindowsRuntime() && Capacitor.isNativePlatform()
+  && Capacitor.getPlatform?.() === 'android' && Capacitor.isPluginAvailable('SharedAudio');
 
 const STORAGE_KEY = 'techy-clicker-launcher-v1';
 const PROFILE_PICTURE_REF = 'indexeddb:profile-picture';
@@ -83,7 +85,7 @@ export async function resolveLauncherDebugMode() {
     revealDeveloperMenu();
     return true;
   }
-  if (!Capacitor.isNativePlatform()) {
+  if (!Capacitor.isNativePlatform() || Capacitor.getPlatform?.() !== 'android') {
     nativeDebugBuild = false;
     return false;
   }

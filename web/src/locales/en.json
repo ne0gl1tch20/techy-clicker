@@ -1741,5 +1741,12 @@
   "The limited-time banner has ended.": "The limited-time banner has ended.",
   "Expand slots": "Expand slots",
   "Max capacity": "Max capacity",
-  "Unlocks at Save Rank 5.": "Unlocks at Save Rank 5."
+  "Unlocks at Save Rank 5.": "Unlocks at Save Rank 5.",
+  "Use preferred delivery time": "Use preferred delivery time",
+  "Send optional reminders at the time you choose.": "Send optional reminders at the time you choose.",
+  "Preferred time": "Preferred time",
+  "Category cooldown (minutes)": "Category cooldown (minutes)",
+  "Minimum spacing between reminders in the same category.": "Minimum spacing between reminders in the same category.",
+  "Pause system notifications while playing": "Pause system notifications while playing",
+  "Deliver eligible reminders after you leave the game.": "Deliver eligible reminders after you leave the game."
 }

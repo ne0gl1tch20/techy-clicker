@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::{fs, io::Cursor, path::{Component, Path, PathBuf}, thread, time::{Instant, SystemTime, UNIX_EPOCH}};
+use std::{fs, io::Cursor, path::{Component, Path, PathBuf}, process::Command, thread, time::{Instant, SystemTime, UNIX_EPOCH}};
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 use tiny_http::{Header, Response, Server};
 use zip::ZipArchive;
@@ -22,6 +22,127 @@ fn app_data(app: &AppHandle) -> Result<PathBuf, String> {
     fs::create_dir_all(&path).map_err(|e| e.to_string())?;
     Ok(path)
 }
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct WindowsNotificationInput {
+    id: String,
+    title: String,
+    body: String,
+    deliver_at: String,
+    #[serde(default)]
+    save_slot_id: String,
+}
+
+fn task_hash(value: &str) -> String {
+    let mut hash = 2166136261u32;
+    for byte in value.as_bytes() { hash ^= *byte as u32; hash = hash.wrapping_mul(16777619); }
+    format!("{hash:08x}")
+}
+
+fn xml_escape(value: &str) -> String {
+    value.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&apos;")
+}
+
+fn delete_scheduled_task(name: &str) {
+    let _ = Command::new("schtasks.exe").args(["/Delete", "/TN", name, "/F"]).output();
+}
+
+#[tauri::command]
+fn get_windows_app_stamp() -> serde_json::Value {
+    serde_json::json!({
+        "version": env!("CARGO_PKG_VERSION"),
+        "buildNumber": env!("TC_BUILD_NUMBER"),
+        "commit": env!("TC_COMMIT_SHA"),
+        "builtAtEpoch": env!("TC_BUILD_EPOCH"),
+        "product": "Techy Clicker Debug"
+    })
+}
+
+#[tauri::command]
+fn sync_windows_notifications(app: AppHandle, items: Vec<WindowsNotificationInput>, enabled: bool) -> Result<serde_json::Value, String> {
+    let root = app_data(&app)?.join("windows-notifications");
+    fs::create_dir_all(&root).map_err(|e| e.to_string())?;
+    let registry_path = root.join("scheduled.json");
+    let previous: Vec<String> = serde_json::from_slice(&fs::read(&registry_path).unwrap_or_default()).unwrap_or_default();
+    let mut cancelled = 0u64;
+    for task in &previous { delete_scheduled_task(task); cancelled += 1; }
+    for entry in fs::read_dir(&root).map_err(|e| e.to_string())?.flatten() {
+        let _ = fs::remove_file(entry.path());
+    }
+    let mut tasks = Vec::new();
+    if enabled {
+        for item in items.into_iter().take(10) {
+            if item.id.is_empty() || item.id.len() > 128 || item.title.trim().is_empty() { continue; }
+            let deliver_at = chrono::DateTime::parse_from_rfc3339(&item.deliver_at)
+                .map_err(|e| format!("Invalid scheduled notification time: {e}"))?;
+            let now = chrono::Utc::now();
+            if deliver_at <= now || deliver_at > now + chrono::Duration::days(31) { continue; }
+            let identity = format!("{}::{}", item.save_slot_id, item.id);
+            let task_name = format!("TechyClicker-{}", task_hash(&identity));
+            let script_path = root.join(format!("{}.ps1", task_hash(&identity)));
+            let xml_path = root.join(format!("{}.xml", task_hash(&identity)));
+            let toast_xml = format!(
+                "<toast><visual><binding template=\"ToastGeneric\"><text>{}</text><text>{}</text></binding></visual></toast>",
+                xml_escape(&item.title.chars().take(100).collect::<String>()),
+                xml_escape(&item.body.chars().take(300).collect::<String>())
+            );
+            let encoded = base64_encode(toast_xml.as_bytes());
+            let script = format!(r#"$ErrorActionPreference = 'Stop'
+[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
+[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null
+$raw = [Convert]::FromBase64String('{encoded}')
+$toastXml = [Text.Encoding]::UTF8.GetString($raw)
+$document = New-Object Windows.Data.Xml.Dom.XmlDocument
+$document.LoadXml($toastXml)
+$toast = [Windows.UI.Notifications.ToastNotification]::new($document)
+$notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('TechyClicker.Debug')
+$notifier.Show($toast)
+"#);
+            fs::write(&script_path, script).map_err(|e| e.to_string())?;
+            let script_arg = script_path.to_string_lossy().replace('"', "&quot;");
+            let boundary = deliver_at.with_timezone(&chrono::Utc).format("%Y-%m-%dT%H:%M:%SZ").to_string();
+            let task_xml = format!(r#"<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+<RegistrationInfo><Description>Techy Clicker scheduled local notification</Description></RegistrationInfo>
+<Triggers><TimeTrigger><StartBoundary>{boundary}</StartBoundary><Enabled>true</Enabled></TimeTrigger></Triggers>
+<Principals><Principal id="Author"><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>
+<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><StartWhenAvailable>true</StartWhenAvailable><Enabled>true</Enabled><Hidden>true</Hidden><ExecutionTimeLimit>PT2M</ExecutionTimeLimit></Settings>
+<Actions Context="Author"><Exec><Command>powershell.exe</Command><Arguments>-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File &quot;{script_arg}&quot;</Arguments></Exec></Actions>
+</Task>"#);
+            // Task Scheduler requires UTF-16 XML files.
+            let mut utf16: Vec<u8> = vec![0xFF, 0xFE];
+            for unit in task_xml.encode_utf16() { utf16.extend_from_slice(&unit.to_le_bytes()); }
+            fs::write(&xml_path, utf16).map_err(|e| e.to_string())?;
+            let output = Command::new("schtasks.exe").args(["/Create", "/TN", &task_name, "/XML", &xml_path.to_string_lossy(), "/F"]).output().map_err(|e| e.to_string())?;
+            if !output.status.success() {
+                let message = String::from_utf8_lossy(&output.stderr).trim().to_string();
+                for created in &tasks { delete_scheduled_task(created); }
+                return Err(format!("Windows could not schedule a notification: {message}"));
+            }
+            tasks.push(task_name);
+        }
+    }
+    fs::write(&registry_path, serde_json::to_vec(&tasks).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    Ok(serde_json::json!({"ok": true, "scheduled": tasks.len(), "cancelled": cancelled}))
+}
+
+fn base64_encode(bytes: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::new();
+    for chunk in bytes.chunks(3) {
+        let a = chunk[0] as u32;
+        let b = chunk.get(1).copied().unwrap_or(0) as u32;
+        let c = chunk.get(2).copied().unwrap_or(0) as u32;
+        let value = (a << 16) | (b << 8) | c;
+        out.push(TABLE[((value >> 18) & 63) as usize] as char);
+        out.push(TABLE[((value >> 12) & 63) as usize] as char);
+        out.push(if chunk.len() > 1 { TABLE[((value >> 6) & 63) as usize] as char } else { '=' });
+        out.push(if chunk.len() > 2 { TABLE[(value & 63) as usize] as char } else { '=' });
+    }
+    out
+}
+
 fn valid_archive_url(value: &str) -> bool {
     value == "https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/techy-clicker-resources.zip"
         || value == "https://ne0gl1tch20.github.io/techy-clicker/updates/techy-clicker-resources.zip"
@@ -257,16 +378,24 @@ fn clear_downloaded_resources(app: AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+fn navigate_to_installed_game(app: &AppHandle, window: &WebviewWindow) -> Result<bool, String> {
+    let root = app_data(app)?;
+    let pointer_path = root.join("resource-current.json");
+    if !pointer_path.is_file() { return Ok(false); }
+    let pointer: InstalledResources = serde_json::from_slice(&fs::read(pointer_path).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    if !valid_version(&pointer.version) { return Ok(false); }
+    let game_root = root.join("resources").join(pointer.version);
+    if !game_root.join("index.html").is_file() { return Ok(false); }
+    let port = start_local_game_server(game_root)?;
+    let url = tauri::Url::parse(&format!("http://127.0.0.1:{port}/index.html?tc-runtime=windows-debug")).map_err(|e| e.to_string())?;
+    window.navigate(url).map_err(|e| e.to_string())?;
+    Ok(true)
+}
+
 #[tauri::command]
 async fn launch_game(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
-    let root = app_data(&app)?;
-    let pointer: InstalledResources = serde_json::from_slice(&fs::read(root.join("resource-current.json")).map_err(|_| "Game resources have not been installed yet.")?).map_err(|e| e.to_string())?;
-    let game_root = root.join("resources").join(pointer.version);
-    if !game_root.join("index.html").is_file() { return Err("The installed game entry point is missing.".into()); }
-    let port = start_local_game_server(game_root)?;
-    let channel = "windows-debug";
-    let url = tauri::Url::parse(&format!("http://127.0.0.1:{port}/index.html?tc-runtime={channel}")).map_err(|e| e.to_string())?;
-    window.navigate(url).map_err(|e| e.to_string())
+    if navigate_to_installed_game(&app, &window)? { Ok(()) }
+    else { Err("Game resources have not been installed. Open the bootstrap to install them.".into()) }
 }
 
 #[tauri::command]
@@ -277,33 +406,39 @@ async fn check_windows_app_update() -> Result<serde_json::Value, String> {
     if !response.status().is_success() { return Err(format!("GitHub Releases returned HTTP {}", response.status())); }
     let release: serde_json::Value = response.json().await.map_err(|e| e.to_string())?;
     let asset = release.get("assets").and_then(|v| v.as_array())
-        .and_then(|items| items.iter().find(|item| item.get("name").and_then(|v| v.as_str()) == Some("Techy.Clicker.Debug.Setup.exe")))
-        .ok_or("The latest GitHub Release does not contain the Windows Debug installer.")?;
+        .and_then(|items| items.iter().find(|item| {
+            let name = item.get("name").and_then(|v| v.as_str()).unwrap_or("");
+            name.starts_with("techy-clicker-windows-v") && name.ends_with(".exe") && name.contains("-build-")
+        })).ok_or("The latest GitHub Release does not contain a stamped Windows installer.")?;
+    let name = asset.get("name").and_then(|v| v.as_str()).ok_or("The Windows installer filename is missing.")?;
+    let rest = name.strip_prefix("techy-clicker-windows-v").and_then(|s| s.strip_suffix(".exe")).ok_or("The Windows installer filename is invalid.")?;
+    let (version, build_part) = rest.split_once("-build-").ok_or("The Windows installer build stamp is missing.")?;
+    let (build_number, commit) = build_part.split_once('-').ok_or("The Windows installer commit stamp is missing.")?;
+    if !valid_version(version) || build_number.parse::<u64>().is_err() || commit.len() < 7 || !commit.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err("The latest Windows installer stamp failed validation.".into());
+    }
     let url = asset.get("browser_download_url").and_then(|v| v.as_str()).ok_or("The Windows installer download URL is missing.")?;
-    if !url.starts_with("https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/") ||
-       !url.ends_with("Techy.Clicker.Debug.Setup.exe") {
+    if !url.starts_with("https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/") || !url.ends_with(name) {
         return Err("The Windows installer URL failed security validation.".into());
     }
-    let updated_at = asset.get("updated_at").and_then(|v| v.as_str()).unwrap_or("");
-    let release_time = chrono::DateTime::parse_from_rfc3339(updated_at).map_err(|e| format!("Invalid Windows installer release timestamp: {e}"))?.timestamp() as u64;
-    let executable = std::env::current_exe().map_err(|e| e.to_string())?;
-    let installed_time = fs::metadata(executable).and_then(|m| m.modified()).unwrap_or(SystemTime::UNIX_EPOCH)
-        .duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
-    // GitHub timestamps the asset just after the installer is built. Ignore that
-    // small publication delay so a freshly installed copy is not flagged again.
-    let update_available = release_time > installed_time.saturating_add(300);
+    let installed_build = env!("TC_BUILD_NUMBER").parse::<u64>().unwrap_or(0);
+    let installed_version = env!("CARGO_PKG_VERSION");
+    let update_available = version != installed_version || build_number.parse::<u64>().unwrap_or(0) > installed_build;
     Ok(serde_json::json!({
         "updateAvailable": update_available,
-        "installedVersion": env!("CARGO_PKG_VERSION"),
-        "version": release.get("name").and_then(|v| v.as_str()).unwrap_or("Latest Debug installer"),
-        "updatedAt": updated_at,
-        "sizeBytes": asset.get("size").and_then(|v| v.as_u64()).unwrap_or(0),
-        "url": url
+        "installedStamp": {"version": installed_version, "buildNumber": env!("TC_BUILD_NUMBER"), "commit": env!("TC_COMMIT_SHA")},
+        "latestStamp": {"version": version, "buildNumber": build_number, "commit": commit},
+        "installedVersion": installed_version, "version": version, "buildNumber": build_number,
+        "updatedAt": asset.get("updated_at").and_then(|v| v.as_str()).unwrap_or(""),
+        "sizeBytes": asset.get("size").and_then(|v| v.as_u64()).unwrap_or(0), "url": url
     }))
 }
 #[tauri::command]
-fn open_windows_release() -> Result<(), String> {
-    open::that("https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/Techy.Clicker.Debug.Setup.exe").map_err(|e| e.to_string())
+fn open_windows_release(url: String) -> Result<(), String> {
+    if !url.starts_with("https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/techy-clicker-windows-v") || !url.ends_with(".exe") {
+        return Err("The Windows installer URL failed security validation.".into());
+    }
+    open::that(url).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -313,11 +448,15 @@ fn exit_app(app: AppHandle) { app.exit(0); }
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.set_focus();
-            }
+            if let Some(window) = app.get_webview_window("main") { let _ = window.set_focus(); }
         }))
-        .invoke_handler(tauri::generate_handler![get_resource_manifest, get_resource_status, get_resource_storage, delete_past_resources, clear_downloaded_resources, install_resource_bundle, launch_game, check_windows_app_update, open_windows_release, exit_app])
+        .setup(|app| {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = navigate_to_installed_game(app.handle(), &window);
+            }
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![get_resource_manifest, get_resource_status, get_resource_storage, delete_past_resources, clear_downloaded_resources, install_resource_bundle, launch_game, get_windows_app_stamp, check_windows_app_update, open_windows_release, sync_windows_notifications, exit_app])
         .run(tauri::generate_context!())
         .expect("error while running Techy Clicker Windows bootloader");
 }

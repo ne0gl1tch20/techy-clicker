@@ -22,6 +22,7 @@ test('Windows build compiles the bootstrap shell, not the full game', async () =
   assert.ok(capability.permissions.includes('core:event:allow-unlisten'));
   assert.ok(capability.permissions.includes('core:window:default'));
   assert.ok(capability.permissions.includes('allow-windows-bootloader'), 'Windows bootloader commands must be granted by the active window capability');
+  assert.deepEqual(capability.remote?.urls, ['http://localhost:5173/**', 'http://127.0.0.1:47831/**'], 'Tauri IPC capability must cover both the Vite bootstrap origin and the fixed local game-server origin');
   const permissions = await readFile(resolve(root, 'src-tauri/permissions/windows.toml'), 'utf8');
   assert.ok(permissions.includes('identifier = "allow-windows-bootloader"'));
   for (const command of ['get_resource_manifest', 'get_resource_status', 'get_resource_storage', 'delete_past_resources', 'clear_downloaded_resources', 'install_resource_bundle', 'launch_game', 'get_windows_app_stamp', 'sync_windows_notifications', 'check_windows_app_update', 'open_windows_release', 'exit_app']) assert.ok(permissions.includes('"' + command + '"'));

@@ -37,7 +37,11 @@ export function resolveNotificationDeliveryTime(item, { now = Date.now(), quietH
   const baseTime = Number.isFinite(snoozedUntil) && snoozedUntil > deliveryAt ? snoozedUntil : deliveryAt;
   const candidate = Math.max(now + MINIMUM_DELAY_MS, baseTime);
   if (expiresAt !== null && candidate >= expiresAt) return null;
-  return deferUntilQuietHoursEnd(candidate, quietHours);
+  const allowedAt = deferUntilQuietHoursEnd(candidate, quietHours);
+  // Quiet-hours deferral must not resurrect a notice after its expiry or age limit.
+  if (allowedAt === null || allowedAt > now + maxAgeMs || allowedAt - createdAt > maxAgeMs) return null;
+  if (expiresAt !== null && allowedAt >= expiresAt) return null;
+  return allowedAt;
 }
 export function getNotificationScopeKey(saveSlotId, notificationId) {
   return String(saveSlotId || "default").slice(0, 80) + "::" + String(notificationId || "").slice(0, 128);

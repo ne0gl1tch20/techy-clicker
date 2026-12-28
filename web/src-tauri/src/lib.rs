@@ -102,14 +102,14 @@ $toastXml = [Text.Encoding]::UTF8.GetString($raw)
 $document = New-Object Windows.Data.Xml.Dom.XmlDocument
 $document.LoadXml($toastXml)
 $toast = [Windows.UI.Notifications.ToastNotification]::new($document)
-if ${suppress_while_active} -eq $true {
-  while (Get-Process -Name 'techy-clicker-debug' -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 15 }
-}
+if ${suppress_while_active} -eq $true {{
+  while (Get-Process -Name 'techy-clicker-debug' -ErrorAction SilentlyContinue) {{ Start-Sleep -Seconds 15 }}
+}}
 $notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('TechyClicker.Debug')
 $notifier.Show($toast)
 "#);
             fs::write(&script_path, script).map_err(|e| e.to_string())?;
-            let script_arg = script_path.to_string_lossy().replace('"', "&quot;");
+            let script_arg = xml_escape(&script_path.to_string_lossy());
             let boundary = deliver_at.with_timezone(&chrono::Utc).format("%Y-%m-%dT%H:%M:%SZ").to_string();
             let task_xml = format!(r#"<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">

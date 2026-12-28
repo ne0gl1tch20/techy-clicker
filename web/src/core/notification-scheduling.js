@@ -72,3 +72,25 @@ export function getNativeNotificationId(scopeKey) {
   for (const char of String(scopeKey)) { hash ^= char.charCodeAt(0); hash = Math.imul(hash, 16777619); }
   return (hash >>> 0) % 2147483646 + 1;
 }
+
+export function selectNotificationCandidatesWithCooldown(candidates, limit, cooldownMs = 0, previousDeliveries = []) {
+  const selected = [];
+  const ordered = selectNotificationCandidates(candidates, Array.isArray(candidates) ? candidates.length : 0);
+  const history = (Array.isArray(previousDeliveries) ? previousDeliveries : [])
+    .filter(entry => entry && Number.isFinite(Number(entry.at)) && typeof entry.type === 'string')
+    .map(entry => ({ type: entry.type, at: Number(entry.at), scopeKey: String(entry.scopeKey || '') }));
+  const cooldown = Math.max(0, Number(cooldownMs) || 0);
+  const maximum = Math.max(0, Math.floor(Number(limit) || 0));
+  for (const target of ordered) {
+    if (selected.length >= maximum) break;
+    const type = String(target?.item?.type || target?.type || 'system');
+    const blocked = cooldown > 0 && history.some(entry =>
+      entry.type === type && entry.scopeKey !== String(target.scopeKey || '') &&
+      target.deliveryAt >= entry.at && target.deliveryAt - entry.at < cooldown
+    );
+    if (blocked) continue;
+    selected.push(target);
+    history.push({ type, at: Number(target.deliveryAt) || 0, scopeKey: String(target.scopeKey || '') });
+  }
+  return selected;
+}

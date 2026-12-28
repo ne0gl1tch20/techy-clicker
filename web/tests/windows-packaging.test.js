@@ -35,7 +35,7 @@ test('Rust bootloader downloads, verifies, safely extracts, caches and serves re
 
 test('Inno Setup installs only the native bootloader executable', async () => {
   const installer = await readFile(resolve(root, 'desktop/techy-clicker.iss'), 'utf8');
-  assert.match(installer, /techy-clicker\.exe/);
+  assert.match(installer, /techy-clicker-debug\.exe/);
   assert.doesNotMatch(installer, /dist\\|index\.html|resources\\/);
 });
 
@@ -45,7 +45,8 @@ test('Windows workflow caches Rust compilation and publishes the installer relea
   assert.match(workflow, /npm ci/);
   assert.match(workflow, /npm run package:windows/);
   assert.match(workflow, /softprops\/action-gh-release/);
-  assert.match(workflow, /Techy Clicker Setup\.exe/);
+  assert.match(workflow, /Techy Clicker Debug Setup\.exe/);
+  assert.match(workflow, /techy-clicker-windows-debug-installer/);
 });
 
 test('Windows workflow materializes the checked-in ICO before the Tauri build', async () => {

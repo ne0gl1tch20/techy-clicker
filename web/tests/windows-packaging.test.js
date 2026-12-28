@@ -45,6 +45,10 @@ test('Rust bootloader downloads, verifies, safely extracts, caches and serves re
   assert.match(rust, /sync_windows_notifications/);
   assert.match(rust, /CreateToastNotifier\('TechyClicker\.Debug'\)/);
   assert.match(rust, /navigate_to_installed_game/);
+  assert.match(rust, /static LOCAL_GAME_HOST: OnceLock/);
+  assert.match(rust, /existing\.running\.load\(Ordering::Acquire\)/, 'resource relaunch must reuse the existing localhost server');
+  assert.match(rust, /tc-resource-version=/, 'each resource version must trigger a fresh WebView navigation');
+  assert.match(rust, /server_running\.store\(false, Ordering::Release\)/, 'a stopped server must be eligible for recovery');
   assert.match(rust, /window\.show\(\)/);
   assert.match(rust, /127\.0\.0\.1/);
   assert.match(cargo, /features = \[\"json\", \"rustls-tls\", \"stream\"\]/);

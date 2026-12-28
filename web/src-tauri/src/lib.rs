@@ -102,7 +102,7 @@ $toastXml = [Text.Encoding]::UTF8.GetString($raw)
 $document = New-Object Windows.Data.Xml.Dom.XmlDocument
 $document.LoadXml($toastXml)
 $toast = [Windows.UI.Notifications.ToastNotification]::new($document)
-if ${suppress_while_active} -eq $true {{
+if (${suppress_while_active} -eq $true) {{
   while (Get-Process -Name 'techy-clicker-debug' -ErrorAction SilentlyContinue) {{ Start-Sleep -Seconds 15 }}
 }}
 $notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('TechyClicker.Debug')
@@ -441,7 +441,7 @@ async fn check_windows_app_update() -> Result<serde_json::Value, String> {
         "installedStamp": {"version": installed_version, "buildNumber": env!("TC_BUILD_NUMBER"), "commit": env!("TC_COMMIT_SHA")},
         "latestStamp": {"version": version, "buildNumber": build_number, "commit": commit},
         "installedVersion": installed_version, "version": version, "buildNumber": build_number,
-        "updatedAt": asset.get("updated_at").and_then(|v| v.as_str()).unwrap_or(""),
+        "installerName": name, "updatedAt": asset.get("updated_at").and_then(|v| v.as_str()).unwrap_or(""),
         "sizeBytes": asset.get("size").and_then(|v| v.as_u64()).unwrap_or(0), "url": url
     }))
 }
@@ -464,7 +464,12 @@ pub fn run() {
         }))
         .setup(|app| {
             if let Some(window) = app.get_webview_window("main") {
-                let _ = navigate_to_installed_game(app.handle(), &window);
+                match navigate_to_installed_game(app.handle(), &window) {
+                    Ok(true) => {},
+                    Ok(false) => {},
+                    Err(error) => eprintln!("Could not open cached game resources; showing bootstrap: {error}"),
+                }
+                let _ = window.show();
             }
             Ok(())
         })

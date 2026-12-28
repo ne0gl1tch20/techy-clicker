@@ -12,8 +12,8 @@ export async function syncWindowsNotifications(notifications, {
 } = {}) {
   if (!supportsWindowsNotifications()) return { ok: false, reason: 'unsupported' };
   const invoke = window.__TAURI__.core.invoke;
-  if (!enabled || (suppressWhileActive && isAppActive)) {
-    return invoke('sync_windows_notifications', { items: [], enabled: false });
+  if (!enabled) {
+    return invoke('sync_windows_notifications', { items: [], enabled: false, suppressWhileActive });
   }
   const now = Date.now();
   const candidates = [];
@@ -50,18 +50,19 @@ export async function syncWindowsNotifications(notifications, {
     deliverAt: new Date(deliveryAt).toISOString(),
     saveSlotId: String(saveSlotId || 'default')
   }));
-  return invoke('sync_windows_notifications', { items, enabled: true });
+  return invoke('sync_windows_notifications', { items, enabled: true, suppressWhileActive });
 }
 
 export async function disableWindowsNotifications() {
   if (!supportsWindowsNotifications()) return { ok: false, reason: 'unsupported' };
-  return window.__TAURI__.core.invoke('sync_windows_notifications', { items: [], enabled: false });
+  return window.__TAURI__.core.invoke('sync_windows_notifications', { items: [], enabled: false, suppressWhileActive: true });
 }
 
 export async function scheduleWindowsTestNotification({ title, body } = {}) {
   if (!supportsWindowsNotifications()) return { ok: false, reason: 'unsupported' };
   const result = await window.__TAURI__.core.invoke('sync_windows_notifications', {
     enabled: true,
+    suppressWhileActive: false,
     items: [{
       id: 'developer-test-' + Date.now(),
       title: String(title || 'Techy Clicker notification test'),

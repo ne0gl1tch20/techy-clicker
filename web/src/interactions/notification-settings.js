@@ -56,6 +56,52 @@ export function setupNotificationPreferencesInteractions({
         await saveQuietHours();
       });
     }
+
+    const preferredEnabled = $('#notifications-preferred-enabled');
+    const preferredTime = $('#notifications-preferred-time');
+    const cooldown = $('#notifications-category-cooldown');
+    const suppressActive = $('#notifications-suppress-active');
+    const syncAdaptiveControls = () => {
+      if (preferredEnabled) preferredEnabled.checked = prefs.preferredTimeEnabled;
+      if (preferredTime) {
+        preferredTime.value = prefs.preferredTime;
+        preferredTime.disabled = !prefs.preferredTimeEnabled;
+      }
+      if (cooldown) cooldown.value = String(prefs.categoryCooldownMinutes);
+      if (suppressActive) suppressActive.checked = prefs.suppressWhileActive;
+    };
+    const saveAdaptivePreferences = async () => {
+      settings.notificationPreferences = normalizeNotificationPreferences(prefs);
+      await saveSettings(settings);
+      syncAdaptiveControls();
+      void syncAndroidNotificationDelivery();
+    };
+    syncAdaptiveControls();
+    preferredEnabled?.addEventListener('change', async () => {
+      prefs.preferredTimeEnabled = preferredEnabled.checked;
+      await saveAdaptivePreferences();
+    });
+    preferredTime?.addEventListener('change', async () => {
+      if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(preferredTime.value)) {
+        preferredTime.value = prefs.preferredTime;
+        return;
+      }
+      prefs.preferredTime = preferredTime.value;
+      await saveAdaptivePreferences();
+    });
+    cooldown?.addEventListener('change', async () => {
+      const value = Number(cooldown.value);
+      if (!Number.isFinite(value) || value < 0 || value > 1440) {
+        cooldown.value = String(prefs.categoryCooldownMinutes);
+        return;
+      }
+      prefs.categoryCooldownMinutes = Math.floor(value);
+      await saveAdaptivePreferences();
+    });
+    suppressActive?.addEventListener('change', async () => {
+      prefs.suppressWhileActive = suppressActive.checked;
+      await saveAdaptivePreferences();
+    });
     const android = $('#notifications-android');
     if (android) {
       const supported = supportsAndroidNotifications();

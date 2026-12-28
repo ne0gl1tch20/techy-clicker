@@ -26,7 +26,6 @@ test('Web resource inspection skips native plugins and Tauri commands', async ()
     },
     window: {
       location: { search: '' },
-      __TAURI_INTERNALS__: {},
       __TAURI__: { core: { invoke: async () => { tauriCalls++; } } },
       setTimeout,
       clearTimeout

@@ -5,11 +5,6 @@ on:
     branches: [main]
     paths:
       - "web/src-tauri/**"
-      - "web/bootstrap/**"
-      - "web/scripts/package-windows.mjs"
-      - "web/package.json"
-      - "web/package-lock.json"
-      - ".github/workflows/windows-desktop-verify.yml"
   workflow_dispatch:
 
 permissions:

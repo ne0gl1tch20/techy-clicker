@@ -20,7 +20,7 @@ test('Windows build compiles the bootstrap shell, not the full game', async () =
   const capability = JSON.parse(await readFile(resolve(root, 'src-tauri/capabilities/default.json'), 'utf8'));
   assert.ok(capability.permissions.includes('core:event:allow-listen'));
   assert.ok(capability.permissions.includes('core:event:allow-unlisten'));
-  assert.ok(capability.permissions.includes('windows:default'));
+  assert.ok(capability.permissions.includes('core:window:default'));
   const permissions = await readFile(resolve(root, 'src-tauri/permissions/windows.toml'), 'utf8');
   for (const command of ['get_resource_manifest', 'get_resource_status', 'get_resource_storage', 'delete_past_resources', 'clear_downloaded_resources', 'install_resource_bundle', 'launch_game', 'get_windows_app_stamp', 'sync_windows_notifications', 'check_windows_app_update', 'open_windows_release', 'exit_app']) assert.ok(permissions.includes('"' + command + '"'));
 });

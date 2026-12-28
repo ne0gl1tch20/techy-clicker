@@ -424,7 +424,7 @@ async function startApkDownload() {
     action.textContent = 'OPENING GITHUB…';
     try {
       await windowsInvoke('open_windows_release');
-      status.textContent = 'GitHub Releases opened. Download “Techy Clicker Debug Setup.exe”, close Techy Clicker, then run the installer to update.';
+      status.textContent = 'The Windows installer download has opened. Close Techy Clicker, then run “Techy.Clicker.Debug.Setup.exe” to update.';
       action.disabled = true;
       action.textContent = 'RELEASE OPENED';
       log('UPDATE', 'Opened GitHub Release page for the Windows Debug installer.');

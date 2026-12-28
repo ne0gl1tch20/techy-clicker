@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::{fs, io::Cursor, path::{Component, Path, PathBuf}, process::Command, thread, time::{Instant, SystemTime, UNIX_EPOCH}};
+use std::{fs, io::Cursor, path::{Component, Path, PathBuf}, process::Command, thread, time::{Instant, SystemTime}};
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 use tiny_http::{Header, Response, Server};
 use zip::ZipArchive;
@@ -75,7 +75,7 @@ fn sync_windows_notifications(app: AppHandle, items: Vec<WindowsNotificationInpu
     for entry in fs::read_dir(&root).map_err(|e| e.to_string())?.flatten() {
         let _ = fs::remove_file(entry.path());
     }
-    let mut tasks = Vec::new();
+    let mut tasks: Vec<String> = Vec::new();
     if enabled {
         for item in items.into_iter().take(10) {
             if item.id.is_empty() || item.id.len() > 128 || item.title.trim().is_empty() { continue; }

@@ -178,7 +178,7 @@ test('Objectives React island preserves core claim and progression ownership', a
   assert.ok(screenViews.includes('data-objective-pass-buy'));
   assert.ok(main.includes('claimObjectivePaidLevelReward(state, level)'));
   assert.ok(main.includes('purchaseObjectivePass(state)'));
-  assert.ok(main.includes('claimObjectivePaidLevel, buyObjectivePass'));
+  assert.ok(main.includes('claimObjectivePaidLevel, claimAllObjectives, buyObjectivePass'));
   assert.ok(objectivesRenderer.includes('getObjectivesSummary'));
 });
 

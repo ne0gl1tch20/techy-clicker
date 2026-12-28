@@ -19,13 +19,19 @@ test('Windows build compiles the bootstrap shell, not the full game', async () =
   const capability = JSON.parse(await readFile(resolve(root, 'src-tauri/capabilities/default.json'), 'utf8'));
   assert.ok(capability.permissions.includes('core:event:allow-listen'));
   assert.ok(capability.permissions.includes('core:event:allow-unlisten'));
+  assert.ok(capability.permissions.includes('windows:default'));
+  const permissions = await readFile(resolve(root, 'src-tauri/permissions/windows.toml'), 'utf8');
+  for (const command of ['get_resource_manifest', 'get_resource_status', 'get_resource_storage', 'delete_past_resources', 'clear_downloaded_resources', 'install_resource_bundle', 'launch_game', 'check_windows_app_update', 'open_windows_release', 'exit_app']) assert.ok(permissions.includes('\\"' + command + '\\"'));
 });
 
 test('Rust bootloader downloads, verifies, safely extracts, caches and serves resources', async () => {
   const cargo = await readFile(resolve(root, 'src-tauri/Cargo.toml'), 'utf8');
   const rust = await readFile(resolve(root, 'src-tauri/src/lib.rs'), 'utf8');
   for (const dependency of ['reqwest', 'sha2', 'zip', 'tiny_http', 'chrono', 'open', 'tauri-plugin-single-instance']) assert.ok(cargo.includes(dependency));
-  for (const command of ['get_resource_manifest', 'get_resource_status', 'install_resource_bundle', 'launch_game', 'check_windows_app_update', 'open_windows_release']) assert.ok(rust.includes(command));
+  for (const command of ['get_resource_manifest', 'get_resource_status', 'get_resource_storage', 'delete_past_resources', 'clear_downloaded_resources', 'install_resource_bundle', 'launch_game', 'check_windows_app_update', 'open_windows_release']) assert.ok(rust.includes(command));
+  assert.match(rust, /Rollback safety copy/);
+  assert.match(rust, /clear_downloaded_resources/);
+  assert.match(rust, /resource_versions/);
   assert.match(rust, /Sha256::digest/);
   assert.match(rust, /enclosed_name/);
   assert.match(rust, /MAX_UNPACKED_BYTES/);

@@ -1748,5 +1748,7 @@
   "Category cooldown (minutes)": "Kategori bekleme süresi (dakika)",
   "Minimum spacing between reminders in the same category.": "Aynı kategorideki hatırlatmalar arasındaki en kısa süre.",
   "Pause system notifications while playing": "Oynarken sistem bildirimlerini duraklat",
-  "Deliver eligible reminders after you leave the game.": "Uygun hatırlatmaları oyundan çıktıktan sonra gönder."
+  "Deliver eligible reminders after you leave the game.": "Uygun hatırlatmaları oyundan çıktıktan sonra gönder.",
+  "Windows notifications": "Windows bildirimleri",
+  "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "Oyun dışındaki isteğe bağlı Windows sistem uyarıları. Planlanan hatırlatmalar Techy Clicker kapalıyken de gelebilir."
 }

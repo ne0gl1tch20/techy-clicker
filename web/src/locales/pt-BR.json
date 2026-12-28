@@ -1748,5 +1748,7 @@
   "Category cooldown (minutes)": "Intervalo por categoria (minutos)",
   "Minimum spacing between reminders in the same category.": "Intervalo mínimo entre lembretes da mesma categoria.",
   "Pause system notifications while playing": "Pausar notificações do sistema durante o jogo",
-  "Deliver eligible reminders after you leave the game.": "Enviar lembretes elegíveis depois que você sair do jogo."
+  "Deliver eligible reminders after you leave the game.": "Enviar lembretes elegíveis depois que você sair do jogo.",
+  "Windows notifications": "Notificações do Windows",
+  "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "Alertas opcionais do sistema Windows fora do jogo. Lembretes agendados podem chegar mesmo quando o Techy Clicker estiver fechado."
 }

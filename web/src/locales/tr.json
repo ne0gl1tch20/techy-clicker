@@ -1741,5 +1741,12 @@
   "The limited-time banner has ended.": "Sınırlı süreli afiş sona erdi.",
   "Expand slots": "Yuvaları genişlet",
   "Max capacity": "Maksimum kapasite",
-  "Unlocks at Save Rank 5.": "Kayıt Rütbesi 5'te açılır."
+  "Unlocks at Save Rank 5.": "Kayıt Rütbesi 5'te açılır.",
+  "Use preferred delivery time": "Tercih edilen teslim saatini kullan",
+  "Send optional reminders at the time you choose.": "İsteğe bağlı hatırlatmaları seçtiğin saatte gönder.",
+  "Preferred time": "Tercih edilen saat",
+  "Category cooldown (minutes)": "Kategori bekleme süresi (dakika)",
+  "Minimum spacing between reminders in the same category.": "Aynı kategorideki hatırlatmalar arasındaki en kısa süre.",
+  "Pause system notifications while playing": "Oynarken sistem bildirimlerini duraklat",
+  "Deliver eligible reminders after you leave the game.": "Uygun hatırlatmaları oyundan çıktıktan sonra gönder."
 }

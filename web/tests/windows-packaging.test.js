@@ -15,20 +15,21 @@ test('Windows build compiles the bootstrap shell, not the full game', async () =
   assert.equal(config.build.beforeBuildCommand, 'npm run build:bootstrap');
   assert.equal(config.build.devUrl, 'http://localhost:5173/bootstrap/');
   assert.equal(config.app.withGlobalTauri, true);
+  assert.equal(config.app.windows[0].visible, false);
   assert.equal(config.productName, 'Techy Clicker Debug');
   const capability = JSON.parse(await readFile(resolve(root, 'src-tauri/capabilities/default.json'), 'utf8'));
   assert.ok(capability.permissions.includes('core:event:allow-listen'));
   assert.ok(capability.permissions.includes('core:event:allow-unlisten'));
   assert.ok(capability.permissions.includes('windows:default'));
   const permissions = await readFile(resolve(root, 'src-tauri/permissions/windows.toml'), 'utf8');
-  for (const command of ['get_resource_manifest', 'get_resource_status', 'get_resource_storage', 'delete_past_resources', 'clear_downloaded_resources', 'install_resource_bundle', 'launch_game', 'check_windows_app_update', 'open_windows_release', 'exit_app']) assert.ok(permissions.includes('"' + command + '"'));
+  for (const command of ['get_resource_manifest', 'get_resource_status', 'get_resource_storage', 'delete_past_resources', 'clear_downloaded_resources', 'install_resource_bundle', 'launch_game', 'get_windows_app_stamp', 'sync_windows_notifications', 'check_windows_app_update', 'open_windows_release', 'exit_app']) assert.ok(permissions.includes('"' + command + '"'));
 });
 
 test('Rust bootloader downloads, verifies, safely extracts, caches and serves resources', async () => {
   const cargo = await readFile(resolve(root, 'src-tauri/Cargo.toml'), 'utf8');
   const rust = await readFile(resolve(root, 'src-tauri/src/lib.rs'), 'utf8');
   for (const dependency of ['reqwest', 'sha2', 'zip', 'tiny_http', 'chrono', 'open', 'tauri-plugin-single-instance']) assert.ok(cargo.includes(dependency));
-  for (const command of ['get_resource_manifest', 'get_resource_status', 'get_resource_storage', 'delete_past_resources', 'clear_downloaded_resources', 'install_resource_bundle', 'launch_game', 'check_windows_app_update', 'open_windows_release']) assert.ok(rust.includes(command));
+  for (const command of ['get_resource_manifest', 'get_resource_status', 'get_resource_storage', 'delete_past_resources', 'clear_downloaded_resources', 'install_resource_bundle', 'launch_game', 'get_windows_app_stamp', 'sync_windows_notifications', 'check_windows_app_update', 'open_windows_release']) assert.ok(rust.includes(command));
   assert.match(rust, /Rollback safety copy/);
   assert.match(rust, /clear_downloaded_resources/);
   assert.match(rust, /resource_versions/);
@@ -36,6 +37,12 @@ test('Rust bootloader downloads, verifies, safely extracts, caches and serves re
   assert.match(rust, /enclosed_name/);
   assert.match(rust, /MAX_UNPACKED_BYTES/);
   assert.match(rust, /resource-current\.json/);
+  assert.match(rust, /TC_BUILD_NUMBER/);
+  assert.match(rust, /TC_COMMIT_SHA/);
+  assert.match(rust, /sync_windows_notifications/);
+  assert.match(rust, /CreateToastNotifier\('TechyClicker\.Debug'\)/);
+  assert.match(rust, /navigate_to_installed_game/);
+  assert.match(rust, /window\.show\(\)/);
   assert.match(rust, /127\.0\.0\.1/);
   assert.match(cargo, /features = \[\"json\", \"rustls-tls\", \"stream\"\]/);
   assert.match(rust, /response\.chunk\(\)\.await/);
@@ -52,6 +59,10 @@ test('Inno Setup installs only the native bootloader executable and accepts vers
   assert.match(packager, /techy-clicker-windows-v\$\{version\}-build-\$\{buildNumber\}-\$\{shortSha\}/);
   assert.match(packager, /BUILD_NUMBER/);
   assert.match(packager, /COMMIT_SHA/);
+  const buildScript = await readFile(resolve(root, 'src-tauri/build.rs'), 'utf8');
+  assert.match(buildScript, /TC_BUILD_NUMBER/);
+  assert.match(buildScript, /TC_COMMIT_SHA/);
+  assert.match(buildScript, /TC_BUILD_EPOCH/);
   assert.match(packager, /OutputBaseFilename=/);
 });
 

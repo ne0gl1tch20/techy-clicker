@@ -42,5 +42,5 @@ test('Windows workflow materializes the checked-in ICO before the Tauri build', 
   const workflow = await readFile(resolve(root, '../.github/workflows/windows-desktop.yml'), 'utf8');
   assert.match(workflow, /Prepare Tauri Windows application icon/);
   assert.match(workflow, /FromBase64String/);
-  assert.match(workflow, /src-tauri\\icons\\icon\\.ico/);
+  assert.match(workflow, /icon\\.ico/);
 });

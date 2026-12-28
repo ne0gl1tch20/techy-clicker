@@ -492,7 +492,7 @@ test('runtime detection separates Android, Windows and Chrome development/releas
   assert.match(runtime, /'chrome-release': 'WEB HOST'/);
 });
 
-test('APK updater is restricted to Android debug and hidden in other About environments', async () => {
+test('app updater is available in Android Debug and Windows Debug About environments', async () => {
   const manager = await read('../src/core/resource-update-manager.js');
   const views = await read('../src/ui/react/screen-views.js');
   assert.match(manager, /runtimeEnvironment\.id !== 'android-debug'/);

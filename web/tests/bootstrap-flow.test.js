@@ -151,6 +151,7 @@ test('bootstrap app updater is independent from resource downloads and uses shar
   assert.match(resourceUpdater, /check_windows_app_update/);
   assert.match(resourceUpdater, /open_windows_release/);
   assert.match(resourceUpdater, /runtimeEnvironment\.id === 'windows-debug'/);
+  assert.match(resourceUpdater, /\['android-debug', 'windows-debug'\]\.includes\(runtimeEnvironment\.id\)/);
   assert.match(resourceUpdater, /Windows installer update available/);
   assert.match(resourceUpdater, /checkWindowsResourceUpdate/);
   assert.match(resourceUpdater, /get_resource_manifest/);

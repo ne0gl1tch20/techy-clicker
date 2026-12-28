@@ -15,6 +15,7 @@ export function createNotificationSync({
   saveSettings,
   disableAndroidNotifications,
   getNotifications,
+  isAppActive = () => false,
   $,
   toast,
   translate = value => value
@@ -85,7 +86,10 @@ export function createNotificationSync({
       }).filter(item => item.type === 'reminder');
       const scheduledItems = [...eligible, ...dailyCandidates.filter(item => preferences.reminders)];
       return syncAndroidNotifications(scheduledItems, {
-        enabled: true, quietHours: preferences.quietHours, maxPerDay: preferences.maxPerDay, saveSlotId, translate
+        enabled: true, quietHours: preferences.quietHours, maxPerDay: preferences.maxPerDay,
+        preferredTimeEnabled: preferences.preferredTimeEnabled, preferredTime: preferences.preferredTime,
+        categoryCooldownMinutes: preferences.categoryCooldownMinutes,
+        suppressWhileActive: preferences.suppressWhileActive, isAppActive: Boolean(isAppActive()), saveSlotId, translate
       });
     })().catch(error => {
       console.warn('Android notification reconciliation failed.', error);

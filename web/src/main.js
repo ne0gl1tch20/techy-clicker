@@ -1038,7 +1038,7 @@ async function boot() {
   startGameLoop({
     state, tick, getSeasonalProductionMultiplier, document, window, $,
     getEventConfig, recordEventPlaytime, renderEventsPage, render, persist, syncContextualNotifications,
-    renderLive, drawStage, recordProductionHistory, getPerformanceProfile: () => performanceManager.getProfile()
+    renderLive, drawStage, recordProductionHistory, syncAndroidNotificationDelivery, getPerformanceProfile: () => performanceManager.getProfile()
   });
 
   startupDiagnostics.mark('startOptionalServices');

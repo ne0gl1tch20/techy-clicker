@@ -216,10 +216,29 @@ export async function createWifiReceiver(offerCode, { onProgress } = {}) {
   if (offer.type !== 'offer') throw new Error('Paste the sending device connection code.');
   const peer = createPeer();
   const incoming = new Promise((resolve, reject) => {
-    peer.addEventListener('datachannel', event => resolve(event.channel), { once: true });
-    peer.addEventListener('connectionstatechange', () => {
-      if (peer.connectionState === 'failed' || peer.connectionState === 'closed') reject(new Error('The sender disconnected.'));
-    });
+    let settled = false;
+    const cleanup = () => {
+      clearTimeout(timeout);
+      peer.removeEventListener('datachannel', onChannel);
+      peer.removeEventListener('connectionstatechange', onState);
+    };
+    const finish = (value, error = false) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (error) reject(value);
+      else resolve(value);
+    };
+    const onChannel = event => finish(event.channel);
+    const onState = () => {
+      if (peer.connectionState === 'failed' || peer.connectionState === 'closed' || peer.connectionState === 'disconnected') {
+        finish(new Error('The sender disconnected before the data channel opened.'), true);
+      }
+    };
+    const timeout = setTimeout(() => finish(new Error('No sender connected within 30 seconds. Create a new connection code and try again.'), true), 30000);
+    peer.addEventListener('datachannel', onChannel);
+    peer.addEventListener('connectionstatechange', onState);
+    onState();
   });
   await peer.setRemoteDescription(offer);
   const answer = await peer.createAnswer();

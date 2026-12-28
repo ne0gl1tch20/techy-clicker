@@ -9,7 +9,11 @@ export const DEFAULT_NOTIFICATION_PREFERENCES = Object.freeze({
   nudges: true,
   androidEnabled: false,
   quietHours: { enabled: false, start: '22:00', end: '08:00' },
-  maxPerDay: 3
+  maxPerDay: 3,
+  preferredTimeEnabled: false,
+  preferredTime: '18:00',
+  categoryCooldownMinutes: 240,
+  suppressWhileActive: true
 });
 
 export function normalizeNotificationState(value) {
@@ -61,7 +65,11 @@ export function normalizeNotificationPreferences(value = {}) {
       start: validTime(quiet.start) ? quiet.start : '22:00',
       end: validTime(quiet.end) ? quiet.end : '08:00'
     },
-    maxPerDay: Math.max(0, Math.min(10, Math.floor(Number(source.maxPerDay ?? 3) || 0)))
+    maxPerDay: Math.max(0, Math.min(10, Math.floor(Number(source.maxPerDay ?? 3) || 0))),
+    preferredTimeEnabled: source.preferredTimeEnabled === true,
+    preferredTime: validTime(source.preferredTime) ? source.preferredTime : '18:00',
+    categoryCooldownMinutes: Math.max(0, Math.min(1440, Math.floor(Number(source.categoryCooldownMinutes ?? 240) || 0))),
+    suppressWhileActive: source.suppressWhileActive !== false
   };
 }
 

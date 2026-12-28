@@ -26,6 +26,9 @@ The current game uses continuous passive TP production and does not have an ener
 - Native IDs are deterministic and namespaced by save-slot ID plus notification ID.
 - Android's pending and delivered-notification lists are reconciled against the active save. The local registry remembers delivered attempts so an unread item is not repeatedly re-posted after the player swipes it away.
 - Reconciliation cancels obsolete Techy Clicker schedules, repairs missing schedules and refreshes changed copy or due times.
+- Native schedules are prioritized by notice priority, capped by the configured per-day limit for each device-local calendar day, and submitted in a batch with an individual-schedule fallback if the batch fails.
+- Quiet-hours deferral is revalidated against both expiry and maximum age after the deferral is calculated, so a notice cannot be resurrected beyond its valid delivery window.
+- Device-local dates are recalculated during each reconciliation. Startup and app-resume reconciliation repair stale schedules after timezone changes or process restarts; actual reboot behavior still requires a physical-device check.
 - Quiet hours defer reminders to the next allowed local time. A 24-hour quiet window suppresses scheduling.
 - Snoozed items are scheduled no earlier than their snooze timestamp. Expired and over-age items are not delivered.
 - Only Techy Clicker-owned notifications are cancelled. The test notification is preserved during ordinary reconciliation and removed when Android notifications are disabled.

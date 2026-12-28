@@ -16,8 +16,8 @@ test('Desktop navigation becomes a labeled sidebar with a distinct Wish destinat
 });
 
 test('Desktop Wish pull actions and reveal surfaces receive desktop sizing', () => {
-  assert.match(desktop, /\.wish-actions-premium\s*\{[^}]*width:\s*min\(100%, 680px\)/s);
-  assert.match(desktop, /\.wish-actions-premium \.wish-pull-button\s*\{[^}]*min-height:\s*62px/s);
+  assert.match(desktop, /\.wish-actions-premium\s*\{[^}]*width:\s*min\(100%, 540px\)/s);
+  assert.match(desktop, /\.wish-actions-premium \.wish-pull-button\s*\{[^}]*min-height:\s*48px/s);
   assert.match(desktop, /\.wish-reveal-card,[\s\S]*?\.wish-summary-card/);
   assert.match(desktop, /\.wish-actions-premium \.wish-pull-button:focus-visible/);
 });

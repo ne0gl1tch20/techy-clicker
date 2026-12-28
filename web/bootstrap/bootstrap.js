@@ -349,6 +349,38 @@ function closeApkDialog() {
 }
 async function checkDebugApk({ quiet = false } = {}) {
   const status = $('#apk-update-status'), action = $('#apk-update-action');
+  if (isWindowsBootloader) {
+    if (!quiet) {
+      status.textContent = 'Checking GitHub Releases for the latest Windows installer…';
+      action.disabled = true;
+      action.textContent = 'CHECKING…';
+    }
+    try {
+      apkUpdate = await withTimeout(windowsInvoke('check_windows_app_update'), 20000, 'Windows installer update check');
+      if (!apkUpdate.updateAvailable) {
+        if (!quiet) {
+          status.textContent = 'You already have the latest Windows Debug installer.';
+          action.disabled = true;
+          action.textContent = 'UP TO DATE';
+        }
+        log('UPDATE', 'Windows installer is up to date · ' + (apkUpdate.updatedAt || 'latest release'));
+        return;
+      }
+      if (quiet) openApkDialog();
+      status.textContent = 'Windows installer update available · ' + (Number(apkUpdate.sizeBytes) ? (apkUpdate.sizeBytes / 1048576).toFixed(2) + ' MB' : 'size unavailable') + '. Download the latest installer from GitHub Releases.';
+      action.disabled = false;
+      action.textContent = 'OPEN GITHUB RELEASE';
+      log('UPDATE', 'New Windows installer is available · ' + (apkUpdate.updatedAt || 'latest release'));
+    } catch (error) {
+      if (quiet) log('WARN', 'Automatic Windows installer update check failed: ' + (error?.message || String(error)));
+      else {
+        status.textContent = error?.message || String(error);
+        action.disabled = false;
+        action.textContent = 'RETRY CHECK';
+      }
+    }
+    return;
+  }
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('BundleUpdater')) {
     if (!quiet) {
       status.textContent = 'APK updates require the installed Android app.';
@@ -387,6 +419,22 @@ async function checkDebugApk({ quiet = false } = {}) {
 }
 async function startApkDownload() {
   const action = $('#apk-update-action'), status = $('#apk-update-status');
+  if (isWindowsBootloader) {
+    action.disabled = true;
+    action.textContent = 'OPENING GITHUB…';
+    try {
+      await windowsInvoke('open_windows_release');
+      status.textContent = 'GitHub Releases opened. Download “Techy Clicker Debug Setup.exe”, close Techy Clicker, then run the installer to update.';
+      action.disabled = true;
+      action.textContent = 'RELEASE OPENED';
+      log('UPDATE', 'Opened GitHub Release page for the Windows Debug installer.');
+    } catch (error) {
+      status.textContent = error?.message || String(error);
+      action.disabled = false;
+      action.textContent = 'OPEN GITHUB RELEASE';
+    }
+    return;
+  }
   if (!apkUpdate) { await checkDebugApk(); return; }
   if (apkDownloaded) {
     action.disabled = true; action.textContent = 'OPENING INSTALLER…';
@@ -472,6 +520,7 @@ if (debug) $('#debug-panel').classList.remove('hidden');
 log('BOOT', 'Minimal resource bootstrap initialized');
 if (isWindowsBootloader) {
   log('BOOT', 'Windows standalone resource bootloader initialized');
+  if (readUpdatePrefs().autoAppCheck) setTimeout(() => { void checkDebugApk({ quiet: true }); }, 900);
 } else void withTimeout(Promise.resolve().then(() => BundleUpdater.getAppInfo()), 2500, 'Native app metadata check')
   .then(info => {
     debug = debug || info?.channel === 'debug';

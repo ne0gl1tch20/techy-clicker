@@ -35,3 +35,26 @@ test('native notification identifiers are stable and isolated by save slot', () 
   assert.notEqual(getNativeNotificationId(first), getNativeNotificationId(second));
   assert.equal(getNativeNotificationId(first), getNativeNotificationId(first));
 });
+test('quiet-hours deferral cannot push a notice beyond its expiry', () => {
+  const now = new Date(2026, 11, 20, 23, 30).getTime();
+  const expiresAt = new Date(2026, 11, 21, 7, 59).getTime();
+  assert.equal(resolveNotificationDeliveryTime({ id: 'expires-before-wake', createdAt: now, expiresAt }, {
+    now, quietHours: { enabled: true, start: '22:00', end: '08:00' }
+  }), null);
+});
+test('quiet-hours deferral cannot revive a notice beyond its maximum age', () => {
+  const now = new Date(2026, 11, 20, 23, 30).getTime();
+  const createdAt = now - 23 * 60 * 60_000;
+  assert.equal(resolveNotificationDeliveryTime({ id: 'too-old-after-deferral', createdAt }, {
+    now, quietHours: { enabled: true, start: '22:00', end: '08:00' }, maxAgeMs: 24 * 60 * 60_000
+  }), null);
+});
+test('a notice remains schedulable when quiet-hours deferral stays within expiry and age limits', () => {
+  const now = new Date(2026, 11, 20, 23, 30).getTime();
+  const expiresAt = new Date(2026, 11, 21, 9, 0).getTime();
+  const result = resolveNotificationDeliveryTime({ id: 'valid-after-quiet-hours', createdAt: now, expiresAt }, {
+    now, quietHours: { enabled: true, start: '22:00', end: '08:00' }
+  });
+  assert.equal(new Date(result).getHours(), 8);
+  assert.ok(result < expiresAt);
+});

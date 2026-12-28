@@ -1741,5 +1741,12 @@
   "The limited-time banner has ended.": "انتهى وقت الراية المحدودة.",
   "Expand slots": "توسيع الخانات",
   "Max capacity": "السعة القصوى",
-  "Unlocks at Save Rank 5.": "تُفتح عند رتبة الحفظ 5."
+  "Unlocks at Save Rank 5.": "تُفتح عند رتبة الحفظ 5.",
+  "Use preferred delivery time": "استخدام وقت الإرسال المفضّل",
+  "Send optional reminders at the time you choose.": "إرسال التذكيرات الاختيارية في الوقت الذي تختاره.",
+  "Preferred time": "الوقت المفضّل",
+  "Category cooldown (minutes)": "فترة تهدئة الفئة (بالدقائق)",
+  "Minimum spacing between reminders in the same category.": "الحد الأدنى للفاصل بين التذكيرات ضمن الفئة نفسها.",
+  "Pause system notifications while playing": "إيقاف إشعارات النظام مؤقتًا أثناء اللعب",
+  "Deliver eligible reminders after you leave the game.": "إرسال التذكيرات المؤهلة بعد مغادرة اللعبة."
 }

@@ -171,6 +171,92 @@ fn start_local_game_server(root: PathBuf) -> Result<u16, String> {
     });
     Ok(port)
 }
+
+fn directory_size(path: &Path) -> u64 {
+    let Ok(entries) = fs::read_dir(path) else { return 0; };
+    entries.flatten().fold(0u64, |total, entry| {
+        let Ok(metadata) = fs::symlink_metadata(entry.path()) else { return total; };
+        if metadata.file_type().is_symlink() { return total; }
+        if metadata.is_dir() { total.saturating_add(directory_size(&entry.path())) }
+        else { total.saturating_add(metadata.len()) }
+    })
+}
+
+fn resource_versions(root: &Path) -> Result<Vec<(String, PathBuf, u64, SystemTime)>, String> {
+    let resources = root.join("resources");
+    if !resources.exists() { return Ok(Vec::new()); }
+    let mut versions = Vec::new();
+    for entry in fs::read_dir(&resources).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let path = entry.path();
+        let metadata = fs::symlink_metadata(&path).map_err(|e| e.to_string())?;
+        if metadata.file_type().is_symlink() || !metadata.is_dir() { continue; }
+        let Some(version) = entry.file_name().to_str().map(str::to_owned) else { continue; };
+        if !valid_version(&version) || !path.join("index.html").is_file() { continue; }
+        versions.push((version, path.clone(), directory_size(&path), metadata.modified().unwrap_or(SystemTime::UNIX_EPOCH)));
+    }
+    versions.sort_by(|a, b| b.3.cmp(&a.3).then_with(|| b.0.cmp(&a.0)));
+    Ok(versions)
+}
+
+fn active_resource_version(root: &Path) -> Option<String> {
+    let pointer = root.join("resource-current.json");
+    let data: InstalledResources = serde_json::from_slice(&fs::read(pointer).ok()?).ok()?;
+    if valid_version(&data.version) && root.join("resources").join(&data.version).join("index.html").is_file() {
+        Some(data.version)
+    } else { None }
+}
+
+#[tauri::command]
+fn get_resource_storage(app: AppHandle) -> Result<serde_json::Value, String> {
+    let root = app_data(&app)?;
+    let versions = resource_versions(&root)?;
+    let active = active_resource_version(&root);
+    let rollback = versions.iter().find(|item| Some(item.0.as_str()) != active.as_deref()).map(|item| item.0.clone());
+    let mut total_bytes = 0u64;
+    let mut removable_bytes = 0u64;
+    let items: Vec<serde_json::Value> = versions.iter().map(|(version, _, bytes, _)| {
+        total_bytes = total_bytes.saturating_add(*bytes);
+        let protected = Some(version.as_str()) == active.as_deref() || Some(version) == rollback.as_ref();
+        if !protected { removable_bytes = removable_bytes.saturating_add(*bytes); }
+        let reason = if Some(version.as_str()) == active.as_deref() { "Active game version" }
+            else if Some(version) == rollback.as_ref() { "Rollback safety copy" }
+            else { "Old version · removable" };
+        serde_json::json!({"version": version, "bytes": bytes, "protected": protected, "reason": reason})
+    }).collect();
+    Ok(serde_json::json!({"items": items, "totalBytes": total_bytes, "removableBytes": removable_bytes, "cleanupBusy": false}))
+}
+
+#[tauri::command]
+fn delete_past_resources(app: AppHandle) -> Result<serde_json::Value, String> {
+    let root = app_data(&app)?;
+    let versions = resource_versions(&root)?;
+    let active = active_resource_version(&root);
+    let rollback = versions.iter().find(|item| Some(item.0.as_str()) != active.as_deref()).map(|item| item.0.clone());
+    let mut deleted_bundles = 0u64;
+    let mut deleted_bytes = 0u64;
+    for (version, path, bytes, _) in versions {
+        if Some(version.as_str()) == active.as_deref() || Some(&version) == rollback.as_ref() { continue; }
+        fs::remove_dir_all(path).map_err(|e| format!("Could not remove old resource version {version}: {e}"))?;
+        deleted_bundles += 1;
+        deleted_bytes = deleted_bytes.saturating_add(bytes);
+    }
+    Ok(serde_json::json!({"deletedBundles": deleted_bundles, "deletedBytes": deleted_bytes}))
+}
+
+#[tauri::command]
+fn clear_downloaded_resources(app: AppHandle) -> Result<(), String> {
+    let root = app_data(&app)?;
+    let resources = root.join("resources");
+    if resources.exists() { fs::remove_dir_all(resources).map_err(|e| e.to_string())?; }
+    for name in ["resource-current.json", "resource-current.json.tmp"] {
+        let path = root.join(name);
+        if path.exists() { fs::remove_file(path).map_err(|e| e.to_string())?; }
+    }
+    app.exit(0);
+    Ok(())
+}
+
 #[tauri::command]
 async fn launch_game(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
     let root = app_data(&app)?;
@@ -231,7 +317,7 @@ pub fn run() {
                 let _ = window.set_focus();
             }
         }))
-        .invoke_handler(tauri::generate_handler![get_resource_manifest, get_resource_status, install_resource_bundle, launch_game, check_windows_app_update, open_windows_release, exit_app])
+        .invoke_handler(tauri::generate_handler![get_resource_manifest, get_resource_status, get_resource_storage, delete_past_resources, clear_downloaded_resources, install_resource_bundle, launch_game, check_windows_app_update, open_windows_release, exit_app])
         .run(tauri::generate_context!())
         .expect("error while running Techy Clicker Windows bootloader");
 }

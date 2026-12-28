@@ -196,7 +196,7 @@ async fn check_windows_app_update() -> Result<serde_json::Value, String> {
 }
 #[tauri::command]
 fn open_windows_release() -> Result<(), String> {
-    open::that("https://github.com/ne0gl1tch20/techy-clicker/releases/tag/debug-latest").map_err(|e| e.to_string())
+    open::that("https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/Techy.Clicker.Debug.Setup.exe").map_err(|e| e.to_string())
 }
 
 #[tauri::command]

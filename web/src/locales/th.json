@@ -1748,5 +1748,7 @@
   "Category cooldown (minutes)": "ช่วงพักของหมวดหมู่ (นาที)",
   "Minimum spacing between reminders in the same category.": "ช่วงเวลาขั้นต่ำระหว่างการเตือนในหมวดหมู่เดียวกัน",
   "Pause system notifications while playing": "หยุดการแจ้งเตือนของระบบขณะเล่น",
-  "Deliver eligible reminders after you leave the game.": "ส่งการเตือนที่เข้าเงื่อนไขหลังออกจากเกม"
+  "Deliver eligible reminders after you leave the game.": "ส่งการเตือนที่เข้าเงื่อนไขหลังออกจากเกม",
+  "Windows notifications": "การแจ้งเตือนของ Windows",
+  "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "การแจ้งเตือนระบบ Windows ที่เลือกเปิดได้เมื่ออยู่นอกเกม การเตือนที่ตั้งเวลาไว้จะส่งได้แม้ปิด Techy Clicker"
 }

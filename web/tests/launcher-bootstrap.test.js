@@ -518,8 +518,8 @@ test('settings can inspect and remove only outdated OTA bundles while protecting
   assert.match(settings, /Remove every downloaded game bundle and return to the built-in bootstrap/i);
   assert.match(settings, /id="reset-downloaded-resources">[\s\S]*?DELETE ALL<\/button>/);
   assert.match(settings, /current game version and its rollback safety copy are protected/i);
-  assert.match(resourceCleanup, /BundleUpdater\.getResourceStorage\(\)/);
-  assert.match(resourceCleanup, /BundleUpdater\.deletePastResources\(\)/);
+  assert.match(resourceCleanup, /withTimeout\\(isWindowsRuntime\\(\\) \\? invokeWindows\\('get_resource_storage'\\) : BundleUpdater\\.getResourceStorage\\(\\)\\)/);
+  assert.match(resourceCleanup, /supportsResourceStorage/);
   assert.match(resourceCleanup, /BundleUpdater\.clearResources\(\)/);
   assert.match(resourceCleanup, /reset-downloaded-resources/);
   assert.match(resourceCleanup, /This removes every downloaded game bundle and returns the app to its built-in bootstrap/);

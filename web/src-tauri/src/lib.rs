@@ -170,11 +170,11 @@ async fn check_windows_app_update() -> Result<serde_json::Value, String> {
     if !response.status().is_success() { return Err(format!("GitHub Releases returned HTTP {}", response.status())); }
     let release: serde_json::Value = response.json().await.map_err(|e| e.to_string())?;
     let asset = release.get("assets").and_then(|v| v.as_array())
-        .and_then(|items| items.iter().find(|item| item.get("name").and_then(|v| v.as_str()) == Some("Techy Clicker Debug Setup.exe")))
+        .and_then(|items| items.iter().find(|item| item.get("name").and_then(|v| v.as_str()) == Some("Techy.Clicker.Debug.Setup.exe")))
         .ok_or("The latest GitHub Release does not contain the Windows Debug installer.")?;
     let url = asset.get("browser_download_url").and_then(|v| v.as_str()).ok_or("The Windows installer download URL is missing.")?;
     if !url.starts_with("https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/") ||
-       !url.ends_with("Techy%20Clicker%20Debug%20Setup.exe") {
+       !url.ends_with("Techy.Clicker.Debug.Setup.exe") {
         return Err("The Windows installer URL failed security validation.".into());
     }
     let updated_at = asset.get("updated_at").and_then(|v| v.as_str()).unwrap_or("");

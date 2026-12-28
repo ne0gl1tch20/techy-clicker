@@ -25,6 +25,16 @@ Most game changes are web-resource updates, so they do not need an app update.  
 
 **In short, it's very similar to some of the games you can imagine!**
 
+## Platform support
+
+Techy Clicker shares one web game codebase across three runtimes:
+
+- **Android:** Capacitor 7 application.
+- **Chrome development:** Vite development server and browser build.
+- **Windows desktop:** Tauri v2 with a Rust host and WebView2.
+
+Windows development and packaging instructions are in [WINDOWS_DESKTOP.md](web/WINDOWS_DESKTOP.md). The Windows installer is produced with Inno Setup 6. Android and Chrome workflows remain separate and continue using their existing build commands.
+
 ## A quick look at the technology (peeks!) 👩‍💻
 
 - **Capacitor 7** packages the web game as an Android app.

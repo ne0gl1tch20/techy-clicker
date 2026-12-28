@@ -1741,5 +1741,12 @@
   "The limited-time banner has ended.": "Biểu ngữ có thời hạn đã kết thúc.",
   "Expand slots": "Mở rộng ô",
   "Max capacity": "Sức chứa tối đa",
-  "Unlocks at Save Rank 5.": "Mở khóa ở Hạng Lưu 5."
+  "Unlocks at Save Rank 5.": "Mở khóa ở Hạng Lưu 5.",
+  "Use preferred delivery time": "Dùng giờ gửi thông báo ưu tiên",
+  "Send optional reminders at the time you choose.": "Gửi lời nhắc tùy chọn vào thời gian bạn chọn.",
+  "Preferred time": "Giờ ưu tiên",
+  "Category cooldown (minutes)": "Thời gian chờ theo danh mục (phút)",
+  "Minimum spacing between reminders in the same category.": "Khoảng cách tối thiểu giữa các lời nhắc cùng danh mục.",
+  "Pause system notifications while playing": "Tạm dừng thông báo hệ thống khi đang chơi",
+  "Deliver eligible reminders after you leave the game.": "Gửi lời nhắc phù hợp sau khi bạn thoát trò chơi."
 }

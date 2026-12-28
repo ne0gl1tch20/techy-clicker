@@ -1,6 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { getNativeNotificationId, getNotificationScopeKey, resolveNotificationDeliveryTime, selectNotificationCandidates } from './notification-scheduling.js';
+import { getNativeNotificationId, getNotificationScopeKey, resolveNotificationDeliveryTime, selectNotificationCandidatesWithCooldown } from './notification-scheduling.js';
 const SCHEDULED_KEY = 'techy-clicker-native-notification-registry-v2';
 const LEGACY_SCHEDULED_KEY = 'techy-clicker-native-notification-ids-v1';
 const MAX_REGISTRY_ENTRIES = 300;
@@ -137,31 +137,14 @@ export async function syncAndroidNotifications(notifications, {
   }
   let deferred = 0;
   const cooldownMs = Math.max(0, Math.min(1440, Number(categoryCooldownMinutes) || 0)) * 60_000;
-  const latestByType = new Map();
-  if (cooldownMs > 0) {
-    for (const [scopeKey, entry] of Object.entries(registryBefore)) {
-      if (entry?.status === 'delivered' || entry?.status === 'scheduled') {
-        const type = String(entry.type || 'system');
-        const at = Number(entry.scheduledAt);
-        if (Number.isFinite(at) && at <= now) latestByType.set(type, Math.max(latestByType.get(type) || 0, at));
-      }
-    }
-  }
+  const previousDeliveries = Object.entries(registryBefore)
+    .filter(([, entry]) => entry && ['delivered', 'scheduled'].includes(entry.status))
+    .map(([scopeKey, entry]) => ({ scopeKey, type: String(entry.type || 'system'), at: Number(entry.scheduledAt) }));
   for (const [day, candidates] of candidatesByDay) {
     const remaining = Math.max(0, dailyLimit - (deliveredByDay.get(day) || 0));
-    const selected = selectNotificationCandidates(candidates, candidates.length);
-    let accepted = 0;
-    for (const target of selected) {
-      const previous = registryBefore[target.scopeKey];
-      const lastAt = latestByType.get(String(target.item.type || 'system')) || 0;
-      const isSameExistingSchedule = previous && Number(previous.scheduledAt) === target.deliveryAt;
-      if (cooldownMs > 0 && !isSameExistingSchedule && lastAt > 0 && target.deliveryAt - lastAt < cooldownMs) continue;
-      if (accepted >= remaining) continue;
-      desired.set(target.scopeKey, target);
-      latestByType.set(String(target.item.type || 'system'), target.deliveryAt);
-      accepted++;
-    }
-    deferred += Math.max(0, candidates.length - accepted);
+    const selected = selectNotificationCandidatesWithCooldown(candidates, remaining, cooldownMs, previousDeliveries);
+    for (const target of selected) desired.set(target.scopeKey, target);
+    deferred += Math.max(0, candidates.length - selected.length);
   }
   const pendingByScope = new Map(), deliveredByScope = new Map(), stale = [], staleDelivered = [], staleScopes = new Set();
   for (const item of pending) {

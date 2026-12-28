@@ -2,7 +2,7 @@
 export function startGameLoop({
   state, tick, getSeasonalProductionMultiplier, document, window, $,
   getEventConfig, recordEventPlaytime, renderEventsPage, render, persist, syncContextualNotifications,
-  renderLive, drawStage, recordProductionHistory, getPerformanceProfile=()=>({tier:'balanced'})
+  renderLive, drawStage, recordProductionHistory, syncAndroidNotificationDelivery, getPerformanceProfile=()=>({tier:'balanced'})
 }) {
   let eventPlaytimeRemainder = 0;
   let lastEventRender = 0;
@@ -52,10 +52,10 @@ export function startGameLoop({
   setInterval(persist, 10000);
   document.addEventListener('visibilitychange', () => {
     document.body.classList.toggle('app-backgrounded', document.hidden);
-    if (document.hidden) persist();
-    else { lastFrame = performance.now(); syncContextualNotifications?.(); }
+    if (document.hidden) { persist(); void syncAndroidNotificationDelivery?.(); }
+    else { lastFrame = performance.now(); syncContextualNotifications?.(); void syncAndroidNotificationDelivery?.(); }
   });
-  window.addEventListener('pageshow', () => { lastFrame = performance.now(); syncContextualNotifications?.(); });
+  window.addEventListener('pageshow', () => { lastFrame = performance.now(); syncContextualNotifications?.(); void syncAndroidNotificationDelivery?.(); });
   window.addEventListener('resize', drawStage);
   window.addEventListener('pagehide', persist);
 }

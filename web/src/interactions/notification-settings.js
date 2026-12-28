@@ -1,6 +1,8 @@
 // Owns notification preference controls and native permission rechecks.
 export function setupNotificationPreferencesInteractions({
-  $, settings, normalizeNotificationPreferences, supportsAndroidNotifications,
+  $, settings, normalizeNotificationPreferences,
+  supportsAndroidNotifications = () => false,
+  supportsWindowsNotifications = () => false,
   window, enableAndroidNotifications, disableAndroidNotifications,
   saveSettings, syncAndroidNotificationDelivery, App,
   getAndroidNotificationPermission, toast, translate = value => value
@@ -143,7 +145,7 @@ export function setupNotificationPreferencesInteractions({
         await saveSettings(settings);
         void syncAndroidNotificationDelivery();
       });
-      if (supported) {
+      if (supported && typeof App?.addListener === 'function') {
         App.addListener('appStateChange', async ({ isActive }) => {
           if (!prefs.androidEnabled) return;
           if (!isActive) {

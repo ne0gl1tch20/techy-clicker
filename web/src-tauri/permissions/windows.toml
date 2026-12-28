@@ -9,6 +9,8 @@ commands.allow = [
   "clear_downloaded_resources",
   "install_resource_bundle",
   "launch_game",
+  "get_windows_app_stamp",
+  "sync_windows_notifications",
   "check_windows_app_update",
   "open_windows_release",
   "exit_app"

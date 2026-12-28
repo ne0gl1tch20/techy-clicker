@@ -51,7 +51,7 @@ test('Settings category menu is React-owned while category selection and panel s
 
 test('About version metadata is rendered by React from the updater controller model', async () => {
   const manager = await read('../src/core/resource-update-manager.js');
-  assert.ok(manager.includes('return { appVersion, channel, buildNumber, commitLabel, commitUrl, resourceVersion }'));
+  assert.ok(manager.includes('return { appVersion, channel: runtimeEnvironment.label +'));
   assert.ok(main.includes('createElement(AboutVersionsView, model)'));
   assert.ok(main.includes('refreshAboutVersionsData'));
   assert.ok(screenViews.includes('export function AboutVersionsView'));
@@ -477,4 +477,25 @@ test('Teams list mode overrides the hiring-board two-column grid rule', async ()
   assert.match(styles, /\.team-grid:not\(\.team-list\):has\(\.team-slot-card\),\.team-grid:not\(\.team-list\):has\(\.team-empty-slot\)\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(styles, /\.team-grid\.team-list:has\(\.team-slot-card\),\.team-grid\.team-list:has\(\.team-empty-slot\)\{grid-template-columns:minmax\(0,1fr\)/);
   assert.match(gameplay, /\.team-list > \.team-card\{grid-template-columns:minmax\(0,1fr\) minmax\(112px,150px\)/);
+});
+
+
+test('runtime detection separates Android, Windows and Chrome development/release channels', async () => {
+  const runtime = await read('../src/core/runtime-environment.js');
+  assert.match(runtime, /nativeAppInfo\?\.channel === 'debug'/);
+  assert.match(runtime, /nativeAppInfo\?\.channel === 'release'/);
+  assert.match(runtime, /Boolean\(window\?\.__TAURI_INTERNALS__\)/);
+  assert.match(runtime, /development \? 'development' : 'release'/);
+  assert.match(runtime, /'android-debug': 'DEBUG APK \+ RESOURCE BUNDLES'/);
+  assert.match(runtime, /'windows-release': 'WINDOWS INSTALLER'/);
+  assert.match(runtime, /'chrome-development': 'VITE DEVELOPMENT SERVER'/);
+  assert.match(runtime, /'chrome-release': 'WEB HOST'/);
+});
+
+test('APK updater is restricted to Android debug and hidden in other About environments', async () => {
+  const manager = await read('../src/core/resource-update-manager.js');
+  const views = await read('../src/ui/react/screen-views.js');
+  assert.match(manager, /runtimeEnvironment\.id !== 'android-debug'/);
+  assert.match(manager, /available: runtimeEnvironment\.id === 'android-debug'/);
+  assert.match(views, /if \(!model\.available\) return null;/);
 });

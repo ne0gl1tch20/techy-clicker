@@ -51,15 +51,35 @@ function createPeer() {
 function waitForChannelOpen(channel, peer) {
   if (channel.readyState === 'open') return Promise.resolve();
   return new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => reject(new Error('The other device did not finish connecting.')), 30000);
-    channel.addEventListener('open', () => { clearTimeout(timeout); resolve(); }, { once: true });
-    channel.addEventListener('error', () => { clearTimeout(timeout); reject(new Error('The Wi-Fi connection failed.')); }, { once: true });
-    peer.addEventListener('connectionstatechange', () => {
-      if (peer.connectionState === 'failed' || peer.connectionState === 'closed') {
-        clearTimeout(timeout);
-        reject(new Error('The Wi-Fi connection was closed.'));
+    let settled = false;
+    const cleanup = () => {
+      clearTimeout(timeout);
+      channel.removeEventListener('open', onOpen);
+      channel.removeEventListener('error', onError);
+      channel.removeEventListener('close', onClose);
+      peer.removeEventListener('connectionstatechange', onState);
+    };
+    const finish = error => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (error) reject(error);
+      else resolve();
+    };
+    const onOpen = () => finish();
+    const onError = () => finish(new Error('The Wi-Fi connection failed.'));
+    const onClose = () => finish(new Error('The other device disconnected.'));
+    const onState = () => {
+      if (peer.connectionState === 'failed' || peer.connectionState === 'closed' || peer.connectionState === 'disconnected') {
+        finish(new Error('The Wi-Fi connection was closed.'));
       }
-    });
+    };
+    const timeout = setTimeout(() => finish(new Error('The other device did not finish connecting.')), 30000);
+    channel.addEventListener('open', onOpen);
+    channel.addEventListener('error', onError);
+    channel.addEventListener('close', onClose);
+    peer.addEventListener('connectionstatechange', onState);
+    onState();
   });
 }
 
@@ -69,24 +89,47 @@ function attachReceiver(channel, onProgress = () => {}) {
   const chunks = [];
   let resolvePayload;
   let rejectPayload;
-  const payload = new Promise((resolve, reject) => { resolvePayload = resolve; rejectPayload = reject; });
+  let settled = false;
+  let timeout;
+  const payload = new Promise((resolve, reject) => {
+    resolvePayload = value => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      resolve(value);
+    };
+    rejectPayload = error => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      reject(error);
+    };
+  });
+  const armTimeout = () => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => rejectPayload(new Error('The save transfer timed out. Reconnect both devices and try again.')), 20 * 60 * 1000);
+  };
+  channel.addEventListener('close', () => rejectPayload(new Error('The sender disconnected before the save transfer finished.')));
+  channel.addEventListener('error', () => rejectPayload(new Error('The Bluetooth/Wi-Fi data channel reported a transfer error.')));
   channel.addEventListener('message', event => {
     try {
       const packet = JSON.parse(event.data);
       if (packet.kind === 'start') {
         if (!Number.isSafeInteger(packet.size) || packet.size < 1 || packet.size > MAX_TRANSFER_BYTES) throw new Error('The incoming save package exceeds the 100 MB transfer limit.');
+        if (expected || settled) throw new Error('The incoming transfer sent an unexpected start packet.');
         expected = packet.size;
         received = 0;
         chunks.length = 0;
+        armTimeout();
       } else if (packet.kind === 'chunk') {
-        if (!expected || typeof packet.data !== 'string') throw new Error('The incoming transfer is incomplete.');
+        if (!expected || settled || typeof packet.data !== 'string' || packet.data.length > CHUNK_SIZE * 2) throw new Error('The incoming transfer is incomplete or contains an oversized chunk.');
         const bytes = Uint8Array.from(atob(packet.data), value => value.charCodeAt(0));
         received += bytes.byteLength;
         if (received > expected || received > MAX_TRANSFER_BYTES) throw new Error('The incoming transfer exceeded its declared size.');
         chunks.push(bytes);
         onProgress(received / expected);
       } else if (packet.kind === 'finish') {
-        if (!expected || received !== expected) throw new Error('The incoming transfer ended before all data arrived.');
+        if (!expected || settled || received !== expected) throw new Error('The incoming transfer ended before all data arrived.');
         const merged = new Uint8Array(received);
         let offset = 0;
         for (const chunk of chunks) { merged.set(chunk, offset); offset += chunk.length; }

@@ -42,7 +42,7 @@ async function checkWindowsResourceUpdate(showFeedback, progress, autoAccept) {
       withStartupTimeout(invoke('get_resource_manifest'), 32000, 'Windows resource manifest check timed out.'),
       withStartupTimeout(invoke('get_resource_status'), 8000, 'Windows resource status check timed out.')
     ]);
-    if (manifest?.enabled !== true || !/^\\d+\\.\\d+\\.\\d+$/.test(manifest.version || '')
+    if (manifest?.enabled !== true || !/^\d+\.\d+\.\d+$/.test(manifest.version || '')
       || !/^[a-f0-9]{64}$/i.test(manifest.sha256 || '')) {
       throw new Error('The Windows resource update manifest is missing required version or checksum data.');
     }

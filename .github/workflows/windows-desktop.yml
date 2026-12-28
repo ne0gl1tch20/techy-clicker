@@ -54,6 +54,13 @@ jobs:
           BUILD_NUMBER: ${{ github.run_number }}
           COMMIT_SHA: ${{ github.sha }}
         run: npm run package:windows
+      - name: Read Windows app version
+        id: metadata
+        working-directory: web
+        shell: pwsh
+        run: |
+          $version = (node -p "require('./package.json').version").Trim()
+          "version=$version" >> $env:GITHUB_OUTPUT
       - name: Upload Windows installer artifact
         uses: actions/upload-artifact@v4
         with:

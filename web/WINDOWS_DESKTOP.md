@@ -1,65 +1,35 @@
-# Windows desktop build
+# Windows desktop bootloader
 
-Techy Clicker keeps its existing Vite game and hosts the production web build in a Tauri v2 Windows application. Rust is the native desktop host and integration layer; it does not replace the React, PixiJS or ThreeJS game.
+The Windows installer contains a small Tauri/Rust bootloader only. It does not bundle the React, PixiJS or ThreeJS game.
 
-## Requirements
+## Startup and resources
+1. The bootloader checks the resource manifest on GitHub Releases, with GitHub Pages as fallback.
+2. On first launch it asks before downloading the game resource ZIP.
+3. Rust downloads the archive, verifies SHA-256, safely extracts it into the per-user application data directory, then atomically switches the active resource version.
+4. The game is served from the local versioned resource directory on loopback. The executable stays unchanged for ordinary game updates.
+5. If offline after a successful install, the bootloader launches the last verified cached game.
 
-- Windows 10/11 x64
-- Node.js 20 or newer and npm
-- Rust stable toolchain with the MSVC Windows target
-- Microsoft C++ Build Tools (MSVC)
-- Microsoft Edge WebView2 Runtime
-- Inno Setup 6 for the final installer
+Only trusted, fixed GitHub archive URLs are accepted. ZIP path traversal, oversized archives, invalid versions and checksum mismatches are rejected. Existing active resources are not overwritten during staging.
 
-## Development
-
-From this directory:
+## Build
+Requirements: Windows 10/11 x64, Node.js 22, Rust stable/MSVC, WebView2 Runtime and Inno Setup 6.
 
 ~~~powershell
 npm ci
 npm run dev:windows
-~~~
-
-Tauri starts the existing Vite development server and opens the desktop window. The regular browser workflow remains available with `npm run dev`.
-
-## Build
-
-~~~powershell
-npm run build:windows
-~~~
-
-This builds the Vite production assets and the Tauri Rust desktop executable without creating Tauri's default installer.
-
-## Create the Inno Setup installer
-
-Install Inno Setup 6, then run:
-
-~~~powershell
-npm run installer:windows
-~~~
-
-Or run both stages:
-
-~~~powershell
+npm run verify:windows
 npm run package:windows
 ~~~
 
-The expected installer is `dist-windows/Techy Clicker Setup.exe`.
+The installer output is dist-windows/Techy Clicker Setup.exe. GitHub Actions caches npm and Rust build outputs, builds the bootstrap-only shell, creates the Inno Setup installer, uploads an artifact, and publishes the installer on the debug-latest GitHub Release.
 
-If Inno Setup is installed in a custom location, set `ISCC` to the full path of `ISCC.exe`.
+## Cross-device save sharing
+The downloaded game retains the existing save-slot transfer system. Wi-Fi transfer uses encrypted WebRTC data channels and locally exchanged signaling codes. Receiving saves are imported as new slots, preserving existing saves. The Tauri localhost game origin is a secure context, so WebRTC works inside the Windows app.
 
-## Verification
+Bluetooth is still adapter-dependent. Compatible Chrome browsers and Android can expose the existing Web Bluetooth capability. Windows WebView2 does not guarantee Web Bluetooth, so a native Windows Bluetooth adapter is still required before Bluetooth can be advertised as supported there. Wi-Fi sharing remains available on Windows.
 
-~~~powershell
-npm run verify:windows
-~~~
-
-This checks the project configuration and packaging contract. It does not replace a real Windows build, installer launch test, or native feature test.
-
-## Platform boundaries
-
-- Android remains the existing Capacitor application.
-- Chrome development remains the existing Vite browser application.
-- Windows uses Tauri v2, Rust and WebView2.
-- Game logic and web UI remain shared.
-- Native Windows capabilities must be implemented behind platform-specific adapters before being advertised as available.
+## Boundaries
+- Installer contains the bootloader, not the game.
+- Resources are stored separately in the user's application data directory.
+- Game updates do not require rebuilding the installer.
+- Native updater, permissions or a Windows Bluetooth adapter change requires a new installer.

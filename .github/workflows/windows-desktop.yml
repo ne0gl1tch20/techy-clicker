@@ -2,12 +2,15 @@ name: Windows Desktop
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: windows-desktop-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   windows-installer:
@@ -15,29 +18,27 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
-
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
-
+      - name: Cache Rust build outputs
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: web/src-tauri -> target
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --yes --no-progress
-
       - name: Install npm dependencies
         working-directory: web
         run: npm ci
-
-      - name: Verify Windows packaging configuration
+      - name: Verify Windows bootloader configuration
         working-directory: web
         run: npm run verify:windows
-
       - name: Prepare Tauri Windows application icon
         shell: pwsh
         run: |
@@ -49,14 +50,24 @@ jobs:
             throw 'The embedded Windows icon is not a valid ICO file.'
           }
           [IO.File]::WriteAllBytes((Join-Path $iconDirectory 'icon.ico'), $iconBytes)
-
-      - name: Build Windows installer
+      - name: Build Windows bootloader and installer
         working-directory: web
         run: npm run package:windows
-
-      - name: Upload Windows installer
+      - name: Upload Windows installer artifact
         uses: actions/upload-artifact@v4
         with:
           name: techy-clicker-windows-installer
           path: web/dist-windows/Techy Clicker Setup.exe
           if-no-files-found: error
+          retention-days: 30
+      - name: Publish Windows installer to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: debug-latest
+          files: web/dist-windows/Techy Clicker Setup.exe
+          fail_on_unmatched_files: true
+          append_body: true
+          body: "Windows bootloader installer. Game resources download separately on first launch."
+          make_latest: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

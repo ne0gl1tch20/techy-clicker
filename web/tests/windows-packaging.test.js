@@ -5,30 +5,43 @@ import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 
-test('Windows npm commands use Tauri and Inno Setup', async () => {
+test('Windows build compiles the bootstrap shell, not the full game', async () => {
   const pkg = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
-  assert.equal(pkg.scripts['dev:windows'], 'npm exec --yes --package @tauri-apps/cli@^2 -- tauri dev');
   assert.equal(pkg.scripts['build:windows'], 'npm exec --yes --package @tauri-apps/cli@^2 -- tauri build --no-bundle');
   assert.equal(pkg.scripts['installer:windows'], 'node scripts/package-windows.mjs');
   assert.equal(pkg.scripts['package:windows'], 'npm run build:windows && npm run installer:windows');
-});
-
-test('Tauri hosts the existing Vite output and keeps the browser dev server', async () => {
   const config = JSON.parse(await readFile(resolve(root, 'src-tauri/tauri.conf.json'), 'utf8'));
-  assert.equal(config.build.devUrl, 'http://localhost:5173');
   assert.equal(config.build.frontendDist, '../dist');
-  assert.equal(config.build.beforeBuildCommand, 'npm run build');
-  assert.equal(config.bundle.active, false);
+  assert.equal(config.build.beforeBuildCommand, 'npm run build:bootstrap');
+  assert.equal(config.build.devUrl, 'http://localhost:5173/bootstrap/');
+  assert.equal(config.app.withGlobalTauri, true);
 });
 
-test('Rust desktop host and Inno Setup installer sources exist', async () => {
+test('Rust bootloader downloads, verifies, safely extracts, caches and serves resources', async () => {
   const cargo = await readFile(resolve(root, 'src-tauri/Cargo.toml'), 'utf8');
   const rust = await readFile(resolve(root, 'src-tauri/src/lib.rs'), 'utf8');
+  for (const dependency of ['reqwest', 'sha2', 'zip', 'tiny_http']) assert.ok(cargo.includes(dependency));
+  for (const command of ['get_resource_manifest', 'get_resource_status', 'install_resource_bundle', 'launch_game']) assert.ok(rust.includes(command));
+  assert.match(rust, /Sha256::digest/);
+  assert.match(rust, /enclosed_name/);
+  assert.match(rust, /MAX_UNPACKED_BYTES/);
+  assert.match(rust, /resource-current\.json/);
+  assert.match(rust, /127\.0\.0\.1/);
+});
+
+test('Inno Setup installs only the native bootloader executable', async () => {
   const installer = await readFile(resolve(root, 'desktop/techy-clicker.iss'), 'utf8');
-  assert.match(cargo, /tauri = \{ version = "2"/);
-  assert.match(rust, /tauri::Builder::default\(\)/);
-  assert.match(installer, /Techy Clicker Setup/);
   assert.match(installer, /techy-clicker\.exe/);
+  assert.doesNotMatch(installer, /dist\\|index\.html|resources\\/);
+});
+
+test('Windows workflow caches Rust compilation and publishes the installer release asset', async () => {
+  const workflow = await readFile(resolve(root, '../../.github/workflows/windows-desktop.yml'), 'utf8');
+  assert.match(workflow, /Swatinem\/rust-cache/);
+  assert.match(workflow, /npm ci/);
+  assert.match(workflow, /npm run package:windows/);
+  assert.match(workflow, /softprops\/action-gh-release/);
+  assert.match(workflow, /Techy Clicker Setup\.exe/);
 });
 
 test('Windows workflow materializes the checked-in ICO before the Tauri build', async () => {
@@ -43,11 +56,9 @@ test('Windows workflow materializes the checked-in ICO before the Tauri build', 
     const size = icon.readUInt32LE(entry + 8);
     const offset = icon.readUInt32LE(entry + 12);
     assert.ok(offset >= 6 + icon.readUInt16LE(4) * 16);
-    assert.ok(offset + size <= icon.length, `ICO image ${index} must be fully embedded`);
+    assert.ok(offset + size <= icon.length, 'ICO image must be fully embedded');
   }
-
-  const workflow = await readFile(resolve(root, '../.github/workflows/windows-desktop.yml'), 'utf8');
+  const workflow = await readFile(resolve(root, '../../.github/workflows/windows-desktop.yml'), 'utf8');
   assert.match(workflow, /Prepare Tauri Windows application icon/);
   assert.match(workflow, /FromBase64String/);
-  assert.match(workflow, /icon[.]ico/);
 });

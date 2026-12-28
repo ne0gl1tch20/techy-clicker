@@ -5,27 +5,22 @@
   "identifier": "com.ne0gl1tch.techyclicker",
   "build": {
     "beforeDevCommand": "npm run dev",
-    "devUrl": "http://localhost:5173",
-    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://localhost:5173/bootstrap/",
+    "beforeBuildCommand": "npm run build:bootstrap",
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [
-      {
-        "title": "Techy Clicker",
-        "width": 1280,
-        "height": 800,
-        "minWidth": 760,
-        "minHeight": 600,
-        "resizable": true,
-        "fullscreen": false
-      }
-    ],
-    "security": {
-      "csp": null
-    }
+    "withGlobalTauri": true,
+    "windows": [{
+      "title": "Techy Clicker",
+      "width": 1280,
+      "height": 800,
+      "minWidth": 760,
+      "minHeight": 600,
+      "resizable": true,
+      "fullscreen": false
+    }],
+    "security": { "csp": null }
   },
-  "bundle": {
-    "active": false
-  }
+  "bundle": { "active": false }
 }

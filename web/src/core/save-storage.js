@@ -214,7 +214,10 @@ export async function initializePlatformSaveStorage() {
     const currentActiveSave = currentActiveId ? await store.get(currentActiveId) : null;
     const currentActiveIsFuture = currentActiveSave && !isSupportedSavePayloadVersion(currentActiveSave);
     const activeExistsLocally = localSlotIds.includes(snapshot.activeSlotId);
-    if (active && (!hasLocalSlotSet || activeExistsLocally) && !currentActiveIsFuture) {
+    // A valid active pointer already present in the local slot set is a newer
+    // user choice than the mirrored pointer. Restore the platform pointer only
+    // when the local database has no slots or its active pointer is missing.
+    if (active && (!hasLocalSlotSet || (!currentActiveSave && activeExistsLocally)) && !currentActiveIsFuture) {
       await metadata.put(active.id, 'activeSlotId');
     }
     await tx.done;

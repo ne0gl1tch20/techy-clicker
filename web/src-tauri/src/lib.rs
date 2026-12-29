@@ -867,7 +867,8 @@ fn windows_ble_process_control(app: &AppHandle, transfer: &Arc<Mutex<WindowsBleT
 #[tauri::command]
 fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String> {
     use windows::{
-        core::{init_mta, GUID, TypedEventHandler},
+        core::{init_mta, GUID},
+        Foundation::TypedEventHandler,
         Devices::Bluetooth::GenericAttributeProfile::{
             BluetoothError, GattCharacteristicProperties, GattLocalCharacteristicParameters,
             GattProtectionLevel, GattServiceProvider, GattServiceProviderAdvertisingParameters,
@@ -920,19 +921,16 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
     let control_transfer = transfer.clone();
     let control_app = app.clone();
     let control_token = control.WriteRequested(TypedEventHandler::new(move |_sender, args| {
-        if let Some(args) = args {
-            let request = args.GetRequestAsync()?.get()?;
-            let bytes = windows_ble_read_buffer(&request.Value()?)?;
-            windows_ble_process_control(&control_app, &control_transfer, bytes);
-            request.Respond()?;
-        }
+        let request = args.GetRequestAsync()?.get()?;
+        let bytes = windows_ble_read_buffer(&request.Value()?)?;
+        windows_ble_process_control(&control_app, &control_transfer, bytes);
+        request.Respond()?;
         Ok(())
     })).map_err(|e| format!("Could not listen for Windows Bluetooth control writes: {e}"))?;
 
     let data_transfer = transfer.clone();
     let data_app = app.clone();
     let data_token = data.WriteRequested(TypedEventHandler::new(move |_sender, args| {
-        if let Some(args) = args {
             let request = args.GetRequestAsync()?.get()?;
             let bytes = windows_ble_read_buffer(&request.Value()?)?;
             let (accepted, received, total, overflow) = {
@@ -959,7 +957,6 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
             } else if accepted {
                 let _ = data_app.emit("transferProgress", serde_json::json!({"received":received,"total":total}));
             }
-        }
         Ok(())
     })).map_err(|e| format!("Could not listen for Windows Bluetooth save data: {e}"))?;
 

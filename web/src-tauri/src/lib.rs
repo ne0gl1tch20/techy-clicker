@@ -558,22 +558,21 @@ async fn windows_ble_discover() -> Result<Vec<serde_json::Value>, String> {
     adapter.start_scan(ScanFilter { services: vec![service], ..Default::default() }).await
         .map_err(|e| format!("Could not start Windows Bluetooth discovery: {e}"))?;
     tokio::time::sleep(Duration::from_secs(6)).await;
-    let peripherals = adapter.peripherals().await.map_err(|e| format!("Could not read nearby Bluetooth devices: {e}"))?;
+    let peripherals_result = adapter.peripherals().await;
+    let _ = adapter.stop_scan().await;
+    let peripherals = peripherals_result.map_err(|e| format!("Could not read nearby Bluetooth devices: {e}"))?;
     let mut devices = Vec::new();
     for peripheral in peripherals {
-        let properties = peripheral.properties().await.map_err(|e| e.to_string())?;
-        if let Some(properties) = properties {
-            if properties.services.iter().any(|item| *item == service) {
-                devices.push(serde_json::json!({
-                    "id": peripheral.id().to_string(),
-                    "name": properties.local_name.unwrap_or_else(|| "Techy Clicker device".into()),
-                    "rssi": properties.rssi.unwrap_or(0),
-                    "transport": "bluetooth-le"
-                }));
-            }
+        let Ok(Some(properties)) = peripheral.properties().await else { continue; };
+        if properties.services.iter().any(|item| *item == service) {
+            devices.push(serde_json::json!({
+                "id": peripheral.id().to_string(),
+                "name": properties.local_name.unwrap_or_else(|| "Techy Clicker device".into()),
+                "rssi": properties.rssi.unwrap_or(0),
+                "transport": "bluetooth-le"
+            }));
         }
     }
-    let _ = adapter.stop_scan().await;
     Ok(devices)
 }
 
@@ -602,10 +601,11 @@ async fn windows_ble_send(device_id: String, payload: String) -> Result<serde_js
     adapter.start_scan(ScanFilter { services: vec![service_uuid], ..Default::default() }).await
         .map_err(|e| format!("Could not scan for the receiving device: {e}"))?;
     tokio::time::sleep(Duration::from_secs(5)).await;
-    let peripherals = adapter.peripherals().await.map_err(|e| e.to_string())?;
+    let peripherals_result = adapter.peripherals().await;
+    let _ = adapter.stop_scan().await;
+    let peripherals = peripherals_result.map_err(|e| format!("Could not inspect nearby Bluetooth devices: {e}"))?;
     let peripheral = peripherals.into_iter().find(|item| item.id().to_string() == device_id)
         .ok_or_else(|| "The selected Techy Clicker device is no longer nearby. Scan again.".to_string())?;
-    let _ = adapter.stop_scan().await;
 
     peripheral.connect().await.map_err(|e| format!("Could not connect to the receiving device: {e}"))?;
     let result = async {

@@ -139,20 +139,44 @@ $notifier.Show($toast)
 }
 
 
-fn windows_save_storage_file(key: &str) -> Result<PathBuf, String> {
+fn validate_save_storage_key(key: &str) -> Result<(), String> {
     if key.is_empty() || key.len() > 80 || !key.chars().all(|ch| ch.is_ascii_alphanumeric() || "._-".contains(ch)) {
         return Err("Invalid save storage key.".into());
     }
-    let local = std::env::var("LOCALAPPDATA").map_err(|_| "Windows LOCALAPPDATA is unavailable.".to_string())?;
-    let root = PathBuf::from(local).join("Techy Clicker").join("save-storage");
+    Ok(())
+}
+
+// All Windows save data lives under the Tauri bundle identifier:
+// %LOCALAPPDATA%\\com.ne0gl1tch.techyclicker\\save-storage\\
+fn windows_save_storage_file(app: &AppHandle, key: &str) -> Result<PathBuf, String> {
+    validate_save_storage_key(key)?;
+    let root = app.path().app_local_data_dir().map_err(|error| format!("Could not resolve the Techy Clicker app data directory: {error}"))?.join("save-storage");
     fs::create_dir_all(&root).map_err(|error| format!("Could not create Windows save storage: {error}"))?;
     Ok(root.join(format!("{key}.json")))
 }
 
+// Read-only legacy location used by earlier Windows builds. Keep it intact after migration.
+fn legacy_windows_save_storage_file(key: &str) -> Result<PathBuf, String> {
+    validate_save_storage_key(key)?;
+    let local = std::env::var("LOCALAPPDATA").map_err(|_| "Windows LOCALAPPDATA is unavailable.".to_string())?;
+    Ok(PathBuf::from(local).join("Techy Clicker").join("save-storage").join(format!("{key}.json")))
+}
+
 #[tauri::command]
-fn read_save_storage(key: String) -> Result<serde_json::Value, String> {
-    let path = windows_save_storage_file(&key)?;
-    if !path.is_file() { return Ok(serde_json::json!({"found": false})); }
+fn read_save_storage(app: AppHandle, key: String) -> Result<serde_json::Value, String> {
+    let path = windows_save_storage_file(&app, &key)?;
+    if !path.is_file() {
+        let legacy = legacy_windows_save_storage_file(&key)?;
+        if !legacy.is_file() { return Ok(serde_json::json!({"found": false})); }
+        let metadata = fs::metadata(&legacy).map_err(|error| error.to_string())?;
+        if metadata.len() > 64 * 1024 * 1024 { return Err("Stored save data exceeds the 64 MB safety limit.".into()); }
+        let legacy_value = fs::read_to_string(&legacy).map_err(|error| format!("Could not read legacy Windows save storage: {error}"))?;
+        let parsed: serde_json::Value = serde_json::from_str(&legacy_value).map_err(|_| "Legacy save storage contains invalid JSON; the original file was preserved.".to_string())?;
+        if !parsed.is_object() && !parsed.is_array() { return Err("Legacy save storage has an invalid data format; the original file was preserved.".into()); }
+        let temporary = path.with_extension("json.migrate");
+        fs::write(&temporary, legacy_value.as_bytes()).map_err(|error| format!("Could not stage legacy save migration: {error}"))?;
+        fs::rename(&temporary, &path).map_err(|error| format!("Could not activate legacy save migration: {error}"))?;
+    }
     let metadata = fs::metadata(&path).map_err(|error| error.to_string())?;
     if metadata.len() > 64 * 1024 * 1024 { return Err("Stored save data exceeds the 64 MB safety limit.".into()); }
     let value = fs::read_to_string(path).map_err(|error| format!("Could not read Windows save storage: {error}"))?;
@@ -160,11 +184,11 @@ fn read_save_storage(key: String) -> Result<serde_json::Value, String> {
 }
 
 #[tauri::command]
-fn write_save_storage(key: String, value: String) -> Result<serde_json::Value, String> {
+fn write_save_storage(app: AppHandle, key: String, value: String) -> Result<serde_json::Value, String> {
     if value.len() > 64 * 1024 * 1024 { return Err("Save data exceeds the 64 MB safety limit.".into()); }
     let parsed: serde_json::Value = serde_json::from_str(&value).map_err(|_| "Save storage accepts valid JSON only.".to_string())?;
     if !parsed.is_object() && !parsed.is_array() { return Err("Save storage root must be a JSON object or array.".into()); }
-    let path = windows_save_storage_file(&key)?;
+    let path = windows_save_storage_file(&app, &key)?;
     let temporary = path.with_extension("json.tmp");
     fs::write(&temporary, value.as_bytes()).map_err(|error| format!("Could not stage Windows save data: {error}"))?;
     fs::rename(&temporary, &path).map_err(|error| format!("Could not activate Windows save data: {error}"))?;
@@ -172,9 +196,11 @@ fn write_save_storage(key: String, value: String) -> Result<serde_json::Value, S
 }
 
 #[tauri::command]
-fn remove_save_storage(key: String) -> Result<serde_json::Value, String> {
-    let path = windows_save_storage_file(&key)?;
+fn remove_save_storage(app: AppHandle, key: String) -> Result<serde_json::Value, String> {
+    let path = windows_save_storage_file(&app, &key)?;
     if path.exists() { fs::remove_file(path).map_err(|error| format!("Could not delete Windows save data: {error}"))?; }
+    let legacy = legacy_windows_save_storage_file(&key)?;
+    if legacy.exists() { fs::remove_file(legacy).map_err(|error| format!("Could not delete legacy Windows save data: {error}"))?; }
     Ok(serde_json::json!({"deleted": true}))
 }
 

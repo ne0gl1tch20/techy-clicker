@@ -381,20 +381,16 @@ export function bindGameplayInteractions({
     const betaClaim=event.target.closest('[data-claim-beta]');
     if(betaClaim){
       const taskId=betaClaim.dataset.claimBeta;
-      const result=claimBetaReward(getState(),taskId);
+      const sourceRect=betaClaim.getBoundingClientRect();
+      const state=getState();
+      const result=claimBetaReward(state,taskId);
       if(result.ok){
-        const mail=addNotification(getState(),{
-          id:'beta-reward-'+taskId,
-          dedupeKey:'beta-reward-mail:'+taskId,
-          type:'reward',
-          title:t('Beta reward claimed: +')+format(result.reward)+' Gems',
-          body:t('Track milestones and claim Gems + Save Rank EXP'),
-          priority:'high',
-          action:{page:'events'},
-          rewards:{gems:result.reward,saveRankExp:3}
-        },{force:true});
-        render();persist();renderEventsPage();renderNotificationCenter();renderAttentionIndicators();
-        toast('Beta reward claimed · +' + format(result.reward) + ' Gems');
+        const grant=grantGems(state,result.reward);
+        if(!grant.ok){toast('Unable to grant this Beta reward. Please try again.');return;}
+        awardSaveRankExp(state,'betaReward',{amount:3});
+        render();persist();renderEventsPage();renderAttentionIndicators();
+        animateGemsToWallet(result.reward,sourceRect);
+        toast('Beta reward claimed · +' + format(result.reward) + ' Gems · +3 SR EXP');
       }else toast(result.message);
       return;
     }

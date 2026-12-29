@@ -40,3 +40,21 @@ test('Bluetooth is never presented as working when no native transfer bridge exi
   assert.match(sharing, /Bluetooth discovery is detected, but direct save transfer is not available/);
   assert.match(sharing, /Bluetooth save transfer needs a native Bluetooth bridge/);
 });
+
+test('Android native BLE discovery plugin is installed and registered', async () => {
+  const activity = await read('native/android/MainActivity.java');
+  const installer = await read('scripts/install-native-updater.mjs');
+  const plugin = await read('native/android/NearbyBluetoothPlugin.java');
+  const bridge = await read('src/core/cross-device-bluetooth.js');
+
+  assert.match(activity, /registerPlugin\(NearbyBluetoothPlugin\.class\)/);
+  assert.match(installer, /NearbyBluetoothPlugin\.java/);
+  assert.match(installer, /android\.permission\.BLUETOOTH_SCAN/);
+  assert.match(installer, /android\.permission\.BLUETOOTH_CONNECT/);
+  assert.match(plugin, /startDiscovery/);
+  assert.match(plugin, /stopDiscovery/);
+  assert.match(plugin, /devicesUpdated/);
+  assert.match(plugin, /8d7a0001-5c4b-4f2a-9e31-544543484359/);
+  assert.match(bridge, /discoverNearbyTechyDevices/);
+  assert.match(bridge, /NearbyBluetooth/);
+});

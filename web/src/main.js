@@ -708,31 +708,31 @@ function renderDailySpin() {
   if (!dailySpinOpen || !state) { dailySpinRoot.render(null); return; }
   const summary = getDailySpinSummary(state);
   const cards = summary.spins.map(item => {
-    const label = item.type === 'free' ? t('Free Spin') : item.type === 'regular' ? t('Regular Spin') : t('Gold Spin');
+    const label = item.type === 'free' ? t('FREE') + ' ' + t('Spin') : item.type === 'regular' ? t('Regular Spin') : t('Gold Spin');
     const cost = item.cost ? format(item.cost) + ' ' + t('Gems') : t('FREE');
-    const status = item.used ? t('Used today') : item.available ? t('Available') : t('Not enough Gems');
+    const status = item.used ? t('CLAIMED') : item.available ? t('READY') : t('LOCKED');
     return createElement('article', { className: 'daily-spin-card daily-spin-' + item.type, key: item.type },
       createElement('div', { className: 'daily-spin-card-icon', 'aria-hidden': 'true' }, item.type === 'gold' ? '👑' : item.type === 'regular' ? '💎' : '🎁'),
       createElement('div', { className: 'daily-spin-card-copy' },
         createElement('strong', null, label),
         createElement('span', null, cost),
-        createElement('small', null, item.type === 'free' ? t('World Points and adaptive Gems') : t('World Points and Gems'))
+        createElement('small', null, t('World Points') + ' + ' + t('GEMS'))
       ),
       createElement('div', { className: 'daily-spin-card-action' },
         createElement('small', null, status),
-        createElement('button', { type: 'button', className: 'buy-button', disabled: !item.available, 'data-daily-spin': item.type, onClick: () => handleDailySpin(item.type) }, item.used ? t('Used') : t('SPIN'))
+        createElement('button', { type: 'button', className: 'buy-button', disabled: !item.available, 'data-daily-spin': item.type, onClick: () => handleDailySpin(item.type) }, item.used ? t('CLAIMED') : t('Spin'))
       )
     );
   });
   dailySpinRoot.render(createElement('div', { className: 'daily-spin-backdrop', role: 'presentation', onMouseDown: event => { if (event.target === event.currentTarget) closeDailySpin(); } },
     createElement('section', { className: 'daily-spin-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'daily-spin-title' },
       createElement('header', { className: 'daily-spin-heading' },
-        createElement('div', null, createElement('span', { className: 'kicker' }, t('DAILY REWARDS')), createElement('h2', { id: 'daily-spin-title' }, t('Daily Spin'))),
+        createElement('div', null, createElement('span', { className: 'kicker' }, t('Daily objectives')), createElement('h2', { id: 'daily-spin-title' }, t('Daily Spin'))),
         createElement('button', { type: 'button', className: 'daily-spin-close', 'aria-label': t('Close'), onClick: closeDailySpin }, '×')
       ),
-      createElement('p', { className: 'daily-spin-description' }, t('Each spin can be used once per day. Spins reset at local midnight.')),
+      createElement('p', { className: 'daily-spin-description' }, t('RESET EVERY DAY')),
       createElement('div', { className: 'daily-spin-cards' }, ...cards),
-      createElement('footer', { className: 'daily-spin-footer' }, t('Resets at local midnight'))
+      createElement('footer', { className: 'daily-spin-footer' }, t('RESET EVERY DAY'))
     )
   ));
 }
@@ -741,7 +741,7 @@ function closeDailySpin() { dailySpinOpen = false; renderDailySpin(); }
 function handleDailySpin(type) {
   const result = spinDailyReward(state, type);
   if (!result.ok) {
-    toast(result.reason === 'insufficient-gems' ? t('Not enough Gems') : t('This spin has already been used today.'));
+    toast(result.reason === 'insufficient-gems' ? t('LOCKED') : t('CLAIMED'));
     renderDailySpin();
     return result;
   }
@@ -749,7 +749,7 @@ function handleDailySpin(type) {
   renderDailySpin();
   void persist();
   animateGemsToWallet(result.gems);
-  toast(t('Spin claimed') + ' · +' + format(result.points) + ' ' + t('World Points') + ' · +' + format(result.gems) + ' ' + t('Gems'));
+  toast(t('Spin') + ' · +' + format(result.points) + ' ' + t('World Points') + ' · +' + format(result.gems) + ' ' + t('Gems'));
   return result;
 }
 $('#daily-spin-open')?.addEventListener('click', openDailySpin);

@@ -127,13 +127,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 7988
-- **Resource bundle version:** 1.0.7988
+- **Web Play CI build number:** 7990
+- **Resource bundle version:** 1.0.7990
 - **Website version:** 1.0.0
-- **Build ID:** `web-7988-4e4e546`
+- **Build ID:** `web-7990-dbb45cd`
 - **Channel:** Web
-- **Source commit:** [`4e4e546`](https://github.com/ne0gl1tch20/techy-clicker/commit/4e4e5467418795f767a8e4b578affc3f954aff01)
-- **CI result:** Web Play build #7988 was published after validation on 2026-12-29.
+- **Source commit:** [`dbb45cd`](https://github.com/ne0gl1tch20/techy-clicker/commit/dbb45cd7968ad82d951a48349be06f250315ae8f)
+- **CI result:** Web Play build #7990 was published after validation on 2026-12-29.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -172,6 +172,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #7990 · v0.3.0 (2026-12-29)
+
+- Align Windows Wi-Fi offer expiry with signaling timeout
+- Resource bundle: `1.0.7990`.
+- Website: `1.0.0`.
+- Source: [`dbb45cd`](https://github.com/ne0gl1tch20/techy-clicker/commit/dbb45cd7968ad82d951a48349be06f250315ae8f).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #7988 · v0.3.0 (2026-12-29)
 

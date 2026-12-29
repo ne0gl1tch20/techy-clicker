@@ -91,6 +91,7 @@ export function bindGameplayInteractions({
       selector = '#tap-upgrade';
     }
     if (!purchased) return false;
+    if (action.type !== 'generator-buy') recordObjectiveProgress(getState(), 'upgrades', 1);
     window.dispatchEvent(new CustomEvent(action.type === 'generator-buy' ? 'generator-purchased' : 'upgrade-purchased', { detail: { type: action.type, id: action.id } }));
     if (action.type === 'generator-buy' || action.type === 'generator' || action.type === 'tap') {
       const progress = Math.min(1, Math.max(0, (window.performance.now() - upgradeHoldStartedAt) / 1400));

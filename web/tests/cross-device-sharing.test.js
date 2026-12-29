@@ -53,7 +53,6 @@ test('Bluetooth mode supports approved GATT payload transfers with integrity che
   const sharing = await read('src/core/cross-device-sharing.js');
   const bridge = await read('src/core/cross-device-bluetooth.js');
   const plugin = await read('native/android/NearbyBluetoothPlugin.java');
-  const wifiPlugin = await read('native/android/NearbyWifiPlugin.java');
   assert.match(sharing, /startBluetoothPresence/);
   assert.match(sharing, /Nearby Bluetooth devices/);
   assert.ok(sharing.indexOf('await listenForBluetoothTransfer({') < sharing.indexOf('presence = await startTechyBluetoothPresence({'),
@@ -107,6 +106,7 @@ test('Android native BLE discovery plugin is installed and registered', async ()
   const activity = await read('native/android/MainActivity.java');
   const installer = await read('scripts/install-native-updater.mjs');
   const plugin = await read('native/android/NearbyBluetoothPlugin.java');
+  const wifiPlugin = await read('native/android/NearbyWifiPlugin.java');
   const bridge = await read('src/core/cross-device-bluetooth.js');
 
   assert.match(activity, /registerPlugin\(NearbyBluetoothPlugin\.class\)/);

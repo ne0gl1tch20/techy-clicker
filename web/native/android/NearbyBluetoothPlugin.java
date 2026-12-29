@@ -79,6 +79,7 @@ public class NearbyBluetoothPlugin extends Plugin {
     private byte[] outgoingBytes;
     private int outgoingOffset = 0;
     private boolean finishSent = false;
+    private int clientChunkSize = 20;
     private boolean gattServiceReady = false;
     private PluginCall pendingAdvertisingCall;
 
@@ -463,8 +464,13 @@ public class NearbyBluetoothPlugin extends Plugin {
             clientGatt = device.connectGatt(getContext(), false, new BluetoothGattCallback() {
                 @Override public void onConnectionStateChange(BluetoothGatt gatt, int status, int newState) {
                     if (status != BluetoothGatt.GATT_SUCCESS) { failConnect("Bluetooth connection failed."); return; }
-                    if (newState == BluetoothProfile.STATE_CONNECTED) gatt.discoverServices();
-                    else if (newState == BluetoothProfile.STATE_DISCONNECTED) failConnect("The receiving device disconnected.");
+                    if (newState == BluetoothProfile.STATE_CONNECTED) {
+                        if (!gatt.requestMtu(185)) gatt.discoverServices();
+                    } else if (newState == BluetoothProfile.STATE_DISCONNECTED) failConnect("The receiving device disconnected.");
+                }
+                @Override public void onMtuChanged(BluetoothGatt gatt, int mtu, int status) {
+                    clientChunkSize = status == BluetoothGatt.GATT_SUCCESS ? Math.max(20, mtu - 3) : 20;
+                    gatt.discoverServices();
                 }
                 @Override public void onServicesDiscovered(BluetoothGatt gatt, int status) {
                     BluetoothGattService service = gatt.getService(SERVICE_UUID);
@@ -537,7 +543,7 @@ public class NearbyBluetoothPlugin extends Plugin {
             } catch (Exception error) { failConnect("Could not finish the Bluetooth transfer."); }
             return;
         }
-        int end = Math.min(outgoingOffset + 180, outgoingBytes.length);
+        int end = Math.min(outgoingOffset + clientChunkSize, outgoingBytes.length);
         byte[] chunk = java.util.Arrays.copyOfRange(outgoingBytes, outgoingOffset, end);
         clientData.setWriteType(BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
         clientData.setValue(chunk);
@@ -548,7 +554,7 @@ public class NearbyBluetoothPlugin extends Plugin {
 
     private synchronized void closeClientGatt() {
         if (clientGatt != null) { try { clientGatt.disconnect(); clientGatt.close(); } catch (Exception ignored) {} }
-        clientGatt = null; clientControl = null; clientData = null; outgoingBytes = null; outgoingOffset = 0; finishSent = false;
+        clientGatt = null; clientControl = null; clientData = null; outgoingBytes = null; outgoingOffset = 0; finishSent = false; clientChunkSize = 20;
     }
 
     @PluginMethod

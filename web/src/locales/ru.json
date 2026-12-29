@@ -1750,5 +1750,6 @@
   "Pause system notifications while playing": "Приостанавливать системные уведомления во время игры",
   "Deliver eligible reminders after you leave the game.": "Отправлять подходящие напоминания после выхода из игры.",
   "Windows notifications": "Уведомления Windows",
-  "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "Необязательные системные уведомления Windows вне игры. Запланированные напоминания могут приходить, когда Techy Clicker закрыт."
+  "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "Необязательные системные уведомления Windows вне игры. Запланированные напоминания могут приходить, когда Techy Clicker закрыт.",
+  "Wi-Fi automatically discovers nearby devices on the same local network.": "Wi-Fi автоматически обнаруживает ближайшие устройства в одной локальной сети."
 }

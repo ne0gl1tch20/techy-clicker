@@ -56,10 +56,10 @@ test('events and effects are on by default and support manual seasonal overrides
   assert.equal(getEventView({}).seasonal, null);
 });
 
-test('beta milestones create a pending reward for mailbox delivery exactly once', () => {
+test('beta milestones are claimed once and the gameplay handler grants Gems directly', () => {
   installStorage();
   saveEventConfig({ enabled: true });
-  const state = { gems: 3, totalClicks: 100, lifetimePoints: 0, generatorCounts: [] };
+  const state = { gems: 3, lifetimeGemsEarned: 3, totalClicks: 100, lifetimePoints: 0, generatorCounts: [] };
   const before = getEventView(state);
   assert.equal(before.tasks.find(task => task.id === 'beta-taps').complete, true);
   assert.equal(before.tasks.find(task => task.id === 'beta-lifetime').complete, false);
@@ -67,27 +67,28 @@ test('beta milestones create a pending reward for mailbox delivery exactly once'
   const reward = claimBetaReward(state, 'beta-taps');
   assert.equal(reward.ok, true);
   assert.equal(reward.reward, 40);
-  assert.equal(state.gems, 3, 'Gems stay in the mailbox until the attachment is claimed');
+  assert.equal(state.gems, 3, 'the event domain records the claim; the interaction grants the wallet currency');
   assert.equal(reward.taskTitle, 'Stress-test the tap core');
   assert.equal(claimBetaReward(state, 'beta-taps').ok, false);
   assert.equal(getEventView(state).claimedCount, 1);
+
+  const gameplay = readFileSync(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
+  assert.match(gameplay, /const grant=grantGems\(state,result\.reward\)/);
+  assert.match(gameplay, /animateGemsToWallet\(result\.reward,sourceRect\)/);
+  assert.match(gameplay, /awardSaveRankExp\(state,'betaReward',\{amount:3\}\)/);
+  assert.doesNotMatch(gameplay, /dedupeKey:'beta-reward-mail:'\+taskId/);
+  assert.doesNotMatch(gameplay, /rewards:\{gems:result\.reward,saveRankExp:3\}/);
 });
 
-test('claiming a beta milestone can create its reward mail beside the event-ready notice', () => {
-  const save = { notifications: [], notificationHistory: [] };
-  const notice = addNotification(save, {
-    type: 'event', title: 'Event reward ready', body: 'Open Events to claim it.',
-    dedupeKey: 'beta-reward:beta-taps'
-  }, { force: true });
-  assert.equal(notice.ok, true);
-  const mail = addNotification(save, {
-    type: 'reward', title: 'Beta reward claimed', body: 'Claim the attached Gems.',
-    dedupeKey: 'beta-reward-mail:beta-taps', rewards: { gems: 40, saveRankExp: 3 }
-  }, { force: true });
-  assert.equal(mail.ok, true);
-  assert.equal(save.notifications.length, 2);
+test('Beta reward claiming does not create a mailbox reward attachment', () => {
   const gameplay = readFileSync(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
-  assert.match(gameplay, /dedupeKey:'beta-reward-mail:'\+taskId/);
+  const start = gameplay.indexOf("const betaClaim=event.target.closest('[data-claim-beta]')");
+  const end = gameplay.indexOf("const savePresetButton", start);
+  const handler = gameplay.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(handler, /grantGems\(state,result\.reward\)/);
+  assert.match(handler, /animateGemsToWallet\(result\.reward,sourceRect\)/);
+  assert.doesNotMatch(handler, /addNotification|rewards:/);
 });
 
 test('beta playtime only advances through recorded visible play seconds', () => {

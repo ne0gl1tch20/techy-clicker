@@ -498,7 +498,7 @@ test('app updater is available in Android Debug and Windows Debug About environm
   assert.match(manager, /runtimeEnvironment\.id !== 'android-debug'/);
   assert.match(manager, /\['android-debug', 'windows-debug'\]\.includes\(runtimeEnvironment\.id\)/);
   assert.match(manager, /check_windows_app_update/);
-  assert.match(manager, /open_windows_release/);
+  assert.match(manager, /download_and_install_windows_app_update/);
   assert.match(views, /if \(!model\.available\) return null;/);
 });
 

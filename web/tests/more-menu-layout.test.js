@@ -18,7 +18,9 @@ test('More menu restores the Worlds description and defaults to List layout', as
   assert.match(shell, /techy-clicker-more-layout/);
   assert.match(shell, /more-grid-mode/);
   assert.match(styles, /\.more-grid-mode \.more-menu-items\{display:grid/);
-  assert.match(main, /isBrowser: !Capacitor\.isNativePlatform\(\) && !window\.__TAURI_INTERNALS__ && isChromeBrowser\(\)/);
-  assert.match(moreView, /Playing in Chrome\?/);
-  assert.match(moreView, /releases\/latest/);
+  const promoHost = html.indexOf('id="chrome-install-promo-root"');
+  const extrasHeading = html.indexOf('>EXTRAS</span>');
+  assert.ok(promoHost >= 0 && promoHost < extrasHeading, 'Chrome promo must sit above the EXTRAS heading');
+  assert.match(main, /!Capacitor\.isNativePlatform\(\)[\s\S]*!window\.__TAURI_INTERNALS__[\s\S]*isChromeBrowser\(\)/);
+  assert.match(main, /getElementById\('chrome-install-promo-root'\)/);
 });

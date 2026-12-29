@@ -188,8 +188,11 @@ export async function initializePlatformSaveStorage() {
     const metadata = tx.objectStore('appMeta');
     for (const item of snapshot.slots) {
       const local = await store.get(item.id);
-      // Never overwrite a future-version local record with an older snapshot.
-      if (local && !isSupportedSavePayloadVersion(local)) continue;
+      // Never overwrite a future-version local record. For equal revisions,
+      // prefer the current device's IndexedDB copy so pending schema migrations
+      // and local edits are not replaced by an older mirror snapshot.
+      if (local && (!isSupportedSavePayloadVersion(local)
+          || normalizeSaveRevision(local.saveRevision) >= normalizeSaveRevision(item.save.saveRevision))) continue;
       await store.put({
         ...item.save,
         slotName: item.save.slotName || (item.id === 'slot-1' ? 'Slot 1' : item.id),

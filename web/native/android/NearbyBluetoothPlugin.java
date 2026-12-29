@@ -79,6 +79,8 @@ public class NearbyBluetoothPlugin extends Plugin {
     private byte[] outgoingBytes;
     private int outgoingOffset = 0;
     private boolean finishSent = false;
+    private boolean gattServiceReady = false;
+    private PluginCall pendingAdvertisingCall;
 
     @PluginMethod
     public synchronized void startDiscovery(PluginCall call) {
@@ -230,6 +232,20 @@ public class NearbyBluetoothPlugin extends Plugin {
             }
             stopAdvertising();
             ensureGattServer();
+            if (!gattServiceReady) {
+                pendingAdvertisingCall = call;
+                return;
+            }
+            startBleAdvertising(adapter, call);
+        } catch (SecurityException error) {
+            call.reject("Bluetooth advertising permission is required.", error);
+        } catch (Exception error) {
+            call.reject("Could not prepare the Bluetooth transfer service.", error);
+        }
+    }
+
+    private void startBleAdvertising(BluetoothAdapter adapter, PluginCall call) {
+        try {
             advertiser = adapter.getBluetoothLeAdvertiser();
             if (advertiser == null) {
                 call.reject("Bluetooth LE advertising is unavailable on this device.");
@@ -271,6 +287,10 @@ public class NearbyBluetoothPlugin extends Plugin {
     }
 
     private synchronized void stopAdvertising() {
+        if (pendingAdvertisingCall != null) {
+            pendingAdvertisingCall.reject("Bluetooth advertising was cancelled.");
+            pendingAdvertisingCall = null;
+        }
         if (advertiser != null && advertiseCallback != null) {
             try { advertiser.stopAdvertising(advertiseCallback); } catch (SecurityException ignored) {}
         }
@@ -283,6 +303,18 @@ public class NearbyBluetoothPlugin extends Plugin {
         BluetoothManager manager = (BluetoothManager) getContext().getSystemService(Context.BLUETOOTH_SERVICE);
         if (manager == null) throw new IllegalStateException("Bluetooth manager is unavailable.");
         gattServer = manager.openGattServer(getContext(), new BluetoothGattServerCallback() {
+            @Override public void onServiceAdded(int status, BluetoothGattService service) {
+                if (!SERVICE_UUID.equals(service.getUuid())) return;
+                gattServiceReady = status == BluetoothGatt.GATT_SUCCESS;
+                PluginCall pending = pendingAdvertisingCall;
+                pendingAdvertisingCall = null;
+                if (pending == null) return;
+                if (!gattServiceReady) { pending.reject("Could not register the Bluetooth save-transfer service."); return; }
+                BluetoothManager bluetoothManager = (BluetoothManager) getContext().getSystemService(Context.BLUETOOTH_SERVICE);
+                BluetoothAdapter adapter = bluetoothManager == null ? null : bluetoothManager.getAdapter();
+                if (adapter == null || !adapter.isEnabled()) { pending.reject("Bluetooth was turned off before advertising started."); return; }
+                startBleAdvertising(adapter, pending);
+            }
             @Override public void onConnectionStateChange(BluetoothDevice device, int status, int newState) {
                 if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                     transferAccepted = false;
@@ -315,7 +347,8 @@ public class NearbyBluetoothPlugin extends Plugin {
             BluetoothGattCharacteristic.PERMISSION_WRITE);
         service.addCharacteristic(serverControl);
         service.addCharacteristic(serverData);
-        gattServer.addService(service);
+        gattServiceReady = false;
+        if (!gattServer.addService(service)) throw new IllegalStateException("Could not register the Bluetooth save-transfer service.");
     }
 
     private void handleServerControl(BluetoothDevice device, byte[] bytes) {
@@ -548,7 +581,7 @@ public class NearbyBluetoothPlugin extends Plugin {
         stopScan();
         stopAdvertising();
         closeClientGatt();
-        if (gattServer != null) { try { gattServer.close(); } catch (Exception ignored) {} gattServer = null; }
+        if (gattServer != null) { try { gattServer.close(); } catch (Exception ignored) {} gattServer = null; gattServiceReady = false; }
         super.handleOnDestroy();
     }
 }

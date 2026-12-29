@@ -127,13 +127,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 7995
-- **Resource bundle version:** 1.0.7995
+- **Web Play CI build number:** 8018
+- **Resource bundle version:** 1.0.8018
 - **Website version:** 1.0.0
-- **Build ID:** `web-7995-971643d`
+- **Build ID:** `web-8018-0bf2841`
 - **Channel:** Web
-- **Source commit:** [`971643d`](https://github.com/ne0gl1tch20/techy-clicker/commit/971643d9a3662833052a15f5ae8b996e9a430581)
-- **CI result:** Web Play build #7995 was published after validation on 2026-12-29.
+- **Source commit:** [`0bf2841`](https://github.com/ne0gl1tch20/techy-clicker/commit/0bf284145c70f9f84d9a4e56a1a54f1ec623d478)
+- **CI result:** Web Play build #8018 was published after validation on 2026-12-29.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -172,6 +172,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #8018 · v0.3.0 (2026-12-29)
+
+- Specify Windows GATT write event handler types for Rust compilation
+- Resource bundle: `1.0.8018`.
+- Website: `1.0.0`.
+- Source: [`0bf2841`](https://github.com/ne0gl1tch20/techy-clicker/commit/0bf284145c70f9f84d9a4e56a1a54f1ec623d478).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #7995 · v0.3.0 (2026-12-29)
 

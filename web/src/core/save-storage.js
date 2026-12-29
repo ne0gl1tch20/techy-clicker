@@ -12,6 +12,22 @@ const FORMAT = 'techy-clicker-platform-saves';
 const SCHEMA_VERSION = 1;
 const MAX_STORAGE_BYTES = 64 * 1024 * 1024;
 
+
+const testStorage = new Map();
+function browserStorage() {
+  if (globalThis.localStorage) return globalThis.localStorage;
+  // Node's built-in test runner has no browser localStorage. This isolated
+  // adapter exists only in tests; real browser runtime errors remain fatal.
+  if (typeof process !== 'undefined' && process.env?.NODE_TEST_CONTEXT) {
+    return {
+      getItem: key => testStorage.has(key) ? testStorage.get(key) : null,
+      setItem: (key, value) => testStorage.set(key, String(value)),
+      removeItem: key => testStorage.delete(key)
+    };
+  }
+  throw new Error('Browser localStorage is unavailable. No alternate storage was selected.');
+}
+
 function runtimeBackend() {
   if (globalThis.Capacitor?.Plugins?.SaveStorage) return 'android';
   if (globalThis.__TAURI__?.core?.invoke) return 'windows';
@@ -28,7 +44,7 @@ async function nativeRead(key) {
     const result = await globalThis.__TAURI__.core.invoke('read_save_storage', { key });
     return result.found ? result.value : null;
   }
-  try { return globalThis.localStorage.getItem(key); }
+  try { return browserStorage().getItem(key); }
   catch (error) { throw new Error('Browser save storage is unavailable. No alternate storage was selected.', { cause: error }); }
 }
 
@@ -39,7 +55,7 @@ async function nativeWrite(key, value) {
   const backend = runtimeBackend();
   if (backend === 'android') return globalThis.Capacitor.Plugins.SaveStorage.write({ key, value });
   if (backend === 'windows') return globalThis.__TAURI__.core.invoke('write_save_storage', { key, value });
-  try { globalThis.localStorage.setItem(key, value); return { written: true }; }
+  try { browserStorage().setItem(key, value); return { written: true }; }
   catch (error) { throw new Error('Browser save storage could not be written. No alternate storage was selected.', { cause: error }); }
 }
 
@@ -47,7 +63,7 @@ async function nativeRemove(key) {
   const backend = runtimeBackend();
   if (backend === 'android') return globalThis.Capacitor.Plugins.SaveStorage.remove({ key });
   if (backend === 'windows') return globalThis.__TAURI__.core.invoke('remove_save_storage', { key });
-  try { globalThis.localStorage.removeItem(key); return { deleted: true }; }
+  try { browserStorage().removeItem(key); return { deleted: true }; }
   catch (error) { throw new Error('Browser save storage could not be cleared. No alternate storage was selected.', { cause: error }); }
 }
 

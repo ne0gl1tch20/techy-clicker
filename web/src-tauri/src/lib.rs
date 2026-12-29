@@ -167,7 +167,6 @@ fn write_save_storage(key: String, value: String) -> Result<serde_json::Value, S
     let path = windows_save_storage_file(&key)?;
     let temporary = path.with_extension("json.tmp");
     fs::write(&temporary, value.as_bytes()).map_err(|error| format!("Could not stage Windows save data: {error}"))?;
-    if path.exists() { fs::remove_file(&path).map_err(|error| format!("Could not replace Windows save data: {error}"))?; }
     fs::rename(&temporary, &path).map_err(|error| format!("Could not activate Windows save data: {error}"))?;
     Ok(serde_json::json!({"written": true, "bytes": value.len()}))
 }

@@ -8,6 +8,7 @@ mkdirSync(javaRoot, { recursive: true });
 copyFileSync(resolve(root, 'native/android/BundleUpdaterPlugin.java'), join(javaRoot, 'BundleUpdaterPlugin.java'));
 copyFileSync(resolve(root, 'native/android/SharedAudioPlugin.java'), join(javaRoot, 'SharedAudioPlugin.java'));
 copyFileSync(resolve(root, 'native/android/DevicePerformancePlugin.java'), join(javaRoot, 'DevicePerformancePlugin.java'));
+copyFileSync(resolve(root, 'native/android/NearbyBluetoothPlugin.java'), join(javaRoot, 'NearbyBluetoothPlugin.java'));
 copyFileSync(resolve(root, 'native/android/MainActivity.java'), join(javaRoot, 'MainActivity.java'));
 
 const xmlRoot = join(app, 'res/xml');
@@ -23,7 +24,12 @@ let xml = readFileSync(manifest, 'utf8');
 for (const permission of [
   'android.permission.INTERNET',
   'android.permission.REQUEST_INSTALL_PACKAGES',
-  'android.permission.ACCESS_NETWORK_STATE'
+  'android.permission.ACCESS_NETWORK_STATE',
+  'android.permission.BLUETOOTH',
+  'android.permission.BLUETOOTH_ADMIN',
+  'android.permission.BLUETOOTH_SCAN',
+  'android.permission.BLUETOOTH_CONNECT',
+  'android.permission.ACCESS_FINE_LOCATION'
 ]) {
   if (!xml.includes(permission)) {
     xml = xml.replace(/(<application[\s>])/, '    <uses-permission android:name="' + permission + '" />\n$1');

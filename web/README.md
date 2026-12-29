@@ -12,7 +12,7 @@ The `web/` directory contains the active Capacitor Android client, its shared ga
 - **IndexedDB** stores local game data and save slots.
 - **JavaScript ES modules** organize game logic, data, UI rendering, navigation, interactions and persistence.
 
-The current game entry point requires the official Capacitor Android environment. Ordinary browser access is intentionally rejected by the browser integration test. GitHub Pages therefore serves the discovery hub and wiki rather than pretending to be a browser-playable version of the full game.
+The game supports three delivery environments: the Capacitor Android app, Chrome/Web Play on GitHub Pages, and the Windows desktop host. Chrome is an approved browser for the published Web Play route at https://ne0gl1tch20.github.io/techy-clicker/game. Browser saves use that browser's local storage and remain separate from Android app-private saves unless transferred through the game's save-transfer tools. The GitHub Pages discovery hub and wiki are separate static companion pages.
 
 ## Source layout
 

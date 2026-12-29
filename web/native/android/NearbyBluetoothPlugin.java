@@ -3,6 +3,21 @@ package com.ne0gl1tch.techyclicker;
 import android.Manifest;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothGatt;
+import android.bluetooth.BluetoothGattCallback;
+import android.bluetooth.BluetoothGattCharacteristic;
+import android.bluetooth.BluetoothGattDescriptor;
+import android.bluetooth.BluetoothGattServer;
+import android.bluetooth.BluetoothGattServerCallback;
+import android.bluetooth.BluetoothGattService;
+import android.bluetooth.BluetoothProfile;
+import android.bluetooth.BluetoothStatusCodes;
+import android.os.ParcelUuid;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import org.json.JSONObject;
 import android.bluetooth.le.BluetoothLeAdvertiser;
 import android.bluetooth.le.AdvertiseCallback;
 import android.bluetooth.le.AdvertiseData;
@@ -45,6 +60,26 @@ public class NearbyBluetoothPlugin extends Plugin {
     private BluetoothLeAdvertiser advertiser;
     private AdvertiseCallback advertiseCallback;
     private final ConcurrentHashMap<String, JSObject> nearby = new ConcurrentHashMap<>();
+    private static final UUID CONTROL_UUID = UUID.fromString("8d7a0002-5c4b-4f2a-9e31-544543484359");
+    private static final UUID DATA_UUID = UUID.fromString("8d7a0003-5c4b-4f2a-9e31-544543484359");
+    private static final UUID CCCD_UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
+    private static final int MAX_BLE_BYTES = 12 * 1024 * 1024;
+    private BluetoothGattServer gattServer;
+    private BluetoothGatt clientGatt;
+    private BluetoothGattCharacteristic serverControl;
+    private BluetoothGattCharacteristic serverData;
+    private BluetoothGattCharacteristic clientControl;
+    private BluetoothGattCharacteristic clientData;
+    private PluginCall connectCall;
+    private PluginCall sendCall;
+    private PluginCall receiveCall;
+    private final ByteArrayOutputStream incoming = new ByteArrayOutputStream();
+    private String expectedHash = "";
+    private int expectedBytes = 0;
+    private boolean transferAccepted = false;
+    private String receivedPayload = null;
+    private byte[] outgoingBytes;
+    private int outgoingOffset = 0;
 
     @PluginMethod
     public synchronized void startDiscovery(PluginCall call) {
@@ -195,6 +230,7 @@ public class NearbyBluetoothPlugin extends Plugin {
                 return;
             }
             stopAdvertising();
+            ensureGattServer();
             advertiser = adapter.getBluetoothLeAdvertiser();
             if (advertiser == null) {
                 call.reject("Bluetooth LE advertising is unavailable on this device.");
@@ -242,6 +278,253 @@ public class NearbyBluetoothPlugin extends Plugin {
         advertiseCallback = null;
         advertiser = null;
     }
+
+    private void ensureGattServer() {
+        if (gattServer != null) return;
+        BluetoothManager manager = (BluetoothManager) getContext().getSystemService(Context.BLUETOOTH_SERVICE);
+        if (manager == null) throw new IllegalStateException("Bluetooth manager is unavailable.");
+        gattServer = manager.openGattServer(getContext(), new BluetoothGattServerCallback() {
+            @Override public void onConnectionStateChange(BluetoothDevice device, int status, int newState) {
+                if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                    transferAccepted = false;
+                    incoming.reset();
+                    notifyListeners("transferDisconnected", new JSObject().put("deviceId", device.getAddress()));
+                }
+            }
+            @Override public void onCharacteristicWriteRequest(BluetoothDevice device, int requestId,
+                    BluetoothGattCharacteristic characteristic, boolean preparedWrite, boolean responseNeeded,
+                    int offset, byte[] value) {
+                if (responseNeeded) gattServer.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, null);
+                if (characteristic.getUuid().equals(CONTROL_UUID)) handleServerControl(device, value);
+                else if (characteristic.getUuid().equals(DATA_UUID)) handleServerData(device, value);
+            }
+        });
+        if (gattServer == null) throw new IllegalStateException("Could not open the Bluetooth transfer server.");
+        BluetoothGattService service = new BluetoothGattService(SERVICE_UUID, BluetoothGattService.SERVICE_TYPE_PRIMARY);
+        serverControl = new BluetoothGattCharacteristic(CONTROL_UUID,
+            BluetoothGattCharacteristic.PROPERTY_READ | BluetoothGattCharacteristic.PROPERTY_WRITE | BluetoothGattCharacteristic.PROPERTY_NOTIFY,
+            BluetoothGattCharacteristic.PERMISSION_READ | BluetoothGattCharacteristic.PERMISSION_WRITE);
+        BluetoothGattDescriptor descriptor = new BluetoothGattDescriptor(CCCD_UUID,
+            BluetoothGattDescriptor.PERMISSION_READ | BluetoothGattDescriptor.PERMISSION_WRITE);
+        serverControl.addDescriptor(descriptor);
+        serverData = new BluetoothGattCharacteristic(DATA_UUID,
+            BluetoothGattCharacteristic.PROPERTY_WRITE | BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE,
+            BluetoothGattCharacteristic.PERMISSION_WRITE);
+        service.addCharacteristic(serverControl);
+        service.addCharacteristic(serverData);
+        gattServer.addService(service);
+    }
+
+    private void handleServerControl(BluetoothDevice device, byte[] bytes) {
+        try {
+            JSONObject packet = new JSONObject(new String(bytes, StandardCharsets.UTF_8));
+            String kind = packet.optString("kind");
+            if ("offer".equals(kind)) {
+                int size = packet.optInt("size", -1);
+                String hash = packet.optString("sha256", "");
+                if (size < 1 || size > MAX_BLE_BYTES || hash.length() != 64) {
+                    notifyListeners("transferError", new JSObject().put("message", "Incoming Bluetooth package failed size or checksum validation."));
+                    notifyPeer(device, "{\"kind\":\"reject\",\"reason\":\"invalid-package\"}");
+                    return;
+                }
+                synchronized (this) {
+                    incoming.reset(); expectedBytes = size; expectedHash = hash; transferAccepted = false; receivedPayload = null;
+                }
+                notifyListeners("transferOffer", new JSObject().put("deviceId", device.getAddress()).put("size", size));
+            } else if ("finish".equals(kind)) {
+                byte[] payload;
+                synchronized (this) { payload = incoming.toByteArray(); }
+                if (!transferAccepted || payload.length != expectedBytes || !sha256(payload).equalsIgnoreCase(expectedHash)) {
+                    notifyPeer(device, "{\"kind\":\"reject\",\"reason\":\"checksum-or-size\"}");
+                    notifyListeners("transferError", new JSObject().put("message", "Bluetooth transfer failed its size or SHA-256 check."));
+                    return;
+                }
+                receivedPayload = new String(payload, StandardCharsets.UTF_8);
+                notifyPeer(device, "{\"kind\":\"complete\"}");
+                notifyListeners("transferComplete", new JSObject().put("bytes", payload.length));
+            }
+        } catch (Exception error) {
+            notifyListeners("transferError", new JSObject().put("message", "Could not read the Bluetooth transfer control packet."));
+        }
+    }
+
+    private synchronized void handleServerData(BluetoothDevice device, byte[] bytes) {
+        if (!transferAccepted || expectedBytes < 1) return;
+        if (incoming.size() + bytes.length > expectedBytes || incoming.size() + bytes.length > MAX_BLE_BYTES) {
+            transferAccepted = false;
+            incoming.reset();
+            notifyPeer(device, "{\"kind\":\"reject\",\"reason\":\"too-large\"}");
+            notifyListeners("transferError", new JSObject().put("message", "Bluetooth transfer exceeded its declared size."));
+            return;
+        }
+        try {
+            incoming.write(bytes);
+            notifyListeners("transferProgress", new JSObject().put("received", incoming.size()).put("total", expectedBytes));
+        } catch (Exception error) {
+            notifyListeners("transferError", new JSObject().put("message", "Could not buffer incoming Bluetooth data."));
+        }
+    }
+
+    private String sha256(byte[] bytes) throws Exception {
+        byte[] digest = MessageDigest.getInstance("SHA-256").digest(bytes);
+        StringBuilder result = new StringBuilder();
+        for (byte value : digest) result.append(String.format(java.util.Locale.ROOT, "%02x", value & 0xff));
+        return result.toString();
+    }
+
+    private void notifyPeer(BluetoothDevice device, String value) {
+        if (gattServer == null || serverControl == null) return;
+        serverControl.setValue(value.getBytes(StandardCharsets.UTF_8));
+        try { gattServer.notifyCharacteristicChanged(device, serverControl, false); } catch (SecurityException ignored) {}
+    }
+
+    @PluginMethod
+    public synchronized void acceptTransfer(PluginCall call) {
+        if (expectedBytes < 1) { call.reject("There is no pending Bluetooth transfer."); return; }
+        transferAccepted = true;
+        BluetoothManager manager = (BluetoothManager) getContext().getSystemService(Context.BLUETOOTH_SERVICE);
+        BluetoothDevice peer = manager == null ? null : manager.getConnectedDevices(BluetoothProfile.GATT).stream().findFirst().orElse(null);
+        if (peer == null) { transferAccepted = false; call.reject("The sending device is no longer connected."); return; }
+        notifyPeer(peer, "{\"kind\":\"accept\"}");
+        call.resolve(new JSObject().put("accepted", true));
+    }
+
+    @PluginMethod
+    public synchronized void rejectTransfer(PluginCall call) {
+        BluetoothManager manager = (BluetoothManager) getContext().getSystemService(Context.BLUETOOTH_SERVICE);
+        BluetoothDevice peer = manager == null ? null : manager.getConnectedDevices(BluetoothProfile.GATT).stream().findFirst().orElse(null);
+        transferAccepted = false;
+        incoming.reset();
+        if (peer != null) notifyPeer(peer, "{\"kind\":\"reject\",\"reason\":\"declined\"}");
+        call.resolve(new JSObject().put("accepted", false));
+    }
+
+    @PluginMethod
+    public synchronized void takeReceivedTransfer(PluginCall call) {
+        if (receivedPayload == null) { call.reject("No verified Bluetooth package is ready."); return; }
+        call.resolve(new JSObject().put("payload", receivedPayload));
+        receivedPayload = null;
+        expectedBytes = 0;
+        expectedHash = "";
+        incoming.reset();
+    }
+
+    @PluginMethod
+    public synchronized void connectTransfer(PluginCall call) {
+        if (clientGatt != null) { call.reject("A Bluetooth transfer connection is already active."); return; }
+        String id = call.getString("deviceId", "");
+        int size = call.getInt("size", -1);
+        String hash = call.getString("sha256", "");
+        if (id.isEmpty() || size < 1 || size > MAX_BLE_BYTES || hash.length() != 64) {
+            call.reject("The Bluetooth target or package metadata is invalid."); return;
+        }
+        try {
+            BluetoothManager manager = (BluetoothManager) getContext().getSystemService(Context.BLUETOOTH_SERVICE);
+            BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
+            if (adapter == null) { call.reject("Bluetooth is unavailable."); return; }
+            connectCall = call;
+            BluetoothDevice device = adapter.getRemoteDevice(id);
+            clientGatt = device.connectGatt(getContext(), false, new BluetoothGattCallback() {
+                @Override public void onConnectionStateChange(BluetoothGatt gatt, int status, int newState) {
+                    if (status != BluetoothGatt.GATT_SUCCESS) { failConnect("Bluetooth connection failed."); return; }
+                    if (newState == BluetoothProfile.STATE_CONNECTED) gatt.discoverServices();
+                    else if (newState == BluetoothProfile.STATE_DISCONNECTED) failConnect("The receiving device disconnected.");
+                }
+                @Override public void onServicesDiscovered(BluetoothGatt gatt, int status) {
+                    BluetoothGattService service = gatt.getService(SERVICE_UUID);
+                    if (status != BluetoothGatt.GATT_SUCCESS || service == null) { failConnect("The receiving device does not support Techy Clicker transfers."); return; }
+                    clientControl = service.getCharacteristic(CONTROL_UUID);
+                    clientData = service.getCharacteristic(DATA_UUID);
+                    if (clientControl == null || clientData == null) { failConnect("The receiving device is missing transfer characteristics."); return; }
+                    gatt.setCharacteristicNotification(clientControl, true);
+                    BluetoothGattDescriptor descriptor = clientControl.getDescriptor(CCCD_UUID);
+                    if (descriptor == null) { failConnect("The receiver does not support transfer notifications."); return; }
+                    descriptor.setValue(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
+                    gatt.writeDescriptor(descriptor);
+                }
+                @Override public void onDescriptorWrite(BluetoothGatt gatt, BluetoothGattDescriptor descriptor, int status) {
+                    if (status != BluetoothGatt.GATT_SUCCESS) { failConnect("Could not subscribe to receiver approval."); return; }
+                    try {
+                        JSONObject offer = new JSONObject().put("kind", "offer").put("size", size).put("sha256", hash);
+                        clientControl.setWriteType(BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
+                        clientControl.setValue(offer.toString().getBytes(StandardCharsets.UTF_8));
+                        gatt.writeCharacteristic(clientControl);
+                    } catch (Exception error) { failConnect("Could not send the Bluetooth transfer offer."); }
+                }
+                @Override public void onCharacteristicWrite(BluetoothGatt gatt, BluetoothGattCharacteristic characteristic, int status) {
+                    if (status != BluetoothGatt.GATT_SUCCESS) failConnect("Could not send the Bluetooth transfer offer.");
+                }
+                @Override public void onCharacteristicChanged(BluetoothGatt gatt, BluetoothGattCharacteristic characteristic) {
+                    String message = new String(characteristic.getValue(), StandardCharsets.UTF_8);
+                    try {
+                        JSONObject packet = new JSONObject(message);
+                        String kind = packet.optString("kind");
+                        if ("accept".equals(kind) && connectCall != null) {
+                            connectCall.resolve(new JSObject().put("connected", true).put("accepted", true));
+                            connectCall = null;
+                        } else if ("reject".equals(kind)) failConnect("The receiving device declined or rejected the transfer.");
+                        else if ("complete".equals(kind)) {
+                            if (sendCall != null) { sendCall.resolve(new JSObject().put("sent", true)); sendCall = null; }
+                        }
+                    } catch (Exception ignored) {}
+                }
+                @Override public void onCharacteristicWrite(BluetoothGatt gatt, BluetoothGattCharacteristic characteristic, int status) {
+                    if (sendCall != null) writeNextChunk(gatt);
+                }
+            }, BluetoothDevice.TRANSPORT_LE);
+        } catch (Exception error) { failConnect("Could not connect to the selected Bluetooth device."); }
+    }
+
+    private synchronized void failConnect(String message) {
+        if (connectCall != null) { connectCall.reject(message); connectCall = null; }
+        if (sendCall != null) { sendCall.reject(message); sendCall = null; }
+        closeClientGatt();
+    }
+
+    @PluginMethod
+    public synchronized void sendTransfer(PluginCall call) {
+        if (clientGatt == null || clientData == null) { call.reject("Connect to a receiving device first."); return; }
+        String payload = call.getString("payload", "");
+        byte[] bytes = payload.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length < 1 || bytes.length > MAX_BLE_BYTES) { call.reject("Bluetooth save package exceeds the 12 MB limit."); return; }
+        outgoingBytes = bytes; outgoingOffset = 0; sendCall = call;
+        writeNextChunk(clientGatt);
+    }
+
+    private synchronized void writeNextChunk(BluetoothGatt gatt) {
+        if (sendCall == null || outgoingBytes == null) return;
+        if (outgoingOffset >= outgoingBytes.length) {
+            try {
+                clientControl.setWriteType(BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
+                clientControl.setValue("{\"kind\":\"finish\"}".getBytes(StandardCharsets.UTF_8));
+                if (!gatt.writeCharacteristic(clientControl)) failConnect("Could not finish the Bluetooth transfer.");
+            } catch (Exception error) { failConnect("Could not finish the Bluetooth transfer."); }
+            return;
+        }
+        int end = Math.min(outgoingOffset + 180, outgoingBytes.length);
+        byte[] chunk = java.util.Arrays.copyOfRange(outgoingBytes, outgoingOffset, end);
+        clientData.setWriteType(BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
+        clientData.setValue(chunk);
+        if (!gatt.writeCharacteristic(clientData)) { failConnect("Bluetooth transfer stalled while writing data."); return; }
+        outgoingOffset = end;
+        notifyListeners("transferProgress", new JSObject().put("sent", outgoingOffset).put("total", outgoingBytes.length));
+    }
+
+    private synchronized void closeClientGatt() {
+        if (clientGatt != null) { try { clientGatt.disconnect(); clientGatt.close(); } catch (Exception ignored) {} }
+        clientGatt = null; clientControl = null; clientData = null; outgoingBytes = null; outgoingOffset = 0;
+    }
+
+    @PluginMethod
+    public synchronized void stopTransfer(PluginCall call) {
+        if (connectCall != null) { connectCall.reject("Bluetooth transfer cancelled."); connectCall = null; }
+        if (sendCall != null) { sendCall.reject("Bluetooth transfer cancelled."); sendCall = null; }
+        closeClientGatt();
+        transferAccepted = false;
+        incoming.reset();
+        call.resolve(new JSObject().put("stopped", true));
+    }
+
     @PluginMethod
     public synchronized void stopDiscovery(PluginCall call) {
         stopScan();
@@ -261,6 +544,8 @@ public class NearbyBluetoothPlugin extends Plugin {
     protected void handleOnDestroy() {
         stopScan();
         stopAdvertising();
+        closeClientGatt();
+        if (gattServer != null) { try { gattServer.close(); } catch (Exception ignored) {} gattServer = null; }
         super.handleOnDestroy();
     }
 }

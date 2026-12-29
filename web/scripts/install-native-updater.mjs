@@ -9,6 +9,7 @@ copyFileSync(resolve(root, 'native/android/BundleUpdaterPlugin.java'), join(java
 copyFileSync(resolve(root, 'native/android/SharedAudioPlugin.java'), join(javaRoot, 'SharedAudioPlugin.java'));
 copyFileSync(resolve(root, 'native/android/DevicePerformancePlugin.java'), join(javaRoot, 'DevicePerformancePlugin.java'));
 copyFileSync(resolve(root, 'native/android/NearbyBluetoothPlugin.java'), join(javaRoot, 'NearbyBluetoothPlugin.java'));
+copyFileSync(resolve(root, 'native/android/SaveStoragePlugin.java'), join(javaRoot, 'SaveStoragePlugin.java'));
 copyFileSync(resolve(root, 'native/android/MainActivity.java'), join(javaRoot, 'MainActivity.java'));
 
 const xmlRoot = join(app, 'res/xml');

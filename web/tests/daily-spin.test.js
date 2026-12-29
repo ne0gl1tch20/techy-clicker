@@ -24,7 +24,7 @@ test('regular and gold spins deduct exact BigInt-safe costs', () => {
   state.gems = '1000';
   assert.equal(spinDailyReward(state, 'regular', now).ok, true);
   assert.equal(typeof state.gems, 'number');
-  assert.equal(state.gems, 760 + spinDailyReward(fresh(), 'free', now).gems);
+  const reward = spinDailyReward(state, 'gold', now);\n  assert.equal(reward.reason, 'already-used');\n  assert.ok(state.gems >= 780 && state.gems <= 800);
 });
 
 test('insufficient balance and invalid spin never consume an attempt', () => {

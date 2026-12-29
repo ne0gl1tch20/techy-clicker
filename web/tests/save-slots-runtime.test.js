@@ -7,7 +7,7 @@ await import('fake-indexeddb/auto');
 const { db, closeDatabase } = await import('../src/database/connection.js');
 const slots = await import('../src/database/save-slots.js');
 const saveState = await import('../src/database/save-state.js');
-const { readPlatformSaveSlots } = await import('../src/core/save-storage.js');
+const { readPlatformSaveSlots, syncPlatformSaveSlotsFromIndexedDb } = await import('../src/core/save-storage.js');
 const { DEFAULT_SAVE } = await import('../src/data/game-data.js');
 
 const DB_NAME = 'techy-clicker-local';
@@ -3205,4 +3205,52 @@ test('live autosaves and resets are mirrored to the selected platform save backe
   assert.equal(snapshot.activeSlotId, 'slot-1');
   assert.equal(snapshot.slots[0].save.points, DEFAULT_SAVE.points);
   assert.equal(snapshot.slots[0].save.saveRevision, revision + 1);
+});
+
+
+test('concurrent platform syncs cannot let an older slow write overwrite a newer save', async () => {
+  const database = await fresh();
+  const previousCapacitor = globalThis.Capacitor;
+  let stored = null;
+  let writeCount = 0;
+  let announceFirstWrite;
+  let releaseFirstWrite;
+  const firstWriteStarted = new Promise(resolve => { announceFirstWrite = resolve; });
+  const firstWriteGate = new Promise(resolve => { releaseFirstWrite = resolve; });
+  globalThis.Capacitor = {
+    getPlatform: () => 'android',
+    Plugins: {
+      SaveStorage: {
+        async read() { return stored == null ? { found: false } : { found: true, value: stored }; },
+        async write({ value }) {
+          writeCount += 1;
+          if (writeCount === 1) {
+            announceFirstWrite();
+            await firstWriteGate;
+          }
+          stored = value;
+          return { written: true };
+        },
+        async remove() { stored = null; return { deleted: true }; }
+      }
+    }
+  };
+  try {
+    await database.put('slots', baseSave({ points: 111 }), 'slot-1');
+    const olderSync = syncPlatformSaveSlotsFromIndexedDb();
+    await firstWriteStarted;
+
+    await database.put('slots', baseSave({ points: 222 }), 'slot-1');
+    const newerSync = syncPlatformSaveSlotsFromIndexedDb();
+    releaseFirstWrite();
+    await Promise.all([olderSync, newerSync]);
+
+    const finalSnapshot = JSON.parse(stored);
+    assert.equal(finalSnapshot.slots[0].save.points, 222);
+    assert.equal(writeCount, 2);
+  } finally {
+    releaseFirstWrite();
+    if (previousCapacitor === undefined) delete globalThis.Capacitor;
+    else globalThis.Capacitor = previousCapacitor;
+  }
 });

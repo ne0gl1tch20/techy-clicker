@@ -754,8 +754,11 @@ fn windows_wifi_start_presence(app: AppHandle) -> Result<serde_json::Value, Stri
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
     let mdns = ServiceDaemon::new().map_err(|e| format!("Local network discovery could not start: {e}"))?;
     let txt_properties = [("version", "1"), ("transport", "webrtc-signal")];
+    let instance_suffix = uuid::Uuid::new_v4().simple().to_string();
+    let instance_name = format!("TechyClicker-{}", &instance_suffix[..8]);
+    let host_name = format!("techy-clicker-{}.local.", &instance_suffix[..8]);
     let info = ServiceInfo::new(
-        TECHY_WIFI_SERVICE_TYPE, "TechyClicker", "techy-clicker.local.", "", port,
+        TECHY_WIFI_SERVICE_TYPE, &instance_name, &host_name, "", port,
         &txt_properties[..]
     ).map_err(|e| format!("Could not advertise this device on the local network: {e}"))?.enable_addr_auto();
     let fullname = info.get_fullname().to_string();
@@ -783,6 +786,17 @@ fn windows_wifi_start_presence(app: AppHandle) -> Result<serde_json::Value, Stri
                         if entries.len() >= 1 { let _ = stream.shutdown(std::net::Shutdown::Both); continue; }
                         entries.insert(request_id.clone(), stream);
                     }
+                    let expiry_id = request_id.clone();
+                    thread::spawn(move || {
+                        thread::sleep(Duration::from_secs(120));
+                        if let Some(pending) = WIFI_PENDING_SIGNALS.get() {
+                            if let Ok(mut entries) = pending.lock() {
+                                if let Some(expired) = entries.remove(&expiry_id) {
+                                    let _ = expired.shutdown(std::net::Shutdown::Both);
+                                }
+                            }
+                        }
+                    });
                     let _ = app.emit("wifiSignalOffer", serde_json::json!({
                         "requestId": request_id, "offer": offer, "peerAddress": address.ip().to_string()
                     }));

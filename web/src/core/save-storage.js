@@ -69,7 +69,7 @@ async function nativeWrite(key, value) {
   }
   const backend = runtimeBackend();
   if (backend === 'android') {
-    const plugin = globalThis.Capacitor?.Plugins?.SaveStorage;
+    const plugin = getAndroidSaveStoragePlugin();
     if (!plugin?.write) throw new Error('Android private save storage is unavailable in this app build. No alternate storage was selected.');
     return plugin.write({ key, value });
   }
@@ -81,7 +81,7 @@ async function nativeWrite(key, value) {
 async function nativeRemove(key) {
   const backend = runtimeBackend();
   if (backend === 'android') {
-    const plugin = globalThis.Capacitor?.Plugins?.SaveStorage;
+    const plugin = getAndroidSaveStoragePlugin();
     if (!plugin?.remove) throw new Error('Android private save storage is unavailable in this app build. No alternate storage was selected.');
     return plugin.remove({ key });
   }

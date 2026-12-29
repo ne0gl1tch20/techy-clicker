@@ -8,43 +8,43 @@ export const OBJECTIVE_PASS_COST = 1_000_000;
 export const OBJECTIVE_TRACK_REWARDS = Object.freeze([5,5,10,10,15,15,20,20,25,25,30,40]);
 export const DAILY_OBJECTIVES = Object.freeze([
   {id:'login',title:'Daily check-in',description:'Visit Objectives and claim today’s login reward.',target:1,exp:20,gems:10,metric:'login'},
-  {id:'taps',title:'Core operator',description:'Tap the Tech Core 25 times.',target:25,exp:15,gems:5,metric:'taps'},
-  {id:'generators',title:'Scale the system',description:'Purchase 3 generators.',target:3,exp:20,gems:10,metric:'generators'}
+  {id:'taps',title:'Tap challenge',description:'Tap the Tech Core: {target}',target:25,exp:15,gems:5,metric:'taps'},
+  {id:'generators',title:'Generator challenge',description:'Buy generators: {target}',target:3,exp:20,gems:10,metric:'generators'}
 ]);
 export const WEEKLY_OBJECTIVES = Object.freeze([
-  {id:'taps',title:'Hands-on progress',description:'Tap the Tech Core 150 times this week.',target:150,exp:60,gems:15,metric:'taps'},
-  {id:'generators',title:'Production expansion',description:'Purchase 15 generators this week.',target:15,exp:80,gems:25,metric:'generators'}
+  {id:'taps',title:'Tap challenge',description:'Tap the Tech Core: {target}',target:150,exp:60,gems:15,metric:'taps'},
+  {id:'generators',title:'Generator challenge',description:'Buy generators: {target}',target:15,exp:80,gems:25,metric:'generators'}
 ]);
 
 const DAILY_TAP_VARIANTS = Object.freeze([
   DAILY_OBJECTIVES[1],
-  {id:'taps-40',title:'Tap tempo',description:'Tap the Tech Core 40 times today.',target:40,exp:20,gems:8,metric:'taps'},
-  {id:'taps-60',title:'Core marathon',description:'Tap the Tech Core 60 times today.',target:60,exp:25,gems:10,metric:'taps'}
+  {id:'taps-40',title:'Tap challenge',description:'Tap the Tech Core: {target}',target:40,exp:20,gems:8,metric:'taps'},
+  {id:'taps-60',title:'Tap challenge',description:'Tap the Tech Core: {target}',target:60,exp:25,gems:10,metric:'taps'}
 ]);
 const DAILY_GENERATOR_VARIANTS = Object.freeze([
   DAILY_OBJECTIVES[2],
-  {id:'generators-2',title:'First expansion',description:'Purchase 2 generators today.',target:2,exp:15,gems:8,metric:'generators'},
-  {id:'generators-5',title:'Production boost',description:'Purchase 5 generators today.',target:5,exp:25,gems:12,metric:'generators'}
+  {id:'generators-2',title:'Generator challenge',description:'Buy generators: {target}',target:2,exp:15,gems:8,metric:'generators'},
+  {id:'generators-5',title:'Generator challenge',description:'Buy generators: {target}',target:5,exp:25,gems:12,metric:'generators'}
 ]);
 const WEEKLY_TAP_VARIANTS = Object.freeze([
   WEEKLY_OBJECTIVES[0],
-  {id:'taps-250',title:'Weekly tap circuit',description:'Tap the Tech Core 250 times this week.',target:250,exp:75,gems:20,metric:'taps'},
-  {id:'taps-350',title:'Core endurance',description:'Tap the Tech Core 350 times this week.',target:350,exp:90,gems:25,metric:'taps'}
+  {id:'taps-250',title:'Tap challenge',description:'Tap the Tech Core: {target}',target:250,exp:75,gems:20,metric:'taps'},
+  {id:'taps-350',title:'Tap challenge',description:'Tap the Tech Core: {target}',target:350,exp:90,gems:25,metric:'taps'}
 ]);
 const WEEKLY_GENERATOR_VARIANTS = Object.freeze([
   WEEKLY_OBJECTIVES[1],
-  {id:'generators-10',title:'Build momentum',description:'Purchase 10 generators this week.',target:10,exp:65,gems:20,metric:'generators'},
-  {id:'generators-20',title:'Industrial week',description:'Purchase 20 generators this week.',target:20,exp:95,gems:30,metric:'generators'}
+  {id:'generators-10',title:'Generator challenge',description:'Buy generators: {target}',target:10,exp:65,gems:20,metric:'generators'},
+  {id:'generators-20',title:'Generator challenge',description:'Buy generators: {target}',target:20,exp:95,gems:30,metric:'generators'}
 ]);
 const DAILY_UPGRADE_VARIANTS = Object.freeze([
-  {id:'upgrades-1',title:'Upgrade architect',description:'Purchase 1 upgrade today.',target:1,exp:18,gems:8,metric:'upgrades'},
-  {id:'upgrades-2',title:'Upgrade architect',description:'Purchase 2 upgrades today.',target:2,exp:22,gems:10,metric:'upgrades'},
-  {id:'upgrades-3',title:'Upgrade architect',description:'Purchase 3 upgrades today.',target:3,exp:28,gems:12,metric:'upgrades'}
+  {id:'upgrades-1',title:'Upgrade challenge',description:'Buy upgrades: {target}',target:1,exp:18,gems:8,metric:'upgrades'},
+  {id:'upgrades-2',title:'Upgrade challenge',description:'Buy upgrades: {target}',target:2,exp:22,gems:10,metric:'upgrades'},
+  {id:'upgrades-3',title:'Upgrade challenge',description:'Buy upgrades: {target}',target:3,exp:28,gems:12,metric:'upgrades'}
 ]);
 const WEEKLY_UPGRADE_VARIANTS = Object.freeze([
-  {id:'upgrades-5',title:'Upgrade architect',description:'Purchase 5 upgrades this week.',target:5,exp:70,gems:20,metric:'upgrades'},
-  {id:'upgrades-10',title:'Upgrade architect',description:'Purchase 10 upgrades this week.',target:10,exp:85,gems:25,metric:'upgrades'},
-  {id:'upgrades-15',title:'Upgrade architect',description:'Purchase 15 upgrades this week.',target:15,exp:100,gems:30,metric:'upgrades'}
+  {id:'upgrades-5',title:'Upgrade challenge',description:'Buy upgrades: {target}',target:5,exp:70,gems:20,metric:'upgrades'},
+  {id:'upgrades-10',title:'Upgrade challenge',description:'Buy upgrades: {target}',target:10,exp:85,gems:25,metric:'upgrades'},
+  {id:'upgrades-15',title:'Upgrade challenge',description:'Buy upgrades: {target}',target:15,exp:100,gems:30,metric:'upgrades'}
 ]);
 const ALL_DAILY_IDS = new Set([ 'login', ...DAILY_TAP_VARIANTS.map(item=>item.id), ...DAILY_GENERATOR_VARIANTS.map(item=>item.id), ...DAILY_UPGRADE_VARIANTS.map(item=>item.id) ]);
 const ALL_WEEKLY_IDS = new Set([ ...WEEKLY_TAP_VARIANTS.map(item=>item.id), ...WEEKLY_GENERATOR_VARIANTS.map(item=>item.id), ...WEEKLY_UPGRADE_VARIANTS.map(item=>item.id) ]);

@@ -106,6 +106,7 @@ export async function loadSaveSession() {
     }
   }
   await transaction.done;
+  await syncPlatformSaveSlotsFromIndexedDb();
   return { save: merged, slotId: activeSlotId, unsupportedSlotId };
   } catch (error) {
     try { transaction.abort(); } catch {}
@@ -230,6 +231,7 @@ export async function resetDatabase() {
     if (!isFutureSave) await legacyState.delete(legacyKeys[index]);
   }
   await transaction.done;
+  await syncPlatformSaveSlotsFromIndexedDb();
   } catch (error) {
     try { transaction.abort(); } catch {}
     try { await transaction.done; } catch {}

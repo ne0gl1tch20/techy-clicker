@@ -194,6 +194,13 @@ async function syncPlatformSaveSlotsFromIndexedDbNow() {
     }
     slots.push({ id: String(ids[index]), save: normalizeSaveData(save) });
   }
+  // First-launch setup can create and name slots before the player confirms
+  // which one becomes active. Do not fail that creation or invent an active
+  // slot in platform storage; setActiveSaveSlot() will sync the complete set
+  // as soon as the player confirms their choice.
+  if (activeSlotId == null || activeSlotId === '') {
+    return { backend: runtimeBackend(), skipped: true, reason: 'no-active-slot' };
+  }
   if (!slots.some(slot => slot.id === activeSlotId)) {
     if (ids.includes(activeSlotId)) return { backend: runtimeBackend(), skipped: true, reason: 'unsupported-active-slot' };
     throw new Error('The active save slot could not be verified. Platform storage was not changed.');

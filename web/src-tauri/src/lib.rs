@@ -788,7 +788,7 @@ fn windows_wifi_start_presence(app: AppHandle) -> Result<serde_json::Value, Stri
                     }
                     let expiry_id = request_id.clone();
                     thread::spawn(move || {
-                        thread::sleep(Duration::from_secs(120));
+                        thread::sleep(Duration::from_secs(35));
                         if let Some(pending) = WIFI_PENDING_SIGNALS.get() {
                             if let Ok(mut entries) = pending.lock() {
                                 if let Some(expired) = entries.remove(&expiry_id) {

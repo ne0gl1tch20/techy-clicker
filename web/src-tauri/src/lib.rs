@@ -867,13 +867,13 @@ fn windows_ble_process_control(app: &AppHandle, transfer: &Arc<Mutex<WindowsBleT
 #[tauri::command]
 fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String> {
     use windows::{
-        core::{initialize_mta, GUID, TypedEventHandler},
+        core::{init_mta, GUID, TypedEventHandler},
         Devices::Bluetooth::GenericAttributeProfile::{
             BluetoothError, GattCharacteristicProperties, GattLocalCharacteristicParameters,
             GattProtectionLevel, GattServiceProvider, GattServiceProviderAdvertisingParameters,
         },
     };
-    let _apartment = initialize_mta().map_err(|e| format!("Could not initialize Windows Bluetooth runtime: {e}"))?;
+    init_mta().map_err(|e| format!("Could not initialize Windows Bluetooth runtime: {e}"))?;
     {
         let guard = windows_ble_receiver_state().lock().map_err(|_| "Windows Bluetooth receiver state is unavailable.".to_string())?;
         if guard.is_some() { return Ok(serde_json::json!({"listening":true,"alreadyActive":true})); }
@@ -936,7 +936,10 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
             let request = args.GetRequestAsync()?.get()?;
             let bytes = windows_ble_read_buffer(&request.Value()?)?;
             let (accepted, received, total, overflow) = {
-                let mut state = data_transfer.lock().map_err(|_| windows::core::Error::from(windows::core::HRESULT(0x80004005u32 as i32)))?;
+                let Ok(mut state) = data_transfer.lock() else {
+                    request.Respond()?;
+                    return Ok(());
+                };
                 if !state.accepted || state.expected_bytes == 0 {
                     (false, state.incoming.len(), state.expected_bytes, false)
                 } else if state.incoming.len().saturating_add(bytes.len()) > state.expected_bytes

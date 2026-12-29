@@ -919,7 +919,6 @@ fn windows_ble_process_control(app: &AppHandle, transfer: &Arc<Mutex<WindowsBleT
 fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String> {
     use windows::{
         core::GUID,
-        Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_MULTITHREADED},
         Foundation::TypedEventHandler,
         Devices::Bluetooth::{
             BluetoothAdapter, BluetoothError,
@@ -971,7 +970,7 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
     data_parameters.SetCharacteristicProperties(GattCharacteristicProperties::Write).map_err(|e| e.to_string())?;
     data_parameters.SetWriteProtectionLevel(GattProtectionLevel::Plain).map_err(|e| e.to_string())?;
     let data_result = service.CreateCharacteristicAsync(data_id, &data_parameters)
-        .map_err(|e| e.to_string())?.get().map_err(|e| e.to_string())?;
+        .map_err(|e| e.to_string())?.join().map_err(|e| e.to_string())?;
     if data_result.Error().map_err(|e| e.to_string())? != BluetoothError::Success {
         return Err("Windows could not create the Bluetooth save-data characteristic.".into());
     }
@@ -986,7 +985,7 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
     let control_transfer = transfer.clone();
     let control_app = app.clone();
     let control_token = control.WriteRequested(TypedEventHandler::new(move |_sender, args| {
-        let request = args.GetRequestAsync()?.get()?;
+        let request = args.GetRequestAsync()?.join()?;
         let bytes = windows_ble_read_buffer(&request.Value()?)?;
         request.Respond()?;
         windows_ble_process_control(&control_app, &control_transfer, bytes);

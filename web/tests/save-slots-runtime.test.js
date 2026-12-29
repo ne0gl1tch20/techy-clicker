@@ -116,6 +116,19 @@ test('createSaveSlot enforces unique IDs and bounds the slot name', async () => 
   await assert.rejects(() => slots.createSaveSlot('Invalid', ''), /valid save slot ID/);
 });
 
+test('first-launch slot creation waits for the player to choose an active slot before platform sync', async () => {
+  const database = await fresh();
+  await database.delete('appMeta', 'activeSlotId');
+  const id = await slots.createSaveSlot('My New Slot', 'slot-new');
+  assert.equal((await getSlot(id)).slotName, 'My New Slot');
+  assert.equal(await database.get('appMeta', 'activeSlotId'), undefined);
+  assert.equal(await readPlatformSaveSlots(), null);
+  await slots.setActiveSaveSlot(id);
+  const platform = await readPlatformSaveSlots();
+  assert.equal(platform.activeSlotId, id);
+  assert.deepEqual(platform.slots.map(slot => slot.id).sort(), ['slot-1', id].sort());
+});
+
 test('renameSaveSlot trims and bounds names and rejects missing slots', async () => {
   await fresh();
   await slots.renameSaveSlot('slot-1', '  ' + 'R'.repeat(60) + '  ');

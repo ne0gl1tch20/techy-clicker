@@ -46,6 +46,7 @@ import { createNotificationSync } from './core/notification-sync.js';
 import { createProductionBreakdownRenderer } from './ui/production-breakdown-renderer.js';
 import { recordProductionHistory } from './core/production-history.js';
 import { ensureObjectives, recordObjectiveProgress, claimObjectiveReward, claimObjectiveLevelReward, claimObjectivePaidLevelReward, purchaseObjectivePass, getObjectivesSummary } from './core/objectives.js';
+import { ensureDailySpins, getDailySpinSummary, spinDailyReward } from './core/daily-spin.js';
 import { canGrantGems } from './core/currency.js';
 import { createObjectivesRenderer } from './ui/objectives-renderer.js';
 import { createGeneratorEncyclopediaRenderer } from './ui/generator-encyclopedia-renderer.js';
@@ -698,6 +699,60 @@ function setPage(next, options = {}) { const result = navigationController.setPa
 
 let quickSearchRoot = null;
 let quickSearchOpen = false;
+let dailySpinOpen = false;
+const dailySpinHost = document.createElement('div');
+dailySpinHost.id = 'tc-daily-spin-root';
+document.body.append(dailySpinHost);
+const dailySpinRoot = createRoot(dailySpinHost);
+function renderDailySpin() {
+  if (!dailySpinOpen || !state) { dailySpinRoot.render(null); return; }
+  const summary = getDailySpinSummary(state);
+  const cards = summary.spins.map(item => {
+    const label = item.type === 'free' ? t('Free Spin') : item.type === 'regular' ? t('Regular Spin') : t('Gold Spin');
+    const cost = item.cost ? format(item.cost) + ' ' + t('Gems') : t('FREE');
+    const status = item.used ? t('Used today') : item.available ? t('Available') : t('Not enough Gems');
+    return createElement('article', { className: 'daily-spin-card daily-spin-' + item.type, key: item.type },
+      createElement('div', { className: 'daily-spin-card-icon', 'aria-hidden': 'true' }, item.type === 'gold' ? '👑' : item.type === 'regular' ? '💎' : '🎁'),
+      createElement('div', { className: 'daily-spin-card-copy' },
+        createElement('strong', null, label),
+        createElement('span', null, cost),
+        createElement('small', null, item.type === 'free' ? t('World Points and adaptive Gems') : t('World Points and Gems'))
+      ),
+      createElement('div', { className: 'daily-spin-card-action' },
+        createElement('small', null, status),
+        createElement('button', { type: 'button', className: 'buy-button', disabled: !item.available, 'data-daily-spin': item.type, onClick: () => handleDailySpin(item.type) }, item.used ? t('Used') : t('SPIN'))
+      )
+    );
+  });
+  dailySpinRoot.render(createElement('div', { className: 'daily-spin-backdrop', role: 'presentation', onMouseDown: event => { if (event.target === event.currentTarget) closeDailySpin(); } },
+    createElement('section', { className: 'daily-spin-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'daily-spin-title' },
+      createElement('header', { className: 'daily-spin-heading' },
+        createElement('div', null, createElement('span', { className: 'kicker' }, t('DAILY REWARDS')), createElement('h2', { id: 'daily-spin-title' }, t('Daily Spin'))),
+        createElement('button', { type: 'button', className: 'daily-spin-close', 'aria-label': t('Close'), onClick: closeDailySpin }, '×')
+      ),
+      createElement('p', { className: 'daily-spin-description' }, t('Each spin can be used once per day. Spins reset at local midnight.')),
+      createElement('div', { className: 'daily-spin-cards' }, ...cards),
+      createElement('footer', { className: 'daily-spin-footer' }, t('Resets at local midnight'))
+    )
+  ));
+}
+function openDailySpin() { dailySpinOpen = true; renderDailySpin(); }
+function closeDailySpin() { dailySpinOpen = false; renderDailySpin(); }
+function handleDailySpin(type) {
+  const result = spinDailyReward(state, type);
+  if (!result.ok) {
+    toast(result.reason === 'insufficient-gems' ? t('Not enough Gems') : t('This spin has already been used today.'));
+    renderDailySpin();
+    return result;
+  }
+  render();
+  renderDailySpin();
+  void persist();
+  animateGemsToWallet(result.gems);
+  toast(t('Spin claimed') + ' · +' + format(result.points) + ' ' + t('World Points') + ' · +' + format(result.gems) + ' ' + t('Gems'));
+  return result;
+}
+$('#daily-spin-open')?.addEventListener('click', openDailySpin);
 const quickSearchHost = document.createElement('div');
 quickSearchHost.id = 'tc-quick-search-root';
 document.body.append(quickSearchHost);
@@ -924,6 +979,7 @@ async function boot() {
   void resolveLauncherDebugMode();
 
   const objectiveInit = ensureObjectives(state);
+  ensureDailySpins(state);
   if (objectiveInit.changed) await persist();
   updateObjectivesIndicator();
 

@@ -101,6 +101,10 @@ function validateEnvelope(raw) {
   return { format: FORMAT, schemaVersion: SCHEMA_VERSION, activeSlotId: parsed.activeSlotId || slots[0]?.id || null, slots };
 }
 
+export function resetTestSaveStorage() {
+  if (typeof process !== 'undefined' && process.env?.NODE_TEST_CONTEXT) testStorage.clear();
+}
+
 export function getSaveStorageBackend() {
   return runtimeBackend();
 }

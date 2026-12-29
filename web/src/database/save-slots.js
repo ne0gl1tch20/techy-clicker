@@ -134,10 +134,10 @@ export async function createSaveSlot(name = 'New Slot', id = 'slot-' + crypto.ra
       lastSeen: Date.now()
     }, id);
     await transaction.done;
-  await syncPlatformSaveSlotsFromIndexedDb();
   } catch (error) {
     try { transaction.abort(); } catch {}
-    try { await transaction.done; } catch {}
+    try { await transaction.done;
+  await syncPlatformSaveSlotsFromIndexedDb(); } catch {}
     if (error?.name === 'ConstraintError') throw new Error('That save slot already exists.');
     throw error;
   }
@@ -300,8 +300,8 @@ export async function deleteAllSaveSlots() {
   await slots.put({ ...structuredClone(DEFAULT_SAVE), slotName: 'Slot 1', saveRevision: nextRevision, createdAt: now, lastSeen: now }, 'slot-1');
   await tx.objectStore('appMeta').put('slot-1', 'activeSlotId');
   await tx.done;
-  
-  await syncPlatformSaveSlotsFromIndexedDb();} catch (error) {
+  await syncPlatformSaveSlotsFromIndexedDb();
+  } catch (error) {
     try { tx.abort(); } catch {}
     try { await tx.done;
     throw error;
@@ -372,8 +372,8 @@ export async function importSaveSlot(id, json) {
   }, id);
   await trimSlotBackups(backups, id);
   await tx.done;
-  
-  await syncPlatformSaveSlotsFromIndexedDb();} catch (error) {
+  await syncPlatformSaveSlotsFromIndexedDb();
+  } catch (error) {
     try { tx.abort(); } catch {}
     try { await tx.done;
     throw error;
@@ -411,8 +411,8 @@ export async function importSaveSlotAsNew(json, name = 'Received Slot') {
       lastSeen: now
     }, id);
     await tx.done;
-    retu
-  await syncPlatformSaveSlotsFromIndexedDb();rn id;
+  await syncPlatformSaveSlotsFromIndexedDb();
+    return id;
   } catch (error) {
     try { tx.abort(); } catch {}
     try { await tx.done;
@@ -458,8 +458,8 @@ export async function importSaveSlotsAsNew(items) {
     const store = tx.objectStore('slots');
     for (const item of prepared) await store.add(item.save, item.id);
     await tx.done;
-    retu
-  await syncPlatformSaveSlotsFromIndexedDb();rn prepared.map(item => item.id);
+  await syncPlatformSaveSlotsFromIndexedDb();
+    return prepared.map(item => item.id);
   } catch (error) {
     try { tx.abort(); } catch {}
     try { await tx.done;
@@ -503,8 +503,8 @@ export async function restoreSaveBackup(slotId, backupId) {
   }, slotId);
   await trimSlotBackups(backups, slotId);
   await tx.done;
-  
-  await syncPlatformSaveSlotsFromIndexedDb();} catch (error) {
+  await syncPlatformSaveSlotsFromIndexedDb();
+  } catch (error) {
     try { tx.abort(); } catch {}
     try { await tx.done;
     throw error;
@@ -606,8 +606,8 @@ export async function importSaveBackup(slotId, json) {
   });
   await trimSlotBackups(store, slotId);
   await tx.done;
-  return
-  await syncPlatformSaveSlotsFromIndexedDb(); id;
+  await syncPlatformSaveSlotsFromIndexedDb();
+  return id;
   } catch (error) {
     try { tx.abort(); } catch {}
     try { await tx.done; } catch {}

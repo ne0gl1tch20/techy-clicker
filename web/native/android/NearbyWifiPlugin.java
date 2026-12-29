@@ -113,6 +113,11 @@ public class NearbyWifiPlugin extends Plugin {
             if (pendingSignals.size() >= 1) { socket.close(); return; }
             String requestId = UUID.randomUUID().toString();
             pendingSignals.put(requestId, socket);
+            io.execute(() -> {
+                try { Thread.sleep(120000); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
+                Socket expired = pendingSignals.remove(requestId);
+                if (expired != null) try { expired.close(); } catch (Exception ignored) {}
+            });
             notifyListeners("wifiSignalOffer", new JSObject()
                 .put("requestId", requestId)
                 .put("offer", offer)

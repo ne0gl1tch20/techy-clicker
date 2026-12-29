@@ -223,9 +223,9 @@ function renderObjectives() {
   const kicker = $('#objectives-heading-kicker');
   const heading = $('#objectives-heading-title');
   const description = $('#objectives-heading-description');
-  if (kicker) kicker.textContent = 'DAILY · WEEKLY · SEASONAL';
-  if (heading) heading.textContent = 'Objectives';
-  if (description) description.textContent = 'Make progress at your own pace. Claim rewards when you are ready.';
+  if (kicker) kicker.textContent = t('Daily objectives') + ' · ' + t('Weekly objectives') + ' · ' + t('OBJECTIVE RANK');
+  if (heading) heading.textContent = t('Daily objectives');
+  if (description) description.textContent = t('Daily tasks, weekly tasks, season EXP and reward tracks.');
   objectivesRoot ||= createRoot(target);
   objectivesRoot.render(createElement(ObjectivesView, { summary, format }));
 }

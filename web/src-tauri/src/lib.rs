@@ -743,7 +743,7 @@ async fn windows_wifi_discover() -> Result<Vec<serde_json::Value>, String> {
 #[tauri::command]
 fn windows_wifi_start_presence(app: AppHandle) -> Result<serde_json::Value, String> {
     use mdns_sd::{ServiceDaemon, ServiceInfo};
-    use std::{io::{BufRead, BufReader}, net::TcpListener, time::Duration};
+    use std::{io::{BufRead, BufReader, Read}, net::TcpListener, time::Duration};
     let state = WIFI_PRESENCE_STOP.get_or_init(|| Mutex::new(None));
     let mut active = state.lock().map_err(|_| "Wi-Fi discovery state is unavailable.")?;
     if active.as_ref().is_some_and(|flag| !flag.load(Ordering::Relaxed)) {
@@ -769,7 +769,8 @@ fn windows_wifi_start_presence(app: AppHandle) -> Result<serde_json::Value, Stri
                     let _ = stream.set_read_timeout(Some(Duration::from_secs(15)));
                     let cloned = match stream.try_clone() { Ok(value) => value, Err(_) => continue };
                     let mut line = String::new();
-                    if BufReader::new(cloned).read_line(&mut line).is_err() || line.len() > 220_000 { continue; }
+                    let mut reader = BufReader::new(cloned).take(220_001);
+                    if reader.read_line(&mut line).is_err() || line.len() > 220_000 { continue; }
                     let packet: serde_json::Value = match serde_json::from_str(&line) { Ok(value) => value, Err(_) => continue };
                     let offer = match packet.get("offer").and_then(|value| value.as_str()) {
                         Some(value) if !value.is_empty() && value.len() <= 200_000 => value.to_string(),

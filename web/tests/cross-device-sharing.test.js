@@ -82,6 +82,7 @@ test('Cross-platform save storage selects one runtime backend and migrates Index
   assert.match(storage, /migrateLegacyIndexedDbSaves/);
   assert.match(storage, /hasValidSaveChecksum/);
   assert.match(storage, /Original IndexedDB saves remain untouched/);
+  assert.match(storage, /No platform data was written/);
   assert.match(storage, /No alternate storage was selected/);
   assert.match(android, /getFilesDir\(\)/);
   assert.match(android, /AtomicFile/);

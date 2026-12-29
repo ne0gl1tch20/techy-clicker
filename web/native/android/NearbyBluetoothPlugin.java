@@ -303,6 +303,13 @@ public class NearbyBluetoothPlugin extends Plugin {
         }
         advertiseCallback = null;
         advertiser = null;
+        if (gattServer != null) {
+            try { gattServer.close(); } catch (Exception ignored) {}
+            gattServer = null;
+            gattServiceReady = false;
+            serverControl = null;
+            serverData = null;
+        }
     }
 
     private void ensureGattServer() {
@@ -326,7 +333,7 @@ public class NearbyBluetoothPlugin extends Plugin {
                 if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                     transferAccepted = false;
                     incoming.reset();
-                    notifyListeners("transferDisconnected", new JSObject().put("deviceId", device.getAddress()));
+                    if (receivedPayload == null) notifyListeners("transferDisconnected", new JSObject().put("deviceId", device.getAddress()));
                 }
             }
             @Override public void onDescriptorWriteRequest(BluetoothDevice device, int requestId, BluetoothGattDescriptor descriptor, boolean preparedWrite, boolean responseNeeded, int offset, byte[] value) {

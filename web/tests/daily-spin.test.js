@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_SAVE } from '../src/data/game-data.js';
-import { ensureDailySpins, getDailySpinSummary, getAdaptiveDailyGemReward, spinDailyReward } from '../src/core/daily-spin.js';
+import { ensureDailySpins, getDailySpinSummary, getAdaptiveDailyGemReward, spinDailyReward, claimDailySpinReward } from '../src/core/daily-spin.js';
 
 const fresh = () => structuredClone(DEFAULT_SAVE);
 const local = (y, m, d, hour = 12) => new Date(y, m - 1, d, hour).getTime();
@@ -16,10 +16,18 @@ test('each spin type is independently available once per local day', () => {
   assert.equal(free.ok, true);
   assert.ok(BigInt(free.points) > 0n);
   assert.ok(free.gems > 0);
-  assert.ok(BigInt(state.points) > 0n);
+  assert.equal(BigInt(state.points), 0n);
+  assert.equal(state.gems, 0);
+  assert.equal(spinDailyReward(state, 'regular', now).reason, 'claim-pending');
+  const collected = claimDailySpinReward(state, 'free', now);
+  assert.equal(collected.ok, true);
+  assert.equal(BigInt(state.points), BigInt(free.points));
+  assert.equal(state.gems, free.gems);
   assert.equal(spinDailyReward(state, 'free', now).reason, 'already-used');
   assert.equal(spinDailyReward(state, 'regular', now).ok, true);
+  assert.equal(claimDailySpinReward(state, 'regular', now).ok, true);
   assert.equal(spinDailyReward(state, 'gold', now).ok, true);
+  assert.equal(claimDailySpinReward(state, 'gold', now).ok, true);
   assert.equal(spinDailyReward(state, 'gold', now).reason, 'already-used');
 });
 
@@ -28,6 +36,10 @@ test('regular and gold spins deduct exact BigInt-safe costs', () => {
   state.gems = '1000';
   const result = spinDailyReward(state, 'regular', now);
   assert.equal(result.ok, true);
+  assert.equal(state.gems, 1000 - 240);
+  assert.equal(state.lifetimeGemsEarned, 0);
+  const collected = claimDailySpinReward(state, 'regular', now);
+  assert.equal(collected.ok, true);
   assert.equal(state.gems, 1000 - 240 + result.gems);
   assert.equal(state.lifetimeGemsEarned, result.gems);
   assert.equal(spinDailyReward(state, 'gold', now).ok, true);
@@ -47,6 +59,7 @@ test('spins reset at local midnight and legacy saves normalize safely', () => {
   const nextDay = local(2026, 12, 30, 0);
   assert.equal(ensureDailySpins(state, nextDay).changed, true);
   assert.equal(getDailySpinSummary(state, nextDay).spins[0].used, false);
+  assert.equal(getDailySpinSummary(state, nextDay).pending, null);
   state.dailySpins = { dayKey: '2026-12-30', used: { free: 'yes', regular: true, gold: true } };
   assert.deepEqual(ensureDailySpins(state, nextDay).spins.used, { free: false, regular: true, gold: true });
 });

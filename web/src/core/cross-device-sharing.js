@@ -30,7 +30,7 @@ function createDialog() {
           <button type="button" class="buy-button" data-share-mode="receive">${t('RECEIVE SAVES')}</button>
           <div class="cross-device-methods">
             <button type="button" class="cross-device-method is-selected" data-share-transport="wifi">Wi-Fi · ${t('Available')}</button>
-            <button type="button" class="cross-device-method" data-share-transport="bluetooth">Bluetooth · ${t('Check device support')}</button>
+            <button type="button" class="cross-device-method" data-share-transport="bluetooth" ${bluetooth.available ? '' : 'disabled'}>Bluetooth · ${t('Android app only')}</button>
           </div>
           <p class="cross-device-note" data-share-capabilities></p>
         </div>

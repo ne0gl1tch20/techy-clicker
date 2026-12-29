@@ -247,3 +247,17 @@ test('backup preview toggles without restoring or mutating save data', () => {
   assert.ok(bind.includes("button.setAttribute('aria-expanded', String(opening))"));
   assert.ok(!bind.slice(bind.indexOf('if (button.dataset.backupPreview)'), bind.indexOf('else if (button.dataset.slotBackups)')).includes('restoreSaveBackup'));
 });
+
+
+test('save management uses the shared brace-placeholder interpolator for dynamic labels', () => {
+  const saveSlotView = views.slice(views.indexOf('export function SaveSlotsView'), views.indexOf('export function MusicTrackListView'));
+  for (const source of [
+    "t('Last played {date}'",
+    "t('BACKUPS · {count}'",
+    "t('Backup · {reason}'",
+    "t('Save Slot: {name} · {id}'",
+    "t('Player profile: {name} · Shared across slots'",
+    "t('Current: {value}'"
+  ]) assert.ok(saveSlotView.includes(source), 'missing shared interpolation call: '+source);
+  assert.ok(!saveSlotView.includes("translate('Current: {value}'"));
+});

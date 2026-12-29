@@ -34,7 +34,7 @@ export function normalizeDailySpins(value) {
   const key = typeof source.dayKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(source.dayKey) ? source.dayKey : '';
   const raw = source.pending && typeof source.pending === 'object' ? source.pending : null;
   const pending = raw && SPIN_TYPES.includes(raw.type) && /^\d+$/.test(String(raw.points)) && Number.isSafeInteger(Number(raw.gems)) && Number(raw.gems) > 0
-    ? { type: raw.type, cost: SPIN_COSTS[raw.type], points: String(raw.points), gems: Number(raw.gems), dayKey: typeof raw.dayKey === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(raw.dayKey) ? raw.dayKey : key }
+    ? { type: raw.type, cost: SPIN_COSTS[raw.type], points: String(raw.points), gems: Number(raw.gems), dayKey: typeof raw.dayKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.dayKey) ? raw.dayKey : key }
     : null;
   return { dayKey: key, used: validUsed(source.used), pending };
 }

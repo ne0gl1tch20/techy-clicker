@@ -28,6 +28,8 @@ import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
 import android.content.Context;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -80,6 +82,9 @@ public class NearbyBluetoothPlugin extends Plugin {
     private int outgoingOffset = 0;
     private boolean finishSent = false;
     private int clientChunkSize = 20;
+    private final Handler transferHandler = new Handler(Looper.getMainLooper());
+    private Runnable connectTimeout;
+    private Runnable sendTimeout;
     private boolean gattServiceReady = false;
     private PluginCall pendingAdvertisingCall;
 
@@ -330,7 +335,9 @@ public class NearbyBluetoothPlugin extends Plugin {
             @Override public void onCharacteristicWriteRequest(BluetoothDevice device, int requestId,
                     BluetoothGattCharacteristic characteristic, boolean preparedWrite, boolean responseNeeded,
                     int offset, byte[] value) {
-                if (responseNeeded) gattServer.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, null);
+                int result = preparedWrite || offset != 0 ? BluetoothGatt.GATT_REQUEST_NOT_SUPPORTED : BluetoothGatt.GATT_SUCCESS;
+                if (responseNeeded) gattServer.sendResponse(device, requestId, result, offset, null);
+                if (result != BluetoothGatt.GATT_SUCCESS) return;
                 if (characteristic.getUuid().equals(CONTROL_UUID)) handleServerControl(device, value);
                 else if (characteristic.getUuid().equals(DATA_UUID)) handleServerData(device, value);
             }
@@ -359,7 +366,7 @@ public class NearbyBluetoothPlugin extends Plugin {
             if ("offer".equals(kind)) {
                 int size = packet.optInt("size", -1);
                 String hash = packet.optString("sha256", "");
-                if (size < 1 || size > MAX_BLE_BYTES || hash.length() != 64) {
+                if (size < 1 || size > MAX_BLE_BYTES || !hash.matches("(?i)[0-9a-f]{64}")) {
                     notifyListeners("transferError", new JSObject().put("message", "Incoming Bluetooth package failed size or checksum validation."));
                     notifyPeer(device, "{\"kind\":\"reject\",\"reason\":\"invalid-package\"}");
                     return;
@@ -452,7 +459,7 @@ public class NearbyBluetoothPlugin extends Plugin {
         String id = call.getString("deviceId", "");
         int size = call.getInt("size", -1);
         String hash = call.getString("sha256", "");
-        if (id.isEmpty() || size < 1 || size > MAX_BLE_BYTES || hash.length() != 64) {
+        if (id.isEmpty() || size < 1 || size > MAX_BLE_BYTES || !hash.matches("(?i)[0-9a-f]{64}")) {
             call.reject("The Bluetooth target or package metadata is invalid."); return;
         }
         try {
@@ -460,6 +467,8 @@ public class NearbyBluetoothPlugin extends Plugin {
             BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
             if (adapter == null) { call.reject("Bluetooth is unavailable."); return; }
             connectCall = call;
+            connectTimeout = () -> failConnect("The receiving device did not approve the transfer within two minutes.");
+            transferHandler.postDelayed(connectTimeout, 120000);
             BluetoothDevice device = adapter.getRemoteDevice(id);
             clientGatt = device.connectGatt(getContext(), false, new BluetoothGattCallback() {
                 @Override public void onConnectionStateChange(BluetoothGatt gatt, int status, int newState) {
@@ -505,9 +514,16 @@ public class NearbyBluetoothPlugin extends Plugin {
                         if ("accept".equals(kind) && connectCall != null) {
                             connectCall.resolve(new JSObject().put("connected", true).put("accepted", true));
                             connectCall = null;
+                            if (connectTimeout != null) transferHandler.removeCallbacks(connectTimeout);
+                            connectTimeout = null;
                         } else if ("reject".equals(kind)) failConnect("The receiving device declined or rejected the transfer.");
                         else if ("complete".equals(kind)) {
-                            if (sendCall != null) { sendCall.resolve(new JSObject().put("sent", true)); sendCall = null; }
+                            if (sendCall != null) {
+                                sendCall.resolve(new JSObject().put("sent", true));
+                                sendCall = null;
+                                if (sendTimeout != null) transferHandler.removeCallbacks(sendTimeout);
+                                sendTimeout = null;
+                            }
                         }
                     } catch (Exception ignored) {}
                 }
@@ -517,7 +533,9 @@ public class NearbyBluetoothPlugin extends Plugin {
 
     private synchronized void failConnect(String message) {
         if (connectCall != null) { connectCall.reject(message); connectCall = null; }
+        if (connectTimeout != null) { transferHandler.removeCallbacks(connectTimeout); connectTimeout = null; }
         if (sendCall != null) { sendCall.reject(message); sendCall = null; }
+        if (sendTimeout != null) { transferHandler.removeCallbacks(sendTimeout); sendTimeout = null; }
         closeClientGatt();
     }
 
@@ -528,6 +546,8 @@ public class NearbyBluetoothPlugin extends Plugin {
         byte[] bytes = payload.getBytes(StandardCharsets.UTF_8);
         if (bytes.length < 1 || bytes.length > MAX_BLE_BYTES) { call.reject("Bluetooth save package exceeds the 12 MB limit."); return; }
         outgoingBytes = bytes; outgoingOffset = 0; finishSent = false; sendCall = call;
+        sendTimeout = () -> failConnect("Bluetooth save transfer timed out. Keep both devices nearby and try again.");
+        transferHandler.postDelayed(sendTimeout, 20 * 60 * 1000);
         writeNextChunk(clientGatt);
     }
 
@@ -560,7 +580,9 @@ public class NearbyBluetoothPlugin extends Plugin {
     @PluginMethod
     public synchronized void stopTransfer(PluginCall call) {
         if (connectCall != null) { connectCall.reject("Bluetooth transfer cancelled."); connectCall = null; }
+        if (connectTimeout != null) { transferHandler.removeCallbacks(connectTimeout); connectTimeout = null; }
         if (sendCall != null) { sendCall.reject("Bluetooth transfer cancelled."); sendCall = null; }
+        if (sendTimeout != null) { transferHandler.removeCallbacks(sendTimeout); sendTimeout = null; }
         closeClientGatt();
         transferAccepted = false;
         incoming.reset();

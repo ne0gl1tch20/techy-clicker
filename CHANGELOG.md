@@ -127,13 +127,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 7853
-- **Resource bundle version:** 1.0.7853
+- **Web Play CI build number:** 7914
+- **Resource bundle version:** 1.0.7914
 - **Website version:** 1.0.0
-- **Build ID:** `web-7853-4f0789f`
+- **Build ID:** `web-7914-e3460de`
 - **Channel:** Web
-- **Source commit:** [`4f0789f`](https://github.com/ne0gl1tch20/techy-clicker/commit/4f0789fac82a86654c1efee42fb62774de1cd5f1)
-- **CI result:** Web Play build #7853 was published after validation on 2026-12-28.
+- **Source commit:** [`e3460de`](https://github.com/ne0gl1tch20/techy-clicker/commit/e3460dec40e5e861bf65b295bc1968aa98b3be24)
+- **CI result:** Web Play build #7914 was published after validation on 2026-12-29.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -172,6 +172,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #7914 · v0.3.0 (2026-12-29)
+
+- Explain Bluetooth and Wi-Fi availability by runtime
+- Resource bundle: `1.0.7914`.
+- Website: `1.0.0`.
+- Source: [`e3460de`](https://github.com/ne0gl1tch20/techy-clicker/commit/e3460dec40e5e861bf65b295bc1968aa98b3be24).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #7853 · v0.3.0 (2026-12-28)
 

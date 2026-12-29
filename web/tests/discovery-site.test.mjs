@@ -104,11 +104,19 @@ test('wiki copy keeps the friendly README-style voice', async () => {
 });
 
 
-test('browser More menu promotes the Android app without showing in native desktop hosts', async () => {
-  const more = await read('../src/ui/react/more-menu-view.js');
+test('Chrome install promotion is mounted at the top of More and excluded from native hosts', async () => {
+  const html = await read('../index.html');
   const main = await read('../src/main.js');
-  assert.match(more, /isBrowser = false/);
-  assert.match(more, /Playing in Chrome\?/);
-  assert.match(more, /releases\/latest/);
-  assert.match(main, /isBrowser: !Capacitor\.isNativePlatform\(\) && !window\.__TAURI_INTERNALS__/);
+  const promo = await read('../src/ui/react/chrome-install-promo.js');
+  const styles = await read('../src/styles/22-chrome-install-promo.css');
+  const moreStart = html.indexOf('<section class="more-screen hidden">');
+  const promoPosition = html.indexOf('id="chrome-install-promo-root"', moreStart);
+  const extrasPosition = html.indexOf('>EXTRAS</span>', moreStart);
+  assert.ok(moreStart >= 0 && promoPosition > moreStart && promoPosition < extrasPosition, 'promo host must appear before the EXTRAS heading inside More');
+  assert.match(main, /!Capacitor\.isNativePlatform\(\)[\s\S]*!window\.__TAURI_INTERNALS__[\s\S]*isChromeBrowser\(\)/);
+  assert.match(main, /getElementById\('chrome-install-promo-root'\)/);
+  assert.match(promo, /Playing in Chrome\?/);
+  assert.match(promo, /releases\/latest/);
+  assert.match(styles, /position: relative/);
+  assert.doesNotMatch(styles, /position: fixed/);
 });

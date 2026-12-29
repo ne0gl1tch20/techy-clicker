@@ -66,6 +66,7 @@ test('Bluetooth mode supports approved GATT payload transfers with integrity che
   assert.match(plugin, /did not approve the transfer within two minutes/);
   assert.match(plugin, /save transfer timed out/);
   assert.match(plugin, /onServiceAdded/);
+  assert.match(plugin, /call\.resolve\(new JSObject\(\)\.put\("advertising", true\)\)/);
   assert.match(plugin, /transferOffer/);
   assert.match(plugin, /transferComplete/);
 });

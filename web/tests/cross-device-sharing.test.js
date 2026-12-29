@@ -35,10 +35,15 @@ test('Save Slots exposes Wi-Fi send and receive with explicit pairing and import
   assert.match(transport, /peer\.close\(\)/);
 });
 
-test('Bluetooth is never presented as working when no native transfer bridge exists', async () => {
+test('Bluetooth mode starts nearby discovery and advertises the device without claiming payload transfer', async () => {
   const sharing = await read('src/core/cross-device-sharing.js');
-  assert.match(sharing, /Bluetooth discovery is detected, but direct save transfer is not available/);
-  assert.match(sharing, /Bluetooth save transfer needs a native Bluetooth bridge/);
+  const bridge = await read('src/core/cross-device-bluetooth.js');
+  assert.match(sharing, /startBluetoothPresence/);
+  assert.match(sharing, /Nearby Bluetooth devices/);
+  assert.match(sharing, /Direct save transfer over Bluetooth is still being connected/);
+  assert.match(bridge, /startAdvertising/);
+  assert.match(bridge, /startDiscovery/);
+  assert.match(bridge, /stopAdvertisingPlugin/);
 });
 
 test('Android native BLE discovery plugin is installed and registered', async () => {
@@ -53,6 +58,9 @@ test('Android native BLE discovery plugin is installed and registered', async ()
   assert.match(installer, /android\.permission\.BLUETOOTH_CONNECT/);
   assert.match(plugin, /startDiscovery/);
   assert.match(plugin, /stopDiscovery/);
+  assert.match(plugin, /startAdvertising/);
+  assert.match(plugin, /stopAdvertisingPlugin/);
+  assert.match(plugin, /BluetoothLeAdvertiser/);
   assert.match(plugin, /devicesUpdated/);
   assert.match(plugin, /8d7a0001-5c4b-4f2a-9e31-544543484359/);
   assert.match(bridge, /discoverNearbyTechyDevices/);

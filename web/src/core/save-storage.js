@@ -187,8 +187,16 @@ export async function initializePlatformSaveStorage() {
   try {
     const store = tx.objectStore('slots');
     const metadata = tx.objectStore('appMeta');
+    const localSlotIds = await store.getAllKeys();
+    const hasLocalSlotSet = localSlotIds.length > 0;
     for (const item of snapshot.slots) {
       const local = await store.get(item.id);
+      // IndexedDB is the compatibility cache for this device. If it already
+      // has a slot set, a missing slot means it was deliberately removed or
+      // the local set is newer than the mirror. Only hydrate platform-only
+      // slots when the local database is empty, preventing stale mirrors from
+      // resurrecting a deleted save after an interrupted sync.
+      if (!local && hasLocalSlotSet) continue;
       // Never overwrite a future-version local record. For equal revisions,
       // prefer the current device's IndexedDB copy so pending schema migrations
       // and local edits are not replaced by an older mirror snapshot.
@@ -205,7 +213,10 @@ export async function initializePlatformSaveStorage() {
     const currentActiveId = await metadata.get('activeSlotId');
     const currentActiveSave = currentActiveId ? await store.get(currentActiveId) : null;
     const currentActiveIsFuture = currentActiveSave && !isSupportedSavePayloadVersion(currentActiveSave);
-    if (active && !currentActiveIsFuture) await metadata.put(active.id, 'activeSlotId');
+    const activeExistsLocally = localSlotIds.includes(snapshot.activeSlotId);
+    if (active && (!hasLocalSlotSet || activeExistsLocally) && !currentActiveIsFuture) {
+      await metadata.put(active.id, 'activeSlotId');
+    }
     await tx.done;
     return { initialized: true, backend: runtimeBackend(), slotCount: snapshot.slots.length };
   } catch (error) {

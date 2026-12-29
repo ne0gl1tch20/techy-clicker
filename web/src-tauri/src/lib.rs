@@ -870,7 +870,7 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
         core::{init_mta, GUID},
         Foundation::TypedEventHandler,
         Devices::Bluetooth::{
-            BluetoothError,
+            BluetoothAdapter, BluetoothError,
             GenericAttributeProfile::{
                 GattCharacteristicProperties, GattLocalCharacteristicParameters,
                 GattProtectionLevel, GattServiceProvider, GattServiceProviderAdvertisingParameters,
@@ -878,6 +878,16 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
         },
     };
     init_mta().map_err(|e| format!("Could not initialize Windows Bluetooth runtime: {e}"))?;
+    let adapter = BluetoothAdapter::GetDefaultAsync()
+        .map_err(|e| format!("Could not access the Windows Bluetooth adapter: {e}"))?
+        .get()
+        .map_err(|e| format!("Could not initialize the Windows Bluetooth adapter: {e}"))?;
+    if !adapter.IsLowEnergySupported().map_err(|e| e.to_string())? {
+        return Err("This Windows Bluetooth adapter does not support Bluetooth LE.".into());
+    }
+    if !adapter.IsPeripheralRoleSupported().map_err(|e| e.to_string())? {
+        return Err("This Windows Bluetooth adapter or driver does not support the BLE peripheral role required to receive saves.".into());
+    }
     {
         let guard = windows_ble_receiver_state().lock().map_err(|_| "Windows Bluetooth receiver state is unavailable.".to_string())?;
         if guard.is_some() { return Ok(serde_json::json!({"listening":true,"alreadyActive":true})); }

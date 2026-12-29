@@ -144,6 +144,21 @@ test('Android native BLE discovery plugin is installed and registered', async ()
   assert.match(wifiPlugin, /respondSignal/);
 });
 
+test('Wi-Fi discovery keeps sender connect and send methods available after discovery starts', async () => {
+  const sharing = await read('src/core/cross-device-sharing.js');
+  assert.match(sharing, /connect: answer => sender\\.connect\\(answer\\)/);
+  assert.match(sharing, /send: value => sender\\.send\\(value\\)/);
+  assert.match(sharing, /close: \\(\\) => sender\\.close\\(\\)/);
+  assert.match(sharing, /stop: \\(\\) => discovery\\.stop\\(\\)/);
+});
+
+test('Windows Bluetooth tolerates an existing COM apartment without unbalancing it', async () => {
+  const windows = await read('src-tauri/src/lib.rs');
+  assert.match(windows, /uninitialize_on_drop: bool/);
+  assert.match(windows, /error\\.code\\(\\)\\.0 as u32 == 0x80010106/);
+  assert.match(windows, /if self\\.uninitialize_on_drop/);
+});
+
 test('Cross-platform save storage selects one runtime backend and migrates IndexedDB non-destructively', async () => {
   const storage = await read('src/core/save-storage.js');
   const android = await read('native/android/SaveStoragePlugin.java');

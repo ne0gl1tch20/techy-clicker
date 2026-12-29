@@ -127,6 +127,47 @@ export async function syncPlatformSaveSlotsFromIndexedDb() {
   return writePlatformSaveSlots({ activeSlotId, slots });
 }
 
+
+/**
+ * Initialize the runtime-selected backend before the game loads a save.
+ * Existing platform data is validated and restored into the IndexedDB
+ * compatibility cache; otherwise legacy IndexedDB data is migrated once.
+ */
+export async function initializePlatformSaveStorage() {
+  let snapshot = await readPlatformSaveSlots();
+  if (!snapshot) {
+    const migration = await migrateLegacyIndexedDbSaves();
+    snapshot = migration.data;
+  }
+  if (!snapshot) return { initialized: false, backend: runtimeBackend(), reason: 'no-existing-saves' };
+
+  const database = await db();
+  const tx = database.transaction(['slots', 'appMeta'], 'readwrite');
+  try {
+    const store = tx.objectStore('slots');
+    const metadata = tx.objectStore('appMeta');
+    for (const item of snapshot.slots) {
+      const local = await store.get(item.id);
+      // Never overwrite a future-version local record with an older snapshot.
+      if (local && !isSupportedSavePayloadVersion(local)) continue;
+      await store.put({
+        ...item.save,
+        slotName: item.save.slotName || (item.id === 'slot-1' ? 'Slot 1' : item.id),
+        saveRevision: normalizeSaveRevision(item.save.saveRevision),
+        lastSeen: item.save.lastSeen || Date.now()
+      }, item.id);
+    }
+    const active = snapshot.slots.find(item => item.id === snapshot.activeSlotId);
+    if (active) await metadata.put(active.id, 'activeSlotId');
+    await tx.done;
+    return { initialized: true, backend: runtimeBackend(), slotCount: snapshot.slots.length };
+  } catch (error) {
+    try { tx.abort(); } catch {}
+    try { await tx.done; } catch {}
+    throw error;
+  }
+}
+
 export async function removePlatformSaveSlots() {
   return nativeRemove(STORAGE_KEY);
 }

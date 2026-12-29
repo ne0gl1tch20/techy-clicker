@@ -706,6 +706,7 @@ struct WindowsBleTransferData {
     incoming: Vec<u8>,
     control_expected: usize,
     control_assembly: Vec<u8>,
+    offer_generation: u64,
     received_payload: Option<String>,
 }
 
@@ -827,6 +828,8 @@ fn windows_ble_process_control(app: &AppHandle, transfer: &Arc<Mutex<WindowsBleT
             state.accepted = false;
             state.incoming.clear();
             state.received_payload = None;
+            state.offer_generation = state.offer_generation.wrapping_add(1);
+            let offer_generation = state.offer_generation;
             drop(state);
             let _ = app.emit("transferOffer", serde_json::json!({"size":size,"transport":"bluetooth-le"}));
             // Expire unanswered or abandoned offers so a disconnected sender
@@ -837,7 +840,8 @@ fn windows_ble_process_control(app: &AppHandle, transfer: &Arc<Mutex<WindowsBleT
             std::thread::spawn(move || {
                 std::thread::sleep(std::time::Duration::from_secs(120));
                 let expired = if let Ok(mut state) = timeout_transfer.lock() {
-                    if state.expected_bytes == size && state.expected_hash == timeout_hash
+                    if state.offer_generation == offer_generation
+                        && state.expected_bytes == size && state.expected_hash == timeout_hash
                         && state.received_payload.is_none() {
                         state.expected_bytes = 0;
                         state.expected_hash.clear();
@@ -955,7 +959,7 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
 
     let transfer = Arc::new(Mutex::new(WindowsBleTransferData {
         expected_bytes: 0, expected_hash: String::new(), accepted: false,
-        incoming: Vec::new(), control_expected: 0, control_assembly: Vec::new(),
+        incoming: Vec::new(), control_expected: 0, control_assembly: Vec::new(), offer_generation: 0,
         received_payload: None,
     }));
 

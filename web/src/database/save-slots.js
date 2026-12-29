@@ -103,7 +103,8 @@ export async function listSaveSlots({ createDefault = true } = {}) {
       lifetimePoints: Number.isFinite(Number(save?.lifetimePoints)) && Number(save.lifetimePoints) >= 0 ? Number(save.lifetimePoints) : 0,
       playtimeSeconds: Number.isFinite(Number(save?.saveRank?.activeSeconds)) && Number(save.saveRank.activeSeconds) >= 0 ? Number(save.saveRank.activeSeconds) : 0,
       active: id === activeSlotId,
-      supported: isSupportedSavePayloadVersion(save)
+      supported: isSupportedSavePayloadVersion(save),
+      receivedGiftUnopened: save?.receivedGiftUnopened === true
     };
   });
   if (!slots.length && createDefault) {
@@ -448,7 +449,8 @@ export async function importSaveSlotsAsNew(items) {
         slotName: normalizeSlotName(item?.name || save.slotName || ('Received Slot ' + (index + 1)), 'Received Slot'),
         saveRevision: 0,
         createdAt: Date.now(),
-        lastSeen: Date.now()
+        lastSeen: Date.now(),
+        receivedGiftUnopened: true
       }
     };
   });
@@ -464,6 +466,28 @@ export async function importSaveSlotsAsNew(items) {
     try { tx.abort(); } catch {}
     try { await tx.done; } catch {}
     if (error?.name === 'ConstraintError') throw new Error('The received save slots could not be created. Existing saves are untouched.');
+    throw error;
+  }
+}
+
+export async function unwrapReceivedSaveSlot(id) {
+  validateSlotId(id);
+  const database = await db();
+  const tx = database.transaction('slots', 'readwrite');
+  try {
+    const store = tx.objectStore('slots');
+    const save = await store.get(id);
+    if (!save) throw new Error('Save slot not found.');
+    if (save.receivedGiftUnopened === true) {
+      delete save.receivedGiftUnopened;
+      await store.put(save, id);
+    }
+    await tx.done;
+    await syncPlatformSaveSlotsFromIndexedDb();
+    return id;
+  } catch (error) {
+    try { tx.abort(); } catch {}
+    try { await tx.done; } catch {}
     throw error;
   }
 }

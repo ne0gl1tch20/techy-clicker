@@ -23,3 +23,10 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 tiny_http = "0.12"
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 open = "5"
+
+
+[target.'cfg(windows)'.dependencies]
+btleplug = "0.13.7"
+futures-util = "0.3"
+tokio = { version = "1", features = ["time"] }
+uuid = "1"

@@ -46,7 +46,8 @@ test('all 23 locale packs are valid and expose metadata with English fallback fo
 test('handpicked contextual guide copy is localized in all 23 language packs', async () => {
  const keys=['How this works','Guide: Tap Upgrade','Guide: Prestige','Guide: Production Breakdown','Guide: Character Wishes','Guide: Save Rank','Guide: Seasonal Event','Guide: Beta Testing Event','Guide: Ambient World','Guide: Interface Language','Wi-Fi automatically discovers nearby devices on the same local network.'];
  const settings=await readFile(new URL('../src/interactions/settings.js',import.meta.url),'utf8');
- for(const key of keys) assert.ok(settings.includes(key),'missing guide source '+key);
+ const sharing=await readFile(new URL('../src/core/cross-device-sharing.js',import.meta.url),'utf8');
+ for(const key of keys) assert.ok(settings.includes(key)||sharing.includes(key),'missing guide source '+key);
  for(const file of localeFiles){const locale=JSON.parse(await readFile(new URL('../src/locales/'+file,import.meta.url),'utf8'));for(const key of keys){assert.equal(typeof locale[key],'string',file+': missing '+key);assert.ok(locale[key].trim(),file+': empty '+key);if(file!=='en.json')assert.notEqual(locale[key],key,file+': untranslated '+key);}}
 });
 

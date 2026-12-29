@@ -8,7 +8,7 @@ import {
   duplicateSaveSlot, deleteSaveSlot, deleteAllSaveSlots, exportSaveSlot, importSaveSlot,
   listSaveBackups, createSaveBackup, restoreSaveBackup, exportSaveBackup, importSaveBackup, deleteSaveBackup,
   isValidSavePayload, isSupportedSavePayloadVersion, hasValidSaveChecksum,
-  getActiveSaveSlotId, db, resetDatabase,
+  getActiveSaveSlotId, unwrapReceivedSaveSlot, db, resetDatabase,
   getMusicTracks, saveMusicTrack, deleteMusicTrack, getMusicPlaylists, saveMusicPlaylist, deleteMusicPlaylist
 } from './database.js';
 
@@ -330,6 +330,7 @@ async function renderSaveSlots() {
     const backups = backupsBySlot[index], supported = slot.supported !== false;
     return {
       id: slot.id, name: slot.name, active: slot.id === active, supported,
+      receivedGiftUnopened: slot.receivedGiftUnopened === true,
       status: !supported ? 'UNSUPPORTED VERSION' : slot.id === active ? 'ACTIVE SLOT' : 'LOCAL SAVE SLOT',
       lastPlayed: slot.lastPlayed ? new Date(slot.lastPlayed).toLocaleString() : 'Not played yet',
       backups: backups.map(backup => {
@@ -398,6 +399,22 @@ function bindSlotActions(persist, reload) {
       const opening = menu.classList.contains('hidden');
       menu.classList.toggle('hidden', !opening);
       button.setAttribute('aria-expanded', String(opening));
+      return;
+    }
+    if (button.dataset.slotGift) {
+      const card = button.closest('[data-received-gift-card]');
+      if (!card || card.classList.contains('is-unwrapping')) return;
+      button.disabled = true;
+      card.classList.add('is-unwrapping');
+      await new Promise(resolve => setTimeout(resolve, 980));
+      try {
+        await unwrapReceivedSaveSlot(button.dataset.slotGift);
+        await renderSaveSlots();
+      } catch (error) {
+        card.classList.remove('is-unwrapping');
+        button.disabled = false;
+        alert(error.message);
+      }
       return;
     }
     const id = Object.entries(button.dataset)[0]?.[1]; if (!id) return;
@@ -529,6 +546,7 @@ export async function setupExtraManagers({ persist, setPage, onSaveSlots, onMusi
   onMusicTracksCallback = onMusicTracks || null;
   const database = await db();
   initCrossDeviceSharing({ persist });
+  document.addEventListener('techy:save-slots-imported', () => { renderSaveSlots().catch(error => console.error('[SaveSlots] Could not refresh after receiving saves:', error)); });
   if (!database.objectStoreNames.contains('musicTracks')) return;
   audio = new Audio(); audio.preload = 'metadata'; audio.loop = false;
   for (const eventName of ['play', 'playing', 'pause', 'waiting', 'stalled', 'suspend', 'ended', 'emptied']) {

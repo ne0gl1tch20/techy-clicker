@@ -92,11 +92,21 @@ public class NearbyWifiPlugin extends Plugin {
         }
     }
 
+    private String readBoundedLine(BufferedReader reader, int maximum) throws Exception {
+        StringBuilder line = new StringBuilder();
+        int value;
+        while ((value = reader.read()) != -1 && value != '\n') {
+            if (line.length() >= maximum) throw new IllegalArgumentException("Signaling message is too large.");
+            if (value != '\r') line.append((char) value);
+        }
+        return value == -1 && line.length() == 0 ? null : line.toString();
+    }
+
     private void readSignalOffer(Socket socket) {
         try {
             BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
-            String line = reader.readLine();
-            if (line == null || line.length() > 220000) { socket.close(); return; }
+            String line = readBoundedLine(reader, 220000);
+            if (line == null) { socket.close(); return; }
             JSONObject packet = new JSONObject(line);
             String offer = packet.optString("offer", "");
             if (offer.isEmpty() || offer.length() > 200000) { socket.close(); return; }
@@ -194,8 +204,8 @@ public class NearbyWifiPlugin extends Plugin {
                 writer.write("\n");
                 writer.flush();
                 BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
-                String line = reader.readLine();
-                if (line == null || line.length() > 220000) throw new IllegalStateException("The receiving device returned an invalid connection response.");
+                String line = readBoundedLine(reader, 220000);
+                if (line == null) throw new IllegalStateException("The receiving device returned an invalid connection response.");
                 String answer = new JSONObject(line).optString("answer", "");
                 if (answer.isEmpty() || answer.length() > 200000) throw new IllegalStateException("The receiving device did not provide a valid connection answer.");
                 call.resolve(new JSObject().put("answer", answer));

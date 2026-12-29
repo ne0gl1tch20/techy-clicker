@@ -75,7 +75,7 @@ test('beta milestones are claimed once and the gameplay handler grants Gems dire
   const gameplay = readFileSync(new URL('../src/interactions/gameplay.js', import.meta.url), 'utf8');
   assert.match(gameplay, /const grant=grantGems\(state,result\.reward\)/);
   assert.match(gameplay, /animateGemsToWallet\(result\.reward,sourceRect\)/);
-  assert.match(gameplay, /awardSaveRankExp\(state,'betaReward',\{amount:3\}\)/);
+  assert.match(gameplay, /awardSaveRankExp\(state,'eventReward',\{amount:3\}\)/);
   assert.doesNotMatch(gameplay, /dedupeKey:'beta-reward-mail:'\+taskId/);
   assert.doesNotMatch(gameplay, /rewards:\{gems:result\.reward,saveRankExp:3\}/);
 });

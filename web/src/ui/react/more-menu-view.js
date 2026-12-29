@@ -20,10 +20,17 @@ const entries = [
   ['open-settings', 'settings', 'Settings', 'Motion, effects, haptics and local save', 'settings']
 ];
 
-export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings, saveRank = 1 }) {
+export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings, saveRank = 1, isBrowser = false }) {
   const { t: translate } = useTranslation();
   return h(Fragment, null,
     h('h3', { key: 'heading' }, translate('GAME & APP')),
+    isBrowser ? h('section', { key: 'browser-install', className: 'more-install-promo' },
+      h('span', { className: 'more-install-promo-icon', 'aria-hidden': true }, '↗'),
+      h('div', { className: 'more-install-promo-copy' },
+        h('b', null, translate('Playing in Chrome?')),
+        h('p', null, translate('Install the Android app for the full native experience, with dedicated app integration and updates.'))),
+      h('a', { className: 'more-install-promo-link', href: 'https://github.com/ne0gl1tch20/techy-clicker/releases/latest', target: '_blank', rel: 'noopener noreferrer' }, translate('Get the app'))
+    ) : null,
     ...entries.map(([id, iconName, title, description, page]) => h('button', {
       type: 'button', key: page, id: id || undefined,
       className: 'more-action' + (page === 'worlds' ? ' hidden' : '') + (page === 'pets' && saveRank < 5 ? ' is-locked' : ''),

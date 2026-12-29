@@ -49,6 +49,7 @@ test('Bluetooth mode supports approved GATT payload transfers with integrity che
   const sharing = await read('src/core/cross-device-sharing.js');
   const bridge = await read('src/core/cross-device-bluetooth.js');
   const plugin = await read('native/android/NearbyBluetoothPlugin.java');
+  const wifiPlugin = await read('native/android/NearbyWifiPlugin.java');
   assert.match(sharing, /startBluetoothPresence/);
   assert.match(sharing, /Nearby Bluetooth devices/);
   assert.ok(sharing.indexOf('await listenForBluetoothTransfer({') < sharing.indexOf('presence = await startTechyBluetoothPresence({'),
@@ -119,6 +120,13 @@ test('Android native BLE discovery plugin is installed and registered', async ()
   assert.match(plugin, /8d7a0001-5c4b-4f2a-9e31-544543484359/);
   assert.match(bridge, /discoverNearbyTechyDevices/);
   assert.match(bridge, /NearbyBluetooth/);
+  assert.match(activity, /registerPlugin\(NearbyWifiPlugin\.class\)/);
+  assert.match(installer, /NearbyWifiPlugin\.java/);
+  assert.match(wifiPlugin, /NsdManager/);
+  assert.match(wifiPlugin, /startPresence/);
+  assert.match(wifiPlugin, /startDiscovery/);
+  assert.match(wifiPlugin, /exchangeSignal/);
+  assert.match(wifiPlugin, /respondSignal/);
 });
 
 test('Cross-platform save storage selects one runtime backend and migrates IndexedDB non-destructively', async () => {

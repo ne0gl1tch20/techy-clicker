@@ -25,7 +25,7 @@ test('Windows build compiles the bootstrap shell, not the full game', async () =
   assert.deepEqual(capability.remote?.urls, ['http://localhost:5173/**', 'http://127.0.0.1:47831/**'], 'Tauri IPC capability must cover both the Vite bootstrap origin and the fixed local game-server origin');
   const permissions = await readFile(resolve(root, 'src-tauri/permissions/windows.toml'), 'utf8');
   assert.ok(permissions.includes('identifier = "allow-windows-bootloader"'));
-  for (const command of ['get_resource_manifest', 'get_resource_status', 'get_resource_storage', 'delete_past_resources', 'clear_downloaded_resources', 'install_resource_bundle', 'launch_game', 'get_windows_app_stamp', 'sync_windows_notifications', 'check_windows_app_update', 'open_windows_release', 'exit_app']) assert.ok(permissions.includes('"' + command + '"'));
+  for (const command of ['get_resource_manifest', 'get_resource_status', 'get_resource_storage', 'delete_past_resources', 'clear_downloaded_resources', 'install_resource_bundle', 'launch_game', 'get_windows_app_stamp', 'sync_windows_notifications', 'check_windows_app_update', 'open_windows_release', 'read_save_storage', 'write_save_storage', 'remove_save_storage', 'windows_ble_discover', 'windows_ble_send', 'windows_ble_start_receive', 'windows_ble_respond', 'windows_ble_take_received_transfer', 'windows_ble_stop_receive', 'windows_wifi_discover', 'windows_wifi_start_presence', 'windows_wifi_respond', 'windows_wifi_exchange', 'windows_wifi_stop_presence', 'exit_app']) assert.ok(permissions.includes('"' + command + '"'));
 });
 
 test('Rust bootloader downloads, verifies, safely extracts, caches and serves resources', async () => {

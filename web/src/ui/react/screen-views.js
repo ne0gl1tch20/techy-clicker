@@ -465,7 +465,7 @@ export function SaveSlotsView({ slots = [], profileName = 'Player' }) {
         type: 'button',
         className: 'received-save-gift-button',
         'data-slot-gift': slot.id,
-        'aria-label': translate('OPEN')
+        'aria-label': slot.name
       },
         h('span', { className: 'received-save-gift-box', 'aria-hidden': 'true' },
           h('span', { className: 'received-save-gift-lid' }),
@@ -473,7 +473,7 @@ export function SaveSlotsView({ slots = [], profileName = 'Player' }) {
           h('span', { className: 'received-save-gift-bow' })
         ),
         h('strong', null, '🎁'),
-        h('small', null, translate('OPEN'))
+        h('small', null, '✨')
       )
     );
     return h('article', { className: 'save-slot-card'+(slot.active?' is-active':'')+(slot.supported?'':' is-unsupported'), key: slot.id },

@@ -704,7 +704,16 @@ const dailySpinHost = document.createElement('div');
 dailySpinHost.id = 'tc-daily-spin-root';
 document.body.append(dailySpinHost);
 const dailySpinRoot = createRoot(dailySpinHost);
+function updateDailySpinIndicator() {
+  const button = $('#daily-spin-open');
+  if (!button || !state) return;
+  const ready = getDailySpinSummary(state).spins.some(item => item.available);
+  button.classList.toggle('has-spin-ready', ready);
+  button.setAttribute('aria-label', t('Daily Spin'));
+  button.setAttribute('title', t('Daily Spin'));
+}
 function renderDailySpin() {
+  updateDailySpinIndicator();
   if (!dailySpinOpen || !state) { dailySpinRoot.render(null); return; }
   const summary = getDailySpinSummary(state);
   const cards = summary.spins.map(item => {
@@ -747,12 +756,14 @@ function handleDailySpin(type) {
   }
   render();
   renderDailySpin();
+  updateDailySpinIndicator();
   void persist();
   animateGemsToWallet(result.gems);
   toast(t('Spin') + ' · +' + format(result.points) + ' ' + t('World Points') + ' · +' + format(result.gems) + ' ' + t('Gems'));
   return result;
 }
 $('#daily-spin-open')?.addEventListener('click', openDailySpin);
+window.setInterval(updateDailySpinIndicator, 60000);
 const quickSearchHost = document.createElement('div');
 quickSearchHost.id = 'tc-quick-search-root';
 document.body.append(quickSearchHost);
@@ -980,6 +991,7 @@ async function boot() {
 
   const objectiveInit = ensureObjectives(state);
   ensureDailySpins(state);
+  updateDailySpinIndicator();
   if (objectiveInit.changed) await persist();
   updateObjectivesIndicator();
 

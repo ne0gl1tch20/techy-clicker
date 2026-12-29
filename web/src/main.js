@@ -186,6 +186,7 @@ function renderMoreMenu() {
     onEvents: () => setPage('events'),
     onSettings: () => setPage('settings'),
     saveRank: state?.saveRank?.rank || 1,
+    isBrowser: !Capacitor.isNativePlatform() && !window.__TAURI_INTERNALS__,
     t
   }));
 }

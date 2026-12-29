@@ -93,7 +93,7 @@ function ObjectiveTask({ task, period, format }) {
   return h('article', { className: 'objective-task'+(task.claimed?' is-claimed':task.claimable?' is-ready':''), key: task.id },
     h('div', { className: 'objective-task-copy' },
       h('div', { className: 'objective-task-heading' }, h('h3', null, translate(task.title)), status),
-      h('p', null, translate(task.description, { target: task.target })),
+      h('p', null, t(task.description, { target: task.target })),
       h('div', { className: 'objective-task-progress' }, h('span', { style: { width: Math.min(100, task.progress/task.target*100)+'%' } })),
       h('small', null, count)
     ),

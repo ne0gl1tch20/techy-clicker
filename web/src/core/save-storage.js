@@ -1,0 +1,142 @@
+import { db } from '../database/connection.js';
+import {
+  isValidSavePayload,
+  isSupportedSavePayloadVersion,
+  normalizeSaveData,
+  checksumSaveData,
+  hasValidSaveChecksum
+} from '../database/save-normalization.js';
+
+const STORAGE_KEY = 'save-slots-v1';
+const FORMAT = 'techy-clicker-platform-saves';
+const SCHEMA_VERSION = 1;
+const MAX_STORAGE_BYTES = 64 * 1024 * 1024;
+
+function runtimeBackend() {
+  if (globalThis.Capacitor?.Plugins?.SaveStorage) return 'android';
+  if (globalThis.__TAURI__?.core?.invoke) return 'windows';
+  return 'browser';
+}
+
+async function nativeRead(key) {
+  const backend = runtimeBackend();
+  if (backend === 'android') {
+    const result = await globalThis.Capacitor.Plugins.SaveStorage.read({ key });
+    return result.found ? result.value : null;
+  }
+  if (backend === 'windows') {
+    const result = await globalThis.__TAURI__.core.invoke('read_save_storage', { key });
+    return result.found ? result.value : null;
+  }
+  try { return globalThis.localStorage.getItem(key); }
+  catch (error) { throw new Error('Browser save storage is unavailable. No alternate storage was selected.', { cause: error }); }
+}
+
+async function nativeWrite(key, value) {
+  if (new TextEncoder().encode(value).byteLength > MAX_STORAGE_BYTES) {
+    throw new Error('Save data exceeds the 64 MB safety limit.');
+  }
+  const backend = runtimeBackend();
+  if (backend === 'android') return globalThis.Capacitor.Plugins.SaveStorage.write({ key, value });
+  if (backend === 'windows') return globalThis.__TAURI__.core.invoke('write_save_storage', { key, value });
+  try { globalThis.localStorage.setItem(key, value); return { written: true }; }
+  catch (error) { throw new Error('Browser save storage could not be written. No alternate storage was selected.', { cause: error }); }
+}
+
+async function nativeRemove(key) {
+  const backend = runtimeBackend();
+  if (backend === 'android') return globalThis.Capacitor.Plugins.SaveStorage.remove({ key });
+  if (backend === 'windows') return globalThis.__TAURI__.core.invoke('remove_save_storage', { key });
+  try { globalThis.localStorage.removeItem(key); return { deleted: true }; }
+  catch (error) { throw new Error('Browser save storage could not be cleared. No alternate storage was selected.', { cause: error }); }
+}
+
+function validateEnvelope(raw) {
+  let parsed;
+  try { parsed = JSON.parse(raw); } catch { throw new Error('Platform save storage contains invalid JSON. Existing data was left untouched.'); }
+  if (!parsed || parsed.format !== FORMAT || parsed.schemaVersion !== SCHEMA_VERSION || !Array.isArray(parsed.slots)) {
+    throw new Error('Platform save storage has an unsupported format. Existing data was left untouched.');
+  }
+  const ids = new Set();
+  const slots = parsed.slots.map(item => {
+    if (!item || typeof item.id !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(item.id) || ids.has(item.id)
+        || !isValidSavePayload(item.save) || !isSupportedSavePayloadVersion(item.save)
+        || !hasValidSaveChecksum(item.save, item.checksum)) {
+      throw new Error('Platform save storage failed save validation. Existing data was left untouched.');
+    }
+    ids.add(item.id);
+    return { id: item.id, save: normalizeSaveData(item.save), checksum: item.checksum };
+  });
+  if (slots.length && !ids.has(parsed.activeSlotId)) {
+    throw new Error('Platform save storage has an invalid active slot reference.');
+  }
+  return { format: FORMAT, schemaVersion: SCHEMA_VERSION, activeSlotId: parsed.activeSlotId || slots[0]?.id || null, slots };
+}
+
+export function getSaveStorageBackend() {
+  return runtimeBackend();
+}
+
+export async function readPlatformSaveSlots() {
+  const raw = await nativeRead(STORAGE_KEY);
+  if (raw == null) return null;
+  return validateEnvelope(raw);
+}
+
+export async function writePlatformSaveSlots({ activeSlotId, slots }) {
+  if (!Array.isArray(slots)) throw new Error('Save slots must be an array.');
+  const envelope = {
+    format: FORMAT,
+    schemaVersion: SCHEMA_VERSION,
+    activeSlotId: activeSlotId || slots[0]?.id || null,
+    slots: slots.map(({ id, save }) => {
+      if (typeof id !== 'string' || !isValidSavePayload(save) || !isSupportedSavePayloadVersion(save)) {
+        throw new Error('A save slot failed validation and was not written.');
+      }
+      const normalized = normalizeSaveData(save);
+      return { id, save: normalized, checksum: checksumSaveData(normalized) };
+    })
+  };
+  const encoded = JSON.stringify(envelope);
+  await nativeWrite(STORAGE_KEY, encoded);
+  return { backend: runtimeBackend(), slotCount: envelope.slots.length };
+}
+
+export async function removePlatformSaveSlots() {
+  return nativeRemove(STORAGE_KEY);
+}
+
+/**
+ * One-time, non-destructive import from the existing IndexedDB slot store.
+ * The old records are never deleted. Existing platform data always wins and
+ * is validated before it is returned.
+ */
+export async function migrateLegacyIndexedDbSaves() {
+  const existing = await readPlatformSaveSlots();
+  if (existing) return { migrated: false, reason: 'platform-data-exists', data: existing };
+
+  const database = await db();
+  const tx = database.transaction(['slots', 'appMeta'], 'readonly');
+  const [keys, saves, activeSlotId] = await Promise.all([
+    tx.objectStore('slots').getAllKeys(),
+    tx.objectStore('slots').getAll(),
+    tx.objectStore('appMeta').get('activeSlotId')
+  ]);
+  await tx.done;
+
+  const validSlots = [];
+  for (let index = 0; index < keys.length; index += 1) {
+    const save = saves[index];
+    if (!isValidSavePayload(save) || !isSupportedSavePayloadVersion(save)) continue;
+    const normalized = normalizeSaveData(save);
+    validSlots.push({ id: String(keys[index]), save: normalized });
+  }
+  if (!validSlots.length) return { migrated: false, reason: 'no-valid-legacy-saves', data: null };
+
+  await writePlatformSaveSlots({ activeSlotId, slots: validSlots });
+  const verified = await readPlatformSaveSlots();
+  if (!verified || verified.slots.length !== validSlots.length) {
+    throw new Error('Save migration verification failed. Original IndexedDB saves remain untouched.');
+  }
+  return { migrated: true, backend: runtimeBackend(), slotCount: verified.slots.length, data: verified };
+}

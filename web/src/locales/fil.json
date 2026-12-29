@@ -1751,5 +1751,8 @@
   "Deliver eligible reminders after you leave the game.": "Ipadala ang mga angkop na paalala pagkatapos mong umalis sa laro.",
   "Windows notifications": "Mga notification sa Windows",
   "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "Opsyonal na mga alerto ng Windows sa labas ng laro. Maaaring dumating ang mga nakaiskedyul na paalala kahit sarado ang Techy Clicker.",
-  "Wi-Fi automatically discovers nearby devices on the same local network.": "Awtomatikong nakakahanap ang Wi-Fi ng mga kalapit na device sa parehong lokal na network."
+  "Wi-Fi automatically discovers nearby devices on the same local network.": "Awtomatikong nakakahanap ang Wi-Fi ng mga kalapit na device sa parehong lokal na network.",
+  "Playing in Chrome?": "Naglalaro sa Chrome?",
+  "Install the Android app for the full native experience, with dedicated app integration and updates.": "I-install ang Android app para sa buong native experience, kasama ang nakalaang app integration at mga update.",
+  "Get the app": "Kunin ang app"
 }

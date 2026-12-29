@@ -1751,5 +1751,8 @@
   "Deliver eligible reminders after you leave the game.": "Надсилати відповідні нагадування після виходу з гри.",
   "Windows notifications": "Сповіщення Windows",
   "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "Необов’язкові системні сповіщення Windows поза грою. Заплановані нагадування можуть надходити, коли Techy Clicker закрито.",
-  "Wi-Fi automatically discovers nearby devices on the same local network.": "Wi-Fi автоматично знаходить пристрої поблизу в тій самій локальній мережі."
+  "Wi-Fi automatically discovers nearby devices on the same local network.": "Wi-Fi автоматично знаходить пристрої поблизу в тій самій локальній мережі.",
+  "Playing in Chrome?": "Граєте в Chrome?",
+  "Install the Android app for the full native experience, with dedicated app integration and updates.": "Установіть Android-застосунок для повноцінної нативної роботи, спеціальної інтеграції та оновлень.",
+  "Get the app": "Отримати застосунок"
 }

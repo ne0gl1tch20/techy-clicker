@@ -1751,5 +1751,8 @@
   "Deliver eligible reminders after you leave the game.": "Envoyer les rappels admissibles après avoir quitté le jeu.",
   "Windows notifications": "Notifications Windows",
   "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "Alertes système Windows facultatives en dehors du jeu. Les rappels programmés peuvent arriver lorsque Techy Clicker est fermé.",
-  "Wi-Fi automatically discovers nearby devices on the same local network.": "Le Wi-Fi détecte automatiquement les appareils à proximité sur le même réseau local."
+  "Wi-Fi automatically discovers nearby devices on the same local network.": "Le Wi-Fi détecte automatiquement les appareils à proximité sur le même réseau local.",
+  "Playing in Chrome?": "Vous jouez dans Chrome ?",
+  "Install the Android app for the full native experience, with dedicated app integration and updates.": "Installez l’application Android pour profiter de l’expérience native complète, avec une intégration dédiée et des mises à jour.",
+  "Get the app": "Obtenir l’application"
 }

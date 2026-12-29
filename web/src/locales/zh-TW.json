@@ -1751,5 +1751,8 @@
   "Deliver eligible reminders after you leave the game.": "離開遊戲後傳送符合條件的提醒。",
   "Windows notifications": "Windows 通知",
   "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "遊戲外的選用 Windows 系統提醒。即使 Techy Clicker 已關閉，排程提醒仍可送達。",
-  "Wi-Fi automatically discovers nearby devices on the same local network.": "Wi-Fi 會自動探索同一個區域網路中的附近裝置。"
+  "Wi-Fi automatically discovers nearby devices on the same local network.": "Wi-Fi 會自動探索同一個區域網路中的附近裝置。",
+  "Playing in Chrome?": "正在使用 Chrome 遊玩嗎？",
+  "Install the Android app for the full native experience, with dedicated app integration and updates.": "安裝 Android 應用程式，享受完整的原生體驗、專屬應用整合與更新。",
+  "Get the app": "取得應用程式"
 }

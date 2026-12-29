@@ -1751,5 +1751,8 @@
   "Deliver eligible reminders after you leave the game.": "ゲームを離れた後に対象のリマインダーを送信します。",
   "Windows notifications": "Windows 通知",
   "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "ゲーム外で表示する任意の Windows システム通知です。Techy Clicker を閉じていても、予約したリマインダーを受け取れます。",
-  "Wi-Fi automatically discovers nearby devices on the same local network.": "Wi-Fiが同じローカルネットワーク上の近くのデバイスを自動検出します。"
+  "Wi-Fi automatically discovers nearby devices on the same local network.": "Wi-Fiが同じローカルネットワーク上の近くのデバイスを自動検出します。",
+  "Playing in Chrome?": "Chromeでプレイしていますか？",
+  "Install the Android app for the full native experience, with dedicated app integration and updates.": "専用アプリ連携とアップデートを備えた完全なネイティブ体験を楽しむには、Androidアプリをインストールしてください。",
+  "Get the app": "アプリを入手"
 }

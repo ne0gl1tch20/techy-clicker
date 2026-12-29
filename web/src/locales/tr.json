@@ -1751,5 +1751,8 @@
   "Deliver eligible reminders after you leave the game.": "Uygun hatırlatmaları oyundan çıktıktan sonra gönder.",
   "Windows notifications": "Windows bildirimleri",
   "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "Oyun dışındaki isteğe bağlı Windows sistem uyarıları. Planlanan hatırlatmalar Techy Clicker kapalıyken de gelebilir.",
-  "Wi-Fi automatically discovers nearby devices on the same local network.": "Wi-Fi aynı yerel ağdaki yakındaki cihazları otomatik olarak bulur."
+  "Wi-Fi automatically discovers nearby devices on the same local network.": "Wi-Fi aynı yerel ağdaki yakındaki cihazları otomatik olarak bulur.",
+  "Playing in Chrome?": "Chrome'da mı oynuyorsun?",
+  "Install the Android app for the full native experience, with dedicated app integration and updates.": "Özel uygulama entegrasyonu ve güncellemelerle tam yerel deneyim için Android uygulamasını yükle.",
+  "Get the app": "Uygulamayı edin"
 }

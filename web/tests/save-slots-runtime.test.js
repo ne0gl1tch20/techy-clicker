@@ -7,6 +7,7 @@ await import('fake-indexeddb/auto');
 const { db, closeDatabase } = await import('../src/database/connection.js');
 const slots = await import('../src/database/save-slots.js');
 const saveState = await import('../src/database/save-state.js');
+const { readPlatformSaveSlots } = await import('../src/core/save-storage.js');
 const { DEFAULT_SAVE } = await import('../src/data/game-data.js');
 
 const DB_NAME = 'techy-clicker-local';
@@ -3187,4 +3188,21 @@ test('resetDatabase keeps distinct legacy data recoverable even when current slo
   const legacyBackup = (await slots.listSaveBackups('slot-1')).find(item => item.reason === 'before-reset-legacy');
   assert.equal(legacyBackup.save.points, 66);
   assert.equal(legacyBackup.save.slotName, 'Old');
+});
+
+
+test('live autosaves and resets are mirrored to the selected platform save backend', async () => {
+  await fresh();
+  const revision = await saveState.saveGame(baseSave({ points: 9876, saveRevision: 0 }), 'slot-1');
+  let snapshot = await readPlatformSaveSlots();
+  assert.equal(snapshot.activeSlotId, 'slot-1');
+  assert.equal(snapshot.slots.length, 1);
+  assert.equal(snapshot.slots[0].save.points, 9876);
+  assert.equal(snapshot.slots[0].save.saveRevision, revision);
+
+  await saveState.resetDatabase();
+  snapshot = await readPlatformSaveSlots();
+  assert.equal(snapshot.activeSlotId, 'slot-1');
+  assert.equal(snapshot.slots[0].save.points, DEFAULT_SAVE.points);
+  assert.equal(snapshot.slots[0].save.saveRevision, revision + 1);
 });

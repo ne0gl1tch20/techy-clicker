@@ -721,12 +721,31 @@ struct WindowsBleReceiver {
 }
 
 #[cfg(windows)]
+struct WindowsComApartment;
+
+#[cfg(windows)]
+impl Drop for WindowsComApartment {
+    fn drop(&mut self) {
+        unsafe { windows::Win32::System::Com::CoUninitialize(); }
+    }
+}
+
+#[cfg(windows)]
+fn windows_com_mta() -> Result<WindowsComApartment, String> {
+    unsafe { windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED) }
+        .ok()
+        .map_err(|error| format!("Could not initialize the Windows COM runtime: {error}"))?;
+    Ok(WindowsComApartment)
+}
+
+#[cfg(windows)]
 fn windows_ble_receiver_state() -> &'static Mutex<Option<WindowsBleReceiver>> {
     WINDOWS_BLE_RECEIVER.get_or_init(|| Mutex::new(None))
 }
 
 #[cfg(windows)]
 fn windows_ble_notify_control(value: &str) -> Result<(), String> {
+    let _com_apartment = windows_com_mta()?;
     use windows::Storage::Streams::DataWriter;
     let characteristic = {
         let guard = windows_ble_receiver_state().lock().map_err(|_| "Windows Bluetooth receiver state is unavailable.".to_string())?;
@@ -738,7 +757,7 @@ fn windows_ble_notify_control(value: &str) -> Result<(), String> {
     let buffer = writer.DetachBuffer().map_err(|e| format!("Could not prepare Bluetooth response buffer: {e}"))?;
     characteristic.NotifyValueAsync(&buffer)
         .map_err(|e| format!("Could not notify the Bluetooth sender: {e}"))?
-        .get()
+        .join()
         .map_err(|e| format!("Could not deliver the Bluetooth response: {e}"))?;
     Ok(())
 }
@@ -899,7 +918,8 @@ fn windows_ble_process_control(app: &AppHandle, transfer: &Arc<Mutex<WindowsBleT
 #[tauri::command]
 fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String> {
     use windows::{
-        core::{init_mta, GUID},
+        core::GUID,
+        Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_MULTITHREADED},
         Foundation::TypedEventHandler,
         Devices::Bluetooth::{
             BluetoothAdapter, BluetoothError,
@@ -909,10 +929,10 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
             },
         },
     };
-    init_mta().map_err(|e| format!("Could not initialize Windows Bluetooth runtime: {e}"))?;
+    let _com_apartment = windows_com_mta()?;
     let adapter = BluetoothAdapter::GetDefaultAsync()
         .map_err(|e| format!("Could not access the Windows Bluetooth adapter: {e}"))?
-        .get()
+        .join()
         .map_err(|e| format!("Could not initialize the Windows Bluetooth adapter: {e}"))?;
     if !adapter.IsLowEnergySupported().map_err(|e| e.to_string())? {
         return Err("This Windows Bluetooth adapter does not support Bluetooth LE.".into());
@@ -930,7 +950,7 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
     let data_id = GUID::from_u128(0x8d7a0003_5c4b_4f2a_9e31_544543484359);
     let service_result = GattServiceProvider::CreateAsync(service_id)
         .map_err(|e| format!("Could not create the Windows Bluetooth GATT service: {e}"))?
-        .get().map_err(|e| format!("Could not initialize the Windows Bluetooth GATT service: {e}"))?;
+        .join().map_err(|e| format!("Could not initialize the Windows Bluetooth GATT service: {e}"))?;
     if service_result.Error().map_err(|e| e.to_string())? != BluetoothError::Success {
         return Err("Windows could not reserve a Bluetooth LE GATT server for Techy Clicker.".into());
     }
@@ -941,7 +961,7 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
     control_parameters.SetCharacteristicProperties(GattCharacteristicProperties::Write | GattCharacteristicProperties::Notify).map_err(|e| e.to_string())?;
     control_parameters.SetWriteProtectionLevel(GattProtectionLevel::Plain).map_err(|e| e.to_string())?;
     let control_result = service.CreateCharacteristicAsync(control_id, &control_parameters)
-        .map_err(|e| e.to_string())?.get().map_err(|e| e.to_string())?;
+        .map_err(|e| e.to_string())?.join().map_err(|e| e.to_string())?;
     if control_result.Error().map_err(|e| e.to_string())? != BluetoothError::Success {
         return Err("Windows could not create the Bluetooth transfer control characteristic.".into());
     }
@@ -1074,6 +1094,7 @@ fn windows_ble_take_received_transfer() -> Result<serde_json::Value, String> {
 #[cfg(windows)]
 #[tauri::command]
 fn windows_ble_stop_receive() -> Result<serde_json::Value, String> {
+    let _com_apartment = windows_com_mta()?;
     let receiver = windows_ble_receiver_state().lock().map_err(|_| "Windows Bluetooth receiver state is unavailable.".to_string())?.take();
     if let Some(receiver) = receiver {
         let _ = receiver.provider.StopAdvertising();

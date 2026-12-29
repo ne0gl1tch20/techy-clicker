@@ -30,3 +30,4 @@ btleplug = "0.13.7"
 futures-util = "0.3"
 tokio = { version = "1", features = ["time"] }
 uuid = "1"
+mdns-sd = "0.23.1"

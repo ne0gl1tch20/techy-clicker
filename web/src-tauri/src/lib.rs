@@ -531,6 +531,149 @@ fn open_windows_release(url: String) -> Result<(), String> {
     open::that(url).map_err(|e| e.to_string())
 }
 
+
+#[cfg(windows)]
+const TECHY_BLE_SERVICE: &str = "8d7a0001-5c4b-4f2a-9e31-544543484359";
+#[cfg(windows)]
+const TECHY_BLE_CONTROL: &str = "8d7a0002-5c4b-4f2a-9e31-544543484359";
+#[cfg(windows)]
+const TECHY_BLE_DATA: &str = "8d7a0003-5c4b-4f2a-9e31-544543484359";
+
+#[cfg(windows)]
+async fn windows_ble_adapter() -> Result<btleplug::platform::Adapter, String> {
+    use btleplug::api::Manager as _;
+    let manager = btleplug::platform::Manager::new().await.map_err(|e| format!("Could not initialize Windows Bluetooth: {e}"))?;
+    let adapters = manager.adapters().await.map_err(|e| format!("Could not enumerate Windows Bluetooth adapters: {e}"))?;
+    adapters.into_iter().next().ok_or_else(|| "No Bluetooth LE adapter is available on this Windows device.".to_string())
+}
+
+#[cfg(windows)]
+#[tauri::command]
+async fn windows_ble_discover() -> Result<Vec<serde_json::Value>, String> {
+    use btleplug::api::{Central, ScanFilter};
+    use btleplug::api::Peripheral as _;
+    use std::time::Duration;
+    let adapter = windows_ble_adapter().await?;
+    let service = uuid::Uuid::parse_str(TECHY_BLE_SERVICE).map_err(|e| e.to_string())?;
+    adapter.start_scan(ScanFilter { services: vec![service], ..Default::default() }).await
+        .map_err(|e| format!("Could not start Windows Bluetooth discovery: {e}"))?;
+    tokio::time::sleep(Duration::from_secs(6)).await;
+    let peripherals = adapter.peripherals().await.map_err(|e| format!("Could not read nearby Bluetooth devices: {e}"))?;
+    let mut devices = Vec::new();
+    for peripheral in peripherals {
+        let properties = peripheral.properties().await.map_err(|e| e.to_string())?;
+        if let Some(properties) = properties {
+            if properties.services.iter().any(|item| *item == service) {
+                devices.push(serde_json::json!({
+                    "id": peripheral.id().to_string(),
+                    "name": properties.local_name.unwrap_or_else(|| "Techy Clicker device".into()),
+                    "rssi": properties.rssi.unwrap_or(0),
+                    "transport": "bluetooth-le"
+                }));
+            }
+        }
+    }
+    let _ = adapter.stop_scan().await;
+    Ok(devices)
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+async fn windows_ble_discover() -> Result<Vec<serde_json::Value>, String> {
+    Err("Native Windows Bluetooth discovery is available only in the Windows app.".into())
+}
+
+#[cfg(windows)]
+#[tauri::command]
+async fn windows_ble_send(device_id: String, payload: String) -> Result<serde_json::Value, String> {
+    use btleplug::api::{Central, Manager as _, Peripheral as _, ScanFilter, WriteType};
+    use futures_util::StreamExt;
+    use std::time::Duration;
+    use uuid::Uuid;
+
+    const MAX_BYTES: usize = 12 * 1024 * 1024;
+    if payload.is_empty() || payload.len() > MAX_BYTES {
+        return Err("Bluetooth save package exceeds the 12 MB transfer limit.".into());
+    }
+    let service_uuid = Uuid::parse_str(TECHY_BLE_SERVICE).map_err(|e| e.to_string())?;
+    let control_uuid = Uuid::parse_str(TECHY_BLE_CONTROL).map_err(|e| e.to_string())?;
+    let data_uuid = Uuid::parse_str(TECHY_BLE_DATA).map_err(|e| e.to_string())?;
+    let adapter = windows_ble_adapter().await?;
+    adapter.start_scan(ScanFilter { services: vec![service_uuid], ..Default::default() }).await
+        .map_err(|e| format!("Could not scan for the receiving device: {e}"))?;
+    tokio::time::sleep(Duration::from_secs(5)).await;
+    let peripherals = adapter.peripherals().await.map_err(|e| e.to_string())?;
+    let peripheral = peripherals.into_iter().find(|item| item.id().to_string() == device_id)
+        .ok_or_else(|| "The selected Techy Clicker device is no longer nearby. Scan again.".to_string())?;
+    let _ = adapter.stop_scan().await;
+
+    peripheral.connect().await.map_err(|e| format!("Could not connect to the receiving device: {e}"))?;
+    let result = async {
+        peripheral.discover_services().await.map_err(|e| format!("Could not inspect the receiver's Bluetooth service: {e}"))?;
+        let characteristics = peripheral.characteristics();
+        let control = characteristics.iter().find(|item| item.uuid == control_uuid)
+            .ok_or_else(|| "The receiver is missing its transfer control characteristic.".to_string())?.clone();
+        let data = characteristics.iter().find(|item| item.uuid == data_uuid)
+            .ok_or_else(|| "The receiver is missing its save-data characteristic.".to_string())?.clone();
+        let mut notifications = peripheral.notifications().await.map_err(|e| format!("Could not listen for receiver approval: {e}"))?;
+        peripheral.subscribe(&control).await.map_err(|e| format!("Could not subscribe to receiver responses: {e}"))?;
+
+        let digest = Sha256::digest(payload.as_bytes());
+        let hash = digest.iter().map(|byte| format!("{byte:02x}")).collect::<String>();
+        let offer = serde_json::json!({"kind":"offer","size":payload.len(),"sha256":hash}).to_string();
+        peripheral.write(&control, offer.as_bytes(), WriteType::WithResponse).await
+            .map_err(|e| format!("Could not send the transfer offer: {e}"))?;
+
+        let approval = tokio::time::timeout(Duration::from_secs(120), async {
+            while let Some(notification) = notifications.next().await {
+                if notification.uuid != control_uuid { continue; }
+                if let Ok(packet) = serde_json::from_slice::<serde_json::Value>(&notification.value) {
+                    match packet.get("kind").and_then(|value| value.as_str()).unwrap_or("") {
+                        "accept" => return Ok(()),
+                        "reject" => return Err("The receiving device declined or rejected the transfer.".to_string()),
+                        _ => {}
+                    }
+                }
+            }
+            Err("The receiving device disconnected before approving the transfer.".to_string())
+        }).await.map_err(|_| "The receiving device did not approve the transfer within two minutes.".to_string())??;
+        let _ = approval;
+
+        // Android's current GATT server negotiates the default ATT MTU. Keep
+        // writes at 20 bytes so transfers work across older Android hardware.
+        for chunk in payload.as_bytes().chunks(20) {
+            peripheral.write(&data, chunk, WriteType::WithResponse).await
+                .map_err(|e| format!("Bluetooth transfer stalled while sending data: {e}"))?;
+        }
+        peripheral.write(&control, br#"{"kind":"finish"}"#, WriteType::WithResponse).await
+            .map_err(|e| format!("Could not finish the Bluetooth transfer: {e}"))?;
+
+        tokio::time::timeout(Duration::from_secs(90), async {
+            while let Some(notification) = notifications.next().await {
+                if notification.uuid != control_uuid { continue; }
+                if let Ok(packet) = serde_json::from_slice::<serde_json::Value>(&notification.value) {
+                    match packet.get("kind").and_then(|value| value.as_str()).unwrap_or("") {
+                        "complete" => return Ok(()),
+                        "reject" => return Err("The receiver rejected the package after integrity verification.".to_string()),
+                        _ => {}
+                    }
+                }
+            }
+            Err("The receiving device disconnected before confirming the transfer.".to_string())
+        }).await.map_err(|_| "The receiver did not confirm the completed transfer.".to_string())??;
+        Ok::<(), String>(())
+    }.await;
+    let _ = peripheral.disconnect().await;
+    result?;
+    Ok(serde_json::json!({"sent":true,"verified":true}))
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+async fn windows_ble_send(_device_id: String, _payload: String) -> Result<serde_json::Value, String> {
+    Err("Native Windows Bluetooth transfer is available only in the Windows app.".into())
+}
+
 #[tauri::command]
 fn exit_app(app: AppHandle) { app.exit(0); }
 
@@ -551,7 +694,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_resource_manifest, get_resource_status, get_resource_storage, delete_past_resources, clear_downloaded_resources, install_resource_bundle, launch_game, get_windows_app_stamp, check_windows_app_update, open_windows_release, sync_windows_notifications, read_save_storage, write_save_storage, remove_save_storage, exit_app])
+        .invoke_handler(tauri::generate_handler![get_resource_manifest, get_resource_status, get_resource_storage, delete_past_resources, clear_downloaded_resources, install_resource_bundle, launch_game, get_windows_app_stamp, check_windows_app_update, open_windows_release, sync_windows_notifications, read_save_storage, write_save_storage, remove_save_storage, windows_ble_discover, windows_ble_send, exit_app])
         .run(tauri::generate_context!())
         .expect("error while running Techy Clicker Windows bootloader");
 }

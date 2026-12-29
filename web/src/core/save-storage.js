@@ -42,7 +42,7 @@ function browserStorage() {
 
 function runtimeBackend() {
   const capacitor = globalThis.Capacitor;
-  if (capacitor?.getPlatform?.() === 'android' || capacitor?.Plugins?.SaveStorage) return 'android';
+  if (capacitor?.getPlatform?.() === 'android') return 'android';
   if (globalThis.__TAURI__?.core?.invoke || globalThis.__TAURI_INTERNALS__) return 'windows';
   return 'browser';
 }

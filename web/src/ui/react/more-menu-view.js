@@ -8,7 +8,6 @@ const entries = [
   [null, 'book-open', 'Generator Encyclopedia', 'Browse generator tiers, ownership and live production', 'generator-encyclopedia'],
   [null, 'database', 'Save Rank', "Your save's long-term level. Earn EXP through meaningful gameplay and reach thresholds to rank up.", 'save-rank'],
   ['open-worlds', 'cloud', 'Worlds', 'Explore planets, unlock new worlds and travel between their independent economies', 'worlds'],
-  [null, 'sparkles', 'Wishes', 'Spend Gems to collect characters and discover perks', 'wishes'],
   [null, 'paw-print', 'Pets', 'Collect, equip and care for your companions.', 'pets'],
   [null, 'chart', 'Statistics', 'Lifetime progress and production breakdown', 'stats'],
   ['open-achievements', 'scale', 'Achievements', 'Track milestones and claim Gems + Save Rank EXP', 'achievements'],

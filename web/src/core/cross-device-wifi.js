@@ -328,9 +328,16 @@ export function hasNativeWifiDiscovery() {
 export async function startNativeWifiDiscovery({ onDevices = () => {}, onError = () => {} } = {}) {
   const invoke = nativeWifiInvoke();
   if (invoke) {
-    try { onDevices(await invoke('windows_wifi_discover')); }
-    catch (error) { onError(error); throw error; }
-    return { async stop() {} };
+    let stopped = false;
+    let timer = null;
+    const scan = async () => {
+      if (stopped) return;
+      try { onDevices(await invoke('windows_wifi_discover')); }
+      catch (error) { onError(error); }
+    };
+    await scan();
+    timer = setInterval(scan, 6000);
+    return { async stop() { stopped = true; clearInterval(timer); } };
   }
   const plugin = nativeWifiPlugin();
   if (!plugin?.startDiscovery || typeof plugin.addListener !== 'function') {

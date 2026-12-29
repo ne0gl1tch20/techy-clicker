@@ -777,7 +777,10 @@ fn windows_wifi_start_presence(app: AppHandle) -> Result<serde_json::Value, Stri
                     };
                     let request_id = uuid::Uuid::new_v4().to_string();
                     let pending = WIFI_PENDING_SIGNALS.get_or_init(|| Mutex::new(std::collections::HashMap::new()));
-                    if let Ok(mut entries) = pending.lock() { entries.insert(request_id.clone(), stream); }
+                    if let Ok(mut entries) = pending.lock() {
+                        if entries.len() >= 1 { let _ = stream.shutdown(std::net::Shutdown::Both); continue; }
+                        entries.insert(request_id.clone(), stream);
+                    }
                     let _ = app.emit("wifiSignalOffer", serde_json::json!({
                         "requestId": request_id, "offer": offer, "peerAddress": address.ip().to_string()
                     }));

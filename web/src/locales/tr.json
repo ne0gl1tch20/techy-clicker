@@ -1750,5 +1750,6 @@
   "Pause system notifications while playing": "Oynarken sistem bildirimlerini duraklat",
   "Deliver eligible reminders after you leave the game.": "Uygun hatırlatmaları oyundan çıktıktan sonra gönder.",
   "Windows notifications": "Windows bildirimleri",
-  "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "Oyun dışındaki isteğe bağlı Windows sistem uyarıları. Planlanan hatırlatmalar Techy Clicker kapalıyken de gelebilir."
+  "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "Oyun dışındaki isteğe bağlı Windows sistem uyarıları. Planlanan hatırlatmalar Techy Clicker kapalıyken de gelebilir.",
+  "Wi-Fi automatically discovers nearby devices on the same local network.": "Wi-Fi aynı yerel ağdaki yakındaki cihazları otomatik olarak bulur."
 }

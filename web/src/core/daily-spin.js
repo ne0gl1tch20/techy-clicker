@@ -34,7 +34,7 @@ export function normalizeDailySpins(value) {
   const key = typeof source.dayKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(source.dayKey) ? source.dayKey : '';
   const raw = source.pending && typeof source.pending === 'object' ? source.pending : null;
   const pending = raw && SPIN_TYPES.includes(raw.type) && /^\d+$/.test(String(raw.points)) && Number.isSafeInteger(Number(raw.gems)) && Number(raw.gems) > 0
-    ? { type: raw.type, cost: SPIN_COSTS[raw.type], points: String(raw.points), gems: Number(raw.gems), dayKey: key }
+    ? { type: raw.type, cost: SPIN_COSTS[raw.type], points: String(raw.points), gems: Number(raw.gems), dayKey: typeof raw.dayKey === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(raw.dayKey) ? raw.dayKey : key }
     : null;
   return { dayKey: key, used: validUsed(source.used), pending };
 }
@@ -42,7 +42,7 @@ export function normalizeDailySpins(value) {
 export function ensureDailySpins(state, now = Date.now()) {
   const current = dayKey(Math.max(0, Number(now) || Date.now()));
   const previous = normalizeDailySpins(state.dailySpins);
-  const next = previous.dayKey === current ? previous : { dayKey: current, used: validUsed(null), pending: null };
+  const next = previous.dayKey === current ? previous : { dayKey: current, used: validUsed(null), pending: previous.pending };
   const changed = JSON.stringify(state.dailySpins ?? null) !== JSON.stringify(next);
   state.dailySpins = next;
   return { spins: next, changed, dayKey: current, resetsAt: new Date(new Date(now).getFullYear(), new Date(now).getMonth(), new Date(now).getDate() + 1).getTime() };
@@ -79,7 +79,7 @@ export function spinDailyReward(state, type, now = Date.now()) {
 export function claimDailySpinReward(state, type, now = Date.now()) {
   const { spins } = ensureDailySpins(state, now);
   const pending = spins.pending;
-  if (!pending || pending.type !== type || pending.dayKey !== spins.dayKey) return { ok: false, reason: 'no-pending-reward' };
+  if (!pending || pending.type !== type) return { ok: false, reason: 'no-pending-reward' };
   const gemGrant = grantGems(state, pending.gems);
   if (!gemGrant.ok) return { ok: false, reason: 'gem-grant-failed' };
   state.points = addCurrencyValue(state.points, pending.points);

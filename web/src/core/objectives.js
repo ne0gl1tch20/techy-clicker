@@ -16,6 +16,37 @@ export const WEEKLY_OBJECTIVES = Object.freeze([
   {id:'generators',title:'Production expansion',description:'Purchase 15 generators this week.',target:15,exp:80,gems:25,metric:'generators'}
 ]);
 
+const DAILY_TAP_VARIANTS = Object.freeze([
+  DAILY_OBJECTIVES[1],
+  {id:'taps-40',title:'Tap tempo',description:'Tap the Tech Core 40 times today.',target:40,exp:20,gems:8,metric:'taps'},
+  {id:'taps-60',title:'Core marathon',description:'Tap the Tech Core 60 times today.',target:60,exp:25,gems:10,metric:'taps'}
+]);
+const DAILY_GENERATOR_VARIANTS = Object.freeze([
+  DAILY_OBJECTIVES[2],
+  {id:'generators-2',title:'First expansion',description:'Purchase 2 generators today.',target:2,exp:15,gems:8,metric:'generators'},
+  {id:'generators-5',title:'Production boost',description:'Purchase 5 generators today.',target:5,exp:25,gems:12,metric:'generators'}
+]);
+const WEEKLY_TAP_VARIANTS = Object.freeze([
+  WEEKLY_OBJECTIVES[0],
+  {id:'taps-250',title:'Weekly tap circuit',description:'Tap the Tech Core 250 times this week.',target:250,exp:75,gems:20,metric:'taps'},
+  {id:'taps-350',title:'Core endurance',description:'Tap the Tech Core 350 times this week.',target:350,exp:90,gems:25,metric:'taps'}
+]);
+const WEEKLY_GENERATOR_VARIANTS = Object.freeze([
+  WEEKLY_OBJECTIVES[1],
+  {id:'generators-10',title:'Build momentum',description:'Purchase 10 generators this week.',target:10,exp:65,gems:20,metric:'generators'},
+  {id:'generators-20',title:'Industrial week',description:'Purchase 20 generators this week.',target:20,exp:95,gems:30,metric:'generators'}
+]);
+const ALL_DAILY_IDS = new Set([ 'login', ...DAILY_TAP_VARIANTS.map(item=>item.id), ...DAILY_GENERATOR_VARIANTS.map(item=>item.id) ]);
+const ALL_WEEKLY_IDS = new Set([ ...WEEKLY_TAP_VARIANTS.map(item=>item.id), ...WEEKLY_GENERATOR_VARIANTS.map(item=>item.id) ]);
+export function getDailyObjectives(now=Date.now()) {
+  const day=Math.floor(new Date(now).setHours(0,0,0,0)/DAY);
+  return [DAILY_OBJECTIVES[0], DAILY_TAP_VARIANTS[((day%DAILY_TAP_VARIANTS.length)+DAILY_TAP_VARIANTS.length)%DAILY_TAP_VARIANTS.length], DAILY_GENERATOR_VARIANTS[((day%DAILY_GENERATOR_VARIANTS.length)+DAILY_GENERATOR_VARIANTS.length)%DAILY_GENERATOR_VARIANTS.length]];
+}
+export function getWeeklyObjectives(now=Date.now()) {
+  const monday=weekKey(now), [year,month,date]=monday.split('-').map(Number), week=Math.floor(Date.UTC(year,month-1,date)/ (DAY*7));
+  return [WEEKLY_TAP_VARIANTS[((week%WEEKLY_TAP_VARIANTS.length)+WEEKLY_TAP_VARIANTS.length)%WEEKLY_TAP_VARIANTS.length], WEEKLY_GENERATOR_VARIANTS[((week%WEEKLY_GENERATOR_VARIANTS.length)+WEEKLY_GENERATOR_VARIANTS.length)%WEEKLY_GENERATOR_VARIANTS.length]];
+}
+
 const DAY = 86400000;
 const whole = value => Number.isFinite(Number(value)) ? Math.max(0, Math.floor(Number(value))) : 0;
 const dayKey = value => { const d=new Date(value); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'); };
@@ -39,10 +70,10 @@ export function normalizeObjectivesState(value) {
     lifetimeExp:Math.min(Number.MAX_SAFE_INTEGER,whole(source.lifetimeExp)),
     dailyKey:typeof source.dailyKey==='string'?source.dailyKey.slice(0,10):'',
     dailyProgress:progress(source.dailyProgress),
-    dailyClaimed:Array.isArray(source.dailyClaimed)?[...new Set(source.dailyClaimed.filter(key=>['login','taps','generators'].includes(key)))]:[],
+    dailyClaimed:Array.isArray(source.dailyClaimed)?[...new Set(source.dailyClaimed.filter(key=>ALL_DAILY_IDS.has(key)))]:[],
     weeklyKey:typeof source.weeklyKey==='string'?source.weeklyKey.slice(0,10):'',
     weeklyProgress:progress(source.weeklyProgress),
-    weeklyClaimed:Array.isArray(source.weeklyClaimed)?[...new Set(source.weeklyClaimed.filter(key=>['taps','generators'].includes(key)))]:[],
+    weeklyClaimed:Array.isArray(source.weeklyClaimed)?[...new Set(source.weeklyClaimed.filter(key=>ALL_WEEKLY_IDS.has(key)))]:[],
     claimedLevels:keys(source.claimedLevels),
     claimedPaidLevels:keys(source.claimedPaidLevels),
     passPurchased:source.passPurchased===true
@@ -80,7 +111,7 @@ export function getObjectiveTaskStatus(state,period,task,now=Date.now()) {
 const addExp=(o,amount)=>{const granted=Math.min(amount,1200-o.exp);o.exp+=granted;o.lifetimeExp=Math.min(Number.MAX_SAFE_INTEGER,o.lifetimeExp+amount);return granted;};
 
 export function claimObjectiveReward(state,period,id,now=Date.now()) {
-  const list=period==='daily'?DAILY_OBJECTIVES:period==='weekly'?WEEKLY_OBJECTIVES:[],task=list.find(item=>item.id===id);
+  const list=period==='daily'?getDailyObjectives(now):period==='weekly'?getWeeklyObjectives(now):[],task=list.find(item=>item.id===id);
   if(!task)return{ok:false,reason:'unknown-objective'};
   const {today}=ensureObjectives(state,now),status=getObjectiveTaskStatus(state,period,task,now),o=state.objectives;
   if(status.claimed)return{ok:false,reason:'already-claimed'};
@@ -134,8 +165,8 @@ export function getObjectivesSummary(state,now=Date.now()) {
   const level=Math.min(OBJECTIVE_MAX_LEVEL,Math.floor(o.exp/OBJECTIVE_LEVEL_EXP)+1);
   const levelExp=o.exp>=OBJECTIVE_MAX_LEVEL*OBJECTIVE_LEVEL_EXP?100:Math.min(100,(o.exp%OBJECTIVE_LEVEL_EXP)/OBJECTIVE_LEVEL_EXP*100);
   const seasonEndsAt=o.seasonStartedAt+OBJECTIVE_SEASON_DAYS*DAY;
-  const daily=DAILY_OBJECTIVES.map(item=>({...item,...getObjectiveTaskStatus(state,'daily',item,now)}));
-  const weekly=WEEKLY_OBJECTIVES.map(item=>({...item,...getObjectiveTaskStatus(state,'weekly',item,now)}));
+  const daily=getDailyObjectives(now).map(item=>({...item,...getObjectiveTaskStatus(state,'daily',item,now)}));
+  const weekly=getWeeklyObjectives(now).map(item=>({...item,...getObjectiveTaskStatus(state,'weekly',item,now)}));
   const roadmapLevels=Array.from({length:OBJECTIVE_MAX_LEVEL},(_,index)=>{
     const rank=index+1,rewards=getObjectiveLevelRewards(rank);
     return {level:rank,unlocked:o.exp>=rank*OBJECTIVE_LEVEL_EXP,freeReward:rewards.free,paidReward:rewards.paid,

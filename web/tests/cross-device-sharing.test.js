@@ -21,6 +21,7 @@ test('Save Slots exposes Wi-Fi send and receive with explicit pairing and import
   assert.match(sharing, /createWifiReceiver/);
   assert.match(sharing, /startNativeWifiDiscovery/);
   assert.match(sharing, /startNativeWifiSignalPresence/);
+  assert.match(sharing, /Wi-Fi automatically discovers nearby devices on the same local network/);
   assert.match(sharing, /exchangeNativeWifiSignal/);
   assert.match(sharing, /data-share-wifi-accept/);
   assert.match(transport, /windows_wifi_discover/);

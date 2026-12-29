@@ -69,6 +69,7 @@ test('Bluetooth mode supports approved GATT payload transfers with integrity che
   assert.match(plugin, /call\.resolve\(new JSObject\(\)\.put\("advertising", true\)\)/);
   assert.match(plugin, /transferOffer/);
   assert.match(plugin, /transferComplete/);
+  assert.match(plugin, /onCharacteristicChanged\(BluetoothGatt gatt, BluetoothGattCharacteristic characteristic, byte\[\] value\)/);
   assert.match(plugin, /gattServer\.close\(\)/);
 });
 

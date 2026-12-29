@@ -538,8 +538,4 @@ export function initCrossDeviceSharing({ persist } = {}) {
   });
   const heading = $('.slots-screen .page-heading');
   if (heading) heading.after(trigger);
-  document.addEventListener('techy:save-slots-imported', () => {
-    // The save-slot manager exposes its normal refresh through the existing screen navigation.
-    window.location.reload();
-  });
 }

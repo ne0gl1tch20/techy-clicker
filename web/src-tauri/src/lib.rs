@@ -546,8 +546,84 @@ async fn check_windows_app_update() -> Result<serde_json::Value, String> {
         "latestStamp": {"version": version, "buildNumber": build_number, "commit": commit},
         "installedVersion": installed_version, "version": version, "buildNumber": build_number,
         "installerName": name, "updatedAt": asset.get("updated_at").and_then(|v| v.as_str()).unwrap_or(""),
-        "sizeBytes": asset.get("size").and_then(|v| v.as_u64()).unwrap_or(0), "url": url
+        "sizeBytes": asset.get("size").and_then(|v| v.as_u64()).unwrap_or(0), "url": url,
+        "sha256": asset.get("digest").and_then(|v| v.as_str()).and_then(|v| v.strip_prefix("sha256:")).unwrap_or("")
     }))
+}
+#[cfg(windows)]
+#[tauri::command]
+async fn download_and_install_windows_app_update(app: AppHandle, url: String, sha256: String) -> Result<(), String> {
+    if !url.starts_with("https://github.com/ne0gl1tch20/techy-clicker/releases/download/debug-latest/techy-clicker-windows-v")
+        || !url.ends_with(".exe") || sha256.len() != 64 || !sha256.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err("The Windows update package failed security validation.".into());
+    }
+    let name = url.rsplit('/').next().ok_or("The Windows update filename is missing.")?;
+    if !name.chars().all(|c| c.is_ascii_alphanumeric() || ".-_".contains(c)) {
+        return Err("The Windows update filename is invalid.".into());
+    }
+    let client = reqwest::Client::builder().user_agent("TechyClicker-Windows-Updater").build().map_err(|e| e.to_string())?;
+    let response = client.get(&url).send().await.map_err(|e| format!("Could not download the Windows update: {e}"))?;
+    if !response.status().is_success() { return Err(format!("Windows update download returned HTTP {}", response.status())); }
+    if response.content_length().is_some_and(|size| size > 100 * 1024 * 1024) {
+        return Err("The Windows update package exceeds the 100 MB safety limit.".into());
+    }
+    let bytes = response.bytes().await.map_err(|e| format!("Windows update download was interrupted: {e}"))?;
+    if bytes.is_empty() || bytes.len() > 100 * 1024 * 1024 {
+        return Err("The downloaded Windows update has an invalid size.".into());
+    }
+    let actual_hash = format!("{:x}", Sha256::digest(&bytes));
+    if !actual_hash.eq_ignore_ascii_case(&sha256) {
+        return Err("The Windows update failed SHA-256 verification. Nothing was installed.".into());
+    }
+
+    let temp_root = std::env::temp_dir().join("TechyClickerUpdater");
+    fs::create_dir_all(&temp_root).map_err(|e| format!("Could not prepare temporary update storage: {e}"))?;
+    let stamp = SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e| e.to_string())?.as_millis();
+    let installer_path = temp_root.join(format!("{stamp}-{name}"));
+    let script_path = temp_root.join(format!("{stamp}-install-update.ps1"));
+    fs::write(&installer_path, &bytes).map_err(|e| format!("Could not stage the verified Windows update: {e}"))?;
+    let app_path = std::env::current_exe().map_err(|e| format!("Could not locate the installed Techy Clicker executable: {e}"))?;
+    let script = r#"$ErrorActionPreference = 'Stop'
+param([int]$ParentPid, [string]$InstallerPath, [string]$AppPath)
+try {
+  while (Get-Process -Id $ParentPid -ErrorAction SilentlyContinue) { Start-Sleep -Milliseconds 400 }
+  $installer = Start-Process -FilePath $InstallerPath -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-') -Verb RunAs -Wait -PassThru
+  if ($installer.ExitCode -ne 0) { throw "The installer exited with code $($installer.ExitCode)." }
+  Start-Process -FilePath $AppPath
+} catch {
+  try { Start-Process -FilePath $AppPath } catch {}
+} finally {
+  Start-Sleep -Seconds 2
+  Remove-Item -LiteralPath $InstallerPath -Force -ErrorAction SilentlyContinue
+  Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
+}
+"#;
+    if let Err(error) = fs::write(&script_path, script) {
+        let _ = fs::remove_file(&installer_path);
+        return Err(format!("Could not prepare the Windows update installer: {error}"));
+    }
+    use std::os::windows::process::CommandExt;
+    let helper = Command::new("powershell.exe")
+        .creation_flags(0x08000000)
+        .args(["-NoProfile", "-WindowStyle", "Hidden", "-ExecutionPolicy", "Bypass", "-File"])
+        .arg(&script_path)
+        .arg(std::process::id().to_string())
+        .arg(&installer_path)
+        .arg(&app_path)
+        .spawn();
+    if let Err(error) = helper {
+        let _ = fs::remove_file(&installer_path);
+        let _ = fs::remove_file(&script_path);
+        return Err(format!("Could not start the Windows update helper: {error}"));
+    }
+    let _ = app.emit("windows-app-update-progress", serde_json::json!({"phase":"ready-to-install","verified":true}));
+    app.exit(0);
+    Ok(())
+}
+#[cfg(not(windows))]
+#[tauri::command]
+async fn download_and_install_windows_app_update(_app: AppHandle, _url: String, _sha256: String) -> Result<(), String> {
+    Err("Automatic Windows app updates are available only in the Windows desktop app.".into())
 }
 #[tauri::command]
 fn open_windows_release(url: String) -> Result<(), String> {
@@ -1368,7 +1444,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_resource_manifest, get_resource_status, get_resource_storage, delete_past_resources, clear_downloaded_resources, install_resource_bundle, launch_game, get_windows_app_stamp, check_windows_app_update, open_windows_release, sync_windows_notifications, read_save_storage, write_save_storage, remove_save_storage, windows_ble_discover, windows_ble_send, windows_ble_start_receive, windows_ble_respond, windows_ble_take_received_transfer, windows_ble_stop_receive, windows_wifi_discover, windows_wifi_start_presence, windows_wifi_respond, windows_wifi_exchange, windows_wifi_stop_presence, exit_app])
+        .invoke_handler(tauri::generate_handler![get_resource_manifest, get_resource_status, get_resource_storage, delete_past_resources, clear_downloaded_resources, install_resource_bundle, launch_game, get_windows_app_stamp, check_windows_app_update, download_and_install_windows_app_update, open_windows_release, sync_windows_notifications, read_save_storage, write_save_storage, remove_save_storage, windows_ble_discover, windows_ble_send, windows_ble_start_receive, windows_ble_respond, windows_ble_take_received_transfer, windows_ble_stop_receive, windows_wifi_discover, windows_wifi_start_presence, windows_wifi_respond, windows_wifi_exchange, windows_wifi_stop_presence, exit_app])
         .run(tauri::generate_context!())
         .expect("error while running Techy Clicker Windows bootloader");
 }

@@ -763,6 +763,7 @@ function handleDailySpin(type) {
     renderDailySpin();
     return result;
   }
+  render();
   renderDailySpin();
   updateDailySpinIndicator();
   void persist();

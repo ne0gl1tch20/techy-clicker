@@ -691,6 +691,178 @@ async fn windows_ble_send(_device_id: String, _payload: String) -> Result<serde_
     Err("Native Windows Bluetooth transfer is available only in the Windows app.".into())
 }
 
+
+#[cfg(windows)]
+const TECHY_WIFI_SERVICE_TYPE: &str = "_techyclicker._tcp.local.";
+#[cfg(windows)]
+static WIFI_PRESENCE_STOP: OnceLock<Mutex<Option<Arc<AtomicBool>>>> = OnceLock::new();
+#[cfg(windows)]
+static WIFI_PENDING_SIGNALS: OnceLock<Mutex<std::collections::HashMap<String, std::net::TcpStream>>> = OnceLock::new();
+
+#[cfg(windows)]
+#[tauri::command]
+async fn windows_wifi_discover() -> Result<Vec<serde_json::Value>, String> {
+    use mdns_sd::{ServiceDaemon, ServiceEvent};
+    use std::{collections::HashSet, time::Duration};
+    let mdns = ServiceDaemon::new().map_err(|e| format!("Local network discovery could not start: {e}"))?;
+    let receiver = mdns.browse(TECHY_WIFI_SERVICE_TYPE).map_err(|e| format!("Could not search for nearby Techy Clicker devices: {e}"))?;
+    let deadline = Instant::now() + Duration::from_secs(5);
+    let mut seen = HashSet::new();
+    let mut devices = Vec::new();
+    while Instant::now() < deadline {
+        match receiver.recv_timeout(Duration::from_millis(250)) {
+            Ok(ServiceEvent::ServiceResolved(info)) => {
+                for address in info.get_addresses().iter().filter(|item| item.is_ipv4()) {
+                    let host = address.to_string();
+                    let port = info.get_port();
+                    let id = format!("{host}:{port}");
+                    if seen.insert(id.clone()) {
+                        devices.push(serde_json::json!({
+                            "id": id, "host": host, "port": port,
+                            "name": info.get_fullname(), "transport": "wifi"
+                        }));
+                    }
+                }
+            }
+            Ok(_) => {}
+            Err(_) => {}
+        }
+    }
+    let _ = mdns.stop_browse(TECHY_WIFI_SERVICE_TYPE);
+    let _ = mdns.shutdown();
+    Ok(devices)
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+async fn windows_wifi_discover() -> Result<Vec<serde_json::Value>, String> {
+    Err("Native Wi-Fi discovery is available only in the Windows app or Android app.".into())
+}
+
+#[cfg(windows)]
+#[tauri::command]
+fn windows_wifi_start_presence(app: AppHandle) -> Result<serde_json::Value, String> {
+    use mdns_sd::{ServiceDaemon, ServiceInfo};
+    use std::{io::{BufRead, BufReader}, net::TcpListener, time::Duration};
+    let state = WIFI_PRESENCE_STOP.get_or_init(|| Mutex::new(None));
+    let mut active = state.lock().map_err(|_| "Wi-Fi discovery state is unavailable.")?;
+    if active.as_ref().is_some_and(|flag| !flag.load(Ordering::Relaxed)) {
+        return Ok(serde_json::json!({"advertising":true}));
+    }
+    let listener = TcpListener::bind(("0.0.0.0", 0)).map_err(|e| format!("Could not open the local Wi-Fi transfer listener: {e}"))?;
+    listener.set_nonblocking(true).map_err(|e| e.to_string())?;
+    let port = listener.local_addr().map_err(|e| e.to_string())?.port();
+    let mdns = ServiceDaemon::new().map_err(|e| format!("Local network discovery could not start: {e}"))?;
+    let info = ServiceInfo::new(
+        TECHY_WIFI_SERVICE_TYPE, "TechyClicker", "techy-clicker.local.", "", port,
+        &[("version", "1"), ("transport", "webrtc-signal")]
+    ).map_err(|e| format!("Could not advertise this device on the local network: {e}"))?.enable_addr_auto();
+    let fullname = info.get_fullname().to_string();
+    mdns.register(info).map_err(|e| format!("Could not make this device discoverable: {e}"))?;
+    let stop = Arc::new(AtomicBool::new(false));
+    *active = Some(stop.clone());
+    drop(active);
+    thread::spawn(move || {
+        while !stop.load(Ordering::Relaxed) {
+            match listener.accept() {
+                Ok((mut stream, address)) => {
+                    let _ = stream.set_read_timeout(Some(Duration::from_secs(15)));
+                    let cloned = match stream.try_clone() { Ok(value) => value, Err(_) => continue };
+                    let mut line = String::new();
+                    if BufReader::new(cloned).read_line(&mut line).is_err() || line.len() > 220_000 { continue; }
+                    let packet: serde_json::Value = match serde_json::from_str(&line) { Ok(value) => value, Err(_) => continue };
+                    let offer = match packet.get("offer").and_then(|value| value.as_str()) {
+                        Some(value) if !value.is_empty() && value.len() <= 200_000 => value.to_string(),
+                        _ => continue
+                    };
+                    let request_id = uuid::Uuid::new_v4().to_string();
+                    let pending = WIFI_PENDING_SIGNALS.get_or_init(|| Mutex::new(std::collections::HashMap::new()));
+                    if let Ok(mut entries) = pending.lock() { entries.insert(request_id.clone(), stream); }
+                    let _ = app.emit("wifiSignalOffer", serde_json::json!({
+                        "requestId": request_id, "offer": offer, "peerAddress": address.ip().to_string()
+                    }));
+                }
+                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => thread::sleep(Duration::from_millis(120)),
+                Err(_) => thread::sleep(Duration::from_millis(250)),
+            }
+        }
+        let _ = mdns.unregister(&fullname);
+        let _ = mdns.shutdown();
+    });
+    Ok(serde_json::json!({"advertising":true,"port":port}))
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn windows_wifi_start_presence(_app: AppHandle) -> Result<serde_json::Value, String> {
+    Err("Native Wi-Fi discovery is available only in the Windows app or Android app.".into())
+}
+
+#[cfg(windows)]
+#[tauri::command]
+fn windows_wifi_respond(request_id: String, answer: String) -> Result<(), String> {
+    use std::io::Write;
+    if request_id.len() > 64 || answer.is_empty() || answer.len() > 200_000 {
+        return Err("The Wi-Fi connection response is invalid or too large.".into());
+    }
+    let pending = WIFI_PENDING_SIGNALS.get_or_init(|| Mutex::new(std::collections::HashMap::new()));
+    let mut stream = pending.lock().map_err(|_| "The pending Wi-Fi connection is unavailable.")?
+        .remove(&request_id).ok_or_else(|| "The sending device is no longer waiting for a response.".to_string())?;
+    serde_json::to_writer(&mut stream, &serde_json::json!({"answer":answer})).map_err(|e| e.to_string())?;
+    stream.write_all(b"\n").map_err(|e| e.to_string())?;
+    stream.flush().map_err(|e| e.to_string())
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn windows_wifi_respond(_request_id: String, _answer: String) -> Result<(), String> {
+    Err("Native Wi-Fi discovery is available only in the Windows app or Android app.".into())
+}
+
+#[cfg(windows)]
+#[tauri::command]
+fn windows_wifi_exchange(host: String, port: u16, offer: String) -> Result<String, String> {
+    use std::{io::{BufRead, BufReader, Write}, net::{SocketAddr, TcpStream}, time::Duration};
+    if offer.is_empty() || offer.len() > 200_000 { return Err("The Wi-Fi connection offer is invalid or too large.".into()); }
+    let address: SocketAddr = format!("{host}:{port}").parse().map_err(|_| "The nearby device address is invalid.")?;
+    let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(10))
+        .map_err(|e| format!("Could not connect to the nearby device over Wi-Fi: {e}"))?;
+    stream.set_read_timeout(Some(Duration::from_secs(30))).map_err(|e| e.to_string())?;
+    serde_json::to_writer(&mut stream, &serde_json::json!({"offer":offer})).map_err(|e| e.to_string())?;
+    stream.write_all(b"\n").map_err(|e| e.to_string())?;
+    stream.flush().map_err(|e| e.to_string())?;
+    let mut response = String::new();
+    BufReader::new(stream).read_line(&mut response).map_err(|e| format!("The receiving device did not return a connection response: {e}"))?;
+    let packet: serde_json::Value = serde_json::from_str(&response).map_err(|_| "The receiving device returned an invalid connection response.")?;
+    let answer = packet.get("answer").and_then(|value| value.as_str()).filter(|value| !value.is_empty() && value.len() <= 200_000)
+        .ok_or_else(|| "The receiving device did not provide a valid connection answer.".to_string())?;
+    Ok(answer.to_string())
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn windows_wifi_exchange(_host: String, _port: u16, _offer: String) -> Result<String, String> {
+    Err("Native Wi-Fi discovery is available only in the Windows app or Android app.".into())
+}
+
+#[cfg(windows)]
+#[tauri::command]
+fn windows_wifi_stop_presence() -> Result<(), String> {
+    if let Some(state) = WIFI_PRESENCE_STOP.get() {
+        if let Ok(mut active) = state.lock() {
+            if let Some(flag) = active.take() { flag.store(true, Ordering::Relaxed); }
+        }
+    }
+    if let Some(pending) = WIFI_PENDING_SIGNALS.get() {
+        if let Ok(mut entries) = pending.lock() { entries.clear(); }
+    }
+    Ok(())
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn windows_wifi_stop_presence() -> Result<(), String> { Ok(()) }
+
 #[tauri::command]
 fn exit_app(app: AppHandle) { app.exit(0); }
 
@@ -711,7 +883,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_resource_manifest, get_resource_status, get_resource_storage, delete_past_resources, clear_downloaded_resources, install_resource_bundle, launch_game, get_windows_app_stamp, check_windows_app_update, open_windows_release, sync_windows_notifications, read_save_storage, write_save_storage, remove_save_storage, windows_ble_discover, windows_ble_send, exit_app])
+        .invoke_handler(tauri::generate_handler![get_resource_manifest, get_resource_status, get_resource_storage, delete_past_resources, clear_downloaded_resources, install_resource_bundle, launch_game, get_windows_app_stamp, check_windows_app_update, open_windows_release, sync_windows_notifications, read_save_storage, write_save_storage, remove_save_storage, windows_ble_discover, windows_ble_send, windows_wifi_discover, windows_wifi_start_presence, windows_wifi_respond, windows_wifi_exchange, windows_wifi_stop_presence, exit_app])
         .run(tauri::generate_context!())
         .expect("error while running Techy Clicker Windows bootloader");
 }

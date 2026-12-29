@@ -1,6 +1,6 @@
 import { t } from './i18n.js';
 import { listSaveSlots, exportSaveSlot, importSaveSlotsAsNew } from '../database/index.js';
-import { createWifiSender, createWifiReceiver, getCrossDeviceCapabilities, hasNativeWifiDiscovery, discoverNativeWifiDevices, startNativeWifiSignalPresence, exchangeNativeWifiSignal, respondNativeWifiSignal } from './cross-device-wifi.js';
+import { createWifiSender, createWifiReceiver, getCrossDeviceCapabilities, hasNativeWifiDiscovery, startNativeWifiDiscovery, startNativeWifiSignalPresence, exchangeNativeWifiSignal, respondNativeWifiSignal } from './cross-device-wifi.js';
 import { getBluetoothDiscoveryCapabilities, startTechyBluetoothPresence, listenForBluetoothTransfer, sendBluetoothTransfer } from './cross-device-bluetooth.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -272,20 +272,22 @@ async function discoverAndSendWifi(dialog, persist) {
       if (label) label.textContent = t('Sending save package') + ' · ' + Math.round(fraction * 100) + '%';
     }});
     activeSession = sender;
-    const devices = await discoverNativeWifiDevices();
     const step = $('[data-share-code-step]', dialog);
     step.hidden = false;
     step.dataset.offer = sender.code;
     step.dataset.package = JSON.stringify(packageSlots);
     step.innerHTML = `
       <h3>${t('Nearby Wi-Fi devices')}</h3>
-      <div class="cross-device-slot-list" data-share-wifi-devices></div>
+      <div class="cross-device-slot-list" data-share-wifi-devices><p>${t('Searching for devices…')}</p></div>
       <p data-share-wifi-status></p>
       <div class="cross-device-progress"><span data-share-progress-fill></span></div><p data-share-progress-label></p>
       <p class="cross-device-error" data-share-error hidden role="alert"></p>`;
     const list = $('[data-share-wifi-devices]', step);
-    list.innerHTML = devices.length ? devices.map(device => `<button type="button" class="cross-device-slot" data-share-wifi-device="${escapeHtml(device.id)}" data-share-host="${escapeHtml(device.host)}" data-share-port="${Number(device.port)}"><span><strong>${escapeHtml(device.name || t('Techy Clicker device'))}</strong><small>${t('Nearby Wi-Fi device')} · ${escapeHtml(device.host)}</small></span></button>`).join('') : `<p>${t('No nearby Techy Clicker devices found yet.')}</p>`;
-    if (!devices.length) button.disabled = false;
+    const renderDevices = devices => {
+      list.innerHTML = devices.length ? devices.map(device => `<button type="button" class="cross-device-slot" data-share-wifi-device="${escapeHtml(device.id)}" data-share-host="${escapeHtml(device.host)}" data-share-port="${Number(device.port)}"><span><strong>${escapeHtml(device.name || t('Techy Clicker device'))}</strong><small>${t('Nearby Wi-Fi device')} · ${escapeHtml(device.host)}</small></span></button>`).join('') : `<p>${t('No nearby Techy Clicker devices found yet.')}</p>`;
+    };
+    const discovery = await startNativeWifiDiscovery({ onDevices: renderDevices, onError: error => showError(dialog, error) });
+    activeSession = { close: () => sender.close(), stop: () => discovery.stop() };
   } catch (error) { button.disabled = false; throw error; }
 }
 

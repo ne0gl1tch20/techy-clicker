@@ -5,6 +5,7 @@ import { ChangelogView } from './ui/react/changelog-view.js';
 import { SourceLicensesView } from './ui/react/source-licenses-view.js';
 import { StatsDashboardView } from './ui/react/stats-dashboard-view.js';
 import { MoreMenuView } from './ui/react/more-menu-view.js';
+import { ChromeInstallPromoView } from './ui/react/chrome-install-promo.js';
 import { PetsView, PetsCollectionView } from './ui/react/pets-view.js';
 import { QuickSearchView, ReturningPlayerRecapView } from './ui/react/qol-tools.js';
 import { AboutVersionsView, AboutAppUpdateView, SettingsCategoryMenuView, DeveloperLogsView, DevUITestLabView, ReactMarkupFragment, ResourceUpdateDialogView, HomeQuickBarView, WishCardGoalsView, AchievementsView, ObjectivesView, GeneratorEncyclopediaView, SaveRankRoadmapView, SaveRankDetailView, SaveRankProgressView, WorldMapNodesView, EventsView, EventArchiveView, EventCalendarView, NotificationCenterView, ProfileEditorView, SaveSlotsView, MusicTrackListView, MusicControlsView } from './ui/react/screen-views.js';
@@ -187,9 +188,22 @@ function renderMoreMenu() {
     onEvents: () => setPage('events'),
     onSettings: () => setPage('settings'),
     saveRank: state?.saveRank?.rank || 1,
-    isBrowser: !Capacitor.isNativePlatform() && !window.__TAURI_INTERNALS__ && isChromeBrowser(),
     t
   }));
+}
+
+function mountChromeInstallPromo() {
+  const isChromeBrowserSession = !Capacitor.isNativePlatform()
+    && !window.__TAURI_INTERNALS__
+    && isChromeBrowser();
+  if (!isChromeBrowserSession || document.getElementById('chrome-install-promo-root')) return;
+
+  // Mount directly under body, not inside the game/app shell. This keeps the
+  // browser-only install prompt independent from game navigation and stacking contexts.
+  const host = document.createElement('div');
+  host.id = 'chrome-install-promo-root';
+  document.body.append(host);
+  createRoot(host).render(createElement(ChromeInstallPromoView));
 }
 function renderGeneratorEncyclopedia() {
   const target = $('#generator-encyclopedia-list');
@@ -1072,6 +1086,7 @@ async function boot() {
   });
 
   renderMoreMenu();
+  mountChromeInstallPromo();
   // Mount static presentation before shell listeners attach to their existing IDs.
   mountStaticReactGroups('.about-screen > .settings-group');
   mountStaticReactGroups('.developer-screen > .developer-menu', '#dev-logs-react-root');

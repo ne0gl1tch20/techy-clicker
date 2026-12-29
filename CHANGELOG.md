@@ -127,13 +127,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 7924
-- **Resource bundle version:** 1.0.7924
+- **Web Play CI build number:** 7988
+- **Resource bundle version:** 1.0.7988
 - **Website version:** 1.0.0
-- **Build ID:** `web-7924-781dcb8`
+- **Build ID:** `web-7988-4e4e546`
 - **Channel:** Web
-- **Source commit:** [`781dcb8`](https://github.com/ne0gl1tch20/techy-clicker/commit/781dcb8dfd77a95f47338e69ead47720e15047dc)
-- **CI result:** Web Play build #7924 was published after validation on 2026-12-29.
+- **Source commit:** [`4e4e546`](https://github.com/ne0gl1tch20/techy-clicker/commit/4e4e5467418795f767a8e4b578affc3f954aff01)
+- **CI result:** Web Play build #7988 was published after validation on 2026-12-29.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -172,6 +172,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #7988 · v0.3.0 (2026-12-29)
+
+- Use unique Windows mDNS identities and expire pending requests
+- Resource bundle: `1.0.7988`.
+- Website: `1.0.0`.
+- Source: [`4e4e546`](https://github.com/ne0gl1tch20/techy-clicker/commit/4e4e5467418795f767a8e4b578affc3f954aff01).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #7924 · v0.3.0 (2026-12-29)
 

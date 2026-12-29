@@ -269,14 +269,15 @@ public class NearbyBluetoothPlugin extends Plugin {
                 .build();
             advertiseCallback = new AdvertiseCallback() {
                 @Override public void onStartSuccess(AdvertiseSettings actualSettings) {
+                    call.resolve(new JSObject().put("advertising", true));
                     notifyListeners("advertisingStarted", new JSObject().put("service", SERVICE_UUID.toString()));
                 }
                 @Override public void onStartFailure(int errorCode) {
+                    call.reject("Bluetooth advertising failed with error " + errorCode + ".");
                     notifyListeners("advertisingError", new JSObject().put("code", errorCode));
                 }
             };
             advertiser.startAdvertising(settings, data, advertiseCallback);
-            call.resolve(new JSObject().put("advertising", true));
         } catch (SecurityException error) {
             advertiseCallback = null;
             call.reject("Bluetooth advertising permission is required.", error);

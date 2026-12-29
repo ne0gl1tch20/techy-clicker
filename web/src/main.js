@@ -46,7 +46,7 @@ import { createNotificationSync } from './core/notification-sync.js';
 import { createProductionBreakdownRenderer } from './ui/production-breakdown-renderer.js';
 import { recordProductionHistory } from './core/production-history.js';
 import { ensureObjectives, recordObjectiveProgress, claimObjectiveReward, claimObjectiveLevelReward, claimObjectivePaidLevelReward, purchaseObjectivePass, getObjectivesSummary } from './core/objectives.js';
-import { ensureDailySpins, getDailySpinSummary, spinDailyReward } from './core/daily-spin.js';
+import { ensureDailySpins, getDailySpinSummary, spinDailyReward, claimDailySpinReward } from './core/daily-spin.js';
 import { canGrantGems } from './core/currency.js';
 import { createObjectivesRenderer } from './ui/objectives-renderer.js';
 import { createGeneratorEncyclopediaRenderer } from './ui/generator-encyclopedia-renderer.js';
@@ -741,6 +741,15 @@ function renderDailySpin() {
       ),
       createElement('p', { className: 'daily-spin-description' }, t('RESET EVERY DAY')),
       createElement('div', { className: 'daily-spin-cards' }, ...cards),
+      summary.pending ? createElement('section', { className: 'daily-spin-reveal', role: 'status', 'aria-live': 'polite' },
+        createElement('div', { className: 'daily-spin-wheel', 'aria-hidden': 'true' }, createElement('span', null, '✦'), createElement('i', null), createElement('b', null, '◆')),
+        createElement('span', { className: 'kicker' }, t('YOUR REWARD')),
+        createElement('h3', null, t('Spin complete!')),
+        createElement('div', { className: 'daily-spin-reward-values' },
+          createElement('strong', null, '+' + format(summary.pending.points) + ' ' + t('World Points')),
+          createElement('strong', null, '+' + format(summary.pending.gems) + ' ' + t('Gems'))),
+        createElement('button', { type: 'button', className: 'buy-button daily-spin-collect', onClick: () => handleDailySpinClaim(summary.pending.type) }, t('COLLECT REWARDS'))
+      ) : null,
       createElement('footer', { className: 'daily-spin-footer' }, t('RESET EVERY DAY'))
     )
   ));
@@ -750,16 +759,24 @@ function closeDailySpin() { dailySpinOpen = false; renderDailySpin(); }
 function handleDailySpin(type) {
   const result = spinDailyReward(state, type);
   if (!result.ok) {
-    toast(result.reason === 'insufficient-gems' ? t('LOCKED') : t('CLAIMED'));
+    toast(result.reason === 'insufficient-gems' ? t('LOCKED') : result.reason === 'claim-pending' ? t('Collect your current reward first.') : t('CLAIMED'));
     renderDailySpin();
     return result;
   }
+  renderDailySpin();
+  updateDailySpinIndicator();
+  void persist();
+  return result;
+}
+function handleDailySpinClaim(type) {
+  const result = claimDailySpinReward(state, type);
+  if (!result.ok) { toast(t('Unable to collect reward.')); return result; }
   render();
   renderDailySpin();
   updateDailySpinIndicator();
   void persist();
   animateGemsToWallet(result.gems);
-  toast(t('Spin') + ' · +' + format(result.points) + ' ' + t('World Points') + ' · +' + format(result.gems) + ' ' + t('Gems'));
+  toast('+' + format(result.points) + ' ' + t('World Points') + ' · +' + format(result.gems) + ' ' + t('Gems'));
   return result;
 }
 $('#daily-spin-open')?.addEventListener('click', openDailySpin);

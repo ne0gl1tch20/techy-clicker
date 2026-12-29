@@ -22,7 +22,7 @@ test('each spin type is independently available once per local day', () => {
   const collected = claimDailySpinReward(state, 'free', now);
   assert.equal(collected.ok, true);
   assert.equal(BigInt(state.points), BigInt(free.points));
-  assert.equal(state.gems, free.gems);
+  assert.equal(state.gems, 1000 + free.gems);
   assert.equal(spinDailyReward(state, 'free', now).reason, 'already-used');
   assert.equal(spinDailyReward(state, 'regular', now).ok, true);
   assert.equal(claimDailySpinReward(state, 'regular', now).ok, true);

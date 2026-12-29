@@ -584,7 +584,7 @@ async fn windows_ble_discover() -> Result<Vec<serde_json::Value>, String> {
 
 #[cfg(windows)]
 #[tauri::command]
-async fn windows_ble_send(device_id: String, payload: String) -> Result<serde_json::Value, String> {
+async fn windows_ble_send(app: AppHandle, device_id: String, payload: String) -> Result<serde_json::Value, String> {
     use btleplug::api::{Central, Manager as _, Peripheral as _, ScanFilter, WriteType};
     use futures_util::StreamExt;
     use std::time::Duration;
@@ -654,9 +654,13 @@ async fn windows_ble_send(device_id: String, payload: String) -> Result<serde_js
         // Android's current GATT server negotiates the default ATT MTU. Keep
         // writes at 20 bytes so transfers work across older Android hardware.
         let chunk_size = peripheral.mtu().saturating_sub(3).clamp(20, 182) as usize;
+        let total_bytes = payload.len();
+        let mut sent_bytes = 0usize;
         for chunk in payload.as_bytes().chunks(chunk_size) {
             peripheral.write(&data, chunk, WriteType::WithResponse).await
                 .map_err(|e| format!("Bluetooth transfer stalled while sending data: {e}"))?;
+            sent_bytes += chunk.len();
+            let _ = app.emit("transferProgress", serde_json::json!({"sent": sent_bytes, "total": total_bytes}));
         }
         peripheral.write(&control, br#"{"kind":"finish"}"#, WriteType::WithResponse).await
             .map_err(|e| format!("Could not finish the Bluetooth transfer: {e}"))?;

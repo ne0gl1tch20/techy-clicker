@@ -7,8 +7,10 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
+import android.util.AtomicFile;
+import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 
 @CapacitorPlugin(name = "SaveStorage")
 public class SaveStoragePlugin extends Plugin {
@@ -33,8 +35,13 @@ public class SaveStoragePlugin extends Plugin {
             }
             long size = file.length();
             if (size > MAX_BYTES) throw new IllegalStateException("Stored save data exceeds the 64 MB safety limit.");
-            byte[] bytes = Files.readAllBytes(file.toPath());
-            call.resolve(new JSObject().put("found", true).put("value", new String(bytes, StandardCharsets.UTF_8)));
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            try (FileInputStream input = new FileInputStream(file)) {
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+            }
+            call.resolve(new JSObject().put("found", true).put("value", new String(output.toByteArray(), StandardCharsets.UTF_8)));
         } catch (Exception error) {
             call.reject("Could not read private save storage: " + error.getMessage(), error);
         }
@@ -42,23 +49,25 @@ public class SaveStoragePlugin extends Plugin {
 
     @PluginMethod
     public void write(PluginCall call) {
-        File temporary = null;
         try {
             String value = call.getString("value");
             if (value == null) throw new IllegalArgumentException("Save storage value is required.");
             byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
             if (bytes.length > MAX_BYTES) throw new IllegalArgumentException("Save data exceeds the 64 MB safety limit.");
             File target = saveFile(call.getString("key"));
-            temporary = new File(target.getParentFile(), target.getName() + ".tmp");
-            Files.write(temporary.toPath(), bytes);
+            AtomicFile atomic = new AtomicFile(target);
+            FileOutputStream output = null;
             try {
-                Files.move(temporary.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (Exception atomicError) {
-                Files.move(temporary.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                output = atomic.startWrite();
+                output.write(bytes);
+                output.flush();
+                atomic.finishWrite(output);
+            } catch (Exception writeError) {
+                if (output != null) atomic.failWrite(output);
+                throw writeError;
             }
             call.resolve(new JSObject().put("written", true).put("bytes", bytes.length));
         } catch (Exception error) {
-            if (temporary != null) try { Files.deleteIfExists(temporary.toPath()); } catch (Exception ignored) {}
             call.reject("Could not write private save storage: " + error.getMessage(), error);
         }
     }

@@ -22,9 +22,11 @@ test('each spin type is independently available once per local day', () => {
 test('regular and gold spins deduct exact BigInt-safe costs', () => {
   const state = fresh(), now = local(2026, 12, 29);
   state.gems = '1000';
-  assert.equal(spinDailyReward(state, 'regular', now).ok, true);
-  assert.equal(typeof state.gems, 'number');
-  const reward = spinDailyReward(state, 'gold', now);\n  assert.equal(reward.reason, 'already-used');\n  assert.ok(state.gems >= 780 && state.gems <= 800);
+  const result = spinDailyReward(state, 'regular', now);
+  assert.equal(result.ok, true);
+  assert.equal(state.gems, 1000 - 240 + result.gems);
+  assert.equal(state.lifetimeGemsEarned, result.gems);
+  assert.equal(spinDailyReward(state, 'gold', now).ok, true);
 });
 
 test('insufficient balance and invalid spin never consume an attempt', () => {

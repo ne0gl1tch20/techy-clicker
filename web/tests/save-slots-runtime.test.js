@@ -7,7 +7,7 @@ await import('fake-indexeddb/auto');
 const { db, closeDatabase } = await import('../src/database/connection.js');
 const slots = await import('../src/database/save-slots.js');
 const saveState = await import('../src/database/save-state.js');
-const { readPlatformSaveSlots, writePlatformSaveSlots, initializePlatformSaveStorage, syncPlatformSaveSlotsFromIndexedDb } = await import('../src/core/save-storage.js');
+const { readPlatformSaveSlots, writePlatformSaveSlots, initializePlatformSaveStorage, syncPlatformSaveSlotsFromIndexedDb, resetTestSaveStorage } = await import('../src/core/save-storage.js');
 const { DEFAULT_SAVE } = await import('../src/data/game-data.js');
 
 const DB_NAME = 'techy-clicker-local';
@@ -118,6 +118,7 @@ test('createSaveSlot enforces unique IDs and bounds the slot name', async () => 
 
 test('first-launch slot creation waits for the player to choose an active slot before platform sync', async () => {
   const database = await fresh();
+  resetTestSaveStorage();
   await database.delete('appMeta', 'activeSlotId');
   const id = await slots.createSaveSlot('My New Slot', 'slot-new');
   assert.equal((await getSlot(id)).slotName, 'My New Slot');

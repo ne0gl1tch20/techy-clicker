@@ -7,7 +7,7 @@ await import('fake-indexeddb/auto');
 const { db, closeDatabase } = await import('../src/database/connection.js');
 const slots = await import('../src/database/save-slots.js');
 const saveState = await import('../src/database/save-state.js');
-const { readPlatformSaveSlots, syncPlatformSaveSlotsFromIndexedDb } = await import('../src/core/save-storage.js');
+const { readPlatformSaveSlots, writePlatformSaveSlots, initializePlatformSaveStorage, syncPlatformSaveSlotsFromIndexedDb } = await import('../src/core/save-storage.js');
 const { DEFAULT_SAVE } = await import('../src/data/game-data.js');
 
 const DB_NAME = 'techy-clicker-local';
@@ -3250,6 +3250,86 @@ test('concurrent platform syncs cannot let an older slow write overwrite a newer
     assert.equal(writeCount, 2);
   } finally {
     releaseFirstWrite();
+    if (previousCapacitor === undefined) delete globalThis.Capacitor;
+    else globalThis.Capacitor = previousCapacitor;
+  }
+});
+
+
+test('platform storage restores all valid save slots after the local IndexedDB slot cache is cleared', async () => {
+  const previousCapacitor = globalThis.Capacitor;
+  let stored = null;
+  globalThis.Capacitor = {
+    getPlatform: () => 'android',
+    Plugins: {
+      SaveStorage: {
+        async read() { return stored == null ? { found: false } : { found: true, value: stored }; },
+        async write({ value }) { stored = value; return { written: true }; },
+        async remove() { stored = null; return { deleted: true }; }
+      }
+    }
+  };
+  try {
+    await writePlatformSaveSlots({
+      activeSlotId: 'slot-2',
+      slots: [
+        { id: 'slot-1', save: baseSave({ points: 100, saveRevision: 4 }) },
+        { id: 'slot-2', save: baseSave({ points: 900, saveRevision: 8 }) }
+      ]
+    });
+    const database = await fresh();
+    const clear = database.transaction(['slots', 'appMeta'], 'readwrite');
+    clear.objectStore('slots').clear();
+    clear.objectStore('appMeta').delete('activeSlotId');
+    await clear.done;
+
+    const result = await initializePlatformSaveStorage();
+    assert.equal(result.slotCount, 2);
+    assert.equal((await database.get('slots', 'slot-1')).points, 100);
+    assert.equal((await database.get('slots', 'slot-2')).points, 900);
+    assert.equal(await database.get('appMeta', 'activeSlotId'), 'slot-2');
+  } finally {
+    if (previousCapacitor === undefined) delete globalThis.Capacitor;
+    else globalThis.Capacitor = previousCapacitor;
+  }
+});
+
+test('durable deletion tombstones prevent intentionally deleted slots from being restored', async () => {
+  const previousCapacitor = globalThis.Capacitor;
+  let stored = null;
+  globalThis.Capacitor = {
+    getPlatform: () => 'android',
+    Plugins: {
+      SaveStorage: {
+        async read() { return stored == null ? { found: false } : { found: true, value: stored }; },
+        async write({ value }) { stored = value; return { written: true }; },
+        async remove() { stored = null; return { deleted: true }; }
+      }
+    }
+  };
+  try {
+    const database = await fresh();
+    await slots.createSaveSlot('Second slot', 'slot-2');
+    await writePlatformSaveSlots({
+      activeSlotId: 'slot-1',
+      slots: [
+        { id: 'slot-1', save: baseSave({ points: 100, saveRevision: 4 }) },
+        { id: 'slot-2', save: baseSave({ points: 900, saveRevision: 8 }) }
+      ]
+    });
+    await slots.deleteSaveSlot('slot-2');
+    let snapshot = await readPlatformSaveSlots();
+    assert.ok(snapshot.deletedSlotIds.includes('slot-2'));
+    assert.equal(snapshot.slots.some(item => item.id === 'slot-2'), false);
+
+    const clear = database.transaction(['slots', 'appMeta'], 'readwrite');
+    clear.objectStore('slots').clear();
+    clear.objectStore('appMeta').delete('activeSlotId');
+    await clear.done;
+    await initializePlatformSaveStorage();
+    assert.equal(await database.get('slots', 'slot-2'), undefined);
+    assert.equal((await database.get('slots', 'slot-1')).points, DEFAULT_SAVE.points);
+  } finally {
     if (previousCapacitor === undefined) delete globalThis.Capacitor;
     else globalThis.Capacitor = previousCapacitor;
   }

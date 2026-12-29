@@ -1,5 +1,6 @@
 // Active-slot save loading, migration persistence and reset backups.
 import { db } from './connection.js';
+import { initializePlatformSaveStorage, syncPlatformSaveSlotsFromIndexedDb } from '../core/save-storage.js';
 import { isValidSaveSlotId, resolveActiveSaveSlotId } from './save-slot-identity.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
 import { CURRENT_SAVE_VERSION, normalizeSaveData, isValidLiveSaveState, isSupportedSavePayloadVersion, checksumSaveData, normalizeSaveRevision, nextSaveRevision } from './save-normalization.js';
@@ -32,6 +33,7 @@ async function trimResetBackups(backups, slotId) {
 }
 
 export async function loadSaveSession() {
+  await initializePlatformSaveStorage();
   const database = await db();
   // Read the active pointer, load its payload and persist any migration under
   // one readwrite transaction. A concurrent slot switch must wait until this
@@ -158,6 +160,7 @@ export async function saveGame(state, expectedSlotId = null) {
     lastSeen: Date.now()
   }, activeSlotId);
   await transaction.done;
+  await syncPlatformSaveSlotsFromIndexedDb();
   return nextRevision;
   } catch (error) {
     try { transaction.abort(); } catch {}

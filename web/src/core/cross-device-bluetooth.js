@@ -8,7 +8,7 @@ export function getBluetoothDiscoveryCapabilities() {
   const plugin = nativePlugin();
   return {
     native: !!plugin,
-    available: !!plugin?.startDiscovery && !!plugin?.stopDiscovery
+    available: !!plugin?.startDiscovery && !!plugin?.stopDiscovery && !!plugin?.startAdvertising && !!plugin?.stopAdvertisingPlugin
   };
 }
 
@@ -40,6 +40,29 @@ export async function discoverNearbyTechyDevices({ onDevices = () => {}, onError
       try { await plugin.stopDiscovery(); } finally {
         for (const listener of listeners) listener.remove?.();
       }
+    }
+  };
+}
+
+export async function startTechyBluetoothPresence() {
+  const plugin = nativePlugin();
+  if (!plugin?.startAdvertising || !plugin?.startDiscovery) {
+    throw new Error('Bluetooth nearby discovery is not available in this app build.');
+  }
+  await plugin.startAdvertising();
+  let discovery;
+  try {
+    discovery = await discoverNearbyTechyDevices();
+  } catch (error) {
+    try { await plugin.stopAdvertisingPlugin(); } catch {}
+    throw error;
+  }
+  let stopped = false;
+  return {
+    async stop() {
+      if (stopped) return;
+      stopped = true;
+      try { await discovery.stop(); } finally { await plugin.stopAdvertisingPlugin(); }
     }
   };
 }

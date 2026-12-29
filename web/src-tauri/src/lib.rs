@@ -964,8 +964,8 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
     let control_token = control.WriteRequested(TypedEventHandler::new(move |_sender, args| {
         let request = args.GetRequestAsync()?.get()?;
         let bytes = windows_ble_read_buffer(&request.Value()?)?;
-        windows_ble_process_control(&control_app, &control_transfer, bytes);
         request.Respond()?;
+        windows_ble_process_control(&control_app, &control_transfer, bytes);
         Ok(())
     })).map_err(|e| format!("Could not listen for Windows Bluetooth control writes: {e}"))?;
 

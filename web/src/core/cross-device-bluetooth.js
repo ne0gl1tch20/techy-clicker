@@ -44,7 +44,7 @@ export async function discoverNearbyTechyDevices({ onDevices = () => {}, onError
   };
 }
 
-export async function startTechyBluetoothPresence() {
+export async function startTechyBluetoothPresence({ onDevices = () => {}, onError = () => {} } = {}) {
   const plugin = nativePlugin();
   if (!plugin?.startAdvertising || !plugin?.startDiscovery) {
     throw new Error('Bluetooth nearby discovery is not available in this app build.');
@@ -52,7 +52,7 @@ export async function startTechyBluetoothPresence() {
   await plugin.startAdvertising();
   let discovery;
   try {
-    discovery = await discoverNearbyTechyDevices();
+    discovery = await discoverNearbyTechyDevices({ onDevices, onError });
   } catch (error) {
     try { await plugin.stopAdvertisingPlugin(); } catch {}
     throw error;

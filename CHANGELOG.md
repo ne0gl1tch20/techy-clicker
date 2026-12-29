@@ -127,13 +127,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 8044
-- **Resource bundle version:** 1.0.8044
+- **Web Play CI build number:** 8045
+- **Resource bundle version:** 1.0.8045
 - **Website version:** 1.0.0
-- **Build ID:** `web-8044-604d781`
+- **Build ID:** `web-8045-251d0b3`
 - **Channel:** Web
-- **Source commit:** [`604d781`](https://github.com/ne0gl1tch20/techy-clicker/commit/604d7814062d51d49a1e48f11befac2e71ba8325)
-- **CI result:** Web Play build #8044 was published after validation on 2026-12-29.
+- **Source commit:** [`251d0b3`](https://github.com/ne0gl1tch20/techy-clicker/commit/251d0b35b16d2aaab500f955c3a620013c39d045)
+- **CI result:** Web Play build #8045 was published after validation on 2026-12-29.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -172,6 +172,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #8045 · v0.3.0 (2026-12-29)
+
+- fix(windows): unify save storage under app identity
+- Resource bundle: `1.0.8045`.
+- Website: `1.0.0`.
+- Source: [`251d0b3`](https://github.com/ne0gl1tch20/techy-clicker/commit/251d0b35b16d2aaab500f955c3a620013c39d045).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #8044 · v0.3.0 (2026-12-29)
 

@@ -995,7 +995,7 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
     let data_transfer = transfer.clone();
     let data_app = app.clone();
     let data_token = data.WriteRequested(TypedEventHandler::new(move |_sender, args| {
-            let request = args.GetRequestAsync()?.get()?;
+            let request = args.GetRequestAsync()?.join()?;
             let bytes = windows_ble_read_buffer(&request.Value()?)?;
             let (accepted, received, total, overflow) = {
                 let Ok(mut state) = data_transfer.lock() else {

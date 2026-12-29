@@ -4,11 +4,22 @@ function nativePlugin() {
   return globalThis.Capacitor?.Plugins?.NearbyBluetooth || null;
 }
 
+function windowsInvoke() {
+  const invoke = globalThis.__TAURI__?.core?.invoke;
+  return typeof invoke === 'function' ? invoke : null;
+}
+
 export function getBluetoothDiscoveryCapabilities() {
   const plugin = nativePlugin();
+  const windows = !!windowsInvoke();
+  const androidAvailable = !!plugin?.startDiscovery && !!plugin?.stopDiscovery && !!plugin?.startAdvertising && !!plugin?.stopAdvertisingPlugin && !!plugin?.connectTransfer && !!plugin?.sendTransfer && !!plugin?.acceptTransfer && !!plugin?.rejectTransfer && !!plugin?.takeReceivedTransfer;
   return {
-    native: !!plugin,
-    available: !!plugin?.startDiscovery && !!plugin?.stopDiscovery && !!plugin?.startAdvertising && !!plugin?.stopAdvertisingPlugin && !!plugin?.connectTransfer && !!plugin?.sendTransfer && !!plugin?.acceptTransfer && !!plugin?.rejectTransfer && !!plugin?.takeReceivedTransfer
+    native: !!plugin || windows,
+    available: androidAvailable || windows,
+    canSend: androidAvailable || windows,
+    canReceive: androidAvailable,
+    windows,
+    android: androidAvailable
   };
 }
 
@@ -45,6 +56,19 @@ export async function discoverNearbyTechyDevices({ onDevices = () => {}, onError
 }
 
 export async function startTechyBluetoothPresence({ onDevices = () => {}, onError = () => {} } = {}) {
+  const invoke = windowsInvoke();
+  if (invoke) {
+    let stopped = false;
+    let timer = null;
+    const scan = async () => {
+      if (stopped) return;
+      try { onDevices(await invoke('windows_ble_discover')); }
+      catch (error) { onError(error); }
+    };
+    await scan();
+    timer = setInterval(scan, 7000);
+    return { async stop() { stopped = true; clearInterval(timer); } };
+  }
   const plugin = nativePlugin();
   if (!plugin?.startAdvertising || !plugin?.startDiscovery) {
     throw new Error('Bluetooth nearby discovery is not available in this app build.');
@@ -71,6 +95,7 @@ export async function startTechyBluetoothPresence({ onDevices = () => {}, onErro
 const MAX_BLUETOOTH_TRANSFER_BYTES = 12 * 1024 * 1024;
 
 export async function listenForBluetoothTransfer({ onOffer = () => {}, onProgress = () => {}, onComplete = () => {}, onError = () => {} } = {}) {
+  if (windowsInvoke()) throw new Error('Windows can send Bluetooth saves to an Android receiver. Receiving over Bluetooth on Windows requires peripheral-role hardware support and is not enabled yet.');
   const plugin = nativePlugin();
   if (!plugin?.acceptTransfer || typeof plugin.addListener !== 'function') {
     throw new Error('Bluetooth save transfer is not available in this Android app build.');
@@ -99,6 +124,18 @@ export async function listenForBluetoothTransfer({ onOffer = () => {}, onProgres
 }
 
 export async function sendBluetoothTransfer(device, payload, { onProgress = () => {} } = {}) {
+  const invoke = windowsInvoke();
+  if (invoke) {
+    const text = typeof payload === 'string' ? payload : JSON.stringify(payload);
+    const bytes = new TextEncoder().encode(text);
+    if (!bytes.length || bytes.length > MAX_BLUETOOTH_TRANSFER_BYTES) {
+      throw new Error('Bluetooth save package exceeds the 12 MB transfer limit. Use Wi-Fi for larger packages.');
+    }
+    onProgress(0);
+    await invoke('windows_ble_send', { deviceId: device.id, payload: text });
+    onProgress(1);
+    return;
+  }
   const plugin = nativePlugin();
   if (!plugin?.connectTransfer || !plugin?.sendTransfer) throw new Error('Bluetooth save transfer is unavailable in this app build.');
   const text = typeof payload === 'string' ? payload : JSON.stringify(payload);

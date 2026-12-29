@@ -743,12 +743,12 @@ function renderDailySpin() {
       createElement('div', { className: 'daily-spin-cards' }, ...cards),
       summary.pending ? createElement('section', { className: 'daily-spin-reveal', role: 'status', 'aria-live': 'polite' },
         createElement('div', { className: 'daily-spin-wheel', 'aria-hidden': 'true' }, createElement('span', null, '✦'), createElement('i', null), createElement('b', null, '◆')),
-        createElement('span', { className: 'kicker' }, t('YOUR REWARD')),
-        createElement('h3', null, t('Spin complete!')),
+        createElement('span', { className: 'kicker' }, t('READY')),
+        createElement('h3', null, t('Spin') + ' ' + t('COMPLETE')),
         createElement('div', { className: 'daily-spin-reward-values' },
           createElement('strong', null, '+' + format(summary.pending.points) + ' ' + t('World Points')),
           createElement('strong', null, '+' + format(summary.pending.gems) + ' ' + t('Gems'))),
-        createElement('button', { type: 'button', className: 'buy-button daily-spin-collect', onClick: () => handleDailySpinClaim(summary.pending.type) }, t('COLLECT REWARDS'))
+        createElement('button', { type: 'button', className: 'buy-button daily-spin-collect', onClick: () => handleDailySpinClaim(summary.pending.type) }, t('CLAIM'))
       ) : null,
       createElement('footer', { className: 'daily-spin-footer' }, t('RESET EVERY DAY'))
     )
@@ -759,7 +759,7 @@ function closeDailySpin() { dailySpinOpen = false; renderDailySpin(); }
 function handleDailySpin(type) {
   const result = spinDailyReward(state, type);
   if (!result.ok) {
-    toast(result.reason === 'insufficient-gems' ? t('LOCKED') : result.reason === 'claim-pending' ? t('Collect your current reward first.') : t('CLAIMED'));
+    toast(result.reason === 'insufficient-gems' ? t('LOCKED') : result.reason === 'claim-pending' ? t('LOCKED') : t('CLAIMED'));
     renderDailySpin();
     return result;
   }
@@ -770,7 +770,7 @@ function handleDailySpin(type) {
 }
 function handleDailySpinClaim(type) {
   const result = claimDailySpinReward(state, type);
-  if (!result.ok) { toast(t('Unable to collect reward.')); return result; }
+  if (!result.ok) { toast(t('LOCKED')); return result; }
   render();
   renderDailySpin();
   updateDailySpinIndicator();

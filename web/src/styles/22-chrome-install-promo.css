@@ -1,13 +1,13 @@
 .chrome-install-promo {
-  position: fixed;
-  z-index: 10000;
-  top: max(14px, env(safe-area-inset-top, 0px));
-  right: max(14px, env(safe-area-inset-right, 0px));
+  position: relative;
+  z-index: 1;
+  margin: 0 0 14px;
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) 28px;
   align-items: start;
   gap: 11px;
-  width: min(390px, calc(100vw - 28px));
+  width: 100%;
+  max-width: 430px;
   padding: 14px;
   border: 1px solid rgba(137, 207, 255, .28);
   border-radius: 16px;
@@ -57,9 +57,6 @@
 .chrome-install-promo-close:hover { background: rgba(255, 255, 255, .13); color: white; }
 @media (max-width: 520px) {
   .chrome-install-promo {
-    top: max(10px, env(safe-area-inset-top, 0px));
-    right: max(10px, env(safe-area-inset-right, 0px));
-    width: min(360px, calc(100vw - 20px));
     padding: 12px;
   }
 }

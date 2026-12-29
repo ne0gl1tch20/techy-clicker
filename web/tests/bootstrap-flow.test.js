@@ -130,7 +130,7 @@ test('bootstrap app updater is independent from resource downloads and uses shar
   assert.match(bootstrapJs, /techy-clicker-update-preferences/);
   assert.match(bootstrapJs, /BundleUpdater\.checkAppUpdate\(\)/);
   assert.match(bootstrapJs, /windowsInvoke\('check_windows_app_update'\)/);
-  assert.match(bootstrapJs, /windowsInvoke\('open_windows_release',/);
+  assert.match(bootstrapJs, /windowsInvoke\('download_and_install_windows_app_update',/);
   assert.match(bootstrapJs, /Windows installer update available/);
   assert.match(bootstrapJs, /Windows standalone resource bootloader initialized/);
   assert.match(bootstrapJs, /BundleUpdater\.downloadApk/);
@@ -151,7 +151,7 @@ test('bootstrap app updater is independent from resource downloads and uses shar
   assert.match(mainRuntime, /createElement\(AboutAppUpdateView/);
   assert.match(resourceUpdater, /techy-clicker-update-preferences/);
   assert.match(resourceUpdater, /check_windows_app_update/);
-  assert.match(resourceUpdater, /open_windows_release/);
+  assert.match(resourceUpdater, /download_and_install_windows_app_update/);
   assert.match(resourceUpdater, /runtimeEnvironment\.id === 'windows-debug'/);
   assert.match(resourceUpdater, /\['android-debug', 'windows-debug'\]\.includes\(runtimeEnvironment\.id\)/);
   assert.match(resourceUpdater, /Windows installer update available/);

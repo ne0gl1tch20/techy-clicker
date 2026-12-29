@@ -155,7 +155,7 @@ test('Wi-Fi discovery keeps sender connect and send methods available after disc
 test('Windows Bluetooth tolerates an existing COM apartment without unbalancing it', async () => {
   const windows = await read('src-tauri/src/lib.rs');
   assert.match(windows, /uninitialize_on_drop: bool/);
-  assert.match(windows, /error\.code\(\)\.0 as u32 == 0x80010106/);
+  assert.match(windows, /result\.0 as u32 == 0x80010106/);
   assert.match(windows, /if self\.uninitialize_on_drop/);
 });
 

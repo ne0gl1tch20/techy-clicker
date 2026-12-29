@@ -122,18 +122,10 @@ async function startBluetoothPresence(dialog, mode, persist) {
     <div data-share-bt-step></div>
     <p class="cross-device-error" data-share-error hidden role="alert"></p>`);
   const list = $('[data-share-nearby-list]', dialog);
-  const presence = await startTechyBluetoothPresence({
-    onDevices: devices => {
-      if (!list?.isConnected) return;
-      list.innerHTML = devices.length ? devices.map(device => `<button type="button" class="cross-device-slot" data-share-bt-device="${escapeHtml(device.id)}"><span><strong>${escapeHtml(device.name || t('Techy Clicker device'))}</strong><small>${t('Nearby Bluetooth device')} · ${Math.round(Number(device.rssi) || 0)} dBm · ${t('TAP TO SEND')}</small></span></button>`).join('') : `<p>${t('No nearby Techy Clicker devices found yet.')}</p>`;
-    },
-    onError: error => { const status = $('[data-share-bluetooth-status]', dialog); if (status) status.textContent = error?.message || t('Bluetooth discovery stopped.'); }
-  });
-  if (mode === 'send') {
-    activeSession = presence;
-    return;
-  }
-  const receiver = await listenForBluetoothTransfer({
+  // Attach the receiver's GATT event listeners before advertising. Otherwise a
+  // nearby sender could connect and offer a package in the small window between
+  // becoming discoverable and registering the JavaScript listener.
+  const receiver = mode === 'receive' ? await listenForBluetoothTransfer({
     onOffer: offer => {
       const box = $('[data-share-bt-offer]', dialog);
       if (!box?.isConnected) return;
@@ -153,7 +145,24 @@ async function startBluetoothPresence(dialog, mode, persist) {
       } catch (error) { showError(dialog, error); }
     },
     onError: error => showError(dialog, error)
-  });
+  }) : null;
+  let presence;
+  try {
+    presence = await startTechyBluetoothPresence({
+      onDevices: devices => {
+        if (!list?.isConnected) return;
+        list.innerHTML = devices.length ? devices.map(device => `<button type="button" class="cross-device-slot" data-share-bt-device="${escapeHtml(device.id)}"><span><strong>${escapeHtml(device.name || t('Techy Clicker device'))}</strong><small>${t('Nearby Bluetooth device')} · ${Math.round(Number(device.rssi) || 0)} dBm · ${t('TAP TO SEND')}</small></span></button>`).join('') : `<p>${t('No nearby Techy Clicker devices found yet.')}</p>`;
+      },
+      onError: error => { const status = $('[data-share-bluetooth-status]', dialog); if (status) status.textContent = error?.message || t('Bluetooth discovery stopped.'); }
+    });
+  } catch (error) {
+    await receiver?.stop();
+    throw error;
+  }
+  if (mode === 'send') {
+    activeSession = presence;
+    return;
+  }
   dialog.__bluetoothReceiver = receiver;
   activeSession = { stop: async () => { await receiver.stop(); await presence.stop(); } };
 }

@@ -10,7 +10,7 @@ let activeSession = null;
 
 function closeSession() {
   try { activeSession?.close?.(); } catch {}
-  try { activeSession?.stop?.(); } catch {}
+  try { Promise.resolve(activeSession?.stop?.()).catch(() => {}); } catch {}
   activeSession = null;
 }
 
@@ -77,7 +77,7 @@ function slotSelectionMarkup(slots) {
   return slots.map(slot => `<label class="cross-device-slot"><input type="checkbox" data-share-slot value="${escapeHtml(slot.id)}" checked><span><strong>${escapeHtml(slot.name)}</strong><small>${slot.active ? t('ACTIVE SLOT') : t('LOCAL SAVE SLOT')} · ${escapeHtml(Number(slot.points || 0).toLocaleString())} TP</small></span></label>`).join('');
 }
 
-async function startBluetoothPresence(dialog, mode) {
+async function startBluetoothPresence(dialog) {
   const capabilities = getBluetoothDiscoveryCapabilities();
   if (!capabilities.available) throw new Error(t('Bluetooth nearby discovery is not available in this app build.'));
   setWorkflow(dialog, `
@@ -275,7 +275,7 @@ export function initCrossDeviceSharing({ persist } = {}) {
           if ($('[data-share-transport="bluetooth"]', dialog).classList.contains('is-selected')) await startBluetoothPresence(dialog, 'receive');
           else await startReceive(dialog);
         }
-else if (button.hasAttribute('data-share-create-offer')) await createOffer(dialog, persist);
+        else if (button.hasAttribute('data-share-create-offer')) await createOffer(dialog, persist);
         else if (button.hasAttribute('data-share-connect')) await connectAndSend(dialog);
         else if (button.hasAttribute('data-share-prepare-receive')) await prepareReceive(dialog);
         else if (button.hasAttribute('data-share-approve-receive')) await approveAndReview(dialog);

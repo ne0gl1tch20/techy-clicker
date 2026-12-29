@@ -104,6 +104,19 @@ export function ensureObjectives(state,now=Date.now()) {
   }
   if(o.dailyKey!==today){o.dailyKey=today;o.dailyProgress={taps:0,generators:0,upgrades:0};o.dailyClaimed=[];}
   if(o.weeklyKey!==week){o.weeklyKey=week;o.weeklyProgress={taps:0,generators:0,upgrades:0};o.weeklyClaimed=[];}
+  // Carry legacy static-task claims onto today's/this week's matching rotated task.
+  if(o.dailyKey===today){
+    for(const metric of ['taps','generators'])if(o.dailyClaimed.includes(metric)){
+      const current=getDailyObjectives(time).find(task=>task.metric===metric);
+      if(current&&!o.dailyClaimed.includes(current.id))o.dailyClaimed.push(current.id);
+    }
+  }
+  if(o.weeklyKey===week){
+    for(const metric of ['taps','generators'])if(o.weeklyClaimed.includes(metric)){
+      const current=getWeeklyObjectives(time).find(task=>task.metric===metric);
+      if(current&&!o.weeklyClaimed.includes(current.id))o.weeklyClaimed.push(current.id);
+    }
+  }
   if(state.lastDailyDay===today&&!o.dailyClaimed.includes('login'))o.dailyClaimed.push('login');
   state.objectives=o;
   return {objectives:o,changed:before!==JSON.stringify(o),today,week};

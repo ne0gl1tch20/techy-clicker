@@ -1,6 +1,7 @@
 import { t } from './i18n.js';
 import { listSaveSlots, exportSaveSlot, importSaveSlotsAsNew } from '../database/index.js';
 import { createWifiSender, createWifiReceiver, getCrossDeviceCapabilities } from './cross-device-wifi.js';
+import { getBluetoothDiscoveryCapabilities, startTechyBluetoothPresence } from './cross-device-bluetooth.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -9,6 +10,7 @@ let activeSession = null;
 
 function closeSession() {
   try { activeSession?.close?.(); } catch {}
+  try { activeSession?.stop?.(); } catch {}
   activeSession = null;
 }
 
@@ -75,6 +77,25 @@ function slotSelectionMarkup(slots) {
   return slots.map(slot => `<label class="cross-device-slot"><input type="checkbox" data-share-slot value="${escapeHtml(slot.id)}" checked><span><strong>${escapeHtml(slot.name)}</strong><small>${slot.active ? t('ACTIVE SLOT') : t('LOCAL SAVE SLOT')} · ${escapeHtml(Number(slot.points || 0).toLocaleString())} TP</small></span></label>`).join('');
 }
 
+async function startBluetoothPresence(dialog, mode) {
+  const capabilities = getBluetoothDiscoveryCapabilities();
+  if (!capabilities.available) throw new Error(t('Bluetooth nearby discovery is not available in this app build.'));
+  setWorkflow(dialog, `
+    <h3>${t('Nearby Bluetooth devices')}</h3>
+    <p>${t('Keep this screen open on both devices. Nearby Techy Clicker devices will appear here.')}</p>
+    <p data-share-bluetooth-status>${t('Making this device discoverable and searching nearby…')}</p>
+    <div class="cross-device-slot-list" data-share-nearby-list><p>${t('Searching for devices…')}</p></div>
+    <p class="cross-device-note">${t('Bluetooth discovery is active. Direct save transfer over Bluetooth is still being connected to this screen. Wi-Fi transfer remains available.')}</p>
+    <p class="cross-device-error" data-share-error hidden role="alert"></p>`);
+  const list = $('[data-share-nearby-list]', dialog);
+  activeSession = await startTechyBluetoothPresence({
+    onDevices: devices => {
+      if (!list.isConnected) return;
+      list.innerHTML = devices.length ? devices.map(device => `<div class="cross-device-slot"><span><strong>${escapeHtml(device.name || t('Techy Clicker device'))}</strong><small>${t('Nearby Bluetooth device')} · ${Math.round(Number(device.rssi) || 0)} dBm</small></span></div>`).join('') : `<p>${t('No nearby Techy Clicker devices found yet.')}</p>`;
+    },
+    onError: error => { const status = $('[data-share-bluetooth-status]', dialog); if (status) status.textContent = error?.message || t('Bluetooth discovery stopped.'); }
+  });
+}
 async function startSend(dialog) {
   const slots = await listSaveSlots();
   const usable = slots.filter(slot => slot.supported !== false);
@@ -247,14 +268,14 @@ export function initCrossDeviceSharing({ persist } = {}) {
       const button = event.target.closest('button');
       if (!button) return;
       try {
-        if (button.dataset.shareMode === 'send') await startSend(dialog);
-        else if (button.dataset.shareMode === 'receive') await startReceive(dialog);
-        else if (button.dataset.shareTransport === 'bluetooth') {
-          const bluetooth = getCrossDeviceCapabilities().bluetooth;
-          throw new Error(bluetooth
-            ? t('Bluetooth discovery is detected, but direct save transfer is not available in this build yet. Use Wi-Fi for now.')
-            : t('Bluetooth save transfer needs a native Bluetooth bridge on this device. Use Wi-Fi for now.'));
-        } else if (button.hasAttribute('data-share-create-offer')) await createOffer(dialog, persist);
+        if (button.dataset.shareMode === 'send') {
+          if ($('[data-share-transport="bluetooth"]', dialog).classList.contains('is-selected')) await startBluetoothPresence(dialog, 'send');
+          else await startSend(dialog);
+        } else if (button.dataset.shareMode === 'receive') {
+          if ($('[data-share-transport="bluetooth"]', dialog).classList.contains('is-selected')) await startBluetoothPresence(dialog, 'receive');
+          else await startReceive(dialog);
+        }
+else if (button.hasAttribute('data-share-create-offer')) await createOffer(dialog, persist);
         else if (button.hasAttribute('data-share-connect')) await connectAndSend(dialog);
         else if (button.hasAttribute('data-share-prepare-receive')) await prepareReceive(dialog);
         else if (button.hasAttribute('data-share-approve-receive')) await approveAndReview(dialog);

@@ -985,17 +985,20 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
 
     let control_transfer = transfer.clone();
     let control_app = app.clone();
-    let control_token = control.WriteRequested(TypedEventHandler::<GattLocalCharacteristic, GattWriteRequestedEventArgs>::new(move |_sender, args| {
+    let control_handler = TypedEventHandler::<GattLocalCharacteristic, GattWriteRequestedEventArgs>::new(move |_sender, args| {
+        let args = args.ok()?;
         let request = args.GetRequestAsync()?.join()?;
         let bytes = windows_ble_read_buffer(&request.Value()?)?;
         request.Respond()?;
         windows_ble_process_control(&control_app, &control_transfer, bytes);
         Ok(())
-    })).map_err(|e| format!("Could not listen for Windows Bluetooth control writes: {e}"))?;
+    });
+    let control_token = control.WriteRequested(&control_handler).map_err(|e| format!("Could not listen for Windows Bluetooth control writes: {e}"))?;
 
     let data_transfer = transfer.clone();
     let data_app = app.clone();
-    let data_token = data.WriteRequested(TypedEventHandler::<GattLocalCharacteristic, GattWriteRequestedEventArgs>::new(move |_sender, args| {
+    let data_handler = TypedEventHandler::<GattLocalCharacteristic, GattWriteRequestedEventArgs>::new(move |_sender, args| {
+            let args = args.ok()?;
             let request = args.GetRequestAsync()?.join()?;
             let bytes = windows_ble_read_buffer(&request.Value()?)?;
             let (accepted, received, total, overflow) = {
@@ -1025,7 +1028,8 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
                 let _ = data_app.emit("transferProgress", serde_json::json!({"received":received,"total":total}));
             }
         Ok(())
-    })).map_err(|e| format!("Could not listen for Windows Bluetooth save data: {e}"))?;
+    });
+    let data_token = data.WriteRequested(&data_handler).map_err(|e| format!("Could not listen for Windows Bluetooth save data: {e}"))?;
 
     let advertising = GattServiceProviderAdvertisingParameters::new().map_err(|e| e.to_string())?;
     advertising.SetIsDiscoverable(true).map_err(|e| e.to_string())?;

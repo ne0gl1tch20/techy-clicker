@@ -160,12 +160,12 @@ public class NearbyBluetoothPlugin extends Plugin {
                 call.reject("Turn on Bluetooth to make this device discoverable.");
                 return;
             }
+            stopAdvertising();
             advertiser = adapter.getBluetoothLeAdvertiser();
             if (advertiser == null) {
                 call.reject("Bluetooth LE advertising is unavailable on this device.");
                 return;
             }
-            stopAdvertising();
             AdvertiseSettings settings = new AdvertiseSettings.Builder()
                 .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_LATENCY)
                 .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_MEDIUM)

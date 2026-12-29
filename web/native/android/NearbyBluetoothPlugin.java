@@ -515,28 +515,33 @@ public class NearbyBluetoothPlugin extends Plugin {
                     if (sendCall != null && characteristic.getUuid().equals(DATA_UUID)) writeNextChunk(gatt);
                 }
                 @Override public void onCharacteristicChanged(BluetoothGatt gatt, BluetoothGattCharacteristic characteristic) {
-                    String message = new String(characteristic.getValue(), StandardCharsets.UTF_8);
-                    try {
-                        JSONObject packet = new JSONObject(message);
-                        String kind = packet.optString("kind");
-                        if ("accept".equals(kind) && connectCall != null) {
-                            connectCall.resolve(new JSObject().put("connected", true).put("accepted", true));
-                            connectCall = null;
-                            if (connectTimeout != null) transferHandler.removeCallbacks(connectTimeout);
-                            connectTimeout = null;
-                        } else if ("reject".equals(kind)) failConnect("The receiving device declined or rejected the transfer.");
-                        else if ("complete".equals(kind)) {
-                            if (sendCall != null) {
-                                sendCall.resolve(new JSObject().put("sent", true));
-                                sendCall = null;
-                                if (sendTimeout != null) transferHandler.removeCallbacks(sendTimeout);
-                                sendTimeout = null;
-                            }
-                        }
-                    } catch (Exception ignored) {}
+                    handleClientControl(characteristic.getValue());
+                }
+                @Override public void onCharacteristicChanged(BluetoothGatt gatt, BluetoothGattCharacteristic characteristic, byte[] value) {
+                    handleClientControl(value);
                 }
             }, BluetoothDevice.TRANSPORT_LE);
         } catch (Exception error) { failConnect("Could not connect to the selected Bluetooth device."); }
+    }
+
+    private synchronized void handleClientControl(byte[] value) {
+        if (value == null) return;
+        try {
+            JSONObject packet = new JSONObject(new String(value, StandardCharsets.UTF_8));
+            String kind = packet.optString("kind");
+            if ("accept".equals(kind) && connectCall != null) {
+                connectCall.resolve(new JSObject().put("connected", true).put("accepted", true));
+                connectCall = null;
+                if (connectTimeout != null) transferHandler.removeCallbacks(connectTimeout);
+                connectTimeout = null;
+            } else if ("reject".equals(kind)) failConnect("The receiving device declined or rejected the transfer.");
+            else if ("complete".equals(kind) && sendCall != null) {
+                sendCall.resolve(new JSObject().put("sent", true));
+                sendCall = null;
+                if (sendTimeout != null) transferHandler.removeCallbacks(sendTimeout);
+                sendTimeout = null;
+            }
+        } catch (Exception ignored) {}
     }
 
     private synchronized void failConnect(String message) {

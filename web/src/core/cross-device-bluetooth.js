@@ -8,7 +8,7 @@ export function getBluetoothDiscoveryCapabilities() {
   const plugin = nativePlugin();
   return {
     native: !!plugin,
-    available: !!plugin?.startDiscovery && !!plugin?.stopDiscovery && !!plugin?.startAdvertising && !!plugin?.stopAdvertisingPlugin
+    available: !!plugin?.startDiscovery && !!plugin?.stopDiscovery && !!plugin?.startAdvertising && !!plugin?.stopAdvertisingPlugin && !!plugin?.connectTransfer && !!plugin?.sendTransfer && !!plugin?.acceptTransfer && !!plugin?.rejectTransfer && !!plugin?.takeReceivedTransfer
   };
 }
 
@@ -65,4 +65,59 @@ export async function startTechyBluetoothPresence({ onDevices = () => {}, onErro
       try { await discovery.stop(); } finally { await plugin.stopAdvertisingPlugin(); }
     }
   };
+}
+
+
+const MAX_BLUETOOTH_TRANSFER_BYTES = 12 * 1024 * 1024;
+
+export async function listenForBluetoothTransfer({ onOffer = () => {}, onProgress = () => {}, onComplete = () => {}, onError = () => {} } = {}) {
+  const plugin = nativePlugin();
+  if (!plugin?.acceptTransfer || typeof plugin.addListener !== 'function') {
+    throw new Error('Bluetooth save transfer is not available in this Android app build.');
+  }
+  const handles = [];
+  for (const [event, handler] of [
+    ['transferOffer', onOffer], ['transferProgress', onProgress],
+    ['transferComplete', onComplete], ['transferError', onError],
+    ['transferDisconnected', () => onError(new Error('The sending device disconnected.'))]
+  ]) handles.push(await plugin.addListener(event, handler));
+  let stopped = false;
+  return {
+    async accept() { return plugin.acceptTransfer(); },
+    async reject() { return plugin.rejectTransfer(); },
+    async take() {
+      const result = await plugin.takeReceivedTransfer();
+      if (typeof result?.payload !== 'string') throw new Error('The received Bluetooth package could not be read.');
+      return result.payload;
+    },
+    async stop() {
+      if (stopped) return;
+      stopped = true;
+      try { await plugin.stopTransfer?.(); } finally { for (const handle of handles) handle.remove?.(); }
+    }
+  };
+}
+
+export async function sendBluetoothTransfer(device, payload, { onProgress = () => {} } = {}) {
+  const plugin = nativePlugin();
+  if (!plugin?.connectTransfer || !plugin?.sendTransfer) throw new Error('Bluetooth save transfer is unavailable in this app build.');
+  const text = typeof payload === 'string' ? payload : JSON.stringify(payload);
+  const bytes = new TextEncoder().encode(text);
+  if (!bytes.length || bytes.length > MAX_BLUETOOTH_TRANSFER_BYTES) {
+    throw new Error('Bluetooth save package exceeds the 12 MB transfer limit. Use Wi-Fi for larger packages.');
+  }
+  if (!globalThis.crypto?.subtle) throw new Error('Secure package checksums are unavailable in this browser.');
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const sha256 = [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, '0')).join('');
+  const progressHandle = await plugin.addListener('transferProgress', event => {
+    if (Number(event?.total) > 0 && Number.isFinite(Number(event?.sent))) onProgress(Math.min(1, Number(event.sent) / Number(event.total)));
+  });
+  try {
+    await plugin.connectTransfer({ deviceId: device.id, size: bytes.length, sha256 });
+    await plugin.sendTransfer({ payload: text });
+    onProgress(1);
+  } finally {
+    progressHandle?.remove?.();
+    try { await plugin.stopTransfer?.(); } catch {}
+  }
 }

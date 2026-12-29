@@ -387,7 +387,7 @@ export function bindGameplayInteractions({
       if(result.ok){
         const grant=grantGems(state,result.reward);
         if(!grant.ok){toast('Unable to grant this Beta reward. Please try again.');return;}
-        awardSaveRankExp(state,'betaReward',{amount:3});
+        awardSaveRankExp(state,'eventReward',{amount:3});
         render();persist();renderEventsPage();renderAttentionIndicators();
         animateGemsToWallet(result.reward,sourceRect);
         toast('Beta reward claimed · +' + format(result.reward) + ' Gems · +3 SR EXP');

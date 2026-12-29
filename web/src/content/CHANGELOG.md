@@ -62,13 +62,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 8169
-- **Resource bundle version:** 1.0.8169
+- **Web Play CI build number:** 8172
+- **Resource bundle version:** 1.0.8172
 - **Website version:** 1.0.0
-- **Build ID:** `web-8169-d34bec4`
+- **Build ID:** `web-8172-09397e3`
 - **Channel:** Web
-- **Source commit:** [`d34bec4`](https://github.com/ne0gl1tch20/techy-clicker/commit/d34bec4151e150302b752015a3a3d082b58531d6)
-- **CI result:** Web Play build #8169 was published after validation on 2026-12-29.
+- **Source commit:** [`09397e3`](https://github.com/ne0gl1tch20/techy-clicker/commit/09397e3daeae5c7257599c232d9c3f7f080e842d)
+- **CI result:** Web Play build #8172 was published after validation on 2026-12-29.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -86,6 +86,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #8172 · v0.3.0 (2026-12-29)
+
+- Localize Objectives screen heading and subtitle
+- Resource bundle: `1.0.8172`.
+- Website: `1.0.0`.
+- Source: [`09397e3`](https://github.com/ne0gl1tch20/techy-clicker/commit/09397e3daeae5c7257599c232d9c3f7f080e842d).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #8169 · v0.3.0 (2026-12-29)
 

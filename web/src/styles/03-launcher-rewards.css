@@ -241,3 +241,6 @@
 @keyframes receivedGiftCelebrate{0%{box-shadow:0 0 0 rgba(255,218,133,0)}35%{box-shadow:0 0 35px rgba(255,218,133,.65),inset 0 0 25px rgba(255,218,133,.2)}100%{box-shadow:0 0 0 rgba(255,218,133,0);opacity:.35}}
 @keyframes receivedGiftSparkle{0%{opacity:0;transform:scale(.4) translateY(15px)}35%{opacity:1;transform:scale(1.15) translateY(0)}100%{opacity:0;transform:scale(1.5) translateY(-18px)}}
 @media(prefers-reduced-motion:reduce){.received-save-gift-box,.received-save-gift.is-unwrapping,.received-save-gift.is-unwrapping:after{animation-duration:.01ms;animation-iteration-count:1}}
+
+/* Keep the backup value and its live-save comparison visually distinct. */
+.save-backup-preview dl dd small{display:block;margin-top:.25rem;line-height:1.35;}

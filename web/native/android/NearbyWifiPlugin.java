@@ -100,7 +100,7 @@ public class NearbyWifiPlugin extends Plugin {
             JSONObject packet = new JSONObject(line);
             String offer = packet.optString("offer", "");
             if (offer.isEmpty() || offer.length() > 200000) { socket.close(); return; }
-            if (pendingSignals.size() >= 4) { socket.close(); return; }
+            if (pendingSignals.size() >= 1) { socket.close(); return; }
             String requestId = UUID.randomUUID().toString();
             pendingSignals.put(requestId, socket);
             notifyListeners("wifiSignalOffer", new JSObject()

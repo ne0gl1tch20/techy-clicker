@@ -721,21 +721,33 @@ struct WindowsBleReceiver {
 }
 
 #[cfg(windows)]
-struct WindowsComApartment;
+struct WindowsComApartment {
+    uninitialize_on_drop: bool,
+}
 
 #[cfg(windows)]
 impl Drop for WindowsComApartment {
     fn drop(&mut self) {
-        unsafe { windows::Win32::System::Com::CoUninitialize(); }
+        // CoUninitialize must only balance a successful CoInitializeEx call
+        // made by this guard on the current thread.
+        if self.uninitialize_on_drop {
+            unsafe { windows::Win32::System::Com::CoUninitialize(); }
+        }
     }
 }
 
 #[cfg(windows)]
 fn windows_com_mta() -> Result<WindowsComApartment, String> {
-    unsafe { windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED) }
-        .ok()
-        .map_err(|error| format!("Could not initialize the Windows COM runtime: {error}"))?;
-    Ok(WindowsComApartment)
+    match unsafe { windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED) } {
+        Ok(()) => Ok(WindowsComApartment { uninitialize_on_drop: true }),
+        // Tauri/Windows may already have initialized this thread as STA.
+        // RPC_E_CHANGED_MODE (0x80010106) means COM is already usable in that
+        // apartment; do not fail the BLE receiver or uninitialize чужой COM.
+        Err(error) if error.code().0 as u32 == 0x80010106 => {
+            Ok(WindowsComApartment { uninitialize_on_drop: false })
+        }
+        Err(error) => Err(format!("Could not initialize the Windows COM runtime: {error}")),
+    }
 }
 
 #[cfg(windows)]

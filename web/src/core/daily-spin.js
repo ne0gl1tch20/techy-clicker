@@ -32,13 +32,17 @@ export function getAdaptiveDailyGemReward(balance) {
 export function normalizeDailySpins(value) {
   const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   const key = typeof source.dayKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(source.dayKey) ? source.dayKey : '';
-  return { dayKey: key, used: validUsed(source.used) };
+  const raw = source.pending && typeof source.pending === 'object' ? source.pending : null;
+  const pending = raw && SPIN_TYPES.includes(raw.type) && /^\d+$/.test(String(raw.points)) && Number.isSafeInteger(Number(raw.gems)) && Number(raw.gems) > 0
+    ? { type: raw.type, cost: SPIN_COSTS[raw.type], points: String(raw.points), gems: Number(raw.gems), dayKey: key }
+    : null;
+  return { dayKey: key, used: validUsed(source.used), pending };
 }
 
 export function ensureDailySpins(state, now = Date.now()) {
   const current = dayKey(Math.max(0, Number(now) || Date.now()));
   const previous = normalizeDailySpins(state.dailySpins);
-  const next = previous.dayKey === current ? previous : { dayKey: current, used: validUsed(null) };
+  const next = previous.dayKey === current ? previous : { dayKey: current, used: validUsed(null), pending: null };
   const changed = JSON.stringify(state.dailySpins ?? null) !== JSON.stringify(next);
   state.dailySpins = next;
   return { spins: next, changed, dayKey: current, resetsAt: new Date(new Date(now).getFullYear(), new Date(now).getMonth(), new Date(now).getDate() + 1).getTime() };
@@ -48,7 +52,7 @@ export function getDailySpinSummary(state, now = Date.now()) {
   const { spins, resetsAt } = ensureDailySpins(state, now);
   return {
     resetsAt,
-    spins: SPIN_TYPES.map(type => ({ type, cost: SPIN_COSTS[type], used: spins.used[type], available: !spins.used[type] && (type === 'free' || toCurrencyBigInt(state.gems) >= BigInt(SPIN_COSTS[type])) }))
+    spins: SPIN_TYPES.map(type => ({ type, cost: SPIN_COSTS[type], used: spins.used[type], available: !spins.pending && !spins.used[type] && (type === 'free' || toCurrencyBigInt(state.gems) >= BigInt(SPIN_COSTS[type])) })), pending: spins.pending
   };
 }
 
@@ -56,6 +60,7 @@ export function spinDailyReward(state, type, now = Date.now()) {
   if (!SPIN_TYPES.includes(type)) return { ok: false, reason: 'invalid-spin' };
   const { spins } = ensureDailySpins(state, now);
   if (spins.used[type]) return { ok: false, reason: 'already-used' };
+  if (spins.pending) return { ok: false, reason: 'claim-pending' };
   const cost = SPIN_COSTS[type];
   const balance = subtractCurrencyValue(state.gems, cost);
   if (balance === null) return { ok: false, reason: 'insufficient-gems', cost };
@@ -67,12 +72,21 @@ export function spinDailyReward(state, type, now = Date.now()) {
   const points = (base * BigInt(pointBands[type][seed % pointBands[type].length])) / 100n;
   const gems = getAdaptiveDailyGemReward(state.gems) * gemMultipliers[type];
   state.gems = balance;
-  const gemGrant = grantGems(state, gems);
+  spins.pending = { type, cost, points: points.toString(), gems, dayKey: spins.dayKey };
+  return { ok: true, ...spins.pending, pending: true };
+}
+
+export function claimDailySpinReward(state, type, now = Date.now()) {
+  const { spins } = ensureDailySpins(state, now);
+  const pending = spins.pending;
+  if (!pending || pending.type !== type || pending.dayKey !== spins.dayKey) return { ok: false, reason: 'no-pending-reward' };
+  const gemGrant = grantGems(state, pending.gems);
   if (!gemGrant.ok) return { ok: false, reason: 'gem-grant-failed' };
-  state.points = addCurrencyValue(state.points, points);
-  state.lifetimePoints = addCurrencyValue(state.lifetimePoints, points);
+  state.points = addCurrencyValue(state.points, pending.points);
+  state.lifetimePoints = addCurrencyValue(state.lifetimePoints, pending.points);
   spins.used[type] = true;
-  return { ok: true, type, cost, points: points.toString(), gems: gemGrant.amount, dayKey: spins.dayKey };
+  spins.pending = null;
+  return { ok: true, type, cost: pending.cost, points: pending.points, gems: gemGrant.amount, dayKey: spins.dayKey };
 }
 
 export { SPIN_COSTS, SPIN_TYPES };

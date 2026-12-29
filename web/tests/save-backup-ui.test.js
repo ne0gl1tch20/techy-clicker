@@ -261,3 +261,9 @@ test('save management uses the shared brace-placeholder interpolator for dynamic
   ]) assert.ok(saveSlotView.includes(source), 'missing shared interpolation call: '+source);
   assert.ok(!saveSlotView.includes("translate('Current: {value}'"));
 });
+
+test('backup preview separates each snapshot value from its current-save comparison', () => {
+  assert.ok(views.includes("h('dd',null,value,h('small',null,t('Current: {value}'"));
+  assert.ok(styles.includes('.save-backup-preview dl dd small{display:block'));
+  assert.ok(styles.includes('margin-top:.25rem'));
+});

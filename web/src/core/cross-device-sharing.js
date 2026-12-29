@@ -1,6 +1,6 @@
 import { t } from './i18n.js';
 import { listSaveSlots, exportSaveSlot, importSaveSlotsAsNew } from '../database/index.js';
-import { createWifiSender, createWifiReceiver, getCrossDeviceCapabilities } from './cross-device-wifi.js';
+import { createWifiSender, createWifiReceiver, getCrossDeviceCapabilities, hasNativeWifiDiscovery, discoverNativeWifiDevices, startNativeWifiSignalPresence, exchangeNativeWifiSignal, respondNativeWifiSignal } from './cross-device-wifi.js';
 import { getBluetoothDiscoveryCapabilities, startTechyBluetoothPresence, listenForBluetoothTransfer, sendBluetoothTransfer } from './cross-device-bluetooth.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -197,10 +197,11 @@ async function startSend(dialog) {
   const slots = await listSaveSlots();
   const usable = slots.filter(slot => slot.supported !== false);
   if (!usable.length) throw new Error(t('No supported save slots are available to send.'));
+  const automatic = hasNativeWifiDiscovery();
   setWorkflow(dialog, `
     <h3>${t('Choose save slots')}</h3><p>${t('Select one or more slots. Your original saves stay on this device.')}</p>
     <div class="cross-device-slot-list">${slotSelectionMarkup(usable)}</div>
-    <button type="button" class="buy-button" data-share-create-offer>${t('CREATE CONNECTION CODE')}</button>
+    <button type="button" class="buy-button" ${automatic ? 'data-share-discover-wifi' : 'data-share-create-offer'}>${automatic ? t('FIND NEARBY DEVICES') : t('CREATE CONNECTION CODE')}</button>
     <div class="cross-device-step" data-share-code-step hidden></div>
     <p class="cross-device-error" data-share-error hidden role="alert"></p>`);
 }
@@ -246,6 +247,66 @@ async function createOffer(dialog, persist) {
   } catch (error) { button.disabled = false; throw error; }
 }
 
+async function discoverAndSendWifi(dialog, persist) {
+  const selected = [...dialog.querySelectorAll('[data-share-slot]:checked')].map(input => input.value);
+  if (!selected.length) throw new Error(t('Select at least one save slot.'));
+  if (selected.length > 20) throw new Error(t('You can send up to 20 save slots at once.'));
+  const button = $('[data-share-discover-wifi]', dialog);
+  button.disabled = true;
+  try {
+    let slots = await listSaveSlots();
+    if (slots.some(slot => selected.includes(slot.id) && slot.active)) {
+      if (typeof persist !== 'function' || await persist() === false) throw new Error(t('The active save could not be saved before sharing.'));
+      slots = await listSaveSlots();
+    }
+    const packageSlots = [];
+    for (const id of selected) {
+      const slot = slots.find(item => item.id === id);
+      if (!slot || slot.supported === false) throw new Error(t('A selected save slot is no longer available.'));
+      packageSlots.push({ name: slot.name, json: await exportSaveSlot(id) });
+    }
+    const sender = await createWifiSender({ onProgress: fraction => {
+      const fill = $('[data-share-progress-fill]', dialog);
+      if (fill) fill.style.width = Math.round(fraction * 100) + '%';
+      const label = $('[data-share-progress-label]', dialog);
+      if (label) label.textContent = t('Sending save package') + ' · ' + Math.round(fraction * 100) + '%';
+    }});
+    activeSession = sender;
+    const devices = await discoverNativeWifiDevices();
+    const step = $('[data-share-code-step]', dialog);
+    step.hidden = false;
+    step.dataset.offer = sender.code;
+    step.dataset.package = JSON.stringify(packageSlots);
+    step.innerHTML = `
+      <h3>${t('Nearby Wi-Fi devices')}</h3>
+      <div class="cross-device-slot-list" data-share-wifi-devices></div>
+      <p data-share-wifi-status></p>
+      <div class="cross-device-progress"><span data-share-progress-fill></span></div><p data-share-progress-label></p>
+      <p class="cross-device-error" data-share-error hidden role="alert"></p>`;
+    const list = $('[data-share-wifi-devices]', step);
+    list.innerHTML = devices.length ? devices.map(device => `<button type="button" class="cross-device-slot" data-share-wifi-device="${escapeHtml(device.id)}" data-share-host="${escapeHtml(device.host)}" data-share-port="${Number(device.port)}"><span><strong>${escapeHtml(device.name || t('Techy Clicker device'))}</strong><small>${t('Nearby Wi-Fi device')} · ${escapeHtml(device.host)}</small></span></button>`).join('') : `<p>${t('No nearby Techy Clicker devices found yet.')}</p>`;
+    if (!devices.length) button.disabled = false;
+  } catch (error) { button.disabled = false; throw error; }
+}
+
+async function connectAndSendNativeWifi(dialog, button) {
+  const step = $('[data-share-code-step]', dialog);
+  const device = { id: button.dataset.shareWifiDevice, host: button.dataset.shareHost, port: Number(button.dataset.sharePort) };
+  const sender = activeSession;
+  button.disabled = true;
+  try {
+    const answer = await exchangeNativeWifiSignal(device, step.dataset.offer || '');
+    await sender.connect(answer);
+    const packageSlots = JSON.parse(step.dataset.package || '[]');
+    const status = $('[data-share-wifi-status]', step);
+    if (status) status.textContent = t('Waiting for receiving device');
+    await sender.send({ format: 'techy-clicker-transfer', version: 1, slots: packageSlots });
+    const fill = $('[data-share-progress-fill]', step);
+    if (fill) fill.style.width = '100%';
+    if (status) status.textContent = t('Transfer sent. The receiving device can now review and import the saves.');
+  } catch (error) { button.disabled = false; throw error; }
+}
+
 async function connectAndSend(dialog) {
   const step = $('[data-share-code-step]', dialog);
   const answer = $('[data-share-answer]', step).value.trim();
@@ -264,6 +325,31 @@ async function connectAndSend(dialog) {
 }
 
 async function startReceive(dialog) {
+  if (hasNativeWifiDiscovery()) {
+    setWorkflow(dialog, `
+      <h3>${t('Receive save slots')}</h3>
+      <p>${t('This device is discoverable on your local Wi-Fi network. Keep this screen open.')}</p>
+      <p data-share-wifi-status>${t('Searching for a nearby sender…')}</p>
+      <div data-share-wifi-incoming hidden></div>
+      <div class="cross-device-step" data-share-answer-step></div>
+      <p class="cross-device-error" data-share-error hidden role="alert"></p>`);
+    const presence = await startNativeWifiSignalPresence({
+      onOffer: async request => {
+        try {
+          const receiver = await createWifiReceiver(request.offer);
+          dialog.__nativeWifiReceiver = receiver;
+          dialog.__nativeWifiRequestId = request.requestId;
+          await respondNativeWifiSignal(request.requestId, receiver.code);
+          const incoming = $('[data-share-wifi-incoming]', dialog);
+          incoming.hidden = false;
+          incoming.innerHTML = `<h3>${t('Incoming save transfer')}</h3><p>${t('A nearby device wants to connect. No save data is sent until you accept.')}</p><button type="button" class="buy-button" data-share-wifi-accept>${t('ACCEPT TRANSFER')}</button><button type="button" class="text-button" data-share-wifi-decline>${t('DECLINE')}</button>`;
+        } catch (error) { showError(dialog, error); }
+      },
+      onError: error => showError(dialog, error)
+    });
+    activeSession = { stop: () => presence.stop(), close: () => dialog.__nativeWifiReceiver?.close?.() };
+    return;
+  }
   setWorkflow(dialog, `
     <h3>${t('Receive save slots')}</h3>
     <p>${t('Ask the sending device to choose SEND SAVES. Paste its connection code below.')}</p>
@@ -372,6 +458,28 @@ export function initCrossDeviceSharing({ persist } = {}) {
         } else if (button.dataset.shareMode === 'receive') {
           if ($('[data-share-transport="bluetooth"]', dialog).classList.contains('is-selected')) await startBluetoothPresence(dialog, 'receive', persist);
           else await startReceive(dialog);
+        }
+        else if (button.hasAttribute('data-share-discover-wifi')) await discoverAndSendWifi(dialog, persist);
+        else if (button.dataset.shareWifiDevice) await connectAndSendNativeWifi(dialog, button);
+        else if (button.hasAttribute('data-share-wifi-accept')) {
+          button.disabled = true;
+          const raw = await dialog.__nativeWifiReceiver.receive();
+          const packet = validateIncomingPacket(JSON.parse(raw));
+          const step = $('[data-share-answer-step]', dialog);
+          step.innerHTML = `<div data-share-review></div>`;
+          const review = $('[data-share-review]', step);
+          review.innerHTML = `
+            <h3>${t('Review incoming saves')}</h3>
+            <div class="cross-device-slot-list">${packet.slots.map(item => `<div class="cross-device-slot"><span><strong>${escapeHtml(item.name)}</strong><small>${t('New separate save slot')}</small></span></div>`).join('')}</div>
+            <p>${t('These saves will be added as new slots. Existing saves will not be overwritten.')}</p>
+            <button type="button" class="buy-button" data-share-import-received>${t('IMPORT AS NEW SAVE SLOTS')}</button>
+            <p class="cross-device-error" data-share-error hidden role="alert"></p>`;
+          review.dataset.package = JSON.stringify(packet.slots);
+        }
+        else if (button.hasAttribute('data-share-wifi-decline')) {
+          await respondNativeWifiSignal(dialog.__nativeWifiRequestId, 'DECLINE');
+          dialog.__nativeWifiReceiver?.close?.();
+          $('[data-share-wifi-incoming]', dialog).hidden = true;
         }
         else if (button.hasAttribute('data-share-create-offer')) await createOffer(dialog, persist);
         else if (button.hasAttribute('data-share-connect')) await connectAndSend(dialog);

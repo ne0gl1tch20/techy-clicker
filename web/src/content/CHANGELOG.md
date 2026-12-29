@@ -62,13 +62,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 8018
-- **Resource bundle version:** 1.0.8018
+- **Web Play CI build number:** 8019
+- **Resource bundle version:** 1.0.8019
 - **Website version:** 1.0.0
-- **Build ID:** `web-8018-0bf2841`
+- **Build ID:** `web-8019-df7c9b9`
 - **Channel:** Web
-- **Source commit:** [`0bf2841`](https://github.com/ne0gl1tch20/techy-clicker/commit/0bf284145c70f9f84d9a4e56a1a54f1ec623d478)
-- **CI result:** Web Play build #8018 was published after validation on 2026-12-29.
+- **Source commit:** [`df7c9b9`](https://github.com/ne0gl1tch20/techy-clicker/commit/df7c9b91aaea68a842be2b5fb3ccf8b5e8721e4f)
+- **CI result:** Web Play build #8019 was published after validation on 2026-12-29.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -86,6 +86,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #8019 · v0.3.0 (2026-12-29)
+
+- Fix Windows BLE GATT event argument access and handler borrowing
+- Resource bundle: `1.0.8019`.
+- Website: `1.0.0`.
+- Source: [`df7c9b9`](https://github.com/ne0gl1tch20/techy-clicker/commit/df7c9b91aaea68a842be2b5fb3ccf8b5e8721e4f).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #8018 · v0.3.0 (2026-12-29)
 

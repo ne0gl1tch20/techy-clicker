@@ -19,6 +19,14 @@ test('Save Slots exposes Wi-Fi send and receive with explicit pairing and import
   assert.match(sharing, /Windows Bluetooth receiving is not enabled on this device/);
   assert.match(sharing, /createWifiSender/);
   assert.match(sharing, /createWifiReceiver/);
+  assert.match(sharing, /discoverNativeWifiDevices/);
+  assert.match(sharing, /startNativeWifiSignalPresence/);
+  assert.match(sharing, /exchangeNativeWifiSignal/);
+  assert.match(sharing, /data-share-wifi-accept/);
+  assert.match(transport, /windows_wifi_discover/);
+  assert.match(transport, /windows_wifi_start_presence/);
+  assert.match(transport, /windows_wifi_exchange/);
+  assert.match(transport, /wifiSignalOffer/);
   assert.match(sharing, /CREATE CONNECTION CODE/);
   assert.match(sharing, /COPY CONNECTION CODE/);
   assert.match(sharing, /COPY ANSWER CODE/);

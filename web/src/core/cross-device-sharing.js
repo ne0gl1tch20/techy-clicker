@@ -1,7 +1,7 @@
 import { t } from './i18n.js';
 import { listSaveSlots, exportSaveSlot, importSaveSlotsAsNew } from '../database/index.js';
 import { createWifiSender, createWifiReceiver, getCrossDeviceCapabilities } from './cross-device-wifi.js';
-import { getBluetoothDiscoveryCapabilities, startTechyBluetoothPresence } from './cross-device-bluetooth.js';
+import { getBluetoothDiscoveryCapabilities, startTechyBluetoothPresence, listenForBluetoothTransfer, sendBluetoothTransfer } from './cross-device-bluetooth.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -77,24 +77,108 @@ function slotSelectionMarkup(slots) {
   return slots.map(slot => `<label class="cross-device-slot"><input type="checkbox" data-share-slot value="${escapeHtml(slot.id)}" checked><span><strong>${escapeHtml(slot.name)}</strong><small>${slot.active ? t('ACTIVE SLOT') : t('LOCAL SAVE SLOT')} · ${escapeHtml(Number(slot.points || 0).toLocaleString())} TP</small></span></label>`).join('');
 }
 
-async function startBluetoothPresence(dialog) {
+function validateIncomingPacket(packet) {
+  if (packet?.format !== 'techy-clicker-transfer' || packet.version !== 1 || !Array.isArray(packet.slots) || !packet.slots.length || packet.slots.length > 20) {
+    throw new Error(t('The received package is not a valid Techy Clicker transfer.'));
+  }
+  for (const item of packet.slots) {
+    if (typeof item?.name !== 'string' || typeof item?.json !== 'string' || item.json.length > 10 * 1024 * 1024) {
+      throw new Error(t('A save in the received package is invalid or too large.'));
+    }
+  }
+  return packet;
+}
+
+function showBluetoothReview(dialog, packet) {
+  const step = $('[data-share-bt-step]', dialog);
+  if (!step?.isConnected) return;
+  step.innerHTML = `
+    <h3>${t('Review incoming saves')}</h3>
+    <div class="cross-device-slot-list">${packet.slots.map(item => `<div class="cross-device-slot"><span><strong>${escapeHtml(item.name)}</strong><small>${t('New separate save slot')}</small></span></div>`).join('')}</div>
+    <p>${t('These saves will be added as new slots. Existing saves will not be overwritten.')}</p>
+    <button type="button" class="buy-button" data-share-import-bt>${t('IMPORT AS NEW SAVE SLOTS')}</button>
+    <p class="cross-device-error" data-share-error hidden role="alert"></p>`;
+  step.dataset.package = JSON.stringify(packet.slots);
+}
+
+async function startBluetoothPresence(dialog, mode, persist) {
   const capabilities = getBluetoothDiscoveryCapabilities();
-  if (!capabilities.available) throw new Error(t('Bluetooth nearby discovery is not available in this app build.'));
-  setWorkflow(dialog, `
+  if (!capabilities.available) throw new Error(t('Bluetooth save transfer is not available in this app build.'));
+  const slots = mode === 'send' ? (await listSaveSlots()).filter(slot => slot.supported !== false) : [];
+  if (mode === 'send' && !slots.length) throw new Error(t('No supported save slots are available to send.'));
+  setWorkflow(dialog, mode === 'send' ? `
+    <h3>${t('Send saves over Bluetooth')}</h3>
+    <p>${t('Select saves, then choose a nearby receiving device. The receiver must approve before any save data is sent.')}</p>
+    <div class="cross-device-slot-list">${slotSelectionMarkup(slots)}</div>
     <h3>${t('Nearby Bluetooth devices')}</h3>
-    <p>${t('Keep this screen open on both devices. Nearby Techy Clicker devices will appear here.')}</p>
     <p data-share-bluetooth-status>${t('Making this device discoverable and searching nearby…')}</p>
     <div class="cross-device-slot-list" data-share-nearby-list><p>${t('Searching for devices…')}</p></div>
-    <p class="cross-device-note">${t('Bluetooth discovery is active. Direct save transfer over Bluetooth is still being connected to this screen. Wi-Fi transfer remains available.')}</p>
+    <p class="cross-device-error" data-share-error hidden role="alert"></p>` : `
+    <h3>${t('Receive saves over Bluetooth')}</h3>
+    <p>${t('Keep this screen open. When a sender offers saves, review the request and explicitly accept or decline it.')}</p>
+    <p data-share-bluetooth-status>${t('Making this device discoverable and waiting for a sender…')}</p>
+    <div data-share-bt-offer hidden></div>
+    <div data-share-bt-step></div>
     <p class="cross-device-error" data-share-error hidden role="alert"></p>`);
   const list = $('[data-share-nearby-list]', dialog);
-  activeSession = await startTechyBluetoothPresence({
+  const presence = await startTechyBluetoothPresence({
     onDevices: devices => {
-      if (!list.isConnected) return;
-      list.innerHTML = devices.length ? devices.map(device => `<div class="cross-device-slot"><span><strong>${escapeHtml(device.name || t('Techy Clicker device'))}</strong><small>${t('Nearby Bluetooth device')} · ${Math.round(Number(device.rssi) || 0)} dBm</small></span></div>`).join('') : `<p>${t('No nearby Techy Clicker devices found yet.')}</p>`;
+      if (!list?.isConnected) return;
+      list.innerHTML = devices.length ? devices.map(device => `<button type="button" class="cross-device-slot" data-share-bt-device="${escapeHtml(device.id)}"><span><strong>${escapeHtml(device.name || t('Techy Clicker device'))}</strong><small>${t('Nearby Bluetooth device')} · ${Math.round(Number(device.rssi) || 0)} dBm · ${t('TAP TO SEND')}</small></span></button>`).join('') : `<p>${t('No nearby Techy Clicker devices found yet.')}</p>`;
     },
     onError: error => { const status = $('[data-share-bluetooth-status]', dialog); if (status) status.textContent = error?.message || t('Bluetooth discovery stopped.'); }
   });
+  if (mode === 'send') {
+    activeSession = presence;
+    return;
+  }
+  const receiver = await listenForBluetoothTransfer({
+    onOffer: offer => {
+      const box = $('[data-share-bt-offer]', dialog);
+      if (!box?.isConnected) return;
+      box.hidden = false;
+      box.innerHTML = `<h3>${t('Incoming save transfer')}</h3><p>${t('A nearby device wants to send a save package')} · ${(Number(offer.size) / 1024).toFixed(1)} KB</p><button type="button" class="buy-button" data-share-bt-accept>${t('ACCEPT TRANSFER')}</button><button type="button" class="text-button" data-share-bt-decline>${t('DECLINE')}</button>`;
+    },
+    onProgress: progress => {
+      const status = $('[data-share-bluetooth-status]', dialog);
+      if (status && Number(progress?.total) > 0) status.textContent = t('Receiving save package') + ' · ' + Math.round(Number(progress.received) / Number(progress.total) * 100) + '%';
+    },
+    onComplete: async () => {
+      try {
+        const packet = validateIncomingPacket(JSON.parse(await receiver.take()));
+        showBluetoothReview(dialog, packet);
+        const status = $('[data-share-bluetooth-status]', dialog);
+        if (status) status.textContent = t('Transfer verified. Review the saves before importing.');
+      } catch (error) { showError(dialog, error); }
+    },
+    onError: error => showError(dialog, error)
+  });
+  dialog.__bluetoothReceiver = receiver;
+  activeSession = { stop: async () => { await receiver.stop(); await presence.stop(); } };
+}
+
+async function sendBluetoothToDevice(dialog, deviceId, persist) {
+  const selected = [...dialog.querySelectorAll('[data-share-slot]:checked')].map(input => input.value);
+  if (!selected.length) throw new Error(t('Select at least one save slot.'));
+  if (selected.length > 20) throw new Error(t('You can send up to 20 save slots at once.'));
+  let slots = await listSaveSlots();
+  if (slots.some(slot => selected.includes(slot.id) && slot.active)) {
+    if (typeof persist !== 'function' || await persist() === false) throw new Error(t('The active save could not be saved before sharing.'));
+    slots = await listSaveSlots();
+  }
+  const packageSlots = [];
+  for (const id of selected) {
+    const slot = slots.find(item => item.id === id);
+    if (!slot || slot.supported === false) throw new Error(t('A selected save slot is no longer available.'));
+    packageSlots.push({ name: slot.name, json: await exportSaveSlot(id) });
+  }
+  const payload = JSON.stringify({ format: 'techy-clicker-transfer', version: 1, slots: packageSlots });
+  const status = $('[data-share-bluetooth-status]', dialog);
+  if (status) status.textContent = t('Connecting. Waiting for the receiver to accept…');
+  await sendBluetoothTransfer({ id: deviceId }, payload, { onProgress: fraction => {
+    if (status) status.textContent = t('Sending save package') + ' · ' + Math.round(fraction * 100) + '%';
+  }});
+  if (status) status.textContent = t('Transfer sent and verified by the receiving device.');
 }
 async function startSend(dialog) {
   const slots = await listSaveSlots();
@@ -269,10 +353,10 @@ export function initCrossDeviceSharing({ persist } = {}) {
       if (!button) return;
       try {
         if (button.dataset.shareMode === 'send') {
-          if ($('[data-share-transport="bluetooth"]', dialog).classList.contains('is-selected')) await startBluetoothPresence(dialog, 'send');
+          if ($('[data-share-transport="bluetooth"]', dialog).classList.contains('is-selected')) await startBluetoothPresence(dialog, 'send', persist);
           else await startSend(dialog);
         } else if (button.dataset.shareMode === 'receive') {
-          if ($('[data-share-transport="bluetooth"]', dialog).classList.contains('is-selected')) await startBluetoothPresence(dialog, 'receive');
+          if ($('[data-share-transport="bluetooth"]', dialog).classList.contains('is-selected')) await startBluetoothPresence(dialog, 'receive', persist);
           else await startReceive(dialog);
         }
         else if (button.hasAttribute('data-share-create-offer')) await createOffer(dialog, persist);
@@ -280,6 +364,27 @@ export function initCrossDeviceSharing({ persist } = {}) {
         else if (button.hasAttribute('data-share-prepare-receive')) await prepareReceive(dialog);
         else if (button.hasAttribute('data-share-approve-receive')) await approveAndReview(dialog);
         else if (button.hasAttribute('data-share-import-received')) await importReceived(dialog);
+        else if (button.dataset.shareBtDevice) await sendBluetoothToDevice(dialog, button.dataset.shareBtDevice, persist);
+        else if (button.hasAttribute('data-share-bt-accept')) {
+          button.disabled = true;
+          await dialog.__bluetoothReceiver?.accept();
+          button.textContent = t('WAITING FOR SAVE DATA');
+          const status = $('[data-share-bluetooth-status]', dialog);
+          if (status) status.textContent = t('Transfer approved. Receiving save data…');
+        }
+        else if (button.hasAttribute('data-share-bt-decline')) {
+          // The listener object is kept alongside the presence session below.
+          await dialog.__bluetoothReceiver?.reject();
+          $('[data-share-bt-offer]', dialog).hidden = true;
+        }
+        else if (button.hasAttribute('data-share-import-bt')) {
+          button.disabled = true;
+          const items = JSON.parse($('[data-share-bt-step]', dialog).dataset.package || '[]');
+          await importSaveSlotsAsNew(items);
+          $('[data-share-bt-step]', dialog).innerHTML = '<p class="cross-device-success">' + escapeHtml(t('Save slots imported. Your existing saves were left untouched.')) + '</p>';
+          closeSession();
+          document.dispatchEvent(new CustomEvent('techy:save-slots-imported'));
+        }
         else if (button.hasAttribute('data-share-copy-offer')) await copyText($('[data-share-offer-code]', dialog).value);
         else if (button.hasAttribute('data-share-copy-answer')) await copyText($('[data-share-answer-code]', dialog).value);
       } catch (error) { showError(dialog, error); }

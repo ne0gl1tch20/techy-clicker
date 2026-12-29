@@ -59,6 +59,8 @@ test('Android native BLE discovery plugin is installed and registered', async ()
   assert.match(plugin, /startDiscovery/);
   assert.match(plugin, /stopDiscovery/);
   assert.match(plugin, /startAdvertising/);
+  assert.match(plugin, /startDiscoveryAfterConnectPermission/);
+  assert.match(plugin, /startAdvertisingAfterConnectPermission/);
   assert.match(plugin, /stopAdvertisingPlugin/);
   assert.match(plugin, /BluetoothLeAdvertiser/);
   assert.match(plugin, /devicesUpdated/);

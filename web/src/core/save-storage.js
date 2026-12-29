@@ -16,9 +16,9 @@ const MAX_STORAGE_BYTES = 64 * 1024 * 1024;
 
 const testStorage = new Map();
 function browserStorage() {
-  if (globalThis.localStorage) return globalThis.localStorage;
-  // Node's built-in test runner has no browser localStorage. This isolated
-  // adapter exists only in tests; real browser runtime errors remain fatal.
+  // Node 24 exposes a process-wide localStorage shim. Tests must use an
+  // isolated adapter so one test's platform mirror cannot hydrate another
+  // test's IndexedDB fixture.
   if (typeof process !== 'undefined' && process.env?.NODE_TEST_CONTEXT) {
     return {
       getItem: key => testStorage.has(key) ? testStorage.get(key) : null,
@@ -26,6 +26,7 @@ function browserStorage() {
       removeItem: key => testStorage.delete(key)
     };
   }
+  if (globalThis.localStorage) return globalThis.localStorage;
   throw new Error('Browser localStorage is unavailable. No alternate storage was selected.');
 }
 

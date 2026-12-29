@@ -131,7 +131,7 @@ test('bootstrap app updater is independent from resource downloads and uses shar
   assert.match(bootstrapJs, /BundleUpdater\.checkAppUpdate\(\)/);
   assert.match(bootstrapJs, /windowsInvoke\('check_windows_app_update'\)/);
   assert.match(bootstrapJs, /windowsInvoke\('download_and_install_windows_app_update',/);
-  assert.match(bootstrapJs, /Windows installer update available/);
+  assert.match(bootstrapJs, /Windows update available/);
   assert.match(bootstrapJs, /Windows standalone resource bootloader initialized/);
   assert.match(bootstrapJs, /BundleUpdater\.downloadApk/);
   assert.match(bootstrapJs, /BundleUpdater\.cancelApkDownload/);

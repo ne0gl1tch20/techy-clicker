@@ -15,6 +15,8 @@ test('Save Slots exposes Wi-Fi send and receive with explicit pairing and import
   assert.match(managers, /initCrossDeviceSharing\(\{ persist \}\)/);
   assert.match(sharing, /data-share-mode="send"/);
   assert.match(sharing, /data-share-mode="receive"/);
+  assert.match(sharing, /Windows can send Bluetooth saves to Android receivers/);
+  assert.match(sharing, /Windows Bluetooth receiving is not enabled on this device/);
   assert.match(sharing, /createWifiSender/);
   assert.match(sharing, /createWifiReceiver/);
   assert.match(sharing, /CREATE CONNECTION CODE/);

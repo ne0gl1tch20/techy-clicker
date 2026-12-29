@@ -62,13 +62,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 8054
-- **Resource bundle version:** 1.0.8054
+- **Web Play CI build number:** 8065
+- **Resource bundle version:** 1.0.8065
 - **Website version:** 1.0.0
-- **Build ID:** `web-8054-96a0b7a`
+- **Build ID:** `web-8065-ffa4e8e`
 - **Channel:** Web
-- **Source commit:** [`96a0b7a`](https://github.com/ne0gl1tch20/techy-clicker/commit/96a0b7a7b284b37fb0cac9b422b44e344c21cb94)
-- **CI result:** Web Play build #8054 was published after validation on 2026-12-29.
+- **Source commit:** [`ffa4e8e`](https://github.com/ne0gl1tch20/techy-clicker/commit/ffa4e8eb5ab3e98ed56e2ba1d4ade67b2eb53660)
+- **CI result:** Web Play build #8065 was published after validation on 2026-12-29.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -86,6 +86,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #8065 · v0.3.0 (2026-12-29)
+
+- fix: localize Chrome install promotion and tighten detection
+- Resource bundle: `1.0.8065`.
+- Website: `1.0.0`.
+- Source: [`ffa4e8e`](https://github.com/ne0gl1tch20/techy-clicker/commit/ffa4e8eb5ab3e98ed56e2ba1d4ade67b2eb53660).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #8054 · v0.3.0 (2026-12-29)
 

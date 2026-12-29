@@ -190,3 +190,25 @@ test('Cross-platform save storage selects one runtime backend and migrates Index
   assert.match(windows, /read_save_storage/);
   assert.match(windows, /write_save_storage/);
 });
+
+test('received saves remain inactive gift slots and unwrap without restarting the app', async () => {
+  const sharing = await read('src/core/cross-device-sharing.js');
+  const manager = await read('src/core/extra-managers.js');
+  const slots = await read('src/database/save-slots.js');
+  const views = await read('src/ui/react/screen-views.js');
+  const styles = await read('src/styles/03-launcher-rewards.css');
+
+  assert.match(slots, /receivedGiftUnopened: true/);
+  assert.match(slots, /receivedGiftUnopened: save\?\.receivedGiftUnopened === true/);
+  assert.match(slots, /export async function unwrapReceivedSaveSlot/);
+  assert.match(slots, /delete save\.receivedGiftUnopened/);
+  assert.match(views, /data-slot-gift/);
+  assert.match(views, /received-save-gift-box/);
+  assert.match(manager, /receivedGiftUnopened: slot\.receivedGiftUnopened === true/);
+  assert.match(manager, /unwrapReceivedSaveSlot\(button\.dataset\.slotGift\)/);
+  assert.match(manager, /techy:save-slots-imported/);
+  assert.match(manager, /receivedGift\.*/);
+  assert.match(styles, /@keyframes receivedGiftCelebrate/);
+  assert.match(styles, /@keyframes receivedGiftSparkle/);
+  assert.doesNotMatch(sharing, /window\.location\.reload\(\)/);
+});

@@ -1,3 +1,4 @@
+import { registerPlugin } from '@capacitor/core';
 import { db } from '../database/connection.js';
 import {
   isValidSavePayload,
@@ -13,6 +14,14 @@ const FORMAT = 'techy-clicker-platform-saves';
 const SCHEMA_VERSION = 2;
 const MAX_DELETED_SLOT_TOMBSTONES = 2000;
 const MAX_STORAGE_BYTES = 64 * 1024 * 1024;
+
+// Capacitor 7 exposes custom native plugins through registerPlugin(), not the
+// removed global Capacitor.Plugins registry. Keep the legacy lookup only for
+// older in-app bundles and isolated tests that inject a mock bridge.
+const RegisteredAndroidSaveStorage = registerPlugin('SaveStorage');
+function getAndroidSaveStoragePlugin() {
+  return globalThis.Capacitor?.Plugins?.SaveStorage || RegisteredAndroidSaveStorage;
+}
 
 
 const testStorage = new Map();
@@ -41,7 +50,7 @@ function runtimeBackend() {
 async function nativeRead(key) {
   const backend = runtimeBackend();
   if (backend === 'android') {
-    const plugin = globalThis.Capacitor?.Plugins?.SaveStorage;
+    const plugin = getAndroidSaveStoragePlugin();
     if (!plugin?.read) throw new Error('Android private save storage is unavailable in this app build. No alternate storage was selected.');
     const result = await plugin.read({ key });
     return result.found ? result.value : null;

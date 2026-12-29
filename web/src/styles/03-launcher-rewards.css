@@ -220,3 +220,24 @@
   margin-left: auto;
   margin-right: auto;
 }
+
+
+/* Received save gifts: persistent until the player unwraps them. */
+.received-save-gift{position:relative;display:grid;place-items:center;min-height:178px;overflow:hidden;border-color:rgba(244,194,89,.55);background:radial-gradient(ellipse at 50% 10%,rgba(244,194,89,.15),transparent 68%),linear-gradient(145deg,#28231d,#171d22)}
+.received-save-gift-button{position:relative;z-index:1;display:grid;justify-items:center;gap:7px;width:100%;min-height:150px;padding:16px;border:0;background:transparent;color:var(--text);cursor:pointer}
+.received-save-gift-button>strong{font-size:12px;letter-spacing:.12em;color:#f4d58a}
+.received-save-gift-button>small{font:9px 'DM Mono',monospace;letter-spacing:.14em;color:#f4d58a}
+.received-save-gift-box{position:relative;display:block;width:82px;height:62px;margin-top:12px;border:1px solid #f1c66f;border-radius:7px;background:linear-gradient(135deg,#c84e4b,#87312f);box-shadow:0 10px 22px rgba(0,0,0,.32),inset 0 2px rgba(255,255,255,.18);animation:receivedGiftFloat 2.2s ease-in-out infinite}
+.received-save-gift-box:before{content:"";position:absolute;left:0;right:0;top:11px;height:9px;background:#f4d58a;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.received-save-gift-lid{position:absolute;left:-5px;right:-5px;top:-8px;height:16px;border:1px solid #f6d98f;border-radius:5px;background:linear-gradient(135deg,#e16a5e,#a93b37);box-shadow:0 3px 5px rgba(0,0,0,.22)}
+.received-save-gift-ribbon{position:absolute;top:-8px;bottom:0;left:35px;width:12px;background:linear-gradient(90deg,#e9bd61,#fff0b4,#d6a343)}
+.received-save-gift-bow{position:absolute;z-index:2;top:-19px;left:31px;width:20px;height:13px;border:4px solid #f4d58a;border-radius:80% 15% 80% 15%;transform:rotate(-22deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.received-save-gift-bow:after{content:"";position:absolute;left:8px;top:-3px;width:20px;height:13px;border:4px solid #f4d58a;border-radius:15% 80% 15% 80%;transform:rotate(45deg)}
+.received-save-gift.is-unwrapping{animation:receivedGiftCelebrate .95s ease both}
+.received-save-gift.is-unwrapping:after{content:"✦  ✧  ✨  ✧  ✦";position:absolute;inset:12px 0 auto;text-align:center;font-size:19px;letter-spacing:9px;color:#ffe7a1;animation:receivedGiftSparkle .95s ease both;pointer-events:none}
+.received-save-gift.is-unwrapping .received-save-gift-box{animation:receivedGiftPop .95s cubic-bezier(.2,.8,.2,1) both}
+@keyframes receivedGiftFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+@keyframes receivedGiftPop{0%{transform:scale(1)}28%{transform:scale(1.18) rotate(-5deg)}58%{transform:scale(.88) rotate(5deg)}100%{transform:scale(1.12);opacity:0}}
+@keyframes receivedGiftCelebrate{0%{box-shadow:0 0 0 rgba(255,218,133,0)}35%{box-shadow:0 0 35px rgba(255,218,133,.65),inset 0 0 25px rgba(255,218,133,.2)}100%{box-shadow:0 0 0 rgba(255,218,133,0);opacity:.35}}
+@keyframes receivedGiftSparkle{0%{opacity:0;transform:scale(.4) translateY(15px)}35%{opacity:1;transform:scale(1.15) translateY(0)}100%{opacity:0;transform:scale(1.5) translateY(-18px)}}
+@media(prefers-reduced-motion:reduce){.received-save-gift-box,.received-save-gift.is-unwrapping,.received-save-gift.is-unwrapping:after{animation-duration:.01ms;animation-iteration-count:1}}

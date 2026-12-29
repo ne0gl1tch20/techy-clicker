@@ -19,11 +19,13 @@ function seedFor(value) {
 
 export function getAdaptiveDailyGemReward(balance) {
   const gems = toCurrencyBigInt(balance);
+  // Scale against the shop's 100 / 550 / 1,200-Gem bundle tiers so free rewards
+  // remain useful without becoming a fixed, economy-breaking faucet.
   if (gems < 100n) return 10;
-  if (gems < 500n) return 15;
-  if (gems < 2000n) return 25;
-  if (gems < 10000n) return 40;
-  if (gems < 100000n) return 60;
+  if (gems < 550n) return 15;
+  if (gems < 1200n) return 25;
+  if (gems < 12000n) return 40;
+  if (gems < 120000n) return 60;
   return 100;
 }
 

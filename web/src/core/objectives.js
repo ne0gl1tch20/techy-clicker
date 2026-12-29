@@ -7,7 +7,7 @@ export const OBJECTIVE_MAX_LEVEL = 12;
 export const OBJECTIVE_PASS_COST = 1_000_000;
 export const OBJECTIVE_TRACK_REWARDS = Object.freeze([5,5,10,10,15,15,20,20,25,25,30,40]);
 export const DAILY_OBJECTIVES = Object.freeze([
-  {id:'login',title:'Daily check-in',description:'Visit Objectives and claim today’s login reward.',target:1,exp:20,gems:10,metric:'login'},
+  {id:'login',title:'DAILY LOGIN',description:'A new daily check-in reward is ready. Open Objectives to claim it.',target:1,exp:20,gems:10,metric:'login'},
   {id:'taps',title:'Tap challenge',description:'Tap the Tech Core: {target}',target:25,exp:15,gems:5,metric:'taps'},
   {id:'generators',title:'Generator challenge',description:'Buy generators: {target}',target:3,exp:20,gems:10,metric:'generators'}
 ]);

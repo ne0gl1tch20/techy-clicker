@@ -12,7 +12,7 @@ test('each spin type is independently available once per local day', () => {
   assert.deepEqual(first.spins.map(item => item.available), [true, false, false]);
   state.gems = 1000;
   assert.deepEqual(getDailySpinSummary(state, now).spins.map(item => item.available), [true, true, true]);
-  assert.equal(spinDailyReward(state, 'free', now).ok, true);
+  const free = spinDailyReward(state, 'free', now);\n  assert.equal(free.ok, true);\n  assert.ok(BigInt(free.points) > 0n);\n  assert.ok(free.gems > 0);\n  assert.ok(BigInt(state.points) > 0n);
   assert.equal(spinDailyReward(state, 'free', now).reason, 'already-used');
   assert.equal(spinDailyReward(state, 'regular', now).ok, true);
   assert.equal(spinDailyReward(state, 'gold', now).ok, true);

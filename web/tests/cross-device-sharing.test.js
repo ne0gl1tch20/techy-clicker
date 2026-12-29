@@ -66,3 +66,27 @@ test('Android native BLE discovery plugin is installed and registered', async ()
   assert.match(bridge, /discoverNearbyTechyDevices/);
   assert.match(bridge, /NearbyBluetooth/);
 });
+
+test('Cross-platform save storage selects one runtime backend and migrates IndexedDB non-destructively', async () => {
+  const storage = await read('src/core/save-storage.js');
+  const android = await read('native/android/SaveStoragePlugin.java');
+  const activity = await read('native/android/MainActivity.java');
+  const installer = await read('scripts/install-native-updater.mjs');
+  const windows = await read('src-tauri/src/lib.rs');
+
+  assert.match(storage, /globalThis\.Capacitor\?\.Plugins\?\.SaveStorage/);
+  assert.match(storage, /globalThis\.__TAURI__\?\.core\?\.invoke/);
+  assert.match(storage, /globalThis\.localStorage/);
+  assert.match(storage, /migrateLegacyIndexedDbSaves/);
+  assert.match(storage, /hasValidSaveChecksum/);
+  assert.match(storage, /Original IndexedDB saves remain untouched/);
+  assert.match(storage, /No alternate storage was selected/);
+  assert.match(android, /getFilesDir\(\)/);
+  assert.match(android, /StandardCopyOption\.ATOMIC_MOVE/);
+  assert.match(activity, /registerPlugin\(SaveStoragePlugin\.class\)/);
+  assert.match(installer, /SaveStoragePlugin\.java/);
+  assert.match(windows, /LOCALAPPDATA/);
+  assert.match(windows, /Techy Clicker/);
+  assert.match(windows, /read_save_storage/);
+  assert.match(windows, /write_save_storage/);
+});

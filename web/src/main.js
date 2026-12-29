@@ -940,7 +940,7 @@ function doTap(tapSoundProgress = 0) {
       .catch(() => {});
   }
   if (unlocked.length) {
-    toast(unlocked.map(id => ACHIEVEMENTS.find(a => a.id === id)?.name).join(' · '));
+    toast(unlocked.map(id => { const achievement = ACHIEVEMENTS.find(item => item.id === id); return achievement ? t(achievement.name, achievement.nameValues) : ''; }).filter(Boolean).join(' · '));
   }
 }
 const startupDiagnostics = window.__TC_STARTUP_DIAGNOSTICS__ = {

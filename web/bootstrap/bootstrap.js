@@ -366,9 +366,9 @@ async function checkDebugApk({ quiet = false } = {}) {
         return;
       }
       if (quiet) openApkDialog();
-      status.textContent = 'Windows installer update available · ' + (Number(apkUpdate.sizeBytes) ? (apkUpdate.sizeBytes / 1048576).toFixed(2) + ' MB' : 'size unavailable') + '. Download the latest installer from GitHub Releases.';
+      status.textContent = 'Windows update available · ' + (Number(apkUpdate.sizeBytes) ? (apkUpdate.sizeBytes / 1048576).toFixed(2) + ' MB' : 'size unavailable') + '. Download and install it directly.';
       action.disabled = false;
-      action.textContent = 'OPEN GITHUB RELEASE';
+      action.textContent = 'DOWNLOAD & INSTALL UPDATE';
       log('UPDATE', 'New Windows installer is available · ' + (apkUpdate.updatedAt || 'latest release'));
     } catch (error) {
       if (quiet) log('WARN', 'Automatic Windows installer update check failed: ' + (error?.message || String(error)));
@@ -420,17 +420,19 @@ async function startApkDownload() {
   const action = $('#apk-update-action'), status = $('#apk-update-status');
   if (isWindowsBootloader) {
     action.disabled = true;
-    action.textContent = 'OPENING GITHUB…';
+    action.textContent = 'DOWNLOADING…';
     try {
-      await windowsInvoke('open_windows_release', { url: apkUpdate?.url || '' });
-      status.textContent = 'The Windows installer download has opened. Close Techy Clicker, then run “' + (apkUpdate?.installerName || 'the downloaded installer.exe') + '” to update.';
+      if (!apkUpdate?.sha256 || !/^[a-f0-9]{64}$/i.test(apkUpdate.sha256)) throw new Error('The latest Windows update has no valid SHA-256 digest. Please try again later.');
+      status.textContent = 'Downloading and verifying the Windows update…';
+      await windowsInvoke('download_and_install_windows_app_update', { url: apkUpdate.url, sha256: apkUpdate.sha256 });
+      status.textContent = 'The verified update is being installed. Techy Clicker will restart automatically.';
       action.disabled = true;
-      action.textContent = 'RELEASE OPENED';
-      log('UPDATE', 'Opened GitHub Release page for the Windows Debug installer.');
+      action.textContent = 'INSTALLING…';
+      log('UPDATE', 'Verified Windows update downloaded; launching the installer helper.');
     } catch (error) {
       status.textContent = error?.message || String(error);
       action.disabled = false;
-      action.textContent = 'OPEN GITHUB RELEASE';
+      action.textContent = 'DOWNLOAD & INSTALL UPDATE';
     }
     return;
   }

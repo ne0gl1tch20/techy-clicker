@@ -74,6 +74,8 @@ public class NearbyBluetoothPlugin extends Plugin {
     private PluginCall sendCall;
     private PluginCall receiveCall;
     private final ByteArrayOutputStream incoming = new ByteArrayOutputStream();
+    private final ByteArrayOutputStream controlAssembly = new ByteArrayOutputStream();
+    private int expectedControlBytes = 0;
     private String expectedHash = "";
     private int expectedBytes = 0;
     private boolean transferAccepted = false;
@@ -369,6 +371,29 @@ public class NearbyBluetoothPlugin extends Plugin {
 
     private void handleServerControl(BluetoothDevice device, byte[] bytes) {
         try {
+            // Windows GATT clients may use the default 23-byte ATT MTU. Accept
+            // a tiny framed control message so the SHA-256 offer can be split
+            // across legal writes without changing the Android-to-Android wire format.
+            if (bytes.length > 0 && (bytes[0] == 0x7e || bytes[0] == 0x7f)) {
+                if (bytes[0] == 0x7e) {
+                    if (bytes.length < 3) throw new IllegalArgumentException("Invalid control frame.");
+                    expectedControlBytes = ((bytes[1] & 0xff) << 8) | (bytes[2] & 0xff);
+                    controlAssembly.reset();
+                    controlAssembly.write(bytes, 3, bytes.length - 3);
+                } else {
+                    if (expectedControlBytes < 1) throw new IllegalArgumentException("Unexpected control continuation.");
+                    controlAssembly.write(bytes, 1, bytes.length - 1);
+                }
+                if (controlAssembly.size() < expectedControlBytes) return;
+                if (controlAssembly.size() != expectedControlBytes) throw new IllegalArgumentException("Control message exceeded its declared size.");
+                bytes = controlAssembly.toByteArray();
+                controlAssembly.reset();
+                expectedControlBytes = 0;
+            } else if (expectedControlBytes > 0) {
+                controlAssembly.reset();
+                expectedControlBytes = 0;
+                throw new IllegalArgumentException("Control message frame was interrupted.");
+            }
             JSONObject packet = new JSONObject(new String(bytes, StandardCharsets.UTF_8));
             String kind = packet.optString("kind");
             if ("offer".equals(kind)) {
@@ -599,6 +624,8 @@ public class NearbyBluetoothPlugin extends Plugin {
         closeClientGatt();
         transferAccepted = false;
         incoming.reset();
+        controlAssembly.reset();
+        expectedControlBytes = 0;
         call.resolve(new JSObject().put("stopped", true));
     }
 

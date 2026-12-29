@@ -105,6 +105,9 @@ function showBluetoothReview(dialog, packet) {
 async function startBluetoothPresence(dialog, mode, persist) {
   const capabilities = getBluetoothDiscoveryCapabilities();
   if (!capabilities.available) throw new Error(t('Bluetooth save transfer is not available in this app build.'));
+  if (mode === 'receive' && !capabilities.canReceive) {
+    throw new Error(t('Windows can send Bluetooth saves to an Android receiver. Windows Bluetooth receiving is not enabled on this device.'));
+  }
   const slots = mode === 'send' ? (await listSaveSlots()).filter(slot => slot.supported !== false) : [];
   if (mode === 'send' && !slots.length) throw new Error(t('No supported save slots are available to send.'));
   setWorkflow(dialog, mode === 'send' ? `

@@ -35,15 +35,33 @@ test('Save Slots exposes Wi-Fi send and receive with explicit pairing and import
   assert.match(transport, /peer\.close\(\)/);
 });
 
-test('Bluetooth mode starts nearby discovery and advertises the device without claiming payload transfer', async () => {
+test('Bluetooth mode supports approved GATT payload transfers with integrity checks', async () => {
   const sharing = await read('src/core/cross-device-sharing.js');
   const bridge = await read('src/core/cross-device-bluetooth.js');
   assert.match(sharing, /startBluetoothPresence/);
   assert.match(sharing, /Nearby Bluetooth devices/);
-  assert.match(sharing, /Direct save transfer over Bluetooth is still being connected/);
+  assert.match(sharing, /sendBluetoothTransfer/);
+  assert.match(sharing, /ACCEPT TRANSFER/);
+  assert.match(sharing, /DECLINE/);
+  assert.match(sharing, /showBluetoothReview/);
+  assert.doesNotMatch(sharing, /Direct save transfer over Bluetooth is still being connected/);
   assert.match(bridge, /startAdvertising/);
   assert.match(bridge, /startDiscovery/);
   assert.match(bridge, /stopAdvertisingPlugin/);
+  assert.match(bridge, /listenForBluetoothTransfer/);
+  assert.match(bridge, /sendBluetoothTransfer/);
+  assert.match(bridge, /SHA-256/);
+  assert.match(bridge, /plugin\.connectTransfer/);
+  assert.match(bridge, /plugin\.sendTransfer/);
+  assert.match(plugin, /BluetoothGattServer/);
+  assert.match(plugin, /BluetoothGattCallback/);
+  assert.match(plugin, /acceptTransfer/);
+  assert.match(plugin, /rejectTransfer/);
+  assert.match(plugin, /takeReceivedTransfer/);
+  assert.match(plugin, /sha256\(payload\)/);
+  assert.match(plugin, /MAX_BLE_BYTES/);
+  assert.match(plugin, /transferOffer/);
+  assert.match(plugin, /transferComplete/);
 });
 
 test('Android native BLE discovery plugin is installed and registered', async () => {

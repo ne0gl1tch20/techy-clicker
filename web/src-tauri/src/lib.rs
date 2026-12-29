@@ -585,7 +585,7 @@ async fn windows_ble_discover() -> Result<Vec<serde_json::Value>, String> {
 #[cfg(windows)]
 #[tauri::command]
 async fn windows_ble_send(app: AppHandle, device_id: String, payload: String) -> Result<serde_json::Value, String> {
-    use btleplug::api::{Central, Manager as _, Peripheral as _, ScanFilter, WriteType};
+    use btleplug::api::{Central, Peripheral as _, ScanFilter, WriteType};
     use futures_util::StreamExt;
     use std::time::Duration;
     use uuid::Uuid;
@@ -753,9 +753,10 @@ fn windows_wifi_start_presence(app: AppHandle) -> Result<serde_json::Value, Stri
     listener.set_nonblocking(true).map_err(|e| e.to_string())?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
     let mdns = ServiceDaemon::new().map_err(|e| format!("Local network discovery could not start: {e}"))?;
+    let txt_properties = [("version", "1"), ("transport", "webrtc-signal")];
     let info = ServiceInfo::new(
         TECHY_WIFI_SERVICE_TYPE, "TechyClicker", "techy-clicker.local.", "", port,
-        &[("version", "1"), ("transport", "webrtc-signal")]
+        &txt_properties[..]
     ).map_err(|e| format!("Could not advertise this device on the local network: {e}"))?.enable_addr_auto();
     let fullname = info.get_fullname().to_string();
     mdns.register(info).map_err(|e| format!("Could not make this device discoverable: {e}"))?;

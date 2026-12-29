@@ -869,9 +869,12 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
     use windows::{
         core::{init_mta, GUID},
         Foundation::TypedEventHandler,
-        Devices::Bluetooth::GenericAttributeProfile::{
-            BluetoothError, GattCharacteristicProperties, GattLocalCharacteristicParameters,
-            GattProtectionLevel, GattServiceProvider, GattServiceProviderAdvertisingParameters,
+        Devices::Bluetooth::{
+            BluetoothError,
+            GenericAttributeProfile::{
+                GattCharacteristicProperties, GattLocalCharacteristicParameters,
+                GattProtectionLevel, GattServiceProvider, GattServiceProviderAdvertisingParameters,
+            },
         },
     };
     init_mta().map_err(|e| format!("Could not initialize Windows Bluetooth runtime: {e}"))?;

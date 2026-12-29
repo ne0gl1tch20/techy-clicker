@@ -47,7 +47,7 @@ test('handpicked contextual guide copy is localized in all 23 language packs', a
  const keys=['How this works','Guide: Tap Upgrade','Guide: Prestige','Guide: Production Breakdown','Guide: Character Wishes','Guide: Save Rank','Guide: Seasonal Event','Guide: Beta Testing Event','Guide: Ambient World','Guide: Interface Language'];
  const settings=await readFile(new URL('../src/interactions/settings.js',import.meta.url),'utf8');
  for(const key of keys) assert.ok(settings.includes(key),'missing guide source '+key);
- for(const file of localeFiles){const locale=JSON.parse(await readFile(new URL('../src/locales/'+file,import.meta.url),'utf8'));for(const key of keys){assert.equal(typeof locale[key],'string',file+': missing '+key);assert.ok(locale[key].trim(),file+': empty '+key);}}
+ for(const file of localeFiles){const locale=JSON.parse(await readFile(new URL('../src/locales/'+file,import.meta.url),'utf8'));for(const key of keys){assert.equal(typeof locale[key],'string',file+': missing '+key);assert.ok(locale[key].trim(),file+': empty '+key);if(file!=='en.json')assert.notEqual(locale[key],key,file+': untranslated '+key);}}
 });
 
 test('language selection is persisted in Settings and loaded before the interface renders', () => {

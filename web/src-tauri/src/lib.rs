@@ -823,7 +823,7 @@ fn windows_ble_process_control(app: &AppHandle, transfer: &Arc<Mutex<WindowsBleT
                 return;
             }
             state.expected_bytes = size;
-            state.expected_hash = hash;
+            state.expected_hash = hash.clone();
             state.accepted = false;
             state.incoming.clear();
             state.received_payload = None;

@@ -1,6 +1,6 @@
 [[permission]]
 identifier = "allow-windows-bootloader"
-description = "Grants the Windows bootloader window access to the registered resource, update, notification, and lifecycle commands."
+description = "Grants the Windows bootloader window access to its resource, update, notification, save-storage, Bluetooth, Wi-Fi, and lifecycle commands."
 commands.allow = [
   "get_resource_manifest",
   "get_resource_status",
@@ -13,5 +13,19 @@ commands.allow = [
   "sync_windows_notifications",
   "check_windows_app_update",
   "open_windows_release",
+  "read_save_storage",
+  "write_save_storage",
+  "remove_save_storage",
+  "windows_ble_discover",
+  "windows_ble_send",
+  "windows_ble_start_receive",
+  "windows_ble_respond",
+  "windows_ble_take_received_transfer",
+  "windows_ble_stop_receive",
+  "windows_wifi_discover",
+  "windows_wifi_start_presence",
+  "windows_wifi_respond",
+  "windows_wifi_exchange",
+  "windows_wifi_stop_presence",
   "exit_app"
 ]

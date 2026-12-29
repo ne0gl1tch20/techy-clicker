@@ -152,7 +152,10 @@ export async function migrateLegacyIndexedDbSaves() {
   const validSlots = [];
   for (let index = 0; index < keys.length; index += 1) {
     const save = saves[index];
-    if (!isValidSavePayload(save) || !isSupportedSavePayloadVersion(save)) continue;
+    if (typeof keys[index] !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(keys[index])
+        || !isValidSavePayload(save) || !isSupportedSavePayloadVersion(save)) {
+      throw new Error('A legacy save slot is invalid or belongs to a newer app version. No platform data was written; original saves remain untouched.');
+    }
     const normalized = normalizeSaveData(save);
     validSlots.push({ id: String(keys[index]), save: normalized });
   }

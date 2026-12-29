@@ -61,6 +61,11 @@ test('Bluetooth mode supports approved GATT payload transfers with integrity che
   assert.match(plugin, /takeReceivedTransfer/);
   assert.match(plugin, /sha256\(payload\)/);
   assert.match(plugin, /MAX_BLE_BYTES/);
+  assert.match(plugin, /requestMtu\(185\)/);
+  assert.match(plugin, /clientChunkSize/);
+  assert.match(plugin, /did not approve the transfer within two minutes/);
+  assert.match(plugin, /save transfer timed out/);
+  assert.match(plugin, /onServiceAdded/);
   assert.match(plugin, /transferOffer/);
   assert.match(plugin, /transferComplete/);
 });

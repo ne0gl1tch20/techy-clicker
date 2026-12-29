@@ -345,7 +345,10 @@ async function startReceive(dialog) {
           const incoming = $('[data-share-wifi-incoming]', dialog);
           incoming.hidden = false;
           incoming.innerHTML = `<h3>${t('Incoming save transfer')}</h3><p>${t('A nearby device wants to connect. No save data is sent until you accept.')}</p><button type="button" class="buy-button" data-share-wifi-accept>${t('ACCEPT TRANSFER')}</button><button type="button" class="text-button" data-share-wifi-decline>${t('DECLINE')}</button>`;
-        } catch (error) { showError(dialog, error); }
+        } catch (error) {
+          try { await respondNativeWifiSignal(request.requestId, 'DECLINE'); } catch {}
+          showError(dialog, error);
+        }
       },
       onError: error => showError(dialog, error)
     });
@@ -445,7 +448,7 @@ export function initCrossDeviceSharing({ persist } = {}) {
     const capabilities = getCrossDeviceCapabilities();
     const bluetooth = getBluetoothDiscoveryCapabilities();
     $('[data-share-capabilities]', dialog).textContent = capabilities.wifi
-      ? t('Wi-Fi uses a direct encrypted connection. Exchange connection codes between devices on the same local network.') + (bluetooth.windows ? ' ' + t('Windows can send Bluetooth saves to Android receivers.') : bluetooth.available ? ' ' + t('Bluetooth nearby transfer is available on this Android device.') : ' ' + t('Bluetooth transfer requires the Android app or Windows desktop app.'))
+      ? (hasNativeWifiDiscovery() ? t('Wi-Fi automatically discovers nearby devices on the same local network.') : t('Wi-Fi uses a direct encrypted connection. Exchange connection codes between devices on the same local network.')) + (bluetooth.windows ? ' ' + t('Windows can send Bluetooth saves to Android receivers.') : bluetooth.available ? ' ' + t('Bluetooth nearby transfer is available on this Android device.') : ' ' + t('Bluetooth transfer requires the Android app or Windows desktop app.'))
       : t('Wi-Fi sharing is unavailable in this app context. Open the game in a supported secure browser.');
     document.body.append(dialog);
     dialog.querySelectorAll('[data-share-close]').forEach(button => button.addEventListener('click', () => { closeSession(); dialog.remove(); }));

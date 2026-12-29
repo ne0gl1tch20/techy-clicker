@@ -172,6 +172,11 @@ export async function initializePlatformSaveStorage() {
   let snapshot = await readPlatformSaveSlots();
   if (!snapshot) {
     const migration = await migrateLegacyIndexedDbSaves();
+    if (migration.migrated) {
+      // This device's IndexedDB is the migration source. Do not immediately
+      // hydrate its normalized copy back over the original revision history.
+      return { initialized: true, migrated: true, backend: runtimeBackend(), slotCount: migration.slotCount };
+    }
     snapshot = migration.data;
   }
   if (!snapshot) return { initialized: false, backend: runtimeBackend(), reason: 'no-existing-saves' };
@@ -193,7 +198,10 @@ export async function initializePlatformSaveStorage() {
       }, item.id);
     }
     const active = snapshot.slots.find(item => item.id === snapshot.activeSlotId);
-    if (active) await metadata.put(active.id, 'activeSlotId');
+    const currentActiveId = await metadata.get('activeSlotId');
+    const currentActiveSave = currentActiveId ? await store.get(currentActiveId) : null;
+    const currentActiveIsFuture = currentActiveSave && !isSupportedSavePayloadVersion(currentActiveSave);
+    if (active && !currentActiveIsFuture) await metadata.put(active.id, 'activeSlotId');
     await tx.done;
     return { initialized: true, backend: runtimeBackend(), slotCount: snapshot.slots.length };
   } catch (error) {

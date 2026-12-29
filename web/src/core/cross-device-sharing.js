@@ -477,8 +477,10 @@ export function initCrossDeviceSharing({ persist } = {}) {
           review.dataset.package = JSON.stringify(packet.slots);
         }
         else if (button.hasAttribute('data-share-wifi-decline')) {
-          await respondNativeWifiSignal(dialog.__nativeWifiRequestId, 'DECLINE');
+          // The answer has already been exchanged for WebRTC setup. Closing
+          // the peer connection rejects the sender's pending ready handshake.
           dialog.__nativeWifiReceiver?.close?.();
+          dialog.__nativeWifiReceiver = null;
           $('[data-share-wifi-incoming]', dialog).hidden = true;
         }
         else if (button.hasAttribute('data-share-create-offer')) await createOffer(dialog, persist);

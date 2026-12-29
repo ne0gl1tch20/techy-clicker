@@ -102,6 +102,31 @@ export async function writePlatformSaveSlots({ activeSlotId, slots }) {
   return { backend: runtimeBackend(), slotCount: envelope.slots.length };
 }
 
+
+export async function syncPlatformSaveSlotsFromIndexedDb() {
+  const database = await db();
+  const tx = database.transaction(['slots', 'appMeta'], 'readonly');
+  const [ids, saves, activeSlotId] = await Promise.all([
+    tx.objectStore('slots').getAllKeys(),
+    tx.objectStore('slots').getAll(),
+    tx.objectStore('appMeta').get('activeSlotId')
+  ]);
+  await tx.done;
+  if (!ids.length) throw new Error('No save slots are available to synchronize.');
+  const slots = [];
+  for (let index = 0; index < ids.length; index += 1) {
+    const save = saves[index];
+    if (!isValidSavePayload(save) || !isSupportedSavePayloadVersion(save)) {
+      throw new Error('A save slot is invalid or belongs to a newer app version. Platform storage was not changed.');
+    }
+    slots.push({ id: String(ids[index]), save: normalizeSaveData(save) });
+  }
+  if (!slots.some(slot => slot.id === activeSlotId)) {
+    throw new Error('The active save slot could not be verified. Platform storage was not changed.');
+  }
+  return writePlatformSaveSlots({ activeSlotId, slots });
+}
+
 export async function removePlatformSaveSlots() {
   return nativeRemove(STORAGE_KEY);
 }

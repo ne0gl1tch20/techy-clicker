@@ -38,6 +38,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SharedAudioPlugin.class);
         registerPlugin(DevicePerformancePlugin.class);
         registerPlugin(NearbyBluetoothPlugin.class);
+        registerPlugin(NearbyWifiPlugin.class);
         registerPlugin(SaveStoragePlugin.class);
         super.onCreate(savedInstanceState);
         configureSystemBars();

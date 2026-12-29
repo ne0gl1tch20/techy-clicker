@@ -4,7 +4,8 @@ import {
   isSupportedSavePayloadVersion,
   normalizeSaveData,
   checksumSaveData,
-  hasValidSaveChecksum
+  hasValidSaveChecksum,
+  normalizeSaveRevision
 } from '../database/save-normalization.js';
 
 const STORAGE_KEY = 'save-slots-v1';
@@ -144,7 +145,9 @@ export async function syncPlatformSaveSlotsFromIndexedDb() {
   for (let index = 0; index < ids.length; index += 1) {
     const save = saves[index];
     if (!isValidSavePayload(save) || !isSupportedSavePayloadVersion(save)) {
-      throw new Error('A save slot is invalid or belongs to a newer app version. Platform storage was not changed.');
+      // Keep future-version records in IndexedDB untouched and leave the last
+      // known-good platform snapshot intact until this app can read them.
+      return { backend: runtimeBackend(), skipped: true, reason: 'unsupported-local-slot' };
     }
     slots.push({ id: String(ids[index]), save: normalizeSaveData(save) });
   }
@@ -220,10 +223,10 @@ export async function migrateLegacyIndexedDbSaves() {
   const validSlots = [];
   for (let index = 0; index < keys.length; index += 1) {
     const save = saves[index];
-    if (typeof keys[index] !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(keys[index])
-        || !isValidSavePayload(save) || !isSupportedSavePayloadVersion(save)) {
-      throw new Error('A legacy save slot is invalid or belongs to a newer app version. No platform data was written; original saves remain untouched.');
+    if (typeof keys[index] !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(keys[index])) {
+      throw new Error('A legacy save slot has an invalid identifier. No platform data was written; original saves remain untouched.');
     }
+    if (!isValidSavePayload(save) || !isSupportedSavePayloadVersion(save)) continue;
     const normalized = normalizeSaveData(save);
     validSlots.push({ id: String(keys[index]), save: normalized });
   }

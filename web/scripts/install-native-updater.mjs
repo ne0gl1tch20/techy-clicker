@@ -29,6 +29,7 @@ for (const permission of [
   'android.permission.BLUETOOTH_ADMIN',
   'android.permission.BLUETOOTH_SCAN',
   'android.permission.BLUETOOTH_CONNECT',
+  'android.permission.BLUETOOTH_ADVERTISE',
   'android.permission.ACCESS_FINE_LOCATION'
 ]) {
   if (!xml.includes(permission)) {

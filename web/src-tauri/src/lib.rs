@@ -621,8 +621,20 @@ async fn windows_ble_send(device_id: String, payload: String) -> Result<serde_js
         let digest = Sha256::digest(payload.as_bytes());
         let hash = digest.iter().map(|byte| format!("{byte:02x}")).collect::<String>();
         let offer = serde_json::json!({"kind":"offer","size":payload.len(),"sha256":hash}).to_string();
-        peripheral.write(&control, offer.as_bytes(), WriteType::WithResponse).await
+        let offer_bytes = offer.as_bytes();
+        if offer_bytes.len() > u16::MAX as usize { return Err("Bluetooth offer metadata is unexpectedly large.".into()); }
+        let first_len = offer_bytes.len().min(17);
+        let mut first_frame = vec![0x7e, (offer_bytes.len() >> 8) as u8, (offer_bytes.len() & 0xff) as u8];
+        first_frame.extend_from_slice(&offer_bytes[..first_len]);
+        peripheral.write(&control, &first_frame, WriteType::WithResponse).await
             .map_err(|e| format!("Could not send the transfer offer: {e}"))?;
+        for part in offer_bytes[first_len..].chunks(19) {
+            let mut frame = Vec::with_capacity(part.len() + 1);
+            frame.push(0x7f);
+            frame.extend_from_slice(part);
+            peripheral.write(&control, &frame, WriteType::WithResponse).await
+                .map_err(|e| format!("Could not send transfer offer metadata: {e}"))?;
+        }
 
         let approval = tokio::time::timeout(Duration::from_secs(120), async {
             while let Some(notification) = notifications.next().await {
@@ -641,7 +653,8 @@ async fn windows_ble_send(device_id: String, payload: String) -> Result<serde_js
 
         // Android's current GATT server negotiates the default ATT MTU. Keep
         // writes at 20 bytes so transfers work across older Android hardware.
-        for chunk in payload.as_bytes().chunks(20) {
+        let chunk_size = peripheral.mtu().saturating_sub(3).clamp(20, 182) as usize;
+        for chunk in payload.as_bytes().chunks(chunk_size) {
             peripheral.write(&data, chunk, WriteType::WithResponse).await
                 .map_err(|e| format!("Bluetooth transfer stalled while sending data: {e}"))?;
         }

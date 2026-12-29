@@ -692,6 +692,356 @@ async fn windows_ble_send(_device_id: String, _payload: String) -> Result<serde_
 }
 
 
+
+#[cfg(windows)]
+const TECHY_BLE_MAX_BYTES: usize = 12 * 1024 * 1024;
+#[cfg(windows)]
+static WINDOWS_BLE_RECEIVER: OnceLock<Mutex<Option<WindowsBleReceiver>>> = OnceLock::new();
+
+#[cfg(windows)]
+struct WindowsBleTransferData {
+    expected_bytes: usize,
+    expected_hash: String,
+    accepted: bool,
+    incoming: Vec<u8>,
+    control_expected: usize,
+    control_assembly: Vec<u8>,
+    received_payload: Option<String>,
+}
+
+#[cfg(windows)]
+struct WindowsBleReceiver {
+    provider: windows::Devices::Bluetooth::GenericAttributeProfile::GattServiceProvider,
+    control: windows::Devices::Bluetooth::GenericAttributeProfile::GattLocalCharacteristic,
+    data: windows::Devices::Bluetooth::GenericAttributeProfile::GattLocalCharacteristic,
+    transfer: Arc<Mutex<WindowsBleTransferData>>,
+    control_token: i64,
+    data_token: i64,
+}
+
+#[cfg(windows)]
+fn windows_ble_receiver_state() -> &'static Mutex<Option<WindowsBleReceiver>> {
+    WINDOWS_BLE_RECEIVER.get_or_init(|| Mutex::new(None))
+}
+
+#[cfg(windows)]
+fn windows_ble_notify_control(value: &str) -> Result<(), String> {
+    use windows::Storage::Streams::DataWriter;
+    let characteristic = {
+        let guard = windows_ble_receiver_state().lock().map_err(|_| "Windows Bluetooth receiver state is unavailable.".to_string())?;
+        guard.as_ref().map(|receiver| receiver.control.clone())
+            .ok_or_else(|| "Windows Bluetooth receiver is not active.".to_string())?
+    };
+    let writer = DataWriter::new().map_err(|e| format!("Could not prepare Bluetooth response: {e}"))?;
+    writer.WriteBytes(value.as_bytes()).map_err(|e| format!("Could not encode Bluetooth response: {e}"))?;
+    let buffer = writer.DetachBuffer().map_err(|e| format!("Could not prepare Bluetooth response buffer: {e}"))?;
+    characteristic.NotifyValueAsync(&buffer)
+        .map_err(|e| format!("Could not notify the Bluetooth sender: {e}"))?
+        .get()
+        .map_err(|e| format!("Could not deliver the Bluetooth response: {e}"))?;
+    Ok(())
+}
+
+#[cfg(windows)]
+fn windows_ble_read_buffer(buffer: &windows::Storage::Streams::IBuffer) -> Result<Vec<u8>, windows::core::Error> {
+    use windows::Storage::Streams::DataReader;
+    let reader = DataReader::FromBuffer(buffer)?;
+    let length = reader.UnconsumedBufferLength()? as usize;
+    let mut bytes = vec![0; length];
+    reader.ReadBytes(&mut bytes)?;
+    Ok(bytes)
+}
+
+#[cfg(windows)]
+fn windows_ble_process_control(app: &AppHandle, transfer: &Arc<Mutex<WindowsBleTransferData>>, mut bytes: Vec<u8>) {
+    let assembled = {
+        let mut state = match transfer.lock() { Ok(state) => state, Err(_) => return };
+        if bytes.first() == Some(&0x7e) {
+            if bytes.len() < 3 {
+                state.control_expected = 0;
+                state.control_assembly.clear();
+                None
+            } else {
+                state.control_expected = ((bytes[1] as usize) << 8) | bytes[2] as usize;
+                state.control_assembly.clear();
+                state.control_assembly.extend_from_slice(&bytes[3..]);
+                if state.control_expected == 0 || state.control_expected > 4096 {
+                    state.control_expected = 0;
+                    state.control_assembly.clear();
+                    None
+                } else if state.control_assembly.len() == state.control_expected {
+                    let packet = std::mem::take(&mut state.control_assembly);
+                    state.control_expected = 0;
+                    Some(packet)
+                } else { None }
+            }
+        } else if bytes.first() == Some(&0x7f) {
+            if state.control_expected == 0 {
+                None
+            } else {
+                state.control_assembly.extend_from_slice(&bytes[1..]);
+                if state.control_assembly.len() > state.control_expected {
+                    state.control_expected = 0;
+                    state.control_assembly.clear();
+                    None
+                } else if state.control_assembly.len() == state.control_expected {
+                    let packet = std::mem::take(&mut state.control_assembly);
+                    state.control_expected = 0;
+                    Some(packet)
+                } else { None }
+            }
+        } else if state.control_expected > 0 {
+            state.control_expected = 0;
+            state.control_assembly.clear();
+            None
+        } else {
+            Some(std::mem::take(&mut bytes))
+        }
+    };
+    let Some(packet_bytes) = assembled else { return; };
+    let packet: serde_json::Value = match serde_json::from_slice(&packet_bytes) {
+        Ok(packet) => packet,
+        Err(_) => {
+            let _ = app.emit("transferError", serde_json::json!({"message":"The Bluetooth sender sent invalid control data."}));
+            let _ = windows_ble_notify_control(r#"{"kind":"reject","reason":"invalid-control"}"#);
+            return;
+        }
+    };
+    match packet.get("kind").and_then(|value| value.as_str()).unwrap_or("") {
+        "offer" => {
+            let size = packet.get("size").and_then(|value| value.as_u64()).unwrap_or(0) as usize;
+            let hash = packet.get("sha256").and_then(|value| value.as_str()).unwrap_or("").to_ascii_lowercase();
+            if size == 0 || size > TECHY_BLE_MAX_BYTES || hash.len() != 64 || !hash.bytes().all(|b| b.is_ascii_hexdigit()) {
+                let _ = app.emit("transferError", serde_json::json!({"message":"Incoming Bluetooth package failed size or checksum validation."}));
+                let _ = windows_ble_notify_control(r#"{"kind":"reject","reason":"invalid-package"}"#);
+                return;
+            }
+            let mut state = match transfer.lock() { Ok(state) => state, Err(_) => return };
+            if state.expected_bytes > 0 && state.received_payload.is_none() {
+                drop(state);
+                let _ = windows_ble_notify_control(r#"{"kind":"reject","reason":"busy"}"#);
+                return;
+            }
+            state.expected_bytes = size;
+            state.expected_hash = hash;
+            state.accepted = false;
+            state.incoming.clear();
+            state.received_payload = None;
+            drop(state);
+            let _ = app.emit("transferOffer", serde_json::json!({"size":size,"transport":"bluetooth-le"}));
+        }
+        "finish" => {
+            let outcome = {
+                let mut state = match transfer.lock() { Ok(state) => state, Err(_) => return };
+                if !state.accepted || state.expected_bytes == 0 || state.incoming.len() != state.expected_bytes {
+                    Err("Bluetooth transfer failed its size check or was not approved.".to_string())
+                } else {
+                    let digest = Sha256::digest(&state.incoming);
+                    let hash = digest.iter().map(|byte| format!("{byte:02x}")).collect::<String>();
+                    if hash != state.expected_hash {
+                        Err("Bluetooth transfer failed its SHA-256 integrity check.".to_string())
+                    } else {
+                        match String::from_utf8(state.incoming.clone()) {
+                            Ok(payload) => { state.received_payload = Some(payload); Ok(state.incoming.len()) }
+                            Err(_) => Err("Bluetooth save package is not valid UTF-8.".to_string())
+                        }
+                    }
+                }
+            };
+            match outcome {
+                Ok(bytes) => {
+                    let _ = windows_ble_notify_control(r#"{"kind":"complete"}"#);
+                    let _ = app.emit("transferComplete", serde_json::json!({"bytes":bytes}));
+                }
+                Err(message) => {
+                    let _ = windows_ble_notify_control(r#"{"kind":"reject","reason":"integrity"}"#);
+                    let _ = app.emit("transferError", serde_json::json!({"message":message}));
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
+#[cfg(windows)]
+#[tauri::command]
+fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String> {
+    use windows::{
+        core::{initialize_mta, GUID, TypedEventHandler},
+        Devices::Bluetooth::GenericAttributeProfile::{
+            BluetoothError, GattCharacteristicProperties, GattLocalCharacteristicParameters,
+            GattProtectionLevel, GattServiceProvider, GattServiceProviderAdvertisingParameters,
+        },
+    };
+    let _apartment = initialize_mta().map_err(|e| format!("Could not initialize Windows Bluetooth runtime: {e}"))?;
+    {
+        let guard = windows_ble_receiver_state().lock().map_err(|_| "Windows Bluetooth receiver state is unavailable.".to_string())?;
+        if guard.is_some() { return Ok(serde_json::json!({"listening":true,"alreadyActive":true})); }
+    }
+
+    let service_id = GUID::from_u128(0x8d7a0001_5c4b_4f2a_9e31_544543484359);
+    let control_id = GUID::from_u128(0x8d7a0002_5c4b_4f2a_9e31_544543484359);
+    let data_id = GUID::from_u128(0x8d7a0003_5c4b_4f2a_9e31_544543484359);
+    let service_result = GattServiceProvider::CreateAsync(service_id)
+        .map_err(|e| format!("Could not create the Windows Bluetooth GATT service: {e}"))?
+        .get().map_err(|e| format!("Could not initialize the Windows Bluetooth GATT service: {e}"))?;
+    if service_result.Error().map_err(|e| e.to_string())? != BluetoothError::Success {
+        return Err("Windows could not reserve a Bluetooth LE GATT server for Techy Clicker.".into());
+    }
+    let provider = service_result.ServiceProvider().map_err(|e| e.to_string())?;
+    let service = provider.Service().map_err(|e| e.to_string())?;
+
+    let control_parameters = GattLocalCharacteristicParameters::new().map_err(|e| e.to_string())?;
+    control_parameters.SetCharacteristicProperties(GattCharacteristicProperties::Write | GattCharacteristicProperties::Notify).map_err(|e| e.to_string())?;
+    control_parameters.SetWriteProtectionLevel(GattProtectionLevel::Plain).map_err(|e| e.to_string())?;
+    let control_result = service.CreateCharacteristicAsync(control_id, &control_parameters)
+        .map_err(|e| e.to_string())?.get().map_err(|e| e.to_string())?;
+    if control_result.Error().map_err(|e| e.to_string())? != BluetoothError::Success {
+        return Err("Windows could not create the Bluetooth transfer control characteristic.".into());
+    }
+    let control = control_result.Characteristic().map_err(|e| e.to_string())?;
+
+    let data_parameters = GattLocalCharacteristicParameters::new().map_err(|e| e.to_string())?;
+    data_parameters.SetCharacteristicProperties(GattCharacteristicProperties::Write).map_err(|e| e.to_string())?;
+    data_parameters.SetWriteProtectionLevel(GattProtectionLevel::Plain).map_err(|e| e.to_string())?;
+    let data_result = service.CreateCharacteristicAsync(data_id, &data_parameters)
+        .map_err(|e| e.to_string())?.get().map_err(|e| e.to_string())?;
+    if data_result.Error().map_err(|e| e.to_string())? != BluetoothError::Success {
+        return Err("Windows could not create the Bluetooth save-data characteristic.".into());
+    }
+    let data = data_result.Characteristic().map_err(|e| e.to_string())?;
+
+    let transfer = Arc::new(Mutex::new(WindowsBleTransferData {
+        expected_bytes: 0, expected_hash: String::new(), accepted: false,
+        incoming: Vec::new(), control_expected: 0, control_assembly: Vec::new(),
+        received_payload: None,
+    }));
+
+    let control_transfer = transfer.clone();
+    let control_app = app.clone();
+    let control_token = control.WriteRequested(TypedEventHandler::new(move |_sender, args| {
+        if let Some(args) = args {
+            let request = args.GetRequestAsync()?.get()?;
+            let bytes = windows_ble_read_buffer(&request.Value()?)?;
+            windows_ble_process_control(&control_app, &control_transfer, bytes);
+            request.Respond()?;
+        }
+        Ok(())
+    })).map_err(|e| format!("Could not listen for Windows Bluetooth control writes: {e}"))?;
+
+    let data_transfer = transfer.clone();
+    let data_app = app.clone();
+    let data_token = data.WriteRequested(TypedEventHandler::new(move |_sender, args| {
+        if let Some(args) = args {
+            let request = args.GetRequestAsync()?.get()?;
+            let bytes = windows_ble_read_buffer(&request.Value()?)?;
+            let (accepted, received, total, overflow) = {
+                let mut state = data_transfer.lock().map_err(|_| windows::core::Error::from(windows::core::HRESULT(0x80004005u32 as i32)))?;
+                if !state.accepted || state.expected_bytes == 0 {
+                    (false, state.incoming.len(), state.expected_bytes, false)
+                } else if state.incoming.len().saturating_add(bytes.len()) > state.expected_bytes
+                    || state.incoming.len().saturating_add(bytes.len()) > TECHY_BLE_MAX_BYTES {
+                    state.accepted = false;
+                    state.incoming.clear();
+                    (false, 0, state.expected_bytes, true)
+                } else {
+                    state.incoming.extend_from_slice(&bytes);
+                    (true, state.incoming.len(), state.expected_bytes, false)
+                }
+            };
+            request.Respond()?;
+            if overflow {
+                let _ = windows_ble_notify_control(r#"{"kind":"reject","reason":"too-large"}"#);
+                let _ = data_app.emit("transferError", serde_json::json!({"message":"Incoming Bluetooth data exceeded its declared size."}));
+            } else if accepted {
+                let _ = data_app.emit("transferProgress", serde_json::json!({"received":received,"total":total}));
+            }
+        }
+        Ok(())
+    })).map_err(|e| format!("Could not listen for Windows Bluetooth save data: {e}"))?;
+
+    let advertising = GattServiceProviderAdvertisingParameters::new().map_err(|e| e.to_string())?;
+    advertising.SetIsDiscoverable(true).map_err(|e| e.to_string())?;
+    advertising.SetIsConnectable(true).map_err(|e| e.to_string())?;
+
+    // Install state before advertising so a sender cannot race the first write
+    // against an uninitialized receiver.
+    {
+        let mut guard = windows_ble_receiver_state().lock().map_err(|_| "Windows Bluetooth receiver state is unavailable.".to_string())?;
+        *guard = Some(WindowsBleReceiver { provider: provider.clone(), control: control.clone(), data: data.clone(), transfer, control_token, data_token });
+    }
+    if let Err(error) = provider.StartAdvertisingWithParameters(&advertising) {
+        if let Ok(mut guard) = windows_ble_receiver_state().lock() { *guard = None; }
+        return Err(format!("Windows could not advertise the Techy Clicker Bluetooth receiver: {error}"));
+    }
+    Ok(serde_json::json!({"listening":true,"transport":"bluetooth-le"}))
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn windows_ble_start_receive() -> Result<serde_json::Value, String> {
+    Err("Windows Bluetooth receiving is available only in the Windows app.".into())
+}
+
+#[cfg(windows)]
+#[tauri::command]
+fn windows_ble_respond(accepted: bool) -> Result<serde_json::Value, String> {
+    {
+        let guard = windows_ble_receiver_state().lock().map_err(|_| "Windows Bluetooth receiver state is unavailable.".to_string())?;
+        let receiver = guard.as_ref().ok_or_else(|| "Windows Bluetooth receiver is not active.".to_string())?;
+        let mut transfer = receiver.transfer.lock().map_err(|_| "Windows Bluetooth transfer state is unavailable.".to_string())?;
+        if transfer.expected_bytes == 0 { return Err("There is no pending Bluetooth transfer.".into()); }
+        transfer.accepted = accepted;
+        if !accepted { transfer.incoming.clear(); transfer.expected_bytes = 0; transfer.expected_hash.clear(); }
+    }
+    windows_ble_notify_control(if accepted { r#"{"kind":"accept"}"# } else { r#"{"kind":"reject","reason":"declined"}"# })?;
+    Ok(serde_json::json!({"accepted":accepted}))
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn windows_ble_respond(_accepted: bool) -> Result<serde_json::Value, String> {
+    Err("Windows Bluetooth receiving is available only in the Windows app.".into())
+}
+
+#[cfg(windows)]
+#[tauri::command]
+fn windows_ble_take_received_transfer() -> Result<serde_json::Value, String> {
+    let guard = windows_ble_receiver_state().lock().map_err(|_| "Windows Bluetooth receiver state is unavailable.".to_string())?;
+    let receiver = guard.as_ref().ok_or_else(|| "Windows Bluetooth receiver is not active.".to_string())?;
+    let mut transfer = receiver.transfer.lock().map_err(|_| "Windows Bluetooth transfer state is unavailable.".to_string())?;
+    let payload = transfer.received_payload.take().ok_or_else(|| "No verified Bluetooth package is ready.".to_string())?;
+    transfer.expected_bytes = 0;
+    transfer.expected_hash.clear();
+    transfer.accepted = false;
+    transfer.incoming.clear();
+    Ok(serde_json::json!({"payload":payload}))
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn windows_ble_take_received_transfer() -> Result<serde_json::Value, String> {
+    Err("Windows Bluetooth receiving is available only in the Windows app.".into())
+}
+
+#[cfg(windows)]
+#[tauri::command]
+fn windows_ble_stop_receive() -> Result<serde_json::Value, String> {
+    let receiver = windows_ble_receiver_state().lock().map_err(|_| "Windows Bluetooth receiver state is unavailable.".to_string())?.take();
+    if let Some(receiver) = receiver {
+        let _ = receiver.provider.StopAdvertising();
+        let _ = receiver.control.RemoveWriteRequested(receiver.control_token);
+        let _ = receiver.data.RemoveWriteRequested(receiver.data_token);
+    }
+    Ok(serde_json::json!({"stopped":true}))
+}
+
+#[cfg(not(windows))]
+#[tauri::command]
+fn windows_ble_stop_receive() -> Result<serde_json::Value, String> {
+    Err("Windows Bluetooth receiving is available only in the Windows app.".into())
+}
+
 #[cfg(windows)]
 const TECHY_WIFI_SERVICE_TYPE: &str = "_techyclicker._tcp.local.";
 #[cfg(windows)]
@@ -902,7 +1252,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_resource_manifest, get_resource_status, get_resource_storage, delete_past_resources, clear_downloaded_resources, install_resource_bundle, launch_game, get_windows_app_stamp, check_windows_app_update, open_windows_release, sync_windows_notifications, read_save_storage, write_save_storage, remove_save_storage, windows_ble_discover, windows_ble_send, windows_wifi_discover, windows_wifi_start_presence, windows_wifi_respond, windows_wifi_exchange, windows_wifi_stop_presence, exit_app])
+        .invoke_handler(tauri::generate_handler![get_resource_manifest, get_resource_status, get_resource_storage, delete_past_resources, clear_downloaded_resources, install_resource_bundle, launch_game, get_windows_app_stamp, check_windows_app_update, open_windows_release, sync_windows_notifications, read_save_storage, write_save_storage, remove_save_storage, windows_ble_discover, windows_ble_send, windows_ble_start_receive, windows_ble_respond, windows_ble_take_received_transfer, windows_ble_stop_receive, windows_wifi_discover, windows_wifi_start_presence, windows_wifi_respond, windows_wifi_exchange, windows_wifi_stop_presence, exit_app])
         .run(tauri::generate_context!())
         .expect("error while running Techy Clicker Windows bootloader");
 }

@@ -69,6 +69,12 @@ test('Bluetooth mode supports approved GATT payload transfers with integrity che
   assert.match(plugin, /rejectTransfer/);
   assert.match(plugin, /takeReceivedTransfer/);
   assert.match(plugin, /sha256\(payload\)/);
+  assert.match(plugin, /controlAssembly/);
+  assert.match(plugin, /expectedControlBytes/);
+  assert.match(plugin, /0x7e/);
+  assert.match(plugin, /0x7f/);
+  assert.match(await read('src-tauri/src/lib.rs'), /first_frame/);
+  assert.match(await read('src-tauri/src/lib.rs'), /windows_ble_send/);
   assert.match(plugin, /MAX_BLE_BYTES/);
   assert.match(plugin, /requestMtu\(185\)/);
   assert.match(plugin, /clientChunkSize/);

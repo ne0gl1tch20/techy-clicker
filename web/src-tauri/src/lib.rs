@@ -742,7 +742,7 @@ fn windows_com_mta() -> Result<WindowsComApartment, String> {
         Ok(()) => Ok(WindowsComApartment { uninitialize_on_drop: true }),
         // Tauri/Windows may already have initialized this thread as STA.
         // RPC_E_CHANGED_MODE (0x80010106) means COM is already usable in that
-        // apartment; do not fail the BLE receiver or uninitialize чужой COM.
+        // apartment; do not fail the BLE receiver or uninitialize COM initialized by another component.
         Err(error) if error.code().0 as u32 == 0x80010106 => {
             Ok(WindowsComApartment { uninitialize_on_drop: false })
         }

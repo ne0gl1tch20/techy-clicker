@@ -207,7 +207,6 @@ test('received saves remain inactive gift slots and unwrap without restarting th
   assert.match(manager, /receivedGiftUnopened: slot\.receivedGiftUnopened === true/);
   assert.match(manager, /unwrapReceivedSaveSlot\(button\.dataset\.slotGift\)/);
   assert.match(manager, /techy:save-slots-imported/);
-  assert.match(manager, /receivedGift\.*/);
   assert.match(styles, /@keyframes receivedGiftCelebrate/);
   assert.match(styles, /@keyframes receivedGiftSparkle/);
   assert.doesNotMatch(sharing, /window\.location\.reload\(\)/);

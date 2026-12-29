@@ -651,9 +651,9 @@ async fn windows_ble_send(app: AppHandle, device_id: String, payload: String) ->
         }).await.map_err(|_| "The receiving device did not approve the transfer within two minutes.".to_string())??;
         let _ = approval;
 
-        // Android's current GATT server negotiates the default ATT MTU. Keep
-        // writes at 20 bytes so transfers work across older Android hardware.
-        let chunk_size = peripheral.mtu().saturating_sub(3).clamp(20, 182) as usize;
+        // Use the OS-negotiated ATT MTU. Windows exposes the negotiated value
+        // through btleplug; cap characteristic writes at the 512-byte GATT limit.
+        let chunk_size = peripheral.mtu().saturating_sub(3).clamp(20, 512) as usize;
         let total_bytes = payload.len();
         let mut sent_bytes = 0usize;
         for chunk in payload.as_bytes().chunks(chunk_size) {

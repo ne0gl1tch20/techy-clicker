@@ -10,9 +10,11 @@ const localeNames = ['ar','bn','de','en','es','fil','fr','hi','id','it','ja','ko
 
 test('discovery hub has a clear full-game destination and companion positioning', async () => {
   const html = await read('../site/index.html');
-  assert.match(html, /Get the full Android game/);
+  assert.match(html, /Play in your browser/);
+  assert.match(html, /Get the Android app/);
+  assert.match(html, /\.\/game\//);
   assert.match(html, /releases\/latest/);
-  assert.match(html, /not a replacement game/);
+  assert.match(html, /browser saves stay on this device/);
   assert.match(html, /wiki\.html/);
   assert.match(html, /id="try-me"/);
   assert.match(html, /id="systems"/);
@@ -22,8 +24,10 @@ test('wiki covers the current major game systems and can be searched locally', a
   const html = await read('../site/wiki.html');
   const js = await read('../site/site.js');
   for (const topic of ['Getting started','Economy & production','Progression','Collection & teams','Activities & rewards','Player tools','Developer notes']) assert.ok(js.includes(topic), 'missing wiki category: '+topic);
-  for (const topic of ['Wishes, rarity & pity','Save Rank','Worlds & unlock requirements','Events & seasonal celebrations','Arcade & minigames','Save slots, backups & exports','Languages & localization']) assert.ok(js.includes(topic), 'missing wiki article: '+topic);
+  for (const topic of ['Supported browsers & Web Play','Wishes, rarity & pity','Save Rank','Worlds & unlock requirements','Events & seasonal celebrations','Arcade & minigames','Save slots, backups & exports','Languages & localization']) assert.ok(js.includes(topic), 'missing wiki article: '+topic);
   assert.match(html, /id="wiki-search"/);
+  assert.match(js, /Chrome is on the supported-browser whitelist/);
+  assert.match(html, /Play in your browser/);
   assert.match(js, /addEventListener\('input'/);
   assert.match(js, /toLowerCase\(\)/);
 });
@@ -97,4 +101,14 @@ test('wiki copy keeps the friendly README-style voice', async () => {
   assert.match(js, /Your little setup/);
   assert.match(js, /Pinky promise/);
   assert.match(js, /No guide found for that one/);
+});
+
+
+test('browser More menu promotes the Android app without showing in native desktop hosts', async () => {
+  const more = await read('../src/ui/react/more-menu-view.js');
+  const main = await read('../src/main.js');
+  assert.match(more, /isBrowser = false/);
+  assert.match(more, /Playing in Chrome\?/);
+  assert.match(more, /releases\/latest/);
+  assert.match(main, /isBrowser: !Capacitor\.isNativePlatform\(\) && !window\.__TAURI_INTERNALS__/);
 });

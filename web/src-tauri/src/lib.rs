@@ -738,16 +738,22 @@ impl Drop for WindowsComApartment {
 
 #[cfg(windows)]
 fn windows_com_mta() -> Result<WindowsComApartment, String> {
-    match unsafe { windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED) } {
-        Ok(()) => Ok(WindowsComApartment { uninitialize_on_drop: true }),
-        // Tauri/Windows may already have initialized this thread as STA.
-        // RPC_E_CHANGED_MODE (0x80010106) means COM is already usable in that
-        // apartment; do not fail the BLE receiver or uninitialize COM initialized by another component.
-        Err(error) if error.code().0 as u32 == 0x80010106 => {
-            Ok(WindowsComApartment { uninitialize_on_drop: false })
-        }
-        Err(error) => Err(format!("Could not initialize the Windows COM runtime: {error}")),
+    let result = unsafe {
+        windows::Win32::System::Com::CoInitializeEx(
+            None,
+            windows::Win32::System::Com::COINIT_MULTITHREADED,
+        )
+    };
+    if result.is_ok() {
+        return Ok(WindowsComApartment { uninitialize_on_drop: true });
     }
+    // Tauri/Windows may already have initialized this thread as STA.
+    // RPC_E_CHANGED_MODE (0x80010106) means COM is already usable in that
+    // apartment; do not fail the BLE receiver or uninitialize COM initialized by another component.
+    if result.0 as u32 == 0x80010106 {
+        return Ok(WindowsComApartment { uninitialize_on_drop: false });
+    }
+    Err(format!("Could not initialize the Windows COM runtime: {result:?}"))
 }
 
 #[cfg(windows)]

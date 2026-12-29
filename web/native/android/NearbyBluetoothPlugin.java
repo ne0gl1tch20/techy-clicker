@@ -80,6 +80,7 @@ public class NearbyBluetoothPlugin extends Plugin {
     private String receivedPayload = null;
     private byte[] outgoingBytes;
     private int outgoingOffset = 0;
+    private boolean finishSent = false;
 
     @PluginMethod
     public synchronized void startDiscovery(PluginCall call) {
@@ -291,6 +292,10 @@ public class NearbyBluetoothPlugin extends Plugin {
                     notifyListeners("transferDisconnected", new JSObject().put("deviceId", device.getAddress()));
                 }
             }
+            @Override public void onDescriptorWriteRequest(BluetoothDevice device, int requestId, BluetoothGattDescriptor descriptor, boolean preparedWrite, boolean responseNeeded, int offset, byte[] value) {
+                if (responseNeeded) gattServer.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, null);
+                descriptor.setValue(value);
+            }
             @Override public void onCharacteristicWriteRequest(BluetoothDevice device, int requestId,
                     BluetoothGattCharacteristic characteristic, boolean preparedWrite, boolean responseNeeded,
                     int offset, byte[] value) {
@@ -452,7 +457,8 @@ public class NearbyBluetoothPlugin extends Plugin {
                     } catch (Exception error) { failConnect("Could not send the Bluetooth transfer offer."); }
                 }
                 @Override public void onCharacteristicWrite(BluetoothGatt gatt, BluetoothGattCharacteristic characteristic, int status) {
-                    if (status != BluetoothGatt.GATT_SUCCESS) failConnect("Could not send the Bluetooth transfer offer.");
+                    if (status != BluetoothGatt.GATT_SUCCESS) { failConnect("Bluetooth transfer write failed."); return; }
+                    if (sendCall != null && characteristic.getUuid().equals(DATA_UUID)) writeNextChunk(gatt);
                 }
                 @Override public void onCharacteristicChanged(BluetoothGatt gatt, BluetoothGattCharacteristic characteristic) {
                     String message = new String(characteristic.getValue(), StandardCharsets.UTF_8);
@@ -467,9 +473,6 @@ public class NearbyBluetoothPlugin extends Plugin {
                             if (sendCall != null) { sendCall.resolve(new JSObject().put("sent", true)); sendCall = null; }
                         }
                     } catch (Exception ignored) {}
-                }
-                @Override public void onCharacteristicWrite(BluetoothGatt gatt, BluetoothGattCharacteristic characteristic, int status) {
-                    if (sendCall != null) writeNextChunk(gatt);
                 }
             }, BluetoothDevice.TRANSPORT_LE);
         } catch (Exception error) { failConnect("Could not connect to the selected Bluetooth device."); }
@@ -487,14 +490,16 @@ public class NearbyBluetoothPlugin extends Plugin {
         String payload = call.getString("payload", "");
         byte[] bytes = payload.getBytes(StandardCharsets.UTF_8);
         if (bytes.length < 1 || bytes.length > MAX_BLE_BYTES) { call.reject("Bluetooth save package exceeds the 12 MB limit."); return; }
-        outgoingBytes = bytes; outgoingOffset = 0; sendCall = call;
+        outgoingBytes = bytes; outgoingOffset = 0; finishSent = false; sendCall = call;
         writeNextChunk(clientGatt);
     }
 
     private synchronized void writeNextChunk(BluetoothGatt gatt) {
         if (sendCall == null || outgoingBytes == null) return;
         if (outgoingOffset >= outgoingBytes.length) {
+            if (finishSent) return;
             try {
+                finishSent = true;
                 clientControl.setWriteType(BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
                 clientControl.setValue("{\"kind\":\"finish\"}".getBytes(StandardCharsets.UTF_8));
                 if (!gatt.writeCharacteristic(clientControl)) failConnect("Could not finish the Bluetooth transfer.");
@@ -512,7 +517,7 @@ public class NearbyBluetoothPlugin extends Plugin {
 
     private synchronized void closeClientGatt() {
         if (clientGatt != null) { try { clientGatt.disconnect(); clientGatt.close(); } catch (Exception ignored) {} }
-        clientGatt = null; clientControl = null; clientData = null; outgoingBytes = null; outgoingOffset = 0;
+        clientGatt = null; clientControl = null; clientData = null; outgoingBytes = null; outgoingOffset = 0; finishSent = false;
     }
 
     @PluginMethod

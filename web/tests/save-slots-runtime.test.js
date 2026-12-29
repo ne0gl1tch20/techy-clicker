@@ -1947,7 +1947,8 @@ test('loadSaveSession repairs an active pointer that references a deleted slot',
 test('loadSaveSession selects the first remaining slot when Slot 1 is missing', async () => {
   const database = await fresh();
   await slots.createSaveSlot('Second', 'slot-2');
-  await database.delete('slots', 'slot-1');
+  await slots.setActiveSaveSlot('slot-2');
+  await slots.deleteSaveSlot('slot-1');
   await database.put('appMeta', 'invalid pointer', 'activeSlotId');
   await database.put('slots', baseSave({ points: 222 }), 'slot-2');
   const loaded = await saveState.loadSaveSession();

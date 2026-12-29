@@ -151,6 +151,8 @@ test('Cross-platform save storage selects one runtime backend and migrates Index
   const installer = await read('scripts/install-native-updater.mjs');
   const windows = await read('src-tauri/src/lib.rs');
 
+  assert.match(storage, /registerPlugin\('SaveStorage'\)/);
+  assert.match(storage, /getAndroidSaveStoragePlugin/);
   assert.match(storage, /globalThis\.Capacitor\?\.Plugins\?\.SaveStorage/);
   assert.match(storage, /globalThis\.__TAURI__\?\.core\?\.invoke/);
   assert.match(storage, /globalThis\.localStorage/);

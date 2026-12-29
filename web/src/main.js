@@ -196,13 +196,11 @@ function mountChromeInstallPromo() {
   const isChromeBrowserSession = !Capacitor.isNativePlatform()
     && !window.__TAURI_INTERNALS__
     && isChromeBrowser();
-  if (!isChromeBrowserSession || document.getElementById('chrome-install-promo-root')) return;
+  const host = document.getElementById('chrome-install-promo-root');
+  if (!isChromeBrowserSession || !host || host.dataset.mounted === 'true') return;
 
-  // Mount directly under body, not inside the game/app shell. This keeps the
-  // browser-only install prompt independent from game navigation and stacking contexts.
-  const host = document.createElement('div');
-  host.id = 'chrome-install-promo-root';
-  document.body.append(host);
+  // The promo belongs to the More page and sits before its EXTRAS heading.
+  host.dataset.mounted = 'true';
   createRoot(host).render(createElement(ChromeInstallPromoView));
 }
 function renderGeneratorEncyclopedia() {

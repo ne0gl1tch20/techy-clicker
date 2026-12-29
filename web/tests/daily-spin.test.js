@@ -53,6 +53,7 @@ test('spins reset at local midnight and legacy saves normalize safely', () => {
 
 test('adaptive free Gem reward scales with current wallet bands', () => {
   assert.equal(getAdaptiveDailyGemReward(0), 10);
-  assert.equal(getAdaptiveDailyGemReward(500), 25);
+  assert.equal(getAdaptiveDailyGemReward(500), 15);
+  assert.equal(getAdaptiveDailyGemReward(550), 25);
   assert.equal(getAdaptiveDailyGemReward('1000000'), 100);
 });

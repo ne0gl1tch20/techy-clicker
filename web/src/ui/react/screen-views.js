@@ -455,44 +455,66 @@ export function ProfileEditorView({ model = {}, onSave, onPicture, onCopy }) {
 
 export function SaveSlotsView({ slots = [], profileName = 'Player' }) {
   const { t: translate } = useTranslation();
-  return fragment(...slots.map(slot => h('article', { className: 'save-slot-card'+(slot.active?' is-active':'')+(slot.supported?'':' is-unsupported'), key: slot.id },
-    h('div', { className: 'save-slot-heading' }, h('div', null, h('b', null, slot.name), h('small', null, translate(slot.status)+' · '+(slot.lastPlayed==='Not played yet'?translate('Not played yet'):t('Last played {date}', { date: slot.lastPlayed }))))),
-    h('div', { className: 'save-slot-actions' },
-      h('button', { className: 'save-slot-icon-action', 'data-slot-switch': slot.id, disabled: slot.active||!slot.supported, 'aria-label':translate('Switch save'), title:translate('Switch save') }, '⇄'),
-      h('button', { className: 'save-slot-icon-action', 'data-slot-rename': slot.id, 'aria-label':translate('Rename save'), title:translate('Rename save') }, '✎'),
-      h('button', { className: 'save-slot-icon-action', 'data-slot-more-toggle': slot.id, 'aria-label':translate('More save actions'), title:translate('More save actions'), 'aria-expanded':'false' }, '⋯')
-    ),
-    h('div', { className: 'save-slot-more-menu hidden', role:'group', 'aria-label':translate('More save actions') },
-      h('button', { 'data-slot-duplicate':slot.id, disabled:!slot.supported }, translate('DUPLICATE')),
-      h('button', { 'data-slot-export':slot.id, disabled:!slot.supported }, translate('EXPORT FILE')),
-      h('button', { 'data-slot-import':slot.id, disabled:!slot.supported }, translate('IMPORT FILE')),
-      h('button', { 'data-slot-export-text':slot.id, disabled:!slot.supported }, translate('EXPORT TEXT')),
-      h('button', { 'data-slot-import-text':slot.id, disabled:!slot.supported }, translate('IMPORT TEXT')),
-      h('button', { 'data-slot-backups':slot.id, 'aria-expanded':'false' }, t('BACKUPS · {count}', { count: slot.backups.length })),
-      h('button', { 'data-slot-backup-create':slot.id, disabled:!slot.supported }, translate('CREATE BACKUP')),
-      h('button', { 'data-slot-backup-import':slot.id }, translate('IMPORT BACKUP')),
-      h('button', { 'data-slot-delete':slot.id, disabled:slot.active||slots.length===1 }, translate('DELETE'))
-    ),
-    h('div', { className:'save-backup-list hidden', 'data-slot-backups-panel':slot.id, role:'region', 'aria-label':slot.name+' backups' },
-      ...(slot.backups.length ? slot.backups.map(backup => h('div', { className:'save-backup-row', key:backup.id },
-        h('span', null, h('b', null, t('Backup · {reason}', { reason: backup.reason })), h('small', null, backup.created+' · '+backup.points+' TP'), h('small', { className:'save-backup-integrity', 'data-integrity':backup.integrity.toLowerCase() }, translate(backup.integrity))),
-        h('div', { className:'save-backup-actions' },
-          h('button', { className:'text-button', 'data-backup-preview':String(backup.id), 'aria-expanded':'false', 'aria-controls':'backup-preview-'+backup.id }, translate('PREVIEW')),
-          h('button', { 'data-backup-restore':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.restorable }, translate('RESTORE')),
-          h('button', { 'data-backup-export':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.exportable }, translate('EXPORT FILE')),
-          h('button', { 'data-backup-delete':String(backup.id), 'data-backup-slot':slot.id }, translate('DELETE'))
+  return fragment(...slots.map(slot => {
+    if (slot.receivedGiftUnopened) return h('article', {
+      className: 'save-slot-card received-save-gift',
+      key: slot.id,
+      'data-received-gift-card': slot.id
+    },
+      h('button', {
+        type: 'button',
+        className: 'received-save-gift-button',
+        'data-slot-gift': slot.id,
+        'aria-label': translate('OPEN')
+      },
+        h('span', { className: 'received-save-gift-box', 'aria-hidden': 'true' },
+          h('span', { className: 'received-save-gift-lid' }),
+          h('span', { className: 'received-save-gift-ribbon' }),
+          h('span', { className: 'received-save-gift-bow' })
         ),
-        h('div', { className:'save-backup-preview hidden', id:'backup-preview-'+backup.id, role:'region', 'aria-label':translate('Backup details') },
-          h('strong', null, translate('Backup snapshot')),
-          h('small', null, t('Save Slot: {name} · {id}', { name: slot.name, id: slot.id })),
-          h('small', null, t('Player profile: {name} · Shared across slots', { name: profileName })),
-          h('small', null, backup.comparison),
-          h('dl', null, ...backup.rows.map(([label,value,current])=>h('div',{key:label},h('dt',null,label),h('dd',null,value,h('small',null,t('Current: {value}', { value: current })))))),
-          h('p', null, backup.damaged?translate('This backup is damaged and cannot be restored.'):translate('Your current save stays safe until you confirm the restore.'))
-        )
-      )) : [h('p',{className:'save-backup-empty',key:'empty'},translate('No backups found for this slot.'))])
-    )
-  )));
+        h('strong', null, '🎁'),
+        h('small', null, translate('OPEN'))
+      )
+    );
+    return h('article', { className: 'save-slot-card'+(slot.active?' is-active':'')+(slot.supported?'':' is-unsupported'), key: slot.id },
+      h('div', { className: 'save-slot-heading' }, h('div', null, h('b', null, slot.name), h('small', null, translate(slot.status)+' · '+(slot.lastPlayed==='Not played yet'?translate('Not played yet'):t('Last played {date}', { date: slot.lastPlayed }))))),
+      h('div', { className: 'save-slot-actions' },
+        h('button', { className: 'save-slot-icon-action', 'data-slot-switch': slot.id, disabled: slot.active||!slot.supported, 'aria-label':translate('Switch save'), title:translate('Switch save') }, '⇄'),
+        h('button', { className: 'save-slot-icon-action', 'data-slot-rename': slot.id, 'aria-label':translate('Rename save'), title:translate('Rename save') }, '✎'),
+        h('button', { className: 'save-slot-icon-action', 'data-slot-more-toggle': slot.id, 'aria-label':translate('More save actions'), title:translate('More save actions'), 'aria-expanded':'false' }, '⋯')
+      ),
+      h('div', { className: 'save-slot-more-menu hidden', role:'group', 'aria-label':translate('More save actions') },
+        h('button', { 'data-slot-duplicate':slot.id, disabled:!slot.supported }, translate('DUPLICATE')),
+        h('button', { 'data-slot-export':slot.id, disabled:!slot.supported }, translate('EXPORT FILE')),
+        h('button', { 'data-slot-import':slot.id, disabled:!slot.supported }, translate('IMPORT FILE')),
+        h('button', { 'data-slot-export-text':slot.id, disabled:!slot.supported }, translate('EXPORT TEXT')),
+        h('button', { 'data-slot-import-text':slot.id, disabled:!slot.supported }, translate('IMPORT TEXT')),
+        h('button', { 'data-slot-backups':slot.id, 'aria-expanded':'false' }, t('BACKUPS · {count}', { count: slot.backups.length })),
+        h('button', { 'data-slot-backup-create':slot.id, disabled:!slot.supported }, translate('CREATE BACKUP')),
+        h('button', { 'data-slot-backup-import':slot.id }, translate('IMPORT BACKUP')),
+        h('button', { 'data-slot-delete':slot.id, disabled:slot.active||slots.length===1 }, translate('DELETE'))
+      ),
+      h('div', { className:'save-backup-list hidden', 'data-slot-backups-panel':slot.id, role:'region', 'aria-label':slot.name+' backups' },
+        ...(slot.backups.length ? slot.backups.map(backup => h('div', { className:'save-backup-row', key:backup.id },
+          h('span', null, h('b', null, t('Backup · {reason}', { reason: backup.reason })), h('small', null, backup.created+' · '+backup.points+' TP'), h('small', { className:'save-backup-integrity', 'data-integrity':backup.integrity.toLowerCase() }, translate(backup.integrity))),
+          h('div', { className:'save-backup-actions' },
+            h('button', { className:'text-button', 'data-backup-preview':String(backup.id), 'aria-expanded':'false', 'aria-controls':'backup-preview-'+backup.id }, translate('PREVIEW')),
+            h('button', { 'data-backup-restore':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.restorable }, translate('RESTORE')),
+            h('button', { 'data-backup-export':String(backup.id), 'data-backup-slot':slot.id, disabled:!backup.exportable }, translate('EXPORT FILE')),
+            h('button', { 'data-backup-delete':String(backup.id), 'data-backup-slot':slot.id }, translate('DELETE'))
+          ),
+          h('div', { className:'save-backup-preview hidden', id:'backup-preview-'+backup.id, role:'region', 'aria-label':translate('Backup details') },
+            h('strong', null, translate('Backup snapshot')),
+            h('small', null, t('Save Slot: {name} · {id}', { name: slot.name, id: slot.id })),
+            h('small', null, t('Player profile: {name} · Shared across slots', { name: profileName })),
+            h('small', null, backup.comparison),
+            h('dl', null, ...backup.rows.map(([label,value,current])=>h('div',{key:label},h('dt',null,label),h('dd',null,value,h('small',null,t('Current: {value}', { value: current })))))),
+            h('p', null, backup.damaged?translate('This backup is damaged and cannot be restored.'):translate('Your current save stays safe until you confirm the restore.'))
+          )
+        )) : [h('p',{className:'save-backup-empty',key:'empty'},translate('No backups found for this slot.'))])
+      )
+    );
+  }));
 }
 
 export function MusicTrackListView({ tracks = [], activeTrackId = null, playing = false }) {

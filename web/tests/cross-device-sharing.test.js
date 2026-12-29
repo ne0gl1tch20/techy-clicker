@@ -38,6 +38,7 @@ test('Save Slots exposes Wi-Fi send and receive with explicit pairing and import
 test('Bluetooth mode supports approved GATT payload transfers with integrity checks', async () => {
   const sharing = await read('src/core/cross-device-sharing.js');
   const bridge = await read('src/core/cross-device-bluetooth.js');
+  const plugin = await read('native/android/NearbyBluetoothPlugin.java');
   assert.match(sharing, /startBluetoothPresence/);
   assert.match(sharing, /Nearby Bluetooth devices/);
   assert.match(sharing, /sendBluetoothTransfer/);

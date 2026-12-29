@@ -287,7 +287,15 @@ async function discoverAndSendWifi(dialog, persist) {
       list.innerHTML = devices.length ? devices.map(device => `<button type="button" class="cross-device-slot" data-share-wifi-device="${escapeHtml(device.id)}" data-share-host="${escapeHtml(device.host)}" data-share-port="${Number(device.port)}"><span><strong>${escapeHtml(device.name || t('Techy Clicker device'))}</strong><small>${t('Nearby Wi-Fi device')} · ${escapeHtml(device.host)}</small></span></button>`).join('') : `<p>${t('No nearby Techy Clicker devices found yet.')}</p>`;
     };
     const discovery = await startNativeWifiDiscovery({ onDevices: renderDevices, onError: error => showError(dialog, error) });
-    activeSession = { close: () => sender.close(), stop: () => discovery.stop() };
+    // Keep the sender API available after attaching discovery cleanup.
+    // The previous wrapper replaced sender.connect()/send(), so selecting a
+    // discovered device crashed with "connect is not a function".
+    activeSession = {
+      connect: answer => sender.connect(answer),
+      send: value => sender.send(value),
+      close: () => sender.close(),
+      stop: () => discovery.stop()
+    };
   } catch (error) { button.disabled = false; throw error; }
 }
 

@@ -3,6 +3,10 @@ package com.ne0gl1tch.techyclicker;
 import android.Manifest;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
+import android.bluetooth.le.BluetoothLeAdvertiser;
+import android.bluetooth.le.AdvertiseCallback;
+import android.bluetooth.le.AdvertiseData;
+import android.bluetooth.le.AdvertiseSettings;
 import android.bluetooth.le.BluetoothLeScanner;
 import android.bluetooth.le.ScanCallback;
 import android.bluetooth.le.ScanFilter;
@@ -29,6 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
     permissions = {
         @Permission(strings = { Manifest.permission.BLUETOOTH_SCAN }, alias = "bluetoothScan"),
         @Permission(strings = { Manifest.permission.BLUETOOTH_CONNECT }, alias = "bluetoothConnect"),
+        @Permission(strings = { Manifest.permission.BLUETOOTH_ADVERTISE }, alias = "bluetoothAdvertise"),
         @Permission(strings = { Manifest.permission.ACCESS_FINE_LOCATION }, alias = "location")
     }
 )
@@ -37,6 +42,8 @@ public class NearbyBluetoothPlugin extends Plugin {
     public static final UUID SERVICE_UUID = UUID.fromString("8d7a0001-5c4b-4f2a-9e31-544543484359");
     private BluetoothLeScanner scanner;
     private ScanCallback callback;
+    private BluetoothLeAdvertiser advertiser;
+    private AdvertiseCallback advertiseCallback;
     private final ConcurrentHashMap<String, JSObject> nearby = new ConcurrentHashMap<>();
 
     @PluginMethod
@@ -128,6 +135,80 @@ public class NearbyBluetoothPlugin extends Plugin {
     }
 
     @PluginMethod
+    public synchronized void startAdvertising(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 31 && getPermissionState("bluetoothAdvertise") != com.getcapacitor.PermissionState.GRANTED) {
+            requestPermissionForAlias("bluetoothAdvertise", call, "startAdvertisingAfterPermission");
+            return;
+        }
+        beginAdvertising(call);
+    }
+
+    @PermissionCallback
+    private void startAdvertisingAfterPermission(PluginCall call) {
+        if (getPermissionState("bluetoothAdvertise") != com.getcapacitor.PermissionState.GRANTED) {
+            call.reject("Bluetooth advertising permission was not granted.");
+            return;
+        }
+        beginAdvertising(call);
+    }
+
+    private void beginAdvertising(PluginCall call) {
+        try {
+            BluetoothManager manager = (BluetoothManager) getContext().getSystemService(Context.BLUETOOTH_SERVICE);
+            BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
+            if (adapter == null || !adapter.isEnabled()) {
+                call.reject("Turn on Bluetooth to make this device discoverable.");
+                return;
+            }
+            advertiser = adapter.getBluetoothLeAdvertiser();
+            if (advertiser == null) {
+                call.reject("Bluetooth LE advertising is unavailable on this device.");
+                return;
+            }
+            stopAdvertising();
+            AdvertiseSettings settings = new AdvertiseSettings.Builder()
+                .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_LATENCY)
+                .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_MEDIUM)
+                .setConnectable(true)
+                .setTimeout(0)
+                .build();
+            AdvertiseData data = new AdvertiseData.Builder()
+                .addServiceUuid(new ParcelUuid(SERVICE_UUID))
+                .setIncludeDeviceName(false)
+                .build();
+            advertiseCallback = new AdvertiseCallback() {
+                @Override public void onStartSuccess(AdvertiseSettings actualSettings) {
+                    notifyListeners("advertisingStarted", new JSObject().put("service", SERVICE_UUID.toString()));
+                }
+                @Override public void onStartFailure(int errorCode) {
+                    notifyListeners("advertisingError", new JSObject().put("code", errorCode));
+                }
+            };
+            advertiser.startAdvertising(settings, data, advertiseCallback);
+            call.resolve(new JSObject().put("advertising", true));
+        } catch (SecurityException error) {
+            advertiseCallback = null;
+            call.reject("Bluetooth advertising permission is required.", error);
+        } catch (Exception error) {
+            advertiseCallback = null;
+            call.reject("Could not make this device discoverable.", error);
+        }
+    }
+
+    @PluginMethod
+    public synchronized void stopAdvertisingPlugin(PluginCall call) {
+        stopAdvertising();
+        call.resolve(new JSObject().put("advertising", false));
+    }
+
+    private synchronized void stopAdvertising() {
+        if (advertiser != null && advertiseCallback != null) {
+            try { advertiser.stopAdvertising(advertiseCallback); } catch (SecurityException ignored) {}
+        }
+        advertiseCallback = null;
+        advertiser = null;
+    }
+    @PluginMethod
     public synchronized void stopDiscovery(PluginCall call) {
         stopScan();
         call.resolve(new JSObject().put("scanning", false));
@@ -145,6 +226,7 @@ public class NearbyBluetoothPlugin extends Plugin {
     @Override
     protected void handleOnDestroy() {
         stopScan();
+        stopAdvertising();
         super.handleOnDestroy();
     }
 }

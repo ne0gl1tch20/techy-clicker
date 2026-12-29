@@ -1,5 +1,4 @@
-// Native Bluetooth LE discovery bridge. Save payload transfer is layered on this
-// transport in a follow-up so discovery never pretends to be a completed transfer.
+// Native Bluetooth LE bridge for discovery and verified save transfers on Android and Windows.
 function nativePlugin() {
   return globalThis.Capacitor?.Plugins?.NearbyBluetooth || null;
 }

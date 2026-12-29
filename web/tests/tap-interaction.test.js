@@ -182,3 +182,8 @@ test('reduced-motion Pixi scene updates render on demand while the decorative ti
   assert.match(stage, /if\s*\(settings\.reducedMotion\)\s*pixi\.renderer\.render\(pixi\.stage\)/);
   assert.match(stage, /if\s*\(!settings\.reducedMotion\s*&&\s*ringRoot\)/);
 });
+
+test('achievement unlock toasts translate dynamic milestone names with their values', () => {
+  assert.match(main, /achievement \? t\(achievement\.name, achievement\.nameValues\) : ''/);
+  assert.doesNotMatch(main, /ACHIEVEMENTS\.find\(a => a\.id === id\)\?\.name\)\.join/);
+});

@@ -29,15 +29,18 @@ function browserStorage() {
 }
 
 function runtimeBackend() {
-  if (globalThis.Capacitor?.Plugins?.SaveStorage) return 'android';
-  if (globalThis.__TAURI__?.core?.invoke) return 'windows';
+  const capacitor = globalThis.Capacitor;
+  if (capacitor?.getPlatform?.() === 'android' || capacitor?.Plugins?.SaveStorage) return 'android';
+  if (globalThis.__TAURI__?.core?.invoke || globalThis.__TAURI_INTERNALS__) return 'windows';
   return 'browser';
 }
 
 async function nativeRead(key) {
   const backend = runtimeBackend();
   if (backend === 'android') {
-    const result = await globalThis.Capacitor.Plugins.SaveStorage.read({ key });
+    const plugin = globalThis.Capacitor?.Plugins?.SaveStorage;
+    if (!plugin?.read) throw new Error('Android private save storage is unavailable in this app build. No alternate storage was selected.');
+    const result = await plugin.read({ key });
     return result.found ? result.value : null;
   }
   if (backend === 'windows') {
@@ -53,7 +56,11 @@ async function nativeWrite(key, value) {
     throw new Error('Save data exceeds the 64 MB safety limit.');
   }
   const backend = runtimeBackend();
-  if (backend === 'android') return globalThis.Capacitor.Plugins.SaveStorage.write({ key, value });
+  if (backend === 'android') {
+    const plugin = globalThis.Capacitor?.Plugins?.SaveStorage;
+    if (!plugin?.write) throw new Error('Android private save storage is unavailable in this app build. No alternate storage was selected.');
+    return plugin.write({ key, value });
+  }
   if (backend === 'windows') return globalThis.__TAURI__.core.invoke('write_save_storage', { key, value });
   try { browserStorage().setItem(key, value); return { written: true }; }
   catch (error) { throw new Error('Browser save storage could not be written. No alternate storage was selected.', { cause: error }); }
@@ -61,7 +68,11 @@ async function nativeWrite(key, value) {
 
 async function nativeRemove(key) {
   const backend = runtimeBackend();
-  if (backend === 'android') return globalThis.Capacitor.Plugins.SaveStorage.remove({ key });
+  if (backend === 'android') {
+    const plugin = globalThis.Capacitor?.Plugins?.SaveStorage;
+    if (!plugin?.remove) throw new Error('Android private save storage is unavailable in this app build. No alternate storage was selected.');
+    return plugin.remove({ key });
+  }
   if (backend === 'windows') return globalThis.__TAURI__.core.invoke('remove_save_storage', { key });
   try { browserStorage().removeItem(key); return { deleted: true }; }
   catch (error) { throw new Error('Browser save storage could not be cleared. No alternate storage was selected.', { cause: error }); }

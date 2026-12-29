@@ -416,6 +416,13 @@ html.reduced-motion .animation-lab-demo.is-playing,html.reduced-motion .animatio
 @media(max-width:380px){.stats-memory-grid{grid-template-columns:1fr}.stats-memory-exhibit{min-height:0}}
 
 
+/* Browser Web Play promotion in the More menu. */
+.more-install-promo{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;margin:0 0 14px;padding:13px;border:1px solid rgba(116,202,190,.3);border-radius:14px;background:linear-gradient(135deg,rgba(35,77,76,.34),rgba(24,38,52,.92));}
+.more-install-promo-icon{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(141,229,210,.3);border-radius:10px;color:#a8f3df;font-size:19px;}
+.more-install-promo-copy{display:grid;gap:3px;min-width:0}.more-install-promo-copy b{font-size:12px;color:#e5f8f3}.more-install-promo-copy p{margin:0;color:var(--muted);font-size:10px;line-height:1.45}
+.more-install-promo-link{grid-column:2;justify-self:start;display:inline-flex;align-items:center;min-height:32px;padding:0 11px;border:1px solid rgba(141,229,210,.35);border-radius:8px;background:rgba(141,229,210,.08);color:#a8f3df;font-size:10px;font-weight:800}
+.more-install-promo-link:focus-visible{outline:2px solid #a8f3df;outline-offset:3}
+
 /* Teams: purchase each additional hiring slot individually. */
 .team-capacity-expand{display:flex;width:100%;min-height:58px;margin:14px 0 4px;align-items:center;justify-content:center;flex-direction:column;gap:4px;border:1px solid rgba(104,217,197,.38);border-radius:14px;background:linear-gradient(135deg,rgba(37,91,83,.48),rgba(26,42,49,.92));}
 .team-capacity-expand b{font-size:12px;letter-spacing:.04em}.team-capacity-expand small{font-size:10px;color:var(--muted,#91a4a0)}

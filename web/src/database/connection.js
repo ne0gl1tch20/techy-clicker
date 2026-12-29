@@ -63,6 +63,10 @@ export async function db() {
 }
 
 export async function closeDatabase() {
+  if (typeof process !== 'undefined' && process.env?.NODE_TEST_CONTEXT) {
+    const storage = await import('../core/save-storage.js');
+    storage.resetTestSaveStorage();
+  }
   const pending = databasePromise;
   databasePromise = undefined;
   if (!pending) return;

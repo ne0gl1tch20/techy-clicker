@@ -10,7 +10,8 @@ import {
 
 const STORAGE_KEY = 'save-slots-v1';
 const FORMAT = 'techy-clicker-platform-saves';
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
+const MAX_DELETED_SLOT_TOMBSTONES = 2000;
 const MAX_STORAGE_BYTES = 64 * 1024 * 1024;
 
 
@@ -83,7 +84,7 @@ async function nativeRemove(key) {
 function validateEnvelope(raw) {
   let parsed;
   try { parsed = JSON.parse(raw); } catch { throw new Error('Platform save storage contains invalid JSON. Existing data was left untouched.'); }
-  if (!parsed || parsed.format !== FORMAT || parsed.schemaVersion !== SCHEMA_VERSION || !Array.isArray(parsed.slots)) {
+  if (!parsed || parsed.format !== FORMAT || ![1, SCHEMA_VERSION].includes(parsed.schemaVersion) || !Array.isArray(parsed.slots)) {
     throw new Error('Platform save storage has an unsupported format. Existing data was left untouched.');
   }
   const ids = new Set();
@@ -99,7 +100,9 @@ function validateEnvelope(raw) {
   if (slots.length && !ids.has(parsed.activeSlotId)) {
     throw new Error('Platform save storage has an invalid active slot reference.');
   }
-  return { format: FORMAT, schemaVersion: SCHEMA_VERSION, activeSlotId: parsed.activeSlotId || slots[0]?.id || null, slots };
+  const deletedSlotIds = [...new Set((Array.isArray(parsed.deletedSlotIds) ? parsed.deletedSlotIds : [])
+    .filter(id => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(id) && !ids.has(id)))].slice(-MAX_DELETED_SLOT_TOMBSTONES);
+  return { format: FORMAT, schemaVersion: SCHEMA_VERSION, activeSlotId: parsed.activeSlotId || slots[0]?.id || null, slots, deletedSlotIds };
 }
 
 export function resetTestSaveStorage() {
@@ -118,17 +121,31 @@ export async function readPlatformSaveSlots() {
 
 export async function writePlatformSaveSlots({ activeSlotId, slots }) {
   if (!Array.isArray(slots)) throw new Error('Save slots must be an array.');
+  const previous = await readPlatformSaveSlots();
+  const normalizedSlots = slots.map(({ id, save }) => {
+    if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(id)
+        || !isValidSavePayload(save) || !isSupportedSavePayloadVersion(save)) {
+      throw new Error('A save slot failed validation and was not written.');
+    }
+    const normalized = normalizeSaveData(save);
+    return { id, save: normalized, checksum: checksumSaveData(normalized) };
+  });
+  const liveIds = new Set(normalizedSlots.map(item => item.id));
+  // Tombstones distinguish an intentionally deleted slot from a slot missing
+  // because IndexedDB was cleared or corrupted. Without them, restoring the
+  // durable snapshot could resurrect deleted saves, or refusing to restore
+  // could lose every other slot after an IndexedDB reset.
+  const deletedSlotIds = new Set(previous?.deletedSlotIds || []);
+  for (const item of previous?.slots || []) {
+    if (!liveIds.has(item.id)) deletedSlotIds.add(item.id);
+  }
+  for (const id of liveIds) deletedSlotIds.delete(id);
   const envelope = {
     format: FORMAT,
     schemaVersion: SCHEMA_VERSION,
-    activeSlotId: activeSlotId || slots[0]?.id || null,
-    slots: slots.map(({ id, save }) => {
-      if (typeof id !== 'string' || !isValidSavePayload(save) || !isSupportedSavePayloadVersion(save)) {
-        throw new Error('A save slot failed validation and was not written.');
-      }
-      const normalized = normalizeSaveData(save);
-      return { id, save: normalized, checksum: checksumSaveData(normalized) };
-    })
+    activeSlotId: activeSlotId || normalizedSlots[0]?.id || null,
+    deletedSlotIds: [...deletedSlotIds].slice(-MAX_DELETED_SLOT_TOMBSTONES),
+    slots: normalizedSlots
   };
   const encoded = JSON.stringify(envelope);
   await nativeWrite(STORAGE_KEY, encoded);
@@ -203,12 +220,10 @@ export async function initializePlatformSaveStorage() {
     const hasLocalSlotSet = localSlotIds.length > 0;
     for (const item of snapshot.slots) {
       const local = await store.get(item.id);
-      // IndexedDB is the compatibility cache for this device. If it already
-      // has a slot set, a missing slot means it was deliberately removed or
-      // the local set is newer than the mirror. Only hydrate platform-only
-      // slots when the local database is empty, preventing stale mirrors from
-      // resurrecting a deleted save after an interrupted sync.
-      if (!local && hasLocalSlotSet) continue;
+      // Restore platform-only slots unless a durable deletion tombstone
+      // explicitly records that the player removed this slot. This allows
+      // recovery after IndexedDB is cleared without resurrecting deleted data.
+      if (!local && snapshot.deletedSlotIds?.includes(item.id)) continue;
       // Never overwrite a future-version local record. For equal revisions,
       // prefer the current device's IndexedDB copy so pending schema migrations
       // and local edits are not replaced by an older mirror snapshot.

@@ -232,12 +232,12 @@ public class NearbyBluetoothPlugin extends Plugin {
                 return;
             }
             stopAdvertising();
+            pendingAdvertisingCall = call;
             ensureGattServer();
-            if (!gattServiceReady) {
-                pendingAdvertisingCall = call;
-                return;
+            if (gattServiceReady && pendingAdvertisingCall == call) {
+                pendingAdvertisingCall = null;
+                startBleAdvertising(adapter, call);
             }
-            startBleAdvertising(adapter, call);
         } catch (SecurityException error) {
             call.reject("Bluetooth advertising permission is required.", error);
         } catch (Exception error) {

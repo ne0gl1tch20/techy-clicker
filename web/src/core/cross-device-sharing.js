@@ -15,6 +15,7 @@ function closeSession() {
 }
 
 function createDialog() {
+  const bluetooth = getBluetoothDiscoveryCapabilities();
   const backdrop = document.createElement('div');
   backdrop.className = 'cross-device-backdrop';
   backdrop.innerHTML = `
@@ -342,8 +343,9 @@ export function initCrossDeviceSharing({ persist } = {}) {
     closeSession();
     const dialog = createDialog();
     const capabilities = getCrossDeviceCapabilities();
+    const bluetooth = getBluetoothDiscoveryCapabilities();
     $('[data-share-capabilities]', dialog).textContent = capabilities.wifi
-      ? t('Wi-Fi uses a direct encrypted connection. Exchange connection codes between devices on the same local network.')
+      ? t('Wi-Fi uses a direct encrypted connection. Exchange connection codes between devices on the same local network. Bluetooth nearby transfer is available in the Android app.')
       : t('Wi-Fi sharing is unavailable in this app context. Open the game in a supported secure browser.');
     document.body.append(dialog);
     dialog.querySelectorAll('[data-share-close]').forEach(button => button.addEventListener('click', () => { closeSession(); dialog.remove(); }));

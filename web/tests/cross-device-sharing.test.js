@@ -73,7 +73,7 @@ test('Bluetooth mode supports approved GATT payload transfers with integrity che
   assert.match(bridge, /windows_ble_discover/);
   assert.match(bridge, /windows_ble_send/);
   assert.match(bridge, /canReceive: androidAvailable \|\| windows/);
-  assert.match(bridge, /Windows can send Bluetooth saves to an Android receiver/);
+  assert.match(bridge, /windows_ble_start_receive/);
   assert.match(await read('src-tauri/src/lib.rs'), /async fn windows_ble_discover/);
   assert.match(await read('src-tauri/src/lib.rs'), /async fn windows_ble_send/);
   assert.match(await read('src-tauri/src/lib.rs'), /fn windows_ble_start_receive/);

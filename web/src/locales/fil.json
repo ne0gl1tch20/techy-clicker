@@ -1750,5 +1750,6 @@
   "Pause system notifications while playing": "I-pause ang system notification habang naglalaro",
   "Deliver eligible reminders after you leave the game.": "Ipadala ang mga angkop na paalala pagkatapos mong umalis sa laro.",
   "Windows notifications": "Mga notification sa Windows",
-  "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "Opsyonal na mga alerto ng Windows sa labas ng laro. Maaaring dumating ang mga nakaiskedyul na paalala kahit sarado ang Techy Clicker."
+  "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "Opsyonal na mga alerto ng Windows sa labas ng laro. Maaaring dumating ang mga nakaiskedyul na paalala kahit sarado ang Techy Clicker.",
+  "Wi-Fi automatically discovers nearby devices on the same local network.": "Awtomatikong nakakahanap ang Wi-Fi ng mga kalapit na device sa parehong lokal na network."
 }

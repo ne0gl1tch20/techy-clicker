@@ -138,6 +138,47 @@ $notifier.Show($toast)
     Ok(serde_json::json!({"ok": true, "scheduled": tasks.len(), "cancelled": cancelled}))
 }
 
+
+fn windows_save_storage_file(key: &str) -> Result<PathBuf, String> {
+    if key.is_empty() || key.len() > 80 || !key.chars().all(|ch| ch.is_ascii_alphanumeric() || "._-".contains(ch)) {
+        return Err("Invalid save storage key.".into());
+    }
+    let local = std::env::var("LOCALAPPDATA").map_err(|_| "Windows LOCALAPPDATA is unavailable.".to_string())?;
+    let root = PathBuf::from(local).join("Techy Clicker").join("save-storage");
+    fs::create_dir_all(&root).map_err(|error| format!("Could not create Windows save storage: {error}"))?;
+    Ok(root.join(format!("{key}.json")))
+}
+
+#[tauri::command]
+fn read_save_storage(key: String) -> Result<serde_json::Value, String> {
+    let path = windows_save_storage_file(&key)?;
+    if !path.is_file() { return Ok(serde_json::json!({"found": false})); }
+    let metadata = fs::metadata(&path).map_err(|error| error.to_string())?;
+    if metadata.len() > 64 * 1024 * 1024 { return Err("Stored save data exceeds the 64 MB safety limit.".into()); }
+    let value = fs::read_to_string(path).map_err(|error| format!("Could not read Windows save storage: {error}"))?;
+    Ok(serde_json::json!({"found": true, "value": value}))
+}
+
+#[tauri::command]
+fn write_save_storage(key: String, value: String) -> Result<serde_json::Value, String> {
+    if value.len() > 64 * 1024 * 1024 { return Err("Save data exceeds the 64 MB safety limit.".into()); }
+    let parsed: serde_json::Value = serde_json::from_str(&value).map_err(|_| "Save storage accepts valid JSON only.".to_string())?;
+    if !parsed.is_object() && !parsed.is_array() { return Err("Save storage root must be a JSON object or array.".into()); }
+    let path = windows_save_storage_file(&key)?;
+    let temporary = path.with_extension("json.tmp");
+    fs::write(&temporary, value.as_bytes()).map_err(|error| format!("Could not stage Windows save data: {error}"))?;
+    if path.exists() { fs::remove_file(&path).map_err(|error| format!("Could not replace Windows save data: {error}"))?; }
+    fs::rename(&temporary, &path).map_err(|error| format!("Could not activate Windows save data: {error}"))?;
+    Ok(serde_json::json!({"written": true, "bytes": value.len()}))
+}
+
+#[tauri::command]
+fn remove_save_storage(key: String) -> Result<serde_json::Value, String> {
+    let path = windows_save_storage_file(&key)?;
+    if path.exists() { fs::remove_file(path).map_err(|error| format!("Could not delete Windows save data: {error}"))?; }
+    Ok(serde_json::json!({"deleted": true}))
+}
+
 fn base64_encode(bytes: &[u8]) -> String {
     const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::new();
@@ -511,7 +552,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_resource_manifest, get_resource_status, get_resource_storage, delete_past_resources, clear_downloaded_resources, install_resource_bundle, launch_game, get_windows_app_stamp, check_windows_app_update, open_windows_release, sync_windows_notifications, exit_app])
+        .invoke_handler(tauri::generate_handler![get_resource_manifest, get_resource_status, get_resource_storage, delete_past_resources, clear_downloaded_resources, install_resource_bundle, launch_game, get_windows_app_stamp, check_windows_app_update, open_windows_release, sync_windows_notifications, read_save_storage, write_save_storage, remove_save_storage, exit_app])
         .run(tauri::generate_context!())
         .expect("error while running Techy Clicker Windows bootloader");
 }

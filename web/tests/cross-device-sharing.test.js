@@ -41,6 +41,8 @@ test('Bluetooth mode supports approved GATT payload transfers with integrity che
   const plugin = await read('native/android/NearbyBluetoothPlugin.java');
   assert.match(sharing, /startBluetoothPresence/);
   assert.match(sharing, /Nearby Bluetooth devices/);
+  assert.ok(sharing.indexOf('await listenForBluetoothTransfer({') < sharing.indexOf('presence = await startTechyBluetoothPresence({'),
+    'receiver listeners must be ready before this device advertises itself');
   assert.match(sharing, /sendBluetoothTransfer/);
   assert.match(sharing, /ACCEPT TRANSFER/);
   assert.match(sharing, /DECLINE/);

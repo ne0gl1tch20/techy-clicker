@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "web/src-tauri/**"
+      - "web/tests/windows-packaging.test.js"
   workflow_dispatch:
 
 permissions:

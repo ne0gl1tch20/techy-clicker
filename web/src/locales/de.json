@@ -1764,5 +1764,10 @@
   "Your team is already at maximum capacity.": "Dein Team hat bereits die maximale Größe erreicht.",
   "Your tutorial progress is saved separately from game progress. Replaying never resets your save.": "Dein Tutorialfortschritt wird getrennt vom Spielfortschritt gespeichert. Eine Wiederholung setzt deinen Spielstand niemals zurück.",
   "Your wish results will appear here.": "Deine Wunschergebnisse erscheinen hier.",
-  "Zoe Park": "Zoe Park"
+  "Zoe Park": "Zoe Park",
+  "YOUR REWARD": "YOUR REWARD",
+  "Spin complete!": "Spin complete!",
+  "COLLECT REWARDS": "COLLECT REWARDS",
+  "Collect your current reward first.": "Collect your current reward first.",
+  "Unable to collect reward.": "Unable to collect reward."
 }

@@ -9,6 +9,7 @@ copyFileSync(resolve(root, 'native/android/BundleUpdaterPlugin.java'), join(java
 copyFileSync(resolve(root, 'native/android/SharedAudioPlugin.java'), join(javaRoot, 'SharedAudioPlugin.java'));
 copyFileSync(resolve(root, 'native/android/DevicePerformancePlugin.java'), join(javaRoot, 'DevicePerformancePlugin.java'));
 copyFileSync(resolve(root, 'native/android/NearbyBluetoothPlugin.java'), join(javaRoot, 'NearbyBluetoothPlugin.java'));
+copyFileSync(resolve(root, 'native/android/NearbyWifiPlugin.java'), join(javaRoot, 'NearbyWifiPlugin.java'));
 copyFileSync(resolve(root, 'native/android/SaveStoragePlugin.java'), join(javaRoot, 'SaveStoragePlugin.java'));
 copyFileSync(resolve(root, 'native/android/MainActivity.java'), join(javaRoot, 'MainActivity.java'));
 
@@ -86,4 +87,4 @@ if (existsSync(gradle)) {
   build = build.replace(/versionName\s+['"][^'"]+['"]/, 'versionName "' + packageJson.version + '"');
   writeFileSync(gradle, build);
 }
-console.log('Installed custom BundleUpdater, SharedAudio, DevicePerformance, NearbyBluetooth and SaveStorage Capacitor plugins.');
+console.log('Installed custom BundleUpdater, SharedAudio, DevicePerformance, NearbyBluetooth, NearbyWifi and SaveStorage Capacitor plugins.');

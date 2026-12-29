@@ -923,8 +923,9 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
         Devices::Bluetooth::{
             BluetoothAdapter, BluetoothError,
             GenericAttributeProfile::{
-                GattCharacteristicProperties, GattLocalCharacteristicParameters,
+                GattCharacteristicProperties, GattLocalCharacteristic, GattLocalCharacteristicParameters,
                 GattProtectionLevel, GattServiceProvider, GattServiceProviderAdvertisingParameters,
+                GattWriteRequestedEventArgs,
             },
         },
     };
@@ -984,7 +985,7 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
 
     let control_transfer = transfer.clone();
     let control_app = app.clone();
-    let control_token = control.WriteRequested(TypedEventHandler::new(move |_sender, args| {
+    let control_token = control.WriteRequested(TypedEventHandler::<GattLocalCharacteristic, GattWriteRequestedEventArgs>::new(move |_sender, args| {
         let request = args.GetRequestAsync()?.join()?;
         let bytes = windows_ble_read_buffer(&request.Value()?)?;
         request.Respond()?;
@@ -994,7 +995,7 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
 
     let data_transfer = transfer.clone();
     let data_app = app.clone();
-    let data_token = data.WriteRequested(TypedEventHandler::new(move |_sender, args| {
+    let data_token = data.WriteRequested(TypedEventHandler::<GattLocalCharacteristic, GattWriteRequestedEventArgs>::new(move |_sender, args| {
             let request = args.GetRequestAsync()?.join()?;
             let bytes = windows_ble_read_buffer(&request.Value()?)?;
             let (accepted, received, total, overflow) = {

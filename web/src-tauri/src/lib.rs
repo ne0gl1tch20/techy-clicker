@@ -817,7 +817,7 @@ fn windows_ble_process_control(app: &AppHandle, transfer: &Arc<Mutex<WindowsBleT
                 return;
             }
             let mut state = match transfer.lock() { Ok(state) => state, Err(_) => return };
-            if state.expected_bytes > 0 && state.received_payload.is_none() {
+            if state.expected_bytes > 0 || state.received_payload.is_some() {
                 drop(state);
                 let _ = windows_ble_notify_control(r#"{"kind":"reject","reason":"busy"}"#);
                 return;

@@ -1750,5 +1750,6 @@
   "Pause system notifications while playing": "플레이 중 시스템 알림 일시 중지",
   "Deliver eligible reminders after you leave the game.": "게임을 나간 후 조건에 맞는 알림을 보냅니다.",
   "Windows notifications": "Windows 알림",
-  "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "게임 외부에서 표시되는 선택적 Windows 시스템 알림입니다. Techy Clicker가 닫혀 있어도 예약된 알림을 받을 수 있습니다."
+  "Optional Windows system alerts outside the game. Scheduled reminders can arrive while Techy Clicker is closed.": "게임 외부에서 표시되는 선택적 Windows 시스템 알림입니다. Techy Clicker가 닫혀 있어도 예약된 알림을 받을 수 있습니다.",
+  "Wi-Fi automatically discovers nearby devices on the same local network.": "Wi-Fi가 동일한 로컬 네트워크에서 주변 기기를 자동으로 검색합니다."
 }

@@ -309,3 +309,55 @@ export function getCrossDeviceCapabilities() {
     bluetoothRequiresNativeBridge: !globalThis.navigator?.bluetooth
   };
 }
+
+
+function nativeWifiInvoke() {
+  const invoke = globalThis.__TAURI__?.core?.invoke;
+  return typeof invoke === 'function' ? invoke : null;
+}
+
+export function hasNativeWifiDiscovery() {
+  return !!nativeWifiInvoke();
+}
+
+export async function discoverNativeWifiDevices() {
+  const invoke = nativeWifiInvoke();
+  if (!invoke) throw new Error('Automatic Wi-Fi discovery is available in the Windows desktop app at this stage.');
+  return invoke('windows_wifi_discover');
+}
+
+export async function startNativeWifiSignalPresence({ onOffer = () => {}, onError = () => {} } = {}) {
+  const invoke = nativeWifiInvoke();
+  const listen = globalThis.__TAURI__?.event?.listen;
+  if (!invoke || typeof listen !== 'function') throw new Error('Automatic Wi-Fi discovery is not available in this app context.');
+  const unlisten = await listen('wifiSignalOffer', event => {
+    try { onOffer(event?.payload || {}); } catch (error) { onError(error); }
+  });
+  try {
+    await invoke('windows_wifi_start_presence');
+  } catch (error) {
+    unlisten?.();
+    throw error;
+  }
+  let stopped = false;
+  return {
+    async stop() {
+      if (stopped) return;
+      stopped = true;
+      unlisten?.();
+      await invoke('windows_wifi_stop_presence');
+    }
+  };
+}
+
+export async function exchangeNativeWifiSignal(device, offer) {
+  const invoke = nativeWifiInvoke();
+  if (!invoke) throw new Error('Automatic Wi-Fi discovery is not available in this app context.');
+  return invoke('windows_wifi_exchange', { host: device.host, port: Number(device.port), offer });
+}
+
+export async function respondNativeWifiSignal(requestId, answer) {
+  const invoke = nativeWifiInvoke();
+  if (!invoke) throw new Error('Automatic Wi-Fi discovery is not available in this app context.');
+  return invoke('windows_wifi_respond', { requestId, answer });
+}

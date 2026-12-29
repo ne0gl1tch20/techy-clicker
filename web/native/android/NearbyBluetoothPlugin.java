@@ -60,6 +60,10 @@ public class NearbyBluetoothPlugin extends Plugin {
             requestPermissionForAlias("location", call, "startDiscoveryAfterPermission");
             return;
         }
+        if (Build.VERSION.SDK_INT >= 31 && getPermissionState("bluetoothConnect") != com.getcapacitor.PermissionState.GRANTED) {
+            requestPermissionForAlias("bluetoothConnect", call, "startDiscoveryAfterConnectPermission");
+            return;
+        }
         beginScan(call);
     }
 
@@ -68,6 +72,19 @@ public class NearbyBluetoothPlugin extends Plugin {
         String alias = Build.VERSION.SDK_INT >= 31 ? "bluetoothScan" : "location";
         if (getPermissionState(alias) != com.getcapacitor.PermissionState.GRANTED) {
             call.reject("Bluetooth discovery permission was not granted.");
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 31 && getPermissionState("bluetoothConnect") != com.getcapacitor.PermissionState.GRANTED) {
+            requestPermissionForAlias("bluetoothConnect", call, "startDiscoveryAfterConnectPermission");
+            return;
+        }
+        beginScan(call);
+    }
+
+    @PermissionCallback
+    private void startDiscoveryAfterConnectPermission(PluginCall call) {
+        if (getPermissionState("bluetoothConnect") != com.getcapacitor.PermissionState.GRANTED) {
+            call.reject("Bluetooth connection permission was not granted.");
             return;
         }
         beginScan(call);
@@ -140,6 +157,10 @@ public class NearbyBluetoothPlugin extends Plugin {
             requestPermissionForAlias("bluetoothAdvertise", call, "startAdvertisingAfterPermission");
             return;
         }
+        if (Build.VERSION.SDK_INT >= 31 && getPermissionState("bluetoothConnect") != com.getcapacitor.PermissionState.GRANTED) {
+            requestPermissionForAlias("bluetoothConnect", call, "startAdvertisingAfterConnectPermission");
+            return;
+        }
         beginAdvertising(call);
     }
 
@@ -147,6 +168,19 @@ public class NearbyBluetoothPlugin extends Plugin {
     private void startAdvertisingAfterPermission(PluginCall call) {
         if (getPermissionState("bluetoothAdvertise") != com.getcapacitor.PermissionState.GRANTED) {
             call.reject("Bluetooth advertising permission was not granted.");
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 31 && getPermissionState("bluetoothConnect") != com.getcapacitor.PermissionState.GRANTED) {
+            requestPermissionForAlias("bluetoothConnect", call, "startAdvertisingAfterConnectPermission");
+            return;
+        }
+        beginAdvertising(call);
+    }
+
+    @PermissionCallback
+    private void startAdvertisingAfterConnectPermission(PluginCall call) {
+        if (getPermissionState("bluetoothConnect") != com.getcapacitor.PermissionState.GRANTED) {
+            call.reject("Bluetooth connection permission was not granted.");
             return;
         }
         beginAdvertising(call);

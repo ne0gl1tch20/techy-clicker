@@ -583,8 +583,8 @@ async fn download_and_install_windows_app_update(app: AppHandle, url: String, sh
     let script_path = temp_root.join(format!("{stamp}-install-update.ps1"));
     fs::write(&installer_path, &bytes).map_err(|e| format!("Could not stage the verified Windows update: {e}"))?;
     let app_path = std::env::current_exe().map_err(|e| format!("Could not locate the installed Techy Clicker executable: {e}"))?;
-    let script = r#"$ErrorActionPreference = 'Stop'
-param([int]$ParentPid, [string]$InstallerPath, [string]$AppPath)
+    let script = r#"param([int]$ParentPid, [string]$InstallerPath, [string]$AppPath)
+$ErrorActionPreference = 'Stop'
 try {
   while (Get-Process -Id $ParentPid -ErrorAction SilentlyContinue) { Start-Sleep -Milliseconds 400 }
   $installer = Start-Process -FilePath $InstallerPath -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-') -Verb RunAs -Wait -PassThru

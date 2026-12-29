@@ -316,48 +316,92 @@ function nativeWifiInvoke() {
   return typeof invoke === 'function' ? invoke : null;
 }
 
-export function hasNativeWifiDiscovery() {
-  return !!nativeWifiInvoke();
+function nativeWifiPlugin() {
+  return globalThis.Capacitor?.Plugins?.NearbyWifi || null;
 }
 
-export async function discoverNativeWifiDevices() {
+export function hasNativeWifiDiscovery() {
+  const plugin = nativeWifiPlugin();
+  return !!nativeWifiInvoke() || !!(plugin?.startDiscovery && plugin?.stopDiscovery && plugin?.startPresence);
+}
+
+export async function startNativeWifiDiscovery({ onDevices = () => {}, onError = () => {} } = {}) {
   const invoke = nativeWifiInvoke();
-  if (!invoke) throw new Error('Automatic Wi-Fi discovery is available in the Windows desktop app at this stage.');
-  return invoke('windows_wifi_discover');
+  if (invoke) {
+    try { onDevices(await invoke('windows_wifi_discover')); }
+    catch (error) { onError(error); throw error; }
+    return { async stop() {} };
+  }
+  const plugin = nativeWifiPlugin();
+  if (!plugin?.startDiscovery || typeof plugin.addListener !== 'function') {
+    throw new Error('Automatic Wi-Fi discovery is not available in this app context.');
+  }
+  const handles = [];
+  handles.push(await plugin.addListener('wifiDevicesUpdated', event => onDevices(Array.isArray(event?.devices) ? event.devices : [])));
+  handles.push(await plugin.addListener('wifiDiscoveryError', onError));
+  try {
+    const result = await plugin.startDiscovery();
+    onDevices(Array.isArray(result?.devices) ? result.devices : []);
+  } catch (error) {
+    handles.forEach(handle => handle.remove?.());
+    throw error;
+  }
+  let stopped = false;
+  return { async stop() {
+    if (stopped) return;
+    stopped = true;
+    try { await plugin.stopDiscovery(); } finally { handles.forEach(handle => handle.remove?.()); }
+  }};
 }
 
 export async function startNativeWifiSignalPresence({ onOffer = () => {}, onError = () => {} } = {}) {
   const invoke = nativeWifiInvoke();
   const listen = globalThis.__TAURI__?.event?.listen;
-  if (!invoke || typeof listen !== 'function') throw new Error('Automatic Wi-Fi discovery is not available in this app context.');
-  const unlisten = await listen('wifiSignalOffer', event => {
-    try { onOffer(event?.payload || {}); } catch (error) { onError(error); }
-  });
-  try {
-    await invoke('windows_wifi_start_presence');
-  } catch (error) {
-    unlisten?.();
-    throw error;
-  }
-  let stopped = false;
-  return {
-    async stop() {
+  const plugin = nativeWifiPlugin();
+  if (invoke && typeof listen === 'function') {
+    const unlisten = await listen('wifiSignalOffer', event => {
+      try { onOffer(event?.payload || {}); } catch (error) { onError(error); }
+    });
+    try { await invoke('windows_wifi_start_presence'); }
+    catch (error) { unlisten?.(); throw error; }
+    let stopped = false;
+    return { async stop() {
       if (stopped) return;
       stopped = true;
       unlisten?.();
       await invoke('windows_wifi_stop_presence');
-    }
-  };
+    }};
+  }
+  if (!plugin?.startPresence || typeof plugin.addListener !== 'function') {
+    throw new Error('Automatic Wi-Fi discovery is not available in this app context.');
+  }
+  const handle = await plugin.addListener('wifiSignalOffer', event => {
+    try { onOffer(event || {}); } catch (error) { onError(error); }
+  });
+  try { await plugin.startPresence(); }
+  catch (error) { handle.remove?.(); throw error; }
+  let stopped = false;
+  return { async stop() {
+    if (stopped) return;
+    stopped = true;
+    handle.remove?.();
+    await plugin.stopPresence();
+  }};
 }
 
 export async function exchangeNativeWifiSignal(device, offer) {
   const invoke = nativeWifiInvoke();
-  if (!invoke) throw new Error('Automatic Wi-Fi discovery is not available in this app context.');
-  return invoke('windows_wifi_exchange', { host: device.host, port: Number(device.port), offer });
+  if (invoke) return invoke('windows_wifi_exchange', { host: device.host, port: Number(device.port), offer });
+  const plugin = nativeWifiPlugin();
+  if (!plugin?.exchangeSignal) throw new Error('Automatic Wi-Fi discovery is not available in this app context.');
+  const result = await plugin.exchangeSignal({ host: device.host, port: Number(device.port), offer });
+  return result.answer;
 }
 
 export async function respondNativeWifiSignal(requestId, answer) {
   const invoke = nativeWifiInvoke();
-  if (!invoke) throw new Error('Automatic Wi-Fi discovery is not available in this app context.');
-  return invoke('windows_wifi_respond', { requestId, answer });
+  if (invoke) return invoke('windows_wifi_respond', { requestId, answer });
+  const plugin = nativeWifiPlugin();
+  if (!plugin?.respondSignal) throw new Error('Automatic Wi-Fi discovery is not available in this app context.');
+  return plugin.respondSignal({ requestId, answer });
 }

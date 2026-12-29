@@ -2,6 +2,15 @@ name: Tauri Windows Desktop EXE (Debug)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'web/src-tauri/**'
+      - 'web/desktop/**'
+      - 'web/scripts/package-windows.mjs'
+      - 'web/package.json'
+      - 'web/package-lock.json'
+      - '.github/workflows/windows-desktop.yml'
 
 permissions:
   contents: write

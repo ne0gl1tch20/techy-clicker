@@ -132,8 +132,21 @@ export async function sendBluetoothTransfer(device, payload, { onProgress = () =
       throw new Error('Bluetooth save package exceeds the 12 MB transfer limit. Use Wi-Fi for larger packages.');
     }
     onProgress(0);
-    await invoke('windows_ble_send', { deviceId: device.id, payload: text });
-    onProgress(1);
+    const listen = globalThis.__TAURI__?.event?.listen;
+    let unlisten = null;
+    try {
+      if (typeof listen === 'function') {
+        unlisten = await listen('transferProgress', event => {
+          const total = Number(event?.payload?.total);
+          const sent = Number(event?.payload?.sent);
+          if (total > 0 && Number.isFinite(sent)) onProgress(Math.min(1, sent / total));
+        });
+      }
+      await invoke('windows_ble_send', { deviceId: device.id, payload: text });
+      onProgress(1);
+    } finally {
+      unlisten?.();
+    }
     return;
   }
   const plugin = nativePlugin();

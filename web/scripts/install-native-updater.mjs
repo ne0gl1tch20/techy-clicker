@@ -86,4 +86,4 @@ if (existsSync(gradle)) {
   build = build.replace(/versionName\s+['"][^'"]+['"]/, 'versionName "' + packageJson.version + '"');
   writeFileSync(gradle, build);
 }
-console.log('Installed custom BundleUpdater, SharedAudio and DevicePerformance Capacitor plugins.');
+console.log('Installed custom BundleUpdater, SharedAudio, DevicePerformance, NearbyBluetooth and SaveStorage Capacitor plugins.');

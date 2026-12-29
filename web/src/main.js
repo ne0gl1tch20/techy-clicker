@@ -62,6 +62,7 @@ import { createNimmyPet } from './ui/nimmy-pet.js';
 import { getPetScreenModel, equipPet, unequipPet, feedPet, expandPetSlots, performPetWishes } from './core/pets.js';
 
 import { compareVersions } from './core/version-utils.js';
+import { isChromeBrowser } from './core/browser-support.js';
 
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
@@ -186,7 +187,7 @@ function renderMoreMenu() {
     onEvents: () => setPage('events'),
     onSettings: () => setPage('settings'),
     saveRank: state?.saveRank?.rank || 1,
-    isBrowser: !Capacitor.isNativePlatform() && !window.__TAURI_INTERNALS__,
+    isBrowser: !Capacitor.isNativePlatform() && !window.__TAURI_INTERNALS__ && isChromeBrowser(),
     t
   }));
 }

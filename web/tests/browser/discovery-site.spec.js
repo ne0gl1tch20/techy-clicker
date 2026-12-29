@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('landing page introduces the Android game and keeps the full-game action prominent', async ({ page }) => {
+test('landing page introduces browser play and keeps native app downloads available', async ({ page }) => {
   const errors = [];
   const externalRequests = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -10,8 +10,9 @@ test('landing page introduces the Android game and keeps the full-game action pr
   await page.goto('/site/index.html');
   await expect(page).toHaveTitle('Techy Clicker | Build your little tech empire');
   await expect(page.getByRole('heading', { name: /A tiny tap.*A growing tech empire/s })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Get the full Android game/ })).toBeVisible();
-  await expect(page.getByText(/not a replacement game/)).toBeVisible();
+  await expect(page.getByRole('link', { name: /Play in your browser/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Get the Android app/ })).toBeVisible();
+  await expect(page.getByText(/Play the Web version in Chrome/)).toBeVisible();
   await expect(page.locator('#try-me')).toBeVisible();
   expect(errors).toEqual([]);
   expect(externalRequests).toEqual([]);

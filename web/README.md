@@ -71,7 +71,7 @@ The Android app uses the custom Capacitor plugin `BundleUpdater`. Its update flo
 
 The public site is plain HTML, CSS and JavaScript. It has no backend, API, account system, analytics, cookie use or player-save integration. Wiki search filters bundled static guide content locally. Try Me is a bounded sample calculation and does not award rewards or modify a game save.
 
-The landing page and wiki content live in `site/`. Update the guides when the corresponding game systems change, and keep descriptions aligned with the active source and tests. The primary site action links to the latest Android release so the full game remains the focus.
+The landing page and wiki content live in `site/`. Update the guides when the corresponding game systems change, and keep descriptions aligned with the active source and tests. The primary site action opens the browser game; the Android and Windows native builds remain available from the GitHub Releases page.
 
 ## Build and publishing
 

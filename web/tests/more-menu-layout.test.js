@@ -8,6 +8,7 @@ test('More menu restores the Worlds description and defaults to List layout', as
   const html = await read('../index.html');
   const shell = await read('../src/interactions/shell.js');
   const moreView = await read('../src/ui/react/more-menu-view.js');
+  const main = await read('../src/main.js');
   const styles = await read('../src/styles/06-content-progression.css');
   assert.match(moreView, /open-worlds/);
   assert.match(moreView, /'Worlds', 'Explore planets, unlock new worlds and travel between their independent economies'/);
@@ -17,4 +18,7 @@ test('More menu restores the Worlds description and defaults to List layout', as
   assert.match(shell, /techy-clicker-more-layout/);
   assert.match(shell, /more-grid-mode/);
   assert.match(styles, /\.more-grid-mode \.more-menu-items\{display:grid/);
+  assert.match(main, /isBrowser: !Capacitor\.isNativePlatform\(\) && !window\.__TAURI_INTERNALS__ && isChromeBrowser\(\)/);
+  assert.match(moreView, /Playing in Chrome\?/);
+  assert.match(moreView, /releases\/latest/);
 });

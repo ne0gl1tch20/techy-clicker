@@ -152,6 +152,7 @@ export async function syncPlatformSaveSlotsFromIndexedDb() {
     slots.push({ id: String(ids[index]), save: normalizeSaveData(save) });
   }
   if (!slots.some(slot => slot.id === activeSlotId)) {
+    if (ids.includes(activeSlotId)) return { backend: runtimeBackend(), skipped: true, reason: 'unsupported-active-slot' };
     throw new Error('The active save slot could not be verified. Platform storage was not changed.');
   }
   return writePlatformSaveSlots({ activeSlotId, slots });
@@ -232,7 +233,8 @@ export async function migrateLegacyIndexedDbSaves() {
   }
   if (!validSlots.length) return { migrated: false, reason: 'no-valid-legacy-saves', data: null };
 
-  await writePlatformSaveSlots({ activeSlotId, slots: validSlots });
+  const platformActiveSlotId = validSlots.some(slot => slot.id === activeSlotId) ? activeSlotId : validSlots[0].id;
+  await writePlatformSaveSlots({ activeSlotId: platformActiveSlotId, slots: validSlots });
   const verified = await readPlatformSaveSlots();
   if (!verified || verified.slots.length !== validSlots.length) {
     throw new Error('Save migration verification failed. Original IndexedDB saves remain untouched.');

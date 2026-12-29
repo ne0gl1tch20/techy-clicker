@@ -1,5 +1,6 @@
 // Save-slot CRUD and slot metadata. Save payload validation is delegated to save-normalization.js.
 import { db } from './connection.js';
+import { syncPlatformSaveSlotsFromIndexedDb } from '../core/save-storage.js';
 import { isValidSaveSlotId, resolveActiveSaveSlotId } from './save-slot-identity.js';
 import { DEFAULT_SAVE } from '../data/game-data.js';
 import { normalizeSaveData, isValidSavePayload, isSupportedSavePayloadVersion, checksumSaveData, hasValidSaveChecksum, normalizeSaveRevision, nextSaveRevision } from './save-normalization.js';
@@ -142,7 +143,8 @@ export async function createSaveSlot(name = 'New Slot', id = 'slot-' + crypto.ra
   return id;
   } catch (error) {
     try { transaction.abort(); } catch {}
-    try { await transaction.done; } catch {}
+    try { await transaction.done;
+  await syncPlatformSaveSlotsFromIndexedDb(); } catch {}
     throw error;
   }
 }
@@ -166,7 +168,8 @@ export async function renameSaveSlot(id, name) {
   await transaction.done;
   } catch (error) {
     try { transaction.abort(); } catch {}
-    try { await transaction.done; } catch {}
+    try { await transaction.done;
+  await syncPlatformSaveSlotsFromIndexedDb(); } catch {}
     throw error;
   }
 }
@@ -195,7 +198,8 @@ export async function setActiveSaveSlot(id) {
   return id;
   } catch (error) {
     try { transaction.abort(); } catch {}
-    try { await transaction.done; } catch {}
+    try { await transaction.done;
+  await syncPlatformSaveSlotsFromIndexedDb(); } catch {}
     throw error;
   }
 }
@@ -230,7 +234,8 @@ export async function duplicateSaveSlot(id, name) {
   return duplicateId;
   } catch (error) {
     try { transaction.abort(); } catch {}
-    try { await transaction.done; } catch {}
+    try { await transaction.done;
+  await syncPlatformSaveSlotsFromIndexedDb(); } catch {}
     throw error;
   }
 }
@@ -271,7 +276,8 @@ export async function deleteSaveSlot(id) {
   await transaction.done;
   } catch (error) {
     try { transaction.abort(); } catch {}
-    try { await transaction.done; } catch {}
+    try { await transaction.done;
+  await syncPlatformSaveSlotsFromIndexedDb(); } catch {}
     throw error;
   }
 }
@@ -296,7 +302,8 @@ export async function deleteAllSaveSlots() {
   await tx.done;
   } catch (error) {
     try { tx.abort(); } catch {}
-    try { await tx.done; } catch {}
+    try { await tx.done;
+  await syncPlatformSaveSlotsFromIndexedDb(); } catch {}
     throw error;
   }
 }
@@ -367,7 +374,8 @@ export async function importSaveSlot(id, json) {
   await tx.done;
   } catch (error) {
     try { tx.abort(); } catch {}
-    try { await tx.done; } catch {}
+    try { await tx.done;
+  await syncPlatformSaveSlotsFromIndexedDb(); } catch {}
     throw error;
   }
 }
@@ -406,7 +414,8 @@ export async function importSaveSlotAsNew(json, name = 'Received Slot') {
     return id;
   } catch (error) {
     try { tx.abort(); } catch {}
-    try { await tx.done; } catch {}
+    try { await tx.done;
+  await syncPlatformSaveSlotsFromIndexedDb(); } catch {}
     if (error?.name === 'ConstraintError') throw new Error('A new save slot could not be created. Your existing saves are untouched.');
     throw error;
   }
@@ -452,7 +461,8 @@ export async function importSaveSlotsAsNew(items) {
     return prepared.map(item => item.id);
   } catch (error) {
     try { tx.abort(); } catch {}
-    try { await tx.done; } catch {}
+    try { await tx.done;
+  await syncPlatformSaveSlotsFromIndexedDb(); } catch {}
     if (error?.name === 'ConstraintError') throw new Error('The received save slots could not be created. Existing saves are untouched.');
     throw error;
   }
@@ -495,7 +505,8 @@ export async function restoreSaveBackup(slotId, backupId) {
   await tx.done;
   } catch (error) {
     try { tx.abort(); } catch {}
-    try { await tx.done; } catch {}
+    try { await tx.done;
+  await syncPlatformSaveSlotsFromIndexedDb(); } catch {}
     throw error;
   }
 }

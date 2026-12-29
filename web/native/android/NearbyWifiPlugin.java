@@ -114,7 +114,7 @@ public class NearbyWifiPlugin extends Plugin {
             String requestId = UUID.randomUUID().toString();
             pendingSignals.put(requestId, socket);
             io.execute(() -> {
-                try { Thread.sleep(120000); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
+                try { Thread.sleep(35000); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
                 Socket expired = pendingSignals.remove(requestId);
                 if (expired != null) try { expired.close(); } catch (Exception ignored) {}
             });

@@ -59,7 +59,9 @@ test('spins reset at local midnight and legacy saves normalize safely', () => {
   const nextDay = local(2026, 12, 30, 0);
   assert.equal(ensureDailySpins(state, nextDay).changed, true);
   assert.equal(getDailySpinSummary(state, nextDay).spins[0].used, false);
-  assert.equal(getDailySpinSummary(state, nextDay).pending, null);
+  assert.equal(getDailySpinSummary(state, nextDay).pending.type, 'free');
+  assert.equal(claimDailySpinReward(state, 'free', nextDay).ok, true);
+  assert.equal(getDailySpinSummary(state, nextDay).spins[0].used, true);
   state.dailySpins = { dayKey: '2026-12-30', used: { free: 'yes', regular: true, gold: true } };
   assert.deepEqual(ensureDailySpins(state, nextDay).spins.used, { free: false, regular: true, gold: true });
 });

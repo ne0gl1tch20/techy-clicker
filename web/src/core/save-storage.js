@@ -136,7 +136,19 @@ export async function writePlatformSaveSlots({ activeSlotId, slots }) {
 }
 
 
-export async function syncPlatformSaveSlotsFromIndexedDb() {
+// Save writes can finish close together (autosave, slot metadata changes, imports).
+// Serialize snapshots as well as writes so an older, slower native write can
+// never finish after a newer snapshot and roll the durable copy backwards.
+let platformSyncQueue = Promise.resolve();
+
+export function syncPlatformSaveSlotsFromIndexedDb() {
+  const run = () => syncPlatformSaveSlotsFromIndexedDbNow();
+  const result = platformSyncQueue.then(run, run);
+  platformSyncQueue = result.catch(() => {});
+  return result;
+}
+
+async function syncPlatformSaveSlotsFromIndexedDbNow() {
   const database = await db();
   const tx = database.transaction(['slots', 'appMeta'], 'readonly');
   const [ids, saves, activeSlotId] = await Promise.all([

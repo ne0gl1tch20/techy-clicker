@@ -668,7 +668,7 @@ async function checkApkUpdate({ quiet = false } = {}){
         publishApkUpdate({ status: 'You have the latest Windows Debug installer.' });
         return false;
       }
-      publishApkUpdate({ status: 'Windows installer update available · ' + (Number(apkUpdateCandidate.sizeBytes) ? (apkUpdateCandidate.sizeBytes / 1048576).toFixed(2) + ' MB' : 'size unavailable') + '.', showDownload: true, downloadDisabled: false, downloadLabel: 'OPEN GITHUB RELEASE' });
+      publishApkUpdate({ status: 'Windows installer update available · ' + (Number(apkUpdateCandidate.sizeBytes) ? (apkUpdateCandidate.sizeBytes / 1048576).toFixed(2) + ' MB' : 'size unavailable') + '.', showDownload: true, downloadDisabled: false, downloadLabel: 'DOWNLOAD & INSTALL UPDATE' });
       if (quiet) toast('Windows installer update available. Open More → About to get it.');
       return true;
     }
@@ -693,11 +693,12 @@ async function downloadApkUpdate(){
   if(!apkUpdateCandidate||apkUpdateModel.downloadDisabled)return;
   if (runtimeEnvironment.id === 'windows-debug' && typeof window.__TAURI__?.core?.invoke === 'function') {
     try {
-      publishApkUpdate({ downloadDisabled: true, downloadLabel: 'OPENING…', status: 'Opening the GitHub Release page…' });
-      await window.__TAURI__.core.invoke('open_windows_release');
-      publishApkUpdate({ showDownload: false, downloadDisabled: true, status: 'The Windows installer download has opened. Close Techy Clicker, then run “Techy.Clicker.Debug.Setup.exe” to update.' });
+      if (!apkUpdateCandidate.sha256 || !/^[a-f0-9]{64}$/i.test(apkUpdateCandidate.sha256)) throw new Error('The latest Windows update has no valid SHA-256 digest. Please try again later.');
+      publishApkUpdate({ downloadDisabled: true, downloadLabel: 'DOWNLOADING…', status: 'Downloading and verifying the Windows update…' });
+      await window.__TAURI__.core.invoke('download_and_install_windows_app_update', { url: apkUpdateCandidate.url, sha256: apkUpdateCandidate.sha256 });
+      publishApkUpdate({ showDownload: false, downloadDisabled: true, status: 'The verified update is being installed. Techy Clicker will restart automatically.' });
     } catch (error) {
-      publishApkUpdate({ status: error.message || String(error), downloadDisabled: false, downloadLabel: 'OPEN GITHUB RELEASE' });
+      publishApkUpdate({ status: error.message || String(error), downloadDisabled: false, downloadLabel: 'DOWNLOAD & INSTALL UPDATE' });
     }
     return;
   }

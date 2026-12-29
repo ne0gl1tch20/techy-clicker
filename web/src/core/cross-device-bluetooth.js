@@ -17,7 +17,7 @@ export function getBluetoothDiscoveryCapabilities() {
     native: !!plugin || windows,
     available: androidAvailable || windows,
     canSend: androidAvailable || windows,
-    canReceive: androidAvailable,
+    canReceive: androidAvailable || windows,
     windows,
     android: androidAvailable
   };
@@ -95,7 +95,41 @@ export async function startTechyBluetoothPresence({ onDevices = () => {}, onErro
 const MAX_BLUETOOTH_TRANSFER_BYTES = 12 * 1024 * 1024;
 
 export async function listenForBluetoothTransfer({ onOffer = () => {}, onProgress = () => {}, onComplete = () => {}, onError = () => {} } = {}) {
-  if (windowsInvoke()) throw new Error('Windows can send Bluetooth saves to an Android receiver. Receiving over Bluetooth on Windows requires peripheral-role hardware support and is not enabled yet.');
+  const invoke = windowsInvoke();
+  if (invoke) {
+    const listen = globalThis.__TAURI__?.event?.listen;
+    if (typeof listen !== 'function') throw new Error('Windows Bluetooth event delivery is unavailable in this app build.');
+    const unlisteners = [];
+    try {
+      for (const [event, handler] of [
+        ['transferOffer', onOffer], ['transferProgress', onProgress],
+        ['transferComplete', onComplete], ['transferError', onError],
+        ['transferDisconnected', () => onError(new Error('The sending device disconnected.'))]
+      ]) {
+        unlisteners.push(await listen(event, message => handler(message?.payload ?? message)));
+      }
+      await invoke('windows_ble_start_receive');
+    } catch (error) {
+      for (const unlisten of unlisteners) { try { unlisten?.(); } catch {} }
+      throw error;
+    }
+    let stopped = false;
+    return {
+      async accept() { return invoke('windows_ble_respond', { accepted: true }); },
+      async reject() { return invoke('windows_ble_respond', { accepted: false }); },
+      async take() {
+        const result = await invoke('windows_ble_take_received_transfer');
+        if (typeof result?.payload !== 'string') throw new Error('The received Bluetooth package could not be read.');
+        return result.payload;
+      },
+      async stop() {
+        if (stopped) return;
+        stopped = true;
+        try { await invoke('windows_ble_stop_receive'); }
+        finally { for (const unlisten of unlisteners) { try { unlisten?.(); } catch {} } }
+      }
+    };
+  }
   const plugin = nativePlugin();
   if (!plugin?.acceptTransfer || typeof plugin.addListener !== 'function') {
     throw new Error('Bluetooth save transfer is not available in this Android app build.');

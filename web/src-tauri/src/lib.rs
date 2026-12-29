@@ -829,6 +829,28 @@ fn windows_ble_process_control(app: &AppHandle, transfer: &Arc<Mutex<WindowsBleT
             state.received_payload = None;
             drop(state);
             let _ = app.emit("transferOffer", serde_json::json!({"size":size,"transport":"bluetooth-le"}));
+            // Expire unanswered or abandoned offers so a disconnected sender
+            // cannot leave the receiver permanently busy.
+            let timeout_transfer = transfer.clone();
+            let timeout_app = app.clone();
+            let timeout_hash = hash.clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(std::time::Duration::from_secs(120));
+                let expired = if let Ok(mut state) = timeout_transfer.lock() {
+                    if state.expected_bytes == size && state.expected_hash == timeout_hash
+                        && state.received_payload.is_none() {
+                        state.expected_bytes = 0;
+                        state.expected_hash.clear();
+                        state.accepted = false;
+                        state.incoming.clear();
+                        true
+                    } else { false }
+                } else { false };
+                if expired {
+                    let _ = windows_ble_notify_control(r#"{"kind":"reject","reason":"timeout"}"#);
+                    let _ = timeout_app.emit("transferError", serde_json::json!({"message":"The Bluetooth sender did not finish the transfer within two minutes."}));
+                }
+            });
         }
         "finish" => {
             let outcome = {
@@ -854,6 +876,12 @@ fn windows_ble_process_control(app: &AppHandle, transfer: &Arc<Mutex<WindowsBleT
                     let _ = app.emit("transferComplete", serde_json::json!({"bytes":bytes}));
                 }
                 Err(message) => {
+                    if let Ok(mut state) = transfer.lock() {
+                        state.expected_bytes = 0;
+                        state.expected_hash.clear();
+                        state.accepted = false;
+                        state.incoming.clear();
+                    }
                     let _ = windows_ble_notify_control(r#"{"kind":"reject","reason":"integrity"}"#);
                     let _ = app.emit("transferError", serde_json::json!({"message":message}));
                 }
@@ -957,7 +985,9 @@ fn windows_ble_start_receive(app: AppHandle) -> Result<serde_json::Value, String
                     || state.incoming.len().saturating_add(bytes.len()) > TECHY_BLE_MAX_BYTES {
                     state.accepted = false;
                     state.incoming.clear();
-                    (false, 0, state.expected_bytes, true)
+                    state.expected_bytes = 0;
+                    state.expected_hash.clear();
+                    (false, 0, 0, true)
                 } else {
                     state.incoming.extend_from_slice(&bytes);
                     (true, state.incoming.len(), state.expected_bytes, false)

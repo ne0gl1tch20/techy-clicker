@@ -127,13 +127,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 7914
-- **Resource bundle version:** 1.0.7914
+- **Web Play CI build number:** 7921
+- **Resource bundle version:** 1.0.7921
 - **Website version:** 1.0.0
-- **Build ID:** `web-7914-e3460de`
+- **Build ID:** `web-7921-7671f00`
 - **Channel:** Web
-- **Source commit:** [`e3460de`](https://github.com/ne0gl1tch20/techy-clicker/commit/e3460dec40e5e861bf65b295bc1968aa98b3be24)
-- **CI result:** Web Play build #7914 was published after validation on 2026-12-29.
+- **Source commit:** [`7671f00`](https://github.com/ne0gl1tch20/techy-clicker/commit/7671f00f83a2fc5a9a7a51dcbbbbba3905fbb2a2)
+- **CI result:** Web Play build #7921 was published after validation on 2026-12-29.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -172,6 +172,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #7921 · v0.3.0 (2026-12-29)
+
+- Preserve valid local active save selection during hydration
+- Resource bundle: `1.0.7921`.
+- Website: `1.0.0`.
+- Source: [`7671f00`](https://github.com/ne0gl1tch20/techy-clicker/commit/7671f00f83a2fc5a9a7a51dcbbbbba3905fbb2a2).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #7914 · v0.3.0 (2026-12-29)
 

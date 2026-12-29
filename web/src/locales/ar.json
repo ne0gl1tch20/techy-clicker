@@ -1764,5 +1764,10 @@
   "Your team is already at maximum capacity.": "وصل فريقك بالفعل إلى الحد الأقصى.",
   "Your tutorial progress is saved separately from game progress. Replaying never resets your save.": "يُحفظ تقدم الدرس بشكل منفصل عن تقدم اللعبة. إعادة تشغيله لا تعيد ضبط الحفظ مطلقًا.",
   "Your wish results will appear here.": "ستظهر نتائج أمنياتك هنا.",
-  "Zoe Park": "Zoe Park"
+  "Zoe Park": "Zoe Park",
+  "YOUR REWARD": "YOUR REWARD",
+  "Spin complete!": "Spin complete!",
+  "COLLECT REWARDS": "COLLECT REWARDS",
+  "Collect your current reward first.": "Collect your current reward first.",
+  "Unable to collect reward.": "Unable to collect reward."
 }

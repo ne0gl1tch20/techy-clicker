@@ -1,5 +1,6 @@
 import { canGrantGems, grantGems } from '../core/currency.js';
 import { syncWishNavigation } from '../ui/game-renderer.js';
+import { getAutomaticSeason } from '../core/events.js';
 // Owns screen routing and Android back-stack integration. Game state remains in the main controller.
 export function createNavigationController({
   $, Capacitor, App, history, location, window, document, requestAnimationFrame,
@@ -109,7 +110,7 @@ export function createNavigationController({
     document.querySelector('.wish-history-launcher')?.classList.toggle('hidden', next !== 'wishes');
     document.querySelector('.event-calendar-launcher')?.classList.toggle('hidden', next !== 'events');
     const localNow = new Date();
-    const showNewYearCountdown = localNow.getMonth() === 11 && localNow.getDate() === 31;
+    const showNewYearCountdown = getAutomaticSeason(localNow) === 'newyear';
     document.querySelector('.newyear-countdown-launcher')?.classList.toggle('hidden', next !== 'events' || !showNewYearCountdown);
     if (next !== 'events') {
       document.querySelector('.event-calendar-popover')?.classList.add('hidden');

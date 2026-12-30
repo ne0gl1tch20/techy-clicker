@@ -92,3 +92,34 @@ export function createAnimationLab({ reducedMotion = false, onClose = () => {}, 
   renderList(); preview();
   return overlay;
 }
+
+
+export function createAnimationPreview(id, { document = globalThis.document, reducedMotion = false } = {}) {
+  const item=getAnimationPreview(id,{reducedMotion});
+  if(!item) throw new Error('Unknown animation preview: '+id);
+  const overlay=document.createElement('div');
+  overlay.className='animation-lab-backdrop';
+  overlay.setAttribute('role','presentation');
+  const panel=document.createElement('section');
+  panel.className='animation-lab';
+  panel.setAttribute('role','dialog');
+  panel.setAttribute('aria-modal','true');
+  panel.innerHTML='<header><div><span class="kicker">DIRECT UI PREVIEW</span><h2></h2><p></p></div><button type="button" class="text-button" data-preview-close>CLOSE</button></header><div class="animation-lab-stage"><span class="kicker">PREVIEW STAGE</span><div class="animation-lab-demo"></div><p></p><small class="animation-lab-safety">Preview only · gameplay state is untouched</small></div>';
+  panel.querySelector('h2').textContent=item.title;
+  panel.querySelector('header p').textContent=item.category+' · isolated animation preview';
+  const demo=panel.querySelector('.animation-lab-demo');
+  demo.className+=' '+item.className+(item.reducedMotion?' is-reduced':'');
+  const symbol=document.createElement('span');symbol.className='animation-lab-symbol';symbol.textContent=item.reducedMotion?'■':'✦';
+  const title=document.createElement('strong');title.textContent=item.title;
+  const note=document.createElement('small');note.textContent=item.reducedMotion?'Reduced-motion preview':'Preview animation';
+  demo.append(symbol,title,note);
+  panel.querySelector('.animation-lab-stage > p').textContent=item.description;
+  const close=()=>{overlay.remove();document.removeEventListener('keydown',onKey);};
+  const onKey=event=>{if(event.key==='Escape')close();};
+  panel.querySelector('[data-preview-close]').addEventListener('click',close);
+  overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
+  document.addEventListener('keydown',onKey);
+  overlay.append(panel);
+  if(!item.reducedMotion&&typeof demo.animate==='function')demo.animate([{opacity:.55,transform:'translateY(12px) scale(.94)'},{opacity:1,transform:'translateY(0) scale(1.04)'},{opacity:1,transform:'translateY(0) scale(1)}],{duration:item.durationMs,iterations:1,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
+  return overlay;
+}

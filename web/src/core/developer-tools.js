@@ -1,10 +1,11 @@
 import { canGrantGems, grantGems } from './currency.js';
 import { addCurrencyValue, compareCurrency, currencyStateValue, subtractCurrencyValue, toCurrencyBigInt } from './bigint-currency.js';
+import { ANIMATION_CATALOG, createAnimationPreview } from './animation-lab.js';
 // Developer console commands and local save JSON editor.
 export function createDeveloperTools({
   $, document, getState, setState, getSettings, format, awardSaveRankExp,
   saveRankThreshold, render, persist, toast, addNotification,
-  renderNotificationCenter, renderAttentionIndicators, createAnimationLab,
+  renderNotificationCenter, renderAttentionIndicators,
   performWishes, startWishReveal, createMinigameDevSuite, setMinigameDevLaunch,
   setPage, createUiTestLab, ARCADE_GAME_IDS, animateGemsToWallet,
   renderDailyPopup, GENERATORS, recalculateRate,
@@ -133,27 +134,79 @@ function runDevCommand(raw) {
     return;
   }
   if (name === 'testui') {
-    if (args.length) { report('Usage: testui'); return; }
-    document.querySelector('.animation-lab-backdrop [data-lab-close]')?.click();
-    document.body.append(createAnimationLab({
-      reducedMotion: Boolean(settings?.reducedMotion),
-      onLaunch: target => {
-        if (target === 'wish') {
-          const testState = structuredClone(state);
-          testState.gems = Math.max(1600, Number(testState.gems) || 0);
-          const result = performWishes(testState, 10, { rng: () => 0.5 });
-          if (result.ok) startWishReveal(result.results, 10);
-          else toast('Wish preview could not be prepared.');
-        } else if (target === 'arcade') {
-          document.body.append(createMinigameDevSuite({
-            onLaunch: launch => { setMinigameDevLaunch(launch); setPage('minigames'); }
-          }));
-        } else if (target === 'setup') {
-          document.body.append(createUiTestLab());
-        }
-      }
-    }));
-    report('Developer test lab opened. Animation, Wish, arcade and first-launch previews are available.');
+    const worlds = ['home', 'candy', 'cosmic'];
+    const messages = [
+      { id:'christmas', icon:'🎄', title:'Merry Christmas!', message:'May your progress get stronger, and may our family keep growing together. Thank you for being part of Techy Clicker!' },
+      { id:'newyear', icon:'🎆', title:'Happy New Year!', message:'A fresh year, a fresh save of memories, and another chance to build something wonderful. Thank you for growing with Techy Clicker!' },
+      { id:'valentine', icon:'💗', title:'Happy Valentine’s Day!', message:'A little reminder that the best things grow when we share them. Thanks for being part of this little corner of the internet!' },
+      { id:'easter', icon:'🐣', title:'Happy Easter!', message:'Wishing you a bright day, a peaceful break, and a few lovely surprises along the way. Thanks for playing Techy Clicker!' },
+      { id:'halloween', icon:'🎃', title:'Happy Halloween!', message:'May your night be full of cozy lights, silly scares, and treats worth collecting. Thanks for spending a little of your spooky season here!' },
+      { id:'anniversary', icon:'🎂', title:'Happy Techy Clicker Anniversary!', message:'Another year of taps, ideas, fixes, and tiny victories. This project keeps growing because you are here. Thank you for being part of it!' }
+    ];
+    const list = () => report('Available testui previews:\n' + [
+      'wish <home|candy|cosmic> <true|false>', 'popup_confirm', 'popup_initial', 'popup_typedialog',
+      ...messages.map((item,index) => 'popup_messages' + (index + 1)),
+      ...ANIMATION_CATALOG.map(item => item.id)
+    ].map(item => '• ' + item).join('\n') + '\nAlias: testui animation <animation-id>');
+    const openMessage = index => {
+      const item=messages[index], overlay=document.createElement('div'), dialog=document.createElement('section');
+      overlay.className='christmas-greeting-overlay'; overlay.setAttribute('role','presentation');
+      dialog.className='christmas-greeting-card'; dialog.setAttribute('role','dialog'); dialog.setAttribute('aria-modal','true');
+      const symbol=document.createElement('div'); symbol.className='christmas-greeting-icon'; symbol.textContent=item.icon;
+      const eyebrow=document.createElement('p'); eyebrow.className='christmas-greeting-eyebrow'; eyebrow.textContent=translate('A LITTLE HOLIDAY MESSAGE');
+      const title=document.createElement('h2'); title.textContent=translate(item.title);
+      const message=document.createElement('p'); message.className='christmas-greeting-message'; message.textContent=translate(item.message);
+      const close=document.createElement('button'); close.type='button'; close.className='christmas-greeting-continue'; close.textContent=translate('LET’S PLAY');
+      const finish=()=>overlay.remove(); close.addEventListener('click',finish,{once:true});
+      overlay.addEventListener('click',event=>{if(event.target===overlay)finish();});
+      dialog.append(symbol,eyebrow,title,message,close); overlay.append(dialog); document.body.append(overlay); close.focus();
+      report('Opened popup_messages'+(index+1)+' ('+item.id+').');
+    };
+    const type=(args[0]||'').toLowerCase();
+    if(!type||type==='list'){if(args.length>1){report('Usage: testui list');return;}list();return;}
+    if(type==='wish'){
+      const worldId=(args[1]||'').toLowerCase(), force5=(args[2]||'').toLowerCase();
+      if(args.length!==3||!worlds.includes(worldId)||!['true','false'].includes(force5)){report('Usage: testui wish <home|candy|cosmic> <true|false>');return;}
+      const previewState=structuredClone(state);
+      previewState.worldState ||= {unlocked:['home'],activeWorldId:'home',prestigeCounts:{home:0,candy:0,cosmic:0},economies:{}};
+      previewState.worldState.activeWorldId=worldId;
+      previewState.collection ||= {}; previewState.collection.wish ||= {}; previewState.collection.wish.byWorld ||= {};
+      previewState.collection.wish.byWorld[worldId]={pity5:0,pity4:0};
+      const result=performWishes(previewState,10,{rng:()=>force5==='true'?0:0.5,skipCost:true,skipRankAward:true});
+      if(!result.ok){report('Wish preview failed: '+result.reason);return;}
+      startWishReveal(result.results,10,{worldId});
+      report('Opened isolated '+worldId+' Wish preview. Forced 5-star: '+force5+'. Save and Gems unchanged.');
+      return;
+    }
+    if(type==='popup_confirm'&&args.length===1){
+      const source=document.querySelector('#prestige-confirm-modal');
+      if(!source){report('Confirmation popup template unavailable.');return;}
+      const preview=source.cloneNode(true); preview.removeAttribute('id'); preview.classList.remove('hidden');
+      preview.querySelectorAll('[id]').forEach(node=>{node.id='testui-'+node.id;});
+      const title=preview.querySelector('h2');if(title)title.textContent='Confirm action?';
+      const accept=preview.querySelector('.prestige-confirm-actions .buy-button');
+      if(accept){accept.textContent='CONFIRM PREVIEW';accept.disabled=true;}
+      const close=()=>preview.remove();
+      preview.querySelector('.prestige-confirm-actions .text-button')?.addEventListener('click',close);
+      preview.addEventListener('click',event=>{if(event.target===preview)close();});
+      document.body.append(preview);report('Opened confirmation preview. Confirm action disabled.');return;
+    }
+    if(type==='popup_initial'&&args.length===1){document.body.append(createUiTestLab());report('Opened isolated first-launch preview.');return;}
+    if(type==='popup_typedialog'&&args.length===1){
+      const overlay=document.createElement('div');overlay.className='context-help-dialog';overlay.setAttribute('role','presentation');
+      overlay.innerHTML='<section class="context-help-sheet" role="dialog" aria-modal="true"><header class="context-help-heading"><h2>Enter a value</h2><button type="button" class="context-help-close" aria-label="Close">×</button></header><div class="context-help-content"><p>Type-dialog preview. Nothing is submitted or saved.</p><label for="testui-type-input">Display name</label><input id="testui-type-input" type="text" value="Preview Player" maxlength="32"><div class="dialog-actions"><button type="button" class="text-button" data-cancel>CANCEL</button><button type="button" class="buy-button" data-submit>CONTINUE</button></div><p data-result role="status"></p></div></section>';
+      const close=()=>overlay.remove();overlay.querySelector('.context-help-close').addEventListener('click',close);overlay.querySelector('[data-cancel]').addEventListener('click',close);
+      overlay.querySelector('[data-submit]').addEventListener('click',()=>{overlay.querySelector('[data-result]').textContent='Preview input: '+overlay.querySelector('#testui-type-input').value;});
+      overlay.addEventListener('click',event=>{if(event.target===overlay)close();});document.body.append(overlay);overlay.querySelector('#testui-type-input').focus();
+      report('Opened type-dialog preview. Input is not saved.');return;
+    }
+    const messageMatch=type.match(/^popup_messages([0-9]+)$/);
+    if(messageMatch&&args.length===1){const index=Number(messageMatch[1])-1;if(index<0||index>=messages.length){report('Use popup_messages1 through popup_messages6.');return;}openMessage(index);return;}
+    const animationId=type==='animation'?(args[1]||'').toLowerCase():type;
+    if((type==='animation'&&args.length===2)||(type!=='animation'&&args.length===1)){
+      if(ANIMATION_CATALOG.some(item=>item.id===animationId)){document.body.append(createAnimationPreview(animationId,{document,reducedMotion:Boolean(settings?.reducedMotion)}));report('Opened animation preview: '+animationId+'.');return;}
+    }
+    report('Unknown testui preview. Use testui list.');
     return;
   }
   if (name === 'testminigames' || name === 'testminigame') {

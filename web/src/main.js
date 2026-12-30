@@ -614,7 +614,11 @@ function renderWishHistory() {
   const list=$('#wish-history-list'),count=$('#wish-history-count'),title=$('#wish-history-title');
   if(!list)return;
   const entries=Array.isArray(state?.collection?.wishHistory)?[...state.collection.wishHistory].sort((a,b)=>(Number(b.obtainedAt)||0)-(Number(a.obtainedAt)||0)):[];
-  if(title)title.textContent=t('Wish')+' History';
+  if(title)title.textContent=t('Wish')+' '+t('History');
+  $('#wish-history-open')?.setAttribute('aria-label',t('Wish')+' '+t('History'));
+  $('#wish-history-open')?.setAttribute('title',t('Wish')+' '+t('History'));
+  $('#wish-history-close')?.setAttribute('aria-label',t('Close'));
+  $('#wish-history-close')?.setAttribute('title',t('Close'));
   if(count)count.textContent=format(entries.length)+' '+t('recent results');
   if(!entries.length){list.innerHTML='<div class="wish-history-empty">'+t('No wish history yet')+'</div>';return;}
   const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));

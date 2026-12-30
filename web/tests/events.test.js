@@ -627,3 +627,15 @@ test('New Year countdown shortcut and debug preview share the same Three.js cele
   assert.match(countdown, /celebrate\(\)/);
   assert.doesNotMatch(countdown, /\\btestMode\\s*=/, 'Countdown cleanup must not assign an undeclared testMode global');
 });
+
+
+test('New Year countdown fills the safe viewport and scales its celebration content on mobile', () => {
+  const styles = readFileSync(new URL('../src/styles/09-cinematics-world.css', import.meta.url), 'utf8');
+  const countdown = readFileSync(new URL('../src/ui/newyear-countdown.js', import.meta.url), 'utf8');
+  assert.match(styles, /\.tc-newyear-overlay\{[^}]*height:100dvh/);
+  assert.match(styles, /\.tc-newyear-overlay\{[^}]*env\(safe-area-inset-top/);
+  assert.match(styles, /\.tc-newyear-content\{[^}]*width:min\(96vw,1000px\)/);
+  assert.match(styles, /\.tc-newyear-clock\{[^}]*font-size:clamp\(52px,16vw,148px\)/);
+  assert.match(styles, /@media\(max-height:560px\)/);
+  assert.match(countdown, /renderer\.setSize\(window\.innerWidth,window\.innerHeight\)/);
+});

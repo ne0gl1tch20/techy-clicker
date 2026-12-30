@@ -107,3 +107,24 @@
 /* Wish summary: put the obtained character cards first, directly below the header. */
 .wish-cinematic.is-summary .wish-reveal-modal{grid-template-rows:auto minmax(0,1fr) auto auto auto}
 .wish-cinematic.is-summary .wish-reveal-stage{min-height:0;overflow-y:auto;align-content:start;padding-top:8px}
+
+
+/* New Year celebration: use the full safe viewport and scale the message for phones. */
+.tc-newyear-overlay{box-sizing:border-box;width:100%;width:100vw;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.tc-newyear-canvas{position:fixed;inset:0;pointer-events:none}
+.tc-newyear-canvas canvas{width:100%!important;height:100%!important}
+.tc-newyear-content{box-sizing:border-box;width:min(96vw,1000px);max-width:100%;min-height:0;max-height:100%;margin:auto;padding:clamp(18px,4vh,42px) clamp(14px,4vw,40px);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-wrap:anywhere}
+.tc-newyear-kicker{margin:0 0 clamp(8px,2vh,18px);font-size:clamp(10px,2.5vw,13px);line-height:1.4;letter-spacing:clamp(.12em,.8vw,.24em)}
+.tc-newyear-title{max-width:100%;margin:clamp(8px,2vh,18px) 0;font-size:clamp(36px,8.5vw,84px);line-height:1.04;text-wrap:balance}
+.tc-newyear-clock{max-width:100%;font-size:clamp(52px,16vw,148px);line-height:1.04;letter-spacing:clamp(.015em,.35vw,.04em);white-space:nowrap}
+.tc-newyear-message{width:min(100%,680px);margin:clamp(14px,3vh,28px) auto 0;font-size:clamp(14px,2.5vw,19px);line-height:1.6;text-wrap:pretty}
+.tc-newyear-close{flex:none;margin-top:clamp(16px,3vh,28px);min-height:48px;padding:13px 24px}
+@media(max-height:560px){
+ .tc-newyear-content{padding:12px 18px;justify-content:flex-start}
+ .tc-newyear-kicker{margin-bottom:4px}
+ .tc-newyear-title{margin:4px 0;font-size:clamp(28px,7vh,52px)}
+ .tc-newyear-clock{font-size:clamp(44px,14vh,76px)}
+ .tc-newyear-message{margin-top:8px;font-size:13px;line-height:1.4}
+ .tc-newyear-close{margin-top:10px;min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){.tc-newyear-canvas{display:none}}

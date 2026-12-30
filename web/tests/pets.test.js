@@ -41,6 +41,9 @@ test('standard pet Wishes add current-world pets and track pity separately from 
   assert.equal(result.ok,true);assert.equal(result.results.length,1);
   assert.ok(save.pets.owned.includes(result.results[0].petId));
   assert.equal(save.collection.wish.totalWishes,0);
+  assert.equal(save.collection.wishHistory.length,1);
+  assert.equal(save.collection.wishHistory[0].kind,'pet');
+  assert.equal(save.collection.wishHistory[0].name,'Prism Owl');
 });
 test('limited-time Wishes return only event pets and stop after the banner ends',()=>{
   const save=state(5);normalizePetState(save);
@@ -62,7 +65,7 @@ test('equipped pets apply their passive tap and production bonuses to the game e
   assert.ok(recalculateRate(boosted)>recalculateRate(plain));
 });
 test('pet collection copy is present and translated in all 23 supported locales',async()=>{
-  const keys=["Pets","Collect, equip and care for your companions.","Equipped","Expansion capacity","Standard Pet Wish","Limited-Time Pet Wish","Equip","Unequip","Feed","Pet","Pet level","A loyal companion with a small passive bonus.","No pets yet. Make a Wish to find one.","Exclusive event pets","The limited-time banner has ended.","Expand slots","Max capacity","Unlocks at Save Rank 5."];
+  const keys=["History","No wish history yet","Pets","Collect, equip and care for your companions.","Equipped","Expansion capacity","Standard Pet Wish","Limited-Time Pet Wish","Equip","Unequip","Feed","Pet","Pet level","A loyal companion with a small passive bonus.","No pets yet. Make a Wish to find one.","Exclusive event pets","The limited-time banner has ended.","Expand slots","Max capacity","Unlocks at Save Rank 5."];
   const files=(await readdir(new URL('../src/locales/',import.meta.url))).filter(file=>file.endsWith('.json'));
   assert.equal(files.length,23);
   for(const file of files){

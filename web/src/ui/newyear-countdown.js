@@ -85,14 +85,14 @@ export function createNewYearCountdown({ document, window, translate = value => 
   function open(durationSeconds=null) {
     close();fired=false;
     const now=new Date();targetTime=durationSeconds===null?new Date(now.getFullYear()+1,0,1,0,0,0,0).getTime():Date.now()+Math.max(1,durationSeconds)*1000;
-    overlay=document.createElement('section');overlay.className='tc-newyear-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',translate('New Year Countdown'));
+    overlay=document.createElement('section');overlay.className='tc-newyear-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',translate('Happy New Year!'));
     const canvasHost=document.createElement('div');canvasHost.className='tc-newyear-canvas';
     const content=document.createElement('div');content.className='tc-newyear-content';
-    const kicker=document.createElement('p');kicker.className='tc-newyear-kicker';kicker.textContent=translate('A NEW YEAR IS ALMOST HERE');
+    const kicker=document.createElement('p');kicker.className='tc-newyear-kicker';kicker.textContent=translate('A LITTLE HOLIDAY MESSAGE');
     const title=document.createElement('h1');title.className='tc-newyear-title';title.textContent=translate('New Year Countdown');
     const clock=document.createElement('div');clock.className='tc-newyear-clock';clock.textContent=format((targetTime-Date.now())/1000);
-    const message=document.createElement('p');message.className='tc-newyear-message';message.textContent=translate('Get ready for a brand-new year!');
-    const closeButton=document.createElement('button');closeButton.type='button';closeButton.className='tc-newyear-close';closeButton.textContent=translate('EXIT COUNTDOWN');closeButton.addEventListener('click',close);
+    const message=document.createElement('p');message.className='tc-newyear-message';message.textContent=translate('A fresh year, a fresh save of memories, and another chance to build something wonderful. Thank you for growing with Techy Clicker!');
+    const closeButton=document.createElement('button');closeButton.type='button';closeButton.className='tc-newyear-close';closeButton.textContent=translate('LET’S PLAY');closeButton.addEventListener('click',close);
     content.append(kicker,title,clock,message,closeButton);overlay.append(canvasHost,content);document.body.append(overlay);
     try{
       renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});

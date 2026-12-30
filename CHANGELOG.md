@@ -1,5 +1,10 @@
 # Techy Clicker Changelog
 
+## Pending · SR120 Gem overflow rewards
+- Increase max Save Rank overflow conversion to 1 Gem per 10 EXP, carrying any EXP remainder below 10 toward the next Gem.
+- Apply the same conversion during live EXP awards and save normalization so SR120 rewards remain consistent and cannot be duplicated on reload.
+- Add regression coverage for partial remainders, follow-up overflow awards, and one-time save migration.
+
 ## Pending · Live production previews
 - Recalculate each generator card's before/after `/s` production preview during live refreshes, so generator purchases and upgrades update the projected values immediately in both Shop and Home quick access.
 - Refresh the preview gain and percentage from the latest save state without rebuilding mounted cards or React quick-access UI.

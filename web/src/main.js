@@ -631,6 +631,8 @@ function renderWishHistory() {
   }).join('');
 }
 const wishHistoryOverlay=$('#wish-history-overlay');
+// Keep the modal attached to the document viewport, outside the transformed game shell.
+if(wishHistoryOverlay&&wishHistoryOverlay.parentElement!==document.body)document.body.appendChild(wishHistoryOverlay);
 $('#wish-history-open')?.setAttribute('aria-label',t('Wish')+' '+t('History'));
 $('#wish-history-open')?.setAttribute('title',t('Wish')+' '+t('History'));
 $('#wish-history-close')?.setAttribute('aria-label',t('Close'));

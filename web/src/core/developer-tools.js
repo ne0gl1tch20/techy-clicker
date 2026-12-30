@@ -5,7 +5,7 @@ import { ANIMATION_CATALOG, createAnimationPreview } from './animation-lab.js';
 export function createDeveloperTools({
   $, document, getState, setState, getSettings, format, awardSaveRankExp,
   saveRankThreshold, render, persist, toast, addNotification,
-  renderNotificationCenter, renderAttentionIndicators, checkBundleUpdate,
+  renderNotificationCenter, renderAttentionIndicators, checkBundleUpdate, showResourceUpdatePreview,
   performWishes, startWishReveal, createMinigameDevSuite, setMinigameDevLaunch,
   setPage, createUiTestLab, ARCADE_GAME_IDS, animateGemsToWallet, travelToWorld,
   renderDailyPopup, GENERATORS, recalculateRate,
@@ -250,11 +250,9 @@ function runDevCommand(raw) {
       const finish=()=>overlay.remove();overlay.querySelector('.context-help-close')?.addEventListener('click',finish);overlay.querySelector('[data-close]')?.addEventListener('click',finish);overlay.addEventListener('click',event=>{if(event.target===overlay)finish();});overlay.append(panel);document.body.append(overlay);report('Opened empty-state preview.');return;
     }
     if(type==='popup_resourceupdate'&&args.length===1){
-      if(typeof checkBundleUpdate!=='function'){report('The real resource updater is unavailable.');return;}
-      report('Checking the published resource manifest…');
-      void checkBundleUpdate(true,message=>report(message)).then(available=>{
-        if(!available)report('No update-available popup was opened. Check the updater status above; the installed resources may already be current.');
-      }).catch(error=>report('Resource update check failed: '+(error?.message||String(error))));
+      if(typeof showResourceUpdatePreview!=='function'){report('The real resource updater dialog is unavailable.');return;}
+      showResourceUpdatePreview();
+      report('Opened the real resource updater dialog in preview mode. No update check or download was started.');
       return;
     }
     if(type==='popup_confirm'&&args.length===1){

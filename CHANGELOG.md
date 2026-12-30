@@ -1,3 +1,8 @@
+## Pending · New Year celebration and Chrome fullscreen fix
+- Keep the Events countdown shortcut available throughout the full December 26 to January 5 New Year celebration window.
+- Force the celebration scene above all browser game layers with a true viewport-sized fixed overlay, preventing game UI from showing through at the edges in Chrome.
+- Add regression coverage for the complete seasonal window and fullscreen stacking.
+
 # Techy Clicker Changelog
 
 ## Pending · New Year celebration layout

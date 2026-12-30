@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DEFAULT_SAVE } from '../src/data/game-data.js';
 import {
   WISH_COST, WISH_TEN_COST, WISH_RATES, FIVE_STAR_PITY, FOUR_STAR_PITY,
-  performWishes
+  performWishes, performCombinedWishes, normalizeCollection
 } from '../src/core/wishes.js';
 
 test('published rarity odds match the actual wish engine rates', () => {
@@ -28,6 +28,34 @@ test('ten-pull guarantee awards a four-star-or-higher character by pull ten', ()
   assert.equal(result.results.length, 10);
   assert.ok(result.results[9].character.rarity >= 4);
   assert.equal(result.pity.pity4, 0);
+});
+
+test('combined Wishes append durable chronological history entries and legacy saves normalize safely', () => {
+  const state = { ...structuredClone(DEFAULT_SAVE), gems: WISH_COST };
+  const now = Date.UTC(2026, 11, 30, 2, 15);
+  const result = performCombinedWishes(state, 1, { rng: () => 0.1, now });
+  assert.equal(result.ok, true);
+  assert.equal(state.collection.wishHistory.length, 1);
+  const [entry] = state.collection.wishHistory;
+  assert.equal(entry.kind, 'character');
+  assert.equal(typeof entry.name, 'string');
+  assert.ok(entry.name.length > 0);
+  assert.equal(entry.obtainedAt, now);
+  assert.equal(entry.rarity, result.results[0].character.rarity);
+  assert.equal(normalizeCollection({ wishHistory: [{ kind:'invalid', name:'bad' }, { kind:'pet', name:'Byte Bunny', rarity:4, worldId:'home', obtainedAt:now }] }).wishHistory.length, 1);
+});
+
+test('Wish History shortcut and overlay stay attached to the Wish screen', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const navigation = await readFile(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
+  const styles = await readFile(new URL('../src/styles/04-seasonal.css', import.meta.url), 'utf8');
+  assert.match(html, /wish-history-launcher hidden/);
+  assert.match(html, /id="wish-history-overlay"[^>]*role="dialog"/);
+  assert.match(html, /data-icon="history"/);
+  assert.match(navigation, /wish-history-launcher[\s\S]*?next !== 'wishes'/);
+  assert.match(styles, /\.wish-history-launcher\{position:fixed/);
+  assert.match(styles, /\.wish-history-overlay\{position:fixed/);
 });
 
 test('wish engine rejects unaffordable or unsupported pull counts without spending Gems', () => {

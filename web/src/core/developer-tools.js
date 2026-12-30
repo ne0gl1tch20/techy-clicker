@@ -204,7 +204,7 @@ function runDevCommand(raw) {
       if((state.worldState?.activeWorldId||'home')!==from){report('Switch to '+from+' first, then run testui travel_world '+from+' '+to+'.');return;}
       travelToWorld(to);report('Started world travel cinematic: '+from+' → '+to+'.');return;
     }
-    if(type==='toast_message'&&args.length>=2){toast(raw.trim().split(/\\s+/).slice(2).join(' '));report('Displayed custom toast.');return;}
+    if(type==='toast_message'&&args.length>=2){toast(raw.trim().split(/\s+/).slice(2).join(' '));report('Displayed custom toast.');return;}
     if(type==='loading_error'&&args.length===1){toast('Loading failed. Please try again.');report('Displayed loading error feedback.');return;}
     if(type==='loading'&&args.length===1){
       const overlay=document.createElement('div');overlay.className='animation-lab-backdrop';overlay.style.zIndex='13001';

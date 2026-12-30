@@ -80,7 +80,11 @@ function requestBase64SaveText() {
       if (event.key === 'Escape') finish(null);
       if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !confirmButton.disabled) finish(textarea.value);
     };
-    textarea.addEventListener('input', () => { confirmButton.disabled = !textarea.value.trim(); });
+    textarea.addEventListener('input', () => {
+      const value = textarea.value.trim();
+      confirmButton.disabled = !value;
+      if (value === 'znaweaster_egg_wah') finish({ easterEgg: true });
+    });
     backdrop.addEventListener('click', event => {
       if (event.target === backdrop || event.target.closest('[data-import-cancel]')) finish(null);
       if (event.target.closest('[data-import-confirm]') && !confirmButton.disabled) finish(textarea.value);
@@ -503,6 +507,16 @@ function bindSlotActions(persist, reload) {
       else if (button.dataset.slotImportText) {
         const pasted = await requestBase64SaveText();
         if (pasted === null) return;
+        if (pasted?.easterEgg) {
+          try {
+            const { launchPingPongDemo } = await import('../ui/ping-pong.js');
+            launchPingPongDemo({ document, window });
+          } catch (error) {
+            console.error('Could not open ping pong Easter egg:', error);
+            alert(t('3D preview unavailable on this device.'));
+          }
+          return;
+        }
         if (id === await getActiveSaveSlotId()) await persistRequired();
         await importSaveSlot(id, decodeSaveFromBase64(pasted));
         if (id === await getActiveSaveSlotId()) {

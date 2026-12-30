@@ -1,3 +1,5 @@
+let petPortraitRenderSequence = 0;
+
 function hash(value) {
   let result = 2166136261;
   for (const character of String(value || 'character')) {
@@ -95,6 +97,7 @@ export function renderPetPortrait(item) {
   };
   const theme=palettes[item?.world]||palettes.home;
   const seed=hash(item?.id||item?.name);
+  const id='pet-'+String(item?.id||seed).replace(/[^a-zA-Z0-9_-]/g,'')+'-'+(++petPortraitRenderSequence);
   const pick=(values,offset=0)=>values[(seed+offset*19)%values.length];
   const fur=pick(theme.fur,1),deep=pick(['#25324a','#3c3159','#294b58','#59405a','#4a3b32'],2);
   const inner=pick(['#f4a5b7','#e8a4bd','#f3c1a0','#d8a9f4','#9fd6df'],3);
@@ -104,7 +107,7 @@ export function renderPetPortrait(item) {
     '<path d="M23 35 Q12 12 27 15 Q38 17 37 32Z" fill="url(#'+ 'FUR' +')"/><path d="M57 35 Q68 12 53 15 Q42 17 43 32Z" fill="url(#'+ 'FUR' +')"/>',
     '<path d="M24 31 Q11 13 18 8 Q35 13 37 31Z" fill="url(#'+ 'FUR' +')"/><path d="M56 31 Q69 13 62 8 Q45 13 43 31Z" fill="url(#'+ 'FUR' +')"/>'
   ];
-  const ear=pick(earShapes,1).replaceAll('FUR','pet-'+String(item?.id||seed).replace(/[^a-zA-Z0-9_-]/g,'')+'-fur');
+  const ear=pick(earShapes,1).replaceAll('FUR',id+'-fur');
   const mark=seed%4;
   const marking=[
     '<path d="M40 20 34 34 40 31 46 34Z" fill="'+theme.accent+'" opacity=".9"/>',
@@ -112,7 +115,6 @@ export function renderPetPortrait(item) {
     '<circle cx="40" cy="25" r="5" fill="'+theme.accent+'" opacity=".8"/>',
     '<path d="M28 29 Q40 21 52 29" fill="none" stroke="'+theme.accent+'" stroke-width="3" stroke-linecap="round"/>'
   ][mark];
-  const id='pet-'+String(item?.id||seed).replace(/[^a-zA-Z0-9_-]/g,'');
   const label=escapePetLabel(item?.name||'Pet');
   return '<svg class="pet-avatar-svg" viewBox="0 0 80 80" width="100%" height="100%" role="img" aria-label="'+label+' portrait" xmlns="http://www.w3.org/2000/svg">'+
     '<defs><linearGradient id="'+id+'-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+theme.accent+'" stop-opacity=".48"/><stop offset="1" stop-color="'+theme.background+'"/></linearGradient><linearGradient id="'+id+'-fur" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+fur+'"/><stop offset="1" stop-color="'+deep+'"/></linearGradient><linearGradient id="'+id+'-body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+fur+'"/><stop offset="1" stop-color="'+deep+'"/></linearGradient></defs>'+

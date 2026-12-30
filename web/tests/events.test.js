@@ -611,9 +611,12 @@ test('New Year countdown shortcut and debug preview share the same Three.js cele
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const navigation = readFileSync(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
   const developerTools = readFileSync(new URL('../src/core/developer-tools.js', import.meta.url), 'utf8');
+  const shell = readFileSync(new URL('../src/interactions/shell.js', import.meta.url), 'utf8');
   const countdown = readFileSync(new URL('../src/ui/newyear-countdown.js', import.meta.url), 'utf8');
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(html, /id="newyear-countdown-launcher"/);
+  assert.match(html, /id="dev-test-newyear-countdown"/);
+  assert.match(shell, /dev-test-newyear-countdown[\\s\\S]*testui newyear_countdown/);
   assert.match(navigation, /getMonth\(\) === 11 && localNow\.getDate\(\) === 31/);
   assert.match(developerTools, /type==='newyear_countdown'[\s\S]*newyear-countdown-test/);
   assert.match(main, /createNewYearCountdown/);

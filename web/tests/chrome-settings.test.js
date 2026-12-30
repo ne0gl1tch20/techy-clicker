@@ -29,7 +29,7 @@ test('Chrome reset confirmation and guide have translations for all 23 locales',
   assert.match(i18n, /const chromeResetTranslations =/);
   assert.match(i18n, /localizedDictionaries = Object\.fromEntries/);
   for (const locale of locales) {
-    assert.match(i18n, new RegExp('["\\']?' + locale.replace('-', '\\\\-') + '["\\']?:\\\\{'));
+    assert.ok(i18n.includes(`${locale}: {`) || i18n.includes(`'${locale}': {`), `Missing Chrome reset translations for ${locale}`);
   }
   assert.match(i18n, /Reset everything in Chrome\?/);
   assert.match(i18n, /Chrome site-data reset guide/);

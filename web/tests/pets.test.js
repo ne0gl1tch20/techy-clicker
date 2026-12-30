@@ -65,7 +65,7 @@ test('equipped pets apply their passive tap and production bonuses to the game e
   assert.ok(recalculateRate(boosted)>recalculateRate(plain));
 });
 test('pet collection copy is present and translated in all 23 supported locales',async()=>{
-  const keys=["History","No wish history yet","Pets","Collect, equip and care for your companions.","Equipped","Expansion capacity","Standard Pet Wish","Limited-Time Pet Wish","Equip","Unequip","Feed","Pet","Pet level","A loyal companion with a small passive bonus.","No pets yet. Make a Wish to find one.","Exclusive event pets","The limited-time banner has ended.","Expand slots","Max capacity","Unlocks at Save Rank 5."];
+  const keys=["History","No wish history yet","Duplicate","Pets","Collect, equip and care for your companions.","Equipped","Expansion capacity","Standard Pet Wish","Limited-Time Pet Wish","Equip","Unequip","Feed","Pet","Pet level","A loyal companion with a small passive bonus.","No pets yet. Make a Wish to find one.","Exclusive event pets","The limited-time banner has ended.","Expand slots","Max capacity","Unlocks at Save Rank 5."];
   const files=(await readdir(new URL('../src/locales/',import.meta.url))).filter(file=>file.endsWith('.json'));
   assert.equal(files.length,23);
   for(const file of files){

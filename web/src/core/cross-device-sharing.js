@@ -57,10 +57,25 @@ function showHome(dialog) {
   $('[data-share-back]', dialog).hidden = true;
 }
 
+function localizedErrorMessage(error) {
+  const message = String(error?.message || error || '');
+  if (/Bluetooth save package exceeds/i.test(message)) {
+    return t('Bluetooth save package exceeds the 12 MB transfer limit. Use Wi-Fi for larger packages.');
+  }
+  if (/sending device disconnected|device disconnected/i.test(message)) {
+    return t('The sending device disconnected.');
+  }
+  if (/received Bluetooth package could not be read/i.test(message)) {
+    return t('The received Bluetooth package could not be read.');
+  }
+  return t(message);
+}
+
 function showError(dialog, error) {
+  const message = localizedErrorMessage(error);
   const node = $('[data-share-error]', dialog);
-  if (node) { node.hidden = false; node.textContent = error?.message || String(error); }
-  else alert(error?.message || String(error));
+  if (node) { node.hidden = false; node.textContent = message; }
+  else alert(message);
 }
 
 function copyText(value) {

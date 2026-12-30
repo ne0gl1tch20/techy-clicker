@@ -305,7 +305,6 @@ test('Cards daily goals grant Gems once and reset on the next local day', () => 
   assert.ok(tomorrow.goals.filter(item => item.metric !== 'owned').every(item => item.progress === 0));
 });
 
-import { performCombinedWishes } from '../src/core/wishes.js';
 import { normalizePetState } from '../src/core/pets.js';
 test('Wish x1 grants exactly one randomized reward: character or pet',()=>{
   const characterState=structuredClone(DEFAULT_SAVE);characterState.saveRank.rank=5;characterState.gems=WISH_COST;normalizePetState(characterState);

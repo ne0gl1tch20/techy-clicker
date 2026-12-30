@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDeveloperTools } from '../src/core/developer-tools.js';
 
-function makeTools(state, checkBundleUpdate) {
+function makeTools(state, checkBundleUpdate, showResourceUpdatePreview) {
   const output = { textContent: '' };
   let renders = 0;
   let persists = 0;
@@ -83,22 +83,13 @@ test('unknown cheat codes are rejected without changing the save', () => {
 });
 
 
-test('testui popup_resourceupdate delegates to the real resource updater', async () => {
+test('testui popup_resourceupdate force-opens the real updater dialog preview', () => {
   const state = { gems: 0, points: 0 };
-  let calls = 0;
-  let feedback = false;
-  let progressMessage = '';
-  const tools = makeTools(state, (showFeedback, onProgress) => {
-    calls++;
-    feedback = showFeedback;
-    onProgress('Checking GitHub Releases…');
-    progressMessage = 'Checking GitHub Releases…';
-    return Promise.resolve(true);
-  });
+  let opened = 0;
+  const tools = makeTools(state, () => {
+    throw new Error('The preview must not run a real update check.');
+  }, () => { opened++; });
   tools.run('testui popup_resourceupdate');
-  await Promise.resolve();
-  assert.equal(calls, 1);
-  assert.equal(feedback, true);
-  assert.equal(progressMessage, 'Checking GitHub Releases…');
-  assert.equal(tools.output.textContent, 'Checking GitHub Releases…');
+  assert.equal(opened, 1);
+  assert.equal(tools.output.textContent, 'Opened the real resource updater dialog in preview mode. No update check or download was started.');
 });

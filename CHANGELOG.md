@@ -127,13 +127,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 8282
-- **Resource bundle version:** 1.0.8282
+- **Web Play CI build number:** 8299
+- **Resource bundle version:** 1.0.8299
 - **Website version:** 1.0.0
-- **Build ID:** `web-8282-a244c34`
+- **Build ID:** `web-8299-de92f7f`
 - **Channel:** Web
-- **Source commit:** [`a244c34`](https://github.com/ne0gl1tch20/techy-clicker/commit/a244c349fd6553a5dd7e3375f935c412b2c4838e)
-- **CI result:** Web Play build #8282 was published after validation on 2026-12-30.
+- **Source commit:** [`de92f7f`](https://github.com/ne0gl1tch20/techy-clicker/commit/de92f7f0bfd32ffca00bad37dbf67ef7a67c0021)
+- **CI result:** Web Play build #8299 was published after validation on 2026-12-30.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -172,6 +172,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #8299 · v0.3.0 (2026-12-30)
+
+- Correct locale fixture path in Chrome reset test
+- Resource bundle: `1.0.8299`.
+- Website: `1.0.0`.
+- Source: [`de92f7f`](https://github.com/ne0gl1tch20/techy-clicker/commit/de92f7f0bfd32ffca00bad37dbf67ef7a67c0021).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #8282 · v0.3.0 (2026-12-30)
 

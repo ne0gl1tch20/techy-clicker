@@ -120,6 +120,6 @@ export function createAnimationPreview(id, { document = globalThis.document, red
   overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
   document.addEventListener('keydown',onKey);
   overlay.append(panel);
-  if(!item.reducedMotion&&typeof demo.animate==='function')demo.animate([{opacity:.55,transform:'translateY(12px) scale(.94)'},{opacity:1,transform:'translateY(0) scale(1.04)'},{opacity:1,transform:'translateY(0) scale(1)}],{duration:item.durationMs,iterations:1,easing:"ease-out",fill:'both'});
+  if(!item.reducedMotion&&typeof demo.animate==='function')demo.animate([{opacity:.55,transform:'translateY(12px) scale(.94)'},{opacity:1,transform:'translateY(0) scale(1.04)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:item.durationMs,iterations:1,easing:"ease-out",fill:'both'});
   return overlay;
 }

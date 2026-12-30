@@ -378,9 +378,9 @@ function bindSlotActions(persist, reload) {
     if (runtime.platform === 'chrome') {
       const confirmed = confirm(t('Reset everything in Chrome? This removes Techy Clicker site data, including every save slot, profile details, imported music, settings and cached game resources. This cannot be undone. Continue?'));
       if (!confirmed) return;
-      alert(t('Chrome site-data reset guide') + '\\n\\n' +
-        t('Android Chrome: tap ⋮ → Settings → Site settings → All sites → {site} → Clear & reset.', { site: location.hostname }) + '\\n\\n' +
-        t('Desktop Chrome: open Settings → Privacy and security → Site settings → View permissions and data stored across sites. Search for {site}, then delete its stored data.', { site: location.hostname }) + '\\n\\n' +
+      alert(t('Chrome site-data reset guide') + '\n\n' +
+        t('Android Chrome: tap ⋮ → Settings → Site settings → All sites → {site} → Clear & reset.', { site: location.hostname }) + '\n\n' +
+        t('Desktop Chrome: open Settings → Privacy and security → Site settings → View permissions and data stored across sites. Search for {site}, then delete its stored data.', { site: location.hostname }) + '\n\n' +
         t('After clearing the site data, reopen Techy Clicker. Your browser will start with a fresh local save.'));
       return;
     }

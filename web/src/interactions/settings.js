@@ -22,9 +22,9 @@ function setupSettingsCategories(document, t, onSystemOpen, renderCategoryMenu) 
     ['about-bootstrap-settings', 'about-resource-updates', 'downloaded-game-resources-card', 'delete-all-resources-row']
       .forEach(id => document.getElementById(id)?.classList.add('hidden'));
     const resetDescription = document.getElementById('full-reset-description');
-    if (resetDescription) resetDescription.textContent = t('In Chrome, use the site-data instructions below to remove this game and its local data.');
+    // Keep the HTML description; translate it through the shared locale dictionary.
     const resetButton = document.getElementById('full-app-reset');
-    if (resetButton) resetButton.textContent = t('RESET EVERYTHING · CLEAR CHROME SITE DATA');
+    if (resetButton) resetButton.textContent = t('RESET EVERYTHING');
   }
   const screen = document.querySelector('.settings-screen');
   if (!screen || screen.querySelector('.settings-category-menu')) return;

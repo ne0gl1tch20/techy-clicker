@@ -1,5 +1,10 @@
 # Techy Clicker Changelog
 
+## Pending · Live production previews
+- Recalculate each generator card's before/after `/s` production preview during live refreshes, so generator purchases and upgrades update the projected values immediately in both Shop and Home quick access.
+- Refresh the preview gain and percentage from the latest save state without rebuilding mounted cards or React quick-access UI.
+- Add regression coverage for the live production-preview refresh path.
+
 ## Pending · Pet portrait SVG rendering
 - Give every generated pet portrait instance its own SVG gradient IDs, preventing duplicate IDs when the same pet appears in Pets, Wish > Cards, and Wish reveal/summary views at once.
 - Keep each ear, face and body paint reference scoped to its own SVG definitions so the full portrait renders consistently in every card renderer.

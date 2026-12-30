@@ -108,6 +108,9 @@ export function createNavigationController({
     document.querySelector('.event-archive-launcher')?.classList.toggle('hidden', next !== 'events');
     document.querySelector('.wish-history-launcher')?.classList.toggle('hidden', next !== 'wishes');
     document.querySelector('.event-calendar-launcher')?.classList.toggle('hidden', next !== 'events');
+    const localNow = new Date();
+    const showNewYearCountdown = localNow.getMonth() === 11 && localNow.getDate() === 31;
+    document.querySelector('.newyear-countdown-launcher')?.classList.toggle('hidden', next !== 'events' || !showNewYearCountdown);
     if (next !== 'events') {
       document.querySelector('.event-calendar-popover')?.classList.add('hidden');
       document.querySelector('.event-calendar-launcher')?.setAttribute('aria-expanded', 'false');

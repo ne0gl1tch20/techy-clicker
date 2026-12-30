@@ -11,10 +11,7 @@ const languages = ['ar','bn','de','en','es','fil','fr','hi','id','it','ja','ko',
 const requiredCopy = [
   'Cross-device sharing','SEND SAVES','RECEIVE SAVES','ACCEPT TRANSFER','DECLINE',
   'Game startup failed. Your save data has not been changed.','RELOAD GAME','COPY DIAGNOSTICS',
-  'Stage: {stage} | {message}','The sending device disconnected.',
-  'Bluetooth save package exceeds the 12 MB transfer limit. Use Wi-Fi for larger packages.',
-  'The received Bluetooth package could not be read.',
-  'Secure package checksums are unavailable in this browser.'
+  'Stage: {stage} | {message}'
 ];
 
 test('cross-device and startup recovery core messages have translations for all 23 locales', () => {

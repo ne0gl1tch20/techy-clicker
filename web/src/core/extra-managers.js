@@ -1,4 +1,5 @@
 import { t } from './i18n.js';
+import { detectRuntimeEnvironment } from './runtime-environment.js';
 import { parseEmbeddedTags } from './audio-metadata.js';
 import { getLauncherProfile } from './launcher.js';
 import { initCrossDeviceSharing } from './cross-device-sharing.js';
@@ -373,6 +374,16 @@ function bindSlotActions(persist, reload) {
     catch (error) { button.disabled = false; alert(t('Could not reset this save: {error}', { error: error.message })); }
   });
   $('#full-app-reset')?.addEventListener('click', async () => {
+    const runtime = detectRuntimeEnvironment({ Capacitor, window });
+    if (runtime.platform === 'chrome') {
+      const confirmed = confirm(t('Reset everything in Chrome? This removes Techy Clicker site data, including every save slot, profile details, imported music, settings and cached game resources. This cannot be undone. Continue?'));
+      if (!confirmed) return;
+      alert(t('Chrome site-data reset guide') + '\\n\\n' +
+        t('Android Chrome: tap ⋮ → Settings → Site settings → All sites → {site} → Clear & reset.', { site: location.hostname }) + '\\n\\n' +
+        t('Desktop Chrome: open Settings → Privacy and security → Site settings → View permissions and data stored across sites. Search for {site}, then delete its stored data.', { site: location.hostname }) + '\\n\\n' +
+        t('After clearing the site data, reopen Techy Clicker. Your browser will start with a fresh local save.'));
+      return;
+    }
     const confirmed = confirm(t('Reset everything? Android will open Techy Clicker App info. Choose Storage, then Clear data. This removes all saves, profile details, music, settings and downloaded game resources. Continue?'));
     if (!confirmed) return;
     if (!Capacitor.isNativePlatform()) {

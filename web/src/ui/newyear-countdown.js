@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 export function createNewYearCountdown({ document, window, translate = value => value, getReducedMotion = () => false }) {
-  let overlay = null, renderer = null, scene = null, camera = null, frame = 0, targetTime = 0, testMode = false, audioContext = null, fired = false;
+  let overlay = null, renderer = null, scene = null, camera = null, frame = 0, targetTime = 0, audioContext = null, fired = false, resizeHandler = null;
   const fireworks = [];
   const random = (min,max) => min + Math.random() * (max-min);
   const createAudio = () => {
@@ -59,6 +59,7 @@ export function createNewYearCountdown({ document, window, translate = value => 
   }
   function close() {
     if(frame)window.cancelAnimationFrame(frame);frame=0;
+    if(resizeHandler){window.removeEventListener('resize',resizeHandler);resizeHandler=null;}
     if(renderer){renderer.dispose();renderer.domElement.remove();renderer=null;}
     scene?.traverse(object=>{object.geometry?.dispose?.();if(object.material){if(Array.isArray(object.material))object.material.forEach(m=>m.dispose());else object.material.dispose();}});
     scene=null;camera=null;fireworks.length=0;overlay?.remove();overlay=null;fired=false;testMode=false;
@@ -82,7 +83,7 @@ export function createNewYearCountdown({ document, window, translate = value => 
     frame=window.requestAnimationFrame(renderFrame);
   }
   function open(durationSeconds=null) {
-    close();testMode=Number.isFinite(durationSeconds);fired=false;
+    close();fired=false;
     const now=new Date();targetTime=durationSeconds===null?new Date(now.getFullYear()+1,0,1,0,0,0,0).getTime():Date.now()+Math.max(1,durationSeconds)*1000;
     overlay=document.createElement('section');overlay.className='tc-newyear-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',translate('New Year Countdown'));
     const canvasHost=document.createElement('div');canvasHost.className='tc-newyear-canvas';
@@ -101,10 +102,10 @@ export function createNewYearCountdown({ document, window, translate = value => 
       const starPositions=new Float32Array(900*3);for(let i=0;i<900;i++){starPositions[i*3]=random(-22,22);starPositions[i*3+1]=random(-12,12);starPositions[i*3+2]=random(-18,8);}
       const starGeometry=new THREE.BufferGeometry();starGeometry.setAttribute('position',new THREE.BufferAttribute(starPositions,3));
       scene.add(new THREE.Points(starGeometry,new THREE.PointsMaterial({color:0xbddaff,size:.035,transparent:true,opacity:.8})));
-      const resize=()=>{if(!renderer||!camera)return;renderer.setSize(window.innerWidth,window.innerHeight);camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();};
-      window.addEventListener('resize',resize);overlay.addEventListener('remove',()=>window.removeEventListener('resize',resize),{once:true});
+      resizeHandler=()=>{if(!renderer||!camera)return;renderer.setSize(window.innerWidth,window.innerHeight);camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();};
+      window.addEventListener('resize',resizeHandler);
     }catch(error){canvasHost.textContent='';console.warn('New Year 3D scene unavailable',error);}
-    overlay.addEventListener('pointerdown',()=>{if(!fired)createAudio();},{once:true});
+    createAudio();
     if(durationSeconds===null&&targetTime-Date.now()>86400000)clock.textContent='24:00:00';
     frame=window.requestAnimationFrame(renderFrame);closeButton.focus();
   }

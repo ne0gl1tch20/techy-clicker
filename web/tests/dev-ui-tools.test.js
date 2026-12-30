@@ -12,18 +12,20 @@ const uiLab = await readFile(new URL('../src/core/ui-test-lab.js', import.meta.u
 const fileExplorer = await readFile(new URL('../src/core/dev-file-explorer.js', import.meta.url), 'utf8');
 const animationLab = await readFile(new URL('../src/core/animation-lab.js', import.meta.url), 'utf8');
 const minigames = await readFile(new URL('../src/core/minigames.js', import.meta.url), 'utf8');
+const wishCinematicSource = await readFile(new URL('../src/ui/wish-cinematic.js', import.meta.url), 'utf8');
 
-test('testui opens the unified animation and experience test lab', () => {
+test('testui exposes direct UI previews and animation aliases', () => {
   assert.match(developerTools, /name === 'testui'/);
-  assert.match(developerTools, /createAnimationLab\(/);
-  assert.match(developerTools, /createUiTestLab\(\)/);
-  assert.doesNotMatch(developerTools, /name === 'testanimation'/);
-  assert.match(developerTools, /async function applySaveEditor\(\)/);
-  assert.match(developerTools, /setState\(next\)/);
-  assert.match(developerTools, /setMinigameDevLaunch\(launch\)/);
-  assert.match(animationLab, /data-lab-launch="wish"/);
-  assert.match(animationLab, /data-lab-launch="arcade"/);
-  assert.match(animationLab, /data-lab-launch="setup"/);
+  assert.match(developerTools, /popup_confirm/);
+  assert.match(developerTools, /popup_initial/);
+  assert.match(developerTools, /popup_typedialog/);
+  assert.match(developerTools, /popup_messages/);
+  assert.match(developerTools, /ANIMATION_CATALOG\.map/);
+  assert.match(developerTools, /createAnimationPreview/);
+  assert.match(developerTools, /skipCost:true,skipRankAward:true/);
+  assert.match(main, /startWishReveal = \(results, count, options\)/);
+  assert.match(wishCinematicSource, /options\.worldId \|\| getWorldId/);
+  assert.doesNotMatch(developerTools, /createAnimationLab\(/);
 });
 
 test('first-launch UI preview opens as an isolated scrollable popup', () => {

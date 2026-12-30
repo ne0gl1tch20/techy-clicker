@@ -71,7 +71,7 @@ export function normalizeCollection(value = {}, worldId = 'home', now = Date.now
     starterPackClaimed: source.starterPackClaimed === true,
     cardGoals: normalizeCardGoals(source.cardGoals, now),
     lastResults: Array.isArray(source.lastResults) ? source.lastResults.filter(item => item && CHARACTERS.some(character => character.id === item.characterId)).slice(-10).map(item => ({ characterId:item.characterId, worldId:CHARACTERS.find(character => character.id === item.characterId)?.world || 'home', rarity:Math.max(3,Math.min(5,Math.floor(Number(item.rarity)||3))), duplicate:item.duplicate===true, fragments:Math.max(0,Math.floor(Number(item.fragments)||0)) })) : [],
-    wishHistory: Array.isArray(source.wishHistory) ? source.wishHistory.filter(item => item && typeof item.name === 'string' && ['character','pet'].includes(item.kind)).slice(-500).map(item => ({ id:String(item.id || ''), kind:item.kind, name:item.name.slice(0,100), rarity:Math.max(3,Math.min(5,Math.floor(Number(item.rarity)||3))), worldId:['home','candy','cosmic'].includes(item.worldId)?item.worldId:'home', duplicate:item.duplicate===true, fragments:Math.max(0,Math.floor(Number(item.fragments)||0)), obtainedAt:Number.isFinite(Number(item.obtainedAt))?Number(item.obtainedAt):0 })) : [],
+    wishHistory: Array.isArray(source.wishHistory) ? source.wishHistory.filter(item => item && typeof item.name === 'string' && ['character','pet'].includes(item.kind)).slice(-500).map(item => ({ id:String(item.id || ''), kind:item.kind, name:item.name.slice(0,100), rarity:Math.max(3,Math.min(5,Math.floor(Number(item.rarity)||3))), worldId:['home','candy','cosmic'].includes(item.worldId)?item.worldId:'home', duplicate:item.duplicate===true, fragments:Math.max(0,Math.floor(Number(item.fragments)||0)), obtainedAt:Number.isFinite(Number(item.obtainedAt))?Number(item.obtainedAt):0, bannerType:item.bannerType==='limited'?'limited':'standard' })) : [],
     wish: { ...byWorld[worldId], byWorld, totalWishes: Math.max(0, Math.floor(Number(source.wish?.totalWishes) || 0)) }
   };
 }
@@ -228,7 +228,7 @@ export function performCombinedWishes(state, count = 1, options = {}) {
       characterResults.push(entry);
       combinedResults.push(entry);
     }else{
-      const result=performPetWishes(state,1,'standard',{...options,rng,skipCost:true,skipRankAward:true});
+      const result=performPetWishes(state,1,'standard',{...options,rng,skipCost:true,skipRankAward:true,skipHistory:true});
       if(!result.ok)return{ok:false,reason:result.reason,cost,results:[]};
       const petEntry=result.results[0],pet=PETS.find(item=>item.id===petEntry.petId);
       const entry={kind:'pet',pet,petId:petEntry.petId,duplicate:petEntry.duplicate,rarity:petEntry.rarity};
@@ -247,7 +247,7 @@ export function performCombinedWishes(state, count = 1, options = {}) {
   const pets=normalizePetState(state,now);
   if(petResults.length)pets.lastResults=petResults.slice(-10).map(entry=>({petId:entry.petId,rarity:entry.rarity,duplicate:entry.duplicate}));
   const history=collection.wishHistory;
-  const historyEntries=combinedResults.map((entry,index)=>({id:`${now}-${collection.wish.totalWishes-amount+index+1}`,kind:entry.kind,name:entry.kind==='character'?entry.character.name:(entry.pet?.name||entry.petId),rarity:entry.kind==='character'?entry.character.rarity:entry.rarity,worldId,duplicate:entry.duplicate===true,fragments:Math.max(0,Number(entry.fragments)||0),obtainedAt:now}));
+  const historyEntries=combinedResults.map((entry,index)=>({id:`${now}-${collection.wish.totalWishes-amount+index+1}`,kind:entry.kind,name:entry.kind==='character'?entry.character.name:(entry.pet?.name||entry.petId),rarity:entry.kind==='character'?entry.character.rarity:entry.rarity,worldId,duplicate:entry.duplicate===true,fragments:Math.max(0,Number(entry.fragments)||0),obtainedAt:now,bannerType:'standard'}));
   collection.wishHistory=[...history,...historyEntries].slice(-500);
   state.collection=collection;
   const rankAward=awardSaveRankExp(state,'wish',{amount,now});

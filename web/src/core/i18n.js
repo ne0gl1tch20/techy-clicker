@@ -64,7 +64,7 @@ const supplementalTranslations = {
     'Cross-device sharing':'Geräteübergreifendes Teilen','SEND SAVES':'SPIELSTÄNDE SENDEN','RECEIVE SAVES':'SPIELSTÄNDE EMPFANGEN','ACCEPT TRANSFER':'ÜBERTRAGUNG ANNEHMEN','DECLINE':'ABLEHNEN',
     'Game startup failed. Your save data has not been changed.':'Das Spiel konnte nicht gestartet werden. Deine Speicherdaten wurden nicht verändert.','RELOAD GAME':'SPIEL NEU LADEN','COPY DIAGNOSTICS':'DIAGNOSEDATEN KOPIEREN','Stage: {stage} | {message}':'Phase: {stage} | {message}'
   },
-  en: {},
+  en: {\n    'Cross-device sharing':'Cross-device sharing','SEND SAVES':'SEND SAVES','RECEIVE SAVES':'RECEIVE SAVES','ACCEPT TRANSFER':'ACCEPT TRANSFER','DECLINE':'DECLINE',\n    'Game startup failed. Your save data has not been changed.':'Game startup failed. Your save data has not been changed.','RELOAD GAME':'RELOAD GAME','COPY DIAGNOSTICS':'COPY DIAGNOSTICS','Stage: {stage} | {message}':'Stage: {stage} | {message}'\n  },
   es: {
     'Cross-device sharing':'Compartir entre dispositivos','SEND SAVES':'ENVIAR PARTIDAS','RECEIVE SAVES':'RECIBIR PARTIDAS','ACCEPT TRANSFER':'ACEPTAR TRANSFERENCIA','DECLINE':'RECHAZAR',
     'Game startup failed. Your save data has not been changed.':'No se pudo iniciar el juego. Tus datos guardados no se han modificado.','RELOAD GAME':'RECARGAR JUEGO','COPY DIAGNOSTICS':'COPIAR DIAGNÓSTICO','Stage: {stage} | {message}':'Etapa: {stage} | {message}'

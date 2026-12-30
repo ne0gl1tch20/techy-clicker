@@ -141,6 +141,11 @@ export function performPetWishes(state,count=1,mode='standard',options={}) {
   }
   if(!options.skipCost)state.gems=subtractCurrencyValue(state.gems,cost);
   pets.lastResults=results;
+  if(!options.skipHistory){
+    const collection=state.collection&&typeof state.collection==='object'&&!Array.isArray(state.collection)?state.collection:(state.collection={});
+    const history=Array.isArray(collection.wishHistory)?collection.wishHistory:[];
+    collection.wishHistory=[...history,...results.map((entry,index)=>({id:`${now}-${pity.total-count+index+1}`,kind:'pet',name:PETS.find(pet=>pet.id===entry.petId)?.name||entry.petId,rarity:entry.rarity,worldId:world,duplicate:entry.duplicate===true,fragments:0,obtainedAt:now,bannerType:mode}))].slice(-500);
+  }
   const rankAward=options.skipRankAward?null:awardSaveRankExp(state,'wish',{amount:count});
   return{ok:true,cost,mode,results,remainingGems:state.gems,pity:{...pity},rankAward};
 }

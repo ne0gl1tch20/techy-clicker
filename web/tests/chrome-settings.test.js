@@ -22,3 +22,23 @@ test('Chrome full reset explains how to clear only this site data', async () => 
   assert.match(manager, /location\.hostname/);
   assert.match(manager, /After clearing the site data, reopen Techy Clicker/);
 });
+
+test('Chrome reset confirmation and guide have translations for all 23 locales', async () => {
+  const i18n = await read('../src/core/i18n.js');
+  const locales = ['ar', 'bn', 'de', 'en', 'es', 'fil', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'ms', 'nl', 'pl', 'pt-BR', 'ru', 'th', 'tr', 'uk', 'vi', 'zh-CN', 'zh-TW'];
+  assert.match(i18n, /const chromeResetTranslations =/);
+  assert.match(i18n, /localizedDictionaries = Object\.fromEntries/);
+  for (const locale of locales) {
+    assert.match(i18n, new RegExp('["\\']?' + locale.replace('-', '\\\\-') + '["\\']?:\\\\{'));
+  }
+  assert.match(i18n, /Reset everything in Chrome\?/);
+  assert.match(i18n, /Chrome site-data reset guide/);
+  assert.match(i18n, /\{site\}/);
+});
+
+test('Chrome reset guide is shown only after confirmation and includes the active hostname', async () => {
+  const manager = await read('../src/core/extra-managers.js');
+  assert.match(manager, /const confirmed = confirm\(t\('Reset everything in Chrome\?/);
+  assert.match(manager, /if \(!confirmed\) return;/);
+  assert.match(manager, /t\('Chrome site-data reset guide[\s\S]*?\{ site: location\.hostname \}\)/);
+});

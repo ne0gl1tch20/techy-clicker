@@ -265,6 +265,9 @@ export function getLanguages() {
 }
 export function initI18n(language = 'en') {
   setLanguage(language);
+  // The inline HTML startup guard runs before the game UI is ready. Expose the
+  // same translator so failures and recovery controls stay in the chosen locale.
+  window.__TC_T = t;
   const devMenu = document.querySelector('#developer-menu');
   if (devMenu && !devMenu.querySelector('#locale-test-value')) {
     const test = document.createElement('p');

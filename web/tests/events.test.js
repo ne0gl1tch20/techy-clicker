@@ -617,7 +617,8 @@ test('New Year countdown shortcut and debug preview share the same Three.js cele
   assert.match(html, /id="newyear-countdown-launcher"/);
   assert.match(html, /id="dev-test-newyear-countdown"/);
   assert.ok(shell.includes("$('#dev-test-newyear-countdown')") && shell.includes("runDevCommand('testui newyear_countdown')"));
-  assert.match(navigation, /getMonth\(\) === 11 && localNow\.getDate\(\) === 31/);
+  assert.match(navigation, /localNow\.getMonth\(\) === 11 && localNow\.getDate\(\) >= 26/);
+  assert.match(navigation, /localNow\.getMonth\(\) === 0 && localNow\.getDate\(\) <= 5/);
   assert.match(developerTools, /type==='newyear_countdown'[\s\S]*newyear-countdown-test/);
   assert.match(main, /createNewYearCountdown/);
   assert.match(countdown, /new THREE\.WebGLRenderer/);
@@ -633,6 +634,8 @@ test('New Year countdown fills the safe viewport and scales its celebration cont
   const styles = readFileSync(new URL('../src/styles/09-cinematics-world.css', import.meta.url), 'utf8');
   const countdown = readFileSync(new URL('../src/ui/newyear-countdown.js', import.meta.url), 'utf8');
   assert.match(styles, /\.tc-newyear-overlay\{[^}]*height:100dvh/);
+  assert.match(styles, /\.tc-newyear-overlay\{[^}]*z-index:2147483000!important/);
+  assert.match(styles, /\.tc-newyear-overlay\{[^}]*width:100vw!important/);
   assert.match(styles, /\.tc-newyear-overlay\{[^}]*env\(safe-area-inset-top/);
   assert.match(styles, /\.tc-newyear-content\{[^}]*width:min\(96vw,1000px\)/);
   assert.match(styles, /\.tc-newyear-clock\{[^}]*font-size:clamp\(52px,16vw,148px\)/);

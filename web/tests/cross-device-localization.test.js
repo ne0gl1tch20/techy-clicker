@@ -16,7 +16,7 @@ const requiredCopy = [
 
 test('cross-device and startup recovery core messages have translations for all 23 locales', () => {
   for (const language of languages) {
-    const start = i18n.indexOf('  ' + (language === 'pt-BR' ? "'pt-BR'" : language) + ': {', i18n.indexOf('const supplementalTranslations'));
+    const start = i18n.indexOf('  ' + (['pt-BR','zh-CN','zh-TW'].includes(language) ? "'" + language + "'" : language) + ': {', i18n.indexOf('const supplementalTranslations'));
     assert.notEqual(start, -1, 'missing supplemental locale ' + language);
     const next = i18n.indexOf('\n  },', start);
     const block = i18n.slice(start, next === -1 ? i18n.length : next);

@@ -108,5 +108,7 @@ export function createNewYearCountdown({ document, window, translate = value => 
     if(durationSeconds===null&&targetTime-Date.now()>86400000)clock.textContent='24:00:00';
     frame=window.requestAnimationFrame(renderFrame);closeButton.focus();
   }
+  document.getElementById('newyear-countdown-launcher')?.addEventListener('click',()=>open());
+  window.addEventListener('newyear-countdown-test',()=>open(10));
   return { open, openTest:seconds=>open(Number.isFinite(seconds)?seconds:10), close };
 }

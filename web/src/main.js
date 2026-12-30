@@ -564,7 +564,7 @@ const worldTravelCinematic = createWorldTravelCinematic({ document, window, audi
 const closeWishReveal = () => wishCinematic.closeWishReveal();
 const showWishSummary = () => wishCinematic.showWishSummary();
 const revealNextWish = () => wishCinematic.revealNextWish();
-const startWishReveal = (results, count) => wishCinematic.startWishReveal(results);
+const startWishReveal = (results, count, options) => wishCinematic.startWishReveal(results, options);
 let wishCardGoalsRoot=null,homeQuickBarRoot=null;
 function renderWishCardGoals() {
   const target=$('#wish-card-goals-react-root');if(!target)return;

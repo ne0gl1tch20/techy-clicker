@@ -71,7 +71,7 @@ export function createAnimationLab({ reducedMotion = false, onClose = () => {}, 
     const note=document.createElement('small'); note.textContent=item.reducedMotion?'Reduced-motion preview':'Preview animation';
     demo.append(symbol,title,note); description.textContent=item.description;
     if(!item.reducedMotion && typeof demo.animate==='function'){
-      activeAnimation=demo.animate([{opacity:.55,transform:'translateY(12px) scale(.94)'},{opacity:1,transform:'translateY(0) scale(1.04)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:item.durationMs,iterations:1,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
+      activeAnimation=demo.animate([{opacity:.55,transform:'translateY(12px) scale(.94)'},{opacity:1,transform:'translateY(0) scale(1.04)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:item.durationMs,iterations:1,easing:"ease-out",fill:'both'});
       activeAnimation.playbackRate=Number(overlay.querySelector('[data-lab-speed]').value)||1;
       activeAnimation.onfinish=()=>{if(token===replayToken)activeAnimation=null;};
     }

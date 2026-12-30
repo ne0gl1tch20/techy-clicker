@@ -106,6 +106,7 @@ export function createNavigationController({
     document.querySelectorAll('.home-screen,.shop-screen,.currency-store-screen,.production-screen,.team-screen,.stats-screen,.achievements-screen,.objectives-screen,.generator-encyclopedia-screen,.save-rank-screen,.worlds-screen,.wishes-screen,.pets-screen,.more-screen,.settings-screen,.about-screen,.licenses-screen,.developer-screen,.slots-screen,.music-screen,.events-screen,.event-archive-screen,.notifications-screen,.profile-screen,.minigames-screen,.changelog-screen,.privacy-policy-screen,.tutorials-screen').forEach(node => node.classList.add('hidden'));
     targetScreen.classList.remove('hidden');
     document.querySelector('.event-archive-launcher')?.classList.toggle('hidden', next !== 'events');
+    document.querySelector('.wish-history-launcher')?.classList.toggle('hidden', next !== 'wishes');
     document.querySelector('.event-calendar-launcher')?.classList.toggle('hidden', next !== 'events');
     if (next !== 'events') {
       document.querySelector('.event-calendar-popover')?.classList.add('hidden');

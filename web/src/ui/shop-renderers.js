@@ -117,6 +117,28 @@ export function createShopRenderers({
         if (homeStats?.[1]) homeStats[1].textContent = 'Running ' + rateLabel;
         const copyStats = card?.querySelector('.generator-copy > span');
         if (copyStats && target.id !== 'home-generators') copyStats.textContent = 'OWNED · '+owned+' · RUNNING '+rateLabel;
+        // The before → after production preview is stateful too: generator
+        // purchases and upgrades both change its baseline and projected result.
+        const previewQuantity = count > 0 ? count : 1;
+        const purchasePreview = getGeneratorPurchasePreview?.(state, index, previewQuantity, { previewUnaffordable: true });
+        let impact = card?.querySelector('.generator-impact-preview');
+        if (purchasePreview?.projectedRateScaled !== undefined && card) {
+          if (!impact) {
+            impact = target.ownerDocument.createElement('span');
+            impact.className = 'generator-impact-preview';
+            (card.querySelector('.generator-copy') || card).append(impact);
+          }
+          impact.textContent = formatRate(rate, true) + '/s → ' + formatRate(purchasePreview.projectedRateScaled, true) + '/s';
+          let detail = impact.querySelector('small');
+          if (!detail) {
+            detail = target.ownerDocument.createElement('small');
+            impact.append(detail);
+          }
+          detail.textContent = '+' + formatRate(purchasePreview.gainRateScaled || '0', true) + '/s' +
+            (purchasePreview.percent !== null ? ' · +' + purchasePreview.percent + '%' : '');
+        } else {
+          impact?.remove();
+        }
       });
       target.querySelectorAll('[data-generator-upgrade]').forEach(button => {
         const index = Number(button.dataset.generatorUpgrade);

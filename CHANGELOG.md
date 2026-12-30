@@ -1,5 +1,9 @@
 # Techy Clicker Changelog
 
+## Pending · New Year countdown cleanup
+- Remove an undeclared `testMode` assignment from countdown cleanup so closing the celebration cannot throw a `ReferenceError`.
+- Add a regression assertion that the countdown module never assigns to an undeclared test-mode variable.
+
 ## Pending · SR120 Gem overflow rewards
 - Increase max Save Rank overflow conversion to 1 Gem per 10 EXP, carrying any EXP remainder below 10 toward the next Gem.
 - Apply the same conversion during live EXP awards and save normalization so SR120 rewards remain consistent and cannot be duplicated on reload.

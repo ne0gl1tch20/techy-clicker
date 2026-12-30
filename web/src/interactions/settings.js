@@ -240,52 +240,6 @@ export function setupSettingsInteractions({
   setupContextualHelp(document, t);
   setupProfileEditor();
 
-  // The existing PREVIEW channel pill in About is the ten-tap Easter egg trigger.
-  const previewTrigger = $('#about-channel');
-  if (previewTrigger && !previewTrigger.dataset.pingPongBound) {
-    let pingPongPreviewTaps = 0;
-    const requiredPreviewTaps = 10;
-    previewTrigger.dataset.pingPongBound = 'true';
-    previewTrigger.setAttribute('role', 'button');
-    previewTrigger.setAttribute('tabindex', '0');
-    previewTrigger.style.cursor = 'pointer';
-    const updatePreviewLabel = () => {
-      previewTrigger.textContent = pingPongPreviewTaps
-        ? 'PREVIEW · ' + pingPongPreviewTaps + '/' + requiredPreviewTaps
-        : 'PREVIEW';
-      previewTrigger.setAttribute('aria-label', pingPongPreviewTaps
-        ? 'Preview channel. ' + (requiredPreviewTaps - pingPongPreviewTaps) + ' more taps to unlock ping pong.'
-        : 'Preview channel. Tap 10 times to unlock ping pong.');
-    };
-    const handlePreviewTap = async () => {
-      if (previewTrigger.dataset.pingPongLoading === 'true') return;
-      pingPongPreviewTaps = Math.min(requiredPreviewTaps, pingPongPreviewTaps + 1);
-      updatePreviewLabel();
-      if (pingPongPreviewTaps < requiredPreviewTaps) return;
-      previewTrigger.dataset.pingPongLoading = 'true';
-      previewTrigger.textContent = 'PREVIEW · UNLOCKING…';
-      try {
-        const { launchPingPongDemo } = await import('../ui/ping-pong.js');
-        launchPingPongDemo({ document, window });
-        previewTrigger.textContent = 'PREVIEW · UNLOCKED';
-        previewTrigger.setAttribute('aria-label', 'Ping pong mini-game unlocked.');
-      } catch (error) {
-        console.error('Could not open ping pong preview:', error);
-        pingPongPreviewTaps = 0;
-        updatePreviewLabel();
-      } finally {
-        delete previewTrigger.dataset.pingPongLoading;
-      }
-    };
-    previewTrigger.addEventListener('click', handlePreviewTap);
-    previewTrigger.addEventListener('keydown', event => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        handlePreviewTap();
-      }
-    });
-    updatePreviewLabel();
-  }
     const languageSelect = $('#language-select');
     if (languageSelect) {
       languageSelect.innerHTML = '<option value="auto">' + t('Default') + '</option>' +

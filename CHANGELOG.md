@@ -1,5 +1,10 @@
 # Techy Clicker Changelog
 
+## Pending · Pet portrait SVG rendering
+- Give every generated pet portrait instance its own SVG gradient IDs, preventing duplicate IDs when the same pet appears in Pets, Wish > Cards, and Wish reveal/summary views at once.
+- Keep each ear, face and body paint reference scoped to its own SVG definitions so the full portrait renders consistently in every card renderer.
+- Add regression coverage for repeated portraits, unique paint IDs and self-contained SVG gradient references.
+
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).\n\n## Pending · New Year Countdown
 - Added a temporary 🎆 Watch Countdown shortcut to Events on December 31, opening an immersive Three.js countdown to local midnight.
 - Midnight triggers the same animated fireworks celebration and synthesized Web Audio effects used by the 10-second Dev Menu preview: `testui newyear_countdown`.

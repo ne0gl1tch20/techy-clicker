@@ -5,7 +5,7 @@ import { ANIMATION_CATALOG, createAnimationPreview } from './animation-lab.js';
 export function createDeveloperTools({
   $, document, getState, setState, getSettings, format, awardSaveRankExp,
   saveRankThreshold, render, persist, toast, addNotification,
-  renderNotificationCenter, renderAttentionIndicators,
+  renderNotificationCenter, renderAttentionIndicators, checkBundleUpdate,
   performWishes, startWishReveal, createMinigameDevSuite, setMinigameDevLaunch,
   setPage, createUiTestLab, ARCADE_GAME_IDS, animateGemsToWallet, travelToWorld,
   renderDailyPopup, GENERATORS, recalculateRate,
@@ -250,11 +250,12 @@ function runDevCommand(raw) {
       const finish=()=>overlay.remove();overlay.querySelector('.context-help-close')?.addEventListener('click',finish);overlay.querySelector('[data-close]')?.addEventListener('click',finish);overlay.addEventListener('click',event=>{if(event.target===overlay)finish();});overlay.append(panel);document.body.append(overlay);report('Opened empty-state preview.');return;
     }
     if(type==='popup_resourceupdate'&&args.length===1){
-      const overlay=document.createElement('div');overlay.className='animation-lab-backdrop';overlay.style.zIndex='13002';
-      const panel=document.createElement('section');panel.className='animation-lab';panel.style.maxWidth='460px';
-      panel.innerHTML='<header><div><span class="kicker">RESOURCE UPDATE</span><h2>Update available</h2><p>A new game-resource version is ready.</p></div><button class="text-button" data-close>CLOSE</button></header><div class="animation-lab-stage"><p data-status>Version 1.0.999 · Ready to download</p><button class="buy-button" data-confirm>CONFIRM DOWNLOAD</button><div hidden data-download><div style="height:9px;background:#26343a;border-radius:9px;overflow:hidden;margin:18px 0"><span data-bar style="display:block;width:0;height:100%;background:var(--mint)"></span></div><strong data-progress>0% · 0.0 MB</strong></div></div>';
-      const close=()=>overlay.remove();panel.querySelector('[data-close]').addEventListener('click',close);panel.querySelector('[data-confirm]').addEventListener('click',()=>{panel.querySelector('[data-download]').hidden=false;panel.querySelector('[data-confirm]').disabled=true;const total=(24+Math.random()*86).toFixed(1);let percent=0;const timer=window.setInterval(()=>{if(!overlay.isConnected){window.clearInterval(timer);return;}percent=Math.min(100,percent+Math.random()*11+3);panel.querySelector('[data-bar]').style.width=percent+'%';panel.querySelector('[data-progress]').textContent=Math.round(percent)+'% · '+(Number(total)*percent/100).toFixed(1)+' / '+total+' MB';if(percent>=100){window.clearInterval(timer);panel.querySelector('[data-status]').textContent='Download complete · ready to restart';}},300);});
-      overlay.addEventListener('click',event=>{if(event.target===overlay)close();});overlay.append(panel);document.body.append(overlay);report('Opened simulated resource-update prompt. No files are downloaded.');return;
+      if(typeof checkBundleUpdate!=='function'){report('The real resource updater is unavailable.');return;}
+      report('Checking the published resource manifest…');
+      void checkBundleUpdate(true,message=>report(message)).then(available=>{
+        if(!available)report('No update-available popup was opened. Check the updater status above; the installed resources may already be current.');
+      }).catch(error=>report('Resource update check failed: '+(error?.message||String(error))));
+      return;
     }
     if(type==='popup_confirm'&&args.length===1){
       const source=document.querySelector('#prestige-confirm-modal');

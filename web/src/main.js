@@ -115,6 +115,14 @@ if (UNSUPPORTED_ENVIRONMENT_ALERT_ENABLED && !isSupportedEnvironment) {
 initI18n('auto');
 
 const $ = selector => document.querySelector(selector);
+const isBrowserRuntime = !Capacitor.isNativePlatform()
+  && typeof window.__TAURI__?.core?.invoke !== 'function';
+if (isBrowserRuntime) {
+  // App installer preferences only apply to installed Android/Windows builds.
+  $('#main-app-update-settings')?.classList.add('hidden');
+  $('#about-bootstrap-settings')?.classList.add('hidden');
+  $('#about-app-update-react-root')?.classList.add('hidden');
+}
 const reactMarkupRoots = new Map();
 function renderMarkup(target, html) { if (!target?.id) return; let root = reactMarkupRoots.get(target.id); if (!root) { root = createRoot(target); reactMarkupRoots.set(target.id, root); } root.render(createElement(ReactMarkupFragment, { html })); }
 const staticReactRoots = new WeakMap();

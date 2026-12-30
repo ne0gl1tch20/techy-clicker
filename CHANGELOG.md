@@ -1,5 +1,10 @@
 # Techy Clicker Changelog
 
+## Pending · New Year celebration layout
+- Expand the countdown and Happy New Year screen to the full dynamic viewport, accounting for device safe areas and allowing content to scroll instead of clipping on short screens.
+- Increase the headline and countdown sizing on phones and larger displays, while adding a compact landscape layout for short-height screens.
+- Add regression coverage for viewport sizing, safe-area padding, responsive typography and compact layouts.
+
 ## Pending · New Year countdown cleanup
 - Remove an undeclared `testMode` assignment from countdown cleanup so closing the celebration cannot throw a `ReferenceError`.
 - Add a regression assertion that the countdown module never assigns to an undeclared test-mode variable.

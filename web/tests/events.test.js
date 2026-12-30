@@ -605,3 +605,21 @@ test('Beta Testing Program summary displays the number of claimed rewards, not t
   assert.match(renderer, /betaRewardTotal \|\| 0\)-claimedGems/);
   assert.doesNotMatch(renderer, /claimed\+' \/ '\+tasks\.length\+' rewards claimed/);
 });
+
+
+test('New Year countdown shortcut and debug preview share the same Three.js celebration scene', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const navigation = readFileSync(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
+  const developerTools = readFileSync(new URL('../src/core/developer-tools.js', import.meta.url), 'utf8');
+  const countdown = readFileSync(new URL('../src/ui/newyear-countdown.js', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(html, /id="newyear-countdown-launcher"/);
+  assert.match(navigation, /getMonth\(\) === 11 && localNow\.getDate\(\) === 31/);
+  assert.match(developerTools, /type==='newyear_countdown'[\s\S]*newyear-countdown-test/);
+  assert.match(main, /createNewYearCountdown/);
+  assert.match(countdown, /new THREE\.WebGLRenderer/);
+  assert.match(countdown, /openTest:seconds=>open\(Number\.isFinite\(seconds\)\?seconds:10\)/);
+  assert.match(countdown, /new Date\(now\.getFullYear\(\)\+1,0,1,0,0,0,0\)/);
+  assert.match(countdown, /AudioContext/);
+  assert.match(countdown, /celebrate\(\)/);
+});

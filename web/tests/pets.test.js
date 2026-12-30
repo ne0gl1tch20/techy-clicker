@@ -92,12 +92,12 @@ test('pet portraits are custom accessible SVG artwork and are used in both colle
   const {renderPetPortrait}=await import('../src/ui/team-portraits.js');
   const pet=renderPetPortrait({id:'byte-bunny',name:'Byte Bunny',world:'home'});
   const repeatedPet=renderPetPortrait({id:'byte-bunny',name:'Byte Bunny',world:'home'});
-  const svgIds=markup=>[...markup.matchAll(/\\bid="([^"]+)"/g)].map(match=>match[1]);
+  const svgIds=markup=>[...markup.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
   const firstIds=svgIds(pet),secondIds=svgIds(repeatedPet);
   assert.equal(new Set([...firstIds,...secondIds]).size,firstIds.length+secondIds.length,'each rendered pet SVG must own unique paint IDs');
   for(const markup of [pet,repeatedPet]){
     const defined=new Set(svgIds(markup));
-    for(const [,reference] of markup.matchAll(/url\\(#([^)]+)\\)/g))assert.ok(defined.has(reference),'SVG paint reference must resolve inside its own portrait');
+    for(const [,reference] of markup.matchAll(/url\(#([^)]+)\)/g))assert.ok(defined.has(reference),'SVG paint reference must resolve inside its own portrait');
   }
   assert.match(pet,/<svg class="pet-avatar-svg"/);assert.match(pet,/aria-label="Byte Bunny portrait"/);assert.match(pet,/linearGradient/);
   const view=await readFile(new URL('../src/ui/react/pets-view.js',import.meta.url),'utf8');

@@ -7,7 +7,7 @@ export function createDeveloperTools({
   saveRankThreshold, render, persist, toast, addNotification,
   renderNotificationCenter, renderAttentionIndicators,
   performWishes, startWishReveal, createMinigameDevSuite, setMinigameDevLaunch,
-  setPage, createUiTestLab, ARCADE_GAME_IDS, animateGemsToWallet,
+  setPage, createUiTestLab, ARCADE_GAME_IDS, animateGemsToWallet, travelToWorld,
   renderDailyPopup, GENERATORS, recalculateRate,
   translate = value => value, syncAndroidNotificationDelivery,
   getAndroidNotificationDiagnostics, scheduleAndroidTestNotification
@@ -133,6 +133,24 @@ function runDevCommand(raw) {
     report('Delivered test letter: ' + result.notification.title + (reward ? ' · +125 Gems · +5 Save Rank EXP' : '') + '. Open More → Mailbox.');
     return;
   }
+
+  if (name === 'testanimation') {
+    const action=(args[0]||'list').toLowerCase();
+    if(action==='list'&&args.length===1){report('Available testanimation previews:\\n'+['gem_gain','confetti',...ANIMATION_CATALOG.map(item=>item.id)].map(id=>'• '+id).join('\\n'));return;}
+    if(action==='gem_gain'&&args.length===1){animateGemsToWallet?.(250,null);report('Triggered Gem gain particles. No Gems were added.');return;}
+    if(action==='confetti'&&args.length===1){
+      const layer=document.createElement('div');Object.assign(layer.style,{position:'fixed',inset:'0',pointerEvents:'none',zIndex:'13000',overflow:'hidden'});
+      const style=document.createElement('style');style.textContent='@keyframes tc-test-confetti{to{transform:translate3d(var(--drift),110vh,0) rotate(900deg)}}.tc-test-confetti{position:absolute;top:-15px;width:8px;height:13px;animation:tc-test-confetti var(--duration) linear forwards}';layer.append(style);
+      for(let i=0;i<90;i++){const piece=document.createElement('i');piece.className='tc-test-confetti';piece.style.left=(Math.random()*100)+'%';piece.style.background=['#f7c948','#62d6b5','#9b8cff','#ff7d9d','#fff'][i%5];piece.style.setProperty('--drift',(Math.random()*240-120)+'px');piece.style.setProperty('--duration',(2.2+Math.random()*2.2)+'s');layer.append(piece);}
+      document.body.append(layer);window.setTimeout(()=>layer.remove(),6000);report('Confetti animation started.');return;
+    }
+    if(ANIMATION_CATALOG.some(item=>item.id===action)&&args.length===1){document.body.append(createAnimationPreview(action,{document,reducedMotion:Boolean(settings?.reducedMotion)}));report('Opened animation preview: '+action+'.');return;}
+    report('Usage: testanimation list | testanimation gem_gain | testanimation confetti | testanimation <animation-id>');return;
+  }
+  if (name === 'test' && (args[0]||'').toLowerCase()==='force_error' && args.length===1) {
+    report('Scheduled a deliberate runtime error. Gameplay should continue after the global handler captures it.');
+    window.setTimeout(()=>{throw new Error('Developer test: forced runtime error');},0);return;
+  }
   if (name === 'testui') {
     const worlds = ['home', 'candy', 'cosmic'];
     const messages = [
@@ -144,7 +162,7 @@ function runDevCommand(raw) {
       { id:'anniversary', icon:'🎂', title:'Happy Techy Clicker Anniversary!', message:'Another year of taps, ideas, fixes, and tiny victories. This project keeps growing because you are here. Thank you for being part of it!' }
     ];
     const list = () => report('Available testui previews:\n' + [
-      'wish <home|candy|cosmic> <true|false>', 'popup_confirm', 'popup_initial', 'popup_typedialog',
+      'wish <home|candy|cosmic> <true|false>', 'travel_world <worldA> <worldB>', 'popup_confirm', 'popup_initial', 'popup_typedialog', 'popup_resourceupdate', 'loading', 'loading_error', 'toast_message <my message>',
       ...messages.map((item,index) => 'popup_messages' + (index + 1)),
       ...ANIMATION_CATALOG.map(item => item.id)
     ].map(item => '• ' + item).join('\n') + '\nAlias: testui animation <animation-id>');
@@ -177,6 +195,32 @@ function runDevCommand(raw) {
       startWishReveal(result.results,10,{worldId});
       report('Opened isolated '+worldId+' Wish preview. Forced 5-star: '+force5+'. Save and Gems unchanged.');
       return;
+    }
+
+    if(type==='travel_world'){
+      const from=(args[1]||'').toLowerCase(),to=(args[2]||'').toLowerCase();
+      if(args.length!==3||!worlds.includes(from)||!worlds.includes(to)||from===to){report('Usage: testui travel_world <home|candy|cosmic> <home|candy|cosmic>');return;}
+      if(!travelToWorld){report('World travel preview is unavailable.');return;}
+      if((state.worldState?.activeWorldId||'home')!==from){report('Switch to '+from+' first, then run testui travel_world '+from+' '+to+'.');return;}
+      travelToWorld(to);report('Started world travel cinematic: '+from+' → '+to+'.');return;
+    }
+    if(type==='toast_message'&&args.length>=2){toast(raw.trim().split(/\\s+/).slice(2).join(' '));report('Displayed custom toast.');return;}
+    if(type==='loading_error'&&args.length===1){toast('Loading failed. Please try again.');report('Displayed loading error feedback.');return;}
+    if(type==='loading'&&args.length===1){
+      const overlay=document.createElement('div');overlay.className='animation-lab-backdrop';overlay.style.zIndex='13001';
+      const panel=document.createElement('section');panel.className='animation-lab';panel.style.maxWidth='520px';
+      panel.innerHTML='<header><div><span class="kicker">LOADING SCREEN TEST</span><h2>Loading Techy Clicker</h2><p data-loading-message>Preparing your world…</p></div><button class="text-button" data-exit>EXIT</button></header><div class="animation-lab-stage"><div class="animation-lab-demo"><strong>Loading…</strong><div style="height:8px;background:#26343a;border-radius:9px;overflow:hidden;margin:18px 0"><span data-progress style="display:block;width:0;height:100%;background:var(--mint)"></span></div><label>Message <select data-message><option>Preparing your world…</option><option>Loading resources…</option><option>Warming up the generators…</option><option>Connecting the stars…</option><option>Almost there…</option></select></label></div><p data-percent>0%</p></div>';
+      panel.querySelector('[data-exit]').addEventListener('click',()=>overlay.remove());
+      panel.querySelector('[data-message]').addEventListener('change',event=>panel.querySelector('[data-loading-message]').textContent=event.target.value);
+      overlay.append(panel);document.body.append(overlay);let progress=0;const timer=window.setInterval(()=>{if(!overlay.isConnected){window.clearInterval(timer);return;}progress=Math.min(100,progress+Math.random()*9+2);panel.querySelector('[data-progress]').style.width=progress+'%';panel.querySelector('[data-percent]').textContent=Math.round(progress)+'%';if(progress>=100)window.clearInterval(timer);},350);
+      report('Opened isolated loading screen preview. EXIT closes it.');return;
+    }
+    if(type==='popup_resourceupdate'&&args.length===1){
+      const overlay=document.createElement('div');overlay.className='animation-lab-backdrop';overlay.style.zIndex='13002';
+      const panel=document.createElement('section');panel.className='animation-lab';panel.style.maxWidth='460px';
+      panel.innerHTML='<header><div><span class="kicker">RESOURCE UPDATE</span><h2>Update available</h2><p>A new game-resource version is ready.</p></div><button class="text-button" data-close>CLOSE</button></header><div class="animation-lab-stage"><p data-status>Version 1.0.999 · Ready to download</p><button class="buy-button" data-confirm>CONFIRM DOWNLOAD</button><div hidden data-download><div style="height:9px;background:#26343a;border-radius:9px;overflow:hidden;margin:18px 0"><span data-bar style="display:block;width:0;height:100%;background:var(--mint)"></span></div><strong data-progress>0% · 0.0 MB</strong></div></div>';
+      const close=()=>overlay.remove();panel.querySelector('[data-close]').addEventListener('click',close);panel.querySelector('[data-confirm]').addEventListener('click',()=>{panel.querySelector('[data-download]').hidden=false;panel.querySelector('[data-confirm]').disabled=true;const total=(24+Math.random()*86).toFixed(1);let percent=0;const timer=window.setInterval(()=>{if(!overlay.isConnected){window.clearInterval(timer);return;}percent=Math.min(100,percent+Math.random()*11+3);panel.querySelector('[data-bar]').style.width=percent+'%';panel.querySelector('[data-progress]').textContent=Math.round(percent)+'% · '+(Number(total)*percent/100).toFixed(1)+' / '+total+' MB';if(percent>=100){window.clearInterval(timer);panel.querySelector('[data-status]').textContent='Download complete · ready to restart';}},300);});
+      overlay.addEventListener('click',event=>{if(event.target===overlay)close();});overlay.append(panel);document.body.append(overlay);report('Opened simulated resource-update prompt. No files are downloaded.');return;
     }
     if(type==='popup_confirm'&&args.length===1){
       const source=document.querySelector('#prestige-confirm-modal');

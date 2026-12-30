@@ -631,6 +631,10 @@ function renderWishHistory() {
   }).join('');
 }
 const wishHistoryOverlay=$('#wish-history-overlay');
+$('#wish-history-open')?.setAttribute('aria-label',t('Wish')+' '+t('History'));
+$('#wish-history-open')?.setAttribute('title',t('Wish')+' '+t('History'));
+$('#wish-history-close')?.setAttribute('aria-label',t('Close'));
+$('#wish-history-close')?.setAttribute('title',t('Close'));
 $('#wish-history-open')?.addEventListener('click',()=>{
   renderWishHistory();
   wishHistoryOverlay?.classList.remove('hidden');

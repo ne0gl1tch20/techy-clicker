@@ -1,5 +1,6 @@
 export const MAX_SAVE_RANK = 120;
-export const SAVE_RANK_GEM_CONVERSION_RATE = 1000;
+// At the max rank, every 10 overflow EXP converts into 1 Gem.
+export const SAVE_RANK_GEM_CONVERSION_RATE = 10;
 
 export const SAVE_RANK_DAILY_CAPS = Object.freeze({
   tap: 10, activeTime: 5, generatorPurchase: 15, tapUpgrade: 10,

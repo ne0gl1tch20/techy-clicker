@@ -88,6 +88,7 @@ export function bindShellInteractions({
     $('#dev-save-refresh')?.addEventListener('click', () => renderSaveEditor());
     $('#dev-save-apply')?.addEventListener('click', applySaveEditor);
     $('#dev-command-run')?.addEventListener('click', () => { runDevCommand($('#dev-command-input')?.value || ''); });
+    $('#dev-test-newyear-countdown')?.addEventListener('click', () => runDevCommand('testui newyear_countdown'));
     $('#dev-files-open')?.addEventListener('click', openDevFileExplorer);
     document.querySelectorAll('[data-dev-cheat]').forEach(button => button.addEventListener('click', () => runDevCommand('cheat ' + button.dataset.devCheat)));
     $('#dev-command-input')?.addEventListener('keydown', event => {

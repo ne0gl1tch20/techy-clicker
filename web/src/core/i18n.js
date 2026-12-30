@@ -49,6 +49,99 @@ const dictionaries = {
   'zh-CN': locale_zh_CN,
   'zh-TW': locale_zh_TW,
 };
+// Core transfer and startup recovery copy is kept here as a supplemental pack so
+// the first-run overlay and native bridge errors can use the same locale lookup.
+const supplementalTranslations = {
+  ar: {
+    'Cross-device sharing':'مشاركة بين الأجهزة','SEND SAVES':'إرسال ملفات الحفظ','RECEIVE SAVES':'استلام ملفات الحفظ','ACCEPT TRANSFER':'قبول النقل','DECLINE':'رفض',
+    'Game startup failed. Your save data has not been changed.':'تعذر بدء اللعبة. لم يتم تغيير بيانات الحفظ.','RELOAD GAME':'إعادة تحميل اللعبة','COPY DIAGNOSTICS':'نسخ معلومات التشخيص','Stage: {stage} | {message}':'المرحلة: {stage} | {message}'
+  },
+  bn: {
+    'Cross-device sharing':'ডিভাইসের মধ্যে শেয়ারিং','SEND SAVES':'সেভ পাঠান','RECEIVE SAVES':'সেভ গ্রহণ করুন','ACCEPT TRANSFER':'ট্রান্সফার গ্রহণ করুন','DECLINE':'প্রত্যাখ্যান',
+    'Game startup failed. Your save data has not been changed.':'গেম চালু করা যায়নি। আপনার সেভ ডেটা পরিবর্তন করা হয়নি।','RELOAD GAME':'গেম আবার লোড করুন','COPY DIAGNOSTICS':'ডায়াগনস্টিক কপি করুন','Stage: {stage} | {message}':'ধাপ: {stage} | {message}'
+  },
+  de: {
+    'Cross-device sharing':'Geräteübergreifendes Teilen','SEND SAVES':'SPIELSTÄNDE SENDEN','RECEIVE SAVES':'SPIELSTÄNDE EMPFANGEN','ACCEPT TRANSFER':'ÜBERTRAGUNG ANNEHMEN','DECLINE':'ABLEHNEN',
+    'Game startup failed. Your save data has not been changed.':'Das Spiel konnte nicht gestartet werden. Deine Speicherdaten wurden nicht verändert.','RELOAD GAME':'SPIEL NEU LADEN','COPY DIAGNOSTICS':'DIAGNOSEDATEN KOPIEREN','Stage: {stage} | {message}':'Phase: {stage} | {message}'
+  },
+  en: {},
+  es: {
+    'Cross-device sharing':'Compartir entre dispositivos','SEND SAVES':'ENVIAR PARTIDAS','RECEIVE SAVES':'RECIBIR PARTIDAS','ACCEPT TRANSFER':'ACEPTAR TRANSFERENCIA','DECLINE':'RECHAZAR',
+    'Game startup failed. Your save data has not been changed.':'No se pudo iniciar el juego. Tus datos guardados no se han modificado.','RELOAD GAME':'RECARGAR JUEGO','COPY DIAGNOSTICS':'COPIAR DIAGNÓSTICO','Stage: {stage} | {message}':'Etapa: {stage} | {message}'
+  },
+  fil: {
+    'Cross-device sharing':'Pagbabahagi sa pagitan ng mga device','SEND SAVES':'IPADALA ANG MGA SAVE','RECEIVE SAVES':'TUMANGGAP NG MGA SAVE','ACCEPT TRANSFER':'TANGGAPIN ANG PAGLIPAT','DECLINE':'TANGGIHAN',
+    'Game startup failed. Your save data has not been changed.':'Hindi nasimulan ang laro. Hindi binago ang iyong save data.','RELOAD GAME':'I-RELOAD ANG LARO','COPY DIAGNOSTICS':'KOPYAHIN ANG DIAGNOSTICS','Stage: {stage} | {message}':'Yugto: {stage} | {message}'
+  },
+  fr: {
+    'Cross-device sharing':'Partage entre appareils','SEND SAVES':'ENVOYER LES SAUVEGARDES','RECEIVE SAVES':'RECEVOIR LES SAUVEGARDES','ACCEPT TRANSFER':'ACCEPTER LE TRANSFERT','DECLINE':'REFUSER',
+    'Game startup failed. Your save data has not been changed.':'Le jeu n’a pas pu démarrer. Vos sauvegardes n’ont pas été modifiées.','RELOAD GAME':'RECHARGER LE JEU','COPY DIAGNOSTICS':'COPIER LES DIAGNOSTICS','Stage: {stage} | {message}':'Étape : {stage} | {message}'
+  },
+  hi: {
+    'Cross-device sharing':'डिवाइस के बीच साझा करें','SEND SAVES':'सेव भेजें','RECEIVE SAVES':'सेव प्राप्त करें','ACCEPT TRANSFER':'ट्रांसफ़र स्वीकार करें','DECLINE':'अस्वीकार करें',
+    'Game startup failed. Your save data has not been changed.':'गेम शुरू नहीं हो सका। आपका सेव डेटा नहीं बदला गया है।','RELOAD GAME':'गेम फिर से लोड करें','COPY DIAGNOSTICS':'डायग्नोस्टिक्स कॉपी करें','Stage: {stage} | {message}':'चरण: {stage} | {message}'
+  },
+  id: {
+    'Cross-device sharing':'Berbagi antarperangkat','SEND SAVES':'KIRIM SIMPANAN','RECEIVE SAVES':'TERIMA SIMPANAN','ACCEPT TRANSFER':'TERIMA TRANSFER','DECLINE':'TOLAK',
+    'Game startup failed. Your save data has not been changed.':'Game gagal dimulai. Data simpanan Anda tidak diubah.','RELOAD GAME':'MUAT ULANG GAME','COPY DIAGNOSTICS':'SALIN DIAGNOSTIK','Stage: {stage} | {message}':'Tahap: {stage} | {message}'
+  },
+  it: {
+    'Cross-device sharing':'Condivisione tra dispositivi','SEND SAVES':'INVIA SALVATAGGI','RECEIVE SAVES':'RICEVI SALVATAGGI','ACCEPT TRANSFER':'ACCETTA TRASFERIMENTO','DECLINE':'RIFIUTA',
+    'Game startup failed. Your save data has not been changed.':'Avvio del gioco non riuscito. I dati di salvataggio non sono stati modificati.','RELOAD GAME':'RICARICA IL GIOCO','COPY DIAGNOSTICS':'COPIA DIAGNOSTICA','Stage: {stage} | {message}':'Fase: {stage} | {message}'
+  },
+  ja: {
+    'Cross-device sharing':'デバイス間共有','SEND SAVES':'セーブデータを送信','RECEIVE SAVES':'セーブデータを受信','ACCEPT TRANSFER':'転送を承認','DECLINE':'拒否',
+    'Game startup failed. Your save data has not been changed.':'ゲームを起動できませんでした。セーブデータは変更されていません。','RELOAD GAME':'ゲームを再読み込み','COPY DIAGNOSTICS':'診断情報をコピー','Stage: {stage} | {message}':'段階：{stage} | {message}'
+  },
+  ko: {
+    'Cross-device sharing':'기기 간 공유','SEND SAVES':'저장 데이터 보내기','RECEIVE SAVES':'저장 데이터 받기','ACCEPT TRANSFER':'전송 수락','DECLINE':'거절',
+    'Game startup failed. Your save data has not been changed.':'게임을 시작하지 못했습니다. 저장 데이터는 변경되지 않았습니다.','RELOAD GAME':'게임 다시 불러오기','COPY DIAGNOSTICS':'진단 정보 복사','Stage: {stage} | {message}':'단계: {stage} | {message}'
+  },
+  ms: {
+    'Cross-device sharing':'Perkongsian antara peranti','SEND SAVES':'HANTAR SIMPANAN','RECEIVE SAVES':'TERIMA SIMPANAN','ACCEPT TRANSFER':'TERIMA PEMINDAHAN','DECLINE':'TOLAK',
+    'Game startup failed. Your save data has not been changed.':'Permainan gagal dimulakan. Data simpanan anda tidak diubah.','RELOAD GAME':'MUAT SEMULA PERMAINAN','COPY DIAGNOSTICS':'SALIN DIAGNOSTIK','Stage: {stage} | {message}':'Peringkat: {stage} | {message}'
+  },
+  nl: {
+    'Cross-device sharing':'Delen tussen apparaten','SEND SAVES':'OPSLAG VERZENDEN','RECEIVE SAVES':'OPSLAG ONTVANGEN','ACCEPT TRANSFER':'OVERDRACHT ACCEPTEREN','DECLINE':'WEIGEREN',
+    'Game startup failed. Your save data has not been changed.':'De game kon niet worden gestart. Je opgeslagen gegevens zijn niet gewijzigd.','RELOAD GAME':'GAME OPNIEUW LADEN','COPY DIAGNOSTICS':'DIAGNOSTIEK KOPIËREN','Stage: {stage} | {message}':'Fase: {stage} | {message}'
+  },
+  pl: {
+    'Cross-device sharing':'Udostępnianie między urządzeniami','SEND SAVES':'WYŚLIJ ZAPISY','RECEIVE SAVES':'ODBIERZ ZAPISY','ACCEPT TRANSFER':'AKCEPTUJ TRANSFER','DECLINE':'ODRZUĆ',
+    'Game startup failed. Your save data has not been changed.':'Nie udało się uruchomić gry. Dane zapisu nie zostały zmienione.','RELOAD GAME':'URUCHOM GRĘ PONOWNIE','COPY DIAGNOSTICS':'KOPIUJ DIAGNOSTYKĘ','Stage: {stage} | {message}':'Etap: {stage} | {message}'
+  },
+  'pt-BR': {
+    'Cross-device sharing':'Compartilhamento entre dispositivos','SEND SAVES':'ENVIAR SALVAMENTOS','RECEIVE SAVES':'RECEBER SALVAMENTOS','ACCEPT TRANSFER':'ACEITAR TRANSFERÊNCIA','DECLINE':'RECUSAR',
+    'Game startup failed. Your save data has not been changed.':'Não foi possível iniciar o jogo. Seus dados salvos não foram alterados.','RELOAD GAME':'RECARREGAR JOGO','COPY DIAGNOSTICS':'COPIAR DIAGNÓSTICOS','Stage: {stage} | {message}':'Etapa: {stage} | {message}'
+  },
+  ru: {
+    'Cross-device sharing':'Обмен между устройствами','SEND SAVES':'ОТПРАВИТЬ СОХРАНЕНИЯ','RECEIVE SAVES':'ПОЛУЧИТЬ СОХРАНЕНИЯ','ACCEPT TRANSFER':'ПРИНЯТЬ ПЕРЕДАЧУ','DECLINE':'ОТКЛОНИТЬ',
+    'Game startup failed. Your save data has not been changed.':'Не удалось запустить игру. Данные сохранения не изменены.','RELOAD GAME':'ПЕРЕЗАГРУЗИТЬ ИГРУ','COPY DIAGNOSTICS':'КОПИРОВАТЬ ДИАГНОСТИКУ','Stage: {stage} | {message}':'Этап: {stage} | {message}'
+  },
+  th: {
+    'Cross-device sharing':'แชร์ข้อมูลระหว่างอุปกรณ์','SEND SAVES':'ส่งข้อมูลเซฟ','RECEIVE SAVES':'รับข้อมูลเซฟ','ACCEPT TRANSFER':'ยอมรับการโอนย้าย','DECLINE':'ปฏิเสธ',
+    'Game startup failed. Your save data has not been changed.':'เริ่มเกมไม่สำเร็จ ข้อมูลเซฟของคุณไม่ถูกเปลี่ยนแปลง','RELOAD GAME':'โหลดเกมใหม่','COPY DIAGNOSTICS':'คัดลอกข้อมูลวินิจฉัย','Stage: {stage} | {message}':'ขั้นตอน: {stage} | {message}'
+  },
+  tr: {
+    'Cross-device sharing':'Cihazlar arası paylaşım','SEND SAVES':'KAYITLARI GÖNDER','RECEIVE SAVES':'KAYITLARI AL','ACCEPT TRANSFER':'AKTARIMI KABUL ET','DECLINE':'REDDET',
+    'Game startup failed. Your save data has not been changed.':'Oyun başlatılamadı. Kayıt verileriniz değiştirilmedi.','RELOAD GAME':'OYUNU YENİDEN YÜKLE','COPY DIAGNOSTICS':'TANI BİLGİLERİNİ KOPYALA','Stage: {stage} | {message}':'Aşama: {stage} | {message}'
+  },
+  uk: {
+    'Cross-device sharing':'Обмін між пристроями','SEND SAVES':'НАДІСЛАТИ ЗБЕРЕЖЕННЯ','RECEIVE SAVES':'ОТРИМАТИ ЗБЕРЕЖЕННЯ','ACCEPT TRANSFER':'ПРИЙНЯТИ ПЕРЕДАЧУ','DECLINE':'ВІДХИЛИТИ',
+    'Game startup failed. Your save data has not been changed.':'Не вдалося запустити гру. Дані збереження не змінено.','RELOAD GAME':'ПЕРЕЗАВАНТАЖИТИ ГРУ','COPY DIAGNOSTICS':'КОПІЮВАТИ ДІАГНОСТИКУ','Stage: {stage} | {message}':'Етап: {stage} | {message}'
+  },
+  vi: {
+    'Cross-device sharing':'Chia sẻ giữa các thiết bị','SEND SAVES':'GỬI BẢN LƯU','RECEIVE SAVES':'NHẬN BẢN LƯU','ACCEPT TRANSFER':'CHẤP NHẬN TRUYỀN TẢI','DECLINE':'TỪ CHỐI',
+    'Game startup failed. Your save data has not been changed.':'Không thể khởi chạy trò chơi. Dữ liệu lưu của bạn không bị thay đổi.','RELOAD GAME':'TẢI LẠI TRÒ CHƠI','COPY DIAGNOSTICS':'SAO CHÉP CHẨN ĐOÁN','Stage: {stage} | {message}':'Giai đoạn: {stage} | {message}'
+  },
+  'zh-CN': {
+    'Cross-device sharing':'跨设备分享','SEND SAVES':'发送存档','RECEIVE SAVES':'接收存档','ACCEPT TRANSFER':'接受传输','DECLINE':'拒绝',
+    'Game startup failed. Your save data has not been changed.':'游戏启动失败。你的存档数据未被更改。','RELOAD GAME':'重新加载游戏','COPY DIAGNOSTICS':'复制诊断信息','Stage: {stage} | {message}':'阶段：{stage} | {message}'
+  },
+  'zh-TW': {
+    'Cross-device sharing':'跨裝置分享','SEND SAVES':'傳送存檔','RECEIVE SAVES':'接收存檔','ACCEPT TRANSFER':'接受傳輸','DECLINE':'拒絕',
+    'Game startup failed. Your save data has not been changed.':'遊戲啟動失敗。你的存檔資料未遭更改。','RELOAD GAME':'重新載入遊戲','COPY DIAGNOSTICS':'複製診斷資訊','Stage: {stage} | {message}':'階段：{stage} | {message}'
+  }
+};
 const sourceText = new WeakMap();
 const renderedText = new WeakMap();
 const sourceAttributes = new WeakMap();

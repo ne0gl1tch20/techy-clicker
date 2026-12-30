@@ -22,6 +22,7 @@ function makeTools(state, checkBundleUpdate, showResourceUpdatePreview) {
     renderNotificationCenter: () => {},
     renderAttentionIndicators: () => {},
     checkBundleUpdate,
+    showResourceUpdatePreview,
     createAnimationLab: () => ({}),
     performWishes: () => ({ ok: false }),
     startWishReveal: () => {},

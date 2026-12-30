@@ -40,6 +40,7 @@ import { createWorldRenderer } from './ui/world-renderer.js';
 import { WORLDS, normalizeWorldState, setActiveWorld, getWorldProductionMultiplier } from './core/worlds.js';
 import { getWorldPointsPackAmounts } from './core/currency-store.js';
 import { createSeasonalExperience } from './ui/seasonal-experience.js';
+import { createNewYearCountdown } from './ui/newyear-countdown.js';
 import { createStageController } from './ui/stage-controller.js';
 import { createSaveRankController } from './ui/save-rank-controller.js';
 import { createNotificationSync } from './core/notification-sync.js';
@@ -115,6 +116,7 @@ if (UNSUPPORTED_ENVIRONMENT_ALERT_ENABLED && !isSupportedEnvironment) {
 initI18n('auto');
 
 const $ = selector => document.querySelector(selector);
+const newYearCountdown = createNewYearCountdown({ document, window, translate: t, getReducedMotion: () => Boolean(settings?.reducedMotion) });
 const isBrowserRuntime = !Capacitor.isNativePlatform()
   && typeof window.__TAURI__?.core?.invoke !== 'function';
 if (isBrowserRuntime) {

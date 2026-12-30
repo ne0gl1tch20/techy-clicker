@@ -28,12 +28,12 @@ test('Chrome reset confirmation and guide have translations for all 23 locales',
   const locales = ['ar', 'bn', 'de', 'en', 'es', 'fil', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'ms', 'nl', 'pl', 'pt-BR', 'ru', 'th', 'tr', 'uk', 'vi', 'zh-CN', 'zh-TW'];
   const declaration = 'const chromeResetTranslations = ';
   const start = i18n.indexOf(declaration) + declaration.length;
-  const end = i18n.indexOf(';\\nconst localizedDictionaries', start);
+  const end = i18n.indexOf(';\nconst localizedDictionaries', start);
   assert.ok(start >= declaration.length && end > start, 'Chrome reset translation table is wired into locale loading');
   const translations = JSON.parse(i18n.slice(start, end));
   assert.deepEqual(Object.keys(translations).sort(), [...locales].sort());
   const confirmKey = 'Reset everything in Chrome? This removes Techy Clicker site data, including every save slot, profile details, imported music, settings and cached game resources. This cannot be undone. Continue?';
-  const guideKey = 'Chrome site-data reset guide\\n\\nAndroid Chrome: tap ⋮ → Settings → Site settings → All sites → {site} → Clear & reset.\\n\\nDesktop Chrome: open Settings → Privacy and security → Site settings → View permissions and data stored across sites. Search for {site}, then delete its stored data.\\n\\nAfter clearing the site data, reopen Techy Clicker. Your browser will start with a fresh local save.';
+  const guideKey = 'Chrome site-data reset guide\n\nAndroid Chrome: tap ⋮ → Settings → Site settings → All sites → {site} → Clear & reset.\n\nDesktop Chrome: open Settings → Privacy and security → Site settings → View permissions and data stored across sites. Search for {site}, then delete its stored data.\n\nAfter clearing the site data, reopen Techy Clicker. Your browser will start with a fresh local save.';
   for (const locale of locales) {
     assert.ok(translations[locale][confirmKey], `Missing Chrome reset confirmation for ${locale}`);
     assert.ok(translations[locale][guideKey]?.includes('{site}'), `Missing Chrome reset guide or hostname placeholder for ${locale}`);

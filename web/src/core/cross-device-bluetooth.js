@@ -1,4 +1,5 @@
 // Native Bluetooth LE bridge for discovery and verified save transfers on Android and Windows.
+import { t } from './i18n.js';
 function nativePlugin() {
   return globalThis.Capacitor?.Plugins?.NearbyBluetooth || null;
 }
@@ -25,7 +26,7 @@ export function getBluetoothDiscoveryCapabilities() {
 export async function discoverNearbyTechyDevices({ onDevices = () => {}, onError = () => {} } = {}) {
   const plugin = nativePlugin();
   if (!plugin?.startDiscovery) {
-    throw new Error('Nearby Bluetooth discovery is available in the Android app only at this stage.');
+    throw new Error(t('Nearby Bluetooth discovery is available in the Android app only at this stage.'));
   }
   const listeners = [];
   const addListener = async (event, handler) => {
@@ -70,7 +71,7 @@ export async function startTechyBluetoothPresence({ onDevices = () => {}, onErro
   }
   const plugin = nativePlugin();
   if (!plugin?.startAdvertising || !plugin?.startDiscovery) {
-    throw new Error('Bluetooth nearby discovery is not available in this app build.');
+    throw new Error(t('Bluetooth nearby discovery is not available in this app build.'));
   }
   await plugin.startAdvertising();
   let discovery;
@@ -97,13 +98,13 @@ export async function listenForBluetoothTransfer({ onOffer = () => {}, onProgres
   const invoke = windowsInvoke();
   if (invoke) {
     const listen = globalThis.__TAURI__?.event?.listen;
-    if (typeof listen !== 'function') throw new Error('Windows Bluetooth event delivery is unavailable in this app build.');
+    if (typeof listen !== 'function') throw new Error(t('Windows Bluetooth event delivery is unavailable in this app build.'));
     const unlisteners = [];
     try {
       for (const [event, handler] of [
         ['transferOffer', onOffer], ['transferProgress', onProgress],
         ['transferComplete', onComplete], ['transferError', onError],
-        ['transferDisconnected', () => onError(new Error('The sending device disconnected.'))]
+        ['transferDisconnected', () => onError(new Error(t('The sending device disconnected.')))]
       ]) {
         unlisteners.push(await listen(event, message => handler(message?.payload ?? message)));
       }
@@ -118,7 +119,7 @@ export async function listenForBluetoothTransfer({ onOffer = () => {}, onProgres
       async reject() { return invoke('windows_ble_respond', { accepted: false }); },
       async take() {
         const result = await invoke('windows_ble_take_received_transfer');
-        if (typeof result?.payload !== 'string') throw new Error('The received Bluetooth package could not be read.');
+        if (typeof result?.payload !== 'string') throw new Error(t('The received Bluetooth package could not be read.'));
         return result.payload;
       },
       async stop() {
@@ -131,13 +132,13 @@ export async function listenForBluetoothTransfer({ onOffer = () => {}, onProgres
   }
   const plugin = nativePlugin();
   if (!plugin?.acceptTransfer || typeof plugin.addListener !== 'function') {
-    throw new Error('Bluetooth save transfer is not available in this Android app build.');
+    throw new Error(t('Bluetooth save transfer is not available in this Android app build.'));
   }
   const handles = [];
   for (const [event, handler] of [
     ['transferOffer', onOffer], ['transferProgress', onProgress],
     ['transferComplete', onComplete], ['transferError', onError],
-    ['transferDisconnected', () => onError(new Error('The sending device disconnected.'))]
+    ['transferDisconnected', () => onError(new Error(t('The sending device disconnected.')))]
   ]) handles.push(await plugin.addListener(event, handler));
   let stopped = false;
   return {
@@ -145,7 +146,7 @@ export async function listenForBluetoothTransfer({ onOffer = () => {}, onProgres
     async reject() { return plugin.rejectTransfer(); },
     async take() {
       const result = await plugin.takeReceivedTransfer();
-      if (typeof result?.payload !== 'string') throw new Error('The received Bluetooth package could not be read.');
+      if (typeof result?.payload !== 'string') throw new Error(t('The received Bluetooth package could not be read.'));
       return result.payload;
     },
     async stop() {
@@ -162,7 +163,7 @@ export async function sendBluetoothTransfer(device, payload, { onProgress = () =
     const text = typeof payload === 'string' ? payload : JSON.stringify(payload);
     const bytes = new TextEncoder().encode(text);
     if (!bytes.length || bytes.length > MAX_BLUETOOTH_TRANSFER_BYTES) {
-      throw new Error('Bluetooth save package exceeds the 12 MB transfer limit. Use Wi-Fi for larger packages.');
+      throw new Error(t('Bluetooth save package exceeds the 12 MB transfer limit. Use Wi-Fi for larger packages.'));
     }
     onProgress(0);
     const listen = globalThis.__TAURI__?.event?.listen;
@@ -183,13 +184,13 @@ export async function sendBluetoothTransfer(device, payload, { onProgress = () =
     return;
   }
   const plugin = nativePlugin();
-  if (!plugin?.connectTransfer || !plugin?.sendTransfer) throw new Error('Bluetooth save transfer is unavailable in this app build.');
+  if (!plugin?.connectTransfer || !plugin?.sendTransfer) throw new Error(t('Bluetooth save transfer is unavailable in this app build.'));
   const text = typeof payload === 'string' ? payload : JSON.stringify(payload);
   const bytes = new TextEncoder().encode(text);
   if (!bytes.length || bytes.length > MAX_BLUETOOTH_TRANSFER_BYTES) {
-    throw new Error('Bluetooth save package exceeds the 12 MB transfer limit. Use Wi-Fi for larger packages.');
+    throw new Error(t('Bluetooth save package exceeds the 12 MB transfer limit. Use Wi-Fi for larger packages.'));
   }
-  if (!globalThis.crypto?.subtle) throw new Error('Secure package checksums are unavailable in this browser.');
+  if (!globalThis.crypto?.subtle) throw new Error(t('Secure package checksums are unavailable in this browser.'));
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   const sha256 = [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, '0')).join('');
   const progressHandle = await plugin.addListener('transferProgress', event => {

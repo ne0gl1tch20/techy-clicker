@@ -392,6 +392,9 @@ test('live generator money refresh updates mounted card labels without rebuildin
   assert.ok(updater.includes("target.querySelectorAll('[data-generator-upgrade]')"));
   assert.ok(updater.includes("price.textContent"));
   assert.ok(updater.includes("button.disabled = count < 1"));
+  assert.ok(updater.includes("getGeneratorPurchasePreview?.(state, index, previewQuantity, { previewUnaffordable: true })"));
+  assert.ok(updater.includes("formatRate(purchasePreview.projectedRateScaled, true)"));
+  assert.ok(updater.includes("impact.querySelector('small')"));
   assert.doesNotMatch(updater, /writeMarkup|innerHTML|animate|requestAnimationFrame/);
   assert.ok(renderer.includes('updateGeneratorMoney?.(forceShopRefresh);'));
   assert.ok(main.includes('shopRenderers.updateGeneratorMoney(force)'));

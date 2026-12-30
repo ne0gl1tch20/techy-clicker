@@ -62,7 +62,7 @@ export function createNewYearCountdown({ document, window, translate = value => 
     if(resizeHandler){window.removeEventListener('resize',resizeHandler);resizeHandler=null;}
     if(renderer){renderer.dispose();renderer.domElement.remove();renderer=null;}
     scene?.traverse(object=>{object.geometry?.dispose?.();if(object.material){if(Array.isArray(object.material))object.material.forEach(m=>m.dispose());else object.material.dispose();}});
-    scene=null;camera=null;fireworks.length=0;overlay?.remove();overlay=null;fired=false;testMode=false;
+    scene=null;camera=null;fireworks.length=0;overlay?.remove();overlay=null;fired=false;
   }
   function renderFrame(now) {
     if(!overlay||!renderer)return;

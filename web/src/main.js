@@ -610,6 +610,39 @@ function renderWishes() {
   return result;
 }
 
+function renderWishHistory() {
+  const list=$('#wish-history-list'),count=$('#wish-history-count'),title=$('#wish-history-title');
+  if(!list)return;
+  const entries=Array.isArray(state?.collection?.wishHistory)?[...state.collection.wishHistory].sort((a,b)=>(Number(b.obtainedAt)||0)-(Number(a.obtainedAt)||0)):[];
+  if(title)title.textContent=t('Wish')+' History';
+  if(count)count.textContent=format(entries.length)+' '+t('recent results');
+  if(!entries.length){list.innerHTML='<div class="wish-history-empty">'+t('No wish history yet')+'</div>';return;}
+  const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const worlds={home:'Home',candy:'Candy',cosmic:'Cosmic'};
+  list.innerHTML=entries.map(entry=>{
+    const date=new Date(Math.max(0,Number(entry.obtainedAt)||0));
+    const dateText=Number.isFinite(date.getTime())?date.toLocaleString():'';
+    const duplicate=entry.duplicate?(entry.kind==='character'?' · +'+format(entry.fragments)+' '+t('Fragments'):' · Duplicate'):' · '+t('New character');
+    return '<article class="wish-history-entry rarity-'+entry.rarity+'"><span class="wish-history-rarity">'+entry.rarity+'★</span><div><strong>'+escape(entry.name)+'</strong><small>'+escape(entry.kind==='pet'?'Pet':'Character')+' · '+escape(worlds[entry.worldId]||'Home')+escape(duplicate)+'</small></div><time datetime="'+escape(date.toISOString())+'">'+escape(dateText)+'</time></article>';
+  }).join('');
+}
+const wishHistoryOverlay=$('#wish-history-overlay');
+$('#wish-history-open')?.addEventListener('click',()=>{
+  renderWishHistory();
+  wishHistoryOverlay?.classList.remove('hidden');
+  wishHistoryOverlay?.setAttribute('aria-hidden','false');
+  $('#wish-history-close')?.focus();
+});
+const closeWishHistory=()=>{
+  wishHistoryOverlay?.classList.add('hidden');
+  wishHistoryOverlay?.setAttribute('aria-hidden','true');
+  $('#wish-history-open')?.focus();
+};
+$('#wish-history-close')?.addEventListener('click',closeWishHistory);
+wishHistoryOverlay?.addEventListener('click',event=>{if(event.target===wishHistoryOverlay)closeWishHistory();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!wishHistoryOverlay?.classList.contains('hidden'))closeWishHistory();});
+
+
 async function teleportToWorld(worldId) {
   const initial = normalizeWorldState(state?.worldState, state?.prestige);
   if (!initial.unlocked.includes(worldId)) {

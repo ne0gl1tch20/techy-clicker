@@ -65,13 +65,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 8374
-- **Resource bundle version:** 1.0.8374
+- **Web Play CI build number:** 8376
+- **Resource bundle version:** 1.0.8376
 - **Website version:** 1.0.0
-- **Build ID:** `web-8374-275c614`
+- **Build ID:** `web-8376-ccc2af0`
 - **Channel:** Web
-- **Source commit:** [`275c614`](https://github.com/ne0gl1tch20/techy-clicker/commit/275c61497f05136cfb5abf0c392cce19086909a3)
-- **CI result:** Web Play build #8374 was published after validation on 2026-12-30.
+- **Source commit:** [`ccc2af0`](https://github.com/ne0gl1tch20/techy-clicker/commit/ccc2af05821338b2e94e995416ceceef52860b45)
+- **CI result:** Web Play build #8376 was published after validation on 2026-12-30.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -89,6 +89,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #8376 · v0.3.0 (2026-12-30)
+
+- Add New Year countdown responsive layout regression test
+- Resource bundle: `1.0.8376`.
+- Website: `1.0.0`.
+- Source: [`ccc2af0`](https://github.com/ne0gl1tch20/techy-clicker/commit/ccc2af05821338b2e94e995416ceceef52860b45).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #8374 · v0.3.0 (2026-12-30)
 

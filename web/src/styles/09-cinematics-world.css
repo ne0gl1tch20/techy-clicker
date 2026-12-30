@@ -128,3 +128,12 @@
  .tc-newyear-close{margin-top:10px;min-height:42px}
 }
 @media(prefers-reduced-motion:reduce){.tc-newyear-canvas{display:none}}
+
+
+/* Keep the New Year scene above every app layer in browser and native webviews. */
+.tc-newyear-overlay{position:fixed!important;inset:0!important;z-index:2147483000!important;box-sizing:border-box!important;width:100vw!important;min-width:100vw!important;max-width:none!important;height:100vh!important;min-height:100vh!important;margin:0!important;overflow-x:hidden!important;overflow-y:auto!important;isolation:isolate}
+@supports(height:100dvh){.tc-newyear-overlay{height:100dvh!important;min-height:100dvh!important}}
+.tc-newyear-content{position:relative;z-index:1;box-sizing:border-box;width:min(96vw,1000px);max-width:100%;margin-inline:auto;text-align:center}
+.tc-newyear-title{display:block;max-width:100%;overflow-wrap:anywhere;text-align:center}
+.tc-newyear-canvas{z-index:0}
+.tc-newyear-canvas canvas{display:block;width:100%!important;height:100%!important}

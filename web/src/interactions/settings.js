@@ -1,6 +1,8 @@
 // Owns preference form initialization, vertical settings tabs and contextual Markdown help.
 import { parseMarkdown } from '../core/markdown.js';
 import { mountIcons } from '../ui/icons.js';
+import { Capacitor } from '@capacitor/core';
+import { detectRuntimeEnvironment } from '../core/runtime-environment.js';
 
 export function normalizeSettingsSearchText(value) {
   return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().trim();
@@ -12,6 +14,18 @@ export function matchesSettingsSearch(text, query) {
 }
 
 function setupSettingsCategories(document, t, onSystemOpen, renderCategoryMenu) {
+  const isChromeRuntime = detectRuntimeEnvironment({
+    Capacitor, window: document.defaultView, development: Boolean(import.meta.env?.DEV)
+  }).platform === 'chrome';
+  if (isChromeRuntime) {
+    // Browser storage belongs to Chrome, not the native bootstrap/resource manager.
+    ['about-bootstrap-settings', 'about-resource-updates', 'downloaded-game-resources-card', 'delete-all-resources-row']
+      .forEach(id => document.getElementById(id)?.classList.add('hidden'));
+    const resetDescription = document.getElementById('full-reset-description');
+    if (resetDescription) resetDescription.textContent = t('In Chrome, use the site-data instructions below to remove this game and its local data.');
+    const resetButton = document.getElementById('full-app-reset');
+    if (resetButton) resetButton.textContent = t('RESET EVERYTHING · CLEAR CHROME SITE DATA');
+  }
   const screen = document.querySelector('.settings-screen');
   if (!screen || screen.querySelector('.settings-category-menu')) return;
   const groups = [...screen.querySelectorAll(':scope > .settings-group')];

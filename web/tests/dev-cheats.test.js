@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDeveloperTools } from '../src/core/developer-tools.js';
 
-function makeTools(state) {
+function makeTools(state, checkBundleUpdate) {
   const output = { textContent: '' };
   let renders = 0;
   let persists = 0;
@@ -21,6 +21,7 @@ function makeTools(state) {
     addNotification: () => ({ ok: false }),
     renderNotificationCenter: () => {},
     renderAttentionIndicators: () => {},
+    checkBundleUpdate,
     createAnimationLab: () => ({}),
     performWishes: () => ({ ok: false }),
     startWishReveal: () => {},
@@ -79,4 +80,25 @@ test('unknown cheat codes are rejected without changing the save', () => {
   assert.equal(state.points, 5);
   assert.equal(tools.output.textContent, 'Usage: cheat <unlimited-gems|all-world-points>');
   assert.deepEqual(tools.getCounts(), { renders: 0, persists: 0 });
+});
+
+
+test('testui popup_resourceupdate delegates to the real resource updater', async () => {
+  const state = { gems: 0, points: 0 };
+  let calls = 0;
+  let feedback = false;
+  let progressMessage = '';
+  const tools = makeTools(state, (showFeedback, onProgress) => {
+    calls++;
+    feedback = showFeedback;
+    onProgress('Checking GitHub Releases…');
+    progressMessage = 'Checking GitHub Releases…';
+    return Promise.resolve(true);
+  });
+  tools.run('testui popup_resourceupdate');
+  await Promise.resolve();
+  assert.equal(calls, 1);
+  assert.equal(feedback, true);
+  assert.equal(progressMessage, 'Checking GitHub Releases…');
+  assert.equal(tools.output.textContent, 'Checking GitHub Releases…');
 });

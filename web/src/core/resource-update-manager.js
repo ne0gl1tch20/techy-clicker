@@ -486,6 +486,35 @@ function showResourceUpdateDialog(manifest, progress) {
     later.addEventListener('click', decline, { once: true });
   });
 }
+function showResourceUpdatePreview() {
+  const finishPreview = () => publishResourceDialog({
+    visible: true,
+    phase: 'waiting',
+    percent: 0,
+    title: 'Update available',
+    detail: 'This is a preview of the real resource updater. No update will be downloaded.',
+    label: 'UPDATE AVAILABLE',
+    status: 'Preview only · no update check or download started',
+    busy: false,
+    known: true,
+    showProgress: false,
+    showDownload: true,
+    showLater: true,
+    showClose: false,
+    onDownload: () => publishResourceDialog({
+      visible: true,
+      showDownload: false,
+      showLater: false,
+      showClose: true,
+      status: 'Preview complete · no update was downloaded',
+      detail: 'The real download flow only starts when a verified update manifest is available.',
+      onDownload: null,
+      onLater: null
+    }),
+    onLater: () => closeResourceUpdateDialog()
+  });
+  finishPreview();
+}
 function closeResourceUpdateDialog() {
   if (onResourceDialog) { publishResourceDialog({ visible: false, showDownload: true, showLater: true, showClose: false, onDownload: null, onLater: null }); return; }
   const dialog = $('#resource-update-dialog');

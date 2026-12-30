@@ -37,7 +37,7 @@ test('Chrome reset confirmation and guide have translations for all 23 locales',
   for (const locale of locales) {
     assert.ok(translations[locale][confirmKey], `Missing Chrome reset confirmation for ${locale}`);
     assert.ok(translations[locale][guideKey]?.includes('{site}'), `Missing Chrome reset guide or hostname placeholder for ${locale}`);
-    const dictionary = JSON.parse(await read(`../locales/${locale}.json`));
+    const dictionary = JSON.parse(await read(`../src/locales/${locale}.json`));
     assert.ok(dictionary.RESET, `Missing localized reset button label for ${locale}`);
   }
   assert.ok(i18n.includes('const localizedDictionaries = Object.fromEntries'));

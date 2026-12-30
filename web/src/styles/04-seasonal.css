@@ -252,3 +252,21 @@ html.reduced-motion .event-banner-glow,html.reduced-motion .event-banner-orbit,h
   .wish-history-header{padding:10px 14px 8px}
   .wish-history-list{padding:6px 10px 10px}
 }
+
+
+/* Size the body-ported dialog against the browser viewport, not a narrower layout box.
+   Its stacking level must also cover fixed app navigation and other page chrome. */
+.wish-history-overlay{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  min-width:100vw!important;
+  max-width:none!important;
+  height:100vh!important;
+  min-height:100vh!important;
+  margin:0!important;
+  z-index:2147483000!important;
+}
+@supports(height:100dvh){
+  .wish-history-overlay{height:100dvh!important;min-height:100dvh!important}
+}

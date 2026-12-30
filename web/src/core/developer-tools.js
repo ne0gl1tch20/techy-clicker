@@ -172,7 +172,7 @@ function runDevCommand(raw) {
       { id:'anniversary', icon:'🎂', title:'Happy Techy Clicker Anniversary!', message:'Another year of taps, ideas, fixes, and tiny victories. This project keeps growing because you are here. Thank you for being part of it!' }
     ];
     const list = () => report('Available testui previews:\n' + [
-      'wish <home|candy|cosmic> <true|false>', 'travel_world <worldA> <worldB>', 'popup_confirm', 'popup_initial', 'popup_typedialog', 'popup_resourceupdate', 'popup_status <success|warning|error|info>', 'empty_state', 'loading', 'loading_error', 'toast_message <my message>',
+      'wish <home|candy|cosmic> <true|false>', 'travel_world <worldA> <worldB>', 'popup_confirm', 'popup_initial', 'popup_typedialog', 'popup_resourceupdate', 'popup_status <success|warning|error|info>', 'empty_state', 'loading', 'loading_error', 'toast_message <my message>', 'newyear_countdown',
       ...messages.map((item,index) => 'popup_messages' + (index + 1)),
       ...ANIMATION_CATALOG.map(item => item.id)
     ].map(item => '• ' + item).join('\n') + '\nAlias: testui animation <animation-id>');
@@ -191,6 +191,7 @@ function runDevCommand(raw) {
       report('Opened popup_messages'+(index+1)+' ('+item.id+').');
     };
     const type=(args[0]||'').toLowerCase();
+    if(type==='newyear_countdown'&&args.length===1){window.dispatchEvent(new CustomEvent('newyear-countdown-test'));report('Started the real New Year countdown test: 10 seconds, then the midnight fireworks celebration.');return;}
     if(!type||type==='list'){if(args.length>1){report('Usage: testui list');return;}list();return;}
     if(type==='wish'){
       const worldId=(args[1]||'').toLowerCase(), force5=(args[2]||'').toLowerCase();

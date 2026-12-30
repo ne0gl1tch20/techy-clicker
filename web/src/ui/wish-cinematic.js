@@ -199,10 +199,10 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
     overlay.querySelector('.wish-reveal-controls').innerHTML = '<button class="buy-button" data-wish-reveal-next>' + (isFinalCard ? 'VIEW SUMMARY' : 'NEXT · TAP TO REVEAL') + '</button>' + (isFinalCard ? '' : '<button class="text-button" data-wish-reveal-skip>SKIP REVEAL</button>');
   }
 
-  async function startWishReveal(results) {
+  async function startWishReveal(results, options = {}) {
     closeWishReveal();
     activeReveal = { results, index: 0, summaryShown: false };
-    const worldId = getWorldId() || 'home';
+    const worldId = options.worldId || getWorldId() || 'home';
     const worldNames = { home:translate('Techy World'), candy:translate('Candy World'), cosmic:translate('Cosmic World') };
     const worldName = (worldNames[worldId] || worldNames.home).toLocaleUpperCase();
     const overlay = document.createElement('div');

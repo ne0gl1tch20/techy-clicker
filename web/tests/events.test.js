@@ -625,4 +625,5 @@ test('New Year countdown shortcut and debug preview share the same Three.js cele
   assert.match(countdown, /new Date\(now\.getFullYear\(\)\+1,0,1,0,0,0,0\)/);
   assert.match(countdown, /AudioContext/);
   assert.match(countdown, /celebrate\(\)/);
+  assert.doesNotMatch(countdown, /\\btestMode\\s*=/, 'Countdown cleanup must not assign an undeclared testMode global');
 });

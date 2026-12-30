@@ -619,15 +619,15 @@ function renderWishHistory() {
   $('#wish-history-open')?.setAttribute('title',t('Wish')+' '+t('History'));
   $('#wish-history-close')?.setAttribute('aria-label',t('Close'));
   $('#wish-history-close')?.setAttribute('title',t('Close'));
-  if(count)count.textContent=format(entries.length)+' '+t('recent results');
+  if(count)count.textContent=format(entries.length)+' '+t('Wish results');
   if(!entries.length){list.innerHTML='<div class="wish-history-empty">'+t('No wish history yet')+'</div>';return;}
   const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const worlds={home:'Home',candy:'Candy',cosmic:'Cosmic'};
+  const worlds={home:t('Home'),candy:'CANDY',cosmic:'COSMIC'};
   list.innerHTML=entries.map(entry=>{
     const date=new Date(Math.max(0,Number(entry.obtainedAt)||0));
     const dateText=Number.isFinite(date.getTime())?date.toLocaleString():'';
-    const duplicate=entry.duplicate?(entry.kind==='character'?' · +'+format(entry.fragments)+' '+t('Fragments'):' · Duplicate'):' · '+t('New character');
-    return '<article class="wish-history-entry rarity-'+entry.rarity+'"><span class="wish-history-rarity">'+entry.rarity+'★</span><div><strong>'+escape(entry.name)+'</strong><small>'+escape(entry.kind==='pet'?'Pet':'Character')+' · '+escape(worlds[entry.worldId]||'Home')+escape(duplicate)+'</small></div><time datetime="'+escape(date.toISOString())+'">'+escape(dateText)+'</time></article>';
+    const duplicate=entry.duplicate?(' · '+t('Duplicate')+(entry.kind==='character'&&entry.fragments?' +'+format(entry.fragments):'')):' · '+t('New character');
+    return '<article class="wish-history-entry rarity-'+entry.rarity+'"><span class="wish-history-rarity">'+entry.rarity+'★</span><div><strong>'+escape(entry.name)+'</strong><small>'+escape(entry.kind==='pet'?t('Pet'):t('Characters'))+' · '+escape(worlds[entry.worldId]||'Home')+escape(duplicate)+'</small></div><time datetime="'+escape(date.toISOString())+'">'+escape(dateText)+'</time></article>';
   }).join('');
 }
 const wishHistoryOverlay=$('#wish-history-overlay');

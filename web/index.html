@@ -393,7 +393,7 @@
           clearTimeout(timer);
           const message = String(reason || 'Unknown startup failure');
           const status = document.getElementById('launcher-resource-status');
-          if (status) status.textContent = 'Game startup failed. Your save data has not been changed.';
+          if (status) status.textContent = window.__TC_T?.('Game startup failed. Your save data has not been changed.') || 'Game startup failed. Your save data has not been changed.';
           let panel = document.getElementById('launcher-startup-recovery');
           if (!panel) {
             panel = document.createElement('div');
@@ -406,12 +406,12 @@
             const retry = document.createElement('button');
             retry.type = 'button';
             retry.className = 'buy-button launcher-start';
-            retry.textContent = 'RELOAD GAME';
+            retry.textContent = window.__TC_T?.('RELOAD GAME') || 'RELOAD GAME';
             retry.addEventListener('click', () => location.reload());
             const copy = document.createElement('button');
             copy.type = 'button';
             copy.className = 'text-button';
-            copy.textContent = 'COPY DIAGNOSTICS';
+            copy.textContent = window.__TC_T?.('COPY DIAGNOSTICS') || 'COPY DIAGNOSTICS';
             copy.addEventListener('click', () => {
               const report = 'Techy Clicker startup failure | Stage: ' + stage + ' | Error: ' + message + ' | Stack: ' + (errorStack || 'unavailable') + ' | URL: ' + location.href;
               if (navigator.clipboard?.writeText) navigator.clipboard.writeText(report).catch(() => {});
@@ -421,7 +421,7 @@
             status?.insertAdjacentElement('afterend', panel);
           }
           const detail = document.getElementById('launcher-startup-recovery-detail');
-          if (detail) detail.textContent = 'Stage: ' + stage + ' | ' + message;
+          if (detail) detail.textContent = (window.__TC_T?.('Stage: {stage} | {message}', { stage, message }) || ('Stage: ' + stage + ' | ' + message));
           console.error('[Techy Clicker startup guard]', stage, reason);
         };
         const arm = () => {

@@ -40,7 +40,7 @@ test('Chrome reset confirmation and guide have translations for all 23 locales',
     const dictionary = JSON.parse(await read(`../locales/${locale}.json`));
     assert.ok(dictionary.RESET, `Missing localized reset button label for ${locale}`);
   }
-  assert.match(i18n, /localizedDictionaries = Object\.fromEntries/);
+  assert.ok(i18n.includes('const localizedDictionaries = Object.fromEntries'));
 });
 test('Chrome reset guide is shown only after confirmation and includes the active hostname', async () => {
   const manager = await read('../src/core/extra-managers.js');

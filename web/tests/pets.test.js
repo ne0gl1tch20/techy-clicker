@@ -43,7 +43,7 @@ test('standard pet Wishes add current-world pets and track pity separately from 
   assert.equal(save.collection.wish.totalWishes,0);
   assert.equal(save.collection.wishHistory.length,1);
   assert.equal(save.collection.wishHistory[0].kind,'pet');
-  assert.equal(save.collection.wishHistory[0].name,'Prism Owl');
+  assert.equal(save.collection.wishHistory[0].name,'Gear Gecko');
 });
 test('limited-time Wishes return only event pets and stop after the banner ends',()=>{
   const save=state(5);normalizePetState(save);

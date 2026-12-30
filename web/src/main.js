@@ -408,7 +408,7 @@ const resourceUpdateManager = createResourceUpdateManager({
 });
 renderResourceDialog();
 const {
-  checkBundleUpdate, setupResourceDebugLogs, setStartupStatus, hideStartupCover,
+  checkBundleUpdate, showResourceUpdatePreview, setupResourceDebugLogs, setStartupStatus, hideStartupCover,
   showStartupFailure, closeResourceUpdateDialog, setupNativeUpdates,
   refreshAboutVersions: refreshAboutVersionsData, checkApkUpdate, downloadApkUpdate, installApkUpdate, refreshWebCacheStatus
 } = resourceUpdateManager;
@@ -911,7 +911,7 @@ const developerTools = createDeveloperTools({
   $, document, getState: () => state, setState: value => { state = value; },
   getSettings: () => settings, format, awardSaveRankExp, saveRankThreshold,
   render, persist, toast, addNotification, renderNotificationCenter,
-  renderAttentionIndicators, checkBundleUpdate, createAnimationLab, performWishes, startWishReveal,
+  renderAttentionIndicators, checkBundleUpdate, showResourceUpdatePreview, createAnimationLab, performWishes, startWishReveal,
   translate: t, syncAndroidNotificationDelivery, getAndroidNotificationDiagnostics, scheduleAndroidTestNotification: supportsWindowsNotifications() ? scheduleWindowsTestNotification : scheduleAndroidTestNotification,
   createMinigameDevSuite, setMinigameDevLaunch: value => { minigameDevLaunch = value; },
   setPage, createUiTestLab, ARCADE_GAME_IDS, animateGemsToWallet, travelToWorld: worldId => teleportToWorld(worldId),

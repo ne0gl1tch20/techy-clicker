@@ -62,13 +62,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 8261
-- **Resource bundle version:** 1.0.8261
+- **Web Play CI build number:** 8266
+- **Resource bundle version:** 1.0.8266
 - **Website version:** 1.0.0
-- **Build ID:** `web-8261-b50e447`
+- **Build ID:** `web-8266-126a39b`
 - **Channel:** Web
-- **Source commit:** [`b50e447`](https://github.com/ne0gl1tch20/techy-clicker/commit/b50e4473b6420d5238b110dc907a5a4f2e947e6c)
-- **CI result:** Web Play build #8261 was published after validation on 2026-12-30.
+- **Source commit:** [`126a39b`](https://github.com/ne0gl1tch20/techy-clicker/commit/126a39b96e49bb1d0d848b2733dbc20a6754708f)
+- **CI result:** Web Play build #8266 was published after validation on 2026-12-30.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -86,6 +86,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #8266 · v0.3.0 (2026-12-30)
+
+- Test Wish History viewport coverage and stacking
+- Resource bundle: `1.0.8266`.
+- Website: `1.0.0`.
+- Source: [`126a39b`](https://github.com/ne0gl1tch20/techy-clicker/commit/126a39b96e49bb1d0d848b2733dbc20a6754708f).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #8261 · v0.3.0 (2026-12-30)
 

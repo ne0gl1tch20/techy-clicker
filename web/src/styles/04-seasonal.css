@@ -236,3 +236,19 @@ html.reduced-motion .event-banner-glow,html.reduced-motion .event-banner-orbit,h
 .event-banner-art--beta{--banner-foil:#d4fff4}
 @media(max-width:520px){.event-banner-ribbon{left:12px;bottom:10px;padding:4px 7px;font-size:7px;letter-spacing:.13em}.event-banner-seal{right:14px;bottom:9px;width:24px;height:24px}.event-banner-corner{width:28px;height:28px}}
 @media(prefers-reduced-motion:reduce){.event-banner-art:after{opacity:.45}}
+
+
+/* Keep Wish History fully inside the usable viewport, including short screens and mobile safe areas. */
+.wish-history-overlay{box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;align-items:center}
+.wish-history-panel{box-sizing:border-box;min-height:0;max-height:calc(100vh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.wish-history-header{flex:0 0 auto}
+.wish-history-list{flex:1 1 auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@supports(height:100dvh){
+  .wish-history-panel{max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+}
+@media(max-height:520px){
+  .wish-history-overlay{padding-top:max(8px,env(safe-area-inset-top,0px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+  .wish-history-panel{border-radius:14px}
+  .wish-history-header{padding:10px 14px 8px}
+  .wish-history-list{padding:6px 10px 10px}
+}

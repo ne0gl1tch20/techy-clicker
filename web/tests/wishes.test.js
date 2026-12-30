@@ -50,9 +50,11 @@ test('Wish History shortcut and overlay stay attached to the Wish screen', async
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const navigation = await readFile(new URL('../src/navigation/controller.js', import.meta.url), 'utf8');
   const styles = await readFile(new URL('../src/styles/04-seasonal.css', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(html, /wish-history-launcher hidden/);
   assert.match(html, /id="wish-history-overlay"[^>]*role="dialog"/);
   assert.match(html, /data-icon="history"/);
+  assert.match(main, /document\.body\.appendChild\(wishHistoryOverlay\)/);
   assert.match(navigation, /wish-history-launcher[\s\S]*?next !== 'wishes'/);
   assert.match(styles, /\.wish-history-launcher\{position:fixed/);
   assert.match(styles, /\.wish-history-overlay\{position:fixed/);

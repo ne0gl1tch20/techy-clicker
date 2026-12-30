@@ -26,16 +26,22 @@ test('Chrome full reset explains how to clear only this site data', async () => 
 test('Chrome reset confirmation and guide have translations for all 23 locales', async () => {
   const i18n = await read('../src/core/i18n.js');
   const locales = ['ar', 'bn', 'de', 'en', 'es', 'fil', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'ms', 'nl', 'pl', 'pt-BR', 'ru', 'th', 'tr', 'uk', 'vi', 'zh-CN', 'zh-TW'];
-  assert.match(i18n, /const chromeResetTranslations =/);
-  assert.match(i18n, /localizedDictionaries = Object\.fromEntries/);
+  const declaration = 'const chromeResetTranslations = ';
+  const start = i18n.indexOf(declaration) + declaration.length;
+  const end = i18n.indexOf(';\\nconst localizedDictionaries', start);
+  assert.ok(start >= declaration.length && end > start, 'Chrome reset translation table is wired into locale loading');
+  const translations = JSON.parse(i18n.slice(start, end));
+  assert.deepEqual(Object.keys(translations).sort(), [...locales].sort());
+  const confirmKey = 'Reset everything in Chrome? This removes Techy Clicker site data, including every save slot, profile details, imported music, settings and cached game resources. This cannot be undone. Continue?';
+  const guideKey = 'Chrome site-data reset guide\\n\\nAndroid Chrome: tap ⋮ → Settings → Site settings → All sites → {site} → Clear & reset.\\n\\nDesktop Chrome: open Settings → Privacy and security → Site settings → View permissions and data stored across sites. Search for {site}, then delete its stored data.\\n\\nAfter clearing the site data, reopen Techy Clicker. Your browser will start with a fresh local save.';
   for (const locale of locales) {
-    assert.ok(i18n.includes(`"${locale}":{`) || i18n.includes(`'${locale}': {`), `Missing Chrome reset translations for ${locale}`);
+    assert.ok(translations[locale][confirmKey], `Missing Chrome reset confirmation for ${locale}`);
+    assert.ok(translations[locale][guideKey]?.includes('{site}'), `Missing Chrome reset guide or hostname placeholder for ${locale}`);
+    const dictionary = JSON.parse(await read(`../locales/${locale}.json`));
+    assert.ok(dictionary.RESET, `Missing localized reset button label for ${locale}`);
   }
-  assert.match(i18n, /Reset everything in Chrome\?/);
-  assert.match(i18n, /Chrome site-data reset guide/);
-  assert.match(i18n, /\{site\}/);
+  assert.match(i18n, /localizedDictionaries = Object\\.fromEntries/);
 });
-
 test('Chrome reset guide is shown only after confirmation and includes the active hostname', async () => {
   const manager = await read('../src/core/extra-managers.js');
   assert.match(manager, /const confirmed = confirm\(t\('Reset everything in Chrome\?/);

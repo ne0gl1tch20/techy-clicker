@@ -914,7 +914,7 @@ const developerTools = createDeveloperTools({
   renderAttentionIndicators, createAnimationLab, performWishes, startWishReveal,
   translate: t, syncAndroidNotificationDelivery, getAndroidNotificationDiagnostics, scheduleAndroidTestNotification: supportsWindowsNotifications() ? scheduleWindowsTestNotification : scheduleAndroidTestNotification,
   createMinigameDevSuite, setMinigameDevLaunch: value => { minigameDevLaunch = value; },
-  setPage, createUiTestLab, ARCADE_GAME_IDS, animateGemsToWallet,
+  setPage, createUiTestLab, ARCADE_GAME_IDS, animateGemsToWallet, travelToWorld: worldId => teleportToWorld(worldId),
   GENERATORS, recalculateRate
 });
 const runDevCommand = raw => developerTools.runDevCommand(raw);

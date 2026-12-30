@@ -152,6 +152,9 @@ test('save slots support Base64 text export and import', async () => {
   assert.match(extra, /const pasted = await requestBase64SaveText\(\)/);
   assert.match(extra, /save-text-import-input/);
   assert.match(extra, /data-import-confirm/);
+  assert.match(extra, /value === 'znaweaster_egg_wah'/);
+  assert.match(extra, /pasted\?\.easterEgg/);
+  assert.match(extra, /launchPingPongDemo\(\{ document, window \}\)/);
   assert.doesNotMatch(extra, /prompt\('Paste the Base64 save text/);
   assert.match(extra, /importSaveSlot\(id, decodeSaveFromBase64\(pasted\)\)/);
   const styles = readStyles();

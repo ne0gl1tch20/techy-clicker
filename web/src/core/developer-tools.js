@@ -136,13 +136,23 @@ function runDevCommand(raw) {
 
   if (name === 'testanimation') {
     const action=(args[0]||'list').toLowerCase();
-    if(action==='list'&&args.length===1){report('Available testanimation previews:\\n'+['gem_gain','confetti',...ANIMATION_CATALOG.map(item=>item.id)].map(id=>'• '+id).join('\\n'));return;}
+    if(action==='list'&&args.length===1){report('Available testanimation previews:\\n'+['gem_gain','confetti','tap','purchase','level_up','screen_shake','floating_text','sparkle_burst','coin_rain',...ANIMATION_CATALOG.map(item=>item.id)].map(id=>'• '+id).join('\\n'));return;}
     if(action==='gem_gain'&&args.length===1){animateGemsToWallet?.(250,null);report('Triggered Gem gain particles. No Gems were added.');return;}
     if(action==='confetti'&&args.length===1){
       const layer=document.createElement('div');Object.assign(layer.style,{position:'fixed',inset:'0',pointerEvents:'none',zIndex:'13000',overflow:'hidden'});
       const style=document.createElement('style');style.textContent='@keyframes tc-test-confetti{to{transform:translate3d(var(--drift),110vh,0) rotate(900deg)}}.tc-test-confetti{position:absolute;top:-15px;width:8px;height:13px;animation:tc-test-confetti var(--duration) linear forwards}';layer.append(style);
       for(let i=0;i<90;i++){const piece=document.createElement('i');piece.className='tc-test-confetti';piece.style.left=(Math.random()*100)+'%';piece.style.background=['#f7c948','#62d6b5','#9b8cff','#ff7d9d','#fff'][i%5];piece.style.setProperty('--drift',(Math.random()*240-120)+'px');piece.style.setProperty('--duration',(2.2+Math.random()*2.2)+'s');layer.append(piece);}
       document.body.append(layer);window.setTimeout(()=>layer.remove(),6000);report('Confetti animation started.');return;
+    }
+    if(['tap','purchase','level_up','screen_shake','floating_text','sparkle_burst','coin_rain'].includes(action)&&args.length===1){
+      const layer=document.createElement('div');layer.className='tc-dev-animation-preview';Object.assign(layer.style,{position:'fixed',inset:'0',zIndex:'13010',pointerEvents:'none',display:'grid',placeItems:'center',overflow:'hidden'});
+      const style=document.createElement('style');style.textContent='@keyframes tc-dev-pop{0%{opacity:0;transform:translateY(18px) scale(.45)}55%{opacity:1;transform:translateY(-5px) scale(1.12)}100%{opacity:0;transform:translateY(-42px) scale(.9)}}@keyframes tc-dev-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}@keyframes tc-dev-spark{0%{opacity:0;transform:scale(.2) rotate(0)}45%{opacity:1;transform:scale(1.25) rotate(90deg)}100%{opacity:0;transform:scale(.4) rotate(180deg)}}@keyframes tc-dev-rain{to{transform:translateY(110vh) rotate(720deg)}}.tc-dev-fx{font-weight:900;text-shadow:0 4px 18px #0008;animation:tc-dev-pop 1.15s ease-out both}.tc-dev-particle{position:absolute;top:-30px;font-size:24px;animation:tc-dev-rain 2.8s linear forwards}.tc-dev-spark{position:absolute;font-size:30px;animation:tc-dev-spark 1s ease-out both}';layer.append(style);
+      const reduced=Boolean(settings?.reducedMotion);
+      if(action==='screen_shake'){const target=document.querySelector('#app')||document.body;if(!reduced){target.animate([{transform:'translateX(0)'},{transform:'translateX(-7px)'},{transform:'translateX(7px)'},{transform:'translateX(-4px)'},{transform:'translateX(0)'}],{duration:420});}}
+      else if(action==='coin_rain'){for(let i=0;i<32;i++){const p=document.createElement('span');p.className='tc-dev-particle';p.textContent='💎';p.style.left=(Math.random()*100)+'%';p.style.animationDelay=(Math.random()*.8)+'s';layer.append(p);}}
+      else if(action==='sparkle_burst'){for(let i=0;i<18;i++){const p=document.createElement('span');p.className='tc-dev-spark';p.textContent='✦';p.style.left=(15+Math.random()*70)+'%';p.style.top=(15+Math.random()*70)+'%';p.style.animationDelay=(Math.random()*.35)+'s';layer.append(p);}}
+      else {const label=document.createElement('div');label.className='tc-dev-fx';label.textContent=({tap:'＋1 TP',purchase:'PURCHASED!',level_up:'LEVEL UP!',floating_text:'+250 Gems'}[action]||'✨');label.style.fontSize='clamp(28px,7vw,54px)';label.style.color=action==='purchase'?'#f7c948':action==='level_up'?'#62d6b5':'white';if(reduced){label.style.animation='none';label.style.opacity='1';}layer.append(label);}
+      document.body.append(layer);window.setTimeout(()=>layer.remove(),action==='coin_rain'?3600:1500);report('Played '+action+' animation preview. No gameplay values changed.');return;
     }
     if(ANIMATION_CATALOG.some(item=>item.id===action)&&args.length===1){document.body.append(createAnimationPreview(action,{document,reducedMotion:Boolean(settings?.reducedMotion)}));report('Opened animation preview: '+action+'.');return;}
     report('Usage: testanimation list | testanimation gem_gain | testanimation confetti | testanimation <animation-id>');return;
@@ -162,7 +172,7 @@ function runDevCommand(raw) {
       { id:'anniversary', icon:'🎂', title:'Happy Techy Clicker Anniversary!', message:'Another year of taps, ideas, fixes, and tiny victories. This project keeps growing because you are here. Thank you for being part of it!' }
     ];
     const list = () => report('Available testui previews:\n' + [
-      'wish <home|candy|cosmic> <true|false>', 'travel_world <worldA> <worldB>', 'popup_confirm', 'popup_initial', 'popup_typedialog', 'popup_resourceupdate', 'loading', 'loading_error', 'toast_message <my message>',
+      'wish <home|candy|cosmic> <true|false>', 'travel_world <worldA> <worldB>', 'popup_confirm', 'popup_initial', 'popup_typedialog', 'popup_resourceupdate', 'popup_status <success|warning|error|info>', 'empty_state', 'loading', 'loading_error', 'toast_message <my message>',
       ...messages.map((item,index) => 'popup_messages' + (index + 1)),
       ...ANIMATION_CATALOG.map(item => item.id)
     ].map(item => '• ' + item).join('\n') + '\nAlias: testui animation <animation-id>');
@@ -205,15 +215,39 @@ function runDevCommand(raw) {
       travelToWorld(to);report('Started world travel cinematic: '+from+' → '+to+'.');return;
     }
     if(type==='toast_message'&&args.length>=2){toast(raw.trim().split(/\s+/).slice(2).join(' '));report('Displayed custom toast.');return;}
-    if(type==='loading_error'&&args.length===1){toast('Loading failed. Please try again.');report('Displayed loading error feedback.');return;}
-    if(type==='loading'&&args.length===1){
-      const overlay=document.createElement('div');overlay.className='animation-lab-backdrop';overlay.style.zIndex='13001';
-      const panel=document.createElement('section');panel.className='animation-lab';panel.style.maxWidth='520px';
-      panel.innerHTML='<header><div><span class="kicker">LOADING SCREEN TEST</span><h2>Loading Techy Clicker</h2><p data-loading-message>Preparing your world…</p></div><button class="text-button" data-exit>EXIT</button></header><div class="animation-lab-stage"><div class="animation-lab-demo"><strong>Loading…</strong><div style="height:8px;background:#26343a;border-radius:9px;overflow:hidden;margin:18px 0"><span data-progress style="display:block;width:0;height:100%;background:var(--mint)"></span></div><label>Message <select data-message><option>Preparing your world…</option><option>Loading resources…</option><option>Warming up the generators…</option><option>Connecting the stars…</option><option>Almost there…</option></select></label></div><p data-percent>0%</p></div>';
-      panel.querySelector('[data-exit]').addEventListener('click',()=>overlay.remove());
-      panel.querySelector('[data-message]').addEventListener('change',event=>panel.querySelector('[data-loading-message]').textContent=event.target.value);
-      overlay.append(panel);document.body.append(overlay);let progress=0;const timer=window.setInterval(()=>{if(!overlay.isConnected){window.clearInterval(timer);return;}progress=Math.min(100,progress+Math.random()*9+2);panel.querySelector('[data-progress]').style.width=progress+'%';panel.querySelector('[data-percent]').textContent=Math.round(progress)+'%';if(progress>=100)window.clearInterval(timer);},350);
-      report('Opened isolated loading screen preview. EXIT closes it.');return;
+    if((type==='loading'||type==='loading_error')&&args.length===1){
+      const cover=$('#startup-cover'),status=$('#startup-status'),spinner=$('#startup-spinner'),detail=$('#startup-error-detail'),retry=$('#startup-retry'),updates=$('#startup-check-updates');
+      if(!cover||!status||!spinner||!detail){report('The shared startup screen is unavailable.');return;}
+      if(cover.querySelector('.tc-startup-test-controls')){report('The startup screen preview is already open.');return;}
+      const previous={className:cover.className,status:status.textContent,spinnerClass:spinner.className,detailText:detail.textContent,detailClass:detail.className,retryClass:retry?.className,updatesClass:updates?.className};
+      const controls=document.createElement('div');controls.className='tc-startup-test-controls startup-error-actions';controls.style.cssText='display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:18px;position:relative;z-index:2';
+      const label=document.createElement('label');label.textContent='TEST MESSAGE';label.style.cssText='display:flex;flex-direction:column;gap:6px;align-items:center;font-size:12px;letter-spacing:.08em';
+      const select=document.createElement('select');select.style.cssText='max-width:min(82vw,320px);padding:10px 12px;border-radius:10px';
+      ['Preparing your game…','Loading resources…','Restoring your save…','Preparing your world…','Warming up the generators…','Connecting the stars…','Almost there…'].forEach(message=>{const option=document.createElement('option');option.value=message;option.textContent=message;select.append(option);});
+      const exit=document.createElement('button');exit.type='button';exit.className='buy-button';exit.textContent='EXIT PREVIEW';
+      const restore=()=>{cover.className=previous.className;status.textContent=previous.status;spinner.className=previous.spinnerClass;detail.textContent=previous.detailText;detail.className=previous.detailClass;if(retry&&previous.retryClass!==undefined)retry.className=previous.retryClass;if(updates&&previous.updatesClass!==undefined)updates.className=previous.updatesClass;controls.remove();};
+      select.addEventListener('change',()=>{status.textContent=select.value;});
+      exit.addEventListener('click',restore,{once:true});
+      label.append(select);controls.append(label,exit);
+      cover.classList.remove('is-hidden','has-error');status.textContent=type==='loading_error'?'Could not load local game engine':select.value;
+      detail.classList.add('hidden');retry?.classList.add('hidden');updates?.classList.add('hidden');
+      if(type==='loading_error'){cover.classList.add('has-error');spinner.classList.add('hidden');detail.textContent='[Developer preview] Simulated startup failure. Your save and game data are unchanged.';detail.classList.remove('hidden');}
+      else {spinner.classList.remove('hidden');}
+      cover.append(controls);report(type==='loading_error'?'Opened the real startup error screen in preview mode. EXIT PREVIEW restores the game.':'Opened the real startup loading screen. Choose a status message, then EXIT PREVIEW.');return;
+    }
+    if(type==='popup_status'&&args.length===2&&['success','warning','error','info'].includes((args[1]||'').toLowerCase())){
+      const kind=args[1].toLowerCase(),content={success:['✓','All done!','The action completed successfully.'],warning:['⚠','Heads up','This is a warning-state preview.'],error:['✕','Something went wrong','This is an error-state preview.'],info:['ⓘ','For your information','This is an informational-state preview.']}[kind];
+      const overlay=document.createElement('div');overlay.className='context-help-dialog';overlay.setAttribute('role','presentation');
+      const panel=document.createElement('section');panel.className='context-help-sheet';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
+      const heading=document.createElement('header');heading.className='context-help-heading';const title=document.createElement('h2');title.textContent=content[1];const close=document.createElement('button');close.type='button';close.className='context-help-close';close.textContent='×';close.setAttribute('aria-label','Close');
+      const body=document.createElement('div');body.className='context-help-content';const icon=document.createElement('div');icon.textContent=content[0];icon.style.cssText='font-size:42px;text-align:center;margin:8px 0 16px';const message=document.createElement('p');message.textContent=content[2];const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='buy-button';dismiss.textContent='GOT IT';
+      const finish=()=>overlay.remove();close.addEventListener('click',finish);dismiss.addEventListener('click',finish);overlay.addEventListener('click',event=>{if(event.target===overlay)finish();});heading.append(title,close);body.append(icon,message,dismiss);panel.append(heading,body);overlay.append(panel);document.body.append(overlay);dismiss.focus();report('Opened '+kind+' status popup preview.');return;
+    }
+    if(type==='empty_state'&&args.length===1){
+      const overlay=document.createElement('div');overlay.className='context-help-dialog';overlay.setAttribute('role','presentation');
+      const panel=document.createElement('section');panel.className='context-help-sheet';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
+      panel.innerHTML='<header class="context-help-heading"><h2>Nothing here yet</h2><button type="button" class="context-help-close" aria-label="Close">×</button></header><div class="context-help-content" style="text-align:center;padding:28px 20px"><div style="font-size:46px">📭</div><p>Your collection is waiting for its first entry.</p><button type="button" class="buy-button" data-close>GOT IT</button></div>';
+      const finish=()=>overlay.remove();overlay.querySelector('.context-help-close')?.addEventListener('click',finish);overlay.querySelector('[data-close]')?.addEventListener('click',finish);overlay.addEventListener('click',event=>{if(event.target===overlay)finish();});overlay.append(panel);document.body.append(overlay);report('Opened empty-state preview.');return;
     }
     if(type==='popup_resourceupdate'&&args.length===1){
       const overlay=document.createElement('div');overlay.className='animation-lab-backdrop';overlay.style.zIndex='13002';

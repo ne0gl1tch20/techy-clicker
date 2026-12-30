@@ -58,6 +58,10 @@ test('Wish History shortcut and overlay stay attached to the Wish screen', async
   assert.match(navigation, /wish-history-launcher[\s\S]*?next !== 'wishes'/);
   assert.match(styles, /\.wish-history-launcher\{position:fixed/);
   assert.match(styles, /\.wish-history-overlay\{position:fixed/);
+  assert.match(styles, /width:100vw!important/);
+  assert.match(styles, /min-width:100vw!important/);
+  assert.match(styles, /height:100dvh!important/);
+  assert.match(styles, /z-index:2147483000!important/);
   assert.match(styles, /\.wish-history-panel\{box-sizing:border-box;min-height:0;max-height:calc\(100vh/);
   assert.match(styles, /height:100dvh/);
   assert.match(styles, /\.wish-history-list\{flex:1 1 auto;min-height:0/);

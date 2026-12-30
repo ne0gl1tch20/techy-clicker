@@ -569,7 +569,7 @@ test('every supported locale includes translated names and descriptions for new 
   assert.equal(files.length, 23);
   for (const file of files) {
     const locale = JSON.parse(readFileSync(new URL(file, localeDir), 'utf8'));
-    for (const key of ['Lunar New Year Festival','Earth Day Celebration','World Music Day','Friendship Festival',
+    for (const key of ['Lunar New Year Festival','Earth Day Celebration','World Music Day','Friendship Festival','Watch Countdown',
       'Welcome a bright new year with lanterns, lucky colors and fresh beginnings.',
       'A little greener, a little brighter. Celebrate the world we share.',
       'A celebration of rhythm, creativity and music from everywhere.',

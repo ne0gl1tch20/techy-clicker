@@ -1,3 +1,8 @@
+## Pending · Mobile and desktop UI polish
+- Refine the live game shell with a layered glass HUD, clearer resource wallet, calmer stage framing, and more deliberate navigation surfaces.
+- Improve Home quick-access generator cards with stronger hierarchy, larger purchase targets, and consistent spacing across phone, tablet, and desktop layouts.
+- Tune narrow phones, short screens, and landscape phones independently while preserving the existing gameplay layout, Pixi stage, save flow, and reduced-motion preference.
+
 ## Pending · New Year celebration and Chrome fullscreen fix
 - Keep the Events countdown shortcut available throughout the full December 26 to January 5 New Year celebration window.
 - Force the celebration scene above all browser game layers with a true viewport-sized fixed overlay, preventing game UI from showing through at the edges in Chrome.

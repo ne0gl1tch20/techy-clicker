@@ -30,7 +30,9 @@
 
 @import "./styles/21-desktop-layout.css";
 
-
 @import "./styles/22-chrome-install-promo.css";
 
 @import "./styles/23-daily-spin.css";
+
+/* Final layer: responsive visual polish for the real game shell. */
+@import "./styles/24-responsive-polish.css";

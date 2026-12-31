@@ -112,7 +112,7 @@
 }
 
 .stage-wrap {
-  overflow: visible;
+  overflow: hidden;
   border: 1px solid rgba(116, 216, 198, .09);
   border-radius: 28px;
   background:
@@ -132,6 +132,9 @@
 }
 
 .stage-wrap::before {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   width: min(66vw, 360px);
   height: min(66vw, 360px);
   background: radial-gradient(circle, rgba(44, 230, 216, .15), rgba(29, 69, 64, .16) 46%, transparent 72%);
@@ -319,6 +322,9 @@ input:focus-visible,
   }
 
   .stage-wrap::before {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     width: min(48vh, 440px);
     height: min(48vh, 440px);
   }

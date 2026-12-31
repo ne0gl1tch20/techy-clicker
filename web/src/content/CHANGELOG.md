@@ -65,13 +65,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 8385
-- **Resource bundle version:** 1.0.8385
+- **Web Play CI build number:** 8391
+- **Resource bundle version:** 1.0.8391
 - **Website version:** 1.0.0
-- **Build ID:** `web-8385-56cfa0d`
+- **Build ID:** `web-8391-545e064`
 - **Channel:** Web
-- **Source commit:** [`56cfa0d`](https://github.com/ne0gl1tch20/techy-clicker/commit/56cfa0de1ce1917aadf9544234e3a5ebb46920c1)
-- **CI result:** Web Play build #8385 was published after validation on 2026-12-31.
+- **Source commit:** [`545e064`](https://github.com/ne0gl1tch20/techy-clicker/commit/545e064928eef11e31d830ca940591ee5bd68f4d)
+- **CI result:** Web Play build #8391 was published after validation on 2026-12-31.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -89,6 +89,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #8391 · v0.3.0 (2026-12-31)
+
+- Fix New Year particle count test assertion
+- Resource bundle: `1.0.8391`.
+- Website: `1.0.0`.
+- Source: [`545e064`](https://github.com/ne0gl1tch20/techy-clicker/commit/545e064928eef11e31d830ca940591ee5bd68f4d).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #8385 · v0.3.0 (2026-12-31)
 

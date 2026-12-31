@@ -7,7 +7,7 @@ const styles = await readFile(new URL('../src/styles/25-newyear-fireworks.css', 
 const manifest = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
 
 test('New Year seasonal layer renders a denser, staggered fireworks display', () => {
-  assert.match(seasonal, /theme === 'winter' ? 38 : theme === 'newyear' ? 18/);
+  assert.ok(seasonal.includes("const particleCount = theme === 'winter' ? 38 : theme === 'newyear' ? 18"));
   assert.match(seasonal, /const burstCount = 10/);
   assert.match(seasonal, /seasonal-firework--' \+ \(i % 5\)/);
   assert.match(seasonal, /burst\.style\.animationDelay = \(\-\(i \* \.57\)\) \+ 's'/);

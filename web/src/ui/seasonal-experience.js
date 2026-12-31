@@ -32,7 +32,7 @@ export function createSeasonalExperience({ document, $, getState, getEventConfig
       winter: ['❄', '❅', '✧'],
       halloween: ['🦇', '👻', '☾'],
       summer: ['○', '◌', '✦'],
-      newyear: ['✦', '✧', '✴'],
+      newyear: ['✦', '✧', '✴', '✨', '🎆', '✺'],
       spring: ['🌸', '✿', '❀'],
       autumn: ['🍂', '🍁', '✧'],
       valentine: ['♥', '♡', '✧'],
@@ -42,46 +42,50 @@ export function createSeasonalExperience({ document, $, getState, getEventConfig
       worldmusic: ['♫', '♪', '✦'], friendship: ['♥', '🤝', '✧']
     }[theme] || ['✧'];
     const fragment = document.createDocumentFragment();
-    const particleCount = theme === 'winter' ? 38 : theme === 'newyear' ? 8 : theme === 'halloween' ? 6 : 5;
+    // New Year gets a fuller but still bounded celebration layer.
+    const particleCount = theme === 'winter' ? 38 : theme === 'newyear' ? 18 : theme === 'halloween' ? 6 : 5;
     const seeded = (n) => {
       const value = Math.sin((n + 1) * 127.1 + 19.19) * 43758.5453;
       return value - Math.floor(value);
     };
     if (!reducedMotion) {
-    for (let i = 0; i < particleCount; i++) {
-      const particle = document.createElement('span');
-      particle.className = 'seasonal-particle season-' + theme;
-      particle.textContent = symbols[i % symbols.length];
-      if (theme === 'winter') {
-        const size = 3 + seeded(i + 2) * 8;
-        particle.style.left = (seeded(i + 11) * 100) + '%';
-        particle.style.top = (-8 - seeded(i + 23) * 105) + 'vh';
-        particle.style.animationDelay = -(seeded(i + 31) * 22) + 's';
-        particle.style.animationDuration = (15 + seeded(i + 41) * 13) + 's';
-        particle.style.fontSize = size + 'px';
-        particle.style.setProperty('--snow-drift', ((seeded(i + 51) - .5) * 90).toFixed(1) + 'px');
-        particle.style.setProperty('--snow-sway', (8 + seeded(i + 61) * 24).toFixed(1) + 'px');
-        particle.style.setProperty('--snow-opacity', (.22 + seeded(i + 71) * .48).toFixed(2));
-        particle.style.filter = seeded(i + 81) > .72 ? 'blur(.45px)' : 'none';
-      } else {
-        particle.style.left = (i * 83 % 100) + '%';
-        particle.style.animationDelay = -((i * 3.7) % 18) + 's';
-        particle.style.animationDuration = (theme === 'summer' ? 10 + i % 4 * 2 : theme === 'newyear' ? 5 + i % 4 : 16 + i % 5 * 3) + 's';
-        particle.style.fontSize = (theme === 'newyear' ? 13 + i % 4 * 4 : 12 + i % 3 * 3) + 'px';
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('span');
+        particle.className = 'seasonal-particle season-' + theme;
+        particle.textContent = symbols[i % symbols.length];
+        if (theme === 'winter') {
+          const size = 3 + seeded(i + 2) * 8;
+          particle.style.left = (seeded(i + 11) * 100) + '%';
+          particle.style.top = (-8 - seeded(i + 23) * 105) + 'vh';
+          particle.style.animationDelay = -(seeded(i + 31) * 22) + 's';
+          particle.style.animationDuration = (15 + seeded(i + 41) * 13) + 's';
+          particle.style.fontSize = size + 'px';
+          particle.style.setProperty('--snow-drift', ((seeded(i + 51) - .5) * 90).toFixed(1) + 'px');
+          particle.style.setProperty('--snow-sway', (8 + seeded(i + 61) * 24).toFixed(1) + 'px');
+          particle.style.setProperty('--snow-opacity', (.22 + seeded(i + 71) * .48).toFixed(2));
+          particle.style.filter = seeded(i + 81) > .72 ? 'blur(.45px)' : 'none';
+        } else {
+          particle.style.left = (i * 83 % 100) + '%';
+          particle.style.animationDelay = -((i * 3.7) % 18) + 's';
+          particle.style.animationDuration = (theme === 'summer' ? 10 + i % 4 * 2 : theme === 'newyear' ? 4 + i % 5 * .8 : 16 + i % 5 * 3) + 's';
+          particle.style.fontSize = (theme === 'newyear' ? 13 + i % 4 * 4 : 12 + i % 3 * 3) + 'px';
+        }
+        fragment.append(particle);
       }
-      fragment.append(particle);
-    }
-    if (theme === 'newyear') {
-      for (let i = 0; i < 4; i++) {
-        const burst = document.createElement('span');
-        burst.className = 'seasonal-firework';
-        burst.style.left = (13 + i * 24) + '%';
-        burst.style.top = (18 + (i % 2) * 24) + '%';
-        burst.style.animationDelay = (-i * 1.15) + 's';
-        fragment.append(burst);
+      if (theme === 'newyear') {
+        // Ten staggered launch points keep fireworks visible throughout the January 1 celebration.
+        const burstCount = 10;
+        for (let i = 0; i < burstCount; i++) {
+          const burst = document.createElement('span');
+          burst.className = 'seasonal-firework seasonal-firework--' + (i % 5);
+          burst.style.left = (8 + (i % 5) * 21 + (Math.floor(i / 5) * 5)) + '%';
+          burst.style.top = (14 + (i % 3) * 17 + (Math.floor(i / 5) * 8)) + '%';
+          burst.style.animationDelay = (-(i * .57)) + 's';
+          burst.style.animationDuration = (2.7 + (i % 4) * .22) + 's';
+          fragment.append(burst);
+        }
       }
-    }
-    layer.append(fragment);
+      layer.append(fragment);
     }
     if (theme === 'winter') {
       document.querySelectorAll(frostedSurfaces).forEach((surface) => {

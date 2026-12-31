@@ -164,13 +164,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 8383
-- **Resource bundle version:** 1.0.8383
+- **Web Play CI build number:** 8384
+- **Resource bundle version:** 1.0.8384
 - **Website version:** 1.0.0
-- **Build ID:** `web-8383-12f7f79`
+- **Build ID:** `web-8384-42a0a8d`
 - **Channel:** Web
-- **Source commit:** [`12f7f79`](https://github.com/ne0gl1tch20/techy-clicker/commit/12f7f79deb59a1d989bc492cf911325809cfba7a)
-- **CI result:** Web Play build #8383 was published after validation on 2026-12-31.
+- **Source commit:** [`42a0a8d`](https://github.com/ne0gl1tch20/techy-clicker/commit/42a0a8dc03c8b9a2f831df8ed7c21b555461fe28)
+- **CI result:** Web Play build #8384 was published after validation on 2026-12-31.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -209,6 +209,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #8384 · v0.3.0 (2026-12-31)
+
+- Center home stage glow and clip overflow
+- Resource bundle: `1.0.8384`.
+- Website: `1.0.0`.
+- Source: [`42a0a8d`](https://github.com/ne0gl1tch20/techy-clicker/commit/42a0a8dc03c8b9a2f831df8ed7c21b555461fe28).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #8383 · v0.3.0 (2026-12-31)
 

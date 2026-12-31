@@ -1,0 +1,42 @@
+/* January 1 New Year display: brighter, fuller bursts without a heavy renderer. */
+body[data-season=newyear] .seasonal-firework{
+  width:6px;
+  height:6px;
+  background:#fffdf2;
+  box-shadow:
+    0 0 0 2px #ffe08a,
+    0 0 15px 6px var(--firework-glow,#b88aff),
+    0 -30px 0 -1px #fff,
+    0 30px 0 -1px #ffcf67,
+    30px 0 0 -1px #fff,
+    -30px 0 0 -1px #c7a6ff,
+    22px 22px 0 -1px #ff8fbd,
+    -22px -22px 0 -1px #8de9d4,
+    15px -27px 0 -2px #fff0a8,
+    -15px 27px 0 -2px #9ddcff,
+    27px -15px 0 -2px #ffc1e2,
+    -27px 15px 0 -2px #c4b5fd;
+  animation-name:firework-burst-newyear;
+  filter:drop-shadow(0 0 7px var(--firework-glow,#c4a6ff));
+}
+body[data-season=newyear] .seasonal-firework--0{--firework-glow:#b99aff}
+body[data-season=newyear] .seasonal-firework--1{--firework-glow:#ffcf72}
+body[data-season=newyear] .seasonal-firework--2{--firework-glow:#ff91c8}
+body[data-season=newyear] .seasonal-firework--3{--firework-glow:#76e5d1}
+body[data-season=newyear] .seasonal-firework--4{--firework-glow:#83caff}
+@keyframes firework-burst-newyear{
+  0%,100%{transform:scale(.08);opacity:0}
+  12%{transform:scale(.35);opacity:.2}
+  25%{transform:scale(.72);opacity:1}
+  56%{transform:scale(1.35);opacity:.82}
+  82%{transform:scale(1.8);opacity:0}
+}
+body[data-season=newyear] .seasonal-particle.season-newyear{
+  color:#ffe7a5;
+  text-shadow:0 0 9px rgba(255,218,139,.9),0 0 18px rgba(174,139,255,.58);
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-season=newyear] .seasonal-firework{animation:none!important;opacity:.12!important}
+}
+html.reduced-motion body[data-season=newyear] .seasonal-firework{animation:none!important;opacity:.12!important}
+body.app-backgrounded[data-season=newyear] .seasonal-firework{animation-play-state:paused}

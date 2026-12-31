@@ -5,6 +5,7 @@
 **Built with Capacitor, PixiJS, Three.js, React UI views and JavaScript.**
 
 **[Open the Techy Clicker Discovery Hub](https://ne0gl1tch20.github.io/techy-clicker/)** for the landing page, searchable wiki and short no-save feature preview.
+
 **[Play this game in browser!](https://ne0gl1tch20.github.io/techy-clicker/game/)**
 
 ## Play and progress

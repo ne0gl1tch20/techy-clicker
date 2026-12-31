@@ -1,0 +1,607 @@
+/* Responsive visual polish: shared mobile and desktop presentation.
+   Keep gameplay markup, Pixi rendering, navigation and save behavior unchanged. */
+
+:root {
+  --tc-polish-line: rgba(145, 190, 198, .16);
+  --tc-polish-glass: rgba(17, 27, 36, .88);
+  --tc-polish-glow: rgba(116, 216, 198, .14);
+}
+
+#app {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 58% 26%, rgba(72, 150, 139, .075), transparent 42%),
+    linear-gradient(180deg, rgba(17, 27, 34, .18), transparent 38%);
+}
+
+.topbar {
+  position: relative;
+  gap: clamp(10px, 2vw, 24px);
+  border-bottom-color: var(--tc-polish-line);
+  background: linear-gradient(180deg, rgba(20, 29, 36, .98), rgba(16, 23, 29, .94));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar-settings,
+.topbar-search,
+.topbar-spin {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--tc-polish-line);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(39, 54, 65, .82), rgba(22, 33, 42, .9));
+  color: #c3d7d8;
+  box-shadow: inset 0 1px rgba(255,255,255,.045), 0 4px 12px rgba(0,0,0,.12);
+}
+
+.topbar-search svg,
+.topbar-settings svg,
+.topbar-settings [data-icon] {
+  width: 19px;
+  height: 19px;
+}
+
+.topbar-spin {
+  color: #f3d58d;
+  font-size: 17px;
+}
+
+.resource-wallet {
+  border-color: rgba(128, 174, 184, .2);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(31, 45, 55, .94), rgba(18, 28, 37, .97));
+  box-shadow: inset 0 1px rgba(255,255,255,.055), 0 7px 20px rgba(0,0,0,.2);
+}
+
+.resource-wallet-item {
+  min-height: 36px;
+}
+
+.resource-wallet-item strong {
+  letter-spacing: -.025em;
+}
+
+.resource-wallet-item:active {
+  opacity: .78;
+}
+
+.resource-wallet .resource-rate {
+  font-variant-numeric: tabular-nums;
+}
+
+.screen {
+  scroll-padding-block: 18px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(116, 216, 198, .2) transparent;
+}
+
+.screen::-webkit-scrollbar {
+  width: 5px;
+}
+
+.screen::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: rgba(116, 216, 198, .2);
+}
+
+.eyebrow {
+  min-height: 22px;
+  color: #8fa7aa;
+  letter-spacing: .14em;
+}
+
+.eyebrow #save-status {
+  padding: 4px 8px;
+  border: 1px solid rgba(116, 216, 198, .17);
+  border-radius: 7px;
+  background: rgba(116, 216, 198, .07);
+  color: #a9e7d9;
+  font-size: 9px;
+  letter-spacing: .09em;
+}
+
+.stage-wrap {
+  overflow: visible;
+  border: 1px solid rgba(116, 216, 198, .09);
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(63, 144, 133, .085), transparent 48%),
+    linear-gradient(145deg, rgba(24, 39, 47, .23), rgba(10, 17, 23, .08));
+  box-shadow: inset 0 1px rgba(255,255,255,.025), 0 18px 42px rgba(0,0,0,.1);
+}
+
+.stage-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  z-index: -1;
+  border: 1px solid rgba(137, 197, 192, .055);
+  border-radius: 21px;
+  pointer-events: none;
+}
+
+.stage-wrap::before {
+  width: min(66vw, 360px);
+  height: min(66vw, 360px);
+  background: radial-gradient(circle, rgba(44, 230, 216, .15), rgba(29, 69, 64, .16) 46%, transparent 72%);
+}
+
+.tap-hit {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tap-hit:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 5px;
+  border-radius: 30px;
+}
+
+.home-quick-access-dock {
+  border: 1px solid rgba(116, 174, 177, .2);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  background: linear-gradient(180deg, rgba(19, 31, 40, .97), rgba(12, 20, 27, .99));
+  box-shadow: 0 -14px 34px rgba(0,0,0,.26), inset 0 1px rgba(255,255,255,.045);
+}
+
+#home-quick-access-dock .home-compact-bar {
+  border-color: rgba(116, 216, 198, .16);
+  border-radius: 11px;
+  background: linear-gradient(110deg, rgba(28, 48, 54, .9), rgba(19, 32, 42, .95));
+}
+
+#home-generators .home-generator-card {
+  border-color: rgba(105, 151, 173, .22);
+  background: linear-gradient(145deg, rgba(28, 43, 54, .98), rgba(17, 29, 39, .98));
+  box-shadow: inset 0 1px rgba(255,255,255,.035), 0 5px 14px rgba(0,0,0,.12);
+}
+
+#home-generators .home-generator-icon {
+  border: 1px solid rgba(128, 194, 211, .18);
+  background: linear-gradient(145deg, rgba(39, 76, 91, .72), rgba(26, 49, 62, .88));
+  box-shadow: inset 0 1px rgba(255,255,255,.07);
+}
+
+#home-generators .home-generator-buy {
+  min-height: 36px;
+  border-color: rgba(112, 188, 220, .38);
+  border-radius: 9px;
+  background: linear-gradient(180deg, #286f9c, #1c5278);
+  box-shadow: inset 0 1px rgba(255,255,255,.13), 0 4px 12px rgba(4, 35, 57, .25);
+}
+
+#home-generators .home-generator-buy:disabled {
+  box-shadow: none;
+}
+
+.bottom-nav {
+  border-top-color: rgba(140, 177, 183, .18);
+  background: linear-gradient(180deg, rgba(21, 31, 39, .98), rgba(14, 22, 29, .99));
+  box-shadow: 0 -8px 24px rgba(0,0,0,.13);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.nav-item {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-item.active {
+  box-shadow: inset 0 1px rgba(255,255,255,.035);
+}
+
+.generator-card,
+.upgrade-card,
+.stat-card,
+.settings-group,
+.team-card,
+.wish-section-card {
+  box-shadow: inset 0 1px rgba(255,255,255,.025), 0 8px 22px rgba(0,0,0,.09);
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+
+@media (min-width: 560px) {
+  .topbar {
+    padding-inline: clamp(22px, 3vw, 38px);
+  }
+
+  .topbar-actions {
+    gap: 10px;
+  }
+
+  .resource-wallet {
+    gap: 13px;
+    padding: 7px 13px;
+  }
+
+  .resource-wallet-item strong {
+    font-size: 14px;
+  }
+
+  .screen {
+    padding-top: clamp(24px, 3vh, 38px);
+  }
+
+  .stage-wrap {
+    border-radius: 32px;
+  }
+
+  .home-quick-access-dock {
+    padding: 10px 14px 12px;
+  }
+
+  #home-generators .home-generator-card {
+    min-height: 138px;
+    padding: 11px 9px;
+  }
+
+  #home-generators .home-generator-copy strong {
+    font-size: 11px;
+  }
+
+  #home-generators .home-generator-buy {
+    min-height: 40px;
+  }
+}
+
+@media (min-width: 900px) {
+  .topbar {
+    min-height: 76px;
+    padding-inline: clamp(28px, 3.2vw, 54px);
+  }
+
+  .topbar-actions {
+    gap: 11px;
+  }
+
+  .topbar-settings,
+  .topbar-search,
+  .topbar-spin {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+    border-radius: 13px;
+  }
+
+  .resource-wallet {
+    gap: 18px;
+    padding: 8px 16px;
+    border-radius: 15px;
+  }
+
+  .resource-wallet-item strong {
+    font-size: 16px;
+  }
+
+  .resource-wallet .resource-rate {
+    font-size: 10px;
+  }
+
+  .screen {
+    padding-top: clamp(28px, 3.4vh, 48px);
+    padding-bottom: 36px;
+  }
+
+  .home-screen {
+    width: min(100%, 1120px);
+    margin-inline: auto;
+    justify-content: flex-start;
+    padding-top: clamp(8px, 2vh, 22px);
+  }
+
+  .home-screen .eyebrow {
+    padding-inline: 3px;
+  }
+
+  .stage-wrap {
+    height: clamp(320px, 44vh, 500px);
+    margin-top: 20px;
+    border-radius: 34px;
+  }
+
+  .stage-wrap::before {
+    width: min(48vh, 440px);
+    height: min(48vh, 440px);
+  }
+
+  .tap-hit {
+    width: clamp(160px, 18vw, 220px);
+    height: clamp(160px, 18vw, 220px);
+  }
+
+  .home-quick-access-dock {
+    left: calc(var(--tc-sidebar-width, 196px) + var(--tc-page-gutter, 32px));
+    right: var(--tc-page-gutter, 32px);
+    bottom: 16px;
+    border: 1px solid rgba(116, 174, 177, .22);
+    border-radius: 18px;
+    padding: 12px 14px 14px;
+    background: linear-gradient(145deg, rgba(19, 32, 41, .98), rgba(12, 21, 29, .99));
+    box-shadow: 0 -12px 36px rgba(0,0,0,.24), 0 12px 30px rgba(0,0,0,.18);
+  }
+
+  #screen.home-dock-active {
+    padding-bottom: 260px;
+  }
+
+  #home-quick-access-dock #home-quick-bar-react-root {
+    margin-bottom: 9px;
+  }
+
+  #home-quick-access-dock #home-generators.home-quick-access {
+    gap: 12px;
+  }
+
+  #home-generators .home-generator-card {
+    min-height: 112px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 13px;
+    padding: 12px 15px;
+    border-radius: 14px;
+  }
+
+  #home-generators .home-generator-top {
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  #home-generators .home-generator-icon {
+    width: 43px;
+    height: 43px;
+  }
+
+  #home-generators .home-generator-copy {
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  #home-generators .home-generator-copy strong {
+    font-size: 12px;
+  }
+
+  #home-generators .home-generator-copy .home-generator-stats {
+    font-size: 9px;
+  }
+
+  #home-generators .home-generator-buy {
+    width: auto;
+    min-width: 96px;
+    min-height: 48px;
+    padding: 9px 12px;
+    border-radius: 11px;
+  }
+
+  .bottom-nav {
+    box-shadow: 8px 0 26px rgba(0,0,0,.12);
+  }
+
+  .nav-item {
+    min-height: 54px;
+  }
+
+  .toast {
+    z-index: 30;
+  }
+}
+
+@media (min-width: 1200px) {
+  .home-screen {
+    max-width: 1180px;
+  }
+
+  .stage-wrap {
+    height: clamp(360px, 46vh, 540px);
+  }
+
+  .home-quick-access-dock {
+    padding: 14px 16px 16px;
+  }
+
+  #home-generators .home-generator-card {
+    min-height: 120px;
+    padding-inline: 17px;
+  }
+}
+
+@media (max-width: 559px) {
+  .topbar {
+    gap: 7px;
+    padding-inline: 10px;
+  }
+
+  .topbar-actions {
+    gap: 5px;
+  }
+
+  .topbar-settings,
+  .topbar-search,
+  .topbar-spin {
+    width: 35px;
+    height: 35px;
+    flex-basis: 35px;
+    border-radius: 10px;
+  }
+
+  .resource-wallet {
+    gap: 7px;
+    max-width: calc(100% - 116px);
+    padding: 5px 7px;
+  }
+
+  .resource-wallet-item {
+    gap: 4px;
+  }
+
+  .resource-wallet-item strong {
+    max-width: 27vw;
+    font-size: 12px;
+  }
+
+  .resource-wallet .resource-rate {
+    font-size: 8px;
+  }
+
+  .resource-wallet .resource-tap-power {
+    font-size: 7px;
+  }
+
+  .resource-wallet-divider {
+    height: 22px;
+  }
+
+  .screen {
+    padding: 17px 13px 28px;
+  }
+
+  .stage-wrap {
+    height: clamp(205px, 34vh, 270px);
+    margin-top: 9px;
+    border-radius: 22px;
+  }
+
+  .tap-hit {
+    width: 142px;
+    height: 142px;
+  }
+
+  .home-quick-access-dock {
+    padding: 7px 9px 9px;
+  }
+
+  #home-quick-access-dock .home-compact-bar {
+    min-height: 40px;
+  }
+
+  #home-generators .home-generator-card {
+    min-height: 124px;
+  }
+
+  .bottom-nav {
+    min-height: 68px;
+  }
+}
+
+@media (max-width: 360px) {
+  .topbar {
+    padding-inline: 7px;
+  }
+
+  .topbar-settings,
+  .topbar-search,
+  .topbar-spin {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+
+  .resource-wallet {
+    gap: 5px;
+    padding-inline: 5px;
+  }
+
+  .resource-wallet-item strong {
+    font-size: 11px;
+  }
+
+  .resource-wallet .resource-rate {
+    font-size: 7px;
+  }
+
+  .resource-wallet .gem-wallet-icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  .screen {
+    padding-inline: 10px;
+  }
+}
+
+@media (max-height: 650px) and (max-width: 899px) {
+  .stage-wrap {
+    height: 190px;
+  }
+
+  #screen.home-dock-active {
+    padding-bottom: 204px;
+  }
+
+  #home-generators .home-generator-card {
+    min-height: 104px;
+    padding-block: 6px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 899px) {
+  .topbar {
+    min-height: 54px;
+    padding-block: 5px;
+  }
+
+  .screen {
+    padding-top: 10px;
+  }
+
+  .stage-wrap {
+    height: 150px;
+  }
+
+  .home-quick-access-dock {
+    padding-block: 5px 7px;
+  }
+
+  #screen.home-dock-active {
+    padding-bottom: 174px;
+  }
+
+  #home-generators .home-generator-card {
+    min-height: 90px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .topbar-settings:hover,
+  .topbar-search:hover,
+  .topbar-spin:hover {
+    border-color: rgba(116, 216, 198, .42);
+    box-shadow: 0 0 0 3px rgba(116, 216, 198, .055), 0 7px 18px rgba(0,0,0,.2);
+    transform: translateY(-1px);
+  }
+
+  #home-generators .home-generator-card:hover {
+    border-color: rgba(116, 216, 198, .4);
+    box-shadow: inset 0 1px rgba(255,255,255,.06), 0 10px 24px rgba(0,0,0,.2);
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar-settings,
+  .topbar-search,
+  .topbar-spin,
+  #home-generators .home-generator-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}

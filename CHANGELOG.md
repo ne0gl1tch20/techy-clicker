@@ -164,13 +164,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 8384
-- **Resource bundle version:** 1.0.8384
+- **Web Play CI build number:** 8385
+- **Resource bundle version:** 1.0.8385
 - **Website version:** 1.0.0
-- **Build ID:** `web-8384-42a0a8d`
+- **Build ID:** `web-8385-56cfa0d`
 - **Channel:** Web
-- **Source commit:** [`42a0a8d`](https://github.com/ne0gl1tch20/techy-clicker/commit/42a0a8dc03c8b9a2f831df8ed7c21b555461fe28)
-- **CI result:** Web Play build #8384 was published after validation on 2026-12-31.
+- **Source commit:** [`56cfa0d`](https://github.com/ne0gl1tch20/techy-clicker/commit/56cfa0de1ce1917aadf9544234e3a5ebb46920c1)
+- **CI result:** Web Play build #8385 was published after validation on 2026-12-31.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -209,6 +209,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #8385 · v0.3.0 (2026-12-31)
+
+- Extend New Year countdown celebration and add final countdown beeps
+- Resource bundle: `1.0.8385`.
+- Website: `1.0.0`.
+- Source: [`56cfa0d`](https://github.com/ne0gl1tch20/techy-clicker/commit/56cfa0de1ce1917aadf9544234e3a5ebb46920c1).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #8384 · v0.3.0 (2026-12-31)
 

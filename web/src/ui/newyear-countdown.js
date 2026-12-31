@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 
 export function createNewYearCountdown({ document, window, translate = value => value, getReducedMotion = () => false }) {
-  let overlay = null, renderer = null, scene = null, camera = null, frame = 0, targetTime = 0, audioContext = null, fired = false, resizeHandler = null;
+  let overlay = null, renderer = null, scene = null, camera = null, frame = 0, targetTime = 0, audioContext = null, fired = false, resizeHandler = null, lastBeepSecond = -1;
   const fireworks = [];
+  const celebrationTimers = [];
   const random = (min,max) => min + Math.random() * (max-min);
   const createAudio = () => {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -31,6 +32,22 @@ export function createNewYearCountdown({ document, window, translate = value => 
     noiseGain.gain.setValueAtTime(.0001,start+.28); noiseGain.gain.exponentialRampToValueAtTime(.34,start+.36); noiseGain.gain.exponentialRampToValueAtTime(.0001,start+1.18);
     noise.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(master); noise.start(start+.28); noise.stop(start+1.2);
   };
+  const countdownBeep = (finalBeep = false) => {
+    const ctx = createAudio();
+    if (!ctx) return;
+    const start = ctx.currentTime;
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(finalBeep ? 1320 : 880, start);
+    gain.gain.setValueAtTime(.0001, start);
+    gain.gain.exponentialRampToValueAtTime(.14, start + .008);
+    gain.gain.exponentialRampToValueAtTime(.0001, start + .13);
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.start(start);
+    oscillator.stop(start + .14);
+  };
   const format = seconds => {
     const value=Math.max(0,Math.ceil(seconds));
     return [Math.floor(value/3600),Math.floor(value%3600/60),value%60].map(v=>String(v).padStart(2,'0')).join(':');
@@ -55,10 +72,20 @@ export function createNewYearCountdown({ document, window, translate = value => 
     clock.textContent='00:00:00';title.textContent=translate('Happy New Year!')+' 🎆';
     message.textContent=translate('A fresh year, a fresh save of memories, and another chance to build something wonderful. Thank you for growing with Techy Clicker!');
     overlay.classList.add('is-celebrating');
-    for(let i=0;i<7;i++){window.setTimeout(()=>{burst();launchSound(i*.03);},i*420);}
+    // Keep the midnight celebration alive with staggered fireworks for about 15 seconds.
+    for(let i=0;i<24;i++){
+      const timer=window.setTimeout(()=>{
+        if(!overlay)return;
+        burst();
+        if(i%4===0)launchSound();
+      },i*650);
+      celebrationTimers.push(timer);
+    }
   }
   function close() {
     if(frame)window.cancelAnimationFrame(frame);frame=0;
+    celebrationTimers.forEach(timer=>window.clearTimeout(timer));celebrationTimers.length=0;
+    lastBeepSecond=-1;
     if(resizeHandler){window.removeEventListener('resize',resizeHandler);resizeHandler=null;}
     if(renderer){renderer.dispose();renderer.domElement.remove();renderer=null;}
     scene?.traverse(object=>{object.geometry?.dispose?.();if(object.material){if(Array.isArray(object.material))object.material.forEach(m=>m.dispose());else object.material.dispose();}});
@@ -68,6 +95,11 @@ export function createNewYearCountdown({ document, window, translate = value => 
     if(!overlay||!renderer)return;
     const remaining=(targetTime-Date.now())/1000;
     overlay.querySelector('.tc-newyear-clock').textContent=format(remaining);
+    const countdownSecond=Math.ceil(remaining);
+    if(!fired&&countdownSecond>0&&countdownSecond<=10&&countdownSecond!==lastBeepSecond){
+      lastBeepSecond=countdownSecond;
+      countdownBeep(countdownSecond===1);
+    }
     if(remaining<=0){if(!fired)celebrate();}
     if(scene){
       const dt=Math.min(.05,Math.max(.001,(now-(renderFrame.last||now))/1000));renderFrame.last=now;

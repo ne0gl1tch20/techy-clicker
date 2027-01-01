@@ -1,5 +1,18 @@
 import * as THREE from 'three';
 
+export function getNewYearCountdownSchedule(now = new Date()) {
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const day = now.getDate();
+  const inNewYearSeason = (month === 11 && day >= 26) || (month === 0 && day <= 5);
+  const startImmediately = month === 0 && day <= 5;
+  return {
+    startImmediately,
+    targetTime: startImmediately ? now.getTime() : new Date(year + 1, 0, 1, 0, 0, 0, 0).getTime(),
+    seasonEndTime: inNewYearSeason ? new Date(startImmediately ? year : year + 1, 0, 6, 0, 0, 0, 0).getTime() : 0
+  };
+}
+
 export function createNewYearCountdown({ document, window, translate = value => value, getReducedMotion = () => false }) {
   let overlay = null, renderer = null, scene = null, camera = null, frame = 0, targetTime = 0, seasonEndTime = 0, audioContext = null, fired = false, resizeHandler = null, lastBeepSecond = -1;
   const fireworks = [];
@@ -118,10 +131,10 @@ export function createNewYearCountdown({ document, window, translate = value => 
   function open(durationSeconds=null) {
     close();fired=false;
     const now=new Date();
-    const inNewYearSeason=(now.getMonth()===11&&now.getDate()>=26)||(now.getMonth()===0&&now.getDate()<=5);
-    const alreadyNewYear=durationSeconds===null&&now.getMonth()===0&&now.getDate()<=5;
-    targetTime=durationSeconds===null?(alreadyNewYear?Date.now():new Date(now.getFullYear()+1,0,1,0,0,0,0).getTime()):Date.now()+Math.max(1,durationSeconds)*1000;
-    seasonEndTime=durationSeconds===null&&inNewYearSeason?new Date(alreadyNewYear?now.getFullYear():now.getFullYear()+1,0,6,0,0,0,0).getTime():0;
+    const schedule=getNewYearCountdownSchedule(now);
+    const alreadyNewYear=durationSeconds===null&&schedule.startImmediately;
+    targetTime=durationSeconds===null?schedule.targetTime:Date.now()+Math.max(1,durationSeconds)*1000;
+    seasonEndTime=durationSeconds===null?schedule.seasonEndTime:0;
     overlay=document.createElement('section');overlay.className='tc-newyear-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',translate('Happy New Year!'));
     const canvasHost=document.createElement('div');canvasHost.className='tc-newyear-canvas';
     const content=document.createElement('div');content.className='tc-newyear-content';

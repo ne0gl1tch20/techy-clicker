@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 export function createNewYearCountdown({ document, window, translate = value => value, getReducedMotion = () => false }) {
-  let overlay = null, renderer = null, scene = null, camera = null, frame = 0, targetTime = 0, audioContext = null, fired = false, resizeHandler = null, lastBeepSecond = -1;
+  let overlay = null, renderer = null, scene = null, camera = null, frame = 0, targetTime = 0, seasonEndTime = 0, audioContext = null, fired = false, resizeHandler = null, lastBeepSecond = -1;
   const fireworks = [];
   const celebrationTimers = [];
   const random = (min,max) => min + Math.random() * (max-min);
@@ -69,10 +69,10 @@ export function createNewYearCountdown({ document, window, translate = value => 
   function celebrate() {
     if(fired)return;fired=true;
     const title=overlay.querySelector('.tc-newyear-title'), message=overlay.querySelector('.tc-newyear-message'), clock=overlay.querySelector('.tc-newyear-clock');
-    clock.textContent='00:00:00';title.textContent=translate('Happy New Year!')+' 🎆';
+    clock.hidden=true;title.textContent=translate('Happy New Year!')+' 🎆';
     message.textContent=translate('A fresh year, a fresh save of memories, and another chance to build something wonderful. Thank you for growing with Techy Clicker!');
     overlay.classList.add('is-celebrating');
-    // Keep the midnight celebration alive with staggered fireworks for about 15 seconds.
+    // Keep fireworks running throughout the New Year event, then dismiss the overlay at its local end.
     for(let i=0;i<24;i++){
       const timer=window.setTimeout(()=>{
         if(!overlay)return;
@@ -85,7 +85,7 @@ export function createNewYearCountdown({ document, window, translate = value => 
   function close() {
     if(frame)window.cancelAnimationFrame(frame);frame=0;
     celebrationTimers.forEach(timer=>window.clearTimeout(timer));celebrationTimers.length=0;
-    lastBeepSecond=-1;
+    lastBeepSecond=-1;seasonEndTime=0;
     if(resizeHandler){window.removeEventListener('resize',resizeHandler);resizeHandler=null;}
     if(renderer){renderer.dispose();renderer.domElement.remove();renderer=null;}
     scene?.traverse(object=>{object.geometry?.dispose?.();if(object.material){if(Array.isArray(object.material))object.material.forEach(m=>m.dispose());else object.material.dispose();}});
@@ -116,7 +116,7 @@ export function createNewYearCountdown({ document, window, translate = value => 
   }
   function open(durationSeconds=null) {
     close();fired=false;
-    const now=new Date();targetTime=durationSeconds===null?new Date(now.getFullYear()+1,0,1,0,0,0,0).getTime():Date.now()+Math.max(1,durationSeconds)*1000;
+    const now=new Date();\n    const inNewYearSeason=(now.getMonth()===11&&now.getDate()>=26)||(now.getMonth()===0&&now.getDate()<=5);\n    const alreadyNewYear=durationSeconds===null&&now.getMonth()===0&&now.getDate()<=5;\n    targetTime=durationSeconds===null?(alreadyNewYear?Date.now():new Date(now.getFullYear()+1,0,1,0,0,0,0).getTime()):Date.now()+Math.max(1,durationSeconds)*1000;\n    seasonEndTime=durationSeconds===null&&inNewYearSeason?new Date(alreadyNewYear?now.getFullYear():now.getFullYear()+1,0,6,0,0,0,0).getTime():0;
     overlay=document.createElement('section');overlay.className='tc-newyear-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',translate('Happy New Year!'));
     const canvasHost=document.createElement('div');canvasHost.className='tc-newyear-canvas';
     const content=document.createElement('div');content.className='tc-newyear-content';

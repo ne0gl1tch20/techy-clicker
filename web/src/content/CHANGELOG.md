@@ -1,5 +1,10 @@
 # Techy Clicker Changelog
 
+## Pending · New Year fireworks celebration state
+- On January 1 through January 5, open directly into the Happy New Year fireworks state instead of showing a countdown with hundreds of hours remaining.
+- Hide the countdown clock after midnight and keep the fireworks celebration active until the local New Year event ends at January 6, 12:00 AM.
+- Preserve the December 31 countdown to local midnight and add regression coverage for the seasonal transition and expiry.
+
 Hey! Here's what's new in each build. I keep the notes focused on the stuff you'll actually notice while playing. Want the deeper technical details? You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).\n\n## Pending · New Year Countdown
 - Added a temporary 🎆 Watch Countdown shortcut to Events on December 31, opening an immersive Three.js countdown to local midnight.
 - Midnight triggers the same animated fireworks celebration and synthesized Web Audio effects used by the 10-second Dev Menu preview: `testui newyear_countdown`.

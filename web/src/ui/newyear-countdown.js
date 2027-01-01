@@ -81,6 +81,7 @@ export function createNewYearCountdown({ document, window, translate = value => 
       },i*650);
       celebrationTimers.push(timer);
     }
+    if(seasonEndTime>Date.now()) celebrationTimers.push(window.setTimeout(close,seasonEndTime-Date.now()));
   }
   function close() {
     if(frame)window.cancelAnimationFrame(frame);frame=0;
@@ -94,7 +95,7 @@ export function createNewYearCountdown({ document, window, translate = value => 
   function renderFrame(now) {
     if(!overlay||!renderer)return;
     const remaining=(targetTime-Date.now())/1000;
-    overlay.querySelector('.tc-newyear-clock').textContent=format(remaining);
+    if(!fired) overlay.querySelector('.tc-newyear-clock').textContent=format(remaining);
     const countdownSecond=Math.ceil(remaining);
     if(!fired&&countdownSecond>0&&countdownSecond<=10&&countdownSecond!==lastBeepSecond){
       lastBeepSecond=countdownSecond;
@@ -116,7 +117,11 @@ export function createNewYearCountdown({ document, window, translate = value => 
   }
   function open(durationSeconds=null) {
     close();fired=false;
-    const now=new Date();\n    const inNewYearSeason=(now.getMonth()===11&&now.getDate()>=26)||(now.getMonth()===0&&now.getDate()<=5);\n    const alreadyNewYear=durationSeconds===null&&now.getMonth()===0&&now.getDate()<=5;\n    targetTime=durationSeconds===null?(alreadyNewYear?Date.now():new Date(now.getFullYear()+1,0,1,0,0,0,0).getTime()):Date.now()+Math.max(1,durationSeconds)*1000;\n    seasonEndTime=durationSeconds===null&&inNewYearSeason?new Date(alreadyNewYear?now.getFullYear():now.getFullYear()+1,0,6,0,0,0,0).getTime():0;
+    const now=new Date();
+    const inNewYearSeason=(now.getMonth()===11&&now.getDate()>=26)||(now.getMonth()===0&&now.getDate()<=5);
+    const alreadyNewYear=durationSeconds===null&&now.getMonth()===0&&now.getDate()<=5;
+    targetTime=durationSeconds===null?(alreadyNewYear?Date.now():new Date(now.getFullYear()+1,0,1,0,0,0,0).getTime()):Date.now()+Math.max(1,durationSeconds)*1000;
+    seasonEndTime=durationSeconds===null&&inNewYearSeason?new Date(alreadyNewYear?now.getFullYear():now.getFullYear()+1,0,6,0,0,0,0).getTime():0;
     overlay=document.createElement('section');overlay.className='tc-newyear-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',translate('Happy New Year!'));
     const canvasHost=document.createElement('div');canvasHost.className='tc-newyear-canvas';
     const content=document.createElement('div');content.className='tc-newyear-content';
@@ -139,6 +144,7 @@ export function createNewYearCountdown({ document, window, translate = value => 
     }catch(error){canvasHost.textContent='';console.warn('New Year 3D scene unavailable',error);}
     createAudio();
     if(durationSeconds===null&&targetTime-Date.now()>86400000)clock.textContent='24:00:00';
+    if(alreadyNewYear) celebrate();
     frame=window.requestAnimationFrame(renderFrame);closeButton.focus();
   }
   document.getElementById('newyear-countdown-launcher')?.addEventListener('click',()=>open());

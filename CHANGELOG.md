@@ -1,3 +1,8 @@
+## Pending · New Year fireworks celebration state
+- On January 1 through January 5, open directly into the Happy New Year fireworks state instead of showing a countdown with hundreds of hours remaining.
+- Hide the countdown clock after midnight and keep the fireworks celebration active until the local New Year event ends at January 6, 12:00 AM.
+- Preserve the December 31 countdown to local midnight and add regression coverage for the seasonal transition and expiry.
+
 ## Pending · Mobile and desktop UI polish
 - Refine the live game shell with a layered glass HUD, clearer resource wallet, calmer stage framing, and more deliberate navigation surfaces.
 - Improve Home quick-access generator cards with stronger hierarchy, larger purchase targets, and consistent spacing across phone, tablet, and desktop layouts.

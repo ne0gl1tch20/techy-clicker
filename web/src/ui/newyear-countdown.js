@@ -8,7 +8,7 @@ export function getNewYearCountdownSchedule(now = new Date()) {
   const startImmediately = month === 0 && day <= 5;
   return {
     startImmediately,
-    targetTime: startImmediately ? now.getTime() : new Date(year + 1, 0, 1, 0, 0, 0, 0).getTime(),
+    targetTime: startImmediately ? now.getTime() : new Date(now.getFullYear()+1,0,1,0,0,0,0).getTime(),
     seasonEndTime: inNewYearSeason ? new Date(startImmediately ? year : year + 1, 0, 6, 0, 0, 0, 0).getTime() : 0
   };
 }

@@ -70,13 +70,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 8391
-- **Resource bundle version:** 1.0.8391
+- **Web Play CI build number:** 8398
+- **Resource bundle version:** 1.0.8398
 - **Website version:** 1.0.0
-- **Build ID:** `web-8391-545e064`
+- **Build ID:** `web-8398-c69f86a`
 - **Channel:** Web
-- **Source commit:** [`545e064`](https://github.com/ne0gl1tch20/techy-clicker/commit/545e064928eef11e31d830ca940591ee5bd68f4d)
-- **CI result:** Web Play build #8391 was published after validation on 2026-12-31.
+- **Source commit:** [`c69f86a`](https://github.com/ne0gl1tch20/techy-clicker/commit/c69f86a5916ffd7551d112079b7de2f5e80c012d)
+- **CI result:** Web Play build #8398 was published after validation on 2027-01-01.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -94,6 +94,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #8398 · v0.3.0 (2027-01-01)
+
+- Preserve existing countdown contract while adding celebration state
+- Resource bundle: `1.0.8398`.
+- Website: `1.0.0`.
+- Source: [`c69f86a`](https://github.com/ne0gl1tch20/techy-clicker/commit/c69f86a5916ffd7551d112079b7de2f5e80c012d).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #8391 · v0.3.0 (2026-12-31)
 

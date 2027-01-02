@@ -1804,5 +1804,18 @@
   "Weather effects": "Hiệu ứng thời tiết",
   "Seeded daily weather": "Thời tiết hằng ngày theo hạt giống",
   "Manual override": "Thiết lập thủ công",
-  "Weather mode": "Chế độ thời tiết"
+  "Weather mode": "Chế độ thời tiết",
+  "Feels like": "Cảm giác như",
+  "Humidity": "Độ ẩm",
+  "Wind": "Gió",
+  "Rain chance": "Khả năng mưa",
+  "Pressure": "Áp suất",
+  "Visibility": "Tầm nhìn",
+  "UV Index": "Chỉ số UV",
+  "Cloud cover": "Độ che phủ mây",
+  "Hourly forecast": "Dự báo theo giờ",
+  "Daily forecast": "Dự báo hằng ngày",
+  "Now": "Bây giờ",
+  "Select world": "Chọn thế giới",
+  "UNLOCKED WORLDS": "THẾ GIỚI ĐÃ MỞ KHÓA"
 }

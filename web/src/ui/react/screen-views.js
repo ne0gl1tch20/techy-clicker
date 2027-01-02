@@ -598,7 +598,9 @@ export function SettingsCategoryMenuView({ definitions = [], onSelect }) {
     ? h('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
         h('path', { d: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9' }),
         h('path', { d: 'M10 21h4' }))
-    : h('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
+    : item.icon === 'cloud-sun'
+      ? h('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' }, h('circle', { cx: 16, cy: 7, r: 3 }), h('path', { d: 'M16 1v2M22 7h-2M16 13v-2M10 7h2M5 17a4 4 0 0 1 7.7-1.5A3.5 3.5 0 1 1 14 22H6a3 3 0 0 1-1-5.8Z' }))
+      : h('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
         h('ellipse', { cx: 12, cy: 5, rx: 8, ry: 3 }),
         h('path', { d: 'M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3' }));
   return h('div', null,

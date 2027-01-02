@@ -1804,5 +1804,18 @@
   "Weather effects": "날씨 효과",
   "Seeded daily weather": "일일 시드 날씨",
   "Manual override": "수동 설정",
-  "Weather mode": "날씨 모드"
+  "Weather mode": "날씨 모드",
+  "Feels like": "체감 온도",
+  "Humidity": "습도",
+  "Wind": "바람",
+  "Rain chance": "강수 확률",
+  "Pressure": "기압",
+  "Visibility": "가시거리",
+  "UV Index": "자외선 지수",
+  "Cloud cover": "운량",
+  "Hourly forecast": "시간별 예보",
+  "Daily forecast": "일일 예보",
+  "Now": "현재",
+  "Select world": "월드 선택",
+  "UNLOCKED WORLDS": "해금된 월드"
 }

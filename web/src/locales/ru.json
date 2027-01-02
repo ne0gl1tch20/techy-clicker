@@ -1804,5 +1804,18 @@
   "Weather effects": "Погодные эффекты",
   "Seeded daily weather": "Ежедневная погода по зерну",
   "Manual override": "Ручная настройка",
-  "Weather mode": "Режим погоды"
+  "Weather mode": "Режим погоды",
+  "Feels like": "Ощущается как",
+  "Humidity": "Влажность",
+  "Wind": "Ветер",
+  "Rain chance": "Вероятность дождя",
+  "Pressure": "Давление",
+  "Visibility": "Видимость",
+  "UV Index": "УФ-индекс",
+  "Cloud cover": "Облачность",
+  "Hourly forecast": "Почасовой прогноз",
+  "Daily forecast": "Прогноз на день",
+  "Now": "Сейчас",
+  "Select world": "Выбрать мир",
+  "UNLOCKED WORLDS": "ОТКРЫТЫЕ МИРЫ"
 }

@@ -1,20 +1,20 @@
 const STORAGE_KEY = 'techy-clicker-weather-v1';
 const WEATHER = Object.freeze({
-  clear: { id:'clear', name:'Clear skies', icon:'☀️', description:'Open skies and bright ambient light.', tint:0xffd58b, effects:['sunlight'] },
-  cloudy: { id:'cloudy', name:'Cloudy', icon:'☁️', description:'Soft cloud cover drifts across the horizon.', tint:0x9eb8ca, effects:['clouds'] },
-  drizzle: { id:'drizzle', name:'Light drizzle', icon:'🌦️', description:'A fine, gentle rain settles over the world.', tint:0x8eb8ce, effects:['rain'] },
-  rain: { id:'rain', name:'Rain', icon:'🌧️', description:'Steady rainfall cools the atmosphere.', tint:0x6398bd, effects:['rain','puddles'] },
-  storm: { id:'storm', name:'Thunderstorm', icon:'⛈️', description:'Heavy clouds gather with distant flashes of light.', tint:0x596b9b, effects:['rain','lightning'] },
-  fog: { id:'fog', name:'Misty fog', icon:'🌫️', description:'A quiet veil of mist softens distant scenery.', tint:0xb4c6c4, effects:['fog'] },
-  wind: { id:'wind', name:'Strong winds', icon:'💨', description:'A lively breeze sweeps through the world.', tint:0x9bc7c8, effects:['wind'] },
-  snow: { id:'snow', name:'Snowfall', icon:'❄️', description:'Slow flakes drift through the chilly air.', tint:0xb9d9f2, effects:['snow'] },
-  aurora: { id:'aurora', name:'Aurora', icon:'🌌', description:'Colorful ribbons shimmer across the night sky.', tint:0x82d9c6, effects:['aurora'] },
-  petals: { id:'petals', name:'Petal breeze', icon:'🌸', description:'Blossoms ride a soft spring breeze.', tint:0xe9a9ca, effects:['petals'] },
-  heatwave: { id:'heatwave', name:'Heat haze', icon:'🌤️', description:'Warm air shimmers above the landscape.', tint:0xf0b66f, effects:['heat'] },
-  ashfall: { id:'ashfall', name:'Ashfall', icon:'🌋', description:'Fine volcanic ash drifts through the warm air.', tint:0xc77d63, effects:['ash'] },
-  sandstorm: { id:'sandstorm', name:'Sandstorm', icon:'🏜️', description:'A veil of golden dust moves across the dunes.', tint:0xd5ad76, effects:['dust'] },
-  meteor: { id:'meteor', name:'Meteor shower', icon:'☄️', description:'Bright streaks cross the deep cosmic sky.', tint:0xa99be9, effects:['meteors'] },
-  rainbow: { id:'rainbow', name:'Rainbow', icon:'🌈', description:'A colorful arc appears after the rain.', tint:0x9fc9e8, effects:['rainbow'] }
+  clear: { id:'clear', name:'Clear skies', icon:'☀️', tint:0xffd58b, effects:['sunlight'] },
+  cloudy: { id:'cloudy', name:'Cloudy', icon:'☁️', tint:0x9eb8ca, effects:['clouds'] },
+  drizzle: { id:'drizzle', name:'Light drizzle', icon:'🌦️', tint:0x8eb8ce, effects:['rain'] },
+  rain: { id:'rain', name:'Rain', icon:'🌧️', tint:0x6398bd, effects:['rain','puddles'] },
+  storm: { id:'storm', name:'Thunderstorm', icon:'⛈️', tint:0x596b9b, effects:['rain','lightning'] },
+  fog: { id:'fog', name:'Misty fog', icon:'🌫️', tint:0xb4c6c4, effects:['fog'] },
+  wind: { id:'wind', name:'Strong winds', icon:'💨', tint:0x9bc7c8, effects:['wind'] },
+  snow: { id:'snow', name:'Snowfall', icon:'❄️', tint:0xb9d9f2, effects:['snow'] },
+  aurora: { id:'aurora', name:'Aurora', icon:'🌌', tint:0x82d9c6, effects:['aurora'] },
+  petals: { id:'petals', name:'Petal breeze', icon:'🌸', tint:0xe9a9ca, effects:['petals'] },
+  heatwave: { id:'heatwave', name:'Heat haze', icon:'🌤️', tint:0xf0b66f, effects:['heat'] },
+  ashfall: { id:'ashfall', name:'Ashfall', icon:'🌋', tint:0xc77d63, effects:['ash'] },
+  sandstorm: { id:'sandstorm', name:'Sandstorm', icon:'🏜️', tint:0xd5ad76, effects:['dust'] },
+  meteor: { id:'meteor', name:'Meteor shower', icon:'☄️', tint:0xa99be9, effects:['meteors'] },
+  rainbow: { id:'rainbow', name:'Rainbow', icon:'🌈', tint:0x9fc9e8, effects:['rainbow'] }
 });
 const WORLD_WEATHER = Object.freeze({
   home: { clear:5,cloudy:4,drizzle:3,rain:3,storm:1,fog:2,wind:2,heatwave:1 },

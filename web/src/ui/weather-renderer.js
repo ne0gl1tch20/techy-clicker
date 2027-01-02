@@ -40,7 +40,7 @@ function ensureWeatherStyles(document){
 }
 function applyStageWeather(document,weather,config){const stage=document.querySelector('.stage-wrap');if(!stage)return;let layer=stage.querySelector('#weather-stage-effects');if(!layer){layer=document.createElement('div');layer.id='weather-stage-effects';layer.setAttribute('aria-hidden','true');stage.append(layer);}layer.className='weather-stage-effects'+(config.effectsEnabled?' is-active':'')+' weather-effect-'+weather.id;layer.style.setProperty('--weather-intensity',String(config.intensity||1));stage.dataset.weather=weather.id;}
 export function createWeatherRenderer({document,root,getState,getWeatherSystem,worlds,translate=value=>value,onChange=()=>{}}){
- if(!root)return{render(){}};const t=translate;let selectedWorldId=null;
+ if(!root)return{render(){}};const t=translate;ensureWeatherStyles(document);let selectedWorldId=null;
  const render=()=>{
   ensureWeatherStyles(document);const system=getWeatherSystem();const state=getState()||{};const unlocked=Array.isArray(state.worldState?.unlocked)?state.worldState.unlocked:['home'];const available=worlds.filter(world=>unlocked.includes(world.id));if(!available.length)available.push(worlds[0]);
   const activeId=state.worldState?.activeWorldId||'home';if(!available.some(w=>w.id===selectedWorldId))selectedWorldId=available.some(w=>w.id===activeId)?activeId:available[0].id;

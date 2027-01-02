@@ -1804,5 +1804,18 @@
   "Weather effects": "Погодні ефекти",
   "Seeded daily weather": "Щоденна погода за зерном",
   "Manual override": "Ручне налаштування",
-  "Weather mode": "Режим погоди"
+  "Weather mode": "Режим погоди",
+  "Feels like": "Відчувається як",
+  "Humidity": "Вологість",
+  "Wind": "Вітер",
+  "Rain chance": "Імовірність дощу",
+  "Pressure": "Тиск",
+  "Visibility": "Видимість",
+  "UV Index": "УФ-індекс",
+  "Cloud cover": "Хмарність",
+  "Hourly forecast": "Погодинний прогноз",
+  "Daily forecast": "Прогноз на день",
+  "Now": "Зараз",
+  "Select world": "Вибрати світ",
+  "UNLOCKED WORLDS": "ВІДКРИТІ СВІТИ"
 }

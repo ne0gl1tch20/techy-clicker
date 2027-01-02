@@ -2,10 +2,12 @@ const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<'
 export function createWeatherRenderer({document,root,getState,getWeatherSystem,worlds,translate=value=>value,onChange=()=>{}}) {
   if(!root)return {render(){}};
   const t=translate;
+  let selectedWorldId=null;
   const render=()=>{
     const system=getWeatherSystem();
     const activeId=getState()?.worldState?.activeWorldId||'home';
-    const selectedWorld=worlds.find(world=>world.id===activeId)||worlds[0];
+    if(!selectedWorldId||!worlds.some(world=>world.id===selectedWorldId))selectedWorldId=activeId;
+    const selectedWorld=worlds.find(world=>world.id===selectedWorldId)||worlds[0];
     const current=system.getWeather(selectedWorld.id);
     const forecast=system.getForecast(selectedWorld.id,5);
     const config=system.getConfig();
@@ -26,7 +28,7 @@ export function createWeatherRenderer({document,root,getState,getWeatherSystem,w
     const weather=system.getWeather(selectedWorld.id);
     document.body.dataset.weather=weather.id;
     document.body.style.setProperty('--weather-tint','#'+weather.tint.toString(16).padStart(6,'0'));
-    root.querySelector('#weather-world-select')?.addEventListener('change',event=>{getState().worldState.activeWorldId=event.target.value;render();onChange();});
+    root.querySelector('#weather-world-select')?.addEventListener('change',event=>{selectedWorldId=event.target.value;render();onChange();});
     root.querySelector('#weather-mode-select')?.addEventListener('change',event=>{system.setOverride(selectedWorld.id,event.target.value==='auto'?'auto':(current.mode==='manual'?current.id:options[0]?.id||'clear'));render();onChange();});
     root.querySelector('#weather-condition-select')?.addEventListener('change',event=>{system.setOverride(selectedWorld.id,event.target.value);render();onChange();});
     root.querySelector('#weather-intensity')?.addEventListener('input',event=>{const value=Number(event.target.value)/100;system.setPreferences({intensity:value});const output=root.querySelector('#weather-intensity-value');if(output)output.textContent=event.target.value+'%';onChange();});

@@ -143,7 +143,10 @@ test('More menu React migration preserves all destinations and existing layout c
   assert.ok(html.includes('id="more-menu-react-root"'));
   assert.ok(moreView.includes("'open-weather'"));
   assert.ok(html.includes('class="weather-screen hidden"'));
-  assert.ok(html.includes('data-i18n="Weather controls are coming soon."'));
+  assert.ok(html.includes('id="weather-dashboard-root"'));
+  assert.ok(main.includes('createWeatherRenderer'));
+  assert.ok(main.includes('weatherSystem.getWeather'));
+  assert.ok(main.includes("renderWeather: () => weatherRenderer.render()"));
   assert.ok(controller.includes('.weather-screen'));
   assert.ok(controller.includes("'weather'].includes(next)"), 'Weather should keep the More navigation item active');
   assert.match(html, /data-page="wishes"/, 'Wishes must remain available in the main navigation');

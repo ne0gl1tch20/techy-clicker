@@ -46,6 +46,17 @@ test('page identity selects the matching environment family', () => {
   assert.equal(resolveAmbientScene('home', 'music').mode, 'music');
 });
 
+test('the five expanded worlds have dedicated Save Rank scenes and ambient backdrops', async () => {
+  const renderer = await readFile(new URL('../src/ui/ambient-world.js', import.meta.url), 'utf8');
+  for (const world of ['ocean','nature','volcanic','ancient','sky']) {
+    const scene = resolveAmbientScene(world, 'save-rank');
+    assert.equal(scene.mode, 'save-rank-' + world);
+    assert.ok(scene.accent, world + ' needs its own ambient palette');
+    assert.ok(renderer.includes("group('"+world+"-world')"), world + ' needs a dedicated backdrop group');
+    assert.ok(renderer.includes("'save-rank-"+world+"'"), world + ' needs a dedicated Save Rank composition');
+  }
+});
+
 test('unknown world and page values fall back safely', () => {
   const fallback = resolveAmbientScene('unknown-world', 'unknown-page');
   assert.equal(fallback.top, resolveAmbientScene('home', 'home').top);
@@ -134,12 +145,17 @@ test('Settings initialization does not reference the removed duplicate backgroun
 });
 
 
-test('all three worlds retain their own palette across every supported page and seasonal state', async () => {
+test('all eight worlds retain their own palette across every supported page and seasonal state', async () => {
   const renderer = await readFile(new URL('../src/ui/ambient-world.js', import.meta.url), 'utf8');
   const worlds = {
     home: { top: 0x173d59, bottom: 0x071522 },
     candy: { top: 0x8d4e86, bottom: 0x281b49 },
-    cosmic: { top: 0x443d91, bottom: 0x090d2b }
+    cosmic: { top: 0x443d91, bottom: 0x090d2b },
+    ocean: { top: 0x236b8c, bottom: 0x071d34 },
+    nature: { top: 0x3b7651, bottom: 0x102c20 },
+    volcanic: { top: 0x8a4539, bottom: 0x220d18 },
+    ancient: { top: 0x77644b, bottom: 0x211b20 },
+    sky: { top: 0x78a9d4, bottom: 0x1c315a }
   };
   const pages = ['home','shop','team','worlds','achievements','stats','save-rank','wishes','events','notifications','more','settings','profile','slots','music','minigame','minigames','changelog','about','licenses','developer'];
   const seasons = ['winter','halloween','summer','spring','autumn','newyear'];
@@ -169,9 +185,9 @@ test('ambient world includes subtle, world-tinted planetary depth beyond the pag
 });
 
 
-test('world backdrops carry detailed Techy, Candy and Cosmic environments plus seasonal scenery', async () => {
+test('world backdrops carry eight distinct environments plus seasonal scenery', async () => {
   const renderer = await readFile(new URL('../src/ui/ambient-world.js', import.meta.url), 'utf8');
-  for (const token of ['buildWorldBackdrop(scene)','techy-world','candy-world','cosmic-world','floating research platforms','ringed planets','seasonGroups','seasonalColors','world.backdrop.worldGroups[activeWorld]']) {
+  for (const token of ['buildWorldBackdrop(scene)','techy-world','candy-world','cosmic-world','ocean-world','nature-world','volcanic-world','ancient-world','sky-world','floating research platforms','ringed planets','seasonGroups','seasonalColors','world.backdrop.worldGroups[activeWorld]']) {
     assert.ok(renderer.includes(token), 'missing reference-inspired backdrop feature: '+token);
   }
   for (const season of ['winter','christmas','spring','summer','autumn','halloween','valentine','easter','newyear']) {

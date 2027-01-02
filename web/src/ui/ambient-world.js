@@ -5,7 +5,12 @@ const PALETTES = { winter:0xa9dfff,halloween:0xc39aff,summer:0xffd58b,spring:0xf
 const WORLD_SCENES = Object.freeze({
   home: { top:0x173d59, bottom:0x071522, accent:0x62d9df, particle:0x9be8f2 },
   candy: { top:0x8d4e86, bottom:0x281b49, accent:0xffb7d5, particle:0xffd5eb },
-  cosmic: { top:0x443d91, bottom:0x090d2b, accent:0x9b9aff, particle:0xd1d0ff }
+  cosmic: { top:0x443d91, bottom:0x090d2b, accent:0x9b9aff, particle:0xd1d0ff },
+  ocean: { top:0x236b8c, bottom:0x071d34, accent:0x55cfe6, particle:0x9cecff },
+  nature: { top:0x3b7651, bottom:0x102c20, accent:0x88d77f, particle:0xc5f5a2 },
+  volcanic: { top:0x8a4539, bottom:0x220d18, accent:0xff8050, particle:0xffbd7a },
+  ancient: { top:0x77644b, bottom:0x211b20, accent:0xd9bb78, particle:0xf0dda8 },
+  sky: { top:0x78a9d4, bottom:0x1c315a, accent:0xc4e8ff, particle:0xe5f7ff }
 });
 const PAGE_SCENES = Object.freeze({
   home:'sky', shop:'shop', team:'team', worlds:'worlds',
@@ -576,9 +581,14 @@ function buildWorldBackdrop(scene) {
   const worlds={
     home:group('techy-world'),
     candy:group('candy-world'),
-    cosmic:group('cosmic-world')
+    cosmic:group('cosmic-world'),
+    ocean:group('ocean-world'),
+    nature:group('nature-world'),
+    volcanic:group('volcanic-world'),
+    ancient:group('ancient-world'),
+    sky:group('sky-world')
   };
-  worldGroups.home=worlds.home;worldGroups.candy=worlds.candy;worldGroups.cosmic=worlds.cosmic;
+  Object.assign(worldGroups,worlds);
   const ground=(parent,color,accent)=>{
     add(parent,geo.plane,material(color,0,.04,1,.88),[0,-5.35,-26],[1,1,1],[-Math.PI/2,0,0]);
     const horizon=add(parent,geo.box,material(accent,accent,.3,.5,.18),[0,-4.95,-35],[42,.08,.12]);
@@ -662,6 +672,80 @@ function buildWorldBackdrop(scene) {
       add(g,geo.cylinder,observatory,[side*16,-2.1,-25],[.34,6.8,.34]);
       add(g,geo.torus,material(0x9a83ff,0x6d5de0,.55,.2),[side*16,1.4,-25],[1.2,1.2,1.2],[Math.PI/2,0,0]);
     }
+  }
+
+  // Ocean: a submerged reef with coral towers, sea plants and drifting bubbles.
+  {
+    const g=worlds.ocean;
+    ground(g,0x0b3854,0x38c9df);
+    const coral=[0xff8f91,0xf4bd78,0x8bd9c7].map(color=>material(color,color,.08,.62));
+    for(let i=0;i<12;i++){
+      const x=-24+i*4.35,z=-24-(i%3)*2.4,h=1.4+(i%4)*.55;
+      add(g,geo.cylinder,material(0x276e82,0x12485f,.2,.78),[x,-4.4+h*.35,z],[.18,h*.7,.18],[0,0,(i%2?.12:-.12)]);
+      for(let branch=0;branch<3;branch++)add(g,geo.sphere,coral[(i+branch)%coral.length],[x+(branch-1)*.36,-3.9+h*.72,z],[.34,.48,.3],[0,0,(branch-1)*.32]);
+      if(i%2===0)add(g,geo.torus,material(0x73d9ed,0x2a9bb8,.25,.3,.55),[x,-3.8,z],[.62,.62,.62],[Math.PI/2,0,0],'rotate');
+    }
+    for(let i=0;i<18;i++)add(g,geo.sphere,material(0xb5f2ff,0x5bcce9,.05,.18,.35),[-21+(i*17%42),-2.8+(i%5)*.9,-18-(i%4)*2],[.09,.09,.09],[0,0,0],'float');
+  }
+
+  // Nature: layered forest canopies, old trunks and glowing seed crystals.
+  {
+    const g=worlds.nature;
+    ground(g,0x234b31,0x86d77d);
+    const bark=material(0x684b35),leaf=[0x4b9b58,0x77bd63,0xa0d879].map(color=>material(color,0,.04,.92));
+    for(let i=0;i<13;i++){
+      const x=-26+i*4.3,z=-26-(i%3)*2.1,h=2.8+(i%4)*.55;
+      add(g,geo.cylinder,bark,[x,-4.9+h*.45,z],[.24,h,.24],[0,0,(i%2?.04:-.04)]);
+      add(g,geo.sphere,leaf[i%leaf.length],[x,-4.1+h,z],[1.15+(i%3)*.2,1.05,.9]);
+      if(i%3===0)add(g,geo.crystal,material(0xc3f59c,0x78c85b,.4,.22),[x+.5,-2.2,z-.3],[.22,.8,.22],[0,0,.16],'float');
+    }
+    for(let i=0;i<9;i++)add(g,geo.sphere,material(0xffe3a1,0xffc96b,.05,.3,.6),[-18+i*4.4,-4.4,-18-(i%2)*2],[.16,.16,.16],[0,0,0],'float');
+  }
+
+  // Volcanic: obsidian ridges, molten channels and suspended magma shards.
+  {
+    const g=worlds.volcanic;
+    ground(g,0x281723,0xff714b);
+    const rock=material(0x392b38),lava=material(0xff713f,0xff3d20,.1,.28);
+    for(let i=0;i<9;i++){
+      const x=-24+i*6,z=-29-(i%3)*2.4,h=3.2+(i%4)*.7;
+      add(g,geo.cone,rock,[x,-4.7+h*.5,z],[2.2,h,1.8],[0,0,(i%2?.08:-.08)]);
+      add(g,geo.cone,lava,[x+.12,-3.8+h*.48,z+.92],[.34,h*.64,.12],[0,0,.04]);
+    }
+    for(let i=0;i<5;i++)add(g,geo.box,lava,[-16+i*8,-4.15,-12-(i%2)*2],[1.2,.08,9],[0,0,(i%2?.1:-.1)]);
+    for(let i=0;i<24;i++)add(g,geo.crystal,lava,[-21+(i*13%42),-3.8+(i%4)*.4,-17-(i%5)*1.8],[.12,.42+(i%3)*.16,.12],[0,i*.4,.1],'float');
+  }
+
+  // Ancient: weathered temple columns, broken lintels and a central relic altar.
+  {
+    const g=worlds.ancient;
+    ground(g,0x4c4031,0xd8b878);
+    const stone=material(0x9a8665),gold=material(0xe0c17a,0x80602a,.52,.3);
+    for(const side of [-1,1]){
+      for(let i=0;i<4;i++){
+        const x=side*(7+i*.7),z=-29+i*3.1,h=4.1-(i%2)*.55;
+        add(g,geo.cylinder,stone,[x,-4.8+h*.5,z],[.48,h,.48]);
+        add(g,geo.cylinder,gold,[x,-4.8+h,z],[.68,.18,.68]);
+      }
+      add(g,geo.box,stone,[side*7,-.45,-29],[.9,.3,15],[0,0,side*.04]);
+    }
+    add(g,geo.box,stone,[0,-1.2,-20],[5.4,.55,3.2]);
+    add(g,geo.crystal,gold,[0,.1,-20],[.6,1.25,.6],[0,0,.08],'float');
+    for(let i=0;i<12;i++)add(g,geo.box,stone,[-18+i*3.3,-4.5,-12-(i%3)*2],[.8,.55+(i%2)*.3,.7],[0,i*.12,.08]);
+  }
+
+  // Sky: floating cloud islands, airy platforms and orbiting sky crystals.
+  {
+    const g=worlds.sky;
+    ground(g,0x496c9a,0xc4eaff);
+    const cloud=material(0xd9f2ff,0x8ac7f0,.02,.95,.88),platform=material(0x9fc7e9,0x527fae,.22,.45);
+    for(let i=0;i<8;i++){
+      const x=-23+i*6.4,z=-28-(i%3)*2.3,y=-1.9+(i%4)*.65,r=2.1+(i%3)*.45;
+      add(g,geo.sphere,cloud,[x,y,z],[r, .7, r*.72]);
+      add(g,geo.cone,platform,[x,y-1.05,z],[r*.72,1.6,r*.72],[Math.PI,0,0]);
+      if(i%2===0)add(g,geo.torus,material(0xb9e8ff,0x7cc8f4,.28,.3,.55),[x,y+.9,z],[1.25,1.25,1.25],[Math.PI/2,.3,0],'rotate');
+    }
+    for(let i=0;i<14;i++)add(g,geo.crystal,material(0xd8f4ff,0x8acdf4,.42,.2),[-18+(i*19%36),-1.3+(i%4)*.8,-18-(i%3)*2],[.16,.52,.16],[0,i*.3,.08],'float');
   }
 
   // Seasonal set pieces sit behind the page architecture, never over the playable UI.

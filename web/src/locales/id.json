@@ -1803,5 +1803,6 @@
   "Effect intensity": "Intensitas efek",
   "Weather effects": "Efek cuaca",
   "Seeded daily weather": "Cuaca harian berbasis benih",
-  "Manual override": "Pengaturan manual"
+  "Manual override": "Pengaturan manual",
+  "Weather mode": "Mode cuaca"
 }

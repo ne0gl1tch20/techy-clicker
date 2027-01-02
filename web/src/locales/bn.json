@@ -1803,5 +1803,6 @@
   "Effect intensity": "প্রভাবের তীব্রতা",
   "Weather effects": "আবহাওয়ার প্রভাব",
   "Seeded daily weather": "দৈনিক সিড-ভিত্তিক আবহাওয়া",
-  "Manual override": "ম্যানুয়াল সেটিং"
+  "Manual override": "ম্যানুয়াল সেটিং",
+  "Weather mode": "আবহাওয়া মোড"
 }

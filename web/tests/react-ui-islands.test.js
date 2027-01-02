@@ -137,10 +137,13 @@ test('React migration stays outside gameplay, persistence, rendering and native 
 
 
 test('More menu React migration preserves all destinations and existing layout controls', () => {
-  for (const page of ['profile','objectives','generator-encyclopedia','save-rank','worlds','stats','achievements','minigames','changelog','events','notifications','settings']) {
+  for (const page of ['profile','objectives','generator-encyclopedia','save-rank','worlds','stats','achievements','minigames','changelog','weather','events','notifications','settings']) {
     assert.ok(moreView.includes("'" + page + "'"), 'Missing More destination: ' + page);
   }
   assert.ok(html.includes('id="more-menu-react-root"'));
+  assert.ok(moreView.includes("'open-weather'"));
+  assert.ok(html.includes('class="weather-screen hidden"'));
+  assert.ok(html.includes('data-i18n="Weather controls are coming soon."'));
   assert.match(html, /data-page="wishes"/, 'Wishes must remain available in the main navigation');
   assert.ok(main.includes('createElement(MoreMenuView'));
   assert.ok(main.includes("onProfile: () => { renderProfileEditor(); setPage('profile'); }"));

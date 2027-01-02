@@ -1804,5 +1804,18 @@
   "Weather effects": "আবহাওয়ার প্রভাব",
   "Seeded daily weather": "দৈনিক সিড-ভিত্তিক আবহাওয়া",
   "Manual override": "ম্যানুয়াল সেটিং",
-  "Weather mode": "আবহাওয়া মোড"
+  "Weather mode": "আবহাওয়া মোড",
+  "Feels like": "অনুভূত তাপমাত্রা",
+  "Humidity": "আর্দ্রতা",
+  "Wind": "বাতাস",
+  "Rain chance": "বৃষ্টির সম্ভাবনা",
+  "Pressure": "বায়ুচাপ",
+  "Visibility": "দৃশ্যমানতা",
+  "UV Index": "ইউভি সূচক",
+  "Cloud cover": "মেঘের আচ্ছাদন",
+  "Hourly forecast": "ঘণ্টাভিত্তিক পূর্বাভাস",
+  "Daily forecast": "দৈনিক পূর্বাভাস",
+  "Now": "এখন",
+  "Select world": "বিশ্ব নির্বাচন করুন",
+  "UNLOCKED WORLDS": "আনলক করা বিশ্ব"
 }

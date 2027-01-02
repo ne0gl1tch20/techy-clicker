@@ -1,3 +1,13 @@
+function applyStageWeather(weather,config) {
+  const stage=document.querySelector('.stage-wrap');
+  if(!stage)return;
+  let layer=stage.querySelector('#weather-stage-effects');
+  if(!layer){layer=document.createElement('div');layer.id='weather-stage-effects';layer.setAttribute('aria-hidden','true');stage.append(layer);}
+  const enabled=config.effectsEnabled!==false;
+  layer.className='weather-stage-effects'+(enabled?' is-active':'')+' weather-effect-'+weather.id;
+  layer.style.setProperty('--weather-intensity',String(config.intensity||1));
+  stage.dataset.weather=weather.id;
+}
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 export function createWeatherRenderer({document,root,getState,getWeatherSystem,worlds,translate=value=>value,onChange=()=>{}}) {
   if(!root)return {render(){}};
@@ -28,11 +38,12 @@ export function createWeatherRenderer({document,root,getState,getWeatherSystem,w
     const weather=system.getWeather(selectedWorld.id);
     document.body.dataset.weather=weather.id;
     document.body.style.setProperty('--weather-tint','#'+weather.tint.toString(16).padStart(6,'0'));
+    applyStageWeather(weather,config);
     root.querySelector('#weather-world-select')?.addEventListener('change',event=>{selectedWorldId=event.target.value;render();onChange();});
     root.querySelector('#weather-mode-select')?.addEventListener('change',event=>{system.setOverride(selectedWorld.id,event.target.value==='auto'?'auto':(current.mode==='manual'?current.id:options[0]?.id||'clear'));render();onChange();});
     root.querySelector('#weather-condition-select')?.addEventListener('change',event=>{system.setOverride(selectedWorld.id,event.target.value);render();onChange();});
-    root.querySelector('#weather-intensity')?.addEventListener('input',event=>{const value=Number(event.target.value)/100;system.setPreferences({intensity:value});const output=root.querySelector('#weather-intensity-value');if(output)output.textContent=event.target.value+'%';onChange();});
-    root.querySelector('#weather-effects-enabled')?.addEventListener('change',event=>{system.setPreferences({effectsEnabled:event.target.checked});onChange();});
+    root.querySelector('#weather-intensity')?.addEventListener('input',event=>{const value=Number(event.target.value)/100;system.setPreferences({intensity:value});applyStageWeather(system.getWeather(selectedWorld.id),system.getConfig());const output=root.querySelector('#weather-intensity-value');if(output)output.textContent=event.target.value+'%';onChange();});
+    root.querySelector('#weather-effects-enabled')?.addEventListener('change',event=>{system.setPreferences({effectsEnabled:event.target.checked});applyStageWeather(system.getWeather(selectedWorld.id),system.getConfig());onChange();});
   };
   return {render};
 }

@@ -1804,5 +1804,18 @@
   "Weather effects": "تأثيرات الطقس",
   "Seeded daily weather": "طقس يومي مُولّد بالبذرة",
   "Manual override": "تعيين يدوي",
-  "Weather mode": "وضع الطقس"
+  "Weather mode": "وضع الطقس",
+  "Feels like": "المحسوسة",
+  "Humidity": "الرطوبة",
+  "Wind": "الرياح",
+  "Rain chance": "احتمال المطر",
+  "Pressure": "الضغط",
+  "Visibility": "مدى الرؤية",
+  "UV Index": "مؤشر الأشعة فوق البنفسجية",
+  "Cloud cover": "الغطاء السحابي",
+  "Hourly forecast": "توقعات كل ساعة",
+  "Daily forecast": "التوقعات اليومية",
+  "Now": "الآن",
+  "Select world": "اختر العالم",
+  "UNLOCKED WORLDS": "العوالم المفتوحة"
 }

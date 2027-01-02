@@ -184,6 +184,7 @@ const objectivesRenderer = createObjectivesRenderer({ $, getState: () => state, 
 const generatorEncyclopediaRenderer = createGeneratorEncyclopediaRenderer({ $, getState: () => state, generators: GENERATORS, getProductionBreakdown, generatorCost, format, formatRate, icon, onSearch: () => renderGeneratorEncyclopedia() });
 const encyclopediaRenderer = createEncyclopediaRenderer({ root: $('#encyclopedia-articles'), search: $('#encyclopedia-search'), t });
 let moreMenuRoot = null;
+let moreMenuAttention = {};
 let achievementsRoot = null;
 let objectivesRoot = null;
 let generatorEncyclopediaRoot = null;
@@ -199,6 +200,7 @@ function renderMoreMenu() {
     onEvents: () => setPage('events'),
     onSettings: () => setPage('settings'),
     saveRank: state?.saveRank?.rank || 1,
+    attention: moreMenuAttention,
     t
   }));
 }
@@ -544,7 +546,10 @@ function renderPets() {
 }
 
 
-const attentionIndicators = createAttentionIndicators({ $, getState: () => state, getEventView, hasUnreadEventContent, getNotifications, translate: t });
+const attentionIndicators = createAttentionIndicators({
+  $, getState: () => state, getEventView, hasUnreadEventContent, getNotifications, translate: t,
+  onMoreMenuAttention: attention => { moreMenuAttention = attention; renderMoreMenu(); }
+});
 const renderAttentionIndicators = () => attentionIndicators.renderAttentionIndicators();
 function syncContextualNotifications() { return notificationSync.syncContextualNotifications(); }
 function syncAndroidNotificationDelivery() { return notificationSync.syncAndroidNotificationDelivery(); }

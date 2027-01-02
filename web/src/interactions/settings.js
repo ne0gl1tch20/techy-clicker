@@ -3,6 +3,7 @@ import { parseMarkdown } from '../core/markdown.js';
 import { mountIcons } from '../ui/icons.js';
 import { Capacitor } from '@capacitor/core';
 import { detectRuntimeEnvironment } from '../core/runtime-environment.js';
+import { applyStageWeather } from '../ui/weather-renderer.js';
 
 export function normalizeSettingsSearchText(value) {
   return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().trim();
@@ -247,6 +248,10 @@ export function setupSettingsInteractions({
     const weatherEffects = $('#weather-settings-effects');
     const weatherIntensity = $('#weather-settings-intensity');
     const weatherIntensityValue = $('#weather-settings-intensity-value');
+    const refreshWeatherStage = () => {
+      if (weatherSystem) applyStageWeather(document, weatherSystem.getWeather(getWorldId()), weatherSystem.getConfig());
+      ambientWorld?.refresh();
+    };
     const refreshWeatherSettings = () => {
       if (!weatherSystem || !weatherWorld) return;
       const unlocked = new Set(getUnlockedWorlds());
@@ -273,20 +278,20 @@ export function setupSettingsInteractions({
       weatherSystem.setOverride(worldId, weatherMode.value === 'auto' ? 'auto' : current.id);
       weatherCondition.disabled = weatherMode.value !== 'manual';
       refreshWeatherSettings();
-      ambientWorld?.refresh();
+      refreshWeatherStage();
     });
     weatherCondition?.addEventListener('change', () => {
       weatherSystem?.setOverride(weatherWorld.value, weatherCondition.value);
-      ambientWorld?.refresh();
+      refreshWeatherStage();
     });
     weatherEffects?.addEventListener('change', () => {
       weatherSystem?.setPreferences({ effectsEnabled: weatherEffects.checked });
-      ambientWorld?.refresh();
+      refreshWeatherStage();
     });
     weatherIntensity?.addEventListener('input', () => {
       weatherSystem?.setPreferences({ intensity: Number(weatherIntensity.value) / 100 });
       if (weatherIntensityValue) weatherIntensityValue.textContent = weatherIntensity.value + '%';
-      ambientWorld?.refresh();
+      refreshWeatherStage();
     });
 
     const languageSelect = $('#language-select');

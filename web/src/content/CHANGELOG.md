@@ -70,13 +70,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 8410
-- **Resource bundle version:** 1.0.8410
+- **Web Play CI build number:** 8442
+- **Resource bundle version:** 1.0.8442
 - **Website version:** 1.0.0
-- **Build ID:** `web-8410-a04ed90`
+- **Build ID:** `web-8442-fbb3be4`
 - **Channel:** Web
-- **Source commit:** [`a04ed90`](https://github.com/ne0gl1tch20/techy-clicker/commit/a04ed9094c92ffc34a895c4ca60e522efc127f1e)
-- **CI result:** Web Play build #8410 was published after validation on 2027-01-02.
+- **Source commit:** [`fbb3be4`](https://github.com/ne0gl1tch20/techy-clicker/commit/fbb3be488ef166eebc591413d06ca22dfc312455)
+- **CI result:** Web Play build #8442 was published after validation on 2027-01-02.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -94,6 +94,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #8442 · v0.3.0 (2027-01-02)
+
+- Add cloud-rain icon for Weather menu
+- Resource bundle: `1.0.8442`.
+- Website: `1.0.0`.
+- Source: [`fbb3be4`](https://github.com/ne0gl1tch20/techy-clicker/commit/fbb3be488ef166eebc591413d06ca22dfc312455).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #8410 · v0.3.0 (2027-01-02)
 

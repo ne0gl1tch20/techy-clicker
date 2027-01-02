@@ -41,7 +41,7 @@ function makeSample(seed,worldId,date){
  const visibility=clamp(18-cloud*7-(humidity>88?4:0)-(rainMm>2?5:0),.4,20);
  const uv=clamp(Math.round(daylight*(worldId==='cosmic'?0:Math.max(1,(climate.base+15)/9))*(1-cloud*.65)),0,11);
  let id='clear';
- if(climate.allowed.includes('aurora')&&hour>=19&&hour<=5&&smoothNoise(seed,worldId,date,hour,'aurora')>.58)id='aurora';
+ if(climate.allowed.includes('aurora')&&(hour>=19||hour<=5)&&smoothNoise(seed,worldId,date,hour,'aurora')>.58)id='aurora';
  else if(climate.allowed.includes('meteor')&&hour>=20&&smoothNoise(seed,worldId,date,hour,'meteor')>.86)id='meteor';
  else if(worldId==='volcanic'&&smoothNoise(seed,worldId,date,hour,'ash')>.72)id='ashfall';
  else if(worldId==='ancient'&&wind>29&&humidity<42)id='sandstorm';

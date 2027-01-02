@@ -39,7 +39,7 @@ function setupSettingsCategories(document, t, onSystemOpen, renderCategoryMenu) 
 
   const definitions = [
     { id: 'notifications', label: t('Notifications'), description: t('Manage in-game alerts, reminders and quiet hours.'), test: /NOTIFICATIONS/i, icon: 'bell' },
-    { id: 'weather', label: t('Weather'), description: t('Customize the climate simulation and visual effects.'), test: /WEATHER/i, icon: 'cloud-sun' },
+    { id: 'weather', label: t('Weather'), description: t('Weather'), test: /WEATHER/i, icon: 'cloud-sun' },
     { id: 'system', label: t('DATA & SYSTEM'), description: t('Review local storage, downloaded resources and system information.'), test: /DATA & SYSTEM/i, icon: 'database' }
   ];
   const panels = new Map();
@@ -99,7 +99,7 @@ function setupSettingsCategories(document, t, onSystemOpen, renderCategoryMenu) 
 
   groups.forEach(group => {
     const heading = group.querySelector('h3')?.textContent || '';
-    const definition = definitions.find(item => item.test.test(heading));
+    const definition = definitions.find(item => item.id === 'weather' ? group.classList.contains('weather-settings-group') : item.test.test(heading));
     if (definition) panels.get(definition.id).append(group);
     else general.append(group);
   });

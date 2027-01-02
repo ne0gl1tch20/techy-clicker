@@ -40,7 +40,15 @@ test('all locale dictionaries have the same keys and valid metadata', async () =
 });
 
 
-test('Weather menu copy is translated in every supported locale', async () => {\n  const keys = ['Weather', 'Weather controls are coming soon.'];\n  for (const file of localeFiles) {\n    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));\n    for (const key of keys) assert.ok(Object.hasOwn(locale, key), file + ' is missing ' + key);\n  }\n});\n\ntest('runtime localization preserves original templates across language changes', () => {
+test('Weather menu copy is translated in every supported locale', async () => {
+  const keys = ['Weather', 'Weather controls are coming soon.'];
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL(file, root), 'utf8'));
+    for (const key of keys) assert.ok(Object.hasOwn(locale, key), file + ' is missing ' + key);
+  }
+});
+
+test('runtime localization preserves original templates across language changes', () => {
   assert.match(i18nRuntime, /export function setLocalizedText/);
   assert.match(i18nRuntime, /localizedElements\.set/);
   assert.match(i18nRuntime, /function matchTemplate/);

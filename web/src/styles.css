@@ -39,3 +39,4 @@
 
 /* Seasonal finale: keep the New Year fireworks above earlier seasonal rules. */
 @import "./styles/25-newyear-fireworks.css";
+@import './styles/17-weather.css';

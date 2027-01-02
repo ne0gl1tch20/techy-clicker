@@ -1804,5 +1804,18 @@
   "Weather effects": "मौसम प्रभाव",
   "Seeded daily weather": "दैनिक सीड वाला मौसम",
   "Manual override": "मैनुअल सेटिंग",
-  "Weather mode": "मौसम मोड"
+  "Weather mode": "मौसम मोड",
+  "Feels like": "अनुभूत तापमान",
+  "Humidity": "आर्द्रता",
+  "Wind": "हवा",
+  "Rain chance": "बारिश की संभावना",
+  "Pressure": "वायुदाब",
+  "Visibility": "दृश्यता",
+  "UV Index": "यूवी सूचकांक",
+  "Cloud cover": "बादलों का आवरण",
+  "Hourly forecast": "प्रति घंटे का पूर्वानुमान",
+  "Daily forecast": "दैनिक पूर्वानुमान",
+  "Now": "अभी",
+  "Select world": "दुनिया चुनें",
+  "UNLOCKED WORLDS": "अनलॉक की गई दुनिया"
 }

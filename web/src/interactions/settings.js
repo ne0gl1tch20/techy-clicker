@@ -39,6 +39,7 @@ function setupSettingsCategories(document, t, onSystemOpen, renderCategoryMenu) 
 
   const definitions = [
     { id: 'notifications', label: t('Notifications'), description: t('Manage in-game alerts, reminders and quiet hours.'), test: /NOTIFICATIONS/i, icon: 'bell' },
+    { id: 'weather', label: t('Weather'), description: t('Customize the climate simulation and visual effects.'), test: /WEATHER/i, icon: 'cloud-sun' },
     { id: 'system', label: t('DATA & SYSTEM'), description: t('Review local storage, downloaded resources and system information.'), test: /DATA & SYSTEM/i, icon: 'database' }
   ];
   const panels = new Map();
@@ -233,12 +234,60 @@ export function applyInterfacePreferences(settings, documentRef = document) {
 
 export function setupSettingsInteractions({
   $, document, settings, getLanguages, t, setLanguage, saveSettings,
-  setupProfileEditor, setupResourceStorage, renderCategoryMenu, ambientWorld, setTapPulse,
+  setupProfileEditor, setupResourceStorage, renderCategoryMenu, ambientWorld, weatherSystem, worlds = [], getUnlockedWorlds = () => ['home'], setTapPulse,
   getCoreVisual, getPixi, renderLive, drawStage, playSoundTest, applySeasonalExperience, performanceManager, getWorldId=()=> 'home', getPage=()=> 'home'
 }) {
   setupSettingsCategories(document, t, setupResourceStorage, renderCategoryMenu);
   setupContextualHelp(document, t);
   setupProfileEditor();
+
+    const weatherWorld = $('#weather-settings-world');
+    const weatherMode = $('#weather-settings-mode');
+    const weatherCondition = $('#weather-settings-condition');
+    const weatherEffects = $('#weather-settings-effects');
+    const weatherIntensity = $('#weather-settings-intensity');
+    const weatherIntensityValue = $('#weather-settings-intensity-value');
+    const refreshWeatherSettings = () => {
+      if (!weatherSystem || !weatherWorld) return;
+      const unlocked = new Set(getUnlockedWorlds());
+      const available = worlds.filter(world => unlocked.has(world.id));
+      const selected = available.some(world => world.id === weatherWorld.value) ? weatherWorld.value : (available[0]?.id || 'home');
+      weatherWorld.innerHTML = available.map(world => '<option value="' + world.id + '">' + t(world.name) + '</option>').join('');
+      weatherWorld.value = selected;
+      const config = weatherSystem.getConfig();
+      const weather = weatherSystem.getWeather(selected);
+      weatherMode.value = weather.mode;
+      weatherCondition.innerHTML = weatherSystem.getOptions(selected).map(item => '<option value="' + item.id + '">' + item.icon + ' ' + t(item.name) + '</option>').join('');
+      weatherCondition.value = weather.id;
+      weatherCondition.disabled = weatherMode.value !== 'manual';
+      weatherEffects.checked = config.effectsEnabled;
+      weatherIntensity.value = String(Math.round(config.intensity * 100));
+      weatherIntensityValue.textContent = weatherIntensity.value + '%';
+    };
+    refreshWeatherSettings();
+    weatherWorld?.addEventListener('change', refreshWeatherSettings);
+    weatherMode?.addEventListener('change', () => {
+      if (!weatherSystem) return;
+      const worldId = weatherWorld.value;
+      const current = weatherSystem.getWeather(worldId);
+      weatherSystem.setOverride(worldId, weatherMode.value === 'auto' ? 'auto' : current.id);
+      weatherCondition.disabled = weatherMode.value !== 'manual';
+      refreshWeatherSettings();
+      ambientWorld?.refresh();
+    });
+    weatherCondition?.addEventListener('change', () => {
+      weatherSystem?.setOverride(weatherWorld.value, weatherCondition.value);
+      ambientWorld?.refresh();
+    });
+    weatherEffects?.addEventListener('change', () => {
+      weatherSystem?.setPreferences({ effectsEnabled: weatherEffects.checked });
+      ambientWorld?.refresh();
+    });
+    weatherIntensity?.addEventListener('input', () => {
+      weatherSystem?.setPreferences({ intensity: Number(weatherIntensity.value) / 100 });
+      if (weatherIntensityValue) weatherIntensityValue.textContent = weatherIntensity.value + '%';
+      ambientWorld?.refresh();
+    });
 
     const languageSelect = $('#language-select');
     if (languageSelect) {

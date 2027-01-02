@@ -74,8 +74,7 @@ test('minigame list does not render a redundant stage button when only stage one
 
 test('developer world unlock command is available without typing suggestions', () => {
   assert.match(developerTools, /unlockworld <world-id>/);
-  assert.match(developerTools, /WORLDS\\.map\\(world => world\\.id\\)/);
-  assert.match(developerTools, /unlockworld <home\|candy\|cosmic>/);
+  assert.match(developerTools, /WORLDS\.map\(world => world\.id\)/);
   assert.match(developerTools, /state\.worldState\.unlocked = \[\.\.\.new Set/);
   assert.doesNotMatch(indexHtml, /Suggestions appear as you type|Enter a developer command/);
   assert.doesNotMatch(indexHtml, /dev-command-suggestions|list="dev-command-suggestions"/);

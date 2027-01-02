@@ -1803,5 +1803,6 @@
   "Effect intensity": "شدة التأثير",
   "Weather effects": "تأثيرات الطقس",
   "Seeded daily weather": "طقس يومي مُولّد بالبذرة",
-  "Manual override": "تعيين يدوي"
+  "Manual override": "تعيين يدوي",
+  "Weather mode": "وضع الطقس"
 }

@@ -22,7 +22,7 @@ test('More and destination attention badges are visible, localized and accessibl
   assert.match(styles, /\.attention-indicator\{[^}]*border-radius:50%/);
   assert.match(styles, /background:#e34c5b/);
   assert.match(main, /createAttentionIndicators\(\{[^}]*translate: t/);
-  assert.match(main, /onMoreMenuAttention: attention => \{ moreMenuAttention = attention; renderMoreMenu\(\); \}/);
+  assert.match(main, /onMoreMenuAttention: attention => \{[\s\S]*?const changed = Object\.keys\(attention\)\.some\(key =>[\s\S]*?moreMenuAttention = attention;[\s\S]*?renderMoreMenu\(\);/);
   assert.match(main, /attention: moreMenuAttention/);
 });
 

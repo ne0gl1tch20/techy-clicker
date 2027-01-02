@@ -1804,5 +1804,18 @@
   "Weather effects": "Efekty pogodowe",
   "Seeded daily weather": "Codzienna pogoda z ziarna",
   "Manual override": "Ustawienie ręczne",
-  "Weather mode": "Tryb pogody"
+  "Weather mode": "Tryb pogody",
+  "Feels like": "Temperatura odczuwalna",
+  "Humidity": "Wilgotność",
+  "Wind": "Wiatr",
+  "Rain chance": "Szansa na deszcz",
+  "Pressure": "Ciśnienie",
+  "Visibility": "Widoczność",
+  "UV Index": "Indeks UV",
+  "Cloud cover": "Zachmurzenie",
+  "Hourly forecast": "Prognoza godzinowa",
+  "Daily forecast": "Prognoza dzienna",
+  "Now": "Teraz",
+  "Select world": "Wybierz świat",
+  "UNLOCKED WORLDS": "ODBLOKOWANE ŚWIATY"
 }

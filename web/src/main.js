@@ -968,7 +968,7 @@ function setupSettings() {
   mountStaticReactGroups('.settings-screen > .settings-group');
   setupSettingsInteractions({
     $, document, settings, getLanguages, t, setLanguage, saveSettings,
-    setupProfileEditor, setupResourceStorage, refreshResourceStorage: resourceCleanup.refreshResourceStorage,
+    setupProfileEditor, setupResourceStorage, refreshResourceStorage: resourceCleanup.refreshResourceStorage, weatherSystem, worlds: WORLDS, getUnlockedWorlds: () => state?.worldState?.unlocked || ['home'],
     renderCategoryMenu: model => { const target = $('.settings-category-menu'); if (!target) return; settingsCategoryRoot ||= createRoot(target); settingsCategoryRoot.render(createElement(SettingsCategoryMenuView, model)); },
     ambientWorld, applySeasonalExperience,
     setTapPulse: value => { tapPulse = value; },

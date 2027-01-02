@@ -6,6 +6,7 @@ const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 
 test('More and destination attention badges are visible, localized and accessible', async () => {
   const indicators = await read('../src/ui/attention-indicators.js');
+  const moreMenu = await read('../src/ui/react/more-menu-view.js');
   const styles = await read('../src/styles/01-foundation.css');
   const main = await read('../src/main.js');
   assert.match(indicators, /\.attention-indicator/);
@@ -13,10 +14,16 @@ test('More and destination attention badges are visible, localized and accessibl
   assert.match(indicators, /Events, new content unread/);
   assert.match(indicators, /claimableEventRewards/);
   assert.match(indicators, /item\.rewards && !item\.claimedAt/);
-  assert.match(indicators, /translate\(/);
+  assert.match(indicators, /onMoreMenuAttention\?\.\(/);
+  assert.doesNotMatch(indicators, /\$\('#open-(?:achievements|events|notifications)'\)/);
+  assert.match(moreMenu, /attentionPageByMenuPage/);
+  assert.match(moreMenu, /className: 'attention-indicator'/);
+  assert.match(moreMenu, /'data-attention': attentionKey \? String\(visible\)/);
   assert.match(styles, /\.attention-indicator\{[^}]*border-radius:50%/);
   assert.match(styles, /background:#e34c5b/);
   assert.match(main, /createAttentionIndicators\(\{[^}]*translate: t/);
+  assert.match(main, /onMoreMenuAttention: attention => \{ moreMenuAttention = attention; renderMoreMenu\(\); \}/);
+  assert.match(main, /attention: moreMenuAttention/);
 });
 
 test('opening Events automatically marks currently visible content as read', async () => {

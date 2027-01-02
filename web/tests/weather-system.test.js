@@ -46,6 +46,10 @@ test('world climate profiles vary while the global seed remains hidden from weat
   assert.equal(cosmic.seed, undefined);
   assert.notEqual(home.temperatureC, cosmic.temperatureC);
   assert.notEqual(home.humidity, cosmic.humidity);
+  const cosmicHours = system.getHourlyForecast('cosmic', 24, date);
+  assert.ok(cosmicHours.every(hour => hour.precipitationChance === 0 && hour.precipitationMm === 0));
+  const allowedCosmic = new Set(system.getOptions('cosmic').map(option => option.id));
+  assert.ok(cosmicHours.every(hour => allowedCosmic.has(hour.id)));
   assert.equal(system.getSeed(), system.getConfig().seed);
 });
 

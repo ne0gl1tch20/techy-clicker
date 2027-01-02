@@ -1804,5 +1804,18 @@
   "Weather effects": "Efectos climáticos",
   "Seeded daily weather": "Clima diario generado",
   "Manual override": "Ajuste manual",
-  "Weather mode": "Modo del clima"
+  "Weather mode": "Modo del clima",
+  "Feels like": "Sensación térmica",
+  "Humidity": "Humedad",
+  "Wind": "Viento",
+  "Rain chance": "Probabilidad de lluvia",
+  "Pressure": "Presión",
+  "Visibility": "Visibilidad",
+  "UV Index": "Índice UV",
+  "Cloud cover": "Nubosidad",
+  "Hourly forecast": "Pronóstico por hora",
+  "Daily forecast": "Pronóstico diario",
+  "Now": "Ahora",
+  "Select world": "Elegir mundo",
+  "UNLOCKED WORLDS": "MUNDOS DESBLOQUEADOS"
 }

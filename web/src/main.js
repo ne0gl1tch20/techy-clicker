@@ -42,7 +42,6 @@ import { getWorldPointsPackAmounts } from './core/currency-store.js';
 import { createSeasonalExperience } from './ui/seasonal-experience.js';
 import { createWeatherSystem } from './core/weather-system.js';
 import { createWeatherRenderer } from './ui/weather-renderer.js';
-import './styles/17-weather.css';
 import { createNewYearCountdown } from './ui/newyear-countdown.js';
 import { createStageController } from './ui/stage-controller.js';
 import { createSaveRankController } from './ui/save-rank-controller.js';

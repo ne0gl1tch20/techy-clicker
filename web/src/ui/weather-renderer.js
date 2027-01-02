@@ -38,9 +38,18 @@ function ensureWeatherStyles(document){
  @media(prefers-reduced-motion:reduce){.weather-dashboard *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
  `;document.head.append(style);
 }
-function applyStageWeather(document,weather,config){const stage=document.querySelector('.stage-wrap');if(!stage)return;let layer=stage.querySelector('#weather-stage-effects');if(!layer){layer=document.createElement('div');layer.id='weather-stage-effects';layer.setAttribute('aria-hidden','true');stage.append(layer);}layer.className='weather-stage-effects'+(config.effectsEnabled?' is-active':'')+' weather-effect-'+weather.id;layer.style.setProperty('--weather-intensity',String(config.intensity||1));stage.dataset.weather=weather.id;}
+export function applyStageWeather(document,weather,config){const stage=document.querySelector('.stage-wrap');if(!stage)return;let layer=stage.querySelector('#weather-stage-effects');if(!layer){layer=document.createElement('div');layer.id='weather-stage-effects';layer.setAttribute('aria-hidden','true');stage.append(layer);}layer.className='weather-stage-effects'+(config.effectsEnabled?' is-active':'')+' weather-effect-'+weather.id;layer.style.setProperty('--weather-intensity',String(config.intensity||1));stage.dataset.weather=weather.id;}
 export function createWeatherRenderer({document,root,getState,getWeatherSystem,worlds,translate=value=>value,onChange=()=>{}}){
- if(!root)return{render(){}};const t=translate;ensureWeatherStyles(document);let selectedWorldId=null;
+ if(!root)return{render(){},refreshStage(){}};const t=translate;ensureWeatherStyles(document);let selectedWorldId=null,hourTimer=null;
+ const refreshStage=()=>{
+  if(hourTimer)document.defaultView?.clearTimeout(hourTimer);
+  const system=getWeatherSystem(),activeId=getState()?.worldState?.activeWorldId||'home';
+  applyStageWeather(document,system.getWeather(activeId),system.getConfig());
+  const now=new Date(),delay=(60-now.getMinutes())*60000-now.getSeconds()*1000-now.getMilliseconds()+50;
+  hourTimer=document.defaultView?.setTimeout(refreshStage,Math.max(1000,delay));
+ };
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStage();});
+ refreshStage();
  const render=()=>{
   ensureWeatherStyles(document);const system=getWeatherSystem();const state=getState()||{};const unlocked=Array.isArray(state.worldState?.unlocked)?state.worldState.unlocked:['home'];const available=worlds.filter(world=>unlocked.includes(world.id));if(!available.length)available.push(worlds[0]);
   const activeId=state.worldState?.activeWorldId||'home';if(!available.some(w=>w.id===selectedWorldId))selectedWorldId=available.some(w=>w.id===activeId)?activeId:available[0].id;
@@ -58,5 +67,5 @@ export function createWeatherRenderer({document,root,getState,getWeatherSystem,w
   const active=system.getWeather(activeId,now);document.body.dataset.weather=active.id;document.body.style.setProperty('--weather-tint','#'+active.tint.toString(16).padStart(6,'0'));applyStageWeather(document,active,config);
   root.querySelector('#weather-world-select')?.addEventListener('change',event=>{selectedWorldId=event.target.value;render();onChange();});
  };
- return{render};
+ return{render,refreshStage};
 }

@@ -1803,5 +1803,6 @@
   "Effect intensity": "ความเข้มของเอฟเฟกต์",
   "Weather effects": "เอฟเฟกต์สภาพอากาศ",
   "Seeded daily weather": "สภาพอากาศรายวันจากเมล็ด",
-  "Manual override": "ตั้งค่าด้วยตนเอง"
+  "Manual override": "ตั้งค่าด้วยตนเอง",
+  "Weather mode": "โหมดสภาพอากาศ"
 }

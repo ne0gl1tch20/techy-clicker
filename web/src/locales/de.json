@@ -1804,5 +1804,18 @@
   "Weather effects": "Wettereffekte",
   "Seeded daily weather": "Tägliches Seed-Wetter",
   "Manual override": "Manuelle Vorgabe",
-  "Weather mode": "Wettermodus"
+  "Weather mode": "Wettermodus",
+  "Feels like": "Gefühlt",
+  "Humidity": "Luftfeuchtigkeit",
+  "Wind": "Wind",
+  "Rain chance": "Regenwahrscheinlichkeit",
+  "Pressure": "Luftdruck",
+  "Visibility": "Sichtweite",
+  "UV Index": "UV-Index",
+  "Cloud cover": "Bewölkung",
+  "Hourly forecast": "Stündliche Vorhersage",
+  "Daily forecast": "Tagesvorhersage",
+  "Now": "Jetzt",
+  "Select world": "Welt auswählen",
+  "UNLOCKED WORLDS": "FREIGESCHALTETE WELTEN"
 }

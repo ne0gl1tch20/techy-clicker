@@ -1803,5 +1803,6 @@
   "Effect intensity": "Effectsterkte",
   "Weather effects": "Weereffecten",
   "Seeded daily weather": "Dagelijks weer op basis van zaad",
-  "Manual override": "Handmatige instelling"
+  "Manual override": "Handmatige instelling",
+  "Weather mode": "Weermodus"
 }

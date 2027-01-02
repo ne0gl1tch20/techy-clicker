@@ -40,6 +40,9 @@ import { createWorldRenderer } from './ui/world-renderer.js';
 import { WORLDS, normalizeWorldState, setActiveWorld, getWorldProductionMultiplier } from './core/worlds.js';
 import { getWorldPointsPackAmounts } from './core/currency-store.js';
 import { createSeasonalExperience } from './ui/seasonal-experience.js';
+import { createWeatherSystem } from './core/weather-system.js';
+import { createWeatherRenderer } from './ui/weather-renderer.js';
+import './styles/17-weather.css';
 import { createNewYearCountdown } from './ui/newyear-countdown.js';
 import { createStageController } from './ui/stage-controller.js';
 import { createSaveRankController } from './ui/save-rank-controller.js';
@@ -156,7 +159,9 @@ const performanceManager = createPerformanceManager({ window, document, getSetti
 let activeSaveSlotId = null;
 const { format, formatRate } = createFormatters({ getSettings: () => settings, getLanguage });
 const seasonalExperience = createSeasonalExperience({ document, $, getState: () => state, getEventConfig, getEventView, getSettings: () => settings, baseUrl: import.meta.env.BASE_URL });
-const ambientWorld = createAmbientWorld({ document, window, getSettings: () => settings, getPerformanceProfile: () => performanceManager.getProfile(), getSeasonalEvent: () => getEventView(state).seasonal, getWorldId: () => state?.worldState?.activeWorldId || 'home', getPage: () => currentPage || 'home' });
+const weatherSystem = createWeatherSystem({ storage: localStorage });
+const ambientWorld = createAmbientWorld({ document, window, getSettings: () => settings, getPerformanceProfile: () => performanceManager.getProfile(), getSeasonalEvent: () => getEventView(state).seasonal, getWeather: () => weatherSystem.getWeather(state?.worldState?.activeWorldId || 'home'), getWorldId: () => state?.worldState?.activeWorldId || 'home', getPage: () => currentPage || 'home' });
+const weatherRenderer = createWeatherRenderer({ document, root: $('#weather-dashboard-root'), getState: () => state, getWeatherSystem: () => weatherSystem, worlds: WORLDS, translate: t, onChange: () => ambientWorld.refresh() });
 const stageController = createStageController({ $, window, getSettings: () => settings, getPerformanceProfile: () => performanceManager.getProfile(), getPixi: () => pixi, setPixi: value => { pixi = value; }, getProcessorTexture: () => processorTexture, getTapPulse: () => tapPulse, setTapPulse: value => { tapPulse = value; }, getCoreVisual: () => coreVisual, setCoreVisual: value => { coreVisual = value; } });
 let worldMapNodesRoot = null;
 let worldMapNodesRootTarget = null;
@@ -443,7 +448,7 @@ const navigationController = createNavigationController({
   getMinigameDevLaunch: () => minigameDevLaunch, setMinigameDevLaunch: value => { minigameDevLaunch = value; },
   getSettings: () => settings, getState: () => state, getPixi: () => pixi, getAmbientWorld: () => ambientWorld,
   mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements, renderObjectives, renderGeneratorEncyclopedia, renderEventArchive: (...args) => eventRenderer.renderEventArchive(...args),
-  renderSaveRank, renderWorlds, renderWishes, renderChangelog, renderLicenses, renderPets: (...args) => renderPets(...args), renderMoreMenu, translate: t,
+  renderSaveRank, renderWorlds, renderWishes, renderChangelog, renderLicenses, renderPets: (...args) => renderPets(...args), renderMoreMenu, renderWeather: () => weatherRenderer.render(), translate: t,
   renderProductionBreakdown,
   // renderTeam is declared below; defer its lookup until a navigation event invokes it.
   renderTeam: (...args) => renderTeam(...args),

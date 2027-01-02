@@ -450,3 +450,23 @@ test('save-slot and music-manager dialogs use translated copy in every locale', 
     }
   }
 });
+
+test('seeded weather names, seasons and controls are translated in all 23 locales', async () => {
+  const keys = [
+    'Clear skies','Cloudy','Light drizzle','Rain','Thunderstorm','Misty fog','Strong winds',
+    'Snowfall','Aurora','Petal breeze','Heat haze','Ashfall','Sandstorm','Meteor shower',
+    'Rainbow','Winter','Spring','Summer','Autumn','GLOBAL WEATHER SEED','NEXT FEW DAYS',
+    'Forecast','Today','Weather controls','Weather mode','Automatic','Manual',
+    'Current condition','Use seeded weather','Effect intensity','Weather effects',
+    'Seeded daily weather','Manual override'
+  ];
+  assert.equal(localeFiles.length, 23);
+  for (const file of localeFiles) {
+    const locale = JSON.parse(await readFile(new URL('../src/locales/' + file, import.meta.url), 'utf8'));
+    for (const key of keys) {
+      assert.equal(typeof locale[key], 'string', file + ': missing weather translation ' + key);
+      assert.ok(locale[key].trim(), file + ': empty weather translation ' + key);
+      if (file !== 'en.json') assert.notEqual(locale[key], english[key], file + ': untranslated weather key ' + key);
+    }
+  }
+});

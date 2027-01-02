@@ -38,8 +38,9 @@ function makeSample(seed,worldId,date){
  const wind=clamp(climate.wind+(smoothNoise(seed,worldId,date,hour,'wind')-.5)*climate.wind*.78+lowPressure*climate.wind*.38-highPressure*climate.wind*.12,0,115);
  const pressure=climate.pressure?climate.pressure+pressureSignal*9:0;
  const convective=clamp((humidity/100)*.48+cloud*.3+lowPressure*.22+(smoothNoise(seed,worldId,date,hour,'rain')-.5)*.3,0,1);
- const rainChance=clamp((convective-climate.rain*.4)*110,0,100);
- const rainMm=convective>climate.rain?Math.pow((convective-climate.rain)*5,1.35)*2.1:0;
+ const supportsPrecipitation=climate.allowed.some(id=>['drizzle','rain','storm','snow'].includes(id));
+ const rainChance=supportsPrecipitation?clamp((convective-climate.rain*.4)*110,0,100):0;
+ const rainMm=supportsPrecipitation&&convective>climate.rain?Math.pow((convective-climate.rain)*5,1.35)*2.1:0;
  const visibility=clamp(18-cloud*7-(humidity>88?4:0)-(rainMm>2?5:0),.4,20);
  const uv=clamp(Math.round(daylight*(worldId==='cosmic'?0:Math.max(1,(climate.base+15)/9))*(1-cloud*.65)),0,11);
  let id='clear';

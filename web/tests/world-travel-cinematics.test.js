@@ -113,7 +113,12 @@ test('world map supports direct dragging from planets and keeps the camera unpin
   assert.ok(map.includes('event.target.closest(\'[data-world-map-zoom],[data-world-map-reset]\')'));
   assert.ok(!map.includes('if(event.target.closest(\'button\'))return'));
   assert.ok(map.includes("captureTarget.setPointerCapture?.(event.pointerId)"));
-  assert.ok(map.includes('bounds = { left:70, right:1150, top:60, bottom:330 }'));
+  assert.ok(map.includes('const worldPoints = worlds.map((world, index) => positionFor(world, index))'));
+  assert.ok(map.includes('world?.mapPosition'));
+  assert.ok(map.includes('const comingSoonPosition = () =>'));
+  assert.ok(map.includes('const mapWidth = () => Math.max(1220, comingSoonPosition()[0] + 140)'));
+  assert.ok(map.includes('Math.min(...points.map(point => point[0])) - 80'));
+  assert.ok(map.includes('Math.max(...points.map(point => point[0])) + 80'));
   assert.ok(map.includes('translate3d(\'+panX+\'px,\'+panY+\'px,0) scale(\'+zoom+\')'));
   assert.ok(map.includes('After a pinch, let the remaining finger continue as a one-finger pan.'));
   assert.ok(styles.includes('transform:none!important;translate:-50% -50%'));

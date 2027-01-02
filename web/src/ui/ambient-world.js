@@ -238,6 +238,59 @@ function buildPageLandmarks(scene) {
   ring('save-rank-cosmic',accent,[-1.55,.15,-13.5],[.9,.9,.9],[Math.PI/2,.4,0],'rotate');
   crystal('save-rank-cosmic',[-1.55,.15,-13.3],.42,'pulse');
 
+  // Expanded worlds: each receives its own procedural Save Rank environment.
+  const saveRankWorldScenes = [
+    ['ocean',0x17485f,0x0d3448,0x62d8eb,'reef'],
+    ['nature',0x244b34,0x173b29,0x8bd779,'forest'],
+    ['volcanic',0x38202a,0x25131d,0xff754b,'magma'],
+    ['ancient',0x514633,0x393127,0xe1c27d,'temple'],
+    ['sky',0x54769b,0x344e78,0xc8ebff,'cloud']
+  ];
+  for (const [id,wallColor,floorColor,glowColor,style] of saveRankWorldScenes) {
+    const mode='save-rank-'+id,wall=mat(wallColor),floor=mat(floorColor),glow=mat(glowColor,glowColor,.38,.28);
+    box(mode,wall,[0,1.6,-18],[15,5.2,.32]);
+    box(mode,floor,[0,-3.35,-12],[15,.2,14]);
+    box(mode,wall,[-7.25,-.3,-12],[.3,6,12]);
+    box(mode,wall,[7.25,-.3,-12],[.3,6,12]);
+    box(mode,glow,[0,3.9,-13],[11,.09,.18]);
+    if(style==='reef'){
+      ring(mode,glow,[2.4,.65,-17.5],[2.45,2.45,1],[.25,.12,0],'rotate');
+      orb(mode,mat(0x267f9b),[2.4,.65,-18.1],[1.8,1.8,.48]);
+      for(const side of [-1,1])for(let i=0;i<3;i++)cyl(mode,mat(i%2?0xe88c91:0x62c7bb),[side*(4.6+i*.5),-1.9,-10.5-i*2],[.16,1.5+i*.35,.16],[0,0,(i-1)*.18]);
+      for(let i=0;i<5;i++)orb(mode,glow,[-4+i*2,-.4+(i%2)*.7,-9.5],[.12,.12,.12],'float');
+    }else if(style==='forest'){
+      for(const side of [-1,1])for(let i=0;i<3;i++){
+        const x=side*(4.2+i*.75),z=-10-i*3;
+        cyl(mode,mat(0x725039),[x,-1.3,z],[.28,3.4,.28]);
+        orb(mode,mat(i%2?0x6eaa62:0x8acb70),[x,-.05,z],[1.05,1.25,.82]);
+      }
+      for(let i=0;i<4;i++)crystal(mode,[-2.8+i*1.85,-.2,-13.2],.3,'float');
+    }else if(style==='magma'){
+      for(let i=0;i<5;i++){
+        const x=-5+i*2.5;
+        box(mode,glow,[x,-3.12,-10.2-(i%2)*1.1],[.55,.045,5.4],[0,0,(i%2?.12:-.12)]);
+        crystal(mode,[x,-1.5,-15-(i%3)*1.3],.4,'float');
+      }
+      for(const side of [-1,1])add(mode,'cone',mat(0x4b3440),[side*5.4,-.8,-17],[1.8,4.5,1.5],[0,0,side*.08]);
+    }else if(style==='temple'){
+      for(const side of [-1,1])for(let i=0;i<3;i++){
+        const x=side*(3.8+i*.85),z=-13-i*2.2;
+        cyl(mode,mat(0xa8946d),[x,-.75,z],[.42,4.5,.42]);
+        cyl(mode,glow,[x,1.55,z],[.62,.18,.62]);
+      }
+      box(mode,mat(0x9a8664),[0,-2.15,-13],[4.6,.4,2.8]);
+      crystal(mode,[0,-.45,-13],.72,'pulse');
+    }else if(style==='cloud'){
+      for(let i=0;i<7;i++){
+        const x=-6+i*2,z=-17-(i%3)*2.1,y=-1.25+(i%2)*.5;
+        orb(mode,mat(0xc9e8f8),[x,y,z],[1.45,.42,.82]);
+        box(mode,mat(0x8cb5d7),[x,y-.62,z],[1.25,.14,.85]);
+      }
+      for(let i=0;i<3;i++)ring(mode,glow,[(i-1)*3.2,.85,-15],[.8+i*.22,.8+i*.22,.8+i*.22],[1.1,.25,0],'rotate');
+      crystal(mode,[0,.5,-13],.5,'float');
+    }
+  }
+
   // WISHES: a wishing altar, capsules and a star suspended above it.
   cyl('wishes',M.dark,[0,-2.8,-11],[2.8,.42,2.2]);
   cyl('wishes',M.purple,[0,-2.42,-11],[1.75,.35,1.45]);

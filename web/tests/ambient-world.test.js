@@ -53,7 +53,9 @@ test('the five expanded worlds have dedicated Save Rank scenes and ambient backd
     assert.equal(scene.mode, 'save-rank-' + world);
     assert.ok(scene.accent, world + ' needs its own ambient palette');
     assert.ok(renderer.includes("group('"+world+"-world')"), world + ' needs a dedicated backdrop group');
-    assert.ok(renderer.includes("'save-rank-"+world+"'"), world + ' needs a dedicated Save Rank composition');
+  }
+  assert.ok(renderer.includes("const mode='save-rank-'+id"), 'Save Rank environments should be generated from world scene data');
+  assert.ok(renderer.includes("['ocean',0x17485f") && renderer.includes("['nature',0x244b34") && renderer.includes("['volcanic',0x38202a") && renderer.includes("['ancient',0x514633") && renderer.includes("['sky',0x54769b"), 'all five new worlds need distinct Save Rank scene palettes');
   }
 });
 

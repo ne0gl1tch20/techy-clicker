@@ -33,6 +33,7 @@ const paths = {
   mouse:'<rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 2v7"/>',
   server:'<rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6m-6 10h6"/>',
   cloud:'<path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 20 10a4 4 0 0 1-1 8Z"/>',
+  'cloud-rain':'<path d="M20 14.5A4.5 4.5 0 0 0 18 6a6 6 0 0 0-11.5 1.5A4.5 4.5 0 0 0 7 16h11"/><path d="m8 19-1 2m6-2-1 2m6-2-1 2"/>',
   database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
   'refresh-cw':'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/>',
   'trash-2':'<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6"/><path d="M10 11v5m4-5v5"/>',

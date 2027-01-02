@@ -1,6 +1,7 @@
 // Three.js-powered, in-world Tech Core wish sequence. Wish results remain owned by core/wishes.js.
 import * as THREE from 'three';
 import { renderCharacterPortrait, renderPetPortrait } from './team-portraits.js';
+import { WORLDS } from '../core/worlds.js';
 export function createWishCinematic({ document, window, getSettings, getWorldId = () => 'home', getPerformanceProfile = () => ({tier:'balanced',ambientPixelRatio:1,particleRatio:.65,ambientFPS:24}), translate, playSound, cinematicAudio }) {
   let activeReveal = null;
   let renderer = null;
@@ -14,8 +15,9 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
     let particleRatio=Math.max(.2,Math.min(1,Number(profile.particleRatio)||.65));
     try {
       if(!host.isConnected||host.closest('.wish-reveal-backdrop')?.classList.contains('is-summary'))return;
-      const themes={home:{surface:0x245c78,land:0x4b9d9c,light:0x75dcff,haze:0x24658e,ring:0x8cecff},candy:{surface:0xa94d82,land:0xf3a7b9,light:0xffc0e0,haze:0x8f3d82,ring:0xffd4e8},cosmic:{surface:0x403b83,land:0x8c78c9,light:0xbca5ff,haze:0x493b8e,ring:0xe0c6ff}};
-      const theme=themes[worldId]||themes.home,glow=rarity>=5?0xffdf9a:rarity===4?theme.ring:theme.light;
+      const world=WORLDS.find(item=>item.id===worldId)||WORLDS[0];
+      const theme={surface:world.travelTheme.color,land:world.travelTheme.land,light:world.travelTheme.glow,haze:world.travelTheme.color,ring:world.travelTheme.ring};
+      const worldIndex=Math.max(0,WORLDS.indexOf(world)),glow=rarity>=5?0xffdf9a:rarity===4?theme.ring:theme.light;
       scene=new THREE.Scene();scene.background=new THREE.Color(0x02040d);scene.fog=new THREE.FogExp2(0x050817,.012);
       const camera=new THREE.PerspectiveCamera(46,1,.1,120);camera.position.set(0,.25,8.8);camera.lookAt(0,0,-3.6);
       webgl=new THREE.WebGLRenderer({alpha:false,antialias:(window.devicePixelRatio||1)<=1.5,powerPreference:'low-power'});
@@ -31,7 +33,7 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
       const starfield=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xd9e8ff,size:.032,transparent:true,opacity:.86,depthWrite:false}));starGeo.setDrawRange(0,Math.max(180,Math.floor(1100*particleRatio)));scene.add(starfield);
       const planet=new THREE.Group();planet.position.set(0,-.05,-4.2);scene.add(planet);
       planet.add(new THREE.Mesh(new THREE.SphereGeometry(2.05,72,56),new THREE.ShaderMaterial({
-        uniforms:{surface:{value:new THREE.Color(theme.surface)},land:{value:new THREE.Color(theme.land)},glow:{value:new THREE.Color(theme.light)},world:{value:worldId==='home'?0:worldId==='candy'?1:2}},
+        uniforms:{surface:{value:new THREE.Color(theme.surface)},land:{value:new THREE.Color(theme.land)},glow:{value:new THREE.Color(theme.light)},world:{value:worldIndex}},
         vertexShader:`varying vec3 vPosition;varying vec3 vNormal;void main(){vPosition=position;vNormal=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
         fragmentShader:`uniform vec3 surface;uniform vec3 land;uniform vec3 glow;uniform float world;varying vec3 vPosition;varying vec3 vNormal;
           void main(){float bands=sin(vPosition.y*8.0+sin(vPosition.x*3.0)*1.8)*sin(vPosition.z*5.0+vPosition.x*2.0);
@@ -48,12 +50,12 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
       for(const [x,y,z,sx,sy] of [[-.72,.88,.28,.66,.34],[.74,.52,.25,.52,.3],[-.15,-.72,.33,.42,.24],[.95,-.4,.2,.35,.24],[-1.05,-.22,.18,.3,.22]]){const patch=new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),landMat);patch.position.set(x,y,z).normalize().multiplyScalar(2.025);patch.scale.set(sx,sy,.12);planet.add(patch);}
       const cloud=new THREE.Mesh(new THREE.SphereGeometry(2.09,48,32),new THREE.MeshStandardMaterial({color:0xe3efff,transparent:true,opacity:.1,roughness:1,depthWrite:false}));planet.add(cloud);
       planet.add(new THREE.Mesh(new THREE.SphereGeometry(2.19,48,32),new THREE.MeshBasicMaterial({color:theme.light,transparent:true,opacity:.16,side:THREE.BackSide,depthWrite:false})));
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(worldId==='cosmic'?2.65:2.42,worldId==='cosmic'?.075:.035,10,160),new THREE.MeshBasicMaterial({color:theme.ring,transparent:true,opacity:worldId==='home'?.2:.48,depthWrite:false}));ring.rotation.set(1.16,.12,-.25);planet.add(ring);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(worldIndex===2?2.65:2.42,worldIndex===2?.075:.035,10,160),new THREE.MeshBasicMaterial({color:theme.ring,transparent:true,opacity:worldIndex===0?.2:.48,depthWrite:false}));ring.rotation.set(1.16,.12,-.25);planet.add(ring);
       const outerOrbit=new THREE.Group();planet.add(outerOrbit);
       for(let i=0;i<3;i++){const orbitRing=new THREE.Mesh(new THREE.TorusGeometry(2.72+i*.22,.009,5,120),new THREE.MeshBasicMaterial({color:i%2?theme.light:theme.ring,transparent:true,opacity:.24,depthWrite:false}));orbitRing.rotation.set(1.08+i*.12,.22*i,-.18);outerOrbit.add(orbitRing);}
       const orbitingShards=new THREE.Group();planet.add(orbitingShards);
       for(let i=0;i<9;i++){const angle=i/9*Math.PI*2,shard=new THREE.Mesh(new THREE.IcosahedronGeometry(.055+(i%3)*.018,0),new THREE.MeshStandardMaterial({color:theme.ring,emissive:theme.light,emissiveIntensity:.7,metalness:.55,roughness:.25}));shard.position.set(Math.cos(angle)*2.5,Math.sin(angle)*1.05,Math.sin(angle*2)*.22);orbitingShards.add(shard);}
-      if(worldId!=='home'){const moon=new THREE.Mesh(new THREE.SphereGeometry(worldId==='candy'?.34:.27,20,16),new THREE.MeshStandardMaterial({color:worldId==='candy'?0xffc5df:0xb4a8e8}));moon.position.set(worldId==='candy'?3.45:-3.25,1.45,-.8);planet.add(moon);}
+      if(worldIndex>0){const moon=new THREE.Mesh(new THREE.SphereGeometry(worldIndex===1?.34:.27,20,16),new THREE.MeshStandardMaterial({color:theme.ring}));moon.position.set(worldIndex===1?3.45:-3.25,1.45,-.8);planet.add(moon);}
       const hit=new THREE.Vector3(-.78,.82,-2.43),from=new THREE.Vector3(-5.4,3.6,-3.3),control=new THREE.Vector3(-3.2,3.2,-2.4);
       const wish=new THREE.Group();wish.add(new THREE.Mesh(new THREE.IcosahedronGeometry(.19,1),new THREE.MeshStandardMaterial({color:0xffffff,emissive:glow,emissiveIntensity:5,roughness:.15})));
       const halo=new THREE.Mesh(new THREE.TorusGeometry(.34,.018,8,48),new THREE.MeshBasicMaterial({color:glow,transparent:true,opacity:.9}));halo.rotation.x=Math.PI/2;wish.add(halo);wish.add(new THREE.PointLight(glow,42,8,1.6));scene.add(wish);
@@ -203,7 +205,7 @@ export function createWishCinematic({ document, window, getSettings, getWorldId 
     closeWishReveal();
     activeReveal = { results, index: 0, summaryShown: false };
     const worldId = options.worldId || getWorldId() || 'home';
-    const worldNames = { home:translate('Techy World'), candy:translate('Candy World'), cosmic:translate('Cosmic World') };
+    const worldNames = Object.fromEntries(WORLDS.map(world=>[world.id,translate(world.name)]));
     const worldName = (worldNames[worldId] || worldNames.home).toLocaleUpperCase();
     const overlay = document.createElement('div');
     overlay.className = 'wish-reveal-backdrop wish-cinematic wish-world-' + worldId;

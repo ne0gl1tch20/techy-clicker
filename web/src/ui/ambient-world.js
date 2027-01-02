@@ -1,17 +1,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { WORLDS } from '../core/worlds.js';
 
 const PALETTES = { winter:0xa9dfff,halloween:0xc39aff,summer:0xffd58b,spring:0xf2a9d0,autumn:0xe6a06c,newyear:0xffd98c,none:0x8bd9d2 };
-const WORLD_SCENES = Object.freeze({
-  home: { top:0x173d59, bottom:0x071522, accent:0x62d9df, particle:0x9be8f2 },
-  candy: { top:0x8d4e86, bottom:0x281b49, accent:0xffb7d5, particle:0xffd5eb },
-  cosmic: { top:0x443d91, bottom:0x090d2b, accent:0x9b9aff, particle:0xd1d0ff },
-  ocean: { top:0x236b8c, bottom:0x071d34, accent:0x55cfe6, particle:0x9cecff },
-  nature: { top:0x3b7651, bottom:0x102c20, accent:0x88d77f, particle:0xc5f5a2 },
-  volcanic: { top:0x8a4539, bottom:0x220d18, accent:0xff8050, particle:0xffbd7a },
-  ancient: { top:0x77644b, bottom:0x211b20, accent:0xd9bb78, particle:0xf0dda8 },
-  sky: { top:0x78a9d4, bottom:0x1c315a, accent:0xc4e8ff, particle:0xe5f7ff }
-});
+const WORLD_SCENES = Object.freeze(Object.fromEntries(WORLDS.map(world => [world.id, world.ambient])));
 const PAGE_SCENES = Object.freeze({
   home:'sky', shop:'shop', team:'team', worlds:'worlds',
   achievements:'achievements', stats:'stats', 'save-rank':'save-rank',

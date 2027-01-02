@@ -1,10 +1,11 @@
 import * as THREE from 'three';
+import { WORLDS } from '../core/worlds.js';
 
 // Disposable 3D transit scene. The caller alone owns the save/world mutation.
 export function createWorldTravelCinematic({document,window,audio,translate=value=>value}) {
   let running=false,cancelCurrent=null;
-  const themes={home:{color:0x2a7890,land:0x55b5a9,glow:0x73e7ed,ring:0x9cecf2},candy:{color:0xa94d82,land:0xf3a7b9,glow:0xffc0e0,ring:0xffd4e8},cosmic:{color:0x403b83,land:0x8c78c9,glow:0xbca5ff,ring:0xe0c6ff}};
-  const names={home:'Techy World',candy:'Candy World',cosmic:'Cosmic World'};
+  const themes=Object.fromEntries(WORLDS.map(world=>[world.id,world.travelTheme]));
+  const names=Object.fromEntries(WORLDS.map(world=>[world.id,world.name]));
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=v=>{const x=clamp(v,0,1);return x*x*(3-2*x);};
   function play({from='home',to,onArrival,reducedMotion=false}={}) {
     if(running)return Promise.resolve({ok:false,reason:'travel-in-progress'});

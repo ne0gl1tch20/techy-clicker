@@ -182,6 +182,7 @@ test('ambient world includes subtle, world-tinted planetary depth beyond the pag
     assert.ok(renderer.includes(token), 'missing ambient depth layer: '+token);
   }
   assert.ok(renderer.includes('worldPalette=WORLD_SCENES[activeWorld]||WORLD_SCENES.home'), 'distant planet must follow the active world palette');
+  assert.ok(renderer.includes('Object.fromEntries(WORLDS.map(world => [world.id, world.ambient]))'), 'ambient palettes should come from the central world registry');
 });
 
 

@@ -1804,5 +1804,18 @@
   "Weather effects": "Weather effects",
   "Seeded daily weather": "Seeded daily weather",
   "Manual override": "Manual override",
-  "Weather mode": "Weather mode"
+  "Weather mode": "Weather mode",
+  "Feels like": "Feels like",
+  "Humidity": "Humidity",
+  "Wind": "Wind",
+  "Rain chance": "Rain chance",
+  "Pressure": "Pressure",
+  "Visibility": "Visibility",
+  "UV Index": "UV Index",
+  "Cloud cover": "Cloud cover",
+  "Hourly forecast": "Hourly forecast",
+  "Daily forecast": "Daily forecast",
+  "Now": "Now",
+  "Select world": "Select world",
+  "UNLOCKED WORLDS": "UNLOCKED WORLDS"
 }

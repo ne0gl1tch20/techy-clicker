@@ -1804,5 +1804,18 @@
   "Weather effects": "天候エフェクト",
   "Seeded daily weather": "日替わりシード天候",
   "Manual override": "手動設定",
-  "Weather mode": "天候モード"
+  "Weather mode": "天候モード",
+  "Feels like": "体感温度",
+  "Humidity": "湿度",
+  "Wind": "風",
+  "Rain chance": "降水確率",
+  "Pressure": "気圧",
+  "Visibility": "視程",
+  "UV Index": "紫外線指数",
+  "Cloud cover": "雲量",
+  "Hourly forecast": "時間ごとの予報",
+  "Daily forecast": "日ごとの予報",
+  "Now": "現在",
+  "Select world": "ワールドを選択",
+  "UNLOCKED WORLDS": "解放済みワールド"
 }

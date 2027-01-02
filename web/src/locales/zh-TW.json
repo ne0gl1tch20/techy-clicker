@@ -1804,5 +1804,18 @@
   "Weather effects": "天氣效果",
   "Seeded daily weather": "每日種子天氣",
   "Manual override": "手動設定",
-  "Weather mode": "天氣模式"
+  "Weather mode": "天氣模式",
+  "Feels like": "體感溫度",
+  "Humidity": "濕度",
+  "Wind": "風速",
+  "Rain chance": "降雨機率",
+  "Pressure": "氣壓",
+  "Visibility": "能見度",
+  "UV Index": "紫外線指數",
+  "Cloud cover": "雲量",
+  "Hourly forecast": "逐小時預報",
+  "Daily forecast": "每日預報",
+  "Now": "現在",
+  "Select world": "選擇世界",
+  "UNLOCKED WORLDS": "已解鎖世界"
 }

@@ -1804,5 +1804,18 @@
   "Weather effects": "เอฟเฟกต์สภาพอากาศ",
   "Seeded daily weather": "สภาพอากาศรายวันจากเมล็ด",
   "Manual override": "ตั้งค่าด้วยตนเอง",
-  "Weather mode": "โหมดสภาพอากาศ"
+  "Weather mode": "โหมดสภาพอากาศ",
+  "Feels like": "อุณหภูมิที่รู้สึกได้",
+  "Humidity": "ความชื้น",
+  "Wind": "ลม",
+  "Rain chance": "โอกาสฝนตก",
+  "Pressure": "ความกดอากาศ",
+  "Visibility": "ทัศนวิสัย",
+  "UV Index": "ดัชนี UV",
+  "Cloud cover": "ปริมาณเมฆ",
+  "Hourly forecast": "พยากรณ์รายชั่วโมง",
+  "Daily forecast": "พยากรณ์รายวัน",
+  "Now": "ตอนนี้",
+  "Select world": "เลือกโลก",
+  "UNLOCKED WORLDS": "โลกที่ปลดล็อกแล้ว"
 }

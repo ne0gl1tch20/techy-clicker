@@ -1804,5 +1804,18 @@
   "Weather effects": "Efek cuaca",
   "Seeded daily weather": "Cuaca harian berbasis benih",
   "Manual override": "Pengaturan manual",
-  "Weather mode": "Mode cuaca"
+  "Weather mode": "Mode cuaca",
+  "Feels like": "Terasa seperti",
+  "Humidity": "Kelembapan",
+  "Wind": "Angin",
+  "Rain chance": "Peluang hujan",
+  "Pressure": "Tekanan",
+  "Visibility": "Jarak pandang",
+  "UV Index": "Indeks UV",
+  "Cloud cover": "Tutupan awan",
+  "Hourly forecast": "Prakiraan per jam",
+  "Daily forecast": "Prakiraan harian",
+  "Now": "Sekarang",
+  "Select world": "Pilih dunia",
+  "UNLOCKED WORLDS": "DUNIA TERBUKA"
 }

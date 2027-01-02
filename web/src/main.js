@@ -697,6 +697,7 @@ async function teleportToWorld(worldId) {
     const result = setActiveWorld(state, worldId);
     if (!result.ok) return result;
     applyWorldTheme();
+    weatherRenderer.refreshStage();
     recalculateRate(state);
     render();
     renderWorlds();

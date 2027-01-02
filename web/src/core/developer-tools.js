@@ -1,6 +1,7 @@
 import { canGrantGems, grantGems } from './currency.js';
 import { addCurrencyValue, compareCurrency, currencyStateValue, subtractCurrencyValue, toCurrencyBigInt } from './bigint-currency.js';
 import { ANIMATION_CATALOG, createAnimationPreview } from './animation-lab.js';
+import { WORLDS } from './worlds.js';
 // Developer console commands and local save JSON editor.
 export function createDeveloperTools({
   $, document, getState, setState, getSettings, format, awardSaveRankExp,
@@ -21,7 +22,7 @@ function runDevCommand(raw) {
   const report = message => { if(output) output.textContent = message; };
   if (!name) { report('Type a command. Try help.'); return; }
   if (name === 'help') {
-    report('Commands: cheat <unlimited-gems|all-world-points> · money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · unlockworld <home|candy|cosmic> · gems · daily · daily reset · testmail [reward|event|system|reminder] · testui · testminigames · testminigame <id> [stage] · notifications · syncnotifications · testnotification · help');
+    report('Commands: cheat <unlimited-gems|all-world-points> · money <amount> · give gems <amount> · take gems <amount> · addsr <amount> · unlockworld <world-id> · gems · daily · daily reset · testmail [reward|event|system|reminder] · testui · testminigames · testminigame <id> [stage] · notifications · syncnotifications · testnotification · help');
     return;
   }
   if (name === 'cheat') {
@@ -41,8 +42,8 @@ function runDevCommand(raw) {
       toast('Unlimited Gems enabled');
       return;
     }
-    const worldIds = ['home', 'candy', 'cosmic'];
-    state.worldState ||= { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: { home: 0, candy: 0, cosmic: 0 }, economies: {} };
+    const worldIds = WORLDS.map(world => world.id);
+    state.worldState ||= { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: Object.fromEntries(WORLDS.map(world => [world.id, 0])), economies: {} };
     state.worldState.economies ||= {};
     for (const worldId of worldIds) {
       state.worldState.economies[worldId] ||= {};
@@ -50,22 +51,22 @@ function runDevCommand(raw) {
     }
     state.points = unlimited;
     render(); persist();
-    report('All-world points enabled. Techy World, Candy World and Cosmic World each now hold 10^1000 points. World unlocks and lifetime stats were left unchanged.');
+    report('All-world points enabled. All ' + worldIds.length + ' registered worlds now hold 10^1000 points. World unlocks and lifetime stats were left unchanged.');
     toast('All worlds maxed');
     return;
   }
   if (name === 'unlockworld') {
     const worldId = (args[0] || '').toLowerCase();
-    const worlds = ['home', 'candy', 'cosmic'];
+    const worlds = WORLDS.map(world => world.id);
     if (args.length !== 1 || !worlds.includes(worldId)) {
-      report('Usage: unlockworld <home|candy|cosmic>');
+      report('Usage: unlockworld <world-id>');
       return;
     }
-    state.worldState ||= { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: { home: 0, candy: 0, cosmic: 0 }, economies: {} };
+    state.worldState ||= { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: Object.fromEntries(WORLDS.map(world => [world.id, 0])), economies: {} };
     state.worldState.unlocked = [...new Set([...(state.worldState.unlocked || ['home']), worldId])];
     state.worldState.prestigeCounts ||= { home: 0, candy: 0, cosmic: 0 };
     persist(); render();
-    report('Unlocked ' + ({ home: 'Techy World', candy: 'Candy World', cosmic: 'Cosmic World' }[worldId]) + '. This developer override does not grant Prestige.');
+    report('Unlocked ' + (WORLDS.find(world => world.id === worldId)?.name || worldId) + '. This developer override does not grant Prestige.');
     return;
   }
   if (name === 'addsr') {
@@ -162,7 +163,7 @@ function runDevCommand(raw) {
     window.setTimeout(()=>{throw new Error('Developer test: forced runtime error');},0);return;
   }
   if (name === 'testui') {
-    const worlds = ['home', 'candy', 'cosmic'];
+    const worlds = WORLDS.map(world => world.id);
     const messages = [
       { id:'christmas', icon:'🎄', title:'Merry Christmas!', message:'May your progress get stronger, and may our family keep growing together. Thank you for being part of Techy Clicker!' },
       { id:'newyear', icon:'🎆', title:'Happy New Year!', message:'A fresh year, a fresh save of memories, and another chance to build something wonderful. Thank you for growing with Techy Clicker!' },
@@ -195,9 +196,9 @@ function runDevCommand(raw) {
     if(!type||type==='list'){if(args.length>1){report('Usage: testui list');return;}list();return;}
     if(type==='wish'){
       const worldId=(args[1]||'').toLowerCase(), force5=(args[2]||'').toLowerCase();
-      if(args.length!==3||!worlds.includes(worldId)||!['true','false'].includes(force5)){report('Usage: testui wish <home|candy|cosmic> <true|false>');return;}
+      if(args.length!==3||!worlds.includes(worldId)||!['true','false'].includes(force5)){report('Usage: testui wish <world-id> <true|false>');return;}
       const previewState=structuredClone(state);
-      previewState.worldState ||= {unlocked:['home'],activeWorldId:'home',prestigeCounts:{home:0,candy:0,cosmic:0},economies:{}};
+      previewState.worldState ||= {unlocked:['home'],activeWorldId:'home',prestigeCounts:Object.fromEntries(WORLDS.map(world=>[world.id,0])),economies:{}};
       previewState.worldState.activeWorldId=worldId;
       previewState.collection ||= {}; previewState.collection.wish ||= {}; previewState.collection.wish.byWorld ||= {};
       previewState.collection.wish.byWorld[worldId]={pity5:0,pity4:0};
@@ -210,7 +211,7 @@ function runDevCommand(raw) {
 
     if(type==='travel_world'){
       const from=(args[1]||'').toLowerCase(),to=(args[2]||'').toLowerCase();
-      if(args.length!==3||!worlds.includes(from)||!worlds.includes(to)||from===to){report('Usage: testui travel_world <home|candy|cosmic> <home|candy|cosmic>');return;}
+      if(args.length!==3||!worlds.includes(from)||!worlds.includes(to)||from===to){report('Usage: testui travel_world <from-world-id> <to-world-id>');return;}
       if(!travelToWorld){report('World travel preview is unavailable.');return;}
       if((state.worldState?.activeWorldId||'home')!==from){report('Switch to '+from+' first, then run testui travel_world '+from+' '+to+'.');return;}
       travelToWorld(to);report('Started world travel cinematic: '+from+' → '+to+'.');return;

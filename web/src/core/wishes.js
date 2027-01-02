@@ -3,6 +3,7 @@ import { awardSaveRankExp } from './progression.js';
 import { grantGems } from './currency.js';
 import { CHARACTER_DATABASE } from '../data/game-data.js';
 import { performPetWishes, normalizePetState, PETS } from './pets.js';
+import { WORLDS } from './worlds.js';
 
 export const WISH_COST = 160;
 export const WISH_TEN_COST = WISH_COST * 10;
@@ -63,7 +64,7 @@ export function normalizeCollection(value = {}, worldId = 'home', now = Date.now
     pity5: Math.max(0, Math.min(FIVE_STAR_PITY - 1, Math.floor(Number(value?.pity5) || 0))),
     pity4: Math.max(0, Math.min(FOUR_STAR_PITY - 1, Math.floor(Number(value?.pity4) || 0)))
   });
-  const byWorld = Object.fromEntries(['home','candy','cosmic'].map(id => [id, normalizePity(rawByWorld[id] || (id === 'home' ? source.wish : {}))]));
+  const byWorld = Object.fromEntries(WORLDS.map(world => [world.id, normalizePity(rawByWorld[world.id] || (world.id === 'home' ? source.wish : {}))]));
   return {
     characters,
     activeCharacterId,
@@ -71,7 +72,7 @@ export function normalizeCollection(value = {}, worldId = 'home', now = Date.now
     starterPackClaimed: source.starterPackClaimed === true,
     cardGoals: normalizeCardGoals(source.cardGoals, now),
     lastResults: Array.isArray(source.lastResults) ? source.lastResults.filter(item => item && CHARACTERS.some(character => character.id === item.characterId)).slice(-10).map(item => ({ characterId:item.characterId, worldId:CHARACTERS.find(character => character.id === item.characterId)?.world || 'home', rarity:Math.max(3,Math.min(5,Math.floor(Number(item.rarity)||3))), duplicate:item.duplicate===true, fragments:Math.max(0,Math.floor(Number(item.fragments)||0)) })) : [],
-    wishHistory: Array.isArray(source.wishHistory) ? source.wishHistory.filter(item => item && typeof item.name === 'string' && ['character','pet'].includes(item.kind)).slice(-500).map(item => ({ id:String(item.id || ''), kind:item.kind, name:item.name.slice(0,100), rarity:Math.max(3,Math.min(5,Math.floor(Number(item.rarity)||3))), worldId:['home','candy','cosmic'].includes(item.worldId)?item.worldId:'home', duplicate:item.duplicate===true, fragments:Math.max(0,Math.floor(Number(item.fragments)||0)), obtainedAt:Number.isFinite(Number(item.obtainedAt))?Number(item.obtainedAt):0, bannerType:item.bannerType==='limited'?'limited':'standard' })) : [],
+    wishHistory: Array.isArray(source.wishHistory) ? source.wishHistory.filter(item => item && typeof item.name === 'string' && ['character','pet'].includes(item.kind)).slice(-500).map(item => ({ id:String(item.id || ''), kind:item.kind, name:item.name.slice(0,100), rarity:Math.max(3,Math.min(5,Math.floor(Number(item.rarity)||3))), worldId:WORLDS.some(world=>world.id===item.worldId)?item.worldId:'home', duplicate:item.duplicate===true, fragments:Math.max(0,Math.floor(Number(item.fragments)||0)), obtainedAt:Number.isFinite(Number(item.obtainedAt))?Number(item.obtainedAt):0, bannerType:item.bannerType==='limited'?'limited':'standard' })) : [],
     wish: { ...byWorld[worldId], byWorld, totalWishes: Math.max(0, Math.floor(Number(source.wish?.totalWishes) || 0)) }
   };
 }
@@ -96,7 +97,9 @@ export function performWishes(state, count = 1, options = {}) {
   const worldId = state.worldState?.activeWorldId || 'home';
   const collection = normalizeCollection(state.collection, worldId);
   const results = [];
-  const byRarity = rarity => CHARACTERS.filter(item => item.world === worldId && item.rarity === rarity && !STARTER_CHARACTER_IDS.includes(item.id));
+  const worldPool = CHARACTERS.filter(item => item.world === worldId && !STARTER_CHARACTER_IDS.includes(item.id));
+  if (!worldPool.length) return { ok:false, reason:'empty-pool', results:[] };
+  const byRarity = rarity => worldPool.filter(item => item.rarity === rarity);
   for (let i=0;i<amount;i++) {
     collection.wish.pity5++;
     collection.wish.pity4++;

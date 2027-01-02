@@ -40,9 +40,15 @@ const paths = {
   brain:'<path d="M12 18V5a3 3 0 0 0-5.8-1A3.5 3.5 0 0 0 4 10a3.5 3.5 0 0 0 2 6.3A3 3 0 0 0 12 18Zm0-13a3 3 0 0 1 5.8-1A3.5 3.5 0 0 1 20 10a3.5 3.5 0 0 1-2 6.3A3 3 0 0 1 12 18"/>',
   'tech-points':'<circle cx="12" cy="12" r="9.2"/><path d="M7.5 8h9M12 8v8m-3.2-4h5a2 2 0 0 1 0 4H8.8"/>',
   'candy-points':'<path d="m7 8 3 4-3 4-4-2v-4l4-2Zm10 0-3 4 3 4 4-2v-4l-4-2Z"/><rect x="7" y="7" width="10" height="10" rx="4"/><path d="m10 8 4 8m0-8-4 8"/>',
-  'cosmic-points':'<circle cx="12" cy="12" r="3.5"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-32 12 12)"/><path d="m18.5 4.5 1.1 2.2 2.4.4-1.7 1.7.4 2.4-2.2-1.1-2.2 1.1.4-2.4L15 7.1l2.4-.4 1.1-2.2Z"/>'
+  'cosmic-points':'<circle cx="12" cy="12" r="3.5"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-32 12 12)"/><path d="m18.5 4.5 1.1 2.2 2.4.4-1.7 1.7.4 2.4-2.2-1.1-2.2 1.1.4-2.4L15 7.1l2.4-.4 1.1-2.2Z"/>',
+  'aqua-points':'<path d="M12 2.5S5 10.2 5 14.4a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5Z"/><path d="M8.5 15.5a3.5 3.5 0 0 0 3.5 3.5"/>',
+  'nature-points':'<path d="M20.5 3.5C11 3.5 5 6.5 5 13a7 7 0 0 0 7 7c6.5 0 8.5-7 8.5-16.5Z"/><path d="M3 21c3-5 7-8 13-11"/>',
+  'magma-points':'<path d="M12 2c1 4-3 5-1 9 1-2 3-3 4-5 4 5 5 8 3 12a7 7 0 0 1-13-3c0-4 3-7 7-13Z"/><path d="M12 13c2 2 3 3 2 5a2.5 2.5 0 0 1-5 0c0-2 1-3 3-5Z"/>',
+  'relic-points':'<path d="m12 2 8 4v12l-8 4-8-4V6l8-4Z"/><path d="m4 6 8 4 8-4M12 10v12m-4-13 4 2 4-2"/>',
+  'cloud-points':'<path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 20 10a4 4 0 0 1-1 8Z"/><path d="m9 13 3-3 3 3m-3-3v7"/>'
 
 };
+
 export function icon(name, size = 20) {
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name] || paths.cpu)+'</svg>';
 }

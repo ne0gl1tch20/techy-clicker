@@ -12,14 +12,29 @@ export function createWorldMapController({ target, worlds, getState, translate =
   let suppressClickUntil = 0;
   const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const positions = { home:[145,225], candy:[470,125], cosmic:[785,235], 'coming-soon':[1080,125] };
+  const positionFor = (world, index = 0) => {
+    const position = world?.mapPosition || {};
+    return [Number(position.x) || 145 + index * 205, Number(position.y) || (index % 2 ? 125 : 225)];
+  };
+  const comingSoonPosition = () => {
+    const last = positionFor(worlds[worlds.length - 1], Math.max(0, worlds.length - 1));
+    return [last[0] + 205, 125];
+  };
+  const mapWidth = () => Math.max(1220, comingSoonPosition()[0] + 140);
   function cameraLimits() {
     const viewport = target.querySelector('.world-map-viewport');
     const width = viewport?.clientWidth || 320, height = viewport?.clientHeight || 360;
     // Bound the camera by the actual outer planet hit areas, not the empty
     // 1220px canvas edge. This lets the first planet move both ways instead of
     // pinning the camera at +24px and making rightward drags feel stuck.
-    const bounds = { left:70, right:1150, top:60, bottom:330 };
+    const worldPoints = worlds.map((world, index) => positionFor(world, index));
+    const points = [...worldPoints, comingSoonPosition()];
+    const bounds = {
+      left: Math.min(...points.map(point => point[0])) - 80,
+      right: Math.max(...points.map(point => point[0])) + 80,
+      top: Math.min(...points.map(point => point[1])) - 100,
+      bottom: Math.max(...points.map(point => point[1])) + 100
+    };
     return {
       minX:width/2-bounds.right*zoom,
       maxX:width/2-bounds.left*zoom,
@@ -77,12 +92,13 @@ export function createWorldMapController({ target, worlds, getState, translate =
   }
   function buildNodeModel() {
     const state=getState(), worldState=state.worldState||{};
-    const worldNodes=worlds.map(world=>{
-      const [x,y]=positions[world.id]||[460,200],unlocked=worldState.unlocked?.includes(world.id),active=worldState.activeWorldId===world.id;
+    const worldNodes=worlds.map((world,index)=>{
+      const [x,y]=positionFor(world,index),unlocked=worldState.unlocked?.includes(world.id),active=worldState.activeWorldId===world.id;
       return { id:world.id, name:translate(world.name), x, y, unlocked, active, selected:selectedId===world.id,
         status:active?translate('CURRENT'):unlocked?translate('UNLOCKED'):translate('LOCKED') };
     });
-    worldNodes.push({id:'coming-soon',name:translate('Coming soon'),x:1080,y:125,unlocked:false,active:false,selected:selectedId==='coming-soon',comingSoon:true,status:translate('Stay tuned for updates!')});
+    const [comingX,comingY]=comingSoonPosition();
+    worldNodes.push({id:'coming-soon',name:translate('Coming soon'),x:comingX,y:comingY,unlocked:false,active:false,selected:selectedId==='coming-soon',comingSoon:true,status:translate('Stay tuned for updates!')});
     return worldNodes;
   }
   function render() {
@@ -90,14 +106,20 @@ export function createWorldMapController({ target, worlds, getState, translate =
     if (!selectedId || (selectedId !== 'coming-soon' && !worlds.some(world => world.id === selectedId))) {
       selectedId = worldState.activeWorldId || 'home';
     }
-    target.innerHTML='<div class="world-map-toolbar"><div><span class="kicker">'+translate('PLANETARY NETWORK')+'</span><p>'+translate('Explore unlocked worlds and preview what lies beyond.')+'</p></div><div class="world-map-controls"><button type="button" data-world-map-zoom="-1" aria-label="'+translate('Zoom out')+'">−</button><span data-world-zoom-value>100%</span><button type="button" data-world-map-zoom="1" aria-label="'+translate('Zoom in')+'">+</button><button type="button" data-world-map-reset aria-label="'+translate('Recenter map')+'">◎</button></div></div><div class="world-map-viewport" aria-label="'+translate('Zoomable planetary roadmap')+'"><div class="world-map-canvas"><svg class="world-map-route" viewBox="0 0 1220 410" aria-hidden="true"><defs><linearGradient id="world-route-gradient"><stop stop-color="#72dfe0"/><stop offset="1" stop-color="#b69cff"/></linearGradient></defs><path d="M145 225 Q300 15 470 125 T785 235 Q930 330 1080 125" fill="none" stroke="url(#world-route-gradient)" stroke-width="3" stroke-dasharray="8 12" opacity=".55"/></svg><div class="world-map-nodes"></div></div></div><section class="world-map-details" aria-live="polite"></section><p class="world-map-hint">'+translate('Drag to explore · pinch or use + / − to zoom')+'</p>';
+    const points=worlds.map((world,index)=>positionFor(world,index)).concat([comingSoonPosition()]);
+    const routePath=points.map((point,index)=>(index?'L':'M')+point[0]+' '+point[1]).join(' ');
+    const width=mapWidth();
+    target.innerHTML='<div class="world-map-toolbar"><div><span class="kicker">'+translate('PLANETARY NETWORK')+'</span><p>'+translate('Explore unlocked worlds and preview what lies beyond.')+'</p></div><div class="world-map-controls"><button type="button" data-world-map-zoom="-1" aria-label="'+translate('Zoom out')+'">−</button><span data-world-zoom-value>100%</span><button type="button" data-world-map-zoom="1" aria-label="'+translate('Zoom in')+'">+</button><button type="button" data-world-map-reset aria-label="'+translate('Recenter map')+'">◎</button></div></div><div class="world-map-viewport" aria-label="'+translate('Zoomable planetary roadmap')+'"><div class="world-map-canvas"><svg class="world-map-route" viewBox="0 0 '+width+' 410" aria-hidden="true"><defs><linearGradient id="world-route-gradient"><stop stop-color="#72dfe0"/><stop offset="1" stop-color="#b69cff"/></linearGradient></defs><path d="'+routePath+'" fill="none" stroke="url(#world-route-gradient)" stroke-width="3" stroke-dasharray="8 12" opacity=".55"/></svg><div class="world-map-nodes"></div></div></div><section class="world-map-details" aria-live="polite"></section><p class="world-map-hint">'+translate('Drag to explore · pinch or use + / − to zoom')+'</p>';
+    const canvas=target.querySelector('.world-map-canvas'),route=target.querySelector('.world-map-route');
+    if(canvas)canvas.style.width=width+'px';
+    if(route)route.style.width=width+'px';
     onNodes?.(buildNodeModel());
     if(target.dataset.worldNodesBound!=='true'){
       target.dataset.worldNodesBound='true';
       target.addEventListener('click',event=>{if(Date.now()<suppressClickUntil)return;const node=event.target?.closest?.('[data-world-node]');if(node&&target.contains(node))select(node.dataset.worldNode);});
     }
     target.querySelectorAll('[data-world-map-zoom]').forEach(button=>button.addEventListener('click',()=>zoomAt(zoom+Number(button.dataset.worldMapZoom)*.16)));
-    target.querySelector('[data-world-map-reset]')?.addEventListener('click',()=>{zoom=1;const p=positions[selectedId]||positions.home,v=target.querySelector('.world-map-viewport');panX=(v?.clientWidth||320)/2-p[0];panY=(v?.clientHeight||360)/2-p[1];applyCamera();});
+    target.querySelector('[data-world-map-reset]')?.addEventListener('click',()=>{zoom=1;const selectedIndex=worlds.findIndex(world=>world.id===selectedId),p=selectedId==='coming-soon'?comingSoonPosition():positionFor(worlds[selectedIndex]||worlds[0],Math.max(0,selectedIndex)),v=target.querySelector('.world-map-viewport');panX=(v?.clientWidth||320)/2-p[0];panY=(v?.clientHeight||360)/2-p[1];applyCamera();});
     const viewport=target.querySelector('.world-map-viewport');
     viewport?.addEventListener('wheel',event=>{event.preventDefault();zoomAt(zoom+(event.deltaY<0?.08:-.08));},{passive:false});
     viewport?.addEventListener('pointerdown',event=>{
@@ -132,12 +154,13 @@ export function createWorldMapController({ target, worlds, getState, translate =
     };
     viewport?.addEventListener('pointerup',endPointer);viewport?.addEventListener('pointercancel',endPointer);viewport?.addEventListener('lostpointercapture',endPointer);
     window.removeEventListener('resize',applyCamera);window.addEventListener('resize',applyCamera,{passive:true});
-    const selectedPosition=positions[selectedId]||positions.home;
+    const selectedIndex=worlds.findIndex(world=>world.id===selectedId);
+    const selectedPosition=selectedId==='coming-soon'?comingSoonPosition():positionFor(worlds[selectedIndex]||worlds[0],Math.max(0,selectedIndex));
     const viewportSize=target.querySelector('.world-map-viewport');
     panX=(viewportSize?.clientWidth||320)/2-selectedPosition[0]*zoom;
     panY=(viewportSize?.clientHeight||360)/2-selectedPosition[1]*zoom;
     applyCamera();renderDetails();
   }
   function zoomAt(next){zoom=clamp(next,minZoom,maxZoom);applyCamera();}
-  return { render, select, reset(){zoom=1;const p=positions[selectedId]||positions.home,v=target.querySelector('.world-map-viewport');panX=(v?.clientWidth||320)/2-p[0];panY=(v?.clientHeight||360)/2-p[1];applyCamera();}, get camera(){return {zoom,x:panX,y:panY,minZoom,maxZoom};} };
+  return { render, select, reset(){zoom=1;const selectedIndex=worlds.findIndex(world=>world.id===selectedId),p=selectedId==='coming-soon'?comingSoonPosition():positionFor(worlds[selectedIndex]||worlds[0],Math.max(0,selectedIndex)),v=target.querySelector('.world-map-viewport');panX=(v?.clientWidth||320)/2-p[0];panY=(v?.clientHeight||360)/2-p[1];applyCamera();}, get camera(){return {zoom,x:panX,y:panY,minZoom,maxZoom};} };
 }

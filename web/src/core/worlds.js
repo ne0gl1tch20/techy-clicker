@@ -2,10 +2,21 @@ import { GENERATORS } from '../data/generators.js';
 import { currencyStateValue, toCurrencyBigInt } from './bigint-currency.js';
 // World access is permanent once earned. Each world owns its production economy,
 // while prestige, Gems, Save Rank and permanent upgrades remain global.
+const defineWorld = world => Object.freeze({
+  ...world,
+  mapPosition: Object.freeze({ ...world.mapPosition }),
+  ...(world.requiredPrestiges ? { requiredPrestiges: Object.freeze(world.requiredPrestiges.map(item => Object.freeze({ ...item }))) } : {})
+});
+
 export const WORLDS = Object.freeze([
-  Object.freeze({ id: 'home', name: 'Techy World', currency: 'Tech Points', shortCurrency: 'TP', currencyIcon: 'tech-points', rank: 1, theme: 'techy', description: 'The original network hub and home of your growing operation.' }),
-  Object.freeze({ id: 'candy', name: 'Candy World', currency: 'Candy Points', shortCurrency: 'CP', currencyIcon: 'candy-points', requiredPrestige: 15, requiredInWorld: 'home', requiredPrestiges: Object.freeze([{ worldId: 'home', required: 15 }]), requiredSaveRank: 10, theme: 'candy', description: 'A bright world of sweets, colorful production and new discoveries.' }),
-  Object.freeze({ id: 'cosmic', name: 'Cosmic World', currency: 'Cosmic Points', shortCurrency: 'Cosmic', currencyIcon: 'cosmic-points', requiredPrestige: 25, requiredInWorld: 'candy', requiredPrestiges: Object.freeze([{ worldId: 'home', required: 15 }, { worldId: 'candy', required: 25 }]), requiredSaveRank: 20, theme: 'cosmic', description: 'A distant cosmic frontier wrapped in starlight and deep-space energy.' })
+  defineWorld({ id: 'home', name: 'Techy World', currency: 'Tech Points', shortCurrency: 'TP', currencyIcon: 'tech-points', rank: 1, theme: 'techy', mapPosition: { x: 145, y: 225 }, description: 'The original network hub and home of your growing operation.' }),
+  defineWorld({ id: 'candy', name: 'Candy World', currency: 'Candy Points', shortCurrency: 'CP', currencyIcon: 'candy-points', requiredPrestige: 15, requiredInWorld: 'home', requiredPrestiges: [{ worldId: 'home', required: 15 }], requiredSaveRank: 10, rank: 2, theme: 'candy', mapPosition: { x: 350, y: 125 }, description: 'A bright world of sweets, colorful production and new discoveries.' }),
+  defineWorld({ id: 'cosmic', name: 'Cosmic World', currency: 'Cosmic Points', shortCurrency: 'Cosmic', currencyIcon: 'cosmic-points', requiredPrestige: 25, requiredInWorld: 'candy', requiredPrestiges: [{ worldId: 'home', required: 15 }, { worldId: 'candy', required: 25 }], requiredSaveRank: 20, rank: 3, theme: 'cosmic', mapPosition: { x: 555, y: 235 }, description: 'A distant cosmic frontier wrapped in starlight and deep-space energy.' }),
+  defineWorld({ id: 'ocean', name: 'Ocean World', currency: 'Aqua Points', shortCurrency: 'AP', currencyIcon: 'aqua-points', requiredPrestige: 30, requiredInWorld: 'cosmic', requiredPrestiges: [{ worldId: 'cosmic', required: 30 }], rank: 4, theme: 'ocean', mapPosition: { x: 760, y: 125 }, description: 'A deep-blue world of rolling tides, hidden reefs and powerful currents.' }),
+  defineWorld({ id: 'nature', name: 'Nature World', currency: 'Nature Points', shortCurrency: 'NP', currencyIcon: 'nature-points', requiredPrestige: 40, requiredInWorld: 'ocean', requiredPrestiges: [{ worldId: 'ocean', required: 40 }], rank: 5, theme: 'nature', mapPosition: { x: 965, y: 235 }, description: 'A thriving world of ancient forests, wild growth and living energy.' }),
+  defineWorld({ id: 'volcanic', name: 'Volcanic World', currency: 'Magma Points', shortCurrency: 'MP', currencyIcon: 'magma-points', requiredPrestige: 50, requiredInWorld: 'nature', requiredPrestiges: [{ worldId: 'nature', required: 50 }], rank: 6, theme: 'volcanic', mapPosition: { x: 1170, y: 125 }, description: 'A blazing frontier of molten rivers, towering peaks and raw heat.' }),
+  defineWorld({ id: 'ancient', name: 'Ancient World', currency: 'Relic Points', shortCurrency: 'RP', currencyIcon: 'relic-points', requiredPrestige: 60, requiredInWorld: 'volcanic', requiredPrestiges: [{ worldId: 'volcanic', required: 60 }], rank: 7, theme: 'ancient', mapPosition: { x: 1375, y: 235 }, description: 'A forgotten civilization preserved in monumental ruins and lost relics.' }),
+  defineWorld({ id: 'sky', name: 'Sky World', currency: 'Cloud Points', shortCurrency: 'CLP', currencyIcon: 'cloud-points', requiredPrestige: 70, requiredInWorld: 'ancient', requiredPrestiges: [{ worldId: 'ancient', required: 70 }], rank: 8, theme: 'sky', mapPosition: { x: 1580, y: 125 }, description: 'A bright world above the clouds, filled with floating islands and open skies.' })
 ]);
 
 export const PRESTIGE_WORLD_BONUS = 0.5;

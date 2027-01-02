@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDeveloperTools } from '../src/core/developer-tools.js';
+import { WORLDS } from '../src/core/worlds.js';
 
 function makeTools(state, checkBundleUpdate, showResourceUpdatePreview) {
   const output = { textContent: '' };
@@ -65,11 +66,11 @@ test('cheat all-world-points grants the balance to every world without changing 
   tools.run('cheat all-world-points');
   const unlimited = '1' + '0'.repeat(1000);
   assert.equal(state.points, unlimited);
-  for (const id of ['home', 'candy', 'cosmic']) assert.equal(state.worldState.economies[id].points, unlimited);
+  for (const { id } of WORLDS) assert.equal(state.worldState.economies[id].points, unlimited);
   assert.deepEqual(state.worldState.unlocked, ['home']);
   assert.equal(state.lifetimePoints, 900);
   assert.equal(state.gems, 12);
-  assert.equal(tools.output.textContent.includes('Techy World, Candy World and Cosmic World'), true);
+  assert.equal(tools.output.textContent.includes('All ' + WORLDS.length + ' registered worlds'), true);
   assert.deepEqual(tools.getCounts(), { renders: 1, persists: 1 });
 });
 

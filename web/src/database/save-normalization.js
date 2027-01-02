@@ -6,7 +6,7 @@ import { grantGems } from '../core/currency.js';
 import { normalizeCollection } from '../core/wishes.js';
 import { normalizePetState } from '../core/pets.js';
 import { enqueueSaveRankReveals, normalizePendingSaveRankReveals } from '../core/save-rank-reveals.js';
-import { normalizeWorldState, getWorldProductionMultiplier } from '../core/worlds.js';
+import { WORLDS, normalizeWorldState, getWorldProductionMultiplier } from '../core/worlds.js';
 import { normalizeObjectivesState } from '../core/objectives.js';
 import { normalizeProductionHistory } from '../core/production-history.js';
 
@@ -189,7 +189,7 @@ export function normalizeSaveData(saved) {
     : [];
   const legacyTeam = normalizeTeamSave(merged.team);
   const hadWorldTeams = !!(source.worldState && typeof source.worldState === 'object' && source.worldState.teams && typeof source.worldState.teams === 'object');
-  merged.worldState.teams = Object.fromEntries(['home','candy','cosmic'].map(id => [id, normalizeTeamSave(hadWorldTeams ? source.worldState.teams[id] : id === 'home' ? legacyTeam : {})]));
+  merged.worldState.teams = Object.fromEntries(WORLDS.map(world => [world.id, normalizeTeamSave(hadWorldTeams ? source.worldState.teams[world.id] : world.id === 'home' ? legacyTeam : {})]));
   merged.team = normalizeTeamSave(merged.worldState.teams[merged.worldState.activeWorldId]);
   normalizePetState(merged);
   const safeLevel = value => Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : 0;

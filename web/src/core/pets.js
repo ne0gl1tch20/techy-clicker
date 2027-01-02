@@ -1,6 +1,7 @@
 import { compareCurrency, subtractCurrencyValue } from './bigint-currency.js';
 import { awardSaveRankExp } from './progression.js';
 import { MIN_EXPANSION_SLOTS, MAX_EXPANSION_SLOTS, getSlotExpansionCost, getSlotCapacityForRank } from './slot-expansion.js';
+import { WORLDS } from './worlds.js';
 
 export const PET_WISH_COST = 160;
 export const PET_WISH_TEN_COST = PET_WISH_COST * 10;
@@ -34,7 +35,7 @@ export const PET_WISH_BANNERS = Object.freeze([{
 export const MIN_PET_SLOTS = MIN_EXPANSION_SLOTS;
 export const MAX_PET_SLOTS = MAX_EXPANSION_SLOTS;
 export function getPetSlotCapacityForRank(rank) { return getSlotCapacityForRank(rank); }
-const WORLD_IDS=['home','candy','cosmic'];
+const WORLD_IDS=WORLDS.map(world=>world.id);
 const safeInt=(value,min=0,max=1e9)=>Math.min(max,Math.max(min,Math.floor(Number(value)||0)));
 function activeWorld(state){return WORLD_IDS.includes(state?.worldState?.activeWorldId)?state.worldState.activeWorldId:'home';}
 export function normalizePetState(state, now=Date.now()) {

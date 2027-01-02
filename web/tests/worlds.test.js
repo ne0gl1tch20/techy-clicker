@@ -127,7 +127,7 @@ test('each prestige adds a global 50 percent production bonus for every world', 
   assert.equal(getWorldProductionMultiplier({ prestige: 0 }), 1);
   assert.equal(getWorldProductionMultiplier({ prestige: 1 }), 1.5);
   assert.equal(getWorldProductionMultiplier({ prestige: 3 }), 2.5);
-  assert.equal(WORLDS.length, 3);
+  assert.equal(WORLDS.length, 8);
 });
 
 test('prestige retains the selected world and applies its multiplier to production', () => {
@@ -234,8 +234,24 @@ test('Cosmic World requires both Techy and Candy Prestige independently', () => 
   assert.deepEqual(state.worldState.unlocked, ['home', 'candy', 'cosmic']);
 });
 
+test('world registry defines all eight worlds and data-driven sequential unlock requirements', () => {
+  assert.deepEqual(WORLDS.map(world => world.id), ['home', 'candy', 'cosmic', 'ocean', 'nature', 'volcanic', 'ancient', 'sky']);
+  assert.deepEqual(WORLDS.slice(3).map(world => [world.requiredInWorld, world.requiredPrestige]), [
+    ['cosmic', 30], ['ocean', 40], ['nature', 50], ['volcanic', 60], ['ancient', 70]
+  ]);
+  assert.ok(WORLDS.every(world => Number.isFinite(world.mapPosition?.x) && Number.isFinite(world.mapPosition?.y)));
+  assert.equal(new Set(WORLDS.map(world => world.currencyIcon)).size, WORLDS.length);
+  const state = normalizeSaveData({
+    ...structuredClone(DEFAULT_SAVE),
+    saveRank: { rank: 120, exp: 0 },
+    worldState: { unlocked: ['home'], activeWorldId: 'home', prestigeCounts: { home: 15, candy: 25, cosmic: 30, ocean: 40, nature: 50, volcanic: 60, ancient: 70 } }
+  });
+  assert.deepEqual(state.worldState.unlocked, WORLDS.map(world => world.id));
+  for (const world of WORLDS.slice(1)) assert.equal(setActiveWorld(state, world.id).ok, true, world.name + ' should be enterable after its configured requirements are met');
+});
+
 test('each world exposes its own inline SVG resource wallet icon', () => {
-  assert.deepEqual(WORLDS.map(world => world.currencyIcon), ['tech-points', 'candy-points', 'cosmic-points']);
+  assert.deepEqual(WORLDS.map(world => world.currencyIcon), ['tech-points', 'candy-points', 'cosmic-points', 'aqua-points', 'nature-points', 'magma-points', 'relic-points', 'cloud-points']);
   assert.equal(new Set(WORLDS.map(world => world.currencyIcon)).size, WORLDS.length);
   assert.equal(new Set(WORLDS.map(world => icon(world.currencyIcon))).size, WORLDS.length);
   for (const world of WORLDS) {

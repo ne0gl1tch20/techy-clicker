@@ -30,6 +30,16 @@
 .world-node-cosmic .world-map-planet-art{background:radial-gradient(circle at 30% 24%,#d9d0ff,#8276d1 30%,#39316f 70%,#151633);box-shadow:inset -13px -9px 19px #09091daa,0 0 0 2px #d2c8ff66,0 0 34px #9a8cff55}
 .world-node-cosmic .world-map-planet-art:before{background:#b7a8ee}
 .world-node-cosmic .world-map-planet-art:after{border-color:#d2c8ff99;transform:rotate(-32deg) scaleY(.5)}
+.world-node-ocean .world-map-planet-art{background:radial-gradient(circle at 30% 24%,#c8f7ff,#3a9ed0 32%,#155078 72%,#071d3b);box-shadow:inset -13px -9px 19px #020b1caa,0 0 0 2px #a8edff66,0 0 32px #36bde077}
+.world-node-ocean .world-map-planet-art:before{background:#72d9d5}.world-node-ocean .world-map-planet-art:after{border-color:#a8edff99;transform:rotate(18deg) scaleY(.5)}
+.world-node-nature .world-map-planet-art{background:radial-gradient(circle at 30% 24%,#d9ffc4,#72b66c 32%,#28634a 72%,#102c28);box-shadow:inset -13px -9px 19px #020b1caa,0 0 0 2px #c4f4a566,0 0 32px #70d98a66}
+.world-node-nature .world-map-planet-art:before{background:#9bdb78}.world-node-nature .world-map-planet-art:after{border-color:#c4f4a599;transform:rotate(-24deg) scaleY(.48)}
+.world-node-volcanic .world-map-planet-art{background:radial-gradient(circle at 30% 24%,#ffe0a5,#e56d42 32%,#87352d 72%,#301322);box-shadow:inset -13px -9px 19px #020b1caa,0 0 0 2px #ffc18b66,0 0 34px #ff704e66}
+.world-node-volcanic .world-map-planet-art:before{background:#ffad61}.world-node-volcanic .world-map-planet-art:after{border-color:#ffc18b99;transform:rotate(28deg) scaleY(.52)}
+.world-node-ancient .world-map-planet-art{background:radial-gradient(circle at 30% 24%,#f5e3b2,#ad9560 32%,#66513d 72%,#292033);box-shadow:inset -13px -9px 19px #020b1caa,0 0 0 2px #ead6a266,0 0 32px #d5b87966}
+.world-node-ancient .world-map-planet-art:before{background:#cbb47c}.world-node-ancient .world-map-planet-art:after{border-color:#ead6a299;transform:rotate(-18deg) scaleY(.48)}
+.world-node-sky .world-map-planet-art{background:radial-gradient(circle at 30% 24%,#f4fbff,#93c9ee 32%,#5576ad 72%,#222d58);box-shadow:inset -13px -9px 19px #020b1caa,0 0 0 2px #d3edff66,0 0 34px #a9dfff66}
+.world-node-sky .world-map-planet-art:before{background:#c4e7ff}.world-node-sky .world-map-planet-art:after{border-color:#d3edff99;transform:rotate(22deg) scaleY(.5)}
 .world-map-node.is-locked .world-map-planet-art{filter:grayscale(.8) brightness(.55);box-shadow:inset -13px -9px 19px #000a,0 0 0 2px #aab6c044}
 .world-map-node.is-locked .world-map-planet-art:before{opacity:.28}
 .world-map-node.is-locked:after{content:"🔒";position:absolute;top:26px;left:calc(50% + 19px);font-size:15px;filter:drop-shadow(0 2px 5px #000)}

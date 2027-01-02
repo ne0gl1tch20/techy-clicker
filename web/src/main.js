@@ -645,7 +645,7 @@ function renderWishHistory() {
   if(count)count.textContent=format(entries.length)+' '+t('Wish results');
   if(!entries.length){list.innerHTML='<div class="wish-history-empty">'+t('No wish history yet')+'</div>';return;}
   const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const worlds={home:t('Home'),candy:'CANDY',cosmic:'COSMIC'};
+  const worlds=Object.fromEntries(WORLDS.map(world=>[world.id,world.id==='home'?t('Home'):world.id==='candy'?t('CANDY'):world.id==='cosmic'?t('COSMIC'):t(world.name)]));
   list.innerHTML=entries.map(entry=>{
     const date=new Date(Math.max(0,Number(entry.obtainedAt)||0));
     const dateText=Number.isFinite(date.getTime())?date.toLocaleString():'';

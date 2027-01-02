@@ -4,7 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url);
 const locales = new URL('../src/locales/', import.meta.url);
-const labels = ['Feels like','Humidity','Wind','Rain chance','Pressure','Visibility','UV Index','Cloud cover','Hourly forecast','Daily forecast','Now','Select world','UNLOCKED WORLDS'];
+const labels = ['Feels like','Humidity','Precipitation','Wind','Rain chance','Pressure','Visibility','UV Index','Cloud cover','Hourly forecast','Daily forecast','Now','Select world','UNLOCKED WORLDS'];
 
 test('weather dashboard labels are translated in all 23 supported locales', async () => {
   const files = (await readdir(locales)).filter(file => file.endsWith('.json'));

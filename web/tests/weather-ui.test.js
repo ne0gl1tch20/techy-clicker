@@ -25,7 +25,7 @@ test('weather screen only lists unlocked worlds and keeps settings out of the fo
   const renderer = await readFile(new URL('../src/ui/weather-renderer.js', import.meta.url), 'utf8');
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const settings = await readFile(new URL('../src/interactions/settings.js', import.meta.url), 'utf8');
-  assert.match(renderer, /worlds\.filter\(world => unlocked\.includes\(world\.id\)\)/);
+  assert.match(renderer, /worlds\.filter\(world\\s*=>\\s*unlocked\.includes\(world\.id\)\)/);
   assert.match(renderer, /getHourlyForecast\(world\.id,24,now\)/);
   assert.doesNotMatch(renderer, /GLOBAL WEATHER SEED|weather-seed-chip|Weather controls/);
   assert.match(html, /class="settings-group weather-settings-group"/);

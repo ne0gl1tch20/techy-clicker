@@ -34,7 +34,7 @@ export function createWeatherRenderer({document,root,getState,getWeatherSystem,w
       '<label class="weather-control-card"><span><b>'+escape(t('Current condition'))+'</b><small>'+''+'</small></span><select id="weather-condition-select" '+(current.mode==='auto'?'disabled':'')+'><option value="auto">'+escape(t('Use seeded weather'))+'</option>'+weatherOptions+'</select></label>'+
       '<label class="weather-control-card weather-range-card"><span><b>'+escape(t('Effect intensity'))+'</b><small>'+''+'</small></span><input id="weather-intensity" type="range" min="25" max="150" step="5" value="'+Math.round(config.intensity*100)+'"><output id="weather-intensity-value">'+Math.round(config.intensity*100)+'%</output></label>'+
       '<label class="weather-control-card weather-toggle-card"><span><b>'+escape(t('Weather effects'))+'</b><small>'+''+'</small></span><input id="weather-effects-enabled" type="checkbox" '+(config.effectsEnabled?'checked':'')+'></label></div>'+
-      '<p class="weather-footnote">'+escape(t('Weather is cosmetic. Each world has its own climate, derived from one installation-wide seed.'))+'</p></section></div>';
+      '</section></div>';
     const activeWeather=system.getWeather(activeId);
     document.body.dataset.weather=activeWeather.id;
     document.body.style.setProperty('--weather-tint','#'+activeWeather.tint.toString(16).padStart(6,'0'));

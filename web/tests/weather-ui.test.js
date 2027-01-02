@@ -32,6 +32,6 @@ test('weather screen only lists unlocked worlds and keeps settings out of the fo
   for (const id of ['weather-settings-world','weather-settings-mode','weather-settings-condition','weather-settings-effects','weather-settings-intensity']) {
     assert.ok(html.includes('id="' + id + '"'), 'missing weather preference control: ' + id);
   }
-  assert.match(settings, /weatherSystem\.setOverride/);
-  assert.match(settings, /weatherSystem\.setPreferences/);
+  assert.match(settings, /weatherSystem\?\.setOverride/);
+  assert.match(settings, /weatherSystem\?\.setPreferences/);
 });

@@ -1804,5 +1804,18 @@
   "Weather effects": "Mga epekto ng panahon",
   "Seeded daily weather": "Araw-araw na naka-seed na panahon",
   "Manual override": "Manwal na pagbabago",
-  "Weather mode": "Mode ng panahon"
+  "Weather mode": "Mode ng panahon",
+  "Feels like": "Pakiramdam na temperatura",
+  "Humidity": "Halumigmig",
+  "Wind": "Hangin",
+  "Rain chance": "Tsansa ng ulan",
+  "Pressure": "Presyon",
+  "Visibility": "Tanaw",
+  "UV Index": "UV Index",
+  "Cloud cover": "Takip ng ulap",
+  "Hourly forecast": "Oras-oras na pagtataya",
+  "Daily forecast": "Arawang pagtataya",
+  "Now": "Ngayon",
+  "Select world": "Pumili ng mundo",
+  "UNLOCKED WORLDS": "MGA NAKA-UNLOCK NA MUNDO"
 }

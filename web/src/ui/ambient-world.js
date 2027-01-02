@@ -899,6 +899,14 @@ export function createAmbientWorld({document,window,getSettings,getSeasonalEvent
     sky.uniforms.uAmoled.value=document.documentElement.classList.contains('amoled-mode')?1:0;
     sky.uniforms.uSeason.value.copy(color);
     const weather=getWeather?.();
+    const stage=document.querySelector('.stage-wrap');
+    if(stage&&weather){
+      let layer=stage.querySelector('#weather-stage-effects');
+      if(!layer){layer=document.createElement('div');layer.id='weather-stage-effects';layer.setAttribute('aria-hidden','true');stage.append(layer);}
+      layer.className='weather-stage-effects'+(weather.effectsEnabled===false?'':' is-active')+' weather-effect-'+weather.id;
+      layer.style.setProperty('--weather-intensity',String(weather.intensity||1));
+      stage.dataset.weather=weather.id;
+    }
     sky.uniforms.uWeather.value.setHex(weather?.tint||0x8bd9d2);
     sky.uniforms.uWeatherStrength.value=weather?.effectsEnabled===false?0:(weather?.intensity||0)*(['clear'].includes(weather?.id)?0.025:0.22);
     sky.uniforms.uWorldTop.value.setHex(scene.top);sky.uniforms.uWorldBottom.value.setHex(scene.bottom);

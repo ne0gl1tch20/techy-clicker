@@ -169,13 +169,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 8404
-- **Resource bundle version:** 1.0.8404
+- **Web Play CI build number:** 8410
+- **Resource bundle version:** 1.0.8410
 - **Website version:** 1.0.0
-- **Build ID:** `web-8404-5ecc805`
+- **Build ID:** `web-8410-a04ed90`
 - **Channel:** Web
-- **Source commit:** [`5ecc805`](https://github.com/ne0gl1tch20/techy-clicker/commit/5ecc8057cfe5d79712350f3f20382d9936466f33)
-- **CI result:** Web Play build #8404 was published after validation on 2027-01-02.
+- **Source commit:** [`a04ed90`](https://github.com/ne0gl1tch20/techy-clicker/commit/a04ed9094c92ffc34a895c4ca60e522efc127f1e)
+- **CI result:** Web Play build #8410 was published after validation on 2027-01-02.
 
 The app version and website version remain separate identifiers. Starting with the next Web Play CI build, each resource bundle will use `1.0.<Web Play build number>`. The discovery website is versioned separately in `web/site-version.json`.
 
@@ -214,6 +214,14 @@ The app version and website version remain separate identifiers. Starting with t
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #8410 · v0.3.0 (2027-01-02)
+
+- test: fix expanded Save Rank scene assertions
+- Resource bundle: `1.0.8410`.
+- Website: `1.0.0`.
+- Source: [`a04ed90`](https://github.com/ne0gl1tch20/techy-clicker/commit/a04ed9094c92ffc34a895c4ca60e522efc127f1e).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #8404 · v0.3.0 (2027-01-02)
 

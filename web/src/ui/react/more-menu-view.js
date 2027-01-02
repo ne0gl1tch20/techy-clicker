@@ -14,7 +14,7 @@ const entries = [
   ['open-minigames', 'brain', 'Minigames', 'Play arcade challenges and earn Gems', 'minigames'],
   ['open-changelog', 'history', 'Changelog', 'Explore the complete project update history', 'changelog'],
   [null, 'archive', 'Encyclopedia', 'Understand game mechanics, progression, collection and world lore', 'tutorials'],
-  ['open-weather', 'cloud-rain', 'Weather', 'Animated sky and seasonal atmosphere behind the game interface.', 'weather'],
+  ['open-weather', 'cloud-rain', 'Weather', 'Forecast', 'weather'],
   ['open-events', 'calendar-days', 'Events', 'Explore seasonal celebrations and beta rewards', 'events'],
   ['open-notifications', 'mail', 'Mailbox', 'Read game updates, event letters and reward deliveries, then claim attached rewards', 'notifications'],
   ['open-settings', 'settings', 'Settings', 'Motion, effects, haptics and local save', 'settings']

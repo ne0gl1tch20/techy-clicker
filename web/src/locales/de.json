@@ -1803,5 +1803,6 @@
   "Effect intensity": "Effektintensität",
   "Weather effects": "Wettereffekte",
   "Seeded daily weather": "Tägliches Seed-Wetter",
-  "Manual override": "Manuelle Vorgabe"
+  "Manual override": "Manuelle Vorgabe",
+  "Weather mode": "Wettermodus"
 }

@@ -70,13 +70,13 @@ Hey! Here's what's new in each build. I keep the notes focused on the stuff you'
 ## Current build identity
 
 - **App version:** 0.3.0
-- **Web Play CI build number:** 8517
-- **Resource bundle version:** 1.0.8517
+- **Web Play CI build number:** 8603
+- **Resource bundle version:** 1.0.8603
 - **Website version:** 1.0.0
-- **Build ID:** `web-8517-d324b8c`
+- **Build ID:** `web-8603-7519ef0`
 - **Channel:** Web
-- **Source commit:** [`d324b8c`](https://github.com/ne0gl1tch20/techy-clicker/commit/d324b8cc45ee88324ad8bd2f50ea1efc9d95a71f)
-- **CI result:** Web Play build #8517 was published after validation on 2027-01-02.
+- **Source commit:** [`7519ef0`](https://github.com/ne0gl1tch20/techy-clicker/commit/7519ef093e1b0aad0c2976b05145655923387796)
+- **CI result:** Web Play build #8603 was published after validation on 2027-01-02.
 
 The app version, CI build number, resource bundle version, website version and source commit are separate identifiers. Game resources are versioned in `web/game-version.json`; the discovery website is versioned separately in `web/site-version.json`.
 
@@ -94,6 +94,14 @@ The app version, CI build number, resource bundle version, website version and s
 ## Build history
 
 <!-- BUILD_HISTORY -->
+
+## Build #8603 · v0.3.0 (2027-01-02)
+
+- Cover hourly 2D and 3D weather rendering paths
+- Resource bundle: `1.0.8603`.
+- Website: `1.0.0`.
+- Source: [`7519ef0`](https://github.com/ne0gl1tch20/techy-clicker/commit/7519ef093e1b0aad0c2976b05145655923387796).
+- You can view more in [the commits](https://github.com/ne0gl1tch20/techy-clicker/commits/main).
 
 ## Build #8517 · v0.3.0 (2027-01-02)
 

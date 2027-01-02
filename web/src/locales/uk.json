@@ -1803,5 +1803,6 @@
   "Effect intensity": "Інтенсивність ефектів",
   "Weather effects": "Погодні ефекти",
   "Seeded daily weather": "Щоденна погода за зерном",
-  "Manual override": "Ручне налаштування"
+  "Manual override": "Ручне налаштування",
+  "Weather mode": "Режим погоди"
 }

@@ -1,49 +1,46 @@
-function applyStageWeather(weather,config) {
-  const stage=document.querySelector('.stage-wrap');
-  if(!stage)return;
-  let layer=stage.querySelector('#weather-stage-effects');
-  if(!layer){layer=document.createElement('div');layer.id='weather-stage-effects';layer.setAttribute('aria-hidden','true');stage.append(layer);}
-  const enabled=config.effectsEnabled!==false;
-  layer.className='weather-stage-effects'+(enabled?' is-active':'')+' weather-effect-'+weather.id;
-  layer.style.setProperty('--weather-intensity',String(config.intensity||1));
-  stage.dataset.weather=weather.id;
-}
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-export function createWeatherRenderer({document,root,getState,getWeatherSystem,worlds,translate=value=>value,onChange=()=>{}}) {
-  if(!root)return {render(){}};
-  const t=translate;
-  let selectedWorldId=null;
-  const render=()=>{
-    const system=getWeatherSystem();
-    const activeId=getState()?.worldState?.activeWorldId||'home';
-    if(!selectedWorldId||!worlds.some(world=>world.id===selectedWorldId))selectedWorldId=activeId;
-    const selectedWorld=worlds.find(world=>world.id===selectedWorldId)||worlds[0];
-    const current=system.getWeather(selectedWorld.id);
-    const forecast=system.getForecast(selectedWorld.id,5);
-    const config=system.getConfig();
-    const options=system.getOptions(selectedWorld.id);
-    const worldOptions=worlds.map(world=>'<option value="'+escape(world.id)+'" '+(world.id===selectedWorld.id?'selected':'')+'>'+escape(t(world.name))+'</option>').join('');
-    const weatherOptions=options.map(item=>'<option value="'+item.id+'" '+(current.mode==='manual'&&current.id===item.id?'selected':'')+'>'+item.icon+' '+escape(t(item.name))+'</option>').join('');
-    const forecastCards=forecast.map((item,index)=>'<article class="weather-forecast-card '+(index===0?'is-today':'')+'"><small>'+(index===0?escape(t('Today')):escape(item.date.toLocaleDateString(document.documentElement.lang||undefined,{weekday:'short'})))+'</small><span>'+item.icon+'</span><b>'+escape(t(item.name))+'</b><em>'+escape(t(item.season.charAt(0).toUpperCase()+item.season.slice(1)))+'</em></article>').join('');
-    root.innerHTML='<div class="weather-dashboard">'+
-      '<section class="weather-hero weather-tone-'+current.id+'"><div class="weather-hero-copy"><span class="weather-eyebrow">'+escape(t('Weather'))+' · '+escape(t(selectedWorld.name))+'</span><h2>'+current.icon+' '+escape(t(current.name))+'</h2><p>'+''+'</p><div class="weather-hero-meta"><span>'+escape(t(current.season.charAt(0).toUpperCase()+current.season.slice(1)))+'</span><span>'+escape(t(current.mode==='manual'?'Manual override':'Seeded daily weather'))+'</span></div></div><div class="weather-orbit" aria-hidden="true"><i></i><b></b><span>'+current.icon+'</span></div></section>'+
-      '<div class="weather-world-row"><label><span>'+escape(t('WORLD'))+'</span><select id="weather-world-select">'+worldOptions+'</select></label><div class="weather-seed-chip"><small>'+escape(t('GLOBAL WEATHER SEED'))+'</small><code>'+escape(system.getSeed().slice(0,12).toUpperCase())+'</code></div></div>'+
-      '<section class="weather-panel"><div class="weather-panel-heading"><div><span class="weather-kicker">'+escape(t('NEXT FEW DAYS'))+'</span><h3>'+escape(t('Forecast'))+'</h3></div><span class="weather-panel-icon">◷</span></div><div class="weather-forecast-grid">'+forecastCards+'</div></section>'+
-      '<section class="weather-panel"><div class="weather-panel-heading"><div><span class="weather-kicker">'+escape(t('Weather'))+'</span><h3>'+escape(t('Weather controls'))+'</h3><p>'+''+'</p></div><span class="weather-panel-icon">⚙</span></div>'+
-      '<div class="weather-control-grid"><label class="weather-control-card"><span><b>'+escape(t('Weather mode'))+'</b><small>'+''+'</small></span><select id="weather-mode-select"><option value="auto" '+(current.mode==='auto'?'selected':'')+'>'+escape(t('Automatic'))+'</option><option value="manual" '+(current.mode==='manual'?'selected':'')+'>'+escape(t('Manual'))+'</option></select></label>'+
-      '<label class="weather-control-card"><span><b>'+escape(t('Current condition'))+'</b><small>'+''+'</small></span><select id="weather-condition-select" '+(current.mode==='auto'?'disabled':'')+'><option value="auto">'+escape(t('Use seeded weather'))+'</option>'+weatherOptions+'</select></label>'+
-      '<label class="weather-control-card weather-range-card"><span><b>'+escape(t('Effect intensity'))+'</b><small>'+''+'</small></span><input id="weather-intensity" type="range" min="25" max="150" step="5" value="'+Math.round(config.intensity*100)+'"><output id="weather-intensity-value">'+Math.round(config.intensity*100)+'%</output></label>'+
-      '<label class="weather-control-card weather-toggle-card"><span><b>'+escape(t('Weather effects'))+'</b><small>'+''+'</small></span><input id="weather-effects-enabled" type="checkbox" '+(config.effectsEnabled?'checked':'')+'></label></div>'+
-      '</section></div>';
-    const activeWeather=system.getWeather(activeId);
-    document.body.dataset.weather=activeWeather.id;
-    document.body.style.setProperty('--weather-tint','#'+activeWeather.tint.toString(16).padStart(6,'0'));
-    applyStageWeather(activeWeather,config);
-    root.querySelector('#weather-world-select')?.addEventListener('change',event=>{selectedWorldId=event.target.value;render();onChange();});
-    root.querySelector('#weather-mode-select')?.addEventListener('change',event=>{system.setOverride(selectedWorld.id,event.target.value==='auto'?'auto':(current.mode==='manual'?current.id:options[0]?.id||'clear'));render();onChange();});
-    root.querySelector('#weather-condition-select')?.addEventListener('change',event=>{system.setOverride(selectedWorld.id,event.target.value);render();onChange();});
-    root.querySelector('#weather-intensity')?.addEventListener('input',event=>{const value=Number(event.target.value)/100;system.setPreferences({intensity:value});applyStageWeather(system.getWeather(selectedWorld.id),system.getConfig());const output=root.querySelector('#weather-intensity-value');if(output)output.textContent=event.target.value+'%';onChange();});
-    root.querySelector('#weather-effects-enabled')?.addEventListener('change',event=>{system.setPreferences({effectsEnabled:event.target.checked});applyStageWeather(system.getWeather(selectedWorld.id),system.getConfig());onChange();});
-  };
-  return {render};
+function ensureWeatherStyles(document){
+ if(document.getElementById('weather-dashboard-styles'))return;
+ const style=document.createElement('style');style.id='weather-dashboard-styles';style.textContent=`
+ .weather-dashboard{display:grid;gap:14px;max-width:1040px;margin:0 auto;color:var(--text-primary,#edf4ff)}
+ .weather-world-picker{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 15px;border:1px solid var(--border-color,rgba(160,185,220,.16));border-radius:16px;background:var(--panel-bg,rgba(22,31,47,.7))}
+ .weather-world-picker label{display:grid;gap:4px;min-width:0;flex:1}.weather-world-picker small,.weather-section-kicker{font-size:9px;font-weight:850;letter-spacing:.14em;color:var(--text-muted,#91a1b8)}
+ .weather-world-picker select{width:100%;max-width:320px;min-height:40px;padding:8px 12px;border:1px solid var(--border-color,rgba(160,185,220,.2));border-radius:11px;background:var(--surface-bg,#172235);color:inherit;font:inherit;font-weight:750}
+ .weather-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:220px;padding:clamp(20px,4vw,34px);border:1px solid rgba(180,215,255,.2);border-radius:24px;background:radial-gradient(ellipse at 85% 20%,rgba(255,255,255,.18),transparent 42%),linear-gradient(130deg,#163b5d,#245d82 54%,#172e53);box-shadow:0 16px 38px rgba(0,0,0,.18)}
+ .weather-hero:after{content:"";position:absolute;z-index:-1;width:270px;height:270px;right:-70px;top:-95px;border:1px solid rgba(255,255,255,.13);border-radius:50%;box-shadow:0 0 0 24px rgba(255,255,255,.025),0 0 0 54px rgba(255,255,255,.02)}
+ .weather-hero.weather-tone-rain,.weather-hero.weather-tone-storm{background:linear-gradient(135deg,#182c49,#31516d 55%,#202c4c)}
+ .weather-hero.weather-tone-heatwave,.weather-hero.weather-tone-clear{background:linear-gradient(135deg,#845a3c,#bd8b59 56%,#66517a)}
+ .weather-hero.weather-tone-aurora,.weather-hero.weather-tone-meteor{background:linear-gradient(135deg,#182b4e,#345477 55%,#44396f)}
+ .weather-hero-copy{position:relative;z-index:1;min-width:0}.weather-eyebrow{font-size:11px;font-weight:850;letter-spacing:.12em;text-transform:uppercase;color:rgba(240,248,255,.76)}
+ .weather-hero h2{margin:12px 0 0;color:#fff;font-size:clamp(1.15rem,3vw,1.6rem);font-weight:750}.weather-temperature{margin:0;color:#fff;font-size:clamp(4rem,13vw,6.8rem);font-weight:300;letter-spacing:-.09em;line-height:1.04;font-variant-numeric:tabular-nums}
+ .weather-condition-line{margin:6px 0 0;color:rgba(247,251,255,.88);font-size:14px}.weather-high-low{margin-top:12px;color:rgba(242,248,255,.75);font-size:12px;font-weight:700}
+ .weather-hero-art{display:grid;place-items:center;flex:0 0 clamp(74px,18vw,150px);aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-size:clamp(3rem,9vw,5.7rem);filter:drop-shadow(0 12px 18px rgba(0,0,0,.18))}
+ .weather-metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.weather-metric{min-width:0;padding:13px;border:1px solid var(--border-color,rgba(160,185,220,.14));border-radius:15px;background:var(--panel-bg,rgba(22,31,47,.72))}.weather-metric-label{display:flex;align-items:center;gap:6px;color:var(--text-muted,#9aa9bf);font-size:10px;font-weight:750}.weather-metric-value{display:block;margin-top:8px;font-size:clamp(1rem,2.5vw,1.35rem);font-weight:850;font-variant-numeric:tabular-nums}.weather-metric-sub{display:block;margin-top:3px;color:var(--text-muted,#8d9db4);font-size:9px}
+ .weather-panel{padding:16px;border:1px solid var(--border-color,rgba(160,185,220,.15));border-radius:18px;background:var(--panel-bg,rgba(22,31,47,.7));min-width:0}.weather-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.weather-panel-heading h3{margin:4px 0 0;font-size:1rem}.weather-hourly{display:grid;grid-auto-columns:minmax(72px,1fr);grid-auto-flow:column;gap:7px;overflow-x:auto;padding:2px 1px 8px;scroll-snap-type:x proximity}.weather-hour{display:grid;justify-items:center;gap:8px;min-width:0;padding:11px 7px;border:1px solid var(--border-color,rgba(160,185,220,.12));border-radius:13px;background:rgba(130,160,205,.055);scroll-snap-align:start}.weather-hour.is-now{border-color:rgba(112,194,238,.42);background:rgba(91,166,216,.12)}.weather-hour time{font-size:10px;color:var(--text-muted,#9baac0);font-weight:750}.weather-hour-icon{font-size:21px}.weather-hour strong{font-size:14px}.weather-hour small{font-size:9px;color:#8fc8e8}
+ .weather-day-list{display:grid}.weather-day{display:grid;grid-template-columns:minmax(58px,.7fr) 32px minmax(80px,1.6fr) auto;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--border-color,rgba(160,185,220,.1))}.weather-day:last-child{border-bottom:0}.weather-day-name{font-size:12px;font-weight:750}.weather-day-icon{font-size:19px}.weather-day-range{display:flex;align-items:center;gap:8px;min-width:0;font-size:11px;color:var(--text-muted,#9baac0)}.weather-range-track{height:5px;flex:1;min-width:20px;border-radius:99px;background:linear-gradient(90deg,#6aa9df,#e7bd76)}.weather-day-high{font-size:12px;font-weight:850;font-variant-numeric:tabular-nums}.weather-day-rain{font-size:10px;color:#83c7ec;text-align:right}
+ @media(max-width:620px){.weather-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.weather-hero{min-height:190px}.weather-day{grid-template-columns:48px 26px minmax(65px,1fr) auto;gap:7px}.weather-day-rain{display:none}}
+ @media(prefers-reduced-motion:reduce){.weather-dashboard *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+ `;document.head.append(style);
+}
+function applyStageWeather(document,weather,config){const stage=document.querySelector('.stage-wrap');if(!stage)return;let layer=stage.querySelector('#weather-stage-effects');if(!layer){layer=document.createElement('div');layer.id='weather-stage-effects';layer.setAttribute('aria-hidden','true');stage.append(layer);}layer.className='weather-stage-effects'+(config.effectsEnabled?' is-active':'')+' weather-effect-'+weather.id;layer.style.setProperty('--weather-intensity',String(config.intensity||1));stage.dataset.weather=weather.id;}
+export function createWeatherRenderer({document,root,getState,getWeatherSystem,worlds,translate=value=>value,onChange=()=>{}}){
+ if(!root)return{render(){}};const t=translate;let selectedWorldId=null;
+ const render=()=>{
+  ensureWeatherStyles(document);const system=getWeatherSystem();const state=getState()||{};const unlocked=Array.isArray(state.worldState?.unlocked)?state.worldState.unlocked:['home'];const available=worlds.filter(world=>unlocked.includes(world.id));if(!available.length)available.push(worlds[0]);
+  const activeId=state.worldState?.activeWorldId||'home';if(!available.some(w=>w.id===selectedWorldId))selectedWorldId=available.some(w=>w.id===activeId)?activeId:available[0].id;
+  const world=available.find(w=>w.id===selectedWorldId)||available[0];const now=new Date();const current=system.getWeather(world.id,now);const hourly=system.getHourlyForecast(world.id,24,now);const daily=system.getForecast(world.id,5,now);const config=system.getConfig();
+  const worldOptions=available.map(w=>'<option value="'+escape(w.id)+'" '+(w.id===world.id?'selected':'')+'>'+escape(t(w.name))+'</option>').join('');
+  const hourCards=hourly.slice(0,18).map((item,i)=>'<div class="weather-hour '+(i===0?'is-now':'')+'"><time>'+(i===0?escape(t('Now')):escape(item.date.toLocaleTimeString(document.documentElement.lang||undefined,{hour:'numeric'})))+'</time><span class="weather-hour-icon">'+item.icon+'</span><strong>'+item.temperatureC+'°</strong><small>'+item.precipitationChance+'% '+escape(t('Rain'))+'</small></div>').join('');
+  const min=Math.min(...daily.map(x=>x.lowC)),max=Math.max(...daily.map(x=>x.highC)),span=Math.max(1,max-min);
+  const dayRows=daily.map((item,i)=>{const left=((item.lowC-min)/span)*100;const width=Math.max(8,((item.highC-item.lowC)/span)*100);return '<div class="weather-day"><span class="weather-day-name">'+(i===0?escape(t('Today')):escape(item.date.toLocaleDateString(document.documentElement.lang||undefined,{weekday:'short'})))+'</span><span class="weather-day-icon">'+item.icon+'</span><div class="weather-day-range"><span>'+item.lowC+'°</span><span class="weather-range-track" style="background:linear-gradient(90deg,rgba(105,174,226,.35),rgba(232,185,112,.9));background-size:100% 100%;min-width:20px" aria-label="'+item.lowC+' to '+item.highC+' degrees"></span></div><b class="weather-day-high">'+item.highC+'°</b><span class="weather-day-rain">'+item.precipitationChance+'%</span></div>';}).join('');
+  const metric=(icon,label,value,sub='')=>'<article class="weather-metric"><span class="weather-metric-label">'+icon+' '+escape(t(label))+'</span><strong class="weather-metric-value">'+escape(value)+'</strong>'+(sub?'<small class="weather-metric-sub">'+escape(sub)+'</small>':'')+'</article>';
+  root.innerHTML='<div class="weather-dashboard"><div class="weather-world-picker"><label><small>'+escape(t('WORLD'))+'</small><select id="weather-world-select" aria-label="'+escape(t('Select world'))+'">'+worldOptions+'</select></label><span class="weather-section-kicker">'+available.length+' '+escape(t('UNLOCKED WORLDS'))+'</span></div>'+
+   '<section class="weather-hero weather-tone-'+current.id+'"><div class="weather-hero-copy"><span class="weather-eyebrow">'+escape(t(world.name))+' · '+escape(t(current.season.charAt(0).toUpperCase()+current.season.slice(1)))+'</span><h2>'+escape(t('Current weather'))+'</h2><p class="weather-temperature">'+current.temperatureC+'°</p><p class="weather-condition-line">'+escape(t(current.name))+' · '+escape(t('Feels like'))+' '+current.feelsLikeC+'°</p><p class="weather-high-low">H: '+Math.max(...[current.temperatureC,daily[0].highC])+'° &nbsp; L: '+Math.min(...[current.temperatureC,daily[0].lowC])+'°</p></div><div class="weather-hero-art" aria-hidden="true">'+current.icon+'</div></section>'+
+   '<section class="weather-metric-grid">'+metric('◉','Feels like',current.feelsLikeC+'°')+metric('💧','Humidity',current.humidity+'%')+metric('↗','Wind',current.windKph+' km/h',current.windDirection)+metric('☂','Rain chance',current.precipitationChance+'%')+metric('◌','Pressure',current.pressureHpa?current.pressureHpa+' hPa':'—')+metric('◎','Visibility',current.visibilityKm+' km')+metric('☀','UV Index',String(current.uvIndex))+metric('☁','Cloud cover',current.cloudCover+'%')+'</section>'+
+   '<section class="weather-panel"><div class="weather-panel-heading"><div><span class="weather-section-kicker">'+escape(t('NEXT 24 HOURS'))+'</span><h3>'+escape(t('Hourly forecast'))+'</h3></div></div><div class="weather-hourly">'+hourCards+'</div></section>'+
+   '<section class="weather-panel"><div class="weather-panel-heading"><div><span class="weather-section-kicker">'+escape(t('5-DAY OUTLOOK'))+'</span><h3>'+escape(t('Daily forecast'))+'</h3></div></div><div class="weather-day-list">'+dayRows+'</div></section></div>';
+  const active=system.getWeather(activeId,now);document.body.dataset.weather=active.id;document.body.style.setProperty('--weather-tint','#'+active.tint.toString(16).padStart(6,'0'));applyStageWeather(document,active,config);
+  root.querySelector('#weather-world-select')?.addEventListener('change',event=>{selectedWorldId=event.target.value;render();onChange();});
+ };
+ return{render};
 }

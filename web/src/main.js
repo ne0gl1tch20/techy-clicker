@@ -548,7 +548,15 @@ function renderPets() {
 
 const attentionIndicators = createAttentionIndicators({
   $, getState: () => state, getEventView, hasUnreadEventContent, getNotifications, translate: t,
-  onMoreMenuAttention: attention => { moreMenuAttention = attention; renderMoreMenu(); }
+  onMoreMenuAttention: attention => {
+    const changed = Object.keys(attention).some(key =>
+      attention[key].visible !== moreMenuAttention[key]?.visible
+      || attention[key].label !== moreMenuAttention[key]?.label
+    );
+    if (!changed) return;
+    moreMenuAttention = attention;
+    renderMoreMenu();
+  }
 });
 const renderAttentionIndicators = () => attentionIndicators.renderAttentionIndicators();
 function syncContextualNotifications() { return notificationSync.syncContextualNotifications(); }

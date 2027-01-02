@@ -1803,5 +1803,6 @@
   "Effect intensity": "エフェクトの強さ",
   "Weather effects": "天候エフェクト",
   "Seeded daily weather": "日替わりシード天候",
-  "Manual override": "手動設定"
+  "Manual override": "手動設定",
+  "Weather mode": "天候モード"
 }

@@ -1803,5 +1803,6 @@
   "Effect intensity": "效果强度",
   "Weather effects": "天气效果",
   "Seeded daily weather": "每日种子天气",
-  "Manual override": "手动设置"
+  "Manual override": "手动设置",
+  "Weather mode": "天气模式"
 }

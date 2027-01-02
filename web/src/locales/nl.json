@@ -1804,5 +1804,18 @@
   "Weather effects": "Weereffecten",
   "Seeded daily weather": "Dagelijks weer op basis van zaad",
   "Manual override": "Handmatige instelling",
-  "Weather mode": "Weermodus"
+  "Weather mode": "Weermodus",
+  "Feels like": "Gevoelstemperatuur",
+  "Humidity": "Luchtvochtigheid",
+  "Wind": "Wind",
+  "Rain chance": "Neerslagkans",
+  "Pressure": "Luchtdruk",
+  "Visibility": "Zicht",
+  "UV Index": "UV-index",
+  "Cloud cover": "Bewolking",
+  "Hourly forecast": "Uurlijkse verwachting",
+  "Daily forecast": "Dagverwachting",
+  "Now": "Nu",
+  "Select world": "Wereld kiezen",
+  "UNLOCKED WORLDS": "VRIJGESPEELDE WERELDEN"
 }

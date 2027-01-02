@@ -8,7 +8,7 @@ export function createNavigationController({
   getMinigameDevLaunch, setMinigameDevLaunch, getSettings, getState, getPixi, getAmbientWorld,
   mountMinigames, renderEventsPage, renderNotificationCenter, renderAchievements, renderObjectives, renderGeneratorEncyclopedia, renderEventArchive,
   renderSaveRank, renderWorlds, renderWishes, renderChangelog, renderLicenses, renderTeam, renderPets, renderMoreMenu,
-  renderDeveloperLogs, renderSaveEditor, drawStage, persist, awardSaveRankExp,
+  renderDeveloperLogs, renderSaveEditor, renderWeather, drawStage, persist, awardSaveRankExp,
   renderProductionBreakdown, render, animateGemsToWallet, toast, translate = value => value
 }) {
   let minigamesController = null;
@@ -84,6 +84,7 @@ export function createNavigationController({
       minigamesController = null;
     }
 
+    if (next === 'weather') renderWeather?.();
     if (next === 'events') renderEventsPage();
     if (next === 'event-archive') renderEventArchive();
 

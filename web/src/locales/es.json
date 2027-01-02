@@ -1803,5 +1803,6 @@
   "Effect intensity": "Intensidad de efectos",
   "Weather effects": "Efectos climáticos",
   "Seeded daily weather": "Clima diario generado",
-  "Manual override": "Ajuste manual"
+  "Manual override": "Ajuste manual",
+  "Weather mode": "Modo del clima"
 }

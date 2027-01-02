@@ -19,20 +19,39 @@ const entries = [
   ['open-settings', 'settings', 'Settings', 'Motion, effects, haptics and local save', 'settings']
 ];
 
-export function MoreMenuView({ onNavigate, onProfile, onEvents, onSettings, saveRank = 1 }) {
+const attentionPageByMenuPage = {
+  achievements: 'achievements',
+  events: 'events',
+  notifications: 'notifications'
+};
+
+export function MoreMenuView({
+  onNavigate, onProfile, onEvents, onSettings, saveRank = 1, attention = {}
+}) {
   const { t: translate } = useTranslation();
   return h(Fragment, null,
     h('h3', { key: 'heading' }, translate('GAME & APP')),
-    ...entries.map(([id, iconName, title, description, page]) => h('button', {
-      type: 'button', key: page, id: id || undefined,
-      className: 'more-action' + (page === 'worlds' ? ' hidden' : '') + (page === 'pets' && saveRank < 5 ? ' is-locked' : ''),
-      disabled: page === 'pets' && saveRank < 5,
-      'data-nav': ['profile','events','settings'].includes(page) ? undefined : page,
-      onClick: page === 'profile' ? onProfile : page === 'events' ? undefined : page === 'settings' ? onSettings : () => onNavigate(page)
-    },
-      h('span', { className: 'more-action-icon', dangerouslySetInnerHTML: { __html: icon(iconName, 20) } }),
-      h('span', null, h('b', null, translate(title)), h('small', null, translate(page === 'pets' && saveRank < 5 ? 'Unlocks at Save Rank 5.' : description))),
-      h('span', { className: 'more-chevron' }, '›')
-    ))
+    ...entries.map(([id, iconName, title, description, page]) => {
+      const attentionKey = attentionPageByMenuPage[page];
+      const indicator = attentionKey ? attention[attentionKey] : null;
+      const visible = Boolean(indicator?.visible);
+      return h('button', {
+        type: 'button', key: page, id: id || undefined,
+        className: 'more-action' + (page === 'worlds' ? ' hidden' : '') + (page === 'pets' && saveRank < 5 ? ' is-locked' : ''),
+        disabled: page === 'pets' && saveRank < 5,
+        'data-nav': ['profile','events','settings'].includes(page) ? undefined : page,
+        'data-attention': attentionKey ? String(visible) : undefined,
+        'aria-label': indicator?.label,
+        onClick: page === 'profile' ? onProfile : page === 'events' ? undefined : page === 'settings' ? onSettings : () => onNavigate(page)
+      },
+        h('span', { className: 'more-action-icon', dangerouslySetInnerHTML: { __html: icon(iconName, 20) } }),
+        h('span', null, h('b', null, translate(title)), h('small', null, translate(page === 'pets' && saveRank < 5 ? 'Unlocks at Save Rank 5.' : description))),
+        attentionKey ? h('span', {
+          className: 'attention-indicator' + (visible ? '' : ' hidden'),
+          'aria-hidden': 'true'
+        }, '!') : null,
+        h('span', { className: 'more-chevron' }, '›')
+      );
+    })
   );
 }
